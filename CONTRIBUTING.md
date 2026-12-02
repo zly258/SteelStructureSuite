@@ -83,3 +83,102 @@ rg -a -o "SS_[A-Z_]{3,}" SteelStructureSuite\bin\x64\Release\SteelStructureSuite
 ## 八、行为准则
 
 请保持友善、专业、就事论事的交流风格。我们以「对代码本身」为唯一评判对象，尊重不同观点。
+
+## 九、版本发布与 GitHub Release 规范
+
+发布新版本时需严格遵循以下流程与格式，保持各版本 Release 页面风格一致：
+
+### 1. 版本号同步清单（语义化版本 `X.Y.Z`）
+
+发布前须同步更新以下 5 处版本号：
+
+1. `SteelStructureSuite/SteelStructureSuite.csproj` —— `<Version>`、`<AssemblyVersion>`、`<FileVersion>`；
+2. `installer/PackageContents.xml` —— `AppVersion`、`FriendlyVersion` 及各年份组件 `Version`；
+3. `installer/SteelStructureSuite.iss` —— `#define AppVersion "X.Y.Z"`；
+4. `tools/Publish.ps1` —— 绿色包文件名 `dist\SteelStructureSuite-bundle-X.Y.Z.zip`；
+5. `CHANGELOG.md` —— 将 `[Unreleased]` 归档为 `## [X.Y.Z] - YYYY-MM-DD`。
+
+### 2. 构建产物与校验
+
+运行发布脚本生成全版本（R23 / R24 / R25）安装包与绿色包，并计算 SHA256 校验值：
+
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -File tools/Publish.ps1 -Install
+Get-FileHash "dist\SteelStructureSuite-X.Y.Z-setup.exe", "dist\SteelStructureSuite-bundle-X.Y.Z.zip" -Algorithm SHA256 |
+    ForEach-Object { "$($_.Hash.ToLowerInvariant())  $([System.IO.Path]::GetFileName($_.Path))" }
+```
+
+### 3. Tag 与 Release 标题规范
+
+- **Tag 名称**：`vX.Y.Z`（使用附注标签 `git tag -a vX.Y.Z -m "..."`）；
+- **Release 标题**：**纯版本号 `vX.Y.Z`**，不附加中英文副标题；
+- **变更范围**：严格以 `git log v<上一版本>..vX.Y.Z` 的真实提交为准，不混入已在上版发布的内容；
+- **上传附件**：固定上传 `SteelStructureSuite-X.Y.Z-setup.exe` 与 `SteelStructureSuite-bundle-X.Y.Z.zip`。
+
+### 4. Release 正文标准模板（单页中英双语）
+
+```markdown
+[简体中文](#简体中文) | [English](#english)
+
+## 简体中文
+
+<一句话概括本版本核心亮点>
+
+### 新增
+
+- **<功能名（命令名）>**：<简明说明>
+
+### 变更
+
+- **<优化项>**：<简明说明>
+
+### 修复
+
+- <修复内容>
+
+### 发布产物与校验
+
+| 文件 | 平台 / 目标环境 | 说明 |
+|---|---|---|
+| `SteelStructureSuite-X.Y.Z-setup.exe` | Windows x64 / AutoCAD & Plant 3D 2019–2026 | Inno Setup 安装程序 |
+| `SteelStructureSuite-bundle-X.Y.Z.zip` | Windows x64 / AutoCAD & Plant 3D 2019–2026 | 绿色 Autodesk Bundle 压缩包 |
+
+```text
+<sha256-lowercase>  SteelStructureSuite-X.Y.Z-setup.exe
+<sha256-lowercase>  SteelStructureSuite-bundle-X.Y.Z.zip
+```
+
+**完整变更记录**：https://github.com/zly258/SteelStructureSuite/compare/v<上一版本>...vX.Y.Z
+
+---
+
+## English
+
+<One-sentence summary of the release highlights.>
+
+### Added
+
+- **<Feature (`COMMAND`)>**: <concise description>
+
+### Changed
+
+- **<Change>**: <concise description>
+
+### Fixed
+
+- <fix description>
+
+### Assets & Verification
+
+| File | Platform / Target | Notes |
+|---|---|---|
+| `SteelStructureSuite-X.Y.Z-setup.exe` | Windows x64 / AutoCAD & Plant 3D 2019–2026 | Inno Setup installer |
+| `SteelStructureSuite-bundle-X.Y.Z.zip` | Windows x64 / AutoCAD & Plant 3D 2019–2026 | Portable Autodesk bundle archive |
+
+```text
+<sha256-lowercase>  SteelStructureSuite-X.Y.Z-setup.exe
+<sha256-lowercase>  SteelStructureSuite-bundle-X.Y.Z.zip
+```
+
+**Full Changelog**: https://github.com/zly258/SteelStructureSuite/compare/v<上一版本>...vX.Y.Z
+```
