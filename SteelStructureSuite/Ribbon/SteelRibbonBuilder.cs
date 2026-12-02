@@ -74,6 +74,7 @@ namespace SteelStructureSuite.Ribbon
                     Title = "单根型钢", Glyph = "member",
                     Members =
                     {
+                        new MemberEntry { Text = "型钢立柱", Command = "SS_COLUMN ", Tooltip = "单点放置竖向型钢立柱(可带柱脚基础)", Glyph = "column" },
                         new MemberEntry { Text = "直线型钢", Command = "SS_MEMBER ", Tooltip = "两点绘制直线型钢", Glyph = "member" },
                         new MemberEntry { Text = "弧形型钢", Command = "SS_ARC ", Tooltip = "截面沿圆弧扫掠", Glyph = "arc" },
                         new MemberEntry { Text = "螺旋型钢", Command = "SS_SPIRAL ", Tooltip = "截面沿螺旋线扫掠", Glyph = "helix" },
@@ -222,16 +223,15 @@ namespace SteelStructureSuite.Ribbon
                 }
             }
 
-            // ---------- 面板 4：定位复写（每列最多 3 行） ----------
-            RibbonPanelSource locatePanel = CreatePanel(tab, "定位复写");
+            // ---------- 面板 4：定位辅助（每列最多 3 行；SS_OVERRULE_ON/OFF 保留命令行调用） ----------
+            RibbonPanelSource locatePanel = CreatePanel(tab, "定位辅助");
             var locateItems = new List<MemberEntry>
             {
+                new MemberEntry { Text = "柱脚基础", Command = "SS_ADDBASE ", Tooltip = "为选中型钢立柱/直线型钢添加或修改柱脚基础", Glyph = "base" },
                 new MemberEntry { Text = "连续绘制", Command = "SS_LINEAR_CHAIN ", Tooltip = "连续折线绘制栏杆、走道、钢梁等", Glyph = "chain" },
                 new MemberEntry { Text = "三维对齐", Command = "SS_ALIGN ", Tooltip = "按 X/Y/Z 或中心对齐", Glyph = "align" },
                 new MemberEntry { Text = "阵列复制", Command = "SS_ARRAY ", Tooltip = "定距阵列并递增位号", Glyph = "array" },
-                new MemberEntry { Text = "标高归零", Command = "SS_DROPZ0 ", Tooltip = "构件底部归零至 Z=0", Glyph = "drop" },
-                new MemberEntry { Text = "开启复写", Command = "SS_OVERRULE_ON ", Tooltip = "开启夹点复写", Glyph = "gripon" },
-                new MemberEntry { Text = "关闭复写", Command = "SS_OVERRULE_OFF ", Tooltip = "关闭夹点复写", Glyph = "gripoff" }
+                new MemberEntry { Text = "标高归零", Command = "SS_DROPZ0 ", Tooltip = "构件底部归零至 Z=0", Glyph = "drop" }
             };
             AddSmallButtonColumns(locatePanel, locateItems);
 

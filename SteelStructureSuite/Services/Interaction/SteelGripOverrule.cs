@@ -247,7 +247,8 @@ namespace SteelStructureSuite.Services.Interaction
             Vector3d widthDir = p.StructureType == ParametricStructureType.SpiralSteelMember ? dirX : dirY;
 
             grips.Add(MakeGrip(0, origin, dirX, handle, p));
-            grips.Add(MakeGrip(1, spanPt, spanDir, handle, p));
+            if (p.StructureType != ParametricStructureType.SteelColumn)
+                grips.Add(MakeGrip(1, spanPt, spanDir, handle, p));
             if (hasHeight) grips.Add(MakeGrip(2, heightPt, Vector3d.ZAxis, handle, p));
             if (hasWidth) grips.Add(MakeGrip(3, widthPt, widthDir, handle, p));
         }
@@ -258,14 +259,14 @@ namespace SteelStructureSuite.Services.Interaction
             IntegerCollection snapModes,
             IntegerCollection geometryIds)
         {
-            if (!TryCollectGrips(entity, out _, out _, out Point3d origin, out Point3d spanPt, out bool hasHeight, out Point3d heightPt, out bool hasWidth, out Point3d widthPt))
+            if (!TryCollectGrips(entity, out SteelStructureParams p, out _, out Point3d origin, out Point3d spanPt, out bool hasHeight, out Point3d heightPt, out bool hasWidth, out Point3d widthPt))
             {
                 base.GetGripPoints(entity, gripPoints, snapModes, geometryIds);
                 return;
             }
 
             gripPoints.Add(origin);
-            gripPoints.Add(spanPt);
+            if (p.StructureType != ParametricStructureType.SteelColumn) gripPoints.Add(spanPt);
             if (hasHeight) gripPoints.Add(heightPt);
             if (hasWidth) gripPoints.Add(widthPt);
         }
@@ -335,12 +336,19 @@ namespace SteelStructureSuite.Services.Interaction
 
             DescribeGrips(p, out bool hasHeight, out bool hasWidth);
             var kinds = new IntegerCollection();
-            foreach (int idx in indices)
+            if (p.StructureType == ParametricStructureType.SteelColumn)
             {
-                int kind = idx;
-                if (!hasHeight && idx >= 2) kind++;
-                if (!hasWidth && kind >= 3) continue;
-                kinds.Add(kind);
+                foreach (int idx in indices) kinds.Add(idx == 0 ? 0 : 2);
+            }
+            else
+            {
+                foreach (int idx in indices)
+                {
+                    int kind = idx;
+                    if (!hasHeight && idx >= 2) kind++;
+                    if (!hasWidth && kind >= 3) continue;
+                    kinds.Add(kind);
+                }
             }
 
             if (kinds.Count == 0)
@@ -452,6 +460,10 @@ namespace SteelStructureSuite.Services.Interaction
             {
                 case ParametricStructureType.LinearSteelMember:
                     spanPt = ToWorld(p, p.Span, 0, dz);
+                    break;
+                case ParametricStructureType.SteelColumn:
+                    spanPt = ToWorld(p, 0, 0, p.Height);
+                    heightPt = spanPt;
                     break;
                 case ParametricStructureType.SpiralSteelMember:
                     spanPt = ToWorld(p, 0, 0, Math.Max(p.Span, 1.0));

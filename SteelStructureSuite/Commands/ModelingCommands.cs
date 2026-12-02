@@ -13,6 +13,7 @@ using SteelStructureSuite.Core;
 using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Ribbon;
+using SteelStructureSuite.Services.Catalog;
 using SteelStructureSuite.Services.Drawing;
 using SteelStructureSuite.Services.Interaction;
 using SteelStructureSuite.Services.Modeling;
@@ -210,6 +211,130 @@ namespace SteelStructureSuite.Commands
 
         [CommandMethod("SS_MEMBER", CommandFlags.Modal)]
         public void CreateLinearSteelMember() => CreateStructureInteractive(ParametricStructureType.LinearSteelMember);
+
+        [CommandMethod("SS_COLUMN", CommandFlags.Modal)]
+        public void CreateSteelColumn()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+            Database db = doc.Database;
+
+            SteelStructureParams init = CreateDefaultParamsForType(ParametricStructureType.SteelColumn);
+            var win = new StructureEditWindow(init, isEditMode: false, lockStructureType: true);
+            if (UserSettings.ShowModalWindowOnAutoCad(win) != true) return;
+
+            SteelStructureParams data = win.Data;
+            int count = 0;
+            while (true)
+            {
+                var jig = new SteelSinglePointPlacementJig(data);
+                PromptResult jr = ed.Drag(jig);
+                if (jr.Status != PromptStatus.OK) break;
+
+                SteelStructureParams placed = jig.UpdatedParams.Clone();
+                placed.Tag = GetNextAutoTag(ParametricStructureType.SteelColumn);
+                using (DocumentLock dl = doc.LockDocument())
+                {
+                    SteelStructureBuilder.AppendToCurrentDatabase(db, placed);
+                    ReportBuildWarnings(ed);
+                }
+                count++;
+                data = placed;
+
+                PromptKeywordOptions again = new PromptKeywordOptions(
+                    "\n继续放置下一根型钢立柱? [是(Y)/否(N)] <是>: ", "Yes No");
+                again.AllowNone = true;
+                PromptResult ar = ed.GetKeywords(again);
+                if (ar.Status == PromptStatus.OK && string.Equals(ar.StringResult, "No", StringComparison.OrdinalIgnoreCase))
+                    break;
+            }
+
+            if (count > 0)
+                ed.WriteMessage($"\n[SteelStructureSuite] 已放置 {count} 根型钢立柱。\n");
+        }
+
+        [CommandMethod("SS_ADDBASE", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void AddOrEditColumnBase()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+            Database db = doc.Database;
+
+            var ids = new List<ObjectId>();
+            PromptSelectionResult implied = ed.SelectImplied();
+            if (implied.Status == PromptStatus.OK && implied.Value != null)
+                ids.AddRange(implied.Value.GetObjectIds());
+
+            if (ids.Count == 0)
+            {
+                PromptSelectionOptions pso = new PromptSelectionOptions
+                {
+                    MessageForAdding = "\n请选择要添加/修改柱脚基础的型钢立柱或直线型钢: "
+                };
+                PromptSelectionResult psr = ed.GetSelection(pso);
+                if (psr.Status != PromptStatus.OK || psr.Value == null) return;
+                ids.AddRange(psr.Value.GetObjectIds());
+            }
+
+            var targets = new List<ObjectId>();
+            SteelStructureParams seed = null;
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                foreach (ObjectId id in ids)
+                {
+                    if (!id.IsValid || id.IsErased) continue;
+                    if (!(tr.GetObject(id, OpenMode.ForRead) is Entity ent)) continue;
+                    if (!SteelDataStorage.TryReadParams(ent, out SteelStructureParams prm) || prm == null) continue;
+                    if (prm.StructureType != ParametricStructureType.SteelColumn &&
+                        prm.StructureType != ParametricStructureType.LinearSteelMember)
+                        continue;
+                    targets.Add(id);
+                    if (seed == null) seed = prm.Clone();
+                }
+                tr.Commit();
+            }
+
+            if (seed == null)
+            {
+                ed.WriteMessage("\n所选对象中没有可添加柱脚基础的型钢立柱/直线型钢。\n");
+                return;
+            }
+
+            SectionProfile profile = SectionCatalogService.GetByName(seed.ColumnSection);
+            var win = new ColumnBaseEditWindow(seed, profile);
+            if (UserSettings.ShowModalWindowOnAutoCad(win) != true) return;
+
+            using (DocumentLock dl = doc.LockDocument())
+            {
+                foreach (ObjectId id in targets)
+                {
+                    SteelStructureParams current = null;
+                    using (Transaction tr = db.TransactionManager.StartTransaction())
+                    {
+                        if (tr.GetObject(id, OpenMode.ForRead) is Entity ent)
+                            SteelDataStorage.TryReadParams(ent, out current);
+                        tr.Commit();
+                    }
+                    if (current == null) continue;
+
+                    current.BaseType = win.Data.BaseType;
+                    current.BasePlateThickness = win.Data.BasePlateThickness;
+                    current.BasePlateMargin = win.Data.BasePlateMargin;
+                    current.BaseStiffenerHeight = win.Data.BaseStiffenerHeight;
+                    current.AnchorBoltDia = win.Data.AnchorBoltDia;
+                    current.AnchorBoltCount = win.Data.AnchorBoltCount;
+                    current.PedestalWidth = win.Data.PedestalWidth;
+                    current.PedestalLength = win.Data.PedestalLength;
+                    current.PedestalDepth = win.Data.PedestalDepth;
+                    SteelStructureBuilder.UpdateStructureInDatabase(db, id, current);
+                }
+            }
+
+            ed.Regen();
+            ed.WriteMessage($"\n[SteelStructureSuite] 已更新 {targets.Count} 个构件的柱脚基础。\n");
+        }
 
         [CommandMethod("SS_ARC", CommandFlags.Modal)]
         public void CreateArcSteelMember() => CreateStructureInteractive(ParametricStructureType.ArcSteelMember);
@@ -842,6 +967,12 @@ namespace SteelStructureSuite.Commands
                 case ParametricStructureType.LinearSteelMember:
                     p.Span = 3600; p.Length = 200; p.Height = 200; p.SubHeight = 100;
                     p.ColumnSection = "HW200x200x8x12"; p.BeamSection = "HW200x200x8x12"; p.BraceSection = "L100x100x8";
+                    break;
+                case ParametricStructureType.SteelColumn:
+                    p.Span = 300; p.Length = 300; p.Height = 3600; p.SubHeight = 100;
+                    p.ColumnSection = "HW200x200x8x12"; p.BeamSection = "HW200x200x8x12"; p.BraceSection = "L100x100x8";
+                    p.OriginZ = 0.0;
+                    p.LockBaseElevation = true;
                     break;
                 case ParametricStructureType.ArcSteelMember:
                     p.Span = 1500; p.Length = 200; p.Height = 200; p.SubHeight = 90;

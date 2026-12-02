@@ -1,0 +1,122 @@
+<Window x:Class="SteelStructureSuite.Views.ColumnBaseEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:SteelStructureSuite.Views.Controls"
+        Title="柱脚基础"
+        Width="920"
+        SizeToContent="Height"
+        MaxHeight="820"
+        MinWidth="760"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResize"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/SteelStructureSuite;component/Views/Styles/DefaultMetrics.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="380" MinWidth="320" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" MinWidth="360" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource Panel.Card}" Margin="0,0,0,8">
+                    <StackPanel>
+                        <TextBlock Text="柱脚形式示意" FontWeight="SemiBold" Margin="0,0,0,8" />
+                        <controls:StructureSchematicControl x:Name="Preview" Height="400" ShowBadge="False" FocusOnColumnBase="True" />
+                        <TextBlock x:Name="TxtPreviewSummary" Margin="0,8,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Grid.Column="2">
+                    <GroupBox Header="基础形式">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" MinWidth="96" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" MinWidth="220" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="柱脚类型" />
+                            <ComboBox x:Name="CmbBaseType" Grid.Column="2"
+                                      SelectionChanged="OnBaseTypeChanged" />
+                        </Grid>
+                    </GroupBox>
+
+                    <GroupBox Header="几何参数 (mm)">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" MinWidth="132" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" MinWidth="180" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="底板厚度 t" />
+                            <TextBox x:Name="TxtPlateThickness" Grid.Row="0" Grid.Column="2" ToolTip="柱脚底板厚度" TextChanged="OnFieldChanged" />
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="底板外扩边距" />
+                            <TextBox x:Name="TxtPlateMargin" Grid.Row="1" Grid.Column="2" ToolTip="底板每侧超出截面的距离" TextChanged="OnFieldChanged" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="加劲肋高度" />
+                            <TextBox x:Name="TxtStiffenerHeight" Grid.Row="2" Grid.Column="2" ToolTip="刚接/靴座柱脚加劲肋高度" TextChanged="OnFieldChanged" />
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="地脚螺栓直径" />
+                            <TextBox x:Name="TxtBoltDia" Grid.Row="3" Grid.Column="2" ToolTip="地脚螺栓公称直径" TextChanged="OnFieldChanged" />
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="地脚螺栓数量" />
+                            <TextBox x:Name="TxtBoltCount" Grid.Row="4" Grid.Column="2" ToolTip="4 / 6 / 8" TextChanged="OnFieldChanged" />
+
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="基础墩长度 L" />
+                            <TextBox x:Name="TxtPedestalLength" Grid.Row="5" Grid.Column="2" ToolTip="混凝土基础墩 X 向长度" TextChanged="OnFieldChanged" />
+
+                            <TextBlock Grid.Row="6" Grid.Column="0" Text="基础墩宽度 B" />
+                            <TextBox x:Name="TxtPedestalWidth" Grid.Row="6" Grid.Column="2" ToolTip="混凝土基础墩 Y 向宽度" TextChanged="OnFieldChanged" />
+
+                            <TextBlock Grid.Row="7" Grid.Column="0" Text="基础墩埋深 H" />
+                            <TextBox x:Name="TxtPedestalDepth" Grid.Row="7" Grid.Column="2" ToolTip="混凝土基础墩向下埋深" TextChanged="OnFieldChanged" />
+
+                            <StackPanel Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button Content="按当前截面推荐尺寸" Click="OnRecommendClick" />
+                                <TextBlock x:Name="TxtHint" Margin="10,0,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </GroupBox>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <Grid Grid.Row="1" Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="TxtError" Grid.Column="0" Foreground="#B42318" TextWrapping="Wrap" />
+            <Button Grid.Column="1" Content="确定" MinWidth="88" Margin="0,0,8,0" IsDefault="True" Click="OnConfirmClick" />
+            <Button Grid.Column="2" Content="取消" MinWidth="88" IsCancel="True" />
+        </Grid>
+    </Grid>
+</Window>

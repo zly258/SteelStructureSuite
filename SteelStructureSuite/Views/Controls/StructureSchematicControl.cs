@@ -6,6 +6,8 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
+using SteelStructureSuite.Services.Catalog;
+using SteelStructureSuite.Services.Modeling;
 
 namespace SteelStructureSuite.Views.Controls
 {
@@ -25,12 +27,21 @@ namespace SteelStructureSuite.Views.Controls
         private static readonly Brush SteelMemberBrush = new SolidColorBrush(Color.FromRgb(15, 108, 189));
         private static readonly Brush SteelSubBrush = new SolidColorBrush(Color.FromRgb(16, 124, 65));
         private static readonly Brush PlateBrush = new SolidColorBrush(Color.FromRgb(71, 85, 105));
+        private static readonly Brush RibBrush = new SolidColorBrush(Color.FromRgb(15, 118, 110));
+        private static readonly Brush BoltBrush = new SolidColorBrush(Color.FromRgb(30, 41, 59));
+        private static readonly Brush ConcreteBrush = new SolidColorBrush(Color.FromRgb(100, 116, 139));
         private static readonly Brush DimLineBrush = new SolidColorBrush(Color.FromRgb(217, 119, 6));
         private static readonly Brush DimTextBrush = new SolidColorBrush(Color.FromRgb(180, 83, 9));
         private static readonly Brush TitleBrush = new SolidColorBrush(Color.FromRgb(30, 41, 59));
         private static readonly Brush TriadXBrush = new SolidColorBrush(Color.FromRgb(220, 38, 38));
         private static readonly Brush TriadYBrush = new SolidColorBrush(Color.FromRgb(22, 163, 74));
         private static readonly Brush TriadZBrush = new SolidColorBrush(Color.FromRgb(37, 99, 235));
+
+        /// <summary>是否在右下角显示截面/材质徽标（窄卡片中可关闭以避免裁切）。</summary>
+        public bool ShowBadge { get; set; } = true;
+
+        /// <summary>柱脚编辑弹窗中启用：截短柱身并聚焦放大底部柱脚/基础构造细节。</summary>
+        public bool FocusOnColumnBase { get; set; } = false;
 
         public StructureSchematicControl()
         {
@@ -283,7 +294,10 @@ namespace SteelStructureSuite.Views.Controls
             }
 
             // 顶部标题
-            AddTitleText(10, 7, $"轴测示意图 · {p.StructureTypeDisplayName}");
+            string header = FocusOnColumnBase
+                ? $"柱脚构造示意 · {ColumnBaseTypeConverter.ToDisplayName(p.BaseType)}"
+                : $"轴测示意图 · {p.StructureTypeDisplayName}";
+            AddTitleText(10, 7, header);
 
             // 左下角迷你轴测坐标指示
             DrawIsoTriad(24, h - 22);
@@ -292,7 +306,8 @@ namespace SteelStructureSuite.Views.Controls
             string summary = string.IsNullOrWhiteSpace(p.ColumnSection)
                 ? (p.Material ?? "Q355B")
                 : $"{p.ColumnSection} · {p.Material ?? "Q355B"}";
-            DrawBottomRightBadge(w - 10, h - 10, summary);
+            if (ShowBadge)
+                DrawBottomRightBadge(w - 10, h - 10, summary);
         }
 
         private void BuildIsoScene(IsoScene s, SteelStructureParams p)
@@ -660,39 +675,111 @@ namespace SteelStructureSuite.Views.Controls
                     break;
                 }
 
-                // ==================== 15. 直线单根型钢 ====================
+                // ==================== 15. 直线单根型钢（起点真实截面 + 一根轴线） ====================
                 case ParametricStructureType.LinearSteelMember:
                 {
-                    double len = 2.4;
-                    double dz = Math.Abs(p.EndPointOffsetZ) > 10 ? ClampRatio(Math.Abs(p.EndPointOffsetZ), p.Span, 0.2, 0.75) * len * Math.Sign(p.EndPointOffsetZ) : 0;
-                    double bw = 0.18, bh = 0.24;
-                    // 轴测挤出工字轮廓
-                    s.Primary(0, -bw, 0, len, -bw, dz, 2.4);
-                    s.Primary(0, bw, 0, len, bw, dz, 2.4);
-                    s.Primary(0, -bw, bh, len, -bw, dz + bh, 2.6);
-                    s.Primary(0, bw, bh, len, bw, dz + bh, 2.6);
-                    s.Sub(0, 0, 0, len, 0, dz, 1.5);
-                    s.Sub(0, 0, bh, len, 0, dz + bh, 1.5);
-                    // 两端 H 截面轮廓
-                    foreach (var end in new[] { (0.0, 0.0), (len, dz) })
+                    SectionProfile sec = SectionCatalogService.GetByName(p.ColumnSection);
+                    double len = FocusOnColumnBase ? 1.5 : 2.5;
+                    double dz = Math.Abs(p.EndPointOffsetZ) > 10
+                        ? ClampRatio(Math.Abs(p.EndPointOffsetZ), Math.Max(p.Span, 100), 0.18, 0.72) * len * Math.Sign(p.EndPointOffsetZ)
+                        : 0.0;
+                    double secMax = FocusOnColumnBase ? 0.56 : 0.48;
+
+                    // 一根清晰中心轴线
+                    s.Primary(0, 0, 0, len, 0, dz, 2.8);
+
+                    // 起点真实截面轮廓（垂直于杆件轴线，截面高度朝 +Z、宽度沿 +Y）
+                    double axLen = Math.Sqrt(len * len + dz * dz);
+                    double tx = len / Math.Max(axLen, 1e-6);
+                    double tz = dz / Math.Max(axLen, 1e-6);
+                    // 截面高度方向 U 垂直于切向 (tx,0,tz) 且位于 XZ 平面，尽量朝 +Z
+                    double ux = -tz, uy = 0.0, uz = tx;
+                    DrawRealSectionLoop(s, sec, 0, 0, 0, ux, uy, uz, 0, 1, 0, secMax, 0.0, out double secScale);
+
+                    // 终点小十字端标
+                    double mk = 0.09;
+                    s.Sub(len - ux * mk, 0, dz - uz * mk, len + ux * mk, 0, dz + uz * mk, 1.8);
+                    s.Sub(len, -mk, dz, len, mk, dz, 1.8);
+
+                    // 若带底部基础/柱脚，按柱脚类型绘制真实差异化构造
+                    if (p.BaseType != ColumnBaseType.None)
                     {
-                        s.Primary(end.Item1, -bw, end.Item2, end.Item1, bw, end.Item2, 2.2);
-                        s.Primary(end.Item1, -bw, end.Item2 + bh, end.Item1, bw, end.Item2 + bh, 2.2);
-                        s.Primary(end.Item1, 0, end.Item2, end.Item1, 0, end.Item2 + bh, 2.2);
+                        DrawColumnBaseIso(s, p, sec, secScale, FocusOnColumnBase);
                     }
-                    s.Dim(0, 0, 0, len, 0, 0, 0, -0.38, 0, $"L={p.Span:0}");
+
+                    // 若有标高，画地面参考线
+                    if (Math.Abs(p.OriginZ) > 1.0 && !FocusOnColumnBase)
+                    {
+                        double drop = 0.45;
+                        s.Ref(0, 0, 0, 0, 0, -drop);
+                        s.Ref(len, 0, dz, len, 0, -drop);
+                        s.Ref(-0.15, 0, -drop, len + 0.15, 0, -drop);
+                    }
+
+                    string alignTag = p.SectionAlign == SectionAlignment.Top ? " [顶对齐]"
+                        : p.SectionAlign == SectionAlignment.Bottom ? " [底对齐]" : "";
+                    string elTag = Math.Abs(p.OriginZ) > 1.0 ? $" EL={p.OriginZ:0}" : "";
+                    s.Dim(0, 0, 0, len, 0, 0, 0, -0.42, 0, $"L={p.Span:0}{elTag}{alignTag}");
                     if (Math.Abs(p.EndPointOffsetZ) > 10)
                         s.Dim(len, 0, 0, len, 0, dz, 0.30, 0, 0, $"ΔZ={p.EndPointOffsetZ:0}");
                     break;
                 }
 
-                // ==================== 16. 弧形单根型钢 ====================
+                // ==================== 15.1 型钢立柱（底部真实截面 + 一根竖直轴线 + 差异化柱脚） ====================
+                case ParametricStructureType.SteelColumn:
+                {
+                    SectionProfile sec = SectionCatalogService.GetByName(p.ColumnSection);
+                    bool focusBase = FocusOnColumnBase;
+                    double secMax = focusBase ? 0.68 : 0.56;
+                    double plateThIso = p.BaseType == ColumnBaseType.None ? 0.0 : (focusBase ? 0.09 : 0.07);
+                    double ch = focusBase ? 1.45 : 2.75;
+
+                    // 底部真实截面轮廓（位于底板顶面 Z = plateThIso，随 RotationRad 旋转）
+                    DrawRealSectionLoop(s, sec, 0, 0, plateThIso, 1, 0, 0, 0, 1, 0, secMax, p.RotationRad, out double secScale);
+
+                    // 一根竖直中心轴线（从柱底至柱顶） + 柱顶小十字端标
+                    s.Primary(0, 0, 0, 0, 0, ch, 2.8);
+                    double mk = 0.10;
+                    s.Sub(-mk, 0, ch, mk, 0, ch, 1.8);
+                    s.Sub(0, -mk, ch, 0, mk, ch, 1.8);
+
+                    // 差异化柱脚构造（简易垫板 / 铰接螺栓 / 刚接四面加劲肋 / 靴座 / 混凝土基础墩）
+                    if (p.BaseType != ColumnBaseType.None)
+                    {
+                        DrawColumnBaseIso(s, p, sec, secScale, focusBase);
+                    }
+                    else
+                    {
+                        // 无柱脚时画地面十字基准参考线
+                        double rRef = secMax * 0.72;
+                        s.Ref(-rRef, 0, 0, rRef, 0, 0);
+                        s.Ref(0, -rRef, 0, 0, rRef, 0);
+                    }
+
+                    string hLabel = Math.Abs(p.OriginZ) > 1.0
+                        ? $"H={p.Height:0} (EL={p.OriginZ:0})"
+                        : $"H={p.Height:0}";
+                    if (!focusBase)
+                    {
+                        s.Dim(0, 0, 0, 0, 0, ch, -0.58, 0, 0, hLabel);
+                    }
+                    else
+                    {
+                        s.Dim(0, 0, 0, 0, 0, ch, -0.82, 0, 0, $"柱 H={p.Height:0}");
+                    }
+                    break;
+                }
+
+                // ==================== 16. 弧形单根型钢（起点真实截面 + 中心弧线） ====================
                 case ParametricStructureType.ArcSteelMember:
                 {
+                    SectionProfile sec = SectionCatalogService.GetByName(p.ColumnSection);
                     double r = 1.15;
                     double sweep = Math.Min(360.0, Math.Max(20.0, p.SubHeight));
                     double dz = Math.Abs(p.EndPointOffsetZ) > 10 ? 0.55 * Math.Sign(p.EndPointOffsetZ) : 0;
-                    int segs = 24;
+                    // 起点真实截面轮廓
+                    DrawRealSectionLoop(s, sec, r, 0, 0, 1, 0, 0, 0, 0, 1, 0.34, 0.0, out _);
+                    int segs = 28;
                     for (int i = 0; i < segs; i++)
                     {
                         double t0 = (double)i / segs, t1 = (double)(i + 1) / segs;
@@ -700,23 +787,24 @@ namespace SteelStructureSuite.Views.Controls
                         double a1 = sweep * t1 * Math.PI / 180.0;
                         double z0 = dz * t0, z1 = dz * t1;
                         s.Primary(r * Math.Cos(a0), r * Math.Sin(a0), z0,
-                                  r * Math.Cos(a1), r * Math.Sin(a1), z1, 3.0);
-                        s.Sub(r * Math.Cos(a0), r * Math.Sin(a0), z0 + 0.16,
-                              r * Math.Cos(a1), r * Math.Sin(a1), z1 + 0.16, 1.8);
+                                  r * Math.Cos(a1), r * Math.Sin(a1), z1, 2.8);
                     }
                     s.Ref(0, 0, 0, r, 0, 0);
                     double aEnd = sweep * Math.PI / 180.0;
                     s.Ref(0, 0, 0, r * Math.Cos(aEnd), r * Math.Sin(aEnd), 0);
-                    s.Dim(0, 0, 0, r, 0, 0, 0, -0.30, 0, $"R={p.Span:0} · {p.SubHeight:0}°");
+                    s.Dim(0, 0, 0, r, 0, 0, 0, -0.32, 0, $"R={p.Span:0} · {p.SubHeight:0}°");
                     break;
                 }
 
-                // ==================== 17. 螺旋单根型钢 ====================
+                // ==================== 17. 螺旋单根型钢（起点真实截面 + 中心螺旋线） ====================
                 case ParametricStructureType.SpiralSteelMember:
                 {
+                    SectionProfile sec = SectionCatalogService.GetByName(p.ColumnSection);
                     double r = 0.85;
                     double hHelix = 2.0;
                     double turns = Math.Max(0.25, Math.Min(4.5, p.SubHeight));
+                    // 起点真实截面轮廓
+                    DrawRealSectionLoop(s, sec, r, 0, 0, 1, 0, 0, 0, 0, 1, 0.28, 0.0, out _);
                     int segs = 72;
                     for (int i = 0; i < segs; i++)
                     {
@@ -1394,6 +1482,205 @@ namespace SteelStructureSuite.Views.Controls
                 ln.StrokeDashArray = new DoubleCollection { 4, 2.5 };
             }
             _canvas.Children.Add(ln);
+        }
+
+        /// <summary>
+        /// 在轴测空间局部平面 (ox,oy,oz) + u*(ux,uy,uz) + v*(vx,vy,vz) 中绘制真实截面闭合轮廓。
+        /// </summary>
+        private static void DrawRealSectionLoop(
+            IsoScene s,
+            SectionProfile sec,
+            double ox, double oy, double oz,
+            double ux, double uy, double uz,
+            double vx, double vy, double vz,
+            double maxDimIso,
+            double rotRad,
+            out double scale)
+        {
+            scale = 0.002;
+            if (s == null || sec == null) return;
+
+            var loops = SectionSolidBuilder.GetProfilePreviewLoops(sec);
+            double maxCoord = Math.Max(10.0, Math.Max(sec.H, sec.B));
+            foreach (var lp in loops)
+            {
+                if (lp == null) continue;
+                foreach (var pt in lp)
+                {
+                    maxCoord = Math.Max(maxCoord, Math.Max(Math.Abs(pt.X), Math.Abs(pt.Y)) * 2.0);
+                }
+            }
+            scale = maxDimIso / maxCoord;
+
+            double cosR = Math.Cos(rotRad);
+            double sinR = Math.Sin(rotRad);
+
+            for (int li = 0; li < loops.Count; li++)
+            {
+                var lp = loops[li];
+                if (lp == null || lp.Count < 3) continue;
+                double thick = li == 0 ? 2.4 : 1.5;
+                Brush brush = li == 0 ? SteelMemberBrush : SteelSubBrush;
+
+                for (int i = 0; i < lp.Count; i++)
+                {
+                    Autodesk.AutoCAD.Geometry.Point2d a = lp[i];
+                    Autodesk.AutoCAD.Geometry.Point2d b = lp[(i + 1) % lp.Count];
+
+                    double ax = (a.X * cosR - a.Y * sinR) * scale;
+                    double ay = (a.X * sinR + a.Y * cosR) * scale;
+                    double bx = (b.X * cosR - b.Y * sinR) * scale;
+                    double by = (b.X * sinR + b.Y * cosR) * scale;
+
+                    s.Line(
+                        ox + ux * ax + vx * ay, oy + uy * ax + vy * ay, oz + uz * ax + vz * ay,
+                        ox + ux * bx + vx * by, oy + uy * bx + vy * by, oz + uz * bx + vz * by,
+                        brush, thick, false, 3);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 按柱脚类型绘制截然不同、结构准确的三维轴测柱脚/基础示意图。
+        /// </summary>
+        private static void DrawColumnBaseIso(
+            IsoScene s,
+            SteelStructureParams p,
+            SectionProfile sec,
+            double secScale,
+            bool detailed)
+        {
+            if (s == null || p == null || sec == null || p.BaseType == ColumnBaseType.None) return;
+
+            double margin = Math.Max(40.0, p.BasePlateMargin);
+            double realPx = Math.Max(sec.H + margin * 2.0, 200.0);
+            double realPy = Math.Max(sec.B + margin * 2.0, 200.0);
+            double hx = Math.Max(sec.H * 0.5 * secScale, 0.12);
+            double hy = Math.Max(sec.B * 0.5 * secScale, 0.12);
+
+            double mx = Math.Min(detailed ? 0.92 : 0.72, Math.Max(hx + 0.16, realPx * 0.5 * secScale));
+            double my = Math.Min(detailed ? 0.92 : 0.72, Math.Max(hy + 0.16, realPy * 0.5 * secScale));
+            double th = detailed ? 0.09 : 0.07;
+
+            // 1. 钢底板立体板框
+            s.Box(-mx, -my, 0.0, mx * 2.0, my * 2.0, th, PlateBrush, 2.2, false, 2);
+
+            // 2. 混凝土独立基础短柱墩（位于 Z <= 0）
+            if (p.BaseType == ColumnBaseType.ConcretePedestalBase)
+            {
+                double pedX = Math.Max(mx * 1.38, Math.Min(1.25, p.PedestalLength * 0.5 * secScale));
+                double pedY = Math.Max(my * 1.38, Math.Min(1.25, p.PedestalWidth * 0.5 * secScale));
+                double pedZ = detailed
+                    ? Math.Max(0.45, Math.Min(0.90, p.PedestalDepth * secScale * 0.65))
+                    : Math.Max(0.38, Math.Min(0.65, p.PedestalDepth * secScale * 0.50));
+                s.Box(-pedX, -pedY, -pedZ, pedX * 2.0, pedY * 2.0, pedZ, ConcreteBrush, 2.0, false, 1);
+                // 混凝土基础顶面斜向辅助线，直观区分混凝土块与钢底板
+                s.Line(-pedX, -pedY, 0, -mx, -my, 0, RefLineBrush, 1.0, true, 0);
+                s.Line(pedX, -pedY, 0, mx, -my, 0, RefLineBrush, 1.0, true, 0);
+                s.Line(pedX, pedY, 0, mx, my, 0, RefLineBrush, 1.0, true, 0);
+                s.Line(-pedX, pedY, 0, -mx, my, 0, RefLineBrush, 1.0, true, 0);
+                if (detailed)
+                {
+                    s.Dim(pedX, -pedY, -pedZ, pedX, -pedY, 0, 0.30, 0, 0, $"埋深={p.PedestalDepth:0}");
+                }
+            }
+
+            // 3. 四面梯形加劲肋（刚接加劲柱脚 & 混凝土基础墩刚接柱脚）
+            if (p.BaseType == ColumnBaseType.RigidStiffenedBase ||
+                p.BaseType == ColumnBaseType.ConcretePedestalBase)
+            {
+                double ribH = detailed
+                    ? Math.Max(0.32, Math.Min(0.65, p.BaseStiffenerHeight * secScale))
+                    : Math.Max(0.24, Math.Min(0.48, p.BaseStiffenerHeight * secScale));
+                double reachX = Math.Max(0.10, (mx - hx) * 0.80);
+                double reachY = Math.Max(0.10, (my - hy) * 0.80);
+                double topWx = reachX * 0.30;
+                double topWy = reachY * 0.30;
+
+                foreach (double sgn in new[] { -1.0, 1.0 })
+                {
+                    // X 两侧梯形加劲肋
+                    double x0 = sgn * hx;
+                    double x1 = x0 + sgn * reachX;
+                    double x2 = x0 + sgn * topWx;
+                    s.Line(x0, 0, th, x1, 0, th, RibBrush, 2.2, false, 3);
+                    s.Line(x1, 0, th, x2, 0, th + ribH, RibBrush, 2.2, false, 3);
+                    s.Line(x2, 0, th + ribH, x0, 0, th + ribH, RibBrush, 2.2, false, 3);
+                    s.Line(x0, 0, th + ribH, x0, 0, th, RibBrush, 1.8, false, 3);
+
+                    // Y 两侧梯形加劲肋
+                    double y0 = sgn * hy;
+                    double y1 = y0 + sgn * reachY;
+                    double y2 = y0 + sgn * topWy;
+                    s.Line(0, y0, th, 0, y1, th, RibBrush, 2.2, false, 3);
+                    s.Line(0, y1, th, 0, y2, th + ribH, RibBrush, 2.2, false, 3);
+                    s.Line(0, y2, th + ribH, 0, y0, th + ribH, RibBrush, 2.2, false, 3);
+                    s.Line(0, y0, th + ribH, 0, y0, th, RibBrush, 1.8, false, 3);
+                }
+
+                if (detailed)
+                {
+                    s.Dim(hx, 0, th, hx, 0, th + ribH, 0.38, 0, 0, $"肋高={p.BaseStiffenerHeight:0}");
+                }
+            }
+
+            // 4. 靴座式柱脚（两侧靴座高侧板 + 顶压板）
+            if (p.BaseType == ColumnBaseType.ShoeBoxBase)
+            {
+                double shoeH = detailed
+                    ? Math.Max(0.36, Math.Min(0.70, p.BaseStiffenerHeight * secScale))
+                    : Math.Max(0.28, Math.Min(0.52, p.BaseStiffenerHeight * secScale));
+                double shoeX = Math.Max(hx + 0.08, mx - 0.07);
+                double shoeY = my * 0.90;
+                double shoeT = 0.04;
+                foreach (double sgn in new[] { -1.0, 1.0 })
+                {
+                    double xCenter = sgn * shoeX;
+                    s.Box(xCenter - shoeT * 0.5, -shoeY, th, shoeT, shoeY * 2.0, shoeH, RibBrush, 2.1, false, 3);
+                }
+                // 顶压板
+                s.Box(-mx, -my, th + shoeH, mx * 2.0, my * 2.0, 0.05, PlateBrush, 2.0, false, 3);
+                if (detailed)
+                {
+                    s.Dim(mx, 0, th, mx, 0, th + shoeH, 0.34, 0, 0, $"靴高={p.BaseStiffenerHeight:0}");
+                }
+            }
+
+            // 5. 地脚螺栓（除简易钢垫板外均有，区分 4/6/8 颗布置）
+            if (p.BaseType != ColumnBaseType.SimplePadPlate)
+            {
+                int count = Math.Max(4, Math.Min(12, p.AnchorBoltCount));
+                double ix = mx * 0.74;
+                double iy = my * 0.74;
+                var pts = new List<(double x, double y)>
+                {
+                    (-ix, -iy), (ix, -iy), (ix, iy), (-ix, iy)
+                };
+                if (count >= 6) { pts.Add((0, -iy)); pts.Add((0, iy)); }
+                if (count >= 8) { pts.Add((-ix, 0)); pts.Add((ix, 0)); }
+                int take = Math.Min(count, pts.Count);
+                double boltDown = p.BaseType == ColumnBaseType.ConcretePedestalBase ? -0.26 : -0.18;
+                double boltUp = p.BaseType == ColumnBaseType.ShoeBoxBase
+                    ? th + (detailed ? Math.Max(0.36, Math.Min(0.70, p.BaseStiffenerHeight * secScale)) : 0.32) + 0.14
+                    : th + 0.16;
+                double nutR = detailed ? 0.055 : 0.045;
+
+                for (int i = 0; i < take; i++)
+                {
+                    double bx = pts[i].x, by = pts[i].y;
+                    // 螺栓竖杆（地上实线 + 地下虚线）
+                    s.Line(bx, by, 0, bx, by, boltUp, BoltBrush, 2.4, false, 3);
+                    s.Line(bx, by, boltDown, bx, by, 0, BoltBrush, 1.4, true, 1);
+                    // 螺母小方框
+                    double nz = p.BaseType == ColumnBaseType.ShoeBoxBase ? boltUp - 0.07 : th + 0.05;
+                    s.Box(bx - nutR, by - nutR, nz, nutR * 2.0, nutR * 2.0, 0.045, BoltBrush, 1.8, false, 3);
+                }
+            }
+
+            if (detailed)
+            {
+                s.Dim(-mx, -my, 0, mx, -my, 0, 0, -0.34, 0, $"底板 {realPx:0}×{realPy:0}×{p.BasePlateThickness:0}");
+            }
         }
     }
 }

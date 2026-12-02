@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing.Design;
+using System.Globalization;
 using System.Linq;
+using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
 
 namespace SteelStructureSuite.Views.Controls
@@ -32,6 +34,8 @@ namespace SteelStructureSuite.Views.Controls
             public bool IsSection;
             /// <summary>材质字段：使用标准值下拉。</summary>
             public bool IsMaterial;
+            /// <summary>可选自定义类型转换器（用于枚举中文下拉）。</summary>
+            public Type ConverterType;
             /// <summary>只读字段。</summary>
             public bool ReadOnly;
             /// <summary>说明文字。</summary>
@@ -103,6 +107,8 @@ namespace SteelStructureSuite.Views.Controls
                     attrs.Add(new EditorAttribute(typeof(SectionSelectEditor), typeof(UITypeEditor)));
                 else if (spec.IsMaterial)
                     attrs.Add(new TypeConverterAttribute(typeof(MaterialConverter)));
+                else if (spec.ConverterType != null)
+                    attrs.Add(new TypeConverterAttribute(spec.ConverterType));
 
                 return attrs.ToArray();
             }
@@ -134,5 +140,83 @@ namespace SteelStructureSuite.Views.Controls
         public override bool GetStandardValuesExclusive(ITypeDescriptorContext context) => false;
         public override StandardValuesCollection GetStandardValues(ITypeDescriptorContext context)
             => new StandardValuesCollection(Materials);
+    }
+
+    /// <summary>柱脚类型中文下拉转换器。</summary>
+    public sealed class ColumnBaseTypeConverter : EnumConverter
+    {
+        public ColumnBaseTypeConverter() : base(typeof(ColumnBaseType)) { }
+
+        public static string ToDisplayName(ColumnBaseType t)
+        {
+            switch (t)
+            {
+                case ColumnBaseType.None: return "无基础/垫板";
+                case ColumnBaseType.SimplePadPlate: return "简易钢垫板";
+                case ColumnBaseType.HingedBasePlate: return "铰接柱脚(底板+螺栓)";
+                case ColumnBaseType.RigidStiffenedBase: return "刚接加劲柱脚(四面肋+螺栓)";
+                case ColumnBaseType.ShoeBoxBase: return "靴座式柱脚(靴板+顶压板)";
+                case ColumnBaseType.ConcretePedestalBase: return "混凝土基础墩+刚接柱脚";
+                default: return t.ToString();
+            }
+        }
+
+        public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
+        {
+            if (destinationType == typeof(string) && value is ColumnBaseType t)
+                return ToDisplayName(t);
+            return base.ConvertTo(context, culture, value, destinationType);
+        }
+
+        public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
+        {
+            if (value is string s)
+            {
+                foreach (ColumnBaseType t in Enum.GetValues(typeof(ColumnBaseType)))
+                {
+                    if (string.Equals(ToDisplayName(t), s, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(t.ToString(), s, StringComparison.OrdinalIgnoreCase))
+                        return t;
+                }
+            }
+            return base.ConvertFrom(context, culture, value);
+        }
+    }
+
+    /// <summary>截面标高对齐基准中文下拉转换器。</summary>
+    public sealed class SectionAlignmentConverter : EnumConverter
+    {
+        public SectionAlignmentConverter() : base(typeof(SectionAlignment)) { }
+
+        public static string ToDisplayName(SectionAlignment a)
+        {
+            switch (a)
+            {
+                case SectionAlignment.Top: return "顶面对齐 (TOS)";
+                case SectionAlignment.Bottom: return "底面对齐 (BOS)";
+                default: return "截面中心对齐";
+            }
+        }
+
+        public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
+        {
+            if (destinationType == typeof(string) && value is SectionAlignment a)
+                return ToDisplayName(a);
+            return base.ConvertTo(context, culture, value, destinationType);
+        }
+
+        public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
+        {
+            if (value is string s)
+            {
+                foreach (SectionAlignment a in Enum.GetValues(typeof(SectionAlignment)))
+                {
+                    if (string.Equals(ToDisplayName(a), s, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(a.ToString(), s, StringComparison.OrdinalIgnoreCase))
+                        return a;
+                }
+            }
+            return base.ConvertFrom(context, culture, value);
+        }
     }
 }

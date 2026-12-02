@@ -135,7 +135,18 @@ namespace SteelStructureSuite.Services.Modeling
                 new TypedValue((int)DxfCode.ExtendedDataWorldXCoordinate, new Point3d(p.FrameY.X, p.FrameY.Y, p.FrameY.Z)),
                 new TypedValue((int)DxfCode.ExtendedDataWorldXCoordinate, new Point3d(p.FrameZ.X, p.FrameZ.Y, p.FrameZ.Z)),
                 new TypedValue((int)DxfCode.Real, p.TopRadius),
-                new TypedValue((int)DxfCode.Int32, p.HelixCounterClockwise ? 1 : 0)
+                new TypedValue((int)DxfCode.Int32, p.HelixCounterClockwise ? 1 : 0),
+                new TypedValue((int)DxfCode.Int32, p.LockBaseElevation ? 1 : 0),
+                new TypedValue((int)DxfCode.Int32, (int)p.SectionAlign),
+                new TypedValue((int)DxfCode.Int32, (int)p.BaseType),
+                new TypedValue((int)DxfCode.Real, p.BasePlateThickness),
+                new TypedValue((int)DxfCode.Real, p.BasePlateMargin),
+                new TypedValue((int)DxfCode.Real, p.BaseStiffenerHeight),
+                new TypedValue((int)DxfCode.Real, p.AnchorBoltDia),
+                new TypedValue((int)DxfCode.Int32, p.AnchorBoltCount),
+                new TypedValue((int)DxfCode.Real, p.PedestalWidth),
+                new TypedValue((int)DxfCode.Real, p.PedestalLength),
+                new TypedValue((int)DxfCode.Real, p.PedestalDepth)
             );
 
             xrec.Data = rb;
@@ -387,6 +398,28 @@ namespace SteelStructureSuite.Services.Modeling
                 p.TopRadius = Convert.ToDouble(vals[19].Value);
             if (vals.Length >= 21)
                 p.HelixCounterClockwise = Convert.ToInt32(vals[20].Value) != 0;
+            if (vals.Length >= 22)
+                p.LockBaseElevation = Convert.ToInt32(vals[21].Value) != 0;
+            if (vals.Length >= 23)
+                p.SectionAlign = (SectionAlignment)Convert.ToInt32(vals[22].Value);
+            if (vals.Length >= 24)
+                p.BaseType = (ColumnBaseType)Convert.ToInt32(vals[23].Value);
+            if (vals.Length >= 25)
+                p.BasePlateThickness = Convert.ToDouble(vals[24].Value);
+            if (vals.Length >= 26)
+                p.BasePlateMargin = Convert.ToDouble(vals[25].Value);
+            if (vals.Length >= 27)
+                p.BaseStiffenerHeight = Convert.ToDouble(vals[26].Value);
+            if (vals.Length >= 28)
+                p.AnchorBoltDia = Convert.ToDouble(vals[27].Value);
+            if (vals.Length >= 29)
+                p.AnchorBoltCount = Convert.ToInt32(vals[28].Value);
+            if (vals.Length >= 30)
+                p.PedestalWidth = Convert.ToDouble(vals[29].Value);
+            if (vals.Length >= 31)
+                p.PedestalLength = Convert.ToDouble(vals[30].Value);
+            if (vals.Length >= 32)
+                p.PedestalDepth = Convert.ToDouble(vals[31].Value);
             return true;
         }
     }

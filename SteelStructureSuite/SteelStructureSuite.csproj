@@ -26,9 +26,9 @@
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <AssemblyName>SteelStructureSuite</AssemblyName>
     <RootNamespace>SteelStructureSuite</RootNamespace>
-    <Version>1.2.0</Version>
-    <AssemblyVersion>1.2.0.0</AssemblyVersion>
-    <FileVersion>1.2.0.0</FileVersion>
+    <Version>1.3.0</Version>
+    <AssemblyVersion>1.3.0.0</AssemblyVersion>
+    <FileVersion>1.3.0.0</FileVersion>
     <Product>SteelStructureSuite</Product>
     <Description>AutoCAD 参数化钢结构套件</Description>
     <Company>zhangly1403</Company>
@@ -47,6 +47,8 @@
     <!-- 3. Domain (枚举与领域数据模型) -->
     <Compile Include="Domain\Enums\SectionShapeType.cs" />
     <Compile Include="Domain\Enums\ParametricStructureType.cs" />
+    <Compile Include="Domain\Enums\ColumnBaseType.cs" />
+    <Compile Include="Domain\Enums\SectionAlignment.cs" />
     <Compile Include="Domain\Models\SectionProfile.cs" />
     <Compile Include="Domain\Models\SteelStructureParams.cs" />
     <Compile Include="Domain\Models\MemberPartBillItem.cs" />
@@ -65,6 +67,7 @@
     <Compile Include="Services\Modeling\CurveSweepService.cs" />
     <Compile Include="Services\Modeling\SteelStructureBuilder.cs" />
     <Compile Include="Services\Modeling\SteelDataStorage.cs" />
+    <Compile Include="Services\Modeling\ColumnBaseBuilder.cs" />
     <Compile Include="Services\Interaction\SteelPlacementJig.cs" />
     <Compile Include="Services\Interaction\SteelGripOverrule.cs" />
     <Compile Include="Services\Interaction\SteelContextMenu.cs" />
@@ -115,6 +118,14 @@
     </Page>
     <Compile Include="Views\StructureEditWindow.xaml.cs">
       <DependentUpon>StructureEditWindow.xaml</DependentUpon>
+    </Compile>
+
+    <Page Include="Views\ColumnBaseEditWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\ColumnBaseEditWindow.xaml.cs">
+      <DependentUpon>ColumnBaseEditWindow.xaml</DependentUpon>
     </Compile>
 
     <Page Include="Views\StructureManagerWindow.xaml">

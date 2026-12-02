@@ -61,6 +61,21 @@ namespace SteelStructureSuite.Domain.Models
         public bool UseCurveFrame { get; set; }
         public bool HelixCounterClockwise { get; set; } = true;
         public double TopRadius { get; set; }
+        /// <summary>锁定拾取点标高：Jig 拾取时只采用 XY，Z 强制使用 OriginZ。</summary>
+        public bool LockBaseElevation { get; set; }
+        /// <summary>截面相对目标标高的对齐基准。</summary>
+        public SectionAlignment SectionAlign { get; set; } = SectionAlignment.Center;
+
+        // ---- 单根型钢底部基础/柱脚 ----
+        public ColumnBaseType BaseType { get; set; } = ColumnBaseType.None;
+        public double BasePlateThickness { get; set; } = 20.0;
+        public double BasePlateMargin { get; set; } = 120.0;
+        public double BaseStiffenerHeight { get; set; } = 180.0;
+        public double AnchorBoltDia { get; set; } = 24.0;
+        public int AnchorBoltCount { get; set; } = 4;
+        public double PedestalWidth { get; set; } = 600.0;
+        public double PedestalLength { get; set; } = 600.0;
+        public double PedestalDepth { get; set; } = 600.0;
         public double FrameXx { get; set; } = 1.0;
         public double FrameXy { get; set; }
         public double FrameXz { get; set; }
@@ -137,6 +152,7 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.LinearSteelMember: return "直线型钢(梁/柱/撑)";
                     case ParametricStructureType.ArcSteelMember: return "弧形型钢";
                     case ParametricStructureType.SpiralSteelMember: return "螺旋型钢";
+                    case ParametricStructureType.SteelColumn: return "型钢立柱";
                     case ParametricStructureType.VesselSupport: return "卧式容器鞍式支座";
                     case ParametricStructureType.TowerCircularPlatform: return "塔器环形检修平台(HG/T)";
                     case ParametricStructureType.VerticalVesselSkirt: return "立式塔器钢裙座(NB/T)";
@@ -196,6 +212,7 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.LinearSteelMember:
                     case ParametricStructureType.ArcSteelMember:
                     case ParametricStructureType.SpiralSteelMember:
+                    case ParametricStructureType.SteelColumn:
                         return "单根型钢构件";
                     case ParametricStructureType.PlatformAssembly:
                     case ParametricStructureType.ColumnRowAssembly:
@@ -349,6 +366,8 @@ namespace SteelStructureSuite.Domain.Models
                     return $"{StructureTypeDisplayName} W={Span:0.#}xH={Height:0.#}";
                 case ParametricStructureType.LinearSteelMember:
                     return $"{StructureTypeDisplayName} L={Span:0.#} ({ColumnSection})";
+                case ParametricStructureType.SteelColumn:
+                    return $"{StructureTypeDisplayName} H={Height:0.#} Z={OriginZ:0.#} ({ColumnSection})";
                 case ParametricStructureType.ArcSteelMember:
                     return $"{StructureTypeDisplayName} R={Span:0.#} ∠{SubHeight:0.#}° ({ColumnSection})";
                 case ParametricStructureType.SpiralSteelMember:
@@ -517,6 +536,17 @@ namespace SteelStructureSuite.Domain.Models
             UseCurveFrame = source.UseCurveFrame;
             HelixCounterClockwise = source.HelixCounterClockwise;
             TopRadius = source.TopRadius;
+            LockBaseElevation = source.LockBaseElevation;
+            SectionAlign = source.SectionAlign;
+            BaseType = source.BaseType;
+            BasePlateThickness = source.BasePlateThickness;
+            BasePlateMargin = source.BasePlateMargin;
+            BaseStiffenerHeight = source.BaseStiffenerHeight;
+            AnchorBoltDia = source.AnchorBoltDia;
+            AnchorBoltCount = source.AnchorBoltCount;
+            PedestalWidth = source.PedestalWidth;
+            PedestalLength = source.PedestalLength;
+            PedestalDepth = source.PedestalDepth;
             FrameXx = source.FrameXx;
             FrameXy = source.FrameXy;
             FrameXz = source.FrameXz;
@@ -549,6 +579,17 @@ namespace SteelStructureSuite.Domain.Models
                 UseCurveFrame = UseCurveFrame,
                 HelixCounterClockwise = HelixCounterClockwise,
                 TopRadius = TopRadius,
+                LockBaseElevation = LockBaseElevation,
+                SectionAlign = SectionAlign,
+                BaseType = BaseType,
+                BasePlateThickness = BasePlateThickness,
+                BasePlateMargin = BasePlateMargin,
+                BaseStiffenerHeight = BaseStiffenerHeight,
+                AnchorBoltDia = AnchorBoltDia,
+                AnchorBoltCount = AnchorBoltCount,
+                PedestalWidth = PedestalWidth,
+                PedestalLength = PedestalLength,
+                PedestalDepth = PedestalDepth,
                 FrameXx = FrameXx,
                 FrameXy = FrameXy,
                 FrameXz = FrameXz,

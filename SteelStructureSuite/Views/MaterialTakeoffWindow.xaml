@@ -55,6 +55,7 @@
                         <DataGridTextColumn Header="单重(kg/m)" Binding="{Binding UnitWeightKgPerM, StringFormat=0.00}" Width="0.95*" MinWidth="88" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
                         <DataGridTextColumn Header="总重(kg)" Binding="{Binding TotalWeightKg, StringFormat=0.00}" Width="0.95*" MinWidth="88" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
                         <DataGridTextColumn Header="刷漆面积(m²)" Binding="{Binding TotalSurfaceAreaM2, StringFormat=0.00}" Width="1.0*" MinWidth="95" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
+                        <DataGridTextColumn Header="混凝土体积(m³)" Binding="{Binding TotalVolumeM3, StringFormat=0.000}" Width="1.05*" MinWidth="105" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>
@@ -78,6 +79,7 @@
                         <DataGridTextColumn Header="单重(kg/m)" Binding="{Binding UnitWeightKgPerM, StringFormat=0.00}" Width="0.9*" MinWidth="85" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
                         <DataGridTextColumn Header="小计重(kg)" Binding="{Binding TotalWeightKg, StringFormat=0.00}" Width="0.9*" MinWidth="85" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
                         <DataGridTextColumn Header="面积(m²)" Binding="{Binding TotalSurfaceAreaM2, StringFormat=0.00}" Width="0.9*" MinWidth="82" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
+                        <DataGridTextColumn Header="混凝土体积(m³)" Binding="{Binding TotalVolumeM3, StringFormat=0.000}" Width="1.0*" MinWidth="105" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>

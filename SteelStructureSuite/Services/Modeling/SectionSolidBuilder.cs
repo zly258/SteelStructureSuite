@@ -327,6 +327,97 @@ namespace SteelStructureSuite.Services.Modeling
         }
 
         /// <summary>
+        /// 返回截面的精确 2D 闭合轮廓环集合（含空心管内壁与双拼截面双轮廓），
+        /// 供 CAD 动态预览与 WPF 轴测示意图共用。局部坐标：X 为截面高度 H 方向，Y 为宽度 B 方向。
+        /// </summary>
+        public static List<List<Point2d>> GetProfilePreviewLoops(SectionProfile sec)
+        {
+            var loops = new List<List<Point2d>>();
+            if (sec == null) return loops;
+
+            if (sec.Shape == SectionShapeType.PipeTube || sec.Shape == SectionShapeType.RoundBar)
+            {
+                double rOut = Math.Max(3.0, sec.H * 0.5);
+                const int segs = 24;
+                var outer = new List<Point2d>(segs);
+                for (int i = 0; i < segs; i++)
+                {
+                    double a = 2.0 * Math.PI * i / segs;
+                    outer.Add(new Point2d(rOut * Math.Cos(a), rOut * Math.Sin(a)));
+                }
+                loops.Add(outer);
+
+                if (sec.Shape == SectionShapeType.PipeTube)
+                {
+                    double t = Math.Max(1.0, sec.Tw);
+                    double rIn = rOut - t;
+                    if (rIn > 1.5)
+                    {
+                        var inner = new List<Point2d>(segs);
+                        for (int i = 0; i < segs; i++)
+                        {
+                            double a = 2.0 * Math.PI * i / segs;
+                            inner.Add(new Point2d(rIn * Math.Cos(a), rIn * Math.Sin(a)));
+                        }
+                        loops.Add(inner);
+                    }
+                }
+                return loops;
+            }
+
+            if (sec.Shape == SectionShapeType.RectTube ||
+                sec.Shape == SectionShapeType.SquareTube ||
+                sec.Shape == SectionShapeType.WeldedBox ||
+                sec.Shape == SectionShapeType.FlatBar ||
+                sec.Shape == SectionShapeType.SquareBar)
+            {
+                double h = Math.Max(4.0, sec.H);
+                double b = (sec.Shape == SectionShapeType.SquareTube || sec.Shape == SectionShapeType.SquareBar)
+                    ? h
+                    : Math.Max(4.0, sec.B);
+                double hx = h * 0.5, by = b * 0.5;
+                loops.Add(new List<Point2d>
+                {
+                    new Point2d(-hx, -by), new Point2d(hx, -by),
+                    new Point2d(hx, by), new Point2d(-hx, by)
+                });
+
+                bool hollow = sec.Shape == SectionShapeType.RectTube ||
+                              sec.Shape == SectionShapeType.SquareTube ||
+                              sec.Shape == SectionShapeType.WeldedBox;
+                if (hollow)
+                {
+                    double tw = Math.Max(1.0, sec.Tw);
+                    double tf = sec.Tf > 0.5 ? sec.Tf : tw;
+                    double ihx = hx - tf;
+                    double iby = by - tw;
+                    if (ihx > 1.5 && iby > 1.5)
+                    {
+                        loops.Add(new List<Point2d>
+                        {
+                            new Point2d(-ihx, -iby), new Point2d(ihx, -iby),
+                            new Point2d(ihx, iby), new Point2d(-ihx, iby)
+                        });
+                    }
+                }
+                return loops;
+            }
+
+            var polys = GetProfilePolygons(sec);
+            if (polys != null && polys.Count > 0)
+                return polys;
+
+            double fallbackH = Math.Max(10.0, sec.H) * 0.5;
+            double fallbackB = Math.Max(10.0, sec.B) * 0.5;
+            loops.Add(new List<Point2d>
+            {
+                new Point2d(-fallbackH, -fallbackB), new Point2d(fallbackH, -fallbackB),
+                new Point2d(fallbackH, fallbackB), new Point2d(-fallbackH, fallbackB)
+            });
+            return loops;
+        }
+
+        /// <summary>
         /// 获取截面的一个或多个封闭多边形轮廓（局部坐标：X 为高度方向，Y 为宽度方向）
         /// </summary>
         internal static List<List<Point2d>> GetProfilePolygons(SectionProfile sec)

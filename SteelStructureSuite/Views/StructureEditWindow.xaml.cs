@@ -260,7 +260,7 @@ namespace SteelStructureSuite.Views
                 CategoryForeColor = System.Drawing.SystemColors.ControlText,
                 HelpBackColor = System.Drawing.SystemColors.Control
             };
-            _paramGrid.PropertyValueChanged += (s, e) => OnParamValueChanged();
+            _paramGrid.PropertyValueChanged += (s, e) => OnParamValueChanged(e);
 
             _paramModel = new StructureParameterModel(new List<StructureParameterModel.FieldSpec>());
             _paramGrid.SelectedObject = _paramModel;
@@ -268,13 +268,18 @@ namespace SteelStructureSuite.Views
         }
 
         /// <summary>PropertyGrid 值变化：写回已在模型里完成，这里同步隐藏控件与预览。</summary>
-        private void OnParamValueChanged()
+        private void OnParamValueChanged(System.Windows.Forms.PropertyValueChangedEventArgs e)
         {
             if (_suppressParamSync || _isInitializing) return;
 
             _isInitializing = true;
             SyncControlsFromData();
             _isInitializing = false;
+
+            if (e?.ChangedItem?.Label == "柱脚类型")
+            {
+                RefreshParamGrid();
+            }
 
             RefreshLivePreview();
         }
@@ -310,6 +315,10 @@ namespace SteelStructureSuite.Views
             const string catBasic = "基本参数";
             const string catGeo = "几何尺寸 (mm)";
             const string catSec = "截面规格";
+            bool isSingleMember = Data.StructureType == ParametricStructureType.LinearSteelMember ||
+                                  Data.StructureType == ParametricStructureType.ArcSteelMember ||
+                                  Data.StructureType == ParametricStructureType.SpiralSteelMember ||
+                                  Data.StructureType == ParametricStructureType.SteelColumn;
 
             var list = new List<StructureParameterModel.FieldSpec>
             {
@@ -360,6 +369,26 @@ namespace SteelStructureSuite.Views
                 },
                 new StructureParameterModel.FieldSpec
                 {
+                    Label = "初始标高 Z (mm)", Category = catGeo, ValueType = typeof(double),
+                    Description = "构件插入点的世界坐标 Z 标高；锁定后 Jig 只取鼠标 XY。",
+                    Visible = isSingleMember, Get = () => Data.OriginZ, Set = v => Data.OriginZ = Convert.ToDouble(v)
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Label = "锁定标高平面", Category = catGeo, ValueType = typeof(bool),
+                    Description = "勾选后拾取点强制投影到初始标高 Z。",
+                    Visible = isSingleMember, Get = () => Data.LockBaseElevation, Set = v => Data.LockBaseElevation = Convert.ToBoolean(v)
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Label = "截面标高对齐", Category = catGeo, ValueType = typeof(SectionAlignment),
+                    ConverterType = typeof(SectionAlignmentConverter),
+                    Description = "中心/顶面(TOS)/底面(BOS)相对目标标高的对齐基准。",
+                    Visible = Data.StructureType == ParametricStructureType.LinearSteelMember,
+                    Get = () => Data.SectionAlign, Set = v => Data.SectionAlign = v is SectionAlignment a ? a : SectionAlignment.Center
+                },
+                new StructureParameterModel.FieldSpec
+                {
                     Label = StripLabel(LblColSec.Text), Category = catSec, ValueType = typeof(string), IsSection = true,
                     Visible = IsShown(ColTypePicker), Get = () => Data.ColumnSection, Set = v => Data.ColumnSection = (v as string) ?? Data.ColumnSection
                 },
@@ -374,6 +403,91 @@ namespace SteelStructureSuite.Views
                     Visible = IsShown(BraceTypePicker), Get = () => Data.BraceSection, Set = v => Data.BraceSection = (v as string) ?? Data.BraceSection
                 }
             };
+
+            // 单根型钢立柱/直线型钢关联柱脚基础参数，修改柱子时保持关联不丢失
+            bool supportsBase = Data.StructureType == ParametricStructureType.SteelColumn ||
+                                Data.StructureType == ParametricStructureType.LinearSteelMember;
+            if (supportsBase)
+            {
+                const string catBase = "柱脚基础";
+                ColumnBaseType bt = Data.BaseType;
+                bool hasSteelBase = bt != ColumnBaseType.None;
+                bool hasRibs = bt == ColumnBaseType.RigidStiffenedBase ||
+                               bt == ColumnBaseType.ConcretePedestalBase ||
+                               bt == ColumnBaseType.ShoeBoxBase;
+                bool hasBolts = bt == ColumnBaseType.HingedBasePlate ||
+                                bt == ColumnBaseType.RigidStiffenedBase ||
+                                bt == ColumnBaseType.ShoeBoxBase ||
+                                bt == ColumnBaseType.ConcretePedestalBase;
+                bool hasPedestal = bt == ColumnBaseType.ConcretePedestalBase;
+
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "柱脚类型", Category = catBase, ValueType = typeof(ColumnBaseType),
+                    ConverterType = typeof(ColumnBaseTypeConverter),
+                    Description = "与柱身关联的柱脚/垫板/基础墩形式；修改柱子尺寸或截面时自动随柱更新。",
+                    Visible = true,
+                    Get = () => Data.BaseType,
+                    Set = v => Data.BaseType = v is ColumnBaseType t ? t : ColumnBaseType.None
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "底板厚度 t (mm)", Category = catBase, ValueType = typeof(double),
+                    Visible = hasSteelBase,
+                    Get = () => Data.BasePlateThickness,
+                    Set = v => Data.BasePlateThickness = Math.Max(6.0, Math.Min(80.0, Convert.ToDouble(v)))
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "底板外扩边距 (mm)", Category = catBase, ValueType = typeof(double),
+                    Visible = hasSteelBase,
+                    Get = () => Data.BasePlateMargin,
+                    Set = v => Data.BasePlateMargin = Math.Max(40.0, Math.Min(800.0, Convert.ToDouble(v)))
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "加劲肋/靴板高度 (mm)", Category = catBase, ValueType = typeof(double),
+                    Visible = hasRibs,
+                    Get = () => Data.BaseStiffenerHeight,
+                    Set = v => Data.BaseStiffenerHeight = Math.Max(60.0, Math.Min(1200.0, Convert.ToDouble(v)))
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "地脚螺栓直径 (mm)", Category = catBase, ValueType = typeof(double),
+                    Visible = hasBolts,
+                    Get = () => Data.AnchorBoltDia,
+                    Set = v => Data.AnchorBoltDia = Math.Max(12.0, Math.Min(64.0, Convert.ToDouble(v)))
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "地脚螺栓数量", Category = catBase, ValueType = typeof(int),
+                    Visible = hasBolts,
+                    Get = () => Data.AnchorBoltCount,
+                    Set = v => Data.AnchorBoltCount = Math.Max(4, Math.Min(12, Convert.ToInt32(v)))
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "基础墩长度 L (mm)", Category = catBase, ValueType = typeof(double),
+                    Visible = hasPedestal,
+                    Get = () => Data.PedestalLength,
+                    Set = v => Data.PedestalLength = Math.Max(200.0, Math.Min(10000.0, Convert.ToDouble(v)))
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "基础墩宽度 B (mm)", Category = catBase, ValueType = typeof(double),
+                    Visible = hasPedestal,
+                    Get = () => Data.PedestalWidth,
+                    Set = v => Data.PedestalWidth = Math.Max(200.0, Math.Min(10000.0, Convert.ToDouble(v)))
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "基础墩埋深 H (mm)", Category = catBase, ValueType = typeof(double),
+                    Visible = hasPedestal,
+                    Get = () => Data.PedestalDepth,
+                    Set = v => Data.PedestalDepth = Math.Max(100.0, Math.Min(6000.0, Convert.ToDouble(v)))
+                });
+            }
+
             return list;
         }
 
@@ -625,6 +739,19 @@ namespace SteelStructureSuite.Views
             fresh.Tag = tag;
             if (!string.IsNullOrEmpty(material)) fresh.Material = material;
             fresh.RotationDeg = rotation;
+            if ((type == ParametricStructureType.SteelColumn || type == ParametricStructureType.LinearSteelMember) &&
+                Data.BaseType != ColumnBaseType.None)
+            {
+                fresh.BaseType = Data.BaseType;
+                fresh.BasePlateThickness = Data.BasePlateThickness;
+                fresh.BasePlateMargin = Data.BasePlateMargin;
+                fresh.BaseStiffenerHeight = Data.BaseStiffenerHeight;
+                fresh.AnchorBoltDia = Data.AnchorBoltDia;
+                fresh.AnchorBoltCount = Data.AnchorBoltCount;
+                fresh.PedestalWidth = Data.PedestalWidth;
+                fresh.PedestalLength = Data.PedestalLength;
+                fresh.PedestalDepth = Data.PedestalDepth;
+            }
             Data = fresh;
             if (!LockStructureType)
             {
@@ -812,6 +939,17 @@ namespace SteelStructureSuite.Views
                     SetRowVisible(LblHeight, TxtHeight, false);
                     SetRowVisible(LblSubHeight, TxtSubHeight, false);
                     SetRowVisible(LblEndDz, TxtEndOffsetZ, true);
+                    LblColSec.Text = "型钢截面:";
+                    SetSectionRowVisible(LblBeamSec, BeamTypePicker, BeamSpecPicker, false);
+                    SetSectionRowVisible(LblBraceSec, BraceTypePicker, BraceSpecPicker, false);
+                    break;
+
+                case ParametricStructureType.SteelColumn:
+                    LblHeight.Text = "柱高 H (mm):";
+                    SetRowVisible(LblSpan, TxtSpan, false);
+                    SetRowVisible(LblLength, TxtLength, false);
+                    SetRowVisible(LblSubHeight, TxtSubHeight, false);
+                    SetRowVisible(LblEndDz, TxtEndOffsetZ, false);
                     LblColSec.Text = "型钢截面:";
                     SetSectionRowVisible(LblBeamSec, BeamTypePicker, BeamSpecPicker, false);
                     SetSectionRowVisible(LblBraceSec, BraceTypePicker, BraceSpecPicker, false);
@@ -1101,8 +1239,10 @@ namespace SteelStructureSuite.Views
 
             double sumKg = items.Sum(x => x.TotalWeightKg);
             double sumM2 = items.Sum(x => x.TotalSurfaceAreaM2);
+            double sumM3 = items.Sum(x => x.TotalVolumeM3);
             TxtLiveWeightSummary.Text =
-                $"总重: {sumKg:0.00} kg  |  刷漆面积: {sumM2:0.00} m²  |  零件种数: {items.Count}";
+                $"总重: {sumKg:0.00} kg  |  刷漆面积: {sumM2:0.00} m²  |  零件种数: {items.Count}" +
+                (sumM3 > 0.0005 ? $"  |  混凝土: {sumM3:0.000} m³" : string.Empty);
             TbiBom.Header = $"材料清单 ({sumKg:0.#}kg)";
         }
 

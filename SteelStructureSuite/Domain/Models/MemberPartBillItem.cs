@@ -13,5 +13,7 @@
         public double UnitWeightKgPerM { get; set; }
         public double TotalWeightKg { get; set; }
         public double TotalSurfaceAreaM2 { get; set; }
+        /// <summary>混凝土体积(m³)；钢材行为 0。</summary>
+        public double TotalVolumeM3 { get; set; }
     }
 }

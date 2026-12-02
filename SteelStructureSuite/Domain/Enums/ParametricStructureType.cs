@@ -46,6 +46,9 @@ namespace SteelStructureSuite.Domain.Enums
         PortalHallAssembly = 30,    // 31. 轻钢厂房成套(多榀门架+屋面檩条+系杆+柱间支撑)
         WalkwayBridgeAssembly = 31, // 32. 连廊通廊成套(支墩柱+纵横梁+花纹板+双侧栏杆+支撑)
         EquipmentFrameAssembly = 32,// 33. 设备框架成套(多层多跨框架柱+各层主次梁+顶板+护栏+支撑)
-        CanopyAssembly = 33         // 34. 钢雨棚成套(多榀立柱+悬挑斜梁+斜撑+纵向檩条)
+        CanopyAssembly = 33,        // 34. 钢雨棚成套(多榀立柱+悬挑斜梁+斜撑+纵向檩条)
+
+        // 七、独立三维构件
+        SteelColumn = 34            // 35. 型钢立柱(单点放置，沿 +Z 拉伸)
     }
 }

@@ -27,6 +27,10 @@ namespace SteelStructureSuite.Services.Interaction
             itemEdit.Click += (s, e) => SendCommand("SS_EDIT ");
             _menuExt.MenuItems.Add(itemEdit);
 
+            MenuItem itemBase = new MenuItem("添加/修改底部基础(F)...");
+            itemBase.Click += (s, e) => SendCommand("SS_ADDBASE ");
+            _menuExt.MenuItems.Add(itemBase);
+
             MenuItem itemDraw = new MenuItem("生成 HLR 消隐与自动标注详图(D)...");
             itemDraw.Click += (s, e) => SendCommand("SS_DRAWING ");
             _menuExt.MenuItems.Add(itemDraw);

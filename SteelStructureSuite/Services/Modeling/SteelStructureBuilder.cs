@@ -25,6 +25,8 @@ namespace SteelStructureSuite.Services.Modeling
             public string SectionName { get; set; }
             public SectionProfile Section { get; set; }
             public bool IsPlate { get; set; }
+            /// <summary>混凝土构件（基础墩等），算量时按体积单独统计，不计入钢材重量。</summary>
+            public bool IsConcrete { get; set; }
             public Point3d StartPt { get; set; }
             public Point3d EndPt { get; set; }
             /// <summary>弯曲或折线杆件的扫略中心线。出图按整条路径取轮廓，而不是只取首尾。</summary>
@@ -351,6 +353,8 @@ namespace SteelStructureSuite.Services.Modeling
                     double sweep = sweepDeg * Math.PI / 180.0;
                     bool full = sweepDeg >= 359.0 && Math.Abs(p.EndPointOffsetZ) < 1.0;
                     int n = full ? 36 : Math.Max(8, (int)Math.Ceiling(sweepDeg / 8.0));
+                    // 起点真实截面轮廓（垂直于起点切向 +Y，截面高度沿径向 +X、宽度沿 +Z）
+                    AddProfileLoopWireframe(addSeg, colSec, new Point3d(radius, 0, 0), Vector3d.XAxis, Vector3d.ZAxis);
                     Point3d prev = new Point3d(radius, 0, 0);
                     for (int i = 1; i <= n; i++)
                     {
@@ -372,6 +376,8 @@ namespace SteelStructureSuite.Services.Modeling
                     double dir = p.HelixCounterClockwise ? 1.0 : -1.0;
                     int n = Math.Max(24, (int)Math.Ceiling(turns * 16.0));
                     if (n > 180) n = 180;
+                    // 起点真实截面轮廓
+                    AddProfileLoopWireframe(addSeg, colSec, new Point3d(radius, 0, 0), Vector3d.XAxis, Vector3d.ZAxis);
                     Point3d prev = new Point3d(radius, 0, 0);
                     for (int i = 1; i <= n; i++)
                     {
@@ -386,15 +392,52 @@ namespace SteelStructureSuite.Services.Modeling
                 }
                 case ParametricStructureType.LinearSteelMember:
                 {
-                    Point3d p0 = Point3d.Origin;
-                    Point3d p1 = new Point3d(span, 0, p.EndPointOffsetZ);
+                    Point3d p0 = new Point3d(0, 0, GetSectionAlignOffset(p, colSec));
+                    Point3d p1 = new Point3d(span, 0, p.EndPointOffsetZ + p0.Z);
+                    // 一根中心轴线
                     addSeg(p0, p1);
-                    double halfH = colSec.H * 0.5;
-                    double halfB = colSec.B * 0.5;
-                    addSeg(p0 + new Vector3d(0, -halfB, -halfH), p1 + new Vector3d(0, -halfB, -halfH));
-                    addSeg(p0 + new Vector3d(0, halfB, -halfH), p1 + new Vector3d(0, halfB, -halfH));
-                    addSeg(p0 + new Vector3d(0, -halfB, halfH), p1 + new Vector3d(0, -halfB, halfH));
-                    addSeg(p0 + new Vector3d(0, halfB, halfH), p1 + new Vector3d(0, halfB, halfH));
+                    // 起点真实截面轮廓（垂直于杆件轴线，截面高度方向尽量朝 +Z，宽度沿 +Y）
+                    Vector3d axisDir = (p1 - p0);
+                    axisDir = axisDir.Length > 1e-6 ? axisDir.GetNormal() : Vector3d.XAxis;
+                    Vector3d secY = Vector3d.YAxis;
+                    Vector3d secX = axisDir.CrossProduct(secY);
+                    if (secX.Length < 1e-6)
+                    {
+                        secX = Vector3d.XAxis;
+                        secY = Vector3d.YAxis;
+                    }
+                    else
+                    {
+                        secX = secX.GetNormal();
+                        if (secX.Z < 0) secX = -secX;
+                    }
+                    AddProfileLoopWireframe(addSeg, colSec, p0, secX, secY);
+                    // 终点小十字标记，便于三维视口定位终点
+                    double mk = Math.Max(25.0, Math.Min(colSec.H, colSec.B) * 0.2);
+                    addSeg(p1 - secX * mk, p1 + secX * mk);
+                    addSeg(p1 - secY * mk, p1 + secY * mk);
+
+                    if (p.BaseType != ColumnBaseType.None)
+                    {
+                        AddColumnBaseWireframe(addSeg, Point3d.Origin, colSec, p);
+                    }
+                    break;
+                }
+                case ParametricStructureType.SteelColumn:
+                {
+                    double th = p.BaseType == ColumnBaseType.None ? 0.0 : ColumnBaseBuilder.GetEffectivePlateThickness(p);
+                    double top = Math.Max(h, th + 100.0);
+                    // 底部真实截面轮廓 + 一根竖直轴线（+ 柱顶小十字端标）
+                    AddProfileLoopWireframe(addSeg, colSec, new Point3d(0, 0, th), Vector3d.XAxis, Vector3d.YAxis);
+                    addSeg(new Point3d(0, 0, 0), new Point3d(0, 0, top));
+                    double mk = Math.Max(30.0, Math.Min(colSec.H, colSec.B) * 0.22);
+                    addSeg(new Point3d(-mk, 0, top), new Point3d(mk, 0, top));
+                    addSeg(new Point3d(0, -mk, top), new Point3d(0, mk, top));
+
+                    if (p.BaseType != ColumnBaseType.None)
+                    {
+                        AddColumnBaseWireframe(addSeg, Point3d.Origin, colSec, p);
+                    }
                     break;
                 }
                 case ParametricStructureType.VesselSupport:
@@ -753,6 +796,150 @@ namespace SteelStructureSuite.Services.Modeling
         }
 
         /// <summary>
+        /// 将真实截面 2D 轮廓环映射到局部三维平面 (origin, axisX, axisY) 并写入预览线段集合。
+        /// </summary>
+        private static void AddProfileLoopWireframe(
+            Action<Point3d, Point3d> addSeg,
+            SectionProfile sec,
+            Point3d origin,
+            Vector3d axisX,
+            Vector3d axisY)
+        {
+            if (addSeg == null || sec == null) return;
+            var loops = SectionSolidBuilder.GetProfilePreviewLoops(sec);
+            foreach (var loop in loops)
+            {
+                if (loop == null || loop.Count < 3) continue;
+                for (int i = 0; i < loop.Count; i++)
+                {
+                    Point2d a = loop[i];
+                    Point2d b = loop[(i + 1) % loop.Count];
+                    Point3d pa = origin + axisX * a.X + axisY * a.Y;
+                    Point3d pb = origin + axisX * b.X + axisY * b.Y;
+                    addSeg(pa, pb);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 绘制按柱脚类型差异化的三维线框预览（底板 / 地脚螺栓 / 四面加劲肋 / 靴座 / 混凝土基础墩）。
+        /// </summary>
+        private static void AddColumnBaseWireframe(
+            Action<Point3d, Point3d> addSeg,
+            Point3d basePt,
+            SectionProfile colSec,
+            SteelStructureParams p)
+        {
+            if (addSeg == null || colSec == null || p == null || p.BaseType == ColumnBaseType.None) return;
+
+            double th = ColumnBaseBuilder.GetEffectivePlateThickness(p);
+            double margin = ColumnBaseBuilder.GetEffectiveMargin(p);
+            double sizeX = Math.Max(colSec.H + margin * 2.0, 200.0);
+            double sizeY = Math.Max(colSec.B + margin * 2.0, 200.0);
+            double mx = sizeX * 0.5;
+            double my = sizeY * 0.5;
+
+            void addBoxWire(Point3d c, double hx, double hy, double z0, double z1)
+            {
+                addSeg(c + new Vector3d(-hx, -hy, z0), c + new Vector3d(hx, -hy, z0));
+                addSeg(c + new Vector3d(hx, -hy, z0), c + new Vector3d(hx, hy, z0));
+                addSeg(c + new Vector3d(hx, hy, z0), c + new Vector3d(-hx, hy, z0));
+                addSeg(c + new Vector3d(-hx, hy, z0), c + new Vector3d(-hx, -hy, z0));
+
+                addSeg(c + new Vector3d(-hx, -hy, z1), c + new Vector3d(hx, -hy, z1));
+                addSeg(c + new Vector3d(hx, -hy, z1), c + new Vector3d(hx, hy, z1));
+                addSeg(c + new Vector3d(hx, hy, z1), c + new Vector3d(-hx, hy, z1));
+                addSeg(c + new Vector3d(-hx, hy, z1), c + new Vector3d(-hx, -hy, z1));
+
+                addSeg(c + new Vector3d(-hx, -hy, z0), c + new Vector3d(-hx, -hy, z1));
+                addSeg(c + new Vector3d(hx, -hy, z0), c + new Vector3d(hx, -hy, z1));
+                addSeg(c + new Vector3d(hx, hy, z0), c + new Vector3d(hx, hy, z1));
+                addSeg(c + new Vector3d(-hx, hy, z0), c + new Vector3d(-hx, hy, z1));
+            }
+
+            // 1. 钢底板立体框
+            addBoxWire(basePt, mx, my, 0.0, th);
+
+            // 2. 混凝土基础墩
+            if (p.BaseType == ColumnBaseType.ConcretePedestalBase)
+            {
+                double pw = Math.Max(p.PedestalLength, sizeX) * 0.5;
+                double pd = Math.Max(p.PedestalWidth, sizeY) * 0.5;
+                double dz = Math.Max(p.PedestalDepth, 100.0);
+                addBoxWire(basePt, pw, pd, -dz, 0.0);
+            }
+
+            // 3. 四面梯形加劲肋
+            if (p.BaseType == ColumnBaseType.RigidStiffenedBase ||
+                p.BaseType == ColumnBaseType.ConcretePedestalBase)
+            {
+                double ribH = Math.Min(Math.Max(p.BaseStiffenerHeight, 100.0), Math.Max(140.0, colSec.H * 1.1));
+                double reachX = Math.Max(50.0, Math.Min(margin * 0.85, 220.0));
+                double reachY = Math.Min(reachX, Math.Max(50.0, (sizeY - colSec.B) * 0.4));
+                double topWx = Math.Max(20.0, reachX * 0.30);
+                double topWy = Math.Max(20.0, reachY * 0.30);
+
+                foreach (double s in new[] { -1.0, 1.0 })
+                {
+                    double x0 = s * colSec.H * 0.5;
+                    Point3d a = basePt + new Vector3d(x0, 0, th);
+                    Point3d b = basePt + new Vector3d(x0 + s * reachX, 0, th);
+                    Point3d c = basePt + new Vector3d(x0 + s * topWx, 0, th + ribH);
+                    Point3d d = basePt + new Vector3d(x0, 0, th + ribH);
+                    addSeg(a, b); addSeg(b, c); addSeg(c, d); addSeg(d, a);
+
+                    double y0 = s * colSec.B * 0.5;
+                    Point3d ay = basePt + new Vector3d(0, y0, th);
+                    Point3d by = basePt + new Vector3d(0, y0 + s * reachY, th);
+                    Point3d cy = basePt + new Vector3d(0, y0 + s * topWy, th + ribH);
+                    Point3d dy = basePt + new Vector3d(0, y0, th + ribH);
+                    addSeg(ay, by); addSeg(by, cy); addSeg(cy, dy); addSeg(dy, ay);
+                }
+            }
+
+            // 4. 靴座侧板 + 顶压板
+            if (p.BaseType == ColumnBaseType.ShoeBoxBase)
+            {
+                double shoeH = Math.Max(p.BaseStiffenerHeight, 180.0);
+                double halfX = Math.Max(120.0, sizeX * 0.5 - 30.0);
+                double shoeHalfY = Math.Max(sizeY * 0.45, 120.0);
+                foreach (double s in new[] { -1.0, 1.0 })
+                {
+                    double x = s * halfX;
+                    addSeg(basePt + new Vector3d(x, -shoeHalfY, th), basePt + new Vector3d(x, shoeHalfY, th));
+                    addSeg(basePt + new Vector3d(x, shoeHalfY, th), basePt + new Vector3d(x, shoeHalfY, th + shoeH));
+                    addSeg(basePt + new Vector3d(x, shoeHalfY, th + shoeH), basePt + new Vector3d(x, -shoeHalfY, th + shoeH));
+                    addSeg(basePt + new Vector3d(x, -shoeHalfY, th + shoeH), basePt + new Vector3d(x, -shoeHalfY, th));
+                }
+                addBoxWire(basePt, mx, my, th + shoeH, th + shoeH + 14.0);
+            }
+
+            // 5. 地脚螺栓
+            if (p.BaseType != ColumnBaseType.SimplePadPlate)
+            {
+                int count = Math.Max(4, Math.Min(12, p.AnchorBoltCount));
+                double ix = Math.Max(45.0, sizeX * 0.5 - Math.Min(70.0, sizeX * 0.15));
+                double iy = Math.Max(45.0, sizeY * 0.5 - Math.Min(70.0, sizeY * 0.15));
+                double nutR = Math.Max(12.0, p.AnchorBoltDia * 0.75);
+                var pts = new List<Point2d>
+                {
+                    new Point2d(-ix, -iy), new Point2d(ix, -iy),
+                    new Point2d(ix, iy), new Point2d(-ix, iy)
+                };
+                if (count >= 6) { pts.Add(new Point2d(0, -iy)); pts.Add(new Point2d(0, iy)); }
+                if (count >= 8) { pts.Add(new Point2d(-ix, 0)); pts.Add(new Point2d(ix, 0)); }
+                int take = Math.Min(count, pts.Count);
+                for (int i = 0; i < take; i++)
+                {
+                    double bx = pts[i].X, by = pts[i].Y;
+                    addSeg(basePt + new Vector3d(bx, by, -140.0), basePt + new Vector3d(bx, by, th + 75.0));
+                    addSeg(basePt + new Vector3d(bx - nutR, by, th + 25.0), basePt + new Vector3d(bx + nutR, by, th + 25.0));
+                    addSeg(basePt + new Vector3d(bx, by - nutR, th + 25.0), basePt + new Vector3d(bx, by + nutR, th + 25.0));
+                }
+            }
+        }
+
+        /// <summary>
         /// 构建用于 HLR 详图投影的未旋转局部零件实体列表（局部原点为 (0,0,0)）
         /// </summary>
         public static List<SolidMemberPart> BuildDetailedParts(SteelStructureParams p)
@@ -812,7 +999,10 @@ namespace SteelStructureSuite.Services.Modeling
                     BuildHandrailGuardrailParts(parts, colProf, beamProf, braceProf, span, h, subH);
                     break;
                 case ParametricStructureType.LinearSteelMember:
-                    BuildLinearSteelMemberParts(parts, colProf, span, p.EndPointOffsetZ);
+                    BuildLinearSteelMemberParts(parts, colProf, span, p.EndPointOffsetZ, p);
+                    break;
+                case ParametricStructureType.SteelColumn:
+                    BuildSteelColumnParts(parts, colProf, h, p);
                     break;
                 case ParametricStructureType.ArcSteelMember:
                     BuildArcSteelMemberParts(parts, colProf, Math.Max(p.Span, 20.0), p.SubHeight, p.EndPointOffsetZ);
@@ -1697,11 +1887,49 @@ namespace SteelStructureSuite.Services.Modeling
             List<SolidMemberPart> parts,
             SectionProfile mainProf,
             double horizontalProjLen,
-            double deltaZ)
+            double deltaZ,
+            SteelStructureParams p)
         {
-            Point3d pStart = Point3d.Origin;
-            Point3d pEnd = new Point3d(Math.Max(horizontalProjLen, 50.0), 0, deltaZ);
+            double alignZ = GetSectionAlignOffset(p, mainProf);
+            Point3d pStart = new Point3d(0, 0, alignZ);
+            Point3d pEnd = new Point3d(Math.Max(horizontalProjLen, 50.0), 0, deltaZ + alignZ);
             AddMember(parts, "主型钢杆件", mainProf, pStart, pEnd);
+
+            if (p.BaseType != ColumnBaseType.None)
+            {
+                ColumnBaseBuilder.AddColumnBase(parts, Point3d.Origin, mainProf, p);
+            }
+        }
+
+        // ==================== 15.1 型钢立柱（单点放置，沿 +Z 拉伸） ====================
+        private static void BuildSteelColumnParts(
+            List<SolidMemberPart> parts,
+            SectionProfile mainProf,
+            double height,
+            SteelStructureParams p)
+        {
+            double plateT = p.BaseType == ColumnBaseType.None ? 0.0 : ColumnBaseBuilder.GetEffectivePlateThickness(p);
+            double top = Math.Max(height, plateT + 100.0);
+            AddMember(parts, "型钢立柱", mainProf,
+                new Point3d(0, 0, plateT), new Point3d(0, 0, top));
+
+            if (p.BaseType != ColumnBaseType.None)
+            {
+                ColumnBaseBuilder.AddColumnBase(parts, Point3d.Origin, mainProf, p);
+            }
+        }
+
+        /// <summary>截面基准对齐：Top 时构件整体下移半高，使顶面贴合目标标高；Bottom 反之。</summary>
+        public static double GetSectionAlignOffset(SteelStructureParams p, SectionProfile prof)
+        {
+            if (p == null || prof == null) return 0.0;
+            if (p.StructureType != ParametricStructureType.LinearSteelMember) return 0.0;
+            switch (p.SectionAlign)
+            {
+                case SectionAlignment.Top: return -prof.H * 0.5;
+                case SectionAlignment.Bottom: return prof.H * 0.5;
+                default: return 0.0;
+            }
         }
 
         // ==================== 16. 容器鞍式钢支座 (NB/T 47042) ====================
@@ -2747,6 +2975,9 @@ namespace SteelStructureSuite.Services.Modeling
                     addRow("主型钢杆件", col, 1, l3d);
                     break;
                 }
+                case ParametricStructureType.SteelColumn:
+                    addRow("型钢立柱", col, 1, h);
+                    break;
                 case ParametricStructureType.ArcSteelMember:
                 {
                     double sweep = Math.Min(360.0, Math.Max(1.0, p.SubHeight)) * Math.PI / 180.0;
@@ -3107,7 +3338,90 @@ namespace SteelStructureSuite.Services.Modeling
                 }
             }
 
+            if (p.BaseType != ColumnBaseType.None &&
+                (p.StructureType == ParametricStructureType.SteelColumn ||
+                 p.StructureType == ParametricStructureType.LinearSteelMember))
+            {
+                AddColumnBaseBillItems(list, p, col, addPlate, ref seq);
+            }
+
             return list;
+        }
+
+        private static void AddColumnBaseBillItems(
+            List<MemberPartBillItem> list,
+            SteelStructureParams p,
+            SectionProfile col,
+            Action<string, double, double, double, int> addPlate,
+            ref int seq)
+        {
+            double th = ColumnBaseBuilder.GetEffectivePlateThickness(p);
+            double margin = ColumnBaseBuilder.GetEffectiveMargin(p);
+            double plateX = Math.Max(col.H + margin * 2.0, 200.0);
+            double plateY = Math.Max(col.B + margin * 2.0, 200.0);
+
+            addPlate("柱脚底板", th, plateX, plateY, 1);
+
+            if (p.BaseType == ColumnBaseType.RigidStiffenedBase ||
+                p.BaseType == ColumnBaseType.ConcretePedestalBase)
+            {
+                double ribH = Math.Min(Math.Max(p.BaseStiffenerHeight, 100.0), Math.Max(140.0, col.H * 1.1));
+                double reach = Math.Max(50.0, Math.Min(margin * 0.85, 220.0));
+                addPlate("柱脚加劲肋", 12.0, reach, ribH, 4);
+            }
+
+            if (p.BaseType == ColumnBaseType.ShoeBoxBase)
+            {
+                double shoeH = Math.Max(p.BaseStiffenerHeight, 180.0);
+                addPlate("靴座侧板", 14.0, Math.Max(plateY * 0.9, 240.0), shoeH, 2);
+                addPlate("靴座顶压板", 14.0, plateX, plateY, 1);
+            }
+
+            int boltCount = p.BaseType == ColumnBaseType.SimplePadPlate
+                ? 0
+                : Math.Max(4, Math.Min(12, p.AnchorBoltCount));
+            if (boltCount > 0)
+            {
+                double dia = Math.Max(12.0, p.AnchorBoltDia);
+                double boltLen = Math.Max(260.0, th + 220.0);
+                double kgPerM = dia * dia / 162.0;
+                list.Add(new MemberPartBillItem
+                {
+                    ParentTag = p.Tag,
+                    PartNo = seq++,
+                    PartRole = "地脚螺栓",
+                    SectionName = $"M{dia:0}x{boltLen:0}",
+                    ShapeTypeName = "地脚螺栓",
+                    Material = "Q235B",
+                    Count = boltCount,
+                    SingleLengthMm = Math.Round(boltLen, 0),
+                    UnitWeightKgPerM = Math.Round(kgPerM, 3),
+                    TotalWeightKg = Math.Round(boltCount * boltLen * 0.001 * kgPerM, 2),
+                    TotalSurfaceAreaM2 = 0.0
+                });
+            }
+
+            if (p.BaseType == ColumnBaseType.ConcretePedestalBase)
+            {
+                double w = Math.Max(p.PedestalLength, plateX);
+                double d = Math.Max(p.PedestalWidth, plateY);
+                double depth = Math.Max(100.0, p.PedestalDepth);
+                list.Add(new MemberPartBillItem
+                {
+                    ParentTag = p.Tag,
+                    PartNo = seq++,
+                    PartRole = "混凝土基础墩",
+                    SectionName = $"C30 {w:0}x{d:0}x{depth:0}",
+                    ShapeTypeName = "混凝土",
+                    Material = "C30",
+                    Count = 1,
+                    SingleLengthMm = Math.Round(depth, 0),
+                    UnitWeightKgPerM = 0.0,
+                    TotalWeightKg = 0.0,
+                    TotalSurfaceAreaM2 = 0.0,
+                    TotalVolumeM3 = Math.Round(w * d * depth / 1e9, 3)
+                });
+            }
         }
 
         private static int stepCountToPosts(int steps) => Math.Max(3, steps / 3 + 2);

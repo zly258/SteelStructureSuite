@@ -10,13 +10,13 @@
   <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2026%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2026 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
-**SteelStructureSuite（参数化钢结构套件）** 基于 Autodesk ApplicationPlugins Bundle 规范集成至 AutoCAD (x64)，随 AutoCAD 启动自动加载并在顶部生成专属「参数化钢结构」功能区。套件覆盖 34 类参数化钢结构构件（含 8 类区域组合布置），适用于厂房刚架、平台梯道、空间管廊、轻钢厂房、连廊通廊、设备框架、钢雨棚以及化工、电力与冶金行业的标准支承结构。
+ **SteelStructureSuite（参数化钢结构套件）** 基于 Autodesk ApplicationPlugins Bundle 规范集成至 AutoCAD (x64)，随 AutoCAD 启动自动加载并在顶部生成专属「参数化钢结构」功能区。套件覆盖 35 类参数化钢结构构件（含 8 类区域组合布置），适用于厂房刚架、平台梯道、空间管廊、轻钢厂房、连廊通廊、设备框架、钢雨棚以及化工、电力与冶金行业的标准支承结构。
 
 ## 核心亮点
 
 | 亮点能力 | 工程价值 |
 |---|---|
-| 34 类行业参数化构件 | 涵盖单根型钢、门式刚架、平台梯道、化工/电力/冶金标准组件，以及钢平台成套、厂房柱列、管廊成套、楼梯成套、轻钢厂房成套、连廊通廊成套、设备框架成套、钢雨棚成套等 8 类区域组合构件（全支持单线动态预览与完整算量）。 |
+| 35 类行业参数化构件 | 涵盖单根型钢、型钢立柱与柱脚基础、门式刚架、平台梯道、化工/电力/冶金标准组件，以及钢平台成套、厂房柱列、管廊成套、楼梯成套、轻钢厂房成套、连廊通廊成套、设备框架成套、钢雨棚成套等 8 类区域组合构件（全支持单线动态预览与完整算量）。 |
 | 极简/详细双功能区与统一配色 | 默认极简菜单（6 大面板、按面板类型统一图标配色），一键切换详细菜单（`SS_RIBBONMODE`），兼顾小屏整洁与高效点选。 |
 | 左轴测图右参数两列可调编辑 | 建模窗口左侧实时渲染单幅三维轴测示意图，右侧采用分组 `PropertyGrid`（含可检索截面树形下拉），中间支持 `GridSplitter` 拖拽调宽并记忆比例。 |
 | 5 大类 24 种型钢截面库 | 内置 `DefaultSectionCatalog.csv` 共 176 条预置规格，成对保存「类型 + 截面」并校验全局名称唯一，支持 2D 实时轮廓预览、手册单重修正及 CSV/Excel 导入导出。 |
@@ -190,11 +190,13 @@ SS_DRAWING    # 生成国标 A1-A4 消隐施工详图
 | `SS_OVERRULE_OFF` | 关闭参数夹点复写，回退为原生夹点 |
 | `SS_RESETSETTINGS` | 清除本地界面记忆，恢复默认预设值 |
 
-### 34 种参数化构件清单
+### 35 种参数化构件清单
 
 | 行业大类 | 构件名称 | 命令 | 参照标准 / 图集 | 绘制模式 |
 |---|---|---|---|---|
 | 单根型钢构件 | 单根直线型钢 | `SS_MEMBER` | GB/T 11263 | 三维两点拾取 |
+| | 型钢立柱（可带柱脚基础） | `SS_COLUMN` | GB 50017 | 单点放置 + 标高/柱高/旋转关键字 |
+| | 添加/修改柱脚基础 | `SS_ADDBASE` | GB 50017、GB 51022 | 选择构件后追加 |
 | | 单根弧形型钢 | `SS_ARC` | 沿圆弧/圆/多段线扫掠 | 拾取路径图元 |
 | | 单根螺旋型钢 | `SS_SPIRAL` | 沿 AutoCAD `HELIX` 扫掠 | 拾取螺旋线图元 |
 | 厂房与装置框架 | 单跨门式刚架 | `SS_PORTAL` | GB 51022 | 单点放置 |

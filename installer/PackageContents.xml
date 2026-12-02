@@ -12,8 +12,8 @@
     NameChs="参数化钢结构套件"
     Description="Parametric Steel Structure Modeling and Detailing Suite for AutoCAD"
     DescriptionChs="参数化钢结构套件：门架/平台/梯道/栏杆参数化建模、夹点复写、材料统计与标准图框详图"
-    AppVersion="1.2.0"
-    FriendlyVersion="1.2.0"
+    AppVersion="1.3.0"
+    FriendlyVersion="1.3.0"
     ProductCode="{07A15AD4-44A2-4BF5-8F62-41DDF8E03F13}"
     UpgradeCode="{B7585238-DAB8-4F59-8C22-14F4ED107BE6}"
     Author="zhangly1403"
@@ -27,7 +27,7 @@
     <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R23.0" SeriesMax="R23.1" />
     <ComponentEntry
         AppName="SteelStructureSuite"
-        Version="1.2.0"
+        Version="1.3.0"
         ModuleName="./Contents/2019/SteelStructureSuite.dll"
         AppDescription="参数化钢结构套件 (AutoCAD 2019-2020)"
         LoadOnAutoCADStartup="True"
@@ -59,6 +59,7 @@
         <Command Global="SS_STAIR_STRAIGHT" Local="SS_STAIR_STRAIGHT" />
         <Command Global="SS_LADDER"         Local="SS_LADDER" />
         <Command Global="SS_HANDRAIL"       Local="SS_HANDRAIL" />
+        <Command Global="SS_COLUMN"         Local="SS_COLUMN" />
         <Command Global="SS_MEMBER"         Local="SS_MEMBER" />
         <Command Global="SS_ARC"            Local="SS_ARC" />
         <Command Global="SS_SPIRAL"         Local="SS_SPIRAL" />
@@ -73,6 +74,7 @@
         <Command Global="SS_CRANE_BEAM"     Local="SS_CRANE_BEAM" />
         <Command Global="SS_XBRACE"         Local="SS_XBRACE" />
         <Command Global="SS_EDIT"           Local="SS_EDIT" />
+        <Command Global="SS_ADDBASE"        Local="SS_ADDBASE" />
         <Command Global="SS_ALIGN"          Local="SS_ALIGN" />
         <Command Global="SS_ARRAY"          Local="SS_ARRAY" />
         <Command Global="SS_DROPZ0"         Local="SS_DROPZ0" />
@@ -88,7 +90,7 @@
     <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R24.0" SeriesMax="R24.3" />
     <ComponentEntry
         AppName="SteelStructureSuite"
-        Version="1.2.0"
+        Version="1.3.0"
         ModuleName="./Contents/2021/SteelStructureSuite.dll"
         AppDescription="参数化钢结构套件 (AutoCAD 2021-2024)"
         LoadOnAutoCADStartup="True"
@@ -120,6 +122,7 @@
         <Command Global="SS_STAIR_STRAIGHT" Local="SS_STAIR_STRAIGHT" />
         <Command Global="SS_LADDER"         Local="SS_LADDER" />
         <Command Global="SS_HANDRAIL"       Local="SS_HANDRAIL" />
+        <Command Global="SS_COLUMN"         Local="SS_COLUMN" />
         <Command Global="SS_MEMBER"         Local="SS_MEMBER" />
         <Command Global="SS_ARC"            Local="SS_ARC" />
         <Command Global="SS_SPIRAL"         Local="SS_SPIRAL" />
@@ -134,6 +137,7 @@
         <Command Global="SS_CRANE_BEAM"     Local="SS_CRANE_BEAM" />
         <Command Global="SS_XBRACE"         Local="SS_XBRACE" />
         <Command Global="SS_EDIT"           Local="SS_EDIT" />
+        <Command Global="SS_ADDBASE"        Local="SS_ADDBASE" />
         <Command Global="SS_ALIGN"          Local="SS_ALIGN" />
         <Command Global="SS_ARRAY"          Local="SS_ARRAY" />
         <Command Global="SS_DROPZ0"         Local="SS_DROPZ0" />
@@ -149,7 +153,7 @@
     <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R25.0" />
     <ComponentEntry
         AppName="SteelStructureSuite"
-        Version="1.2.0"
+        Version="1.3.0"
         ModuleName="./Contents/2026/SteelStructureSuite.dll"
         AppDescription="参数化钢结构套件 (AutoCAD 2025-2026)"
         LoadOnAutoCADStartup="True"
@@ -181,6 +185,7 @@
         <Command Global="SS_STAIR_STRAIGHT" Local="SS_STAIR_STRAIGHT" />
         <Command Global="SS_LADDER"         Local="SS_LADDER" />
         <Command Global="SS_HANDRAIL"       Local="SS_HANDRAIL" />
+        <Command Global="SS_COLUMN"         Local="SS_COLUMN" />
         <Command Global="SS_MEMBER"         Local="SS_MEMBER" />
         <Command Global="SS_ARC"            Local="SS_ARC" />
         <Command Global="SS_SPIRAL"         Local="SS_SPIRAL" />
@@ -195,6 +200,7 @@
         <Command Global="SS_CRANE_BEAM"     Local="SS_CRANE_BEAM" />
         <Command Global="SS_XBRACE"         Local="SS_XBRACE" />
         <Command Global="SS_EDIT"           Local="SS_EDIT" />
+        <Command Global="SS_ADDBASE"        Local="SS_ADDBASE" />
         <Command Global="SS_ALIGN"          Local="SS_ALIGN" />
         <Command Global="SS_ARRAY"          Local="SS_ARRAY" />
         <Command Global="SS_DROPZ0"         Local="SS_DROPZ0" />

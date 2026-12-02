@@ -113,6 +113,18 @@ namespace SteelStructureSuite.Services.Templates
             var keepFrameX = target.FrameX;
             var keepFrameZ = target.FrameZ;
 
+            // 若模板本身未配置柱脚而目标柱已有柱脚，则保留目标柱的柱脚配置，避免修改/套模板导致柱脚丢失
+            bool preserveBase = Parameters.BaseType == ColumnBaseType.None && target.BaseType != ColumnBaseType.None;
+            ColumnBaseType keepBaseType = target.BaseType;
+            double keepPlateT = target.BasePlateThickness;
+            double keepPlateM = target.BasePlateMargin;
+            double keepStiffH = target.BaseStiffenerHeight;
+            double keepBoltD = target.AnchorBoltDia;
+            int keepBoltN = target.AnchorBoltCount;
+            double keepPedW = target.PedestalWidth;
+            double keepPedL = target.PedestalLength;
+            double keepPedD = target.PedestalDepth;
+
             target.CopyFrom(Parameters);
 
             target.Tag = keepTag;
@@ -122,6 +134,19 @@ namespace SteelStructureSuite.Services.Templates
             target.UseCurveFrame = keepCurveFrame;
             target.FrameX = keepFrameX;
             target.FrameZ = keepFrameZ;
+
+            if (preserveBase)
+            {
+                target.BaseType = keepBaseType;
+                target.BasePlateThickness = keepPlateT;
+                target.BasePlateMargin = keepPlateM;
+                target.BaseStiffenerHeight = keepStiffH;
+                target.AnchorBoltDia = keepBoltD;
+                target.AnchorBoltCount = keepBoltN;
+                target.PedestalWidth = keepPedW;
+                target.PedestalLength = keepPedL;
+                target.PedestalDepth = keepPedD;
+            }
         }
 
         public override string ToString()

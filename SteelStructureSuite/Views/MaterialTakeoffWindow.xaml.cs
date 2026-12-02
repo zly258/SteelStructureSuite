@@ -69,8 +69,10 @@ namespace SteelStructureSuite.Views
 
             double totalKg = _summaryRows.Sum(r => r.TotalWeightKg);
             double totalM2 = _summaryRows.Sum(r => r.TotalSurfaceAreaM2);
+            double totalM3 = _summaryRows.Sum(r => r.TotalVolumeM3);
             TxtBanner.Text =
-                $"共 {structures.Count} 座构件，{_summaryRows.Count} 种规格  |  总重: {totalKg:0.00} kg ({totalKg / 1000.0:0.000} t)  |  面积: {totalM2:0.00} m²";
+                $"共 {structures.Count} 座构件，{_summaryRows.Count} 种规格  |  总重: {totalKg:0.00} kg ({totalKg / 1000.0:0.000} t)  |  面积: {totalM2:0.00} m²" +
+                (totalM3 > 0.0005 ? $"  |  混凝土: {totalM3:0.000} m³" : string.Empty);
         }
 
         private void OnAllScopeClick(object sender, RoutedEventArgs e)

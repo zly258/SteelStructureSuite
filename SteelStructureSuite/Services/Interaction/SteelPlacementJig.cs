@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
@@ -20,6 +21,7 @@ namespace SteelStructureSuite.Services.Interaction
         private Point3d _currentPt;
 
         public Point3d PickedPoint => _currentPt;
+        public SteelStructureParams UpdatedParams => _params;
 
         public SteelSinglePointPlacementJig(SteelStructureParams p)
         {
@@ -34,14 +36,60 @@ namespace SteelStructureSuite.Services.Interaction
             {
                 UserInputControls = UserInputControls.Accept3dCoordinates
             };
+            opts.Keywords.Add("R", "R", "旋转90°(R)");
+            if (_params.StructureType == ParametricStructureType.SteelColumn)
+            {
+                opts.Keywords.Add("E", "E", "修改标高(E)");
+                opts.Keywords.Add("H", "H", "修改柱高(H)");
+            }
 
             PromptPointResult res = prompts.AcquirePoint(opts);
+            if (res.Status == PromptStatus.Keyword)
+            {
+                switch ((res.StringResult ?? string.Empty).ToUpperInvariant())
+                {
+                    case "R":
+                        _params.RotationRad += Math.PI * 0.5;
+                        return SamplerStatus.OK;
+                    case "E":
+                    {
+                        JigPromptDistanceOptions zOpts = new JigPromptDistanceOptions("\n输入新的初始标高 Z (mm): ")
+                        {
+                            UseBasePoint = false,
+                            DefaultValue = _params.OriginZ
+                        };
+                        PromptDoubleResult zr = prompts.AcquireDistance(zOpts);
+                        if (zr.Status != PromptStatus.OK) return SamplerStatus.NoChange;
+                        _params.OriginZ = zr.Value;
+                        _currentPt = new Point3d(_currentPt.X, _currentPt.Y, _params.OriginZ);
+                        _params.Origin = _currentPt;
+                        return SamplerStatus.OK;
+                    }
+                    case "H":
+                    {
+                        JigPromptDistanceOptions hOpts = new JigPromptDistanceOptions("\n输入新的柱高 H (mm): ")
+                        {
+                            UseBasePoint = false,
+                            DefaultValue = _params.Height
+                        };
+                        PromptDoubleResult hr = prompts.AcquireDistance(hOpts);
+                        if (hr.Status != PromptStatus.OK) return SamplerStatus.NoChange;
+                        _params.Height = Math.Max(200.0, hr.Value);
+                        return SamplerStatus.OK;
+                    }
+                }
+                return SamplerStatus.NoChange;
+            }
             if (res.Status != PromptStatus.OK) return SamplerStatus.Cancel;
 
-            if (res.Value.DistanceTo(_currentPt) < 1e-2)
+            Point3d picked = res.Value;
+            if (_params.LockBaseElevation)
+                picked = new Point3d(picked.X, picked.Y, _params.OriginZ);
+
+            if (picked.DistanceTo(_currentPt) < 1e-2)
                 return SamplerStatus.NoChange;
 
-            _currentPt = res.Value;
+            _currentPt = picked;
             _params.Origin = _currentPt;
             return SamplerStatus.OK;
         }
@@ -50,6 +98,18 @@ namespace SteelStructureSuite.Services.Interaction
         {
             var segs = SteelStructureBuilder.BuildFastPreviewWireframeLines(_params);
             short oldColor = draw.SubEntityTraits.Color;
+
+            // 非零标高时绘制从 Z=0 地面到构件插入点的竖向标高投影参考线
+            if (Math.Abs(_params.Origin.Z) > 1.0)
+            {
+                draw.SubEntityTraits.Color = 2; // 黄色标高投影引导线
+                Point3d groundPt = new Point3d(_params.Origin.X, _params.Origin.Y, 0.0);
+                draw.Geometry.WorldLine(groundPt, _params.Origin);
+                double mk = 80.0;
+                draw.Geometry.WorldLine(groundPt + new Vector3d(-mk, 0, 0), groundPt + new Vector3d(mk, 0, 0));
+                draw.Geometry.WorldLine(groundPt + new Vector3d(0, -mk, 0), groundPt + new Vector3d(0, mk, 0));
+            }
+
             draw.SubEntityTraits.Color = 3; // 亮绿色动态预览线，清晰且 0 卡顿
 
             foreach (var seg in segs)
@@ -68,7 +128,7 @@ namespace SteelStructureSuite.Services.Interaction
     public class SteelTwoPointLinearJig : DrawJig
     {
         private readonly SteelStructureParams _params;
-        private readonly Point3d _startPt;
+        private Point3d _startPt;
         private Point3d _endPt;
 
         public SteelStructureParams UpdatedParams => _params;
@@ -76,8 +136,10 @@ namespace SteelStructureSuite.Services.Interaction
         public SteelTwoPointLinearJig(SteelStructureParams baseParams, Point3d startPt)
         {
             _params = baseParams.Clone();
+            if (baseParams.LockBaseElevation)
+                startPt = new Point3d(startPt.X, startPt.Y, baseParams.OriginZ);
             _startPt = startPt;
-            _endPt = startPt + new Vector3d(baseParams.Span, 0, 0);
+            _endPt = startPt + new Vector3d(baseParams.Span, 0, baseParams.EndPointOffsetZ);
             _params.Origin = startPt;
         }
 
@@ -90,14 +152,53 @@ namespace SteelStructureSuite.Services.Interaction
                 Cursor = CursorType.RubberBand,
                 UserInputControls = UserInputControls.Accept3dCoordinates
             };
+            opts.Keywords.Add("E", "E", "修改标高(E)");
+            opts.Keywords.Add("Z", "Z", "修改高差(Z)");
 
             PromptPointResult res = prompts.AcquirePoint(opts);
+            if (res.Status == PromptStatus.Keyword)
+            {
+                switch ((res.StringResult ?? string.Empty).ToUpperInvariant())
+                {
+                    case "E":
+                    {
+                        JigPromptDistanceOptions zOpts = new JigPromptDistanceOptions("\n输入新的起点标高 Z (mm): ")
+                        {
+                            UseBasePoint = false,
+                            DefaultValue = _params.OriginZ
+                        };
+                        PromptDoubleResult zr = prompts.AcquireDistance(zOpts);
+                        if (zr.Status != PromptStatus.OK) return SamplerStatus.NoChange;
+                        _params.OriginZ = zr.Value;
+                        _startPt = new Point3d(_startPt.X, _startPt.Y, zr.Value);
+                        _params.Origin = _startPt;
+                        return SamplerStatus.OK;
+                    }
+                    case "Z":
+                    {
+                        JigPromptDistanceOptions dOpts = new JigPromptDistanceOptions("\n输入终点相对起点的高差 (mm，可为负): ")
+                        {
+                            UseBasePoint = false,
+                            DefaultValue = _params.EndPointOffsetZ
+                        };
+                        PromptDoubleResult dr = prompts.AcquireDistance(dOpts);
+                        if (dr.Status != PromptStatus.OK) return SamplerStatus.NoChange;
+                        _params.EndPointOffsetZ = dr.Value;
+                        return SamplerStatus.OK;
+                    }
+                }
+                return SamplerStatus.NoChange;
+            }
             if (res.Status != PromptStatus.OK) return SamplerStatus.Cancel;
 
-            if (res.Value.DistanceTo(_endPt) < 1e-2)
+            Point3d picked = res.Value;
+            if (_params.LockBaseElevation)
+                picked = new Point3d(picked.X, picked.Y, _startPt.Z + _params.EndPointOffsetZ);
+
+            if (picked.DistanceTo(_endPt) < 1e-2)
                 return SamplerStatus.NoChange;
 
-            _endPt = res.Value;
+            _endPt = picked;
             double dx = _endPt.X - _startPt.X;
             double dy = _endPt.Y - _startPt.Y;
             double dz = _endPt.Z - _startPt.Z;
@@ -120,11 +221,13 @@ namespace SteelStructureSuite.Services.Interaction
             else if (_params.StructureType == ParametricStructureType.LinearSteelMember ||
                      _params.StructureType == ParametricStructureType.SpiralSteelMember)
             {
-                _params.EndPointOffsetZ = Math.Round(dz, 0);
+                if (!_params.LockBaseElevation)
+                    _params.EndPointOffsetZ = Math.Round(dz, 0);
                 if (horizDist <= 100.0 && Math.Abs(dz) > 100.0)
                 {
                     _params.Span = 50.0;
-                    _params.EndPointOffsetZ = Math.Round(dz, 0);
+                    if (!_params.LockBaseElevation)
+                        _params.EndPointOffsetZ = Math.Round(dz, 0);
                 }
             }
             else if (_params.StructureType == ParametricStructureType.StraightStair && Math.Abs(dz) > 300.0)
@@ -146,6 +249,13 @@ namespace SteelStructureSuite.Services.Interaction
             foreach (var seg in segs)
             {
                 draw.Geometry.WorldLine(seg.Item1, seg.Item2);
+            }
+
+            if (Math.Abs(_params.OriginZ) > 1e-6)
+            {
+                draw.SubEntityTraits.Color = 8;
+                draw.Geometry.WorldLine(_startPt, new Point3d(_startPt.X, _startPt.Y, 0));
+                draw.Geometry.WorldLine(_endPt, new Point3d(_endPt.X, _endPt.Y, 0));
             }
 
             draw.SubEntityTraits.Color = oldColor;

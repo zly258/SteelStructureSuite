@@ -99,6 +99,7 @@ namespace SteelStructureSuite.Ribbon
 
                 // 4. 定位复写
                 case "chain":
+                case "base":
                 case "align":
                 case "array":
                 case "drop":

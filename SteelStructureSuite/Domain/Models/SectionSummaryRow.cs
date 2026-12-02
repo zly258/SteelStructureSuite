@@ -12,5 +12,6 @@
         public double UnitWeightKgPerM { get; set; }
         public double TotalWeightKg { get; set; }
         public double TotalSurfaceAreaM2 { get; set; }
+        public double TotalVolumeM3 { get; set; }
     }
 }

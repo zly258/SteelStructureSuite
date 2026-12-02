@@ -149,7 +149,7 @@ namespace SteelStructureSuite.Services.Takeoff
             sb.Append(@"<col min=""2"" max=""2"" width=""24"" customWidth=""1""/>");
             sb.Append(@"<col min=""3"" max=""4"" width=""14"" customWidth=""1""/>");
             sb.Append(@"<col min=""5"" max=""5"" width=""12"" customWidth=""1""/>");
-            sb.Append(@"<col min=""6"" max=""9"" width=""18"" customWidth=""1""/>");
+            sb.Append(@"<col min=""6"" max=""10"" width=""18"" customWidth=""1""/>");
             sb.Append(@"</cols>");
             sb.Append(@"<sheetData>");
 
@@ -159,7 +159,7 @@ namespace SteelStructureSuite.Services.Takeoff
             sb.Append(@"</row>");
 
             // Row 2: Headers
-            string[] headers = { "序号", "截面规格", "型钢类别", "钢材材质", "总件数", "合计总长 (m)", "理论单重 (kg/m)", "合计总重 (kg)", "防腐面积 (m²)" };
+            string[] headers = { "序号", "截面规格", "型钢类别", "钢材材质", "总件数", "合计总长 (m)", "理论单重 (kg/m)", "合计总重 (kg)", "防腐面积 (m²)", "混凝土体积 (m³)" };
             sb.Append(@"<row r=""2"" ht=""24"" customHeight=""1"">");
             for (int c = 0; c < headers.Length; c++)
             {
@@ -169,6 +169,7 @@ namespace SteelStructureSuite.Services.Takeoff
 
             double grandWeight = 0;
             double grandArea = 0;
+            double grandVolume = 0;
             int rowIdx = 3;
 
             foreach (var r in rows)
@@ -183,10 +184,12 @@ namespace SteelStructureSuite.Services.Takeoff
                 sb.Append(MakeNumberCell("G" + rowIdx, r.UnitWeightKgPerM, 4));
                 sb.Append(MakeNumberCell("H" + rowIdx, r.TotalWeightKg, 4));
                 sb.Append(MakeNumberCell("I" + rowIdx, r.TotalSurfaceAreaM2, 4));
+                sb.Append(MakeNumberCell("J" + rowIdx, r.TotalVolumeM3, 4));
                 sb.Append(@"</row>");
 
                 grandWeight += r.TotalWeightKg;
                 grandArea += r.TotalSurfaceAreaM2;
+                grandVolume += r.TotalVolumeM3;
                 rowIdx++;
             }
 
@@ -201,6 +204,7 @@ namespace SteelStructureSuite.Services.Takeoff
             sb.Append(MakeStringCell("G" + rowIdx, "-", 5));
             sb.Append(MakeNumberCell("H" + rowIdx, grandWeight, 5));
             sb.Append(MakeNumberCell("I" + rowIdx, grandArea, 5));
+            sb.Append(MakeNumberCell("J" + rowIdx, grandVolume, 5));
             sb.Append(@"</row>");
 
             sb.Append(@"</sheetData></worksheet>");
@@ -218,7 +222,7 @@ namespace SteelStructureSuite.Services.Takeoff
             sb.Append(@"<col min=""3"" max=""3"" width=""18"" customWidth=""1""/>");
             sb.Append(@"<col min=""4"" max=""4"" width=""24"" customWidth=""1""/>");
             sb.Append(@"<col min=""5"" max=""6"" width=""14"" customWidth=""1""/>");
-            sb.Append(@"<col min=""7"" max=""11"" width=""16"" customWidth=""1""/>");
+            sb.Append(@"<col min=""7"" max=""12"" width=""16"" customWidth=""1""/>");
             sb.Append(@"</cols>");
             sb.Append(@"<sheetData>");
 
@@ -226,7 +230,7 @@ namespace SteelStructureSuite.Services.Takeoff
             sb.Append(MakeStringCell("A1", "钢结构构件分项下料明细表 (Detailed Part Cutting List)", 1));
             sb.Append(@"</row>");
 
-            string[] headers = { "构件位号", "件号", "零件部位", "截面规格", "型钢类别", "钢材材质", "件数", "单件长 (mm)", "单重 (kg/m)", "小计重 (kg)", "防腐面积 (m²)" };
+            string[] headers = { "构件位号", "件号", "零件部位", "截面规格", "型钢类别", "钢材材质", "件数", "单件长 (mm)", "单重 (kg/m)", "小计重 (kg)", "防腐面积 (m²)", "混凝土体积 (m³)" };
             sb.Append(@"<row r=""2"" ht=""24"" customHeight=""1"">");
             for (int c = 0; c < headers.Length; c++)
             {
@@ -249,6 +253,7 @@ namespace SteelStructureSuite.Services.Takeoff
                 sb.Append(MakeNumberCell("I" + rowIdx, item.UnitWeightKgPerM, 4));
                 sb.Append(MakeNumberCell("J" + rowIdx, item.TotalWeightKg, 4));
                 sb.Append(MakeNumberCell("K" + rowIdx, item.TotalSurfaceAreaM2, 4));
+                sb.Append(MakeNumberCell("L" + rowIdx, item.TotalVolumeM3, 4));
                 sb.Append(@"</row>");
                 rowIdx++;
             }
