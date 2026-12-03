@@ -440,6 +440,17 @@ namespace SteelStructureSuite.Services.Modeling
                     }
                     break;
                 }
+                case ParametricStructureType.PipeCantileverSupport:
+                case ParametricStructureType.PipeTriangularSupport:
+                case ParametricStructureType.PipeLFrameSupport:
+                case ParametricStructureType.PipeTFrameSupport:
+                case ParametricStructureType.PipePortalSupport:
+                case ParametricStructureType.PipeSingleRodHanger:
+                case ParametricStructureType.PipeDoubleRodHanger:
+                case ParametricStructureType.PipeTrunnionSupport:
+                case ParametricStructureType.PipeAdjustableSupport:
+                    PipeSupportBuilder.BuildPreviewWireframe(addSeg, colSec, beamSec, p);
+                    break;
                 case ParametricStructureType.VesselSupport:
                 {
                     double r = Math.Max(span * 0.5, 500.0);
@@ -1003,6 +1014,17 @@ namespace SteelStructureSuite.Services.Modeling
                     break;
                 case ParametricStructureType.SteelColumn:
                     BuildSteelColumnParts(parts, colProf, h, p);
+                    break;
+                case ParametricStructureType.PipeCantileverSupport:
+                case ParametricStructureType.PipeTriangularSupport:
+                case ParametricStructureType.PipeLFrameSupport:
+                case ParametricStructureType.PipeTFrameSupport:
+                case ParametricStructureType.PipePortalSupport:
+                case ParametricStructureType.PipeSingleRodHanger:
+                case ParametricStructureType.PipeDoubleRodHanger:
+                case ParametricStructureType.PipeTrunnionSupport:
+                case ParametricStructureType.PipeAdjustableSupport:
+                    PipeSupportBuilder.BuildParts(parts, colProf, beamProf, braceProf, p);
                     break;
                 case ParametricStructureType.ArcSteelMember:
                     BuildArcSteelMemberParts(parts, colProf, Math.Max(p.Span, 20.0), p.SubHeight, p.EndPointOffsetZ);
@@ -2977,6 +2999,17 @@ namespace SteelStructureSuite.Services.Modeling
                 }
                 case ParametricStructureType.SteelColumn:
                     addRow("型钢立柱", col, 1, h);
+                    break;
+                case ParametricStructureType.PipeCantileverSupport:
+                case ParametricStructureType.PipeTriangularSupport:
+                case ParametricStructureType.PipeLFrameSupport:
+                case ParametricStructureType.PipeTFrameSupport:
+                case ParametricStructureType.PipePortalSupport:
+                case ParametricStructureType.PipeSingleRodHanger:
+                case ParametricStructureType.PipeDoubleRodHanger:
+                case ParametricStructureType.PipeTrunnionSupport:
+                case ParametricStructureType.PipeAdjustableSupport:
+                    PipeSupportBuilder.CalculateBillItems(list, p, col, beam, brace, addRow, addPlate, ref seq);
                     break;
                 case ParametricStructureType.ArcSteelMember:
                 {

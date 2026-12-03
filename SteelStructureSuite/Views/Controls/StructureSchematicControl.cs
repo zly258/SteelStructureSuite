@@ -770,6 +770,21 @@ namespace SteelStructureSuite.Views.Controls
                     break;
                 }
 
+                // ==================== 15.2 管道支吊架（5 大主体 × 生根形式 × 配套管卡） ====================
+                case ParametricStructureType.PipeCantileverSupport:
+                case ParametricStructureType.PipeTriangularSupport:
+                case ParametricStructureType.PipeLFrameSupport:
+                case ParametricStructureType.PipeTFrameSupport:
+                case ParametricStructureType.PipePortalSupport:
+                case ParametricStructureType.PipeSingleRodHanger:
+                case ParametricStructureType.PipeDoubleRodHanger:
+                case ParametricStructureType.PipeTrunnionSupport:
+                case ParametricStructureType.PipeAdjustableSupport:
+                {
+                    DrawPipeSupportIso(s, p);
+                    break;
+                }
+
                 // ==================== 16. 弧形单根型钢（起点真实截面 + 中心弧线） ====================
                 case ParametricStructureType.ArcSteelMember:
                 {
@@ -1680,6 +1695,254 @@ namespace SteelStructureSuite.Views.Controls
             if (detailed)
             {
                 s.Dim(-mx, -my, 0, mx, -my, 0, 0, -0.34, 0, $"底板 {realPx:0}×{realPy:0}×{p.BasePlateThickness:0}");
+            }
+        }
+
+        /// <summary>
+        /// 绘制 5 类管道支吊架专属三维轴测示意图（含生根锚板/螺栓/预埋锚筋、正/倒装、横梁上管道虚线圆与配套管卡）。
+        /// </summary>
+        private static void DrawPipeSupportIso(IsoScene s, SteelStructureParams p)
+        {
+            double span = 2.0;
+            double h = ClampRatio(p.Height, p.Span, 0.55, 1.55) * 1.45;
+            bool inv = p.SupportInverted;
+            bool hasRootPlate = p.SupportRoot != SupportRootType.WeldedToSteel;
+            bool embedded = p.SupportRoot == SupportRootType.EmbeddedPlate;
+
+            // 墙面生根锚板 + 螺栓/锚筋
+            void drawWallRoot(double cz)
+            {
+                // 墙面参考框
+                s.Ref(0, -0.45, cz - 0.35, 0, 0.45, cz - 0.35);
+                s.Ref(0, 0.45, cz - 0.35, 0, 0.45, cz + 0.35);
+                s.Ref(0, 0.45, cz + 0.35, 0, -0.45, cz + 0.35);
+                s.Ref(0, -0.45, cz + 0.35, 0, -0.45, cz - 0.35);
+                if (!hasRootPlate) return;
+
+                double py = 0.28, pz = 0.26, pt = 0.06;
+                s.Box(0, -py, cz - pz, pt, py * 2.0, pz * 2.0, PlateBrush, 2.0, false, 2);
+                double boltLen = embedded ? 0.32 : 0.22;
+                double protrude = embedded ? 0.0 : 0.06;
+                foreach (double sy in new[] { -1.0, 1.0 })
+                {
+                    foreach (double sz in new[] { -1.0, 1.0 })
+                    {
+                        double y = sy * (py * 0.68), z = cz + sz * (pz * 0.68);
+                        s.Line(-boltLen, y, z, 0, y, z, BoltBrush, 1.4, true, 1);
+                        if (protrude > 0)
+                            s.Line(0, y, z, pt + protrude, y, z, BoltBrush, 2.2, false, 3);
+                        else
+                            s.Line(-boltLen, y, z, -boltLen, y, z - 0.07, BoltBrush, 1.4, true, 1);
+                    }
+                }
+            }
+
+            // 水平生根底板/顶板 + 螺栓/锚筋
+            void drawHorizRoot(double cx, double cz, bool topMounted)
+            {
+                if (!hasRootPlate)
+                {
+                    s.Ref(cx - 0.28, 0, cz, cx + 0.28, 0, cz);
+                    s.Ref(cx, -0.28, cz, cx, 0.28, cz);
+                    return;
+                }
+                double px = 0.28, py = 0.28, pt = 0.06;
+                double z0 = topMounted ? cz - pt : cz;
+                s.Box(cx - px, -py, z0, px * 2.0, py * 2.0, pt, PlateBrush, 2.0, false, 2);
+                double boltLen = embedded ? 0.30 : 0.22;
+                double protrude = embedded ? 0.0 : 0.07;
+                foreach (double sx in new[] { -1.0, 1.0 })
+                {
+                    foreach (double sy in new[] { -1.0, 1.0 })
+                    {
+                        double x = cx + sx * (px * 0.68), y = sy * (py * 0.68);
+                        if (topMounted)
+                        {
+                            s.Line(x, y, cz, x, y, cz + boltLen, BoltBrush, 1.4, true, 1);
+                            if (protrude > 0) s.Line(x, y, cz - pt - protrude, x, y, cz, BoltBrush, 2.2, false, 3);
+                        }
+                        else
+                        {
+                            s.Line(x, y, cz - boltLen, x, y, cz, BoltBrush, 1.4, true, 1);
+                            if (protrude > 0) s.Line(x, y, cz, x, y, cz + pt + protrude, BoltBrush, 2.2, false, 3);
+                        }
+                    }
+                }
+            }
+
+            // 在横梁上方绘制管道虚线圆 + 配套管卡（U型管卡 / 双螺栓管夹 / 导向限位块）
+            void drawClamps(double xMin, double xMax, double topZ)
+            {
+                if (p.PipeClamp == PipeClampType.None) return;
+                int n = Math.Max(1, Math.Min(6, p.PipeCount));
+                double avail = Math.Max(0.4, xMax - xMin);
+                double rPipe = Math.Min(0.24, Math.Max(0.11, avail / (n * 3.4)));
+
+                for (int i = 0; i < n; i++)
+                {
+                    double cx = n == 1
+                        ? (xMin + xMax) * 0.5
+                        : xMin + avail * (0.16 + 0.68 * i / (n - 1));
+                    double cz = topZ + rPipe;
+
+                    // 管道外径虚线圆及沿 Y 向短段示意
+                    s.ArcXZ(cx, 0, cz, rPipe, 0, 360, RefLineBrush, 1.1, true, 0);
+                    s.Ref(cx, -0.32, cz + rPipe, cx, 0.32, cz + rPipe);
+                    s.Ref(cx, -0.32, cz - rPipe, cx, 0.32, cz - rPipe);
+
+                    if (p.PipeClamp == PipeClampType.UBolt)
+                    {
+                        double rc = rPipe + 0.03;
+                        s.ArcXZ(cx, 0, cz, rc, 0, 180, RibBrush, 2.3, false, 3);
+                        s.Line(cx - rc, 0, topZ - 0.14, cx - rc, 0, cz, RibBrush, 2.3, false, 3);
+                        s.Line(cx + rc, 0, topZ - 0.14, cx + rc, 0, cz, RibBrush, 2.3, false, 3);
+                    }
+                    else if (p.PipeClamp == PipeClampType.DoubleBoltClamp)
+                    {
+                        double rc = rPipe + 0.035;
+                        s.ArcXZ(cx, 0, cz, rc, 0, 360, RibBrush, 2.3, false, 3);
+                        s.Line(cx - rc - 0.08, 0, topZ + 0.02, cx + rc + 0.08, 0, topZ + 0.02, BoltBrush, 2.4, false, 3);
+                    }
+                    else if (p.PipeClamp == PipeClampType.GuideStop)
+                    {
+                        double sx = rPipe + 0.04;
+                        s.Box(cx - sx - 0.04, -0.07, topZ, 0.04, 0.14, rPipe * 0.9, RibBrush, 2.0, false, 3);
+                        s.Box(cx + sx, -0.07, topZ, 0.04, 0.14, rPipe * 0.9, RibBrush, 2.0, false, 3);
+                    }
+                }
+            }
+
+            string clampTag = p.PipeClamp == PipeClampType.None
+                ? string.Empty
+                : $" · DN{p.PipeNominalDia:0}×{Math.Max(1, p.PipeCount)}";
+
+            switch (p.StructureType)
+            {
+                case ParametricStructureType.PipeCantileverSupport:
+                    s.Primary(0.06, 0, 0, span, 0, 0, 3.0);
+                    s.Sub(0.06, 0, 0.10, span, 0, 0.10, 1.5);
+                    drawWallRoot(0.0);
+                    drawClamps(0.25, span - 0.15, 0.10);
+                    s.Dim(0, 0, 0, span, 0, 0, 0, -0.45, 0, $"L={p.Span:0}{clampTag}");
+                    break;
+
+                case ParametricStructureType.PipeTriangularSupport:
+                {
+                    double bz = inv ? 0.0 : h;
+                    double rz = inv ? h : 0.0;
+                    s.Primary(0.06, 0, bz, span, 0, bz, 3.0);
+                    s.Sub(0.06, 0, rz, span * 0.86, 0, bz, 2.3);
+                    drawWallRoot(bz);
+                    drawWallRoot(rz);
+                    drawClamps(0.25, span - 0.15, bz + 0.06);
+                    s.Dim(0, 0, bz, span, 0, bz, 0, -0.45, 0, $"L={p.Span:0}{clampTag}");
+                    s.Dim(0, 0, 0, 0, 0, h, -0.48, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                case ParametricStructureType.PipeLFrameSupport:
+                {
+                    double bz = inv ? 0.0 : h;
+                    double rz = inv ? h : 0.0;
+                    s.Primary(0, 0, 0, 0, 0, h, 3.0);
+                    s.Primary(0, 0, bz, span, 0, bz, 3.0);
+                    drawHorizRoot(0, rz, inv);
+                    drawClamps(0.22, span - 0.12, bz + 0.06);
+                    s.Dim(0, 0, bz, span, 0, bz, 0, -0.42, 0, $"L={p.Span:0}{clampTag}");
+                    s.Dim(0, 0, 0, 0, 0, h, -0.48, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                case ParametricStructureType.PipeTFrameSupport:
+                {
+                    double bz = inv ? 0.0 : h;
+                    double rz = inv ? h : 0.0;
+                    double half = span * 0.5;
+                    s.Primary(0, 0, 0, 0, 0, h, 3.0);
+                    s.Primary(-half, 0, bz, half, 0, bz, 3.0);
+                    drawHorizRoot(0, rz, inv);
+                    drawClamps(-half + 0.15, half - 0.15, bz + 0.06);
+                    s.Dim(-half, 0, bz, half, 0, bz, 0, -0.45, 0, $"B={p.Span:0}{clampTag}");
+                    s.Dim(0, 0, 0, 0, 0, h, -half - 0.35, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                case ParametricStructureType.PipePortalSupport:
+                {
+                    double bz = inv ? 0.0 : h;
+                    double rz = inv ? h : 0.0;
+                    s.Primary(0, 0, 0, 0, 0, h, 3.0);
+                    s.Primary(span, 0, 0, span, 0, h, 3.0);
+                    s.Primary(0, 0, bz, span, 0, bz, 3.0);
+                    drawHorizRoot(0, rz, inv);
+                    drawHorizRoot(span, rz, inv);
+                    drawClamps(0.20, span - 0.20, bz + 0.06);
+                    s.Dim(0, 0, bz, span, 0, bz, 0, -0.45, 0, $"B={p.Span:0}{clampTag}");
+                    s.Dim(0, 0, 0, 0, 0, h, -0.48, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                case ParametricStructureType.PipeSingleRodHanger:
+                {
+                    double rPipe = 0.28;
+                    // 顶部生根 + 全螺纹吊杆 + 底部抱箍 + 管道虚线圆
+                    drawHorizRoot(0, h, topMounted: true);
+                    s.Primary(0, 0, rPipe + 0.05, 0, 0, h, 2.4);
+                    s.ArcXZ(0, 0, 0, rPipe, 0, 360, RefLineBrush, 1.2, true, 0);
+                    s.ArcXZ(0, 0, 0, rPipe + 0.04, 0, 360, RibBrush, 2.5, false, 3);
+                    s.Ref(0, -0.42, rPipe, 0, 0.42, rPipe);
+                    s.Ref(0, -0.42, -rPipe, 0, 0.42, -rPipe);
+                    s.Dim(0, 0, 0, 0, 0, h, -0.52, 0, 0, $"H={p.Height:0} · DN{p.PipeNominalDia:0}");
+                    break;
+                }
+
+                case ParametricStructureType.PipeDoubleRodHanger:
+                {
+                    double inset = 0.16;
+                    s.Primary(0, 0, 0, span, 0, 0, 3.0);
+                    s.Sub(inset, 0, 0, inset, 0, h, 2.2);
+                    s.Sub(span - inset, 0, 0, span - inset, 0, h, 2.2);
+                    drawHorizRoot(inset, h, topMounted: true);
+                    drawHorizRoot(span - inset, h, topMounted: true);
+                    drawClamps(inset + 0.12, span - inset - 0.12, 0.06);
+                    s.Dim(0, 0, 0, span, 0, 0, 0, -0.45, 0, $"B={p.Span:0}{clampTag}");
+                    s.Dim(0, 0, 0, 0, 0, h, -0.48, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                case ParametricStructureType.PipeTrunnionSupport:
+                {
+                    double rPipe = 0.34;
+                    double rLeg = 0.14;
+                    drawHorizRoot(0, 0, topMounted: false);
+                    s.Primary(-rLeg, 0, 0.06, -rLeg, 0, h + 0.08, 2.6);
+                    s.Primary(rLeg, 0, 0.06, rLeg, 0, h + 0.08, 2.6);
+                    s.ArcXY(0, 0, 0.06, rLeg, 0, 360, SteelMemberBrush, 2.0, false, 3);
+                    // 顶部主管虚线轮廓与马鞍弧口
+                    s.ArcXZ(0, 0, h + rPipe, rPipe, 0, 360, RefLineBrush, 1.2, true, 0);
+                    s.Ref(0, -0.48, h + rPipe * 2.0, 0, 0.48, h + rPipe * 2.0);
+                    s.Ref(0, -0.48, h, 0, 0.48, h);
+                    s.Dim(0, 0, 0, 0, 0, h, -0.54, 0, 0, $"H={p.Height:0} · DN{p.PipeNominalDia:0}");
+                    break;
+                }
+
+                case ParametricStructureType.PipeAdjustableSupport:
+                {
+                    double rPipe = 0.34;
+                    double sleeveH = h * 0.62;
+                    double rSleeve = 0.14;
+                    drawHorizRoot(0, 0, topMounted: false);
+                    // 外套管 + 调节螺母 + 丝杆 + 顶部 120° 弧形托板
+                    s.Primary(-rSleeve, 0, 0.06, -rSleeve, 0, sleeveH, 2.6);
+                    s.Primary(rSleeve, 0, 0.06, rSleeve, 0, sleeveH, 2.6);
+                    s.ArcXY(0, 0, sleeveH, rSleeve, 0, 360, SteelMemberBrush, 2.0, false, 3);
+                    s.Box(-0.16, -0.16, sleeveH, 0.32, 0.32, 0.09, BoltBrush, 2.0, false, 3);
+                    s.Sub(0, 0, sleeveH + 0.09, 0, 0, h, 2.4);
+                    s.ArcXZ(0, 0, h + rPipe, rPipe, 210, 120, RibBrush, 2.8, false, 3);
+                    s.ArcXZ(0, 0, h + rPipe, rPipe, 0, 360, RefLineBrush, 1.1, true, 0);
+                    s.Dim(0, 0, 0, 0, 0, h, -0.54, 0, 0, $"H={p.Height:0} · DN{p.PipeNominalDia:0}");
+                    break;
+                }
             }
         }
     }

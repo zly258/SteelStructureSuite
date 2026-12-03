@@ -276,7 +276,7 @@ namespace SteelStructureSuite.Views
             SyncControlsFromData();
             _isInitializing = false;
 
-            if (e?.ChangedItem?.Label == "柱脚类型")
+            if (e?.ChangedItem?.Label == "柱脚类型" || e?.ChangedItem?.Label == "配套管卡")
             {
                 RefreshParamGrid();
             }
@@ -485,6 +485,74 @@ namespace SteelStructureSuite.Views
                     Visible = hasPedestal,
                     Get = () => Data.PedestalDepth,
                     Set = v => Data.PedestalDepth = Math.Max(100.0, Math.Min(6000.0, Convert.ToDouble(v)))
+                });
+            }
+
+            // 管道支吊架：生根形式、安装方向与配套管卡参数
+            if (Data.IsPipeSupport)
+            {
+                const string catSupport = "支吊架生根与管卡";
+                bool selfPipeBound = Data.StructureType == ParametricStructureType.PipeSingleRodHanger ||
+                                     Data.StructureType == ParametricStructureType.PipeTrunnionSupport ||
+                                     Data.StructureType == ParametricStructureType.PipeAdjustableSupport;
+                bool hasClamp = !selfPipeBound && Data.PipeClamp != PipeClampType.None;
+                bool supportsInvert = Data.StructureType == ParametricStructureType.PipeTriangularSupport ||
+                                      Data.StructureType == ParametricStructureType.PipeLFrameSupport ||
+                                      Data.StructureType == ParametricStructureType.PipeTFrameSupport ||
+                                      Data.StructureType == ParametricStructureType.PipePortalSupport;
+                string invertLabel = Data.StructureType == ParametricStructureType.PipeTriangularSupport
+                    ? "上斜拉模式(倒三角)"
+                    : "倒装/吊装模式";
+
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "生根形式", Category = catSupport, ValueType = typeof(SupportRootType),
+                    ConverterType = typeof(SupportRootTypeConverter),
+                    Description = "选择焊接生根、混凝土膨胀/化学锚板、地面底板或预埋钢板。",
+                    Visible = true,
+                    Get = () => Data.SupportRoot,
+                    Set = v => Data.SupportRoot = v is SupportRootType rt ? rt : SupportRootType.WallExpansionPlate
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = invertLabel, Category = catSupport, ValueType = typeof(bool),
+                    Description = "切换正装（落地/下撑）与倒装（顶板吊挂/上拉）。",
+                    Visible = supportsInvert,
+                    Get = () => Data.SupportInverted,
+                    Set = v => Data.SupportInverted = Convert.ToBoolean(v)
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "配套管卡", Category = catSupport, ValueType = typeof(PipeClampType),
+                    ConverterType = typeof(PipeClampTypeConverter),
+                    Description = "横梁上附加的标准 U 型管卡、双螺栓管夹或导向限位块。",
+                    Visible = !selfPipeBound,
+                    Get = () => Data.PipeClamp,
+                    Set = v => Data.PipeClamp = v is PipeClampType ct ? ct : PipeClampType.None
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "公称管径 DN (mm)", Category = catSupport, ValueType = typeof(double),
+                    Description = "自动映射国标钢管外径与推荐管卡/抱箍/弧托规格。",
+                    Visible = selfPipeBound || hasClamp,
+                    Get = () => Data.PipeNominalDia,
+                    Set = v => Data.PipeNominalDia = Math.Max(15.0, Math.Min(1200.0, Convert.ToDouble(v)))
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "并排管道数量", Category = catSupport, ValueType = typeof(int),
+                    Description = "横梁上并排布置的管道/管卡数量（1~6）。",
+                    Visible = hasClamp,
+                    Get = () => Data.PipeCount,
+                    Set = v => Data.PipeCount = Math.Max(1, Math.Min(6, Convert.ToInt32(v)))
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "管道中心距 (mm, 0自动)", Category = catSupport, ValueType = typeof(double),
+                    Description = "多管并排时的中心间距；填 0 按横梁净长自动均布。",
+                    Visible = hasClamp,
+                    Get = () => Data.PipeSpacing,
+                    Set = v => Data.PipeSpacing = Math.Max(0.0, Math.Min(5000.0, Convert.ToDouble(v)))
                 });
             }
 
@@ -951,6 +1019,105 @@ namespace SteelStructureSuite.Views
                     SetRowVisible(LblSubHeight, TxtSubHeight, false);
                     SetRowVisible(LblEndDz, TxtEndOffsetZ, false);
                     LblColSec.Text = "型钢截面:";
+                    SetSectionRowVisible(LblBeamSec, BeamTypePicker, BeamSpecPicker, false);
+                    SetSectionRowVisible(LblBraceSec, BraceTypePicker, BraceSpecPicker, false);
+                    break;
+
+                case ParametricStructureType.PipeCantileverSupport:
+                    LblSpan.Text = "悬挑长度 L:";
+                    SetRowVisible(LblLength, TxtLength, false);
+                    SetRowVisible(LblHeight, TxtHeight, false);
+                    SetRowVisible(LblSubHeight, TxtSubHeight, false);
+                    SetRowVisible(LblEndDz, TxtEndOffsetZ, false);
+                    SetSectionRowVisible(LblColSec, ColTypePicker, ColSpecPicker, false);
+                    LblBeamSec.Text = "悬臂横梁:";
+                    SetSectionRowVisible(LblBraceSec, BraceTypePicker, BraceSpecPicker, false);
+                    break;
+
+                case ParametricStructureType.PipeTriangularSupport:
+                    LblSpan.Text = "悬挑长度 L:";
+                    LblHeight.Text = "支撑高度 H:";
+                    SetRowVisible(LblLength, TxtLength, false);
+                    SetRowVisible(LblSubHeight, TxtSubHeight, false);
+                    SetRowVisible(LblEndDz, TxtEndOffsetZ, false);
+                    SetSectionRowVisible(LblColSec, ColTypePicker, ColSpecPicker, false);
+                    LblBeamSec.Text = "水平横梁:";
+                    LblBraceSec.Text = "斜撑/斜拉杆:";
+                    break;
+
+                case ParametricStructureType.PipeLFrameSupport:
+                    LblSpan.Text = "横担长度 L:";
+                    LblHeight.Text = "立杆高度 H:";
+                    SetRowVisible(LblLength, TxtLength, false);
+                    SetRowVisible(LblSubHeight, TxtSubHeight, false);
+                    SetRowVisible(LblEndDz, TxtEndOffsetZ, false);
+                    LblColSec.Text = "立柱/立杆:";
+                    LblBeamSec.Text = "悬挑横担:";
+                    SetSectionRowVisible(LblBraceSec, BraceTypePicker, BraceSpecPicker, false);
+                    break;
+
+                case ParametricStructureType.PipeTFrameSupport:
+                    LblSpan.Text = "横担总宽 B:";
+                    LblHeight.Text = "立柱高度 H:";
+                    SetRowVisible(LblLength, TxtLength, false);
+                    SetRowVisible(LblSubHeight, TxtSubHeight, false);
+                    SetRowVisible(LblEndDz, TxtEndOffsetZ, false);
+                    LblColSec.Text = "中央立柱:";
+                    LblBeamSec.Text = "顶部/底部横担:";
+                    SetSectionRowVisible(LblBraceSec, BraceTypePicker, BraceSpecPicker, false);
+                    break;
+
+                case ParametricStructureType.PipePortalSupport:
+                    LblSpan.Text = "门架跨度 B:";
+                    LblHeight.Text = "门架高度 H:";
+                    SetRowVisible(LblLength, TxtLength, false);
+                    SetRowVisible(LblSubHeight, TxtSubHeight, false);
+                    SetRowVisible(LblEndDz, TxtEndOffsetZ, false);
+                    LblColSec.Text = "门架立柱:";
+                    LblBeamSec.Text = "门架横梁:";
+                    SetSectionRowVisible(LblBraceSec, BraceTypePicker, BraceSpecPicker, false);
+                    break;
+
+                case ParametricStructureType.PipeSingleRodHanger:
+                    LblHeight.Text = "吊杆高度 H:";
+                    SetRowVisible(LblSpan, TxtSpan, false);
+                    SetRowVisible(LblLength, TxtLength, false);
+                    SetRowVisible(LblSubHeight, TxtSubHeight, false);
+                    SetRowVisible(LblEndDz, TxtEndOffsetZ, false);
+                    SetSectionRowVisible(LblColSec, ColTypePicker, ColSpecPicker, false);
+                    SetSectionRowVisible(LblBeamSec, BeamTypePicker, BeamSpecPicker, false);
+                    SetSectionRowVisible(LblBraceSec, BraceTypePicker, BraceSpecPicker, false);
+                    break;
+
+                case ParametricStructureType.PipeDoubleRodHanger:
+                    LblSpan.Text = "横担长度 B:";
+                    LblHeight.Text = "吊杆高度 H:";
+                    SetRowVisible(LblLength, TxtLength, false);
+                    SetRowVisible(LblSubHeight, TxtSubHeight, false);
+                    SetRowVisible(LblEndDz, TxtEndOffsetZ, false);
+                    SetSectionRowVisible(LblColSec, ColTypePicker, ColSpecPicker, false);
+                    LblBeamSec.Text = "吊架横担:";
+                    SetSectionRowVisible(LblBraceSec, BraceTypePicker, BraceSpecPicker, false);
+                    break;
+
+                case ParametricStructureType.PipeTrunnionSupport:
+                    LblHeight.Text = "支腿高度 H:";
+                    SetRowVisible(LblSpan, TxtSpan, false);
+                    SetRowVisible(LblLength, TxtLength, false);
+                    SetRowVisible(LblSubHeight, TxtSubHeight, false);
+                    SetRowVisible(LblEndDz, TxtEndOffsetZ, false);
+                    LblColSec.Text = "支腿圆管:";
+                    SetSectionRowVisible(LblBeamSec, BeamTypePicker, BeamSpecPicker, false);
+                    SetSectionRowVisible(LblBraceSec, BraceTypePicker, BraceSpecPicker, false);
+                    break;
+
+                case ParametricStructureType.PipeAdjustableSupport:
+                    LblHeight.Text = "支架总高 H:";
+                    SetRowVisible(LblSpan, TxtSpan, false);
+                    SetRowVisible(LblLength, TxtLength, false);
+                    SetRowVisible(LblSubHeight, TxtSubHeight, false);
+                    SetRowVisible(LblEndDz, TxtEndOffsetZ, false);
+                    LblColSec.Text = "外套圆管:";
                     SetSectionRowVisible(LblBeamSec, BeamTypePicker, BeamSpecPicker, false);
                     SetSectionRowVisible(LblBraceSec, BraceTypePicker, BraceSpecPicker, false);
                     break;

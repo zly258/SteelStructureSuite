@@ -49,6 +49,17 @@ namespace SteelStructureSuite.Domain.Enums
         CanopyAssembly = 33,        // 34. 钢雨棚成套(多榀立柱+悬挑斜梁+斜撑+纵向檩条)
 
         // 七、独立三维构件
-        SteelColumn = 34            // 35. 型钢立柱(单点放置，沿 +Z 拉伸)
+        SteelColumn = 34,           // 35. 型钢立柱(单点放置，沿 +Z 拉伸)
+
+        // 八、管道支吊架 (Pipe Supports - HG/T 21629, 25S402)
+        PipeCantileverSupport = 35, // 36. 悬臂管架 (D2/D3/G11)
+        PipeTriangularSupport = 36, // 37. 三角管架 (D5/D6/G12)
+        PipeLFrameSupport = 37,     // 38. L形/倒L形管架 (D7/G13)
+        PipeTFrameSupport = 38,     // 39. T形/倒T形管架 (D12/G4)
+        PipePortalSupport = 39,     // 40. 门形/倒门形管架 (D8/D13/D20/G5/G6/G14)
+        PipeSingleRodHanger = 40,   // 41. 单杆管道吊架 (25S402 / C1)
+        PipeDoubleRodHanger = 41,   // 42. 双杆管道吊架 (25S402 / C7)
+        PipeTrunnionSupport = 42,   // 43. 直管/弯头耳轴支腿 (F2/F3)
+        PipeAdjustableSupport = 43  // 44. 可调管道支架 (H1/H2)
     }
 }

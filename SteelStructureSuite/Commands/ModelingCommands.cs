@@ -370,6 +370,34 @@ namespace SteelStructureSuite.Commands
         [CommandMethod("SS_XBRACE", CommandFlags.Modal)]
         public void CreateCrossBracingFrame() => CreateStructureInteractive(ParametricStructureType.CrossBracingFrame);
 
+        // ==================== 管道支吊架标准组件命令 (HG/T 21629, 25S402) ====================
+        [CommandMethod("SS_PS_CANTILEVER", CommandFlags.Modal)]
+        public void CreatePipeCantileverSupport() => CreateStructureInteractive(ParametricStructureType.PipeCantileverSupport);
+
+        [CommandMethod("SS_PS_TRIANGLE", CommandFlags.Modal)]
+        public void CreatePipeTriangularSupport() => CreateStructureInteractive(ParametricStructureType.PipeTriangularSupport);
+
+        [CommandMethod("SS_PS_LFRAME", CommandFlags.Modal)]
+        public void CreatePipeLFrameSupport() => CreateStructureInteractive(ParametricStructureType.PipeLFrameSupport);
+
+        [CommandMethod("SS_PS_TFRAME", CommandFlags.Modal)]
+        public void CreatePipeTFrameSupport() => CreateStructureInteractive(ParametricStructureType.PipeTFrameSupport);
+
+        [CommandMethod("SS_PS_PORTAL", CommandFlags.Modal)]
+        public void CreatePipePortalSupport() => CreateStructureInteractive(ParametricStructureType.PipePortalSupport);
+
+        [CommandMethod("SS_PS_RODHANGER", CommandFlags.Modal)]
+        public void CreatePipeSingleRodHanger() => CreateStructureInteractive(ParametricStructureType.PipeSingleRodHanger);
+
+        [CommandMethod("SS_PS_DOUBLEROD", CommandFlags.Modal)]
+        public void CreatePipeDoubleRodHanger() => CreateStructureInteractive(ParametricStructureType.PipeDoubleRodHanger);
+
+        [CommandMethod("SS_PS_TRUNNION", CommandFlags.Modal)]
+        public void CreatePipeTrunnionSupport() => CreateStructureInteractive(ParametricStructureType.PipeTrunnionSupport);
+
+        [CommandMethod("SS_PS_ADJUSTABLE", CommandFlags.Modal)]
+        public void CreatePipeAdjustableSupport() => CreateStructureInteractive(ParametricStructureType.PipeAdjustableSupport);
+
         [CommandMethod("SS_LINEAR_CHAIN", CommandFlags.Modal)]
         public void DrawContinuousLinearChain()
         {
@@ -973,6 +1001,69 @@ namespace SteelStructureSuite.Commands
                     p.ColumnSection = "HW200x200x8x12"; p.BeamSection = "HW200x200x8x12"; p.BraceSection = "L100x100x8";
                     p.OriginZ = 0.0;
                     p.LockBaseElevation = true;
+                    break;
+                case ParametricStructureType.PipeCantileverSupport:
+                    p.Span = 600; p.Length = 200; p.Height = 300; p.SubHeight = 100;
+                    p.ColumnSection = "C10"; p.BeamSection = "C10"; p.BraceSection = "L50x50x5";
+                    p.SupportRoot = SupportRootType.WallExpansionPlate;
+                    p.PipeClamp = PipeClampType.UBolt;
+                    p.PipeNominalDia = 100; p.PipeCount = 1;
+                    break;
+                case ParametricStructureType.PipeTriangularSupport:
+                    p.Span = 800; p.Length = 200; p.Height = 600; p.SubHeight = 100;
+                    p.ColumnSection = "C10"; p.BeamSection = "C10"; p.BraceSection = "L63x63x6";
+                    p.SupportRoot = SupportRootType.WallExpansionPlate;
+                    p.PipeClamp = PipeClampType.UBolt;
+                    p.PipeNominalDia = 150; p.PipeCount = 1;
+                    break;
+                case ParametricStructureType.PipeLFrameSupport:
+                    p.Span = 600; p.Length = 200; p.Height = 900; p.SubHeight = 100;
+                    p.ColumnSection = "C10"; p.BeamSection = "C10"; p.BraceSection = "L50x50x5";
+                    p.SupportRoot = SupportRootType.GroundAnchorPlate;
+                    p.PipeClamp = PipeClampType.UBolt;
+                    p.PipeNominalDia = 100; p.PipeCount = 1;
+                    break;
+                case ParametricStructureType.PipeTFrameSupport:
+                    p.Span = 1000; p.Length = 200; p.Height = 1000; p.SubHeight = 100;
+                    p.ColumnSection = "C12.6"; p.BeamSection = "C10"; p.BraceSection = "L50x50x5";
+                    p.SupportRoot = SupportRootType.GroundAnchorPlate;
+                    p.PipeClamp = PipeClampType.UBolt;
+                    p.PipeNominalDia = 150; p.PipeCount = 2;
+                    break;
+                case ParametricStructureType.PipePortalSupport:
+                    p.Span = 1200; p.Length = 200; p.Height = 1200; p.SubHeight = 100;
+                    p.ColumnSection = "C12.6"; p.BeamSection = "C12.6"; p.BraceSection = "L63x63x6";
+                    p.SupportRoot = SupportRootType.GroundAnchorPlate;
+                    p.PipeClamp = PipeClampType.UBolt;
+                    p.PipeNominalDia = 150; p.PipeCount = 2;
+                    break;
+                case ParametricStructureType.PipeSingleRodHanger:
+                    p.Span = 300; p.Length = 200; p.Height = 1000; p.SubHeight = 100;
+                    p.ColumnSection = "P48x3.5"; p.BeamSection = "C10"; p.BraceSection = "L50x50x5";
+                    p.SupportRoot = SupportRootType.WallExpansionPlate;
+                    p.PipeClamp = PipeClampType.DoubleBoltClamp;
+                    p.PipeNominalDia = 150; p.PipeCount = 1;
+                    break;
+                case ParametricStructureType.PipeDoubleRodHanger:
+                    p.Span = 1000; p.Length = 200; p.Height = 1200; p.SubHeight = 100;
+                    p.ColumnSection = "C10"; p.BeamSection = "C10"; p.BraceSection = "L50x50x5";
+                    p.SupportRoot = SupportRootType.WallExpansionPlate;
+                    p.PipeClamp = PipeClampType.UBolt;
+                    p.PipeNominalDia = 150; p.PipeCount = 2;
+                    break;
+                case ParametricStructureType.PipeTrunnionSupport:
+                    p.Span = 300; p.Length = 200; p.Height = 600; p.SubHeight = 100;
+                    p.ColumnSection = "P114x4.5"; p.BeamSection = "P114x4.5"; p.BraceSection = "L50x50x5";
+                    p.SupportRoot = SupportRootType.GroundAnchorPlate;
+                    p.PipeClamp = PipeClampType.None;
+                    p.PipeNominalDia = 200; p.PipeCount = 1;
+                    break;
+                case ParametricStructureType.PipeAdjustableSupport:
+                    p.Span = 300; p.Length = 200; p.Height = 500; p.SubHeight = 100;
+                    p.ColumnSection = "P89x4"; p.BeamSection = "P89x4"; p.BraceSection = "L50x50x5";
+                    p.SupportRoot = SupportRootType.GroundAnchorPlate;
+                    p.PipeClamp = PipeClampType.None;
+                    p.PipeNominalDia = 200; p.PipeCount = 1;
                     break;
                 case ParametricStructureType.ArcSteelMember:
                     p.Span = 1500; p.Length = 200; p.Height = 200; p.SubHeight = 90;

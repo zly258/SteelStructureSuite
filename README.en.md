@@ -299,6 +299,7 @@ Thanks to every engineer sharing practical suggestions from real projects:
 | Contributor | Suggestion | Status |
 |---|---|---|
 | E站环境工程 | Support vertical placement (columns) for single steel members, attachable base plates/foundations, and elevation control for horizontal members to build custom non-standard structures like building blocks | ✅ Shipped in `v1.3.0` |
+| E站环境工程 | Add parametric pipe support & hanger module (cantilever, triangular, L/T/portal frames, single/double rod hangers, trunnion & adjustable supports with anchor plates and pipe clamp BOM) | ✅ Shipped in `v1.4.0` |
 
 ### Sponsors & Acknowledgments
 

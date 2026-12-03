@@ -87,7 +87,12 @@ namespace SteelStructureSuite.Services.Templates
                     ColumnSection = string.IsNullOrWhiteSpace(item.ColSec) ? "HW200x200x8x12" : item.ColSec,
                     BeamSection = string.IsNullOrWhiteSpace(item.BeamSec) ? "HW200x200x8x12" : item.BeamSec,
                     BraceSection = string.IsNullOrWhiteSpace(item.BraceSec) ? "L100x100x8" : item.BraceSec,
-                    Material = "Q355B"
+                    Material = "Q355B",
+                    SupportRoot = item.SupportRoot ?? SupportRootType.WallExpansionPlate,
+                    SupportInverted = item.SupportInverted ?? false,
+                    PipeClamp = item.PipeClamp ?? PipeClampType.UBolt,
+                    PipeNominalDia = item.PipeNominalDia ?? 100.0,
+                    PipeCount = item.PipeCount ?? 1
                 };
                 list.Add(new StructureTemplate
                 {

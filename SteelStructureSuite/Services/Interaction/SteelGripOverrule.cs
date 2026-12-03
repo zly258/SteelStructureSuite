@@ -465,6 +465,26 @@ namespace SteelStructureSuite.Services.Interaction
                     spanPt = ToWorld(p, 0, 0, p.Height);
                     heightPt = spanPt;
                     break;
+                case ParametricStructureType.PipeTFrameSupport:
+                    spanPt = ToWorld(p, span * 0.5, 0, p.SupportInverted ? 0.0 : h);
+                    heightPt = ToWorld(p, 0, 0, h);
+                    break;
+                case ParametricStructureType.PipeCantileverSupport:
+                    spanPt = ToWorld(p, span, 0, 0);
+                    break;
+                case ParametricStructureType.PipeTriangularSupport:
+                case ParametricStructureType.PipeLFrameSupport:
+                case ParametricStructureType.PipePortalSupport:
+                case ParametricStructureType.PipeDoubleRodHanger:
+                    spanPt = ToWorld(p, span, 0, p.SupportInverted || p.StructureType == ParametricStructureType.PipeDoubleRodHanger ? 0.0 : h);
+                    heightPt = ToWorld(p, 0, 0, h);
+                    break;
+                case ParametricStructureType.PipeSingleRodHanger:
+                case ParametricStructureType.PipeTrunnionSupport:
+                case ParametricStructureType.PipeAdjustableSupport:
+                    spanPt = ToWorld(p, 0, 0, h);
+                    heightPt = spanPt;
+                    break;
                 case ParametricStructureType.SpiralSteelMember:
                     spanPt = ToWorld(p, 0, 0, Math.Max(p.Span, 1.0));
                     widthPt = ToWorld(p, Math.Max(p.Length, 1.0), 0, 0);
@@ -512,7 +532,8 @@ namespace SteelStructureSuite.Services.Interaction
         {
             hasHeight = p.StructureType != ParametricStructureType.LinearSteelMember &&
                         p.StructureType != ParametricStructureType.ArcSteelMember &&
-                        p.StructureType != ParametricStructureType.SpiralSteelMember;
+                        p.StructureType != ParametricStructureType.SpiralSteelMember &&
+                        p.StructureType != ParametricStructureType.PipeCantileverSupport;
             hasWidth = p.StructureType == ParametricStructureType.SpiralSteelMember ||
                        p.StructureType == ParametricStructureType.SpacePlatform ||
                        p.StructureType == ParametricStructureType.CantileverWalkway ||

@@ -133,6 +133,22 @@ namespace SteelStructureSuite.Ribbon
                 },
                 new MemberGroup
                 {
+                    Title = "管道支吊架", Glyph = "ps_portal",
+                    Members =
+                    {
+                        new MemberEntry { Text = "悬臂管架", Command = "SS_PS_CANTILEVER ", Tooltip = "HG/T 21629 D2/D3/G11 悬臂管架（可选锚板与管卡）", Glyph = "ps_cantilever" },
+                        new MemberEntry { Text = "三角管架", Command = "SS_PS_TRIANGLE ", Tooltip = "HG/T 21629 D5/D6/G12 三角管架（支持上/下斜撑）", Glyph = "ps_triangle" },
+                        new MemberEntry { Text = "L形/倒L架", Command = "SS_PS_LFRAME ", Tooltip = "HG/T 21629 D7/G13 L形/倒L形管架", Glyph = "ps_lframe" },
+                        new MemberEntry { Text = "T形/倒T架", Command = "SS_PS_TFRAME ", Tooltip = "HG/T 21629 D12/G4 T形/倒T形管架", Glyph = "ps_tframe" },
+                        new MemberEntry { Text = "门形/倒门架", Command = "SS_PS_PORTAL ", Tooltip = "HG/T 21629 D8/D13/G5 门形/倒门形管架", Glyph = "ps_portal" },
+                        new MemberEntry { Text = "单杆吊架", Command = "SS_PS_RODHANGER ", Tooltip = "25S402 / C1 单杆管道吊架（光滑旋转抱箍）", Glyph = "ps_rod" },
+                        new MemberEntry { Text = "双杆吊架", Command = "SS_PS_DOUBLEROD ", Tooltip = "25S402 / C7 双杆秋千管道吊架", Glyph = "ps_double" },
+                        new MemberEntry { Text = "耳轴支腿", Command = "SS_PS_TRUNNION ", Tooltip = "HG/T 21629 F2/F3 直管/弯头耳轴圆管支腿", Glyph = "ps_trunnion" },
+                        new MemberEntry { Text = "可调支架", Command = "SS_PS_ADJUSTABLE ", Tooltip = "HG/T 21629 H1/H2 可调管道支架（光滑弧形托板）", Glyph = "ps_adjust" },
+                    }
+                },
+                new MemberGroup
+                {
                     Title = "区域组合", Glyph = "zoneplat",
                     Members =
                     {

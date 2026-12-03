@@ -295,8 +295,19 @@ namespace SteelStructureSuite.Services.Settings
                 case ParametricStructureType.HandrailGuardrail: return "HR";
 
                 case ParametricStructureType.LinearSteelMember: return "MB";
+                case ParametricStructureType.SteelColumn: return "GZ";
                 case ParametricStructureType.ArcSteelMember: return "AM";
                 case ParametricStructureType.SpiralSteelMember: return "SM";
+
+                case ParametricStructureType.PipeCantileverSupport: return "GJC";
+                case ParametricStructureType.PipeTriangularSupport: return "GJS";
+                case ParametricStructureType.PipeLFrameSupport: return "GJL";
+                case ParametricStructureType.PipeTFrameSupport: return "GJT";
+                case ParametricStructureType.PipePortalSupport: return "GJM";
+                case ParametricStructureType.PipeSingleRodHanger: return "GJD";
+                case ParametricStructureType.PipeDoubleRodHanger: return "GJW";
+                case ParametricStructureType.PipeTrunnionSupport: return "GJZ";
+                case ParametricStructureType.PipeAdjustableSupport: return "GJK";
 
                 case ParametricStructureType.VesselSupport: return "SD";
                 case ParametricStructureType.TowerCircularPlatform: return "TP";

@@ -219,4 +219,83 @@ namespace SteelStructureSuite.Views.Controls
             return base.ConvertFrom(context, culture, value);
         }
     }
+
+    /// <summary>管道支吊架生根形式中文下拉转换器。</summary>
+    public sealed class SupportRootTypeConverter : EnumConverter
+    {
+        public SupportRootTypeConverter() : base(typeof(SupportRootType)) { }
+
+        public static string ToDisplayName(SupportRootType t)
+        {
+            switch (t)
+            {
+                case SupportRootType.WeldedToSteel: return "钢结构焊接生根(无锚板)";
+                case SupportRootType.WallExpansionPlate: return "混凝土锚板+膨胀螺栓 (G2)";
+                case SupportRootType.WallChemicalPlate: return "混凝土锚板+化学锚栓 (G3)";
+                case SupportRootType.GroundAnchorPlate: return "地面底板+地脚螺栓 (G1)";
+                case SupportRootType.EmbeddedPlate: return "预埋钢板+锚筋";
+                default: return t.ToString();
+            }
+        }
+
+        public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
+        {
+            if (destinationType == typeof(string) && value is SupportRootType t)
+                return ToDisplayName(t);
+            return base.ConvertTo(context, culture, value, destinationType);
+        }
+
+        public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
+        {
+            if (value is string s)
+            {
+                foreach (SupportRootType t in Enum.GetValues(typeof(SupportRootType)))
+                {
+                    if (string.Equals(ToDisplayName(t), s, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(t.ToString(), s, StringComparison.OrdinalIgnoreCase))
+                        return t;
+                }
+            }
+            return base.ConvertFrom(context, culture, value);
+        }
+    }
+
+    /// <summary>管道支吊架配套管卡类型中文下拉转换器。</summary>
+    public sealed class PipeClampTypeConverter : EnumConverter
+    {
+        public PipeClampTypeConverter() : base(typeof(PipeClampType)) { }
+
+        public static string ToDisplayName(PipeClampType t)
+        {
+            switch (t)
+            {
+                case PipeClampType.None: return "无管卡(纯型钢支架)";
+                case PipeClampType.UBolt: return "U型管卡 (U-Bolt)";
+                case PipeClampType.DoubleBoltClamp: return "双螺栓管夹 / 抱箍";
+                case PipeClampType.GuideStop: return "导向限位块";
+                default: return t.ToString();
+            }
+        }
+
+        public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
+        {
+            if (destinationType == typeof(string) && value is PipeClampType t)
+                return ToDisplayName(t);
+            return base.ConvertTo(context, culture, value, destinationType);
+        }
+
+        public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
+        {
+            if (value is string s)
+            {
+                foreach (PipeClampType t in Enum.GetValues(typeof(PipeClampType)))
+                {
+                    if (string.Equals(ToDisplayName(t), s, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(t.ToString(), s, StringComparison.OrdinalIgnoreCase))
+                        return t;
+                }
+            }
+            return base.ConvertFrom(context, culture, value);
+        }
+    }
 }

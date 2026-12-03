@@ -146,7 +146,13 @@ namespace SteelStructureSuite.Services.Modeling
                 new TypedValue((int)DxfCode.Int32, p.AnchorBoltCount),
                 new TypedValue((int)DxfCode.Real, p.PedestalWidth),
                 new TypedValue((int)DxfCode.Real, p.PedestalLength),
-                new TypedValue((int)DxfCode.Real, p.PedestalDepth)
+                new TypedValue((int)DxfCode.Real, p.PedestalDepth),
+                new TypedValue((int)DxfCode.Int32, (int)p.SupportRoot),
+                new TypedValue((int)DxfCode.Int32, p.SupportInverted ? 1 : 0),
+                new TypedValue((int)DxfCode.Int32, (int)p.PipeClamp),
+                new TypedValue((int)DxfCode.Real, p.PipeNominalDia),
+                new TypedValue((int)DxfCode.Int32, p.PipeCount),
+                new TypedValue((int)DxfCode.Real, p.PipeSpacing)
             );
 
             xrec.Data = rb;
@@ -420,6 +426,18 @@ namespace SteelStructureSuite.Services.Modeling
                 p.PedestalLength = Convert.ToDouble(vals[30].Value);
             if (vals.Length >= 32)
                 p.PedestalDepth = Convert.ToDouble(vals[31].Value);
+            if (vals.Length >= 33)
+                p.SupportRoot = (SupportRootType)Convert.ToInt32(vals[32].Value);
+            if (vals.Length >= 34)
+                p.SupportInverted = Convert.ToInt32(vals[33].Value) != 0;
+            if (vals.Length >= 35)
+                p.PipeClamp = (PipeClampType)Convert.ToInt32(vals[34].Value);
+            if (vals.Length >= 36)
+                p.PipeNominalDia = Convert.ToDouble(vals[35].Value);
+            if (vals.Length >= 37)
+                p.PipeCount = Convert.ToInt32(vals[36].Value);
+            if (vals.Length >= 38)
+                p.PipeSpacing = Convert.ToDouble(vals[37].Value);
             return true;
         }
     }
