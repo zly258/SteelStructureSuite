@@ -292,6 +292,22 @@ Issues and pull requests are welcome. Please branch from `main`, follow [Convent
 - **Releases**: [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases)
 - **Sponsor the Author**: [Afdian Creator Page](https://ifdian.net/a/zhangly1403) | [Direct Support](https://ifdian.net/order/create?user_id=3db8e630e6dc11f1b37452540025c377)
 
+### User Feedback & Delivered Features
+
+Thanks to every engineer sharing practical suggestions from real projects:
+
+| Contributor | Suggestion | Status |
+|---|---|---|
+| E站环境工程 | Support vertical placement (columns) for single steel members, attachable base plates/foundations, and elevation control for horizontal members to build custom non-standard structures like building blocks | ✅ Shipped in `v1.3.0` |
+
+### Sponsors & Acknowledgments
+
+This project is free and open-source. Sincere thanks to the following supporters (newest first):
+
+| Date | Sponsor | Amount | Notes |
+|---|---|---|---|
+| 2026-12 | E站环境工程 | CNY 20 | Thank you for the support and the `v1.3.0` vertical column, base plate, and elevation feedback |
+
 ### Standards and Engineering Disclaimer
 
 - Parametric models implement geometric proportions based on publicly referenced national and industry standards (GB, HG/T, SH/T, DL/T, NB/T, and G-series standard atlases). This repository contains no copyrighted standard texts, scanned drawings, or proprietary third-party templates.

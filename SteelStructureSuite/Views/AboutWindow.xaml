@@ -77,11 +77,26 @@
 
                     <TextBlock Grid.Row="6" Grid.Column="0" Text="赞助地址" Margin="0,2" />
                     <TextBlock Grid.Row="6" Grid.Column="2" TextWrapping="Wrap" Margin="0,2">
-                        <Hyperlink NavigateUri="https://ifdian.net/a/zhangly1403" RequestNavigate="OnRequestNavigate">https://ifdian.net/a/zhangly1403</Hyperlink>
+                        <Hyperlink NavigateUri="https://ifdian.net/a/zhangly1403" RequestNavigate="OnRequestNavigate">爱发电创作者主页</Hyperlink>
+                        <Run Text="  ·  " />
+                        <Hyperlink NavigateUri="https://github.com/zly258/SteelStructureSuite/blob/main/README.zh-CN.md#%E9%B8%A3%E8%B0%A2%E4%B8%8E%E8%B5%9E%E5%8A%A9%E8%80%85" RequestNavigate="OnRequestNavigate">查看完整鸣谢名单</Hyperlink>
                     </TextBlock>
                 </Grid>
 
-                <GroupBox Header="GNU GPL v3.0 许可证声明" Margin="0,14,0,0">
+                <GroupBox Header="用户反馈与赞助鸣谢" Margin="0,14,0,0">
+                    <StackPanel>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                            <Run Text="· 反馈采纳（v1.3.0）：" FontWeight="SemiBold" />
+                            <Run Text="感谢「E站环境工程」建议新增单根型钢竖直立柱、基础垫板与横杆标高控制，实现积木式自由组合非标造型。" />
+                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap">
+                            <Run Text="· 赞助鸣谢：" FontWeight="SemiBold" />
+                            <Run Text="感谢「E站环境工程」赞助 20 元人民币支持项目持续迭代！" />
+                        </TextBlock>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="GNU GPL v3.0 许可证声明" Margin="0,12,0,0">
                     <TextBox x:Name="TxtLicenseSummary" AcceptsReturn="True" TextWrapping="Wrap" IsReadOnly="True" VerticalScrollBarVisibility="Auto" MaxHeight="240" MinHeight="120" />
                 </GroupBox>
             </StackPanel>
