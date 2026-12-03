@@ -1,30 +1,30 @@
 <h1 align="center">SteelStructureSuite</h1>
 
-<p align="center">Parametric steel structure modeling, BOM takeoff, and engineering detailing suite for AutoCAD (x64).</p>
+<p align="center">面向 AutoCAD (x64) 的参数化钢结构三维建模、材料统计与施工详图套件。</p>
 
 <p align="center">
-  <a href="./README.md">English</a> | <a href="./README.zh-CN.md">简体中文</a>
+  <a href="./README.md">简体中文</a> | <a href="./README.en.md">English</a>
 </p>
 
 <p align="center">
   <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2026%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2026 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
- **SteelStructureSuite** is an AutoCAD (x64) plugin packaged as a unified Autodesk ApplicationPlugins Bundle. It loads automatically on AutoCAD startup, adds a dedicated Ribbon tab, and covers 35 parametric steel structure types (including 8 multi-member zone assemblies) across industrial buildings, platforms, stairs, pipe racks, walkways, canopies, and chemical, power, and metallurgy equipment supports.
+ **SteelStructureSuite（参数化钢结构套件）** 基于 Autodesk ApplicationPlugins Bundle 规范集成至 AutoCAD (x64)，随 AutoCAD 启动自动加载并在顶部生成专属「参数化钢结构」功能区。套件覆盖 35 类参数化钢结构构件（含 8 类区域组合布置），适用于厂房刚架、平台梯道、空间管廊、轻钢厂房、连廊通廊、设备框架、钢雨棚以及化工、电力与冶金行业的标准支承结构。
 
-## Highlights
+## 核心亮点
 
-| Highlight | Why it matters |
+| 亮点能力 | 工程价值 |
 |---|---|
-| 35 parametric structure types | Covers single members, steel columns with optional base plates/pedestals, portal frames, platforms, stairs, handrails, chemical/power/metallurgy standard assemblies, and 8 multi-member zone assemblies (platform, column row, pipe rack, stair, portal hall, walkway bridge, equipment frame, canopy) with single-line dynamic preview and full BOM takeoff. |
-| Compact/Detailed Ribbon with unified colors | Defaults to a clean Compact Ribbon (6 color-coded panels with category dropdowns) and toggles to Detailed mode (`SS_RIBBONMODE`) on demand. |
-| Resizable two-column parameter editor | Pairs a single live 3D isometric schematic on the left with a categorized `PropertyGrid` (including a searchable section tree dropdown) on the right, separated by a persistent `GridSplitter`. |
-| 5-category, 24-shape section catalog | Ships with 176 preset specifications in `DefaultSectionCatalog.csv`, stores section type + name pairs with global name uniqueness validation, 2D preview, manual weight overrides, and CSV/Excel import-export. |
-| Parameter templates with tree manager | Keeps 3 built-in presets per structure type alongside a persistent JSON user template library (`%LocalAppData%\SteelStructureSuite\Templates.json`); `SS_TEMPLATES` provides a left category tree, searchable right list, inline rename/notes, and JSON import/export. |
-| BOM takeoff and clean engineering detailing | Aggregates member weights into `.xlsx` (built-in OpenXML) or native AutoCAD tables (`SS_BOM`); `SS_DRAWING` and `SS_BATCHDRAW` generate A1–A4 drawings with smooth 64-segment circular profiles, 3-tier aligned orthographic dimensions, and native circled `MLeader` part callouts exclusively on the isometric view. |
-| Multi-version adaptive bundle | Bundles R23 (`2019–2020`, .NET 4.8), R24 (`2021–2024`, .NET 4.8), and R25 (`2025–2026`, .NET 8.0) runtimes in one `SteelStructureSuite.bundle` that matches the host AutoCAD version automatically. |
+| 35 类行业参数化构件 | 涵盖单根型钢、型钢立柱与柱脚基础、门式刚架、平台梯道、化工/电力/冶金标准组件，以及钢平台成套、厂房柱列、管廊成套、楼梯成套、轻钢厂房成套、连廊通廊成套、设备框架成套、钢雨棚成套等 8 类区域组合构件（全支持单线动态预览与完整算量）。 |
+| 极简/详细双功能区与统一配色 | 默认极简菜单（6 大面板、按面板类型统一图标配色），一键切换详细菜单（`SS_RIBBONMODE`），兼顾小屏整洁与高效点选。 |
+| 左轴测图右参数两列可调编辑 | 建模窗口左侧实时渲染单幅三维轴测示意图，右侧采用分组 `PropertyGrid`（含可检索截面树形下拉），中间支持 `GridSplitter` 拖拽调宽并记忆比例。 |
+| 5 大类 24 种型钢截面库 | 内置 `DefaultSectionCatalog.csv` 共 176 条预置规格，成对保存「类型 + 截面」并校验全局名称唯一，支持 2D 实时轮廓预览、手册单重修正及 CSV/Excel 导入导出。 |
+| 真实参数模板与树形管理 | 每种构件内置 3 种常用预设，并接入本地 JSON 真实模板库（`%LocalAppData%\SteelStructureSuite\Templates.json`）；模板管理窗口提供左侧分类树 + 右侧列表 + 模糊检索 + JSON 导入导出。 |
+| 材料统计与高精度施工详图 | 按截面规格、材质与单长合并累重，导出 `.xlsx` 或插入 CAD 表格（`SS_BOM`）；`SS_DRAWING` / `SS_BATCHDRAW` 输出国标 A1–A4 施工详图，64 边圆弧平滑无锯齿、正/侧/平面三道整齐详细尺寸、仅在轴测图标注原生带圆圈 `MLeader` 件号引线。 |
+| 多版本自适应统一 Bundle | 单个 `SteelStructureSuite.bundle` 内置 R23（`2019–2020`，.NET 4.8）、R24（`2021–2024`，.NET 4.8）与 R25（`2025–2026`，.NET 8.0）三个运行时模块，按宿主 AutoCAD 版本自动匹配加载。 |
 
-## Architecture
+## 系统架构
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────────┐
@@ -65,46 +65,46 @@
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
-## Interface and Output Preview
+## 界面与出图预览
 
-### AutoCAD Ribbon (Default Compact Mode with Unified Panel Colors)
+### AutoCAD 功能区菜单（默认极简菜单，按面板统一配色）
 
-![SteelStructureSuite Compact Ribbon in AutoCAD](./docs/images/ribbon-compact.png)
+![AutoCAD 参数化钢结构功能区极简菜单](./docs/images/ribbon-compact.png)
 
-### Section Catalog Manager (`SS_SECTIONS`)
+### 型钢截面库管理（`SS_SECTIONS`）
 
-![Section Catalog Manager window with category tree, specification grid, and live 2D profile preview](./docs/images/section-catalog.jpg)
+![型钢截面库管理窗口，含左侧分类树、右侧规格表与 2D 实时截面预览](./docs/images/section-catalog.jpg)
 
-### Engineering Detail Drawing (`SS_DRAWING`)
+### 国标 A1–A4 施工详图输出（`SS_DRAWING`）
 
-![Generated A1-A4 engineering detail drawing with 3-tier orthographic dimensions, isometric circled MLeader callouts, and BOM table](./docs/images/detail-drawing.png)
+![施工详图输出效果，含三视图详细尺寸标注、轴测图带圆圈 MLeader 件号引线与材料明细表](./docs/images/detail-drawing.png)
 
-## Quick Install
+## 快速安装
 
-### Prerequisites
+### 环境要求
 
-| Requirement | Supported Version | Notes |
+| 配置项 | 支持版本 | 说明 |
 |---|---|---|
-| Operating System | Windows 10 / 11 x64 | 64-bit Windows required |
-| Host CAD | AutoCAD / AutoCAD Plant 3D 2019–2026 (x64) | Series `R23.0` to `R25.x` |
-| Runtime | .NET Framework 4.8 / .NET 8.0 | Provided by host AutoCAD (`2019–2024`: .NET 4.8; `2025–2026`: .NET 8.0) |
-| Build Toolchain (source only) | Visual Studio 2022 (MSBuild) + PowerShell 7 (`pwsh`) | Optional Inno Setup 6.x for building the `.exe` installer |
+| 操作系统 | Windows 10 / 11 x64 | 仅支持 64 位 Windows |
+| AutoCAD 平台 | AutoCAD / AutoCAD Plant 3D 2019–2026 (x64) | 对应 `R23.0` 至 `R25.x` 系列 |
+| 目标框架 | .NET Framework 4.8 / .NET 8.0 | 由宿主 AutoCAD 自带（`2019–2024` 为 .NET 4.8，`2025–2026` 为 .NET 8.0） |
+| 编译工具链（仅源码构建） | Visual Studio 2022 (MSBuild) + PowerShell 7 (`pwsh`) | 如需打包 `.exe` 安装程序，另需 Inno Setup 6.x |
 
-### Option 1: Windows Installer (Recommended)
+### 方式一：Windows 安装包（推荐）
 
-1. Close all running AutoCAD (`acad.exe`) instances.
-2. Download `SteelStructureSuite-1.2.0-setup.exe` from the [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) page.
-3. Run the installer. It installs the unified adaptive bundle into the trusted system plugin path (`SECURELOAD=1` compatible):
+1. 先关闭所有正在运行的 AutoCAD（`acad.exe`）进程，避免 DLL 被占用。
+2. 前往 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载最新版本的 `SteelStructureSuite-1.2.0-setup.exe`。
+3. 运行安装向导，插件将自动安装到受 `SECURELOAD=1` 默认信任的系统插件目录：
 
 ```text
 C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle\
 ```
 
-4. Uninstall cleanly at any time from Windows **Settings > Apps** or Control Panel.
+4. 需要卸载时，可通过 Windows「设置 > 应用」或控制面板一键卸载。
 
-### Option 2: Portable Bundle (No Installer)
+### 方式二：绿色免安装 Bundle
 
-Extract `SteelStructureSuite-bundle-1.2.0.zip` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) to `C:\Program Files\Autodesk\ApplicationPlugins\`, preserving this layout:
+从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-bundle-1.2.0.zip`，解压至 `C:\Program Files\Autodesk\ApplicationPlugins\`，保持如下目录结构：
 
 ```text
 C:\Program Files\Autodesk\ApplicationPlugins\
@@ -118,130 +118,129 @@ C:\Program Files\Autodesk\ApplicationPlugins\
       └─ Help\UserManual.md
 ```
 
-### Option 3: Developer Load (`NETLOAD`)
+### 方式三：开发者手工加载（`NETLOAD`）
 
-For local debugging, open AutoCAD, run `NETLOAD`, select the compiled `SteelStructureSuite.dll` matching your AutoCAD version, and run `SS_RIBBON` if the tab is not already active.
+调试源码时，在 AutoCAD 命令行执行 `NETLOAD`，选中与当前 AutoCAD 版本匹配的编译产物 `SteelStructureSuite.dll`，若顶部选项卡未自动出现，执行 `SS_RIBBON` 激活。
 
-## Quick Start
+## 快速上手
 
-1. Launch AutoCAD (2019–2026, x64). On startup, `SteelStructureSuite` loads automatically, registers grip and double-click overrules, and displays the dedicated Ribbon tab. If the tab is hidden after a workspace switch, run:
+1. 启动 AutoCAD（2019–2026，64 位）。插件会自动加载、启用夹点与双击复写，并在顶部显示「参数化钢结构」选项卡。若切换工作空间后选项卡未显示，在命令行执行：
 
 ```text
 SS_RIBBON
 ```
 
-2. Create a parametric structure from the Ribbon or command line, for example a single-span portal frame (`SS_PORTAL`) or a four-column platform (`SS_PLATFORM`), and pick an insertion point in model space.
-3. Modify the generated structure by dragging its orthogonal length/width/height grips or double-clicking the entity (or running `SS_EDIT`) to open the parameter editor.
-4. Manage all structures in the drawing, extract a BOM, or generate detailing views:
+2. 在功能区点击构件按钮或直接输入命令创建模型，例如单跨门式刚架（`SS_PORTAL`）或四柱空间平台（`SS_PLATFORM`），在模型空间拾取插入点即可生成三维实体。
+3. 选中已生成的构件，可直接拖动正交长宽高夹点调整尺寸，或双击实体（及执行 `SS_EDIT`）打开参数编辑窗口修改截面与几何参数。
+4. 进行全图管理、材料算量与施工详图输出：
 
 ```text
-SS_MANAGER    # Search, filter, and zoom-focus parametric structures
-SS_RENUMBER   # Batch unify prefixes and sequentially renumber tags
-SS_BOM        # Aggregate steel weights and export .xlsx or CAD tables
-SS_DRAWING    # Generate A1-A4 hidden-line engineering drawings
+SS_MANAGER    # 树状分类与关键字检索，双击行聚焦高亮构件
+SS_RENUMBER   # 按构件类型统一前缀并批量顺号
+SS_BOM        # 汇总钢材重量并导出 .xlsx 或插入 CAD 表格
+SS_DRAWING    # 生成国标 A1-A4 消隐施工详图
 ```
 
-## Commands
+## 命令速查
 
-### Core Management and Detailing
+### 综合管理与出图
 
-| Command | Purpose |
+| 命令 | 说明 |
 |---|---|
-| `SS_RIBBON` | Rebuild and activate the plugin Ribbon tab |
-| `SS_RIBBONMODE` | Toggle Ribbon layout between Compact (default, one dropdown per category) and Detailed (one button per type) |
-| `SS_MANAGER` | Open the drawing-wide model manager with tree filter, keyword search, viewport zoom-focus, edit, and delete |
-| `SS_RENUMBER` | Batch renumber structure tags with prefix unification, digit padding, and before/after preview |
-| `SS_SECTIONS` | Open the 5-category, 24-shape section catalog (type+section storage, unique names, 2D preview, Excel/CSV import-export) |
-| `SS_BOM` | Extract material takeoff from selected entities or the entire drawing and export `.xlsx` or AutoCAD tables |
-| `SS_DRAWING` | Generate A1–A4 engineering drawings with 3-tier orthographic dimensions, isometric circled `MLeader` callouts, and BOM |
-| `SS_BATCHDRAW` | Batch detailing: reuse identical structures, add drawing index + consolidated BOM, progress bar with cancel |
-| `SS_DRAWCFG` | Configure detailing sheet size, scale, projection views, and output target (current drawing or new DWG) |
-| `SS_HELP` | Open the built-in user manual window |
-| `SS_ABOUT` | Display suite version, copyright, and GNU GPL v3.0 license information |
+| `SS_RIBBON` | 重新生成并激活顶部「参数化钢结构」功能区选项卡 |
+| `SS_RIBBONMODE` | 在极简菜单（默认，每大类一下拉菜单）与详细菜单（每构件一按钮）间切换 |
+| `SS_MANAGER` | 打开全图模型管理器，支持分类树过滤、关键字搜索、视口居中高亮、参数修改与删除 |
+| `SS_RENUMBER` | 按构件类型前缀与编号位数批量顺号重排，支持统一前缀与前后对比预览 |
+| `SS_SECTIONS` | 打开 5 大类 24 种型钢截面库，成对保存类型+截面且禁止重名，支持 2D 轮廓预览与 Excel/CSV 导入导出 |
+| `SS_BOM` | 框选或全图提取构件材料明细，导出 `.xlsx` 报表或插入 CAD 原生表格 |
+| `SS_DRAWING` | 拾取构件生成国标 A1–A4 施工详图（三视图三道详细尺寸、轴测图带圆圈 `MLeader` 件号引线与材料明细表） |
+| `SS_BATCHDRAW` | 批量出详图：相同构件自动复用图纸，附图纸目录与汇总材料表，带进度条可随时取消 |
+| `SS_DRAWCFG` | 配置详图图幅、比例、投影视图与输出目标（当前图纸或独立新 DWG） |
+| `SS_HELP` | 打开插件内置使用说明窗口 |
+| `SS_ABOUT` | 查看版本、版权与 GNU GPL v3.0 许可证信息 |
 
-### Parameter Templates
+### 参数模板
 
-Every structure type retains 3 built-in presets alongside a persistent JSON user template library at
-`%LocalAppData%\SteelStructureSuite\Templates.json` (storing section type + section name, atomic write + `.bak` backup).
-The template manager provides a left category tree, searchable right list, inline rename/notes, `MessageBox` delete confirmation, and JSON import/export.
+每种构件保留 3 种内置预设，同时接入真实用户模板库：任意构件配好参数后可就地存为具名模板并随时套用。
+模板库保存为单个可读 JSON 文件 `%LocalAppData%\SteelStructureSuite\Templates.json`（含截面类型与截面代号，原子写入并保留 `.bak` 备份），支持在模板管理窗口按左侧分类树筛选、模糊检索、在线重命名、删除确认及 JSON 导入导出。
 
-| Command | Purpose |
+| 命令 | 作用 |
 |---|---|
-| `SS_TEMPLATES` | Template manager with left category tree, search list, inline edit, delete, and JSON import/export |
-| `SS_SAVETEMPLATE` | Save the selected structure's full parameter set as a named template |
-| `SS_APPLYTEMPLATE` | Apply a template's parameters to the selected structure |
+| `SS_TEMPLATES` | 模板管理窗口：左侧分类树 + 右侧列表检索、重命名、删除、导入导出 |
+| `SS_SAVETEMPLATE` | 把选中构件的全部参数保存为具名模板 |
+| `SS_APPLYTEMPLATE` | 把模板参数套用到选中构件 |
 
-### Batch Drawing Tools
+### 图纸批处理工具
 
-| Command | Purpose |
+| 命令 | 说明 |
 |---|---|
-| `SS_DWGMERGE` | Batch merge multiple DWG/DXF files with automatic bounding-box spacing in horizontal or vertical layouts |
-| `SS_DWG2DXF` | Batch convert DWG files to target AutoCAD DXF versions in an isolated out-of-process worker |
+| `SS_DWGMERGE` | 批量合并多张 DWG/DXF 图纸，按实际边界自动计算间距并水平或垂直排布 |
+| `SS_DWG2DXF` | 使用独立子进程将 DWG 批量转换为指定 AutoCAD 版本的 DXF 文件 |
 
-### Modeling, Alignment, and Overrule Utilities
+### 定位、连续绘制与夹点辅助
 
-| Command | Purpose |
+| 命令 | 说明 |
 |---|---|
-| `SS_LINEAR_CHAIN` | Draw chained multi-segment handrails, walkways, or linear steel members |
-| `SS_EDIT` | Edit parameters and section assignments of a selected parametric structure (also triggered by double-click) |
-| `SS_ALIGN` | Align multiple structures along X, Y, Z, or bounding-box center |
-| `SS_ARRAY` | Create a linear array along an axis with automatic tag incrementing |
-| `SS_DROPZ0` | Drop selected structures so their bottom elevation aligns to `Z = 0` |
-| `SS_OVERRULE_ON` | Enable orthogonal parametric grip overrules (enabled by default) |
-| `SS_OVERRULE_OFF` | Disable parametric grip overrules and revert to native AutoCAD grips |
-| `SS_RESETSETTINGS` | Reset saved local UI preferences to factory defaults |
+| `SS_LINEAR_CHAIN` | 连续折线绘制安全栏杆、悬挑走道或连续直线型钢 |
+| `SS_EDIT` | 修改选中构件的参数与截面（也可直接双击实体唤起） |
+| `SS_ALIGN` | 将多个构件沿 X、Y、Z 轴或包围盒中心快速对齐 |
+| `SS_ARRAY` | 沿指定轴向定距阵列并自动递增构件位号 |
+| `SS_DROPZ0` | 将选中构件底标高整体归零对齐至 `Z = 0` 平面 |
+| `SS_OVERRULE_ON` | 启用自主正交参数夹点复写（默认开启） |
+| `SS_OVERRULE_OFF` | 关闭参数夹点复写，回退为原生夹点 |
+| `SS_RESETSETTINGS` | 清除本地界面记忆，恢复默认预设值 |
 
-### Parametric Structure Commands (35 Types)
+### 35 种参数化构件清单
 
-| Category | Structure | Command | Reference Standard | Placement Mode |
+| 行业大类 | 构件名称 | 命令 | 参照标准 / 图集 | 绘制模式 |
 |---|---|---|---|---|
-| Single Steel Members | Straight Steel Member | `SS_MEMBER` | GB/T 11263 | Two-point 3D |
-| | Steel Column (vertical, optional base) | `SS_COLUMN` | GB 50017 | Single point + elevation keywords |
-| | Add / edit column base | `SS_ADDBASE` | GB 50017, GB 51022 | Select members |
-| | Arc Steel Member | `SS_ARC` | Sweep along arc/circle/polyline | Pick path entity |
-| | Spiral Steel Member | `SS_SPIRAL` | Sweep along AutoCAD `HELIX` | Pick helix entity |
-| Industrial Frames | Single-Span Portal Frame | `SS_PORTAL` | GB 51022 | Single point |
-| | Multi-Span Portal Frame | `SS_MULTIPORTAL` | GB 51022 | Single point |
-| | Chevron-Braced Frame | `SS_BRACED` | GB 50017 | Single point |
-| | Double-Tier Pipe Rack | `SS_DOUBLE` | HG/T 20670 | Single point |
-| | Multi-Bay Space Frame | `SS_SPACEFRAME` | GB 50017 | Single point |
-| | Pitched Roof Truss | `SS_TRUSS` | 05G515 | Single point |
-| Platforms, Stairs & Handrails | Four-Column Space Platform | `SS_PLATFORM` | GB 50017, GB 4053 | Single point |
-| | Cantilever Triangular Bracket | `SS_BRACKET` | GB 50017 | Single point |
-| | Cantilever Inspection Walkway | `SS_WALKWAY` | GB 4053.3 | Single / two-point / chain |
-| | Space Pipe Bridge Truss | `SS_PIPEBRIDGE` | HG/T 21629 | Single / two-point / chain |
-| | Spiral Tank Stair | `SS_STAIR` | GB 4053.2 | Single point |
-| | Straight Steel Stair | `SS_STAIR_STRAIGHT` | GB 4053.2 | Single / two-point |
-| | Caged Vertical Ladder | `SS_LADDER` | GB 4053.1 | Single point |
-| | Safety Handrail | `SS_HANDRAIL` | GB 4053.3 | Two-point / chain |
-| Chemical Equipment | Tower Circular Platform | `SS_TOWER_PLAT` | HG/T 21543, GB 4053.3 | Single point (60°–360°) |
-| | Vertical Vessel Steel Skirt | `SS_SKIRT` | NB/T 47041 | Single point |
-| | Stiffened Pipe Shoe Support | `SS_PIPESHOE` | HG/T 21629 | Single / two-point |
-| | Tank Roof Circular Handrail | `SS_TANK_RAIL` | SH/T 3007, GB 4053.3 | Single point (60°–360°) |
-| | Horizontal Vessel Saddle | `SS_SADDLE` | NB/T 47042 | Single point |
-| Power & Metallurgy | Substation A-Frame Gantry | `SS_GANTRY` | DL/T 5218 | Single point |
-| | Cable Trench Multi-Tier Rack | `SS_CABLE_RACK` | DL/T 5221 | Two-point / chain |
-| | Heavy Crane Runway Girder | `SS_CRANE_BEAM` | 20G520-1~2 | Two-point linear |
-| | Column Cross Bracing | `SS_XBRACE` | 19G518-3 | Two-point linear |
-| Zone Assemblies | Platform Assembly (columns + beams + deck + railing + stair) | `SS_ZONE_PLATFORM` | GB 50017 / GB 4053.3 | Single point (wire preview) |
-| | Column Row (columns + bracing + corbels + crane girder + tie) | `SS_ZONE_COLROW` | GB 50017 / 16G519 | Single point (wire preview) |
-| | Pipe Rack Bay Set (multi-tier by bay count) | `SS_ZONE_PIPERACK` | HG/T 20670 | Single point (wire preview) |
-| | Stair Set (stringers + tread plates + handrails + supported landing) | `SS_ZONE_STAIR` | GB 4053.2 | Single point (wire preview) |
-| | Portal Hall Set (multi-bay portal frames + purlins + bracing) | `SS_ZONE_HALL` | GB 51022 | Single point (wire preview) |
-| | Walkway Bridge Set (piers + girders + deck + dual handrails) | `SS_ZONE_WALKWAY` | GB 50017 / GB 4053.3 | Single point (wire preview) |
-| | Equipment Frame Set (multi-tier/bay frame + top deck + railing) | `SS_ZONE_EQFRAME` | GB 50017 | Single point (wire preview) |
-| | Steel Canopy Set (columns + cantilevered rafters + struts + purlins) | `SS_ZONE_CANOPY` | GB 50017 | Single point (wire preview) |
+| 单根型钢构件 | 单根直线型钢 | `SS_MEMBER` | GB/T 11263 | 三维两点拾取 |
+| | 型钢立柱（可带柱脚基础） | `SS_COLUMN` | GB 50017 | 单点放置 + 标高/柱高/旋转关键字 |
+| | 添加/修改柱脚基础 | `SS_ADDBASE` | GB 50017、GB 51022 | 选择构件后追加 |
+| | 单根弧形型钢 | `SS_ARC` | 沿圆弧/圆/多段线扫掠 | 拾取路径图元 |
+| | 单根螺旋型钢 | `SS_SPIRAL` | 沿 AutoCAD `HELIX` 扫掠 | 拾取螺旋线图元 |
+| 厂房与装置框架 | 单跨门式刚架 | `SS_PORTAL` | GB 51022 | 单点放置 |
+| | 多跨门式刚架 | `SS_MULTIPORTAL` | GB 51022 | 单点放置 |
+| | 人字斜撑框架 | `SS_BRACED` | GB 50017 | 单点放置 |
+| | 双层管廊支架 | `SS_DOUBLE` | HG/T 20670 | 单点放置 |
+| | 多层空间装置框架 | `SS_SPACEFRAME` | GB 50017 | 单点放置 |
+| | 双坡屋面桁架 | `SS_TRUSS` | 05G515 | 单点放置 |
+| 平台梯道与栏杆 | 四柱空间平台 | `SS_PLATFORM` | GB 50017、GB 4053 | 单点放置 |
+| | 悬臂三角托架 | `SS_BRACKET` | GB 50017 | 单点放置 |
+| | 悬挑检修走道 | `SS_WALKWAY` | GB 4053.3 | 单点 / 两点 / 连续折线 |
+| | 空间管廊桁桥 | `SS_PIPEBRIDGE` | HG/T 21629 | 单点 / 两点 / 连续折线 |
+| | 螺旋盘梯 | `SS_STAIR` | GB 4053.2 | 单点放置 |
+| | 直跑钢斜梯 | `SS_STAIR_STRAIGHT` | GB 4053.2 | 单点 / 两点定向 |
+| | 护笼钢直梯 | `SS_LADDER` | GB 4053.1 | 单点放置 |
+| | 安全栏杆 | `SS_HANDRAIL` | GB 4053.3 | 两点 / 连续折线 |
+| 化工设备标准件 | 塔器环形检修平台 | `SS_TOWER_PLAT` | HG/T 21543、GB 4053.3 | 单点（60°–360° 包角） |
+| | 立式塔器钢裙座 | `SS_SKIRT` | NB/T 47041 | 单点放置 |
+| | 化工管道加劲管托 | `SS_PIPESHOE` | HG/T 21629 | 单点 / 两点定向 |
+| | 储罐拱顶环形安全栏杆 | `SS_TANK_RAIL` | SH/T 3007、GB 4053.3 | 单点（60°–360° 包角） |
+| | 卧式容器鞍式支座 | `SS_SADDLE` | NB/T 47042 | 单点放置 |
+| 电力与冶金标准件 | 变电站 A 字型龙门构架 | `SS_GANTRY` | DL/T 5218 | 单点放置 |
+| | 电力电缆沟多层支架 | `SS_CABLE_RACK` | DL/T 5221 | 两点 / 连续折线 |
+| | 冶金厂房重型吊车梁系统 | `SS_CRANE_BEAM` | 20G520-1~2 | 两点线性 |
+| | 冶金厂房柱间交叉支撑 | `SS_XBRACE` | 19G518-3 | 两点线性 |
+| 区域组合构件 | 钢平台成套（柱+主次梁+花纹板+栏杆+斜梯） | `SS_ZONE_PLATFORM` | GB 50017 / GB 4053.3 | 单点（单线预览） |
+| | 厂房柱列（柱+柱间支撑+牛腿+吊车梁+系杆） | `SS_ZONE_COLROW` | GB 50017 / 16G519 | 单点（单线预览） |
+| | 管廊成套区段（多层按跨数生成） | `SS_ZONE_PIPERACK` | HG/T 20670 | 单点（单线预览） |
+| | 楼梯成套（梯梁+踏步板+扶手+落地休息平台） | `SS_ZONE_STAIR` | GB 4053.2 | 单点（单线预览） |
+| | 轻钢厂房成套（多榀双坡门架+檩条+柱间支撑） | `SS_ZONE_HALL` | GB 51022 | 单点（单线预览） |
+| | 连廊通廊成套（支墩柱+主次梁+铺板+双侧栏杆） | `SS_ZONE_WALKWAY` | GB 50017 / GB 4053.3 | 单点（单线预览） |
+| | 设备框架成套（多层多跨框架+顶层平台+护栏） | `SS_ZONE_EQFRAME` | GB 50017 | 单点（单线预览） |
+| | 钢雨棚成套（多榀立柱+悬挑斜梁+斜撑+檩条） | `SS_ZONE_CANOPY` | GB 50017 | 单点（单线预览） |
 
-## Build and Packaging
+## 源码编译与打包
 
-Clone the repository:
+克隆仓库：
 
 ```bash
 git clone https://github.com/zly258/SteelStructureSuite.git
 cd SteelStructureSuite
 ```
 
-Build a specific AutoCAD target with MSBuild (always use `/t:Rebuild` to avoid stale output caching):
+使用 MSBuild 编译指定 AutoCAD 版本（请始终使用 `/t:Rebuild` 避免增量编译缓存残留）：
 
 ```powershell
 # AutoCAD 2019-2020 (R23, net48)
@@ -257,64 +256,64 @@ msbuild SteelStructureSuite.sln /t:Rebuild /p:Configuration=Release /p:Platform=
         /p:AutoCADDir="C:\Program Files\Autodesk\AutoCAD 2026" /p:TargetFramework=net8.0-windows
 ```
 
-Build all installed targets, assemble the unified bundle, and generate `dist\SteelStructureSuite-bundle-1.2.0.zip` (and `dist\SteelStructureSuite-1.2.0-setup.exe` when Inno Setup 6 is installed):
+使用发布脚本一键编译本机已安装的各版本目标、组装统一 Bundle 并生成 `dist\SteelStructureSuite-bundle-1.2.0.zip`（检测到 Inno Setup 6 时同步生成 `dist\SteelStructureSuite-1.2.0-setup.exe`）：
 
 ```powershell
-# Build and package into dist\
+# 仅编译并在 dist\ 目录生成发布产物
 pwsh tools\Publish.ps1
 
-# Build, package, and install into C:\Program Files\Autodesk\ApplicationPlugins\
+# 编译打包并直接安装到 C:\Program Files\Autodesk\ApplicationPlugins\
 pwsh tools\Publish.ps1 -Install
 ```
 
-To invoke Inno Setup 6 directly:
+单独调用 Inno Setup 6 构建安装包：
 
 ```powershell
 "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=1.2.0 installer\SteelStructureSuite.iss
 ```
 
-## Documentation
+## 文档导航
 
-| Topic | What it covers | Link |
+| 主题 | 内容说明 | 文档链接 |
 |---|---|---|
-| User Manual | Ribbon panel overview, model manager, renumbering, section catalog, BOM, and detailing workflows (Chinese) | [docs/UserManual.md](./docs/UserManual.md) |
-| Release History | Versioned changes and feature additions | [CHANGELOG.md](./CHANGELOG.md) |
-| Bundle Manifest | AutoCAD R23/R24/R25 runtime loading and command registration | [installer/PackageContents.xml](./installer/PackageContents.xml) |
-| Contributing | Development environment, branching, Conventional Commits, and build rules | [CONTRIBUTING.md](./CONTRIBUTING.md) |
+| 详细使用说明 | 功能区 9 大面板说明、模型管理、位号顺号、截面库与出图操作指引 | [docs/UserManual.md](./docs/UserManual.md) |
+| 版本更新日志 | 各版本新增功能与缺陷修复记录 | [CHANGELOG.md](./CHANGELOG.md) |
+| Bundle 加载清单 | AutoCAD R23/R24/R25 运行时自适应配置与命令注册表 | [installer/PackageContents.xml](./installer/PackageContents.xml) |
+| 开源贡献指南 | 开发环境、分支策略、Conventional Commits 提交规范与构建要求 | [CONTRIBUTING.md](./CONTRIBUTING.md) |
 
-## Contributing
+## 参与贡献
 
-Issues and pull requests are welcome. Please branch from `main`, follow [Conventional Commits](https://www.conventionalcommits.org/), keep each commit focused, and avoid committing build artifacts or local machine paths. See [CONTRIBUTING.md](./CONTRIBUTING.md) for full guidelines.
+欢迎提交 Issue 与 Pull Request。请从 `main` 分支切出特性或修复分支，遵循 [Conventional Commits](https://www.conventionalcommits.org/zh-hans/) 提交规范，保持单次提交职责单一，且不提交构建产物或本机路径。详见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
 
-## Community & Support
+## 社区与支持
 
-- **Issues and Feature Requests**: [GitHub Issues](https://github.com/zly258/SteelStructureSuite/issues)
-- **Releases**: [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases)
-- **Sponsor the Author**: [Afdian Creator Page](https://ifdian.net/a/zhangly1403) | [Direct Support](https://ifdian.net/order/create?user_id=3db8e630e6dc11f1b37452540025c377)
+- **问题反馈与需求建议**：[GitHub Issues](https://github.com/zly258/SteelStructureSuite/issues)
+- **版本下载**：[GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases)
+- **赞助作者**：[爱发电创作者主页](https://ifdian.net/a/zhangly1403) | [直达支持页](https://ifdian.net/order/create?user_id=3db8e630e6dc11f1b37452540025c377)
 
-### User Feedback & Delivered Features
+### 用户反馈与迭代记录
 
-Thanks to every engineer sharing practical suggestions from real projects:
+感谢在实际工程中使用并提出改进建议的同行，高价值建议将优先纳入后续版本：
 
-| Contributor | Suggestion | Status |
+| 反馈者 | 建议内容 | 状态 |
 |---|---|---|
-| E站环境工程 | Support vertical placement (columns) for single steel members, attachable base plates/foundations, and elevation control for horizontal members to build custom non-standard structures like building blocks | ✅ Shipped in `v1.3.0` |
+| E站环境工程 | 单根型钢放置支持竖直立杆、指定基础垫板，并引入横杆标高控制，实现像搭积木一样灵活组合各种非标造型 | ✅ 已上线 `v1.3.0` |
 
-### Sponsors & Acknowledgments
+### 鸣谢与赞助者
 
-This project is free and open-source. Sincere thanks to the following supporters (newest first):
+本项目开源免费。感谢以下朋友的赞助与打赏支持（按时间倒序）：
 
-| Date | Sponsor | Amount | Notes |
+| 日期 | 赞助者 | 金额 | 备注 |
 |---|---|---|---|
-| 2026-12 | E站环境工程 | CNY 20 | Thank you for the support and the `v1.3.0` vertical column, base plate, and elevation feedback |
+| 2026-12 | E站环境工程 | ¥20 | 感谢赞助支持，并提出 `v1.3.0` 型钢立柱、基础垫板与横杆标高建议 |
 
-### Standards and Engineering Disclaimer
+### 规范标准与工程免责声明
 
-- Parametric models implement geometric proportions based on publicly referenced national and industry standards (GB, HG/T, SH/T, DL/T, NB/T, and G-series standard atlases). This repository contains no copyrighted standard texts, scanned drawings, or proprietary third-party templates.
-- Generated 3D geometry and material quantities are intended for conceptual layout, spatial coordination, clash checking, and preliminary estimation. Do not use outputs directly for fabrication or construction without independent structural engineering calculation and professional review.
+- 本项目构件模型依据公开的国家标准（GB）、化工/石化行业标准（HG/T、SH/T）、电力行业标准（DL/T）、容器标准（NB/T）及 G 系列标准图集的公开几何构造形式进行参数化实现，不包含任何受版权保护的标准原文、扫描件或第三方专有底图。
+- 本项目生成的三维构件几何与材料统计结果仅供方案设计、空间布置、碰撞校核与初步算量参考，不可未经独立结构受力计算与专业工程校审直接用于施工制造。
 
-## License
+## 开源许可证
 
-Licensed under the [GNU General Public License v3.0 (GPL-3.0)](./LICENSE).
+本项目基于 [GNU General Public License v3.0 (GPL-3.0)](./LICENSE) 协议开源。
 
 Copyright (c) 2026 zhangly1403 · [zhangly1403@qq.com](mailto:zhangly1403@qq.com)
