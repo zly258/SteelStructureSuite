@@ -17,11 +17,12 @@
 | Highlight | Why it matters |
 |---|---|
 | 35 parametric structure types | Covers single members, steel columns with optional base plates/pedestals, portal frames, platforms, stairs, handrails, chemical/power/metallurgy standard assemblies, and 8 multi-member zone assemblies (platform, column row, pipe rack, stair, portal hall, walkway bridge, equipment frame, canopy) with single-line dynamic preview and full BOM takeoff. |
-| Compact/Detailed Ribbon with unified colors | Defaults to a clean Compact Ribbon (6 color-coded panels with category dropdowns) and toggles to Detailed mode (`SS_RIBBONMODE`) on demand. |
+| Compact/Detailed Ribbon with unified colors | Defaults to a clean Compact Ribbon (5 color-coded panels: Model Management, Parametric Members, Modeling Aids, Takeoff & Detailing, Help) and toggles to Detailed mode (`SS_RIBBONMODE`) on demand. |
 | Resizable two-column parameter editor | Pairs a single live 3D isometric schematic on the left with a categorized `PropertyGrid` (including a searchable section tree dropdown) on the right, separated by a persistent `GridSplitter`. |
 | 5-category, 24-shape section catalog | Ships with 176 preset specifications in `DefaultSectionCatalog.csv`, stores section type + name pairs with global name uniqueness validation, 2D preview, manual weight overrides, and CSV/Excel import-export. |
 | Parameter templates with tree manager | Keeps 3 built-in presets per structure type alongside a persistent JSON user template library (`%LocalAppData%\SteelStructureSuite\Templates.json`); `SS_TEMPLATES` provides a left category tree, searchable right list, inline rename/notes, and JSON import/export. |
-| BOM takeoff and clean engineering detailing | Aggregates member weights into `.xlsx` (built-in OpenXML) or native AutoCAD tables (`SS_BOM`); `SS_DRAWING` and `SS_BATCHDRAW` generate A1–A4 drawings with smooth 64-segment circular profiles, 3-tier aligned orthographic dimensions, and native circled `MLeader` part callouts exclusively on the isometric view. |
+| BOM takeoff and clean engineering detailing | Aggregates member weights into `.xlsx` (built-in OpenXML) or native AutoCAD tables (`SS_BOM`); `SS_DRAWING` and `SS_BATCHDRAW` generate A1–A4 drawings with full-assembly detailing, L-shape 3-view layout, and collision-free Plan/Front part callouts when Isometric view is disabled. |
+| Assembly grouping & Line-to-Steel | Group freely assembled columns, beams, and braces (`SS_GROUP` / `SS_UNGROUP`) while preserving per-member editing; convert CAD lines/polylines directly into parametric steel (`SS_LINE2STEEL`), aided by centerline OSNAP (`SteelOsnapOverrule`) and 3D discrete/uniform array GUI (`SS_ARRAY`). |
 | Multi-version adaptive bundle | Bundles R23 (`2019–2020`, .NET 4.8), R24 (`2021–2024`, .NET 4.8), and R25 (`2025–2026`, .NET 8.0) runtimes in one `SteelStructureSuite.bundle` that matches the host AutoCAD version automatically. |
 
 ## Architecture
@@ -66,10 +67,6 @@
 ```
 
 ## Interface and Output Preview
-
-### AutoCAD Ribbon (Default Compact Mode with Unified Panel Colors)
-
-![SteelStructureSuite Compact Ribbon in AutoCAD](./docs/images/ribbon-compact.png)
 
 ### Section Catalog Manager (`SS_SECTIONS`)
 
@@ -178,17 +175,20 @@ The template manager provides a left category tree, searchable right list, inlin
 | `SS_DWGMERGE` | Batch merge multiple DWG/DXF files with automatic bounding-box spacing in horizontal or vertical layouts |
 | `SS_DWG2DXF` | Batch convert DWG files to target AutoCAD DXF versions in an isolated out-of-process worker |
 
-### Modeling, Alignment, and Overrule Utilities
+### Modeling Aids, Grouping, Array, and Overrule Utilities
 
 | Command | Purpose |
 |---|---|
-| `SS_LINEAR_CHAIN` | Draw chained multi-segment handrails, walkways, or linear steel members |
+| `SS_GROUP` | Group freely assembled columns, beams, and braces under an independent `ZH-xxx` ID while keeping per-member editing |
+| `SS_UNGROUP` | Dissolve an assembly group or remove selected members from a group |
+| `SS_LINE2STEEL` | Convert selected CAD `LINE` / `POLYLINE` geometry into parametric columns, beams, and braces with optional auto-grouping |
+| `SS_LINEAR_CHAIN` | Draw chained multi-segment handrails, walkways, or linear steel members (single-`ESC` exit) |
 | `SS_EDIT` | Edit parameters and section assignments of a selected parametric structure (also triggered by double-click) |
-| `SS_ALIGN` | Align multiple structures along X, Y, Z, or bounding-box center |
-| `SS_ARRAY` | Create a linear array along an axis with automatic tag incrementing |
+| `SS_ALIGN` | Align selected structures to an explicitly picked reference entity or spatial point (`P`) |
+| `SS_ARRAY` | Open the 3D Array GUI supporting multi-selection, `+/-` X/Y/Z directions, uniform or discrete spacing sequences |
 | `SS_DROPZ0` | Drop selected structures so their bottom elevation aligns to `Z = 0` |
-| `SS_OVERRULE_ON` | Enable orthogonal parametric grip overrules (enabled by default) |
-| `SS_OVERRULE_OFF` | Disable parametric grip overrules and revert to native AutoCAD grips |
+| `SS_OVERRULE_ON` | Enable orthogonal parametric grip and centerline OSNAP overrules (enabled by default) |
+| `SS_OVERRULE_OFF` | Disable parametric grip and OSNAP overrules and revert to native AutoCAD grips |
 | `SS_RESETSETTINGS` | Reset saved local UI preferences to factory defaults |
 
 ### Parametric Structure Commands (35 Types)
@@ -294,12 +294,7 @@ Issues and pull requests are welcome. Please branch from `main`, follow [Convent
 
 ### User Feedback & Delivered Features
 
-Thanks to every engineer sharing practical suggestions from real projects:
-
-| Contributor | Suggestion | Status |
-|---|---|---|
-| E站环境工程 | Support vertical placement (columns) for single steel members, attachable base plates/foundations, and elevation control for horizontal members to build custom non-standard structures like building blocks | ✅ Shipped in `v1.3.0` |
-| E站环境工程 | Add parametric pipe support & hanger module (cantilever, triangular, L/T/portal frames, single/double rod hangers, trunnion & adjustable supports with anchor plates and pipe clamp BOM) | ✅ Shipped in `v1.4.0` |
+Thanks to every engineer sharing practical suggestions from real projects—see the full log at [User Feedback & Iteration Log](./docs/FEEDBACK.md).
 
 ### Sponsors & Acknowledgments
 
