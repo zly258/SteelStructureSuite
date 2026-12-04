@@ -96,13 +96,14 @@ rg -a -o "SS_[A-Z_]{3,}" SteelStructureSuite\bin\x64\Release\SteelStructureSuite
 
 ### 1. 版本号同步清单（语义化版本 `X.Y.Z`）
 
-发布前须同步更新以下 5 处版本号：
+发布前须同步更新以下 6 处版本号：
 
 1. `SteelStructureSuite/SteelStructureSuite.csproj` —— `<Version>`、`<AssemblyVersion>`、`<FileVersion>`；
 2. `installer/PackageContents.xml` —— `AppVersion`、`FriendlyVersion` 及各年份组件 `Version`；
 3. `installer/SteelStructureSuite.iss` —— `#define AppVersion "X.Y.Z"`；
 4. `tools/Publish.ps1` —— 绿色包文件名 `dist\SteelStructureSuite-bundle-X.Y.Z.zip`；
-5. `CHANGELOG.md` —— 将 `[Unreleased]` 归档为 `## [X.Y.Z] - YYYY-MM-DD`。
+5. `README.md` —— 下载文件名与打包命令示例中的 `X.Y.Z`；
+6. `CHANGELOG.md` —— 新增或归档 `## [X.Y.Z] - YYYY-MM-DD`。
 
 ### 2. 构建产物与校验
 
@@ -122,6 +123,18 @@ Get-FileHash "dist\SteelStructureSuite-X.Y.Z-setup.exe", "dist\SteelStructureSui
 - **上传附件**：固定上传 `SteelStructureSuite-X.Y.Z-setup.exe` 与 `SteelStructureSuite-bundle-X.Y.Z.zip`。
 
 ### 4. Release 正文标准模板（单页中英双语）
+
+标准模板已单独维护于 [`.github/RELEASE_TEMPLATE.md`](./.github/RELEASE_TEMPLATE.md)，发布时可直接复制或基于该模板生成说明文件后执行：
+
+```powershell
+git push origin main
+git push origin vX.Y.Z
+gh release create vX.Y.Z `
+  "dist\SteelStructureSuite-X.Y.Z-setup.exe" `
+  "dist\SteelStructureSuite-bundle-X.Y.Z.zip" `
+  --title "vX.Y.Z" `
+  --notes-file <filled-release-notes.md>
+```
 
 ```markdown
 [简体中文](#简体中文) | [English](#english)
