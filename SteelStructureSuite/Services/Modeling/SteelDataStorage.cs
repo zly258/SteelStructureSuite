@@ -113,6 +113,9 @@ namespace SteelStructureSuite.Services.Modeling
             }
 
             Point3d anchorCenter = extCenter ?? p.Origin;
+            Vector3d localCenterOffset = extCenter.HasValue
+                ? (extCenter.Value - p.Origin)
+                : Vector3d.ZAxis * (Math.Max(p.Height, 200.0) * 0.5);
 
             ResultBuffer rb = new ResultBuffer(
                 new TypedValue((int)DxfCode.Text, p.Tag ?? "ST-101"),
@@ -154,7 +157,10 @@ namespace SteelStructureSuite.Services.Modeling
                 new TypedValue((int)DxfCode.Int32, p.PipeCount),
                 new TypedValue((int)DxfCode.Real, p.PipeSpacing),
                 new TypedValue((int)DxfCode.Text, p.AssemblyGroupId ?? string.Empty),
-                new TypedValue((int)DxfCode.Text, p.AssemblyGroupName ?? string.Empty)
+                new TypedValue((int)DxfCode.Text, p.AssemblyGroupName ?? string.Empty),
+                new TypedValue((int)DxfCode.Real, localCenterOffset.X),
+                new TypedValue((int)DxfCode.Real, localCenterOffset.Y),
+                new TypedValue((int)DxfCode.Real, localCenterOffset.Z)
             );
 
             xrec.Data = rb;
@@ -272,24 +278,25 @@ namespace SteelStructureSuite.Services.Modeling
                     try
                     {
                         Point3d? storedAnchor = null;
+                        Vector3d? localCenterOffset = null;
                         Transaction topTr = db.TransactionManager.TopTransaction;
                         bool ok;
                         if (topTr != null)
                         {
-                            ok = ReadFromTransaction(topTr, obj, out p, out storedAnchor);
+                            ok = ReadFromTransaction(topTr, obj, out p, out storedAnchor, out localCenterOffset);
                         }
                         else
                         {
                             using (Transaction tr = db.TransactionManager.StartOpenCloseTransaction())
                             {
-                                ok = ReadFromTransaction(tr, obj, out p, out storedAnchor);
+                                ok = ReadFromTransaction(tr, obj, out p, out storedAnchor, out localCenterOffset);
                                 tr.Commit();
                             }
                         }
 
                         if (ok && p != null)
                         {
-                            AutoCalibrateOriginIfEntityMoved(obj, p, h, storedAnchor);
+                            AutoCalibrateOriginIfEntityMoved(obj, p, h, storedAnchor, localCenterOffset);
                             CacheParamsByHandle(obj, p);
                             return true;
                         }
@@ -320,10 +327,27 @@ namespace SteelStructureSuite.Services.Modeling
             DBObject obj,
             SteelStructureParams p,
             long handle,
-            Point3d? xrecAnchorCenter)
+            Point3d? xrecAnchorCenter,
+            Vector3d? localCenterOffset = null)
         {
             Point3d? actualCenter = TryGetEntityExtentsCenter(obj);
             if (!actualCenter.HasValue) return;
+
+            // 优先使用不受 AutoCAD COPY/MOVE 变换影响的局部中心偏移向量，100% 精确反算当前世界 Origin
+            if (localCenterOffset.HasValue)
+            {
+                Point3d calibrated = actualCenter.Value - localCenterOffset.Value;
+                if (calibrated.DistanceTo(p.Origin) > 0.5)
+                {
+                    p.Origin = calibrated;
+                    if (handle != 0)
+                    {
+                        ExpectedExtentsCenterCache[handle] = actualCenter.Value;
+                        HandleCache[handle] = p.Clone();
+                    }
+                }
+                return;
+            }
 
             Point3d expectedCenter;
             if (handle != 0 && ExpectedExtentsCenterCache.TryGetValue(handle, out Point3d cachedCenter))
@@ -349,16 +373,34 @@ namespace SteelStructureSuite.Services.Modeling
                     HandleCache[handle] = p.Clone();
                 }
             }
+            else if (p.StructureType == ParametricStructureType.SteelColumn &&
+                     p.BaseType == ColumnBaseType.None &&
+                     (Math.Abs(actualCenter.Value.X - p.Origin.X) > 1.0 ||
+                      Math.Abs(actualCenter.Value.Y - p.Origin.Y) > 1.0))
+            {
+                // 兼容历史图纸：若原生 COPY 同步平移了 anchorCenter 导致 drift 为 0，直接用柱身几何中心反推立柱 Origin
+                p.Origin = new Point3d(
+                    actualCenter.Value.X,
+                    actualCenter.Value.Y,
+                    actualCenter.Value.Z - Math.Max(p.Height, 200.0) * 0.5);
+                if (handle != 0)
+                {
+                    ExpectedExtentsCenterCache[handle] = actualCenter.Value;
+                    HandleCache[handle] = p.Clone();
+                }
+            }
         }
 
         private static bool ReadFromTransaction(
             Transaction tr,
             DBObject obj,
             out SteelStructureParams p,
-            out Point3d? storedAnchorCenter)
+            out Point3d? storedAnchorCenter,
+            out Vector3d? localCenterOffset)
         {
             p = null;
             storedAnchorCenter = null;
+            localCenterOffset = null;
 
             DBDictionary extDict = tr.GetObject(obj.ExtensionDictionary, OpenMode.ForRead) as DBDictionary;
             if (extDict == null || !extDict.Contains(DictEntryName)) return false;
@@ -444,6 +486,13 @@ namespace SteelStructureSuite.Services.Modeling
                 p.AssemblyGroupId = vals[38].Value as string ?? string.Empty;
             if (vals.Length >= 40)
                 p.AssemblyGroupName = vals[39].Value as string ?? string.Empty;
+            if (vals.Length >= 43)
+            {
+                localCenterOffset = new Vector3d(
+                    Convert.ToDouble(vals[40].Value),
+                    Convert.ToDouble(vals[41].Value),
+                    Convert.ToDouble(vals[42].Value));
+            }
             return true;
         }
     }
