@@ -17,9 +17,15 @@ namespace SteelStructureSuite.Services.Drawing
     /// </summary>
     public sealed class BatchDrawingPlan
     {
-        /// <summary>一组可共用一张详图的构件。</summary>
+        /// <summary>一组可共用一张详图的构件（或一个已编组的组合体）。</summary>
         public sealed class SheetGroup
         {
+            /// <summary>是否为自由搭建的组合体编组（多根构件联合出在一张组合详图上）。</summary>
+            public bool IsAssemblyGroup { get; set; }
+
+            /// <summary>组合体编号/名称（仅 IsAssemblyGroup 为 true 时有效）。</summary>
+            public string GroupName { get; set; } = string.Empty;
+
             /// <summary>代表性构件（用于出图）。</summary>
             public SteelStructureParams Representative { get; set; }
 
@@ -52,8 +58,8 @@ namespace SteelStructureSuite.Services.Drawing
         /// <summary>实际生成的图纸张数（复用后）。</summary>
         public int SheetCount => Groups.Count;
 
-        /// <summary>因复用而省下的图纸张数。</summary>
-        public int SavedSheetCount => Math.Max(0, TotalStructureCount - SheetCount);
+        /// <summary>因复用而省下的图纸张数（组合体整体出图按节省单根拆图数或 0 计）。</summary>
+        public int SavedSheetCount => Groups.Where(g => !g.IsAssemblyGroup).Sum(g => Math.Max(0, g.Count - 1));
 
         /// <summary>
         /// 由一批构件构建出图计划。
@@ -69,9 +75,36 @@ namespace SteelStructureSuite.Services.Drawing
             plan.TotalStructureCount = list.Count;
             if (list.Count == 0) return plan;
 
+            // 先将已编组的组合体按 AssemblyGroupId 聚合为整体详图组
+            var assemblyById = new Dictionary<string, SheetGroup>(StringComparer.OrdinalIgnoreCase);
+            var ungrouped = new List<SteelStructureParams>();
+
+            foreach (SteelStructureParams s in list)
+            {
+                if (!string.IsNullOrWhiteSpace(s.AssemblyGroupId))
+                {
+                    if (!assemblyById.TryGetValue(s.AssemblyGroupId, out SheetGroup asmGroup))
+                    {
+                        asmGroup = new SheetGroup
+                        {
+                            IsAssemblyGroup = true,
+                            GroupName = string.IsNullOrWhiteSpace(s.AssemblyGroupName) ? "ZH-001" : s.AssemblyGroupName.Trim(),
+                            Representative = s
+                        };
+                        assemblyById[s.AssemblyGroupId] = asmGroup;
+                        plan.Groups.Add(asmGroup);
+                    }
+                    asmGroup.Members.Add(s);
+                }
+                else
+                {
+                    ungrouped.Add(s);
+                }
+            }
+
             if (!reuseIdentical)
             {
-                foreach (SteelStructureParams s in list)
+                foreach (SteelStructureParams s in ungrouped)
                 {
                     var group = new SheetGroup { Representative = s };
                     group.Members.Add(s);
@@ -80,10 +113,10 @@ namespace SteelStructureSuite.Services.Drawing
                 return plan;
             }
 
-            // 按「签名」归并：签名只包含影响几何与材料表的字段，不含位号与插入点
+            // 未编组构件按「签名」归并：签名只包含影响几何与材料表的字段，不含位号与插入点
             var byKey = new Dictionary<string, SheetGroup>(StringComparer.Ordinal);
             var order = new List<string>();
-            foreach (SteelStructureParams s in list)
+            foreach (SteelStructureParams s in ungrouped)
             {
                 string key = SignatureOf(s);
                 if (!byKey.TryGetValue(key, out SheetGroup group))

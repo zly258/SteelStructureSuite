@@ -199,30 +199,31 @@ namespace SteelStructureSuite.Ribbon
 
             bool compact = DisplayMode == RibbonDisplayMode.Compact;
 
-            // ---------- 面板 1：构建管理 ----------
-            RibbonPanelSource mgrPanel = CreatePanel(tab, "构建管理");
-            mgrPanel.Items.Add(CreateLargeButton("模型管理", "SS_MANAGER ", "检索、定位、编辑、删除全图构件", "manager"));
+            // ---------- 面板 1：模型管理（含参数编辑、编号与模板） ----------
+            RibbonPanelSource mgrPanel = CreatePanel(tab, "模型管理");
+            mgrPanel.Items.Add(CreateLargeButton("模型管理", "SS_MANAGER ", "检索、定位、编辑、编组、删除全图构件", "manager"));
             mgrPanel.Items.Add(CreateLargeButton("截面管理", "SS_SECTIONS ", "管理截面库与国标特性", "section"));
 
-            RibbonRowPanel mgrCol = new RibbonRowPanel();
-            mgrCol.Items.Add(CreateSmallButton("位号顺号", "SS_RENUMBER ", "批量统一前缀与顺号", "renumber"));
-            mgrCol.Items.Add(CreateRowBreak());
-            mgrCol.Items.Add(CreateSmallButton("编辑参数", "SS_EDIT ", "修改选中构件的参数", "edit"));
-            mgrCol.Items.Add(CreateRowBreak());
-            mgrCol.Items.Add(CreateSmallButton("重置设置", "SS_RESETSETTINGS ", "清除界面记忆", "regen"));
-            mgrPanel.Items.Add(mgrCol);
+            RibbonRowPanel mgrCol1 = new RibbonRowPanel();
+            mgrCol1.Items.Add(CreateSmallButton("编辑参数", "SS_EDIT ", "修改选中构件的参数", "edit"));
+            mgrCol1.Items.Add(CreateRowBreak());
+            mgrCol1.Items.Add(CreateSmallButton("位号顺号", "SS_RENUMBER ", "批量统一前缀与顺号", "renumber"));
+            mgrCol1.Items.Add(CreateRowBreak());
+            mgrCol1.Items.Add(CreateSmallButton("重置设置", "SS_RESETSETTINGS ", "清除界面记忆", "regen"));
+            mgrPanel.Items.Add(mgrCol1);
 
-            // ---------- 面板 2：构件模板 ----------
-            RibbonPanelSource templatePanel = CreatePanel(tab, "构件模板");
-            templatePanel.Items.Add(CreateLargeButton("模板管理", "SS_TEMPLATES ", "重命名、删除、导入导出参数模板", "templ"));
-            templatePanel.Items.Add(CreateLargeButton("存为模板", "SS_SAVETEMPLATE ", "把选中构件的参数存成模板", "tplsave"));
+            RibbonRowPanel mgrCol2 = new RibbonRowPanel();
+            mgrCol2.Items.Add(CreateSmallButton("模板管理", "SS_TEMPLATES ", "重命名、删除、导入导出参数模板", "templ"));
+            mgrCol2.Items.Add(CreateRowBreak());
+            mgrCol2.Items.Add(CreateSmallButton("存为模板", "SS_SAVETEMPLATE ", "把选中构件的参数存成模板", "tplsave"));
+            mgrPanel.Items.Add(mgrCol2);
 
-            // ---------- 面板 3：参数化构件（按模式生成） ----------
+            // ---------- 面板 2：参数化构件（按模式生成） ----------
             List<MemberGroup> groups = GetMemberGroups();
 
             if (compact)
             {
-                // 极简：每个大类一个下拉菜单，6 个菜单取代 30 个按钮
+                // 极简：每个大类一个下拉菜单，7 个菜单取代 30+ 个按钮
                 RibbonPanelSource memberPanel = CreatePanel(tab, "参数化构件");
                 foreach (MemberGroup g in groups)
                 {
@@ -239,10 +240,14 @@ namespace SteelStructureSuite.Ribbon
                 }
             }
 
-            // ---------- 面板 4：定位辅助（每列最多 3 行；SS_OVERRULE_ON/OFF 保留命令行调用） ----------
-            RibbonPanelSource locatePanel = CreatePanel(tab, "定位辅助");
+            // ---------- 面板 3：建模辅助与编组（2 大按钮 + 2 列 3+3 小按钮，布局齐整） ----------
+            RibbonPanelSource locatePanel = CreatePanel(tab, "建模辅助");
+            locatePanel.Items.Add(CreateLargeButton("组合编组", "SS_GROUP ", "将自由搭建的立柱/横杆/斜撑编为组合体以便整体出详图", "zoneeq"));
+            locatePanel.Items.Add(CreateLargeButton("线转型钢", "SS_LINE2STEEL ", "框选 CAD 直线/多段线批量生成参数化型钢", "chain"));
+
             var locateItems = new List<MemberEntry>
             {
+                new MemberEntry { Text = "取消编组", Command = "SS_UNGROUP ", Tooltip = "解散组合体或将选中构件移出编组", Glyph = "drop" },
                 new MemberEntry { Text = "柱脚基础", Command = "SS_ADDBASE ", Tooltip = "为选中型钢立柱/直线型钢添加或修改柱脚基础", Glyph = "base" },
                 new MemberEntry { Text = "连续绘制", Command = "SS_LINEAR_CHAIN ", Tooltip = "连续折线绘制栏杆、走道、钢梁等", Glyph = "chain" },
                 new MemberEntry { Text = "三维对齐", Command = "SS_ALIGN ", Tooltip = "按 X/Y/Z 或中心对齐", Glyph = "align" },
@@ -251,18 +256,19 @@ namespace SteelStructureSuite.Ribbon
             };
             AddSmallButtonColumns(locatePanel, locateItems);
 
-            // ---------- 面板 5：图纸与出图 ----------
+            // ---------- 面板 4：统计出图 ----------
             RibbonPanelSource outPanel = CreatePanel(tab, "统计出图");
+            outPanel.Items.Add(CreateLargeButton("施工详图", "SS_DRAWING ", "生成 A1~A4 施工详图（支持组合体整体出图）", "drawing"));
+            outPanel.Items.Add(CreateLargeButton("批量出详图", "SS_BATCHDRAW ", "批量出详图，相同构件与组合体自动归并", "drawing"));
             outPanel.Items.Add(CreateLargeButton("材料统计", "SS_BOM ", "材料统计并导出 Excel", "bom"));
-            outPanel.Items.Add(CreateLargeButton("施工详图", "SS_DRAWING ", "生成 A1~A4 施工详图", "drawing"));
-            outPanel.Items.Add(CreateLargeButton("批量出详图", "SS_BATCHDRAW ", "批量出详图，相同构件复用", "drawing"));
 
             RibbonRowPanel fileCol = new RibbonRowPanel();
             fileCol.Items.Add(CreateSmallButton("批量转DXF", "SS_DWG2DXF ", "批量 DWG 转 DXF", "dxf"));
             fileCol.Items.Add(CreateRowBreak());
             fileCol.Items.Add(CreateSmallButton("合并图纸", "SS_DWGMERGE ", "合并多张 DWG/DXF", "merge"));
+            fileCol.Items.Add(CreateRowBreak());
+            fileCol.Items.Add(CreateSmallButton("图层样式", "SS_SETTINGS ", "配置建模/出图图层、颜色、文字字高与标注样式", "settings"));
             outPanel.Items.Add(fileCol);
-            outPanel.Items.Add(CreateLargeButton("图层样式", "SS_SETTINGS ", "配置建模/出图图层、颜色、文字字高与标注样式", "settings"));
 
             // ---------- 面板 6：帮助（含模式切换） ----------
             RibbonPanelSource helpPanel = CreatePanel(tab, "帮助");

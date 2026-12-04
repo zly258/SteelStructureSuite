@@ -13,5 +13,8 @@ namespace SteelStructureSuite.Domain.Models
         public string Material => Params.Material;
         public double WeightKg { get; set; }
         public string PositionStr => $"({Params.Origin.X:0}, {Params.Origin.Y:0}, {Params.Origin.Z:0})";
+        public string AssemblyGroupId => Params?.AssemblyGroupId ?? string.Empty;
+        public string AssemblyGroupName => Params?.AssemblyGroupName ?? string.Empty;
+        public string AssemblyGroupDisplay => string.IsNullOrWhiteSpace(AssemblyGroupName) ? "-" : AssemblyGroupName;
     }
 }

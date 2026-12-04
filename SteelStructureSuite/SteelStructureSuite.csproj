@@ -69,10 +69,12 @@
     <Compile Include="Services\Modeling\CurveSweepService.cs" />
     <Compile Include="Services\Modeling\SteelStructureBuilder.cs" />
     <Compile Include="Services\Modeling\SteelDataStorage.cs" />
+    <Compile Include="Services\Modeling\AssemblyGroupService.cs" />
     <Compile Include="Services\Modeling\ColumnBaseBuilder.cs" />
     <Compile Include="Services\Modeling\PipeSupportBuilder.cs" />
     <Compile Include="Services\Interaction\SteelPlacementJig.cs" />
     <Compile Include="Services\Interaction\SteelGripOverrule.cs" />
+    <Compile Include="Services\Interaction\SteelOsnapOverrule.cs" />
     <Compile Include="Services\Interaction\SteelContextMenu.cs" />
     <Compile Include="Services\Interaction\MainThreadDispatcher.cs" />
     <Compile Include="Services\Takeoff\MaterialTakeoffService.cs" />
@@ -169,6 +171,22 @@
     </Page>
     <Compile Include="Views\DrawingConfigWindow.xaml.cs">
       <DependentUpon>DrawingConfigWindow.xaml</DependentUpon>
+    </Compile>
+
+    <Page Include="Views\Array3DWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\Array3DWindow.xaml.cs">
+      <DependentUpon>Array3DWindow.xaml</DependentUpon>
+    </Compile>
+
+    <Page Include="Views\LineToSteelWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\LineToSteelWindow.xaml.cs">
+      <DependentUpon>LineToSteelWindow.xaml</DependentUpon>
     </Compile>
 
     <Page Include="Views\CadSettingsWindow.xaml">

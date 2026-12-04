@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using Microsoft.Win32;
 using SteelStructureSuite.Domain.Models;
@@ -15,13 +17,31 @@ namespace SteelStructureSuite.Views
         private static readonly double[] ScaleValues = { 1.0, 2.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 75.0, 100.0, 150.0, 200.0 };
 
         public DrawingConfigWindow(SteelStructureParams targetParams)
+            : this(targetParams != null ? new[] { targetParams } : Array.Empty<SteelStructureParams>(), null)
+        {
+        }
+
+        public DrawingConfigWindow(IList<SteelStructureParams> targetStructures, string groupName = null)
         {
             InitializeComponent();
             Width = Math.Max(Width, 530);
             MinWidth = 490;
             MinHeight = 320;
 
-            Title = $"施工详图出图设置 - [{targetParams.Tag}]";
+            var validList = (targetStructures ?? Array.Empty<SteelStructureParams>())
+                .Where(x => x != null)
+                .ToList();
+            SteelStructureParams primary = validList.Count > 0 ? validList[0] : new SteelStructureParams();
+            bool isGroup = validList.Count > 1;
+            string effectiveGroupName = !string.IsNullOrWhiteSpace(groupName)
+                ? groupName.Trim()
+                : (!string.IsNullOrWhiteSpace(primary.AssemblyGroupName) ? primary.AssemblyGroupName.Trim() : null);
+
+            Title = isGroup
+                ? (string.IsNullOrWhiteSpace(effectiveGroupName)
+                    ? $"施工详图出图设置 - [组合详图 (共 {validList.Count} 件)]"
+                    : $"施工详图出图设置 - [组合体: {effectiveGroupName} (共 {validList.Count} 件)]")
+                : $"施工详图出图设置 - [{primary.Tag}]";
 
             CmbSheetSize.Items.Add("A1 标准图框 (841×594 mm)");
             CmbSheetSize.Items.Add("A2 标准图框 (594×420 mm) [默认]");
@@ -46,7 +66,16 @@ namespace SteelStructureSuite.Views
             CmbScale.Items.Add("1:200");
             CmbScale.SelectedIndex = 0;
 
-            RestoreLastSettings(targetParams);
+            if (CmbLeaderTarget != null)
+            {
+                CmbLeaderTarget.Items.Add("自动 (优先轴测，无轴测标平面)");
+                CmbLeaderTarget.Items.Add("轴测图");
+                CmbLeaderTarget.Items.Add("平面图 (右侧避让尺寸)");
+                CmbLeaderTarget.Items.Add("正立面图 (右侧避让尺寸)");
+                CmbLeaderTarget.SelectedIndex = 0;
+            }
+
+            RestoreLastSettings(primary, isGroup, effectiveGroupName);
 
             UpdateTargetControlsState();
 
@@ -57,7 +86,7 @@ namespace SteelStructureSuite.Views
         /// <summary>
         /// 恢复上一次使用的出图设置（图幅、比例、各视图勾选、输出目标等）。
         /// </summary>
-        private void RestoreLastSettings(SteelStructureParams targetParams)
+        private void RestoreLastSettings(SteelStructureParams targetParams, bool isGroup = false, string groupName = null)
         {
             int sheetIdx = UserSettings.GetInt("Drawing.SheetSizeIndex", 1);
             if (sheetIdx >= 0 && sheetIdx < SheetNames.Length) CmbSheetSize.SelectedIndex = sheetIdx;
@@ -71,16 +100,32 @@ namespace SteelStructureSuite.Views
             ChkIso.IsChecked = UserSettings.GetBool("Drawing.IsoView", true);
             ChkDim.IsChecked = UserSettings.GetBool("Drawing.Dimensions", true);
             ChkLeader.IsChecked = UserSettings.GetBool("Drawing.Leaders", true);
+            if (CmbLeaderTarget != null)
+            {
+                int leaderModeIdx = UserSettings.GetInt("Drawing.LeaderPlacement", 0);
+                if (leaderModeIdx >= 0 && leaderModeIdx < CmbLeaderTarget.Items.Count)
+                    CmbLeaderTarget.SelectedIndex = leaderModeIdx;
+            }
             ChkBom.IsChecked = UserSettings.GetBool("Drawing.Bom", true);
+            UpdateLeaderTargetState();
 
             bool toNewDwg = UserSettings.GetBool("Drawing.OutputToNewDwg", false);
             RadNewDwg.IsChecked = toNewDwg;
             RadCurrentDwg.IsChecked = !toNewDwg;
             ChkOpenAfterSave.IsChecked = UserSettings.GetBool("Drawing.OpenAfterSave", true);
 
-            // 默认文件名：构件编号 + 类型显示名（标准号里含 "/" 等非法字符，必须净化）
-            string displayName = SafeFileNamePart(targetParams.StructureTypeDisplayName);
-            string fileName = SafeFileNamePart(targetParams.Tag) + "_" + displayName + ".dwg";
+            // 默认文件名：组合体按组名，单件按构件编号 + 类型显示名（标准号里含 "/" 等非法字符，必须净化）
+            string fileName;
+            if (isGroup)
+            {
+                string prefix = string.IsNullOrWhiteSpace(groupName) ? targetParams.Tag : groupName;
+                fileName = SafeFileNamePart(prefix) + "_组合详图.dwg";
+            }
+            else
+            {
+                string displayName = SafeFileNamePart(targetParams.StructureTypeDisplayName);
+                fileName = SafeFileNamePart(targetParams.Tag) + "_" + displayName + ".dwg";
+            }
             string folder = UserSettings.GetString("Drawing.LastDwgFolder", string.Empty);
             if (string.IsNullOrEmpty(folder))
                 folder = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
@@ -118,6 +163,8 @@ namespace SteelStructureSuite.Views
             UserSettings.SetBool("Drawing.IsoView", ChkIso.IsChecked == true);
             UserSettings.SetBool("Drawing.Dimensions", ChkDim.IsChecked == true);
             UserSettings.SetBool("Drawing.Leaders", ChkLeader.IsChecked == true);
+            if (CmbLeaderTarget != null)
+                UserSettings.SetInt("Drawing.LeaderPlacement", CmbLeaderTarget.SelectedIndex);
             UserSettings.SetBool("Drawing.Bom", ChkBom.IsChecked == true);
             UserSettings.SetBool("Drawing.OutputToNewDwg", RadNewDwg.IsChecked == true);
             UserSettings.SetBool("Drawing.OpenAfterSave", ChkOpenAfterSave.IsChecked == true);
@@ -138,6 +185,27 @@ namespace SteelStructureSuite.Views
         private void OnOutputTargetChanged(object sender, RoutedEventArgs e)
         {
             UpdateTargetControlsState();
+        }
+
+        private void OnViewOptionChanged(object sender, RoutedEventArgs e)
+        {
+            UpdateLeaderTargetState();
+        }
+
+        private void OnLeaderOptionChanged(object sender, RoutedEventArgs e)
+        {
+            UpdateLeaderTargetState();
+        }
+
+        private void UpdateLeaderTargetState()
+        {
+            if (CmbLeaderTarget == null || ChkLeader == null) return;
+            CmbLeaderTarget.IsEnabled = ChkLeader.IsChecked == true;
+            // 若用户取消勾选轴测图且当前选的是「仅轴测图」，自动切换为「自动」以免漏标件号
+            if (ChkIso != null && ChkIso.IsChecked != true && CmbLeaderTarget.SelectedIndex == 1)
+            {
+                CmbLeaderTarget.SelectedIndex = 0;
+            }
         }
 
         private void UpdateTargetControlsState()
@@ -176,6 +244,9 @@ namespace SteelStructureSuite.Views
             Options.IncludeIsoView = ChkIso.IsChecked == true;
             Options.IncludeAutoDimensions = ChkDim.IsChecked == true;
             Options.IncludeLeaderAnnotations = ChkLeader.IsChecked == true;
+            Options.LeaderPlacement = (CmbLeaderTarget != null && CmbLeaderTarget.SelectedIndex >= 0 && CmbLeaderTarget.SelectedIndex <= 3)
+                ? (LeaderPlacementMode)CmbLeaderTarget.SelectedIndex
+                : LeaderPlacementMode.Auto;
             Options.IncludeEmbeddedBomTable = ChkBom.IsChecked == true;
             Options.IncludeJointDetailViews = false;
 

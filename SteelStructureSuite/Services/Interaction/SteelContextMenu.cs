@@ -35,6 +35,14 @@ namespace SteelStructureSuite.Services.Interaction
             itemDraw.Click += (s, e) => SendCommand("SS_DRAWING ");
             _menuExt.MenuItems.Add(itemDraw);
 
+            MenuItem itemGroup = new MenuItem("编组为组合体(G)...");
+            itemGroup.Click += (s, e) => SendCommand("SS_GROUP ");
+            _menuExt.MenuItems.Add(itemGroup);
+
+            MenuItem itemUngroup = new MenuItem("取消组合体编组(U)");
+            itemUngroup.Click += (s, e) => SendCommand("SS_UNGROUP ");
+            _menuExt.MenuItems.Add(itemUngroup);
+
             MenuItem itemBom = new MenuItem("材料统计与导出 Excel .xlsx (B)...");
             itemBom.Click += (s, e) => SendCommand("SS_BOM ");
             _menuExt.MenuItems.Add(itemBom);

@@ -1,0 +1,92 @@
+<Window x:Class="SteelStructureSuite.Views.LineToSteelWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="直线转参数化型钢"
+        Width="540"
+        MinWidth="480"
+        SizeToContent="Height"
+        MaxHeight="720"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResize"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/SteelStructureSuite;component/Views/Styles/DefaultMetrics.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource Panel.ToolStrip}" Margin="0,0,0,8">
+            <TextBlock x:Name="TxtSummary" Text="共识别 0 条有效直线段" TextWrapping="Wrap" />
+        </Border>
+
+        <GroupBox Grid.Row="1" Header="型钢截面与材质" Margin="0,0,0,8">
+            <Grid Grid.IsSharedSizeScope="True">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" MinWidth="104" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <CheckBox x:Name="ChkUniformSection"
+                          Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3"
+                          Content="所有杆件统一使用同一型钢截面"
+                          IsChecked="False"
+                          Margin="0,0,0,8"
+                          Checked="OnUniformChanged"
+                          Unchecked="OnUniformChanged" />
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="立柱截面 (竖向)" VerticalAlignment="Center" Margin="0,0,0,6" />
+                <ComboBox x:Name="CmbColSection" Grid.Row="1" Grid.Column="2" IsEditable="True" Margin="0,0,0,6" SelectionChanged="OnColSectionChanged" />
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="横杆截面 (水平)" VerticalAlignment="Center" Margin="0,0,0,6" />
+                <ComboBox x:Name="CmbBeamSection" Grid.Row="2" Grid.Column="2" IsEditable="True" Margin="0,0,0,6" />
+
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="斜撑截面 (斜向)" VerticalAlignment="Center" Margin="0,0,0,6" />
+                <ComboBox x:Name="CmbBraceSection" Grid.Row="3" Grid.Column="2" IsEditable="True" Margin="0,0,0,6" />
+
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="钢材材质" VerticalAlignment="Center" Margin="0,0,0,6" />
+                <ComboBox x:Name="CmbMaterial" Grid.Row="4" Grid.Column="2" IsEditable="True" Margin="0,0,0,6" />
+
+                <TextBlock Grid.Row="5" Grid.Column="0" Text="横杆/斜撑对齐" VerticalAlignment="Center" />
+                <ComboBox x:Name="CmbAlign" Grid.Row="5" Grid.Column="2" />
+            </Grid>
+        </GroupBox>
+
+        <GroupBox Grid.Row="2" Header="编组与原线处理" Margin="0,0,0,10">
+            <StackPanel>
+                <CheckBox x:Name="ChkAutoGroup"
+                          Content="生成后自动编组为组合体 (ZH-xxx)，便于整体出详图"
+                          IsChecked="True"
+                          Margin="0,2,0,6" />
+                <CheckBox x:Name="ChkDeleteSourceLines"
+                          Content="转换完成后删除原 CAD 辅助直线/多段线"
+                          IsChecked="False"
+                          Margin="0,2" />
+            </StackPanel>
+        </GroupBox>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="BtnOk" Content="批量生成型钢" Width="110" Margin="0,0,8,0" IsDefault="True" Click="OnConfirmClick" />
+            <Button Content="取消" Width="80" IsCancel="True" Click="OnCancelClick" />
+        </StackPanel>
+    </Grid>
+</Window>

@@ -152,7 +152,9 @@ namespace SteelStructureSuite.Services.Modeling
                 new TypedValue((int)DxfCode.Int32, (int)p.PipeClamp),
                 new TypedValue((int)DxfCode.Real, p.PipeNominalDia),
                 new TypedValue((int)DxfCode.Int32, p.PipeCount),
-                new TypedValue((int)DxfCode.Real, p.PipeSpacing)
+                new TypedValue((int)DxfCode.Real, p.PipeSpacing),
+                new TypedValue((int)DxfCode.Text, p.AssemblyGroupId ?? string.Empty),
+                new TypedValue((int)DxfCode.Text, p.AssemblyGroupName ?? string.Empty)
             );
 
             xrec.Data = rb;
@@ -438,6 +440,10 @@ namespace SteelStructureSuite.Services.Modeling
                 p.PipeCount = Convert.ToInt32(vals[36].Value);
             if (vals.Length >= 38)
                 p.PipeSpacing = Convert.ToDouble(vals[37].Value);
+            if (vals.Length >= 39)
+                p.AssemblyGroupId = vals[38].Value as string ?? string.Empty;
+            if (vals.Length >= 40)
+                p.AssemblyGroupName = vals[39].Value as string ?? string.Empty;
             return true;
         }
     }

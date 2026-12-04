@@ -1,0 +1,152 @@
+<Window x:Class="SteelStructureSuite.Views.Array3DWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="三维阵列复制"
+        Width="580"
+        MinWidth="520"
+        SizeToContent="Height"
+        MaxHeight="740"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResize"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/SteelStructureSuite;component/Views/Styles/DefaultMetrics.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 选中构件摘要 -->
+        <Border Grid.Row="0" Style="{StaticResource Panel.ToolStrip}" Margin="0,0,0,8">
+            <TextBlock x:Name="TxtSelectionSummary" Text="已选择 0 个参数化构件" TextWrapping="Wrap" />
+        </Border>
+
+        <!-- X 方向设置 -->
+        <GroupBox Grid.Row="1" Header="X 轴方向阵列" Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="95" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="70" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ComboBox x:Name="CmbXMode" Grid.Column="0" Width="105" SelectionChanged="OnAxisParamChanged">
+                    <ComboBoxItem Content="不阵列" />
+                    <ComboBoxItem Content="等距复制" />
+                    <ComboBoxItem Content="离散间距" />
+                </ComboBox>
+                <ComboBox x:Name="CmbXDir" Grid.Column="2" SelectionChanged="OnAxisParamChanged">
+                    <ComboBoxItem Content="+X 正向" IsSelected="True" />
+                    <ComboBoxItem Content="-X 负向" />
+                </ComboBox>
+                <TextBlock Grid.Column="4" Text="数量" VerticalAlignment="Center" />
+                <TextBox x:Name="TxtXCount" Grid.Column="6" Text="2" TextChanged="OnAxisParamChanged" ToolTip="新增复制数量（不含原构件）" />
+                <TextBlock x:Name="LblXSpacing" Grid.Column="8" Text="间距(mm)" VerticalAlignment="Center" />
+                <TextBox x:Name="TxtXSpacing" Grid.Column="10" Text="6000" TextChanged="OnAxisParamChanged" ToolTip="等距填单值如 200；离散填逗号分隔序列如 200,300,400" />
+            </Grid>
+        </GroupBox>
+
+        <!-- Y 方向设置 -->
+        <GroupBox Grid.Row="2" Header="Y 轴方向阵列" Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="95" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="70" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ComboBox x:Name="CmbYMode" Grid.Column="0" Width="105" SelectionChanged="OnAxisParamChanged">
+                    <ComboBoxItem Content="不阵列" />
+                    <ComboBoxItem Content="等距复制" IsSelected="True" />
+                    <ComboBoxItem Content="离散间距" />
+                </ComboBox>
+                <ComboBox x:Name="CmbYDir" Grid.Column="2" SelectionChanged="OnAxisParamChanged">
+                    <ComboBoxItem Content="+Y 正向" IsSelected="True" />
+                    <ComboBoxItem Content="-Y 负向" />
+                </ComboBox>
+                <TextBlock Grid.Column="4" Text="数量" VerticalAlignment="Center" />
+                <TextBox x:Name="TxtYCount" Grid.Column="6" Text="2" TextChanged="OnAxisParamChanged" ToolTip="新增复制数量（不含原构件）" />
+                <TextBlock x:Name="LblYSpacing" Grid.Column="8" Text="间距(mm)" VerticalAlignment="Center" />
+                <TextBox x:Name="TxtYSpacing" Grid.Column="10" Text="6000" TextChanged="OnAxisParamChanged" ToolTip="等距填单值如 6000；离散填逗号分隔序列如 200,300,400" />
+            </Grid>
+        </GroupBox>
+
+        <!-- Z 方向设置 -->
+        <GroupBox Grid.Row="3" Header="Z 轴方向阵列（楼层/标高）" Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="95" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="70" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ComboBox x:Name="CmbZMode" Grid.Column="0" Width="105" SelectionChanged="OnAxisParamChanged">
+                    <ComboBoxItem Content="不阵列" IsSelected="True" />
+                    <ComboBoxItem Content="等距复制" />
+                    <ComboBoxItem Content="离散间距" />
+                </ComboBox>
+                <ComboBox x:Name="CmbZDir" Grid.Column="2" SelectionChanged="OnAxisParamChanged">
+                    <ComboBoxItem Content="+Z 向上" IsSelected="True" />
+                    <ComboBoxItem Content="-Z 向下" />
+                </ComboBox>
+                <TextBlock Grid.Column="4" Text="数量" VerticalAlignment="Center" />
+                <TextBox x:Name="TxtZCount" Grid.Column="6" Text="1" TextChanged="OnAxisParamChanged" ToolTip="新增复制数量（不含原构件）" />
+                <TextBlock x:Name="LblZSpacing" Grid.Column="8" Text="间距(mm)" VerticalAlignment="Center" />
+                <TextBox x:Name="TxtZSpacing" Grid.Column="10" Text="3600" TextChanged="OnAxisParamChanged" ToolTip="等距填单值如 3600；离散填逗号分隔序列如 3600,3200" />
+            </Grid>
+        </GroupBox>
+
+        <!-- 选项与实时预览 -->
+        <GroupBox Grid.Row="4" Header="编号与偏移预览" Margin="0,0,0,10">
+            <StackPanel>
+                <CheckBox x:Name="ChkNewGroupPerCopy"
+                          Content="若包含已编组组合体，为每个阵列副本分配独立组合体编号 (ZH-xxx)"
+                          IsChecked="True"
+                          Margin="0,2,0,6" />
+                <TextBlock x:Name="TxtPreview"
+                           Text="偏移预览"
+                           TextWrapping="Wrap"
+                           Foreground="#FF1E4E8C" />
+            </StackPanel>
+        </GroupBox>
+
+        <!-- 底部按钮 -->
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="BtnOk" Content="确定阵列" Width="96" Margin="0,0,8,0" IsDefault="True" Click="OnConfirmClick" />
+            <Button Content="取消" Width="80" IsCancel="True" Click="OnCancelClick" />
+        </StackPanel>
+    </Grid>
+</Window>

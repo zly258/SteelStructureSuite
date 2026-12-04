@@ -80,6 +80,54 @@ namespace SteelStructureSuite.Services.Modeling
         }
 
         /// <summary>
+        /// 纯数学计算参数化钢结构的截面中心捕捉点（用于 OsnapOverrule 高频实时捕捉）。
+        /// </summary>
+        public static void GetCenterSnapPoints(
+            SteelStructureParams p,
+            out List<Point3d> endCenters,
+            out List<Point3d> midCenters)
+        {
+            endCenters = new List<Point3d>();
+            midCenters = new List<Point3d>();
+            if (p == null) return;
+
+            double baseOffsetZ = GetBaseOffsetZ(p);
+            Matrix3d worldMat = GetPlacementMatrix(p) *
+                                Matrix3d.Displacement(new Vector3d(0, 0, -baseOffsetZ));
+
+            if (p.StructureType == ParametricStructureType.SteelColumn)
+            {
+                double h = Math.Max(p.Height, 200.0);
+                Point3d bot = new Point3d(0, 0, 0).TransformBy(worldMat);
+                Point3d top = new Point3d(0, 0, h).TransformBy(worldMat);
+                Point3d mid = new Point3d(0, 0, h * 0.5).TransformBy(worldMat);
+                endCenters.Add(bot);
+                endCenters.Add(top);
+                midCenters.Add(mid);
+                return;
+            }
+
+            if (p.StructureType == ParametricStructureType.LinearSteelMember)
+            {
+                double span = Math.Max(p.Span, 200.0);
+                Point3d start = new Point3d(0, 0, 0).TransformBy(worldMat);
+                Point3d end = new Point3d(span, 0, p.EndPointOffsetZ).TransformBy(worldMat);
+                Point3d mid = start + (end - start) * 0.5;
+                endCenters.Add(start);
+                endCenters.Add(end);
+                midCenters.Add(mid);
+                return;
+            }
+
+            // 一般结构提供基准插入点与包络中心
+            endCenters.Add(p.Origin);
+            double s = Math.Max(p.Span, 200.0);
+            double l = Math.Max(p.Length, 150.0);
+            double hh = Math.Max(p.Height, 200.0);
+            midCenters.Add(new Point3d(s * 0.5, l * 0.5, hh * 0.5).TransformBy(worldMat));
+        }
+
+        /// <summary>
         /// 生成轻量级三维预览线段集合（专供 DrawJig 动态移动鼠标或两点线性绘制时实时渲染）
         /// </summary>
         public static List<Tuple<Point3d, Point3d>> BuildFastPreviewWireframeLines(SteelStructureParams p)

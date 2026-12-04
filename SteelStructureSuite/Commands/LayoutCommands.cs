@@ -1,3 +1,7 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
@@ -5,6 +9,8 @@ using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
 using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Services.Modeling;
+using SteelStructureSuite.Services.Settings;
+using SteelStructureSuite.Views;
 using Application = Autodesk.AutoCAD.ApplicationServices.Application;
 
 [assembly: CommandClass(typeof(SteelStructureSuite.Commands.LayoutCommands))]
@@ -13,7 +19,7 @@ namespace SteelStructureSuite.Commands
 {
     public class LayoutCommands
     {
-        [CommandMethod("SS_ALIGN", CommandFlags.Modal)]
+        [CommandMethod("SS_ALIGN", CommandFlags.Modal | CommandFlags.UsePickSet)]
         public void AlignSteelStructures()
         {
             Document doc = Application.DocumentManager.MdiActiveDocument;
@@ -21,14 +27,10 @@ namespace SteelStructureSuite.Commands
             Editor ed = doc.Editor;
             Database db = doc.Database;
 
-            PromptSelectionOptions pso = new PromptSelectionOptions
+            List<ObjectId> targetIds = CollectSelectedEntities(ed, "\n请框选需要移动对齐的钢结构构件: ");
+            if (targetIds.Count == 0)
             {
-                MessageForAdding = "\n请框选需要对齐的多个钢结构三维实体: "
-            };
-            PromptSelectionResult psr = ed.GetSelection(pso);
-            if (psr.Status != PromptStatus.OK || psr.Value.Count < 2)
-            {
-                ed.WriteMessage("\n请至少选择 2 个钢结构构件进行对齐。\n");
+                ed.WriteMessage("\n未选择任何可对齐的钢结构构件。\n");
                 return;
             }
 
@@ -40,51 +42,107 @@ namespace SteelStructureSuite.Commands
             if (pkr.Status != PromptStatus.OK) return;
             string mode = pkr.StringResult;
 
+            // 明确拾取基准：可单击基准构件，或按 P 拾取空间基准点（支持中心捕捉）
+            PromptEntityOptions peo = new PromptEntityOptions(
+                "\n请单击对齐基准构件 [或输入 P 拾取空间基准点(P)] <使用首件为基准>: ");
+            peo.Keywords.Add("P", "P", "拾取点(P)");
+            peo.AllowNone = true;
+            PromptEntityResult per = ed.GetEntity(peo);
+
+            bool usePointRef = false;
+            Point3d refPoint = Point3d.Origin;
+            ObjectId refEntityId = ObjectId.Null;
+
+            if (per.Status == PromptStatus.Keyword &&
+                string.Equals(per.StringResult, "P", StringComparison.OrdinalIgnoreCase))
+            {
+                PromptPointResult ppr = ed.GetPoint("\n请拾取目标对齐基准点（可捕捉构件中心）: ");
+                if (ppr.Status != PromptStatus.OK) return;
+                usePointRef = true;
+                refPoint = ppr.Value;
+            }
+            else if (per.Status == PromptStatus.OK)
+            {
+                refEntityId = per.ObjectId;
+            }
+            else if (per.Status == PromptStatus.None)
+            {
+                if (targetIds.Count < 2)
+                {
+                    ed.WriteMessage("\n只选择了 1 个构件时，请指定基准构件或按 P 拾取基准点。\n");
+                    return;
+                }
+                refEntityId = targetIds[0];
+            }
+            else
+            {
+                return;
+            }
+
+            int movedCount = 0;
             using (DocumentLock dl = doc.LockDocument())
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                ObjectId[] ids = psr.Value.GetObjectIds();
-                Extents3d refExt = ((Entity)tr.GetObject(ids[0], OpenMode.ForRead)).GeometricExtents;
-
-                for (int i = 1; i < ids.Length; i++)
+                Extents3d refExt = default;
+                if (!usePointRef)
                 {
-                    if (!(tr.GetObject(ids[i], OpenMode.ForWrite) is Entity ent)) continue;
-                    Extents3d curExt = ent.GeometricExtents;
-                    Vector3d disp = new Vector3d(0, 0, 0);
+                    if (!(tr.GetObject(refEntityId, OpenMode.ForRead) is Entity refEnt))
+                    {
+                        ed.WriteMessage("\n基准对象无效。\n");
+                        return;
+                    }
+                    refExt = refEnt.GeometricExtents;
+                }
 
+                foreach (ObjectId id in targetIds)
+                {
+                    if (!usePointRef && id == refEntityId) continue;
+                    if (!(tr.GetObject(id, OpenMode.ForWrite) is Entity ent)) continue;
+
+                    Extents3d curExt = ent.GeometricExtents;
+                    Point3d refTargetMin = usePointRef ? refPoint : refExt.MinPoint;
+                    Point3d refTargetMax = usePointRef ? refPoint : refExt.MaxPoint;
+                    Point3d refTargetCenter = usePointRef
+                        ? refPoint
+                        : new Point3d(
+                            (refExt.MinPoint.X + refExt.MaxPoint.X) * 0.5,
+                            (refExt.MinPoint.Y + refExt.MaxPoint.Y) * 0.5,
+                            (refExt.MinPoint.Z + refExt.MaxPoint.Z) * 0.5);
+
+                    Vector3d disp = new Vector3d(0, 0, 0);
                     switch (mode)
                     {
-                        case "XMIN": disp = new Vector3d(refExt.MinPoint.X - curExt.MinPoint.X, 0, 0); break;
-                        case "XMAX": disp = new Vector3d(refExt.MaxPoint.X - curExt.MaxPoint.X, 0, 0); break;
-                        case "YMIN": disp = new Vector3d(0, refExt.MinPoint.Y - curExt.MinPoint.Y, 0); break;
-                        case "YMAX": disp = new Vector3d(0, refExt.MaxPoint.Y - curExt.MaxPoint.Y, 0); break;
-                        case "ZMIN": disp = new Vector3d(0, 0, refExt.MinPoint.Z - curExt.MinPoint.Z); break;
-                        case "ZMAX": disp = new Vector3d(0, 0, refExt.MaxPoint.Z - curExt.MaxPoint.Z); break;
+                        case "XMIN": disp = new Vector3d(refTargetMin.X - curExt.MinPoint.X, 0, 0); break;
+                        case "XMAX": disp = new Vector3d(refTargetMax.X - curExt.MaxPoint.X, 0, 0); break;
+                        case "YMIN": disp = new Vector3d(0, refTargetMin.Y - curExt.MinPoint.Y, 0); break;
+                        case "YMAX": disp = new Vector3d(0, refTargetMax.Y - curExt.MaxPoint.Y, 0); break;
+                        case "ZMIN": disp = new Vector3d(0, 0, refTargetMin.Z - curExt.MinPoint.Z); break;
+                        case "ZMAX": disp = new Vector3d(0, 0, refTargetMax.Z - curExt.MaxPoint.Z); break;
                         case "CENTER":
-                            Point3d refCenter = new Point3d(
-                                (refExt.MinPoint.X + refExt.MaxPoint.X) * 0.5,
-                                (refExt.MinPoint.Y + refExt.MaxPoint.Y) * 0.5,
-                                (refExt.MinPoint.Z + refExt.MaxPoint.Z) * 0.5);
                             Point3d curCenter = new Point3d(
                                 (curExt.MinPoint.X + curExt.MaxPoint.X) * 0.5,
                                 (curExt.MinPoint.Y + curExt.MaxPoint.Y) * 0.5,
                                 (curExt.MinPoint.Z + curExt.MaxPoint.Z) * 0.5);
-                            disp = refCenter - curCenter;
+                            disp = refTargetCenter - curCenter;
                             break;
                     }
 
-                    ent.TransformBy(Matrix3d.Displacement(disp));
-                    if (SteelDataStorage.TryReadParams(ent, out SteelStructureParams p))
+                    if (disp.Length > 1e-6)
                     {
-                        p.Origin = p.Origin + disp;
-                        SteelDataStorage.WriteParams(tr, ent, p);
+                        ent.TransformBy(Matrix3d.Displacement(disp));
+                        if (SteelDataStorage.TryReadParams(ent, out SteelStructureParams p))
+                        {
+                            p.Origin = p.Origin + disp;
+                            SteelDataStorage.WriteParams(tr, ent, p);
+                        }
+                        movedCount++;
                     }
                 }
 
                 tr.Commit();
             }
 
-            ed.WriteMessage($"\n[SteelStructureSuite] 已完成 {psr.Value.Count} 个钢结构构件的 [{mode}] 对齐。\n");
+            ed.WriteMessage($"\n[SteelStructureSuite] 已完成 {movedCount} 个构件的 [{mode}] 对齐。\n");
         }
 
         [CommandMethod("SS_DROPZ0", CommandFlags.Modal)]
@@ -122,7 +180,7 @@ namespace SteelStructureSuite.Commands
             ed.WriteMessage($"\n[SteelStructureSuite] 已将 {count} 个钢结构构件底部标高归零至 Z = 0.000。\n");
         }
 
-        [CommandMethod("SS_ARRAY", CommandFlags.Modal)]
+        [CommandMethod("SS_ARRAY", CommandFlags.Modal | CommandFlags.UsePickSet)]
         public void LinearArrayStructures()
         {
             Document doc = Application.DocumentManager.MdiActiveDocument;
@@ -130,57 +188,120 @@ namespace SteelStructureSuite.Commands
             Editor ed = doc.Editor;
             Database db = doc.Database;
 
-            PromptEntityOptions peo = new PromptEntityOptions("\n请选择要定距阵列复制的参数化钢结构构件: ");
-            peo.SetRejectMessage("\n请选择参数化钢结构构件。");
-            peo.AddAllowedClass(typeof(Solid3d), false);
-            peo.AddAllowedClass(typeof(BlockReference), false);
-            PromptEntityResult per = ed.GetEntity(peo);
-            if (per.Status != PromptStatus.OK) return;
+            List<ObjectId> selectedIds = CollectSelectedEntities(ed, "\n请框选要三维阵列复制的参数化钢结构构件（支持多选/组合体）: ");
+            if (selectedIds.Count == 0)
+            {
+                ed.WriteMessage("\n未选择任何构件。\n");
+                return;
+            }
 
-            SteelStructureParams baseParams = null;
+            var sourceList = new List<SteelStructureParams>();
+            var groupIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                if (tr.GetObject(per.ObjectId, OpenMode.ForRead) is Entity ent)
+                foreach (ObjectId id in selectedIds)
                 {
-                    SteelDataStorage.TryReadParams(ent, out baseParams);
+                    if (!id.IsValid || id.IsErased) continue;
+                    if (tr.GetObject(id, OpenMode.ForRead) is Entity ent &&
+                        SteelDataStorage.TryReadParams(ent, out SteelStructureParams p) &&
+                        p != null)
+                    {
+                        sourceList.Add(p);
+                        if (!string.IsNullOrWhiteSpace(p.AssemblyGroupId))
+                            groupIds.Add(p.AssemblyGroupId);
+                    }
                 }
                 tr.Commit();
             }
 
-            if (baseParams == null)
+            if (sourceList.Count == 0)
             {
-                ed.WriteMessage("\n所选实体不是参数化钢结构构件。\n");
+                ed.WriteMessage("\n所选对象中没有参数化钢结构构件。\n");
                 return;
             }
 
-            PromptIntegerOptions pio = new PromptIntegerOptions("\n请输入阵列复制数量 (不含原构件) <3>: ")
-            {
-                DefaultValue = 3,
-                LowerLimit = 1,
-                UpperLimit = 50
-            };
-            PromptIntegerResult pir = ed.GetInteger(pio);
-            if (pir.Status != PromptStatus.OK) return;
+            var win = new Array3DWindow(sourceList.Count, groupIds.Count, groupIds.Count > 0);
+            if (UserSettings.ShowModalWindowOnAutoCad(win) != true) return;
 
-            PromptDistanceOptions pdo = new PromptDistanceOptions("\n请输入沿 Y 轴方向的柱距间隔 (mm) <6000>: ")
-            {
-                DefaultValue = 6000.0
-            };
-            PromptDoubleResult pdr = ed.GetDistance(pdo);
-            if (pdr.Status != PromptStatus.OK) return;
+            bool newGroupPerCopy = win.AssignNewGroupPerCopy && groupIds.Count > 0;
+            int copyIndex = 0;
+            int totalCreated = 0;
 
             using (DocumentLock dl = doc.LockDocument())
             {
-                for (int i = 1; i <= pir.Value; i++)
+                foreach (double dz in win.ZOffsets)
                 {
-                    SteelStructureParams copy = baseParams.Clone();
-                    copy.Tag = $"{baseParams.Tag}-{i + 1}";
-                    copy.Origin = baseParams.Origin + new Vector3d(0, pdr.Value * i, 0);
-                    SteelStructureBuilder.AppendToCurrentDatabase(db, copy);
+                    foreach (double dy in win.YOffsets)
+                    {
+                        foreach (double dx in win.XOffsets)
+                        {
+                            if (Math.Abs(dx) < 1e-6 && Math.Abs(dy) < 1e-6 && Math.Abs(dz) < 1e-6)
+                                continue;
+
+                            copyIndex++;
+                            Vector3d offset = new Vector3d(dx, dy, dz);
+
+                            // 若勾选独立编组，为当前副本位置上的每个源组合体分配全新组号
+                            var copyGroupMap = new Dictionary<string, Tuple<string, string>>(StringComparer.OrdinalIgnoreCase);
+                            if (newGroupPerCopy)
+                            {
+                                foreach (string srcGid in groupIds)
+                                {
+                                    string newGid = Guid.NewGuid().ToString("N");
+                                    string newGname = AssemblyGroupService.SuggestNextGroupName(db);
+                                    // 若一次循环内有多个组，追加索引避免重名冲突
+                                    if (copyGroupMap.Values.Any(v => string.Equals(v.Item2, newGname, StringComparison.OrdinalIgnoreCase)))
+                                        newGname = $"{newGname}-{copyGroupMap.Count + 1}";
+                                    copyGroupMap[srcGid] = Tuple.Create(newGid, newGname);
+                                }
+                            }
+
+                            foreach (SteelStructureParams src in sourceList)
+                            {
+                                SteelStructureParams copy = src.Clone();
+                                copy.Tag = $"{src.Tag}-{copyIndex + 1}";
+                                copy.Origin = src.Origin + offset;
+
+                                if (newGroupPerCopy &&
+                                    !string.IsNullOrWhiteSpace(src.AssemblyGroupId) &&
+                                    copyGroupMap.TryGetValue(src.AssemblyGroupId, out var newGrp))
+                                {
+                                    copy.AssemblyGroupId = newGrp.Item1;
+                                    copy.AssemblyGroupName = newGrp.Item2;
+                                }
+
+                                SteelStructureBuilder.AppendToCurrentDatabase(db, copy);
+                                totalCreated++;
+                            }
+                        }
+                    }
                 }
             }
 
-            ed.WriteMessage($"\n[SteelStructureSuite] 已沿 Y 方向按间距 {pdr.Value:0.#} mm 阵列生成 {pir.Value} 座钢结构。\n");
+            ed.WriteMessage($"\n[SteelStructureSuite] 三维阵列完成：共在 {copyIndex} 处偏移位置生成 {totalCreated} 个构件。\n");
+        }
+
+        private static List<ObjectId> CollectSelectedEntities(Editor ed, string promptMessage)
+        {
+            var ids = new List<ObjectId>();
+            PromptSelectionResult implied = ed.SelectImplied();
+            if (implied.Status == PromptStatus.OK && implied.Value != null && implied.Value.Count > 0)
+            {
+                ids.AddRange(implied.Value.GetObjectIds());
+                return ids;
+            }
+
+            PromptSelectionOptions pso = new PromptSelectionOptions
+            {
+                MessageForAdding = promptMessage
+            };
+            PromptSelectionResult psr = ed.GetSelection(pso);
+            if (psr.Status == PromptStatus.OK && psr.Value != null)
+            {
+                ids.AddRange(psr.Value.GetObjectIds());
+            }
+            return ids;
         }
     }
 }

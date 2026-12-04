@@ -50,13 +50,21 @@
                 <GroupBox Header="视图与标注">
                     <StackPanel>
                         <WrapPanel>
-                            <CheckBox x:Name="ChkFront" Content="正立面图" IsChecked="True" Margin="0,3,12,3" />
-                            <CheckBox x:Name="ChkSide" Content="侧立面图" IsChecked="True" Margin="0,3,12,3" />
-                            <CheckBox x:Name="ChkPlan" Content="平面图" IsChecked="True" Margin="0,3,12,3" />
-                            <CheckBox x:Name="ChkIso" Content="轴测图" IsChecked="True" Margin="0,3,0,3" />
+                            <CheckBox x:Name="ChkFront" Content="正立面图" IsChecked="True" Margin="0,3,12,3" Checked="OnViewOptionChanged" Unchecked="OnViewOptionChanged" />
+                            <CheckBox x:Name="ChkSide" Content="侧立面图" IsChecked="True" Margin="0,3,12,3" Checked="OnViewOptionChanged" Unchecked="OnViewOptionChanged" />
+                            <CheckBox x:Name="ChkPlan" Content="平面图" IsChecked="True" Margin="0,3,12,3" Checked="OnViewOptionChanged" Unchecked="OnViewOptionChanged" />
+                            <CheckBox x:Name="ChkIso" Content="轴测图" IsChecked="True" Margin="0,3,0,3" Checked="OnViewOptionChanged" Unchecked="OnViewOptionChanged" />
                         </WrapPanel>
                         <CheckBox x:Name="ChkDim" Content="正立面 / 侧立面 / 平面图标注轴网尺寸" IsChecked="True" Margin="0,3" />
-                        <CheckBox x:Name="ChkLeader" Content="轴测图标注水平件号引线" IsChecked="True" Margin="0,3" />
+                        <Grid Margin="0,3">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox x:Name="ChkLeader" Grid.Column="0" Content="标注件号引线" IsChecked="True" VerticalAlignment="Center" Checked="OnLeaderOptionChanged" Unchecked="OnLeaderOptionChanged" />
+                            <ComboBox x:Name="CmbLeaderTarget" Grid.Column="2" ToolTip="不勾选轴测图时，建议选择自动或平面图，系统会自动避让尺寸线与轴线" />
+                        </Grid>
                         <CheckBox x:Name="ChkBom" Content="标题栏上方内嵌材料明细表" IsChecked="True" Margin="0,3" />
                     </StackPanel>
                 </GroupBox>

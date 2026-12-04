@@ -18,6 +18,7 @@ namespace SteelStructureSuite.Core
     public class PluginApplication : IExtensionApplication
     {
         private static SteelGripOverrule _gripOverrule;
+        private static SteelOsnapOverrule _osnapOverrule;
         private static bool _overrulesRegistered;
         private static bool _doubleClickBound;
         private static bool _ribbonAutoLoaded;
@@ -137,6 +138,11 @@ namespace SteelStructureSuite.Core
             _gripOverrule = new SteelGripOverrule();
             Overrule.AddOverrule(RXObject.GetClass(typeof(Solid3d)), _gripOverrule, true);
             Overrule.AddOverrule(RXObject.GetClass(typeof(BlockReference)), _gripOverrule, true);
+
+            _osnapOverrule = new SteelOsnapOverrule();
+            Overrule.AddOverrule(RXObject.GetClass(typeof(Solid3d)), _osnapOverrule, true);
+            Overrule.AddOverrule(RXObject.GetClass(typeof(BlockReference)), _osnapOverrule, true);
+
             Overrule.Overruling = true;
             _overrulesRegistered = true;
         }
@@ -150,6 +156,12 @@ namespace SteelStructureSuite.Core
                 try { Overrule.RemoveOverrule(RXObject.GetClass(typeof(Solid3d)), _gripOverrule); } catch { }
                 try { Overrule.RemoveOverrule(RXObject.GetClass(typeof(BlockReference)), _gripOverrule); } catch { }
                 _gripOverrule = null;
+            }
+            if (_osnapOverrule != null)
+            {
+                try { Overrule.RemoveOverrule(RXObject.GetClass(typeof(Solid3d)), _osnapOverrule); } catch { }
+                try { Overrule.RemoveOverrule(RXObject.GetClass(typeof(BlockReference)), _osnapOverrule); } catch { }
+                _osnapOverrule = null;
             }
             _overrulesRegistered = false;
         }

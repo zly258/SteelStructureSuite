@@ -106,27 +106,35 @@ namespace SteelStructureSuite.Services.Drawing
                 BatchDrawingPlan.SheetGroup group = plan.Groups[i];
                 var sheetOrigin = new Point3d(curX, origin.Y, origin.Z);
 
+                string sheetLabel = group.IsAssemblyGroup
+                    ? $"组合体 {group.GroupName}"
+                    : group.Representative.StructureTypeDisplayName;
                 state.Message = string.Format(
                     CultureInfo.CurrentCulture,
                     "正在生成 {0}/{1}：{2}（{3}）",
                     i + 1,
                     plan.Groups.Count,
-                    group.Representative.StructureTypeDisplayName,
+                    sheetLabel,
                     group.TagSummary);
 
-                // 单张图复用现有单件出图能力，保证样式与单件出图完全一致
+                // 单张图复用现有出图能力，保证样式与单件出图完全一致
                 var opts = options.Clone();
-                // 复用组内构件数量写进图名
-                string caption = group.Count > 1
-                    ? $"图名: {group.Representative.StructureTypeDisplayName} 详图（{group.TagSummary}，共 {group.Count} 件）"
-                    : null;
+                // 组合体使用组合图名，同规格复用组在图名写明数量
+                string caption = group.IsAssemblyGroup
+                    ? $"图名: {group.GroupName} 组合详图 ({group.Count}件)"
+                    : (group.Count > 1
+                        ? $"图名: {group.Representative.StructureTypeDisplayName} 详图（{group.TagSummary}，共 {group.Count} 件）"
+                        : null);
 
                 SteelHlrDrawingService.SheetLayoutResult layout = null;
                 try
                 {
+                    IList<SteelStructureParams> sheetTargets = group.IsAssemblyGroup
+                        ? (IList<SteelStructureParams>)group.Members
+                        : new[] { group.Representative };
                     layout = SteelHlrDrawingService.GenerateDetailDrawingSheetWithBounds(
                         db,
-                        new[] { group.Representative },
+                        sheetTargets,
                         sheetOrigin,
                         opts,
                         caption);
@@ -332,13 +340,23 @@ namespace SteelStructureSuite.Services.Drawing
                     var allItems = new List<MemberPartBillItem>();
                     foreach (BatchDrawingPlan.SheetGroup g in groups)
                     {
-                        List<MemberPartBillItem> singleBill = SteelStructureBuilder.CalculatePartBillItems(g.Representative);
-                        foreach (MemberPartBillItem item in singleBill)
+                        if (g.IsAssemblyGroup)
                         {
-                            item.Count *= g.Count;
-                            item.TotalWeightKg = Math.Round(item.TotalWeightKg * g.Count, 2);
-                            item.TotalSurfaceAreaM2 = Math.Round(item.TotalSurfaceAreaM2 * g.Count, 2);
-                            allItems.Add(item);
+                            foreach (SteelStructureParams member in g.Members)
+                            {
+                                allItems.AddRange(SteelStructureBuilder.CalculatePartBillItems(member));
+                            }
+                        }
+                        else
+                        {
+                            List<MemberPartBillItem> singleBill = SteelStructureBuilder.CalculatePartBillItems(g.Representative);
+                            foreach (MemberPartBillItem item in singleBill)
+                            {
+                                item.Count *= g.Count;
+                                item.TotalWeightKg = Math.Round(item.TotalWeightKg * g.Count, 2);
+                                item.TotalSurfaceAreaM2 = Math.Round(item.TotalSurfaceAreaM2 * g.Count, 2);
+                                allItems.Add(item);
+                            }
                         }
                     }
 

@@ -210,7 +210,71 @@ namespace SteelStructureSuite.Commands
         public void CreateHandrailGuardrail() => CreateStructureInteractive(ParametricStructureType.HandrailGuardrail);
 
         [CommandMethod("SS_MEMBER", CommandFlags.Modal)]
-        public void CreateLinearSteelMember() => CreateStructureInteractive(ParametricStructureType.LinearSteelMember);
+        public void CreateLinearSteelMember()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+            Database db = doc.Database;
+
+            SteelStructureParams init = CreateDefaultParamsForType(ParametricStructureType.LinearSteelMember);
+            var win = new StructureEditWindow(init, isEditMode: false, lockStructureType: true);
+            if (UserSettings.ShowModalWindowOnAutoCad(win) != true) return;
+
+            SteelStructureParams templateData = win.Data;
+            if (win.UseCurvePick || templateData.RequiresPickedCurve)
+            {
+                if (!PromptAndBindCurve(ed, templateData)) return;
+                using (DocumentLock dl = doc.LockDocument())
+                {
+                    SteelStructureBuilder.AppendToCurrentDatabase(db, templateData);
+                    ReportBuildWarnings(ed);
+                }
+                ed.WriteMessage($"\n[SteelStructureSuite] 已生成 [{templateData.Tag}] ({templateData.BuildSpecSummary()})。\n");
+                return;
+            }
+
+            bool useLinearDraw = win.UseTwoPointLinearDraw && templateData.SupportsTwoPointDraw;
+            int count = 0;
+            while (true)
+            {
+                SteelStructureParams placed;
+                if (useLinearDraw)
+                {
+                    PromptPointResult pprStart = ed.GetPoint(templateData.TwoPointStartPrompt);
+                    if (pprStart.Status != PromptStatus.OK) break;
+
+                    var linearJig = new SteelTwoPointLinearJig(templateData, pprStart.Value);
+                    PromptResult jigRes = ed.Drag(linearJig);
+                    if (jigRes.Status != PromptStatus.OK) break;
+
+                    placed = linearJig.UpdatedParams.Clone();
+                }
+                else
+                {
+                    var singleJig = new SteelSinglePointPlacementJig(templateData);
+                    PromptResult jigRes = ed.Drag(singleJig);
+                    if (jigRes.Status != PromptStatus.OK) break;
+
+                    placed = singleJig.UpdatedParams.Clone();
+                    placed.Origin = singleJig.PickedPoint;
+                }
+
+                placed.Tag = count == 0 ? templateData.Tag : GetNextAutoTag(ParametricStructureType.LinearSteelMember);
+                using (DocumentLock dl = doc.LockDocument())
+                {
+                    SteelStructureBuilder.AppendToCurrentDatabase(db, placed);
+                    ReportBuildWarnings(ed);
+                }
+                count++;
+                _tagSeq++;
+                ed.WriteMessage($"\n[SteelStructureSuite] 已生成 [{placed.Tag}] ({placed.BuildSpecSummary()})。继续绘制下一根，按 ESC 退出。\n");
+                templateData = placed;
+            }
+
+            if (count > 0)
+                ed.WriteMessage($"\n[SteelStructureSuite] 共放置 {count} 根直线型钢。\n");
+        }
 
         [CommandMethod("SS_COLUMN", CommandFlags.Modal)]
         public void CreateSteelColumn()
@@ -233,21 +297,16 @@ namespace SteelStructureSuite.Commands
                 if (jr.Status != PromptStatus.OK) break;
 
                 SteelStructureParams placed = jig.UpdatedParams.Clone();
-                placed.Tag = GetNextAutoTag(ParametricStructureType.SteelColumn);
+                placed.Tag = count == 0 ? data.Tag : GetNextAutoTag(ParametricStructureType.SteelColumn);
                 using (DocumentLock dl = doc.LockDocument())
                 {
                     SteelStructureBuilder.AppendToCurrentDatabase(db, placed);
                     ReportBuildWarnings(ed);
                 }
                 count++;
+                _tagSeq++;
+                ed.WriteMessage($"\n[SteelStructureSuite] 已放置 [{placed.Tag}]。继续放置下一根立柱，按 ESC 退出。\n");
                 data = placed;
-
-                PromptKeywordOptions again = new PromptKeywordOptions(
-                    "\n继续放置下一根型钢立柱? [是(Y)/否(N)] <是>: ", "Yes No");
-                again.AllowNone = true;
-                PromptResult ar = ed.GetKeywords(again);
-                if (ar.Status == PromptStatus.OK && string.Equals(ar.StringResult, "No", StringComparison.OrdinalIgnoreCase))
-                    break;
             }
 
             if (count > 0)
@@ -528,34 +587,36 @@ namespace SteelStructureSuite.Commands
             Editor ed = doc.Editor;
             Database db = doc.Database;
 
-            // 只允许单选：优先用预选集中的唯一构件，否则单击拾取，并校验确实是本插件的参数化钢结构。
-            SteelStructureParams picked = null;
-            List<SteelStructureParams> implied = CollectParametricStructures(ed, db, promptSelection: false);
-            if (implied.Count == 1)
-            {
-                picked = implied[0];
-            }
-            else if (implied.Count > 1)
-            {
-                ed.WriteMessage("\n[SteelStructureSuite] 出图仅支持单个构件，已忽略多选。\n");
-            }
-
-            for (int attempt = 0; picked == null && attempt < 3; attempt++)
-            {
-                string prompt = attempt == 0
-                    ? "\n请单击要出图的钢结构（仅一个）: "
-                    : "\n该对象不是带参数的钢结构，请重新单击: ";
-                PromptEntityResult per = ed.GetEntity(prompt);
-                if (per.Status != PromptStatus.OK) return;
-                picked = ReadStructureParams(db, per.ObjectId);
-            }
-            if (picked == null)
+            // 支持预选集或交互拾取（单选组内任意构件自动展开整组；框选多根未编组构件也支持临时组合出图）
+            List<ObjectId> selectedIds = CollectParametricObjectIds(
+                ed, db, "\n请选择要出图的钢结构（单击单件/组内构件，或框选多根组合出图）: ");
+            if (selectedIds.Count == 0)
             {
                 ed.WriteMessage("\n[SteelStructureSuite] 未选择到有效的参数化钢结构，出图已取消。\n");
                 return;
             }
 
-            var cfgWin = new DrawingConfigWindow(picked);
+            List<SteelStructureParams> targets = ExpandStructuresWithAssemblyGroups(
+                db, selectedIds, out string groupName, out int explicitSelectedCount);
+            if (targets.Count == 0)
+            {
+                ed.WriteMessage("\n[SteelStructureSuite] 未选择到有效的参数化钢结构，出图已取消。\n");
+                return;
+            }
+
+            if (targets.Count > 1)
+            {
+                if (!string.IsNullOrWhiteSpace(groupName))
+                {
+                    ed.WriteMessage($"\n[SteelStructureSuite] 已识别组合体 [{groupName}]（共 {targets.Count} 根构件），将按组合体整体出详图。\n");
+                }
+                else
+                {
+                    ed.WriteMessage($"\n[SteelStructureSuite] 已选择 {explicitSelectedCount} 根构件，将按临时组合体整体出详图（可执行 SS_GROUP 固化编组）。\n");
+                }
+            }
+
+            var cfgWin = new DrawingConfigWindow(targets, groupName);
             if (UserSettings.ShowModalWindowOnAutoCad(cfgWin) != true) return;
             DrawingGenerationOptions options = cfgWin.Options;
 
@@ -564,7 +625,7 @@ namespace SteelStructureSuite.Commands
                 string savePath = options.NewDwgFilePath;
                 try
                 {
-                    SteelHlrDrawingService.GenerateDetailDrawingToNewDwgFile(picked, savePath, options);
+                    SteelHlrDrawingService.GenerateDetailDrawingToNewDwgFile(targets, savePath, options);
                 }
                 catch (System.Exception ex)
                 {
@@ -597,7 +658,10 @@ namespace SteelStructureSuite.Commands
                 {
                     using (DocumentLock dl = doc.LockDocument())
                     {
-                        SteelHlrDrawingService.GenerateDetailDrawingSheet(db, new[] { picked }, insertPt, options);
+                        string caption = targets.Count > 1 && !string.IsNullOrWhiteSpace(groupName)
+                            ? $"图名: {groupName} 组合详图 ({targets.Count}件)"
+                            : null;
+                        SteelHlrDrawingService.GenerateDetailDrawingSheet(db, targets, insertPt, options, caption);
                     }
                 }
                 catch (System.Exception ex)
@@ -608,6 +672,288 @@ namespace SteelStructureSuite.Commands
 
                 ed.WriteMessage($"\n[SteelStructureSuite] 已生成 {options.SheetSizeName} 详图（图框左下角 {insertPt.X:0.##},{insertPt.Y:0.##}）。\n");
             }
+        }
+
+        [CommandMethod("SS_GROUP", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void GroupAssemblyStructures()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+            Database db = doc.Database;
+
+            List<ObjectId> selectedIds = CollectParametricObjectIds(
+                ed, db, "\n请框选要编组为组合体的钢结构构件（立柱、横杆、斜撑等）: ");
+            if (selectedIds.Count == 0)
+            {
+                ed.WriteMessage("\n[SteelStructureSuite] 未选择到有效的参数化钢结构，编组已取消。\n");
+                return;
+            }
+
+            string defaultName = AssemblyGroupService.SuggestNextGroupName(db);
+            PromptStringOptions pso = new PromptStringOptions($"\n请输入组合体编号/名称（输入已有编号可追加成员） <{defaultName}>: ")
+            {
+                AllowSpaces = true,
+                DefaultValue = defaultName,
+                UseDefaultValue = true
+            };
+            PromptResult pr = ed.GetString(pso);
+            if (pr.Status != PromptStatus.OK) return;
+
+            string targetName = string.IsNullOrWhiteSpace(pr.StringResult) ? defaultName : pr.StringResult.Trim();
+            AssemblyGroupService.GroupInfo existing = AssemblyGroupService.FindGroupByName(db, targetName);
+            string groupId = existing != null ? existing.GroupId : Guid.NewGuid().ToString("N");
+
+            int count;
+            using (DocumentLock dl = doc.LockDocument())
+            {
+                count = AssemblyGroupService.AssignGroup(db, selectedIds, groupId, targetName);
+            }
+
+            if (existing != null)
+                ed.WriteMessage($"\n[SteelStructureSuite] 已将 {count} 根构件追加至组合体 [{targetName}]。\n");
+            else
+                ed.WriteMessage($"\n[SteelStructureSuite] 已将 {count} 根构件编组为组合体 [{targetName}]，单根位号保持不变；执行 SS_DRAWING 点选任意成员即可整体出详图。\n");
+        }
+
+        [CommandMethod("SS_UNGROUP", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void UngroupAssemblyStructures()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+            Database db = doc.Database;
+
+            List<ObjectId> selectedIds = CollectParametricObjectIds(
+                ed, db, "\n请选择要取消编组的钢结构构件: ");
+            if (selectedIds.Count == 0)
+            {
+                ed.WriteMessage("\n[SteelStructureSuite] 未选择到有效的参数化钢结构，操作已取消。\n");
+                return;
+            }
+
+            PromptKeywordOptions pko = new PromptKeywordOptions("\n请选择取消编组方式 [解散整组(A)/仅移出所选(R)] <解散整组>: ")
+            {
+                AllowNone = true
+            };
+            pko.Keywords.Add("A", "A", "解散整组(A)");
+            pko.Keywords.Add("R", "R", "仅移出所选(R)");
+            pko.Keywords.Default = "A";
+
+            PromptResult pkr = ed.GetKeywords(pko);
+            if (pkr.Status == PromptStatus.Cancel) return;
+            bool dissolveAll = !string.Equals(pkr.StringResult, "R", StringComparison.OrdinalIgnoreCase);
+
+            int cleared;
+            using (DocumentLock dl = doc.LockDocument())
+            {
+                cleared = AssemblyGroupService.ClearGroup(db, selectedIds, dissolveAll);
+            }
+
+            ed.WriteMessage(cleared > 0
+                ? $"\n[SteelStructureSuite] 已取消 {cleared} 根构件的组合体编组。\n"
+                : "\n[SteelStructureSuite] 所选构件均未编组。\n");
+        }
+
+        [CommandMethod("SS_LINE2STEEL", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void ConvertLinesToSteelMembers()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+            Database db = doc.Database;
+
+            var candidateIds = new List<ObjectId>();
+            PromptSelectionResult implied = ed.SelectImplied();
+            if (implied.Status == PromptStatus.OK && implied.Value != null && implied.Value.Count > 0)
+            {
+                candidateIds.AddRange(implied.Value.GetObjectIds());
+            }
+            else
+            {
+                PromptSelectionOptions pso = new PromptSelectionOptions
+                {
+                    MessageForAdding = "\n请框选要转换为参数化型钢的 CAD 直线/多段线: "
+                };
+                TypedValue[] filterVals =
+                {
+                    new TypedValue((int)DxfCode.Operator, "<OR"),
+                    new TypedValue((int)DxfCode.Start, "LINE"),
+                    new TypedValue((int)DxfCode.Start, "LWPOLYLINE"),
+                    new TypedValue((int)DxfCode.Start, "POLYLINE"),
+                    new TypedValue((int)DxfCode.Operator, "OR>")
+                };
+                PromptSelectionResult psr = ed.GetSelection(pso, new SelectionFilter(filterVals));
+                if (psr.Status != PromptStatus.OK || psr.Value == null) return;
+                candidateIds.AddRange(psr.Value.GetObjectIds());
+            }
+
+            var segments = new List<Tuple<Point3d, Point3d>>();
+            var sourceLineIds = new List<ObjectId>();
+
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                foreach (ObjectId id in candidateIds.Distinct())
+                {
+                    if (!id.IsValid || id.IsErased) continue;
+                    Entity ent = tr.GetObject(id, OpenMode.ForRead) as Entity;
+                    if (ent == null) continue;
+
+                    int beforeCount = segments.Count;
+                    if (ent is Line line)
+                    {
+                        if (line.StartPoint.DistanceTo(line.EndPoint) >= 10.0)
+                            segments.Add(Tuple.Create(line.StartPoint, line.EndPoint));
+                    }
+                    else if (ent is Polyline pl)
+                    {
+                        int n = pl.NumberOfVertices;
+                        int segCount = pl.Closed ? n : Math.Max(0, n - 1);
+                        for (int i = 0; i < segCount; i++)
+                        {
+                            Point3d a = pl.GetPoint3dAt(i);
+                            Point3d b = pl.GetPoint3dAt((i + 1) % n);
+                            if (a.DistanceTo(b) >= 10.0)
+                                segments.Add(Tuple.Create(a, b));
+                        }
+                    }
+                    else if (ent is Polyline2d pl2)
+                    {
+                        var pts = new List<Point3d>();
+                        foreach (ObjectId vId in pl2)
+                        {
+                            if (tr.GetObject(vId, OpenMode.ForRead) is Vertex2d v)
+                                pts.Add(pl2.VertexPosition(v));
+                        }
+                        int segCount = pl2.Closed ? pts.Count : Math.Max(0, pts.Count - 1);
+                        for (int i = 0; i < segCount; i++)
+                        {
+                            Point3d a = pts[i];
+                            Point3d b = pts[(i + 1) % pts.Count];
+                            if (a.DistanceTo(b) >= 10.0)
+                                segments.Add(Tuple.Create(a, b));
+                        }
+                    }
+                    else if (ent is Polyline3d pl3)
+                    {
+                        var pts = new List<Point3d>();
+                        foreach (ObjectId vId in pl3)
+                        {
+                            if (tr.GetObject(vId, OpenMode.ForRead) is PolylineVertex3d v)
+                                pts.Add(v.Position);
+                        }
+                        int segCount = pl3.Closed ? pts.Count : Math.Max(0, pts.Count - 1);
+                        for (int i = 0; i < segCount; i++)
+                        {
+                            Point3d a = pts[i];
+                            Point3d b = pts[(i + 1) % pts.Count];
+                            if (a.DistanceTo(b) >= 10.0)
+                                segments.Add(Tuple.Create(a, b));
+                        }
+                    }
+
+                    if (segments.Count > beforeCount)
+                        sourceLineIds.Add(id);
+                }
+                tr.Commit();
+            }
+
+            if (segments.Count == 0)
+            {
+                ed.WriteMessage("\n[SteelStructureSuite] 未识别到有效的直线或多段线线段（长度需 >= 10mm）。\n");
+                return;
+            }
+
+            int colCount = 0, beamCount = 0, braceCount = 0;
+            foreach (var seg in segments)
+            {
+                double dx = seg.Item2.X - seg.Item1.X;
+                double dy = seg.Item2.Y - seg.Item1.Y;
+                double dz = seg.Item2.Z - seg.Item1.Z;
+                double horiz = Math.Sqrt(dx * dx + dy * dy);
+                if (horiz < 20.0 && Math.Abs(dz) >= 50.0) colCount++;
+                else if (Math.Abs(dz) <= 20.0) beamCount++;
+                else braceCount++;
+            }
+
+            var win = new LineToSteelWindow(segments.Count, colCount, beamCount, braceCount);
+            if (UserSettings.ShowModalWindowOnAutoCad(win) != true) return;
+
+            string groupId = win.AutoGroupAsAssembly ? Guid.NewGuid().ToString("N") : string.Empty;
+            string groupName = win.AutoGroupAsAssembly ? AssemblyGroupService.SuggestNextGroupName(db) : string.Empty;
+
+            int createdCount = 0;
+            using (DocumentLock dl = doc.LockDocument())
+            {
+                foreach (var seg in segments)
+                {
+                    Point3d p0 = seg.Item1;
+                    Point3d p1 = seg.Item2;
+                    double dx = p1.X - p0.X;
+                    double dy = p1.Y - p0.Y;
+                    double dz = p1.Z - p0.Z;
+                    double horiz = Math.Sqrt(dx * dx + dy * dy);
+
+                    SteelStructureParams item;
+                    if (horiz < 20.0 && Math.Abs(dz) >= 50.0)
+                    {
+                        // 竖向直线 -> 型钢立柱（从较低端向上）
+                        Point3d bottomPt = p0.Z <= p1.Z ? p0 : p1;
+                        item = CreateDefaultParamsForType(ParametricStructureType.SteelColumn);
+                        item.Tag = GetNextAutoTag(ParametricStructureType.SteelColumn);
+                        item.Origin = bottomPt;
+                        item.Height = Math.Round(Math.Max(200.0, Math.Abs(dz)), 1);
+                        item.ColumnSection = win.ColumnSection;
+                        item.BeamSection = win.ColumnSection;
+                        item.Material = win.Material;
+                    }
+                    else
+                    {
+                        // 水平横杆或斜向支撑 -> 直线型钢
+                        bool isBeam = Math.Abs(dz) <= 20.0;
+                        string sec = isBeam ? win.BeamSection : win.BraceSection;
+                        item = CreateDefaultParamsForType(ParametricStructureType.LinearSteelMember);
+                        item.Tag = GetNextAutoTag(ParametricStructureType.LinearSteelMember);
+                        item.Origin = p0;
+                        item.Span = Math.Round(Math.Max(200.0, horiz), 1);
+                        item.RotationRad = Math.Atan2(dy, dx);
+                        item.EndPointOffsetZ = Math.Round(dz, 1);
+                        item.ColumnSection = sec;
+                        item.BeamSection = sec;
+                        item.Material = win.Material;
+                        item.SectionAlign = win.SectionAlign;
+                    }
+
+                    if (win.AutoGroupAsAssembly)
+                    {
+                        item.AssemblyGroupId = groupId;
+                        item.AssemblyGroupName = groupName;
+                    }
+
+                    SteelStructureBuilder.AppendToCurrentDatabase(db, item);
+                    createdCount++;
+                }
+
+                if (win.DeleteSourceLines && sourceLineIds.Count > 0)
+                {
+                    using (Transaction tr = db.TransactionManager.StartTransaction())
+                    {
+                        foreach (ObjectId id in sourceLineIds)
+                        {
+                            if (id.IsValid && !id.IsErased &&
+                                tr.GetObject(id, OpenMode.ForWrite, false) is Entity ent)
+                            {
+                                ent.Erase(true);
+                            }
+                        }
+                        tr.Commit();
+                    }
+                }
+            }
+
+            ed.Regen();
+            string grpNote = win.AutoGroupAsAssembly ? $"，并已自动编组为 [{groupName}]" : string.Empty;
+            ed.WriteMessage($"\n[SteelStructureSuite] 已将 {createdCount} 条辅助线转换为参数化型钢（立柱 {colCount} / 横杆 {beamCount} / 斜撑 {braceCount}）{grpNote}。\n");
         }
 
         [CommandMethod("SS_BATCHDRAW", CommandFlags.Modal | CommandFlags.UsePickSet)]
@@ -837,6 +1183,112 @@ namespace SteelStructureSuite.Commands
             PromptSelectionResult psr = ed.GetSelection(pso);
             if (psr.Status != PromptStatus.OK || psr.Value == null) return picked;
             return Read(psr.Value.GetObjectIds());
+        }
+
+        private static List<ObjectId> CollectParametricObjectIds(Editor ed, Database db, string promptMessage)
+        {
+            var validIds = new List<ObjectId>();
+            var candidateIds = new List<ObjectId>();
+
+            PromptSelectionResult implied = ed.SelectImplied();
+            if (implied.Status == PromptStatus.OK && implied.Value != null && implied.Value.Count > 0)
+                candidateIds.AddRange(implied.Value.GetObjectIds());
+
+            List<ObjectId> FilterParametric(IEnumerable<ObjectId> source)
+            {
+                var filtered = new List<ObjectId>();
+                var seen = new HashSet<ObjectId>();
+                using (Transaction tr = db.TransactionManager.StartTransaction())
+                {
+                    foreach (ObjectId id in source)
+                    {
+                        if (!id.IsValid || id.IsErased || !seen.Add(id)) continue;
+                        if (tr.GetObject(id, OpenMode.ForRead) is Entity ent &&
+                            SteelDataStorage.TryReadParams(ent, out SteelStructureParams data) &&
+                            data != null)
+                        {
+                            filtered.Add(id);
+                        }
+                    }
+                    tr.Commit();
+                }
+                return filtered;
+            }
+
+            validIds = FilterParametric(candidateIds);
+            if (validIds.Count > 0) return validIds;
+
+            PromptSelectionOptions pso = new PromptSelectionOptions
+            {
+                MessageForAdding = promptMessage
+            };
+            PromptSelectionResult psr = ed.GetSelection(pso);
+            if (psr.Status != PromptStatus.OK || psr.Value == null) return validIds;
+            return FilterParametric(psr.Value.GetObjectIds());
+        }
+
+        private static List<SteelStructureParams> ExpandStructuresWithAssemblyGroups(
+            Database db,
+            IList<ObjectId> selectedIds,
+            out string groupName,
+            out int explicitSelectedCount)
+        {
+            groupName = null;
+            explicitSelectedCount = selectedIds?.Count ?? 0;
+            var result = new List<SteelStructureParams>();
+            if (db == null || selectedIds == null || selectedIds.Count == 0) return result;
+
+            var selectedSet = new HashSet<ObjectId>(selectedIds.Where(id => id.IsValid && !id.IsErased));
+            var groupIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var groupNames = new List<string>();
+
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                foreach (ObjectId id in selectedSet)
+                {
+                    if (tr.GetObject(id, OpenMode.ForRead) is Entity ent &&
+                        SteelDataStorage.TryReadParams(ent, out SteelStructureParams p) &&
+                        p != null &&
+                        !string.IsNullOrWhiteSpace(p.AssemblyGroupId))
+                    {
+                        if (groupIds.Add(p.AssemblyGroupId))
+                        {
+                            string gn = string.IsNullOrWhiteSpace(p.AssemblyGroupName) ? "ZH-001" : p.AssemblyGroupName.Trim();
+                            groupNames.Add(gn);
+                        }
+                    }
+                }
+
+                BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead);
+
+                foreach (ObjectId id in ms)
+                {
+                    if (!id.IsValid || id.IsErased) continue;
+                    if (tr.GetObject(id, OpenMode.ForRead) is Entity ent &&
+                        SteelDataStorage.TryReadParams(ent, out SteelStructureParams p) &&
+                        p != null)
+                    {
+                        bool inSelected = selectedSet.Contains(id);
+                        bool inMatchedGroup = !string.IsNullOrWhiteSpace(p.AssemblyGroupId) &&
+                                              groupIds.Contains(p.AssemblyGroupId);
+                        if (inSelected || inMatchedGroup)
+                        {
+                            result.Add(p);
+                        }
+                    }
+                }
+                tr.Commit();
+            }
+
+            if (groupNames.Count == 1 && result.Count > 1 &&
+                result.All(x => !string.IsNullOrWhiteSpace(x.AssemblyGroupId) &&
+                                string.Equals(x.AssemblyGroupId, groupIds.First(), StringComparison.OrdinalIgnoreCase)))
+            {
+                groupName = groupNames[0];
+            }
+
+            return result;
         }
 
         private static void CreateStructureInteractive(ParametricStructureType defaultType, bool lockType = true)

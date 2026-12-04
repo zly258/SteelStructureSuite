@@ -96,6 +96,15 @@ namespace SteelStructureSuite.Domain.Models
         /// <summary>并排管道中心距 (mm)；为 0 时按横梁净长自动均布。</summary>
         public double PipeSpacing { get; set; } = 0.0;
 
+        // ---- 自由组合体逻辑编组信息 ----
+        /// <summary>所属组合体唯一标识（空字符串表示未编组）。</summary>
+        public string AssemblyGroupId { get; set; } = string.Empty;
+        /// <summary>所属组合体独立编号/名称（如 ZH-001）。</summary>
+        public string AssemblyGroupName { get; set; } = string.Empty;
+
+        [XmlIgnore]
+        public bool HasAssemblyGroup => !string.IsNullOrWhiteSpace(AssemblyGroupId);
+
         [XmlIgnore]
         public bool IsPipeSupport =>
             StructureType == ParametricStructureType.PipeCantileverSupport ||
@@ -682,6 +691,8 @@ namespace SteelStructureSuite.Domain.Models
             PipeNominalDia = source.PipeNominalDia;
             PipeCount = source.PipeCount;
             PipeSpacing = source.PipeSpacing;
+            AssemblyGroupId = source.AssemblyGroupId ?? string.Empty;
+            AssemblyGroupName = source.AssemblyGroupName ?? string.Empty;
             FrameXx = source.FrameXx;
             FrameXy = source.FrameXy;
             FrameXz = source.FrameXz;
@@ -731,6 +742,8 @@ namespace SteelStructureSuite.Domain.Models
                 PipeNominalDia = PipeNominalDia,
                 PipeCount = PipeCount,
                 PipeSpacing = PipeSpacing,
+                AssemblyGroupId = AssemblyGroupId ?? string.Empty,
+                AssemblyGroupName = AssemblyGroupName ?? string.Empty,
                 FrameXx = FrameXx,
                 FrameXy = FrameXy,
                 FrameXz = FrameXz,

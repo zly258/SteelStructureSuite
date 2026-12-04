@@ -1,14 +1,28 @@
 namespace SteelStructureSuite.Domain.Models
 {
+    /// <summary>详图件号引线标注的目标视图。</summary>
+    public enum LeaderPlacementMode
+    {
+        /// <summary>自动：优先轴测图；未勾选轴测图时自动标在平面图，无平面图时标在正立面图。</summary>
+        Auto = 0,
+        /// <summary>仅标注在轴测图。</summary>
+        IsoView = 1,
+        /// <summary>标注在平面图右侧避让区。</summary>
+        PlanView = 2,
+        /// <summary>标注在正立面图右侧避让区。</summary>
+        FrontView = 3
+    }
+
     public class DrawingGenerationOptions
     {
         public string SheetSizeName { get; set; } = "A2"; // A1, A2, A3, A4
         public bool IncludeFrontView { get; set; } = true;
         public bool IncludeSideView { get; set; } = true;
         public bool IncludePlanView { get; set; } = true;
-        public bool IncludeIsoView { get; set; } = true;   // 轴测图默认开启（件号仅标注在轴测图）
+        public bool IncludeIsoView { get; set; } = true;   // 轴测图默认开启
         public bool IncludeAutoDimensions { get; set; } = true;
         public bool IncludeLeaderAnnotations { get; set; } = true;
+        public LeaderPlacementMode LeaderPlacement { get; set; } = LeaderPlacementMode.Auto;
         public bool IncludeEmbeddedBomTable { get; set; } = true;
         public double DrawingScale { get; set; } = 20.0;
         public bool AutoScale { get; set; } = true;
@@ -39,6 +53,7 @@ namespace SteelStructureSuite.Domain.Models
                 IncludeIsoView = IncludeIsoView,
                 IncludeAutoDimensions = IncludeAutoDimensions,
                 IncludeLeaderAnnotations = IncludeLeaderAnnotations,
+                LeaderPlacement = LeaderPlacement,
                 IncludeEmbeddedBomTable = IncludeEmbeddedBomTable,
                 DrawingScale = DrawingScale,
                 AutoScale = AutoScale,

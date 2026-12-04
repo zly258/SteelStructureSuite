@@ -44,7 +44,7 @@
                            VerticalAlignment="Center" />
                 <TextBox x:Name="TxtSearch"
                          Grid.Column="2"
-                         ToolTip="按位号、构件类型、主截面、材质或尺寸模糊检索"
+                         ToolTip="按位号、组合体编号、构件类型、主截面、材质或尺寸模糊检索"
                          TextChanged="OnSearchTextChanged" />
                 <Button Grid.Column="4"
                         Content="清除"
@@ -82,13 +82,14 @@
                           AutoGenerateColumns="False"
                           CanUserAddRows="False"
                           IsReadOnly="True"
-                          SelectionMode="Single"
+                          SelectionMode="Extended"
                           RowHeaderWidth="0"
                           HorizontalScrollBarVisibility="Auto"
                           VerticalScrollBarVisibility="Auto"
                           MouseDoubleClick="OnLocateAndHighlightClick">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="位号" Binding="{Binding Tag}" Width="92" MinWidth="75" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
+                        <DataGridTextColumn Header="组合体" Binding="{Binding AssemblyGroupDisplay}" Width="88" MinWidth="72" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
                         <DataGridTextColumn Header="构件类型" Binding="{Binding TypeName}" Width="1.2*" MinWidth="125" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
                         <DataGridTextColumn Header="控制尺寸(mm)" Binding="{Binding SizeSummary}" Width="1.15*" MinWidth="115" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
                         <DataGridTextColumn Header="主截面" Binding="{Binding MainSection}" Width="1.1*" MinWidth="110" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
@@ -109,7 +110,10 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" Orientation="Horizontal">
-                <Button Content="刷新" Click="OnRefreshClick" />
+                <Button Content="刷新" Margin="0,0,8,0" Click="OnRefreshClick" />
+                <Button Content="组合编组" Margin="0,0,8,0" Click="OnGroupSelectedClick" ToolTip="将选中构件编为组合体（支持 Ctrl/Shift 多选）" />
+                <Button Content="重命名组" Margin="0,0,8,0" Click="OnRenameGroupClick" ToolTip="修改选中组合体的独立编号/名称" />
+                <Button Content="取消编组" Click="OnUngroupSelectedClick" ToolTip="解散选中构件所属组合体" />
             </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal">
                 <Button Content="定位高亮" Margin="0,0,8,0" Click="OnLocateAndHighlightClick" />

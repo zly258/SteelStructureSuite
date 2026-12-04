@@ -83,6 +83,8 @@ namespace SteelStructureSuite.Services.Drawing
             public double LeaderSideReserve;
             public double IsoFloorReserve;
             public double IsoCeilReserve;
+            public double OrthoLeaderRightReserve;
+            public double OrthoLeaderTopReserve;
             public double TitleW;
             public double TitleH;
             public double BomRowH;
@@ -107,6 +109,8 @@ namespace SteelStructureSuite.Services.Drawing
                 double leaderSideReserve = hasIso ? 5.2 * textH : 0.0;
                 double isoFloorReserve = hasIso ? 4.6 * textH : 0.0;
                 double isoCeilReserve = hasIso ? 3.0 * textH : 0.0;
+                double orthoLeaderRightReserve = 4.8 * textH;
+                double orthoLeaderTopReserve = 2.6 * textH;
 
                 double titleW = 180.0 * scale;
                 double titleH = 32.0 * scale;
@@ -126,6 +130,8 @@ namespace SteelStructureSuite.Services.Drawing
                     LeaderSideReserve = leaderSideReserve,
                     IsoFloorReserve = isoFloorReserve,
                     IsoCeilReserve = isoCeilReserve,
+                    OrthoLeaderRightReserve = orthoLeaderRightReserve,
+                    OrthoLeaderTopReserve = orthoLeaderTopReserve,
                     TitleW = titleW,
                     TitleH = titleH,
                     BomRowH = bomRowH,
@@ -640,11 +646,18 @@ namespace SteelStructureSuite.Services.Drawing
 
             SteelStructureParams p = structures[0];
             bool groupSheet = structures.Count > 1;
+            string resolvedGroupName = ResolveCommonAssemblyGroupName(structures);
             string sheetCaption = !string.IsNullOrWhiteSpace(explicitCaption)
                 ? explicitCaption
                 : (groupSheet
-                    ? $"图名: 组合详图 ({structures.Count}件)"
+                    ? (string.IsNullOrWhiteSpace(resolvedGroupName)
+                        ? $"图名: 组合详图 ({structures.Count}件)"
+                        : $"图名: {resolvedGroupName} 组合详图 ({structures.Count}件)")
                     : $"图名: {p.StructureTypeDisplayName} 详图 ({p.Tag})");
+            string bomCaptionTag = groupSheet
+                ? (string.IsNullOrWhiteSpace(resolvedGroupName) ? $"组合详图 {structures.Count}件" : resolvedGroupName)
+                : p.Tag;
+            string materialSummary = BuildTitleBlockMaterialSummary(structures);
 
             GetStandardSheetPaperMm(options.SheetSizeName, out double paperWMm, out double paperHMm);
 
@@ -675,6 +688,10 @@ namespace SteelStructureSuite.Services.Drawing
             bool hasPlan = options.IncludePlanView;
             bool hasIso = options.IncludeIsoView;
             bool hasBom = options.IncludeEmbeddedBomTable;
+            LeaderPlacementMode leaderTarget = ResolveEffectiveLeaderTarget(options, hasFront, hasPlan, hasIso);
+            bool leaderOnFront = options.IncludeLeaderAnnotations && leaderTarget == LeaderPlacementMode.FrontView && hasFront;
+            bool leaderOnPlan = options.IncludeLeaderAnnotations && leaderTarget == LeaderPlacementMode.PlanView && hasPlan;
+            bool leaderOnIso = options.IncludeLeaderAnnotations && leaderTarget == LeaderPlacementMode.IsoView && hasIso;
 
             Func<Point3d, Point2d> frontProj = pt => new Point2d(pt.X, pt.Z);
             Func<Point3d, Point2d> sideProj = pt => new Point2d(pt.Y, pt.Z);
@@ -738,28 +755,56 @@ namespace SteelStructureSuite.Services.Drawing
                     double planH = hasPlan ? planBounds.Height : 0.0;
                     double isoH = hasIso ? isoBounds.Height : 0.0;
 
-                    double orthoH = Math.Max(frontH, sideH);
+                    double orthoH = Math.Max(
+                        hasFront ? frontH + (leaderOnFront ? m.OrthoLeaderTopReserve : 0.0) : 0.0,
+                        hasSide ? sideH : 0.0);
                     double leaderSideReserve = m.LeaderSideReserve;
+                    double frontRightReserve = leaderOnFront ? m.OrthoLeaderRightReserve : 0.0;
+                    double planRightReserve = leaderOnPlan ? m.OrthoLeaderRightReserve : 0.0;
+                    double planTopReserve = leaderOnPlan ? m.OrthoLeaderTopReserve : 0.0;
 
-                    // 左中区（正立面 + 侧立面 + 平面图）与右区（轴测图 + 材料表 + 标题栏）双区独立核算
-                    double orthoRowW = (hasFront ? dimPad + frontW : 0.0)
+                    double orthoRowW = (hasFront ? dimPad + frontW + frontRightReserve : 0.0)
                                      + (hasFront && hasSide ? colGap : 0.0)
                                      + (hasSide ? dimPad + sideW : 0.0);
-                    double planRowW = hasPlan ? dimPad + planW : 0.0;
+                    double planRowW = hasPlan ? dimPad + planW + planRightReserve : 0.0;
                     double leftZoneW = Math.Max(orthoRowW, planRowW);
                     double rightZoneW = Math.Max(
                         hasIso ? isoW + leaderSideReserve * 2.0 : 0.0,
                         titleW);
 
-                    double freeW = Math.Max(0.0, innerW - margin * 2.0 - leftZoneW - rightZoneW - (leftZoneW > 0 && rightZoneW > 0 ? gap : 0.0));
-                    double extraColGap = freeW * 0.30;
-                    double leftStartX = innerX0 + margin + freeW * 0.16;
+                    double availW = innerW - margin * 2.0;
+                    double availH = innerH - margin * 2.0;
+                    double rightTableH = titleH + bomH;
+                    double lowerPlanH = hasPlan ? planH + belowOrtho + planTopReserve : 0.0;
 
-                    // 左中区竖向均衡排布（正/侧立面在上，平面图在下）
-                    double leftStackH = (orthoH > 0 ? orthoH + belowOrtho : 0.0)
-                                      + (hasPlan ? planH + belowOrtho : 0.0);
-                    double leftAvailH = innerH - margin * 2.0;
-                    double leftFreeH = Math.Max(0.0, leftAvailH - leftStackH);
+                    // 无轴测图且存在正/侧立面时，启用 L 形空间绕排：上半区全宽给正/侧立面，左下角给平面图，避开右下角标题栏+BOM
+                    bool useNoIsoLShape = !hasIso && orthoH > 0 &&
+                        (orthoRowW + gap + titleW > availW || availW - titleW - gap < orthoRowW) &&
+                        orthoRowW <= availW &&
+                        planRowW + gap + titleW <= availW &&
+                        (orthoH + belowOrtho) + gap + Math.Max(lowerPlanH, rightTableH) <= availH;
+
+                    // 即使传统双区能放下，若无轴测图且上排偏宽，也优先用全宽居中让三视图更饱满
+                    if (!hasIso && !useNoIsoLShape && orthoH > 0 &&
+                        orthoRowW <= availW &&
+                        planRowW + gap + titleW <= availW &&
+                        (orthoH + belowOrtho) + gap + Math.Max(lowerPlanH, rightTableH) <= availH &&
+                        availW - orthoRowW > 0)
+                    {
+                        useNoIsoLShape = true;
+                    }
+
+                    double freeW = useNoIsoLShape
+                        ? Math.Max(0.0, availW - orthoRowW)
+                        : Math.Max(0.0, availW - leftZoneW - rightZoneW - (leftZoneW > 0 && rightZoneW > 0 ? gap : 0.0));
+                    double extraColGap = freeW * (useNoIsoLShape ? 0.35 : 0.30);
+                    double leftStartX = innerX0 + margin + freeW * (useNoIsoLShape ? 0.25 : 0.16);
+
+                    // 竖向均衡排布（正/侧立面在上，平面图在下）
+                    double leftStackH = (orthoH > 0 ? orthoH + belowOrtho : 0.0) + lowerPlanH;
+                    double leftFreeH = useNoIsoLShape
+                        ? Math.Max(0.0, availH - (orthoH + belowOrtho) - Math.Max(lowerPlanH, rightTableH))
+                        : Math.Max(0.0, availH - leftStackH);
                     double orthoTop = innerY1 - margin - leftFreeH * 0.30;
                     double orthoBottom = orthoTop - orthoH;
 
@@ -776,8 +821,9 @@ namespace SteelStructureSuite.Services.Drawing
                             new Vector3d(0, -1, 0),
                             frontBounds.Width, frontBounds.Height,
                             isFrontView: true, isSideView: false, isPlanView: false,
-                            options, simSunTextStyleId, simSunDimStyleId, textH, dimGapStep, groupSheet);
-                        cursorX = frontX + frontW + colGap + extraColGap * 0.45;
+                            options, simSunTextStyleId, simSunDimStyleId, textH, dimGapStep, groupSheet,
+                            bomRows, leaderOnFront);
+                        cursorX = frontX + frontW + frontRightReserve + colGap + extraColGap * 0.45;
                     }
 
                     if (hasSide)
@@ -791,14 +837,18 @@ namespace SteelStructureSuite.Services.Drawing
                             new Vector3d(1, 0, 0),
                             sideBounds.Width, sideBounds.Height,
                             isFrontView: false, isSideView: true, isPlanView: false,
-                            options, simSunTextStyleId, simSunDimStyleId, textH, dimGapStep, groupSheet);
+                            options, simSunTextStyleId, simSunDimStyleId, textH, dimGapStep, groupSheet,
+                            bomRows, drawPartLeaders: false);
                         cursorX = sideX + sideW + gap;
                     }
 
                     if (hasPlan)
                     {
-                        double planLeft = leftStartX + dimPad;
-                        double planBottom = (orthoH > 0 ? orthoBottom - belowOrtho - leftFreeH * 0.25 : innerY1 - margin) - planH;
+                        double planZoneW = useNoIsoLShape ? Math.Max(planRowW, availW - titleW - gap) : leftZoneW;
+                        double planLeft = useNoIsoLShape
+                            ? innerX0 + margin + Math.Max(0.0, (planZoneW - planRowW) * 0.35) + dimPad
+                            : leftStartX + dimPad;
+                        double planBottom = (orthoH > 0 ? orthoBottom - belowOrtho - planTopReserve - leftFreeH * 0.25 : innerY1 - margin - planTopReserve) - planH;
                         double minPlanBottom = innerY0 + margin + belowOrtho;
                         if (planBottom < minPlanBottom) planBottom = minPlanBottom;
                         Point3d planBase = new Point3d(planLeft - planBounds.MinX, planBottom - planBounds.MinY, 0);
@@ -808,7 +858,8 @@ namespace SteelStructureSuite.Services.Drawing
                             new Vector3d(0, 0, 1),
                             planBounds.Width, planBounds.Height,
                             isFrontView: false, isSideView: false, isPlanView: true,
-                            options, simSunTextStyleId, simSunDimStyleId, textH, dimGapStep, groupSheet);
+                            options, simSunTextStyleId, simSunDimStyleId, textH, dimGapStep, groupSheet,
+                            bomRows, leaderOnPlan);
                     }
 
                     // 右上区：西南等轴测图（严格控制在 [rightTableTop + IsoFloorReserve, innerY1 - margin - IsoCeilReserve] 与左右引线安全边距内，绝不穿出图框！）
@@ -835,7 +886,7 @@ namespace SteelStructureSuite.Services.Drawing
                         Point3d isoBase = new Point3d(isoLeft - isoBounds.MinX, isoBottom - isoBounds.MinY, 0);
                         DrawIsometricHlrView(
                             tr, ms, p, parts3d, bomRows, roleToPartNo, isoBase,
-                            options, simSunTextStyleId, textH);
+                            options, simSunTextStyleId, textH, leaderOnIso);
                     }
 
                     // 国标 A1~A4 标准图框与右下角紧凑标题栏
@@ -843,7 +894,7 @@ namespace SteelStructureSuite.Services.Drawing
                         tr, ms, p, sheetOrigin,
                         options.SheetSizeName ?? "A2",
                         frameW, frameH, borderLeft, borderOther,
-                        simSunTextStyleId, textH, scale, sheetCaption);
+                        simSunTextStyleId, textH, scale, sheetCaption, materialSummary);
 
                     // 标题栏正上方：零缝隙、左右边框 100% 共线对齐的国标构件材料明细表（件号 1, 2... 与轴测图引线一一对应）
                     if (hasBom)
@@ -852,7 +903,7 @@ namespace SteelStructureSuite.Services.Drawing
                         AppendDetailedPartBomTable(
                             tr, ms, p, bomRows,
                             bomBottomLeft, titleW, bomRowH, bomHeaderH,
-                            simSunTextStyleId, textH);
+                            simSunTextStyleId, textH, bomCaptionTag);
                     }
 
                     tr.Commit();
@@ -892,13 +943,48 @@ namespace SteelStructureSuite.Services.Drawing
             bool hasBom)
         {
             double start = options.AutoScale ? 1.0 : Math.Max(1.0, options.DrawingScale);
+            LeaderPlacementMode leaderTarget = ResolveEffectiveLeaderTarget(options, hasFront, hasPlan, hasIso);
+            bool leaderOnFront = options.IncludeLeaderAnnotations && leaderTarget == LeaderPlacementMode.FrontView && hasFront;
+            bool leaderOnPlan = options.IncludeLeaderAnnotations && leaderTarget == LeaderPlacementMode.PlanView && hasPlan;
             foreach (double s in StandardScales)
             {
                 if (s + 1e-6 < start) continue;
-                if (FitsSheet(s, paperW, paperH, billCount, hasFront, front, hasSide, side, hasPlan, plan, hasIso, iso, hasBom))
+                if (FitsSheetWithLeaders(s, paperW, paperH, billCount, hasFront, front, hasSide, side, hasPlan, plan, hasIso, iso, hasBom, leaderOnFront, leaderOnPlan))
                     return s;
             }
             return StandardScales[StandardScales.Length - 1];
+        }
+
+        private static LeaderPlacementMode ResolveEffectiveLeaderTarget(
+            DrawingGenerationOptions options,
+            bool hasFront,
+            bool hasPlan,
+            bool hasIso)
+        {
+            if (options == null || !options.IncludeLeaderAnnotations)
+                return LeaderPlacementMode.IsoView;
+
+            switch (options.LeaderPlacement)
+            {
+                case LeaderPlacementMode.IsoView:
+                    if (hasIso) return LeaderPlacementMode.IsoView;
+                    if (hasPlan) return LeaderPlacementMode.PlanView;
+                    return hasFront ? LeaderPlacementMode.FrontView : LeaderPlacementMode.IsoView;
+                case LeaderPlacementMode.PlanView:
+                    if (hasPlan) return LeaderPlacementMode.PlanView;
+                    if (hasFront) return LeaderPlacementMode.FrontView;
+                    return LeaderPlacementMode.IsoView;
+                case LeaderPlacementMode.FrontView:
+                    if (hasFront) return LeaderPlacementMode.FrontView;
+                    if (hasPlan) return LeaderPlacementMode.PlanView;
+                    return LeaderPlacementMode.IsoView;
+                case LeaderPlacementMode.Auto:
+                default:
+                    if (hasIso) return LeaderPlacementMode.IsoView;
+                    if (hasPlan) return LeaderPlacementMode.PlanView;
+                    if (hasFront) return LeaderPlacementMode.FrontView;
+                    return LeaderPlacementMode.IsoView;
+            }
         }
 
         private static bool FitsSheet(
@@ -909,31 +995,65 @@ namespace SteelStructureSuite.Services.Drawing
             bool hasIso, ViewBounds iso,
             bool hasBom)
         {
+            return FitsSheetWithLeaders(scale, paperW, paperH, billCount,
+                hasFront, front, hasSide, side, hasPlan, plan, hasIso, iso, hasBom, false, false);
+        }
+
+        private static bool FitsSheetWithLeaders(
+            double scale, double paperW, double paperH, int billCount,
+            bool hasFront, ViewBounds front,
+            bool hasSide, ViewBounds side,
+            bool hasPlan, ViewBounds plan,
+            bool hasIso, ViewBounds iso,
+            bool hasBom,
+            bool leaderOnFront,
+            bool leaderOnPlan)
+        {
             SheetLayoutMetrics m = SheetLayoutMetrics.Create(scale, hasIso, hasBom, billCount);
 
-            double orthoRowW = (hasFront ? m.DimPad + front.Width : 0.0)
+            double frontR = leaderOnFront ? m.OrthoLeaderRightReserve : 0.0;
+            double frontT = leaderOnFront ? m.OrthoLeaderTopReserve : 0.0;
+            double planR = leaderOnPlan ? m.OrthoLeaderRightReserve : 0.0;
+            double planT = leaderOnPlan ? m.OrthoLeaderTopReserve : 0.0;
+
+            double orthoRowW = (hasFront ? m.DimPad + front.Width + frontR : 0.0)
                              + (hasFront && hasSide ? m.OrthoColGap : 0.0)
                              + (hasSide ? m.DimPad + side.Width : 0.0);
-            double planRowW = hasPlan ? m.DimPad + plan.Width : 0.0;
+            double planRowW = hasPlan ? m.DimPad + plan.Width + planR : 0.0;
             double leftZoneW = Math.Max(orthoRowW, planRowW);
 
             double rightZoneW = Math.Max(
                 hasIso ? iso.Width + m.LeaderSideReserve * 2.0 : 0.0,
                 m.TitleW);
 
-            double orthoH = Math.Max(hasFront ? front.Height : 0.0, hasSide ? side.Height : 0.0);
-            double leftZoneH = (orthoH > 0 ? orthoH + m.BelowOrtho : 0.0)
-                             + (hasPlan ? plan.Height + m.BelowOrtho : 0.0);
+            double orthoH = Math.Max(hasFront ? front.Height + frontT : 0.0, hasSide ? side.Height : 0.0);
+            double lowerPlanH = hasPlan ? plan.Height + m.BelowOrtho + planT : 0.0;
+            double leftZoneH = (orthoH > 0 ? orthoH + m.BelowOrtho : 0.0) + lowerPlanH;
 
             double rightZoneH = m.TitleH + m.BomH + (hasIso ? iso.Height + m.IsoFloorReserve + m.IsoCeilReserve : 0.0);
 
-            double requiredW = m.Margin * 2.0 + leftZoneW + (leftZoneW > 0 && rightZoneW > 0 ? m.ZoneGap : 0.0) + rightZoneW;
-            double requiredH = m.Margin * 2.0 + Math.Max(leftZoneH, rightZoneH);
-
             double innerW = (paperW - 35.0) * scale;
             double innerH = (paperH - 20.0) * scale;
+            double availW = innerW - m.Margin * 2.0;
+            double availH = innerH - m.Margin * 2.0;
 
-            return requiredW <= innerW && requiredH <= innerH;
+            // 模式 A：标准左右分区
+            double requiredW = m.Margin * 2.0 + leftZoneW + (leftZoneW > 0 && rightZoneW > 0 ? m.ZoneGap : 0.0) + rightZoneW;
+            double requiredH = m.Margin * 2.0 + Math.Max(leftZoneH, rightZoneH);
+            if (requiredW <= innerW && requiredH <= innerH)
+                return true;
+
+            // 模式 B：无轴测图时的 L 形空间绕排（上排正/侧立面占满全宽，左下角放平面图，避开右下角标题栏+BOM）
+            if (!hasIso && orthoH > 0)
+            {
+                bool upperFits = orthoRowW <= availW;
+                bool lowerFits = planRowW + (planRowW > 0 ? m.ZoneGap : 0.0) + m.TitleW <= availW;
+                bool heightFits = (orthoH + m.BelowOrtho) + m.ZoneGap + Math.Max(lowerPlanH, m.TitleH + m.BomH) <= availH;
+                if (upperFits && lowerFits && heightFits)
+                    return true;
+            }
+
+            return false;
         }
 
         private static ViewBounds ComputeProjectedBounds(
@@ -1302,7 +1422,9 @@ namespace SteelStructureSuite.Services.Drawing
             ObjectId dimStyleId,
             double textH,
             double dimGapStep,
-            bool overallOnly = false)
+            bool overallOnly = false,
+            List<MemberPartBillItem> billItems = null,
+            bool drawPartLeaders = false)
         {
             var boxes = new List<ProjectedPart2D>();
             double minViewX = double.MaxValue, maxViewX = double.MinValue;
@@ -1393,7 +1515,14 @@ namespace SteelStructureSuite.Services.Drawing
 
             batch.Emit(tr, ms, viewBase, textH);
 
-            // 非轴测图（正立面/侧立面/平面图）不标注件号，件号仅统一标注在轴测图上。
+            // 非轴测图仅在用户指定（或无轴测图自动回退）时才在当前视图安全避让区标注件号
+            if (drawPartLeaders && boxes.Count > 0)
+            {
+                AppendOrthographicPartLeaders(
+                    tr, ms, boxes, billItems, roleToPartNo, viewBase,
+                    proj2d, minViewX, maxViewX, minViewY, maxViewY,
+                    textStyleId, textH);
+            }
 
             GetDesignDimensionTicks(
                 p, parts3d, proj2d, minViewX, maxViewX, minViewY, maxViewY,
@@ -1576,30 +1705,7 @@ namespace SteelStructureSuite.Services.Drawing
             xTicks = new List<double>();
             yTicks = new List<double>();
 
-            if (overallOnly || p == null)
-            {
-                xTicks.Add(Math.Round(minViewX));
-                xTicks.Add(Math.Round(maxViewX));
-                yTicks.Add(Math.Round(minViewY));
-                yTicks.Add(Math.Round(maxViewY));
-                return;
-            }
-
-            double span = Math.Max(p.Span, 250.0);
-            double len = Math.Max(p.Length, 200.0);
-            double h = Math.Max(p.Height, 250.0);
-            double subH = Math.Max(p.SubHeight, 80.0);
-
-            // 判断是否为以原点 (0,0) 为中心的回转/对称构件
-            bool isCenteredXY =
-                p.StructureType == ParametricStructureType.SpiralStair ||
-                p.StructureType == ParametricStructureType.VesselSupport ||
-                p.StructureType == ParametricStructureType.TowerCircularPlatform ||
-                p.StructureType == ParametricStructureType.VerticalVesselSkirt ||
-                p.StructureType == ParametricStructureType.PipeShoeSupport ||
-                p.StructureType == ParametricStructureType.TankRoofHandrail;
-
-            // 1. 从三维主构件中自动提取真实的柱轴线与梁/平台标高刻度（保证区域组合及各类复杂构件尺寸详尽无遗漏）
+            // 1. 从三维主构件中自动提取真实的柱轴线与梁/平台标高刻度（保证组合体、区域组合及各类复杂构件尺寸详尽无遗漏）
             if (parts3d != null && parts3d.Count > 0 && proj2d != null)
             {
                 foreach (var part in parts3d)
@@ -1640,6 +1746,30 @@ namespace SteelStructureSuite.Services.Drawing
                     }
                 }
             }
+
+            if (overallOnly || p == null)
+            {
+                // 组合体模式：跳过单构件参数回退，但保留下方 CleanSortedTicks 排序与容差去重！
+                // 仅当提取的轴线刻度不足 2 条时才回退为外包边线，绝不把外包边线混入已有轴网中。
+                double minTickGapOverall = Math.Max(80.0, textH * 1.45);
+                xTicks = CleanSortedTicks(xTicks, minViewX, maxViewX, minTickGapOverall);
+                yTicks = CleanSortedTicks(yTicks, minViewY, maxViewY, minTickGapOverall);
+                return;
+            }
+
+            double span = Math.Max(p.Span, 250.0);
+            double len = Math.Max(p.Length, 200.0);
+            double h = Math.Max(p.Height, 250.0);
+            double subH = Math.Max(p.SubHeight, 80.0);
+
+            // 判断是否为以原点 (0,0) 为中心的回转/对称构件
+            bool isCenteredXY =
+                p.StructureType == ParametricStructureType.SpiralStair ||
+                p.StructureType == ParametricStructureType.VesselSupport ||
+                p.StructureType == ParametricStructureType.TowerCircularPlatform ||
+                p.StructureType == ParametricStructureType.VerticalVesselSkirt ||
+                p.StructureType == ParametricStructureType.PipeShoeSupport ||
+                p.StructureType == ParametricStructureType.TankRoofHandrail;
 
             // 2. 补充精确设计轴网刻度 (xTicks)
             if (isFrontView || isPlanView)
@@ -1915,12 +2045,23 @@ namespace SteelStructureSuite.Services.Drawing
         {
             double ext = 1.6 * textH;
 
-            // 竖向结构柱中心轴线
+            // 竖向结构柱中心轴线（若仅有一根单柱外包线，仅画中心单条红轴线避免左右外边线重影）
             if (xTicks != null && xTicks.Count >= 2)
             {
-                foreach (double x in xTicks)
+                bool isSingleMemberBounds = xTicks.Count == 2 &&
+                    (xTicks[1] - xTicks[0]) < 450.0 &&
+                    Math.Abs((maxViewX - minViewX) - (xTicks[1] - xTicks[0])) < 35.0;
+                if (isSingleMemberBounds)
                 {
-                    AppendLine2D(tr, ms, viewBase, x, minViewY - ext, x, maxViewY + ext, LayerAxis);
+                    double midX = (xTicks[0] + xTicks[1]) * 0.5;
+                    AppendLine2D(tr, ms, viewBase, midX, minViewY - ext, midX, maxViewY + ext, LayerAxis);
+                }
+                else
+                {
+                    foreach (double x in xTicks)
+                    {
+                        AppendLine2D(tr, ms, viewBase, x, minViewY - ext, x, maxViewY + ext, LayerAxis);
+                    }
                 }
             }
 
@@ -1965,7 +2106,7 @@ namespace SteelStructureSuite.Services.Drawing
                 double yTier1 = viewBase.Y + minViewY - dimGapStep * 1.0;
                 double yTier2 = viewBase.Y + minViewY - dimGapStep * 1.95;
                 double yTier3 = viewBase.Y + minViewY - dimGapStep * 2.90;
-                bool hasSubBays = xTicks.Count > 2;
+                bool hasSubBays = xTicks.Count > 2 && (xTicks[xTicks.Count - 1] - xTicks[0]) >= textH * 4.5;
 
                 if (hasSubBays)
                 {
@@ -2059,7 +2200,8 @@ namespace SteelStructureSuite.Services.Drawing
             Point3d isoBase,
             DrawingGenerationOptions options,
             ObjectId textStyleId,
-            double textH)
+            double textH,
+            bool drawLeaders = true)
         {
             Func<Point3d, Point2d> isoProj = IsoProject;
 
@@ -2148,7 +2290,7 @@ namespace SteelStructureSuite.Services.Drawing
             }
             isoBatch.Emit(tr, ms, isoBase, textH);
 
-            if (options.IncludeLeaderAnnotations && isoParts.Count > 0)
+            if (drawLeaders && options.IncludeLeaderAnnotations && isoParts.Count > 0)
             {
                 var allLocalPts = new List<Point2d>();
                 foreach (var ip in isoParts)
@@ -2348,6 +2490,124 @@ namespace SteelStructureSuite.Services.Drawing
         /// 单段直线箭头件号引线：沿轴测图实际外包凸包就近向外引出（不拉到包围盒远角），
         /// 经圆圈防重叠排斥与 2-opt 去交叉后，直接绘制「单段箭头直线 + 圆圈件号文字」。
         /// </summary>
+        private static void AppendOrthographicPartLeaders(
+            Transaction tr,
+            BlockTableRecord ms,
+            List<ProjectedPart2D> boxes,
+            List<MemberPartBillItem> billItems,
+            Dictionary<string, int> roleToPartNo,
+            Point3d viewBase,
+            Func<Point3d, Point2d> proj2d,
+            double minViewX,
+            double maxViewX,
+            double minViewY,
+            double maxViewY,
+            ObjectId textStyleId,
+            double textH)
+        {
+            if (boxes == null || boxes.Count == 0) return;
+
+            var allLocalPts = new List<Point2d>();
+            var groupedByNo = new Dictionary<int, List<Tuple<Point2d, double>>>();
+
+            foreach (ProjectedPart2D box in boxes)
+            {
+                if (box?.Hull != null) allLocalPts.AddRange(box.Hull);
+                var part = box?.SourcePart;
+                if (part == null) continue;
+
+                int partNo = roleToPartNo != null && roleToPartNo.TryGetValue(PartKey(part.ParentTag, part.RoleName), out int no) ? no : 0;
+                if (partNo <= 0) continue;
+
+                Point3d anchor3d = (part.PathPoints != null && part.PathPoints.Count >= 2)
+                    ? part.PathPoints[part.PathPoints.Count / 2]
+                    : (part.StartPt + (part.EndPt - part.StartPt) * 0.5);
+                Point2d anchor2d = proj2d(anchor3d);
+
+                if (!groupedByNo.TryGetValue(partNo, out var list))
+                {
+                    list = new List<Tuple<Point2d, double>>();
+                    groupedByNo[partNo] = list;
+                }
+                list.Add(Tuple.Create(anchor2d, box.MaxDepth));
+            }
+
+            if (groupedByNo.Count == 0) return;
+
+            List<Point2d> viewHullLocal = ConvexHull(allLocalPts);
+            double diag = Math.Max(1.0, Math.Sqrt(
+                (maxViewX - minViewX) * (maxViewX - minViewX) +
+                (maxViewY - minViewY) * (maxViewY - minViewY)));
+
+            var targetPartNos = new SortedSet<int>(groupedByNo.Keys);
+            if (billItems != null)
+            {
+                foreach (var bi in billItems)
+                {
+                    if (bi.PartNo > 0) targetPartNos.Add(bi.PartNo);
+                }
+            }
+
+            var orderedPartNos = targetPartNos
+                .OrderBy(no => groupedByNo.TryGetValue(no, out var list) ? list.Count : int.MaxValue)
+                .ThenBy(no => no)
+                .ToList();
+
+            var chosenAnchors = new List<Point2d>();
+            var leaderReqs = new List<LeaderRequest>();
+
+            foreach (int partNo in orderedPartNos)
+            {
+                if (!groupedByNo.TryGetValue(partNo, out var candidates) || candidates.Count == 0)
+                    continue;
+
+                Point2d bestAnchor = candidates[0].Item1;
+                double bestScore = double.NegativeInfinity;
+
+                foreach (var cand in candidates)
+                {
+                    Point2d a = cand.Item1;
+                    // 优先选择靠近右侧/上方安全区、且与已选锚点分散的构件
+                    double rightRatio = (a.X - minViewX) / Math.Max(1.0, maxViewX - minViewX);
+                    double topRatio = (a.Y - minViewY) / Math.Max(1.0, maxViewY - minViewY);
+                    double distToEdge = DistanceToHullBoundary(a, viewHullLocal);
+                    double minSep = chosenAnchors.Count == 0
+                        ? diag * 0.25
+                        : Math.Min(diag * 0.28, chosenAnchors.Min(x => x.GetDistanceTo(a)));
+
+                    double score = minSep * 1.15 - distToEdge * 1.10 + (rightRatio * 0.6 + topRatio * 0.4) * (diag * 0.12);
+                    if (score > bestScore)
+                    {
+                        bestScore = score;
+                        bestAnchor = a;
+                    }
+                }
+
+                chosenAnchors.Add(bestAnchor);
+                leaderReqs.Add(new LeaderRequest
+                {
+                    AnchorPt = new Point3d(viewBase.X + bestAnchor.X, viewBase.Y + bestAnchor.Y, 0),
+                    LabelText = partNo.ToString(CultureInfo.InvariantCulture),
+                    Side = 1
+                });
+            }
+
+            if (leaderReqs.Count == 0) return;
+
+            var viewHullWorld = viewHullLocal
+                .Select(pt => new Point2d(viewBase.X + pt.X, viewBase.Y + pt.Y))
+                .ToList();
+
+            PlaceCollisionFreeLeaders(
+                tr, ms, leaderReqs, viewHullWorld,
+                viewBase.X + minViewX,
+                viewBase.X + maxViewX,
+                viewBase.Y + minViewY,
+                viewBase.Y + maxViewY,
+                textStyleId, textH,
+                avoidLeftAndBottom: true);
+        }
+
         private static void PlaceCollisionFreeLeaders(
             Transaction tr,
             BlockTableRecord ms,
@@ -2358,7 +2618,8 @@ namespace SteelStructureSuite.Services.Drawing
             double viewMinY,
             double viewMaxY,
             ObjectId textStyleId,
-            double textH)
+            double textH,
+            bool avoidLeftAndBottom = false)
         {
             if (requests == null || requests.Count == 0) return;
 
@@ -2375,8 +2636,8 @@ namespace SteelStructureSuite.Services.Drawing
             double viewCx = (viewMinX + viewMaxX) * 0.5;
             double maxSideOut = 4.6 * textH;
             double maxTopOut = 2.6 * textH;
-            double titleSafeY = viewMinY - 0.6 * textH;
-            double minXBound = viewMinX - maxSideOut;
+            double titleSafeY = avoidLeftAndBottom ? (viewMinY + 0.6 * textH) : (viewMinY - 0.6 * textH);
+            double minXBound = avoidLeftAndBottom ? (viewMinX + 0.6 * textH) : (viewMinX - maxSideOut);
             double maxXBound = viewMaxX + maxSideOut;
             double maxYBound = viewMaxY + maxTopOut;
 
@@ -2396,6 +2657,18 @@ namespace SteelStructureSuite.Services.Drawing
                 FindBestHullExit(
                     anchors[i], viewHull, viewCx, titleSafeY, desiredClearance,
                     out Point2d exitPt, out Vector2d outDir);
+
+                if (avoidLeftAndBottom)
+                {
+                    // 正交视图避开左侧和底部尺寸区：强制向右侧或上方安全区引出
+                    if (outDir.X < 0.0 && outDir.Y <= 0.15)
+                        outDir = new Vector2d(Math.Abs(outDir.X), Math.Max(0.25, outDir.Y)).GetNormal();
+                    else if (outDir.Y < 0.0)
+                        outDir = new Vector2d(Math.Max(0.45, Math.Abs(outDir.X)), 0.35).GetNormal();
+                    exitPt = new Point2d(
+                        Math.Max(viewMinX + 0.8 * textH, exitPt.X),
+                        Math.Max(viewMinY + 0.8 * textH, exitPt.Y));
+                }
 
                 Point2d c = exitPt + outDir * desiredClearance;
                 // 保证箭头直线长度足够清晰（至少 2.0 * textH + r）
@@ -2703,7 +2976,8 @@ namespace SteelStructureSuite.Services.Drawing
             double rowH,
             double titleRowH,
             ObjectId textStyleId,
-            double textH)
+            double textH,
+            string captionTag = null)
         {
             if (billItems == null) billItems = new List<MemberPartBillItem>();
 
@@ -2717,10 +2991,11 @@ namespace SteelStructureSuite.Services.Drawing
 
             // 顶部表名通栏分隔线
             AppendLine2D(tr, ms, bottomLeft, 0, gridH, totalWidth, gridH, LayerFrame);
+            string displayTag = string.IsNullOrWhiteSpace(captionTag) ? p.Tag : captionTag;
             AppendCenteredSimSunText(
                 tr, ms,
                 new Point3d(bottomLeft.X + totalWidth * 0.5, bottomLeft.Y + gridH + titleRowH * 0.5, 0),
-                $"材料明细表 ({p.Tag})",
+                $"材料明细表 ({displayTag})",
                 textStyleId, textH * 1.05, LayerFrame);
 
             // 各列宽度比例（总和严格等于 1.00）：件号 / 截面规格 / 材质 / 数量 / 单长 / 重(kg)
@@ -2811,7 +3086,8 @@ namespace SteelStructureSuite.Services.Drawing
             ObjectId textStyleId,
             double textH,
             double scale,
-            string sheetCaption = null)
+            string sheetCaption = null,
+            string materialSummary = null)
         {
             // 外图框（细实线）
             DrawRectangle2D(tr, ms, origin, 0, 0, frameW, frameH, LayerFrame);
@@ -2828,12 +3104,65 @@ namespace SteelStructureSuite.Services.Drawing
 
             AppendSimSunText(tr, ms, tbMin + new Vector3d(1.5 * textH, tbH * 0.62, 0),
                 sheetCaption ?? $"图名: {p.StructureTypeDisplayName} 详图 ({p.Tag})", textStyleId, textH * 1.02, LayerFrame);
+            string matLine = string.IsNullOrWhiteSpace(materialSummary)
+                ? $"主材: {p.ColumnSection} / {p.BeamSection} ({p.Material})"
+                : $"主材: {materialSummary}";
             AppendSimSunText(tr, ms, tbMin + new Vector3d(1.5 * textH, tbH * 0.14, 0),
-                $"主材: {p.ColumnSection} / {p.BeamSection} ({p.Material})", textStyleId, textH * 0.90, LayerFrame);
+                matLine, textStyleId, textH * 0.90, LayerFrame);
             AppendSimSunText(tr, ms, tbMin + new Vector3d(tbW * 0.66, tbH * 0.62, 0),
                 $"图幅: {sheetSizeName}   比例: 1:{scale:0.#}", textStyleId, textH * 0.96, LayerFrame);
             AppendSimSunText(tr, ms, tbMin + new Vector3d(tbW * 0.66, tbH * 0.14, 0),
                 $"日期: {DateTime.Now:yyyy-MM-dd}", textStyleId, textH * 0.96, LayerFrame);
+        }
+
+        private static string ResolveCommonAssemblyGroupName(IList<SteelStructureParams> structures)
+        {
+            if (structures == null || structures.Count <= 1) return null;
+            string gid = null;
+            string gname = null;
+            foreach (SteelStructureParams s in structures)
+            {
+                if (s == null || string.IsNullOrWhiteSpace(s.AssemblyGroupId))
+                    return null;
+                if (gid == null)
+                {
+                    gid = s.AssemblyGroupId;
+                    gname = string.IsNullOrWhiteSpace(s.AssemblyGroupName) ? "ZH-001" : s.AssemblyGroupName.Trim();
+                }
+                else if (!string.Equals(gid, s.AssemblyGroupId, StringComparison.OrdinalIgnoreCase))
+                {
+                    return null;
+                }
+            }
+            return gname;
+        }
+
+        private static string BuildTitleBlockMaterialSummary(IList<SteelStructureParams> structures)
+        {
+            if (structures == null || structures.Count == 0) return string.Empty;
+            if (structures.Count == 1)
+            {
+                SteelStructureParams p = structures[0];
+                return $"{p.ColumnSection} / {p.BeamSection} ({p.Material})";
+            }
+
+            var sections = structures
+                .Where(s => s != null)
+                .Select(s => s.ColumnSection)
+                .Where(sec => !string.IsNullOrWhiteSpace(sec))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            var mats = structures
+                .Where(s => s != null && !string.IsNullOrWhiteSpace(s.Material))
+                .Select(s => s.Material.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            string secText = sections.Count <= 2
+                ? string.Join(" / ", sections)
+                : string.Join(" / ", sections.Take(2)) + " 等";
+            string matText = mats.Count > 0 ? string.Join("/", mats) : "Q355B";
+            return $"{secText} ({matText})";
         }
 
         internal static void DrawRectangle2D(

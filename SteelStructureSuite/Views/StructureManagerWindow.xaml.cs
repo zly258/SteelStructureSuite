@@ -19,6 +19,12 @@ namespace SteelStructureSuite.Views
 {
     public partial class StructureManagerWindow : Window
     {
+        private sealed class AssemblyGroupTreeTag
+        {
+            public string GroupId { get; set; }
+            public string GroupName { get; set; }
+        }
+
         private List<StructureRecordItem> _allRecords = new List<StructureRecordItem>();
         private ObjectId _lastHighlightedId = ObjectId.Null;
         private object _currentTreeTag = "ALL";
@@ -136,6 +142,44 @@ namespace SteelStructureSuite.Views
             }
 
             TreeStructures.Items.Add(rootNode);
+
+            // 独立分枝：自由组合体分组
+            var grouped = _allRecords
+                .Where(r => !string.IsNullOrWhiteSpace(r.AssemblyGroupId))
+                .GroupBy(r => r.AssemblyGroupId, StringComparer.OrdinalIgnoreCase)
+                .OrderBy(g => g.First().AssemblyGroupName, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            if (grouped.Count > 0)
+            {
+                TreeViewItem asmRoot = new TreeViewItem
+                {
+                    Header = $"自由组合体 ({grouped.Count})",
+                    Tag = "ASM_ALL",
+                    IsExpanded = true
+                };
+                foreach (var g in grouped)
+                {
+                    string gName = string.IsNullOrWhiteSpace(g.First().AssemblyGroupName)
+                        ? "ZH-001"
+                        : g.First().AssemblyGroupName.Trim();
+                    var gNode = new TreeViewItem
+                    {
+                        Header = $"{gName} ({g.Count()}件)",
+                        Tag = new AssemblyGroupTreeTag { GroupId = g.Key, GroupName = gName },
+                        IsExpanded = false
+                    };
+                    foreach (var item in g)
+                    {
+                        gNode.Items.Add(new TreeViewItem
+                        {
+                            Header = $"{item.Tag} [{item.TypeName}]",
+                            Tag = item
+                        });
+                    }
+                    asmRoot.Items.Add(gNode);
+                }
+                TreeStructures.Items.Add(asmRoot);
+            }
         }
 
         private void OnTreeSelectionChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
@@ -164,6 +208,14 @@ namespace SteelStructureSuite.Views
             {
                 // 全部构件
             }
+            else if (_currentTreeTag is string sa && sa == "ASM_ALL")
+            {
+                query = query.Where(r => !string.IsNullOrWhiteSpace(r.AssemblyGroupId));
+            }
+            else if (_currentTreeTag is AssemblyGroupTreeTag asmTag)
+            {
+                query = query.Where(r => string.Equals(r.AssemblyGroupId, asmTag.GroupId, StringComparison.OrdinalIgnoreCase));
+            }
             else if (_currentTreeTag is string category)
             {
                 query = query.Where(r => r.Params.CategoryName == category);
@@ -182,6 +234,7 @@ namespace SteelStructureSuite.Views
             {
                 query = query.Where(r =>
                     (r.Tag != null && r.Tag.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                    (r.AssemblyGroupName != null && r.AssemblyGroupName.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0) ||
                     (r.TypeName != null && r.TypeName.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0) ||
                     (r.MainSection != null && r.MainSection.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0) ||
                     (r.Material != null && r.Material.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0) ||
@@ -306,29 +359,194 @@ namespace SteelStructureSuite.Views
             }
         }
 
-        private void OnDrawSelectedClick(object sender, RoutedEventArgs e)
+        private List<StructureRecordItem> GetSelectedRecords()
         {
-            StructureRecordItem rec = GetSelectedRecord();
-            if (rec == null)
+            var list = DgStructures.SelectedItems
+                .OfType<StructureRecordItem>()
+                .ToList();
+            if (list.Count == 0 && TreeStructures.SelectedItem is TreeViewItem node)
             {
-                SetStatus("请先选择要出图的构件");
+                if (node.Tag is StructureRecordItem tr)
+                    list.Add(tr);
+                else if (node.Tag is AssemblyGroupTreeTag asmTag)
+                    list.AddRange(_allRecords.Where(r => string.Equals(r.AssemblyGroupId, asmTag.GroupId, StringComparison.OrdinalIgnoreCase)));
+            }
+            return list;
+        }
+
+        private void OnGroupSelectedClick(object sender, RoutedEventArgs e)
+        {
+            List<StructureRecordItem> selected = GetSelectedRecords();
+            if (selected.Count == 0)
+            {
+                SetStatus("请在右侧列表中选择一个或多个构件后再编组（按住 Ctrl/Shift 可多选）");
                 return;
             }
 
             Document doc = Application.DocumentManager.MdiActiveDocument;
             if (doc == null) return;
 
-            var cfgWin = new DrawingConfigWindow(rec.Params);
+            string suggested = AssemblyGroupService.SuggestNextGroupName(doc.Database);
+            string inputName = PromptInputText("组合体编组", "请输入组合体编号/名称（输入已有编号可追加成员）：", suggested);
+            if (string.IsNullOrWhiteSpace(inputName)) return;
+
+            string targetName = inputName.Trim();
+            AssemblyGroupService.GroupInfo existing = AssemblyGroupService.FindGroupByName(doc.Database, targetName);
+            string groupId = existing != null ? existing.GroupId : Guid.NewGuid().ToString("N");
+
+            using (DocumentLock dl = doc.LockDocument())
+            {
+                int count = AssemblyGroupService.AssignGroup(doc.Database, selected.Select(r => r.EntityId), groupId, targetName);
+                SetStatus($"已将 {count} 根构件编入组合体 [{targetName}]");
+            }
+            ReloadAllStructures();
+        }
+
+        private void OnRenameGroupClick(object sender, RoutedEventArgs e)
+        {
+            string targetGroupId = null;
+            string currentName = null;
+
+            if (TreeStructures.SelectedItem is TreeViewItem node && node.Tag is AssemblyGroupTreeTag asmTag)
+            {
+                targetGroupId = asmTag.GroupId;
+                currentName = asmTag.GroupName;
+            }
+            else
+            {
+                StructureRecordItem rec = GetSelectedRecord();
+                if (rec != null && !string.IsNullOrWhiteSpace(rec.AssemblyGroupId))
+                {
+                    targetGroupId = rec.AssemblyGroupId;
+                    currentName = rec.AssemblyGroupName;
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(targetGroupId))
+            {
+                SetStatus("请先选择已编组的组合体节点或组内构件");
+                return;
+            }
+
+            string newName = PromptInputText("重命名组合体", "请输入新的组合体编号/名称：", currentName ?? "ZH-001");
+            if (string.IsNullOrWhiteSpace(newName) || string.Equals(newName.Trim(), currentName, StringComparison.Ordinal))
+                return;
+
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            using (DocumentLock dl = doc.LockDocument())
+            {
+                int updated = AssemblyGroupService.RenameGroup(doc.Database, targetGroupId, newName.Trim());
+                SetStatus($"已将组合体 [{currentName}] 重命名为 [{newName.Trim()}]（更新 {updated} 根构件）");
+            }
+            ReloadAllStructures();
+        }
+
+        private void OnUngroupSelectedClick(object sender, RoutedEventArgs e)
+        {
+            List<StructureRecordItem> selected = GetSelectedRecords();
+            if (selected.Count == 0 || selected.All(r => string.IsNullOrWhiteSpace(r.AssemblyGroupId)))
+            {
+                SetStatus("请先选择已编组的组合体或组内构件");
+                return;
+            }
+
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            using (DocumentLock dl = doc.LockDocument())
+            {
+                int cleared = AssemblyGroupService.ClearGroup(doc.Database, selected.Select(r => r.EntityId), dissolveEntireGroup: true);
+                SetStatus($"已解散组合体编组（共解除 {cleared} 根构件）");
+            }
+            ReloadAllStructures();
+        }
+
+        private string PromptInputText(string title, string prompt, string defaultValue)
+        {
+            var dlg = new Window
+            {
+                Title = title,
+                Width = 380,
+                Height = 155,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Owner = this,
+                ResizeMode = ResizeMode.NoResize
+            };
+            var root = new Grid { Margin = new Thickness(12) };
+            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+            var lbl = new TextBlock { Text = prompt, Margin = new Thickness(0, 0, 0, 8), TextWrapping = TextWrapping.Wrap };
+            Grid.SetRow(lbl, 0);
+
+            var tb = new TextBox { Text = defaultValue ?? string.Empty, Margin = new Thickness(0, 0, 0, 12) };
+            tb.SelectAll();
+            Grid.SetRow(tb, 1);
+
+            var btnPanel = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+            var okBtn = new Button { Content = "确定", Width = 75, IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
+            var cancelBtn = new Button { Content = "取消", Width = 75, IsCancel = true };
+            okBtn.Click += (_, __) => { dlg.DialogResult = true; dlg.Close(); };
+            btnPanel.Children.Add(okBtn);
+            btnPanel.Children.Add(cancelBtn);
+            Grid.SetRow(btnPanel, 2);
+
+            root.Children.Add(lbl);
+            root.Children.Add(tb);
+            root.Children.Add(btnPanel);
+            dlg.Content = root;
+            tb.Focus();
+
+            return dlg.ShowDialog() == true ? tb.Text : null;
+        }
+
+        private void OnDrawSelectedClick(object sender, RoutedEventArgs e)
+        {
+            List<StructureRecordItem> selected = GetSelectedRecords();
+            if (selected.Count == 0)
+            {
+                SetStatus("请先选择要出图的构件或组合体");
+                return;
+            }
+
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+
+            // 若选中的是单个已编组构件，自动展开为整组所有构件
+            List<SteelStructureParams> targets;
+            string groupName = null;
+            if (selected.Count == 1 && !string.IsNullOrWhiteSpace(selected[0].AssemblyGroupId))
+            {
+                string gid = selected[0].AssemblyGroupId;
+                groupName = selected[0].AssemblyGroupName;
+                targets = _allRecords
+                    .Where(r => string.Equals(r.AssemblyGroupId, gid, StringComparison.OrdinalIgnoreCase))
+                    .Select(r => r.Params.Clone())
+                    .ToList();
+            }
+            else
+            {
+                targets = selected.Select(r => r.Params.Clone()).ToList();
+                var gids = selected.Select(r => r.AssemblyGroupId).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                if (gids.Count == 1 && selected.All(r => string.Equals(r.AssemblyGroupId, gids[0], StringComparison.OrdinalIgnoreCase)))
+                    groupName = selected[0].AssemblyGroupName;
+            }
+
+            var cfgWin = new DrawingConfigWindow(targets, groupName);
             if (cfgWin.ShowDialog() != true) return;
 
-            SteelStructureParams parms = rec.Params.Clone();
             DrawingGenerationOptions options = cfgWin.Options;
+            string caption = targets.Count > 1 && !string.IsNullOrWhiteSpace(groupName)
+                ? $"图名: {groupName} 组合详图 ({targets.Count}件)"
+                : null;
+
             if (options.OutputToNewDwgFile)
             {
                 string savePath = SteelHlrDrawingService.NormalizeDwgPath(options.NewDwgFilePath);
                 RunInCommandContext(doc, () =>
                 {
-                    SteelHlrDrawingService.GenerateDetailDrawingToNewDwgFile(parms, savePath, options);
+                    SteelHlrDrawingService.GenerateDetailDrawingToNewDwgFile(targets, savePath, options);
                     if (options.OpenNewDwgAfterSave && File.Exists(savePath))
                         Application.DocumentManager.Open(savePath, false);
                     SetStatus("已生成新 DWG 详图：" + System.IO.Path.GetFileName(savePath));
@@ -353,9 +571,9 @@ namespace SteelStructureSuite.Views
                 {
                     using (DocumentLock dl = doc.LockDocument())
                     {
-                        SteelHlrDrawingService.GenerateDetailDrawingSheet(doc.Database, parms, insertPt, options);
+                        SteelHlrDrawingService.GenerateDetailDrawingSheet(doc.Database, targets, insertPt, options, caption);
                     }
-                    doc.Editor.WriteMessage("\n[SteelStructureSuite] " + "详图已写入当前图。\n");
+                    doc.Editor.WriteMessage("\n[SteelStructureSuite] 详图已写入当前图。\n");
                 }, SetStatus);
             }
         }
