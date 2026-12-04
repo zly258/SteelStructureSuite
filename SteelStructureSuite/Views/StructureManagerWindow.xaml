@@ -118,7 +118,7 @@
             <StackPanel Grid.Column="2" Orientation="Horizontal">
                 <Button Content="定位高亮" Margin="0,0,8,0" Click="OnLocateAndHighlightClick" />
                 <Button Content="编辑参数" Margin="0,0,8,0" Click="OnEditSelectedClick" />
-                <Button Content="施工详图" Margin="0,0,8,0" Click="OnDrawSelectedClick" />
+                <Button Content="单个出图" Style="{StaticResource Button.Primary}" Margin="0,0,8,0" Click="OnDrawSelectedClick" />
                 <Button Content="删除构件" Margin="0,0,8,0" Click="OnDeleteSelectedClick" />
                 <Button Content="关闭" IsCancel="True" Click="OnCloseClick" />
             </StackPanel>

@@ -11,15 +11,6 @@ namespace SteelStructureSuite.Commands
 {
     public class DrawingExchangeCommands
     {
-        [CommandMethod("SS_DWG2DXF", CommandFlags.Modal)]
-        public void ConvertDwgToDxf()
-        {
-            if (Application.DocumentManager.MdiActiveDocument == null) return;
-            // 非模态窗口：转换作业由 MainThreadDispatcher 排到 AutoCAD 主线程执行，
-            // 窗口只负责收集参数与显示日志，避免在 WPF 线程上操作 AutoCAD 数据库。
-            UserSettings.ShowModelessWindowOnAutoCad(new DwgToDxfWindow());
-        }
-
         [CommandMethod("SS_DWGMERGE", CommandFlags.Modal)]
         public void MergeDwgs()
         {

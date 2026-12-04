@@ -35,6 +35,8 @@ namespace SteelStructureSuite.Services.Interaction
                 $"\n请移动鼠标动态预览并拾取 [{_params.Tag}] {_params.StructureTypeDisplayName} 插入点: ")
             {
                 UserInputControls = UserInputControls.Accept3dCoordinates
+                                  | UserInputControls.GovernedByOrthoMode
+                                  | UserInputControls.GovernedByUCSDetect
             };
             opts.Keywords.Add("R", "R", "旋转90°(R)");
             if (_params.StructureType == ParametricStructureType.SteelColumn)
@@ -132,6 +134,10 @@ namespace SteelStructureSuite.Services.Interaction
         private Point3d _endPt;
 
         public SteelStructureParams UpdatedParams => _params;
+        public bool AllowUndoKeyword { get; set; }
+        public bool AllowCloseKeyword { get; set; }
+        public bool RequestedUndo { get; private set; }
+        public bool RequestedClose { get; private set; }
 
         public SteelTwoPointLinearJig(SteelStructureParams baseParams, Point3d startPt)
         {
@@ -145,15 +151,26 @@ namespace SteelStructureSuite.Services.Interaction
 
         protected override SamplerStatus Sampler(JigPrompts prompts)
         {
+            RequestedUndo = false;
+            RequestedClose = false;
+
             JigPromptPointOptions opts = new JigPromptPointOptions(_params.TwoPointEndPrompt)
             {
                 UseBasePoint = true,
                 BasePoint = _startPt,
                 Cursor = CursorType.RubberBand,
                 UserInputControls = UserInputControls.Accept3dCoordinates
+                                  | UserInputControls.GovernedByOrthoMode
+                                  | UserInputControls.GovernedByUCSDetect
             };
             opts.Keywords.Add("E", "E", "修改标高(E)");
             opts.Keywords.Add("Z", "Z", "修改高差(Z)");
+            opts.Keywords.Add("A", "A", "倾角(A)");
+            opts.Keywords.Add("L", "L", _params.LockBaseElevation ? "解锁高差(L)" : "锁定水平(L)");
+            if (AllowUndoKeyword)
+                opts.Keywords.Add("U", "U", "回退上段(U)");
+            if (AllowCloseKeyword)
+                opts.Keywords.Add("C", "C", "闭合(C)");
 
             PromptPointResult res = prompts.AcquirePoint(opts);
             if (res.Status == PromptStatus.Keyword)
@@ -184,8 +201,36 @@ namespace SteelStructureSuite.Services.Interaction
                         PromptDoubleResult dr = prompts.AcquireDistance(dOpts);
                         if (dr.Status != PromptStatus.OK) return SamplerStatus.NoChange;
                         _params.EndPointOffsetZ = dr.Value;
+                        _endPt = new Point3d(_endPt.X, _endPt.Y, _startPt.Z + dr.Value);
                         return SamplerStatus.OK;
                     }
+                    case "A":
+                    {
+                        JigPromptAngleOptions aOpts = new JigPromptAngleOptions("\n输入仰角/俯角度数 (°，正值向上、负值向下，如 45 或 -45): ")
+                        {
+                            DefaultValue = 45.0
+                        };
+                        PromptDoubleResult ar = prompts.AcquireAngle(aOpts);
+                        if (ar.Status != PromptStatus.OK) return SamplerStatus.NoChange;
+                        double deg = ar.Value * 180.0 / Math.PI;
+                        if (Math.Abs(deg) > 85.0) deg = Math.Sign(deg) * 85.0;
+                        double horiz = Math.Max(50.0, _params.Span);
+                        _params.LockBaseElevation = false;
+                        _params.EndPointOffsetZ = Math.Round(horiz * Math.Tan(deg * Math.PI / 180.0), 1);
+                        _endPt = new Point3d(_endPt.X, _endPt.Y, _startPt.Z + _params.EndPointOffsetZ);
+                        return SamplerStatus.OK;
+                    }
+                    case "L":
+                        _params.LockBaseElevation = !_params.LockBaseElevation;
+                        if (_params.LockBaseElevation)
+                            _params.EndPointOffsetZ = 0.0;
+                        return SamplerStatus.OK;
+                    case "U":
+                        RequestedUndo = true;
+                        return SamplerStatus.Cancel;
+                    case "C":
+                        RequestedClose = true;
+                        return SamplerStatus.Cancel;
                 }
                 return SamplerStatus.NoChange;
             }
@@ -204,9 +249,9 @@ namespace SteelStructureSuite.Services.Interaction
             double dz = _endPt.Z - _startPt.Z;
             double horizDist = Math.Sqrt(dx * dx + dy * dy);
 
-            if (horizDist > 100.0)
+            if (horizDist >= 1.0)
             {
-                _params.Span = Math.Round(horizDist, 0);
+                _params.Span = Math.Round(horizDist, 1);
                 _params.RotationRad = Math.Atan2(dy, dx);
             }
 
@@ -222,12 +267,10 @@ namespace SteelStructureSuite.Services.Interaction
                      _params.StructureType == ParametricStructureType.SpiralSteelMember)
             {
                 if (!_params.LockBaseElevation)
-                    _params.EndPointOffsetZ = Math.Round(dz, 0);
-                if (horizDist <= 100.0 && Math.Abs(dz) > 100.0)
+                    _params.EndPointOffsetZ = Math.Round(dz, 1);
+                if (horizDist < 1.0 && Math.Abs(dz) > 10.0)
                 {
-                    _params.Span = 50.0;
-                    if (!_params.LockBaseElevation)
-                        _params.EndPointOffsetZ = Math.Round(dz, 0);
+                    _params.Span = 1.0;
                 }
             }
             else if (_params.StructureType == ParametricStructureType.StraightStair && Math.Abs(dz) > 300.0)

@@ -10,7 +10,7 @@ namespace SteelStructureSuite.Views
             InitializeComponent();
             TxtManual.Text =
 @"【一、插件架构与概览】
-本插件为 AutoCAD 2019 ~ 2026 独立三维参数化钢结构套件，采用标准分层架构（Core / Commands / Domain / Services / Ribbon / Views XAML），内置 5 大类 24 种型钢截面库（热轧标准型钢、焊接与组合型钢、冷弯薄壁型钢、空心钢管、实心型材）、30 种参数化钢结构（含化工、电力、冶金行业标准组件与区域组合构件）、动态预览放置与线性绘制、正交夹点拉伸、全图树状模型管理器、MTO 材料统计、A1~A4 标准图框详图与批量出图。
+本插件为 AutoCAD 2019 ~ 2026 独立三维参数化钢结构套件，采用标准分层架构（Core / Commands / Domain / Services / Ribbon / Views XAML），内置 5 大类 24 种型钢截面库、44 种参数化钢结构（含 9 类管道支吊架与 8 类区域组合构件）、自由组合体编组与模板复用、立面斜撑与规范节点切平、动态预览放置与连续绘制、正交夹点拉伸、全图树状模型管理器、MTO 材料统计（含组合体分项）、A1~A4 标准图框单个出图与批量出图。
 
 【二、核心功能与命令】
 1. 构建管理
@@ -36,10 +36,12 @@ namespace SteelStructureSuite.Views
    - 电力与冶金标准件：变电站 A 字龙门构架 (SS_GANTRY)、电力电缆沟多层支架 (SS_CABLE_RACK)、冶金重型吊车梁 (SS_CRANE_BEAM)、冶金柱间交叉支撑 (SS_XBRACE)
    - 连续绘制 (SS_LINEAR_CHAIN)：像画多段线一样连续拾取折点，生成首尾相连的多段栏杆、走道、钢梁等。
 
-4. 功能区显示模式（解决分组过多显示不下）
-   - 详细模式：每个构件一个按钮，一眼可见、一次点击。
-   - 极简模式：每个大类折叠成一个下拉菜单，30 个构件按钮压缩为 6 个菜单。
-   - 切换方式：命令 SS_RIBBONMODE，或点击功能区【帮助】面板里的【极简菜单/详细菜单】。选择会记住。
+4. 建模辅助、编组与节点处理
+   - 组合编组 (SS_GROUP) / 取消编组 (SS_UNGROUP)：将自由搭建的立柱、横杆、斜撑编组为组合体（ZH-xxx），支持整体出图与组合体分项统计。
+   - 立面斜撑 (SS_BRACE)：选柱一键布置单斜/人字/V/X/隅撑（自动切平并编组），或三维两点直绘。
+   - 节点切平 (SS_TRIM_MEMBER)：支持自动判定、贴面平切（GB 50017）、对角斜切（45°/角平分）、单杆定角斜切（15°~75°）与水平切平。
+   - 线转型钢 (SS_LINE2STEEL)：框选 CAD 直线/多段线/圆弧/整圆批量生成参数化型钢。
+   - 连续绘制 (SS_LINEAR_CHAIN)：支持 F8 正交/F10 极轴吸附、倾角 A、水平锁 L、回退上段 U、闭合 C。
 
 5. 正交夹点与复写控制
    - 选中构件后提供正交夹点：原点夹点仅平移、跨度夹点仅改跨度/长度、高度夹点仅改高度、宽度夹点仅改宽度，绝不重置其他参数。
@@ -47,13 +49,21 @@ namespace SteelStructureSuite.Views
 
 6. 材料统计与出图
    - 材料统计 (SS_BOM)：导出双工作表 Excel (.xlsx) 或插入 CAD 表。
-   - 施工详图 (SS_DRAWING)：仅支持单个构件。校验为带参数的钢构件后弹出出图设置窗；当前图输出时还需拾取标准图框左下角插入点。
+   - 单个出图 (SS_DRAWING)：点选单个构件或组合体成员生成一张施工详图；当前图输出时需拾取标准图框左下角插入点。
    - 出图设置 (SS_DRAWCFG)：设置图幅、比例、各视图、输出方式（当前图或新建 DWG）。
-   - 批量出详图 (SS_BATCHDRAW)：框选多个构件批量出图。几何、截面、材质完全相同的构件自动复用一张图；可附加图纸目录与汇总材料表；带进度条，可随时取消，已生成的图保留。
-   - 批量转 DXF (SS_DWG2DXF)：多选 DWG，按当前 AutoCAD 支持的版本批量导出 DXF。
+   - 批量出图 (SS_BATCHDRAW)：框选多个构件或组合体批量出图。相同构件与组合体自动归并复用一张图；可附加图纸目录与汇总材料表；带进度条，可随时取消。
    - 合并图纸 (SS_DWGMERGE)：按模型空间范围把多张 DWG 或 DXF 横向或纵向排入一个新图纸。";
 
             UserSettings.AlignWindowToAutoCadScreen(this);
+        }
+
+        private void OnCopyAllClick(object sender, RoutedEventArgs e)
+        {
+            if (!string.IsNullOrEmpty(TxtManual.Text))
+            {
+                Clipboard.SetText(TxtManual.Text);
+                MessageBox.Show(this, "已复制全部使用说明文本到剪贴板。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
         }
 
         private void OnCloseClick(object sender, RoutedEventArgs e)

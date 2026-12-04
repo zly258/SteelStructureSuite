@@ -57,6 +57,7 @@ namespace SteelStructureSuite.Ribbon
                     {
                         new MemberEntry { Text = "型钢立柱", Command = "SS_COLUMN ", Tooltip = "单点放置竖向型钢立柱(可带柱脚基础)", Glyph = "column" },
                         new MemberEntry { Text = "直线型钢", Command = "SS_MEMBER ", Tooltip = "两点绘制直线型钢", Glyph = "member" },
+                        new MemberEntry { Text = "立面斜撑", Command = "SS_BRACE ", Tooltip = "选柱一键布置单斜撑/人字撑/V撑/X撑/隅撑，或三维两点直绘立面斜撑", Glyph = "braced" },
                         new MemberEntry { Text = "弧形型钢", Command = "SS_ARC ", Tooltip = "截面沿圆弧扫掠", Glyph = "arc" },
                         new MemberEntry { Text = "螺旋型钢", Command = "SS_SPIRAL ", Tooltip = "截面沿螺旋线扫掠", Glyph = "helix" },
                     }
@@ -91,29 +92,6 @@ namespace SteelStructureSuite.Ribbon
                 },
                 new MemberGroup
                 {
-                    Title = "化工设备", Glyph = "tower",
-                    Members =
-                    {
-                        new MemberEntry { Text = "塔器平台", Command = "SS_TOWER_PLAT ", Tooltip = "HG/T 21574 塔器环形平台", Glyph = "tower" },
-                        new MemberEntry { Text = "塔器裙座", Command = "SS_SKIRT ", Tooltip = "NB/T 47041 立式塔器裙座", Glyph = "skirt" },
-                        new MemberEntry { Text = "管道管托", Command = "SS_PIPESHOE ", Tooltip = "HG/T 21629 管道加劲管托", Glyph = "pipeshoe" },
-                        new MemberEntry { Text = "罐顶栏杆", Command = "SS_TANK_RAIL ", Tooltip = "SH/T 3070 罐顶环形栏杆", Glyph = "tank" },
-                        new MemberEntry { Text = "容器鞍座", Command = "SS_SADDLE ", Tooltip = "NB/T 47042 卧式容器鞍座", Glyph = "saddle" },
-                    }
-                },
-                new MemberGroup
-                {
-                    Title = "电力冶金", Glyph = "gantry",
-                    Members =
-                    {
-                        new MemberEntry { Text = "变电构架", Command = "SS_GANTRY ", Tooltip = "DL/T 5218 变电站 A 字构架", Glyph = "gantry" },
-                        new MemberEntry { Text = "电缆支架", Command = "SS_CABLE_RACK ", Tooltip = "DL/T 5221 电缆沟多层支架", Glyph = "cable" },
-                        new MemberEntry { Text = "重吊车梁", Command = "SS_CRANE_BEAM ", Tooltip = "16G519 重型吊车梁", Glyph = "crane" },
-                        new MemberEntry { Text = "柱间支撑", Command = "SS_XBRACE ", Tooltip = "19G518 柱间交叉支撑", Glyph = "xbrace" },
-                    }
-                },
-                new MemberGroup
-                {
                     Title = "管道支吊架", Glyph = "ps_portal",
                     Members =
                     {
@@ -130,6 +108,29 @@ namespace SteelStructureSuite.Ribbon
                 },
                 new MemberGroup
                 {
+                    Title = "化工设备", Glyph = "tower",
+                    Members =
+                    {
+                        new MemberEntry { Text = "塔器平台", Command = "SS_TOWER_PLAT ", Tooltip = "HG/T 21574 塔器环形平台", Glyph = "tower" },
+                        new MemberEntry { Text = "塔器裙座", Command = "SS_SKIRT ", Tooltip = "NB/T 47041 立式塔器裙座", Glyph = "skirt" },
+                        new MemberEntry { Text = "容器鞍座", Command = "SS_SADDLE ", Tooltip = "NB/T 47042 卧式容器鞍座", Glyph = "saddle" },
+                        new MemberEntry { Text = "管道管托", Command = "SS_PIPESHOE ", Tooltip = "HG/T 21629 管道加劲管托", Glyph = "pipeshoe" },
+                        new MemberEntry { Text = "罐顶栏杆", Command = "SS_TANK_RAIL ", Tooltip = "SH/T 3070 罐顶环形栏杆", Glyph = "tank" },
+                    }
+                },
+                new MemberGroup
+                {
+                    Title = "电力冶金", Glyph = "gantry",
+                    Members =
+                    {
+                        new MemberEntry { Text = "变电构架", Command = "SS_GANTRY ", Tooltip = "DL/T 5218 变电站 A 字构架", Glyph = "gantry" },
+                        new MemberEntry { Text = "柱间支撑", Command = "SS_XBRACE ", Tooltip = "19G518 柱间交叉支撑", Glyph = "xbrace" },
+                        new MemberEntry { Text = "重吊车梁", Command = "SS_CRANE_BEAM ", Tooltip = "16G519 重型吊车梁", Glyph = "crane" },
+                        new MemberEntry { Text = "电缆支架", Command = "SS_CABLE_RACK ", Tooltip = "DL/T 5221 电缆沟多层支架", Glyph = "cable" },
+                    }
+                },
+                new MemberGroup
+                {
                     Title = "区域组合", Glyph = "zoneplat",
                     Members =
                     {
@@ -137,9 +138,9 @@ namespace SteelStructureSuite.Ribbon
                         new MemberEntry { Text = "厂房柱列", Command = "SS_ZONE_COLROW ", Tooltip = "柱+支撑+吊车梁+系杆", Glyph = "zonecol" },
                         new MemberEntry { Text = "管廊成套", Command = "SS_ZONE_PIPERACK ", Tooltip = "多层管廊按跨数生成", Glyph = "zonerack" },
                         new MemberEntry { Text = "楼梯成套", Command = "SS_ZONE_STAIR ", Tooltip = "梯梁+踏步+扶手+平台", Glyph = "zonestair" },
+                        new MemberEntry { Text = "设备框架成套", Command = "SS_ZONE_EQFRAME ", Tooltip = "多层多跨设备框架+平台+护栏", Glyph = "zoneeq" },
                         new MemberEntry { Text = "轻钢厂房成套", Command = "SS_ZONE_HALL ", Tooltip = "多榀门架+屋面檩条+柱间支撑", Glyph = "zonehall" },
                         new MemberEntry { Text = "连廊通廊成套", Command = "SS_ZONE_WALKWAY ", Tooltip = "支墩柱+纵横梁+铺板+双侧栏杆", Glyph = "zonewalk" },
-                        new MemberEntry { Text = "设备框架成套", Command = "SS_ZONE_EQFRAME ", Tooltip = "多层多跨设备框架+平台+护栏", Glyph = "zoneeq" },
                         new MemberEntry { Text = "钢雨棚成套", Command = "SS_ZONE_CANOPY ", Tooltip = "多榀立柱+悬挑斜梁+斜撑+檩条", Glyph = "zonecanopy" },
                     }
                 },
@@ -175,26 +176,23 @@ namespace SteelStructureSuite.Ribbon
                 IsVisible = true
             };
 
-            // ---------- 面板 1：模型管理（含参数编辑、编号与模板） ----------
+            // ---------- 面板 1：模型管理（放最左边，含模板、截面与设置，2 大按钮 + 2 列 3+3 小按钮） ----------
             RibbonPanelSource mgrPanel = CreatePanel(tab, "模型管理");
-            mgrPanel.Items.Add(CreateLargeButton("模型管理", "SS_MANAGER ", "检索、定位、编辑、编组、删除全图构件", "manager"));
+            mgrPanel.Items.Add(CreateLargeButton("模型管理", "SS_MANAGER ", "检索、定位、编辑、批量改截面、编组、删除全图构件", "manager"));
             mgrPanel.Items.Add(CreateLargeButton("截面管理", "SS_SECTIONS ", "管理截面库与国标特性", "section"));
 
-            RibbonRowPanel mgrCol1 = new RibbonRowPanel();
-            mgrCol1.Items.Add(CreateSmallButton("编辑参数", "SS_EDIT ", "修改选中构件的参数", "edit"));
-            mgrCol1.Items.Add(CreateRowBreak());
-            mgrCol1.Items.Add(CreateSmallButton("位号顺号", "SS_RENUMBER ", "批量统一前缀与顺号", "renumber"));
-            mgrCol1.Items.Add(CreateRowBreak());
-            mgrCol1.Items.Add(CreateSmallButton("重置设置", "SS_RESETSETTINGS ", "清除界面记忆", "regen"));
-            mgrPanel.Items.Add(mgrCol1);
+            var mgrItems = new List<MemberEntry>
+            {
+                new MemberEntry { Text = "模板管理", Command = "SS_TEMPLATES ", Tooltip = "管理单构件与自由组合体模板并交互式放置", Glyph = "templ" },
+                new MemberEntry { Text = "存为模板", Command = "SS_SAVETEMPLATE ", Tooltip = "把选中构件或组合体存成可复用模板", Glyph = "tplsave" },
+                new MemberEntry { Text = "编辑参数", Command = "SS_EDIT ", Tooltip = "修改选中构件的参数", Glyph = "edit" },
+                new MemberEntry { Text = "位号顺号", Command = "SS_RENUMBER ", Tooltip = "批量统一前缀与顺号", Glyph = "renumber" },
+                new MemberEntry { Text = "图层样式", Command = "SS_SETTINGS ", Tooltip = "配置建模/出图图层、颜色、文字字高与标注样式", Glyph = "settings" },
+                new MemberEntry { Text = "重置设置", Command = "SS_RESETSETTINGS ", Tooltip = "清除界面记忆与默认配置", Glyph = "regen" }
+            };
+            AddSmallButtonColumns(mgrPanel, mgrItems);
 
-            RibbonRowPanel mgrCol2 = new RibbonRowPanel();
-            mgrCol2.Items.Add(CreateSmallButton("模板管理", "SS_TEMPLATES ", "重命名、删除、导入导出参数模板", "templ"));
-            mgrCol2.Items.Add(CreateRowBreak());
-            mgrCol2.Items.Add(CreateSmallButton("存为模板", "SS_SAVETEMPLATE ", "把选中构件的参数存成模板", "tplsave"));
-            mgrPanel.Items.Add(mgrCol2);
-
-            // ---------- 面板 2：参数化构件（统一分类下拉菜单） ----------
+            // ---------- 面板 2：参数化构件（按单根→框架→平台→支吊架→化工→电力→区域成套排序） ----------
             List<MemberGroup> groups = GetMemberGroups();
             RibbonPanelSource memberPanel = CreatePanel(tab, "参数化构件");
             foreach (MemberGroup g in groups)
@@ -202,35 +200,29 @@ namespace SteelStructureSuite.Ribbon
                 memberPanel.Items.Add(CreateMemberMenu(g));
             }
 
-            // ---------- 面板 3：建模辅助与编组（2 大按钮 + 2 列 3+3 小按钮，布局齐整） ----------
-            RibbonPanelSource locatePanel = CreatePanel(tab, "建模辅助");
-            locatePanel.Items.Add(CreateLargeButton("组合编组", "SS_GROUP ", "将自由搭建的立柱/横杆/斜撑编为组合体以便整体出详图", "zoneeq"));
-            locatePanel.Items.Add(CreateLargeButton("线转型钢", "SS_LINE2STEEL ", "框选 CAD 直线/多段线批量生成参数化型钢", "chain"));
+            // ---------- 面板 3：建模与节点（3 大按钮 + 2 列齐整 3+3 小按钮） ----------
+            RibbonPanelSource modelPanel = CreatePanel(tab, "建模与节点");
+            modelPanel.Items.Add(CreateLargeButton("组合编组", "SS_GROUP ", "将自由搭建的立柱/横杆/斜撑编为组合体以便整体出详图", "zoneeq"));
+            modelPanel.Items.Add(CreateLargeButton("线转型钢", "SS_LINE2STEEL ", "框选 CAD 直线/多段线/圆弧/整圆批量生成参数化型钢", "chain"));
+            modelPanel.Items.Add(CreateLargeButton("节点切平", "SS_TRIM_MEMBER ", "按规范对相交杆件执行贴面平切、对角斜切、单杆斜切或水平切平", "edit"));
 
-            var locateItems = new List<MemberEntry>
+            var modelAssistItems = new List<MemberEntry>
             {
                 new MemberEntry { Text = "取消编组", Command = "SS_UNGROUP ", Tooltip = "解散组合体或将选中构件移出编组", Glyph = "drop" },
-                new MemberEntry { Text = "柱脚基础", Command = "SS_ADDBASE ", Tooltip = "为选中型钢立柱/直线型钢添加或修改柱脚基础", Glyph = "base" },
-                new MemberEntry { Text = "连续绘制", Command = "SS_LINEAR_CHAIN ", Tooltip = "连续折线绘制栏杆、走道、钢梁等", Glyph = "chain" },
+                new MemberEntry { Text = "连续绘制", Command = "SS_LINEAR_CHAIN ", Tooltip = "连续折线绘制栏杆、走道、钢梁等（支持正交与回退）", Glyph = "chain" },
+                new MemberEntry { Text = "柱脚基础", Command = "SS_ADDBASE ", Tooltip = "为选中型钢立柱添加或修改柱脚基础", Glyph = "base" },
                 new MemberEntry { Text = "三维对齐", Command = "SS_ALIGN ", Tooltip = "按 X/Y/Z 或中心对齐", Glyph = "align" },
-                new MemberEntry { Text = "阵列复制", Command = "SS_ARRAY ", Tooltip = "定距阵列并递增位号", Glyph = "array" },
+                new MemberEntry { Text = "阵列复制", Command = "SS_ARRAY ", Tooltip = "定距/离散阵列并递增位号及组合编组", Glyph = "array" },
                 new MemberEntry { Text = "标高归零", Command = "SS_DROPZ0 ", Tooltip = "构件底部归零至 Z=0", Glyph = "drop" }
             };
-            AddSmallButtonColumns(locatePanel, locateItems);
+            AddSmallButtonColumns(modelPanel, modelAssistItems);
 
-            // ---------- 面板 4：统计出图 ----------
-            RibbonPanelSource outPanel = CreatePanel(tab, "统计出图");
-            outPanel.Items.Add(CreateLargeButton("施工详图", "SS_DRAWING ", "生成 A1~A4 施工详图（支持组合体整体出图）", "drawing"));
-            outPanel.Items.Add(CreateLargeButton("批量出详图", "SS_BATCHDRAW ", "批量出详图，相同构件与组合体自动归并", "drawing"));
-            outPanel.Items.Add(CreateLargeButton("材料统计", "SS_BOM ", "材料统计并导出 Excel", "bom"));
-
-            RibbonRowPanel fileCol = new RibbonRowPanel();
-            fileCol.Items.Add(CreateSmallButton("批量转DXF", "SS_DWG2DXF ", "批量 DWG 转 DXF", "dxf"));
-            fileCol.Items.Add(CreateRowBreak());
-            fileCol.Items.Add(CreateSmallButton("合并图纸", "SS_DWGMERGE ", "合并多张 DWG/DXF", "merge"));
-            fileCol.Items.Add(CreateRowBreak());
-            fileCol.Items.Add(CreateSmallButton("图层样式", "SS_SETTINGS ", "配置建模/出图图层、颜色、文字字高与标注样式", "settings"));
-            outPanel.Items.Add(fileCol);
+            // ---------- 面板 4：出图与统计 ----------
+            RibbonPanelSource outPanel = CreatePanel(tab, "出图与统计");
+            outPanel.Items.Add(CreateLargeButton("单个出图", "SS_DRAWING ", "点选单个构件或组合体成员生成一张 A1~A4 施工详图", "drawing"));
+            outPanel.Items.Add(CreateLargeButton("批量出图", "SS_BATCHDRAW ", "框选多个构件或组合体批量生成施工详图，相同构件与组合体自动归并", "drawing"));
+            outPanel.Items.Add(CreateLargeButton("材料统计", "SS_BOM ", "材料与组合体分项统计并导出 Excel", "bom"));
+            outPanel.Items.Add(CreateLargeButton("合并图纸", "SS_DWGMERGE ", "合并多张 DWG/DXF 图纸", "merge"));
 
             // ---------- 面板 5：帮助 ----------
             RibbonPanelSource helpPanel = CreatePanel(tab, "帮助");

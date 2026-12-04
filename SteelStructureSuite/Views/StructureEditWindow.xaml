@@ -4,9 +4,9 @@
         xmlns:controls="clr-namespace:SteelStructureSuite.Views.Controls"
         xmlns:winforms="clr-namespace:System.Windows.Forms.Integration;assembly=WindowsFormsIntegration"
         Title="参数化钢结构"
-        Width="1160"
-        Height="700"
-        MinWidth="900"
+        Width="940"
+        Height="680"
+        MinWidth="760"
         MinHeight="520"
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanResize"
@@ -80,9 +80,9 @@
                     <!-- 左图右参数：两列可调布局（左：三维轴测示意图；右：参数 PropertyGrid） -->
                     <Grid Grid.Row="2" Margin="0,8,0,0">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition x:Name="ColSchematic" Width="0.95*" MinWidth="300" />
+                            <ColumnDefinition x:Name="ColSchematic" Width="1.05*" MinWidth="280" />
                             <ColumnDefinition Width="8" />
-                            <ColumnDefinition x:Name="ColParams" Width="1.25*" MinWidth="420" />
+                            <ColumnDefinition x:Name="ColParams" Width="0.95*" MinWidth="340" />
                         </Grid.ColumnDefinitions>
 
                         <controls:StructureSchematicControl x:Name="SchematicView" Grid.Column="0" />

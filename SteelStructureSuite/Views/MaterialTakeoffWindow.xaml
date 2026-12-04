@@ -83,6 +83,27 @@
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>
+            <TabItem Header="组合体分项">
+                <DataGrid x:Name="DgAssemblySummary"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          IsReadOnly="True"
+                          RowHeaderWidth="0"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Auto">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="序号" Binding="{Binding Index}" Width="55" MinWidth="48" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
+                        <DataGridTextColumn Header="组合体编号" Binding="{Binding GroupName}" Width="1.2*" MinWidth="120" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
+                        <DataGridTextColumn Header="构件数" Binding="{Binding StructureCount}" Width="0.7*" MinWidth="65" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
+                        <DataGridTextColumn Header="主要规格" Binding="{Binding MainSpecs}" Width="1.8*" MinWidth="160" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
+                        <DataGridTextColumn Header="零件总数" Binding="{Binding TotalPartCount}" Width="0.75*" MinWidth="70" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
+                        <DataGridTextColumn Header="总长(m)" Binding="{Binding TotalLengthM, StringFormat=0.00}" Width="0.85*" MinWidth="80" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
+                        <DataGridTextColumn Header="总重(kg)" Binding="{Binding TotalWeightKg, StringFormat=0.00}" Width="0.9*" MinWidth="88" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
+                        <DataGridTextColumn Header="刷漆面积(m²)" Binding="{Binding TotalSurfaceAreaM2, StringFormat=0.00}" Width="0.95*" MinWidth="92" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
+                        <DataGridTextColumn Header="混凝土体积(m³)" Binding="{Binding TotalVolumeM3, StringFormat=0.000}" Width="1.0*" MinWidth="105" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
         </TabControl>
 
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">

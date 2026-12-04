@@ -25,17 +25,26 @@
         </Grid.RowDefinitions>
 
         <Border Grid.Row="0" Style="{StaticResource Panel.Card}">
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <TextBlock x:Name="TxtManual" TextWrapping="Wrap" />
-            </ScrollViewer>
+            <TextBox x:Name="TxtManual"
+                     IsReadOnly="True"
+                     IsReadOnlyCaretVisible="True"
+                     TextWrapping="Wrap"
+                     AcceptsReturn="True"
+                     BorderThickness="0"
+                     Background="Transparent"
+                     VerticalScrollBarVisibility="Auto"
+                     HorizontalScrollBarVisibility="Disabled"
+                     Padding="4" />
         </Border>
 
-        <Button Grid.Row="1"
-                Content="关闭"
-                Margin="0,8,0,0"
-                HorizontalAlignment="Right"
-                IsDefault="True"
-                IsCancel="True"
-                Click="OnCloseClick" />
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button Content="复制全部"
+                    Margin="0,0,8,0"
+                    Click="OnCopyAllClick" />
+            <Button Content="关闭"
+                    IsDefault="True"
+                    IsCancel="True"
+                    Click="OnCloseClick" />
+        </StackPanel>
     </Grid>
 </Window>

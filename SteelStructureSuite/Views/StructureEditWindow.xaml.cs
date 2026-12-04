@@ -404,9 +404,12 @@ namespace SteelStructureSuite.Views
                 }
             };
 
-            // 单根型钢立柱/直线型钢关联柱脚基础参数，修改柱子时保持关联不丢失
+            // 仅型钢立柱、近竖直直线型钢或已附加柱脚的构件显示柱脚基础参数；斜撑与水平横梁不显示多余柱脚字段
+            bool isVerticalLinear = Data.StructureType == ParametricStructureType.LinearSteelMember &&
+                                    Data.Span <= 50.0 && Math.Abs(Data.EndPointOffsetZ) > 200.0;
             bool supportsBase = Data.StructureType == ParametricStructureType.SteelColumn ||
-                                Data.StructureType == ParametricStructureType.LinearSteelMember;
+                                isVerticalLinear ||
+                                Data.BaseType != ColumnBaseType.None;
             if (supportsBase)
             {
                 const string catBase = "柱脚基础";

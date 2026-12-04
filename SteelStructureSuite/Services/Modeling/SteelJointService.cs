@@ -5,20 +5,29 @@ using Autodesk.AutoCAD.Geometry;
 
 namespace SteelStructureSuite.Services.Modeling
 {
+    /// <summary>节点切平标准类型。</summary>
+    public enum JointTrimMode
+    {
+        /// <summary>自动判定：主从杆件贴面平切，同级斜交/转角对角斜切。</summary>
+        Auto = 0,
+        /// <summary>贴面平切（GB 50017 T型/K型节点）：次杆端头贴合主杆外轮廓面切平，主杆保持完整。</summary>
+        FlushToPrimary = 1,
+        /// <summary>对角斜切（L型转角/屋脊节点）：两相交杆件沿角平分面各自斜切（90°即45°对角斜切）。</summary>
+        MiterBisector = 2,
+        /// <summary>单杆定角斜切：按指定角度与截面轴向对杆件端头斜切（30°/45°/60°等）。</summary>
+        BevelEnd = 3,
+        /// <summary>水平切平：将斜杆或立柱端头按水平面（Z=0 或指定标高）切平。</summary>
+        HorizontalLevel = 4
+    }
+
     /// <summary>
-    /// 杆件连接处的几何处理：斜接（miter）。
+    /// 杆件连接处的几何处理：斜接（miter）、主从贴面平切、单杆斜切与水平切平。
     ///
     /// 设计约束（非常重要）：
     ///   本服务只修改 <see cref="SteelStructureBuilder.SolidMemberPart.Solid"/> 的几何，
     ///   <b>绝不修改 StartPt / EndPt</b>。
     ///   因此材料明细、单根下料长度、图纸标注始终是「切割前的真实长度」，
     ///   而三维显示与详图轮廓则是「切割后的真实接头形态」。
-    ///
-    /// 判定规则（依据杆件本身已是「轴线方向挤出、端面垂直于自身轴线」这一前提）：
-    ///   · 近共线（|cos| &gt; 0.985）   → 不处理：本身已是连续对接面；
-    ///   · 近垂直（|cos| &lt; 0.26）    → 不处理：端面本就垂直于轴线，天然平齐对接；
-    ///   · 其余斜交                    → 沿角平分面斜接，两根杆件切口完全贴合。
-    ///   中间交叉（如 X 型交叉支撑）交点不在端部区间，一律不处理，保持贯通。
     /// </summary>
     public static class SteelJointService
     {
@@ -255,7 +264,7 @@ namespace SteelStructureSuite.Services.Modeling
             => CutMember(part, planePoint, keepNormal, warnings);
 
         /// <summary>
-        /// 主从切平：将次杆端头裁剪到主杆外轮廓平面（保留微嵌入量 <paramref name="embedMm"/> 以确保布尔合并零缝隙）。
+        /// 主从切平：将次杆端头裁剪到主杆外轮廓平面（保留微嵌入量 <paramref name="embedMm"/> 以确保布尔合并零缝隙；负值表示留出焊缝间隙）。
         /// </summary>
         public static bool TrimSecondaryToPrimary(
             SteelStructureBuilder.SolidMemberPart secondary,
@@ -268,6 +277,117 @@ namespace SteelStructureSuite.Services.Modeling
             AxisInfo priAxis = MakeAxis(primary.StartPt, primary.EndPt, Math.Max(primary.Section.H, primary.Section.B) * 0.5);
             if (secAxis == null || priAxis == null) return false;
             return TrimSecondaryToPrimaryInternal(secondary, secAxis, primary, priAxis, embedMm, warnings);
+        }
+
+        /// <summary>
+        /// 强制对角斜切（支持 90° 直角做 45° 对角斜接，以及任意斜交角平分面斜接）。
+        /// </summary>
+        public static bool TrimMiterPair(
+            SteelStructureBuilder.SolidMemberPart partA,
+            SteelStructureBuilder.SolidMemberPart partB,
+            out bool trimmedA,
+            out bool trimmedB,
+            List<string> warnings = null)
+        {
+            trimmedA = false;
+            trimmedB = false;
+            if (partA?.Section == null || partB?.Section == null) return false;
+
+            AxisInfo aa = MakeAxis(partA.StartPt, partA.EndPt, Math.Max(partA.Section.H, partA.Section.B) * 0.5);
+            AxisInfo ab = MakeAxis(partB.StartPt, partB.EndPt, Math.Max(partB.Section.H, partB.Section.B) * 0.5);
+            if (aa == null || ab == null) return false;
+
+            if (!TryClosestPoints(aa, ab, out Point3d xa, out Point3d xb, out double dist))
+                return false;
+
+            double contactLimit = (aa.HalfWidth + ab.HalfWidth) * 1.25;
+            if (dist > contactLimit) return false;
+
+            double ta = ParameterOnAxis(aa, xa);
+            double tb = ParameterOnAxis(ab, xb);
+            if (ta > EndZoneMin && ta < EndZoneMax) return false;
+            if (tb > EndZoneMin && tb < EndZoneMax) return false;
+
+            Point3d joint = new Point3d(
+                (xa.X + xb.X) * 0.5,
+                (xa.Y + xb.Y) * 0.5,
+                (xa.Z + xb.Z) * 0.5);
+
+            Vector3d dA = DirectionAwayFromJoint(aa, joint);
+            Vector3d dB = DirectionAwayFromJoint(ab, joint);
+            if (dA.Length < 0.5 || dB.Length < 0.5) return false;
+
+            double cos = Math.Abs(dA.DotProduct(dB));
+            if (cos > CollinearCos) return false; // 共线不切
+
+            // 角平分面：对 90° L型转角，dA ⊥ dB，(dA - dB) 精确呈 45° 角平分面
+            Vector3d normalA = dA - dB;
+            if (normalA.Length < 1e-6) return false;
+            normalA = normalA.GetNormal();
+
+            trimmedA = CutMember(partA, joint, normalA, warnings);
+            trimmedB = CutMember(partB, joint, -normalA, warnings);
+            return trimmedA || trimmedB;
+        }
+
+        /// <summary>
+        /// 单杆定角斜切：对距离 <paramref name="nearPoint"/> 更近的杆件端头按指定角度斜切。
+        /// </summary>
+        /// <param name="part">目标杆件</param>
+        /// <param name="nearPoint">用于判定切哪一端的参考点（靠近起点切起点，靠近终点切终点）</param>
+        /// <param name="bevelAngleDeg">斜切角度（15~75°，支持负值反向倾斜；如 45 或 -45）</param>
+        /// <param name="inWebPlane">true=沿强轴腹板平面(H方向)斜切，false=沿弱轴翼缘平面(B方向)斜切</param>
+        public static bool TrimMemberBevelEnd(
+            SteelStructureBuilder.SolidMemberPart part,
+            Point3d nearPoint,
+            double bevelAngleDeg,
+            bool inWebPlane = true,
+            List<string> warnings = null)
+        {
+            if (part?.Solid == null) return false;
+            Vector3d axisVec = part.EndPt - part.StartPt;
+            double len = axisVec.Length;
+            if (len < 20.0) return false;
+
+            bool trimStart = nearPoint.DistanceTo(part.StartPt) <= nearPoint.DistanceTo(part.EndPt);
+            Point3d endPt = trimStart ? part.StartPt : part.EndPt;
+            Vector3d dAway = trimStart ? (axisVec / len) : (-axisVec / len);
+
+            SectionSolidBuilder.GetMemberAxes(axisVec / len, out Vector3d px, out Vector3d py, out _);
+            Vector3d perp = inWebPlane ? px : py;
+            if (bevelAngleDeg < 0)
+            {
+                perp = -perp;
+                bevelAngleDeg = -bevelAngleDeg;
+            }
+
+            double clampedDeg = Math.Max(15.0, Math.Min(75.0, bevelAngleDeg));
+            double rad = clampedDeg * Math.PI / 180.0;
+            Vector3d keepNormal = (dAway * Math.Sin(rad) + perp * Math.Cos(rad)).GetNormal();
+
+            return CutMember(part, endPt, keepNormal, warnings);
+        }
+
+        /// <summary>
+        /// 水平切平：将杆件底端或顶端按水平面切平（用于斜撑落地平齐底板或顶标高平齐）。
+        /// </summary>
+        public static bool TrimMemberHorizontalEnd(
+            SteelStructureBuilder.SolidMemberPart part,
+            bool trimBottomEnd = true,
+            double? targetZ = null,
+            List<string> warnings = null)
+        {
+            if (part?.Solid == null) return false;
+            Vector3d axisVec = part.EndPt - part.StartPt;
+            if (axisVec.Length < 20.0) return false;
+
+            double endZ = trimBottomEnd
+                ? Math.Min(part.StartPt.Z, part.EndPt.Z)
+                : Math.Max(part.StartPt.Z, part.EndPt.Z);
+            double zPlane = targetZ ?? endZ;
+            Vector3d keepNormal = trimBottomEnd ? Vector3d.ZAxis : -Vector3d.ZAxis;
+
+            return CutMember(part, new Point3d(0, 0, zPlane), keepNormal, warnings);
         }
 
         private static bool TrimSecondaryToPrimaryInternal(

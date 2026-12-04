@@ -2,6 +2,20 @@
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.5.0] - 2026-12-04
+
+### 新增
+- **自由组合体模板与交互式放置**：新增 `AssemblyTemplate` / `AssemblyTemplateStore`（`%LocalAppData%\SteelStructureSuite\AssemblyTemplates.json`）与 `AssemblyPlacementJig`；`SS_SAVETEMPLATE` 支持将自由组合体存为模板，`SS_TEMPLATES` 新增「自由组合体模板」分类并支持按 `R` 键 90° 旋转交互放置、自动分配新 `ZH-xxx` 编组与连续件号。
+- **组合体分项 BOM 与 Excel 导出**：`SS_BOM` 新增「组合体分项」统计页签，导出 `.xlsx` 新增第 3 张工作表 `3_组合体分项汇总表`。
+- **立面斜撑专有绘制（`SS_BRACE`）**：新增 `BracePlacementWindow`，支持选柱一键布置单斜撑、反单斜撑、人字撑、V 型撑、X 型交叉撑与双侧上隅撑（自动贴合立柱切平并归入同一组合体），或三维两点直绘。
+- **多类型规范节点切平（`SS_TRIM_MEMBER`）**：新增 `JointTrimWindow`，支持自动判定、贴面平切（GB 50017，可选焊缝间隙）、对角斜切（L 型转角/屋脊 45° 角平分斜接）、单杆定角斜切（15°~75°）与水平切平。
+- **圆弧/整圆转型钢**：扩展 `SS_LINE2STEEL` 支持框选 `ARC` 与 `CIRCLE` 图元直接生成 `ArcSteelMember`。
+
+### 优化与整理
+- **Ribbon 面板整理与精简**：保留最左侧「模型管理」（含模板/截面/参数/顺号/图层样式）操作习惯，优化 5 大面板（`模型管理`、`参数化构件`、`建模与节点`、`出图与统计`、`帮助`）3 行齐整排布，消除孤儿行；移除 `SS_DWG2DXF`（批量转 DXF），保留 `SS_DWGMERGE`（合并图纸）；将出图按钮明确区分为 **单个出图**（`SS_DRAWING`）与 **批量出图**（`SS_BATCHDRAW`）。
+- **动态与连续绘制吸附增强**：为全部 `DrawJig` 启用 `GovernedByOrthoMode` 与 `GovernedByUCSDetect`，全面支持 F8 正交、F10 极轴与 3D 对象捕捉；`SteelTwoPointLinearJig` 新增倾角 `A` 与水平锁 `L`；`SS_LINEAR_CHAIN` 新增回退上段 `U` 与闭合 `C`。
+- **参数细节优化**：斜撑与水平横梁在参数编辑窗口中隐藏多余的柱脚基础字段，收窄参数窗口默认宽度与右侧属性栏比例。
+
 ## [1.4.1] - 2026-12-04
 
 ### 新增

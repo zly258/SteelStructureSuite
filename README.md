@@ -17,12 +17,12 @@
 | 亮点能力 | 工程价值 |
 |---|---|
 | 44 类行业参数化构件 | 涵盖单根型钢、型钢立柱与柱脚基础、门式刚架、平台梯道、化工/电力/冶金标准组件、9 类管道支吊架（含 5 种生根形式与光滑旋转管卡/管托），以及 8 类区域组合构件（全支持动态预览与完整算量）。 |
-| 分类下拉紧凑功能区 | 采用 5 大面板分类下拉布局（模型管理、参数化构件、建模辅助、统计出图、帮助），44 类构件折叠收拢，大屏小屏均清晰不遮挡。 |
+| 分类下拉紧凑功能区 | 保留最左侧「模型管理」操作习惯，依次排布 5 大面板（模型管理、参数化构件、建模与节点、出图与统计、帮助），3 行齐整无孤儿行，大屏小屏均清晰不遮挡。 |
 | 左轴测图右参数两列可调编辑 | 建模窗口左侧实时渲染单幅三维轴测示意图，右侧采用分组 `PropertyGrid`（含可检索截面树形下拉），中间支持 `GridSplitter` 拖拽调宽并记忆比例。 |
 | 5 大类 24 种型钢截面库 | 内置 `DefaultSectionCatalog.csv` 共 176 条预置规格，成对保存「类型 + 截面」并校验全局名称唯一，支持 2D 实时轮廓预览、手册单重修正及 CSV/Excel 导入导出。 |
-| 真实参数模板与树形管理 | 每种构件内置 3 种常用预设，并接入本地 JSON 真实模板库（`%LocalAppData%\SteelStructureSuite\Templates.json`）；模板管理窗口提供左侧分类树 + 右侧列表 + 模糊检索 + JSON 导入导出。 |
-| 材料统计与高精度施工详图 | 按截面规格、材质与单长合并累重，导出 `.xlsx` 或插入 CAD 表格（`SS_BOM`）；`SS_DRAWING` / `SS_BATCHDRAW` 输出国标 A1–A4 施工详图，支持自由组合体整体出图、无轴测三视图 L 形绕排与平面/立面件号自动避让。 |
-| 自由组合编组与直线转型钢 | 支持对自由搭建的立柱、横杆、斜撑逻辑编组（`SS_GROUP` / `SS_UNGROUP`）并保留单根参数编辑；`SS_LINE2STEEL` 可框选 CAD 直线/多段线批量生成型钢；配合 `SteelOsnapOverrule` 中心点捕捉与 `SS_ARRAY` 三维离散阵列 GUI 高效搭架。 |
+| 真实参数与自由组合体模板库 | 每种构件内置 3 种常用预设，并接入本地 JSON 模板库（`Templates.json`）与自由组合体模板库（`AssemblyTemplates.json`）；模板管理支持分类树、模糊检索、JSON 导入导出及组合体 `DrawJig` 旋转预览放置。 |
+| 材料统计与高精度施工详图 | 按截面规格、材质、单长及组合体分项（`3_组合体分项汇总表`）统计累重并导出 `.xlsx`（`SS_BOM`）；`SS_DRAWING`（单个出图）与 `SS_BATCHDRAW`（批量出图）输出国标 A1–A4 施工详图，支持自由组合体整体出图与无轴测三视图 L 形绕排。 |
+| 自由组合、节点切平与立面斜撑 | 支持 `SS_GROUP`/`SS_UNGROUP` 逻辑编组、`SS_BRACE` 选柱一键布置标准立面斜撑、`SS_TRIM_MEMBER` 多类型规范节点切平（贴面平切/对角斜切/单杆斜切/水平切平），以及 `SS_LINE2STEEL`（含圆弧/整圆）与 `SS_ARRAY` 三维阵列。 |
 | 多版本自适应统一 Bundle | 单个 `SteelStructureSuite.bundle` 内置 R23（`2019–2020`，.NET 4.8）、R24（`2021–2024`，.NET 4.8）与 R25（`2025–2026`，.NET 8.0）三个运行时模块，按宿主 AutoCAD 版本自动匹配加载。 |
 
 ## 系统架构
@@ -90,7 +90,7 @@
 ### 方式一：Windows 安装包（推荐）
 
 1. 先关闭所有正在运行的 AutoCAD（`acad.exe`）进程，避免 DLL 被占用。
-2. 前往 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载最新版本的 `SteelStructureSuite-1.4.1-setup.exe`。
+2. 前往 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载最新版本的 `SteelStructureSuite-1.5.0-setup.exe`。
 3. 运行安装向导，插件将自动安装到受 `SECURELOAD=1` 默认信任的系统插件目录：
 
 ```text
@@ -101,7 +101,7 @@ C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle\
 
 ### 方式二：绿色免安装 Bundle
 
-从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-bundle-1.4.1.zip`，解压至 `C:\Program Files\Autodesk\ApplicationPlugins\`，保持如下目录结构：
+从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-bundle-1.5.0.zip`，解压至 `C:\Program Files\Autodesk\ApplicationPlugins\`，保持如下目录结构：
 
 ```text
 C:\Program Files\Autodesk\ApplicationPlugins\
@@ -148,9 +148,9 @@ SS_DRAWING    # 生成国标 A1-A4 消隐施工详图
 | `SS_MANAGER` | 打开全图模型管理器，支持分类树/自由组合体分组过滤、关键字搜索、居中高亮、编组/重命名/解组、出图与删除 |
 | `SS_RENUMBER` | 按构件类型前缀与编号位数批量顺号重排，支持统一前缀与前后对比预览 |
 | `SS_SECTIONS` | 打开 5 大类 24 种型钢截面库，成对保存类型+截面且禁止重名，支持 2D 轮廓预览与 Excel/CSV 导入导出 |
-| `SS_BOM` | 框选或全图提取构件材料明细，导出 `.xlsx` 报表或插入 CAD 原生表格 |
-| `SS_DRAWING` | 拾取单件、组内任意成员（自动整组出图）或框选多根构件生成国标 A1–A4 施工详图，支持无轴测三视图 L 形绕排与平面/立面件号自动避让 |
-| `SS_BATCHDRAW` | 批量出详图：同规格单件自动复用、已编组组合体整组出图，附图纸目录与汇总材料表，带进度条可随时取消 |
+| `SS_BOM` | 框选或全图提取构件材料明细（含「组合体分项」统计），导出 3 页 `.xlsx` 报表或插入 CAD 原生表格 |
+| `SS_DRAWING` | 单个出图：点选单件或组内任意成员（自动整组出单张图）生成国标 A1–A4 施工详图，支持无轴测三视图 L 形绕排与件号自动避让 |
+| `SS_BATCHDRAW` | 批量出图：框选多个构件或组合体批量出详图，同规格单件与组合体自动归并复用，附图纸目录与汇总材料表 |
 | `SS_DRAWCFG` | 配置详图图幅、比例、投影视图、件号目标视图与输出目标（当前图纸或独立新 DWG） |
 | `SS_SETTINGS` | 配置建模与详图图层、颜色、线型、文字字高与标注样式 |
 | `SS_HELP` | 打开插件内置使用说明窗口 |
@@ -163,8 +163,8 @@ SS_DRAWING    # 生成国标 A1-A4 消隐施工详图
 
 | 命令 | 作用 |
 |---|---|
-| `SS_TEMPLATES` | 模板管理窗口：左侧分类树 + 右侧列表检索、重命名、删除、导入导出 |
-| `SS_SAVETEMPLATE` | 把选中构件的全部参数保存为具名模板 |
+| `SS_TEMPLATES` | 模板管理窗口：左侧分类树（含「自由组合体模板」）+ 检索、重命名、删除、导入导出，支持组合体 `DrawJig` 旋转放置 |
+| `SS_SAVETEMPLATE` | 把选中单构件或整组自由组合体保存为具名可复用模板 |
 | `SS_APPLYTEMPLATE` | 把模板参数套用到选中构件 |
 
 ### 图纸批处理工具
@@ -172,7 +172,6 @@ SS_DRAWING    # 生成国标 A1-A4 消隐施工详图
 | 命令 | 说明 |
 |---|---|
 | `SS_DWGMERGE` | 批量合并多张 DWG/DXF 图纸，按实际边界自动计算间距并水平或垂直排布 |
-| `SS_DWG2DXF` | 使用独立子进程将 DWG 批量转换为指定 AutoCAD 版本的 DXF 文件 |
 
 ### 建模辅助、编组与阵列对齐
 
@@ -180,8 +179,9 @@ SS_DRAWING    # 生成国标 A1-A4 消隐施工详图
 |---|---|
 | `SS_GROUP` | 将自由搭建的立柱、横杆、斜撑编为逻辑组合体（独立编号 `ZH-xxx`，仍支持单根参数编辑） |
 | `SS_UNGROUP` | 解散组合体或仅将选中构件移出当前编组 |
-| `SS_LINE2STEEL` | 框选 CAD 直线/多段线，自动识别立柱/横杆/斜撑批量生成参数化型钢并可选自动编组 |
-| `SS_LINEAR_CHAIN` | 连续折线绘制安全栏杆、悬挑走道或连续直线型钢（单次 `ESC` 退出） |
+| `SS_TRIM_MEMBER` | 节点切平：支持自动判定、贴面平切（GB 50017）、对角斜切（45°/角平分）、单杆定角斜切（15°~75°）与水平切平 |
+| `SS_LINE2STEEL` | 框选 CAD 直线/多段线/圆弧/整圆，自动识别立柱/横杆/斜撑/弧形型钢批量生成参数化构件并可选自动编组 |
+| `SS_LINEAR_CHAIN` | 连续折线绘制栏杆、走道或直线型钢（支持 F8 正交/F10 极轴吸附、倾角 `A`、水平锁 `L`、回退上段 `U`、闭合 `C`） |
 | `SS_EDIT` | 修改选中构件的参数与截面（也可直接双击实体唤起） |
 | `SS_ALIGN` | 选中构件后明确单击基准构件或按 `P` 拾取空间基准点快速对齐 |
 | `SS_ARRAY` | 弹出三维阵列 GUI，支持多选/整组、X/Y/Z 正负方向、等距复制或离散间距序列 |
@@ -196,6 +196,7 @@ SS_DRAWING    # 生成国标 A1-A4 消隐施工详图
 |---|---|---|---|---|
 | 单根型钢构件 | 单根直线型钢 | `SS_MEMBER` | GB/T 11263 | 三维两点拾取 |
 | | 型钢立柱（可带柱脚基础） | `SS_COLUMN` | GB 50017 | 单点放置 + 标高/柱高/旋转关键字 |
+| | 立面斜撑（选柱自动布置 / 三维直绘） | `SS_BRACE` | GB 50017 | 选柱一键布置单斜/人字/V/X/隅撑（自动切平编组）或三维两点直绘 |
 | | 添加/修改柱脚基础 | `SS_ADDBASE` | GB 50017、GB 51022 | 选择构件后追加 |
 | | 单根弧形型钢 | `SS_ARC` | 沿圆弧/圆/多段线扫掠 | 拾取路径图元 |
 | | 单根螺旋型钢 | `SS_SPIRAL` | 沿 AutoCAD `HELIX` 扫掠 | 拾取螺旋线图元 |
@@ -265,7 +266,7 @@ msbuild SteelStructureSuite.sln /t:Rebuild /p:Configuration=Release /p:Platform=
         /p:AutoCADDir="C:\Program Files\Autodesk\AutoCAD 2026" /p:TargetFramework=net8.0-windows
 ```
 
-使用发布脚本一键编译本机已安装的各版本目标、组装统一 Bundle 并生成 `dist\SteelStructureSuite-bundle-1.4.1.zip`（检测到 Inno Setup 6 时同步生成 `dist\SteelStructureSuite-1.4.1-setup.exe`）：
+使用发布脚本一键编译本机已安装的各版本目标、组装统一 Bundle 并生成 `dist\SteelStructureSuite-bundle-1.5.0.zip`（检测到 Inno Setup 6 时同步生成 `dist\SteelStructureSuite-1.5.0-setup.exe`）：
 
 ```powershell
 # 仅编译并在 dist\ 目录生成发布产物
@@ -278,7 +279,7 @@ pwsh tools\Publish.ps1 -Install
 单独调用 Inno Setup 6 构建安装包：
 
 ```powershell
-"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=1.4.1 installer\SteelStructureSuite.iss
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=1.5.0 installer\SteelStructureSuite.iss
 ```
 
 ## 文档导航

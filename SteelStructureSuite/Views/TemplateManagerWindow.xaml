@@ -157,6 +157,7 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0" Orientation="Horizontal">
+                <Button x:Name="BtnPlaceAssembly" Content="放置组合体" Margin="0,0,8,0" IsEnabled="False" Click="OnPlaceAssemblyClick" ToolTip="将选中的自由组合体模板动态预览放置到当前图纸" />
                 <Button Content="删除" Margin="0,0,8,0" Click="OnDeleteClick" />
                 <Button Content="导入" Margin="0,0,8,0" Click="OnImportClick" />
                 <Button Content="导出" Click="OnExportClick" />

@@ -50,7 +50,7 @@ namespace SteelStructureSuite.Core
                     "\n[SteelStructureSuite] 参数化钢结构套件已加载 (Ribbon 已自动激活)" +
                     "\n  - 模型管理: SS_MANAGER      截面管理: SS_SECTIONS" +
                     "\n  - 材料统计: SS_BOM          施工详图: SS_DRAWING" +
-                    "\n  - 批量转DXF: SS_DWG2DXF     合并图纸: SS_DWGMERGE" +
+                    "\n  - 合并图纸: SS_DWGMERGE" +
                     "\n  - 开启复写: SS_OVERRULE_ON  关闭复写: SS_OVERRULE_OFF" +
                     "\n  - 重置设置: SS_RESETSETTINGS  恢复各构件初始预设" +
                     "\n==================================================================\n");

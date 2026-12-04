@@ -19,6 +19,13 @@
         <Setter Property="HorizontalContentAlignment" Value="Center" />
     </Style>
 
+    <Style x:Key="Button.Primary" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Background" Value="#FF1E5CB3" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderBrush" Value="#FF164A94" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
     <Style TargetType="{x:Type ToggleButton}">
         <Setter Property="MinHeight" Value="26" />
         <Setter Property="MinWidth" Value="64" />
@@ -85,10 +92,13 @@
         <Setter Property="Margin" Value="0,0,0,8" />
     </Style>
 
-    <!-- DataGrid：内容行垂直居中，行高与表头适度 -->
+    <!-- DataGrid：内容行垂直居中，适度行高与柔和分隔线提升可读性 -->
     <Style TargetType="{x:Type DataGrid}">
-        <Setter Property="RowHeight" Value="26" />
-        <Setter Property="ColumnHeaderHeight" Value="28" />
+        <Setter Property="RowHeight" Value="28" />
+        <Setter Property="ColumnHeaderHeight" Value="30" />
+        <Setter Property="AlternatingRowBackground" Value="#FFF8FAFC" />
+        <Setter Property="GridLinesVisibility" Value="Horizontal" />
+        <Setter Property="HorizontalGridLinesBrush" Value="#FFE2E8F0" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
 

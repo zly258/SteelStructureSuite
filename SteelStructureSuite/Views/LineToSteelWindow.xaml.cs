@@ -18,11 +18,12 @@ namespace SteelStructureSuite.Views
         public bool AutoGroupAsAssembly { get; private set; } = true;
         public bool DeleteSourceLines { get; private set; }
 
-        public LineToSteelWindow(int totalSegments, int columnCount, int beamCount, int braceCount)
+        public LineToSteelWindow(int totalSegments, int columnCount, int beamCount, int braceCount, int arcCount = 0)
         {
             InitializeComponent();
+            string arcNote = arcCount > 0 ? $"，弧线/圆 {arcCount} 段" : string.Empty;
             TxtSummary.Text =
-                $"共识别 {totalSegments} 条有效直线段：竖向立柱 {columnCount} 根，水平横杆 {beamCount} 根，斜向支撑 {braceCount} 根。";
+                $"共识别 {totalSegments + arcCount} 条有效图元：竖向立柱 {columnCount} 根，水平横杆 {beamCount} 根，斜向支撑 {braceCount} 根{arcNote}。";
 
             List<string> sections = SectionCatalogService.GetAllNames();
             foreach (string s in sections)

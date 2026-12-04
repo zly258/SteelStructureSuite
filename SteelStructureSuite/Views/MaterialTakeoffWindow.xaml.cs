@@ -19,6 +19,7 @@ namespace SteelStructureSuite.Views
         private readonly Database _db;
         private List<MemberPartBillItem> _detailedItems = new List<MemberPartBillItem>();
         private List<SectionSummaryRow> _summaryRows = new List<SectionSummaryRow>();
+        private List<AssemblySummaryRow> _assemblyRows = new List<AssemblySummaryRow>();
 
         public bool RequestInsertCadTable => !string.IsNullOrEmpty(RequestInsertTableType);
         public string RequestInsertTableType { get; private set; }
@@ -32,7 +33,7 @@ namespace SteelStructureSuite.Views
             Height = Math.Max(Height, 600);
             MinWidth = 880;
             MinHeight = 420;
-            foreach (var dg in new[] { DgSummary, DgDetails })
+            foreach (var dg in new[] { DgSummary, DgDetails, DgAssemblySummary })
             {
                 if (dg == null) continue;
                 dg.HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
@@ -60,12 +61,19 @@ namespace SteelStructureSuite.Views
             var structures = MaterialTakeoffService.CollectStructures(_db, filterIds);
             _detailedItems = MaterialTakeoffService.BuildDetailedPartList(structures);
             _summaryRows = MaterialTakeoffService.BuildSectionSummary(_detailedItems);
+            _assemblyRows = MaterialTakeoffService.BuildAssemblySummary(structures);
 
             DgSummary.ItemsSource = null;
             DgSummary.ItemsSource = _summaryRows;
 
             DgDetails.ItemsSource = null;
             DgDetails.ItemsSource = _detailedItems;
+
+            if (DgAssemblySummary != null)
+            {
+                DgAssemblySummary.ItemsSource = null;
+                DgAssemblySummary.ItemsSource = _assemblyRows;
+            }
 
             double totalKg = _summaryRows.Sum(r => r.TotalWeightKg);
             double totalM2 = _summaryRows.Sum(r => r.TotalSurfaceAreaM2);
@@ -124,7 +132,7 @@ namespace SteelStructureSuite.Views
             {
                 try
                 {
-                    MaterialTakeoffService.ExportToExcelXlsx(sfd.FileName, _detailedItems, _summaryRows);
+                    MaterialTakeoffService.ExportToExcelXlsx(sfd.FileName, _detailedItems, _summaryRows, _assemblyRows);
                     SetBanner("已导出 Excel：" + System.IO.Path.GetFileName(sfd.FileName));
                 }
                 catch (Exception ex)

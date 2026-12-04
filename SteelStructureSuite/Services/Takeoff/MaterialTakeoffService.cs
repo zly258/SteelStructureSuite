@@ -10,6 +10,21 @@ using SteelStructureSuite.Services.Modeling;
 
 namespace SteelStructureSuite.Services.Takeoff
 {
+    /// <summary>按自由组合体汇总的材料统计行。</summary>
+    public sealed class AssemblySummaryRow
+    {
+        public int Index { get; set; }
+        public string GroupId { get; set; }
+        public string GroupName { get; set; }
+        public int StructureCount { get; set; }
+        public string MainSpecs { get; set; }
+        public int TotalPartCount { get; set; }
+        public double TotalLengthM { get; set; }
+        public double TotalWeightKg { get; set; }
+        public double TotalSurfaceAreaM2 { get; set; }
+        public double TotalVolumeM3 { get; set; }
+    }
+
     public static class MaterialTakeoffService
     {
         public static List<SteelStructureParams> CollectStructures(Database db, IEnumerable<ObjectId> filterIds = null)
@@ -50,6 +65,62 @@ namespace SteelStructureSuite.Services.Takeoff
             }
 
             return result.OrderBy(s => s.Tag).ToList();
+        }
+
+        public static List<AssemblySummaryRow> BuildAssemblySummary(IEnumerable<SteelStructureParams> structures)
+        {
+            var rows = new List<AssemblySummaryRow>();
+            if (structures == null) return rows;
+
+            var groups = structures
+                .Where(s => s != null)
+                .GroupBy(
+                    s => string.IsNullOrWhiteSpace(s.AssemblyGroupId) ? "__UNGROUPED__" : s.AssemblyGroupId.Trim(),
+                    StringComparer.OrdinalIgnoreCase)
+                .OrderBy(g => g.Key == "__UNGROUPED__" ? 1 : 0)
+                .ThenBy(g => g.First().AssemblyGroupName ?? string.Empty, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            int idx = 1;
+            foreach (var grp in groups)
+            {
+                var members = grp.ToList();
+                var items = new List<MemberPartBillItem>();
+                foreach (var m in members)
+                {
+                    items.AddRange(SteelStructureBuilder.CalculatePartBillItems(m));
+                }
+
+                string gName = grp.Key == "__UNGROUPED__"
+                    ? "独立构件（未编组）"
+                    : (string.IsNullOrWhiteSpace(members[0].AssemblyGroupName) ? "ZH-001" : members[0].AssemblyGroupName.Trim());
+
+                var specList = items
+                    .Select(x => x.SectionName)
+                    .Where(x => !string.IsNullOrWhiteSpace(x))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+                string mainSpecs = specList.Count <= 3
+                    ? string.Join(" / ", specList)
+                    : string.Join(" / ", specList.Take(3)) + $" 等 {specList.Count} 种";
+
+                double sumLenM = items.Sum(x => x.TotalVolumeM3 > 0 ? 0.0 : (x.SingleLengthMm * x.Count / 1000.0));
+                rows.Add(new AssemblySummaryRow
+                {
+                    Index = idx++,
+                    GroupId = grp.Key == "__UNGROUPED__" ? string.Empty : grp.Key,
+                    GroupName = gName,
+                    StructureCount = members.Count,
+                    MainSpecs = mainSpecs,
+                    TotalPartCount = items.Sum(x => x.Count),
+                    TotalLengthM = Math.Round(sumLenM, 2),
+                    TotalWeightKg = Math.Round(items.Sum(x => x.TotalWeightKg), 2),
+                    TotalSurfaceAreaM2 = Math.Round(items.Sum(x => x.TotalSurfaceAreaM2), 2),
+                    TotalVolumeM3 = Math.Round(items.Sum(x => x.TotalVolumeM3), 3)
+                });
+            }
+
+            return rows;
         }
 
         public static List<MemberPartBillItem> BuildDetailedPartList(IEnumerable<SteelStructureParams> structures)
@@ -232,9 +303,10 @@ namespace SteelStructureSuite.Services.Takeoff
         public static void ExportToExcelXlsx(
             string filePath,
             List<MemberPartBillItem> detailedItems,
-            List<SectionSummaryRow> summaryRows)
+            List<SectionSummaryRow> summaryRows,
+            List<AssemblySummaryRow> assemblyRows = null)
         {
-            ExcelOpenXmlExporter.ExportToXlsx(filePath, detailedItems, summaryRows);
+            ExcelOpenXmlExporter.ExportToXlsx(filePath, detailedItems, summaryRows, assemblyRows);
         }
 
         public static ObjectId CreateCadBomTableInModelSpace(

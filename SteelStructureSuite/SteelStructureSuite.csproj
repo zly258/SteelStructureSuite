@@ -26,9 +26,9 @@
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <AssemblyName>SteelStructureSuite</AssemblyName>
     <RootNamespace>SteelStructureSuite</RootNamespace>
-    <Version>1.4.1</Version>
-    <AssemblyVersion>1.4.1.0</AssemblyVersion>
-    <FileVersion>1.4.1.0</FileVersion>
+    <Version>1.5.0</Version>
+    <AssemblyVersion>1.5.0.0</AssemblyVersion>
+    <FileVersion>1.5.0.0</FileVersion>
     <Product>SteelStructureSuite</Product>
     <Description>AutoCAD 参数化钢结构套件</Description>
     <Company>zhangly1403</Company>
@@ -75,6 +75,7 @@
     <Compile Include="Services\Interaction\SteelPlacementJig.cs" />
     <Compile Include="Services\Interaction\SteelGripOverrule.cs" />
     <Compile Include="Services\Interaction\SteelOsnapOverrule.cs" />
+    <Compile Include="Services\Interaction\AssemblyPlacementJig.cs" />
     <Compile Include="Services\Interaction\SteelContextMenu.cs" />
     <Compile Include="Services\Interaction\MainThreadDispatcher.cs" />
     <Compile Include="Services\Takeoff\MaterialTakeoffService.cs" />
@@ -83,6 +84,8 @@
     <Compile Include="Services\Settings\GitHubUpdateService.cs" />
     <Compile Include="Services\Templates\StructureTemplate.cs" />
     <Compile Include="Services\Templates\StructureTemplateStore.cs" />
+    <Compile Include="Services\Templates\AssemblyTemplate.cs" />
+    <Compile Include="Services\Templates\AssemblyTemplateStore.cs" />
     <Compile Include="Services\Drawing\SteelHlrDrawingService.cs" />
     <Compile Include="Services\Drawing\BatchDrawingPlan.cs" />
     <Compile Include="Services\Drawing\BatchDrawingService.cs" />
@@ -187,6 +190,22 @@
     </Page>
     <Compile Include="Views\LineToSteelWindow.xaml.cs">
       <DependentUpon>LineToSteelWindow.xaml</DependentUpon>
+    </Compile>
+
+    <Page Include="Views\JointTrimWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\JointTrimWindow.xaml.cs">
+      <DependentUpon>JointTrimWindow.xaml</DependentUpon>
+    </Compile>
+
+    <Page Include="Views\BracePlacementWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\BracePlacementWindow.xaml.cs">
+      <DependentUpon>BracePlacementWindow.xaml</DependentUpon>
     </Compile>
 
     <Page Include="Views\CadSettingsWindow.xaml">
