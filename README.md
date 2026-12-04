@@ -90,7 +90,7 @@
 ### 方式一：Windows 安装包（推荐）
 
 1. 先关闭所有正在运行的 AutoCAD（`acad.exe`）进程，避免 DLL 被占用。
-2. 前往 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载最新版本的 `SteelStructureSuite-1.2.0-setup.exe`。
+2. 前往 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载最新版本的 `SteelStructureSuite-1.4.1-setup.exe`。
 3. 运行安装向导，插件将自动安装到受 `SECURELOAD=1` 默认信任的系统插件目录：
 
 ```text
@@ -101,7 +101,7 @@ C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle\
 
 ### 方式二：绿色免安装 Bundle
 
-从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-bundle-1.2.0.zip`，解压至 `C:\Program Files\Autodesk\ApplicationPlugins\`，保持如下目录结构：
+从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-bundle-1.4.1.zip`，解压至 `C:\Program Files\Autodesk\ApplicationPlugins\`，保持如下目录结构：
 
 ```text
 C:\Program Files\Autodesk\ApplicationPlugins\
@@ -145,14 +145,15 @@ SS_DRAWING    # 生成国标 A1-A4 消隐施工详图
 | 命令 | 说明 |
 |---|---|
 | `SS_RIBBON` | 重新生成并激活顶部「参数化钢结构」功能区选项卡 |
-| `SS_RIBBONMODE` | 在极简菜单（默认，每大类一下拉菜单）与详细菜单（每构件一按钮）间切换 |
-| `SS_MANAGER` | 打开全图模型管理器，支持分类树过滤、关键字搜索、视口居中高亮、参数修改与删除 |
+| `SS_RIBBONMODE` | 在极简菜单（默认，5 大面板、每大类一下拉菜单）与详细菜单（每构件一按钮）间切换 |
+| `SS_MANAGER` | 打开全图模型管理器，支持分类树/自由组合体分组过滤、关键字搜索、居中高亮、编组/重命名/解组、出图与删除 |
 | `SS_RENUMBER` | 按构件类型前缀与编号位数批量顺号重排，支持统一前缀与前后对比预览 |
 | `SS_SECTIONS` | 打开 5 大类 24 种型钢截面库，成对保存类型+截面且禁止重名，支持 2D 轮廓预览与 Excel/CSV 导入导出 |
 | `SS_BOM` | 框选或全图提取构件材料明细，导出 `.xlsx` 报表或插入 CAD 原生表格 |
-| `SS_DRAWING` | 拾取构件生成国标 A1–A4 施工详图（三视图三道详细尺寸、轴测图带圆圈 `MLeader` 件号引线与材料明细表） |
-| `SS_BATCHDRAW` | 批量出详图：相同构件自动复用图纸，附图纸目录与汇总材料表，带进度条可随时取消 |
-| `SS_DRAWCFG` | 配置详图图幅、比例、投影视图与输出目标（当前图纸或独立新 DWG） |
+| `SS_DRAWING` | 拾取单件、组内任意成员（自动整组出图）或框选多根构件生成国标 A1–A4 施工详图，支持无轴测三视图 L 形绕排与平面/立面件号自动避让 |
+| `SS_BATCHDRAW` | 批量出详图：同规格单件自动复用、已编组组合体整组出图，附图纸目录与汇总材料表，带进度条可随时取消 |
+| `SS_DRAWCFG` | 配置详图图幅、比例、投影视图、件号目标视图与输出目标（当前图纸或独立新 DWG） |
+| `SS_SETTINGS` | 配置建模与详图图层、颜色、线型、文字字高与标注样式 |
 | `SS_HELP` | 打开插件内置使用说明窗口 |
 | `SS_ABOUT` | 查看版本、版权与 GNU GPL v3.0 许可证信息 |
 
@@ -265,7 +266,7 @@ msbuild SteelStructureSuite.sln /t:Rebuild /p:Configuration=Release /p:Platform=
         /p:AutoCADDir="C:\Program Files\Autodesk\AutoCAD 2026" /p:TargetFramework=net8.0-windows
 ```
 
-使用发布脚本一键编译本机已安装的各版本目标、组装统一 Bundle 并生成 `dist\SteelStructureSuite-bundle-1.2.0.zip`（检测到 Inno Setup 6 时同步生成 `dist\SteelStructureSuite-1.2.0-setup.exe`）：
+使用发布脚本一键编译本机已安装的各版本目标、组装统一 Bundle 并生成 `dist\SteelStructureSuite-bundle-1.4.1.zip`（检测到 Inno Setup 6 时同步生成 `dist\SteelStructureSuite-1.4.1-setup.exe`）：
 
 ```powershell
 # 仅编译并在 dist\ 目录生成发布产物
@@ -278,15 +279,17 @@ pwsh tools\Publish.ps1 -Install
 单独调用 Inno Setup 6 构建安装包：
 
 ```powershell
-"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=1.2.0 installer\SteelStructureSuite.iss
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=1.4.1 installer\SteelStructureSuite.iss
 ```
 
 ## 文档导航
 
 | 主题 | 内容说明 | 文档链接 |
 |---|---|---|
-| 详细使用说明 | 功能区 9 大面板说明、模型管理、位号顺号、截面库与出图操作指引 | [docs/UserManual.md](./docs/UserManual.md) |
+| 详细使用说明 | 功能区面板说明、模型管理、位号顺号、截面库与出图操作指引 | [docs/UserManual.md](./docs/UserManual.md) |
 | 版本更新日志 | 各版本新增功能与缺陷修复记录 | [CHANGELOG.md](./CHANGELOG.md) |
+| 用户反馈与迭代 | 社区用户反馈建议与版本上线进度 | [docs/FEEDBACK.md](./docs/FEEDBACK.md) |
+| 打赏与赞助名单 | 开源赞助支持者鸣谢名单 | [docs/SPONSORS.md](./docs/SPONSORS.md) |
 | Bundle 加载清单 | AutoCAD R23/R24/R25 运行时自适应配置与命令注册表 | [installer/PackageContents.xml](./installer/PackageContents.xml) |
 | 开源贡献指南 | 开发环境、分支策略、Conventional Commits 提交规范与构建要求 | [CONTRIBUTING.md](./CONTRIBUTING.md) |
 

@@ -90,7 +90,7 @@
 ### Option 1: Windows Installer (Recommended)
 
 1. Close all running AutoCAD (`acad.exe`) instances.
-2. Download `SteelStructureSuite-1.2.0-setup.exe` from the [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) page.
+2. Download `SteelStructureSuite-1.4.1-setup.exe` from the [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) page.
 3. Run the installer. It installs the unified adaptive bundle into the trusted system plugin path (`SECURELOAD=1` compatible):
 
 ```text
@@ -101,7 +101,7 @@ C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle\
 
 ### Option 2: Portable Bundle (No Installer)
 
-Extract `SteelStructureSuite-bundle-1.2.0.zip` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) to `C:\Program Files\Autodesk\ApplicationPlugins\`, preserving this layout:
+Extract `SteelStructureSuite-bundle-1.4.1.zip` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) to `C:\Program Files\Autodesk\ApplicationPlugins\`, preserving this layout:
 
 ```text
 C:\Program Files\Autodesk\ApplicationPlugins\
@@ -145,14 +145,15 @@ SS_DRAWING    # Generate A1-A4 hidden-line engineering drawings
 | Command | Purpose |
 |---|---|
 | `SS_RIBBON` | Rebuild and activate the plugin Ribbon tab |
-| `SS_RIBBONMODE` | Toggle Ribbon layout between Compact (default, one dropdown per category) and Detailed (one button per type) |
-| `SS_MANAGER` | Open the drawing-wide model manager with tree filter, keyword search, viewport zoom-focus, edit, and delete |
+| `SS_RIBBONMODE` | Toggle Ribbon layout between Compact (default, 5 panels with category dropdowns) and Detailed (one button per type) |
+| `SS_MANAGER` | Open the drawing-wide model manager with category & assembly-group tree filter, search, zoom-focus, group/rename/ungroup, detailing, and delete |
 | `SS_RENUMBER` | Batch renumber structure tags with prefix unification, digit padding, and before/after preview |
 | `SS_SECTIONS` | Open the 5-category, 24-shape section catalog (type+section storage, unique names, 2D preview, Excel/CSV import-export) |
 | `SS_BOM` | Extract material takeoff from selected entities or the entire drawing and export `.xlsx` or AutoCAD tables |
-| `SS_DRAWING` | Generate A1–A4 engineering drawings with 3-tier orthographic dimensions, isometric circled `MLeader` callouts, and BOM |
-| `SS_BATCHDRAW` | Batch detailing: reuse identical structures, add drawing index + consolidated BOM, progress bar with cancel |
-| `SS_DRAWCFG` | Configure detailing sheet size, scale, projection views, and output target (current drawing or new DWG) |
+| `SS_DRAWING` | Generate A1–A4 drawings from a single member, any grouped member (auto-expands full assembly), or multi-selected members, with L-shape 3-view layout and collision-free Plan/Front callouts |
+| `SS_BATCHDRAW` | Batch detailing: reuse identical members, consolidate grouped assemblies into one sheet, add index + summary BOM, progress bar with cancel |
+| `SS_DRAWCFG` | Configure sheet size, scale, projection views, part-callout target view, and output target (current drawing or new DWG) |
+| `SS_SETTINGS` | Configure 3D modeling and detailing layers, colors, linetypes, text heights, and dimension styles |
 | `SS_HELP` | Open the built-in user manual window |
 | `SS_ABOUT` | Display suite version, copyright, and GNU GPL v3.0 license information |
 
@@ -266,7 +267,7 @@ msbuild SteelStructureSuite.sln /t:Rebuild /p:Configuration=Release /p:Platform=
         /p:AutoCADDir="C:\Program Files\Autodesk\AutoCAD 2026" /p:TargetFramework=net8.0-windows
 ```
 
-Build all installed targets, assemble the unified bundle, and generate `dist\SteelStructureSuite-bundle-1.2.0.zip` (and `dist\SteelStructureSuite-1.2.0-setup.exe` when Inno Setup 6 is installed):
+Build all installed targets, assemble the unified bundle, and generate `dist\SteelStructureSuite-bundle-1.4.1.zip` (and `dist\SteelStructureSuite-1.4.1-setup.exe` when Inno Setup 6 is installed):
 
 ```powershell
 # Build and package into dist\
@@ -279,7 +280,7 @@ pwsh tools\Publish.ps1 -Install
 To invoke Inno Setup 6 directly:
 
 ```powershell
-"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=1.2.0 installer\SteelStructureSuite.iss
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=1.4.1 installer\SteelStructureSuite.iss
 ```
 
 ## Documentation
@@ -288,6 +289,8 @@ To invoke Inno Setup 6 directly:
 |---|---|---|
 | User Manual | Ribbon panel overview, model manager, renumbering, section catalog, BOM, and detailing workflows (Chinese) | [docs/UserManual.md](./docs/UserManual.md) |
 | Release History | Versioned changes and feature additions | [CHANGELOG.md](./CHANGELOG.md) |
+| User Feedback & Log | Community feature requests and shipped status | [docs/FEEDBACK.md](./docs/FEEDBACK.md) |
+| Sponsors | Supporters and acknowledgments list | [docs/SPONSORS.md](./docs/SPONSORS.md) |
 | Bundle Manifest | AutoCAD R23/R24/R25 runtime loading and command registration | [installer/PackageContents.xml](./installer/PackageContents.xml) |
 | Contributing | Development environment, branching, Conventional Commits, and build rules | [CONTRIBUTING.md](./CONTRIBUTING.md) |
 
