@@ -1,0 +1,10 @@
+# 打赏与赞助鸣谢名单 / Sponsors & Acknowledgments
+
+本项目开源免费，感谢以下朋友的打赏与赞助支持（仅展示名称，按时间倒序排列）：
+
+- **爱发电用户_6bc3e**
+- **E站环境工程**
+
+---
+
+- 支持作者：[爱发电创作者主页](https://ifdian.net/a/zhangly1403) | [直达支持页](https://ifdian.net/order/create?user_id=3db8e630e6dc11f1b37452540025c377)

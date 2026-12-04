@@ -303,11 +303,7 @@ Thanks to every engineer sharing practical suggestions from real projects:
 
 ### Sponsors & Acknowledgments
 
-This project is free and open-source. Sincere thanks to the following supporters (newest first):
-
-| Date | Sponsor | Amount | Notes |
-|---|---|---|---|
-| 2026-12 | E站环境工程 | CNY 20 | Thank you for the support and the `v1.3.0` vertical column, base plate, and elevation feedback |
+This project is free and open-source. Sincere thanks to every supporter—see the full list at [Sponsors & Acknowledgments](./docs/SPONSORS.md).
 
 ### Standards and Engineering Disclaimer
 
