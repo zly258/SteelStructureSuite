@@ -109,7 +109,7 @@ namespace SteelStructureSuite.Services.Modeling
 
             if (p.StructureType == ParametricStructureType.LinearSteelMember)
             {
-                double span = Math.Max(p.Span, 200.0);
+                double span = Math.Max(p.Span, 50.0);
                 Point3d start = new Point3d(0, 0, 0).TransformBy(worldMat);
                 Point3d end = new Point3d(span, 0, p.EndPointOffsetZ).TransformBy(worldMat);
                 Point3d mid = start + (end - start) * 0.5;
@@ -133,7 +133,9 @@ namespace SteelStructureSuite.Services.Modeling
         public static List<Tuple<Point3d, Point3d>> BuildFastPreviewWireframeLines(SteelStructureParams p)
         {
             var lines = new List<Tuple<Point3d, Point3d>>();
-            double span = Math.Max(p.Span, 200.0);
+            double span = p.StructureType == ParametricStructureType.LinearSteelMember
+                ? Math.Max(p.Span, 50.0)
+                : Math.Max(p.Span, 200.0);
             double len = Math.Max(p.Length, 150.0);
             double h = Math.Max(p.Height, 200.0);
             double subH = Math.Max(p.SubHeight, 80.0);

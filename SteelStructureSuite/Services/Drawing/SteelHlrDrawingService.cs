@@ -1230,9 +1230,16 @@ namespace SteelStructureSuite.Services.Drawing
             return (a.X - o.X) * (b.Y - o.Y) - (a.Y - o.Y) * (b.X - o.X);
         }
 
-        private static string PartKey(string tag, string role)
+        private static string PartKey(SteelStructureBuilder.SolidMemberPart part)
         {
-            return (tag ?? string.Empty) + "|" + (role ?? string.Empty);
+            if (part == null) return string.Empty;
+            string lenKey = part.IsPlate
+                ? "P"
+                : Math.Round(EstimatePartLengthMm(part), 0).ToString("0", CultureInfo.InvariantCulture);
+            return (part.ParentTag ?? string.Empty) + "|" +
+                   (part.RoleName ?? string.Empty) + "|" +
+                   (part.SectionName ?? string.Empty) + "|" +
+                   lenKey;
         }
 
         private static List<SteelStructureBuilder.SolidMemberPart> PlaceStructureInWorld(SteelStructureParams p)
@@ -1307,7 +1314,7 @@ namespace SteelStructureSuite.Services.Drawing
 
             foreach (var part in parts3d)
             {
-                string key = PartKey(part.ParentTag, part.RoleName);
+                string key = PartKey(part);
                 if (string.IsNullOrEmpty(part.RoleName) || dict.ContainsKey(key))
                     continue;
 
@@ -1457,7 +1464,7 @@ namespace SteelStructureSuite.Services.Drawing
                     minViewY = Math.Min(minViewY, minY);
                     maxViewY = Math.Max(maxViewY, maxY);
 
-                    int partNo = roleToPartNo.TryGetValue(PartKey(part.ParentTag, part.RoleName), out int no) ? no : 0;
+                    int partNo = roleToPartNo.TryGetValue(PartKey(part), out int no) ? no : 0;
                     boxes.Add(new ProjectedPart2D
                     {
                         SourcePart = part,
@@ -2248,7 +2255,7 @@ namespace SteelStructureSuite.Services.Drawing
                     }
                     Point2d anchor2d = isoProj(anchor3d);
 
-                    int partNo = roleToPartNo.TryGetValue(PartKey(part.ParentTag, part.RoleName), out int no) ? no : 0;
+                    int partNo = roleToPartNo.TryGetValue(PartKey(part), out int no) ? no : 0;
                     isoParts.Add(new IsoPart2D
                     {
                         SourcePart = part,
@@ -2516,7 +2523,7 @@ namespace SteelStructureSuite.Services.Drawing
                 var part = box?.SourcePart;
                 if (part == null) continue;
 
-                int partNo = roleToPartNo != null && roleToPartNo.TryGetValue(PartKey(part.ParentTag, part.RoleName), out int no) ? no : 0;
+                int partNo = roleToPartNo != null && roleToPartNo.TryGetValue(PartKey(part), out int no) ? no : 0;
                 if (partNo <= 0) continue;
 
                 Point3d anchor3d = (part.PathPoints != null && part.PathPoints.Count >= 2)
@@ -2999,7 +3006,7 @@ namespace SteelStructureSuite.Services.Drawing
                 textStyleId, textH * 1.05, LayerFrame);
 
             // 各列宽度比例（总和严格等于 1.00）：件号 / 截面规格 / 材质 / 数量 / 单长 / 重(kg)
-            double[] ratios = { 0.07, 0.35, 0.13, 0.10, 0.15, 0.20 };
+            double[] ratios = { 0.09, 0.33, 0.13, 0.10, 0.15, 0.20 };
             double[] colX = new double[ratios.Length + 1];
             colX[0] = 0.0;
             for (int c = 0; c < ratios.Length; c++)

@@ -915,7 +915,7 @@ namespace SteelStructureSuite.Commands
                         item = CreateDefaultParamsForType(ParametricStructureType.LinearSteelMember);
                         item.Tag = GetNextAutoTag(ParametricStructureType.LinearSteelMember);
                         item.Origin = p0;
-                        item.Span = Math.Round(Math.Max(200.0, horiz), 1);
+                        item.Span = Math.Round(Math.Max(50.0, horiz), 1);
                         item.RotationRad = Math.Atan2(dy, dx);
                         item.EndPointOffsetZ = Math.Round(dz, 1);
                         item.ColumnSection = sec;

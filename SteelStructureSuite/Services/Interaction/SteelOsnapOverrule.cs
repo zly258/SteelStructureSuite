@@ -24,7 +24,7 @@ namespace SteelStructureSuite.Services.Interaction
         {
             if (overruledSubject is Entity ent)
             {
-                return SteelDataStorage.TryReadParams(ent, out _);
+                return SteelDataStorage.TryReadParamsFast(ent, out _);
             }
             return false;
         }
@@ -55,7 +55,7 @@ namespace SteelStructureSuite.Services.Interaction
             bool wantMid = (snapMode & (ObjectSnapModes.ModeMid | ObjectSnapModes.ModeCenter | ObjectSnapModes.ModeNode)) != 0;
             if (!wantEnd && !wantMid) return;
 
-            if (!SteelDataStorage.TryReadParams(entity, out SteelStructureParams p) || p == null)
+            if (!SteelDataStorage.TryReadParamsFast(entity, out SteelStructureParams p) || p == null)
                 return;
 
             SteelStructureBuilder.GetCenterSnapPoints(p, out List<Point3d> endCenters, out List<Point3d> midCenters);

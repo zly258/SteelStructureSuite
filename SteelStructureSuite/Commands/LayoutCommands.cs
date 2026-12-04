@@ -228,6 +228,25 @@ namespace SteelStructureSuite.Commands
             int copyIndex = 0;
             int totalCreated = 0;
 
+            // 循环外预先读取已有组合体名称并解析起始编号，避免在循环内重复全库扫描
+            var usedGroupNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            int nextGroupSeq = 1;
+            if (newGroupPerCopy)
+            {
+                List<AssemblyGroupService.GroupInfo> existingGroups = AssemblyGroupService.ScanAllGroups(db);
+                foreach (var g in existingGroups)
+                {
+                    if (!string.IsNullOrWhiteSpace(g.GroupName))
+                        usedGroupNames.Add(g.GroupName.Trim());
+                }
+                string firstSuggested = AssemblyGroupService.SuggestNextGroupName(db);
+                if (firstSuggested.StartsWith("ZH-", StringComparison.OrdinalIgnoreCase) &&
+                    int.TryParse(firstSuggested.Substring(3), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed))
+                {
+                    nextGroupSeq = parsed;
+                }
+            }
+
             using (DocumentLock dl = doc.LockDocument())
             {
                 foreach (double dz in win.ZOffsets)
@@ -249,10 +268,13 @@ namespace SteelStructureSuite.Commands
                                 foreach (string srcGid in groupIds)
                                 {
                                     string newGid = Guid.NewGuid().ToString("N");
-                                    string newGname = AssemblyGroupService.SuggestNextGroupName(db);
-                                    // 若一次循环内有多个组，追加索引避免重名冲突
-                                    if (copyGroupMap.Values.Any(v => string.Equals(v.Item2, newGname, StringComparison.OrdinalIgnoreCase)))
-                                        newGname = $"{newGname}-{copyGroupMap.Count + 1}";
+                                    string newGname;
+                                    do
+                                    {
+                                        newGname = $"ZH-{nextGroupSeq:000}";
+                                        nextGroupSeq++;
+                                    }
+                                    while (!usedGroupNames.Add(newGname));
                                     copyGroupMap[srcGid] = Tuple.Create(newGid, newGname);
                                 }
                             }

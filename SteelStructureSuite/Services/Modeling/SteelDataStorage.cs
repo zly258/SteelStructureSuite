@@ -254,6 +254,42 @@ namespace SteelStructureSuite.Services.Modeling
             }
         }
 
+        /// <summary>
+        /// 轻量快速读取参数（专供 OsnapOverrule 等高频事件使用）：
+        /// 若句柄命中内存缓存且实体未发生位置漂移，则直接返回缓存克隆，避免开启事务读取扩展字典。
+        /// </summary>
+        public static bool TryReadParamsFast(DBObject obj, out SteelStructureParams p)
+        {
+            p = null;
+            if (obj == null) return false;
+
+            long h = 0;
+            try { h = obj.Handle.Value; } catch { }
+
+            if (h != 0)
+            {
+                if (PendingEdits.TryGetValue(h, out SteelStructureParams pending) && pending != null)
+                {
+                    p = pending.Clone();
+                    return true;
+                }
+
+                if (HandleCache.TryGetValue(h, out SteelStructureParams cached) && cached != null)
+                {
+                    Point3d? actualCenter = TryGetEntityExtentsCenter(obj);
+                    if (actualCenter.HasValue &&
+                        ExpectedExtentsCenterCache.TryGetValue(h, out Point3d expectedCenter) &&
+                        actualCenter.Value.DistanceTo(expectedCenter) <= 1.0)
+                    {
+                        p = cached.Clone();
+                        return true;
+                    }
+                }
+            }
+
+            return TryReadParams(obj, out p);
+        }
+
         public static bool TryReadParams(DBObject obj, out SteelStructureParams p)
         {
             p = null;
