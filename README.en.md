@@ -17,7 +17,7 @@
 | Highlight | Why it matters |
 |---|---|
 | 44 parametric structure types | Covers single members, steel columns with optional base plates/pedestals, portal frames, platforms, stairs, handrails, chemical/power/metallurgy standard assemblies, 9 pipe support & hanger types (with 5 anchorage root types and seamless ACIS revolved clamps), and 8 multi-member zone assemblies with live preview and full BOM takeoff. |
-| Compact/Detailed Ribbon with unified colors | Defaults to a clean Compact Ribbon (5 color-coded panels: Model Management, Parametric Members, Modeling Aids, Takeoff & Detailing, Help) and toggles to Detailed mode (`SS_RIBBONMODE`) on demand. |
+| Compact category-dropdown Ribbon | Uses a unified 5-panel layout (Model Management, Parametric Members, Modeling Aids, Takeoff & Detailing, Help) with dropdown categories for all 44 member types. |
 | Resizable two-column parameter editor | Pairs a single live 3D isometric schematic on the left with a categorized `PropertyGrid` (including a searchable section tree dropdown) on the right, separated by a persistent `GridSplitter`. |
 | 5-category, 24-shape section catalog | Ships with 176 preset specifications in `DefaultSectionCatalog.csv`, stores section type + name pairs with global name uniqueness validation, 2D preview, manual weight overrides, and CSV/Excel import-export. |
 | Parameter templates with tree manager | Keeps 3 built-in presets per structure type alongside a persistent JSON user template library (`%LocalAppData%\SteelStructureSuite\Templates.json`); `SS_TEMPLATES` provides a left category tree, searchable right list, inline rename/notes, and JSON import/export. |
@@ -145,7 +145,6 @@ SS_DRAWING    # Generate A1-A4 hidden-line engineering drawings
 | Command | Purpose |
 |---|---|
 | `SS_RIBBON` | Rebuild and activate the plugin Ribbon tab |
-| `SS_RIBBONMODE` | Toggle Ribbon layout between Compact (default, 5 panels with category dropdowns) and Detailed (one button per type) |
 | `SS_MANAGER` | Open the drawing-wide model manager with category & assembly-group tree filter, search, zoom-focus, group/rename/ungroup, detailing, and delete |
 | `SS_RENUMBER` | Batch renumber structure tags with prefix unification, digit padding, and before/after preview |
 | `SS_SECTIONS` | Open the 5-category, 24-shape section catalog (type+section storage, unique names, 2D preview, Excel/CSV import-export) |

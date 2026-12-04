@@ -9,42 +9,23 @@ using SteelStructureSuite.Services.Settings;
 namespace SteelStructureSuite.Ribbon
 {
     /// <summary>
-    /// 功能区构建器。
-    ///
-    /// 支持两种显示模式（由设置项 Ribbon.DisplayMode 控制，可随时切换）：
-    ///   · Detailed（详细）：所有构件各占一个按钮，一眼可见、一次点击；
-    ///   · Compact （极简）：每个大类折叠成一个下拉菜单，先点大类再选具体构件。
-    /// 极简模式把 30 个构件按钮压缩成 6 个菜单，彻底解决功能区分组过多、显示不下的问题。
+    /// 功能区构建器：统一采用 5 大面板紧凑分类下拉菜单布局，兼顾大屏与小屏显示空间。
     /// </summary>
     public static class SteelRibbonBuilder
     {
         private const string TabId = "STEEL_STRUCTURE_SUITE_TAB";
-        private const string DisplayModeKey = "Ribbon.DisplayMode";
 
-        /// <summary>功能区显示模式。</summary>
+        /// <summary>功能区显示模式（已统一为紧凑分类菜单）。</summary>
         public enum RibbonDisplayMode
         {
-            /// <summary>详细：每个构件一个按钮。</summary>
-            Detailed = 0,
-            /// <summary>极简：每个大类一个下拉菜单。</summary>
             Compact = 1
         }
 
-        /// <summary>当前显示模式（持久化在本地设置，默认使用极简菜单）。</summary>
+        /// <summary>当前显示模式（统一使用紧凑分类菜单）。</summary>
         public static RibbonDisplayMode DisplayMode
         {
-            get
-            {
-                int v = UserSettings.GetInt(DisplayModeKey, (int)RibbonDisplayMode.Compact);
-                return v == (int)RibbonDisplayMode.Detailed
-                    ? RibbonDisplayMode.Detailed
-                    : RibbonDisplayMode.Compact;
-            }
-            set
-            {
-                UserSettings.SetInt(DisplayModeKey, (int)value);
-                UserSettings.Save();
-            }
+            get => RibbonDisplayMode.Compact;
+            set { }
         }
 
         /// <summary>一个参数化构件条目。</summary>
@@ -172,12 +153,9 @@ namespace SteelStructureSuite.Ribbon
             return ribbon != null && ribbon.FindTab(TabId) != null;
         }
 
-        /// <summary>切换显示模式并立即重建功能区。</summary>
+        /// <summary>重建并显示功能区。</summary>
         public static void ToggleDisplayMode()
         {
-            DisplayMode = DisplayMode == RibbonDisplayMode.Detailed
-                ? RibbonDisplayMode.Compact
-                : RibbonDisplayMode.Detailed;
             BuildOrShowRibbon(activateTab: true);
         }
 
@@ -196,8 +174,6 @@ namespace SteelStructureSuite.Ribbon
                 Id = TabId,
                 IsVisible = true
             };
-
-            bool compact = DisplayMode == RibbonDisplayMode.Compact;
 
             // ---------- 面板 1：模型管理（含参数编辑、编号与模板） ----------
             RibbonPanelSource mgrPanel = CreatePanel(tab, "模型管理");
@@ -218,26 +194,12 @@ namespace SteelStructureSuite.Ribbon
             mgrCol2.Items.Add(CreateSmallButton("存为模板", "SS_SAVETEMPLATE ", "把选中构件的参数存成模板", "tplsave"));
             mgrPanel.Items.Add(mgrCol2);
 
-            // ---------- 面板 2：参数化构件（按模式生成） ----------
+            // ---------- 面板 2：参数化构件（统一分类下拉菜单） ----------
             List<MemberGroup> groups = GetMemberGroups();
-
-            if (compact)
+            RibbonPanelSource memberPanel = CreatePanel(tab, "参数化构件");
+            foreach (MemberGroup g in groups)
             {
-                // 极简：每个大类一个下拉菜单，7 个菜单取代 30+ 个按钮
-                RibbonPanelSource memberPanel = CreatePanel(tab, "参数化构件");
-                foreach (MemberGroup g in groups)
-                {
-                    memberPanel.Items.Add(CreateMemberMenu(g));
-                }
-            }
-            else
-            {
-                // 详细：每个大类一个面板，每个构件一个按钮（每列最多 3 行，避免面板过高）
-                foreach (MemberGroup g in groups)
-                {
-                    RibbonPanelSource panel = CreatePanel(tab, g.Title);
-                    AddSmallButtonColumns(panel, g.Members);
-                }
+                memberPanel.Items.Add(CreateMemberMenu(g));
             }
 
             // ---------- 面板 3：建模辅助与编组（2 大按钮 + 2 列 3+3 小按钮，布局齐整） ----------
@@ -270,18 +232,12 @@ namespace SteelStructureSuite.Ribbon
             fileCol.Items.Add(CreateSmallButton("图层样式", "SS_SETTINGS ", "配置建模/出图图层、颜色、文字字高与标注样式", "settings"));
             outPanel.Items.Add(fileCol);
 
-            // ---------- 面板 6：帮助（含模式切换） ----------
+            // ---------- 面板 5：帮助 ----------
             RibbonPanelSource helpPanel = CreatePanel(tab, "帮助");
             RibbonRowPanel helpCol = new RibbonRowPanel();
             helpCol.Items.Add(CreateSmallButton("使用说明", "SS_HELP ", "查看完整功能说明", "help"));
             helpCol.Items.Add(CreateRowBreak());
-            helpCol.Items.Add(CreateSmallButton(
-                compact ? "详细菜单" : "极简菜单",
-                "SS_RIBBONMODE ",
-                compact ? "当前极简菜单：点击切换为详细菜单（显示全部构件按钮）" : "当前详细菜单：点击切换为极简菜单（按大类折叠构件）",
-                "ribbonmode"));
-            helpCol.Items.Add(CreateRowBreak());
-            helpCol.Items.Add(CreateSmallButton("关于", "SS_ABOUT ", "版本与许可证", "about"));
+            helpCol.Items.Add(CreateSmallButton("关于", "SS_ABOUT ", "版本、致谢与许可证", "about"));
             helpPanel.Items.Add(helpCol);
 
             ribbon.Tabs.Add(tab);

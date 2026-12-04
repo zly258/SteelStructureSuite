@@ -34,8 +34,12 @@ SteelStructureSuite 依据 GNU 通用公共许可证第三版（GPL v3.0）发�
 
             TxtCopyright.Text = "Copyright © 2026 zhangly1403 · GNU GPL v3.0";
 
-            TxtLicenseSummary.Text = GplV3LicenseNotice;
             UserSettings.AlignWindowToAutoCadScreen(this);
+        }
+
+        private void OnOpenLicenseLinkClick(object sender, RoutedEventArgs e)
+        {
+            OnOpenLicenseClick(sender, e);
         }
 
         private void OnOpenLicenseClick(object sender, RoutedEventArgs e)
