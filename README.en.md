@@ -10,13 +10,13 @@
   <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2026%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2026 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
- **SteelStructureSuite** is an AutoCAD (x64) plugin packaged as a unified Autodesk ApplicationPlugins Bundle. It loads automatically on AutoCAD startup, adds a dedicated Ribbon tab, and covers 35 parametric steel structure types (including 8 multi-member zone assemblies) across industrial buildings, platforms, stairs, pipe racks, walkways, canopies, and chemical, power, and metallurgy equipment supports.
+ **SteelStructureSuite** is an AutoCAD (x64) plugin packaged as a unified Autodesk ApplicationPlugins Bundle. It loads automatically on AutoCAD startup, adds a dedicated Ribbon tab, and covers 44 parametric steel structure types (including 9 pipe support & hanger types and 8 multi-member zone assemblies) across industrial buildings, platforms, stairs, pipe racks, walkways, canopies, pipe supports, and chemical, power, and metallurgy equipment supports.
 
 ## Highlights
 
 | Highlight | Why it matters |
 |---|---|
-| 35 parametric structure types | Covers single members, steel columns with optional base plates/pedestals, portal frames, platforms, stairs, handrails, chemical/power/metallurgy standard assemblies, and 8 multi-member zone assemblies (platform, column row, pipe rack, stair, portal hall, walkway bridge, equipment frame, canopy) with single-line dynamic preview and full BOM takeoff. |
+| 44 parametric structure types | Covers single members, steel columns with optional base plates/pedestals, portal frames, platforms, stairs, handrails, chemical/power/metallurgy standard assemblies, 9 pipe support & hanger types (with 5 anchorage root types and seamless ACIS revolved clamps), and 8 multi-member zone assemblies with live preview and full BOM takeoff. |
 | Compact/Detailed Ribbon with unified colors | Defaults to a clean Compact Ribbon (5 color-coded panels: Model Management, Parametric Members, Modeling Aids, Takeoff & Detailing, Help) and toggles to Detailed mode (`SS_RIBBONMODE`) on demand. |
 | Resizable two-column parameter editor | Pairs a single live 3D isometric schematic on the left with a categorized `PropertyGrid` (including a searchable section tree dropdown) on the right, separated by a persistent `GridSplitter`. |
 | 5-category, 24-shape section catalog | Ships with 176 preset specifications in `DefaultSectionCatalog.csv`, stores section type + name pairs with global name uniqueness validation, 2D preview, manual weight overrides, and CSV/Excel import-export. |
@@ -191,7 +191,7 @@ The template manager provides a left category tree, searchable right list, inlin
 | `SS_OVERRULE_OFF` | Disable parametric grip and OSNAP overrules and revert to native AutoCAD grips |
 | `SS_RESETSETTINGS` | Reset saved local UI preferences to factory defaults |
 
-### Parametric Structure Commands (35 Types)
+### Parametric Structure Commands (44 Types)
 
 | Category | Structure | Command | Reference Standard | Placement Mode |
 |---|---|---|---|---|
@@ -231,6 +231,15 @@ The template manager provides a left category tree, searchable right list, inlin
 | | Walkway Bridge Set (piers + girders + deck + dual handrails) | `SS_ZONE_WALKWAY` | GB 50017 / GB 4053.3 | Single point (wire preview) |
 | | Equipment Frame Set (multi-tier/bay frame + top deck + railing) | `SS_ZONE_EQFRAME` | GB 50017 | Single point (wire preview) |
 | | Steel Canopy Set (columns + cantilevered rafters + struts + purlins) | `SS_ZONE_CANOPY` | GB 50017 | Single point (wire preview) |
+| Pipe Supports & Hangers | Cantilever Pipe Support | `SS_PS_CANTILEVER` | HG/T 21629 D2/D3/G11 | Single point |
+| | Triangular Pipe Support (under/over-braced) | `SS_PS_TRIANGLE` | HG/T 21629 D5/D6/G12 | Single point |
+| | L / Inverted-L Pipe Frame | `SS_PS_LFRAME` | HG/T 21629 D7/G13 | Single point |
+| | T / Inverted-T Pipe Frame | `SS_PS_TFRAME` | HG/T 21629 D12/G4 | Single point |
+| | Portal / Inverted-Portal Pipe Frame | `SS_PS_PORTAL` | HG/T 21629 D8/D13/G5 | Single point |
+| | Single-Rod Pipe Hanger | `SS_PS_RODHANGER` | 25S402 / C1 | Single point |
+| | Double-Rod Trapeze Pipe Hanger | `SS_PS_DOUBLEROD` | 25S402 / C7 | Single point |
+| | Pipe Trunnion Support Leg | `SS_PS_TRUNNION` | HG/T 21629 F2/F3 | Single point |
+| | Adjustable Pipe Support | `SS_PS_ADJUSTABLE` | HG/T 21629 H1/H2 | Single point |
 
 ## Build and Packaging
 

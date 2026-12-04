@@ -10,13 +10,13 @@
   <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2026%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2026 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
- **SteelStructureSuite（参数化钢结构套件）** 基于 Autodesk ApplicationPlugins Bundle 规范集成至 AutoCAD (x64)，随 AutoCAD 启动自动加载并在顶部生成专属「参数化钢结构」功能区。套件覆盖 35 类参数化钢结构构件（含 8 类区域组合布置），适用于厂房刚架、平台梯道、空间管廊、轻钢厂房、连廊通廊、设备框架、钢雨棚以及化工、电力与冶金行业的标准支承结构。
+ **SteelStructureSuite（参数化钢结构套件）** 基于 Autodesk ApplicationPlugins Bundle 规范集成至 AutoCAD (x64)，随 AutoCAD 启动自动加载并在顶部生成专属「参数化钢结构」功能区。套件覆盖 44 类参数化钢结构构件（含 9 类管道支吊架与 8 类区域组合布置），适用于厂房刚架、平台梯道、空间管廊、轻钢厂房、连廊通廊、设备框架、钢雨棚、管道支吊架以及化工、电力与冶金行业的标准支承结构。
 
 ## 核心亮点
 
 | 亮点能力 | 工程价值 |
 |---|---|
-| 35 类行业参数化构件 | 涵盖单根型钢、型钢立柱与柱脚基础、门式刚架、平台梯道、化工/电力/冶金标准组件，以及钢平台成套、厂房柱列、管廊成套、楼梯成套、轻钢厂房成套、连廊通廊成套、设备框架成套、钢雨棚成套等 8 类区域组合构件（全支持单线动态预览与完整算量）。 |
+| 44 类行业参数化构件 | 涵盖单根型钢、型钢立柱与柱脚基础、门式刚架、平台梯道、化工/电力/冶金标准组件、9 类管道支吊架（含 5 种生根形式与光滑旋转管卡/管托），以及 8 类区域组合构件（全支持动态预览与完整算量）。 |
 | 极简/详细双功能区与统一配色 | 默认极简菜单（5 大面板：模型管理、参数化构件、建模辅助、统计出图、帮助），一键切换详细菜单（`SS_RIBBONMODE`），兼顾小屏整洁与高效点选。 |
 | 左轴测图右参数两列可调编辑 | 建模窗口左侧实时渲染单幅三维轴测示意图，右侧采用分组 `PropertyGrid`（含可检索截面树形下拉），中间支持 `GridSplitter` 拖拽调宽并记忆比例。 |
 | 5 大类 24 种型钢截面库 | 内置 `DefaultSectionCatalog.csv` 共 176 条预置规格，成对保存「类型 + 截面」并校验全局名称唯一，支持 2D 实时轮廓预览、手册单重修正及 CSV/Excel 导入导出。 |
@@ -190,7 +190,7 @@ SS_DRAWING    # 生成国标 A1-A4 消隐施工详图
 | `SS_OVERRULE_OFF` | 关闭参数夹点与中心捕捉复写，回退为原生夹点 |
 | `SS_RESETSETTINGS` | 清除本地界面记忆，恢复默认预设值 |
 
-### 35 种参数化构件清单
+### 44 种参数化构件清单
 
 | 行业大类 | 构件名称 | 命令 | 参照标准 / 图集 | 绘制模式 |
 |---|---|---|---|---|
@@ -230,6 +230,15 @@ SS_DRAWING    # 生成国标 A1-A4 消隐施工详图
 | | 连廊通廊成套（支墩柱+主次梁+铺板+双侧栏杆） | `SS_ZONE_WALKWAY` | GB 50017 / GB 4053.3 | 单点（单线预览） |
 | | 设备框架成套（多层多跨框架+顶层平台+护栏） | `SS_ZONE_EQFRAME` | GB 50017 | 单点（单线预览） |
 | | 钢雨棚成套（多榀立柱+悬挑斜梁+斜撑+檩条） | `SS_ZONE_CANOPY` | GB 50017 | 单点（单线预览） |
+| 管道支吊架 | 悬臂管架（可选锚板与管卡） | `SS_PS_CANTILEVER` | HG/T 21629 D2/D3/G11 | 单点放置 |
+| | 三角管架（支持上/下斜撑） | `SS_PS_TRIANGLE` | HG/T 21629 D5/D6/G12 | 单点放置 |
+| | L形 / 倒L形管架 | `SS_PS_LFRAME` | HG/T 21629 D7/G13 | 单点放置 |
+| | T形 / 倒T形管架 | `SS_PS_TFRAME` | HG/T 21629 D12/G4 | 单点放置 |
+| | 门形 / 倒门形管架 | `SS_PS_PORTAL` | HG/T 21629 D8/D13/G5 | 单点放置 |
+| | 单杆管道吊架（光滑旋转抱箍） | `SS_PS_RODHANGER` | 25S402 / C1 | 单点放置 |
+| | 双杆秋千管道吊架 | `SS_PS_DOUBLEROD` | 25S402 / C7 | 单点放置 |
+| | 直管 / 弯头耳轴圆管支腿 | `SS_PS_TRUNNION` | HG/T 21629 F2/F3 | 单点放置 |
+| | 可调管道支架（光滑弧形托板） | `SS_PS_ADJUSTABLE` | HG/T 21629 H1/H2 | 单点放置 |
 
 ## 源码编译与打包
 
