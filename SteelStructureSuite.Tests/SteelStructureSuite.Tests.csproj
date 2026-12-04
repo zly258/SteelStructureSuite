@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="1.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\SteelStructureSuite\Domain\Enums\SectionShapeType.cs" Link="Linked\SectionShapeType.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\SectionProfile.cs" Link="Linked\SectionProfile.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\MemberPartBillItem.cs" Link="Linked\MemberPartBillItem.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\DrawingGenerationOptions.cs" Link="Linked\DrawingGenerationOptions.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Takeoff\CuttingStockOptimizer.cs" Link="Linked\CuttingStockOptimizer.cs" />
+  </ItemGroup>
+
+</Project>

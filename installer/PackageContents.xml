@@ -45,6 +45,7 @@
         <Command Global="SS_DWGMERGE"       Local="SS_DWGMERGE" />
         <Command Global="SS_TRIM_MEMBER"    Local="SS_TRIM_MEMBER" />
         <Command Global="SS_BRACE"          Local="SS_BRACE" />
+        <Command Global="SS_MATCH"          Local="SS_MATCH" />
         <Command Global="SS_PANEL"          Local="SS_PANEL" />
         <Command Global="SS_PORTAL"         Local="SS_PORTAL" />
         <Command Global="SS_MULTIPORTAL"    Local="SS_MULTIPORTAL" />
@@ -118,6 +119,7 @@
         <Command Global="SS_DWGMERGE"       Local="SS_DWGMERGE" />
         <Command Global="SS_TRIM_MEMBER"    Local="SS_TRIM_MEMBER" />
         <Command Global="SS_BRACE"          Local="SS_BRACE" />
+        <Command Global="SS_MATCH"          Local="SS_MATCH" />
         <Command Global="SS_PANEL"          Local="SS_PANEL" />
         <Command Global="SS_PORTAL"         Local="SS_PORTAL" />
         <Command Global="SS_MULTIPORTAL"    Local="SS_MULTIPORTAL" />
@@ -191,6 +193,7 @@
         <Command Global="SS_DWGMERGE"       Local="SS_DWGMERGE" />
         <Command Global="SS_TRIM_MEMBER"    Local="SS_TRIM_MEMBER" />
         <Command Global="SS_BRACE"          Local="SS_BRACE" />
+        <Command Global="SS_MATCH"          Local="SS_MATCH" />
         <Command Global="SS_PANEL"          Local="SS_PANEL" />
         <Command Global="SS_PORTAL"         Local="SS_PORTAL" />
         <Command Global="SS_MULTIPORTAL"    Local="SS_MULTIPORTAL" />

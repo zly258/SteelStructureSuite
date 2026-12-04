@@ -304,9 +304,10 @@ namespace SteelStructureSuite.Services.Takeoff
             string filePath,
             List<MemberPartBillItem> detailedItems,
             List<SectionSummaryRow> summaryRows,
-            List<AssemblySummaryRow> assemblyRows = null)
+            List<AssemblySummaryRow> assemblyRows = null,
+            List<CuttingStockSummaryRow> cuttingRows = null)
         {
-            ExcelOpenXmlExporter.ExportToXlsx(filePath, detailedItems, summaryRows, assemblyRows);
+            ExcelOpenXmlExporter.ExportToXlsx(filePath, detailedItems, summaryRows, assemblyRows, cuttingRows);
         }
 
         public static ObjectId CreateCadBomTableInModelSpace(

@@ -69,6 +69,43 @@
                     </StackPanel>
                 </GroupBox>
 
+                <GroupBox Header="标题栏信息（自动记忆）" Margin="0,0,0,8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="110" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="6" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="项目名称：" VerticalAlignment="Center" />
+                        <TextBox x:Name="TxtProjectName" Grid.Row="0" Grid.Column="2" ToolTip="填入图纸右下角标题栏（可留空）" />
+                        <TextBlock Grid.Row="0" Grid.Column="4" Text="图号前缀：" VerticalAlignment="Center" />
+                        <TextBox x:Name="TxtDrawingPrefix" Grid.Row="0" Grid.Column="6" ToolTip="如 SS-，留空则不显示图号前缀" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="设计 / 校对：" VerticalAlignment="Center" />
+                        <Grid Grid.Row="2" Grid.Column="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="TxtDesigner" Grid.Column="0" ToolTip="设计人" />
+                            <TextBox x:Name="TxtReviewer" Grid.Column="2" ToolTip="校对人" />
+                        </Grid>
+                        <TextBlock Grid.Row="2" Grid.Column="4" Text="审核：" VerticalAlignment="Center" />
+                        <TextBox x:Name="TxtApprover" Grid.Row="2" Grid.Column="6" ToolTip="审核人" />
+                    </Grid>
+                </GroupBox>
+
                 <GroupBox Header="输出目标" Margin="0">
                     <StackPanel>
                         <RadioButton x:Name="RadCurrentDwg" Content="在当前 DWG 拾取插入点" IsChecked="True" Checked="OnOutputTargetChanged" />

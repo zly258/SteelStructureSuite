@@ -20,6 +20,7 @@ namespace SteelStructureSuite.Views
         private List<MemberPartBillItem> _detailedItems = new List<MemberPartBillItem>();
         private List<SectionSummaryRow> _summaryRows = new List<SectionSummaryRow>();
         private List<AssemblySummaryRow> _assemblyRows = new List<AssemblySummaryRow>();
+        private List<CuttingStockSummaryRow> _cuttingRows = new List<CuttingStockSummaryRow>();
 
         public bool RequestInsertCadTable => !string.IsNullOrEmpty(RequestInsertTableType);
         public string RequestInsertTableType { get; private set; }
@@ -33,7 +34,7 @@ namespace SteelStructureSuite.Views
             Height = Math.Max(Height, 600);
             MinWidth = 880;
             MinHeight = 420;
-            foreach (var dg in new[] { DgSummary, DgDetails, DgAssemblySummary })
+            foreach (var dg in new[] { DgSummary, DgDetails, DgAssemblySummary, DgCuttingStock })
             {
                 if (dg == null) continue;
                 dg.HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
@@ -75,12 +76,48 @@ namespace SteelStructureSuite.Views
                 DgAssemblySummary.ItemsSource = _assemblyRows;
             }
 
+            RecalculateCuttingStock();
+
             double totalKg = _summaryRows.Sum(r => r.TotalWeightKg);
             double totalM2 = _summaryRows.Sum(r => r.TotalSurfaceAreaM2);
             double totalM3 = _summaryRows.Sum(r => r.TotalVolumeM3);
             TxtBanner.Text =
                 $"共 {structures.Count} 座构件，{_summaryRows.Count} 种规格  |  总重: {totalKg:0.00} kg ({totalKg / 1000.0:0.000} t)  |  面积: {totalM2:0.00} m²" +
                 (totalM3 > 0.0005 ? $"  |  混凝土: {totalM3:0.000} m³" : string.Empty);
+        }
+
+        private void RecalculateCuttingStock()
+        {
+            if (DgCuttingStock == null) return;
+            double stockLen = 6000.0;
+            if (CmbStockLength != null &&
+                double.TryParse((CmbStockLength.Text ?? string.Empty).Trim(), out double parsedLen) &&
+                parsedLen >= 1000.0)
+            {
+                stockLen = parsedLen;
+            }
+            double kerf = 3.0;
+            if (TxtKerfMm != null &&
+                double.TryParse((TxtKerfMm.Text ?? string.Empty).Trim(), out double parsedKerf) &&
+                parsedKerf >= 0.0)
+            {
+                kerf = parsedKerf;
+            }
+
+            _cuttingRows = CuttingStockOptimizer.Optimize(_detailedItems, new CuttingStockOptions
+            {
+                StockLengthMm = stockLen,
+                KerfMm = kerf
+            });
+            DgCuttingStock.ItemsSource = null;
+            DgCuttingStock.ItemsSource = _cuttingRows;
+        }
+
+        private void OnRecalcCuttingClick(object sender, RoutedEventArgs e)
+        {
+            RecalculateCuttingStock();
+            int totalBars = _cuttingRows.Sum(r => r.StockBarCount);
+            SetBanner($"已按定尺 {(CmbStockLength?.Text ?? "6000")} mm 完成套材计算：共需采购 {totalBars} 根原材");
         }
 
         private void OnAllScopeClick(object sender, RoutedEventArgs e)
@@ -132,7 +169,7 @@ namespace SteelStructureSuite.Views
             {
                 try
                 {
-                    MaterialTakeoffService.ExportToExcelXlsx(sfd.FileName, _detailedItems, _summaryRows, _assemblyRows);
+                    MaterialTakeoffService.ExportToExcelXlsx(sfd.FileName, _detailedItems, _summaryRows, _assemblyRows, _cuttingRows);
                     SetBanner("已导出 Excel：" + System.IO.Path.GetFileName(sfd.FileName));
                 }
                 catch (Exception ex)

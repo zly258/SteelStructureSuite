@@ -104,6 +104,46 @@
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>
+            <TabItem Header="定尺下料优化">
+                <Grid Margin="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock Text="原材定尺(mm)：" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <ComboBox x:Name="CmbStockLength" Width="95" IsEditable="True" Text="6000" VerticalContentAlignment="Center" Margin="0,0,14,0">
+                            <ComboBoxItem Content="6000"/>
+                            <ComboBoxItem Content="9000"/>
+                            <ComboBoxItem Content="12000"/>
+                        </ComboBox>
+                        <TextBlock Text="锯缝损耗(mm)：" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBox x:Name="TxtKerfMm" Width="60" Text="3" VerticalContentAlignment="Center" Margin="0,0,12,0"/>
+                        <Button Content="重新套材计算" Click="OnRecalcCuttingClick"/>
+                    </StackPanel>
+
+                    <DataGrid x:Name="DgCuttingStock"
+                              Grid.Row="1"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              IsReadOnly="True"
+                              RowHeaderWidth="0"
+                              HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Auto">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="序号" Binding="{Binding Index}" Width="50" MinWidth="45" ElementStyle="{StaticResource DataGridText.Cell}"/>
+                            <DataGridTextColumn Header="截面规格" Binding="{Binding SectionName}" Width="1.3*" MinWidth="120" ElementStyle="{StaticResource DataGridText.Cell}"/>
+                            <DataGridTextColumn Header="材质" Binding="{Binding Material}" Width="0.7*" MinWidth="65" ElementStyle="{StaticResource DataGridText.Cell}"/>
+                            <DataGridTextColumn Header="需切件数" Binding="{Binding PieceCount}" Width="0.7*" MinWidth="68" ElementStyle="{StaticResource DataGridText.Cell}"/>
+                            <DataGridTextColumn Header="净长(m)" Binding="{Binding NetLengthM, StringFormat=0.00}" Width="0.75*" MinWidth="72" ElementStyle="{StaticResource DataGridText.Cell}"/>
+                            <DataGridTextColumn Header="采购根数" Binding="{Binding StockBarCount}" Width="0.75*" MinWidth="72" ElementStyle="{StaticResource DataGridText.Cell}"/>
+                            <DataGridTextColumn Header="利用率(%)" Binding="{Binding UtilizationPercent, StringFormat=0.0}" Width="0.8*" MinWidth="75" ElementStyle="{StaticResource DataGridText.Cell}"/>
+                            <DataGridTextColumn Header="套材切割方案摘要" Binding="{Binding CuttingPlanSummary}" Width="2.6*" MinWidth="220" ElementStyle="{StaticResource DataGridText.Cell}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
         </TabControl>
 
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">

@@ -793,6 +793,110 @@ namespace SteelStructureSuite.Commands
             }
         }
 
+        [CommandMethod("SS_MATCH", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void MatchMemberProperties()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+            Database db = doc.Database;
+
+            ObjectId sourceId = PickParametricStructure(ed, db, "\n请点选源参数化钢结构构件（参数格式刷）: ");
+            if (sourceId.IsNull) return;
+
+            SteelStructureParams srcParams = null;
+            string srcLayer = null;
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                if (tr.GetObject(sourceId, OpenMode.ForRead) is Entity ent &&
+                    SteelDataStorage.TryReadParams(ent, out SteelStructureParams p) &&
+                    p != null)
+                {
+                    srcParams = p.Clone();
+                    srcLayer = ent.Layer;
+                }
+                tr.Commit();
+            }
+
+            if (srcParams == null)
+            {
+                ed.WriteMessage("\n[SteelStructureSuite] 未读取到有效的源构件参数。\n");
+                return;
+            }
+
+            ed.WriteMessage($"\n[SteelStructureSuite] 源构件 [{srcParams.Tag}]：主截面={srcParams.ColumnSection}，次梁={srcParams.BeamSection}，材质={srcParams.Material}，图层={srcLayer}\n");
+
+            var modeOpts = new PromptKeywordOptions("\n选择格式刷同步范围 [截面和材质(B)/仅截面(S)/仅材质(M)/截面材质和图层(A)] <B>: ");
+            modeOpts.Keywords.Add("B", "B", "截面和材质(B)");
+            modeOpts.Keywords.Add("S", "S", "仅截面(S)");
+            modeOpts.Keywords.Add("M", "M", "仅材质(M)");
+            modeOpts.Keywords.Add("A", "A", "截面材质和图层(A)");
+            modeOpts.AllowNone = true;
+
+            PromptResult modeRes = ed.GetKeywords(modeOpts);
+            if (modeRes.Status == PromptStatus.Cancel) return;
+            string mode = string.IsNullOrEmpty(modeRes.StringResult) ? "B" : modeRes.StringResult.ToUpperInvariant();
+
+            bool copySection = mode == "B" || mode == "S" || mode == "A";
+            bool copyMaterial = mode == "B" || mode == "M" || mode == "A";
+            bool copyLayer = mode == "A";
+
+            List<ObjectId> targetIds = CollectParametricObjectIds(ed, db, "\n请框选要应用参数格式刷的目标构件: ");
+            if (targetIds.Count == 0) return;
+
+            int updated = 0;
+            using (DocumentLock dl = doc.LockDocument())
+            {
+                foreach (ObjectId targetId in targetIds)
+                {
+                    if (targetId == sourceId || targetId.IsNull || targetId.IsErased) continue;
+
+                    SteelStructureParams targetParams = null;
+                    using (Transaction tr = db.TransactionManager.StartTransaction())
+                    {
+                        if (tr.GetObject(targetId, OpenMode.ForRead) is Entity ent &&
+                            SteelDataStorage.TryReadParams(ent, out SteelStructureParams tp) &&
+                            tp != null)
+                        {
+                            targetParams = tp.Clone();
+                        }
+                        tr.Commit();
+                    }
+
+                    if (targetParams == null) continue;
+
+                    if (copySection)
+                    {
+                        targetParams.ColumnSection = srcParams.ColumnSection;
+                        targetParams.BeamSection = srcParams.BeamSection;
+                    }
+                    if (copyMaterial)
+                    {
+                        targetParams.Material = srcParams.Material;
+                    }
+
+                    SteelStructureBuilder.UpdateStructureInDatabase(db, targetId, targetParams);
+
+                    if (copyLayer && !string.IsNullOrWhiteSpace(srcLayer))
+                    {
+                        using (Transaction tr = db.TransactionManager.StartTransaction())
+                        {
+                            if (tr.GetObject(targetId, OpenMode.ForWrite, false) is Entity ent && !ent.IsErased)
+                            {
+                                try { ent.Layer = srcLayer; } catch { }
+                            }
+                            tr.Commit();
+                        }
+                    }
+
+                    updated++;
+                }
+            }
+
+            ed.Regen();
+            ed.WriteMessage($"\n[SteelStructureSuite] 参数格式刷完成：已同步更新 {updated} 个目标构件。\n");
+        }
+
         [CommandMethod("SS_EDIT", CommandFlags.Modal | CommandFlags.UsePickSet)]
         public void EditExistingStructure()
         {

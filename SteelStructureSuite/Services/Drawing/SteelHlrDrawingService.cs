@@ -894,7 +894,7 @@ namespace SteelStructureSuite.Services.Drawing
                         tr, ms, p, sheetOrigin,
                         options.SheetSizeName ?? "A2",
                         frameW, frameH, borderLeft, borderOther,
-                        simSunTextStyleId, textH, scale, sheetCaption, materialSummary);
+                        simSunTextStyleId, textH, scale, sheetCaption, materialSummary, options);
 
                     // 标题栏正上方：零缝隙、左右边框 100% 共线对齐的国标构件材料明细表（件号 1, 2... 与轴测图引线一一对应）
                     if (hasBom)
@@ -3094,7 +3094,8 @@ namespace SteelStructureSuite.Services.Drawing
             double textH,
             double scale,
             string sheetCaption = null,
-            string materialSummary = null)
+            string materialSummary = null,
+            DrawingGenerationOptions options = null)
         {
             // 外图框（细实线）
             DrawRectangle2D(tr, ms, origin, 0, 0, frameW, frameH, LayerFrame);
@@ -3109,17 +3110,30 @@ namespace SteelStructureSuite.Services.Drawing
             AppendLine2D(tr, ms, tbMin, 0, tbH * 0.5, tbW, tbH * 0.5, LayerFrame);
             AppendLine2D(tr, ms, tbMin, tbW * 0.64, 0, tbW * 0.64, tbH, LayerFrame);
 
+            string projPrefix = !string.IsNullOrWhiteSpace(options?.ProjectName) ? $"[{options.ProjectName.Trim()}] " : string.Empty;
+            string captionLine = projPrefix + (sheetCaption ?? $"图名: {p.StructureTypeDisplayName} 详图 ({p.Tag})");
             AppendSimSunText(tr, ms, tbMin + new Vector3d(1.5 * textH, tbH * 0.62, 0),
-                sheetCaption ?? $"图名: {p.StructureTypeDisplayName} 详图 ({p.Tag})", textStyleId, textH * 1.02, LayerFrame);
+                captionLine, textStyleId, textH * 1.00, LayerFrame);
+
+            var signParts = new List<string>();
+            if (!string.IsNullOrWhiteSpace(options?.Designer)) signParts.Add($"设计:{options.Designer.Trim()}");
+            if (!string.IsNullOrWhiteSpace(options?.Reviewer)) signParts.Add($"校对:{options.Reviewer.Trim()}");
+            if (!string.IsNullOrWhiteSpace(options?.Approver)) signParts.Add($"审核:{options.Approver.Trim()}");
+            string signSuffix = signParts.Count > 0 ? ("  " + string.Join(" ", signParts)) : string.Empty;
+
             string matLine = string.IsNullOrWhiteSpace(materialSummary)
                 ? $"主材: {p.ColumnSection} / {p.BeamSection} ({p.Material})"
                 : $"主材: {materialSummary}";
             AppendSimSunText(tr, ms, tbMin + new Vector3d(1.5 * textH, tbH * 0.14, 0),
-                matLine, textStyleId, textH * 0.90, LayerFrame);
+                matLine + signSuffix, textStyleId, textH * 0.88, LayerFrame);
+
+            string drawNo = !string.IsNullOrWhiteSpace(options?.DrawingNoPrefix)
+                ? $"{options.DrawingNoPrefix.Trim()}{p.Tag}  "
+                : string.Empty;
             AppendSimSunText(tr, ms, tbMin + new Vector3d(tbW * 0.66, tbH * 0.62, 0),
-                $"图幅: {sheetSizeName}   比例: 1:{scale:0.#}", textStyleId, textH * 0.96, LayerFrame);
+                $"{drawNo}图幅: {sheetSizeName} 1:{scale:0.#}", textStyleId, textH * 0.92, LayerFrame);
             AppendSimSunText(tr, ms, tbMin + new Vector3d(tbW * 0.66, tbH * 0.14, 0),
-                $"日期: {DateTime.Now:yyyy-MM-dd}", textStyleId, textH * 0.96, LayerFrame);
+                $"日期: {DateTime.Now:yyyy-MM-dd}", textStyleId, textH * 0.94, LayerFrame);
         }
 
         private static string ResolveCommonAssemblyGroupName(IList<SteelStructureParams> structures)

@@ -42,6 +42,21 @@ namespace SteelStructureSuite.Domain.Models
         /// <summary>批量出图时是否生成汇总材料表。</summary>
         public bool IncludeSummaryBom { get; set; } = true;
 
+        /// <summary>标题栏工程/项目名称。</summary>
+        public string ProjectName { get; set; } = string.Empty;
+
+        /// <summary>标题栏图号前缀（如 SS-）。</summary>
+        public string DrawingNoPrefix { get; set; } = string.Empty;
+
+        /// <summary>标题栏设计人。</summary>
+        public string Designer { get; set; } = string.Empty;
+
+        /// <summary>标题栏校对人。</summary>
+        public string Reviewer { get; set; } = string.Empty;
+
+        /// <summary>标题栏审核人。</summary>
+        public string Approver { get; set; } = string.Empty;
+
         public DrawingGenerationOptions Clone()
         {
             return new DrawingGenerationOptions
@@ -63,7 +78,12 @@ namespace SteelStructureSuite.Domain.Models
                 IncludeJointDetailViews = IncludeJointDetailViews,
                 ReuseIdenticalStructures = ReuseIdenticalStructures,
                 IncludeDrawingIndex = IncludeDrawingIndex,
-                IncludeSummaryBom = IncludeSummaryBom
+                IncludeSummaryBom = IncludeSummaryBom,
+                ProjectName = ProjectName,
+                DrawingNoPrefix = DrawingNoPrefix,
+                Designer = Designer,
+                Reviewer = Reviewer,
+                Approver = Approver
             };
         }
     }

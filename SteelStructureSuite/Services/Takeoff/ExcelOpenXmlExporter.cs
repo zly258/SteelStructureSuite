@@ -19,7 +19,8 @@ namespace SteelStructureSuite.Services.Takeoff
             string filePath,
             List<MemberPartBillItem> detailedItems,
             List<SectionSummaryRow> summaryRows,
-            List<AssemblySummaryRow> assemblyRows = null)
+            List<AssemblySummaryRow> assemblyRows = null,
+            List<CuttingStockSummaryRow> cuttingRows = null)
         {
             if (File.Exists(filePath))
             {
@@ -27,19 +28,26 @@ namespace SteelStructureSuite.Services.Takeoff
             }
 
             bool hasAssembly = assemblyRows != null && assemblyRows.Count > 0;
+            bool hasCutting = cuttingRows != null && cuttingRows.Count > 0;
             using (FileStream fs = new FileStream(filePath, FileMode.CreateNew, FileAccess.ReadWrite))
             using (ZipArchive archive = new ZipArchive(fs, ZipArchiveMode.Create))
             {
-                AddZipEntry(archive, "[Content_Types].xml", BuildContentTypesXml(hasAssembly));
+                AddZipEntry(archive, "[Content_Types].xml", BuildContentTypesXml(hasAssembly, hasCutting));
                 AddZipEntry(archive, "_rels/.rels", BuildRootRelsXml());
-                AddZipEntry(archive, "xl/workbook.xml", BuildWorkbookXml(hasAssembly));
-                AddZipEntry(archive, "xl/_rels/workbook.xml.rels", BuildWorkbookRelsXml(hasAssembly));
+                AddZipEntry(archive, "xl/workbook.xml", BuildWorkbookXml(hasAssembly, hasCutting));
+                AddZipEntry(archive, "xl/_rels/workbook.xml.rels", BuildWorkbookRelsXml(hasAssembly, hasCutting));
                 AddZipEntry(archive, "xl/styles.xml", BuildStylesXml());
                 AddZipEntry(archive, "xl/worksheets/sheet1.xml", BuildSummarySheetXml(summaryRows));
                 AddZipEntry(archive, "xl/worksheets/sheet2.xml", BuildDetailedSheetXml(detailedItems));
+                int nextSheet = 3;
                 if (hasAssembly)
                 {
-                    AddZipEntry(archive, "xl/worksheets/sheet3.xml", BuildAssemblySheetXml(assemblyRows));
+                    AddZipEntry(archive, $"xl/worksheets/sheet{nextSheet}.xml", BuildAssemblySheetXml(assemblyRows));
+                    nextSheet++;
+                }
+                if (hasCutting)
+                {
+                    AddZipEntry(archive, $"xl/worksheets/sheet{nextSheet}.xml", BuildCuttingSheetXml(cuttingRows));
                 }
             }
         }
@@ -54,11 +62,19 @@ namespace SteelStructureSuite.Services.Takeoff
             }
         }
 
-        private static string BuildContentTypesXml(bool hasAssembly)
+        private static string BuildContentTypesXml(bool hasAssembly, bool hasCutting)
         {
-            string sheet3 = hasAssembly
-                ? "\n  <Override PartName=\"/xl/worksheets/sheet3.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>"
-                : string.Empty;
+            var extra = new StringBuilder();
+            int nextSheet = 3;
+            if (hasAssembly)
+            {
+                extra.Append($"\n  <Override PartName=\"/xl/worksheets/sheet{nextSheet}.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>");
+                nextSheet++;
+            }
+            if (hasCutting)
+            {
+                extra.Append($"\n  <Override PartName=\"/xl/worksheets/sheet{nextSheet}.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>");
+            }
             return $@"<?xml version=""1.0"" encoding=""UTF-8"" standalone=""yes""?>
 <Types xmlns=""http://schemas.openxmlformats.org/package/2006/content-types"">
   <Default Extension=""rels"" ContentType=""application/vnd.openxmlformats-package.relationships+xml""/>
@@ -66,7 +82,7 @@ namespace SteelStructureSuite.Services.Takeoff
   <Override PartName=""/xl/workbook.xml"" ContentType=""application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml""/>
   <Override PartName=""/xl/styles.xml"" ContentType=""application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml""/>
   <Override PartName=""/xl/worksheets/sheet1.xml"" ContentType=""application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml""/>
-  <Override PartName=""/xl/worksheets/sheet2.xml"" ContentType=""application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml""/>{sheet3}
+  <Override PartName=""/xl/worksheets/sheet2.xml"" ContentType=""application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml""/>{extra}
 </Types>";
         }
 
@@ -78,30 +94,47 @@ namespace SteelStructureSuite.Services.Takeoff
 </Relationships>";
         }
 
-        private static string BuildWorkbookXml(bool hasAssembly)
+        private static string BuildWorkbookXml(bool hasAssembly, bool hasCutting)
         {
-            string sheet3 = hasAssembly
-                ? "\n    <sheet name=\"3_组合体分项汇总表\" sheetId=\"3\" r:id=\"rId3\"/>"
-                : string.Empty;
+            var extra = new StringBuilder();
+            int nextId = 3;
+            if (hasAssembly)
+            {
+                extra.Append($"\n    <sheet name=\"3_组合体分项汇总表\" sheetId=\"{nextId}\" r:id=\"rId{nextId}\"/>");
+                nextId++;
+            }
+            if (hasCutting)
+            {
+                extra.Append($"\n    <sheet name=\"4_定尺套材采购清单\" sheetId=\"{nextId}\" r:id=\"rId{nextId}\"/>");
+            }
             return $@"<?xml version=""1.0"" encoding=""UTF-8"" standalone=""yes""?>
 <workbook xmlns=""http://schemas.openxmlformats.org/spreadsheetml/2006/main"" xmlns:r=""http://schemas.openxmlformats.org/officeDocument/2006/relationships"">
   <sheets>
     <sheet name=""1_型钢材料汇总表"" sheetId=""1"" r:id=""rId1""/>
-    <sheet name=""2_构件分项下料明细表"" sheetId=""2"" r:id=""rId2""/>{sheet3}
+    <sheet name=""2_构件分项下料明细表"" sheetId=""2"" r:id=""rId2""/>{extra}
   </sheets>
 </workbook>";
         }
 
-        private static string BuildWorkbookRelsXml(bool hasAssembly)
+        private static string BuildWorkbookRelsXml(bool hasAssembly, bool hasCutting)
         {
-            string sheet3Rel = hasAssembly
-                ? "\n  <Relationship Id=\"rId3\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet3.xml\"/>"
-                : string.Empty;
-            string styleId = hasAssembly ? "rId4" : "rId3";
+            var extra = new StringBuilder();
+            int nextId = 3;
+            if (hasAssembly)
+            {
+                extra.Append($"\n  <Relationship Id=\"rId{nextId}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet{nextId}.xml\"/>");
+                nextId++;
+            }
+            if (hasCutting)
+            {
+                extra.Append($"\n  <Relationship Id=\"rId{nextId}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet{nextId}.xml\"/>");
+                nextId++;
+            }
+            string styleId = $"rId{nextId}";
             return $@"<?xml version=""1.0"" encoding=""UTF-8"" standalone=""yes""?>
 <Relationships xmlns=""http://schemas.openxmlformats.org/package/2006/relationships"">
   <Relationship Id=""rId1"" Type=""http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet"" Target=""worksheets/sheet1.xml""/>
-  <Relationship Id=""rId2"" Type=""http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet"" Target=""worksheets/sheet2.xml""/>{sheet3Rel}
+  <Relationship Id=""rId2"" Type=""http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet"" Target=""worksheets/sheet2.xml""/>{extra}
   <Relationship Id=""{styleId}"" Type=""http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles"" Target=""styles.xml""/>
 </Relationships>";
         }
@@ -153,6 +186,72 @@ namespace SteelStructureSuite.Services.Takeoff
     <xf numFmtId=""164"" fontId=""3"" fillId=""3"" borderId=""1"" xfId=""0"" applyNumberFormat=""1"" applyFont=""1"" applyFill=""1"" applyBorder=""1""><alignment horizontal=""right"" vertical=""center""/></xf>
   </cellXfs>
 </styleSheet>";
+        }
+
+        private static string BuildCuttingSheetXml(List<CuttingStockSummaryRow> rows)
+        {
+            var sb = new StringBuilder();
+            sb.Append(@"<?xml version=""1.0"" encoding=""UTF-8"" standalone=""yes""?>");
+            sb.Append(@"<worksheet xmlns=""http://schemas.openxmlformats.org/spreadsheetml/2006/main"">");
+            sb.Append(@"<cols>");
+            sb.Append(@"<col min=""1"" max=""1"" width=""10"" customWidth=""1""/>");
+            sb.Append(@"<col min=""2"" max=""2"" width=""24"" customWidth=""1""/>");
+            sb.Append(@"<col min=""3"" max=""8"" width=""14"" customWidth=""1""/>");
+            sb.Append(@"<col min=""9"" max=""9"" width=""46"" customWidth=""1""/>");
+            sb.Append(@"</cols>");
+            sb.Append(@"<sheetData>");
+
+            sb.Append(@"<row r=""1"" ht=""28"" customHeight=""1"">");
+            sb.Append(MakeStringCell("A1", "型钢定尺套材采购与下料方案表 (SteelStructureSuite)", 1));
+            sb.Append(@"</row>");
+
+            string[] headers = { "序号", "截面规格", "材质", "需切件数", "净长合计(m)", "原材定尺(mm)", "采购根数", "利用率(%)", "套材切割方案摘要" };
+            sb.Append(@"<row r=""2"" ht=""24"" customHeight=""1"">");
+            for (int c = 0; c < headers.Length; c++)
+            {
+                sb.Append(MakeStringCell(ColLetter(c) + "2", headers[c], 2));
+            }
+            sb.Append(@"</row>");
+
+            int rIdx = 3;
+            int totalPieces = 0, totalBars = 0;
+            double totalNetM = 0.0, totalStockM = 0.0;
+            foreach (var r in rows)
+            {
+                sb.AppendFormat(@"<row r=""{0}"" ht=""20"" customHeight=""1"">", rIdx);
+                sb.Append(MakeNumberCell("A" + rIdx, r.Index, 3));
+                sb.Append(MakeStringCell("B" + rIdx, r.SectionName ?? string.Empty, 3));
+                sb.Append(MakeStringCell("C" + rIdx, r.Material ?? string.Empty, 3));
+                sb.Append(MakeNumberCell("D" + rIdx, r.PieceCount, 3));
+                sb.Append(MakeNumberCell("E" + rIdx, r.NetLengthM, 4));
+                sb.Append(MakeNumberCell("F" + rIdx, r.StockLengthMm, 3));
+                sb.Append(MakeNumberCell("G" + rIdx, r.StockBarCount, 3));
+                sb.Append(MakeNumberCell("H" + rIdx, r.UtilizationPercent, 4));
+                sb.Append(MakeStringCell("I" + rIdx, r.CuttingPlanSummary ?? string.Empty, 3));
+                sb.Append(@"</row>");
+
+                totalPieces += r.PieceCount;
+                totalBars += r.StockBarCount;
+                totalNetM += r.NetLengthM;
+                totalStockM += r.StockTotalLengthM;
+                rIdx++;
+            }
+
+            double avgUtil = totalStockM > 1e-6 ? Math.Min(100.0, Math.Round((totalNetM / totalStockM) * 100.0, 1)) : 0.0;
+            sb.AppendFormat(@"<row r=""{0}"" ht=""22"" customHeight=""1"">", rIdx);
+            sb.Append(MakeStringCell("A" + rIdx, "合计", 5));
+            sb.Append(MakeStringCell("B" + rIdx, "-", 5));
+            sb.Append(MakeStringCell("C" + rIdx, "-", 5));
+            sb.Append(MakeNumberCell("D" + rIdx, totalPieces, 5));
+            sb.Append(MakeNumberCell("E" + rIdx, Math.Round(totalNetM, 2), 5));
+            sb.Append(MakeStringCell("F" + rIdx, "-", 5));
+            sb.Append(MakeNumberCell("G" + rIdx, totalBars, 5));
+            sb.Append(MakeNumberCell("H" + rIdx, avgUtil, 5));
+            sb.Append(MakeStringCell("I" + rIdx, $"原材总长 {totalStockM:0.00} m", 5));
+            sb.Append(@"</row>");
+
+            sb.Append(@"</sheetData></worksheet>");
+            return sb.ToString();
         }
 
         private static string BuildAssemblySheetXml(List<AssemblySummaryRow> rows)

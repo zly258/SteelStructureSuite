@@ -187,8 +187,8 @@ namespace SteelStructureSuite.Ribbon
                 new MemberEntry { Text = "存为模板", Command = "SS_SAVETEMPLATE ", Tooltip = "把选中构件或组合体存成可复用模板", Glyph = "tplsave" },
                 new MemberEntry { Text = "编辑参数", Command = "SS_EDIT ", Tooltip = "修改选中构件的参数", Glyph = "edit" },
                 new MemberEntry { Text = "位号顺号", Command = "SS_RENUMBER ", Tooltip = "批量统一前缀与顺号", Glyph = "renumber" },
-                new MemberEntry { Text = "图层样式", Command = "SS_SETTINGS ", Tooltip = "配置建模/出图图层、颜色、文字字高与标注样式", Glyph = "settings" },
-                new MemberEntry { Text = "重置设置", Command = "SS_RESETSETTINGS ", Tooltip = "清除界面记忆与默认配置", Glyph = "regen" }
+                new MemberEntry { Text = "参数格式刷", Command = "SS_MATCH ", Tooltip = "拾取源构件，批量刷入截面、材质或图层到目标构件", Glyph = "edit" },
+                new MemberEntry { Text = "图层样式", Command = "SS_SETTINGS ", Tooltip = "配置建模/出图图层、颜色、文字字高与标注样式", Glyph = "settings" }
             };
             AddSmallButtonColumns(mgrPanel, mgrItems);
 
@@ -228,6 +228,8 @@ namespace SteelStructureSuite.Ribbon
             RibbonPanelSource helpPanel = CreatePanel(tab, "帮助");
             RibbonRowPanel helpCol = new RibbonRowPanel();
             helpCol.Items.Add(CreateSmallButton("使用说明", "SS_HELP ", "查看完整功能说明", "help"));
+            helpCol.Items.Add(CreateRowBreak());
+            helpCol.Items.Add(CreateSmallButton("重置设置", "SS_RESETSETTINGS ", "清除界面记忆与默认配置", "regen"));
             helpCol.Items.Add(CreateRowBreak());
             helpCol.Items.Add(CreateSmallButton("关于", "SS_ABOUT ", "版本、致谢与许可证", "about"));
             helpPanel.Items.Add(helpCol);

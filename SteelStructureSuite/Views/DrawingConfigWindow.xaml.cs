@@ -109,6 +109,12 @@ namespace SteelStructureSuite.Views
             ChkBom.IsChecked = UserSettings.GetBool("Drawing.Bom", true);
             UpdateLeaderTargetState();
 
+            if (TxtProjectName != null) TxtProjectName.Text = UserSettings.GetString("Drawing.ProjectName", string.Empty);
+            if (TxtDrawingPrefix != null) TxtDrawingPrefix.Text = UserSettings.GetString("Drawing.DrawingNoPrefix", string.Empty);
+            if (TxtDesigner != null) TxtDesigner.Text = UserSettings.GetString("Drawing.Designer", string.Empty);
+            if (TxtReviewer != null) TxtReviewer.Text = UserSettings.GetString("Drawing.Reviewer", string.Empty);
+            if (TxtApprover != null) TxtApprover.Text = UserSettings.GetString("Drawing.Approver", string.Empty);
+
             bool toNewDwg = UserSettings.GetBool("Drawing.OutputToNewDwg", false);
             RadNewDwg.IsChecked = toNewDwg;
             RadCurrentDwg.IsChecked = !toNewDwg;
@@ -168,6 +174,11 @@ namespace SteelStructureSuite.Views
             UserSettings.SetBool("Drawing.Bom", ChkBom.IsChecked == true);
             UserSettings.SetBool("Drawing.OutputToNewDwg", RadNewDwg.IsChecked == true);
             UserSettings.SetBool("Drawing.OpenAfterSave", ChkOpenAfterSave.IsChecked == true);
+            UserSettings.SetString("Drawing.ProjectName", TxtProjectName?.Text?.Trim() ?? string.Empty);
+            UserSettings.SetString("Drawing.DrawingNoPrefix", TxtDrawingPrefix?.Text?.Trim() ?? string.Empty);
+            UserSettings.SetString("Drawing.Designer", TxtDesigner?.Text?.Trim() ?? string.Empty);
+            UserSettings.SetString("Drawing.Reviewer", TxtReviewer?.Text?.Trim() ?? string.Empty);
+            UserSettings.SetString("Drawing.Approver", TxtApprover?.Text?.Trim() ?? string.Empty);
 
             try
             {
@@ -258,6 +269,11 @@ namespace SteelStructureSuite.Views
             Options.OutputToNewDwgFile = RadNewDwg.IsChecked == true;
             Options.NewDwgFilePath = TxtNewDwgPath.Text?.Trim() ?? string.Empty;
             Options.OpenNewDwgAfterSave = ChkOpenAfterSave.IsChecked == true;
+            Options.ProjectName = TxtProjectName?.Text?.Trim() ?? string.Empty;
+            Options.DrawingNoPrefix = TxtDrawingPrefix?.Text?.Trim() ?? string.Empty;
+            Options.Designer = TxtDesigner?.Text?.Trim() ?? string.Empty;
+            Options.Reviewer = TxtReviewer?.Text?.Trim() ?? string.Empty;
+            Options.Approver = TxtApprover?.Text?.Trim() ?? string.Empty;
 
             SaveLastSettings();
 
