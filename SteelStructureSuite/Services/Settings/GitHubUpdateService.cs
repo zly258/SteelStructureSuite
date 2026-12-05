@@ -289,33 +289,48 @@ namespace SteelStructureSuite.Services.Settings
             {
                 string line = raw;
 
-                // 代码围栏：只保留内容，去掉 ``` 标记
-                if (line.TrimStart().StartsWith("```", StringComparison.Ordinal))
+                // 代码围栏：只保留内容，去掉 ``` 标记（支持 ~~~）
+                string trimmedStart = line.TrimStart();
+                if (trimmedStart.StartsWith("```", StringComparison.Ordinal) ||
+                    trimmedStart.StartsWith("~~~", StringComparison.Ordinal))
                 {
                     inCodeFence = !inCodeFence;
                     continue;
                 }
 
-                // 水平分隔线 --- / *** / ___ 直接跳过
+                // 水平分隔线 --- / *** / ___ / —— 直接跳过
                 if (!inCodeFence && System.Text.RegularExpressions.Regex.IsMatch(line, @"^\s*(-{3,}|\*{3,}|_{3,})\s*$"))
                 {
                     continue;
                 }
 
+                // 引用 > xx → xx（递归处理嵌套）
+                while (!inCodeFence && line.TrimStart().StartsWith(">", StringComparison.Ordinal))
+                {
+                    line = line.TrimStart().Substring(1).TrimStart();
+                }
+
+                // 图片 ![alt](url) → alt（先于链接处理，避免链接正则误匹配）
+                if (!inCodeFence)
+                {
+                    line = System.Text.RegularExpressions.Regex.Replace(line, @"!\[([^\]]*)\]\(([^)]+)\)", "$1");
+                }
+
                 // 表格分隔行（|---|---|）直接跳过
                 if (!inCodeFence && line.TrimStart().StartsWith("|", StringComparison.Ordinal) &&
-                    System.Text.RegularExpressions.Regex.IsMatch(line, @"^\s*\|[\s\-|:]+\|\s*$"))
+                    System.Text.RegularExpressions.Regex.IsMatch(line, @"^\s*\|(\s*:?-{3,}:?\s*\|)+\s*$"))
                 {
                     continue;
                 }
 
-                // 表头行 | 文件 | 说明 | → 文件 | 说明
+                // 表格行 | 文件 | 说明 | → 文件  说明
                 if (!inCodeFence && line.TrimStart().StartsWith("|", StringComparison.Ordinal))
                 {
-                    line = line.Trim().Trim('|').Replace(" | ", "  ").Trim();
+                    line = line.Trim().Trim('|').Trim();
+                    line = System.Text.RegularExpressions.Regex.Replace(line, @"\s*\|\s*", "  ");
                 }
 
-                // 标题 ## xx / ### xx → 加粗标记的纯文本
+                // 标题 ## xx / ### xx → 去掉井号，保留文字
                 if (!inCodeFence && line.StartsWith("#", StringComparison.Ordinal))
                 {
                     line = line.TrimStart('#').Trim();
@@ -324,19 +339,49 @@ namespace SteelStructureSuite.Services.Settings
                     continue;
                 }
 
-                // 列表 - xx / * xx → • xx
-                if (!inCodeFence && (line.StartsWith("- ", StringComparison.Ordinal) ||
-                                     line.StartsWith("* ", StringComparison.Ordinal)))
+                // 无序列表 - xx / * xx / + xx → • xx（支持多级缩进）
+                if (!inCodeFence && System.Text.RegularExpressions.Regex.IsMatch(line, @"^\s*[-*+]\s+"))
                 {
-                    line = "• " + line.Substring(2);
+                    line = System.Text.RegularExpressions.Regex.Replace(line, @"^(\s*)[-*+]\s+", "$1• ");
                 }
 
-                // 去掉行内 Markdown 符号：**bold**、`code`、[text](url) → text
+                // 有序列表 1. xx / 1) xx → 1. xx（保留编号，去掉 Markdown 特殊标记）
+                if (!inCodeFence && System.Text.RegularExpressions.Regex.IsMatch(line, @"^\s*\d+[\.\)]\s+"))
+                {
+                    // 数字编号本身是纯文本可读的，不做转换
+                }
+
+                // 任务列表 - [ ] xx → ☐ xx、- [x] xx → ☑ xx
+                if (!inCodeFence && System.Text.RegularExpressions.Regex.IsMatch(line, @"^\s*[-*+]\s+\[[ xX]\]\s+"))
+                {
+                    bool done = System.Text.RegularExpressions.Regex.IsMatch(line, @"^\s*[-*+]\s+\[[xX]\]");
+                    line = System.Text.RegularExpressions.Regex.Replace(line, @"^(\s*)[-*+]\s+\[[ xX]\]\s+", "$1" + (done ? "☑ " : "☐ "));
+                }
+
+                // 行内 HTML 标签去掉：<br/>、<br>、<b>、</b>、<i>、<code>、<a href="...">、</a> 等
+                if (!inCodeFence)
+                {
+                    line = System.Text.RegularExpressions.Regex.Replace(line, @"<br\s*/?>", Environment.NewLine);
+                    line = System.Text.RegularExpressions.Regex.Replace(line, @"<[^>]+>", "");
+                    line = System.Text.RegularExpressions.Regex.Replace(line, @"&nbsp;", " ");
+                    line = System.Text.RegularExpressions.Regex.Replace(line, @"&lt;", "<");
+                    line = System.Text.RegularExpressions.Regex.Replace(line, @"&gt;", ">");
+                    line = System.Text.RegularExpressions.Regex.Replace(line, @"&amp;", "&");
+                    line = System.Text.RegularExpressions.Regex.Replace(line, @"&quot;", "\"");
+                    line = System.Text.RegularExpressions.Regex.Replace(line, @"&#39;", "'");
+                }
+
+                // 行内 Markdown 符号
                 if (!inCodeFence)
                 {
                     line = System.Text.RegularExpressions.Regex.Replace(line, @"\*\*(.+?)\*\*", "$1");
+                    line = System.Text.RegularExpressions.Regex.Replace(line, @"(?<!\*)\*([^*]+)\*(?!\*)", "$1");
+                    line = System.Text.RegularExpressions.Regex.Replace(line, @"__(.+?)__", "$1");
+                    line = System.Text.RegularExpressions.Regex.Replace(line, @"(?<!_)_([^_]+)_(?!_)", "$1");
+                    line = System.Text.RegularExpressions.Regex.Replace(line, @"~~(.+?)~~", "$1");
                     line = System.Text.RegularExpressions.Regex.Replace(line, @"`([^`]+)`", "$1");
                     line = System.Text.RegularExpressions.Regex.Replace(line, @"\[([^\]]+)\]\(([^)]+)\)", "$1 ($2)");
+                    line = System.Text.RegularExpressions.Regex.Replace(line, @"\[([^\]]+)\]\[[^\]]*\]", "$1");
                 }
 
                 result.Add(line);
