@@ -1,6 +1,6 @@
-<h1 align="center">SteelStructureSuite</h1>
+﻿<h1 align="center">SteelStructureSuite</h1>
 
-<p align="center">Parametric steel structure modeling, BOM takeoff, and engineering detailing suite for AutoCAD (x64).</p>
+<p align="center">Parametric steel structure modeling, BOM takeoff, and engineering detailing suite for AutoCAD / ZWCAD (x64).</p>
 
 <p align="center">
   <a href="./README.md">简体中文</a> | <a href="./README.en.md">English</a>
@@ -10,7 +10,7 @@
   <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2026%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2026 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
- **SteelStructureSuite** is an AutoCAD (x64) plugin packaged as a unified Autodesk ApplicationPlugins Bundle. It loads automatically on AutoCAD startup, adds a dedicated Ribbon tab, and covers 44 parametric steel structure types (including 9 pipe support & hanger types and 8 multi-member zone assemblies) across industrial buildings, platforms, stairs, pipe racks, walkways, canopies, pipe supports, and chemical, power, and metallurgy equipment supports.
+ **SteelStructureSuite** supports both AutoCAD (x64) via the Autodesk ApplicationPlugins Bundle (auto-loads on startup) and ZWCAD 2026 (x64) via `NETLOAD` (run `NETLOAD`, select the DLL, then `SS_RIBBON` if the tab does not appear). It adds a dedicated Ribbon tab, and covers 44 parametric steel structure types (including 9 pipe support & hanger types and 8 multi-member zone assemblies) across industrial buildings, platforms, stairs, pipe racks, walkways, canopies, pipe supports, and chemical, power, and metallurgy equipment supports.
 
 ## Highlights
 
@@ -84,6 +84,7 @@
 |---|---|---|
 | Operating System | Windows 10 / 11 x64 | 64-bit Windows required |
 | Host CAD | AutoCAD / AutoCAD Plant 3D 2019–2026 (x64) | Series `R23.0` to `R25.x` |
+| Host CAD (optional) | ZWCAD 2026 (x64) | Manual `NETLOAD`; no auto-load bundle |
 | Runtime | .NET Framework 4.8 / .NET 8.0 | Provided by host AutoCAD (`2019–2024`: .NET 4.8; `2025–2026`: .NET 8.0) |
 | Build Toolchain (source only) | Visual Studio 2022 (MSBuild) + PowerShell 7 (`pwsh`) | Optional Inno Setup 6.x for building the `.exe` installer |
 
@@ -118,6 +119,19 @@ C:\Program Files\Autodesk\ApplicationPlugins\
 ### Option 3: Developer Load (`NETLOAD`)
 
 For local debugging, open AutoCAD, run `NETLOAD`, select the compiled `SteelStructureSuite.dll` matching your AutoCAD version, and run `SS_RIBBON` if the tab is not already active.
+### ZWCAD 2026 (Manual NETLOAD)
+
+The ZWCAD build is maintained on the `feature/zwcad` branch. The AutoCAD DLL is **not** compatible with ZWCAD.
+
+**Steps**
+
+1. Download `SteelStructureSuite-Zwcad-1.7.0-setup.exe` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) and run it,  
+   or copy the ZWCAD DLL to any directory.
+2. Open ZWCAD 2026, run NETLOAD, and select `SteelStructureSuite.dll` (ZWCAD build).
+3. If the **Parametric Steel** Ribbon tab does not appear, run `SS_RIBBON`.
+
+> **Note:** ZWCAD has no ApplicationPlugins Bundle auto-load mechanism. You must `NETLOAD` after each ZWCAD restart unless the installer has written a registry auto-load entry under  
+> `HKLM\SOFTWARE\ZWSOFT\ZWCAD\2026\<lang>\Applications\SteelStructureSuite`.
 
 ## Quick Start
 
