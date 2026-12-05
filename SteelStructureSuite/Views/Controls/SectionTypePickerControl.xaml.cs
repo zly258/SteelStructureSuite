@@ -200,7 +200,8 @@ namespace SteelStructureSuite.Views.Controls
                 if (shapeCount == 0) continue;
 
                 categoryNode.Header = categoryName + " (" + shapeCount + ")";
-                categoryNode.IsExpanded = filtering;
+                // 展开面板时默认展开全部大类，方便直接浏览所有截面类型。
+                categoryNode.IsExpanded = true;
                 allNode.Items.Add(categoryNode);
             }
 

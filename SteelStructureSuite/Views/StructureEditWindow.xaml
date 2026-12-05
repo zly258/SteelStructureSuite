@@ -98,7 +98,7 @@
                                       ToolTip="拖动调整轴测示意图与参数编辑区宽度" />
 
                         <Border Grid.Column="2"
-                                BorderBrush="#FFE2E8F0"
+                                BorderBrush="{x:Static SystemColors.ControlDarkBrush}"
                                 BorderThickness="1"
                                 SnapsToDevicePixels="True">
                             <controls:WpfPropertyGridControl x:Name="ParamPropertyGrid" />

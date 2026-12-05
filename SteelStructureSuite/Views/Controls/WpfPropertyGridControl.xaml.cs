@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using SteelStructureSuite.Domain.Models;
@@ -56,17 +57,15 @@ namespace SteelStructureSuite.Views.Controls
                     list.Add(f);
                 }
 
+                double labelWidth = MeasureLabelColumnWidth(visibleFields);
+
                 foreach (string cat in categoryOrder)
                 {
                     bool isExpanded = !_groupExpanded.TryGetValue(cat, out bool saved) || saved;
                     var expander = new Expander
                     {
-                        Header = cat,
                         IsExpanded = isExpanded,
-                        Margin = new Thickness(0, 0, 0, 6),
-                        BorderBrush = new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0)),
-                        BorderThickness = new Thickness(1),
-                        Background = Brushes.White
+                        Margin = new Thickness(0, 0, 0, 4)
                     };
                     expander.Expanded += (_, __) => _groupExpanded[cat] = true;
                     expander.Collapsed += (_, __) => _groupExpanded[cat] = false;
@@ -75,21 +74,19 @@ namespace SteelStructureSuite.Views.Controls
                     {
                         Text = cat,
                         FontWeight = FontWeights.SemiBold,
-                        FontSize = 12.5,
-                        Foreground = new SolidColorBrush(Color.FromRgb(0x1E, 0x29, 0x3B)),
-                        Padding = new Thickness(2, 3, 2, 3)
+                        Foreground = SystemColors.ControlTextBrush
                     };
                     expander.Header = headerText;
 
                     var rowsPanel = new StackPanel
                     {
-                        Margin = new Thickness(8, 4, 8, 6)
+                        Margin = new Thickness(8, 3, 8, 4)
                     };
 
                     var catFields = grouped[cat];
                     for (int i = 0; i < catFields.Count; i++)
                     {
-                        UIElement rowEl = BuildFieldRow(catFields[i], isLast: i == catFields.Count - 1);
+                        UIElement rowEl = BuildFieldRow(catFields[i], isLast: i == catFields.Count - 1, labelWidth: labelWidth);
                         rowsPanel.Children.Add(rowEl);
                     }
 
@@ -103,20 +100,49 @@ namespace SteelStructureSuite.Views.Controls
             }
         }
 
-        private UIElement BuildFieldRow(StructureParameterModel.FieldSpec spec, bool isLast)
+        /// <summary>以系统消息字体测量最宽标签，作为所有行共享的标签列宽，保证左侧对齐且不换行。</summary>
+        private static double MeasureLabelColumnWidth(IEnumerable<StructureParameterModel.FieldSpec> fields)
+        {
+            double dpi = 1.0;
+            try { dpi = VisualTreeHelper.GetDpi(new DrawingVisual()).PixelsPerDip; }
+            catch { }
+
+            var typeface = new Typeface(SystemFonts.MessageFontFamily, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+            double width = 0;
+            foreach (var f in fields)
+            {
+                string text = f.Label ?? string.Empty;
+                if (text.Length == 0) continue;
+                var ft = new FormattedText(
+                    text,
+                    CultureInfo.CurrentUICulture,
+                    FlowDirection.LeftToRight,
+                    typeface,
+                    SystemFonts.MessageFontSize,
+                    Brushes.Black,
+                    dpi);
+                if (ft.WidthIncludingTrailingWhitespace > width)
+                    width = ft.WidthIncludingTrailingWhitespace;
+            }
+
+            // 左右留一点边距，并限制范围避免极长标签撑爆面板。
+            return Math.Max(72, Math.Min(150, width + 8));
+        }
+
+        private UIElement BuildFieldRow(StructureParameterModel.FieldSpec spec, bool isLast, double labelWidth)
         {
             var rowBorder = new Border
             {
-                BorderBrush = new SolidColorBrush(Color.FromRgb(0xF1, 0xF5, 0xF9)),
+                BorderBrush = SystemColors.ControlLightBrush,
                 BorderThickness = isLast ? new Thickness(0) : new Thickness(0, 0, 0, 1),
-                Padding = new Thickness(0, 5, 0, 5),
+                Padding = new Thickness(0, 2, 0, 2),
                 Background = Brushes.Transparent
             };
 
             rowBorder.MouseEnter += (_, __) => ShowHelp(spec);
 
             var grid = new Grid();
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(108) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(labelWidth) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
@@ -125,8 +151,7 @@ namespace SteelStructureSuite.Views.Controls
                 Text = spec.Label ?? string.Empty,
                 VerticalAlignment = VerticalAlignment.Center,
                 TextWrapping = TextWrapping.Wrap,
-                Foreground = new SolidColorBrush(Color.FromRgb(0x33, 0x41, 0x55)),
-                FontSize = 12
+                Foreground = SystemColors.ControlTextBrush
             };
             Grid.SetColumn(lbl, 0);
             grid.Children.Add(lbl);
@@ -258,9 +283,17 @@ namespace SteelStructureSuite.Views.Controls
             List<(object Val, string Display)> options,
             TypeConverter conv)
         {
-            var wrap = new WrapPanel
+            // 统一列宽：用 UniformGrid 让每个单选项占等宽单元格，
+            // 这样自动换行后列与列能整齐对齐；长文案在单元格内自动换行。
+            int count = options.Count;
+            int maxLen = options.Count == 0 ? 0 : options.Max(o => (o.Display ?? string.Empty).Length);
+            int columns = count <= 2 ? count : (maxLen <= 8 ? 3 : 2);
+            if (columns < 1) columns = 1;
+
+            var grid = new UniformGrid
             {
-                Orientation = Orientation.Horizontal,
+                Columns = columns,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
                 VerticalAlignment = VerticalAlignment.Center,
                 IsEnabled = !spec.ReadOnly
             };
@@ -276,13 +309,22 @@ namespace SteelStructureSuite.Views.Controls
                 bool isChecked = Equals(opt.Val, currentVal) ||
                                  string.Equals(opt.Display, currentStr, StringComparison.OrdinalIgnoreCase);
 
+                var content = new TextBlock
+                {
+                    Text = opt.Display ?? string.Empty,
+                    TextWrapping = TextWrapping.Wrap
+                };
+
                 var rb = new RadioButton
                 {
-                    Content = opt.Display,
+                    Content = content,
                     GroupName = groupName,
                     IsChecked = isChecked,
-                    Margin = new Thickness(0, 2, 10, 2),
-                    VerticalContentAlignment = VerticalAlignment.Center
+                    Margin = new Thickness(0, 3, 8, 3),
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    HorizontalContentAlignment = HorizontalAlignment.Left,
+                    VerticalContentAlignment = VerticalAlignment.Center,
+                    ToolTip = opt.Display
                 };
                 rb.GotFocus += (_, __) => ShowHelp(spec);
                 rb.Checked += (_, __) =>
@@ -291,10 +333,10 @@ namespace SteelStructureSuite.Views.Controls
                     spec.Set(opt.Val);
                     NotifyChanged(spec);
                 };
-                wrap.Children.Add(rb);
+                grid.Children.Add(rb);
             }
 
-            return wrap;
+            return grid;
         }
 
         private UIElement BuildBoolRadioEditor(StructureParameterModel.FieldSpec spec)
@@ -315,7 +357,7 @@ namespace SteelStructureSuite.Views.Controls
                 Content = "是",
                 GroupName = groupName,
                 IsChecked = current,
-                Margin = new Thickness(0, 2, 14, 2),
+                Margin = new Thickness(0, 2, 16, 2),
                 VerticalContentAlignment = VerticalAlignment.Center
             };
             var rbNo = new RadioButton
@@ -354,7 +396,7 @@ namespace SteelStructureSuite.Views.Controls
         {
             var cmb = new ComboBox
             {
-                Height = 26,
+                Height = 22,
                 VerticalContentAlignment = VerticalAlignment.Center,
                 IsEnabled = !spec.ReadOnly
             };
@@ -393,9 +435,9 @@ namespace SteelStructureSuite.Views.Controls
             var tb = new TextBox
             {
                 Text = FormatVal(spec.Get()),
-                Height = 26,
+                Height = 22,
                 VerticalContentAlignment = VerticalAlignment.Center,
-                Padding = new Thickness(6, 0, 6, 0),
+                Padding = new Thickness(5, 0, 5, 0),
                 IsReadOnly = spec.ReadOnly
             };
 
