@@ -273,7 +273,87 @@ namespace SteelStructureSuite.Services.Settings
                 if (firstNl > 0) normalized = normalized.Substring(firstNl + 1).Trim();
             }
 
-            return normalized.Replace("\n", Environment.NewLine);
+            return MarkdownToPlainText(normalized);
+        }
+
+        private static string MarkdownToPlainText(string markdown)
+        {
+            if (string.IsNullOrWhiteSpace(markdown))
+                return markdown;
+
+            var lines = markdown.Replace("\r\n", "\n").Split('\n');
+            var result = new System.Collections.Generic.List<string>(lines.Length);
+            bool inCodeFence = false;
+
+            foreach (var raw in lines)
+            {
+                string line = raw;
+
+                // 代码围栏：只保留内容，去掉 ``` 标记
+                if (line.TrimStart().StartsWith("```", StringComparison.Ordinal))
+                {
+                    inCodeFence = !inCodeFence;
+                    continue;
+                }
+
+                // 水平分隔线 --- / *** / ___ 直接跳过
+                if (!inCodeFence && System.Text.RegularExpressions.Regex.IsMatch(line, @"^\s*(-{3,}|\*{3,}|_{3,})\s*$"))
+                {
+                    continue;
+                }
+
+                // 表格分隔行（|---|---|）直接跳过
+                if (!inCodeFence && line.TrimStart().StartsWith("|", StringComparison.Ordinal) &&
+                    System.Text.RegularExpressions.Regex.IsMatch(line, @"^\s*\|[\s\-|:]+\|\s*$"))
+                {
+                    continue;
+                }
+
+                // 表头行 | 文件 | 说明 | → 文件 | 说明
+                if (!inCodeFence && line.TrimStart().StartsWith("|", StringComparison.Ordinal))
+                {
+                    line = line.Trim().Trim('|').Replace(" | ", "  ").Trim();
+                }
+
+                // 标题 ## xx / ### xx → 加粗标记的纯文本
+                if (!inCodeFence && line.StartsWith("#", StringComparison.Ordinal))
+                {
+                    line = line.TrimStart('#').Trim();
+                    if (line.Length > 0)
+                        result.Add(line);
+                    continue;
+                }
+
+                // 列表 - xx / * xx → • xx
+                if (!inCodeFence && (line.StartsWith("- ", StringComparison.Ordinal) ||
+                                     line.StartsWith("* ", StringComparison.Ordinal)))
+                {
+                    line = "• " + line.Substring(2);
+                }
+
+                // 去掉行内 Markdown 符号：**bold**、`code`、[text](url) → text
+                if (!inCodeFence)
+                {
+                    line = System.Text.RegularExpressions.Regex.Replace(line, @"\*\*(.+?)\*\*", "$1");
+                    line = System.Text.RegularExpressions.Regex.Replace(line, @"`([^`]+)`", "$1");
+                    line = System.Text.RegularExpressions.Regex.Replace(line, @"\[([^\]]+)\]\(([^)]+)\)", "$1 ($2)");
+                }
+
+                result.Add(line);
+            }
+
+            // 压缩连续空行
+            var output = new System.Collections.Generic.List<string>(result.Count);
+            bool prevBlank = false;
+            foreach (var line in result)
+            {
+                bool blank = string.IsNullOrWhiteSpace(line);
+                if (blank && prevBlank) continue;
+                output.Add(line);
+                prevBlank = blank;
+            }
+
+            return string.Join(Environment.NewLine, output).Trim();
         }
 
         // ---------- 极简顶层 JSON 字段提取（不引入外部 JSON 依赖，兼容 net48 与 net8，避免命中嵌套对象同名字段） ----------
