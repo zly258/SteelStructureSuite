@@ -125,7 +125,7 @@ The ZWCAD build is maintained on the `feature/zwcad` branch. The AutoCAD DLL is 
 
 **Steps**
 
-1. Download `SteelStructureSuite-Zwcad-1.7.0-setup.exe` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) and run it,  
+1. Download `SteelStructureSuite-ZWCAD-1.7.0-setup.exe` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) and run it,  
    or copy the ZWCAD DLL to any directory.
 2. Open ZWCAD 2026, run NETLOAD, and select `SteelStructureSuite.dll` (ZWCAD build).
 3. If the **Parametric Steel** Ribbon tab does not appear, run `SS_RIBBON`.

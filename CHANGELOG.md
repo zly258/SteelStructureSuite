@@ -6,7 +6,7 @@
 
 ### 新增
 - **ZWCAD 2026 支持**：新增 `feature/zwcad` 分支，同一套代码同时支持 AutoCAD 2019–2026 与 ZWCAD 2026 (x64)；ZWCAD 通过 `NETLOAD` 手动加载 `SteelStructureSuite.dll`，所有 77 个 `SS_*` 命令与 Ribbon 完全一致。
-- **ZWCAD 安装包**：新增 `SteelStructureSuite-Zwcad-1.7.0-setup.exe`（Inno Setup 6），可自动写入 ZWCAD 注册表自动加载项。
+- **ZWCAD 安装包**：新增 `SteelStructureSuite-ZWCAD-1.7.0-setup.exe`（Inno Setup 6），可自动写入 ZWCAD 注册表自动加载项。
 
 ### 变更
 - **UI·属性网格**：属性网格去掉行横线（原生 WinForms 风格），RadioButton 自适应换行对齐，参数列宽收窄。
