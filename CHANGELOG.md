@@ -1,7 +1,18 @@
-# 更新日志
+﻿# 更新日志
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.7.0] - 2026-12-05
+
+### 新增
+- **ZWCAD 2026 支持**：新增 `feature/zwcad` 分支，同一套代码同时支持 AutoCAD 2019–2026 与 ZWCAD 2026 (x64)；ZWCAD 通过 `NETLOAD` 手动加载 `SteelStructureSuite.dll`，所有 77 个 `SS_*` 命令与 Ribbon 完全一致。
+- **ZWCAD 安装包**：新增 `SteelStructureSuite-Zwcad-1.7.0-setup.exe`（Inno Setup 6），可自动写入 ZWCAD 注册表自动加载项。
+
+### 变更
+- **UI·属性网格**：属性网格去掉行横线（原生 WinForms 风格），RadioButton 自适应换行对齐，参数列宽收窄。
+- **UI·色值统一**：消除全局 33 个硬编码色值与固定列宽，全部改为 `Brush.*` token 或 `SystemColors`；`DefaultMetrics.xaml` 新增具名 Brush 资源（`Brush.Accent`、`Brush.Danger` 等）。
+- **UI·输入框**：TextBox/ComboBox/PasswordBox 上下内边距由 5,3 调为 5,2，确保下边框不被裁剪。
+- **文档**：README 中英文新增 ZWCAD 2026 安装说明章节，`快速安装` 表格增加 ZWCAD 一行。
 ## [1.6.0] - 2026-12-05
 
 ### 新增
