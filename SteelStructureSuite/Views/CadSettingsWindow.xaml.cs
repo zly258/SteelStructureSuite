@@ -183,8 +183,8 @@ namespace SteelStructureSuite.Views
                 default:
                     try
                     {
-                        var acCol = Autodesk.AutoCAD.Colors.Color.FromColorIndex(
-                            Autodesk.AutoCAD.Colors.ColorMethod.ByAci, aci);
+                        var acCol = ZwSoft.ZwCAD.Colors.Color.FromColorIndex(
+                            ZwSoft.ZwCAD.Colors.ColorMethod.ByAci, aci);
                         var sysCol = acCol.ColorValue;
                         return Color.FromRgb(sysCol.R, sysCol.G, sysCol.B);
                     }

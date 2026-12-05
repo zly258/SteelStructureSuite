@@ -2,6 +2,17 @@
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased] - ZWCAD 2026 移植（`feature/zwcad` 分支）
+
+### 新增
+- **ZWCAD 2025 / 2026 (x64) 宿主支持**：新增 `feature/zwcad` 分支，同一套代码同时支持 AutoCAD 与 ZWCAD；宿主程序集改为 `ZwDatabaseMgd` / `ZwDatabaseMgdBrep` / `ZwManaged` / `ZdWindows`，目标框架固定为 .NET Framework 4.8。
+- **ZWCAD 自动加载机制**：新增 `tools/Publish-Zwcad.ps1`（编译 / 打包 / 安装 / 卸载）与 `installer/SteelStructureSuite-Zwcad.iss`（Inno Setup 6 安装包）。托管模块安装到 ZWCAD 安装根目录（与 ZWSOFT 自带托管插件同一布局），自动加载注册表项写入 `HKLM` 与 `HKCU` 的 `SOFTWARE\ZWSOFT\ZWCAD\<版本>\<语言>\Applications\SteelStructureSuite`（`LOADER` / `MANAGED=1` / `LOADCTRLS=13` / 77 个命令 / `STEELSTRUCTURESUITE_CMDS` 命令组）。
+- **ZWCAD 下的 DWG→DXF 转换**：ZWCAD 无 AutoCAD 核心控制台进程，新增 `DxfOutConverter`（CAD 主线程内边库 `Database.DxfOut()`），批量转换按文件拆分为多条 CAD 命令逐个执行，转换期间 CAD 仍可响应。
+
+### 变更
+- **界面与文案适配 ZWCAD**：关于窗口、使用说明、文件过滤器与合并图纸提示中的 AutoCAD 字样改为 ZWCAD。
+- **默认截面库路径**：新增 `SteelStructureSuite\Data\DefaultSectionCatalog.csv` 候选路径，支持「托管模块在 ZWCAD 安装根目录、数据在同级子目录」的安装布局。
+
 ## [1.6.0] - 2026-12-05
 
 ### 新增

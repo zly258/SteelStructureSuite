@@ -4,11 +4,11 @@ using System.Linq;
 
 using System.Windows;
 using System.IO;
-using Autodesk.AutoCAD.ApplicationServices;
-using Autodesk.AutoCAD.DatabaseServices;
-using Autodesk.AutoCAD.EditorInput;
-using Autodesk.AutoCAD.Geometry;
-using Autodesk.AutoCAD.Runtime;
+using ZwSoft.ZwCAD.ApplicationServices;
+using ZwSoft.ZwCAD.DatabaseServices;
+using ZwSoft.ZwCAD.EditorInput;
+using ZwSoft.ZwCAD.Geometry;
+using ZwSoft.ZwCAD.Runtime;
 using SteelStructureSuite.Core;
 using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
@@ -22,7 +22,7 @@ using SteelStructureSuite.Services.Settings;
 using SteelStructureSuite.Services.Templates;
 using SteelStructureSuite.Services.Takeoff;
 using SteelStructureSuite.Views;
-using Application = Autodesk.AutoCAD.ApplicationServices.Application;
+using Application = ZwSoft.ZwCAD.ApplicationServices.Application;
 
 [assembly: CommandClass(typeof(SteelStructureSuite.Commands.ModelingCommands))]
 

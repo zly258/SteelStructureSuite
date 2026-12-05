@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -236,7 +236,7 @@ namespace SteelStructureSuite.Views
             SaveFileDialog sfd = new SaveFileDialog
             {
                 Title = "保存独立施工详图 DWG 文件",
-                Filter = "AutoCAD 图形 (*.dwg)|*.dwg",
+                Filter = "ZWCAD 图形 (*.dwg)|*.dwg",
                 FileName = Path.GetFileName(TxtNewDwgPath.Text)
             };
             if (sfd.ShowDialog() == true)

@@ -76,7 +76,7 @@ namespace SteelStructureSuite.Services.Templates
             SteelStructureParams snapshot = source.Clone();
             // 模板不应携带位号与插入点，套用后由使用者重新决定
             snapshot.Tag = string.Empty;
-            snapshot.Origin = Autodesk.AutoCAD.Geometry.Point3d.Origin;
+            snapshot.Origin = ZwSoft.ZwCAD.Geometry.Point3d.Origin;
             snapshot.RotationRad = 0.0;
             snapshot.UseCurveFrame = false;
 

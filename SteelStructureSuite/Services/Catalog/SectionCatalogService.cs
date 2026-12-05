@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -112,6 +112,10 @@ namespace SteelStructureSuite.Services.Catalog
             string[] candidates =
             {
                 Path.Combine(asmDir, "Data", "DefaultSectionCatalog.csv"),
+                // ZWCAD 版：托管 DLL 放在 ZWCAD 安装根目录（LOADER 用裸文件名），
+                // 附属数据统一放在同级 SteelStructureSuite 子目录里。
+                Path.Combine(asmDir, "SteelStructureSuite", "Data", "DefaultSectionCatalog.csv"),
+                Path.Combine(asmDir, "SteelStructureSuite", "DefaultSectionCatalog.csv"),
                 Path.GetFullPath(Path.Combine(asmDir, "..", "Data", "DefaultSectionCatalog.csv")),
                 Path.Combine(asmDir, "DefaultSectionCatalog.csv")
             };

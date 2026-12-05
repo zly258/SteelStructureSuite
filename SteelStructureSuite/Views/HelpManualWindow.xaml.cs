@@ -10,7 +10,7 @@ namespace SteelStructureSuite.Views
             InitializeComponent();
             TxtManual.Text =
 @"【一、插件架构与概览】
-本插件为 AutoCAD 2019 ~ 2026 独立三维参数化钢结构套件，采用标准分层架构（Core / Commands / Domain / Services / Ribbon / Views XAML），内置 5 大类 24 种型钢截面库、44 种参数化钢结构（含 9 类管道支吊架与 8 类区域组合构件）、自由组合体编组与模板复用、立面斜撑与规范节点切平、动态预览放置与连续绘制、正交夹点拉伸、全图树状模型管理器、MTO 材料统计（含组合体分项）、A1~A4 标准图框单个出图与批量出图。
+本插件为 ZWCAD 2026 独立三维参数化钢结构套件，采用标准分层架构（Core / Commands / Domain / Services / Ribbon / Views XAML），内置 5 大类 24 种型钢截面库、44 种参数化钢结构（含 9 类管道支吊架与 8 类区域组合构件）、自由组合体编组与模板复用、立面斜撑与规范节点切平、动态预览放置与连续绘制、正交夹点拉伸、全图树状模型管理器、MTO 材料统计（含组合体分项）、A1~A4 标准图框单个出图与批量出图。
 
 【二、核心功能与命令】
 1. 构建管理

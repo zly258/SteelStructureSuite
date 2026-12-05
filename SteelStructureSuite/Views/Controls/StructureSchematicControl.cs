@@ -1539,8 +1539,8 @@ namespace SteelStructureSuite.Views.Controls
 
                 for (int i = 0; i < lp.Count; i++)
                 {
-                    Autodesk.AutoCAD.Geometry.Point2d a = lp[i];
-                    Autodesk.AutoCAD.Geometry.Point2d b = lp[(i + 1) % lp.Count];
+                    ZwSoft.ZwCAD.Geometry.Point2d a = lp[i];
+                    ZwSoft.ZwCAD.Geometry.Point2d b = lp[(i + 1) % lp.Count];
 
                     double ax = (a.X * cosR - a.Y * sinR) * scale;
                     double ay = (a.X * sinR + a.Y * cosR) * scale;

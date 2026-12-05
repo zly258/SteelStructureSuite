@@ -5,10 +5,10 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using Autodesk.AutoCAD.ApplicationServices;
-using Autodesk.AutoCAD.DatabaseServices;
-using Autodesk.AutoCAD.EditorInput;
-using Autodesk.AutoCAD.Geometry;
+using ZwSoft.ZwCAD.ApplicationServices;
+using ZwSoft.ZwCAD.DatabaseServices;
+using ZwSoft.ZwCAD.EditorInput;
+using ZwSoft.ZwCAD.Geometry;
 using Microsoft.Win32;
 using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Services.Drawing;
@@ -150,7 +150,7 @@ namespace SteelStructureSuite.Views
             var dlg = new SaveFileDialog
             {
                 Title = "批量详图输出文件",
-                Filter = "AutoCAD 图纸 (*.dwg)|*.dwg",
+                Filter = "ZWCAD 图纸 (*.dwg)|*.dwg",
                 DefaultExt = ".dwg",
                 FileName = string.IsNullOrWhiteSpace(TxtOutputPath.Text)
                     ? "钢结构详图.dwg"
@@ -289,7 +289,7 @@ namespace SteelStructureSuite.Views
 
         private BatchDrawingResult RunToCurrentDwg(BatchDrawingPlan plan, DrawingGenerationOptions options)
         {
-            Document doc = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument;
+            Document doc = ZwSoft.ZwCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument;
             if (doc == null) throw new InvalidOperationException("当前没有打开的图纸。");
 
             // 隐藏弹窗，让用户在当前图纸上交互指定排布起点（横向向右排列，互不重叠）
@@ -299,13 +299,13 @@ namespace SteelStructureSuite.Views
             try
             {
                 Editor ed = doc.Editor;
-                var ppo = new Autodesk.AutoCAD.EditorInput.PromptPointOptions(
+                var ppo = new ZwSoft.ZwCAD.EditorInput.PromptPointOptions(
                     "\n请指定批量出图的左下角起点（图框将从该点起横向向右排列，互不重叠）: ")
                 {
                     AllowNone = false
                 };
-                Autodesk.AutoCAD.EditorInput.PromptPointResult ppr = ed.GetPoint(ppo);
-                if (ppr.Status == Autodesk.AutoCAD.EditorInput.PromptStatus.OK)
+                ZwSoft.ZwCAD.EditorInput.PromptPointResult ppr = ed.GetPoint(ppo);
+                if (ppr.Status == ZwSoft.ZwCAD.EditorInput.PromptStatus.OK)
                 {
                     origin = ppr.Value;
                     picked = true;
@@ -336,16 +336,16 @@ namespace SteelStructureSuite.Views
         {
             try
             {
-                using (Autodesk.AutoCAD.DatabaseServices.ViewTable vt =
-                    (Autodesk.AutoCAD.DatabaseServices.ViewTable)doc.Database.ViewTableId.GetObject(OpenMode.ForRead))
+                using (ZwSoft.ZwCAD.DatabaseServices.ViewTable vt =
+                    (ZwSoft.ZwCAD.DatabaseServices.ViewTable)doc.Database.ViewTableId.GetObject(OpenMode.ForRead))
                 {
                     // 优先用当前视口（ViewportTable）的中心
-                    using (Autodesk.AutoCAD.DatabaseServices.ViewportTable vpt =
-                        (Autodesk.AutoCAD.DatabaseServices.ViewportTable)doc.Database.ViewportTableId.GetObject(OpenMode.ForRead))
+                    using (ZwSoft.ZwCAD.DatabaseServices.ViewportTable vpt =
+                        (ZwSoft.ZwCAD.DatabaseServices.ViewportTable)doc.Database.ViewportTableId.GetObject(OpenMode.ForRead))
                     {
                         foreach (ObjectId id in vpt)
                         {
-                            var vp = (Autodesk.AutoCAD.DatabaseServices.Viewport)id.GetObject(OpenMode.ForRead);
+                            var vp = (ZwSoft.ZwCAD.DatabaseServices.Viewport)id.GetObject(OpenMode.ForRead);
                             if (vp.Number == 1 && !vp.On) continue;
                             if (vp.Number == 1)
                                 return new Point3d(vp.CenterPoint.X, vp.CenterPoint.Y, 0);

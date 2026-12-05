@@ -1,9 +1,19 @@
 # 参数化钢结构套件 (SteelStructureSuite) 详细使用说明书
 
-> 适用版本：AutoCAD / AutoCAD Plant 3D **2019 ~ 2026（x64）**。安装包与绿色 Bundle 已内置 R23（2019~2020 / .NET 4.8）、R24（2021~2024 / .NET 4.8）、R25（2025~2026 / .NET 8.0）三个运行时模块，随宿主 CAD 版本自动匹配加载。
+> 适用版本：AutoCAD / AutoCAD Plant 3D **2019 ~ 2026（x64）**，以及 ZWCAD **2025 / 2026（x64）**。AutoCAD 版安装包与绿色 Bundle 已内置 R23（2019~2020 / .NET 4.8）、R24（2021~2024 / .NET 4.8）、R25（2025~2026 / .NET 8.0）三个运行时模块，随宿主 CAD 版本自动匹配加载；ZWCAD 版使用 ZWCAD 自带的 .NET Framework 4.8 托管运行时（`feature/zwcad` 分支）。
 
 ## 一、快速加载与界面概览
 **方式一：安装包（推荐）**：运行 `SteelStructureSuite-<版本>-setup.exe`，安装完成后重启 AutoCAD，插件会从受信任目录 `C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle` 自动加载。
+
+**ZWCAD 版加载方式（`feature/zwcad` 分支）**：
+
+| 方式 | 操作 |
+| --- | --- |
+| 安装包 | 运行 `SteelStructureSuite-Zwcad-<版本>-setup.exe`。安装包把托管模块放到 ZWCAD 安装根目录（`C:\Program Files\ZWSOFT\ZWCAD 2026\SteelStructureSuite.dll`），并写入自动加载注册表项 `HKLM\|HKCU\SOFTWARE\ZWSOFT\ZWCAD\<版本>\<语言>\Applications\SteelStructureSuite`（`LOADER=SteelStructureSuite.dll`、`MANAGED=1`、`LOADCTRLS=13`）。重启 ZWCAD 后自动加载。 |
+| 脚本 | `pwsh tools/Publish-Zwcad.ps1 -Install` 编译并安装；`pwsh tools/Publish-Zwcad.ps1 -Uninstall` 卸载。 |
+| 手工加载 | 在 ZWCAD 命令行执行 `NETLOAD`，选择 `C:\Program Files\ZWSOFT\ZWCAD 2026\SteelStructureSuite.dll`，再执行 `SS_RIBBON` 激活选项卡。 |
+
+> ZWCAD 版与 AutoCAD 版功能完全一致，命令清单相同（77 个 `SS_*` 命令）。差异点：ZWCAD 没有 AutoCAD 的核心控制台进程，批量 DWG→DXF 改为在 CAD 主线程内用边库 `Database.DxfOut()` 逐个文件转换（转换期间 CAD 仍可响应）；DWG 版本选择中的「2004」在 ZWCAD 下回落到 2000。
 
 **方式二：开发调试**：
 1. 使用 Visual Studio 2022（配置：`Debug | x64`）或 `pwsh tools/Publish.ps1 -Install` 编译部署。

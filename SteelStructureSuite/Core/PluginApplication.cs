@@ -1,15 +1,15 @@
 using System;
-using Autodesk.AutoCAD.ApplicationServices;
-using Autodesk.AutoCAD.DatabaseServices;
-using Autodesk.AutoCAD.EditorInput;
-using Autodesk.AutoCAD.Runtime;
-using Autodesk.Windows;
+using ZwSoft.ZwCAD.ApplicationServices;
+using ZwSoft.ZwCAD.DatabaseServices;
+using ZwSoft.ZwCAD.EditorInput;
+using ZwSoft.ZwCAD.Runtime;
+using ZwSoft.Windows;
 using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Ribbon;
 using SteelStructureSuite.Services.Interaction;
 using SteelStructureSuite.Services.Modeling;
 using SteelStructureSuite.Services.Settings;
-using Application = Autodesk.AutoCAD.ApplicationServices.Application;
+using Application = ZwSoft.ZwCAD.ApplicationServices.Application;
 
 [assembly: ExtensionApplication(typeof(SteelStructureSuite.Core.PluginApplication))]
 
@@ -122,7 +122,7 @@ namespace SteelStructureSuite.Core
             }
         }
 
-        private static void OnSystemVariableChanged(object sender, Autodesk.AutoCAD.ApplicationServices.SystemVariableChangedEventArgs e)
+        private static void OnSystemVariableChanged(object sender, ZwSoft.ZwCAD.ApplicationServices.SystemVariableChangedEventArgs e)
         {
             if (e != null && string.Equals(e.Name, "WSCURRENT", StringComparison.OrdinalIgnoreCase))
             {

@@ -32,7 +32,7 @@
                     <TextBlock Text="参数化钢结构套件"
                                FontSize="15"
                                FontWeight="SemiBold" />
-                    <TextBlock Text="SteelStructureSuite for AutoCAD"
+                    <TextBlock Text="SteelStructureSuite for ZWCAD"
                                Foreground="{x:Static SystemColors.GrayTextBrush}"
                                Margin="0,2,0,0" />
                 </StackPanel>
@@ -57,7 +57,7 @@
                     <TextBlock x:Name="TxtVersion" Grid.Row="0" Grid.Column="2" Text="-" Margin="0,2" />
 
                     <TextBlock Grid.Row="1" Grid.Column="0" Text="适用平台" Margin="0,2" />
-                    <TextBlock Grid.Row="1" Grid.Column="2" Text="AutoCAD / Plant 3D 2019 ~ 2026（x64）" TextWrapping="Wrap" Margin="0,2" />
+                    <TextBlock Grid.Row="1" Grid.Column="2" Text="ZWCAD 2026（x64）" TextWrapping="Wrap" Margin="0,2" />
 
                     <TextBlock Grid.Row="2" Grid.Column="0" Text="运行时" Margin="0,2" />
                     <TextBlock Grid.Row="2" Grid.Column="2" Text=".NET Framework 4.8 / .NET 8.0" Margin="0,2" />

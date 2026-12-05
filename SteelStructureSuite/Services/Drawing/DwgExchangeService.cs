@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using Autodesk.AutoCAD.ApplicationServices;
-using Autodesk.AutoCAD.DatabaseServices;
-using Autodesk.AutoCAD.Geometry;
-using Application = Autodesk.AutoCAD.ApplicationServices.Application;
+using ZwSoft.ZwCAD.ApplicationServices;
+using ZwSoft.ZwCAD.DatabaseServices;
+using ZwSoft.ZwCAD.Geometry;
+using Application = ZwSoft.ZwCAD.ApplicationServices.Application;
 
 namespace SteelStructureSuite.Services.Drawing
 {
@@ -89,6 +89,9 @@ namespace SteelStructureSuite.Services.Drawing
             return list;
         }
 
+        /// <summary>
+        /// 批量 DWG 转 DXF。必须在 CAD 主线程上调用。
+        /// </summary>
         public static List<DwgFileResult> ConvertToDxf(
             IList<string> sourceFiles,
             string outputDirectory,
@@ -102,99 +105,103 @@ namespace SteelStructureSuite.Services.Drawing
 
             foreach (string raw in sourceFiles)
             {
-                string path = raw == null ? string.Empty : raw.Trim();
-                var result = new DwgFileResult { SourcePath = path };
-                try
-                {
-                    if (path.Length == 0 || !File.Exists(path))
-                    {
-                        result.Message = "文件不存在";
-                        results.Add(result);
-                        continue;
-                    }
-
-                    string outPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(path) + ".dxf");
-                    result.OutputPath = outPath;
-                    if (File.Exists(outPath))
-                    {
-                        if (!overwrite)
-                        {
-                            result.Skipped = true;
-                            result.Message = "目标已存在，未覆盖";
-                            results.Add(result);
-                            continue;
-                        }
-                        File.Delete(outPath);
-                    }
-
-                    // 优先在独立的核心控制台进程里导出：
-                    // 含 AEC 对象的图纸在当前 CAD 进程内做 DxfOut 会让 aecbase.dbx
-                    // 抛 c0000027 未处理异常，把整个 CAD 带崩；子进程里异常只影响该文件。
-                    string source = path;
-                    string tempCopy = null;
-                    Document open = FindOpenDocument(path);
-                    if (open != null)
-                    {
-                        // 图纸正在 AutoCAD 里打开：先存一份临时副本，
-                        // 这样未保存的修改也能导出，同时不在当前进程里做 DXF 写出。
-                        tempCopy = Path.Combine(
-                            Path.GetTempPath(),
-                            "sss-copy-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".dwg");
-                        try
-                        {
-                            using (open.LockDocument())
-                            {
-                                open.Database.SaveAs(tempCopy, true, DwgVersion.Current, open.Database.SecurityParameters);
-                            }
-                            source = tempCopy;
-                        }
-                        catch (System.Exception ex)
-                        {
-                            result.Message = "无法复制正在打开的图纸：" + ex.Message;
-                            results.Add(result);
-                            continue;
-                        }
-                    }
-
-                    if (IsDxfPath(path))
-                    {
-                        result.Message = "已经是 DXF 文件，无需转换";
-                        results.Add(result);
-                        TryDelete(tempCopy);
-                        continue;
-                    }
-
-                    string error = DxfOutOfProcessConverter.Convert(
-                        source, outPath, versionToken);
-                    TryDelete(tempCopy);
-                    if (error != null)
-                    {
-                        result.Message = error;
-                        results.Add(result);
-                        continue;
-                    }
-
-                    result.Success = true;
-                    result.Message = "已写出（核心控制台）";
-                    if (progress != null)
-                    {
-                        try { progress("成功  " + Path.GetFileName(path) + "  已写出"); }
-                        catch (System.Exception) { }
-                    }
-                }
-                catch (System.Exception ex)
-                {
-                    result.Message = ex.GetType().Name + ": " + ex.Message;
-                    if (progress != null)
-                    {
-                        try { progress("失败  " + Path.GetFileName(path) + "  " + result.Message); }
-                        catch (System.Exception) { }
-                    }
-                }
-                results.Add(result);
+                results.Add(ConvertOne(raw, outputDirectory, versionToken, overwrite, progress));
             }
 
             return results;
+        }
+
+        /// <summary>
+        /// 转换单个 DWG 文件。必须在 CAD 主线程上调用。
+        /// </summary>
+        public static DwgFileResult ConvertOne(
+            string raw,
+            string outputDirectory,
+            string versionToken,
+            bool overwrite,
+            Action<string> progress = null)
+        {
+            string path = raw == null ? string.Empty : raw.Trim();
+            var result = new DwgFileResult { SourcePath = path };
+            try
+            {
+                if (path.Length == 0 || !File.Exists(path))
+                {
+                    result.Message = "文件不存在";
+                    return result;
+                }
+
+                string outPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(path) + ".dxf");
+                result.OutputPath = outPath;
+                if (File.Exists(outPath))
+                {
+                    if (!overwrite)
+                    {
+                        result.Skipped = true;
+                        result.Message = "目标已存在，未覆盖";
+                        return result;
+                    }
+                    File.Delete(outPath);
+                }
+
+                // 图纸正在 CAD 里打开：先存一份临时副本，
+                // 这样未保存的修改也能导出，同时不占用当前打开的文档。
+                string source = path;
+                string tempCopy = null;
+                Document open = FindOpenDocument(path);
+                if (open != null)
+                {
+                    tempCopy = Path.Combine(
+                        Path.GetTempPath(),
+                        "sss-copy-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".dwg");
+                    try
+                    {
+                        using (open.LockDocument())
+                        {
+                            open.Database.SaveAs(tempCopy, true, DwgVersion.Current, open.Database.SecurityParameters);
+                        }
+                        source = tempCopy;
+                    }
+                    catch (System.Exception ex)
+                    {
+                        result.Message = "无法复制正在打开的图纸：" + ex.Message;
+                        return result;
+                    }
+                }
+
+                if (IsDxfPath(path))
+                {
+                    result.Message = "已经是 DXF 文件，无需转换";
+                    TryDelete(tempCopy);
+                    return result;
+                }
+
+                string error = DxfOutConverter.Convert(source, outPath, versionToken);
+                TryDelete(tempCopy);
+                if (error != null)
+                {
+                    result.Message = error;
+                    return result;
+                }
+
+                result.Success = true;
+                result.Message = "已写出";
+                if (progress != null)
+                {
+                    try { progress("成功  " + Path.GetFileName(path) + "  已写出"); }
+                    catch (System.Exception) { }
+                }
+            }
+            catch (System.Exception ex)
+            {
+                result.Message = ex.GetType().Name + ": " + ex.Message;
+                if (progress != null)
+                {
+                    try { progress("失败  " + Path.GetFileName(path) + "  " + result.Message); }
+                    catch (System.Exception) { }
+                }
+            }
+            return result;
         }
 
         /// <summary>把处理结果打印到命令行，必须在 AutoCAD 主线程上调用。</summary>
@@ -389,30 +396,12 @@ namespace SteelStructureSuite.Services.Drawing
 
                 if (IsDxfPath(path))
                 {
-                    // DXF 一律走独立的核心控制台进程：合并结果里若含 AEC 对象，
-                    // 进程内 DxfOut 会让 aecbase.dbx 抛 c0000027 把 CAD 带崩。
-                    // 先存成临时 DWG，再让子进程转成 DXF。
-                    string dwgTemp = Path.Combine(
-                        dir,
-                        Path.GetFileNameWithoutExtension(path) + ".sstmp.dwg");
-                    try
-                    {
-                        if (File.Exists(dwgTemp)) File.Delete(dwgTemp);
-                        db.SaveAs(dwgTemp, true, DwgVersion.Current, db.SecurityParameters);
-                        if (!File.Exists(dwgTemp) || new FileInfo(dwgTemp).Length == 0)
-                            throw new IOException("保存中间 DWG 失败。");
-
-                        string error = DxfOutOfProcessConverter.Convert(
-                            dwgTemp, path, DxfOutOfProcessConverter.GetVersionToken("AC1032"));
-                        if (error != null) throw new IOException("导出 DXF 失败：" + error);
-                        if (!File.Exists(path) || new FileInfo(path).Length == 0)
-                            throw new IOException("导出的 DXF 为空：" + path);
-                    }
-                    finally
-                    {
-                        try { if (File.Exists(dwgTemp)) File.Delete(dwgTemp); }
-                        catch (System.Exception) { }
-                    }
+                    // 直接把合并用的边库写成 DXF，不用中间 DWG 中转。
+                    string error = DxfOutConverter.ConvertDatabase(
+                        db, path, DxfOutConverter.GetVersionToken("AC1032"));
+                    if (error != null) throw new IOException("导出 DXF 失败：" + error);
+                    if (!File.Exists(path) || new FileInfo(path).Length == 0)
+                        throw new IOException("导出的 DXF 为空：" + path);
                     return;
                 }
                 else
@@ -706,5 +695,62 @@ namespace SteelStructureSuite.Services.Drawing
             return null;
         }
 
+    }
+
+    /// <summary>
+    /// 增量式 DXF 批量转换作业。
+    ///
+    /// ZWCAD 没有独立的核心控制台进程，DXF 导出只能在 CAD 主线程上做；
+    /// 为了不让 CAD 在整批转换期间无响应，这里每次只转一个文件，
+    /// 剩下的排到下一条命令里继续，CAD 在文件之间照常重绘与响应。
+    /// </summary>
+    public sealed class DxfConvertBatch
+    {
+        private readonly List<string> _files = new List<string>();
+        private readonly string _outputDirectory;
+        private readonly string _versionToken;
+        private readonly bool _overwrite;
+        private int _index;
+
+        public DxfConvertBatch(
+            IEnumerable<string> files,
+            string outputDirectory,
+            string versionToken,
+            bool overwrite)
+        {
+            if (files != null)
+            {
+                foreach (string file in files)
+                {
+                    if (!string.IsNullOrWhiteSpace(file)) _files.Add(file.Trim());
+                }
+            }
+            _outputDirectory = outputDirectory;
+            _versionToken = versionToken;
+            _overwrite = overwrite;
+        }
+
+        /// <summary>已转换文件的处理结果。</summary>
+        public List<DwgFileResult> Results { get; } = new List<DwgFileResult>();
+
+        /// <summary>是否还有文件待转换。</summary>
+        public bool HasNext
+        {
+            get { return _index < _files.Count; }
+        }
+
+        /// <summary>
+        /// 转换下一个文件。必须在 CAD 主线程上调用。
+        /// </summary>
+        /// <returns>true 表示后面还有文件需要继续转换。</returns>
+        public bool Step(Action<string> progress)
+        {
+            if (!HasNext) return false;
+
+            string path = _files[_index++];
+            Results.Add(
+                DwgExchangeService.ConvertOne(path, _outputDirectory, _versionToken, _overwrite, progress));
+            return HasNext;
+        }
     }
 }

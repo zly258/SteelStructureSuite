@@ -2,19 +2,22 @@
 
   <PropertyGroup>
     <!--
-      AutoCAD 安装目录（用于解析 AcCoreMgd / AcDbMgd / AcMgd / AdWindows 引用）。
-      默认为本机 AutoCAD 2019；编译其它版本请覆盖该属性，例如：
+      本分支（feature/zwcad）为 ZWCAD 产品线，宿主程序集取自 ZWCAD 安装目录：
+        ZwDatabaseMgd  → ZwSoft.ZwCAD.DatabaseServices / Geometry / Colors / GraphicsInterface
+        ZwManaged      → ZwSoft.ZwCAD.ApplicationServices / EditorInput / Runtime / Windows
+        ZdWindows      → ZwSoft.Windows（功能区 Ribbon）
+      默认为本机 ZWCAD 2026；编译其它版本请覆盖该属性，例如：
         msbuild SteelStructureSuite.sln /t:Rebuild /p:Configuration=Release /p:Platform=x64 ^
-                /p:AutoCADDir="C:\Program Files\Autodesk\AutoCAD 2026"
+                /p:ZwCADDir="C:\Program Files\ZWSOFT\ZWCAD 2025"
     -->
-    <AutoCADDir Condition="'$(AutoCADDir)' == '' and Exists('C:\Program Files\Autodesk\AutoCAD 2026\AcCoreMgd.dll')">C:\Program Files\Autodesk\AutoCAD 2026</AutoCADDir>
-    <AutoCADDir Condition="'$(AutoCADDir)' == '' and Exists('C:\Program Files\Autodesk\AutoCAD 2021\AcCoreMgd.dll')">C:\Program Files\Autodesk\AutoCAD 2021</AutoCADDir>
-    <AutoCADDir Condition="'$(AutoCADDir)' == ''">C:\Program Files\Autodesk\AutoCAD 2019</AutoCADDir>
-    <AutoCADDir Condition="!Exists('$(AutoCADDir)\AcCoreMgd.dll')">C:\Program Files\Autodesk\AutoCAD 2019</AutoCADDir>
+    <ZwCADDir Condition="'$(ZwCADDir)' == '' and Exists('C:\Program Files\ZWSOFT\ZWCAD 2026\ZwDatabaseMgd.dll')">C:\Program Files\ZWSOFT\ZWCAD 2026</ZwCADDir>
+    <ZwCADDir Condition="'$(ZwCADDir)' == '' and Exists('C:\Program Files\ZWSOFT\ZWCAD 2025\ZwDatabaseMgd.dll')">C:\Program Files\ZWSOFT\ZWCAD 2025</ZwCADDir>
+    <ZwCADDir Condition="'$(ZwCADDir)' == ''">C:\Program Files\ZWSOFT\ZWCAD 2026</ZwCADDir>
+    <ZwCADDir Condition="!Exists('$(ZwCADDir)\ZwDatabaseMgd.dll')">C:\Program Files\ZWSOFT\ZWCAD 2026</ZwCADDir>
 
-    <!-- 若检测到宿主为 AutoCAD 2025/2026 (.NET 8)，默认仅编译 net8.0-windows，防止 net48 引用 .NET 8 程序集报错 -->
-    <TargetFramework Condition="'$(TargetFramework)' == '' and Exists('$(AutoCADDir)\acdbmgd.runtimeconfig.json')">net8.0-windows</TargetFramework>
-    <TargetFrameworks Condition="'$(TargetFramework)' == ''">net48;net8.0-windows</TargetFrameworks>
+    <!-- ZWCAD 托管程序集为 .NET Framework 4.8，仅编译 net48 -->
+    <TargetFramework Condition="'$(TargetFramework)' == ''">net48</TargetFramework>
+    <TargetFrameworks Condition="'$(TargetFramework)' == ''">net48</TargetFrameworks>
     <PlatformTarget>x64</PlatformTarget>
     <Platforms>x64</Platforms>
     <LangVersion>latest</LangVersion>
@@ -30,7 +33,7 @@
     <AssemblyVersion>1.6.0.0</AssemblyVersion>
     <FileVersion>1.6.0.0</FileVersion>
     <Product>SteelStructureSuite</Product>
-    <Description>AutoCAD 参数化钢结构套件</Description>
+    <Description>ZWCAD 参数化钢结构套件</Description>
     <Company>zhangly1403</Company>
     <Copyright>Copyright © 2026 zhangly1403</Copyright>
   </PropertyGroup>
@@ -92,7 +95,7 @@
     <Compile Include="Services\Drawing\BatchDrawingService.cs" />
     <Compile Include="Services\Drawing\JointDetailDrawingService.cs" />
     <Compile Include="Services\Drawing\DwgExchangeService.cs" />
-    <Compile Include="Services\Drawing\DxfOutOfProcessConverter.cs" />
+    <Compile Include="Services\Drawing\DxfOutConverter.cs" />
 
     <!-- 5. Ribbon (顶部功能区构建器) -->
     <Compile Include="Ribbon\SteelRibbonBuilder.cs" />
@@ -290,20 +293,20 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="AcCoreMgd">
-      <HintPath>$(AutoCADDir)\AcCoreMgd.dll</HintPath>
+    <Reference Include="ZwDatabaseMgd">
+      <HintPath>$(ZwCADDir)\ZwDatabaseMgd.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="AcDbMgd">
-      <HintPath>$(AutoCADDir)\AcDbMgd.dll</HintPath>
+    <Reference Include="ZwDatabaseMgdBrep">
+      <HintPath>$(ZwCADDir)\ZwDatabaseMgdBrep.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="AcMgd">
-      <HintPath>$(AutoCADDir)\AcMgd.dll</HintPath>
+    <Reference Include="ZwManaged">
+      <HintPath>$(ZwCADDir)\ZwManaged.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="AdWindows">
-      <HintPath>$(AutoCADDir)\AdWindows.dll</HintPath>
+    <Reference Include="ZdWindows">
+      <HintPath>$(ZwCADDir)\ZdWindows.dll</HintPath>
       <Private>False</Private>
     </Reference>
   </ItemGroup>

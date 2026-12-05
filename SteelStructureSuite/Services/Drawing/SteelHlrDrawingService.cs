@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using Autodesk.AutoCAD.Colors;
-using Autodesk.AutoCAD.DatabaseServices;
-using Autodesk.AutoCAD.Geometry;
-using Autodesk.AutoCAD.GraphicsInterface;
+using ZwSoft.ZwCAD.Colors;
+using ZwSoft.ZwCAD.DatabaseServices;
+using ZwSoft.ZwCAD.Geometry;
+using ZwSoft.ZwCAD.GraphicsInterface;
 using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Services.Catalog;
@@ -3196,7 +3196,7 @@ namespace SteelStructureSuite.Services.Drawing
             double maxY,
             string layer)
         {
-            Autodesk.AutoCAD.DatabaseServices.Polyline pl = new Autodesk.AutoCAD.DatabaseServices.Polyline(4);
+            ZwSoft.ZwCAD.DatabaseServices.Polyline pl = new ZwSoft.ZwCAD.DatabaseServices.Polyline(4);
             pl.SetDatabaseDefaults();
             pl.Layer = layer;
             pl.AddVertexAt(0, new Point2d(basePt.X + minX, basePt.Y + minY), 0, 0, 0);
@@ -3217,8 +3217,8 @@ namespace SteelStructureSuite.Services.Drawing
         {
             if (hull == null || hull.Count < 3) return;
 
-            Autodesk.AutoCAD.DatabaseServices.Polyline pl =
-                new Autodesk.AutoCAD.DatabaseServices.Polyline(hull.Count);
+            ZwSoft.ZwCAD.DatabaseServices.Polyline pl =
+                new ZwSoft.ZwCAD.DatabaseServices.Polyline(hull.Count);
             pl.SetDatabaseDefaults();
             pl.Layer = layer;
             for (int i = 0; i < hull.Count; i++)
@@ -3239,8 +3239,8 @@ namespace SteelStructureSuite.Services.Drawing
         {
             if (pts == null || pts.Count < 2) return;
 
-            Autodesk.AutoCAD.DatabaseServices.Polyline pl =
-                new Autodesk.AutoCAD.DatabaseServices.Polyline(pts.Count);
+            ZwSoft.ZwCAD.DatabaseServices.Polyline pl =
+                new ZwSoft.ZwCAD.DatabaseServices.Polyline(pts.Count);
             pl.SetDatabaseDefaults();
             pl.Layer = layer;
             for (int i = 0; i < pts.Count; i++)
@@ -3468,12 +3468,18 @@ namespace SteelStructureSuite.Services.Drawing
         private static ObjectId EnsureLinetype(Database db, Transaction tr, LinetypeTable ltt, string name)
         {
             if (ltt.Has(name)) return ltt[name];
-            try
+            // AutoCAD 用 acad.lin，ZWCAD 用 zwcad.lin / zwcadiso.lin；
+            // 三个文件里的 DASHED / HIDDEN / CENTER 线型名一致，按顺序尝试即可。
+            string[] linetypeFiles = { "acad.lin", "zwcad.lin", "zwcadiso.lin" };
+            foreach (string file in linetypeFiles)
             {
-                db.LoadLineTypeFile(name, "acad.lin");
-                if (ltt.Has(name)) return ltt[name];
+                try
+                {
+                    db.LoadLineTypeFile(name, file);
+                    if (ltt.Has(name)) return ltt[name];
+                }
+                catch { }
             }
-            catch { }
             return db.ContinuousLinetype;
         }
 

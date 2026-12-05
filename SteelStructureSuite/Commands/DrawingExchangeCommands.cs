@@ -1,9 +1,9 @@
-using Autodesk.AutoCAD.ApplicationServices;
-using Autodesk.AutoCAD.Runtime;
+using ZwSoft.ZwCAD.ApplicationServices;
+using ZwSoft.ZwCAD.Runtime;
 using SteelStructureSuite.Services.Interaction;
 using SteelStructureSuite.Services.Settings;
 using SteelStructureSuite.Views;
-using Application = Autodesk.AutoCAD.ApplicationServices.Application;
+using Application = ZwSoft.ZwCAD.ApplicationServices.Application;
 
 [assembly: CommandClass(typeof(SteelStructureSuite.Commands.DrawingExchangeCommands))]
 

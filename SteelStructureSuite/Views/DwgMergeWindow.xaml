@@ -122,7 +122,7 @@
             </Grid>
         </Border>
 
-        <CheckBox x:Name="ChkOpen" Grid.Row="4" Content="完成后打开" Margin="0,0,0,8" ToolTip="合并完成后在 AutoCAD 中打开输出图纸" />
+        <CheckBox x:Name="ChkOpen" Grid.Row="4" Content="完成后打开" Margin="0,0,0,8" ToolTip="合并完成后在 ZWCAD 中打开输出图纸" />
 
         <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button x:Name="BtnRun" Content="开始合并" Margin="0,0,8,0" Click="OnMergeClick" />

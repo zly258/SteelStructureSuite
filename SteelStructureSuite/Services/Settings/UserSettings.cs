@@ -9,7 +9,7 @@ using System.Windows;
 using System.Windows.Forms;
 using System.Windows.Interop;
 using SteelStructureSuite.Domain.Enums;
-using AcadApp = Autodesk.AutoCAD.ApplicationServices.Application;
+using AcadApp = ZwSoft.ZwCAD.ApplicationServices.Application;
 
 namespace SteelStructureSuite.Services.Settings
 {

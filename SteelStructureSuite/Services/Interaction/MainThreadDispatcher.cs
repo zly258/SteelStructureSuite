@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using Autodesk.AutoCAD.ApplicationServices;
-using Application = Autodesk.AutoCAD.ApplicationServices.Application;
+using ZwSoft.ZwCAD.ApplicationServices;
+using Application = ZwSoft.ZwCAD.ApplicationServices.Application;
 
 namespace SteelStructureSuite.Services.Interaction
 {
@@ -54,34 +54,34 @@ namespace SteelStructureSuite.Services.Interaction
         }
 
         /// <summary>
-        /// 在 AutoCAD 主线程上执行排队中的动作。由 SS_INTERNAL_RUN 命令调用。
+        /// 在 AutoCAD 主线程上执行排队中的一个动作。由 SS_INTERNAL_RUN 命令调用。
+        ///
+        /// 每次命令只取一个动作：把批量作业拆成多条命令，
+        /// CAD 就能在两件作业之间照常重绘与响应用户输入。
         /// </summary>
         public static void RunPending()
         {
-            while (true)
+            Action action;
+            lock (Sync)
             {
-                Action action;
-                lock (Sync)
-                {
-                    if (Pending.Count == 0) return;
-                    action = Pending.Dequeue();
-                }
+                if (Pending.Count == 0) return;
+                action = Pending.Dequeue();
+            }
 
+            try
+            {
+                action();
+            }
+            catch (System.Exception ex)
+            {
                 try
                 {
-                    action();
+                    Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage(
+                        "\n[SteelStructureSuite] 任务执行失败：" + ex.Message + "\n");
                 }
-                catch (System.Exception ex)
+                catch (System.Exception)
                 {
-                    try
-                    {
-                        Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage(
-                            "\n[SteelStructureSuite] 任务执行失败：" + ex.Message + "\n");
-                    }
-                    catch (System.Exception)
-                    {
-                        // 命令行不可用时忽略。
-                    }
+                    // 命令行不可用时忽略。
                 }
             }
         }

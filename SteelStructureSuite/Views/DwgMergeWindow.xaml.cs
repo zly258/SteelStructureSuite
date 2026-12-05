@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Windows;
-using Autodesk.AutoCAD.ApplicationServices;
+using ZwSoft.ZwCAD.ApplicationServices;
 using Microsoft.Win32;
 using SteelStructureSuite.Services.Drawing;
 using SteelStructureSuite.Services.Interaction;
 using SteelStructureSuite.Services.Settings;
-using Application = Autodesk.AutoCAD.ApplicationServices.Application;
+using Application = ZwSoft.ZwCAD.ApplicationServices.Application;
 
 namespace SteelStructureSuite.Views
 {

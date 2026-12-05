@@ -1,9 +1,9 @@
-﻿using System;
-using Autodesk.AutoCAD.ApplicationServices;
-using Autodesk.AutoCAD.DatabaseServices;
-using Autodesk.AutoCAD.Runtime;
-using Autodesk.AutoCAD.Windows;
-using Application = Autodesk.AutoCAD.ApplicationServices.Application;
+using System;
+using ZwSoft.ZwCAD.ApplicationServices;
+using ZwSoft.ZwCAD.DatabaseServices;
+using ZwSoft.ZwCAD.Runtime;
+using ZwSoft.ZwCAD.Windows;
+using Application = ZwSoft.ZwCAD.ApplicationServices.Application;
 
 namespace SteelStructureSuite.Services.Interaction
 {

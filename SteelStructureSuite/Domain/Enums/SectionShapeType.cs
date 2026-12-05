@@ -1,4 +1,4 @@
-﻿namespace SteelStructureSuite.Domain.Enums
+namespace SteelStructureSuite.Domain.Enums
 {
     /// <summary>
     /// 截面所属工艺/形态大类（用于侧边分类树一级分组）

@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Controls;
-using Autodesk.AutoCAD.ApplicationServices;
-using Autodesk.Windows;
+using ZwSoft.ZwCAD.ApplicationServices;
+using ZwSoft.Windows;
 using SteelStructureSuite.Services.Settings;
 
 namespace SteelStructureSuite.Ribbon

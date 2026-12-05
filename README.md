@@ -1,6 +1,6 @@
 <h1 align="center">SteelStructureSuite</h1>
 
-<p align="center">面向 AutoCAD (x64) 的参数化钢结构三维建模、材料统计与施工详图套件。</p>
+<p align="center">面向 AutoCAD / ZWCAD (x64) 的参数化钢结构三维建模、材料统计与施工详图套件。</p>
 
 <p align="center">
   <a href="./README.md">简体中文</a> | <a href="./README.en.md">English</a>
@@ -10,7 +10,7 @@
   <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2026%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2026 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
- **SteelStructureSuite（参数化钢结构套件）** 基于 Autodesk ApplicationPlugins Bundle 规范集成至 AutoCAD (x64)，随 AutoCAD 启动自动加载并在顶部生成专属「参数化钢结构」功能区。套件覆盖 44 类参数化钢结构构件（含 9 类管道支吊架与 8 类区域组合布置），适用于厂房刚架、平台梯道、空间管廊、轻钢厂房、连廊通廊、设备框架、钢雨棚、管道支吊架以及化工、电力与冶金行业的标准支承结构。
+ **SteelStructureSuite（参数化钢结构套件）** 在 AutoCAD (x64) 上基于 Autodesk ApplicationPlugins Bundle 规范集成，在 ZWCAD 2025 / 2026 (x64) 上基于 ZWCAD 托管插件注册表机制集成；随宿主启动自动加载并在顶部生成专属「参数化钢结构」功能区。套件覆盖 44 类参数化钢结构构件（含 9 类管道支吊架与 8 类区域组合布置），适用于厂房刚架、平台梯道、空间管廊、轻钢厂房、连廊通廊、设备框架、钢雨棚、管道支吊架以及化工、电力与冶金行业的标准支承结构。
 
 ## 核心亮点
 
@@ -118,6 +118,70 @@ C:\Program Files\Autodesk\ApplicationPlugins\
 ### 方式三：开发者手工加载（`NETLOAD`）
 
 调试源码时，在 AutoCAD 命令行执行 `NETLOAD`，选中与当前 AutoCAD 版本匹配的编译产物 `SteelStructureSuite.dll`，若顶部选项卡未自动出现，执行 `SS_RIBBON` 激活。
+
+## ZWCAD 版本（`feature/zwcad` 分支）
+
+同一套代码同时支持 AutoCAD 与 ZWCAD。ZWCAD 版在独立分支 `feature/zwcad` 上开发，宿主程序集换成 ZWCAD 自带的托管程序集：
+
+| 宿主程序集 | AutoCAD | ZWCAD |
+|---|---|---|
+| 数据库 / 几何 / 颜色 | `AcCoreMgd.dll`、`AcDbMgd.dll`、`AcMgd.dll` | `ZwDatabaseMgd.dll`、`ZwDatabaseMgdBrep.dll` |
+| 应用服务 / 编辑器 | `AcCoreMgd.dll` | `ZwManaged.dll` |
+| 功能区 Ribbon | `AcMgd.dll` (`Autodesk.Windows`) | `ZdWindows.dll` (`ZwSoft.Windows`) |
+| 目标框架 | .NET 4.8 / .NET 8.0 | .NET Framework 4.8（ZWCAD 托管运行时） |
+
+### ZWCAD 快速安装
+
+**方式一：安装包（推荐）**
+
+1. 先关闭正在运行的 ZWCAD。
+2. 运行 `dist\SteelStructureSuite-Zwcad-1.6.0-setup.exe`（Inno Setup 6 产物）。
+3. 安装包自动完成三件事：
+   - 把托管模块放到 ZWCAD 安装根目录（与 ZWSOFT 自带托管插件同一布局）：
+
+     ```text
+     C:\Program Files\ZWSOFT\ZWCAD 2026\SteelStructureSuite.dll
+     C:\Program Files\ZWSOFT\ZWCAD 2026\SteelStructureSuite\Data\DefaultSectionCatalog.csv
+     C:\Program Files\ZWSOFT\ZWCAD 2026\SteelStructureSuite\Help\UserManual.md
+     ```
+
+   - 写入自动加载注册表项（`HKLM` 与 `HKCU` 各一份，覆盖所有语言子键）：
+
+     ```text
+     HKLM|HKCU\SOFTWARE\ZWSOFT\ZWCAD\<版本>\<语言>\Applications\SteelStructureSuite
+        LOADER    = SteelStructureSuite.dll
+        MANAGED   = 1
+        LOADCTRLS = 13
+        Commands  = 77 个 SS_* 命令
+        Groups    = STEELSTRUCTURESUITE_CMDS
+     ```
+
+   - 注册卸载项（Windows「设置 > 应用」中可一键卸载）。
+
+**方式二：脚本安装（开发/批量部署）**
+
+```powershell
+pwsh tools\Publish-Zwcad.ps1 -Install
+```
+
+脚本会编译 ZWCAD 版、组装 `dist\zwcad\SteelStructureSuite`、安装到本机 ZWCAD 并写入自动加载注册表项；`pwsh tools\Publish-Zwcad.ps1 -Uninstall` 可完全卸载。
+
+**方式三：手工加载（`NETLOAD`）**
+
+在 ZWCAD 命令行执行 `NETLOAD`，选择
+`C:\Program Files\ZWSOFT\ZWCAD 2026\SteelStructureSuite.dll`；
+若顶部选项卡未自动出现，执行 `SS_RIBBON` 激活。
+
+### ZWCAD 版与 AutoCAD 版的差异
+
+| 项目 | AutoCAD 版 | ZWCAD 版 |
+|---|---|---|
+| DWG → DXF 批量转换 | 独立核心控制台进程（`accoreconsole.exe`） | ZWCAD 无核心控制台，改为 CAD 主线程内边库 `Database.DxfOut()`；批量转换按文件拆分为多条命令，转换期间 CAD 仍可响应 |
+| DXF 版本 `AC1018` | 支持（AutoCAD 2004） | ZWCAD 的 `DwgVersion` 枚举无 `AC1018`，选择 2004 时回落到 2000 |
+| 目标框架 | .NET 4.8 / .NET 8.0 双轨 | 仅 .NET Framework 4.8 |
+| 自动加载 | Autodesk ApplicationPlugins Bundle | ZWCAD 注册表 `Applications` 项（`LOADER` / `MANAGED` / `LOADCTRLS`） |
+
+> `feature/zwcad` 分支的 ZWCAD 版与 AutoCAD 版功能完全对齐，命令清单一致（77 个 `SS_*` 命令）。
 
 ## 快速上手
 

@@ -7,7 +7,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using SteelStructureSuite.Views;
-using AcadApp = Autodesk.AutoCAD.ApplicationServices.Application;
+using AcadApp = ZwSoft.ZwCAD.ApplicationServices.Application;
 
 namespace SteelStructureSuite.Services.Settings
 {

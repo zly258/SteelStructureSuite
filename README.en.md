@@ -1,6 +1,6 @@
 <h1 align="center">SteelStructureSuite</h1>
 
-<p align="center">Parametric steel structure modeling, BOM takeoff, and engineering detailing suite for AutoCAD (x64).</p>
+<p align="center">Parametric steel structure modeling, BOM takeoff, and engineering detailing suite for AutoCAD / ZWCAD (x64).</p>
 
 <p align="center">
   <a href="./README.md">简体中文</a> | <a href="./README.en.md">English</a>
@@ -10,7 +10,7 @@
   <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2026%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2026 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
- **SteelStructureSuite** is an AutoCAD (x64) plugin packaged as a unified Autodesk ApplicationPlugins Bundle. It loads automatically on AutoCAD startup, adds a dedicated Ribbon tab, and covers 44 parametric steel structure types (including 9 pipe support & hanger types and 8 multi-member zone assemblies) across industrial buildings, platforms, stairs, pipe racks, walkways, canopies, pipe supports, and chemical, power, and metallurgy equipment supports.
+ **SteelStructureSuite** is a plugin for AutoCAD (x64), packaged as a unified Autodesk ApplicationPlugins Bundle, and for ZWCAD 2025 / 2026 (x64), packaged with the ZWCAD managed-plugin registry mechanism. It loads automatically on host startup, adds a dedicated Ribbon tab, and covers 44 parametric steel structure types (including 9 pipe support & hanger types and 8 multi-member zone assemblies) across industrial buildings, platforms, stairs, pipe racks, walkways, canopies, pipe supports, and chemical, power, and metallurgy equipment supports.
 
 ## Highlights
 
@@ -118,6 +118,68 @@ C:\Program Files\Autodesk\ApplicationPlugins\
 ### Option 3: Developer Load (`NETLOAD`)
 
 For local debugging, open AutoCAD, run `NETLOAD`, select the compiled `SteelStructureSuite.dll` matching your AutoCAD version, and run `SS_RIBBON` if the tab is not already active.
+
+## ZWCAD Build (`feature/zwcad` branch)
+
+The same feature set targets both AutoCAD and ZWCAD. The ZWCAD port lives on the `feature/zwcad` branch and swaps the host assemblies:
+
+| Host assembly | AutoCAD | ZWCAD |
+|---|---|---|
+| Database / geometry / colors | `AcCoreMgd.dll`, `AcDbMgd.dll`, `AcMgd.dll` | `ZwDatabaseMgd.dll`, `ZwDatabaseMgdBrep.dll` |
+| Application services / editor | `AcCoreMgd.dll` | `ZwManaged.dll` |
+| Ribbon | `AcMgd.dll` (`Autodesk.Windows`) | `ZdWindows.dll` (`ZwSoft.Windows`) |
+| Target framework | .NET 4.8 / .NET 8.0 | .NET Framework 4.8 (ZWCAD managed runtime) |
+
+### ZWCAD Install
+
+**Option 1: Installer (recommended)**
+
+1. Close any running ZWCAD instance.
+2. Run `dist\SteelStructureSuite-Zwcad-1.6.0-setup.exe` (built with Inno Setup 6).
+3. The installer:
+   - copies the managed module into the ZWCAD install root (same layout as the ZWSOFT bundled managed plugins):
+
+     ```text
+     C:\Program Files\ZWSOFT\ZWCAD 2026\SteelStructureSuite.dll
+     C:\Program Files\ZWSOFT\ZWCAD 2026\SteelStructureSuite\Data\DefaultSectionCatalog.csv
+     C:\Program Files\ZWSOFT\ZWCAD 2026\SteelStructureSuite\Help\UserManual.md
+     ```
+
+   - writes the autoload registry entry (both `HKLM` and `HKCU`, for every locale subkey):
+
+     ```text
+     HKLM|HKCU\SOFTWARE\ZWSOFT\ZWCAD\<version>\<locale>\Applications\SteelStructureSuite
+        LOADER    = SteelStructureSuite.dll
+        MANAGED   = 1
+        LOADCTRLS = 13
+        Commands  = 77 SS_* commands
+        Groups    = STEELSTRUCTURESUITE_CMDS
+     ```
+
+   - registers an uninstaller entry (Windows "Settings > Apps").
+
+**Option 2: Scripted install**
+
+```powershell
+pwsh tools\Publish-Zwcad.ps1 -Install
+```
+
+Use `pwsh tools\Publish-Zwcad.ps1 -Uninstall` to remove it completely.
+
+**Option 3: Manual load (`NETLOAD`)**
+
+In ZWCAD run `NETLOAD` and pick
+`C:\Program Files\ZWSOFT\ZWCAD 2026\SteelStructureSuite.dll`;
+then run `SS_RIBBON` if the Ribbon tab is not shown.
+
+### ZWCAD vs. AutoCAD differences
+
+| Topic | AutoCAD build | ZWCAD build |
+|---|---|---|
+| Batch DWG → DXF | separate `accoreconsole.exe` process | no core console in ZWCAD; uses in-process side database `Database.DxfOut()` on the CAD main thread, split per file so CAD stays responsive |
+| DXF version `AC1018` | supported (AutoCAD 2004) | ZWCAD's `DwgVersion` enum has no `AC1018`; the 2004 option falls back to 2000 |
+| Target framework | .NET 4.8 / .NET 8.0 | .NET Framework 4.8 only |
+| Autoload mechanism | Autodesk ApplicationPlugins Bundle | ZWCAD registry `Applications` entry (`LOADER` / `MANAGED` / `LOADCTRLS`) |
 
 ## Quick Start
 

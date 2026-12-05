@@ -7,7 +7,7 @@ using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Autodesk.AutoCAD.DatabaseServices;
+using ZwSoft.ZwCAD.DatabaseServices;
 using Microsoft.Win32;
 using SteelStructureSuite.Services.Drawing;
 using SteelStructureSuite.Services.Interaction;
@@ -35,6 +35,7 @@ namespace SteelStructureSuite.Views
         private static readonly List<WeakReference> _alive = new List<WeakReference>();
 
         private bool _closed;
+        private DxfConvertBatch _batch;
 
         public DwgToDxfWindow()
         {
@@ -145,7 +146,7 @@ namespace SteelStructureSuite.Views
             var choice = CmbVersion.SelectedItem as DxfVersionChoice;
             if (choice == null)
             {
-                TxtLog.Text = "当前 AutoCAD 没有可用的 DXF 版本。";
+                TxtLog.Text = "当前 ZWCAD 没有可用的 DXF 版本。";
                 return;
             }
 
@@ -154,16 +155,14 @@ namespace SteelStructureSuite.Views
             TxtLog.Text = "正在转换，请稍候…";
             // 界面状态必须在窗口线程上读取，不能留到后台线程里取。
             bool overwrite = ChkOverwrite.IsChecked == true;
-            string versionToken = DxfOutOfProcessConverter.GetVersionToken(choice.Key);
+            string versionToken = DxfOutConverter.GetVersionToken(choice.Key);
 
-            // 转换全部走独立的核心控制台进程，不再操作当前 CAD 的数据库，
-            // 因此可以放在后台线程上跑，CAD 界面不会卡住。
+            // ZWCAD 没有独立的核心控制台进程，DXF 导出必须跑在 CAD 主线程上；
+            // 每次只转一个文件，剩下的排到下一条命令里继续，CAD 在文件之间照常响应。
             try
             {
-                var worker = new System.Threading.Thread(
-                    () => RunConvert(files, dir, versionToken, overwrite));
-                worker.IsBackground = true;
-                worker.Start();
+                _batch = new DxfConvertBatch(files, dir, versionToken, overwrite);
+                MainThreadDispatcher.Post(StepBatch);
             }
             catch (Exception ex)
             {
@@ -172,32 +171,44 @@ namespace SteelStructureSuite.Views
             }
         }
 
-        /// <summary>后台线程上的批量转换作业。</summary>
-        private void RunConvert(List<string> files, string dir, string versionToken, bool overwrite)
+        /// <summary>
+        /// 在 CAD 主线程上转一个文件；后面还有文件时把剩余作业排到下一条命令。
+        /// </summary>
+        private void StepBatch()
         {
-            string log;
-            List<DwgFileResult> results = null;
+            DxfConvertBatch batch = _batch;
+            if (batch == null) return;
+
             try
             {
-                results = DwgExchangeService.ConvertToDxf(files, dir, versionToken, overwrite, OnProgress);
-                log = FormatLog(results);
+                if (batch.Step(OnProgress))
+                {
+                    MainThreadDispatcher.Post(StepBatch);
+                    return;
+                }
             }
             catch (Exception ex)
             {
-                log = "转换失败：" + ex.Message;
+                PostToUi(() =>
+                {
+                    TxtLog.Text = "转换失败：" + ex.Message;
+                    BtnRun.IsEnabled = true;
+                });
+                return;
             }
 
+            List<DwgFileResult> results = batch.Results;
+            string log = FormatLog(results);
             PostToUi(() =>
             {
                 TxtLog.Text = log;
                 BtnRun.IsEnabled = true;
             });
 
-            // 命令行汇总必须在 AutoCAD 主线程上打印。
-            if (results == null) return;
+            // 命令行汇总必须在 CAD 主线程上打印；本方法本身就跑在主线程上。
             try
             {
-                MainThreadDispatcher.Post(() => DwgExchangeService.WriteSummary(results));
+                DwgExchangeService.WriteSummary(results);
             }
             catch (Exception)
             {
