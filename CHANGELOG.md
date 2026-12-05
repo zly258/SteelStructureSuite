@@ -1,4 +1,4 @@
-﻿# 更新日志
+# 更新日志
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
@@ -12,7 +12,11 @@
 ### 变更
 - **界面与文案适配 ZWCAD**：关于窗口、使用说明、文件过滤器与合并图纸提示中的 AutoCAD 字样改为 ZWCAD。
 - **默认截面库路径**：新增 `SteelStructureSuite\Data\DefaultSectionCatalog.csv` 候选路径，支持「托管模块在 ZWCAD 安装根目录、数据在同级子目录」的安装布局。
-
+- **UI·属性网格**：属性网格去掉行横线（原生 WinForms 风格），RadioButton 自适应换行对齐，参数列宽收窄。
+- **UI·色值统一**：消除全局 33 个硬编码色值与固定列宽，全部改为 `Brush.*` token 或 `SystemColors`；`DefaultMetrics.xaml` 新增具名 Brush 资源（`Brush.Accent`、`Brush.Danger` 等）。
+- **UI·输入框**：TextBox/ComboBox/PasswordBox 上下内边距由 5,3 调为 5,2，确保下边框不被裁剪。
+- **更新提示弹窗**：Release Notes 由 Markdown 源码转纯文本显示，不再出现 `##`、`**`、表格竖线等原始语法。
+- **文档**：README 中英文新增 ZWCAD 2026 安装说明章节，`快速安装` 表格增加 ZWCAD 一行。
 ## [1.6.0] - 2026-12-05
 
 ### 新增
