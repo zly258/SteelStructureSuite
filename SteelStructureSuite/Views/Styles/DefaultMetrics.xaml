@@ -37,7 +37,9 @@
 
     <Style TargetType="{x:Type TextBox}">
         <Setter Property="MinHeight" Value="26" />
-        <Setter Property="Padding" Value="5,3" />
+        <!-- 上下留 2px：MinHeight 26 减去上下内边距与 1px 描边后仍够放一行文字，
+             避免文字或下边框被裁掉。 -->
+        <Setter Property="Padding" Value="5,2" />
         <Setter Property="Margin" Value="0,2" />
         <Setter Property="Background" Value="White" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -45,7 +47,7 @@
 
     <Style TargetType="{x:Type PasswordBox}">
         <Setter Property="MinHeight" Value="26" />
-        <Setter Property="Padding" Value="5,3" />
+        <Setter Property="Padding" Value="5,2" />
         <Setter Property="Margin" Value="0,2" />
         <Setter Property="Background" Value="White" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -54,7 +56,7 @@
     <Style TargetType="{x:Type ComboBox}">
         <Setter Property="MinHeight" Value="26" />
         <Setter Property="MinWidth" Value="90" />
-        <Setter Property="Padding" Value="5,3" />
+        <Setter Property="Padding" Value="5,2" />
         <Setter Property="Margin" Value="0,2" />
         <Setter Property="Background" Value="White" />
         <Setter Property="VerticalContentAlignment" Value="Center" />

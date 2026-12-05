@@ -13,14 +13,16 @@
             <!-- 属性网格局部紧凑密度：仅压控件高度与上下外边距，字号保持系统默认，
                  不引入自定义配色，外观沿用系统原生模板。 -->
             <Style TargetType="{x:Type TextBox}">
-                <Setter Property="MinHeight" Value="22"/>
-                <Setter Property="Padding" Value="4,0"/>
+                <Setter Property="MinHeight" Value="24"/>
+                <Setter Property="Padding" Value="5,1"/>
                 <Setter Property="Margin" Value="0"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
             </Style>
             <Style TargetType="{x:Type ComboBox}">
-                <Setter Property="MinHeight" Value="22"/>
-                <Setter Property="Padding" Value="4,0"/>
+                <Setter Property="MinHeight" Value="24"/>
+                <Setter Property="Padding" Value="5,1"/>
                 <Setter Property="Margin" Value="0"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
             </Style>
             <Style TargetType="{x:Type RadioButton}">
                 <Setter Property="MinHeight" Value="0"/>
@@ -36,7 +38,7 @@
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type Expander}">
                             <Border BorderBrush="{x:Static SystemColors.ControlDarkBrush}"
-                                    BorderThickness="0,0,0,1"
+                                    BorderThickness="0"
                                     Background="{x:Static SystemColors.WindowBrush}">
                                 <StackPanel>
                                     <ToggleButton x:Name="HeaderButton"

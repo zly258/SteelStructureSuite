@@ -86,7 +86,7 @@ namespace SteelStructureSuite.Views.Controls
                     var catFields = grouped[cat];
                     for (int i = 0; i < catFields.Count; i++)
                     {
-                        UIElement rowEl = BuildFieldRow(catFields[i], isLast: i == catFields.Count - 1, labelWidth: labelWidth);
+                        UIElement rowEl = BuildFieldRow(catFields[i], labelWidth: labelWidth);
                         rowsPanel.Children.Add(rowEl);
                     }
 
@@ -129,13 +129,13 @@ namespace SteelStructureSuite.Views.Controls
             return Math.Max(72, Math.Min(150, width + 8));
         }
 
-        private UIElement BuildFieldRow(StructureParameterModel.FieldSpec spec, bool isLast, double labelWidth)
+        private UIElement BuildFieldRow(StructureParameterModel.FieldSpec spec, double labelWidth)
         {
+            // 行与行之间只用留白分隔，不画横线：属性网格保持“表单”观感，
+            // 避免密集横线把面板切成表格。
             var rowBorder = new Border
             {
-                BorderBrush = SystemColors.ControlLightBrush,
-                BorderThickness = isLast ? new Thickness(0) : new Thickness(0, 0, 0, 1),
-                Padding = new Thickness(0, 2, 0, 2),
+                Padding = new Thickness(0, 3, 0, 3),
                 Background = Brushes.Transparent
             };
 
@@ -320,7 +320,8 @@ namespace SteelStructureSuite.Views.Controls
                     Content = content,
                     GroupName = groupName,
                     IsChecked = isChecked,
-                    Margin = new Thickness(0, 3, 8, 3),
+                    // 右侧不再留额外缩进，让单选组与其他编辑器右边缘对齐
+                    Margin = new Thickness(0, 3, 0, 3),
                     HorizontalAlignment = HorizontalAlignment.Stretch,
                     HorizontalContentAlignment = HorizontalAlignment.Left,
                     VerticalContentAlignment = VerticalAlignment.Center,
@@ -396,7 +397,8 @@ namespace SteelStructureSuite.Views.Controls
         {
             var cmb = new ComboBox
             {
-                Height = 22,
+                MinHeight = 24,
+                Padding = new Thickness(5, 1, 5, 1),
                 VerticalContentAlignment = VerticalAlignment.Center,
                 IsEnabled = !spec.ReadOnly
             };
@@ -435,9 +437,11 @@ namespace SteelStructureSuite.Views.Controls
             var tb = new TextBox
             {
                 Text = FormatVal(spec.Get()),
-                Height = 22,
+                // 不写死 Height：写死高度会让系统 TextBox 模板的下边框被裁掉，
+                // 只给 MinHeight，让控件按模板计算真实高度。
+                MinHeight = 24,
                 VerticalContentAlignment = VerticalAlignment.Center,
-                Padding = new Thickness(5, 0, 5, 0),
+                Padding = new Thickness(5, 1, 5, 1),
                 IsReadOnly = spec.ReadOnly
             };
 

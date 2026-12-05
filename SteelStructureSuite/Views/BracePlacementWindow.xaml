@@ -65,10 +65,10 @@
                 </ComboBox>
 
                 <TextBlock Grid.Row="1" Grid.Column="0" Text="下端距柱底偏移 (mm)：" VerticalAlignment="Center"/>
-                <TextBox x:Name="TxtBottomOffset" Grid.Row="1" Grid.Column="1" Text="150" Height="24" VerticalContentAlignment="Center"/>
+                <TextBox x:Name="TxtBottomOffset" Grid.Row="1" Grid.Column="1" Text="150" MinHeight="26" VerticalContentAlignment="Center"/>
 
                 <TextBlock Grid.Row="2" Grid.Column="0" Text="上端距柱顶偏移 (mm)：" VerticalAlignment="Center"/>
-                <TextBox x:Name="TxtTopOffset" Grid.Row="2" Grid.Column="1" Text="150" Height="24" VerticalContentAlignment="Center"/>
+                <TextBox x:Name="TxtTopOffset" Grid.Row="2" Grid.Column="1" Text="150" MinHeight="26" VerticalContentAlignment="Center"/>
 
                 <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,6,0,0">
                     <CheckBox x:Name="ChkAutoTrim" Content="生成后自动贴合立柱外表面切平（推荐）" IsChecked="True" Margin="0,2"/>
