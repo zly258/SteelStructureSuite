@@ -1,0 +1,474 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Globalization;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using SteelStructureSuite.Domain.Models;
+using SteelStructureSuite.Services.Catalog;
+
+namespace SteelStructureSuite.Views.Controls
+{
+    /// <summary>
+    /// 原生 WPF 可折叠分组属性网格：
+    /// 1. 按 Category 生成可折叠 Expander 并记忆展开/收起状态；
+    /// 2. 选型不超过 10 项的枚举/材质/布尔字段自动渲染为 RadioButton 组（一点即选）；
+    /// 3. 截面字段（>10 项）复用两级 SectionTypePickerControl + SectionPickerControl 横向并排下拉。
+    /// </summary>
+    public partial class WpfPropertyGridControl : UserControl
+    {
+        private readonly Dictionary<string, bool> _groupExpanded = new Dictionary<string, bool>(StringComparer.Ordinal);
+        private bool _isBinding;
+
+        public event Action<string> PropertyValueChanged;
+
+        public WpfPropertyGridControl()
+        {
+            InitializeComponent();
+        }
+
+        public void BindFields(IEnumerable<StructureParameterModel.FieldSpec> fields)
+        {
+            _isBinding = true;
+            try
+            {
+                RootCategoriesPanel.Children.Clear();
+                if (fields == null) return;
+
+                var visibleFields = fields
+                    .Where(f => f != null && f.Visible && f.Get != null && f.Set != null)
+                    .ToList();
+
+                var categoryOrder = new List<string>();
+                var grouped = new Dictionary<string, List<StructureParameterModel.FieldSpec>>(StringComparer.Ordinal);
+                foreach (var f in visibleFields)
+                {
+                    string cat = string.IsNullOrWhiteSpace(f.Category) ? "参数" : f.Category.Trim();
+                    if (!grouped.TryGetValue(cat, out var list))
+                    {
+                        list = new List<StructureParameterModel.FieldSpec>();
+                        grouped[cat] = list;
+                        categoryOrder.Add(cat);
+                    }
+                    list.Add(f);
+                }
+
+                foreach (string cat in categoryOrder)
+                {
+                    bool isExpanded = !_groupExpanded.TryGetValue(cat, out bool saved) || saved;
+                    var expander = new Expander
+                    {
+                        Header = cat,
+                        IsExpanded = isExpanded,
+                        Margin = new Thickness(0, 0, 0, 6),
+                        BorderBrush = new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0)),
+                        BorderThickness = new Thickness(1),
+                        Background = Brushes.White
+                    };
+                    expander.Expanded += (_, __) => _groupExpanded[cat] = true;
+                    expander.Collapsed += (_, __) => _groupExpanded[cat] = false;
+
+                    var headerText = new TextBlock
+                    {
+                        Text = cat,
+                        FontWeight = FontWeights.SemiBold,
+                        FontSize = 12.5,
+                        Foreground = new SolidColorBrush(Color.FromRgb(0x1E, 0x29, 0x3B)),
+                        Padding = new Thickness(2, 3, 2, 3)
+                    };
+                    expander.Header = headerText;
+
+                    var rowsPanel = new StackPanel
+                    {
+                        Margin = new Thickness(8, 4, 8, 6)
+                    };
+
+                    var catFields = grouped[cat];
+                    for (int i = 0; i < catFields.Count; i++)
+                    {
+                        UIElement rowEl = BuildFieldRow(catFields[i], isLast: i == catFields.Count - 1);
+                        rowsPanel.Children.Add(rowEl);
+                    }
+
+                    expander.Content = rowsPanel;
+                    RootCategoriesPanel.Children.Add(expander);
+                }
+            }
+            finally
+            {
+                _isBinding = false;
+            }
+        }
+
+        private UIElement BuildFieldRow(StructureParameterModel.FieldSpec spec, bool isLast)
+        {
+            var rowBorder = new Border
+            {
+                BorderBrush = new SolidColorBrush(Color.FromRgb(0xF1, 0xF5, 0xF9)),
+                BorderThickness = isLast ? new Thickness(0) : new Thickness(0, 0, 0, 1),
+                Padding = new Thickness(0, 5, 0, 5),
+                Background = Brushes.Transparent
+            };
+
+            rowBorder.MouseEnter += (_, __) => ShowHelp(spec);
+
+            var grid = new Grid();
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(108) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+            var lbl = new TextBlock
+            {
+                Text = spec.Label ?? string.Empty,
+                VerticalAlignment = VerticalAlignment.Center,
+                TextWrapping = TextWrapping.Wrap,
+                Foreground = new SolidColorBrush(Color.FromRgb(0x33, 0x41, 0x55)),
+                FontSize = 12
+            };
+            Grid.SetColumn(lbl, 0);
+            grid.Children.Add(lbl);
+
+            UIElement editor = CreateEditorForField(spec);
+            Grid.SetColumn(editor, 2);
+            grid.Children.Add(editor);
+
+            rowBorder.Child = grid;
+            return rowBorder;
+        }
+
+        private UIElement CreateEditorForField(StructureParameterModel.FieldSpec spec)
+        {
+            // 1. 截面选择（~176 项 > 10）：两级分类+规格下拉并排
+            if (spec.IsSection)
+            {
+                return BuildSectionEditor(spec);
+            }
+
+            // 2. 材质或带标准值列表的枚举（<= 10 项直接用 RadioButton 组）
+            if (spec.IsMaterial || spec.ConverterType != null)
+            {
+                TypeConverter conv = spec.IsMaterial
+                    ? new MaterialConverter()
+                    : (TypeConverter)Activator.CreateInstance(spec.ConverterType);
+
+                if (conv != null && conv.GetStandardValuesSupported(null))
+                {
+                    var std = conv.GetStandardValues(null);
+                    if (std != null)
+                    {
+                        var options = new List<(object Val, string Display)>();
+                        foreach (object item in std)
+                        {
+                            string disp = conv.ConvertToString(null, CultureInfo.CurrentCulture, item)
+                                          ?? item?.ToString()
+                                          ?? string.Empty;
+                            options.Add((item, disp));
+                        }
+
+                        if (options.Count > 0 && options.Count <= 10)
+                        {
+                            return BuildRadioGroupEditor(spec, options, conv);
+                        }
+                        if (options.Count > 10)
+                        {
+                            return BuildComboEditor(spec, options, conv);
+                        }
+                    }
+                }
+            }
+
+            // 3. 布尔字段：横向「是 / 否」两个 RadioButton
+            if (spec.ValueType == typeof(bool))
+            {
+                return BuildBoolRadioEditor(spec);
+            }
+
+            // 4. 数值或文本字段
+            return BuildTextEditor(spec);
+        }
+
+        private UIElement BuildSectionEditor(StructureParameterModel.FieldSpec spec)
+        {
+            var panel = new Grid { IsEnabled = !spec.ReadOnly };
+            panel.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.92, GridUnitType.Star) });
+            panel.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(6) });
+            panel.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.08, GridUnitType.Star) });
+
+            var typePicker = new SectionTypePickerControl();
+            var specPicker = new SectionPickerControl();
+
+            string currentSec = spec.Get() as string;
+            SectionProfile prof = SectionCatalogService.TryFindByName(currentSec);
+            if (prof != null)
+            {
+                typePicker.SelectedCategory = prof.Category;
+                typePicker.SelectedShapeType = prof.Shape;
+                specPicker.FilterCategory = prof.Category;
+                specPicker.FilterShapeType = prof.Shape;
+            }
+            specPicker.SelectedSectionName = currentSec;
+
+            bool syncingLocal = false;
+            typePicker.SelectionChanged += (_, __) =>
+            {
+                if (_isBinding || syncingLocal) return;
+                syncingLocal = true;
+                try
+                {
+                    specPicker.FilterCategory = typePicker.SelectedCategory;
+                    specPicker.FilterShapeType = typePicker.SelectedShapeType;
+                    specPicker.EnsureSelectionInFilteredList();
+                    if (!string.IsNullOrWhiteSpace(specPicker.SelectedSectionName))
+                    {
+                        spec.Set(specPicker.SelectedSectionName);
+                        NotifyChanged(spec);
+                    }
+                }
+                finally
+                {
+                    syncingLocal = false;
+                }
+            };
+
+            specPicker.SelectionChanged += (_, __) =>
+            {
+                if (_isBinding || syncingLocal) return;
+                if (!string.IsNullOrWhiteSpace(specPicker.SelectedSectionName))
+                {
+                    spec.Set(specPicker.SelectedSectionName);
+                    NotifyChanged(spec);
+                }
+            };
+
+            typePicker.GotFocus += (_, __) => ShowHelp(spec);
+            specPicker.GotFocus += (_, __) => ShowHelp(spec);
+
+            Grid.SetColumn(typePicker, 0);
+            Grid.SetColumn(specPicker, 2);
+            panel.Children.Add(typePicker);
+            panel.Children.Add(specPicker);
+            return panel;
+        }
+
+        private UIElement BuildRadioGroupEditor(
+            StructureParameterModel.FieldSpec spec,
+            List<(object Val, string Display)> options,
+            TypeConverter conv)
+        {
+            var wrap = new WrapPanel
+            {
+                Orientation = Orientation.Horizontal,
+                VerticalAlignment = VerticalAlignment.Center,
+                IsEnabled = !spec.ReadOnly
+            };
+
+            object currentVal = spec.Get();
+            string currentStr = conv?.ConvertToString(null, CultureInfo.CurrentCulture, currentVal)
+                                ?? currentVal?.ToString()
+                                ?? string.Empty;
+            string groupName = "PG_" + Guid.NewGuid().ToString("N");
+
+            foreach (var opt in options)
+            {
+                bool isChecked = Equals(opt.Val, currentVal) ||
+                                 string.Equals(opt.Display, currentStr, StringComparison.OrdinalIgnoreCase);
+
+                var rb = new RadioButton
+                {
+                    Content = opt.Display,
+                    GroupName = groupName,
+                    IsChecked = isChecked,
+                    Margin = new Thickness(0, 2, 10, 2),
+                    VerticalContentAlignment = VerticalAlignment.Center
+                };
+                rb.GotFocus += (_, __) => ShowHelp(spec);
+                rb.Checked += (_, __) =>
+                {
+                    if (_isBinding || spec.ReadOnly) return;
+                    spec.Set(opt.Val);
+                    NotifyChanged(spec);
+                };
+                wrap.Children.Add(rb);
+            }
+
+            return wrap;
+        }
+
+        private UIElement BuildBoolRadioEditor(StructureParameterModel.FieldSpec spec)
+        {
+            var stack = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                VerticalAlignment = VerticalAlignment.Center,
+                IsEnabled = !spec.ReadOnly
+            };
+
+            bool current = false;
+            try { current = Convert.ToBoolean(spec.Get()); } catch { }
+            string groupName = "PG_BOOL_" + Guid.NewGuid().ToString("N");
+
+            var rbYes = new RadioButton
+            {
+                Content = "是",
+                GroupName = groupName,
+                IsChecked = current,
+                Margin = new Thickness(0, 2, 14, 2),
+                VerticalContentAlignment = VerticalAlignment.Center
+            };
+            var rbNo = new RadioButton
+            {
+                Content = "否",
+                GroupName = groupName,
+                IsChecked = !current,
+                Margin = new Thickness(0, 2, 4, 2),
+                VerticalContentAlignment = VerticalAlignment.Center
+            };
+
+            rbYes.GotFocus += (_, __) => ShowHelp(spec);
+            rbNo.GotFocus += (_, __) => ShowHelp(spec);
+            rbYes.Checked += (_, __) =>
+            {
+                if (_isBinding || spec.ReadOnly) return;
+                spec.Set(true);
+                NotifyChanged(spec);
+            };
+            rbNo.Checked += (_, __) =>
+            {
+                if (_isBinding || spec.ReadOnly) return;
+                spec.Set(false);
+                NotifyChanged(spec);
+            };
+
+            stack.Children.Add(rbYes);
+            stack.Children.Add(rbNo);
+            return stack;
+        }
+
+        private UIElement BuildComboEditor(
+            StructureParameterModel.FieldSpec spec,
+            List<(object Val, string Display)> options,
+            TypeConverter conv)
+        {
+            var cmb = new ComboBox
+            {
+                Height = 26,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                IsEnabled = !spec.ReadOnly
+            };
+            foreach (var opt in options)
+                cmb.Items.Add(opt.Display);
+
+            object currentVal = spec.Get();
+            string currentStr = conv?.ConvertToString(null, CultureInfo.CurrentCulture, currentVal)
+                                ?? currentVal?.ToString()
+                                ?? string.Empty;
+            cmb.SelectedItem = currentStr;
+
+            cmb.GotFocus += (_, __) => ShowHelp(spec);
+            cmb.SelectionChanged += (_, __) =>
+            {
+                if (_isBinding || spec.ReadOnly) return;
+                int idx = cmb.SelectedIndex;
+                if (idx >= 0 && idx < options.Count)
+                {
+                    spec.Set(options[idx].Val);
+                    NotifyChanged(spec);
+                }
+            };
+            return cmb;
+        }
+
+        private UIElement BuildTextEditor(StructureParameterModel.FieldSpec spec)
+        {
+            string FormatVal(object v)
+            {
+                if (v is double d) return d.ToString("0.###", CultureInfo.InvariantCulture);
+                if (v is int n) return n.ToString(CultureInfo.InvariantCulture);
+                return v?.ToString() ?? string.Empty;
+            }
+
+            var tb = new TextBox
+            {
+                Text = FormatVal(spec.Get()),
+                Height = 26,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Padding = new Thickness(6, 0, 6, 0),
+                IsReadOnly = spec.ReadOnly
+            };
+
+            void Commit()
+            {
+                if (_isBinding || spec.ReadOnly) return;
+                string raw = tb.Text?.Trim() ?? string.Empty;
+                try
+                {
+                    object parsed;
+                    if (spec.ValueType == typeof(double))
+                    {
+                        if (!double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out double dv))
+                        {
+                            tb.Text = FormatVal(spec.Get());
+                            return;
+                        }
+                        parsed = dv;
+                    }
+                    else if (spec.ValueType == typeof(int))
+                    {
+                        if (!int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out int iv))
+                        {
+                            tb.Text = FormatVal(spec.Get());
+                            return;
+                        }
+                        parsed = iv;
+                    }
+                    else
+                    {
+                        parsed = raw;
+                    }
+
+                    object oldVal = spec.Get();
+                    if (!Equals(oldVal, parsed))
+                    {
+                        spec.Set(parsed);
+                        tb.Text = FormatVal(spec.Get());
+                        NotifyChanged(spec);
+                    }
+                }
+                catch
+                {
+                    tb.Text = FormatVal(spec.Get());
+                }
+            }
+
+            tb.GotFocus += (_, __) => ShowHelp(spec);
+            tb.LostFocus += (_, __) => Commit();
+            tb.KeyDown += (_, e) =>
+            {
+                if (e.Key == Key.Enter)
+                {
+                    Commit();
+                    e.Handled = true;
+                }
+            };
+
+            return tb;
+        }
+
+        private void ShowHelp(StructureParameterModel.FieldSpec spec)
+        {
+            if (TxtHelpTitle == null || TxtHelpDesc == null || spec == null) return;
+            TxtHelpTitle.Text = spec.Label ?? "参数说明";
+            TxtHelpDesc.Text = string.IsNullOrWhiteSpace(spec.Description)
+                ? "修改后即时同步参数与左侧三维示意图。"
+                : spec.Description;
+        }
+
+        private void NotifyChanged(StructureParameterModel.FieldSpec spec)
+        {
+            PropertyValueChanged?.Invoke(spec?.Label);
+        }
+    }
+}

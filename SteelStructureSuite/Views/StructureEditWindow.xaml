@@ -2,7 +2,6 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:SteelStructureSuite.Views.Controls"
-        xmlns:winforms="clr-namespace:System.Windows.Forms.Integration;assembly=WindowsFormsIntegration"
         Title="参数化钢结构"
         Width="940"
         Height="680"
@@ -99,10 +98,10 @@
                                       ToolTip="拖动调整轴测示意图与参数编辑区宽度" />
 
                         <Border Grid.Column="2"
-                                BorderBrush="{x:Static SystemColors.ControlDarkBrush}"
+                                BorderBrush="#FFE2E8F0"
                                 BorderThickness="1"
                                 SnapsToDevicePixels="True">
-                            <winforms:WindowsFormsHost x:Name="ParamPropertyHost" />
+                            <controls:WpfPropertyGridControl x:Name="ParamPropertyGrid" />
                         </Border>
                     </Grid>
 

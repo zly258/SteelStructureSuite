@@ -110,6 +110,13 @@
     <Compile Include="Views\Controls\SectionPickerControl.xaml.cs">
       <DependentUpon>SectionPickerControl.xaml</DependentUpon>
     </Compile>
+    <Page Include="Views\Controls\WpfPropertyGridControl.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\Controls\WpfPropertyGridControl.xaml.cs">
+      <DependentUpon>WpfPropertyGridControl.xaml</DependentUpon>
+    </Compile>
     <Page Include="Views\Controls\SectionTypePickerControl.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>

@@ -32,8 +32,6 @@ namespace SteelStructureSuite.Views
         private readonly List<ParametricStructureType> _availableTypes = new List<ParametricStructureType>();
         private List<StructureTemplate> _currentTemplates = new List<StructureTemplate>();
 
-        private System.Windows.Forms.PropertyGrid _paramGrid;
-        private StructureParameterModel _paramModel;
         private bool _suppressParamSync;
 
         public StructureEditWindow(
@@ -246,29 +244,15 @@ namespace SteelStructureSuite.Views
             UserSettings.SetString(SectionSettingKey(part + "Type"), prof != null ? prof.Shape.ToString() : null);
         }
 
-        /// <summary>初始化参数 PropertyGrid（WinForms），关闭工具栏、按类别分组。</summary>
+        /// <summary>初始化原生 WPF 可折叠参数属性网格。</summary>
         private void InitParamPropertyGrid()
         {
-            _paramGrid = new System.Windows.Forms.PropertyGrid
-            {
-                Dock = System.Windows.Forms.DockStyle.Fill,
-                ToolbarVisible = false,
-                HelpVisible = true,
-                PropertySort = System.Windows.Forms.PropertySort.Categorized,
-                BackColor = System.Drawing.Color.White,
-                LineColor = System.Drawing.SystemColors.ControlDark,
-                CategoryForeColor = System.Drawing.SystemColors.ControlText,
-                HelpBackColor = System.Drawing.SystemColors.Control
-            };
-            _paramGrid.PropertyValueChanged += (s, e) => OnParamValueChanged(e);
-
-            _paramModel = new StructureParameterModel(new List<StructureParameterModel.FieldSpec>());
-            _paramGrid.SelectedObject = _paramModel;
-            ParamPropertyHost.Child = _paramGrid;
+            if (ParamPropertyGrid == null) return;
+            ParamPropertyGrid.PropertyValueChanged += OnParamValueChanged;
         }
 
         /// <summary>PropertyGrid 值变化：写回已在模型里完成，这里同步隐藏控件与预览。</summary>
-        private void OnParamValueChanged(System.Windows.Forms.PropertyValueChangedEventArgs e)
+        private void OnParamValueChanged(string changedLabel)
         {
             if (_suppressParamSync || _isInitializing) return;
 
@@ -276,7 +260,7 @@ namespace SteelStructureSuite.Views
             SyncControlsFromData();
             _isInitializing = false;
 
-            if (e?.ChangedItem?.Label == "柱脚类型" || e?.ChangedItem?.Label == "配套管卡")
+            if (changedLabel == "柱脚类型" || changedLabel == "配套管卡")
             {
                 RefreshParamGrid();
             }
@@ -287,13 +271,10 @@ namespace SteelStructureSuite.Views
         /// <summary>根据当前构件类型的标签/可见性重建 PropertyGrid 字段。</summary>
         private void RefreshParamGrid()
         {
-            if (_paramGrid == null || _paramModel == null) return;
+            if (ParamPropertyGrid == null) return;
 
             _suppressParamSync = true;
-            _paramModel.ReplaceFields(BuildParamFieldSpecs());
-            _paramGrid.SelectedObject = null;
-            _paramGrid.SelectedObject = _paramModel;
-            _paramGrid.Refresh();
+            ParamPropertyGrid.BindFields(BuildParamFieldSpecs());
             _suppressParamSync = false;
         }
 

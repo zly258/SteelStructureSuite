@@ -1,0 +1,47 @@
+<UserControl x:Class="SteelStructureSuite.Views.Controls.WpfPropertyGridControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             UseLayoutRounding="True"
+             TextOptions.TextFormattingMode="Display">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/SteelStructureSuite;component/Views/Styles/DefaultMetrics.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Background="White">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      Padding="6">
+            <StackPanel x:Name="RootCategoriesPanel"/>
+        </ScrollViewer>
+
+        <Border Grid.Row="1"
+                Background="#FFF8FAFC"
+                BorderBrush="#FFE2E8F0"
+                BorderThickness="0,1,0,0"
+                Padding="10,6">
+            <StackPanel>
+                <TextBlock x:Name="TxtHelpTitle"
+                           Text="参数说明"
+                           FontWeight="SemiBold"
+                           FontSize="12"
+                           Foreground="#FF0F172A"/>
+                <TextBlock x:Name="TxtHelpDesc"
+                           Text="点击或聚焦右侧任意参数行可查看说明；选型不超过 10 项的参数支持单选直接切换。"
+                           FontSize="11.5"
+                           Foreground="#FF64748B"
+                           TextWrapping="Wrap"
+                           Margin="0,2,0,0"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
