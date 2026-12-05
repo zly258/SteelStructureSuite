@@ -15,8 +15,11 @@ namespace SteelStructureSuite.Services.Takeoff
         /// <summary>每刀锯缝损耗（mm），默认 3mm。</summary>
         public double KerfMm { get; set; } = 3.0;
 
-        /// <summary>可复用余料最小长度（mm），默认 500mm。</summary>
+        /// <summary>可复用余料最小长度（mm），默认 500mm；仅用于标记余料是否值得回收，不改变套材排布。</summary>
         public double ReusableRemnantMinMm { get; set; } = 500.0;
+
+        /// <summary>超定尺件对接时每道拼接的损耗余量（mm），默认 0；用于把超长件折算成标准定尺根数。</summary>
+        public double OversizeJointAllowanceMm { get; set; } = 0.0;
     }
 
     /// <summary>单根原材的切割方案。</summary>
@@ -28,12 +31,14 @@ namespace SteelStructureSuite.Services.Takeoff
         public double RemnantMm { get; set; }
         public bool IsReusableRemnant { get; set; }
         public bool IsOversizeSinglePiece { get; set; }
+        /// <summary>超定尺件为满足长度所需的标准定尺根数（对接）；普通根为 0。</summary>
+        public int OversizeStockBarCount { get; set; }
 
         public string FormatPattern()
         {
             string cuts = string.Join(" + ", CutsMm.Select(c => c.ToString("0", CultureInfo.InvariantCulture)));
             return IsOversizeSinglePiece
-                ? $"#{BarIndex}: {cuts} (超定尺需对接)"
+                ? $"#{BarIndex}: {cuts} (超定尺,需{OversizeStockBarCount}根对接)"
                 : $"#{BarIndex}: {cuts} [余{RemnantMm:0}]";
         }
     }
@@ -58,6 +63,7 @@ namespace SteelStructureSuite.Services.Takeoff
 
     /// <summary>
     /// 一维型钢定尺下料套材优化器（First-Fit Decreasing + 锯缝损耗控制）。
+    /// 说明：FFD 为贪心启发式，追求接近最优而非严格最优；超定尺件按标准定尺根数折算采购量。
     /// 纯算法类，不依赖 AutoCAD 运行时，可独立执行单元测试。
     /// </summary>
     public static class CuttingStockOptimizer
@@ -73,6 +79,7 @@ namespace SteelStructureSuite.Services.Takeoff
             double stockLen = Math.Max(1000.0, options.StockLengthMm);
             double kerf = Math.Max(0.0, Math.Min(20.0, options.KerfMm));
             double reusableMin = Math.Max(0.0, options.ReusableRemnantMinMm);
+            double jointAllowance = Math.Max(0.0, options.OversizeJointAllowanceMm);
 
             // 仅统计线材型钢（排除混凝土、板件、螺栓等非定尺线材）
             var groups = detailedItems
@@ -107,18 +114,25 @@ namespace SteelStructureSuite.Services.Takeoff
 
                 var bars = new List<CuttingBarPlan>();
                 int oversizeCount = 0;
+                int oversizeStockBars = 0;
 
                 foreach (double cut in allCuts)
                 {
                     if (cut > stockLen + 1e-6)
                     {
                         oversizeCount++;
+                        // 超定尺件需用多根标准定尺对接：按 ceil((长度+拼接余量)/定尺) 折算采购根数。
+                        int barsNeeded = (int)Math.Ceiling((cut + jointAllowance - 1e-6) / stockLen);
+                        if (barsNeeded < 2) barsNeeded = 2;
+                        oversizeStockBars += barsNeeded;
+
                         var overBar = new CuttingBarPlan
                         {
                             BarIndex = bars.Count + 1,
                             UsedLengthMm = cut,
                             RemnantMm = 0.0,
-                            IsOversizeSinglePiece = true
+                            IsOversizeSinglePiece = true,
+                            OversizeStockBarCount = barsNeeded
                         };
                         overBar.CutsMm.Add(cut);
                         bars.Add(overBar);
@@ -160,12 +174,23 @@ namespace SteelStructureSuite.Services.Takeoff
                     }
                 }
 
+                // 收尾锯缝：一根上只要有剩余余料（含仅一段的根），最后一段与余料之间也要切一刀，
+                // 因此每根补计 1 个 kerf（无余料的满料根不收尾刀）。
+                foreach (var bar in bars)
+                {
+                    if (bar.IsOversizeSinglePiece) continue;
+                    if (bar.RemnantMm > 1e-6)
+                    {
+                        bar.UsedLengthMm = Math.Min(stockLen, bar.UsedLengthMm + kerf);
+                        bar.RemnantMm = Math.Max(0.0, stockLen - bar.UsedLengthMm);
+                        bar.IsReusableRemnant = bar.RemnantMm >= reusableMin && bar.RemnantMm > 1e-6;
+                    }
+                }
+
                 double netLengthM = Math.Round(allCuts.Sum() * 0.001, 2);
                 int stdBarCount = bars.Count(b => !b.IsOversizeSinglePiece);
-                double stockTotalM = Math.Round(
-                    stdBarCount * (stockLen * 0.001) +
-                    bars.Where(b => b.IsOversizeSinglePiece).Sum(b => b.UsedLengthMm * 0.001),
-                    2);
+                int totalStockBars = stdBarCount + oversizeStockBars;
+                double stockTotalM = Math.Round(totalStockBars * (stockLen * 0.001), 2);
 
                 double utilization = stockTotalM > 1e-6
                     ? Math.Min(100.0, Math.Round((netLengthM / stockTotalM) * 100.0, 1))
@@ -174,7 +199,7 @@ namespace SteelStructureSuite.Services.Takeoff
 
                 var summaryParts = bars.Take(4).Select(b => b.FormatPattern()).ToList();
                 if (bars.Count > 4)
-                    summaryParts.Add($"… 共 {bars.Count} 根");
+                    summaryParts.Add($"… 共 {totalStockBars} 根原材");
 
                 var row = new CuttingStockSummaryRow
                 {
@@ -184,7 +209,7 @@ namespace SteelStructureSuite.Services.Takeoff
                     PieceCount = allCuts.Count,
                     NetLengthM = netLengthM,
                     StockLengthMm = stockLen,
-                    StockBarCount = bars.Count,
+                    StockBarCount = totalStockBars,
                     StockTotalLengthM = stockTotalM,
                     UtilizationPercent = utilization,
                     WastePercent = waste,
