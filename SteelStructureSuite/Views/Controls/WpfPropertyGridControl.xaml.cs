@@ -125,8 +125,8 @@ namespace SteelStructureSuite.Views.Controls
                     width = ft.WidthIncludingTrailingWhitespace;
             }
 
-            // 左右留一点边距，并限制范围避免极长标签撑爆面板。
-            return Math.Max(72, Math.Min(150, width + 8));
+            // 左右留一点边距，并限制范围避免极长标签把参数区挤窄。
+            return Math.Max(64, Math.Min(120, width + 8));
         }
 
         private UIElement BuildFieldRow(StructureParameterModel.FieldSpec spec, double labelWidth)
@@ -283,17 +283,12 @@ namespace SteelStructureSuite.Views.Controls
             List<(object Val, string Display)> options,
             TypeConverter conv)
         {
-            // 统一列宽：用 UniformGrid 让每个单选项占等宽单元格，
-            // 这样自动换行后列与列能整齐对齐；长文案在单元格内自动换行。
-            int count = options.Count;
-            int maxLen = options.Count == 0 ? 0 : options.Max(o => (o.Display ?? string.Empty).Length);
-            int columns = count <= 2 ? count : (maxLen <= 8 ? 3 : 2);
-            if (columns < 1) columns = 1;
-
-            var grid = new UniformGrid
+            // 单选项按内容自适应宽度：每项只占文字本身的宽度，放不下时整项换行，
+            // 不会出现「文字被折成两行」的尴尬排版。
+            var panel = new WrapPanel
             {
-                Columns = columns,
-                HorizontalAlignment = HorizontalAlignment.Stretch,
+                Orientation = Orientation.Horizontal,
+                HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Center,
                 IsEnabled = !spec.ReadOnly
             };
@@ -312,7 +307,7 @@ namespace SteelStructureSuite.Views.Controls
                 var content = new TextBlock
                 {
                     Text = opt.Display ?? string.Empty,
-                    TextWrapping = TextWrapping.Wrap
+                    TextWrapping = TextWrapping.NoWrap
                 };
 
                 var rb = new RadioButton
@@ -320,9 +315,9 @@ namespace SteelStructureSuite.Views.Controls
                     Content = content,
                     GroupName = groupName,
                     IsChecked = isChecked,
-                    // 右侧不再留额外缩进，让单选组与其他编辑器右边缘对齐
-                    Margin = new Thickness(0, 3, 0, 3),
-                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    // 项与项之间留一点间距：宽度仍按文字自适应，放不下时整项换行
+                    Margin = new Thickness(0, 3, 8, 3),
+                    HorizontalAlignment = HorizontalAlignment.Left,
                     HorizontalContentAlignment = HorizontalAlignment.Left,
                     VerticalContentAlignment = VerticalAlignment.Center,
                     ToolTip = opt.Display
@@ -334,10 +329,10 @@ namespace SteelStructureSuite.Views.Controls
                     spec.Set(opt.Val);
                     NotifyChanged(spec);
                 };
-                grid.Children.Add(rb);
+                panel.Children.Add(rb);
             }
 
-            return grid;
+            return panel;
         }
 
         private UIElement BuildBoolRadioEditor(StructureParameterModel.FieldSpec spec)

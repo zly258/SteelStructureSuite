@@ -79,9 +79,9 @@
                     <!-- 左图右参数：两列可调布局（左：三维轴测示意图；右：参数 PropertyGrid） -->
                     <Grid Grid.Row="2" Margin="0,8,0,0">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition x:Name="ColSchematic" Width="1.05*" MinWidth="280" />
+                            <ColumnDefinition x:Name="ColSchematic" Width="1.18*" MinWidth="280" />
                             <ColumnDefinition Width="8" />
-                            <ColumnDefinition x:Name="ColParams" Width="0.95*" MinWidth="340" />
+                            <ColumnDefinition x:Name="ColParams" Width="0.82*" MinWidth="320" />
                         </Grid.ColumnDefinitions>
 
                         <controls:StructureSchematicControl x:Name="SchematicView" Grid.Column="0" />

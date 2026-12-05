@@ -152,11 +152,11 @@ namespace SteelStructureSuite.Views.Controls
             switch (t)
             {
                 case ColumnBaseType.None: return "无基础/垫板";
-                case ColumnBaseType.SimplePadPlate: return "简易钢垫板";
-                case ColumnBaseType.HingedBasePlate: return "铰接柱脚(底板+螺栓)";
-                case ColumnBaseType.RigidStiffenedBase: return "刚接加劲柱脚(四面肋+螺栓)";
-                case ColumnBaseType.ShoeBoxBase: return "靴座式柱脚(靴板+顶压板)";
-                case ColumnBaseType.ConcretePedestalBase: return "混凝土基础墩+刚接柱脚";
+                case ColumnBaseType.SimplePadPlate: return "简易垫板";
+                case ColumnBaseType.HingedBasePlate: return "铰接柱脚";
+                case ColumnBaseType.RigidStiffenedBase: return "刚接加劲柱脚";
+                case ColumnBaseType.ShoeBoxBase: return "靴座柱脚";
+                case ColumnBaseType.ConcretePedestalBase: return "基础墩+刚接柱脚";
                 default: return t.ToString();
             }
         }
@@ -192,9 +192,9 @@ namespace SteelStructureSuite.Views.Controls
         {
             switch (a)
             {
-                case SectionAlignment.Top: return "顶面对齐 (TOS)";
-                case SectionAlignment.Bottom: return "底面对齐 (BOS)";
-                default: return "截面中心对齐";
+                case SectionAlignment.Top: return "顶对齐 TOS";
+                case SectionAlignment.Bottom: return "底对齐 BOS";
+                default: return "中心对齐";
             }
         }
 
@@ -229,10 +229,10 @@ namespace SteelStructureSuite.Views.Controls
         {
             switch (t)
             {
-                case SupportRootType.WeldedToSteel: return "钢结构焊接生根(无锚板)";
-                case SupportRootType.WallExpansionPlate: return "混凝土锚板+膨胀螺栓 (G2)";
-                case SupportRootType.WallChemicalPlate: return "混凝土锚板+化学锚栓 (G3)";
-                case SupportRootType.GroundAnchorPlate: return "地面底板+地脚螺栓 (G1)";
+                case SupportRootType.WeldedToSteel: return "焊接生根";
+                case SupportRootType.WallExpansionPlate: return "墙面锚板 G2";
+                case SupportRootType.WallChemicalPlate: return "墙面锚板 G3";
+                case SupportRootType.GroundAnchorPlate: return "地面底板 G1";
                 case SupportRootType.EmbeddedPlate: return "预埋钢板+锚筋";
                 default: return t.ToString();
             }
@@ -269,9 +269,9 @@ namespace SteelStructureSuite.Views.Controls
         {
             switch (t)
             {
-                case PipeClampType.None: return "无管卡(纯型钢支架)";
-                case PipeClampType.UBolt: return "U型管卡 (U-Bolt)";
-                case PipeClampType.DoubleBoltClamp: return "双螺栓管夹 / 抱箍";
+                case PipeClampType.None: return "无管卡";
+                case PipeClampType.UBolt: return "U型管卡";
+                case PipeClampType.DoubleBoltClamp: return "双螺栓管夹";
                 case PipeClampType.GuideStop: return "导向限位块";
                 default: return t.ToString();
             }
