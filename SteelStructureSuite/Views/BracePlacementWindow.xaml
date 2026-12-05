@@ -1,4 +1,4 @@
-<Window x:Class="SteelStructureSuite.Views.BracePlacementWindow"
+﻿<Window x:Class="SteelStructureSuite.Views.BracePlacementWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="立面斜撑布置与绘制"
@@ -6,7 +6,7 @@
         SizeToContent="Height"
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize"
-        Background="#FFF8FAFC">
+        Background="{x:Static SystemColors.ControlBrush}">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -25,9 +25,9 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Margin="0,0,0,10">
-            <TextBlock Text="立面斜撑快速布置" FontSize="15" FontWeight="SemiBold" Foreground="#FF0F172A"/>
+            <TextBlock Text="立面斜撑快速布置" FontSize="15" FontWeight="SemiBold" Foreground="{x:Static SystemColors.ControlTextBrush}"/>
             <TextBlock Text="支持选柱自动生成标准柱间立面斜撑（含贴面切平），或三维两点动态捕捉绘制。"
-                       FontSize="12" Foreground="#FF64748B" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                       FontSize="12" Foreground="{x:Static SystemColors.GrayTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
         </StackPanel>
 
         <!-- 绘制方式 -->
@@ -44,7 +44,7 @@
         <GroupBox x:Name="GrpColumnMode" Grid.Row="2" Header="柱间斜撑形式与定位" Padding="10" Margin="0,0,0,10" Background="White">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="135"/>
+                    <ColumnDefinition Width="Auto" MinWidth="135"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
@@ -81,7 +81,7 @@
         <GroupBox Grid.Row="3" Header="斜撑截面与材质" Padding="10" Margin="0,0,0,12" Background="White">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="135"/>
+                    <ColumnDefinition Width="Auto" MinWidth="135"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
