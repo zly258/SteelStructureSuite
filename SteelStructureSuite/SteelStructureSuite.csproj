@@ -76,8 +76,10 @@
     <Compile Include="Services\Modeling\AssemblyGroupService.cs" />
     <Compile Include="Services\Modeling\ColumnBaseBuilder.cs" />
     <Compile Include="Services\Modeling\PipeSupportBuilder.cs" />
+    <Compile Include="Services\Modeling\BraceDataStorage.cs" />
     <Compile Include="Services\Modeling\Connection3DSolidBuilder.cs" />
     <Compile Include="Services\Modeling\ConnectionDataStorage.cs" />
+    <Compile Include="Services\Modeling\LinkageReconcileService.cs" />
     <Compile Include="Services\Modeling\Extended3DSolidBuilders.cs" />
     <Compile Include="Services\Interaction\SteelPlacementJig.cs" />
     <Compile Include="Services\Interaction\SteelGripOverrule.cs" />

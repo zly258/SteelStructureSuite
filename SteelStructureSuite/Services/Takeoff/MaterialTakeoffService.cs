@@ -4,7 +4,9 @@ using System.Globalization;
 using System.Linq;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
+using SteelStructureSuite.Domain.Connection;
 using SteelStructureSuite.Domain.Models;
+using SteelStructureSuite.Services.Connection;
 using SteelStructureSuite.Services.Drawing;
 using SteelStructureSuite.Services.Modeling;
 
@@ -80,11 +82,51 @@ namespace SteelStructureSuite.Services.Takeoff
 
             var recordsById = new Dictionary<string, ConnectionXDataRecord>(StringComparer.OrdinalIgnoreCase);
             var anonymousRecords = new List<ConnectionXDataRecord>();
+            var seenStoredGroups = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var storedRecords = new List<ConnectionXDataRecord>();
 
             foreach (ObjectId id in entityIds)
             {
                 if (!id.IsValid || id.IsErased) continue;
                 if (!(tr.GetObject(id, OpenMode.ForRead) is Entity ent)) continue;
+
+                if (ConnectionDataStorage.TryReadConnectionData(tr, ent, out StoredConnectionRecord stored))
+                {
+                    string grpKey = string.IsNullOrWhiteSpace(stored.GroupName)
+                        ? $"{stored.Input.ConnectionId}_{stored.Origin.X:F1}_{stored.Origin.Y:F1}_{stored.Origin.Z:F1}"
+                        : stored.GroupName;
+                    if (seenStoredGroups.Add(grpKey))
+                    {
+                        ConnectionCalculationResult calc = ConnectionCalculationService.Calculate(stored.Input);
+                        foreach (var part in calc.PlateParts)
+                        {
+                            storedRecords.Add(new ConnectionXDataRecord
+                            {
+                                ConnectionId = stored.Input.ConnectionId ?? "JD",
+                                ConnectionType = stored.Input.NodeLabel ?? stored.Input.ConnectionType.ToString(),
+                                MainHandle = stored.MainHandle ?? string.Empty,
+                                SecondaryHandle = stored.SecondaryHandle ?? string.Empty,
+                                PlateGrade = stored.Input.PlateSteelGrade.ToString(),
+                                PlateThicknessMm = part.ThicknessMm,
+                                PlateWeightKg = Math.Round(part.GrossWeightKg * Math.Max(1, part.Quantity), 3)
+                            });
+                        }
+                        foreach (var bolt in calc.BoltBillItems)
+                        {
+                            storedRecords.Add(new ConnectionXDataRecord
+                            {
+                                ConnectionId = stored.Input.ConnectionId ?? "JD",
+                                ConnectionType = stored.Input.NodeLabel ?? stored.Input.ConnectionType.ToString(),
+                                MainHandle = stored.MainHandle ?? string.Empty,
+                                SecondaryHandle = stored.SecondaryHandle ?? string.Empty,
+                                BoltSpec = !string.IsNullOrWhiteSpace(bolt.Specification) ? bolt.Specification : $"M{bolt.DiameterMm}x{bolt.LengthMm}",
+                                BoltCount = Math.Max(1, bolt.Quantity),
+                                BoltWeightKg = Math.Round(bolt.TotalWeightKg, 3)
+                            });
+                        }
+                    }
+                    continue;
+                }
 
                 ResultBuffer rb = ent.GetXDataForApplication(ConnectionBomTakeoffAggregator.XDataAppName);
                 if (rb == null) continue;
@@ -131,10 +173,11 @@ namespace SteelStructureSuite.Services.Takeoff
                 }
             }
 
-            if (recordsById.Count == 0 && anonymousRecords.Count == 0)
+            if (storedRecords.Count == 0 && recordsById.Count == 0 && anonymousRecords.Count == 0)
                 return new List<MemberPartBillItem>();
 
-            var allRecords = new List<ConnectionXDataRecord>(recordsById.Count + anonymousRecords.Count);
+            var allRecords = new List<ConnectionXDataRecord>(storedRecords.Count + recordsById.Count + anonymousRecords.Count);
+            allRecords.AddRange(storedRecords);
             allRecords.AddRange(recordsById.Values);
             allRecords.AddRange(anonymousRecords);
 

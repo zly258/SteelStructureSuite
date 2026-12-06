@@ -16,11 +16,16 @@ namespace SteelStructureSuite.Views
     {
         public ConnectionDesignInput DesignInput { get; private set; }
         public ConnectionCalculationResult LatestCalculation { get; private set; }
+        private readonly string _linkageStatusNote;
 
-        public ConnectionDetailEditWindow(ConnectionDesignInput initialInput = null, bool isEditMode = false)
+        public ConnectionDetailEditWindow(
+            ConnectionDesignInput initialInput = null,
+            bool isEditMode = false,
+            string linkageStatusNote = "")
         {
             InitializeComponent();
             DesignInput = initialInput ?? new ConnectionDesignInput();
+            _linkageStatusNote = linkageStatusNote ?? string.Empty;
             if (isEditMode)
             {
                 Title = $"修改节点参数 - {DesignInput.ConnectionId}";
@@ -60,7 +65,9 @@ namespace SteelStructureSuite.Views
 
             string mainName = DesignInput.MainSection?.Name ?? "未指定";
             string secName = DesignInput.SecondarySection?.Name ?? "未指定";
-            TxtMemberSummary.Text = $"主构件：{mainName} | 次构件：{secName}";
+            TxtMemberSummary.Text = string.IsNullOrWhiteSpace(_linkageStatusNote)
+                ? $"主构件：{mainName} | 次构件：{secName}"
+                : $"主构件：{mainName} | 次构件：{secName}\n{_linkageStatusNote}";
         }
 
         private void ReadControlsToInput()
