@@ -323,6 +323,10 @@ namespace SteelStructureSuite.Services.Settings
                 case ParametricStructureType.SubstationEquipmentSupport: return "ES";
                 case ParametricStructureType.SubstationBusbarBridge: return "BB";
                 case ParametricStructureType.SubstationTransformerFirewallFrame: return "FW";
+                case ParametricStructureType.SubstationGISPlatform: return "GP";
+                case ParametricStructureType.SubstationTransformerGantry: return "TG";
+                case ParametricStructureType.SubstationCapacitorRack: return "CRK";
+                case ParametricStructureType.SubstationCableBridge: return "CB";
 
                 case ParametricStructureType.PlatformAssembly: return "ZP";
                 case ParametricStructureType.ColumnRowAssembly: return "ZC";
