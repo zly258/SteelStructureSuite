@@ -249,18 +249,19 @@ namespace SteelStructureSuite.Domain.Standards
                     }
                 },
 
-                // 面板 2：参数化构件（功能区保留主构件库大按钮 + 行业分类小按钮直达；完整 8 分类 60 类构件在树形图库窗口内选型）
+                // 面板 2：参数化构件（保留构件库大按钮 + 常用高频快捷小按钮 + 8大行业分类紧凑下拉，避免二次弹窗点击）
                 new RibbonMenuPanelSpec
                 {
                     PanelId = "PANEL_PARAMETRIC",
                     Title = "参数化构件",
                     Description = "涵盖型钢绘制、厂房框架、平台梯道、18类管道支吊架、化工设备、电力冶金、8类特种构件与区域成套组合",
+                    CompactDropdowns = true,
+                    UnifiedCatalogCommand = "SS_PARAM_CATALOG",
                     RibbonLargeCommands = new List<string> { "SS_PARAM_CATALOG" },
                     RibbonSmallCommands = new List<string>
                     {
-                        "SS_CAT_STEEL", "SS_CAT_FRAME", "SS_CAT_PLATFORM",
-                        "SS_CAT_PIPE", "SS_CAT_CHEM", "SS_CAT_POWER",
-                        "SS_CAT_SPECIAL", "SS_CAT_ZONE", "SS_LINE2STEEL"
+                        "SS_COLUMN", "SS_MEMBER", "SS_BRACE",
+                        "SS_LINE2STEEL", "SS_PORTAL", "SS_PLATFORM"
                     },
                     Groups = new List<RibbonMenuGroupSpec>
                     {
@@ -410,12 +411,13 @@ namespace SteelStructureSuite.Domain.Standards
                     }
                 },
 
-                // 面板 3：节点深化（功能区保留统一深化入口 + 常用小按钮；12 类节点在深化窗口内可搜索切换）
+                // 面板 3：节点深化（保留统一深化入口 + 常用小按钮 + 刚接/铰接紧凑下拉，12 类节点可一键直达）
                 new RibbonMenuPanelSpec
                 {
                     PanelId = "PANEL_CONNECTION",
                     Title = "节点深化",
                     Description = "12 类钢结构国标节点计算复核、DXF 施工详图与端部切平联动工具",
+                    CompactDropdowns = true,
                     RibbonLargeCommands = new List<string> { "SS_CONN_DETAIL" },
                     RibbonSmallCommands = new List<string>
                     {
@@ -709,7 +711,6 @@ namespace SteelStructureSuite.Domain.Standards
                 : baseUri;
             string connImgUri = rootImgUri + "connections/";
             sb.AppendLine("<div style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:22px;\">");
-            sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">功能区 Ribbon</div><img src=\"{Html(rootImgUri + "ribbon-compact.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
             sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">参数化构件库（SS_PARAM_CATALOG）</div><img src=\"{Html(rootImgUri + "ui-catalog.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
             sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">节点深化与复核（SS_CONN_DETAIL）</div><img src=\"{Html(rootImgUri + "ui-connection-detail.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
             sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">国标施工详图输出（SS_DRAWING）</div><img src=\"{Html(rootImgUri + "detail-drawing.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");

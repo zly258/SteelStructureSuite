@@ -68,10 +68,6 @@
 
 ## Interface and Output Preview (AutoCAD 2021)
 
-### Ribbon (6 Compact Panels)
-
-![AutoCAD 2021 Ribbon](./docs/images/ribbon-compact.png)
-
 ### Main UI Windows
 
 | Parametric Catalog (`SS_PARAM_CATALOG`) | Parameter Editor (`SS_EDIT`) |

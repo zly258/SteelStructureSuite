@@ -67,12 +67,22 @@ namespace SteelStructureSuite.Ribbon
             {
                 RibbonPanelSource panelSource = CreatePanel(tab, panelSpec.Title);
 
-                // 紧凑快捷入口面板：优先按 RibbonLargeCommands + RibbonSmallCommands 渲染（大按钮 + 小按钮列），
-                // 完整分组数据仍保留在 panelSpec.Groups 中用于构件库树、审计与 HTML 速查手册。
+                // 紧凑快捷入口面板：优先按 RibbonLargeCommands + RibbonSmallCommands 渲染（大按钮 + 小按钮列）；
+                // 若同时启用 CompactDropdowns，则在右侧继续渲染紧凑下拉菜单列（如 8 大行业分类下拉），实现一步直达。
                 if ((panelSpec.RibbonLargeCommands != null && panelSpec.RibbonLargeCommands.Count > 0) ||
                     (panelSpec.RibbonSmallCommands != null && panelSpec.RibbonSmallCommands.Count > 0))
                 {
                     PopulateCompactShortcutPanel(panelSource, panelSpec);
+                    if (panelSpec.CompactDropdowns && panelSpec.Groups != null)
+                    {
+                        List<RibbonMenuGroupSpec> dropdownGroups = panelSpec.Groups
+                            .Where(g => g != null
+                                        && g.DisplayStyle == RibbonGroupDisplayStyle.DropdownMenu
+                                        && g.Items != null
+                                        && g.Items.Count > 0)
+                            .ToList();
+                        AddCompactDropdownColumns(panelSource, dropdownGroups);
+                    }
                     continue;
                 }
 

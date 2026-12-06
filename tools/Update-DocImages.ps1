@@ -47,7 +47,6 @@ $lines.Add('_SECURELOAD 0')
 $lines.Add('_GRIDMODE 0')
 $lines.Add('_LOGFILEON')
 $lines.Add('SS_RIBBON')
-$lines.Add('SS_GALLERY_RIBBON')
 
 if (-not $SkipComponents) {
     Remove-Item -Force -ErrorAction SilentlyContinue "$compDir\*.png"

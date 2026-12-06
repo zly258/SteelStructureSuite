@@ -2052,7 +2052,8 @@ namespace SteelStructureSuite.Commands
 
             if (catalog.SelectedStructureType.HasValue)
             {
-                CreateStructureInteractive(catalog.SelectedStructureType.Value, lockType: false);
+                // 已在构件库中选定具体构件，进入参数面板时隐藏左侧冗余类型列表
+                CreateStructureInteractive(catalog.SelectedStructureType.Value, lockType: true);
             }
             else if (!string.IsNullOrWhiteSpace(catalog.SelectedCommandName))
             {
