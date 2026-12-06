@@ -96,7 +96,11 @@
 |---|---|
 | ![可变弹簧支吊架](./docs/images/components/PipeSpringHanger.png) | ![空间网架单元](./docs/images/components/SpaceGridTruss.png) |
 
-> 全部 60 类构件的真实三维实景图与规范依据索引，请查看：[《SteelStructureSuite 帮助与规范速查》（HTML 带目录）](./docs/SteelStructureSuite_帮助与规范速查.html)。
+| 端板刚接三维节点 (`BeamColumnEndPlateMoment`) | 外露式柱脚三维节点 (`ColumnBasePlate`) |
+|---|---|
+| ![端板刚接](./docs/images/connections/BeamColumnEndPlateMoment.png) | ![外露式柱脚](./docs/images/connections/ColumnBasePlate.png) |
+
+> 全部 60 类构件与 12 类深化节点的真实三维实景图与操作指南，请查看：[《SteelStructureSuite 使用指南与功能速查》（HTML 带目录）](./docs/SteelStructureSuite_帮助与规范速查.html)。
 
 ### 国标 A1–A4 施工详图输出（`SS_DRAWING`）
 

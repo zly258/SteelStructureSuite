@@ -96,10 +96,8 @@
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                         <TextBlock Text="斜切投影面：" VerticalAlignment="Center" Width="150"/>
-                        <ComboBox x:Name="CmbBevelPlane" Width="160" SelectedIndex="0">
-                            <ComboBoxItem Content="强轴腹板面 (立面斜切)"/>
-                            <ComboBoxItem Content="弱轴翼缘面 (平面斜切)"/>
-                        </ComboBox>
+                        <RadioButton x:Name="RbBevelWeb" GroupName="BevelPlane" Content="强轴腹板面 (立面斜切)" IsChecked="True" Margin="0,0,16,0"/>
+                        <RadioButton x:Name="RbBevelFlange" GroupName="BevelPlane" Content="弱轴翼缘面 (平面斜切)"/>
                     </StackPanel>
                 </StackPanel>
 
@@ -107,10 +105,8 @@
                 <StackPanel x:Name="PanelHorizontal" Visibility="Collapsed">
                     <StackPanel Orientation="Horizontal" Margin="0,2">
                         <TextBlock Text="切平端头：" VerticalAlignment="Center" Width="150"/>
-                        <ComboBox x:Name="CmbHorizEnd" Width="160" SelectedIndex="0">
-                            <ComboBoxItem Content="底端（向下方切齐）"/>
-                            <ComboBoxItem Content="顶端（向上方切齐）"/>
-                        </ComboBox>
+                        <RadioButton x:Name="RbHorizBottom" GroupName="HorizEnd" Content="底端（向下方切齐）" IsChecked="True" Margin="0,0,16,0"/>
+                        <RadioButton x:Name="RbHorizTop" GroupName="HorizEnd" Content="顶端（向上方切齐）"/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                         <CheckBox x:Name="ChkCustomZ" Content="指定绝对标高 Z (mm)：" Width="150" VerticalAlignment="Center"/>

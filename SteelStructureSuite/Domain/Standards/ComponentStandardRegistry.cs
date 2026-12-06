@@ -714,25 +714,20 @@ namespace SteelStructureSuite.Domain.Standards
             sb.AppendLine("</style>");
             sb.AppendLine("</head>");
             sb.AppendLine("<body>");
-            sb.AppendLine("<h1>SteelStructureSuite 帮助与规范速查</h1>");
-            sb.AppendLine($"<div class=\"summary\"><strong>架构审计：</strong>{(audit.IsClean ? "通过（零冗余、全覆盖）" : "存在待修项")} &nbsp;|&nbsp; " +
-                          $"<strong>面板：</strong>{audit.TotalPanels} &nbsp;|&nbsp; <strong>分组：</strong>{audit.TotalGroups} &nbsp;|&nbsp; " +
-                          $"<strong>命令：</strong>{audit.TotalCommands} &nbsp;|&nbsp; <strong>参数化构件：</strong>{StructureEntries.Count}/60 &nbsp;|&nbsp; " +
-                          $"<strong>深化节点：</strong>{ConnectionEntries.Count}/12</div>");
+            sb.AppendLine("<h1>SteelStructureSuite 使用指南与功能速查</h1>");
+            sb.AppendLine("<p style=\"color:#475569;margin-bottom:18px;\">本手册汇总套件全部功能、常用命令与操作方式；点击下方目录可快速跳转。</p>");
 
             string rootImgUri = baseUri.EndsWith("components/", StringComparison.OrdinalIgnoreCase)
                 ? baseUri.Substring(0, baseUri.Length - "components/".Length)
                 : baseUri;
+            string connImgUri = rootImgUri + "connections/";
             sb.AppendLine("<div style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:22px;\">");
-            sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">功能区 Ribbon（6 大面板）</div><img src=\"{Html(rootImgUri + "ribbon-compact.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
+            sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">功能区 Ribbon</div><img src=\"{Html(rootImgUri + "ribbon-compact.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
+            sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">参数化构件库（SS_PARAM_CATALOG）</div><img src=\"{Html(rootImgUri + "ui-catalog.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
+            sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">节点深化与复核（SS_CONN_DETAIL）</div><img src=\"{Html(rootImgUri + "ui-connection-detail.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
             sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">国标施工详图输出（SS_DRAWING）</div><img src=\"{Html(rootImgUri + "detail-drawing.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
             sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">材料统计汇总表（SS_BOM）</div><img src=\"{Html(rootImgUri + "takeoff-sample.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
-            sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">参数化构件库（SS_PARAM_CATALOG）</div><img src=\"{Html(rootImgUri + "ui-catalog.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
-            sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">参数面板与轴测示意（SS_EDIT）</div><img src=\"{Html(rootImgUri + "ui-structure-edit.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
-            sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">节点深化与规范复核（SS_CONN_DETAIL）</div><img src=\"{Html(rootImgUri + "ui-connection-detail.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
-            sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">型钢截面库管理（SS_SECTIONS）</div><img src=\"{Html(rootImgUri + "ui-sections.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
-            sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">材料统计与套裁窗口（SS_BOM）</div><img src=\"{Html(rootImgUri + "ui-takeoff.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
-            sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">帮助与规范速查（SS_HELP）</div><img src=\"{Html(rootImgUri + "ui-help.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
+            sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">型钢截面库（SS_SECTIONS）</div><img src=\"{Html(rootImgUri + "ui-sections.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
             sb.AppendLine("</div>");
 
             // 目录：面板 → 分组
@@ -766,23 +761,25 @@ namespace SteelStructureSuite.Domain.Standards
                 for (int gi = 0; gi < panel.Groups.Count; gi++)
                 {
                     RibbonMenuGroupSpec group = panel.Groups[gi];
-                    sb.AppendLine($"<h3 id=\"p{pi}g{gi}\">{Html(group.Title)}（{group.Items.Count} 项）</h3>");
+                    sb.AppendLine($"<h3 id=\"p{pi}g{gi}\">{Html(group.Title)}</h3>");
                     foreach (StandardCatalogEntry item in group.Items)
                     {
-                        string secondary = (item.SecondaryStandardCodes != null && item.SecondaryStandardCodes.Count > 0)
-                            ? string.Join(" / ", item.SecondaryStandardCodes)
-                            : "无";
-                        string badges = BuildCapabilityHtml(item);
+                        string usage = BuildUserUsageHint(item);
                         sb.AppendLine("<div class=\"item\">");
                         if (item.StructureType.HasValue)
                         {
                             string imgSrc = Html(baseUri + item.StructureType.Value + ".png");
                             sb.AppendLine($"<img class=\"item-thumb\" src=\"{imgSrc}\" alt=\"{Html(item.DisplayName)}\" loading=\"lazy\" onerror=\"this.style.display='none'\" />");
                         }
+                        else if (item.ConnectionType.HasValue)
+                        {
+                            string imgSrc = Html(connImgUri + item.ConnectionType.Value + ".png");
+                            sb.AppendLine($"<img class=\"item-thumb\" src=\"{imgSrc}\" alt=\"{Html(item.DisplayName)}\" loading=\"lazy\" onerror=\"this.style.display='none'\" />");
+                        }
                         sb.AppendLine("<div class=\"item-body\">");
-                        sb.AppendLine($"<div class=\"item-title\">{Html(item.DisplayName)} <code>{Html(item.CommandName)}</code>{badges}</div>");
-                        sb.AppendLine($"<div class=\"item-meta\">主依据：{Html(item.PrimaryStandardCode)}（{Html(item.ClauseOrAtlasRef)}）　关联规范：{Html(secondary)}</div>");
-                        sb.AppendLine($"<div class=\"item-desc\">{Html(item.EngineeringSummary)}</div>");
+                        sb.AppendLine($"<div class=\"item-title\">{Html(item.DisplayName)} <code>{Html(item.CommandName)}</code></div>");
+                        sb.AppendLine($"<div class=\"item-desc\"><strong>功能：</strong>{Html(item.EngineeringSummary)}</div>");
+                        sb.AppendLine($"<div class=\"item-meta\"><strong>操作：</strong>{Html(usage)}</div>");
                         sb.AppendLine("</div></div>");
                     }
                 }
@@ -793,13 +790,14 @@ namespace SteelStructureSuite.Domain.Standards
             return sb.ToString();
         }
 
-        private static string BuildCapabilityHtml(StandardCatalogEntry item)
+        private static string BuildUserUsageHint(StandardCatalogEntry item)
         {
-            var sb = new StringBuilder();
-            if (item.HasCalculationEngine) sb.Append("<span class=\"badge badge-calc\">国标计算</span>");
-            if (item.HasDxfDetailEngine) sb.Append("<span class=\"badge badge-dxf\">DXF详图</span>");
-            if (sb.Length == 0) sb.Append("<span class=\"badge badge-model\">参数化/工具</span>");
-            return sb.ToString();
+            if (item == null) return string.Empty;
+            if (item.StructureType.HasValue)
+                return $"在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 {item.CommandName}），选定「{item.DisplayName}」后配置参数并在图中放置。";
+            if (item.ConnectionType.HasValue)
+                return $"点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「{item.DisplayName}」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。";
+            return $"在顶部功能区直接点击「{item.DisplayName}」按钮，或在命令行输入 {item.CommandName} 按界面提示完成操作。";
         }
 
         private static string NormalizeCommand(string cmd) => (cmd ?? string.Empty).Trim();

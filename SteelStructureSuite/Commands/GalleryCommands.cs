@@ -13,10 +13,12 @@ using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
+using SteelStructureSuite.Domain.Connection;
 using SteelStructureSuite.Domain.Engineering;
 using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Domain.Standards;
+using SteelStructureSuite.Services.Connection;
 using SteelStructureSuite.Services.Drawing;
 using SteelStructureSuite.Services.Modeling;
 using SteelStructureSuite.Services.Takeoff;
@@ -41,6 +43,8 @@ namespace SteelStructureSuite.Commands
                 : Environment.GetEnvironmentVariable("SS_GALLERY_OUT");
 
         private static string IndexPath => Path.Combine(OutputDirectory, "gallery_index.txt");
+
+        private static string ConnIndexPath => Path.Combine(OutputDirectory, "conn_index.txt");
 
         private static string ManifestPath => Path.Combine(OutputDirectory, "gallery_manifest.tsv");
 
@@ -189,6 +193,65 @@ namespace SteelStructureSuite.Commands
                 File.WriteAllText(IndexPath, (current + 1).ToString(CultureInfo.InvariantCulture), new UTF8Encoding(false));
             }
             catch { }
+        }
+
+        /// <summary>
+        /// 按当前 conn_index.txt 构建一个深化节点三维实体，并把索引 +1 写回，用于截取 12 类节点真实外形图。
+        /// </summary>
+        [CommandMethod("SS_GALLERY_CONN_STEP", CommandFlags.Modal | CommandFlags.Session)]
+        public static void BuildConnectionStepAndAdvance()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+
+            Directory.CreateDirectory(OutputDirectory);
+            int index = 0;
+            try
+            {
+                if (File.Exists(ConnIndexPath))
+                    int.TryParse(File.ReadAllText(ConnIndexPath).Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out index);
+            }
+            catch { index = 0; }
+
+            List<StandardCatalogEntry> entries = ComponentStandardRegistry.ConnectionEntries
+                .Where(e => e.ConnectionType.HasValue)
+                .OrderBy(e => (int)e.ConnectionType.Value)
+                .ToList();
+
+            if (index < 0 || index >= entries.Count) return;
+
+            StandardCatalogEntry entry = entries[index];
+            ConnectionType ct = entry.ConnectionType.Value;
+            LastBuiltTypeName = ct.ToString();
+
+            try
+            {
+                using (DocumentLock dl = doc.LockDocument())
+                using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
+                {
+                    BlockTable bt = (BlockTable)tr.GetObject(doc.Database.BlockTableId, OpenMode.ForRead);
+                    BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+                    foreach (ObjectId id in ms)
+                    {
+                        if (id.IsValid && !id.IsErased) tr.GetObject(id, OpenMode.ForWrite, false, true)?.Erase();
+                    }
+                    EnsureGalleryLayer(doc.Database, tr);
+
+                    var input = new ConnectionDesignInput { ConnectionType = ct, ConnectionId = $"JD-{index + 1:00}" };
+                    ConnectionDetailingPackage pkg = ConnectionDetailingPipeline.Execute(input);
+                    Connection3DSolidBuilder.BuildConnectionSolids(
+                        doc.Database, tr, ms, Point3d.Origin, Vector3d.ZAxis, Vector3d.XAxis, input, pkg.Calculation);
+
+                    tr.Commit();
+                }
+
+                File.WriteAllText(ConnIndexPath, (index + 1).ToString(CultureInfo.InvariantCulture), new UTF8Encoding(false));
+                doc.Editor.WriteMessage($"\n[SteelStructureSuite 图库] 节点 {index:00} {entry.DisplayName} -> ok");
+            }
+            catch (System.Exception ex)
+            {
+                doc.Editor.WriteMessage($"\n[SteelStructureSuite 图库] 节点 {index:00} {entry.DisplayName} -> failed: {ex.Message}");
+            }
         }
 
         /// <summary>返回构件数量，供外部脚本确定循环范围。</summary>

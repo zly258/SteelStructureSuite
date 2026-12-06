@@ -9,6 +9,7 @@
 param(
     [string]$AutoCADDir = 'C:\Program Files\Autodesk\AutoCAD 2021',
     [switch]$SkipComponents,
+    [switch]$SkipConnections,
     [int]$TimeoutSeconds = 240
 )
 
@@ -17,11 +18,12 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 $docsDir = Join-Path $repoRoot 'docs'
 $imagesDir = Join-Path $docsDir 'images'
 $compDir = Join-Path $imagesDir 'components'
+$connDir = Join-Path $imagesDir 'connections'
 $galleryDir = Join-Path $repoRoot '_gallery'
 $bundle21 = 'C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle\Contents\2021'
 $releaseDir = Join-Path $repoRoot 'SteelStructureSuite\bin\Release'
 
-New-Item -ItemType Directory -Force -Path $imagesDir, $compDir, $galleryDir | Out-Null
+New-Item -ItemType Directory -Force -Path $imagesDir, $compDir, $connDir, $galleryDir | Out-Null
 
 Write-Host '[1/4] 编译 SteelStructureSuite (net48 Release) 与测试程序集...' -ForegroundColor Cyan
 dotnet build (Join-Path $repoRoot 'SteelStructureSuite\SteelStructureSuite.csproj') -c Release -p:AutoCADDir="$AutoCADDir" -p:TargetFramework=net48
@@ -71,6 +73,33 @@ if (-not $SkipComponents) {
     }
 }
 
+if (-not $SkipConnections) {
+    Remove-Item -Force -ErrorAction SilentlyContinue "$connDir\*.png"
+    Set-Content -Path (Join-Path $galleryDir 'conn_index.txt') -Value '0' -NoNewline
+
+    $connEnumText = Get-Content (Join-Path $repoRoot 'SteelStructureSuite\Domain\Connection\ConnectionEnums.cs')
+    $inConnEnum = $false
+    $connPairs = @()
+    foreach ($line in $connEnumText) {
+        if ($line -match 'enum\s+ConnectionType') { $inConnEnum = $true; continue }
+        if ($inConnEnum -and $line -match '^\s*\}') { break }
+        if ($inConnEnum -and $line -match '^\s*([A-Za-z0-9_]+)\s*=\s*(\d+)') {
+            $connPairs += [PSCustomObject]@{ Name = $Matches[1]; Id = [int]$Matches[2] }
+        }
+    }
+    $orderedConnNames = ($connPairs | Sort-Object Id | Select-Object -ExpandProperty Name)
+
+    $lines.Add('_-VIEW _SWISO')
+    $lines.Add('_VSCURRENT _Realistic')
+    foreach ($cname in $orderedConnNames) {
+        $lines.Add('SS_GALLERY_CONN_STEP')
+        $lines.Add('_ZOOM _E')
+        $lines.Add('_REGEN')
+        $lines.Add("_PNGOUT `"$connDir\$cname.png`"")
+        $lines.Add('')
+    }
+}
+
 # 关闭网格后截取材料统计表与施工详图
 $lines.Add('_GRIDMODE 0')
 $lines.Add('SS_GALLERY_TAKEOFF_TEST')
@@ -114,12 +143,15 @@ if (-not $proc.WaitForExit($TimeoutSeconds * 1000)) {
 }
 
 Write-Host '[4/4] 同步图片资源并重新生成 HTML 帮助与规范速查手册...' -ForegroundColor Cyan
-New-Item -ItemType Directory -Force -Path (Join-Path $releaseDir 'images\components') | Out-Null
+New-Item -ItemType Directory -Force -Path (Join-Path $releaseDir 'images\components'), (Join-Path $releaseDir 'images\connections') | Out-Null
 Copy-Item "$imagesDir\*.png" (Join-Path $releaseDir 'images\') -Force -ErrorAction SilentlyContinue
 Copy-Item "$compDir\*.png" (Join-Path $releaseDir 'images\components\') -Force -ErrorAction SilentlyContinue
+Copy-Item "$connDir\*.png" (Join-Path $releaseDir 'images\connections\') -Force -ErrorAction SilentlyContinue
 if (Test-Path $bundle21) {
+    New-Item -ItemType Directory -Force -Path (Join-Path $bundle21 'images\connections') | Out-Null
     Copy-Item "$imagesDir\*.png" (Join-Path $bundle21 'images\') -Force -ErrorAction SilentlyContinue
     Copy-Item "$compDir\*.png" (Join-Path $bundle21 'images\components\') -Force -ErrorAction SilentlyContinue
+    Copy-Item "$connDir\*.png" (Join-Path $bundle21 'images\connections\') -Force -ErrorAction SilentlyContinue
 }
 
 Add-Type -Path (Join-Path $repoRoot 'SteelStructureSuite.Tests\bin\Release\net8.0\SteelStructureSuite.Tests.dll')

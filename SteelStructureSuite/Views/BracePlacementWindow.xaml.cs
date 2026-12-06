@@ -18,7 +18,18 @@ namespace SteelStructureSuite.Views
     public partial class BracePlacementWindow : Window
     {
         public bool UseColumnSelection => RbByColumns.IsChecked == true;
-        public BracePattern SelectedPattern => (BracePattern)CmbBracePattern.SelectedIndex;
+        public BracePattern SelectedPattern
+        {
+            get
+            {
+                if (RbPatBackward.IsChecked == true) return BracePattern.SingleBackward;
+                if (RbPatChevronUp.IsChecked == true) return BracePattern.ChevronUp;
+                if (RbPatChevronDown.IsChecked == true) return BracePattern.ChevronDown;
+                if (RbPatCrossX.IsChecked == true) return BracePattern.CrossX;
+                if (RbPatKnee.IsChecked == true) return BracePattern.KneeBraces;
+                return BracePattern.SingleForward;
+            }
+        }
         public double BottomOffsetMm { get; private set; } = 150.0;
         public double TopOffsetMm { get; private set; } = 150.0;
         public bool AutoTrimToColumns => ChkAutoTrim.IsChecked == true;
@@ -35,7 +46,7 @@ namespace SteelStructureSuite.Views
                             ?? sections.FirstOrDefault(n => n.StartsWith("L"))
                             ?? sections.FirstOrDefault();
             if (!string.IsNullOrEmpty(preferred))
-                CmbSection.Text = preferred;
+                CmbSection.SelectedItem = preferred;
         }
 
         private void OnModeChanged(object sender, RoutedEventArgs e)
@@ -63,8 +74,11 @@ namespace SteelStructureSuite.Views
                 TopOffsetMm = top;
             }
 
-            SectionName = string.IsNullOrWhiteSpace(CmbSection.Text) ? "L75x6" : CmbSection.Text.Trim();
-            MaterialName = string.IsNullOrWhiteSpace(CmbMaterial.Text) ? "Q235B" : CmbMaterial.Text.Trim();
+            SectionName = CmbSection.SelectedItem as string ?? "L75x6";
+            if (RbMatQ355B.IsChecked == true) MaterialName = "Q355B";
+            else if (RbMat304.IsChecked == true) MaterialName = "304";
+            else if (RbMat316L.IsChecked == true) MaterialName = "316L";
+            else MaterialName = "Q235B";
 
             DialogResult = true;
             Close();

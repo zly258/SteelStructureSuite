@@ -29,18 +29,15 @@ code{background:#f1f5f9;padding:2px 7px;border-radius:4px;color:#0f172a;font-fam
 </style>
 </head>
 <body>
-<h1>SteelStructureSuite 帮助与规范速查</h1>
-<div class="summary"><strong>架构审计：</strong>通过（零冗余、全覆盖） &nbsp;|&nbsp; <strong>面板：</strong>6 &nbsp;|&nbsp; <strong>分组：</strong>20 &nbsp;|&nbsp; <strong>命令：</strong>102 &nbsp;|&nbsp; <strong>参数化构件：</strong>60/60 &nbsp;|&nbsp; <strong>深化节点：</strong>12/12</div>
+<h1>SteelStructureSuite 使用指南与功能速查</h1>
+<p style="color:#475569;margin-bottom:18px;">本手册汇总套件全部功能、常用命令与操作方式；点击下方目录可快速跳转。</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:22px;">
-<div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;"><div style="font-weight:600;margin-bottom:6px;">功能区 Ribbon（6 大面板）</div><img src="images/ribbon-compact.png" style="width:100%;border-radius:4px;" onerror="this.parentElement.style.display='none'" /></div>
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;"><div style="font-weight:600;margin-bottom:6px;">功能区 Ribbon</div><img src="images/ribbon-compact.png" style="width:100%;border-radius:4px;" onerror="this.parentElement.style.display='none'" /></div>
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;"><div style="font-weight:600;margin-bottom:6px;">参数化构件库（SS_PARAM_CATALOG）</div><img src="images/ui-catalog.png" style="width:100%;border-radius:4px;" onerror="this.parentElement.style.display='none'" /></div>
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;"><div style="font-weight:600;margin-bottom:6px;">节点深化与复核（SS_CONN_DETAIL）</div><img src="images/ui-connection-detail.png" style="width:100%;border-radius:4px;" onerror="this.parentElement.style.display='none'" /></div>
 <div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;"><div style="font-weight:600;margin-bottom:6px;">国标施工详图输出（SS_DRAWING）</div><img src="images/detail-drawing.png" style="width:100%;border-radius:4px;" onerror="this.parentElement.style.display='none'" /></div>
 <div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;"><div style="font-weight:600;margin-bottom:6px;">材料统计汇总表（SS_BOM）</div><img src="images/takeoff-sample.png" style="width:100%;border-radius:4px;" onerror="this.parentElement.style.display='none'" /></div>
-<div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;"><div style="font-weight:600;margin-bottom:6px;">参数化构件库（SS_PARAM_CATALOG）</div><img src="images/ui-catalog.png" style="width:100%;border-radius:4px;" onerror="this.parentElement.style.display='none'" /></div>
-<div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;"><div style="font-weight:600;margin-bottom:6px;">参数面板与轴测示意（SS_EDIT）</div><img src="images/ui-structure-edit.png" style="width:100%;border-radius:4px;" onerror="this.parentElement.style.display='none'" /></div>
-<div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;"><div style="font-weight:600;margin-bottom:6px;">节点深化与规范复核（SS_CONN_DETAIL）</div><img src="images/ui-connection-detail.png" style="width:100%;border-radius:4px;" onerror="this.parentElement.style.display='none'" /></div>
-<div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;"><div style="font-weight:600;margin-bottom:6px;">型钢截面库管理（SS_SECTIONS）</div><img src="images/ui-sections.png" style="width:100%;border-radius:4px;" onerror="this.parentElement.style.display='none'" /></div>
-<div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;"><div style="font-weight:600;margin-bottom:6px;">材料统计与套裁窗口（SS_BOM）</div><img src="images/ui-takeoff.png" style="width:100%;border-radius:4px;" onerror="this.parentElement.style.display='none'" /></div>
-<div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;"><div style="font-weight:600;margin-bottom:6px;">帮助与规范速查（SS_HELP）</div><img src="images/ui-help.png" style="width:100%;border-radius:4px;" onerror="this.parentElement.style.display='none'" /></div>
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;"><div style="font-weight:600;margin-bottom:6px;">型钢截面库（SS_SECTIONS）</div><img src="images/ui-sections.png" style="width:100%;border-radius:4px;" onerror="this.parentElement.style.display='none'" /></div>
 </div>
 <nav class="toc"><strong>目录</strong><ol>
 <li><a href="#p0">模型管理</a><ol><li><a href="#p0g0">核心管理</a></li><li><a href="#p0g1">截面模板与编辑</a></li></ol></li>
@@ -52,707 +49,719 @@ code{background:#f1f5f9;padding:2px 7px;border-radius:4px;color:#0f172a;font-fam
 </ol></nav>
 <h2 id="p0">模型管理</h2>
 <p>全图构件检索编辑、国标截面库、模板复用与图层样式配置</p>
-<h3 id="p0g0">核心管理（1 项）</h3>
+<h3 id="p0g0">核心管理</h3>
 <div class="item">
 <div class="item-body">
-<div class="item-title">模型管理 <code>SS_MANAGER</code><span class="badge badge-model">参数化/工具</span></div>
-<div class="item-meta">主依据：GB/T 50105-2010（第3章 / 全模型索引）　关联规范：GB 50205-2020</div>
-<div class="item-desc">集中检索、定位、编辑、批量修改截面材质、编组与删除全图全部参数化钢结构构件。</div>
+<div class="item-title">模型管理 <code>SS_MANAGER</code></div>
+<div class="item-desc"><strong>功能：</strong>集中检索、定位、编辑、批量修改截面材质、编组与删除全图全部参数化钢结构构件。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「模型管理」按钮，或在命令行输入 SS_MANAGER 按界面提示完成操作。</div>
 </div></div>
-<h3 id="p0g1">截面模板与编辑（7 项）</h3>
+<h3 id="p0g1">截面模板与编辑</h3>
 <div class="item">
 <div class="item-body">
-<div class="item-title">截面管理 <code>SS_SECTIONS</code><span class="badge badge-model">参数化/工具</span></div>
-<div class="item-meta">主依据：GB/T 11263-2017（表1~表4 / GB/T 706-2016 / GB/T 6728-2017）　关联规范：GB/T 706-2016 / GB/T 6728-2017</div>
-<div class="item-desc">浏览与维护国标 H 型钢、工字钢、槽钢、角钢、方矩管与圆管截面库及力学特性参数。</div>
-</div></div>
-<div class="item">
-<div class="item-body">
-<div class="item-title">模板管理 <code>SS_TEMPLATES</code><span class="badge badge-model">参数化/工具</span></div>
-<div class="item-meta">主依据：GB/T 50001-2017（第3章 / 标准化复用）　关联规范：GB 50205-2020</div>
-<div class="item-desc">管理单构件与自由组合体标准模板库，支持参数预览与交互式三维定位放置。</div>
+<div class="item-title">截面管理 <code>SS_SECTIONS</code></div>
+<div class="item-desc"><strong>功能：</strong>浏览与维护国标 H 型钢、工字钢、槽钢、角钢、方矩管与圆管截面库及力学特性参数。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「截面管理」按钮，或在命令行输入 SS_SECTIONS 按界面提示完成操作。</div>
 </div></div>
 <div class="item">
 <div class="item-body">
-<div class="item-title">存为模板 <code>SS_SAVETEMPLATE</code><span class="badge badge-model">参数化/工具</span></div>
-<div class="item-meta">主依据：GB/T 50001-2017（第3章 / 标准化复用）　关联规范：无</div>
-<div class="item-desc">将图面选中的单个参数化构件或自由搭建组合体保存为可跨项目复用的企业模板。</div>
+<div class="item-title">模板管理 <code>SS_TEMPLATES</code></div>
+<div class="item-desc"><strong>功能：</strong>管理单构件与自由组合体标准模板库，支持参数预览与交互式三维定位放置。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「模板管理」按钮，或在命令行输入 SS_TEMPLATES 按界面提示完成操作。</div>
 </div></div>
 <div class="item">
 <div class="item-body">
-<div class="item-title">编辑参数 <code>SS_EDIT</code><span class="badge badge-model">参数化/工具</span></div>
-<div class="item-meta">主依据：GB 50017-2017（全构件参数驱动）　关联规范：无</div>
-<div class="item-desc">点选图面构件打开参数编辑对话框，实时修改几何尺寸、截面型号、材质与位号。</div>
+<div class="item-title">存为模板 <code>SS_SAVETEMPLATE</code></div>
+<div class="item-desc"><strong>功能：</strong>将图面选中的单个参数化构件或自由搭建组合体保存为可跨项目复用的企业模板。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「存为模板」按钮，或在命令行输入 SS_SAVETEMPLATE 按界面提示完成操作。</div>
 </div></div>
 <div class="item">
 <div class="item-body">
-<div class="item-title">位号顺号 <code>SS_RENUMBER</code><span class="badge badge-model">参数化/工具</span></div>
-<div class="item-meta">主依据：GB/T 50105-2010（第3.2节 / 构件代号规则）　关联规范：无</div>
-<div class="item-desc">按构件类型或空间坐标顺序批量统一前缀与递增位号，保障图面与材料表编号一致。</div>
+<div class="item-title">编辑参数 <code>SS_EDIT</code></div>
+<div class="item-desc"><strong>功能：</strong>点选图面构件打开参数编辑对话框，实时修改几何尺寸、截面型号、材质与位号。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「编辑参数」按钮，或在命令行输入 SS_EDIT 按界面提示完成操作。</div>
 </div></div>
 <div class="item">
 <div class="item-body">
-<div class="item-title">参数格式刷 <code>SS_MATCH</code><span class="badge badge-model">参数化/工具</span></div>
-<div class="item-meta">主依据：GB/T 50105-2010（第3章 / 属性一致性）　关联规范：无</div>
-<div class="item-desc">拾取源构件，将截面型号、钢材牌号、图层或对齐属性批量刷入目标构件。</div>
+<div class="item-title">位号顺号 <code>SS_RENUMBER</code></div>
+<div class="item-desc"><strong>功能：</strong>按构件类型或空间坐标顺序批量统一前缀与递增位号，保障图面与材料表编号一致。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「位号顺号」按钮，或在命令行输入 SS_RENUMBER 按界面提示完成操作。</div>
 </div></div>
 <div class="item">
 <div class="item-body">
-<div class="item-title">图层样式 <code>SS_SETTINGS</code><span class="badge badge-model">参数化/工具</span></div>
-<div class="item-meta">主依据：GB/T 50001-2017（第4~8章 / 图层线宽字高）　关联规范：GB/T 50105-2010</div>
-<div class="item-desc">统一配置建模与出图图层名、颜色、线型、标注样式与工程字高标准。</div>
+<div class="item-title">参数格式刷 <code>SS_MATCH</code></div>
+<div class="item-desc"><strong>功能：</strong>拾取源构件，将截面型号、钢材牌号、图层或对齐属性批量刷入目标构件。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「参数格式刷」按钮，或在命令行输入 SS_MATCH 按界面提示完成操作。</div>
+</div></div>
+<div class="item">
+<div class="item-body">
+<div class="item-title">图层样式 <code>SS_SETTINGS</code></div>
+<div class="item-desc"><strong>功能：</strong>统一配置建模与出图图层名、颜色、线型、标注样式与工程字高标准。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「图层样式」按钮，或在命令行输入 SS_SETTINGS 按界面提示完成操作。</div>
 </div></div>
 <h2 id="p1">参数化构件</h2>
 <p>涵盖型钢绘制、厂房框架、平台梯道、18类管道支吊架、化工设备、电力冶金、8类特种构件与区域成套组合</p>
-<h3 id="p1g0">型钢绘制（7 项）</h3>
+<h3 id="p1g0">型钢绘制</h3>
 <div class="item">
 <img class="item-thumb" src="images/components/SteelColumn.png" alt="型钢立柱" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">型钢立柱 <code>SS_COLUMN</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第7.1~7.4节 / GB/T 11263-2017）　关联规范：GB/T 11263-2017 / GB 50205-2020</div>
-<div class="item-desc">单点放置竖向热轧或焊接型钢立柱，支持一键附带外露式柱脚底板与加劲肋。</div>
+<div class="item-title">型钢立柱 <code>SS_COLUMN</code></div>
+<div class="item-desc"><strong>功能：</strong>单点放置竖向热轧或焊接型钢立柱，支持一键附带外露式柱脚底板与加劲肋。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_COLUMN），选定「型钢立柱」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/LinearSteelMember.png" alt="直线型钢" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">直线型钢 <code>SS_MEMBER</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第6.1~6.2节 / GB/T 706-2016）　关联规范：GB/T 11263-2017 / GB/T 706-2016</div>
-<div class="item-desc">三维两点动态绘制直线钢梁、系杆或斜撑，支持多截面对齐基准与端头延伸。</div>
+<div class="item-title">直线型钢 <code>SS_MEMBER</code></div>
+<div class="item-desc"><strong>功能：</strong>三维两点动态绘制直线钢梁、系杆或斜撑，支持多截面对齐基准与端头延伸。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_MEMBER），选定「直线型钢」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <div class="item-body">
-<div class="item-title">立面斜撑 <code>SS_BRACE</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第7.4节 / 19G518）　关联规范：19G518 / GB 50011-2010</div>
-<div class="item-desc">选柱一键布置单斜撑、人字撑、V形撑、X形撑或隅撑，亦支持三维两点直绘。</div>
+<div class="item-title">立面斜撑 <code>SS_BRACE</code></div>
+<div class="item-desc"><strong>功能：</strong>选柱一键布置单斜撑、人字撑、V形撑、X形撑或隅撑，亦支持三维两点直绘。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「立面斜撑」按钮，或在命令行输入 SS_BRACE 按界面提示完成操作。</div>
 </div></div>
 <div class="item">
 <div class="item-body">
-<div class="item-title">连续绘制 <code>SS_LINEAR_CHAIN</code><span class="badge badge-model">参数化/工具</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第6章 / GB 4053.3-2009）　关联规范：GB 4053.3-2009</div>
-<div class="item-desc">按连续折线路径批量绘制钢梁、安全栏杆、走道或电缆支架，支持正交锁定与回退。</div>
+<div class="item-title">连续绘制 <code>SS_LINEAR_CHAIN</code></div>
+<div class="item-desc"><strong>功能：</strong>按连续折线路径批量绘制钢梁、安全栏杆、走道或电缆支架，支持正交锁定与回退。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「连续绘制」按钮，或在命令行输入 SS_LINEAR_CHAIN 按界面提示完成操作。</div>
 </div></div>
 <div class="item">
 <div class="item-body">
-<div class="item-title">线转型钢 <code>SS_LINE2STEEL</code><span class="badge badge-model">参数化/工具</span></div>
-<div class="item-meta">主依据：GB/T 11263-2017（表1~表4 / GB/T 706-2016）　关联规范：GB/T 706-2016 / GB/T 6728-2017</div>
-<div class="item-desc">框选 AutoCAD 直线、多段线、圆弧或整圆一键批量生成对应截面的参数化型钢。</div>
+<div class="item-title">线转型钢 <code>SS_LINE2STEEL</code></div>
+<div class="item-desc"><strong>功能：</strong>框选 AutoCAD 直线、多段线、圆弧或整圆一键批量生成对应截面的参数化型钢。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「线转型钢」按钮，或在命令行输入 SS_LINE2STEEL 按界面提示完成操作。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/ArcSteelMember.png" alt="弧形型钢" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">弧形型钢 <code>SS_ARC</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第6章 / GB 50205-2020 第7.4节）　关联规范：GB 50205-2020</div>
-<div class="item-desc">选取空间圆弧路径进行国标型钢截面扫掠，适用于弧形雨棚梁与罐壁环梁。</div>
+<div class="item-title">弧形型钢 <code>SS_ARC</code></div>
+<div class="item-desc"><strong>功能：</strong>选取空间圆弧路径进行国标型钢截面扫掠，适用于弧形雨棚梁与罐壁环梁。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_ARC），选定「弧形型钢」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/SpiralSteelMember.png" alt="螺旋型钢" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">螺旋型钢 <code>SS_SPIRAL</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第6章 / GB 50205-2020 第7.4节）　关联规范：GB 50205-2020</div>
-<div class="item-desc">沿空间螺旋线扫掠生成型钢构件，适用于储罐盘梯斜梁与异形空间构件。</div>
+<div class="item-title">螺旋型钢 <code>SS_SPIRAL</code></div>
+<div class="item-desc"><strong>功能：</strong>沿空间螺旋线扫掠生成型钢构件，适用于储罐盘梯斜梁与异形空间构件。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_SPIRAL），选定「螺旋型钢」后配置参数并在图中放置。</div>
 </div></div>
-<h3 id="p1g1">厂房框架（7 项）</h3>
+<h3 id="p1g1">厂房框架</h3>
 <div class="item">
 <img class="item-thumb" src="images/components/PortalFrame.png" alt="单跨门架" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">单跨门架 <code>SS_PORTAL</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 51022-2015（第4.3节 / 第7.1节 / 02SG518-1）　关联规范：GB 50017-2017 / 02SG518-1</div>
-<div class="item-desc">单跨双坡轻型门式刚架，支持等截面或变截面楔形梁柱及屋面坡度参数化配置。</div>
+<div class="item-title">单跨门架 <code>SS_PORTAL</code></div>
+<div class="item-desc"><strong>功能：</strong>单跨双坡轻型门式刚架，支持等截面或变截面楔形梁柱及屋面坡度参数化配置。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PORTAL），选定「单跨门架」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/MultiSpanPortalFrame.png" alt="多跨门架" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">多跨门架 <code>SS_MULTIPORTAL</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 51022-2015（第4.3.2条 / 第7.1节）　关联规范：GB 50017-2017</div>
-<div class="item-desc">多跨连续门式刚架，自动布置中柱摇摆柱或刚接柱与连续双坡刚架斜梁。</div>
+<div class="item-title">多跨门架 <code>SS_MULTIPORTAL</code></div>
+<div class="item-desc"><strong>功能：</strong>多跨连续门式刚架，自动布置中柱摇摆柱或刚接柱与连续双坡刚架斜梁。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_MULTIPORTAL），选定「多跨门架」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/BracedFrame.png" alt="人字撑架" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">人字撑架 <code>SS_BRACED</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第8.3节 / 第17.2节）　关联规范：GB 50011-2010</div>
-<div class="item-desc">带中心人字形斜撑的抗侧力钢框架，提升工业厂房与管廊纵向刚度。</div>
+<div class="item-title">人字撑架 <code>SS_BRACED</code></div>
+<div class="item-desc"><strong>功能：</strong>带中心人字形斜撑的抗侧力钢框架，提升工业厂房与管廊纵向刚度。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_BRACED），选定「人字撑架」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/DoubleTierFrame.png" alt="双层管廊" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">双层管廊 <code>SS_DOUBLE</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：SH/T 3055-2017（第5~6章 / GB 50017-2017）　关联规范：GB 50017-2017</div>
-<div class="item-desc">石油化工双层管廊钢支架，支持双层横梁标高、悬臂挑出与纵向系杆参数化。</div>
+<div class="item-title">双层管廊 <code>SS_DOUBLE</code></div>
+<div class="item-desc"><strong>功能：</strong>石油化工双层管廊钢支架，支持双层横梁标高、悬臂挑出与纵向系杆参数化。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_DOUBLE），选定「双层管廊」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/MultiBaySpaceFrame.png" alt="装置框架" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">装置框架 <code>SS_SPACEFRAME</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：SH/T 3070-2016（第4~5章 / GB 50017-2017 第8章）　关联规范：GB 50017-2017</div>
-<div class="item-desc">多层多跨空间工艺装置钢框架，适用于化工反应塔、换热器与大型设备承重框架。</div>
+<div class="item-title">装置框架 <code>SS_SPACEFRAME</code></div>
+<div class="item-desc"><strong>功能：</strong>多层多跨空间工艺装置钢框架，适用于化工反应塔、换热器与大型设备承重框架。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_SPACEFRAME），选定「装置框架」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/RoofTruss.png" alt="屋面桁架" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">屋面桁架 <code>SS_TRUSS</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第12.4节 / 05G511）　关联规范：05G511</div>
-<div class="item-desc">双坡三角形或梯形屋面钢桁架，自动划分节间并生成上下弦杆、腹杆与竖杆。</div>
+<div class="item-title">屋面桁架 <code>SS_TRUSS</code></div>
+<div class="item-desc"><strong>功能：</strong>双坡三角形或梯形屋面钢桁架，自动划分节间并生成上下弦杆、腹杆与竖杆。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_TRUSS），选定「屋面桁架」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/PipeBridgeTruss.png" alt="管廊桁桥" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">管廊桁桥 <code>SS_PIPEBRIDGE</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：SH/T 3055-2017（第6.3节 / GB 50017-2017 第12.4节）　关联规范：GB 50017-2017</div>
-<div class="item-desc">大跨度空间管廊桁架桥，支持线性两点布置，自动生成四面弦杆与空间腹杆。</div>
+<div class="item-title">管廊桁桥 <code>SS_PIPEBRIDGE</code></div>
+<div class="item-desc"><strong>功能：</strong>大跨度空间管廊桁架桥，支持线性两点布置，自动生成四面弦杆与空间腹杆。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PIPEBRIDGE），选定「管廊桁桥」后配置参数并在图中放置。</div>
 </div></div>
-<h3 id="p1g2">平台梯道（7 项）</h3>
+<h3 id="p1g2">平台梯道</h3>
 <div class="item">
 <img class="item-thumb" src="images/components/SpacePlatform.png" alt="四柱平台" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">四柱平台 <code>SS_PLATFORM</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第6章 / GB 4053.3-2009 第4章）　关联规范：GB 4053.3-2009</div>
-<div class="item-desc">四柱独立空间检修钢平台，集成主次梁网格、花纹钢板铺面与四周安全防护栏杆。</div>
+<div class="item-title">四柱平台 <code>SS_PLATFORM</code></div>
+<div class="item-desc"><strong>功能：</strong>四柱独立空间检修钢平台，集成主次梁网格、花纹钢板铺面与四周安全防护栏杆。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PLATFORM），选定「四柱平台」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/CantileverBracket.png" alt="悬臂托架" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">悬臂托架 <code>SS_BRACKET</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第12.2节 / 16G519）　关联规范：16G519</div>
-<div class="item-desc">附墙或附柱悬臂三角形钢托架，含水平悬臂梁、斜撑杆与贴壁安装背板。</div>
+<div class="item-title">悬臂托架 <code>SS_BRACKET</code></div>
+<div class="item-desc"><strong>功能：</strong>附墙或附柱悬臂三角形钢托架，含水平悬臂梁、斜撑杆与贴壁安装背板。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_BRACKET），选定「悬臂托架」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/CantileverWalkway.png" alt="悬挑走道" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">悬挑走道 <code>SS_WALKWAY</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 4053.3-2009（第4.2节 / GB 50017-2017）　关联规范：GB 50017-2017</div>
-<div class="item-desc">沿设备或管廊侧边布置的悬挑检修走道平台，支持两点线性绘制并自动配护栏。</div>
+<div class="item-title">悬挑走道 <code>SS_WALKWAY</code></div>
+<div class="item-desc"><strong>功能：</strong>沿设备或管廊侧边布置的悬挑检修走道平台，支持两点线性绘制并自动配护栏。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_WALKWAY），选定「悬挑走道」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/StraightStair.png" alt="直跑斜梯" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">直跑斜梯 <code>SS_STAIR_STRAIGHT</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 4053.2-2009（第4~5章 / 15J401）　关联规范：15J401</div>
-<div class="item-desc">工业固定式直跑钢斜梯（倾角 30&#176;~45&#176;），自动计算踏步步数并生成双侧扶手。</div>
+<div class="item-title">直跑斜梯 <code>SS_STAIR_STRAIGHT</code></div>
+<div class="item-desc"><strong>功能：</strong>工业固定式直跑钢斜梯（倾角 30&#176;~45&#176;），自动计算踏步步数并生成双侧扶手。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_STAIR_STRAIGHT），选定「直跑斜梯」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/SpiralStair.png" alt="螺旋盘梯" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">螺旋盘梯 <code>SS_STAIR</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：SH/T 3070-2016（第6.4节 / GB 4053.2-2009）　关联规范：GB 4053.2-2009 / GB 50341-2014</div>
-<div class="item-desc">立式储罐外壁连续螺旋盘梯，按罐体半径与倾角自动布置悬挑踏步支架及外侧栏杆。</div>
+<div class="item-title">螺旋盘梯 <code>SS_STAIR</code></div>
+<div class="item-desc"><strong>功能：</strong>立式储罐外壁连续螺旋盘梯，按罐体半径与倾角自动布置悬挑踏步支架及外侧栏杆。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_STAIR），选定「螺旋盘梯」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/SafetyCagedLadder.png" alt="护笼直梯" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">护笼直梯 <code>SS_LADDER</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 4053.1-2009（第4~5章 / 15J401）　关联规范：15J401</div>
-<div class="item-desc">固定式钢直梯，攀登高度超 3m 自动配置安全护笼水平箍与纵向立杆。</div>
+<div class="item-title">护笼直梯 <code>SS_LADDER</code></div>
+<div class="item-desc"><strong>功能：</strong>固定式钢直梯，攀登高度超 3m 自动配置安全护笼水平箍与纵向立杆。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_LADDER），选定「护笼直梯」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/HandrailGuardrail.png" alt="安全栏杆" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">安全栏杆 <code>SS_HANDRAIL</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 4053.3-2009（第5章 / 15J401）　关联规范：15J401</div>
-<div class="item-desc">平台与通道连续安全防护栏杆，含立柱、顶扶手、中横杆与 100mm 高踢脚板。</div>
+<div class="item-title">安全栏杆 <code>SS_HANDRAIL</code></div>
+<div class="item-desc"><strong>功能：</strong>平台与通道连续安全防护栏杆，含立柱、顶扶手、中横杆与 100mm 高踢脚板。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_HANDRAIL），选定「安全栏杆」后配置参数并在图中放置。</div>
 </div></div>
-<h3 id="p1g3">管道支吊架（18 项）</h3>
+<h3 id="p1g3">管道支吊架</h3>
 <div class="item">
 <img class="item-thumb" src="images/components/PipeShoeSupport.png" alt="加劲管托" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">加劲管托 <code>SS_PIPESHOE</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：HG/T 21629-2021（A1~A14 / E1~E4）　关联规范：SH/T 3073-2016</div>
-<div class="item-desc">化工及热力管道焊接/管夹式加劲管托，含弧形鞍板、腹板肋板与底滑板。</div>
+<div class="item-title">加劲管托 <code>SS_PIPESHOE</code></div>
+<div class="item-desc"><strong>功能：</strong>化工及热力管道焊接/管夹式加劲管托，含弧形鞍板、腹板肋板与底滑板。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PIPESHOE），选定「加劲管托」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/PipeCantileverSupport.png" alt="悬臂管架" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">悬臂管架 <code>SS_PS_CANTILEVER</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：HG/T 21629-2021（D2 / D3 / G11）　关联规范：25S402</div>
-<div class="item-desc">附墙或附柱悬臂型钢管道支架，支持生根锚板、加劲肋与 U 形管卡参数化配置。</div>
+<div class="item-title">悬臂管架 <code>SS_PS_CANTILEVER</code></div>
+<div class="item-desc"><strong>功能：</strong>附墙或附柱悬臂型钢管道支架，支持生根锚板、加劲肋与 U 形管卡参数化配置。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PS_CANTILEVER），选定「悬臂管架」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/PipeTriangularSupport.png" alt="三角管架" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">三角管架 <code>SS_PS_TRIANGLE</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：HG/T 21629-2021（D5 / D6 / G12）　关联规范：25S402</div>
-<div class="item-desc">带斜撑的三角形悬臂管架，支持上斜撑与下斜撑切换，适合中大口径管道承重。</div>
+<div class="item-title">三角管架 <code>SS_PS_TRIANGLE</code></div>
+<div class="item-desc"><strong>功能：</strong>带斜撑的三角形悬臂管架，支持上斜撑与下斜撑切换，适合中大口径管道承重。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PS_TRIANGLE），选定「三角管架」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/PipeLFrameSupport.png" alt="L形/倒L架" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">L形/倒L架 <code>SS_PS_LFRAME</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：HG/T 21629-2021（D7 / G13）　关联规范：25S402</div>
-<div class="item-desc">落地式 L 形与悬吊式倒 L 形管道支架，适用于单管或双管侧向生根支撑。</div>
+<div class="item-title">L形/倒L架 <code>SS_PS_LFRAME</code></div>
+<div class="item-desc"><strong>功能：</strong>落地式 L 形与悬吊式倒 L 形管道支架，适用于单管或双管侧向生根支撑。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PS_LFRAME），选定「L形/倒L架」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/PipeTFrameSupport.png" alt="T形/倒T架" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">T形/倒T架 <code>SS_PS_TFRAME</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：HG/T 21629-2021（D12 / G4）　关联规范：25S402</div>
-<div class="item-desc">单立柱双侧悬臂 T 形/倒 T 形管道支架，适用于管廊多根并行管道对称支承。</div>
+<div class="item-title">T形/倒T架 <code>SS_PS_TFRAME</code></div>
+<div class="item-desc"><strong>功能：</strong>单立柱双侧悬臂 T 形/倒 T 形管道支架，适用于管廊多根并行管道对称支承。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PS_TFRAME），选定「T形/倒T架」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/PipePortalSupport.png" alt="门形/倒门架" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">门形/倒门架 <code>SS_PS_PORTAL</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：HG/T 21629-2021（D8 / D13 / D20 / G5 / G6 / G14）　关联规范：25S402</div>
-<div class="item-desc">双柱门形落地管架与倒门形悬吊管架，适用于多管成排布置与重荷载支承。</div>
+<div class="item-title">门形/倒门架 <code>SS_PS_PORTAL</code></div>
+<div class="item-desc"><strong>功能：</strong>双柱门形落地管架与倒门形悬吊管架，适用于多管成排布置与重荷载支承。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PS_PORTAL），选定「门形/倒门架」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/PipeSingleRodHanger.png" alt="单杆吊架" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">单杆吊架 <code>SS_PS_RODHANGER</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：25S402（C1 / HG/T 21629-2021 C1~C3）　关联规范：HG/T 21629-2021 / GB/T 17116.1-2018</div>
-<div class="item-desc">单拉杆刚性管道吊架，配光滑旋转抱箍、花篮螺丝与上部梁夹/焊接吊耳。</div>
+<div class="item-title">单杆吊架 <code>SS_PS_RODHANGER</code></div>
+<div class="item-desc"><strong>功能：</strong>单拉杆刚性管道吊架，配光滑旋转抱箍、花篮螺丝与上部梁夹/焊接吊耳。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PS_RODHANGER），选定「单杆吊架」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/PipeDoubleRodHanger.png" alt="双杆吊架" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">双杆吊架 <code>SS_PS_DOUBLEROD</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：25S402（C7 / HG/T 21629-2021 C7~C9）　关联规范：HG/T 21629-2021 / GB/T 17116.1-2018</div>
-<div class="item-desc">双拉杆秋千式横担管道吊架，抗侧向摆动能力强，适用于成排或大口径管道悬吊。</div>
+<div class="item-title">双杆吊架 <code>SS_PS_DOUBLEROD</code></div>
+<div class="item-desc"><strong>功能：</strong>双拉杆秋千式横担管道吊架，抗侧向摆动能力强，适用于成排或大口径管道悬吊。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PS_DOUBLEROD），选定「双杆吊架」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/PipeTrunnionSupport.png" alt="耳轴支腿" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">耳轴支腿 <code>SS_PS_TRUNNION</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：HG/T 21629-2021（F2 / F3）　关联规范：SH/T 3073-2016</div>
-<div class="item-desc">直管底焊或弯头假管耳轴圆管支腿，配补强垫板与底板，适合大口径高温管道。</div>
+<div class="item-title">耳轴支腿 <code>SS_PS_TRUNNION</code></div>
+<div class="item-desc"><strong>功能：</strong>直管底焊或弯头假管耳轴圆管支腿，配补强垫板与底板，适合大口径高温管道。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PS_TRUNNION），选定「耳轴支腿」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/PipeAdjustableSupport.png" alt="可调支架" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">可调支架 <code>SS_PS_ADJUSTABLE</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：HG/T 21629-2021（H1 / H2）　关联规范：SH/T 3073-2016</div>
-<div class="item-desc">带丝杠或套管微调机构的可调管道支座，配光滑弧形托板，便于现场安装找平。</div>
+<div class="item-title">可调支架 <code>SS_PS_ADJUSTABLE</code></div>
+<div class="item-desc"><strong>功能：</strong>带丝杠或套管微调机构的可调管道支座，配光滑弧形托板，便于现场安装找平。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PS_ADJUSTABLE），选定「可调支架」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/PipeSpringHanger.png" alt="可变弹簧" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">可变弹簧 <code>SS_PS_SPRING</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB/T 17116.2-2018（第5~6章 / VS/TD 系列 / NB/T 47039-2013）　关联规范：NB/T 47039-2013 / SH/T 3073-2016</div>
-<div class="item-desc">可变弹簧支吊架选型与校核，自动计算冷/热态荷载、刚度、荷载变化率与位移余量。</div>
+<div class="item-title">可变弹簧 <code>SS_PS_SPRING</code></div>
+<div class="item-desc"><strong>功能：</strong>可变弹簧支吊架选型与校核，自动计算冷/热态荷载、刚度、荷载变化率与位移余量。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PS_SPRING），选定「可变弹簧」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/PipeConstantSpringHanger.png" alt="恒力弹簧" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">恒力弹簧 <code>SS_PS_CONSTSPRING</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB/T 17116.2-2018（第7章 / PH/LH 系列）　关联规范：SH/T 3073-2016 / DL/T 5366-2014</div>
-<div class="item-desc">大热位移管道恒力弹簧支吊架，校验恒定度偏差、总行程余量与拉杆强度并出详图。</div>
+<div class="item-title">恒力弹簧 <code>SS_PS_CONSTSPRING</code></div>
+<div class="item-desc"><strong>功能：</strong>大热位移管道恒力弹簧支吊架，校验恒定度偏差、总行程余量与拉杆强度并出详图。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PS_CONSTSPRING），选定「恒力弹簧」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/PipeGuideStopSupport.png" alt="导向限位" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">导向限位 <code>SS_PS_GUIDE</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：HG/T 21629-2021（J1 / J2 / J3）　关联规范：SH/T 3073-2016 / GB 50017-2017</div>
-<div class="item-desc">控制管道轴向或横向热膨胀方向的导向与限位管架，验算挡板抗剪抗弯及焊缝承载力。</div>
+<div class="item-title">导向限位 <code>SS_PS_GUIDE</code></div>
+<div class="item-desc"><strong>功能：</strong>控制管道轴向或横向热膨胀方向的导向与限位管架，验算挡板抗剪抗弯及焊缝承载力。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PS_GUIDE），选定「导向限位」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/PipeAnchorFixedSupport.png" alt="固定管架" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">固定管架 <code>SS_PS_ANCHOR</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：HG/T 21629-2021（G1 / G2 / J8）　关联规范：SH/T 3073-2016 / GB 50017-2017</div>
-<div class="item-desc">承受管道三向推力与弯矩的刚性固定管架，执行组合应力、焊缝与锚固拉剪复核。</div>
+<div class="item-title">固定管架 <code>SS_PS_ANCHOR</code></div>
+<div class="item-desc"><strong>功能：</strong>承受管道三向推力与弯矩的刚性固定管架，执行组合应力、焊缝与锚固拉剪复核。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PS_ANCHOR），选定「固定管架」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/PipeSlidingPtfeShoe.png" alt="PTFE滑托" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">PTFE滑托 <code>SS_PS_PTFE</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：HG/T 21629-2021（E1 / E2）　关联规范：SH/T 3073-2016 / GB 50017-2017</div>
-<div class="item-desc">聚四氟乙烯（PTFE）配不锈钢镜面板低摩擦滑动管托，验算面压与热位移滑移余量。</div>
+<div class="item-title">PTFE滑托 <code>SS_PS_PTFE</code></div>
+<div class="item-desc"><strong>功能：</strong>聚四氟乙烯（PTFE）配不锈钢镜面板低摩擦滑动管托，验算面压与热位移滑移余量。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PS_PTFE），选定「PTFE滑托」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/PipeCryogenicInsulatedSupport.png" alt="保冷管托" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">保冷管托 <code>SS_PS_CRYO</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：SH/T 3073-2016（第7.3节 / HG/T 21629-2021 E6/E7）　关联规范：HG/T 21629-2021 / GB/T 8175-2008</div>
-<div class="item-desc">深冷/保冷管道高密度 PIR/红松木保冷管托，校核保冷块抗压强度与防冷桥热流密度。</div>
+<div class="item-title">保冷管托 <code>SS_PS_CRYO</code></div>
+<div class="item-desc"><strong>功能：</strong>深冷/保冷管道高密度 PIR/红松木保冷管托，校核保冷块抗压强度与防冷桥热流密度。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PS_CRYO），选定「保冷管托」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/PipeRiserClampSupport.png" alt="立管管夹" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">立管管夹 <code>SS_PS_RISER</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：HG/T 21629-2021（F1 / F4 / 25S402）　关联规范：25S402 / GB 50017-2017</div>
-<div class="item-desc">垂直立管承重管夹与防滑挡块支架，验算管夹环拉弯、螺栓抗剪及支耳局部承压。</div>
+<div class="item-title">立管管夹 <code>SS_PS_RISER</code></div>
+<div class="item-desc"><strong>功能：</strong>垂直立管承重管夹与防滑挡块支架，验算管夹环拉弯、螺栓抗剪及支耳局部承压。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PS_RISER），选定「立管管夹」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/PipeSwayBraceSnubber.png" alt="刚性拉撑" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">刚性拉撑 <code>SS_PS_SWAYBRACE</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB/T 17116.1-2018（第5~6章 / A6/B4）　关联规范：SH/T 3073-2016 / GB 50017-2017</div>
-<div class="item-desc">管道刚性拉撑与防振阻尼支架，执行长细比压杆稳定、球铰销轴抗剪与动荷载校核。</div>
+<div class="item-title">刚性拉撑 <code>SS_PS_SWAYBRACE</code></div>
+<div class="item-desc"><strong>功能：</strong>管道刚性拉撑与防振阻尼支架，执行长细比压杆稳定、球铰销轴抗剪与动荷载校核。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PS_SWAYBRACE），选定「刚性拉撑」后配置参数并在图中放置。</div>
 </div></div>
-<h3 id="p1g4">化工设备（4 项）</h3>
+<h3 id="p1g4">化工设备</h3>
 <div class="item">
 <img class="item-thumb" src="images/components/TowerCircularPlatform.png" alt="塔器平台" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">塔器平台 <code>SS_TOWER_PLAT</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：HG/T 21574-2018（第5~6章 / SH/T 3070-2016）　关联规范：SH/T 3070-2016 / GB 4053.3-2009</div>
-<div class="item-desc">立式化工塔器外壁环形/扇形检修平台，自动布置径向悬臂牛腿、环梁、铺板与护栏。</div>
+<div class="item-title">塔器平台 <code>SS_TOWER_PLAT</code></div>
+<div class="item-desc"><strong>功能：</strong>立式化工塔器外壁环形/扇形检修平台，自动布置径向悬臂牛腿、环梁、铺板与护栏。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_TOWER_PLAT），选定「塔器平台」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/VerticalVesselSkirt.png" alt="塔器裙座" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">塔器裙座 <code>SS_SKIRT</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：NB/T 47041-2014（第6章 / 表6-1）　关联规范：GB/T 150.3-2024</div>
-<div class="item-desc">立式塔器与压力容器圆筒形/圆锥形钢裙座，含基础环板、盖板、加劲筋与地脚螺栓座。</div>
+<div class="item-title">塔器裙座 <code>SS_SKIRT</code></div>
+<div class="item-desc"><strong>功能：</strong>立式塔器与压力容器圆筒形/圆锥形钢裙座，含基础环板、盖板、加劲筋与地脚螺栓座。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_SKIRT），选定「塔器裙座」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/VesselSupport.png" alt="容器鞍座" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">容器鞍座 <code>SS_SADDLE</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：NB/T 47042-2014（第5~6章 / A/B 型轻重型鞍座）　关联规范：GB/T 150.3-2024</div>
-<div class="item-desc">卧式压力容器双鞍式钢支座，含包角垫板、腹板、筋板与固定/滑动底板螺栓孔。</div>
+<div class="item-title">容器鞍座 <code>SS_SADDLE</code></div>
+<div class="item-desc"><strong>功能：</strong>卧式压力容器双鞍式钢支座，含包角垫板、腹板、筋板与固定/滑动底板螺栓孔。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_SADDLE），选定「容器鞍座」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/TankRoofHandrail.png" alt="罐顶栏杆" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">罐顶栏杆 <code>SS_TANK_RAIL</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：SH/T 3070-2016（第6.5节 / GB 4053.3-2009）　关联规范：GB 4053.3-2009 / GB 50341-2014</div>
-<div class="item-desc">立式拱顶/内浮顶储罐顶部环形安全防护栏杆，按罐顶包边角钢半径自动均布立柱。</div>
+<div class="item-title">罐顶栏杆 <code>SS_TANK_RAIL</code></div>
+<div class="item-desc"><strong>功能：</strong>立式拱顶/内浮顶储罐顶部环形安全防护栏杆，按罐顶包边角钢半径自动均布立柱。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_TANK_RAIL），选定「罐顶栏杆」后配置参数并在图中放置。</div>
 </div></div>
-<h3 id="p1g5">电力冶金（4 项）</h3>
+<h3 id="p1g5">电力冶金</h3>
 <div class="item">
 <img class="item-thumb" src="images/components/SubstationGantryFrame.png" alt="变电构架" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">变电构架 <code>SS_GANTRY</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：DL/T 5218-2012（第6章 / DL/T 5457-2012）　关联规范：DL/T 5457-2012</div>
-<div class="item-desc">变电站 A 字型人字柱与格构式钢横梁龙门构架，适用于 110kV~500kV 配电装置。</div>
+<div class="item-title">变电构架 <code>SS_GANTRY</code></div>
+<div class="item-desc"><strong>功能：</strong>变电站 A 字型人字柱与格构式钢横梁龙门构架，适用于 110kV~500kV 配电装置。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_GANTRY），选定「变电构架」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/CrossBracingFrame.png" alt="柱间支撑" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">柱间支撑 <code>SS_XBRACE</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：19G518（第1~3册 / GB 50017-2017 第7.4节）　关联规范：GB 50017-2017</div>
-<div class="item-desc">工业与冶金厂房柱间交叉支撑系统，支持线性两点布置并自动配中节点板与系杆。</div>
+<div class="item-title">柱间支撑 <code>SS_XBRACE</code></div>
+<div class="item-desc"><strong>功能：</strong>工业与冶金厂房柱间交叉支撑系统，支持线性两点布置并自动配中节点板与系杆。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_XBRACE），选定「柱间支撑」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/CraneRunwayGirder.png" alt="重吊车梁" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">重吊车梁 <code>SS_CRANE_BEAM</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：16G519（吊车梁详图 / GB 50017-2017 第6.5节）　关联规范：GB 50017-2017 / 05G514-1</div>
-<div class="item-desc">工业厂房实腹式重型吊车梁与制动桁架/制动板系统，支持按柱距线性布置。</div>
+<div class="item-title">重吊车梁 <code>SS_CRANE_BEAM</code></div>
+<div class="item-desc"><strong>功能：</strong>工业厂房实腹式重型吊车梁与制动桁架/制动板系统，支持按柱距线性布置。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_CRANE_BEAM），选定「重吊车梁」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/CableTrenchSupport.png" alt="电缆支架" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">电缆支架 <code>SS_CABLE_RACK</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：DL/T 5221-2016（第5.4节 / GB 50217-2018）　关联规范：GB 50217-2018</div>
-<div class="item-desc">电力电缆沟与电缆隧道多层悬臂型钢支架，支持按间距线性连续布置。</div>
+<div class="item-title">电缆支架 <code>SS_CABLE_RACK</code></div>
+<div class="item-desc"><strong>功能：</strong>电力电缆沟与电缆隧道多层悬臂型钢支架，支持按间距线性连续布置。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_CABLE_RACK），选定「电缆支架」后配置参数并在图中放置。</div>
 </div></div>
-<h3 id="p1g6">特种构件（8 项）</h3>
+<h3 id="p1g6">特种构件</h3>
 <div class="item">
 <img class="item-thumb" src="images/components/SpaceGridTruss.png" alt="空间网架" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">空间网架 <code>SS_SPACEGRID</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：JGJ 7-2010（第3~5章 / 第6.2节）　关联规范：GB 50017-2017</div>
-<div class="item-desc">正放四角锥螺栓球/焊接球空间网架单元，校核上下弦与腹杆内力、挠度及球节点承载。</div>
+<div class="item-title">空间网架 <code>SS_SPACEGRID</code></div>
+<div class="item-desc"><strong>功能：</strong>正放四角锥螺栓球/焊接球空间网架单元，校核上下弦与腹杆内力、挠度及球节点承载。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_SPACEGRID），选定「空间网架」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/BoxGirderBeam.png" alt="箱形主梁" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">箱形主梁 <code>SS_BOXGIRDER</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第6.1~6.3节 / 表6.3.2）　关联规范：GB 50661-2011</div>
-<div class="item-desc">大跨度焊接箱形截面钢主梁，执行抗弯抗剪、宽厚比局部稳定、横隔板间距与挠度验算。</div>
+<div class="item-title">箱形主梁 <code>SS_BOXGIRDER</code></div>
+<div class="item-desc"><strong>功能：</strong>大跨度焊接箱形截面钢主梁，执行抗弯抗剪、宽厚比局部稳定、横隔板间距与挠度验算。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_BOXGIRDER），选定「箱形主梁」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/LatticeLacedColumn.png" alt="格构式柱" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">格构式柱 <code>SS_LATTICECOL</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第7.2节 / 式(7.2.2-1)~(7.2.2-4)）　关联规范：GB 50205-2020</div>
-<div class="item-desc">双肢格构式缀条/缀板压弯柱，计算虚轴换算长细比、单肢稳定及缀材剪力校核。</div>
+<div class="item-title">格构式柱 <code>SS_LATTICECOL</code></div>
+<div class="item-desc"><strong>功能：</strong>双肢格构式缀条/缀板压弯柱，计算虚轴换算长细比、单肢稳定及缀材剪力校核。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_LATTICECOL），选定「格构式柱」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/PurlinGirtSystem.png" alt="檩条拉条" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">檩条拉条 <code>SS_PURLIN</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50018-2002（第4~5章 / GB 51022-2015 第9章）　关联规范：GB 51022-2015</div>
-<div class="item-desc">冷弯薄壁卷边 C/Z 型钢屋面檩条与墙梁拉条系统，校核双向受弯、风吸力稳定与挠度。</div>
+<div class="item-title">檩条拉条 <code>SS_PURLIN</code></div>
+<div class="item-desc"><strong>功能：</strong>冷弯薄壁卷边 C/Z 型钢屋面檩条与墙梁拉条系统，校核双向受弯、风吸力稳定与挠度。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PURLIN），选定「檩条拉条」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/MonorailHoistBeam.png" alt="单轨吊梁" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">单轨吊梁 <code>SS_MONORAIL</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第6.1~6.2节 / 第16章）　关联规范：GB 50009-2012</div>
-<div class="item-desc">电动葫芦悬挂工字钢单轨吊梁，验算主弯矩、下翼缘局部弯曲应力、整体稳定与挠度。</div>
+<div class="item-title">单轨吊梁 <code>SS_MONORAIL</code></div>
+<div class="item-desc"><strong>功能：</strong>电动葫芦悬挂工字钢单轨吊梁，验算主弯矩、下翼缘局部弯曲应力、整体稳定与挠度。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_MONORAIL），选定「单轨吊梁」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/SteelChimneyStack.png" alt="工业烟囱" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">工业烟囱 <code>SS_CHIMNEY</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50051-2021（第10章 / 表10.3.2）　关联规范：GB 50009-2012 / GB 50017-2017</div>
-<div class="item-desc">自立式工业钢烟囱/火炬塔筒，校核风荷载顺横风向涡激共振、筒壁局部屈曲与锚栓。</div>
+<div class="item-title">工业烟囱 <code>SS_CHIMNEY</code></div>
+<div class="item-desc"><strong>功能：</strong>自立式工业钢烟囱/火炬塔筒，校核风荷载顺横风向涡激共振、筒壁局部屈曲与锚栓。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_CHIMNEY），选定「工业烟囱」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/EquipmentSkidBase.png" alt="撬装底座" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">撬装底座 <code>SS_SKID</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：SH/T 3070-2016（第5章 / GB 50017-2017 第6章）　关联规范：GB 50017-2017 / HG/T 21574-2018</div>
-<div class="item-desc">工业撬装工艺设备钢结构底座与吊装撬块，校核四点吊装动载系数、纵横梁弯剪与吊耳。</div>
+<div class="item-title">撬装底座 <code>SS_SKID</code></div>
+<div class="item-desc"><strong>功能：</strong>工业撬装工艺设备钢结构底座与吊装撬块，校核四点吊装动载系数、纵横梁弯剪与吊耳。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_SKID），选定「撬装底座」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/SteelSiloHopper.png" alt="钢制筒仓" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">钢制筒仓 <code>SS_SILO</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50077-2017（第4~5章 / 第8章）　关联规范：GB 50017-2017</div>
-<div class="item-desc">圆形钢筒仓与锥形卸料漏斗，按 Janssen 公式计算贮料侧压、仓壁环向拉应力与支腿。</div>
+<div class="item-title">钢制筒仓 <code>SS_SILO</code></div>
+<div class="item-desc"><strong>功能：</strong>圆形钢筒仓与锥形卸料漏斗，按 Janssen 公式计算贮料侧压、仓壁环向拉应力与支腿。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_SILO），选定「钢制筒仓」后配置参数并在图中放置。</div>
 </div></div>
-<h3 id="p1g7">区域组合（8 项）</h3>
+<h3 id="p1g7">区域组合</h3>
 <div class="item">
 <img class="item-thumb" src="images/components/PlatformAssembly.png" alt="钢平台成套" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">钢平台成套 <code>SS_ZONE_PLATFORM</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第6~8章 / GB 4053.2~3-2009）　关联规范：GB 4053.2-2009 / GB 4053.3-2009</div>
-<div class="item-desc">一键生成钢平台柱网、主次梁、花纹铺板、四周防护栏杆与配套直跑钢斜梯。</div>
+<div class="item-title">钢平台成套 <code>SS_ZONE_PLATFORM</code></div>
+<div class="item-desc"><strong>功能：</strong>一键生成钢平台柱网、主次梁、花纹铺板、四周防护栏杆与配套直跑钢斜梯。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_ZONE_PLATFORM），选定「钢平台成套」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/ColumnRowAssembly.png" alt="厂房柱列" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">厂房柱列 <code>SS_ZONE_COLROW</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第7~8章 / 19G518 / 16G519）　关联规范：19G518 / 16G519</div>
-<div class="item-desc">按柱距一键阵列生成厂房排架柱列、柱间交叉支撑、吊车梁与屋面纵向系杆。</div>
+<div class="item-title">厂房柱列 <code>SS_ZONE_COLROW</code></div>
+<div class="item-desc"><strong>功能：</strong>按柱距一键阵列生成厂房排架柱列、柱间交叉支撑、吊车梁与屋面纵向系杆。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_ZONE_COLROW），选定「厂房柱列」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/PipeRackAssembly.png" alt="管廊成套" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">管廊成套 <code>SS_ZONE_PIPERACK</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：SH/T 3055-2017（第4~6章 / GB 50017-2017）　关联规范：GB 50017-2017</div>
-<div class="item-desc">按跨数与层数批量生成多跨多层化工管廊区段，含纵向梁、柱间撑与悬臂挑梁。</div>
+<div class="item-title">管廊成套 <code>SS_ZONE_PIPERACK</code></div>
+<div class="item-desc"><strong>功能：</strong>按跨数与层数批量生成多跨多层化工管廊区段，含纵向梁、柱间撑与悬臂挑梁。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_ZONE_PIPERACK），选定「管廊成套」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/StairAssembly.png" alt="楼梯成套" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">楼梯成套 <code>SS_ZONE_STAIR</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 4053.2-2009（第4~5章 / 15J401）　关联规范：GB 4053.3-2009 / 15J401</div>
-<div class="item-desc">多层折跑钢楼梯成套生成，集成梯柱、梯梁、踏步板、休息平台与连续扶手栏杆。</div>
+<div class="item-title">楼梯成套 <code>SS_ZONE_STAIR</code></div>
+<div class="item-desc"><strong>功能：</strong>多层折跑钢楼梯成套生成，集成梯柱、梯梁、踏步板、休息平台与连续扶手栏杆。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_ZONE_STAIR），选定「楼梯成套」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/EquipmentFrameAssembly.png" alt="设备框架成套" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">设备框架成套 <code>SS_ZONE_EQFRAME</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：SH/T 3070-2016（第4~6章 / GB 50017-2017）　关联规范：GB 50017-2017 / GB 4053.3-2009</div>
-<div class="item-desc">多层多跨化工设备承重框架成套生成，含柱网、各层主次梁、平台铺板与安全护栏。</div>
+<div class="item-title">设备框架成套 <code>SS_ZONE_EQFRAME</code></div>
+<div class="item-desc"><strong>功能：</strong>多层多跨化工设备承重框架成套生成，含柱网、各层主次梁、平台铺板与安全护栏。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_ZONE_EQFRAME），选定「设备框架成套」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/PortalHallAssembly.png" alt="轻钢厂房成套" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">轻钢厂房成套 <code>SS_ZONE_HALL</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 51022-2015（第4~9章 / 02SG518-1）　关联规范：02SG518-1 / GB 50017-2017</div>
-<div class="item-desc">轻型门式刚架厂房整体成套生成，含多榀门架、屋面檩条、系杆与柱间支撑。</div>
+<div class="item-title">轻钢厂房成套 <code>SS_ZONE_HALL</code></div>
+<div class="item-desc"><strong>功能：</strong>轻型门式刚架厂房整体成套生成，含多榀门架、屋面檩条、系杆与柱间支撑。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_ZONE_HALL），选定「轻钢厂房成套」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/WalkwayBridgeAssembly.png" alt="连廊通廊成套" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">连廊通廊成套 <code>SS_ZONE_WALKWAY</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第6~8章 / GB 4053.3-2009）　关联规范：GB 4053.3-2009</div>
-<div class="item-desc">跨区高架连廊与检修通廊成套生成，含支墩柱、纵横梁、花纹板铺面与双侧栏杆。</div>
+<div class="item-title">连廊通廊成套 <code>SS_ZONE_WALKWAY</code></div>
+<div class="item-desc"><strong>功能：</strong>跨区高架连廊与检修通廊成套生成，含支墩柱、纵横梁、花纹板铺面与双侧栏杆。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_ZONE_WALKWAY），选定「连廊通廊成套」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <img class="item-thumb" src="images/components/CanopyAssembly.png" alt="钢雨棚成套" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
-<div class="item-title">钢雨棚成套 <code>SS_ZONE_CANOPY</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第6章 / GB 51022-2015 第9章）　关联规范：GB 51022-2015</div>
-<div class="item-desc">工业厂房入口与装卸区钢雨棚成套生成，含立柱、悬挑斜梁、拉杆斜撑与纵向檩条。</div>
+<div class="item-title">钢雨棚成套 <code>SS_ZONE_CANOPY</code></div>
+<div class="item-desc"><strong>功能：</strong>工业厂房入口与装卸区钢雨棚成套生成，含立柱、悬挑斜梁、拉杆斜撑与纵向檩条。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_ZONE_CANOPY），选定「钢雨棚成套」后配置参数并在图中放置。</div>
 </div></div>
 <h2 id="p2">节点深化</h2>
 <p>12 类钢结构国标节点计算复核、DXF 施工详图与端部切平联动工具</p>
-<h3 id="p2g0">刚接与拼接（6 项）</h3>
+<h3 id="p2g0">刚接与拼接</h3>
+<div class="item">
+<img class="item-thumb" src="images/connections/BeamColumnEndPlateMoment.png" alt="端板刚接" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">端板刚接 <code>SS_CONN_ENDPLATE</code></div>
+<div class="item-desc"><strong>功能：</strong>梁-柱外伸/平齐端板高强螺栓刚接，校核螺栓拉剪、端板抗弯、撬力及柱腹板抗剪。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「端板刚接」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/connections/BeamColumnWeldedBoltedMoment.png" alt="栓焊刚接" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">栓焊刚接 <code>SS_CONN_WELDBOLT</code></div>
+<div class="item-desc"><strong>功能：</strong>梁-柱栓焊混合刚接（翼缘坡口全熔透焊 + 腹板高强螺栓剪力板），校核节点域抗剪。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「栓焊刚接」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/connections/BeamSpliceBolted.png" alt="钢梁拼接" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">钢梁拼接 <code>SS_CONN_BEAMSPLICE</code></div>
+<div class="item-desc"><strong>功能：</strong>钢梁现场高强螺栓等强拼接节点（翼缘与腹板双面拼接板），校核净截面与滑移承载力。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「钢梁拼接」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/connections/ColumnSpliceBolted.png" alt="钢柱拼接" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">钢柱拼接 <code>SS_CONN_COLSPLICE</code></div>
+<div class="item-desc"><strong>功能：</strong>钢柱现场高强螺栓拼接节点，支持上下柱变截面填板折减校核与翼缘/腹板螺栓群验算。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「钢柱拼接」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/connections/PortalFrameRidgeEndPlate.png" alt="门架屋脊端板" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">门架屋脊端板 <code>SS_CONN_RIDGE</code></div>
+<div class="item-desc"><strong>功能：</strong>门式刚架屋脊双坡外伸端板高强螺栓拼接节点，校核斜梁弯剪轴力组合与端板厚度。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「门架屋脊端板」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/connections/CantileverCorbelBracket.png" alt="钢柱牛腿托座" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">钢柱牛腿托座 <code>SS_CONN_CORBEL</code></div>
+<div class="item-desc"><strong>功能：</strong>钢柱悬臂焊接牛腿/吊车梁托座深化节点，校核根部弯剪焊缝、加劲肋承压与局部稳定。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「钢柱牛腿托座」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<h3 id="p2g1">铰接支撑柱脚</h3>
+<div class="item">
+<img class="item-thumb" src="images/connections/BeamToBeamShearPlate.png" alt="主次梁剪力板" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">主次梁剪力板 <code>SS_CONN_SHEARPLATE</code></div>
+<div class="item-desc"><strong>功能：</strong>主次梁单侧剪力板高强螺栓铰接（含次梁翼缘切角），校核螺栓抗剪、块剪撕裂与角焊缝。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「主次梁剪力板」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/connections/BeamColumnDoubleAngleShear.png" alt="双角钢铰接" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">双角钢铰接 <code>SS_CONN_DBLANGLE</code></div>
+<div class="item-desc"><strong>功能：</strong>梁-柱双角钢双剪高强螺栓铰接节点，校核双剪螺栓群、角钢肢净截面及承压承载力。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「双角钢铰接」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/connections/BraceGussetPlate.png" alt="支撑节点板" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">支撑节点板 <code>SS_CONN_GUSSET</code></div>
+<div class="item-desc"><strong>功能：</strong>支撑节点板高强螺栓/焊接连接，执行 Whitmore 有效宽度、块剪撕裂与节点板受压稳定校核。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「支撑节点板」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/connections/TubularKTJointWelded.png" alt="管相贯K/T/Y节点" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">管相贯K/T/Y节点 <code>SS_CONN_KTJOINT</code></div>
+<div class="item-desc"><strong>功能：</strong>圆管/方管直接相贯焊接 K/T/Y 型管节点，校验几何适用范围参数比与主管塑性承载力。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「管相贯K/T/Y节点」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/connections/ColumnBasePlate.png" alt="外露式柱脚" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">外露式柱脚 <code>SS_CONN_BASEPLATE</code></div>
+<div class="item-desc"><strong>功能：</strong>外露式钢柱脚深化节点，校核混凝土局压、底板抗弯、加劲肋、抗剪键与锚栓抗拔。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「外露式柱脚」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/connections/ColumnBaseEmbedded.png" alt="埋入/插入式柱脚" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">埋入/插入式柱脚 <code>SS_CONN_EMBEDBASE</code></div>
+<div class="item-desc"><strong>功能：</strong>埋入式/插入式刚接钢柱脚，校核最小埋置深度、柱翼缘侧向混凝土承压与栓钉抗剪。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「埋入/插入式柱脚」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<h3 id="p2g2">节点切平与向导</h3>
 <div class="item">
 <div class="item-body">
-<div class="item-title">端板刚接 <code>SS_CONN_ENDPLATE</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 51022-2015（第10.2节 / 16G519 第22~28页）　关联规范：16G519 / GB 50017-2017</div>
-<div class="item-desc">梁-柱外伸/平齐端板高强螺栓刚接，校核螺栓拉剪、端板抗弯、撬力及柱腹板抗剪。</div>
+<div class="item-title">节点切平 <code>SS_TRIM_MEMBER</code></div>
+<div class="item-desc"><strong>功能：</strong>按工程构造对相交型钢执行贴面平切、对角斜切、单杆斜切或水平切平。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「节点切平」按钮，或在命令行输入 SS_TRIM_MEMBER 按界面提示完成操作。</div>
 </div></div>
 <div class="item">
 <div class="item-body">
-<div class="item-title">栓焊刚接 <code>SS_CONN_WELDBOLT</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第12.3节 / 16G519 第11~18页）　关联规范：16G519 / GB 50661-2011</div>
-<div class="item-desc">梁-柱栓焊混合刚接（翼缘坡口全熔透焊 + 腹板高强螺栓剪力板），校核节点域抗剪。</div>
+<div class="item-title">节点深化向导 <code>SS_CONN_DETAIL</code></div>
+<div class="item-desc"><strong>功能：</strong>一体化交互式节点深化命令，按所选节点自动执行国标计算、复核、DXF 详图与计算书输出。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「节点深化向导」按钮，或在命令行输入 SS_CONN_DETAIL 按界面提示完成操作。</div>
+</div></div>
+<h3 id="p2g3">节点联动维护</h3>
+<div class="item">
+<div class="item-body">
+<div class="item-title">联动刷新 <code>SS_CONN_SYNC</code></div>
+<div class="item-desc"><strong>功能：</strong>当关联梁柱截面或内力调整后，一键重新驱动节点计算复核并刷新三维节点与详图。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「联动刷新」按钮，或在命令行输入 SS_CONN_SYNC 按界面提示完成操作。</div>
 </div></div>
 <div class="item">
 <div class="item-body">
-<div class="item-title">钢梁拼接 <code>SS_CONN_BEAMSPLICE</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第11.4节 / 16G519 第44~49页）　关联规范：16G519 / JGJ 82-2011</div>
-<div class="item-desc">钢梁现场高强螺栓等强拼接节点（翼缘与腹板双面拼接板），校核净截面与滑移承载力。</div>
+<div class="item-title">节点编号 <code>SS_CONN_RENUMBER</code></div>
+<div class="item-desc"><strong>功能：</strong>按节点类型与特征归并同类深化节点，统一生成规范化的 JD-XX 节点详图索引编号。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「节点编号」按钮，或在命令行输入 SS_CONN_RENUMBER 按界面提示完成操作。</div>
 </div></div>
 <div class="item">
 <div class="item-body">
-<div class="item-title">钢柱拼接 <code>SS_CONN_COLSPLICE</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第12.2节 / 16G519 第50~55页）　关联规范：16G519 / JGJ 99-2015</div>
-<div class="item-desc">钢柱现场高强螺栓拼接节点，支持上下柱变截面填板折减校核与翼缘/腹板螺栓群验算。</div>
-</div></div>
-<div class="item">
-<div class="item-body">
-<div class="item-title">门架屋脊端板 <code>SS_CONN_RIDGE</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 51022-2015（第10.2.1~10.2.8条 / 02SG518-1）　关联规范：02SG518-1 / GB 50017-2017</div>
-<div class="item-desc">门式刚架屋脊双坡外伸端板高强螺栓拼接节点，校核斜梁弯剪轴力组合与端板厚度。</div>
-</div></div>
-<div class="item">
-<div class="item-body">
-<div class="item-title">钢柱牛腿托座 <code>SS_CONN_CORBEL</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第12.2节 / 16G519 第56~60页）　关联规范：16G519 / GB 50661-2011</div>
-<div class="item-desc">钢柱悬臂焊接牛腿/吊车梁托座深化节点，校核根部弯剪焊缝、加劲肋承压与局部稳定。</div>
-</div></div>
-<h3 id="p2g1">铰接支撑柱脚（6 项）</h3>
-<div class="item">
-<div class="item-body">
-<div class="item-title">主次梁剪力板 <code>SS_CONN_SHEARPLATE</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：16G519（第33~38页 / GB 50017-2017 第11.4节）　关联规范：GB 50017-2017</div>
-<div class="item-desc">主次梁单侧剪力板高强螺栓铰接（含次梁翼缘切角），校核螺栓抗剪、块剪撕裂与角焊缝。</div>
-</div></div>
-<div class="item">
-<div class="item-body">
-<div class="item-title">双角钢铰接 <code>SS_CONN_DBLANGLE</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第11.4节 / 16G519 第39~42页）　关联规范：16G519</div>
-<div class="item-desc">梁-柱双角钢双剪高强螺栓铰接节点，校核双剪螺栓群、角钢肢净截面及承压承载力。</div>
-</div></div>
-<div class="item">
-<div class="item-body">
-<div class="item-title">支撑节点板 <code>SS_CONN_GUSSET</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第11.4节 / 第12.4节 / 16G519）　关联规范：16G519 / 19G518</div>
-<div class="item-desc">支撑节点板高强螺栓/焊接连接，执行 Whitmore 有效宽度、块剪撕裂与节点板受压稳定校核。</div>
-</div></div>
-<div class="item">
-<div class="item-body">
-<div class="item-title">管相贯K/T/Y节点 <code>SS_CONN_KTJOINT</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第13章 / 表13.1.2 / 式(13.2.1)）　关联规范：JGJ 7-2010 / GB 50661-2011</div>
-<div class="item-desc">圆管/方管直接相贯焊接 K/T/Y 型管节点，校验几何适用范围参数比与主管塑性承载力。</div>
-</div></div>
-<div class="item">
-<div class="item-body">
-<div class="item-title">外露式柱脚 <code>SS_CONN_BASEPLATE</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第12.7节 / GB 51022-2015 第10.2.12条）　关联规范：GB 51022-2015 / 16G519</div>
-<div class="item-desc">外露式钢柱脚深化节点，校核混凝土局压、底板抗弯、加劲肋、抗剪键与锚栓抗拔。</div>
-</div></div>
-<div class="item">
-<div class="item-body">
-<div class="item-title">埋入/插入式柱脚 <code>SS_CONN_EMBEDBASE</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第12.7.5条 / JGJ 99-2015 第8.6节）　关联规范：JGJ 99-2015 / GB 50010-2010</div>
-<div class="item-desc">埋入式/插入式刚接钢柱脚，校核最小埋置深度、柱翼缘侧向混凝土承压与栓钉抗剪。</div>
-</div></div>
-<h3 id="p2g2">节点切平与向导（2 项）</h3>
-<div class="item">
-<div class="item-body">
-<div class="item-title">节点切平 <code>SS_TRIM_MEMBER</code><span class="badge badge-model">参数化/工具</span></div>
-<div class="item-meta">主依据：GB 50205-2020（第7.2节 / 16G519）　关联规范：16G519</div>
-<div class="item-desc">按工程构造对相交型钢执行贴面平切、对角斜切、单杆斜切或水平切平。</div>
-</div></div>
-<div class="item">
-<div class="item-body">
-<div class="item-title">节点深化向导 <code>SS_CONN_DETAIL</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第11~13章 / 16G519）　关联规范：16G519 / GB 51022-2015</div>
-<div class="item-desc">一体化交互式节点深化命令，按所选节点自动执行国标计算、复核、DXF 详图与计算书输出。</div>
-</div></div>
-<h3 id="p2g3">节点联动维护（3 项）</h3>
-<div class="item">
-<div class="item-body">
-<div class="item-title">联动刷新 <code>SS_CONN_SYNC</code><span class="badge badge-calc">国标计算</span><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第11~13章 / GB/T 50105-2010）　关联规范：GB/T 50105-2010</div>
-<div class="item-desc">当关联梁柱截面或内力调整后，一键重新驱动节点计算复核并刷新三维节点与详图。</div>
-</div></div>
-<div class="item">
-<div class="item-body">
-<div class="item-title">节点编号 <code>SS_CONN_RENUMBER</code><span class="badge badge-model">参数化/工具</span></div>
-<div class="item-meta">主依据：GB/T 50105-2010（第3.2节 / 第4章）　关联规范：GB/T 50001-2017</div>
-<div class="item-desc">按节点类型与特征归并同类深化节点，统一生成规范化的 JD-XX 节点详图索引编号。</div>
-</div></div>
-<div class="item">
-<div class="item-body">
-<div class="item-title">快速柱脚 <code>SS_ADDBASE</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB 50017-2017（第12.7节 / 16G519）　关联规范：16G519</div>
-<div class="item-desc">为图面选中的型钢立柱快速添加或修改三维外露式柱脚底板、靴梁加劲肋与锚栓。</div>
+<div class="item-title">快速柱脚 <code>SS_ADDBASE</code></div>
+<div class="item-desc"><strong>功能：</strong>为图面选中的型钢立柱快速添加或修改三维外露式柱脚底板、靴梁加劲肋与锚栓。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「快速柱脚」按钮，或在命令行输入 SS_ADDBASE 按界面提示完成操作。</div>
 </div></div>
 <h2 id="p3">建模辅助</h2>
 <p>组合体编组、三维空间对齐、定距/离散阵列复制与标高归零工具</p>
-<h3 id="p3g0">编组与定位（3 项）</h3>
+<h3 id="p3g0">编组与定位</h3>
 <div class="item">
 <div class="item-body">
-<div class="item-title">组合编组 <code>SS_GROUP</code><span class="badge badge-model">参数化/工具</span></div>
-<div class="item-meta">主依据：GB/T 50105-2010（第4章 / 组合件出图）　关联规范：无</div>
-<div class="item-desc">将自由搭建的立柱、横梁、斜撑与平台编为结构组合体，便于整体移动、统计与出详图。</div>
+<div class="item-title">组合编组 <code>SS_GROUP</code></div>
+<div class="item-desc"><strong>功能：</strong>将自由搭建的立柱、横梁、斜撑与平台编为结构组合体，便于整体移动、统计与出详图。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「组合编组」按钮，或在命令行输入 SS_GROUP 按界面提示完成操作。</div>
 </div></div>
 <div class="item">
 <div class="item-body">
-<div class="item-title">三维对齐 <code>SS_ALIGN</code><span class="badge badge-model">参数化/工具</span></div>
-<div class="item-meta">主依据：GB 50205-2020（第10章 / 安装定位基准）　关联规范：无</div>
-<div class="item-desc">将多个选中构件按 X/Y/Z 轴外皮、顶底面或形心轴线执行一键精确三维对齐。</div>
+<div class="item-title">三维对齐 <code>SS_ALIGN</code></div>
+<div class="item-desc"><strong>功能：</strong>将多个选中构件按 X/Y/Z 轴外皮、顶底面或形心轴线执行一键精确三维对齐。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「三维对齐」按钮，或在命令行输入 SS_ALIGN 按界面提示完成操作。</div>
 </div></div>
 <div class="item">
 <div class="item-body">
-<div class="item-title">阵列复制 <code>SS_ARRAY</code><span class="badge badge-model">参数化/工具</span></div>
-<div class="item-meta">主依据：GB/T 50105-2010（第3.2节 / 柱网阵列）　关联规范：无</div>
-<div class="item-desc">按定距或离散柱距批量三维阵列复制构件与组合体，自动递增位号并保持编组。</div>
+<div class="item-title">阵列复制 <code>SS_ARRAY</code></div>
+<div class="item-desc"><strong>功能：</strong>按定距或离散柱距批量三维阵列复制构件与组合体，自动递增位号并保持编组。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「阵列复制」按钮，或在命令行输入 SS_ARRAY 按界面提示完成操作。</div>
 </div></div>
-<h3 id="p3g1">辅助操作（3 项）</h3>
+<h3 id="p3g1">辅助操作</h3>
 <div class="item">
 <div class="item-body">
-<div class="item-title">取消编组 <code>SS_UNGROUP</code><span class="badge badge-model">参数化/工具</span></div>
-<div class="item-meta">主依据：GB/T 50105-2010（第4章 / 组合件管理）　关联规范：无</div>
-<div class="item-desc">解散已有组合体或将选中构件移出组合体，恢复独立单构件编辑状态。</div>
-</div></div>
-<div class="item">
-<div class="item-body">
-<div class="item-title">标高归零 <code>SS_DROPZ0</code><span class="badge badge-model">参数化/工具</span></div>
-<div class="item-meta">主依据：GB/T 50001-2017（第10.8节 / 标高基准）　关联规范：无</div>
-<div class="item-desc">一键将选中构件底部包络面对齐至绝对标高 Z=0.000，消除建模高程漂移。</div>
+<div class="item-title">取消编组 <code>SS_UNGROUP</code></div>
+<div class="item-desc"><strong>功能：</strong>解散已有组合体或将选中构件移出组合体，恢复独立单构件编辑状态。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「取消编组」按钮，或在命令行输入 SS_UNGROUP 按界面提示完成操作。</div>
 </div></div>
 <div class="item">
 <div class="item-body">
-<div class="item-title">应用模板 <code>SS_APPLYTEMPLATE</code><span class="badge badge-model">参数化/工具</span></div>
-<div class="item-meta">主依据：GB/T 50001-2017（第3章 / 标准化复用）　关联规范：无</div>
-<div class="item-desc">将已保存的模板参数快速应用到当前选中的同类型构件，实现批量规格统一。</div>
+<div class="item-title">标高归零 <code>SS_DROPZ0</code></div>
+<div class="item-desc"><strong>功能：</strong>一键将选中构件底部包络面对齐至绝对标高 Z=0.000，消除建模高程漂移。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「标高归零」按钮，或在命令行输入 SS_DROPZ0 按界面提示完成操作。</div>
+</div></div>
+<div class="item">
+<div class="item-body">
+<div class="item-title">应用模板 <code>SS_APPLYTEMPLATE</code></div>
+<div class="item-desc"><strong>功能：</strong>将已保存的模板参数快速应用到当前选中的同类型构件，实现批量规格统一。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「应用模板」按钮，或在命令行输入 SS_APPLYTEMPLATE 按界面提示完成操作。</div>
 </div></div>
 <h2 id="p4">算量出图</h2>
 <p>A1~A4 施工详图批量生成、材料表算量套裁导出与多图纸合并</p>
-<h3 id="p4g0">出图（1 项）</h3>
+<h3 id="p4g0">出图</h3>
 <div class="item">
 <div class="item-body">
-<div class="item-title">单个出图 <code>SS_DRAWING</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB/T 50105-2010（第4~5章 / GB/T 50001-2017）　关联规范：GB/T 50001-2017</div>
-<div class="item-desc">点选单个构件或组合体自动消隐投影并生成带尺寸标注与零件表的 A1~A4 施工详图。</div>
+<div class="item-title">单个出图 <code>SS_DRAWING</code></div>
+<div class="item-desc"><strong>功能：</strong>点选单个构件或组合体自动消隐投影并生成带尺寸标注与零件表的 A1~A4 施工详图。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「单个出图」按钮，或在命令行输入 SS_DRAWING 按界面提示完成操作。</div>
 </div></div>
-<h3 id="p4g1">算量与批处理（4 项）</h3>
+<h3 id="p4g1">算量与批处理</h3>
 <div class="item">
 <div class="item-body">
-<div class="item-title">材料统计 <code>SS_BOM</code><span class="badge badge-calc">国标计算</span></div>
-<div class="item-meta">主依据：GB 50205-2020（附录A / GB/T 11263-2017 理论重量）　关联规范：GB/T 11263-2017</div>
-<div class="item-desc">汇总全图或框选区域型钢、钢板与螺栓重量，执行一维定尺下料套裁并导出 Excel。</div>
-</div></div>
-<div class="item">
-<div class="item-body">
-<div class="item-title">批量出图 <code>SS_BATCHDRAW</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB/T 50105-2010（第4~5章 / 相同构件归并）　关联规范：GB/T 50001-2017</div>
-<div class="item-desc">框选多个构件或组合体批量生成施工详图，自动归并同规格构件并统计件数。</div>
+<div class="item-title">材料统计 <code>SS_BOM</code></div>
+<div class="item-desc"><strong>功能：</strong>汇总全图或框选区域型钢、钢板与螺栓重量，执行一维定尺下料套裁并导出 Excel。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「材料统计」按钮，或在命令行输入 SS_BOM 按界面提示完成操作。</div>
 </div></div>
 <div class="item">
 <div class="item-body">
-<div class="item-title">合并图纸 <code>SS_DWGMERGE</code><span class="badge badge-dxf">DXF详图</span></div>
-<div class="item-meta">主依据：GB/T 50001-2017（第3章 / 图集汇编）　关联规范：无</div>
-<div class="item-desc">将多张独立导出的 DWG/DXF 施工详图按行列网格自动拼合至单张总图文件。</div>
+<div class="item-title">批量出图 <code>SS_BATCHDRAW</code></div>
+<div class="item-desc"><strong>功能：</strong>框选多个构件或组合体批量生成施工详图，自动归并同规格构件并统计件数。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「批量出图」按钮，或在命令行输入 SS_BATCHDRAW 按界面提示完成操作。</div>
 </div></div>
 <div class="item">
 <div class="item-body">
-<div class="item-title">出图配置 <code>SS_DRAWCFG</code><span class="badge badge-model">参数化/工具</span></div>
-<div class="item-meta">主依据：GB/T 50001-2017（第3~8章 / 图幅比例图框）　关联规范：GB/T 50105-2010</div>
-<div class="item-desc">配置详图图幅（A1~A4）、视图比例、消隐精度、标题栏模板及材料表列项。</div>
+<div class="item-title">合并图纸 <code>SS_DWGMERGE</code></div>
+<div class="item-desc"><strong>功能：</strong>将多张独立导出的 DWG/DXF 施工详图按行列网格自动拼合至单张总图文件。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「合并图纸」按钮，或在命令行输入 SS_DWGMERGE 按界面提示完成操作。</div>
+</div></div>
+<div class="item">
+<div class="item-body">
+<div class="item-title">出图配置 <code>SS_DRAWCFG</code></div>
+<div class="item-desc"><strong>功能：</strong>配置详图图幅（A1~A4）、视图比例、消隐精度、标题栏模板及材料表列项。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「出图配置」按钮，或在命令行输入 SS_DRAWCFG 按界面提示完成操作。</div>
 </div></div>
 <h2 id="p5">帮助与规范</h2>
 <p>帮助与规范速查（HTML 目录视图，可浏览器打开）、环境重置与版本信息</p>
-<h3 id="p5g0">帮助与规范（1 项）</h3>
+<h3 id="p5g0">帮助与规范</h3>
 <div class="item">
 <div class="item-body">
-<div class="item-title">帮助与规范 <code>SS_HELP</code><span class="badge badge-model">参数化/工具</span></div>
-<div class="item-meta">主依据：GB/T 50001-2017（软件操作与制图工作流）　关联规范：无</div>
-<div class="item-desc">查看 SteelStructureSuite 完整命令清单、快捷键与建模/节点/出图操作指南。</div>
+<div class="item-title">帮助与规范 <code>SS_HELP</code></div>
+<div class="item-desc"><strong>功能：</strong>查看 SteelStructureSuite 完整命令清单、快捷键与建模/节点/出图操作指南。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「帮助与规范」按钮，或在命令行输入 SS_HELP 按界面提示完成操作。</div>
 </div></div>
-<h3 id="p5g1">工具（2 项）</h3>
+<h3 id="p5g1">工具</h3>
 <div class="item">
 <div class="item-body">
-<div class="item-title">重置设置 <code>SS_RESETSETTINGS</code><span class="badge badge-model">参数化/工具</span></div>
-<div class="item-meta">主依据：GB/T 50001-2017（默认制图环境恢复）　关联规范：无</div>
-<div class="item-desc">清除本地界面布局记忆与自定义配置，恢复符合国标默认值的图层与出图设置。</div>
+<div class="item-title">重置设置 <code>SS_RESETSETTINGS</code></div>
+<div class="item-desc"><strong>功能：</strong>清除本地界面布局记忆与自定义配置，恢复符合国标默认值的图层与出图设置。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「重置设置」按钮，或在命令行输入 SS_RESETSETTINGS 按界面提示完成操作。</div>
 </div></div>
 <div class="item">
 <div class="item-body">
-<div class="item-title">关于 <code>SS_ABOUT</code><span class="badge badge-model">参数化/工具</span></div>
-<div class="item-meta">主依据：GB 50017-2017（版本与规范体系声明）　关联规范：无</div>
-<div class="item-desc">查看插件版本号、所支持的 AutoCAD/ZWCAD 平台、规范标准体系及开源许可证信息。</div>
+<div class="item-title">关于 <code>SS_ABOUT</code></div>
+<div class="item-desc"><strong>功能：</strong>查看插件版本号、所支持的 AutoCAD/ZWCAD 平台、规范标准体系及开源许可证信息。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「关于」按钮，或在命令行输入 SS_ABOUT 按界面提示完成操作。</div>
 </div></div>
 </body>
 </html>

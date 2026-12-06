@@ -57,21 +57,7 @@ namespace SteelStructureSuite.Commands
         [CommandMethod("SS_CONN_DETAIL", CommandFlags.Modal)]
         public void RunConnectionDetailing()
         {
-            Document doc = Application.DocumentManager.MdiActiveDocument;
-            if (doc == null) return;
-            Editor ed = doc.Editor;
-
-            var pko = new PromptKeywordOptions(
-                "\n请选择深化节点类型 [端板刚接(EP)/栓焊刚接(WB)/剪力板(SP)/支撑节点板(GP)/梁拼接(BS)/外露柱脚(CB)/双角钢(DA)/柱拼接(CS)/屋脊端板(RG)/悬臂牛腿(CR)/相贯管(KT)/埋入柱脚(EB)] <EP>: ");
-            string[] keys = { "EP", "WB", "SP", "GP", "BS", "CB", "DA", "CS", "RG", "CR", "KT", "EB" };
-            foreach (string k in keys) pko.Keywords.Add(k);
-            pko.AllowNone = true;
-
-            PromptResult pr = ed.GetKeywords(pko);
-            if (pr.Status == PromptStatus.Cancel) return;
-
-            string key = string.IsNullOrEmpty(pr.StringResult) ? "EP" : pr.StringResult.ToUpperInvariant();
-            ExecuteConnectionCommand(key);
+            ExecuteConnectionCommand("EP");
         }
 
         [CommandMethod("SS_CONN_EP", CommandFlags.Modal)]
