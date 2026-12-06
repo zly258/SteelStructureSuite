@@ -10,15 +10,14 @@
   <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2026%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2026 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
- **SteelStructureSuite** supports both AutoCAD (x64) via the Autodesk ApplicationPlugins Bundle (auto-loads on startup) and ZWCAD 2026 (x64) via `NETLOAD` / installer. It adds a dedicated Ribbon tab, and covers **60 parametric steel structure types** (including 18 pipe support & hanger types, 8 special industrial structures, and 8 multi-member zone assemblies) plus **12 steel connection detailing types** across industrial buildings, platforms, stairs, pipe racks, walkways, canopies, pipe supports, and chemical, power, and metallurgy equipment supports.
+ **SteelStructureSuite** supports both AutoCAD (x64) via the Autodesk ApplicationPlugins Bundle (auto-loads on startup) and ZWCAD 2026 (x64) via `NETLOAD` / installer. It adds a dedicated Ribbon tab, and covers **60 parametric steel structure types** (including 18 pipe support & hanger types, 8 special industrial structures, and 8 multi-member zone assemblies) across industrial buildings, platforms, stairs, pipe racks, walkways, canopies, pipe supports, and chemical, power, and metallurgy equipment supports.
 
 ## Highlights
 
 | Highlight | Why it matters |
 |---|---|
 | 60 parametric structure types | Covers single members, steel columns, portal frames, platforms, stairs, handrails, chemical/power/metallurgy standard assemblies, 18 pipe support & hanger types, 8 special industrial structures, and 8 multi-member zone assemblies with live preview and full BOM takeoff. |
-| Compact 6-panel Ribbon + Tree Catalog | Zero-orphan 6-panel Ribbon layout with industry quick-entry shortcuts; `SS_PARAM_CATALOG` provides an industry category tree, favorites, search, and real 3D AutoCAD shaded previews before opening the parameter editor. |
-| 12 connection detailing & review types | Covers moment end-plate, welded-bolted, shear plate, gusset plate, beam/column splices, base plates, and KT tubular joints with real-time code check, HTML calculation reports, DXF shop drawings, and linkage sync (`SS_CONN_SYNC`). |
+| Compact 5-panel Ribbon + Tree Catalog | Compact 5-panel Ribbon layout keeping the `SS_PARAM_CATALOG` tree catalog button alongside direct 1-click shortcuts and 8 category dropdowns; `SS_PARAM_CATALOG` provides an industry category tree, favorites, search, and real 3D AutoCAD shaded previews before opening the parameter editor. |
 | 5-category, 24-shape section catalog | Ships with 176 preset specifications in `DefaultSectionCatalog.csv`, stores section type + name pairs with global name uniqueness validation, 2D preview, manual weight overrides, and CSV/Excel import-export. |
 | Parameter templates with tree manager | Keeps 3 built-in presets per structure type alongside a persistent JSON user template library; `SS_TEMPLATES` provides a left category tree, searchable right list, inline rename/notes, and JSON import/export. |
 | BOM takeoff and clean engineering detailing | Aggregates member weights into `.xlsx` (built-in OpenXML) or native AutoCAD tables (`SS_BOM`); `SS_DRAWING` and `SS_BATCHDRAW` generate A1–A4 drawings with 3-view layout and BOM tables. |
@@ -74,13 +73,13 @@
 |---|---|
 | ![Parametric Catalog](./docs/images/ui-catalog.png) | ![Parameter Editor](./docs/images/ui-structure-edit.png) |
 
-| Connection Detailing (`SS_CONN_DETAIL`) | Section Catalog (`SS_SECTIONS`) |
+| Material Takeoff (`SS_BOM`) | Section Catalog (`SS_SECTIONS`) |
 |---|---|
-| ![Connection Detailing](./docs/images/ui-connection-detail.png) | ![Section Catalog](./docs/images/ui-sections.png) |
+| ![Material Takeoff](./docs/images/ui-takeoff.png) | ![Section Catalog](./docs/images/ui-sections.png) |
 
-| Material Takeoff (`SS_BOM`) | Help & Reference (`SS_HELP`) |
+| Help & Reference (`SS_HELP`) | |
 |---|---|
-| ![Material Takeoff](./docs/images/ui-takeoff.png) | ![Help & Reference](./docs/images/ui-help.png) |
+| ![Help & Reference](./docs/images/ui-help.png) | |
 
 ### Engineering Detail Drawing (`SS_DRAWING`)
 

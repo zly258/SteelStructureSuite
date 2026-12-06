@@ -54,58 +54,34 @@ namespace SteelStructureSuite.Commands
         // 一、12 类深化节点命令（总入口 + 12 类直达命令，兼容简写与 Ribbon 菜单名）
         // =====================================================================
 
-        [CommandMethod("SS_CONN_DETAIL", CommandFlags.Modal)]
+        // 节点深化命令暂不入库（保留底层代码供后续完善后启用）
         public void RunConnectionDetailing()
         {
             ExecuteConnectionCommand("EP");
         }
 
-        [CommandMethod("SS_CONN_EP", CommandFlags.Modal)]
-        [CommandMethod("SS_CONN_ENDPLATE", CommandFlags.Modal)]
         public void RunConnEndPlate() => ExecuteConnectionCommand("EP");
 
-        [CommandMethod("SS_CONN_WB", CommandFlags.Modal)]
-        [CommandMethod("SS_CONN_WELDBOLT", CommandFlags.Modal)]
         public void RunConnWeldedBolted() => ExecuteConnectionCommand("WB");
 
-        [CommandMethod("SS_CONN_SP", CommandFlags.Modal)]
-        [CommandMethod("SS_CONN_SHEARPLATE", CommandFlags.Modal)]
         public void RunConnShearPlate() => ExecuteConnectionCommand("SP");
 
-        [CommandMethod("SS_CONN_GP", CommandFlags.Modal)]
-        [CommandMethod("SS_CONN_GUSSET", CommandFlags.Modal)]
         public void RunConnGussetPlate() => ExecuteConnectionCommand("GP");
 
-        [CommandMethod("SS_CONN_BS", CommandFlags.Modal)]
-        [CommandMethod("SS_CONN_BEAMSPLICE", CommandFlags.Modal)]
         public void RunConnBeamSplice() => ExecuteConnectionCommand("BS");
 
-        [CommandMethod("SS_CONN_CB", CommandFlags.Modal)]
-        [CommandMethod("SS_CONN_BASEPLATE", CommandFlags.Modal)]
         public void RunConnColumnBase() => ExecuteConnectionCommand("CB");
 
-        [CommandMethod("SS_CONN_DA", CommandFlags.Modal)]
-        [CommandMethod("SS_CONN_DBLANGLE", CommandFlags.Modal)]
         public void RunConnDoubleAngle() => ExecuteConnectionCommand("DA");
 
-        [CommandMethod("SS_CONN_CS", CommandFlags.Modal)]
-        [CommandMethod("SS_CONN_COLSPLICE", CommandFlags.Modal)]
         public void RunConnColumnSplice() => ExecuteConnectionCommand("CS");
 
-        [CommandMethod("SS_CONN_RG", CommandFlags.Modal)]
-        [CommandMethod("SS_CONN_RIDGE", CommandFlags.Modal)]
         public void RunConnPortalRidge() => ExecuteConnectionCommand("RG");
 
-        [CommandMethod("SS_CONN_CR", CommandFlags.Modal)]
-        [CommandMethod("SS_CONN_CORBEL", CommandFlags.Modal)]
         public void RunConnCorbel() => ExecuteConnectionCommand("CR");
 
-        [CommandMethod("SS_CONN_KT", CommandFlags.Modal)]
-        [CommandMethod("SS_CONN_KTJOINT", CommandFlags.Modal)]
         public void RunConnTubularKT() => ExecuteConnectionCommand("KT");
 
-        [CommandMethod("SS_CONN_EB", CommandFlags.Modal)]
-        [CommandMethod("SS_CONN_EMBEDBASE", CommandFlags.Modal)]
         public void RunConnEmbeddedBase() => ExecuteConnectionCommand("EB");
 
         private void ExecuteConnectionCommand(string key)
@@ -354,8 +330,7 @@ namespace SteelStructureSuite.Commands
         // 四、联动刷新、统一归并编号、批量报告、批量 DXF 与规范速查命令
         // =====================================================================
 
-        /// <summary>节点主次构件联动检测与一键刷新（打开 ConnectionLinkageSyncWindow 管理窗口）</summary>
-        [CommandMethod("SS_CONN_SYNC", CommandFlags.Modal)]
+        /// <summary>节点主次构件联动检测与一键刷新（暂不入库）</summary>
         public void RunConnectionLinkageSync()
         {
             Document doc = Application.DocumentManager.MdiActiveDocument;
@@ -385,8 +360,7 @@ namespace SteelStructureSuite.Commands
             }
         }
 
-        /// <summary>节点与钢板零件同规格归并统一顺号（打开 ConnectionLinkageSyncWindow 管理窗口）</summary>
-        [CommandMethod("SS_CONN_RENUMBER", CommandFlags.Modal)]
+        /// <summary>节点与钢板零件同规格归并统一顺号（暂不入库）</summary>
         public void RunConnectionUnifiedRenumber()
         {
             Document doc = Application.DocumentManager.MdiActiveDocument;
@@ -410,8 +384,7 @@ namespace SteelStructureSuite.Commands
             }
         }
 
-        /// <summary>批量导出全项目节点/支吊架/构件 HTML 与 Markdown 汇总计算书</summary>
-        [CommandMethod("SS_CONN_REPORT", CommandFlags.Modal)]
+        /// <summary>批量导出全项目节点/支吊架/构件 HTML 与 Markdown 汇总计算书（暂不入库）</summary>
         public void RunBatchEngineeringReports()
         {
             Document doc = Application.DocumentManager.MdiActiveDocument;
@@ -481,8 +454,7 @@ namespace SteelStructureSuite.Commands
             }
         }
 
-        /// <summary>批量导出深化 DXF 施工详图（节点 + 管道支吊架 + 特种参数化构件）</summary>
-        [CommandMethod("SS_CONN_DXF", CommandFlags.Modal)]
+        /// <summary>批量导出深化 DXF 施工详图（暂不入库）</summary>
         public void RunBatchExportDxf()
         {
             Document doc = Application.DocumentManager.MdiActiveDocument;
