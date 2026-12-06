@@ -84,6 +84,10 @@ namespace SteelStructureSuite.Domain.Enums
         SubstationLightningMast = 60,           // 61. 变电站独立避雷针塔(格构/钢管组合杆, DL/T 5218)
         SubstationEquipmentSupport = 61,        // 62. 变电站一次设备支架(CT/PT/断路器支柱, DL/T 5218)
         SubstationBusbarBridge = 62,            // 63. 变电站管母线支撑架(A型/门型支柱, 支持线性绘制)
-        SubstationTransformerFirewallFrame = 63 // 64. 主变防火墙钢骨架(防爆隔墙框架, 支持线性绘制)
+        SubstationTransformerFirewallFrame = 63, // 64. 主变防火墙钢骨架(防爆隔墙框架, 支持线性绘制)
+        SubstationGISPlatform = 64,             // 65. GIS室检修钢平台(DL/T 5218)
+        SubstationTransformerGantry = 65,       // 66. 主变门型出线构架(四肢格构柱+格构横梁, DL/T 5218)
+        SubstationCapacitorRack = 66,           // 67. 电容器组多层钢构架(DL/T 5218)
+        SubstationCableBridge = 67              // 68. 变电站架空电缆桥架柱(支持线性绘制, DL/T 5221)
     }
 }

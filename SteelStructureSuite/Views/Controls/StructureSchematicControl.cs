@@ -25,6 +25,7 @@ namespace SteelStructureSuite.Views.Controls
         private static readonly Brush RefLineBrush = new SolidColorBrush(Color.FromRgb(148, 163, 184));
         private static readonly Brush AxisLineBrush = new SolidColorBrush(Color.FromRgb(220, 38, 38));
         private static readonly Brush SteelMemberBrush = new SolidColorBrush(Color.FromRgb(15, 108, 189));
+        private static readonly Brush SteelBlueSubBrush = new SolidColorBrush(Color.FromRgb(59, 130, 246));
         private static readonly Brush SteelSubBrush = new SolidColorBrush(Color.FromRgb(16, 124, 65));
         private static readonly Brush PlateBrush = new SolidColorBrush(Color.FromRgb(71, 85, 105));
         private static readonly Brush RibBrush = new SolidColorBrush(Color.FromRgb(15, 118, 110));
@@ -109,6 +110,9 @@ namespace SteelStructureSuite.Views.Controls
 
             public void Sub(double x1, double y1, double z1, double x2, double y2, double z2, double thickness = 1.7)
                 => Line(x1, y1, z1, x2, y2, z2, SteelSubBrush, thickness, false, 2);
+
+            public void BlueSub(double x1, double y1, double z1, double x2, double y2, double z2, double thickness = 1.7)
+                => Line(x1, y1, z1, x2, y2, z2, SteelBlueSubBrush, thickness, false, 2);
 
             public void Plate(double x1, double y1, double z1, double x2, double y2, double z2, double thickness = 1.8)
                 => Line(x1, y1, z1, x2, y2, z2, PlateBrush, thickness, false, 1);
@@ -1084,10 +1088,10 @@ namespace SteelStructureSuite.Views.Controls
                         double r = (double)t / tiers;
                         double w = halfB + (halfT - halfB) * r;
                         double z = hTower * r;
-                        s.Sub(-w, -w, z, w, -w, z, 1.3);
-                        s.Sub(w, -w, z, w, w, z, 1.3);
-                        s.Sub(w, w, z, -w, w, z, 1.3);
-                        s.Sub(-w, w, z, -w, -w, z, 1.3);
+                        s.BlueSub(-w, -w, z, w, -w, z, 1.3);
+                        s.BlueSub(w, -w, z, w, w, z, 1.3);
+                        s.BlueSub(w, w, z, -w, w, z, 1.3);
+                        s.BlueSub(-w, w, z, -w, -w, z, 1.3);
                     }
                     s.Primary(0, 0, hTower, 0, 0, hTower + hRod, 2.4);
                     s.Dim(-halfB, -halfB, 0, halfB, -halfB, 0, 0, -0.30, 0, $"B={p.Span:0}");
@@ -1106,11 +1110,11 @@ namespace SteelStructureSuite.Views.Controls
                     s.Base(0, 0, 0, 0.12);
                     s.Base(w, 0, 0, 0.12);
                     s.Primary(-0.20, 0, hCol, w + 0.20, 0, hCol, 3.2);
-                    s.Sub(0, 0, hCol * 0.52, w, 0, hCol * 0.52, 1.8);
-                    s.Sub(0, 0, 0.05, w, 0, hCol * 0.52, 1.5);
-                    s.Sub(w, 0, 0.05, 0, 0, hCol * 0.52, 1.5);
-                    s.Plate(0, -0.22, hCol + 0.04, 0, 0.22, hCol + 0.04, 2.2);
-                    s.Plate(w, -0.22, hCol + 0.04, w, 0.22, hCol + 0.04, 2.2);
+                    s.BlueSub(0, 0, hCol * 0.52, w, 0, hCol * 0.52, 1.8);
+                    s.BlueSub(0, 0, 0.05, w, 0, hCol * 0.52, 1.5);
+                    s.BlueSub(w, 0, 0.05, 0, 0, hCol * 0.52, 1.5);
+                    s.BlueSub(0, -0.22, hCol + 0.04, 0, 0.22, hCol + 0.04, 2.2);
+                    s.BlueSub(w, -0.22, hCol + 0.04, w, 0.22, hCol + 0.04, 2.2);
                     s.Dim(0, 0, 0, w, 0, 0, 0, -0.32, 0, $"B={p.Span:0}");
                     s.Dim(0, 0, 0, 0, 0, hCol, -0.32, 0, 0, $"H={p.Height:0}");
                     break;
@@ -1130,10 +1134,10 @@ namespace SteelStructureSuite.Views.Controls
                         s.Primary(x, w * 0.5, 0, x, w * 0.44, hBeam, 2.6);
                         s.Primary(x, -w * 0.55, hBeam, x, w * 0.55, hBeam, 2.8);
                         foreach (double py in new[] { -w * 0.30, 0.0, w * 0.30 })
-                            s.Sub(x, py, hBeam, x, py, hBeam + 0.26, 2.0);
+                            s.BlueSub(x, py, hBeam, x, py, hBeam + 0.26, 2.0);
                     }
                     foreach (double py in new[] { -w * 0.30, 0.0, w * 0.30 })
-                        s.Ref(0, py, hBeam + 0.28, len, py, hBeam + 0.28);
+                        s.BlueSub(0, py, hBeam + 0.28, len, py, hBeam + 0.28, 1.4);
                     s.Dim(0, -w * 0.5, 0, len, -w * 0.5, 0, 0, -0.32, 0, $"L={p.Span:0}");
                     s.Dim(len, -w * 0.5, 0, len, w * 0.5, 0, 0.28, 0, 0, $"W={p.Length:0}");
                     s.Dim(0, -w * 0.5, 0, 0, -w * 0.44, hBeam, -0.32, 0, 0, $"H={p.Height:0}");
@@ -1156,12 +1160,123 @@ namespace SteelStructureSuite.Views.Controls
                     for (int t = 1; t <= 4; t++)
                     {
                         double z = hWall * t / 4.0;
-                        s.Sub(0, 0, z, len, 0, z, t == 4 ? 2.6 : 1.7);
+                        s.BlueSub(0, 0, z, len, 0, z, t == 4 ? 2.6 : 1.7);
                     }
-                    s.Sub(0, 0, 0, pitch, 0, hWall, 1.4);
-                    s.Sub(pitch, 0, 0, 0, 0, hWall, 1.4);
+                    s.BlueSub(0, 0, 0, pitch, 0, hWall, 1.4);
+                    s.BlueSub(pitch, 0, 0, 0, 0, hWall, 1.4);
                     s.Dim(0, 0, 0, len, 0, 0, 0, -0.34, 0, $"L={p.Span:0} ({bays}跨)");
                     s.Dim(0, 0, 0, 0, 0, hWall, -0.32, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                // ==================== 65. GIS室检修钢平台 ====================
+                case ParametricStructureType.SubstationGISPlatform:
+                {
+                    double len = 2.4;
+                    double w = 0.85;
+                    double hDeck = 1.15;
+                    double hRail = hDeck + 0.45;
+                    int bays = Math.Max(2, Math.Min(5, p.BayCount));
+                    for (int i = 0; i <= bays; i++)
+                    {
+                        double x = len * i / bays;
+                        s.Primary(x, 0, 0, x, 0, hDeck, 2.6);
+                        s.Primary(x, w, 0, x, w, hDeck, 2.6);
+                        s.Primary(x, 0, hDeck, x, w, hDeck, 2.4);
+                        s.BlueSub(x, 0, hDeck, x, 0, hRail, 1.6);
+                        s.BlueSub(x, w, hDeck, x, w, hRail, 1.6);
+                    }
+                    s.Primary(0, 0, hDeck, len, 0, hDeck, 2.8);
+                    s.Primary(0, w, hDeck, len, w, hDeck, 2.8);
+                    s.BlueSub(0, 0, hRail, len, 0, hRail, 1.8);
+                    s.BlueSub(0, w, hRail, len, w, hRail, 1.8);
+                    s.BlueSub(-0.08, w * 0.35, 0, -0.08, w * 0.35, hRail, 1.6);
+                    s.BlueSub(-0.08, w * 0.65, 0, -0.08, w * 0.65, hRail, 1.6);
+                    s.Dim(0, 0, 0, len, 0, 0, 0, -0.30, 0, $"L={p.Span:0}");
+                    s.Dim(len, 0, 0, len, w, 0, 0.28, 0, 0, $"W={p.Length:0}");
+                    s.Dim(0, 0, 0, 0, 0, hDeck, -0.32, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                // ==================== 66. 主变门型出线构架 ====================
+                case ParametricStructureType.SubstationTransformerGantry:
+                {
+                    double span = 2.4;
+                    double cw = 0.22;
+                    double hBeam = 1.45;
+                    double hPeak = 0.45;
+                    foreach (double cx in new[] { 0.0, span })
+                    {
+                        s.Primary(cx - cw, -cw, 0, cx - cw, -cw, hBeam + 0.28, 2.2);
+                        s.Primary(cx + cw, -cw, 0, cx + cw, -cw, hBeam + 0.28, 2.2);
+                        s.Primary(cx + cw, cw, 0, cx + cw, cw, hBeam + 0.28, 2.2);
+                        s.Primary(cx - cw, cw, 0, cx - cw, cw, hBeam + 0.28, 2.2);
+                        s.BlueSub(cx, 0, hBeam + 0.28, cx, 0, hBeam + 0.28 + hPeak, 2.0);
+                    }
+                    s.Primary(0, -cw, hBeam, span, -cw, hBeam, 2.4);
+                    s.Primary(0, cw, hBeam, span, cw, hBeam, 2.4);
+                    s.Primary(0, -cw, hBeam + 0.28, span, -cw, hBeam + 0.28, 2.4);
+                    s.Primary(0, cw, hBeam + 0.28, span, cw, hBeam + 0.28, 2.4);
+                    foreach (double px in new[] { span * 0.25, span * 0.5, span * 0.75 })
+                        s.BlueSub(px, -cw - 0.16, hBeam, px, cw + 0.16, hBeam, 1.8);
+                    s.Dim(0, -cw, 0, span, -cw, 0, 0, -0.32, 0, $"B={p.Span:0}");
+                    s.Dim(0, -cw, 0, 0, -cw, hBeam, -0.34, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                // ==================== 67. 电容器组钢构架 ====================
+                case ParametricStructureType.SubstationCapacitorRack:
+                {
+                    double len = 2.0;
+                    double w = 0.95;
+                    double hRack = 1.45;
+                    int tiers = Math.Max(2, Math.Min(4, p.BayCount));
+                    foreach (double x in new[] { 0.0, len * 0.5, len })
+                    {
+                        s.Primary(x, 0, 0, x, 0, hRack, 2.6);
+                        s.Primary(x, w, 0, x, w, hRack, 2.6);
+                    }
+                    for (int t = 0; t < tiers; t++)
+                    {
+                        double z = 0.45 + (hRack - 0.45) * t / Math.Max(1, tiers - 1);
+                        s.BlueSub(0, 0, z, len, 0, z, 2.0);
+                        s.BlueSub(0, w, z, len, w, z, 2.0);
+                        s.BlueSub(0, 0, z, 0, w, z, 1.8);
+                        s.BlueSub(len, 0, z, len, w, z, 1.8);
+                    }
+                    s.Dim(0, 0, 0, len, 0, 0, 0, -0.30, 0, $"L={p.Span:0} ({tiers}层)");
+                    s.Dim(len, 0, 0, len, w, 0, 0.28, 0, 0, $"W={p.Length:0}");
+                    s.Dim(0, 0, 0, 0, 0, hRack, -0.32, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                // ==================== 68. 变电站架空电缆桥架柱 ====================
+                case ParametricStructureType.SubstationCableBridge:
+                {
+                    double len = 2.4;
+                    double halfW = 0.45;
+                    double hTop = 1.45;
+                    int tiers = Math.Max(1, Math.Min(3, p.BayCount));
+                    for (int i = 0; i < 3; i++)
+                    {
+                        double x = len * i / 2.0;
+                        s.Primary(x, 0, 0, x, 0, hTop, 2.8);
+                        s.Base(x, 0, 0, 0.10);
+                        for (int t = 0; t < tiers; t++)
+                        {
+                            double z = hTop - t * 0.24;
+                            s.BlueSub(x, -halfW, z, x, halfW, z, 2.0);
+                        }
+                    }
+                    for (int t = 0; t < tiers; t++)
+                    {
+                        double z = hTop - t * 0.24;
+                        s.BlueSub(0, -halfW, z, len, -halfW, z, 1.6);
+                        s.BlueSub(0, halfW, z, len, halfW, z, 1.6);
+                    }
+                    s.Dim(0, 0, 0, len, 0, 0, 0, -0.30, 0, $"L={p.Span:0}");
+                    s.Dim(len, -halfW, hTop, len, halfW, hTop, 0.28, 0, 0, $"W={p.Length:0}");
+                    s.Dim(0, 0, 0, 0, 0, hTop, -0.32, 0, 0, $"H={p.Height:0}");
                     break;
                 }
 

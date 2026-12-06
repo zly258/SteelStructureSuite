@@ -720,6 +720,18 @@ namespace SteelStructureSuite.Commands
         [CommandMethod("SS_FIREWALL_FRAME", CommandFlags.Modal)]
         public void CreateSubstationTransformerFirewallFrame() => CreateStructureInteractive(ParametricStructureType.SubstationTransformerFirewallFrame);
 
+        [CommandMethod("SS_GIS_PLATFORM", CommandFlags.Modal)]
+        public void CreateSubstationGISPlatform() => CreateStructureInteractive(ParametricStructureType.SubstationGISPlatform);
+
+        [CommandMethod("SS_XFMR_GANTRY", CommandFlags.Modal)]
+        public void CreateSubstationTransformerGantry() => CreateStructureInteractive(ParametricStructureType.SubstationTransformerGantry);
+
+        [CommandMethod("SS_CAPACITOR_RACK", CommandFlags.Modal)]
+        public void CreateSubstationCapacitorRack() => CreateStructureInteractive(ParametricStructureType.SubstationCapacitorRack);
+
+        [CommandMethod("SS_CABLE_BRIDGE", CommandFlags.Modal)]
+        public void CreateSubstationCableBridge() => CreateStructureInteractive(ParametricStructureType.SubstationCableBridge);
+
         // ==================== 管道支吊架标准组件命令 (HG/T 21629, 25S402) ====================
         [CommandMethod("SS_PS_CANTILEVER", CommandFlags.Modal)]
         public void CreatePipeCantileverSupport() => CreateStructureInteractive(ParametricStructureType.PipeCantileverSupport);
@@ -2463,6 +2475,22 @@ namespace SteelStructureSuite.Commands
                 case ParametricStructureType.SubstationTransformerFirewallFrame:
                     p.Span = 10000; p.Length = 350; p.Height = 7500; p.SubHeight = 1500; p.BayCount = 4;
                     p.ColumnSection = "HW250x250x9x14"; p.BeamSection = "HN250x125x6x9"; p.BraceSection = "L75x75x6";
+                    break;
+                case ParametricStructureType.SubstationGISPlatform:
+                    p.Span = 8000; p.Length = 1800; p.Height = 2800; p.SubHeight = 1100; p.BayCount = 3;
+                    p.ColumnSection = "HW200x200x8x12"; p.BeamSection = "HN250x125x6x9"; p.BraceSection = "P48x3.5";
+                    break;
+                case ParametricStructureType.SubstationTransformerGantry:
+                    p.Span = 12000; p.Length = 1200; p.Height = 12500; p.SubHeight = 3000; p.BayCount = 6;
+                    p.ColumnSection = "L125x125x10"; p.BeamSection = "L100x100x8"; p.BraceSection = "L63x63x6";
+                    break;
+                case ParametricStructureType.SubstationCapacitorRack:
+                    p.Span = 4800; p.Length = 2200; p.Height = 3600; p.SubHeight = 1000; p.BayCount = 3;
+                    p.ColumnSection = "HW175x175x7.5x11"; p.BeamSection = "C14a"; p.BraceSection = "L63x63x6";
+                    break;
+                case ParametricStructureType.SubstationCableBridge:
+                    p.Span = 12000; p.Length = 1400; p.Height = 4200; p.SubHeight = 450; p.BayCount = 2;
+                    p.ColumnSection = "HW200x200x8x12"; p.BeamSection = "C12"; p.BraceSection = "C10";
                     break;
 
                 // ---- 区域组合构件 ----

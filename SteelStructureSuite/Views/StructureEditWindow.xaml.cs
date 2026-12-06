@@ -1371,6 +1371,54 @@ namespace SteelStructureSuite.Views
                     LblBraceSec.Text = "柱间风撑:";
                     break;
 
+                case ParametricStructureType.SubstationGISPlatform:
+                    LblSpan.Text = "平台总长 L:";
+                    LblLength.Text = "平台宽度 W:";
+                    LblHeight.Text = "平台标高 H:";
+                    LblSubHeight.Text = "护栏高度 h1:";
+                    LblBayCount.Text = "柱距分跨数:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "平台立柱:";
+                    LblBeamSec.Text = "平台主次梁:";
+                    LblBraceSec.Text = "护栏与爬梯:";
+                    break;
+
+                case ParametricStructureType.SubstationTransformerGantry:
+                    LblSpan.Text = "构架跨度 B:";
+                    LblLength.Text = "格构柱宽 W:";
+                    LblHeight.Text = "横梁标高 H:";
+                    LblSubHeight.Text = "地线柱高 h1:";
+                    LblBayCount.Text = "柱身分节数:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "格构柱主材:";
+                    LblBeamSec.Text = "格构横梁:";
+                    LblBraceSec.Text = "柱梁腹杆:";
+                    break;
+
+                case ParametricStructureType.SubstationCapacitorRack:
+                    LblSpan.Text = "台架总长 L:";
+                    LblLength.Text = "台架宽度 W:";
+                    LblHeight.Text = "台架总高 H:";
+                    LblSubHeight.Text = "底层净高 h1:";
+                    LblBayCount.Text = "构架层数 (2~4):";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "台架立柱:";
+                    LblBeamSec.Text = "单元支撑梁:";
+                    LblBraceSec.Text = "托梁与斜撑:";
+                    break;
+
+                case ParametricStructureType.SubstationCableBridge:
+                    LblSpan.Text = "桥架总长 L:";
+                    LblLength.Text = "托臂总宽 W:";
+                    LblHeight.Text = "顶层标高 H:";
+                    LblSubHeight.Text = "层间净距 s:";
+                    LblBayCount.Text = "桥架层数 (1~3):";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "桥架立柱:";
+                    LblBeamSec.Text = "托臂横担:";
+                    LblBraceSec.Text = "纵向边槽钢:";
+                    break;
+
                 case ParametricStructureType.PlatformAssembly:
                     LblSpan.Text = "平台总长 B:";
                     LblLength.Text = "平台宽度 L:";
