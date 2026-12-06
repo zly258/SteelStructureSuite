@@ -367,6 +367,10 @@ namespace SteelStructureSuite.Domain.Standards
                             Items = new List<StandardCatalogEntry>
                             {
                                 RequireStruct(ParametricStructureType.SubstationGantryFrame),
+                                RequireStruct(ParametricStructureType.SubstationLightningMast),
+                                RequireStruct(ParametricStructureType.SubstationEquipmentSupport),
+                                RequireStruct(ParametricStructureType.SubstationBusbarBridge),
+                                RequireStruct(ParametricStructureType.SubstationTransformerFirewallFrame),
                                 RequireStruct(ParametricStructureType.CrossBracingFrame),
                                 RequireStruct(ParametricStructureType.CraneRunwayGirder),
                                 RequireStruct(ParametricStructureType.CableTrenchSupport)
@@ -1088,6 +1092,22 @@ namespace SteelStructureSuite.Domain.Standards
                     "DL/T 5221-2016", "第5.4节 / GB 50217-2018",
                     "电力电缆沟与电缆隧道多层悬臂型钢支架，支持按间距线性连续布置。",
                     false, true, ParametricStructureType.CableTrenchSupport, null, "GB 50217-2018"),
+                Entry("STRUCT_LIGHTNING_MAST", "独立避雷针", "参数化构件", "电力冶金", "SS_LIGHTNING_MAST", "lightning_mast",
+                    "DL/T 5218-2012", "第7.2节 / DL/T 5457-2012",
+                    "变电站独立四柱角钢格构塔+顶部钢管避雷针组合构架，含柱脚法兰与避雷针尖。",
+                    false, true, ParametricStructureType.SubstationLightningMast, null, "DL/T 5457-2012"),
+                Entry("STRUCT_EQUIP_SUPPORT", "一次设备支架", "参数化构件", "电力冶金", "SS_EQUIP_SUPPORT", "equip_support",
+                    "DL/T 5218-2012", "第7.3节 / DL/T 5457-2012",
+                    "变电站GIS/CT/PT/断路器及避雷器双柱格构/工字钢设备支架，含顶部设备安装法兰板与地脚板。",
+                    false, true, ParametricStructureType.SubstationEquipmentSupport, null, "DL/T 5457-2012"),
+                Entry("STRUCT_BUSBAR_SUPPORT", "管母线支撑架", "参数化构件", "电力冶金", "SS_BUSBAR_SUPPORT", "busbar_support",
+                    "DL/T 5218-2012", "第7.4节 / DL/T 5222-2005",
+                    "变电站110kV~500kV管母线门型/A型支撑构架与支柱绝缘子底座托架，支持线性沿线布置。",
+                    false, true, ParametricStructureType.SubstationBusbarBridge, null, "DL/T 5222-2005"),
+                Entry("STRUCT_FIREWALL_FRAME", "主变防火墙骨架", "参数化构件", "电力冶金", "SS_FIREWALL_FRAME", "firewall_frame",
+                    "DL/T 5218-2012", "第10.2节 / GB 50229-2019",
+                    "主变压器间防爆防火墙H型钢立柱、抗风横梁与斜撑钢骨架，支持按跨距线性连续绘制。",
+                    false, true, ParametricStructureType.SubstationTransformerFirewallFrame, null, "GB 50229-2019"),
 
                 // ==================== 七、特种与工业扩展构件（8 类，含完整计算与 DXF 详图引擎） ====================
                 Entry("STRUCT_SPACE_GRID", "空间网架", "参数化构件", "特种构件", "SS_SPACEGRID", "space",

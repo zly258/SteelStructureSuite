@@ -708,6 +708,18 @@ namespace SteelStructureSuite.Commands
         [CommandMethod("SS_XBRACE", CommandFlags.Modal)]
         public void CreateCrossBracingFrame() => CreateStructureInteractive(ParametricStructureType.CrossBracingFrame);
 
+        [CommandMethod("SS_LIGHTNING_MAST", CommandFlags.Modal)]
+        public void CreateSubstationLightningMast() => CreateStructureInteractive(ParametricStructureType.SubstationLightningMast);
+
+        [CommandMethod("SS_EQUIP_SUPPORT", CommandFlags.Modal)]
+        public void CreateSubstationEquipmentSupport() => CreateStructureInteractive(ParametricStructureType.SubstationEquipmentSupport);
+
+        [CommandMethod("SS_BUSBAR_SUPPORT", CommandFlags.Modal)]
+        public void CreateSubstationBusbarBridge() => CreateStructureInteractive(ParametricStructureType.SubstationBusbarBridge);
+
+        [CommandMethod("SS_FIREWALL_FRAME", CommandFlags.Modal)]
+        public void CreateSubstationTransformerFirewallFrame() => CreateStructureInteractive(ParametricStructureType.SubstationTransformerFirewallFrame);
+
         // ==================== 管道支吊架标准组件命令 (HG/T 21629, 25S402) ====================
         [CommandMethod("SS_PS_CANTILEVER", CommandFlags.Modal)]
         public void CreatePipeCantileverSupport() => CreateStructureInteractive(ParametricStructureType.PipeCantileverSupport);
@@ -2435,6 +2447,22 @@ namespace SteelStructureSuite.Commands
                 case ParametricStructureType.CrossBracingFrame:
                     p.Span = 6000; p.Length = 250; p.Height = 7200; p.SubHeight = 4800;
                     p.ColumnSection = "HW250x250x9x14"; p.BeamSection = "F150x150x8"; p.BraceSection = "L100x100x8";
+                    break;
+                case ParametricStructureType.SubstationLightningMast:
+                    p.Span = 2400; p.Length = 800; p.Height = 14000; p.SubHeight = 4500; p.BayCount = 6;
+                    p.ColumnSection = "L100x100x8"; p.BeamSection = "P140x6"; p.BraceSection = "L63x63x6";
+                    break;
+                case ParametricStructureType.SubstationEquipmentSupport:
+                    p.Span = 1600; p.Length = 600; p.Height = 2500; p.SubHeight = 300;
+                    p.ColumnSection = "HW175x175x7.5x11"; p.BeamSection = "HN250x125x6x9"; p.BraceSection = "L63x63x6";
+                    break;
+                case ParametricStructureType.SubstationBusbarBridge:
+                    p.Span = 12000; p.Length = 3200; p.Height = 5500; p.SubHeight = 1200; p.BayCount = 3;
+                    p.ColumnSection = "P219x8"; p.BeamSection = "HN300x150x6.5x9"; p.BraceSection = "P114x5";
+                    break;
+                case ParametricStructureType.SubstationTransformerFirewallFrame:
+                    p.Span = 10000; p.Length = 350; p.Height = 7500; p.SubHeight = 1500; p.BayCount = 4;
+                    p.ColumnSection = "HW250x250x9x14"; p.BeamSection = "HN250x125x6x9"; p.BraceSection = "L75x75x6";
                     break;
 
                 // ---- 区域组合构件 ----

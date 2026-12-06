@@ -319,6 +319,10 @@ namespace SteelStructureSuite.Services.Settings
                 case ParametricStructureType.CableTrenchSupport: return "CT";
                 case ParametricStructureType.CraneRunwayGirder: return "CR";
                 case ParametricStructureType.CrossBracingFrame: return "XB";
+                case ParametricStructureType.SubstationLightningMast: return "LM";
+                case ParametricStructureType.SubstationEquipmentSupport: return "ES";
+                case ParametricStructureType.SubstationBusbarBridge: return "BB";
+                case ParametricStructureType.SubstationTransformerFirewallFrame: return "FW";
 
                 case ParametricStructureType.PlatformAssembly: return "ZP";
                 case ParametricStructureType.ColumnRowAssembly: return "ZC";
