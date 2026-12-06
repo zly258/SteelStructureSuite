@@ -1062,6 +1062,109 @@ namespace SteelStructureSuite.Views.Controls
                     break;
                 }
 
+                // ==================== 61. 变电站独立避雷针塔 ====================
+                case ParametricStructureType.SubstationLightningMast:
+                {
+                    double halfB = 0.65;
+                    double halfT = 0.20;
+                    double hTower = 1.65;
+                    double hRod = 0.65;
+                    double[] bx = { -halfB, halfB, halfB, -halfB };
+                    double[] by = { -halfB, -halfB, halfB, halfB };
+                    double[] tx = { -halfT, halfT, halfT, -halfT };
+                    double[] ty = { -halfT, -halfT, halfT, halfT };
+                    for (int i = 0; i < 4; i++)
+                    {
+                        s.Primary(bx[i], by[i], 0, tx[i], ty[i], hTower, 2.8);
+                        s.Base(bx[i], by[i], 0, 0.10);
+                    }
+                    int tiers = Math.Max(4, Math.Min(8, p.BayCount));
+                    for (int t = 1; t <= tiers; t++)
+                    {
+                        double r = (double)t / tiers;
+                        double w = halfB + (halfT - halfB) * r;
+                        double z = hTower * r;
+                        s.Sub(-w, -w, z, w, -w, z, 1.3);
+                        s.Sub(w, -w, z, w, w, z, 1.3);
+                        s.Sub(w, w, z, -w, w, z, 1.3);
+                        s.Sub(-w, w, z, -w, -w, z, 1.3);
+                    }
+                    s.Primary(0, 0, hTower, 0, 0, hTower + hRod, 2.4);
+                    s.Dim(-halfB, -halfB, 0, halfB, -halfB, 0, 0, -0.30, 0, $"B={p.Span:0}");
+                    s.Dim(-halfB, -halfB, 0, -halfT, -halfT, hTower, -0.34, 0, 0, $"H={p.Height:0}");
+                    s.Dim(0, 0, hTower, 0, 0, hTower + hRod, 0.30, 0, 0, $"h1={p.SubHeight:0}");
+                    break;
+                }
+
+                // ==================== 62. 变电站一次设备支架 ====================
+                case ParametricStructureType.SubstationEquipmentSupport:
+                {
+                    double w = 1.45;
+                    double hCol = 1.35;
+                    s.Primary(0, 0, 0, 0, 0, hCol, 3.0);
+                    s.Primary(w, 0, 0, w, 0, hCol, 3.0);
+                    s.Base(0, 0, 0, 0.12);
+                    s.Base(w, 0, 0, 0.12);
+                    s.Primary(-0.20, 0, hCol, w + 0.20, 0, hCol, 3.2);
+                    s.Sub(0, 0, hCol * 0.52, w, 0, hCol * 0.52, 1.8);
+                    s.Sub(0, 0, 0.05, w, 0, hCol * 0.52, 1.5);
+                    s.Sub(w, 0, 0.05, 0, 0, hCol * 0.52, 1.5);
+                    s.Plate(0, -0.22, hCol + 0.04, 0, 0.22, hCol + 0.04, 2.2);
+                    s.Plate(w, -0.22, hCol + 0.04, w, 0.22, hCol + 0.04, 2.2);
+                    s.Dim(0, 0, 0, w, 0, 0, 0, -0.32, 0, $"B={p.Span:0}");
+                    s.Dim(0, 0, 0, 0, 0, hCol, -0.32, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                // ==================== 63. 变电站管母线支撑架 ====================
+                case ParametricStructureType.SubstationBusbarBridge:
+                {
+                    double len = 2.4;
+                    double w = 1.05;
+                    double hBeam = 1.35;
+                    int frames = 3;
+                    for (int i = 0; i < frames; i++)
+                    {
+                        double x = len * i / (frames - 1);
+                        s.Primary(x, -w * 0.5, 0, x, -w * 0.44, hBeam, 2.6);
+                        s.Primary(x, w * 0.5, 0, x, w * 0.44, hBeam, 2.6);
+                        s.Primary(x, -w * 0.55, hBeam, x, w * 0.55, hBeam, 2.8);
+                        foreach (double py in new[] { -w * 0.30, 0.0, w * 0.30 })
+                            s.Sub(x, py, hBeam, x, py, hBeam + 0.26, 2.0);
+                    }
+                    foreach (double py in new[] { -w * 0.30, 0.0, w * 0.30 })
+                        s.Ref(0, py, hBeam + 0.28, len, py, hBeam + 0.28);
+                    s.Dim(0, -w * 0.5, 0, len, -w * 0.5, 0, 0, -0.32, 0, $"L={p.Span:0}");
+                    s.Dim(len, -w * 0.5, 0, len, w * 0.5, 0, 0.28, 0, 0, $"W={p.Length:0}");
+                    s.Dim(0, -w * 0.5, 0, 0, -w * 0.44, hBeam, -0.32, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                // ==================== 64. 主变防火墙钢骨架 ====================
+                case ParametricStructureType.SubstationTransformerFirewallFrame:
+                {
+                    double len = 2.5;
+                    double hWall = 1.55;
+                    int bays = Math.Max(2, Math.Min(6, p.BayCount));
+                    double pitch = len / bays;
+                    for (int i = 0; i <= bays; i++)
+                    {
+                        double x = i * pitch;
+                        s.Primary(x, 0, 0, x, 0, hWall, 2.8);
+                        s.Base(x, 0, 0, 0.10);
+                    }
+                    for (int t = 1; t <= 4; t++)
+                    {
+                        double z = hWall * t / 4.0;
+                        s.Sub(0, 0, z, len, 0, z, t == 4 ? 2.6 : 1.7);
+                    }
+                    s.Sub(0, 0, 0, pitch, 0, hWall, 1.4);
+                    s.Sub(pitch, 0, 0, 0, 0, hWall, 1.4);
+                    s.Dim(0, 0, 0, len, 0, 0, 0, -0.34, 0, $"L={p.Span:0} ({bays}跨)");
+                    s.Dim(0, 0, 0, 0, 0, hWall, -0.32, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
                 // ==================== 26. 冶金厂房柱间交叉支撑 ====================
                 case ParametricStructureType.CrossBracingFrame:
                 {

@@ -78,6 +78,12 @@ namespace SteelStructureSuite.Domain.Enums
         MonorailHoistBeam = 56,     // 57. 单轨电动葫芦悬挂工字钢梁 (GB 50017 / 钢结构设计手册)
         SteelChimneyStack = 57,     // 58. 自立式工业钢烟囱/火炬塔筒 (GB 50051-2021)
         EquipmentSkidBase = 58,     // 59. 工业撬装设备钢结构底座/撬块 (SH/T 3070)
-        SteelSiloHopper = 59        // 60. 圆形钢筒仓与锥形漏斗 (GB 50077-2017)
+        SteelSiloHopper = 59,       // 60. 圆形钢筒仓与锥形漏斗 (GB 50077-2017)
+
+        // 九、变电站钢结构专题扩展 (Substation Steel Structures - DL/T 5218 / DL/T 5457)
+        SubstationLightningMast = 60,           // 61. 变电站独立避雷针塔(格构/钢管组合杆, DL/T 5218)
+        SubstationEquipmentSupport = 61,        // 62. 变电站一次设备支架(CT/PT/断路器支柱, DL/T 5218)
+        SubstationBusbarBridge = 62,            // 63. 变电站管母线支撑架(A型/门型支柱, 支持线性绘制)
+        SubstationTransformerFirewallFrame = 63 // 64. 主变防火墙钢骨架(防爆隔墙框架, 支持线性绘制)
     }
 }

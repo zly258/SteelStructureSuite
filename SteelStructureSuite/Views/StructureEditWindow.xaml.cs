@@ -1325,6 +1325,52 @@ namespace SteelStructureSuite.Views
                     LblBraceSec.Text = "交叉斜撑:";
                     break;
 
+                case ParametricStructureType.SubstationLightningMast:
+                    LblSpan.Text = "塔底根开 B:";
+                    SetRowVisible(LblLength, TxtLength, false);
+                    LblHeight.Text = "格构塔高 H:";
+                    LblSubHeight.Text = "避雷针高 h1:";
+                    LblBayCount.Text = "塔身分节数:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "塔柱主材:";
+                    LblBeamSec.Text = "顶部避雷针:";
+                    LblBraceSec.Text = "塔身腹杆:";
+                    break;
+
+                case ParametricStructureType.SubstationEquipmentSupport:
+                    LblSpan.Text = "支架柱距 B:";
+                    LblLength.Text = "设备法兰宽 W:";
+                    LblHeight.Text = "支架总高 H:";
+                    LblSubHeight.Text = "顶梁悬挑:";
+                    LblColSec.Text = "支架立柱:";
+                    LblBeamSec.Text = "顶部承重梁:";
+                    LblBraceSec.Text = "系杆与斜撑:";
+                    break;
+
+                case ParametricStructureType.SubstationBusbarBridge:
+                    LblSpan.Text = "母线总长 L:";
+                    LblLength.Text = "相间跨宽 W:";
+                    LblHeight.Text = "横梁标高 H:";
+                    LblSubHeight.Text = "绝缘子座高:";
+                    LblBayCount.Text = "支架分跨数:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "支撑立柱:";
+                    LblBeamSec.Text = "支撑横梁:";
+                    LblBraceSec.Text = "绝缘子底座:";
+                    break;
+
+                case ParametricStructureType.SubstationTransformerFirewallFrame:
+                    LblSpan.Text = "防火墙长 L:";
+                    LblLength.Text = "墙柱翼缘宽:";
+                    LblHeight.Text = "防火墙高 H:";
+                    LblSubHeight.Text = "墙梁间距 s:";
+                    LblBayCount.Text = "柱距分跨数:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "防火墙立柱:";
+                    LblBeamSec.Text = "抗风横梁:";
+                    LblBraceSec.Text = "柱间风撑:";
+                    break;
+
                 case ParametricStructureType.PlatformAssembly:
                     LblSpan.Text = "平台总长 B:";
                     LblLength.Text = "平台宽度 L:";

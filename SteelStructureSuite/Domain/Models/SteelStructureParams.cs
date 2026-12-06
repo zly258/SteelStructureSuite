@@ -211,6 +211,10 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.CableTrenchSupport: return "电力电缆沟多层支架(DL/T)";
                     case ParametricStructureType.CraneRunwayGirder: return "冶金重型吊车梁(16G519)";
                     case ParametricStructureType.CrossBracingFrame: return "冶金柱间交叉支撑(19G518)";
+                    case ParametricStructureType.SubstationLightningMast: return "变电站独立避雷针塔(DL/T)";
+                    case ParametricStructureType.SubstationEquipmentSupport: return "变电站一次设备支架(DL/T)";
+                    case ParametricStructureType.SubstationBusbarBridge: return "变电站管母线支撑架(DL/T)";
+                    case ParametricStructureType.SubstationTransformerFirewallFrame: return "主变防火墙钢骨架(DL/T)";
                     case ParametricStructureType.PlatformAssembly: return "钢平台成套(柱+梁+板+栏杆+梯)";
                     case ParametricStructureType.ColumnRowAssembly: return "厂房柱列(柱+支撑+吊车梁+系杆)";
                     case ParametricStructureType.PipeRackAssembly: return "管廊成套区段(多层按跨数)";
@@ -257,6 +261,10 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.CableTrenchSupport:
                     case ParametricStructureType.CraneRunwayGirder:
                     case ParametricStructureType.CrossBracingFrame:
+                    case ParametricStructureType.SubstationLightningMast:
+                    case ParametricStructureType.SubstationEquipmentSupport:
+                    case ParametricStructureType.SubstationBusbarBridge:
+                    case ParametricStructureType.SubstationTransformerFirewallFrame:
                         return "电力与冶金标准件";
                     case ParametricStructureType.LinearSteelMember:
                     case ParametricStructureType.ArcSteelMember:
@@ -317,7 +325,9 @@ namespace SteelStructureSuite.Domain.Models
                        StructureType == ParametricStructureType.PipeBridgeTruss ||
                        StructureType == ParametricStructureType.CableTrenchSupport ||
                        StructureType == ParametricStructureType.CraneRunwayGirder ||
-                       StructureType == ParametricStructureType.CrossBracingFrame;
+                       StructureType == ParametricStructureType.CrossBracingFrame ||
+                       StructureType == ParametricStructureType.SubstationBusbarBridge ||
+                       StructureType == ParametricStructureType.SubstationTransformerFirewallFrame;
             }
         }
 
@@ -410,7 +420,9 @@ namespace SteelStructureSuite.Domain.Models
                        StructureType == ParametricStructureType.PipeBridgeTruss ||
                        StructureType == ParametricStructureType.CableTrenchSupport ||
                        StructureType == ParametricStructureType.CraneRunwayGirder ||
-                       StructureType == ParametricStructureType.CrossBracingFrame;
+                       StructureType == ParametricStructureType.CrossBracingFrame ||
+                       StructureType == ParametricStructureType.SubstationBusbarBridge ||
+                       StructureType == ParametricStructureType.SubstationTransformerFirewallFrame;
             }
         }
 
