@@ -47,7 +47,7 @@ namespace SteelStructureSuite.Services.Connection
             };
         }
 
-        /// <summary>将单节点深化全套成果落盘到指定输出目录</summary>
+        /// <summary>将单节点深化全套成果落盘到指定输出目录（仅导出详图与 HTML，不生成 MD）</summary>
         public static (string DxfPath, string HtmlPath, string MarkdownPath) ExportPackageToDirectory(
             ConnectionDetailingPackage package,
             string outputDirectory)
@@ -58,16 +58,14 @@ namespace SteelStructureSuite.Services.Connection
             string safeId = SanitizeFileName(package.Input?.ConnectionId ?? "JD-01");
             string dxfPath = Path.Combine(outputDirectory, $"{safeId}_节点深化详图.dxf");
             string htmlPath = Path.Combine(outputDirectory, $"{safeId}_计算书与复核报告.html");
-            string mdPath = Path.Combine(outputDirectory, $"{safeId}_计算书与复核报告.md");
 
             File.WriteAllText(dxfPath, package.DxfContent, new UTF8Encoding(false));
             File.WriteAllText(htmlPath, package.HtmlReport, new UTF8Encoding(true));
-            File.WriteAllText(mdPath, package.MarkdownReport, new UTF8Encoding(true));
 
-            return (dxfPath, htmlPath, mdPath);
+            return (dxfPath, htmlPath, string.Empty);
         }
 
-        /// <summary>批量执行多个节点并导出全项目汇总报告与各自 DXF 详图</summary>
+        /// <summary>批量执行多个节点并导出汇总 HTML 报告（不生成 MD）</summary>
         public static (string BatchHtmlPath, string BatchMdPath, List<string> DxfPaths) ExecuteBatchAndExport(
             string projectTitle,
             IList<ConnectionDesignInput> inputs,
@@ -83,21 +81,42 @@ namespace SteelStructureSuite.Services.Connection
             foreach (var input in inputs)
             {
                 var pkg = Execute(input);
-                var (dxfPath, _, _) = ExportPackageToDirectory(pkg, outputDirectory);
-                dxfPaths.Add(dxfPath);
                 batchItems.Add((pkg.Input, pkg.Calculation, pkg.Review));
             }
 
             string batchHtml = ConnectionReportService.GenerateBatchHtmlReport(projectTitle, batchItems);
-            string batchMd = ConnectionReportService.GenerateBatchMarkdownReport(projectTitle, batchItems);
-
             string batchHtmlPath = Path.Combine(outputDirectory, "节点深化汇总计算书与复核报告.html");
-            string batchMdPath = Path.Combine(outputDirectory, "节点深化汇总计算书与复核报告.md");
-
             File.WriteAllText(batchHtmlPath, batchHtml, new UTF8Encoding(true));
-            File.WriteAllText(batchMdPath, batchMd, new UTF8Encoding(true));
 
-            return (batchHtmlPath, batchMdPath, dxfPaths);
+            return (batchHtmlPath, string.Empty, dxfPaths);
+        }
+
+        /// <summary>按用户指定完整文件路径导出单个汇总 HTML 计算书（不生成 MD）。</summary>
+        public static string ExportBatchHtmlToFile(
+            string projectTitle,
+            IList<ConnectionDesignInput> inputs,
+            string htmlFilePath)
+        {
+            if (inputs == null || inputs.Count == 0)
+                throw new ArgumentException("节点输入列表不能为空。", nameof(inputs));
+            if (string.IsNullOrWhiteSpace(htmlFilePath))
+                throw new ArgumentException("HTML 保存路径不能为空。", nameof(htmlFilePath));
+
+            string dir = Path.GetDirectoryName(htmlFilePath);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                Directory.CreateDirectory(dir);
+
+            var batchItems = new List<(ConnectionDesignInput Input, ConnectionCalculationResult Calc, ConnectionReviewResult Review)>();
+            foreach (var input in inputs)
+            {
+                var calc = ConnectionCalculationService.Calculate(input);
+                var review = ConnectionReviewService.Review(input, calc);
+                batchItems.Add((input, calc, review));
+            }
+
+            string batchHtml = ConnectionReportService.GenerateBatchHtmlReport(projectTitle, batchItems);
+            File.WriteAllText(htmlFilePath, batchHtml, new UTF8Encoding(true));
+            return htmlFilePath;
         }
 
         private static string SanitizeFileName(string name)
