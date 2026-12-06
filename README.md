@@ -10,15 +10,14 @@
   <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2026%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2026 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
- **SteelStructureSuite（参数化钢结构套件）** 在 AutoCAD (x64) 上基于 Autodesk ApplicationPlugins Bundle 规范集成，随宿主启动自动加载并在顶部生成专属「参数化钢结构」功能区；在 ZWCAD 2026 (x64) 上通过 `NETLOAD` 手动加载 `SteelStructureSuite.dll` 即可使用（Ribbon 随即激活）。套件覆盖 **60 类参数化钢结构构件**（含 18 类管道支吊架、8 类特种工业构件、8 类区域组合布置）与 **12 类国标节点深化计算/DXF 详图**，适用于厂房刚架、平台梯道、空间管廊、轻钢厂房、连廊通廊、设备框架、钢雨棚、管道支吊架以及化工、电力与冶金行业的标准支承结构。
+ **SteelStructureSuite（参数化钢结构套件）** 在 AutoCAD (x64) 上基于 Autodesk ApplicationPlugins Bundle 规范集成，随宿主启动自动加载并在顶部生成专属「参数化钢结构」功能区；在 ZWCAD 2026 (x64) 上通过 `NETLOAD` 手动加载 `SteelStructureSuite.dll` 即可使用（Ribbon 随即激活）。套件覆盖 **60 类参数化钢结构构件**（含 18 类管道支吊架、8 类特种工业构件、8 类区域组合布置），适用于厂房刚架、平台梯道、空间管廊、轻钢厂房、连廊通廊、设备框架、钢雨棚、管道支吊架以及化工、电力与冶金行业的标准支承结构。
 
 ## 核心亮点
 
 | 亮点能力 | 工程价值 |
 |---|---|
 | 60 类行业参数化构件 | 涵盖型钢绘制、厂房框架、平台梯道、化工设备、电力冶金、18 类管道支吊架、8 类特种工业构件及 8 类区域组合构件（全支持 AutoCAD 真实三维实体与完整算量）。 |
-| 6 大紧凑功能区 + 行业树形图库 | 顶部 Ribbon 按「模型管理 / 参数化构件 / 节点深化 / 建模辅助 / 算量出图 / 帮助与规范」6 大面板紧凑排布；支持「行业分类树 + 常用收藏 + 真实三维图库预览 + 搜索」选型（`SS_PARAM_CATALOG`），选定后无缝进入参数面板。 |
-| 12 类国标节点深化与复核 | 覆盖端板螺栓连接、柱脚锚栓、斜撑节点板、管桁架 KT 节点等 12 类连接，内置 GB 50017 / JGJ 82 / 16G519 实时规范复核、HTML 计算书与 DXF 施工详图输出。 |
+| 5 大紧凑功能区 + 行业树形图库 | 顶部 Ribbon 按「模型管理 / 参数化构件 / 建模辅助 / 算量出图 / 帮助与规范」5 大面板紧凑排布；保留 `构件库`（`SS_PARAM_CATALOG`）大按钮（支持行业分类树、常用收藏、真实三维图库预览与搜索），同时在 Ribbon 直接提供常用快捷入口与 8 大专业分类下拉。 |
 | 5 大类 24 种型钢截面库 | 内置 `DefaultSectionCatalog.csv` 共 176 条预置规格，成对保存「类型 + 截面」并校验全局名称唯一，支持 2D 实时轮廓预览、手册单重修正及 CSV/Excel 导入导出。 |
 | 真实参数与自由组合体模板库 | 每种构件内置 3 种常用预设，并接入本地 JSON 模板库（`Templates.json`）与自由组合体模板库（`AssemblyTemplates.json`）；模板管理支持分类树、模糊检索、JSON 导入导出及组合体 `DrawJig` 旋转预览放置。 |
 | 材料统计与高精度施工详图 | 按截面规格、材质、单长及组合体分项统计累重并导出 `.xlsx`（`SS_BOM`）；`SS_DRAWING`（单个出图）与 `SS_BATCHDRAW`（批量出图）输出国标 A1–A4 施工详图。 |
@@ -74,13 +73,13 @@
 |---|---|
 | ![参数化构件库](./docs/images/ui-catalog.png) | ![参数面板与轴测示意](./docs/images/ui-structure-edit.png) |
 
-| 节点深化与规范复核（`SS_CONN_DETAIL`） | 型钢截面库管理（`SS_SECTIONS`） |
+| 材料统计与套裁窗口（`SS_BOM`） | 型钢截面库管理（`SS_SECTIONS`） |
 |---|---|
-| ![节点深化与规范复核](./docs/images/ui-connection-detail.png) | ![型钢截面库管理](./docs/images/ui-sections.png) |
+| ![材料统计与套裁窗口](./docs/images/ui-takeoff.png) | ![型钢截面库管理](./docs/images/ui-sections.png) |
 
-| 材料统计与套裁窗口（`SS_BOM`） | 帮助与规范速查（`SS_HELP`） |
+| 帮助与规范速查（`SS_HELP`） | |
 |---|---|
-| ![材料统计与套裁窗口](./docs/images/ui-takeoff.png) | ![帮助与规范速查](./docs/images/ui-help.png) |
+| ![帮助与规范速查](./docs/images/ui-help.png) | |
 
 ### 典型参数化构件三维实体（真实视觉样式 · 西南等轴测）
 
@@ -92,11 +91,7 @@
 |---|---|
 | ![可变弹簧支吊架](./docs/images/components/PipeSpringHanger.png) | ![空间网架单元](./docs/images/components/SpaceGridTruss.png) |
 
-| 端板刚接三维节点 (`BeamColumnEndPlateMoment`) | 外露式柱脚三维节点 (`ColumnBasePlate`) |
-|---|---|
-| ![端板刚接](./docs/images/connections/BeamColumnEndPlateMoment.png) | ![外露式柱脚](./docs/images/connections/ColumnBasePlate.png) |
-
-> 全部 60 类构件与 12 类深化节点的真实三维实景图与操作指南，请查看：[《SteelStructureSuite 使用指南与功能速查》（HTML 带目录）](./docs/SteelStructureSuite_帮助与规范速查.html)。
+> 全部 60 类构件的真实三维实景图与操作指南，请查看：[《SteelStructureSuite 使用指南与功能速查》（HTML 带目录）](./docs/SteelStructureSuite_帮助与规范速查.html)。
 
 ### 国标 A1–A4 施工详图输出（`SS_DRAWING`）
 

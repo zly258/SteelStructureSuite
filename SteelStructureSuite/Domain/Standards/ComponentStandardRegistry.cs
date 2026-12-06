@@ -411,82 +411,7 @@ namespace SteelStructureSuite.Domain.Standards
                     }
                 },
 
-                // 面板 3：节点深化（保留统一深化入口 + 常用小按钮 + 刚接/铰接紧凑下拉，12 类节点可一键直达）
-                new RibbonMenuPanelSpec
-                {
-                    PanelId = "PANEL_CONNECTION",
-                    Title = "节点深化",
-                    Description = "12 类钢结构国标节点计算复核、DXF 施工详图与端部切平联动工具",
-                    CompactDropdowns = true,
-                    RibbonLargeCommands = new List<string> { "SS_CONN_DETAIL" },
-                    RibbonSmallCommands = new List<string>
-                    {
-                        "SS_TRIM_MEMBER", "SS_ADDBASE", "SS_CONN_SYNC"
-                    },
-                    Groups = new List<RibbonMenuGroupSpec>
-                    {
-                        new RibbonMenuGroupSpec
-                        {
-                            GroupId = "GRP_CONN_RIGID_SPLICE",
-                            Title = "刚接与拼接",
-                            Glyph = "edit",
-                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
-                            Items = new List<StandardCatalogEntry>
-                            {
-                                RequireConn(ConnectionType.BeamColumnEndPlateMoment),
-                                RequireConn(ConnectionType.BeamColumnWeldedBoltedMoment),
-                                RequireConn(ConnectionType.BeamSpliceBolted),
-                                RequireConn(ConnectionType.ColumnSpliceBolted),
-                                RequireConn(ConnectionType.PortalFrameRidgeEndPlate),
-                                RequireConn(ConnectionType.CantileverCorbelBracket)
-                            }
-                        },
-                        new RibbonMenuGroupSpec
-                        {
-                            GroupId = "GRP_CONN_SHEAR_BASE",
-                            Title = "铰接支撑柱脚",
-                            Glyph = "base",
-                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
-                            Items = new List<StandardCatalogEntry>
-                            {
-                                RequireConn(ConnectionType.BeamToBeamShearPlate),
-                                RequireConn(ConnectionType.BeamColumnDoubleAngleShear),
-                                RequireConn(ConnectionType.BraceGussetPlate),
-                                RequireConn(ConnectionType.TubularKTJointWelded),
-                                RequireConn(ConnectionType.ColumnBasePlate),
-                                RequireConn(ConnectionType.ColumnBaseEmbedded)
-                            }
-                        },
-                        new RibbonMenuGroupSpec
-                        {
-                            GroupId = "GRP_CONN_PRIMARY",
-                            Title = "节点切平与向导",
-                            Glyph = "edit",
-                            DisplayStyle = RibbonGroupDisplayStyle.LargeButtons,
-                            Items = new List<StandardCatalogEntry>
-                            {
-                                RequireCmd("SS_TRIM_MEMBER"),
-                                RequireCmd("SS_CONN_DETAIL")
-                            }
-                        },
-                        new RibbonMenuGroupSpec
-                        {
-                            GroupId = "GRP_CONN_UTILITIES",
-                            Title = "节点联动维护",
-                            Glyph = "regen",
-                            DisplayStyle = RibbonGroupDisplayStyle.SmallButtonColumns,
-                            MaxRows = 3,
-                            Items = new List<StandardCatalogEntry>
-                            {
-                                RequireCmd("SS_CONN_SYNC"),
-                                RequireCmd("SS_CONN_RENUMBER"),
-                                RequireCmd("SS_ADDBASE")
-                            }
-                        }
-                    }
-                },
-
-                // 面板 4：建模辅助（空间编组、对齐、阵列、标高与模板应用）
+                // 面板 3：建模辅助（空间编组、对齐、阵列、节点切平、柱脚基础与模板应用）
                 new RibbonMenuPanelSpec
                 {
                     PanelId = "PANEL_MODEL_ASSIST",
@@ -520,6 +445,20 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireCmd("SS_UNGROUP"),
                                 RequireCmd("SS_DROPZ0"),
                                 RequireCmd("SS_APPLYTEMPLATE")
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_ASSIST_JOINTS",
+                            Title = "切平与柱脚",
+                            Glyph = "edit",
+                            DisplayStyle = RibbonGroupDisplayStyle.SmallButtonColumns,
+                            MaxRows = 3,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireCmd("SS_TRIM_MEMBER"),
+                                RequireCmd("SS_ADDBASE"),
+                                RequireCmd("SS_SAVETEMPLATE")
                             }
                         }
                     }
@@ -712,7 +651,6 @@ namespace SteelStructureSuite.Domain.Standards
             string connImgUri = rootImgUri + "connections/";
             sb.AppendLine("<div style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:22px;\">");
             sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">参数化构件库（SS_PARAM_CATALOG）</div><img src=\"{Html(rootImgUri + "ui-catalog.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
-            sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">节点深化与复核（SS_CONN_DETAIL）</div><img src=\"{Html(rootImgUri + "ui-connection-detail.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
             sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">国标施工详图输出（SS_DRAWING）</div><img src=\"{Html(rootImgUri + "detail-drawing.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
             sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">材料统计汇总表（SS_BOM）</div><img src=\"{Html(rootImgUri + "takeoff-sample.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
             sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">型钢截面库（SS_SECTIONS）</div><img src=\"{Html(rootImgUri + "ui-sections.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
