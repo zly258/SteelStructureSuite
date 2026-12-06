@@ -112,6 +112,7 @@
     <Compile Include="Services\Connection\ConnectionDetailingPipeline.cs" />
     <Compile Include="Services\Connection\ConnectionLinkageAndNumberingService.cs" />
     <Compile Include="Services\Drawing\ConnectionDetailDrawingBuilder.cs" />
+    <Compile Include="Services\Drawing\ConnectionDwgDrawingService.cs" />
     <Compile Include="Services\Drawing\ConnectionDxfExporter.cs" />
     <Compile Include="Domain\Engineering\PipeSupportModels.cs" />
     <Compile Include="Domain\Engineering\ParametricComponentModels.cs" />

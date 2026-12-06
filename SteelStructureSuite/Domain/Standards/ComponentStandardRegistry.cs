@@ -1247,14 +1247,14 @@ namespace SteelStructureSuite.Domain.Standards
                     "点选图面中已放置的节点任意钢板或螺栓，整体修改构造参数并原位重建三维节点。",
                     false, false, null, null, "16G519"),
 
-                Entry("CMD_CONN_REPORT", "一键报告", "节点深化", "节点联动维护", "SS_CONN_REPORT", "bom",
+                Entry("CMD_CONN_REPORT", "节点报告", "节点深化", "节点联动维护", "SS_CONN_REPORT", "bom",
                     "GB 50017-2017", "第11~13章 / GB 51022-2015",
-                    "放置完成后框选图面节点（或全图汇总），一键执行国标计算复核并生成 HTML 报告。",
+                    "放置完成后框选图面节点（或全图汇总），自选路径导出 HTML 报告或在图面插入验算汇总表。",
                     true, false, null, null, "GB/T 50105-2010"),
 
-                Entry("CMD_CONN_DXF", "节点详图", "节点深化", "节点联动维护", "SS_CONN_DXF", "drawing",
+                Entry("CMD_CONN_DXF", "节点出图", "节点深化", "节点联动维护", "SS_CONN_DXF", "drawing",
                     "GB/T 50105-2010", "第3~5章 / 16G519",
-                    "放置完成后框选图面节点，一键导出国标 A3 节点施工详图 DXF。",
+                    "放置完成后框选图面节点，支持在当前图纸插图或自选路径输出原生 DWG 详图（含验算汇总表）。",
                     false, true, null, null, "16G519"),
 
                 Entry("CMD_CONN_SYNC", "联动刷新", "节点深化", "节点联动维护", "SS_CONN_SYNC", "regen",

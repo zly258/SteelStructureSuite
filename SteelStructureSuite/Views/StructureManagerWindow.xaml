@@ -110,16 +110,18 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" Orientation="Horizontal">
-                <Button Content="刷新" Margin="0,0,8,0" Click="OnRefreshClick" />
-                <Button Content="组合编组" Margin="0,0,8,0" Click="OnGroupSelectedClick" ToolTip="将选中构件编为组合体（支持 Ctrl/Shift 多选）" />
-                <Button Content="重命名组" Margin="0,0,8,0" Click="OnRenameGroupClick" ToolTip="修改选中组合体的独立编号/名称" />
-                <Button Content="取消编组" Click="OnUngroupSelectedClick" ToolTip="解散选中构件所属组合体" />
+                <Button Content="刷新" Margin="0,0,6,0" Click="OnRefreshClick" />
+                <Button Content="组合编组" Margin="0,0,6,0" Click="OnGroupSelectedClick" ToolTip="将选中构件编为组合体（支持 Ctrl/Shift 多选）" />
+                <Button Content="重命名组" Margin="0,0,6,0" Click="OnRenameGroupClick" ToolTip="修改选中组合体的独立编号/名称" />
+                <Button Content="取消编组" Margin="0,0,6,0" Click="OnUngroupSelectedClick" ToolTip="解散选中构件所属组合体" />
+                <Button Content="节点改号" Margin="0,0,6,0" Click="OnRenumberConnectionClick" ToolTip="修改选中节点编号或批量顺号" />
+                <Button Content="节点HTML报告" Click="OnExportConnectionHtmlClick" ToolTip="为选中/全部节点导出 HTML 验算报告（用户自选路径）" />
             </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal">
-                <Button Content="定位高亮" Margin="0,0,8,0" Click="OnLocateAndHighlightClick" />
-                <Button Content="编辑参数" Margin="0,0,8,0" Click="OnEditSelectedClick" />
-                <Button Content="单个出图" Style="{StaticResource Button.Primary}" Margin="0,0,8,0" Click="OnDrawSelectedClick" />
-                <Button Content="删除构件" Margin="0,0,8,0" Click="OnDeleteSelectedClick" />
+                <Button Content="定位高亮" Margin="0,0,6,0" Click="OnLocateAndHighlightClick" />
+                <Button Content="编辑参数" Margin="0,0,6,0" Click="OnEditSelectedClick" />
+                <Button Content="出详图(DWG)" Style="{StaticResource Button.Primary}" Margin="0,0,6,0" Click="OnDrawSelectedClick" ToolTip="支持单个或批量多选构件/节点输出原生 DWG 详图" />
+                <Button Content="删除构件" Margin="0,0,6,0" Click="OnDeleteSelectedClick" />
                 <Button Content="关闭" IsCancel="True" Click="OnCloseClick" />
             </StackPanel>
         </Grid>

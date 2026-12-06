@@ -8,8 +8,12 @@ using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
+using Microsoft.Win32;
+using SteelStructureSuite.Commands;
+using SteelStructureSuite.Domain.Connection;
 using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
+using SteelStructureSuite.Services.Connection;
 using SteelStructureSuite.Services.Drawing;
 using SteelStructureSuite.Services.Modeling;
 using SteelStructureSuite.Services.Settings;
@@ -26,6 +30,7 @@ namespace SteelStructureSuite.Views
         }
 
         private List<StructureRecordItem> _allRecords = new List<StructureRecordItem>();
+        private List<StoredConnectionRecord> _allConnections = new List<StoredConnectionRecord>();
         private ObjectId _lastHighlightedId = ObjectId.Null;
         private object _currentTreeTag = "ALL";
 
@@ -93,11 +98,38 @@ namespace SteelStructureSuite.Views
                 .ThenBy(r => r.Params.StructureType)
                 .ThenBy(r => r.Tag)
                 .ToList();
+
+            // 加载图面全部深化节点，并入统一管理器
+            _allConnections = ConnectionDataStorage.CollectConnections(db);
+            foreach (var conn in _allConnections.OrderBy(c => c.Input.ConnectionId))
+            {
+                var calc = ConnectionCalculationService.Calculate(conn.Input);
+                var rev = ConnectionReviewService.Review(conn.Input, calc);
+                double totalWt = Math.Round(calc.TotalPlateWeightKg + calc.TotalBoltWeightKg, 2);
+                string statusTxt = rev.FailCount == 0 ? "通过" : $"不通过({rev.FailCount})";
+
+                _allRecords.Add(new StructureRecordItem
+                {
+                    EntityId = conn.MemberEntityIds.FirstOrDefault(),
+                    IsConnection = true,
+                    ConnectionGroupName = conn.GroupName ?? string.Empty,
+                    CustomTag = conn.Input.ConnectionId,
+                    CustomTypeName = conn.Input.NodeLabel,
+                    CustomSizeSummary = $"η={calc.MaxUtilizationRatio:F3} · {statusTxt}",
+                    CustomMainSection = $"{conn.Input.MainSection?.Name ?? "-"} / {conn.Input.SecondarySection?.Name ?? "-"}",
+                    CustomMaterial = conn.Input.PlateSteelGrade.ToString(),
+                    WeightKg = totalWt,
+                    CustomPositionStr = $"({conn.Origin.X:0}, {conn.Origin.Y:0}, {conn.Origin.Z:0})",
+                    CustomGroupDisplay = "深化节点"
+                });
+            }
+
             RebuildTree();
             ApplyFiltersAndBindGrid();
 
             double totalWeight = _allRecords.Sum(x => x.WeightKg);
-            TxtStatus.Text = $"共 {_allRecords.Count} 座构件  |  总重: {totalWeight:0.00} kg";
+            int structCount = _allRecords.Count(r => !r.IsConnection);
+            TxtStatus.Text = $"共 {structCount} 座构件、{_allConnections.Count} 个深化节点  |  总重: {totalWeight:0.00} kg";
         }
 
         private void RebuildTree()
@@ -111,7 +143,7 @@ namespace SteelStructureSuite.Views
                 IsExpanded = true
             };
 
-            foreach (var cat in _allRecords.GroupBy(r => r.Params.CategoryName))
+            foreach (var cat in _allRecords.Where(r => !r.IsConnection).GroupBy(r => r.Params.CategoryName))
             {
                 TreeViewItem catNode = new TreeViewItem
                 {
@@ -180,6 +212,37 @@ namespace SteelStructureSuite.Views
                 }
                 TreeStructures.Items.Add(asmRoot);
             }
+
+            // 独立分枝：深化节点分组
+            var connItems = _allRecords.Where(r => r.IsConnection).ToList();
+            if (connItems.Count > 0)
+            {
+                TreeViewItem connRoot = new TreeViewItem
+                {
+                    Header = $"深化节点 ({connItems.Count})",
+                    Tag = "CONN_ALL",
+                    IsExpanded = true
+                };
+                foreach (var g in connItems.GroupBy(c => c.TypeName))
+                {
+                    var gNode = new TreeViewItem
+                    {
+                        Header = $"{g.Key} ({g.Count()})",
+                        Tag = "CONN_TYPE:" + g.Key,
+                        IsExpanded = true
+                    };
+                    foreach (var item in g)
+                    {
+                        gNode.Items.Add(new TreeViewItem
+                        {
+                            Header = $"{item.Tag} [{item.SizeSummary}]",
+                            Tag = item
+                        });
+                    }
+                    connRoot.Items.Add(gNode);
+                }
+                TreeStructures.Items.Add(connRoot);
+            }
         }
 
         private void OnTreeSelectionChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
@@ -206,27 +269,38 @@ namespace SteelStructureSuite.Views
 
             if (_currentTreeTag is string s && s == "ALL")
             {
-                // 全部构件
+                // 全部构件与节点
+            }
+            else if (_currentTreeTag is string sc && sc == "CONN_ALL")
+            {
+                query = query.Where(r => r.IsConnection);
+            }
+            else if (_currentTreeTag is string sct && sct.StartsWith("CONN_TYPE:", StringComparison.Ordinal))
+            {
+                string typeName = sct.Substring("CONN_TYPE:".Length);
+                query = query.Where(r => r.IsConnection && string.Equals(r.TypeName, typeName, StringComparison.Ordinal));
             }
             else if (_currentTreeTag is string sa && sa == "ASM_ALL")
             {
-                query = query.Where(r => !string.IsNullOrWhiteSpace(r.AssemblyGroupId));
+                query = query.Where(r => !r.IsConnection && !string.IsNullOrWhiteSpace(r.AssemblyGroupId));
             }
             else if (_currentTreeTag is AssemblyGroupTreeTag asmTag)
             {
-                query = query.Where(r => string.Equals(r.AssemblyGroupId, asmTag.GroupId, StringComparison.OrdinalIgnoreCase));
+                query = query.Where(r => !r.IsConnection && string.Equals(r.AssemblyGroupId, asmTag.GroupId, StringComparison.OrdinalIgnoreCase));
             }
             else if (_currentTreeTag is string category)
             {
-                query = query.Where(r => r.Params.CategoryName == category);
+                query = query.Where(r => !r.IsConnection && r.Params.CategoryName == category);
             }
             else if (_currentTreeTag is ParametricStructureType st)
             {
-                query = query.Where(r => r.Params.StructureType == st);
+                query = query.Where(r => !r.IsConnection && r.Params.StructureType == st);
             }
             else if (_currentTreeTag is StructureRecordItem rec)
             {
-                query = query.Where(r => r.Params.StructureType == rec.Params.StructureType);
+                query = rec.IsConnection
+                    ? query.Where(r => r.IsConnection && string.Equals(r.ConnectionGroupName, rec.ConnectionGroupName, StringComparison.OrdinalIgnoreCase))
+                    : query.Where(r => !r.IsConnection && r.Params.StructureType == rec.Params.StructureType);
             }
 
             string keyword = TxtSearch?.Text?.Trim();
@@ -289,17 +363,46 @@ namespace SteelStructureSuite.Views
                         }
                     }
 
-                    if (tr.GetObject(rec.EntityId, OpenMode.ForRead) is Entity ent)
+                    ObjectId[] selectIds = new ObjectId[] { rec.EntityId };
+                    if (rec.IsConnection)
                     {
-                        Extents3d ext = ent.GeometricExtents;
-                        ZoomViewportToExtents(ed, ext, 1.8);
-                        ent.Highlight();
-                        _lastHighlightedId = rec.EntityId;
+                        var connRec = FindConnectionForRecord(rec);
+                        if (connRec != null && connRec.MemberEntityIds.Count > 0)
+                            selectIds = connRec.MemberEntityIds.ToArray();
+                    }
+
+                    Extents3d? combinedExt = null;
+                    foreach (ObjectId sid in selectIds)
+                    {
+                        if (sid.IsNull || sid.IsErased) continue;
+                        if (tr.GetObject(sid, OpenMode.ForRead) is Entity ent)
+                        {
+                            try
+                            {
+                                Extents3d eExt = ent.GeometricExtents;
+                                if (!combinedExt.HasValue) combinedExt = eExt;
+                                else
+                                {
+                                    var merged = combinedExt.Value;
+                                    merged.AddExtents(eExt);
+                                    combinedExt = merged;
+                                }
+                                ent.Highlight();
+                                _lastHighlightedId = sid;
+                            }
+                            catch { }
+                        }
+                    }
+
+                    if (combinedExt.HasValue)
+                    {
+                        ZoomViewportToExtents(ed, combinedExt.Value, 2.2);
                     }
                     tr.Commit();
+
+                    ed.SetImpliedSelection(selectIds);
                 }
 
-                ed.SetImpliedSelection(new ObjectId[] { rec.EntityId });
                 ed.UpdateScreen();
                 TxtStatus.Text = $"已定位并高亮: [{rec.Tag}] {rec.TypeName} {rec.PositionStr}";
             }
@@ -340,12 +443,21 @@ namespace SteelStructureSuite.Views
             StructureRecordItem rec = GetSelectedRecord();
             if (rec == null)
             {
-                SetStatus("请先选择要编辑的构件");
+                SetStatus("请先选择要编辑的构件或节点");
                 return;
             }
 
             Document doc = Application.DocumentManager.MdiActiveDocument;
             if (doc == null) return;
+
+            if (rec.IsConnection)
+            {
+                if (ConnectionDetailingCommands.EditConnectionEntity(doc.Database, doc.Editor, rec.EntityId))
+                {
+                    ReloadAllStructures();
+                }
+                return;
+            }
 
             var editWin = new StructureEditWindow(rec.Params, isEditMode: true, lockStructureType: true);
             if (editWin.ShowDialog() == true)
@@ -353,6 +465,7 @@ namespace SteelStructureSuite.Views
                 using (DocumentLock dl = doc.LockDocument())
                 {
                     SteelStructureBuilder.UpdateStructureInDatabase(doc.Database, rec.EntityId, editWin.Data);
+                    LinkageReconcileService.ReconcileAfterMemberUpdated(doc.Database, rec.EntityId);
                 }
                 doc.Editor.Regen();
                 ReloadAllStructures();
@@ -513,6 +626,18 @@ namespace SteelStructureSuite.Views
             Document doc = Application.DocumentManager.MdiActiveDocument;
             if (doc == null) return;
 
+            // 若选中的是深化节点，走原生 DWG 节点详图（单张或合并+验算汇总表）
+            if (selected.All(r => r.IsConnection))
+            {
+                var connRecords = selected.Select(FindConnectionForRecord).Where(c => c != null).ToList();
+                if (connRecords.Count == 0) return;
+                DrawConnectionsViaConfigWindow(doc, connRecords);
+                return;
+            }
+
+            selected = selected.Where(r => !r.IsConnection && r.Params != null).ToList();
+            if (selected.Count == 0) return;
+
             // 若选中的是单个已编组构件，自动展开为整组所有构件
             List<SteelStructureParams> targets;
             string groupName = null;
@@ -612,7 +737,7 @@ namespace SteelStructureSuite.Views
             StructureRecordItem rec = GetSelectedRecord();
             if (rec == null) return;
 
-            if (MessageBox.Show($"确定删除构件 [{rec.Tag}] ({rec.TypeName}) 吗？", "确认删除", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            if (MessageBox.Show($"确定删除 [{rec.Tag}] ({rec.TypeName}) 吗？", "确认删除", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
                 return;
 
             Document doc = Application.DocumentManager.MdiActiveDocument;
@@ -621,7 +746,13 @@ namespace SteelStructureSuite.Views
             using (DocumentLock dl = doc.LockDocument())
             using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
             {
-                if (tr.GetObject(rec.EntityId, OpenMode.ForWrite) is Entity ent)
+                if (rec.IsConnection)
+                {
+                    var connRec = FindConnectionForRecord(rec);
+                    if (connRec != null)
+                        ConnectionDataStorage.DeleteConnectionGroup(doc.Database, tr, connRec);
+                }
+                else if (tr.GetObject(rec.EntityId, OpenMode.ForWrite) is Entity ent)
                 {
                     ent.Erase();
                 }
@@ -630,6 +761,168 @@ namespace SteelStructureSuite.Views
 
             doc.Editor.Regen();
             ReloadAllStructures();
+        }
+
+        private StoredConnectionRecord FindConnectionForRecord(StructureRecordItem item)
+        {
+            if (item == null || !item.IsConnection) return null;
+            return _allConnections.FirstOrDefault(c =>
+                (!string.IsNullOrEmpty(item.ConnectionGroupName) &&
+                 string.Equals(c.GroupName, item.ConnectionGroupName, StringComparison.OrdinalIgnoreCase)) ||
+                c.MemberEntityIds.Contains(item.EntityId));
+        }
+
+        private void OnRenumberConnectionClick(object sender, RoutedEventArgs e)
+        {
+            var selectedConns = GetSelectedRecords()
+                .Where(r => r.IsConnection)
+                .Select(FindConnectionForRecord)
+                .Where(c => c != null)
+                .ToList();
+            if (selectedConns.Count == 0)
+            {
+                SetStatus("请先在列表中选择一个或多个深化节点");
+                return;
+            }
+
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+
+            if (selectedConns.Count == 1)
+            {
+                var c = selectedConns[0];
+                string newId = PromptInputText("节点改号", "请输入新的节点编号：", c.Input.ConnectionId);
+                if (string.IsNullOrWhiteSpace(newId)) return;
+                c.Input.ConnectionId = newId.Trim();
+                RebuildConnectionMetadataOnly(doc, c);
+                SetStatus($"已将节点编号更新为 [{c.Input.ConnectionId}]");
+            }
+            else
+            {
+                string prefix = PromptInputText("批量顺号", "请输入节点编号前缀（将按 01, 02... 顺号）：", "JD-");
+                if (string.IsNullOrWhiteSpace(prefix)) return;
+                int idx = 1;
+                foreach (var c in selectedConns)
+                {
+                    c.Input.ConnectionId = $"{prefix.Trim()}{idx++:D2}";
+                    RebuildConnectionMetadataOnly(doc, c);
+                }
+                SetStatus($"已完成 {selectedConns.Count} 个节点的批量顺号");
+            }
+
+            ReloadAllStructures();
+        }
+
+        private static void RebuildConnectionMetadataOnly(Document doc, StoredConnectionRecord record)
+        {
+            using (DocumentLock dl = doc.LockDocument())
+            using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
+            {
+                ConnectionDataStorage.DeleteConnectionGroup(doc.Database, tr, record);
+                var calc = ConnectionCalculationService.Calculate(record.Input);
+                BlockTable bt = (BlockTable)tr.GetObject(doc.Database.BlockTableId, OpenMode.ForRead);
+                BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+                Connection3DSolidBuilder.BuildAndPersistConnectionGroup(
+                    doc.Database, tr, ms, record.Origin, record.MainAxis, record.SecondaryAxis,
+                    record.Input, calc, record.MainHandle, record.SecondaryHandle, record.GroupName);
+                tr.Commit();
+            }
+        }
+
+        private void OnExportConnectionHtmlClick(object sender, RoutedEventArgs e)
+        {
+            var selectedConns = GetSelectedRecords()
+                .Where(r => r.IsConnection)
+                .Select(FindConnectionForRecord)
+                .Where(c => c != null)
+                .ToList();
+            if (selectedConns.Count == 0)
+                selectedConns = _allConnections.ToList();
+
+            if (selectedConns.Count == 0)
+            {
+                SetStatus("当前图纸暂无可导出报告的深化节点");
+                return;
+            }
+
+            var dlg = new SaveFileDialog
+            {
+                Title = "选择 HTML 节点验算报告保存位置",
+                Filter = "HTML 报告 (*.html)|*.html",
+                FileName = selectedConns.Count == 1
+                    ? $"{selectedConns[0].Input.ConnectionId}_节点验算报告.html"
+                    : "钢结构深化节点汇总验算报告.html"
+            };
+            if (dlg.ShowDialog(this) != true) return;
+
+            var inputs = selectedConns.Select(c => c.Input).ToList();
+            string path = ConnectionDetailingPipeline.ExportBatchHtmlToFile(
+                "钢结构深化节点计算与规范复核报告", inputs, dlg.FileName);
+            SetStatus($"已导出 HTML 验算报告：{System.IO.Path.GetFileName(path)}");
+
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
+            }
+            catch { }
+        }
+
+        private void DrawConnectionsViaConfigWindow(Document doc, List<StoredConnectionRecord> connRecords)
+        {
+            var dummyTargets = new List<SteelStructureParams>
+            {
+                new SteelStructureParams
+                {
+                    Tag = connRecords.Count == 1 ? connRecords[0].Input.ConnectionId : $"JD({connRecords.Count}个)",
+                    ColumnSection = connRecords[0].Input.MainSection?.Name ?? "HW300x300"
+                }
+            };
+            var cfgWin = new DrawingConfigWindow(dummyTargets, connRecords.Count > 1 ? "深化节点汇总" : null);
+            if (cfgWin.ShowDialog() != true) return;
+
+            var sheets = new List<ConnectionDrawingSheet>();
+            var verifyItems = new List<(ConnectionDesignInput Input, ConnectionCalculationResult Calc, ConnectionReviewResult Review)>();
+            foreach (var rec in connRecords)
+            {
+                var pkg = ConnectionDetailingPipeline.Execute(rec.Input);
+                sheets.Add(pkg.DrawingSheet);
+                verifyItems.Add((pkg.Input, pkg.Calculation, pkg.Review));
+            }
+
+            DrawingGenerationOptions options = cfgWin.Options;
+            if (options.OutputToNewDwgFile)
+            {
+                string savePath = SteelHlrDrawingService.NormalizeDwgPath(options.NewDwgFilePath);
+                RunInCommandContext(doc, () =>
+                {
+                    string saved = ConnectionDwgDrawingService.ExportSheetsToNewDwgFile(savePath, sheets, verifyItems);
+                    if (options.OpenNewDwgAfterSave && File.Exists(saved))
+                        Application.DocumentManager.Open(saved, false);
+                    SetStatus($"已生成原生 DWG 节点详图：{System.IO.Path.GetFileName(saved)}");
+                });
+            }
+            else
+            {
+                Hide();
+                PromptPointResult ppr;
+                try
+                {
+                    ppr = doc.Editor.GetPoint("\n请拾取节点详图图框插入点: ");
+                }
+                finally
+                {
+                    Show();
+                    Activate();
+                }
+                if (ppr == null || ppr.Status != PromptStatus.OK) return;
+                Point3d insertPt = ppr.Value;
+                RunInCommandContext(doc, () =>
+                {
+                    ConnectionDwgDrawingService.InsertSheetsIntoCurrentDwg(doc.Database, insertPt, sheets, verifyItems);
+                    doc.Editor.Regen();
+                    SetStatus($"已将 {sheets.Count} 张节点详图及验算汇总表写入当前图纸");
+                }, SetStatus);
+            }
         }
 
         private void OnRefreshClick(object sender, RoutedEventArgs e)

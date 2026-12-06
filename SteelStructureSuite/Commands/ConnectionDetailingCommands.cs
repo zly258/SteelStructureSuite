@@ -9,6 +9,7 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
+using Microsoft.Win32;
 using SteelStructureSuite.Domain.Connection;
 using SteelStructureSuite.Domain.Engineering;
 using SteelStructureSuite.Domain.Enums;
@@ -16,6 +17,7 @@ using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Domain.Standards;
 using SteelStructureSuite.Services.Catalog;
 using SteelStructureSuite.Services.Connection;
+using SteelStructureSuite.Services.Drawing;
 using SteelStructureSuite.Services.Engineering;
 using SteelStructureSuite.Services.Modeling;
 using SteelStructureSuite.Services.Settings;
@@ -531,35 +533,36 @@ namespace SteelStructureSuite.Commands
                     return;
                 }
 
-                string reportDir = Path.Combine(RootExportDir, "Reports");
-                Directory.CreateDirectory(reportDir);
-
                 List<ConnectionDesignInput> connInputs = selectedConnections.Select(c => c.Input).ToList();
-                var (connHtmlPath, connMdPath, _) = ConnectionDetailingPipeline.ExecuteBatchAndExport(
-                    "SteelStructureSuite 钢结构节点计算与规范复核报告",
-                    connInputs,
-                    reportDir);
-
-                ed.WriteMessage($"\n[SteelStructureSuite 一键报告] 已基于图面 {connInputs.Count} 个已放置节点生成计算复核报告：");
-                ed.WriteMessage($"\n  HTML 报告: {connHtmlPath}");
-                ed.WriteMessage($"\n  Markdown : {connMdPath}\n");
-
-                try
+                var dlg = new SaveFileDialog
                 {
-                    Process.Start(new ProcessStartInfo(connHtmlPath) { UseShellExecute = true });
+                    Title = "选择节点计算与规范复核 HTML 报告保存位置",
+                    Filter = "HTML 报告 (*.html)|*.html",
+                    FileName = connInputs.Count == 1
+                        ? $"{connInputs[0].ConnectionId}_节点验算报告.html"
+                        : "钢结构节点计算与规范复核报告.html"
+                };
+
+                if (dlg.ShowDialog() == true)
+                {
+                    string htmlPath = ConnectionDetailingPipeline.ExportBatchHtmlToFile(
+                        "SteelStructureSuite 钢结构节点计算与规范复核报告",
+                        connInputs,
+                        dlg.FileName);
+                    ed.WriteMessage($"\n[SteelStructureSuite 节点报告] 已基于图面 {connInputs.Count} 个节点生成 HTML 报告: {htmlPath}\n");
+                    try
+                    {
+                        Process.Start(new ProcessStartInfo(htmlPath) { UseShellExecute = true });
+                    }
+                    catch { }
                 }
-                catch { }
 
                 if (TryPickInsertionPoint(ed, "\n可选：在图面拾取「节点验算汇总表」插入点（直接回车跳过）: ", out Point3d tablePt) &&
                     !tablePt.IsEqualTo(Point3d.Origin))
                 {
                     InsertConnectionVerificationTable(db, tablePt, selectedConnections);
                     ed.Regen();
-                    ed.WriteMessage($"\n[SteelStructureSuite 一键报告] 已在图面生成「节点验算汇总表」({selectedConnections.Count} 个节点)。\n");
-                }
-                else
-                {
-                    // 若用户回车（AllowNone=true 返回 Origin），不强行插表；仅提示 HTML 已生成
+                    ed.WriteMessage($"\n[SteelStructureSuite 节点报告] 已在图面生成「节点验算汇总表」({selectedConnections.Count} 个节点)。\n");
                 }
             }
             catch (System.Exception ex)
@@ -586,16 +589,7 @@ namespace SteelStructureSuite.Commands
                     return;
                 }
 
-                string connDir = Path.Combine(RootExportDir, "BatchDxf");
-                Directory.CreateDirectory(connDir);
-
-                List<ConnectionDesignInput> connInputs = selectedConnections.Select(c => c.Input).ToList();
-                var (_, _, connDxfs) = ConnectionDetailingPipeline.ExecuteBatchAndExport(
-                    "SteelStructureSuite 深化节点批量出图",
-                    connInputs,
-                    connDir);
-
-                ed.WriteMessage($"\n[SteelStructureSuite 节点详图] 共导出 {connDxfs.Count} 份国标 A3 节点施工详图 (AC1015) -> {connDir}\n");
+                OutputConnectionsToDwg(doc, ed, db, selectedConnections);
             }
             catch (System.Exception ex)
             {
@@ -603,7 +597,7 @@ namespace SteelStructureSuite.Commands
             }
         }
 
-        /// <summary>供 SS_DRAWING 调用：若点选的是参数化节点，直接导出该节点的 A3 施工详图 DXF。</summary>
+        /// <summary>供 SS_DRAWING 调用：若点选的是参数化节点，直接走原生 DWG 详图流程。</summary>
         public static bool ExportConnectionDxfForPickedEntity(Database db, Editor ed, ObjectId pickedId)
         {
             if (db == null || ed == null || pickedId.IsNull) return false;
@@ -619,14 +613,56 @@ namespace SteelStructureSuite.Commands
 
             if (record == null) return false;
 
-            string connDir = Path.Combine(RootExportDir, "BatchDxf");
-            Directory.CreateDirectory(connDir);
-            var (_, _, dxfs) = ConnectionDetailingPipeline.ExecuteBatchAndExport(
-                $"节点详图_{record.Input.ConnectionId}",
-                new List<ConnectionDesignInput> { record.Input },
-                connDir);
-            ed.WriteMessage($"\n[SteelStructureSuite 节点详图] 已为节点 {record.Input.ConnectionId} ({record.Input.NodeLabel}) 导出 A3 施工详图 ({dxfs.Count} 份) -> {connDir}\n");
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            OutputConnectionsToDwg(doc, ed, db, new List<StoredConnectionRecord> { record });
             return true;
+        }
+
+        private static void OutputConnectionsToDwg(
+            Document doc,
+            Editor ed,
+            Database db,
+            List<StoredConnectionRecord> records)
+        {
+            if (records == null || records.Count == 0) return;
+
+            var dummyTargets = new List<SteelStructureParams>
+            {
+                new SteelStructureParams
+                {
+                    Tag = records.Count == 1 ? records[0].Input.ConnectionId : $"JD({records.Count}个)",
+                    ColumnSection = records[0].Input.MainSection?.Name ?? "HW300x300"
+                }
+            };
+            var cfgWin = new DrawingConfigWindow(dummyTargets, records.Count > 1 ? "深化节点汇总" : null);
+            if (UserSettings.ShowModalWindowOnAutoCad(cfgWin) != true) return;
+
+            var sheets = new List<ConnectionDrawingSheet>();
+            var verifyItems = new List<(ConnectionDesignInput Input, ConnectionCalculationResult Calc, ConnectionReviewResult Review)>();
+            foreach (var rec in records)
+            {
+                var pkg = ConnectionDetailingPipeline.Execute(rec.Input);
+                sheets.Add(pkg.DrawingSheet);
+                verifyItems.Add((pkg.Input, pkg.Calculation, pkg.Review));
+            }
+
+            DrawingGenerationOptions options = cfgWin.Options;
+            if (options.OutputToNewDwgFile)
+            {
+                string savePath = SteelHlrDrawingService.NormalizeDwgPath(options.NewDwgFilePath);
+                string saved = ConnectionDwgDrawingService.ExportSheetsToNewDwgFile(savePath, sheets, verifyItems);
+                ed.WriteMessage($"\n[SteelStructureSuite 节点详图] 已输出原生 DWG 详图与验算汇总表: {saved}\n");
+                if (options.OpenNewDwgAfterSave && File.Exists(saved))
+                    Application.DocumentManager.Open(saved, false);
+            }
+            else
+            {
+                PromptPointResult ppr = ed.GetPoint("\n请拾取节点详图图框插入点: ");
+                if (ppr.Status != PromptStatus.OK) return;
+                ConnectionDwgDrawingService.InsertSheetsIntoCurrentDwg(db, ppr.Value, sheets, verifyItems);
+                ed.Regen();
+                ed.WriteMessage($"\n[SteelStructureSuite 节点详图] 已将 {sheets.Count} 张节点详图及验算汇总表写入当前图纸。\n");
+            }
         }
 
         private static void InsertConnectionVerificationTable(
