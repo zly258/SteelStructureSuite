@@ -411,7 +411,56 @@ namespace SteelStructureSuite.Domain.Standards
                     }
                 },
 
-                // 面板 3：建模辅助（空间编组、对齐、阵列、节点切平、柱脚基础与模板应用）
+                // 面板 3：节点深化（节点深化大按钮 + 修改/一键报告/详图快捷小按钮 + 12类节点紧凑下拉）
+                new RibbonMenuPanelSpec
+                {
+                    PanelId = "PANEL_CONNECTION",
+                    Title = "节点深化",
+                    Description = "选构件生成整体三维节点，支持原位修改及放置后一键生成规范复核报告与 DXF 详图",
+                    CompactDropdowns = true,
+                    RibbonLargeCommands = new List<string> { "SS_CONN_DETAIL" },
+                    RibbonSmallCommands = new List<string>
+                    {
+                        "SS_CONN_EDIT", "SS_CONN_REPORT", "SS_CONN_DXF"
+                    },
+                    Groups = new List<RibbonMenuGroupSpec>
+                    {
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_CONN_RIGID_SPLICE",
+                            Title = "刚接与拼接",
+                            Glyph = "edit",
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireConn(ConnectionType.BeamColumnEndPlateMoment),
+                                RequireConn(ConnectionType.BeamColumnWeldedBoltedMoment),
+                                RequireConn(ConnectionType.BeamSpliceBolted),
+                                RequireConn(ConnectionType.ColumnSpliceBolted),
+                                RequireConn(ConnectionType.PortalFrameRidgeEndPlate),
+                                RequireConn(ConnectionType.CantileverCorbelBracket)
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_CONN_SHEAR_BASE",
+                            Title = "铰接支撑柱脚",
+                            Glyph = "base",
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireConn(ConnectionType.BeamToBeamShearPlate),
+                                RequireConn(ConnectionType.BeamColumnDoubleAngleShear),
+                                RequireConn(ConnectionType.BraceGussetPlate),
+                                RequireConn(ConnectionType.TubularKTJointWelded),
+                                RequireConn(ConnectionType.ColumnBasePlate),
+                                RequireConn(ConnectionType.ColumnBaseEmbedded)
+                            }
+                        }
+                    }
+                },
+
+                // 面板 4：建模辅助（空间编组、对齐、阵列、节点切平、柱脚基础与模板应用）
                 new RibbonMenuPanelSpec
                 {
                     PanelId = "PANEL_MODEL_ASSIST",
@@ -1188,10 +1237,25 @@ namespace SteelStructureSuite.Domain.Standards
                     "按工程构造对相交型钢执行贴面平切、对角斜切、单杆斜切或水平切平。",
                     false, false, null, null, "16G519"),
 
-                Entry("CMD_CONN_DETAIL", "节点深化向导", "节点深化", "节点切平与向导", "SS_CONN_DETAIL", "drawing",
+                Entry("CMD_CONN_DETAIL", "节点深化", "节点深化", "节点切平与向导", "SS_CONN_DETAIL", "drawing",
                     "GB 50017-2017", "第11~13章 / 16G519",
-                    "一体化交互式节点深化命令，按所选节点自动执行国标计算、复核、DXF 详图与计算书输出。",
-                    true, true, null, null, "16G519", "GB 51022-2015"),
+                    "先拾取主次构件自动识别截面与方向，确认构造参数后生成整体三维节点（支持整体选中与修改）。",
+                    false, false, null, null, "16G519", "GB 51022-2015"),
+
+                Entry("CMD_CONN_EDIT", "修改节点", "节点深化", "节点联动维护", "SS_CONN_EDIT", "edit",
+                    "GB 50017-2017", "第11~13章",
+                    "点选图面中已放置的节点任意钢板或螺栓，整体修改构造参数并原位重建三维节点。",
+                    false, false, null, null, "16G519"),
+
+                Entry("CMD_CONN_REPORT", "一键报告", "节点深化", "节点联动维护", "SS_CONN_REPORT", "bom",
+                    "GB 50017-2017", "第11~13章 / GB 51022-2015",
+                    "放置完成后框选图面节点（或全图汇总），一键执行国标计算复核并生成 HTML 报告。",
+                    true, false, null, null, "GB/T 50105-2010"),
+
+                Entry("CMD_CONN_DXF", "节点详图", "节点深化", "节点联动维护", "SS_CONN_DXF", "drawing",
+                    "GB/T 50105-2010", "第3~5章 / 16G519",
+                    "放置完成后框选图面节点，一键导出国标 A3 节点施工详图 DXF。",
+                    false, true, null, null, "16G519"),
 
                 Entry("CMD_CONN_SYNC", "联动刷新", "节点深化", "节点联动维护", "SS_CONN_SYNC", "regen",
                     "GB 50017-2017", "第11~13章 / GB/T 50105-2010",

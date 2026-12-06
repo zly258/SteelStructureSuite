@@ -43,6 +43,46 @@ namespace SteelStructureSuite.Services.Modeling
         }
 
         /// <summary>
+        /// 在模型空间中构建指定节点的全部三维钢板与螺栓实体，编入整体 AutoCAD Group 并写入完整参数 XRecord。
+        /// </summary>
+        public static StoredConnectionRecord BuildAndPersistConnectionGroup(
+            Database db,
+            Transaction tr,
+            BlockTableRecord ms,
+            Point3d origin,
+            Vector3d mainAxis,
+            Vector3d secondaryAxis,
+            ConnectionDesignInput input,
+            ConnectionCalculationResult calcResult,
+            string mainHandle,
+            string secondaryHandle,
+            string preferredGroupName = "")
+        {
+            List<ObjectId> solidIds = BuildConnectionSolids(
+                db, tr, ms, origin, mainAxis, secondaryAxis,
+                input, calcResult, mainHandle, secondaryHandle);
+
+            var record = new StoredConnectionRecord
+            {
+                Input = input,
+                Origin = origin,
+                MainAxis = mainAxis.Length > 1e-6 ? mainAxis.GetNormal() : Vector3d.ZAxis,
+                SecondaryAxis = secondaryAxis.Length > 1e-6 ? secondaryAxis.GetNormal() : Vector3d.XAxis,
+                MainHandle = mainHandle ?? string.Empty,
+                SecondaryHandle = secondaryHandle ?? string.Empty,
+                GroupName = preferredGroupName ?? string.Empty,
+                MemberEntityIds = solidIds
+            };
+
+            if (solidIds.Count > 0)
+            {
+                ConnectionDataStorage.SaveConnectionGroupAndData(db, tr, solidIds, record);
+            }
+
+            return record;
+        }
+
+        /// <summary>
         /// 在模型空间中构建指定节点的全部三维钢板与螺栓实体，并写入 STEEL_CONN 扩展数据。
         /// </summary>
         public static List<ObjectId> BuildConnectionSolids(
@@ -118,7 +158,7 @@ namespace SteelStructureSuite.Services.Modeling
 
                 foreach (var placement in placements)
                 {
-                    Solid3d plateSolid = CreateExtrudedPlateSolid(part, placement);
+                    Solid3d plateSolid = CreateExtrudedPlateSolid(part, placement, out Vector2d centerShift);
                     if (plateSolid != null)
                     {
                         plateSolid.Layer = PlateLayerName;
@@ -138,8 +178,8 @@ namespace SteelStructureSuite.Services.Modeling
 
                             Solid3d boltSolid = CreateBoltAssemblySolid(
                                 placement,
-                                hole.X,
-                                hole.Y,
+                                hole.X - centerShift.X,
+                                hole.Y - centerShift.Y,
                                 boltDia,
                                 boltLen,
                                 Math.Max(4.0, part.ThicknessMm));
@@ -216,10 +256,10 @@ namespace SteelStructureSuite.Services.Modeling
         /// <summary>
         /// 通过闭合多边形轮廓构造 Region，再调用 Solid3d.Extrude 生成三维钢板实体并变换到目标空间坐标系。
         /// </summary>
-        private static Solid3d CreateExtrudedPlateSolid(ConnectionPlatePart part, PlatePlacement placement)
+        private static Solid3d CreateExtrudedPlateSolid(ConnectionPlatePart part, PlatePlacement placement, out Vector2d centerShift)
         {
             double thickness = Math.Max(4.0, part.ThicknessMm);
-            var poly2d = BuildSanitizedPolygon(part);
+            var poly2d = BuildSanitizedPolygon(part, out centerShift);
             if (poly2d.Count < 3) return null;
 
             using (Polyline pl = new Polyline(poly2d.Count))
@@ -440,9 +480,15 @@ namespace SteelStructureSuite.Services.Modeling
                 case ConnectionType.BeamColumnWeldedBoltedMoment:
                 case ConnectionType.BeamToBeamShearPlate:
                 case ConnectionType.BeamColumnDoubleAngleShear:
-                    if (role.Contains("加劲"))
+                    if (role.Contains("翼缘") || role.Contains("衬板"))
                     {
-                        double zOff = secH * 0.5;
+                        double zOff = secH * 0.5 + th * 0.5;
+                        Point3d flgPt = origin + secDir * (mainH * 0.5 + part.WidthMm * 0.5);
+                        AddSymmetricPlacements(list, flgPt, secDir, outDir, mainDir, zOff, Math.Min(qty, 2), false);
+                    }
+                    else if (role.Contains("加劲"))
+                    {
+                        double zOff = secH * 0.5 - (input.SecondarySection?.Tf ?? 12.0) * 0.5;
                         AddSymmetricPlacements(list, origin, secDir, outDir, mainDir, zOff, Math.Min(qty, 2), false);
                     }
                     else if (qty >= 2 && (role.Contains("角钢") || role.Contains("双面")))
@@ -470,7 +516,7 @@ namespace SteelStructureSuite.Services.Modeling
                 case ConnectionType.BraceGussetPlate:
                     list.Add(new PlatePlacement
                     {
-                        Origin = origin + secDir * (part.WidthMm * 0.35) + mainDir * (part.LengthMm * 0.35),
+                        Origin = origin + secDir * (mainH * 0.5 + part.WidthMm * 0.45) + mainDir * (part.LengthMm * 0.25),
                         UAxis = secDir,
                         VAxis = mainDir,
                         NormalAxis = outDir,
@@ -562,6 +608,24 @@ namespace SteelStructureSuite.Services.Modeling
                     break;
 
                 case ConnectionType.TubularKTJointWelded:
+                    if (role.Contains("套管") || role.Contains("环板") || role.Contains("主管"))
+                    {
+                        AddSymmetricPlacements(list, origin, secDir, outDir, mainDir, mainH * 0.45, Math.Min(qty, 2), false);
+                    }
+                    else
+                    {
+                        double sideOff = partIndex == 0 ? 0.0 : outDir.Length * (mainB * 0.25);
+                        list.Add(new PlatePlacement
+                        {
+                            Origin = origin + secDir * (mainH * 0.5 + part.WidthMm * 0.35) + outDir * sideOff,
+                            UAxis = secDir,
+                            VAxis = mainDir,
+                            NormalAxis = outDir,
+                            PlaceBolts = false
+                        });
+                    }
+                    break;
+
                 default:
                     list.Add(new PlatePlacement
                     {
@@ -621,8 +685,9 @@ namespace SteelStructureSuite.Services.Modeling
             });
         }
 
-        private static List<Point2d> BuildSanitizedPolygon(ConnectionPlatePart part)
+        private static List<Point2d> BuildSanitizedPolygon(ConnectionPlatePart part, out Vector2d centerShift)
         {
+            centerShift = new Vector2d(0.0, 0.0);
             var pts = new List<Point2d>();
             if (part.OutlinePolygon != null && part.OutlinePolygon.Count >= 3)
             {
@@ -636,6 +701,22 @@ namespace SteelStructureSuite.Services.Modeling
 
                 if (pts.Count >= 3 && pts[0].GetDistanceTo(pts[pts.Count - 1]) <= 1e-3)
                     pts.RemoveAt(pts.Count - 1);
+
+                if (pts.Count >= 3)
+                {
+                    double minX = pts.Min(pt => pt.X);
+                    double maxX = pts.Max(pt => pt.X);
+                    double minY = pts.Min(pt => pt.Y);
+                    double maxY = pts.Max(pt => pt.Y);
+                    double cx = (minX + maxX) * 0.5;
+                    double cy = (minY + maxY) * 0.5;
+                    if (Math.Abs(cx) > 1e-3 || Math.Abs(cy) > 1e-3)
+                    {
+                        centerShift = new Vector2d(cx, cy);
+                        for (int k = 0; k < pts.Count; k++)
+                            pts[k] = new Point2d(pts[k].X - cx, pts[k].Y - cy);
+                    }
+                }
             }
 
             if (pts.Count < 3)
