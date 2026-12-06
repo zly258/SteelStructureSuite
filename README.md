@@ -125,7 +125,7 @@
 ### 方式一：Windows 安装包（推荐）
 
 1. 先关闭所有正在运行的 AutoCAD（`acad.exe`）进程，避免 DLL 被占用。
-2. 前往 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载最新版本的 `SteelStructureSuite-1.6.0-setup.exe`。
+2. 前往 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载最新版本的 `SteelStructureSuite-1.8.0-setup.exe`。
 3. 运行安装向导，插件将自动安装到受 `SECURELOAD=1` 默认信任的系统插件目录：
 
 ```text
@@ -136,7 +136,7 @@ C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle\
 
 ### 方式二：绿色免安装 Bundle
 
-从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-bundle-1.6.0.zip`，解压至 `C:\Program Files\Autodesk\ApplicationPlugins\`，保持如下目录结构：
+从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-bundle-1.8.0.zip`，解压至 `C:\Program Files\Autodesk\ApplicationPlugins\`，保持如下目录结构：
 
 ```text
 C:\Program Files\Autodesk\ApplicationPlugins\
@@ -159,7 +159,7 @@ ZWCAD 版在 `feature/zwcad` 分支单独维护，主分支 AutoCAD 版 DLL **�
 
 **安装步骤**
 
-1. 从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-ZWCAD-1.7.0-setup.exe` 并运行；  
+1. 从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-ZWCAD-1.8.0-setup.exe` 并运行；  
    或手动将 ZWCAD 版 DLL 放置到任意目录。
 2. 启动 ZWCAD 2026，在命令行执行 `NETLOAD`，选择 `SteelStructureSuite.dll`（ZWCAD 版）。
 3. 若顶部「参数化钢结构」选项卡未出现，执行 `SS_RIBBON` 激活。
@@ -314,7 +314,7 @@ msbuild SteelStructureSuite.sln /t:Rebuild /p:Configuration=Release /p:Platform=
         /p:AutoCADDir="C:\Program Files\Autodesk\AutoCAD 2026" /p:TargetFramework=net8.0-windows
 ```
 
-使用发布脚本一键编译本机已安装的各版本目标、组装统一 Bundle 并生成 `dist\SteelStructureSuite-bundle-1.6.0.zip`（检测到 Inno Setup 6 时同步生成 `dist\SteelStructureSuite-1.6.0-setup.exe`）：
+使用发布脚本一键编译本机已安装的各版本目标、组装统一 Bundle 并生成 `dist\SteelStructureSuite-bundle-1.8.0.zip`（检测到 Inno Setup 6 时同步生成 `dist\SteelStructureSuite-1.8.0-setup.exe`）：
 
 ```powershell
 # 仅编译并在 dist\ 目录生成发布产物
@@ -327,7 +327,7 @@ pwsh tools\Publish.ps1 -Install
 单独调用 Inno Setup 6 构建安装包：
 
 ```powershell
-"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=1.6.0 installer\SteelStructureSuite.iss
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=1.8.0 installer\SteelStructureSuite.iss
 ```
 
 ## 文档导航

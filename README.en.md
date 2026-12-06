@@ -10,19 +10,19 @@
   <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2026%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2026 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
- **SteelStructureSuite** supports both AutoCAD (x64) via the Autodesk ApplicationPlugins Bundle (auto-loads on startup) and ZWCAD 2026 (x64) via `NETLOAD` (run `NETLOAD`, select the DLL, then `SS_RIBBON` if the tab does not appear). It adds a dedicated Ribbon tab, and covers 44 parametric steel structure types (including 9 pipe support & hanger types and 8 multi-member zone assemblies) across industrial buildings, platforms, stairs, pipe racks, walkways, canopies, pipe supports, and chemical, power, and metallurgy equipment supports.
+ **SteelStructureSuite** supports both AutoCAD (x64) via the Autodesk ApplicationPlugins Bundle (auto-loads on startup) and ZWCAD 2026 (x64) via `NETLOAD` / installer. It adds a dedicated Ribbon tab, and covers **60 parametric steel structure types** (including 18 pipe support & hanger types, 8 special industrial structures, and 8 multi-member zone assemblies) plus **12 steel connection detailing types** across industrial buildings, platforms, stairs, pipe racks, walkways, canopies, pipe supports, and chemical, power, and metallurgy equipment supports.
 
 ## Highlights
 
 | Highlight | Why it matters |
 |---|---|
-| 44 parametric structure types | Covers single members, steel columns with optional base plates/pedestals, portal frames, platforms, stairs, handrails, chemical/power/metallurgy standard assemblies, 9 pipe support & hanger types (with 5 anchorage root types and seamless ACIS revolved clamps), and 8 multi-member zone assemblies with live preview and full BOM takeoff. |
-| Compact category-dropdown Ribbon | Uses a unified 5-panel layout (Model Management, Parametric Members, Modeling Aids, Takeoff & Detailing, Help) with dropdown categories for all 44 member types. |
-| Resizable two-column parameter editor | Pairs a single live 3D isometric schematic on the left with a categorized `PropertyGrid` (including a searchable section tree dropdown) on the right, separated by a persistent `GridSplitter`. |
+| 60 parametric structure types | Covers single members, steel columns, portal frames, platforms, stairs, handrails, chemical/power/metallurgy standard assemblies, 18 pipe support & hanger types, 8 special industrial structures, and 8 multi-member zone assemblies with live preview and full BOM takeoff. |
+| Compact 6-panel Ribbon + Tree Catalog | Zero-orphan 6-panel Ribbon layout with industry quick-entry shortcuts; `SS_PARAM_CATALOG` provides an industry category tree, favorites, search, and real 3D AutoCAD shaded previews before opening the parameter editor. |
+| 12 connection detailing & review types | Covers moment end-plate, welded-bolted, shear plate, gusset plate, beam/column splices, base plates, and KT tubular joints with real-time code check, HTML calculation reports, DXF shop drawings, and linkage sync (`SS_CONN_SYNC`). |
 | 5-category, 24-shape section catalog | Ships with 176 preset specifications in `DefaultSectionCatalog.csv`, stores section type + name pairs with global name uniqueness validation, 2D preview, manual weight overrides, and CSV/Excel import-export. |
-| Parameter templates with tree manager | Keeps 3 built-in presets per structure type alongside a persistent JSON user template library (`%LocalAppData%\SteelStructureSuite\Templates.json`); `SS_TEMPLATES` provides a left category tree, searchable right list, inline rename/notes, and JSON import/export. |
-| BOM takeoff and clean engineering detailing | Aggregates member weights into `.xlsx` (built-in OpenXML) or native AutoCAD tables (`SS_BOM`); `SS_DRAWING` and `SS_BATCHDRAW` generate A1–A4 drawings with full-assembly detailing, L-shape 3-view layout, and collision-free Plan/Front part callouts when Isometric view is disabled. |
-| Assembly grouping & Line-to-Steel | Group freely assembled columns, beams, and braces (`SS_GROUP` / `SS_UNGROUP`) while preserving per-member editing; convert CAD lines/polylines directly into parametric steel (`SS_LINE2STEEL`), aided by centerline OSNAP (`SteelOsnapOverrule`) and 3D discrete/uniform array GUI (`SS_ARRAY`). |
+| Parameter templates with tree manager | Keeps 3 built-in presets per structure type alongside a persistent JSON user template library; `SS_TEMPLATES` provides a left category tree, searchable right list, inline rename/notes, and JSON import/export. |
+| BOM takeoff and clean engineering detailing | Aggregates member weights into `.xlsx` (built-in OpenXML) or native AutoCAD tables (`SS_BOM`); `SS_DRAWING` and `SS_BATCHDRAW` generate A1–A4 drawings with 3-view layout and BOM tables. |
+| Unified HTML User & Reference Guide | `SS_HELP` / `SS_STANDARDS` opens a single TOC-navigable HTML handbook with real 3D previews and usage instructions: [HTML Reference Guide](./docs/SteelStructureSuite_帮助与规范速查.html). |
 | Multi-version adaptive bundle | Bundles R23 (`2019–2020`, .NET 4.8), R24 (`2021–2024`, .NET 4.8), and R25 (`2025–2026`, .NET 8.0) runtimes in one `SteelStructureSuite.bundle` that matches the host AutoCAD version automatically. |
 
 ## Architecture
@@ -66,15 +66,33 @@
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
-## Interface and Output Preview
+## Interface and Output Preview (AutoCAD 2021)
 
-### Section Catalog Manager (`SS_SECTIONS`)
+### Ribbon (6 Compact Panels)
 
-![Section Catalog Manager window with category tree, specification grid, and live 2D profile preview](./docs/images/section-catalog.jpg)
+![AutoCAD 2021 Ribbon](./docs/images/ribbon-compact.png)
+
+### Main UI Windows
+
+| Parametric Catalog (`SS_PARAM_CATALOG`) | Parameter Editor (`SS_EDIT`) |
+|---|---|
+| ![Parametric Catalog](./docs/images/ui-catalog.png) | ![Parameter Editor](./docs/images/ui-structure-edit.png) |
+
+| Connection Detailing (`SS_CONN_DETAIL`) | Section Catalog (`SS_SECTIONS`) |
+|---|---|
+| ![Connection Detailing](./docs/images/ui-connection-detail.png) | ![Section Catalog](./docs/images/ui-sections.png) |
+
+| Material Takeoff (`SS_BOM`) | Help & Reference (`SS_HELP`) |
+|---|---|
+| ![Material Takeoff](./docs/images/ui-takeoff.png) | ![Help & Reference](./docs/images/ui-help.png) |
 
 ### Engineering Detail Drawing (`SS_DRAWING`)
 
 ![Generated A1-A4 engineering detail drawing with 3-tier orthographic dimensions, isometric circled MLeader callouts, and BOM table](./docs/images/detail-drawing.png)
+
+### Material Takeoff Table (`SS_BOM`)
+
+![AutoCAD BOM Summary Table](./docs/images/takeoff-sample.png)
 
 ## Quick Install
 
@@ -91,7 +109,7 @@
 ### Option 1: Windows Installer (Recommended)
 
 1. Close all running AutoCAD (`acad.exe`) instances.
-2. Download `SteelStructureSuite-1.6.0-setup.exe` from the [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) page.
+2. Download `SteelStructureSuite-1.8.0-setup.exe` from the [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) page.
 3. Run the installer. It installs the unified adaptive bundle into the trusted system plugin path (`SECURELOAD=1` compatible):
 
 ```text
@@ -102,7 +120,7 @@ C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle\
 
 ### Option 2: Portable Bundle (No Installer)
 
-Extract `SteelStructureSuite-bundle-1.6.0.zip` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) to `C:\Program Files\Autodesk\ApplicationPlugins\`, preserving this layout:
+Extract `SteelStructureSuite-bundle-1.8.0.zip` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) to `C:\Program Files\Autodesk\ApplicationPlugins\`, preserving this layout:
 
 ```text
 C:\Program Files\Autodesk\ApplicationPlugins\
@@ -125,7 +143,7 @@ The ZWCAD build is maintained on the `feature/zwcad` branch. The AutoCAD DLL is 
 
 **Steps**
 
-1. Download `SteelStructureSuite-ZWCAD-1.7.0-setup.exe` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) and run it,  
+1. Download `SteelStructureSuite-ZWCAD-1.8.0-setup.exe` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) and run it,  
    or copy the ZWCAD DLL to any directory.
 2. Open ZWCAD 2026, run NETLOAD, and select `SteelStructureSuite.dll` (ZWCAD build).
 3. If the **Parametric Steel** Ribbon tab does not appear, run `SS_RIBBON`.
@@ -280,7 +298,7 @@ msbuild SteelStructureSuite.sln /t:Rebuild /p:Configuration=Release /p:Platform=
         /p:AutoCADDir="C:\Program Files\Autodesk\AutoCAD 2026" /p:TargetFramework=net8.0-windows
 ```
 
-Build all installed targets, assemble the unified bundle, and generate `dist\SteelStructureSuite-bundle-1.6.0.zip` (and `dist\SteelStructureSuite-1.6.0-setup.exe` when Inno Setup 6 is installed):
+Build all installed targets, assemble the unified bundle, and generate `dist\SteelStructureSuite-bundle-1.8.0.zip` (and `dist\SteelStructureSuite-1.8.0-setup.exe` when Inno Setup 6 is installed):
 
 ```powershell
 # Build and package into dist\
@@ -293,7 +311,7 @@ pwsh tools\Publish.ps1 -Install
 To invoke Inno Setup 6 directly:
 
 ```powershell
-"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=1.6.0 installer\SteelStructureSuite.iss
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=1.8.0 installer\SteelStructureSuite.iss
 ```
 
 ## Documentation
