@@ -68,10 +68,6 @@
 
 ## 界面与实景效果预览（AutoCAD 2021 实测）
 
-### 顶部功能区 Ribbon（6 大面板紧凑布局）
-
-![AutoCAD 2021 顶部参数化钢结构 Ribbon 功能区](./docs/images/ribbon-compact.png)
-
 ### 主要业务界面实景（AutoCAD 2021 实测）
 
 | 参数化构件库（`SS_PARAM_CATALOG`） | 参数面板与轴测示意（`SS_EDIT`） |
