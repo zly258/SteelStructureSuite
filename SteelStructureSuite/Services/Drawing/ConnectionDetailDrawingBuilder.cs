@@ -1768,26 +1768,6 @@ namespace SteelStructureSuite.Services.Drawing
 
             sheet.Notes.Add("5. 防腐涂装：构件抛丸除锈 Sa2.5 级，高强螺栓摩擦面严禁涂刷非允许油漆。");
 
-            string calcSummary = string.Format(
-                CultureInfo.InvariantCulture,
-                "6. 验算状态：最大应力比 {0:0.00}（{1}），V={2:0.#}kN M={3:0.#}kN·m N={4:0.#}kN。",
-                calcResult.MaxUtilizationRatio,
-                calcResult.IsStrengthSafe ? "强度满足" : "需复核",
-                input.ShearKn,
-                input.MomentKnM,
-                input.AxialKn);
-            sheet.Notes.Add(calcSummary);
-
-            if (reviewResult != null)
-            {
-                sheet.Notes.Add(string.Format(
-                    CultureInfo.InvariantCulture,
-                    "7. 规范复核：{0}（通过 {1} 项 / 警告 {2} 项 / 不通过 {3} 项）。",
-                    FormatSeverityName(reviewResult.OverallStatus),
-                    reviewResult.PassCount,
-                    reviewResult.WarningCount,
-                    reviewResult.FailCount));
-            }
         }
 
         private static void DrawTechnicalNotesBlock(ConnectionDrawingSheet sheet)

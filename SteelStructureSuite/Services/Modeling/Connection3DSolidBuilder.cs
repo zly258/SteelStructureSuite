@@ -43,7 +43,8 @@ namespace SteelStructureSuite.Services.Modeling
         }
 
         /// <summary>
-        /// 在模型空间中构建指定节点的全部三维钢板与螺栓实体，编入整体 AutoCAD Group 并写入完整参数 XRecord。
+        /// 在模型空间中将节点的全部三维钢板与螺栓实体封装为单一块参照（BlockReference），
+        /// 确保单击任意零件即选中整个节点，双击直接进入参数/类型修改，并写入完整参数 XRecord。
         /// </summary>
         public static StoredConnectionRecord BuildAndPersistConnectionGroup(
             Database db,
@@ -58,9 +59,36 @@ namespace SteelStructureSuite.Services.Modeling
             string secondaryHandle,
             string preferredGroupName = "")
         {
-            List<ObjectId> solidIds = BuildConnectionSolids(
-                db, tr, ms, origin, mainAxis, secondaryAxis,
+            string safeId = new string((input?.ConnectionId ?? "JD").Where(c => char.IsLetterOrDigit(c) || c == '_' || c == '-').ToArray());
+            if (string.IsNullOrEmpty(safeId)) safeId = "JD";
+            string blockName = $"SS_CONN_{safeId}_{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+
+            BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite);
+            while (bt.Has(blockName))
+            {
+                blockName = $"SS_CONN_{safeId}_{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+            }
+
+            BlockTableRecord btr = new BlockTableRecord
+            {
+                Name = blockName,
+                Origin = Point3d.Origin
+            };
+            ObjectId btrId = bt.Add(btr);
+            tr.AddNewlyCreatedDBObject(btr, true);
+
+            // 在块定义局部原点 (0,0,0) 处构造所有钢板与高强螺栓 Solid3d
+            BuildConnectionSolids(
+                db, tr, btr, Point3d.Origin, mainAxis, secondaryAxis,
                 input, calcResult, mainHandle, secondaryHandle);
+
+            // 在模型空间插入唯一 BlockReference 作为整体节点
+            BlockReference blkRef = new BlockReference(origin, btrId)
+            {
+                Layer = PlateLayerName
+            };
+            ObjectId blkRefId = ms.AppendEntity(blkRef);
+            tr.AddNewlyCreatedDBObject(blkRef, true);
 
             var record = new StoredConnectionRecord
             {
@@ -70,15 +98,11 @@ namespace SteelStructureSuite.Services.Modeling
                 SecondaryAxis = secondaryAxis.Length > 1e-6 ? secondaryAxis.GetNormal() : Vector3d.XAxis,
                 MainHandle = mainHandle ?? string.Empty,
                 SecondaryHandle = secondaryHandle ?? string.Empty,
-                GroupName = preferredGroupName ?? string.Empty,
-                MemberEntityIds = solidIds
+                GroupName = blockName,
+                MemberEntityIds = new List<ObjectId> { blkRefId }
             };
 
-            if (solidIds.Count > 0)
-            {
-                ConnectionDataStorage.SaveConnectionGroupAndData(db, tr, solidIds, record);
-            }
-
+            ConnectionDataStorage.SaveConnectionBlockData(tr, blkRefId, record);
             return record;
         }
 

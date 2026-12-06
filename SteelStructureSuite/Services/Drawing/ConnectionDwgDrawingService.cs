@@ -6,40 +6,40 @@ using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using SteelStructureSuite.Domain.Connection;
-using SteelStructureSuite.Domain.Standards;
+using SteelStructureSuite.Domain.Models;
 
 namespace SteelStructureSuite.Services.Drawing
 {
     /// <summary>
-    /// 原生 DWG 节点详图与验算汇总表生成器：
-    /// 直接通过 AutoCAD/ZWCAD Database API 生成原生图形实体与中文文字样式，
-    /// 支持插入当前 DWG 或保存为新建 DWG（单张或网格合并+验算汇总表），彻底杜绝 DXF 乱码。
+    /// 原生 DWG 节点详图生成器：
+    /// 复用参数化构件的统一标准图框（A0–A4）、比例与标题栏配置（DrawingGenerationOptions），
+    /// 直接通过 AutoCAD/ZWCAD Database API 生成原生实体与中文宋体样式，纯详图输出（不附带验算报告）。
     /// </summary>
     public static class ConnectionDwgDrawingService
     {
         private const string CnTextStyleName = "SS_CN";
-        private const double SheetStepX = 460.0;
-        private const double SheetStepY = 340.0;
 
         public static void InsertSheetsIntoCurrentDwg(
             Database db,
             Point3d basePoint,
             IList<ConnectionDrawingSheet> sheets,
-            IList<(ConnectionDesignInput Input, ConnectionCalculationResult Calc, ConnectionReviewResult Review)> verificationItems = null)
+            IList<ConnectionDesignInput> inputs = null,
+            DrawingGenerationOptions options = null)
         {
             if (db == null || sheets == null || sheets.Count == 0) return;
 
             Document doc = Application.DocumentManager.MdiActiveDocument;
             using (DocumentLock dl = doc?.LockDocument())
             {
-                RenderSheetsIntoDatabase(db, basePoint, sheets, verificationItems);
+                RenderSheetsIntoDatabase(db, basePoint, sheets, inputs, options);
             }
         }
 
         public static string ExportSheetsToNewDwgFile(
             string filePath,
             IList<ConnectionDrawingSheet> sheets,
-            IList<(ConnectionDesignInput Input, ConnectionCalculationResult Calc, ConnectionReviewResult Review)> verificationItems = null)
+            IList<ConnectionDesignInput> inputs = null,
+            DrawingGenerationOptions options = null)
         {
             if (string.IsNullOrWhiteSpace(filePath))
                 throw new ArgumentException("DWG 输出路径不能为空。", nameof(filePath));
@@ -56,7 +56,7 @@ namespace SteelStructureSuite.Services.Drawing
 
             using (var newDb = new Database(true, true))
             {
-                RenderSheetsIntoDatabase(newDb, Point3d.Origin, sheets, verificationItems);
+                RenderSheetsIntoDatabase(newDb, Point3d.Origin, sheets, inputs, options);
                 newDb.SaveAs(normalized, DwgVersion.Current);
             }
 
@@ -67,8 +67,20 @@ namespace SteelStructureSuite.Services.Drawing
             Database db,
             Point3d basePoint,
             IList<ConnectionDrawingSheet> sheets,
-            IList<(ConnectionDesignInput Input, ConnectionCalculationResult Calc, ConnectionReviewResult Review)> verificationItems)
+            IList<ConnectionDesignInput> inputs,
+            DrawingGenerationOptions options)
         {
+            options = options ?? new DrawingGenerationOptions();
+            GetSheetDimensions(options.SheetSizeName, out double rawW, out double rawH);
+            double scale = Math.Max(1.0, options.DrawingScale);
+            double frameW = rawW * scale;
+            double frameH = rawH * scale;
+            double borderLeft = 25.0 * scale;
+            double borderOther = 10.0 * scale;
+            double textH = 2.6 * scale;
+            double stepX = frameW + 40.0 * scale;
+            double stepY = frameH + 40.0 * scale;
+
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 EnsureStandardLayers(db, tr);
@@ -82,25 +94,50 @@ namespace SteelStructureSuite.Services.Drawing
                 {
                     int col = i % cols;
                     int row = i / cols;
-                    Vector3d offset = new Vector3d(
-                        basePoint.X + col * SheetStepX,
-                        basePoint.Y - row * SheetStepY,
+                    Point3d sheetOrigin = new Point3d(
+                        basePoint.X + col * stepX,
+                        basePoint.Y - row * stepY,
                         basePoint.Z);
 
-                    RenderSingleSheet(tr, ms, sheets[i], offset, cnStyleId);
-                }
+                    ConnectionDesignInput input = (inputs != null && i < inputs.Count) ? inputs[i] : null;
+                    string caption = input != null
+                        ? $"图名: {input.NodeLabel} 详图 ({input.ConnectionId})"
+                        : (sheets[i]?.SheetTitle ?? "钢结构节点详图");
+                    string matSummary = input != null
+                        ? $"材质: {input.PlateSteelGrade} | {input.MainSection?.Name ?? "-"}"
+                        : string.Empty;
 
-                if (verificationItems != null && verificationItems.Count > 0)
-                {
-                    int totalRows = (sheets.Count + cols - 1) / cols;
-                    Point3d tableOrigin = new Point3d(
-                        basePoint.X,
-                        basePoint.Y - totalRows * SheetStepY - 10.0,
-                        basePoint.Z);
-                    InsertVerificationSummaryTable(db, tr, ms, tableOrigin, verificationItems, cnStyleId);
+                    // 共用参数化标准图框与标题栏
+                    var dummyParam = new SteelStructureParams
+                    {
+                        Tag = input?.ConnectionId ?? $"JD-{i + 1:D2}"
+                    };
+                    SteelHlrDrawingService.DrawStandardSheetFrameAndTitleBlock(
+                        tr, ms, dummyParam, sheetOrigin,
+                        options.SheetSizeName ?? "A3",
+                        frameW, frameH, borderLeft, borderOther,
+                        cnStyleId, textH, scale,
+                        caption, matSummary, options);
+
+                    // 将 420x297 节点详图内容按比例缩放到当前选定图框内
+                    double contentScale = Math.Min(rawW / 420.0, rawH / 297.0) * scale;
+                    Vector3d offset = new Vector3d(sheetOrigin.X, sheetOrigin.Y, sheetOrigin.Z);
+                    RenderSingleSheet(tr, ms, sheets[i], offset, contentScale, cnStyleId);
                 }
 
                 tr.Commit();
+            }
+        }
+
+        private static void GetSheetDimensions(string sheetSize, out double widthMm, out double heightMm)
+        {
+            switch ((sheetSize ?? "A3").Trim().ToUpperInvariant())
+            {
+                case "A0": widthMm = 1189.0; heightMm = 841.0; break;
+                case "A1": widthMm = 841.0; heightMm = 594.0; break;
+                case "A2": widthMm = 594.0; heightMm = 420.0; break;
+                case "A4": widthMm = 297.0; heightMm = 210.0; break;
+                default: widthMm = 420.0; heightMm = 297.0; break;
             }
         }
 
@@ -109,6 +146,7 @@ namespace SteelStructureSuite.Services.Drawing
             BlockTableRecord ms,
             ConnectionDrawingSheet sheet,
             Vector3d offset,
+            double s,
             ObjectId cnStyleId)
         {
             if (sheet == null) return;
@@ -117,9 +155,10 @@ namespace SteelStructureSuite.Services.Drawing
             {
                 foreach (var l in sheet.Lines)
                 {
+                    if (string.Equals(l.Layer, DwgLayers.Frame, StringComparison.OrdinalIgnoreCase)) continue;
                     var line = new Line(
-                        new Point3d(l.X1 + offset.X, l.Y1 + offset.Y, offset.Z),
-                        new Point3d(l.X2 + offset.X, l.Y2 + offset.Y, offset.Z))
+                        new Point3d(l.X1 * s + offset.X, l.Y1 * s + offset.Y, offset.Z),
+                        new Point3d(l.X2 * s + offset.X, l.Y2 * s + offset.Y, offset.Z))
                     {
                         Layer = SafeLayer(l.Layer),
                         ColorIndex = NormalizeColor(l.ColorIndex)
@@ -135,9 +174,9 @@ namespace SteelStructureSuite.Services.Drawing
                 {
                     if (c.Radius <= 1e-4) continue;
                     var circle = new Circle(
-                        new Point3d(c.CenterX + offset.X, c.CenterY + offset.Y, offset.Z),
+                        new Point3d(c.CenterX * s + offset.X, c.CenterY * s + offset.Y, offset.Z),
                         Vector3d.ZAxis,
-                        c.Radius)
+                        c.Radius * s)
                     {
                         Layer = SafeLayer(c.Layer),
                         ColorIndex = NormalizeColor(c.ColorIndex)
@@ -151,6 +190,7 @@ namespace SteelStructureSuite.Services.Drawing
             {
                 foreach (var p in sheet.Polylines)
                 {
+                    if (string.Equals(p.Layer, DwgLayers.Frame, StringComparison.OrdinalIgnoreCase)) continue;
                     if (p.Points == null || p.Points.Count < 2) continue;
                     var pl = new Polyline(p.Points.Count)
                     {
@@ -160,7 +200,7 @@ namespace SteelStructureSuite.Services.Drawing
                     };
                     for (int idx = 0; idx < p.Points.Count; idx++)
                     {
-                        pl.AddVertexAt(idx, new Point2d(p.Points[idx].X + offset.X, p.Points[idx].Y + offset.Y), 0.0, p.ConstantWidth, p.ConstantWidth);
+                        pl.AddVertexAt(idx, new Point2d(p.Points[idx].X * s + offset.X, p.Points[idx].Y * s + offset.Y), 0.0, p.ConstantWidth * s, p.ConstantWidth * s);
                     }
                     ms.AppendEntity(pl);
                     tr.AddNewlyCreatedDBObject(pl, true);
@@ -172,11 +212,12 @@ namespace SteelStructureSuite.Services.Drawing
                 foreach (var t in sheet.Texts)
                 {
                     if (string.IsNullOrEmpty(t.Text)) continue;
-                    var pt = new Point3d(t.X + offset.X, t.Y + offset.Y, offset.Z);
+                    if (string.Equals(t.Layer, DwgLayers.Frame, StringComparison.OrdinalIgnoreCase)) continue;
+                    var pt = new Point3d(t.X * s + offset.X, t.Y * s + offset.Y, offset.Z);
                     var dbText = new DBText
                     {
                         TextString = t.Text,
-                        Height = Math.Max(0.8, t.Height),
+                        Height = Math.Max(0.8 * s, t.Height * s),
                         Rotation = t.RotationDeg * Math.PI / 180.0,
                         Layer = SafeLayer(t.Layer),
                         ColorIndex = NormalizeColor(t.ColorIndex),
@@ -211,15 +252,15 @@ namespace SteelStructureSuite.Services.Drawing
             {
                 foreach (var d in sheet.Dimensions)
                 {
-                    var p1 = new Point3d(d.X1 + offset.X, d.Y1 + offset.Y, offset.Z);
-                    var p2 = new Point3d(d.X2 + offset.X, d.Y2 + offset.Y, offset.Z);
-                    var dimPt = new Point3d(d.DimLineX + offset.X, d.DimLineY + offset.Y, offset.Z);
+                    var p1 = new Point3d(d.X1 * s + offset.X, d.Y1 * s + offset.Y, offset.Z);
+                    var p2 = new Point3d(d.X2 * s + offset.X, d.Y2 * s + offset.Y, offset.Z);
+                    var dimPt = new Point3d(d.DimLineX * s + offset.X, d.DimLineY * s + offset.Y, offset.Z);
                     double rot = d.IsVertical ? Math.PI * 0.5 : 0.0;
 
                     var dim = new RotatedDimension(rot, p1, p2, dimPt, d.TextOverride ?? string.Empty, ObjectId.Null)
                     {
                         Layer = SafeLayer(d.Layer),
-                        Dimtxt = Math.Max(1.2, d.TextHeight)
+                        Dimtxt = Math.Max(1.2 * s, d.TextHeight * s)
                     };
                     ms.AppendEntity(dim);
                     tr.AddNewlyCreatedDBObject(dim, true);
@@ -230,7 +271,7 @@ namespace SteelStructureSuite.Services.Drawing
             {
                 foreach (var w in sheet.WeldSymbols)
                 {
-                    RenderWeldSymbol(tr, ms, w, offset, cnStyleId);
+                    RenderWeldSymbol(tr, ms, w, offset, s, cnStyleId);
                 }
             }
         }
@@ -240,100 +281,34 @@ namespace SteelStructureSuite.Services.Drawing
             BlockTableRecord ms,
             DwgWeldSymbol2D weld,
             Vector3d offset,
+            double s,
             ObjectId cnStyleId)
         {
             string layer = SafeLayer(weld.Layer);
-            double refLen = Math.Abs(weld.RefLineLength) < 6.0 ? 15.0 : Math.Abs(weld.RefLineLength);
+            double refLen = (Math.Abs(weld.RefLineLength) < 6.0 ? 15.0 : Math.Abs(weld.RefLineLength)) * s;
             double dir = weld.RefLineLength >= 0.0 ? 1.0 : -1.0;
 
-            double ax = weld.ArrowX + offset.X;
-            double ay = weld.ArrowY + offset.Y;
-            double kx = weld.KneeX + offset.X;
-            double ky = weld.KneeY + offset.Y;
+            double ax = weld.ArrowX * s + offset.X;
+            double ay = weld.ArrowY * s + offset.Y;
+            double kx = weld.KneeX * s + offset.X;
+            double ky = weld.KneeY * s + offset.Y;
             double endX = kx + dir * refLen;
 
             AddLine(tr, ms, ax, ay, kx, ky, offset.Z, layer);
             AddLine(tr, ms, kx, ky, endX, ky, offset.Z, layer);
-            AddLine(tr, ms, kx, ky - 1.2, endX, ky - 1.2, offset.Z, layer);
+            AddLine(tr, ms, kx, ky - 1.2 * s, endX, ky - 1.2 * s, offset.Z, layer);
 
             double symX = kx + dir * (refLen * 0.45);
             if (!string.IsNullOrWhiteSpace(weld.ArrowSideSize))
             {
-                AddText(tr, ms, symX - 1.0, ky + 0.5, offset.Z, weld.ArrowSideSize, 1.85, layer, cnStyleId);
+                AddText(tr, ms, symX - 1.0 * s, ky + 0.5 * s, offset.Z, weld.ArrowSideSize, 1.85 * s, layer, cnStyleId);
             }
             if (!string.IsNullOrWhiteSpace(weld.TailNote))
             {
-                AddLine(tr, ms, endX, ky, endX + dir * 2.0, ky + 1.8, offset.Z, layer);
-                AddLine(tr, ms, endX, ky, endX + dir * 2.0, ky - 1.8, offset.Z, layer);
-                AddText(tr, ms, endX + dir * 2.5, ky - 0.8, offset.Z, weld.TailNote, 1.85, layer, cnStyleId);
+                AddLine(tr, ms, endX, ky, endX + dir * 2.0 * s, ky + 1.8 * s, offset.Z, layer);
+                AddLine(tr, ms, endX, ky, endX + dir * 2.0 * s, ky - 1.8 * s, offset.Z, layer);
+                AddText(tr, ms, endX + dir * 2.5 * s, ky - 0.8 * s, offset.Z, weld.TailNote, 1.85 * s, layer, cnStyleId);
             }
-        }
-
-        private static void InsertVerificationSummaryTable(
-            Database db,
-            Transaction tr,
-            BlockTableRecord ms,
-            Point3d insertPt,
-            IList<(ConnectionDesignInput Input, ConnectionCalculationResult Calc, ConnectionReviewResult Review)> items,
-            ObjectId cnStyleId)
-        {
-            int colCount = 7;
-            int rowCount = items.Count + 2;
-            double textH = 3.2;
-
-            Table tb = new Table();
-            tb.SetDatabaseDefaults(db);
-            tb.TableStyle = db.Tablestyle;
-            tb.Position = insertPt;
-            tb.SetSize(rowCount, colCount);
-            tb.SetRowHeight(textH * 2.4);
-
-            double[] widths = { 32, 60, 82, 74, 36, 56, 36 };
-            for (int c = 0; c < colCount; c++)
-                tb.Columns[c].Width = widths[c];
-
-            tb.Cells[0, 0].TextString = "钢结构深化节点力学计算与规范复核汇总表";
-            tb.Cells[0, 0].TextStyleId = cnStyleId;
-            tb.Cells[0, 0].TextHeight = textH * 1.15;
-            tb.Cells[0, 0].Alignment = CellAlignment.MiddleCenter;
-
-            string[] headers = { "节点编号", "节点类型", "主 / 次构件截面", "连接板与螺栓", "最大应力比 η", "规范依据", "验算结论" };
-            for (int c = 0; c < colCount; c++)
-            {
-                tb.Cells[1, c].TextString = headers[c];
-                tb.Cells[1, c].TextStyleId = cnStyleId;
-                tb.Cells[1, c].TextHeight = textH;
-                tb.Cells[1, c].Alignment = CellAlignment.MiddleCenter;
-            }
-
-            for (int i = 0; i < items.Count; i++)
-            {
-                var (input, calc, review) = items[i];
-                var std = ComponentStandardRegistry.GetByConnectionType(input.ConnectionType);
-                int r = i + 2;
-                string[] vals =
-                {
-                    input.ConnectionId,
-                    input.NodeLabel,
-                    $"{input.MainSection?.Name ?? "-"} / {input.SecondarySection?.Name ?? "-"}",
-                    $"t={input.PlateThicknessMm:F0} / {input.BoltRows}x{input.BoltColumns} M{input.BoltDiameterMm}",
-                    calc.MaxUtilizationRatio.ToString("F3"),
-                    std?.PrimaryStandardCode ?? "GB 50017-2017",
-                    review.FailCount == 0 ? "通过" : $"不通过({review.FailCount})"
-                };
-
-                for (int c = 0; c < colCount; c++)
-                {
-                    tb.Cells[r, c].TextString = vals[c];
-                    tb.Cells[r, c].TextStyleId = cnStyleId;
-                    tb.Cells[r, c].TextHeight = textH * 0.9;
-                    tb.Cells[r, c].Alignment = CellAlignment.MiddleCenter;
-                }
-            }
-
-            tb.GenerateLayout();
-            ms.AppendEntity(tb);
-            tr.AddNewlyCreatedDBObject(tb, true);
         }
 
         private static void AddLine(Transaction tr, BlockTableRecord ms, double x1, double y1, double x2, double y2, double z, string layer)

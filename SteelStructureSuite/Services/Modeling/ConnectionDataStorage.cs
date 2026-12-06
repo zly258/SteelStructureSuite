@@ -32,6 +32,25 @@ namespace SteelStructureSuite.Services.Modeling
         public const string DictEntryName = "STEEL_CONN_DATA_V1";
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
+        /// <summary>将完整节点参数 XRecord 直接写入节点块参照（BlockReference）。</summary>
+        public static void SaveConnectionBlockData(Transaction tr, ObjectId blockRefId, StoredConnectionRecord record)
+        {
+            if (tr == null || blockRefId.IsNull || record == null) return;
+            Entity ent = tr.GetObject(blockRefId, OpenMode.ForWrite) as Entity;
+            if (ent == null) return;
+
+            if (ent.ExtensionDictionary.IsNull)
+                ent.CreateExtensionDictionary();
+
+            DBDictionary extDict = (DBDictionary)tr.GetObject(ent.ExtensionDictionary, OpenMode.ForWrite);
+            using (ResultBuffer rb = BuildRecordBuffer(record))
+            {
+                Xrecord xrec = new Xrecord { Data = rb };
+                extDict.SetAt(DictEntryName, xrec);
+                tr.AddNewlyCreatedDBObject(xrec, true);
+            }
+        }
+
         /// <summary>将生成的节点实体列表编组并写入 XRecord 元数据。</summary>
         public static string SaveConnectionGroupAndData(
             Database db,
@@ -128,27 +147,44 @@ namespace SteelStructureSuite.Services.Modeling
             return true;
         }
 
-        /// <summary>擦除节点所属编组的全部三维实体并移除 Group 定义，用于原位重建。</summary>
+        /// <summary>擦除节点块参照/编组实体并清理对应块定义/Group，用于原位重建。</summary>
         public static void DeleteConnectionGroup(Database db, Transaction tr, StoredConnectionRecord record)
         {
             if (db == null || tr == null || record == null) return;
 
+            ObjectId oldBlockDefId = ObjectId.Null;
             foreach (ObjectId id in record.MemberEntityIds)
             {
                 if (id.IsNull || id.IsErased) continue;
                 try
                 {
                     DBObject obj = tr.GetObject(id, OpenMode.ForWrite);
+                    if (obj is BlockReference br)
+                        oldBlockDefId = br.BlockTableRecord;
                     if (!obj.IsErased) obj.Erase();
+                }
+                catch { }
+            }
+
+            if (!oldBlockDefId.IsNull && !oldBlockDefId.IsErased)
+            {
+                try
+                {
+                    BlockTableRecord btr = tr.GetObject(oldBlockDefId, OpenMode.ForWrite) as BlockTableRecord;
+                    if (btr != null && btr.Name.StartsWith("SS_CONN_", StringComparison.OrdinalIgnoreCase))
+                    {
+                        btr.Erase();
+                    }
                 }
                 catch { }
             }
 
             if (!string.IsNullOrWhiteSpace(record.GroupName))
             {
-                DBDictionary groupDict = (DBDictionary)tr.GetObject(db.GroupDictionaryId, OpenMode.ForWrite);
+                DBDictionary groupDict = (DBDictionary)tr.GetObject(db.GroupDictionaryId, OpenMode.ForRead);
                 if (groupDict.Contains(record.GroupName))
                 {
+                    groupDict.UpgradeOpen();
                     ObjectId grpId = groupDict.GetAt(record.GroupName);
                     groupDict.Remove(record.GroupName);
                     DBObject grpObj = tr.GetObject(grpId, OpenMode.ForWrite);
