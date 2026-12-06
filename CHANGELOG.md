@@ -2,6 +2,19 @@
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.8.0] - 2026-12-06
+
+### 新增
+- **树形行业分类构件库与收藏（`SS_PARAM_CATALOG`）**：新增 `ParametricCatalogWindow`，支持 8 大行业分类树、常用收藏持久化、关键字搜索与 AutoCAD 真实三维图库预览，选定后无缝进入参数面板；Ribbon 新增 `SS_CAT_*` 行业直达入口。
+- **12 类国标节点深化与计算复核（`SS_CONN_DETAIL`）**：覆盖端板刚接、栓焊刚接、剪力板、支撑节点板、梁/柱拼接、外露/埋入柱脚、双角钢、屋脊端板、悬臂牛腿与管桁架 KT 节点；支持实时国标复核、HTML 计算书、DXF 施工详图、主次构件联动监测（`SS_CONN_SYNC`）与同件归并顺号（`SS_CONN_RENUMBER`）。
+- **60 类构件与 12 类节点真实图库及一键更新脚本**：新增 `tools/Update-DocImages.ps1`，可自动编译并驱动 AutoCAD 2021 截取 Ribbon、60 类构件三维图、12 类节点三维图、无网格施工详图、材料汇总表与 6 大主要 UI 界面。
+- **可搜索下拉控件（`SearchableComboBox`）**：封装可输入筛选的下拉框控件，应用于节点类型与型钢规格选择。
+
+### 变更
+- **Ribbon 紧凑零孤儿重构**：保留 6 大面板（模型管理、参数化构件、节点深化、建模辅助、算量出图、帮助与规范），全部小按钮按 3 行满列排布、消除全部孤立小按钮，并将「构件库(收藏)」精简为「构件库」。
+- **UI 风格与交互统一**：统一 `ConnectionDetailEditWindow` 视觉令牌至 `DefaultMetrics.xaml`；`SS_CONN_DETAIL` 去除命令行关键字提示直接进入 UI；`BracePlacementWindow` 与 `JointTrimWindow` 下拉选项改为单选按钮。
+- **帮助与规范速查合并（`SS_HELP` / `SS_STANDARDS`）**：合并为单一带目录 HTML 手册（`docs/SteelStructureSuite_帮助与规范速查.html`），精简冗余文字、聚焦功能与操作并嵌入真实三维图，支持窗内浏览、默认浏览器打开与导出。
+
 ## [1.7.0] - 2026-12-05
 
 ### 新增
