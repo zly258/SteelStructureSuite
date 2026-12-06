@@ -1,12 +1,9 @@
 using System;
-using System.IO;
 using System.Linq;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using Microsoft.Win32;
 using SteelStructureSuite.Domain.Connection;
 using SteelStructureSuite.Domain.Standards;
 using SteelStructureSuite.Services.Connection;
@@ -14,23 +11,29 @@ using SteelStructureSuite.Services.Settings;
 
 namespace SteelStructureSuite.Views
 {
-    /// <summary>节点深化参数编辑与实时规范复核窗口</summary>
+    /// <summary>节点深化构造参数编辑窗口（仅保留构造参数与二维预览，报告在放置完成后一键生成）</summary>
     public partial class ConnectionDetailEditWindow : Window
     {
         public ConnectionDesignInput DesignInput { get; private set; }
-        public ConnectionDetailingPackage LatestPackage { get; private set; }
+        public ConnectionCalculationResult LatestCalculation { get; private set; }
 
-        public ConnectionDetailEditWindow(ConnectionDesignInput initialInput = null)
+        public ConnectionDetailEditWindow(ConnectionDesignInput initialInput = null, bool isEditMode = false)
         {
             InitializeComponent();
             DesignInput = initialInput ?? new ConnectionDesignInput();
+            if (isEditMode)
+            {
+                Title = $"修改节点参数 - {DesignInput.ConnectionId}";
+                BtnConfirm.Content = "保存并更新节点";
+            }
+
             var connEntries = ComponentStandardRegistry.ConnectionEntries.ToList();
             CmbConnectionType.ItemsSource = connEntries;
             CmbConnectionType.SelectedItem = connEntries.FirstOrDefault(c => c.ConnectionType == DesignInput.ConnectionType)
                                              ?? connEntries.FirstOrDefault();
 
             LoadInputToControls();
-            RunCalculationAndRefreshUi();
+            RefreshPreviewAndWeights();
             UserSettings.AlignWindowToAutoCadScreen(this);
         }
 
@@ -54,6 +57,10 @@ namespace SteelStructureSuite.Views
             TxtWeldLeg.Text = DesignInput.WebFilletLegMm.ToString("F0");
             ChkStiffener.IsChecked = DesignInput.HasColumnWebStiffener;
             ChkFullPen.IsChecked = DesignInput.IsFlangeFullPenetrationWeld;
+
+            string mainName = DesignInput.MainSection?.Name ?? "未指定";
+            string secName = DesignInput.SecondarySection?.Name ?? "未指定";
+            TxtMemberSummary.Text = $"主构件：{mainName} | 次构件：{secName}";
         }
 
         private void ReadControlsToInput()
@@ -80,7 +87,7 @@ namespace SteelStructureSuite.Views
             DesignInput.IsFlangeFullPenetrationWeld = ChkFullPen.IsChecked == true;
         }
 
-        private void RunCalculationAndRefreshUi()
+        private void RefreshPreviewAndWeights()
         {
             ReadControlsToInput();
             var std = ComponentStandardRegistry.GetByConnectionType(DesignInput.ConnectionType);
@@ -90,45 +97,9 @@ namespace SteelStructureSuite.Views
                 DesignInput.NodeLabel = std.DisplayName;
             }
 
-            LatestPackage = ConnectionDetailingPipeline.Execute(DesignInput);
-            var calc = LatestPackage.Calculation;
-            var rev = LatestPackage.Review;
-
-            var accentBrush = (Brush)FindResource("Brush.Accent");
-            var dangerBrush = (Brush)FindResource("Brush.Danger");
-
-            TxtKpiEta.Text = calc.MaxUtilizationRatio.ToString("F3");
-            TxtKpiEta.Foreground = calc.IsStrengthSafe ? accentBrush : dangerBrush;
-            TxtKpiReview.Text = $"{rev.OverallStatus} ({rev.PassCount}/{rev.WarningCount}/{rev.FailCount})";
-            TxtKpiReview.Foreground = rev.OverallStatus == CheckSeverity.Fail ? dangerBrush : accentBrush;
-            TxtKpiPlateWt.Text = $"{calc.TotalPlateWeightKg:F2} kg";
-            TxtKpiBoltWt.Text = $"{calc.TotalBoltWeightKg:F2} kg";
-
-            DgCalcSteps.ItemsSource = calc.Steps;
-            DgReviewFindings.ItemsSource = rev.Findings;
-
-            if (rev.FailCount > 0)
-            {
-                BannerStatus.Background = SystemColors.ControlBrush;
-                BannerStatus.BorderBrush = dangerBrush;
-                TxtStatusBanner.Foreground = dangerBrush;
-                var firstFail = rev.Findings.First(f => f.Severity == CheckSeverity.Fail);
-                TxtStatusBanner.Text = $"复核不通过（{rev.FailCount} 项）：[{firstFail.CodeClause}] {firstFail.Title} — {firstFail.Recommendation}";
-            }
-            else if (rev.WarningCount > 0)
-            {
-                BannerStatus.Background = SystemColors.ControlBrush;
-                BannerStatus.BorderBrush = accentBrush;
-                TxtStatusBanner.Foreground = SystemColors.ControlTextBrush;
-                TxtStatusBanner.Text = $"复核通过（含 {rev.WarningCount} 项低储备提醒），最大应力比 η_max = {calc.MaxUtilizationRatio:F3}。";
-            }
-            else
-            {
-                BannerStatus.Background = SystemColors.ControlBrush;
-                BannerStatus.BorderBrush = SystemColors.ControlDarkBrush;
-                TxtStatusBanner.Foreground = SystemColors.ControlTextBrush;
-                TxtStatusBanner.Text = $"复核全部通过（{rev.PassCount} 项），最大应力比 η_max = {calc.MaxUtilizationRatio:F3}。";
-            }
+            LatestCalculation = ConnectionCalculationService.Calculate(DesignInput);
+            TxtKpiPlateWt.Text = $"{LatestCalculation.TotalPlateWeightKg:F2} kg";
+            TxtKpiBoltWt.Text = $"{LatestCalculation.TotalBoltWeightKg:F2} kg";
 
             RenderPlatePreview();
         }
@@ -136,12 +107,12 @@ namespace SteelStructureSuite.Views
         private void RenderPlatePreview()
         {
             CanvasPreview.Children.Clear();
-            var plate = LatestPackage?.Calculation?.PlateParts?.FirstOrDefault();
+            var plate = LatestCalculation?.PlateParts?.FirstOrDefault();
             if (plate == null || plate.WidthMm <= 0 || plate.LengthMm <= 0) return;
 
-            double cw = CanvasPreview.ActualWidth > 40 ? CanvasPreview.ActualWidth : 380;
-            double ch = CanvasPreview.ActualHeight > 40 ? CanvasPreview.ActualHeight : 340;
-            double scale = Math.Min((cw - 60) / plate.WidthMm, (ch - 60) / plate.LengthMm);
+            double cw = CanvasPreview.ActualWidth > 40 ? CanvasPreview.ActualWidth : 310;
+            double ch = CanvasPreview.ActualHeight > 40 ? CanvasPreview.ActualHeight : 280;
+            double scale = Math.Min((cw - 48) / plate.WidthMm, (ch - 48) / plate.LengthMm);
             double ox = (cw - plate.WidthMm * scale) * 0.5;
             double oy = (ch - plate.LengthMm * scale) * 0.5;
 
@@ -157,6 +128,13 @@ namespace SteelStructureSuite.Views
             Canvas.SetTop(rect, oy);
             CanvasPreview.Children.Add(rect);
 
+            double minX = plate.OutlinePolygon != null && plate.OutlinePolygon.Count > 0
+                ? plate.OutlinePolygon.Min(pt => pt.X)
+                : -plate.WidthMm * 0.5;
+            double minY = plate.OutlinePolygon != null && plate.OutlinePolygon.Count > 0
+                ? plate.OutlinePolygon.Min(pt => pt.Y)
+                : -plate.LengthMm * 0.5;
+
             foreach (var h in plate.Holes)
             {
                 double r = Math.Max(3.0, h.DiameterMm * 0.5 * scale);
@@ -168,38 +146,24 @@ namespace SteelStructureSuite.Views
                     StrokeThickness = 1.5,
                     Fill = Brushes.White
                 };
-                Canvas.SetLeft(circle, ox + h.X * scale - r);
-                Canvas.SetTop(circle, oy + (plate.LengthMm - h.Y) * scale - r);
+                double localX = h.X - minX;
+                double localY = h.Y - minY;
+                Canvas.SetLeft(circle, ox + localX * scale - r);
+                Canvas.SetTop(circle, oy + (plate.LengthMm - localY) * scale - r);
                 CanvasPreview.Children.Add(circle);
             }
         }
 
         private void OnConnectionTypeChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (IsLoaded) RunCalculationAndRefreshUi();
+            if (IsLoaded) RefreshPreviewAndWeights();
         }
 
-        private void OnCalculateClick(object sender, RoutedEventArgs e) => RunCalculationAndRefreshUi();
-
-        private void OnExportDxfClick(object sender, RoutedEventArgs e)
-        {
-            RunCalculationAndRefreshUi();
-            var dlg = new SaveFileDialog { Filter = "AutoCAD DXF (*.dxf)|*.dxf", FileName = $"{DesignInput.ConnectionId}_节点深化详图.dxf" };
-            if (dlg.ShowDialog(this) == true)
-                File.WriteAllText(dlg.FileName, LatestPackage.DxfContent, new UTF8Encoding(false));
-        }
-
-        private void OnExportReportClick(object sender, RoutedEventArgs e)
-        {
-            RunCalculationAndRefreshUi();
-            var dlg = new SaveFileDialog { Filter = "HTML 计算书 (*.html)|*.html", FileName = $"{DesignInput.ConnectionId}_计算书与复核报告.html" };
-            if (dlg.ShowDialog(this) == true)
-                File.WriteAllText(dlg.FileName, LatestPackage.HtmlReport, new UTF8Encoding(true));
-        }
+        private void OnCalculateClick(object sender, RoutedEventArgs e) => RefreshPreviewAndWeights();
 
         private void OnConfirmClick(object sender, RoutedEventArgs e)
         {
-            RunCalculationAndRefreshUi();
+            RefreshPreviewAndWeights();
             DialogResult = true;
             Close();
         }

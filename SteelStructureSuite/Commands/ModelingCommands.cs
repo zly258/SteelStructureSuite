@@ -905,8 +905,11 @@ namespace SteelStructureSuite.Commands
             Editor ed = doc.Editor;
             Database db = doc.Database;
 
-            ObjectId targetId = PickParametricStructure(ed, db, "\n请选择要修改参数的三维钢结构实体: ");
+            ObjectId targetId = PickParametricStructure(ed, db, "\n请选择要修改参数的三维钢结构实体或节点: ");
             if (targetId.IsNull) return;
+
+            if (ConnectionDetailingCommands.EditConnectionEntity(db, ed, targetId))
+                return;
 
             SteelStructureParams currentParams = null;
             using (Transaction tr = db.TransactionManager.StartTransaction())
