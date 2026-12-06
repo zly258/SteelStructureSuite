@@ -51,7 +51,7 @@ namespace SteelStructureSuite.Domain.Enums
         // 七、独立三维构件
         SteelColumn = 34,           // 35. 型钢立柱(单点放置，沿 +Z 拉伸)
 
-        // 八、管道支吊架 (Pipe Supports - HG/T 21629, 25S402)
+        // 八、管道支吊架 (Pipe Supports - HG/T 21629, 25S402, GB/T 17116, SH/T 3073)
         PipeCantileverSupport = 35, // 36. 悬臂管架 (D2/D3/G11)
         PipeTriangularSupport = 36, // 37. 三角管架 (D5/D6/G12)
         PipeLFrameSupport = 37,     // 38. L形/倒L形管架 (D7/G13)
@@ -60,6 +60,24 @@ namespace SteelStructureSuite.Domain.Enums
         PipeSingleRodHanger = 40,   // 41. 单杆管道吊架 (25S402 / C1)
         PipeDoubleRodHanger = 41,   // 42. 双杆管道吊架 (25S402 / C7)
         PipeTrunnionSupport = 42,   // 43. 直管/弯头耳轴支腿 (F2/F3)
-        PipeAdjustableSupport = 43  // 44. 可调管道支架 (H1/H2)
+        PipeAdjustableSupport = 43, // 44. 可调管道支架 (H1/H2)
+        PipeSpringHanger = 44,      // 45. 可变弹簧支吊架 (VS/TD, GB/T 17116.2 / NB/T 47039)
+        PipeConstantSpringHanger = 45, // 46. 恒力弹簧支吊架 (PH/LH, GB/T 17116.2)
+        PipeGuideStopSupport = 46,  // 47. 导向与限位管架 (J1/J2/J3, HG/T 21629)
+        PipeAnchorFixedSupport = 47,// 48. 固定管架 (G1/G2/J8, HG/T 21629)
+        PipeSlidingPtfeShoe = 48,   // 49. 聚四氟乙烯低摩擦滑动管托 (E1/E2, HG/T 21629)
+        PipeCryogenicInsulatedSupport = 49, // 50. 保冷/深冷PIR保冷管托 (E6/E7, SH/T 3073)
+        PipeRiserClampSupport = 50, // 51. 立管承重管夹支架 (F1/F4, HG/T 21629 / 25S402)
+        PipeSwayBraceSnubber = 51,  // 52. 管道刚性拉撑/防振阻尼支架 (A6/B4, GB/T 17116.1)
+
+        // 九、扩展特种与工业参数化构件 (Extended Industrial & Special Structures - JGJ 7, GB 50017, GB 50018, GB 50051, GB 50077)
+        SpaceGridTruss = 52,        // 53. 正放四角锥空间网架单元 (JGJ 7-2010)
+        BoxGirderBeam = 53,         // 54. 焊接箱形截面主梁 (GB 50017-2017 第6章)
+        LatticeLacedColumn = 54,    // 55. 双肢格构式缀条/缀板柱 (GB 50017-2017 第7.2节)
+        PurlinGirtSystem = 55,      // 56. 冷弯薄壁C/Z型钢檩条与拉条系统 (GB 50018 / GB 51022)
+        MonorailHoistBeam = 56,     // 57. 单轨电动葫芦悬挂工字钢梁 (GB 50017 / 钢结构设计手册)
+        SteelChimneyStack = 57,     // 58. 自立式工业钢烟囱/火炬塔筒 (GB 50051-2021)
+        EquipmentSkidBase = 58,     // 59. 工业撬装设备钢结构底座/撬块 (SH/T 3070)
+        SteelSiloHopper = 59        // 60. 圆形钢筒仓与锥形漏斗 (GB 50077-2017)
     }
 }

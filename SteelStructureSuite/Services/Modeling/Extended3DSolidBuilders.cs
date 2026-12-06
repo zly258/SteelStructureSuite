@@ -1,0 +1,1544 @@
+﻿using System;
+using System.Collections.Generic;
+using ZwSoft.ZwCAD.Colors;
+using ZwSoft.ZwCAD.DatabaseServices;
+using ZwSoft.ZwCAD.Geometry;
+using SteelStructureSuite.Domain.Engineering;
+using SteelStructureSuite.Domain.Enums;
+
+namespace SteelStructureSuite.Services.Modeling
+{
+    /// <summary>
+    /// 扩展三维实体构建器（AutoCAD 2019–2026 .NET 4.8 / .NET 8 与 ZWCAD 2026 兼容）：
+    /// 1. 8 类新增工业管道支吊架（ParametricStructureType ID 44–51），写入 AppName = "STEEL_SUPPORT" 的 XData 元数据；
+    /// 2. 8 类新增特种与工业参数化构件（ParametricStructureType ID 52–59），写入 AppName = "STEEL_EXT_COMP" 的 XData 元数据。
+    /// 所有实体均使用 ACIS 原生 Solid3d 原语（CreateBox / CreateFrustum / CreateSphere / TransformBy）构建。
+    /// </summary>
+    public static class Extended3DSolidBuilders
+    {
+        public const string PipeSupportXDataAppName = "STEEL_SUPPORT";
+        public const string ExtendedComponentXDataAppName = "STEEL_EXT_COMP";
+
+        public const string SupportLayerName = "SS_PIPE_SUPPORT";
+        public const string SupportAccentLayerName = "SS_PIPE_SUPPORT_ACC";
+        public const string ComponentLayerName = "SS_EXT_COMP";
+        public const string ComponentAccentLayerName = "SS_EXT_COMP_ACC";
+
+        private const short SupportLayerColorIndex = 3;         // Green（管道支吊架主体）
+        private const short SupportAccentColorIndex = 2;        // Yellow（紧固件/管卡/PTFE/PIR）
+        private const short ComponentLayerColorIndex = 4;       // Cyan（扩展钢结构主体）
+        private const short ComponentAccentColorIndex = 2;      // Yellow（节点球/加劲肋/吊耳/锚栓）
+
+        private sealed class SolidSpec
+        {
+            public Solid3d Solid;
+            public string LayerName;
+        }
+
+        // =========================================================================
+        // 一、8 类新增工业管道支吊架三维 Solid3d 构建（ID 44–51）
+        // =========================================================================
+
+        /// <summary>
+        /// 为新增 8 类工业管道支吊架（ID 44–51）生成真实比例三维 Solid3d 实体，并附加 STEEL_SUPPORT XData 元数据。
+        /// 坐标系约定：origin 为支吊架参考基点（管道中心或支座底面中心，依支吊架类型而定），管道轴线默认沿 +X（立管沿 +Z）。
+        /// </summary>
+        public static List<ObjectId> BuildPipeSupport3D(
+            Database db,
+            Transaction tr,
+            BlockTableRecord ms,
+            Point3d origin,
+            PipeSupportDesignInput input,
+            PipeSupportEngineeringResult result = null)
+        {
+            if (db == null) throw new ArgumentNullException(nameof(db));
+            if (tr == null) throw new ArgumentNullException(nameof(tr));
+            if (ms == null) throw new ArgumentNullException(nameof(ms));
+            if (input == null) throw new ArgumentNullException(nameof(input));
+
+            EnsureLayerExists(db, tr, SupportLayerName, SupportLayerColorIndex);
+            EnsureLayerExists(db, tr, SupportAccentLayerName, SupportAccentColorIndex);
+            EnsureRegAppExists(db, tr, PipeSupportXDataAppName);
+
+            var specs = new List<SolidSpec>();
+            double pipeOd = input.PipeOuterDiaMm > 10.0
+                ? input.PipeOuterDiaMm
+                : PipeSupportBuilder.ResolvePipeOuterDiameter(input.PipeDnMm);
+
+            switch (input.SupportType)
+            {
+                case ParametricStructureType.PipeSpringHanger:
+                    BuildVariableSpringHanger(specs, input, pipeOd);
+                    break;
+                case ParametricStructureType.PipeConstantSpringHanger:
+                    BuildConstantSpringHanger(specs, input, pipeOd);
+                    break;
+                case ParametricStructureType.PipeGuideStopSupport:
+                    BuildGuideStopSupport(specs, input, pipeOd);
+                    break;
+                case ParametricStructureType.PipeAnchorFixedSupport:
+                    BuildAnchorFixedSupport(specs, input, pipeOd);
+                    break;
+                case ParametricStructureType.PipeSlidingPtfeShoe:
+                    BuildSlidingPtfeShoe(specs, input, pipeOd);
+                    break;
+                case ParametricStructureType.PipeCryogenicInsulatedSupport:
+                    BuildCryogenicInsulatedSupport(specs, input, pipeOd);
+                    break;
+                case ParametricStructureType.PipeRiserClampSupport:
+                    BuildRiserClampSupport(specs, input, pipeOd);
+                    break;
+                case ParametricStructureType.PipeSwayBraceSnubber:
+                    BuildSwayBraceSnubber(specs, input, pipeOd);
+                    break;
+                default:
+                    return new List<ObjectId>();
+            }
+
+            Matrix3d shift = Matrix3d.Displacement(origin - Point3d.Origin);
+            string supportId = string.IsNullOrWhiteSpace(input.SupportId) ? "PS-01" : input.SupportId.Trim();
+            string lineNo = string.IsNullOrWhiteSpace(input.PipeLineNumber) ? "P-001" : input.PipeLineNumber.Trim();
+            string modelCode = result != null && !string.IsNullOrWhiteSpace(result.SelectedModelCode)
+                ? result.SelectedModelCode.Trim()
+                : input.SupportType.ToString();
+            double maxEta = result != null ? result.MaxUtilizationRatio : 0.0;
+
+            var createdIds = new List<ObjectId>();
+            for (int i = 0; i < specs.Count; i++)
+            {
+                SolidSpec spec = specs[i];
+                if (spec == null || spec.Solid == null) continue;
+
+                Solid3d solid = spec.Solid;
+                solid.TransformBy(shift);
+                solid.Layer = string.IsNullOrEmpty(spec.LayerName) ? SupportLayerName : spec.LayerName;
+                solid.ColorIndex = 256; // ByLayer
+
+                ObjectId id = ms.AppendEntity(solid);
+                tr.AddNewlyCreatedDBObject(solid, true);
+                AttachPipeSupportXData(solid, supportId, input.SupportType, lineNo, modelCode, input.PipeDnMm, maxEta);
+                if (!id.IsNull) createdIds.Add(id);
+            }
+
+            return createdIds;
+        }
+
+        // 44. 可变弹簧支吊架 (VS/TD): 弹簧筒 + 顶底法兰 + 内部弹簧环 + 上下吊杆 + 花篮螺母 + 双螺栓管卡
+        private static void BuildVariableSpringHanger(List<SolidSpec> specs, PipeSupportDesignInput input, double pipeOd)
+        {
+            double rodDia = Clamp(input.RodDiameterMm, 12.0, 48.0);
+            double totalH = Clamp(input.SpanOrCantileverMm, 600.0, 2600.0);
+            double pipeR = pipeOd * 0.5;
+            double casingDia = Math.Max(rodDia * 4.8, 120.0);
+            double casingR = casingDia * 0.5;
+            double casingH = Clamp(totalH * 0.28, 200.0, 420.0);
+            double flangeR = casingR + 22.0;
+            double flangeT = Math.Max(12.0, input.PlateThicknessMm);
+
+            // 管心位于 Z = 0，弹簧筒位于上方中部
+            double casingCenterZ = pipeR + Math.Max(220.0, totalH * 0.48);
+            double casingBotZ = casingCenterZ - casingH * 0.5;
+            double casingTopZ = casingCenterZ + casingH * 0.5;
+            double topAnchorZ = Math.Max(casingTopZ + 220.0, totalH);
+
+            // 1. 圆柱弹簧筒壳体
+            AddSpec(specs, CreateHollowCylinderAt(
+                new Point3d(0, 0, casingCenterZ), casingR, Math.Max(casingR - 8.0, 20.0), casingH), SupportLayerName);
+
+            // 2. 顶/底法兰端盖
+            AddSpec(specs, CreateCylinderAt(
+                new Point3d(0, 0, casingTopZ + flangeT * 0.5), flangeR, flangeT), SupportLayerName);
+            AddSpec(specs, CreateCylinderAt(
+                new Point3d(0, 0, casingBotZ - flangeT * 0.5), flangeR, flangeT), SupportLayerName);
+
+            // 3. 荷载刻度指示板与压板
+            AddSpec(specs, CreateBoxAt(
+                new Point3d(casingR + 8.0, 0, casingCenterZ), 12.0, 32.0, casingH * 0.72), SupportAccentLayerName);
+            AddSpec(specs, CreateCylinderAt(
+                new Point3d(0, 0, casingCenterZ), casingR - 10.0, 14.0), SupportAccentLayerName);
+
+            // 4. 上部生根吊杆与顶板
+            double topRodStart = casingTopZ + flangeT;
+            double topRodLen = Math.Max(120.0, topAnchorZ - topRodStart);
+            AddSpec(specs, CreateCylinderAt(
+                new Point3d(0, 0, topRodStart + topRodLen * 0.5), rodDia * 0.5, topRodLen), SupportAccentLayerName);
+            AddSpec(specs, CreateBoxAt(
+                new Point3d(0, 0, topAnchorZ + flangeT * 0.5), flangeR * 2.2, flangeR * 2.2, flangeT), SupportLayerName);
+
+            // 5. 下部吊杆与调节花篮螺母
+            double clampTopZ = pipeR + Math.Max(45.0, rodDia * 2.0);
+            double lowerRodLen = Math.Max(80.0, casingBotZ - flangeT - clampTopZ);
+            double lowerRodMidZ = clampTopZ + lowerRodLen * 0.5;
+            AddSpec(specs, CreateCylinderAt(
+                new Point3d(0, 0, lowerRodMidZ), rodDia * 0.5, lowerRodLen), SupportAccentLayerName);
+            AddSpec(specs, CreateCylinderAt(
+                new Point3d(0, 0, lowerRodMidZ), rodDia * 0.95, Math.Min(90.0, lowerRodLen * 0.5)), SupportLayerName);
+
+            // 6. 底部双螺栓管卡（包覆水平管道，管轴沿 X）
+            AddHorizontalPipeClamp(specs, Point3d.Origin, pipeOd, rodDia, clampTopZ);
+        }
+
+        // 45. 恒力弹簧支吊架 (PH/LH): 水平弹簧筒 + 框体侧板 + 凸轮杠杆 + 销轴 + 上下吊杆 + 管卡
+        private static void BuildConstantSpringHanger(List<SolidSpec> specs, PipeSupportDesignInput input, double pipeOd)
+        {
+            double rodDia = Clamp(input.RodDiameterMm, 12.0, 48.0);
+            double totalH = Clamp(input.SpanOrCantileverMm, 700.0, 2800.0);
+            double pipeR = pipeOd * 0.5;
+            double plateT = Clamp(input.PlateThicknessMm, 10.0, 24.0);
+            double drumDia = Math.Max(rodDia * 5.2, 140.0);
+            double drumR = drumDia * 0.5;
+            double drumLen = Math.Max(drumDia * 2.2, 320.0);
+
+            double frameCenterZ = pipeR + Math.Max(260.0, totalH * 0.50);
+            double frameH = drumDia + 80.0;
+            double frameW = drumDia + plateT * 2.0 + 30.0;
+            double frameL = drumLen + 140.0;
+
+            // 1. 恒力主弹簧筒（水平布置沿 X）
+            Solid3d drum = CreateCylinderAlongAxis(
+                new Point3d(-drumLen * 0.35, 0, frameCenterZ),
+                new Point3d(drumLen * 0.65, 0, frameCenterZ),
+                drumR);
+            AddSpec(specs, drum, SupportLayerName);
+            AddSpec(specs, CreateCylinderAlongAxis(
+                new Point3d(-drumLen * 0.35 - plateT, 0, frameCenterZ),
+                new Point3d(-drumLen * 0.35, 0, frameCenterZ),
+                drumR + 18.0), SupportLayerName);
+            AddSpec(specs, CreateCylinderAlongAxis(
+                new Point3d(drumLen * 0.65, 0, frameCenterZ),
+                new Point3d(drumLen * 0.65 + plateT, 0, frameCenterZ),
+                drumR + 18.0), SupportLayerName);
+
+            // 2. 两侧框架侧板与顶部生根横梁
+            double cheekY = frameW * 0.5 - plateT * 0.5;
+            AddSpec(specs, CreateBoxAt(new Point3d(0, cheekY, frameCenterZ), frameL, plateT, frameH), SupportLayerName);
+            AddSpec(specs, CreateBoxAt(new Point3d(0, -cheekY, frameCenterZ), frameL, plateT, frameH), SupportLayerName);
+            AddSpec(specs, CreateBoxAt(new Point3d(0, 0, frameCenterZ + frameH * 0.5 + plateT * 0.5), frameL * 0.7, frameW, plateT), SupportLayerName);
+
+            // 3. 凸轮杠杆臂与主销轴
+            Point3d pivotPt = new Point3d(-frameL * 0.28, 0, frameCenterZ);
+            AddSpec(specs, CreateCylinderAlongAxis(
+                new Point3d(pivotPt.X, -frameW * 0.58, pivotPt.Z),
+                new Point3d(pivotPt.X, frameW * 0.58, pivotPt.Z),
+                Math.Max(14.0, rodDia * 0.7)), SupportAccentLayerName);
+            AddSpec(specs, CreateBoxBetween(
+                pivotPt,
+                new Point3d(0, 0, frameCenterZ - frameH * 0.45),
+                Math.Max(40.0, plateT * 2.5),
+                plateT * 1.4), SupportAccentLayerName);
+
+            // 4. 上部吊杆与顶板
+            double topAnchorZ = Math.Max(frameCenterZ + frameH * 0.5 + 240.0, totalH);
+            double topRodStart = frameCenterZ + frameH * 0.5 + plateT;
+            double topRodLen = Math.Max(120.0, topAnchorZ - topRodStart);
+            AddSpec(specs, CreateCylinderAt(
+                new Point3d(0, 0, topRodStart + topRodLen * 0.5), rodDia * 0.5, topRodLen), SupportAccentLayerName);
+            AddSpec(specs, CreateBoxAt(
+                new Point3d(0, 0, topAnchorZ + plateT * 0.5), frameW * 1.4, frameW * 1.4, plateT), SupportLayerName);
+
+            // 5. 下部荷载吊杆与双螺栓管卡
+            double clampTopZ = pipeR + Math.Max(45.0, rodDia * 2.0);
+            double lowerRodTop = frameCenterZ - frameH * 0.45;
+            double lowerRodLen = Math.Max(80.0, lowerRodTop - clampTopZ);
+            AddSpec(specs, CreateCylinderAt(
+                new Point3d(0, 0, clampTopZ + lowerRodLen * 0.5), rodDia * 0.5, lowerRodLen), SupportAccentLayerName);
+            AddHorizontalPipeClamp(specs, Point3d.Origin, pipeOd, rodDia, clampTopZ);
+        }
+
+        // 46. 导向与限位管架 (J1/J2/J3): 底板 + 管托腹板/弧形托 + 两侧限位挡块(留导向间隙) + 加劲肋 + 地脚螺栓
+        private static void BuildGuideStopSupport(List<SolidSpec> specs, PipeSupportDesignInput input, double pipeOd)
+        {
+            double pipeR = pipeOd * 0.5;
+            double shoeH = Clamp(input.SupportHeightMm, 100.0, 350.0);
+            double shoeL = Clamp(input.ShoeLengthMm, 220.0, 600.0);
+            double t = Clamp(input.PlateThicknessMm, 8.0, 24.0);
+            double clearance = Clamp(input.GuideClearanceMm, 2.0, 10.0);
+
+            double shoeBaseW = Math.Max(pipeOd * 0.72, 140.0);
+            double stopH = Math.Min(shoeH * 0.75, 110.0);
+            double stopL = shoeL * 0.72;
+            double basePlateW = shoeBaseW + 2.0 * (clearance + t + 75.0);
+            double basePlateL = shoeL + 120.0;
+
+            // Z = 0 为支座底面，管心位于 Z = t + shoeH + pipeR
+            double pipeCenterZ = t + shoeH + pipeR;
+
+            // 1. 公共底板
+            AddSpec(specs, CreateBoxAt(new Point3d(0, 0, t * 0.5), basePlateL, basePlateW, t), SupportLayerName);
+
+            // 2. 管托底滑板与垂直腹板
+            double soleZ = t + t * 0.5;
+            AddSpec(specs, CreateBoxAt(new Point3d(0, 0, soleZ), shoeL, shoeBaseW, t), SupportLayerName);
+            double webH = Math.Max(40.0, shoeH - t);
+            AddSpec(specs, CreateBoxAt(new Point3d(0, 0, t + t + webH * 0.5), shoeL * 0.92, t, webH), SupportLayerName);
+
+            // 3. 弧形管托鞍板（托住管道下半弧）
+            AddPipeSaddleCradle(specs, pipeCenterZ, pipeR, shoeL * 0.92, Math.Max(8.0, t * 0.8), SupportLayerName);
+
+            // 4. 两侧导向限位挡块（带单侧间隙 clearance）与背侧三角形/矩形加劲肋
+            double stopY = shoeBaseW * 0.5 + clearance + t * 0.5;
+            foreach (int sign in new[] { -1, 1 })
+            {
+                AddSpec(specs, CreateBoxAt(
+                    new Point3d(0, sign * stopY, t + stopH * 0.5),
+                    stopL, t, stopH), SupportAccentLayerName);
+
+                // 每个挡块背后 2 块加劲肋
+                double ribW = 55.0;
+                double ribY = sign * (stopY + t * 0.5 + ribW * 0.5);
+                foreach (double rx in new[] { -stopL * 0.30, stopL * 0.30 })
+                {
+                    AddSpec(specs, CreateBoxAt(
+                        new Point3d(rx, ribY, t + stopH * 0.42),
+                        t, ribW, stopH * 0.84), SupportAccentLayerName);
+                }
+            }
+
+            // 5. 四角紧固/锚固螺栓
+            AddAnchorBoltsOnBasePlate(specs, basePlateL, basePlateW, t, Math.Max(12, input.BoltDiameterMm), Math.Max(4, input.BoltCount), SupportAccentLayerName);
+        }
+
+        // 47. 固定管架 (G1/G2/J8): 重型底板 + 双腹板 + 前后止推板 + 侧向加劲肋 + 重型双管卡
+        private static void BuildAnchorFixedSupport(List<SolidSpec> specs, PipeSupportDesignInput input, double pipeOd)
+        {
+            double pipeR = pipeOd * 0.5;
+            double shoeH = Clamp(input.SupportHeightMm, 100.0, 350.0);
+            double shoeL = Clamp(input.ShoeLengthMm, 260.0, 650.0);
+            double t = Clamp(input.PlateThicknessMm, 10.0, 28.0);
+            double pipeCenterZ = t + shoeH + pipeR;
+
+            double webSpacingY = Math.Max(pipeOd * 0.56, 110.0);
+            double basePlateL = shoeL + 160.0;
+            double basePlateW = Math.Max(pipeOd + 180.0, webSpacingY + 180.0);
+
+            // 1. 重型固定底板
+            AddSpec(specs, CreateBoxAt(new Point3d(0, 0, t * 0.5), basePlateL, basePlateW, t), SupportLayerName);
+
+            // 2. 双纵腹板
+            double webH = Math.Max(50.0, shoeH);
+            foreach (int sign in new[] { -1, 1 })
+            {
+                AddSpec(specs, CreateBoxAt(
+                    new Point3d(0, sign * webSpacingY * 0.5, t + webH * 0.5),
+                    shoeL, t, webH), SupportLayerName);
+            }
+
+            // 3. 前后双道轴向止推板（挡住轴向热推力）
+            double thrustH = webH + pipeR * 0.55;
+            foreach (int sign in new[] { -1, 1 })
+            {
+                AddSpec(specs, CreateBoxAt(
+                    new Point3d(sign * (shoeL * 0.5 + t * 0.5), 0, t + thrustH * 0.5),
+                    t, webSpacingY + t * 4.0, thrustH), SupportAccentLayerName);
+            }
+
+            // 4. 侧向抗剪加劲肋（左右各 2 块）
+            double ribW = (basePlateW - webSpacingY) * 0.35;
+            foreach (int signY in new[] { -1, 1 })
+            {
+                foreach (double rx in new[] { -shoeL * 0.32, shoeL * 0.32 })
+                {
+                    AddSpec(specs, CreateBoxAt(
+                        new Point3d(rx, signY * (webSpacingY * 0.5 + t * 0.5 + ribW * 0.5), t + webH * 0.45),
+                        t, ribW, webH * 0.9), SupportLayerName);
+                }
+            }
+
+            // 5. 弧形鞍板与双道重型抱箍
+            AddPipeSaddleCradle(specs, pipeCenterZ, pipeR, shoeL, t, SupportLayerName);
+            foreach (double cx in new[] { -shoeL * 0.30, shoeL * 0.30 })
+            {
+                AddHorizontalPipeClamp(specs, new Point3d(cx, 0, pipeCenterZ), pipeOd, Math.Max(14.0, input.BoltDiameterMm), pipeCenterZ + pipeR + 25.0);
+            }
+
+            // 6. 生根锚栓
+            AddAnchorBoltsOnBasePlate(specs, basePlateL, basePlateW, t, Math.Max(16, input.BoltDiameterMm), Math.Max(4, input.BoltCount), SupportAccentLayerName);
+        }
+
+        // 48. 聚四氟乙烯低摩擦滑动管托 (E1/E2): 下不锈钢滑板 + PTFE 滑片 + 上滑板 + 腹板 + 加劲肋 + 弧形托板
+        private static void BuildSlidingPtfeShoe(List<SolidSpec> specs, PipeSupportDesignInput input, double pipeOd)
+        {
+            double pipeR = pipeOd * 0.5;
+            double shoeH = Clamp(input.SupportHeightMm, 100.0, 350.0);
+            double shoeL = Clamp(input.ShoeLengthMm, 260.0, 650.0);
+            double t = Clamp(input.PlateThicknessMm, 8.0, 22.0);
+            double ptfeT = 5.0;
+            double ssPlateT = 4.0;
+            double dispX = Math.Abs(input.ThermalDispXMm);
+
+            double lowerPlateL = shoeL + Math.Max(120.0, dispX * 2.0);
+            double lowerPlateW = Math.Max(pipeOd * 0.85, 180.0);
+            double upperPlateW = Math.Max(pipeOd * 0.65, 130.0);
+
+            // 1. 下部底板 + 镜面不锈钢滑板
+            AddSpec(specs, CreateBoxAt(new Point3d(0, 0, t * 0.5), lowerPlateL, lowerPlateW, t), SupportLayerName);
+            AddSpec(specs, CreateBoxAt(new Point3d(0, 0, t + ssPlateT * 0.5), lowerPlateL * 0.94, lowerPlateW * 0.90, ssPlateT), SupportAccentLayerName);
+
+            // 2. PTFE 聚四氟乙烯低摩擦滑片（位于上滑板底面）
+            double ptfeZ = t + ssPlateT + ptfeT * 0.5;
+            AddSpec(specs, CreateBoxAt(new Point3d(0, 0, ptfeZ), shoeL * 0.92, upperPlateW * 0.92, ptfeT), SupportAccentLayerName);
+
+            // 3. 上部滑动底板
+            double upperZ = t + ssPlateT + ptfeT + t * 0.5;
+            AddSpec(specs, CreateBoxAt(new Point3d(0, 0, upperZ), shoeL, upperPlateW, t), SupportLayerName);
+
+            // 4. 管托纵腹板（大管径采用双腹板，小管径采用单腹板）
+            double webBotZ = t + ssPlateT + ptfeT + t;
+            double webH = Math.Max(45.0, shoeH - t - ptfeT - ssPlateT);
+            double pipeCenterZ = webBotZ + webH + pipeR;
+
+            if (pipeOd >= 250.0)
+            {
+                double wy = upperPlateW * 0.30;
+                AddSpec(specs, CreateBoxAt(new Point3d(0, -wy, webBotZ + webH * 0.5), shoeL * 0.95, t, webH), SupportLayerName);
+                AddSpec(specs, CreateBoxAt(new Point3d(0, wy, webBotZ + webH * 0.5), shoeL * 0.95, t, webH), SupportLayerName);
+            }
+            else
+            {
+                AddSpec(specs, CreateBoxAt(new Point3d(0, 0, webBotZ + webH * 0.5), shoeL * 0.95, t, webH), SupportLayerName);
+                // 横向加劲肋
+                foreach (double rx in new[] { -shoeL * 0.35, 0.0, shoeL * 0.35 })
+                {
+                    AddSpec(specs, CreateBoxAt(
+                        new Point3d(rx, 0, webBotZ + webH * 0.45),
+                        t, upperPlateW * 0.85, webH * 0.90), SupportLayerName);
+                }
+            }
+
+            // 5. 弧形托板
+            AddPipeSaddleCradle(specs, pipeCenterZ, pipeR, shoeL * 0.95, Math.Max(8.0, t * 0.8), SupportLayerName);
+        }
+
+        // 49. 深冷/保冷 PIR 保冷管托 (E6/E7): 双半圆 PIR 保冷块 + 外钢壳 + 双道管卡 + 下部钢托座
+        private static void BuildCryogenicInsulatedSupport(List<SolidSpec> specs, PipeSupportDesignInput input, double pipeOd)
+        {
+            double pipeR = pipeOd * 0.5;
+            double insulT = Clamp(input.InsulationThicknessMm, 60.0, 220.0);
+            double pirOuterR = pipeR + insulT;
+            double shellT = Math.Max(4.0, Math.Min(10.0, input.PlateThicknessMm * 0.5));
+            double shellOuterR = pirOuterR + shellT;
+            double shoeL = Clamp(input.ShoeLengthMm, 300.0, 700.0);
+            double shoeH = Clamp(input.SupportHeightMm, 100.0, 300.0);
+            double t = Clamp(input.PlateThicknessMm, 10.0, 22.0);
+
+            double baseW = Math.Max(shellOuterR * 1.35, 220.0);
+            double pipeCenterZ = t + shoeH + shellOuterR;
+
+            // 1. 下部钢支座底板与双腹板
+            AddSpec(specs, CreateBoxAt(new Point3d(0, 0, t * 0.5), shoeL + 60.0, baseW, t), SupportLayerName);
+            double webY = baseW * 0.32;
+            AddSpec(specs, CreateBoxAt(new Point3d(0, -webY, t + shoeH * 0.5), shoeL, t, shoeH), SupportLayerName);
+            AddSpec(specs, CreateBoxAt(new Point3d(0, webY, t + shoeH * 0.5), shoeL, t, shoeH), SupportLayerName);
+
+            // 2. 上、下双半圆高密度 PIR 保冷块（沿 X 轴放置，上下留 4mm 装配缝隙）
+            AddHorizontalHalfPipeShell(specs, pipeCenterZ, pipeR, pirOuterR, shoeL, true, SupportAccentLayerName);
+            AddHorizontalHalfPipeShell(specs, pipeCenterZ, pipeR, pirOuterR, shoeL, false, SupportAccentLayerName);
+
+            // 3. 外层防潮保护钢壳（上下两半）
+            AddHorizontalHalfPipeShell(specs, pipeCenterZ, pirOuterR + 1.0, shellOuterR, shoeL * 0.98, true, SupportLayerName);
+            AddHorizontalHalfPipeShell(specs, pipeCenterZ, pirOuterR + 1.0, shellOuterR, shoeL * 0.98, false, SupportLayerName);
+
+            // 4. 双道重型紧固管卡（套在钢壳外径上）
+            foreach (double cx in new[] { -shoeL * 0.32, shoeL * 0.32 })
+            {
+                AddHorizontalPipeClamp(specs, new Point3d(cx, 0, pipeCenterZ), shellOuterR * 2.0, Math.Max(14.0, input.BoltDiameterMm), pipeCenterZ + shellOuterR + 28.0);
+            }
+        }
+
+        // 50. 立管承重管夹支架 (F1/F4): 沿 +Z 立管双抱箍 + 双侧加长支承臂 + 4 块焊接剪力耳板 + 紧固螺栓
+        private static void BuildRiserClampSupport(List<SolidSpec> specs, PipeSupportDesignInput input, double pipeOd)
+        {
+            double pipeR = pipeOd * 0.5;
+            double t = Clamp(input.PlateThicknessMm, 10.0, 24.0);
+            double bandH = Clamp(Math.Max(pipeOd * 0.28, 60.0), 50.0, 140.0);
+            double armHalfLen = Math.Max(input.SpanOrCantileverMm * 0.5, pipeR + 240.0);
+            double boltDia = Math.Max(16.0, input.BoltDiameterMm);
+
+            // 1. 立管双半圆抱箍（轴线沿 Z，中心在 Z = 0）
+            AddSpec(specs, CreateHollowCylinderAt(
+                Point3d.Origin, pipeR + t, pipeR, bandH), SupportLayerName);
+
+            // 2. 沿 ±X 延伸的双片承重夹臂与紧固螺栓
+            double armLen = Math.Max(160.0, armHalfLen - pipeR);
+            foreach (int signX in new[] { -1, 1 })
+            {
+                foreach (int signY in new[] { -1, 1 })
+                {
+                    AddSpec(specs, CreateBoxAt(
+                        new Point3d(signX * (pipeR + armLen * 0.5), signY * (t * 0.8 + 4.0), 0.0),
+                        armLen, t, bandH), SupportLayerName);
+                }
+
+                // 夹臂紧固双螺栓（沿 Y 方向穿入）
+                foreach (double frac in new[] { 0.32, 0.72 })
+                {
+                    double bx = signX * (pipeR + armLen * frac);
+                    AddSpec(specs, CreateCylinderAlongAxis(
+                        new Point3d(bx, -(t * 2.4 + 12.0), 0.0),
+                        new Point3d(bx, t * 2.4 + 12.0, 0.0),
+                        boltDia * 0.5), SupportAccentLayerName);
+                }
+
+                // 端部支承垫板
+                AddSpec(specs, CreateBoxAt(
+                    new Point3d(signX * (armHalfLen - 55.0), 0, -bandH * 0.5 - t * 0.5),
+                    110.0, Math.Max(90.0, t * 5.0), t), SupportLayerName);
+            }
+
+            // 3. 4 块立管焊接剪力耳板（位于抱箍正上方，沿圆周 0°/90°/180°/270° 均布）
+            double lugH = Math.Max(80.0, bandH * 1.1);
+            double lugOut = Math.Max(45.0, t * 3.5);
+            double lugZ = bandH * 0.5 + lugH * 0.5;
+            for (int k = 0; k < 4; k++)
+            {
+                double ang = k * Math.PI * 0.5;
+                Solid3d lug = CreateBoxAt(new Point3d(pipeR + lugOut * 0.5, 0, lugZ), lugOut, t, lugH);
+                if (lug != null)
+                {
+                    lug.TransformBy(Matrix3d.Rotation(ang, Vector3d.ZAxis, Point3d.Origin));
+                    AddSpec(specs, lug, SupportAccentLayerName);
+                }
+            }
+        }
+
+        // 51. 管道刚性拉撑/防振阻尼支架 (A6/B4): 圆管撑杆 + 两端过渡锥/螺杆 + 双剪耳板 + 销轴 + 管卡与生根底板
+        private static void BuildSwayBraceSnubber(List<SolidSpec> specs, PipeSupportDesignInput input, double pipeOd)
+        {
+            double braceLen = Clamp(input.BraceLengthMm, 500.0, 3200.0);
+            double braceOd = Clamp(input.BracePipeOdMm, 33.7, 168.3);
+            double braceWall = Clamp(input.BracePipeWallMm, 3.0, braceOd * 0.25);
+            double pinDia = Clamp(input.PinDiameterMm, 14.0, 48.0);
+            double t = Clamp(input.PlateThicknessMm, 10.0, 24.0);
+            double pipeR = pipeOd * 0.5;
+
+            double pin1X = pipeR + 65.0;
+            double pin2X = pin1X + braceLen;
+            double tubeStartX = pin1X + 95.0;
+            double tubeEndX = pin2X - 95.0;
+
+            // 1. 管道端单抱箍（管轴沿 Y，拉撑沿 +X 拉住管道）
+            AddSpec(specs, CreateHollowCylinderAlongAxis(
+                new Point3d(0, -35.0, 0), new Point3d(0, 35.0, 0), pipeR + t, pipeR), SupportLayerName);
+
+            // 2. 主圆管撑杆（中空钢管）
+            AddSpec(specs, CreateHollowCylinderAlongAxis(
+                new Point3d(tubeStartX, 0, 0), new Point3d(tubeEndX, 0, 0),
+                braceOd * 0.5, Math.Max(4.0, braceOd * 0.5 - braceWall)), SupportLayerName);
+
+            // 3. 两端调节螺纹杆与双剪销轴耳板
+            foreach (int endIdx in new[] { 0, 1 })
+            {
+                double pinX = endIdx == 0 ? pin1X : pin2X;
+                double rodFrom = endIdx == 0 ? pinX : tubeEndX;
+                double rodTo = endIdx == 0 ? tubeStartX : pinX;
+                AddSpec(specs, CreateCylinderAlongAxis(
+                    new Point3d(rodFrom, 0, 0), new Point3d(rodTo, 0, 0), pinDia * 0.55), SupportAccentLayerName);
+
+                // 双剪耳板（Y 两侧各一片）
+                double earL = Math.Max(80.0, pinDia * 3.4);
+                double earH = Math.Max(60.0, pinDia * 2.6);
+                foreach (int signY in new[] { -1, 1 })
+                {
+                    AddSpec(specs, CreateBoxAt(
+                        new Point3d(pinX, signY * (t + 4.0), 0),
+                        earL, t, earH), SupportLayerName);
+                }
+
+                // 圆柱销轴（沿 Y 穿过双耳板）
+                AddSpec(specs, CreateCylinderAlongAxis(
+                    new Point3d(pinX, -(t * 2.2 + 12.0), 0),
+                    new Point3d(pinX, t * 2.2 + 12.0, 0),
+                    pinDia * 0.5), SupportAccentLayerName);
+            }
+
+            // 4. 结构生根端底板与螺栓
+            double plateX = pin2X + 55.0;
+            double plateSize = Math.Max(160.0, pinDia * 6.5);
+            AddSpec(specs, CreateBoxAt(new Point3d(plateX, 0, 0), t, plateSize, plateSize), SupportLayerName);
+            foreach (int sy in new[] { -1, 1 })
+            {
+                foreach (int sz in new[] { -1, 1 })
+                {
+                    AddSpec(specs, CreateCylinderAlongAxis(
+                        new Point3d(plateX - t, sy * plateSize * 0.34, sz * plateSize * 0.34),
+                        new Point3d(plateX + t * 2.0, sy * plateSize * 0.34, sz * plateSize * 0.34),
+                        Math.Max(8.0, input.BoltDiameterMm * 0.5)), SupportAccentLayerName);
+                }
+            }
+        }
+
+        // =========================================================================
+        // 二、8 类新增特种与工业参数化构件三维 Solid3d 构建（ID 52–59）
+        // =========================================================================
+
+        /// <summary>
+        /// 为新增 8 类特种与工业参数化构件（ID 52–59）生成真实比例三维 Solid3d 实体，并附加 STEEL_EXT_COMP XData 元数据。
+        /// </summary>
+        public static List<ObjectId> BuildParametricComponent3D(
+            Database db,
+            Transaction tr,
+            BlockTableRecord ms,
+            Point3d origin,
+            ParametricComponentDesignInput input,
+            ParametricComponentResult result = null)
+        {
+            if (db == null) throw new ArgumentNullException(nameof(db));
+            if (tr == null) throw new ArgumentNullException(nameof(tr));
+            if (ms == null) throw new ArgumentNullException(nameof(ms));
+            if (input == null) throw new ArgumentNullException(nameof(input));
+
+            EnsureLayerExists(db, tr, ComponentLayerName, ComponentLayerColorIndex);
+            EnsureLayerExists(db, tr, ComponentAccentLayerName, ComponentAccentColorIndex);
+            EnsureRegAppExists(db, tr, ExtendedComponentXDataAppName);
+
+            var specs = new List<SolidSpec>();
+
+            switch (input.ComponentType)
+            {
+                case ParametricStructureType.SpaceGridTruss:
+                    BuildSpaceGridTruss(specs, input);
+                    break;
+                case ParametricStructureType.BoxGirderBeam:
+                    BuildBoxGirderBeam(specs, input);
+                    break;
+                case ParametricStructureType.LatticeLacedColumn:
+                    BuildLatticeLacedColumn(specs, input);
+                    break;
+                case ParametricStructureType.PurlinGirtSystem:
+                    BuildPurlinGirtSystem(specs, input);
+                    break;
+                case ParametricStructureType.MonorailHoistBeam:
+                    BuildMonorailHoistBeam(specs, input);
+                    break;
+                case ParametricStructureType.SteelChimneyStack:
+                    BuildSteelChimneyStack(specs, input);
+                    break;
+                case ParametricStructureType.EquipmentSkidBase:
+                    BuildEquipmentSkidBase(specs, input);
+                    break;
+                case ParametricStructureType.SteelSiloHopper:
+                    BuildSteelSiloHopper(specs, input);
+                    break;
+                default:
+                    return new List<ObjectId>();
+            }
+
+            Matrix3d shift = Matrix3d.Displacement(origin - Point3d.Origin);
+            string compId = string.IsNullOrWhiteSpace(input.ComponentId) ? "GJ-01" : input.ComponentId.Trim();
+            string compName = string.IsNullOrWhiteSpace(input.ComponentName) ? input.ComponentType.ToString() : input.ComponentName.Trim();
+            string code = result != null && !string.IsNullOrWhiteSpace(result.GoverningCode)
+                ? result.GoverningCode.Trim()
+                : "GB 50017-2017";
+            double weightKg = result != null ? result.TotalWeightKg : 0.0;
+            double maxEta = result != null ? result.MaxUtilizationRatio : 0.0;
+
+            var createdIds = new List<ObjectId>();
+            for (int i = 0; i < specs.Count; i++)
+            {
+                SolidSpec spec = specs[i];
+                if (spec == null || spec.Solid == null) continue;
+
+                Solid3d solid = spec.Solid;
+                solid.TransformBy(shift);
+                solid.Layer = string.IsNullOrEmpty(spec.LayerName) ? ComponentLayerName : spec.LayerName;
+                solid.ColorIndex = 256; // ByLayer
+
+                ObjectId id = ms.AppendEntity(solid);
+                tr.AddNewlyCreatedDBObject(solid, true);
+                AttachExtendedComponentXData(solid, compId, input.ComponentType, compName, code, weightKg, maxEta);
+                if (!id.IsNull) createdIds.Add(id);
+            }
+
+            return createdIds;
+        }
+
+        // 52. 正放四角锥空间网架单元 (JGJ 7-2010): 上弦管网 + 下弦管网 + 四角锥斜腹杆 + 焊接/螺栓球节点
+        private static void BuildSpaceGridTruss(List<SolidSpec> specs, ParametricComponentDesignInput input)
+        {
+            double spanX = Clamp(input.SpanMm, 3000.0, 60000.0);
+            double spanY = Clamp(input.WidthMm, 3000.0, 48000.0);
+            double h = Clamp(input.HeightMm, 600.0, 4500.0);
+            int nx = (int)Clamp(input.GridCountX, 2, 12);
+            int ny = (int)Clamp(input.GridCountY, 2, 10);
+            double dx = spanX / nx;
+            double dy = spanY / ny;
+
+            double chordR = Clamp(input.DiameterMm * 0.5, 25.0, 110.0);
+            double webR = Math.Max(20.0, chordR * 0.78);
+            double ballR = Math.Max(chordR * 2.1, input.UseBoltedBallNode ? 95.0 : 120.0);
+
+            var topNodes = new Point3d[nx + 1, ny + 1];
+            for (int ix = 0; ix <= nx; ix++)
+            {
+                for (int iy = 0; iy <= ny; iy++)
+                {
+                    topNodes[ix, iy] = new Point3d(ix * dx, iy * dy, h);
+                    AddSpec(specs, CreateSphereAt(topNodes[ix, iy], ballR), ComponentAccentLayerName);
+                }
+            }
+
+            var botNodes = new Point3d[nx, ny];
+            for (int ix = 0; ix < nx; ix++)
+            {
+                for (int iy = 0; iy < ny; iy++)
+                {
+                    botNodes[ix, iy] = new Point3d((ix + 0.5) * dx, (iy + 0.5) * dy, 0.0);
+                    AddSpec(specs, CreateSphereAt(botNodes[ix, iy], ballR), ComponentAccentLayerName);
+                }
+            }
+
+            // 上弦杆（X 向与 Y 向）
+            for (int ix = 0; ix <= nx; ix++)
+            {
+                for (int iy = 0; iy <= ny; iy++)
+                {
+                    if (ix < nx)
+                        AddSpec(specs, CreateCylinderAlongAxis(topNodes[ix, iy], topNodes[ix + 1, iy], chordR), ComponentLayerName);
+                    if (iy < ny)
+                        AddSpec(specs, CreateCylinderAlongAxis(topNodes[ix, iy], topNodes[ix, iy + 1], chordR), ComponentLayerName);
+                }
+            }
+
+            // 下弦杆（X 向与 Y 向）与四角锥斜腹杆
+            for (int ix = 0; ix < nx; ix++)
+            {
+                for (int iy = 0; iy < ny; iy++)
+                {
+                    Point3d bPt = botNodes[ix, iy];
+                    if (ix < nx - 1)
+                        AddSpec(specs, CreateCylinderAlongAxis(bPt, botNodes[ix + 1, iy], chordR), ComponentLayerName);
+                    if (iy < ny - 1)
+                        AddSpec(specs, CreateCylinderAlongAxis(bPt, botNodes[ix, iy + 1], chordR), ComponentLayerName);
+
+                    AddSpec(specs, CreateCylinderAlongAxis(bPt, topNodes[ix, iy], webR), ComponentLayerName);
+                    AddSpec(specs, CreateCylinderAlongAxis(bPt, topNodes[ix + 1, iy], webR), ComponentLayerName);
+                    AddSpec(specs, CreateCylinderAlongAxis(bPt, topNodes[ix, iy + 1], webR), ComponentLayerName);
+                    AddSpec(specs, CreateCylinderAlongAxis(bPt, topNodes[ix + 1, iy + 1], webR), ComponentLayerName);
+                }
+            }
+        }
+
+        // 53. 焊接箱形截面主梁 (GB 50017): 上下翼缘板 + 双腹板 + 端承压隔板 + 内部横向加劲隔板
+        private static void BuildBoxGirderBeam(List<SolidSpec> specs, ParametricComponentDesignInput input)
+        {
+            double span = Clamp(input.SpanMm, 2000.0, 45000.0);
+            double h = Clamp(input.SectionHeightMm, 250.0, 2600.0);
+            double b = Clamp(input.SectionWidthMm, 180.0, 1400.0);
+            double tw = Clamp(input.WebThicknessMm, 6.0, 40.0);
+            double tf = Clamp(input.FlangeThicknessMm, 8.0, 60.0);
+            double webH = Math.Max(80.0, h - 2.0 * tf);
+            double overhang = Math.Min(35.0, b * 0.08);
+            double webCenterY = Math.Max(tw, (b - 2.0 * overhang - tw) * 0.5);
+
+            // 1. 下翼缘板与上翼缘板（沿 X 从 0 到 span，底面在 Z = 0）
+            AddSpec(specs, CreateBoxAt(new Point3d(span * 0.5, 0, tf * 0.5), span, b, tf), ComponentLayerName);
+            AddSpec(specs, CreateBoxAt(new Point3d(span * 0.5, 0, h - tf * 0.5), span, b, tf), ComponentLayerName);
+
+            // 2. 双侧垂直腹板
+            AddSpec(specs, CreateBoxAt(new Point3d(span * 0.5, -webCenterY, tf + webH * 0.5), span, tw, webH), ComponentLayerName);
+            AddSpec(specs, CreateBoxAt(new Point3d(span * 0.5, webCenterY, tf + webH * 0.5), span, tw, webH), ComponentLayerName);
+
+            // 3. 端部封口隔板与内部横向加劲隔板
+            double clearInnerW = Math.Max(40.0, 2.0 * webCenterY - tw);
+            double spacing = Clamp(input.StiffenerSpacingMm, 500.0, 3000.0);
+            int panels = Math.Max(2, (int)Math.Round(span / spacing));
+            double actualStep = span / panels;
+            double diaT = Math.Max(8.0, tw);
+
+            for (int i = 0; i <= panels; i++)
+            {
+                double x = i == 0 ? diaT * 0.5 : (i == panels ? span - diaT * 0.5 : i * actualStep);
+                AddSpec(specs, CreateBoxAt(
+                    new Point3d(x, 0, tf + webH * 0.5),
+                    diaT, clearInnerW, webH), ComponentAccentLayerName);
+            }
+        }
+
+        // 54. 双肢格构式缀条柱 (GB 50017): 双肢工字钢柱肢 + 前后两面斜缀条 + 柱脚底板/柱顶盖板/锚栓
+        private static void BuildLatticeLacedColumn(List<SolidSpec> specs, ParametricComponentDesignInput input)
+        {
+            double colH = Clamp(input.SpanMm, 3000.0, 24000.0);
+            double limbSpacing = Clamp(input.WidthMm, 260.0, 1600.0);
+            double secH = Clamp(input.SectionHeightMm, 120.0, 500.0);
+            double secB = Clamp(input.SectionWidthMm, 80.0, 320.0);
+            double tw = Clamp(input.WebThicknessMm, 6.0, 24.0);
+            double tf = Clamp(input.FlangeThicknessMm, 8.0, 32.0);
+            double baseT = Math.Max(20.0, tf * 1.6);
+
+            // 1. 底部柱脚底板与顶部盖板
+            double plateX = limbSpacing + secH + 140.0;
+            double plateY = secB + 140.0;
+            AddSpec(specs, CreateBoxAt(new Point3d(0, 0, baseT * 0.5), plateX, plateY, baseT), ComponentLayerName);
+            AddSpec(specs, CreateBoxAt(new Point3d(0, 0, colH + baseT * 1.5), plateX * 0.92, plateY * 0.92, baseT), ComponentLayerName);
+
+            // 2. 左、右双肢 H 型钢柱肢（沿 +Z）
+            double halfS = limbSpacing * 0.5;
+            foreach (int signX in new[] { -1, 1 })
+            {
+                double cx = signX * halfS;
+                AddVerticalHLimb(specs, new Point3d(cx, 0, baseT), colH, secH, secB, tw, tf, ComponentLayerName);
+            }
+
+            // 3. 前、后两面三角形斜缀条（Warren 布置）与上下端水平缀板
+            double panelH = Clamp(input.StiffenerSpacingMm, 350.0, 1600.0);
+            int nPanels = Math.Max(3, (int)Math.Round((colH - 300.0) / panelH));
+            double stepZ = (colH - 300.0) / nPanels;
+            double lacingW = Math.Max(45.0, secB * 0.35);
+            double lacingT = Math.Max(8.0, tw);
+            double faceY = secB * 0.5 + lacingT * 0.5;
+
+            foreach (int signY in new[] { -1, 1 })
+            {
+                double y = signY * faceY;
+                // 底部与顶部水平缀板
+                AddSpec(specs, CreateBoxAt(new Point3d(0, y, baseT + 90.0), limbSpacing, lacingT, 120.0), ComponentAccentLayerName);
+                AddSpec(specs, CreateBoxAt(new Point3d(0, y, baseT + colH - 90.0), limbSpacing, lacingT, 120.0), ComponentAccentLayerName);
+
+                for (int i = 0; i < nPanels; i++)
+                {
+                    double z0 = baseT + 150.0 + i * stepZ;
+                    double z1 = z0 + stepZ;
+                    bool leftToRight = (i % 2) == 0;
+                    Point3d p0 = new Point3d(leftToRight ? -halfS : halfS, y, z0);
+                    Point3d p1 = new Point3d(leftToRight ? halfS : -halfS, y, z1);
+                    AddSpec(specs, CreateBoxBetween(p0, p1, lacingW, lacingT), ComponentAccentLayerName);
+                }
+            }
+
+            // 4. 柱脚锚栓
+            AddAnchorBoltsOnBasePlate(specs, plateX, plateY, baseT, Math.Max(20, input.AnchorBoltDiameterMm > 0 ? input.AnchorBoltDiameterMm : 24), 4, ComponentAccentLayerName);
+        }
+
+        // 55. 冷弯薄壁 C/Z 型钢檩条与拉条系统 (GB 50018): 3 榀坡面卷边 C 型钢檩条 + 跨中/三分点拉条 + 端部隅撑/檩托
+        private static void BuildPurlinGirtSystem(List<SolidSpec> specs, ParametricComponentDesignInput input)
+        {
+            double span = Clamp(input.SpanMm, 2000.0, 12000.0);
+            double spacing = Clamp(input.WidthMm, 800.0, 2500.0);
+            double h = Clamp(input.SectionHeightMm, 120.0, 350.0);
+            double b = Clamp(input.SectionWidthMm, 50.0, 120.0);
+            double lip = Clamp(input.LipLengthMm, 12.0, 35.0);
+            double t = Clamp(input.WallThicknessMm, 2.0, 6.0);
+            double slopeRad = Clamp(input.RoofSlopeDeg, 0.0, 35.0) * Math.PI / 180.0;
+            int sagCount = (int)Clamp(input.SagRodCount, 0, 3);
+            int purlinCount = 3;
+
+            Matrix3d slopeRot = Matrix3d.Rotation(slopeRad, Vector3d.XAxis, Point3d.Origin);
+
+            // 1. 生成 3 根平行卷边 C 型钢檩条（沿 X 从 0 到 span，沿屋面坡向 Y 间距 spacing）
+            for (int i = 0; i < purlinCount; i++)
+            {
+                double py = i * spacing;
+                var localParts = new List<Solid3d>
+                {
+                    // 腹板
+                    CreateBoxAt(new Point3d(span * 0.5, py, h * 0.5), span, t, h),
+                    // 上翼缘
+                    CreateBoxAt(new Point3d(span * 0.5, py + b * 0.5, h - t * 0.5), span, b, t),
+                    // 下翼缘
+                    CreateBoxAt(new Point3d(span * 0.5, py + b * 0.5, t * 0.5), span, b, t),
+                    // 上卷边
+                    CreateBoxAt(new Point3d(span * 0.5, py + b - t * 0.5, h - lip * 0.5), span, t, lip),
+                    // 下卷边
+                    CreateBoxAt(new Point3d(span * 0.5, py + b - t * 0.5, lip * 0.5), span, t, lip)
+                };
+
+                for (int k = 0; k < localParts.Count; k++)
+                {
+                    if (localParts[k] == null) continue;
+                    localParts[k].TransformBy(slopeRot);
+                    AddSpec(specs, localParts[k], ComponentLayerName);
+                }
+
+                // 两端檩托角钢板
+                foreach (double ex in new[] { 40.0, span - 40.0 })
+                {
+                    Solid3d cleat = CreateBoxAt(new Point3d(ex, py - 25.0, h * 0.45), 60.0, 50.0, h * 0.85);
+                    if (cleat != null)
+                    {
+                        cleat.TransformBy(slopeRot);
+                        AddSpec(specs, cleat, ComponentAccentLayerName);
+                    }
+                }
+            }
+
+            // 2. 拉条系统（圆钢拉条沿 Y 连接各檩条腹板中上部）
+            double rodR = 7.0;
+            for (int s = 1; s <= sagCount; s++)
+            {
+                double sx = span * s / (sagCount + 1.0);
+                Point3d pStart = new Point3d(sx, 0.0, h * 0.65).TransformBy(slopeRot);
+                Point3d pEnd = new Point3d(sx, (purlinCount - 1) * spacing, h * 0.65).TransformBy(slopeRot);
+                AddSpec(specs, CreateCylinderAlongAxis(pStart, pEnd, rodR), ComponentAccentLayerName);
+            }
+        }
+
+        // 56. 单轨电动葫芦悬挂工字钢梁: 悬挂工字钢主梁 + 两端防脱轨端挡板 + 腹板加劲肋 + 顶部悬挂吊板
+        private static void BuildMonorailHoistBeam(List<SolidSpec> specs, ParametricComponentDesignInput input)
+        {
+            double span = Clamp(input.SpanMm, 2000.0, 18000.0);
+            double h = Clamp(input.SectionHeightMm, 180.0, 650.0);
+            double b = Clamp(input.SectionWidthMm, 90.0, 260.0);
+            double tw = Clamp(input.WebThicknessMm, 6.0, 20.0);
+            double tf = Clamp(input.FlangeThicknessMm, 8.0, 30.0);
+            double webH = Math.Max(80.0, h - 2.0 * tf);
+
+            // 1. 工字钢主梁（沿 X 从 0 到 span）
+            AddSpec(specs, CreateBoxAt(new Point3d(span * 0.5, 0, tf * 0.5), span, b, tf), ComponentLayerName);
+            AddSpec(specs, CreateBoxAt(new Point3d(span * 0.5, 0, h - tf * 0.5), span, b, tf), ComponentLayerName);
+            AddSpec(specs, CreateBoxAt(new Point3d(span * 0.5, 0, tf + webH * 0.5), span, tw, webH), ComponentLayerName);
+
+            // 2. 两端下翼缘防脱轨端挡板（端止挡器）
+            double stopT = Math.Max(14.0, tf);
+            double stopH = Math.Max(80.0, h * 0.42);
+            foreach (double sx in new[] { stopT * 0.5, span - stopT * 0.5 })
+            {
+                AddSpec(specs, CreateBoxAt(new Point3d(sx, 0, stopH * 0.5), stopT, b + 40.0, stopH), ComponentAccentLayerName);
+            }
+
+            // 3. 支座处与中间腹板双侧加劲肋
+            double stiffW = Math.Max(30.0, (b - tw) * 0.45);
+            double stiffT = Math.Max(10.0, tw);
+            int nSegs = Math.Max(3, (int)Math.Round(span / 2000.0));
+            for (int i = 0; i <= nSegs; i++)
+            {
+                double x = i == 0 ? 180.0 : (i == nSegs ? span - 180.0 : span * i / nSegs);
+                foreach (int signY in new[] { -1, 1 })
+                {
+                    AddSpec(specs, CreateBoxAt(
+                        new Point3d(x, signY * (tw * 0.5 + stiffW * 0.5), tf + webH * 0.5),
+                        stiffT, stiffW, webH), ComponentLayerName);
+                }
+            }
+
+            // 4. 两端顶部悬挂吊板与吊杆
+            foreach (double hx in new[] { 180.0, span - 180.0 })
+            {
+                AddSpec(specs, CreateBoxAt(new Point3d(hx, 0, h + 10.0), 220.0, b + 80.0, 20.0), ComponentAccentLayerName);
+                foreach (int signY in new[] { -1, 1 })
+                {
+                    AddSpec(specs, CreateCylinderAt(
+                        new Point3d(hx, signY * (b * 0.5 + 18.0), h + 150.0), 12.0, 280.0), ComponentAccentLayerName);
+                }
+            }
+        }
+
+        // 57. 自立式工业钢烟囱/火炬塔筒 (GB 50051): 中空圆筒壳 + 顶部抗风加强环 + 底部基础环板 + 径向加劲肋 + 地脚锚栓
+        private static void BuildSteelChimneyStack(List<SolidSpec> specs, ParametricComponentDesignInput input)
+        {
+            double totalH = Clamp(input.SpanMm, 6000.0, 60000.0);
+            double outerD = Clamp(input.DiameterMm, 600.0, 5000.0);
+            double wallT = Clamp(input.WallThicknessMm, 6.0, 32.0);
+            double outerR = outerD * 0.5;
+            double innerR = Math.Max(outerR - wallT, 100.0);
+            double baseRingW = Clamp(input.BaseRingWidthMm, 150.0, 600.0);
+            double baseRingT = Clamp(input.BaseRingThicknessMm, 16.0, 60.0);
+            int boltCount = (int)Clamp(input.AnchorBoltCount, 8, 36);
+            double boltDia = Clamp(input.AnchorBoltDiameterMm, 20.0, 64.0);
+
+            // 1. 底部基础环板（Z = 0 ~ baseRingT）
+            double ringOuterR = outerR + baseRingW * 0.72;
+            double ringInnerR = Math.Max(80.0, innerR - baseRingW * 0.28);
+            AddSpec(specs, CreateHollowCylinderAt(
+                new Point3d(0, 0, baseRingT * 0.5), ringOuterR, ringInnerR, baseRingT), ComponentLayerName);
+
+            // 2. 自立式钢烟囱主圆筒壳
+            double shellH = Math.Max(1000.0, totalH - baseRingT);
+            AddSpec(specs, CreateHollowCylinderAt(
+                new Point3d(0, 0, baseRingT + shellH * 0.5), outerR, innerR, shellH), ComponentLayerName);
+
+            // 3. 顶部抗风加强环（及中部 1~2 道加劲环）
+            double windRingW = Math.Max(80.0, outerD * 0.06);
+            AddSpec(specs, CreateHollowCylinderAt(
+                new Point3d(0, 0, totalH - 120.0), outerR + windRingW, outerR - 2.0, 16.0), ComponentAccentLayerName);
+            if (totalH >= 15000.0)
+            {
+                AddSpec(specs, CreateHollowCylinderAt(
+                    new Point3d(0, 0, totalH * 0.55), outerR + windRingW * 0.85, outerR - 2.0, 14.0), ComponentAccentLayerName);
+            }
+
+            // 4. 底部锚栓座环、径向加劲肋与地脚锚栓
+            double ribH = Math.Max(320.0, baseRingW * 1.45);
+            double ribW = Math.Max(60.0, ringOuterR - outerR - 10.0);
+            double ribT = Math.Max(12.0, wallT * 1.1);
+            double boltPitchR = outerR + (ringOuterR - outerR) * 0.55;
+
+            AddSpec(specs, CreateHollowCylinderAt(
+                new Point3d(0, 0, baseRingT + ribH + 10.0), ringOuterR, outerR - 2.0, 20.0), ComponentLayerName);
+
+            for (int i = 0; i < boltCount; i++)
+            {
+                double ang = 2.0 * Math.PI * i / boltCount;
+                double ribAng = ang + Math.PI / boltCount;
+
+                // 径向加劲肋
+                Solid3d rib = CreateBoxAt(new Point3d(outerR + ribW * 0.5, 0, baseRingT + ribH * 0.5), ribW, ribT, ribH);
+                if (rib != null)
+                {
+                    rib.TransformBy(Matrix3d.Rotation(ribAng, Vector3d.ZAxis, Point3d.Origin));
+                    AddSpec(specs, rib, ComponentAccentLayerName);
+                }
+
+                // 地脚锚栓
+                double bx = boltPitchR * Math.Cos(ang);
+                double by = boltPitchR * Math.Sin(ang);
+                AddSpec(specs, CreateCylinderAt(
+                    new Point3d(bx, by, baseRingT + ribH * 0.55), boltDia * 0.5, ribH + 140.0), ComponentAccentLayerName);
+            }
+        }
+
+        // 58. 工业撬装设备钢结构底座/撬块 (SH/T 3070): 双纵主梁 + 横向次梁 + 顶花纹/铺板 + 四点起吊吊耳与销轴
+        private static void BuildEquipmentSkidBase(List<SolidSpec> specs, ParametricComponentDesignInput input)
+        {
+            double len = Clamp(input.SpanMm, 2000.0, 18000.0);
+            double wid = Clamp(input.WidthMm, 1200.0, 6000.0);
+            double h = Clamp(input.SectionHeightMm, 160.0, 600.0);
+            double b = Clamp(input.SectionWidthMm, 100.0, 300.0);
+            double tw = Clamp(input.WebThicknessMm, 6.0, 20.0);
+            double tf = Clamp(input.FlangeThicknessMm, 8.0, 28.0);
+            double deckT = 10.0;
+            int crossCount = (int)Clamp(input.GridCountY, 3, 12);
+            double cantL = Clamp(input.CantileverLengthMm, 250.0, len * 0.25);
+
+            // 1. 两侧纵向主工字梁（沿 X，位于 Y = ±(wid - b)/2）
+            double mainY = Math.Max(b, (wid - b) * 0.5);
+            foreach (int signY in new[] { -1, 1 })
+            {
+                AddHorizontalHBeamAlongX(specs, new Point3d(0, signY * mainY, 0), len, h, b, tw, tf, ComponentLayerName);
+            }
+
+            // 2. 横向主/次横梁（沿 Y，两端及中间均布）
+            double clearY = Math.Max(200.0, 2.0 * mainY - b);
+            double subH = Math.Max(120.0, h * 0.85);
+            double subB = Math.Max(80.0, b * 0.80);
+            for (int i = 0; i < crossCount; i++)
+            {
+                double x = (crossCount == 1) ? len * 0.5 : (subB * 0.5 + (len - subB) * i / (crossCount - 1.0));
+                AddHorizontalHBeamAlongY(specs, new Point3d(x, -clearY * 0.5, h - subH), clearY, subH, subB, tw, tf, ComponentLayerName);
+            }
+
+            // 3. 顶部满铺钢板
+            AddSpec(specs, CreateBoxAt(new Point3d(len * 0.5, 0, h + deckT * 0.5), len, wid, deckT), ComponentLayerName);
+
+            // 4. 四点起吊重型吊耳（位于主梁两侧，距端部 cantL）
+            double lugT = Clamp(input.LiftingLugThicknessMm, 14.0, 40.0);
+            double pinDia = Clamp(input.LiftingPinDiameterMm, 20.0, 70.0);
+            double lugH = Math.Max(140.0, pinDia * 3.8);
+            double lugL = Math.Max(160.0, pinDia * 4.2);
+
+            foreach (double lx in new[] { cantL, len - cantL })
+            {
+                foreach (int signY in new[] { -1, 1 })
+                {
+                    double ly = signY * (wid * 0.5 + lugT * 0.5);
+                    AddSpec(specs, CreateBoxAt(new Point3d(lx, ly, h + deckT + lugH * 0.35), lugL, lugT, lugH), ComponentAccentLayerName);
+                    // 销轴加强补强板与销轴示意
+                    AddSpec(specs, CreateCylinderAlongAxis(
+                        new Point3d(lx, ly - lugT * 1.2, h + deckT + lugH * 0.55),
+                        new Point3d(lx, ly + lugT * 1.2, h + deckT + lugH * 0.55),
+                        pinDia * 0.5), ComponentAccentLayerName);
+                }
+            }
+        }
+
+        // 59. 圆形钢筒仓与锥形漏斗 (GB 50077): 直筒仓壁 + 锥形漏斗 + 顶锥盖 + 过渡环梁 + 6/8 根支腿与底板
+        private static void BuildSteelSiloHopper(List<SolidSpec> specs, ParametricComponentDesignInput input)
+        {
+            double dia = Clamp(input.DiameterMm, 1800.0, 14000.0);
+            double cylH = Clamp(input.HeightMm, 2500.0, 24000.0);
+            double wallT = Clamp(input.WallThicknessMm, 6.0, 24.0);
+            double hopperH = Clamp(input.HopperHeightMm, 1200.0, 8000.0);
+            double outletD = Clamp(input.HopperOutletDiameterMm, 250.0, dia * 0.45);
+
+            double outerR = dia * 0.5;
+            double innerR = Math.Max(outerR - wallT, 100.0);
+            double outletR = outletD * 0.5;
+            double outletClearanceZ = Math.Max(1200.0, hopperH * 0.35);
+            double ringBeamZ = outletClearanceZ + hopperH;
+
+            // 1. 圆柱直筒仓壁（Z = ringBeamZ ~ ringBeamZ + cylH）
+            AddSpec(specs, CreateHollowCylinderAt(
+                new Point3d(0, 0, ringBeamZ + cylH * 0.5), outerR, innerR, cylH), ComponentLayerName);
+
+            // 2. 顶部低坡锥形仓顶盖
+            double roofH = Math.Max(450.0, outerR * 0.25);
+            AddSpec(specs, CreateHollowFrustumAt(
+                new Point3d(0, 0, ringBeamZ + cylH + roofH * 0.5),
+                outerR + 80.0, Math.Max(200.0, outletR * 0.6), roofH, Math.Max(6.0, wallT)), ComponentLayerName);
+
+            // 3. 底部锥形漏斗（Z = outletClearanceZ ~ ringBeamZ，倒锥：下小上大）
+            AddSpec(specs, CreateHollowFrustumAt(
+                new Point3d(0, 0, outletClearanceZ + hopperH * 0.5),
+                outletR, outerR, hopperH, Math.Max(8.0, wallT + 2.0)), ComponentLayerName);
+
+            // 4. 下料口法兰环
+            AddSpec(specs, CreateHollowCylinderAt(
+                new Point3d(0, 0, outletClearanceZ - 12.0), outletR + 85.0, Math.Max(40.0, outletR - wallT), 24.0), ComponentAccentLayerName);
+
+            // 5. 仓壁-漏斗过渡环梁（双翼缘环板）
+            double ringW = Math.Max(220.0, dia * 0.055);
+            double ringH = Math.Max(300.0, dia * 0.065);
+            AddSpec(specs, CreateHollowCylinderAt(
+                new Point3d(0, 0, ringBeamZ + ringH * 0.5), outerR + ringW, outerR - 4.0, 20.0), ComponentAccentLayerName);
+            AddSpec(specs, CreateHollowCylinderAt(
+                new Point3d(0, 0, ringBeamZ - ringH * 0.5), outerR + ringW, outerR - 4.0, 20.0), ComponentAccentLayerName);
+            AddSpec(specs, CreateHollowCylinderAt(
+                new Point3d(0, 0, ringBeamZ), outerR + ringW, outerR + ringW - 16.0, ringH), ComponentAccentLayerName);
+
+            // 6. 均布圆管支腿柱（Z = 0 ~ ringBeamZ）与柱脚底板
+            int legCount = dia >= 5000.0 ? 8 : 6;
+            double legR = Clamp(dia * 0.025, 80.0, 200.0);
+            double legOrbitR = outerR + ringW * 0.55;
+            double legH = Math.Max(1000.0, ringBeamZ - ringH * 0.5);
+            double basePlateT = 24.0;
+            double basePlateS = legR * 3.4;
+
+            for (int i = 0; i < legCount; i++)
+            {
+                double ang = 2.0 * Math.PI * i / legCount;
+                double lx = legOrbitR * Math.Cos(ang);
+                double ly = legOrbitR * Math.Sin(ang);
+
+                AddSpec(specs, CreateCylinderAt(
+                    new Point3d(lx, ly, basePlateT + (legH - basePlateT) * 0.5),
+                    legR, Math.Max(200.0, legH - basePlateT)), ComponentLayerName);
+                AddSpec(specs, CreateBoxAt(
+                    new Point3d(lx, ly, basePlateT * 0.5),
+                    basePlateS, basePlateS, basePlateT), ComponentAccentLayerName);
+            }
+        }
+
+        // =========================================================================
+        // 三、通用装配子构件与 ACIS Solid3d 原语工具
+        // =========================================================================
+
+        private static void AddHorizontalPipeClamp(
+            List<SolidSpec> specs,
+            Point3d pipeCenter,
+            double pipeOd,
+            double boltDia,
+            double earTopZ)
+        {
+            double r = pipeOd * 0.5;
+            double bandT = Clamp(pipeOd * 0.04, 6.0, 14.0);
+            double bandW = Clamp(pipeOd * 0.22, 32.0, 80.0);
+            double earOut = Math.Max(45.0, boltDia * 2.8);
+
+            // 圆环管卡（管轴沿 X）
+            AddSpec(specs, CreateHollowCylinderAlongAxis(
+                new Point3d(pipeCenter.X - bandW * 0.5, pipeCenter.Y, pipeCenter.Z),
+                new Point3d(pipeCenter.X + bandW * 0.5, pipeCenter.Y, pipeCenter.Z),
+                r + bandT, r), SupportAccentLayerName);
+
+            // 顶部吊耳与底部紧固耳板
+            double topEarH = Math.Max(36.0, earTopZ - (pipeCenter.Z + r));
+            AddSpec(specs, CreateBoxAt(
+                new Point3d(pipeCenter.X, pipeCenter.Y, pipeCenter.Z + r + topEarH * 0.5),
+                bandW, bandT * 2.2, topEarH), SupportAccentLayerName);
+
+            foreach (int signY in new[] { -1, 1 })
+            {
+                AddSpec(specs, CreateBoxAt(
+                    new Point3d(pipeCenter.X, pipeCenter.Y + signY * (r + earOut * 0.5), pipeCenter.Z),
+                    bandW, earOut, bandT * 2.2), SupportAccentLayerName);
+                AddSpec(specs, CreateCylinderAt(
+                    new Point3d(pipeCenter.X, pipeCenter.Y + signY * (r + earOut * 0.6), pipeCenter.Z),
+                    Math.Max(5.0, boltDia * 0.45), bandT * 4.5), SupportLayerName);
+            }
+        }
+
+        private static void AddPipeSaddleCradle(
+            List<SolidSpec> specs,
+            double pipeCenterZ,
+            double pipeR,
+            double lengthX,
+            double thickness,
+            string layerName)
+        {
+            // 用下半弧段（约 120° 包角，3 段折板贴合管底，避免复杂布尔退化）
+            double arcHalfAng = Math.PI / 3.0;
+            int segs = 4;
+            double step = (2.0 * arcHalfAng) / segs;
+            double rMid = pipeR + thickness * 0.5;
+
+            for (int i = 0; i < segs; i++)
+            {
+                double a0 = -Math.PI * 0.5 - arcHalfAng + i * step;
+                double a1 = a0 + step;
+                double aMid = 0.5 * (a0 + a1);
+                double chord = 2.0 * rMid * Math.Sin(step * 0.5) + thickness * 0.4;
+
+                double cy = rMid * Math.Cos(aMid);
+                double cz = pipeCenterZ + rMid * Math.Sin(aMid);
+                Solid3d seg = CreateBoxAt(Point3d.Origin, lengthX, chord, thickness);
+                if (seg != null)
+                {
+                    seg.TransformBy(Matrix3d.Rotation(aMid + Math.PI * 0.5, Vector3d.XAxis, Point3d.Origin));
+                    seg.TransformBy(Matrix3d.Displacement(new Vector3d(0, cy, cz)));
+                    AddSpec(specs, seg, layerName);
+                }
+            }
+        }
+
+        private static void AddHorizontalHalfPipeShell(
+            List<SolidSpec> specs,
+            double pipeCenterZ,
+            double innerR,
+            double outerR,
+            double lengthX,
+            bool upperHalf,
+            string layerName)
+        {
+            Solid3d shell = CreateHollowCylinderAlongAxis(
+                new Point3d(-lengthX * 0.5, 0, pipeCenterZ),
+                new Point3d(lengthX * 0.5, 0, pipeCenterZ),
+                outerR, innerR);
+            if (shell == null) return;
+
+            double cutH = outerR + 30.0;
+            double cutZ = upperHalf ? (pipeCenterZ - cutH * 0.5 - 2.0) : (pipeCenterZ + cutH * 0.5 + 2.0);
+            try
+            {
+                using (Solid3d cutter = CreateBoxAt(new Point3d(0, 0, cutZ), lengthX + 40.0, outerR * 2.4, cutH))
+                {
+                    if (cutter != null)
+                        shell.BooleanOperation(BooleanOperationType.BoolSubtract, cutter);
+                }
+            }
+            catch
+            {
+                // 若布尔裁剪失败，保留完整壳体以保证不崩溃
+            }
+            AddSpec(specs, shell, layerName);
+        }
+
+        private static void AddAnchorBoltsOnBasePlate(
+            List<SolidSpec> specs,
+            double plateL,
+            double plateW,
+            double plateT,
+            int boltDiaMm,
+            int boltCount,
+            string layerName)
+        {
+            double r = Clamp(boltDiaMm * 0.5, 6.0, 32.0);
+            double boltH = plateT + Math.Max(55.0, boltDiaMm * 3.0);
+            double ox = Math.Max(30.0, plateL * 0.5 - Math.Max(40.0, boltDiaMm * 2.2));
+            double oy = Math.Max(30.0, plateW * 0.5 - Math.Max(40.0, boltDiaMm * 2.2));
+
+            int perSide = Math.Max(2, (boltCount + 1) / 2);
+            for (int i = 0; i < perSide; i++)
+            {
+                double x = perSide == 1 ? 0.0 : (-ox + 2.0 * ox * i / (perSide - 1.0));
+                foreach (int signY in new[] { -1, 1 })
+                {
+                    AddSpec(specs, CreateCylinderAt(
+                        new Point3d(x, signY * oy, boltH * 0.35), r, boltH), layerName);
+                }
+            }
+        }
+
+        private static void AddVerticalHLimb(
+            List<SolidSpec> specs,
+            Point3d baseCenter,
+            double height,
+            double secH,
+            double secB,
+            double tw,
+            double tf,
+            string layerName)
+        {
+            double webSpan = Math.Max(20.0, secH - 2.0 * tf);
+            double cz = baseCenter.Z + height * 0.5;
+            AddSpec(specs, CreateBoxAt(new Point3d(baseCenter.X - (secH - tf) * 0.5, baseCenter.Y, cz), tf, secB, height), layerName);
+            AddSpec(specs, CreateBoxAt(new Point3d(baseCenter.X + (secH - tf) * 0.5, baseCenter.Y, cz), tf, secB, height), layerName);
+            AddSpec(specs, CreateBoxAt(new Point3d(baseCenter.X, baseCenter.Y, cz), webSpan, tw, height), layerName);
+        }
+
+        private static void AddHorizontalHBeamAlongX(
+            List<SolidSpec> specs,
+            Point3d startBottomCenter,
+            double length,
+            double secH,
+            double secB,
+            double tw,
+            double tf,
+            string layerName)
+        {
+            double webH = Math.Max(20.0, secH - 2.0 * tf);
+            double cx = startBottomCenter.X + length * 0.5;
+            double cy = startBottomCenter.Y;
+            double z0 = startBottomCenter.Z;
+
+            AddSpec(specs, CreateBoxAt(new Point3d(cx, cy, z0 + tf * 0.5), length, secB, tf), layerName);
+            AddSpec(specs, CreateBoxAt(new Point3d(cx, cy, z0 + secH - tf * 0.5), length, secB, tf), layerName);
+            AddSpec(specs, CreateBoxAt(new Point3d(cx, cy, z0 + tf + webH * 0.5), length, tw, webH), layerName);
+        }
+
+        private static void AddHorizontalHBeamAlongY(
+            List<SolidSpec> specs,
+            Point3d startBottomCenter,
+            double length,
+            double secH,
+            double secB,
+            double tw,
+            double tf,
+            string layerName)
+        {
+            double webH = Math.Max(20.0, secH - 2.0 * tf);
+            double cx = startBottomCenter.X;
+            double cy = startBottomCenter.Y + length * 0.5;
+            double z0 = startBottomCenter.Z;
+
+            AddSpec(specs, CreateBoxAt(new Point3d(cx, cy, z0 + tf * 0.5), secB, length, tf), layerName);
+            AddSpec(specs, CreateBoxAt(new Point3d(cx, cy, z0 + secH - tf * 0.5), secB, length, tf), layerName);
+            AddSpec(specs, CreateBoxAt(new Point3d(cx, cy, z0 + tf + webH * 0.5), tw, length, webH), layerName);
+        }
+
+        private static Solid3d CreateBoxAt(Point3d center, double sizeX, double sizeY, double sizeZ)
+        {
+            double sx = Math.Max(2.0, sizeX);
+            double sy = Math.Max(2.0, sizeY);
+            double sz = Math.Max(2.0, sizeZ);
+            var box = new Solid3d();
+            box.CreateBox(sx, sy, sz);
+            box.TransformBy(Matrix3d.Displacement(center - Point3d.Origin));
+            return box;
+        }
+
+        private static Solid3d CreateSphereAt(Point3d center, double radius)
+        {
+            var sphere = new Solid3d();
+            sphere.CreateSphere(Math.Max(2.0, radius));
+            sphere.TransformBy(Matrix3d.Displacement(center - Point3d.Origin));
+            return sphere;
+        }
+
+        private static Solid3d CreateCylinderAt(Point3d center, double radius, double height)
+        {
+            double r = Math.Max(2.0, radius);
+            double h = Math.Max(2.0, height);
+            var cyl = new Solid3d();
+            cyl.CreateFrustum(h, r, r, r);
+            cyl.TransformBy(Matrix3d.Displacement(center - Point3d.Origin));
+            return cyl;
+        }
+
+        private static Solid3d CreateHollowCylinderAt(Point3d center, double outerR, double innerR, double height)
+        {
+            double rOut = Math.Max(4.0, outerR);
+            double rIn = Math.Max(0.0, Math.Min(innerR, rOut - 2.0));
+            double h = Math.Max(2.0, height);
+
+            var outer = new Solid3d();
+            outer.CreateFrustum(h, rOut, rOut, rOut);
+            if (rIn >= 2.0)
+            {
+                try
+                {
+                    using (var inner = new Solid3d())
+                    {
+                        inner.CreateFrustum(h + 20.0, rIn, rIn, rIn);
+                        outer.BooleanOperation(BooleanOperationType.BoolSubtract, inner);
+                    }
+                }
+                catch
+                {
+                    // 若布尔挖空失败，回退为实心圆柱
+                }
+            }
+            outer.TransformBy(Matrix3d.Displacement(center - Point3d.Origin));
+            return outer;
+        }
+
+        private static Solid3d CreateHollowFrustumAt(
+            Point3d center,
+            double bottomOuterR,
+            double topOuterR,
+            double height,
+            double wallThickness)
+        {
+            double rBot = Math.Max(4.0, bottomOuterR);
+            double rTop = Math.Max(4.0, topOuterR);
+            double h = Math.Max(4.0, height);
+            double wt = Math.Max(2.0, wallThickness);
+
+            var outer = new Solid3d();
+            outer.CreateFrustum(h, rBot, rBot, rTop);
+
+            double rBotIn = rBot - wt;
+            double rTopIn = rTop - wt;
+            if (rBotIn >= 4.0 && rTopIn >= 4.0)
+            {
+                try
+                {
+                    using (var inner = new Solid3d())
+                    {
+                        inner.CreateFrustum(h + 20.0, rBotIn, rBotIn, rTopIn);
+                        outer.BooleanOperation(BooleanOperationType.BoolSubtract, inner);
+                    }
+                }
+                catch
+                {
+                    // 回退为实心圆台
+                }
+            }
+
+            outer.TransformBy(Matrix3d.Displacement(center - Point3d.Origin));
+            return outer;
+        }
+
+        private static Solid3d CreateCylinderAlongAxis(Point3d p0, Point3d p1, double radius)
+        {
+            Vector3d delta = p1 - p0;
+            double len = delta.Length;
+            if (len < 2.0) return null;
+
+            Vector3d zAxis = delta.GetNormal();
+            BuildOrthogonalAxes(zAxis, out Vector3d xAxis, out Vector3d yAxis);
+            Point3d mid = p0 + delta * 0.5;
+
+            var cyl = new Solid3d();
+            double r = Math.Max(2.0, radius);
+            cyl.CreateFrustum(len, r, r, r);
+            cyl.TransformBy(Matrix3d.AlignCoordinateSystem(
+                Point3d.Origin, Vector3d.XAxis, Vector3d.YAxis, Vector3d.ZAxis,
+                mid, xAxis, yAxis, zAxis));
+            return cyl;
+        }
+
+        private static Solid3d CreateHollowCylinderAlongAxis(Point3d p0, Point3d p1, double outerR, double innerR)
+        {
+            Vector3d delta = p1 - p0;
+            double len = delta.Length;
+            if (len < 2.0) return null;
+
+            Vector3d zAxis = delta.GetNormal();
+            BuildOrthogonalAxes(zAxis, out Vector3d xAxis, out Vector3d yAxis);
+            Point3d mid = p0 + delta * 0.5;
+
+            Solid3d cyl = CreateHollowCylinderAt(Point3d.Origin, outerR, innerR, len);
+            cyl.TransformBy(Matrix3d.AlignCoordinateSystem(
+                Point3d.Origin, Vector3d.XAxis, Vector3d.YAxis, Vector3d.ZAxis,
+                mid, xAxis, yAxis, zAxis));
+            return cyl;
+        }
+
+        private static Solid3d CreateBoxBetween(Point3d p0, Point3d p1, double width, double thickness)
+        {
+            Vector3d delta = p1 - p0;
+            double len = delta.Length;
+            if (len < 2.0) return null;
+
+            Vector3d zAxis = delta.GetNormal();
+            BuildOrthogonalAxes(zAxis, out Vector3d xAxis, out Vector3d yAxis);
+            Point3d mid = p0 + delta * 0.5;
+
+            var box = new Solid3d();
+            box.CreateBox(Math.Max(2.0, width), Math.Max(2.0, thickness), len);
+            box.TransformBy(Matrix3d.AlignCoordinateSystem(
+                Point3d.Origin, Vector3d.XAxis, Vector3d.YAxis, Vector3d.ZAxis,
+                mid, xAxis, yAxis, zAxis));
+            return box;
+        }
+
+        private static void BuildOrthogonalAxes(Vector3d zAxis, out Vector3d xAxis, out Vector3d yAxis)
+        {
+            Vector3d refVec = Math.Abs(zAxis.Z) > 0.92 ? Vector3d.XAxis : Vector3d.ZAxis;
+            xAxis = refVec.CrossProduct(zAxis);
+            if (xAxis.Length < 1e-6)
+                xAxis = Vector3d.YAxis.CrossProduct(zAxis);
+            xAxis = xAxis.GetNormal();
+            yAxis = zAxis.CrossProduct(xAxis).GetNormal();
+        }
+
+        private static void AddSpec(List<SolidSpec> specs, Solid3d solid, string layerName)
+        {
+            if (solid == null) return;
+            specs.Add(new SolidSpec { Solid = solid, LayerName = layerName });
+        }
+
+        private static double Clamp(double val, double min, double max)
+        {
+            if (double.IsNaN(val) || double.IsInfinity(val)) return min;
+            if (val < min) return min;
+            if (val > max) return max;
+            return val;
+        }
+
+        // =========================================================================
+        // 四、图层、RegApp 与 XData 元数据工具
+        // =========================================================================
+
+        private static void AttachPipeSupportXData(
+            Entity entity,
+            string supportId,
+            ParametricStructureType supportType,
+            string pipeLineNumber,
+            string modelCode,
+            double pipeDnMm,
+            double maxEta)
+        {
+            if (entity == null) return;
+            using (var rb = new ResultBuffer(
+                new TypedValue((int)DxfCode.ExtendedDataRegAppName, PipeSupportXDataAppName),
+                new TypedValue((int)DxfCode.ExtendedDataAsciiString, $"SupportId={supportId}"),
+                new TypedValue((int)DxfCode.ExtendedDataAsciiString, $"SupportType={supportType}"),
+                new TypedValue((int)DxfCode.ExtendedDataAsciiString, $"PipeLine={pipeLineNumber}"),
+                new TypedValue((int)DxfCode.ExtendedDataAsciiString, $"ModelCode={modelCode}"),
+                new TypedValue((int)DxfCode.ExtendedDataReal, Math.Round(pipeDnMm, 2)),
+                new TypedValue((int)DxfCode.ExtendedDataReal, Math.Round(maxEta, 4))))
+            {
+                entity.XData = rb;
+            }
+        }
+
+        private static void AttachExtendedComponentXData(
+            Entity entity,
+            string componentId,
+            ParametricStructureType componentType,
+            string componentName,
+            string governingCode,
+            double totalWeightKg,
+            double maxEta)
+        {
+            if (entity == null) return;
+            using (var rb = new ResultBuffer(
+                new TypedValue((int)DxfCode.ExtendedDataRegAppName, ExtendedComponentXDataAppName),
+                new TypedValue((int)DxfCode.ExtendedDataAsciiString, $"ComponentId={componentId}"),
+                new TypedValue((int)DxfCode.ExtendedDataAsciiString, $"ComponentType={componentType}"),
+                new TypedValue((int)DxfCode.ExtendedDataAsciiString, $"ComponentName={componentName}"),
+                new TypedValue((int)DxfCode.ExtendedDataAsciiString, $"GoverningCode={governingCode}"),
+                new TypedValue((int)DxfCode.ExtendedDataReal, Math.Round(totalWeightKg, 2)),
+                new TypedValue((int)DxfCode.ExtendedDataReal, Math.Round(maxEta, 4))))
+            {
+                entity.XData = rb;
+            }
+        }
+
+        private static void EnsureLayerExists(Database db, Transaction tr, string layerName, short colorIndex)
+        {
+            LayerTable lt = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead);
+            if (lt.Has(layerName)) return;
+
+            lt.UpgradeOpen();
+            var ltr = new LayerTableRecord
+            {
+                Name = layerName,
+                Color = Color.FromColorIndex(ColorMethod.ByAci, colorIndex)
+            };
+            lt.Add(ltr);
+            tr.AddNewlyCreatedDBObject(ltr, true);
+        }
+
+        private static void EnsureRegAppExists(Database db, Transaction tr, string appName)
+        {
+            RegAppTable rat = (RegAppTable)tr.GetObject(db.RegAppTableId, OpenMode.ForRead);
+            if (rat.Has(appName)) return;
+
+            rat.UpgradeOpen();
+            var ratr = new RegAppTableRecord { Name = appName };
+            rat.Add(ratr);
+            tr.AddNewlyCreatedDBObject(ratr, true);
+        }
+    }
+}

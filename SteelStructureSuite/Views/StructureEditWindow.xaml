@@ -50,8 +50,8 @@
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
 
-                            <TextBlock x:Name="LblType" Grid.Row="0" Grid.Column="0" Text="结构类型" VerticalAlignment="Center" />
-                            <ComboBox x:Name="CmbStructureType" Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="3" SelectionChanged="OnStructureTypeChanged" />
+                            <TextBlock x:Name="LblType" Grid.Row="0" Grid.Column="0" Text="结构类型" VerticalAlignment="Center" Visibility="Collapsed" />
+                            <ComboBox x:Name="CmbStructureType" Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="3" SelectionChanged="OnStructureTypeChanged" Visibility="Collapsed" />
 
                             <TextBlock Grid.Row="1" Grid.Column="0" Text="参数模板" VerticalAlignment="Center" Margin="0,6,0,0" />
                             <ComboBox x:Name="CmbPreset" Grid.Row="1" Grid.Column="2" Margin="0,6,0,0" ToolTip="选择模板快速套用" SelectionChanged="OnPresetSelectionChanged" />
@@ -76,17 +76,56 @@
                         <Button Grid.Column="5" Content="取消" Click="OnCancelSaveTemplateClick" />
                     </Grid>
 
-                    <!-- 左图右参数：两列可调布局（左：三维轴测示意图；右：参数 PropertyGrid） -->
+                    <!-- 左列表 + 中轴测 + 右参数：三列可调布局 -->
                     <Grid Grid.Row="2" Margin="0,8,0,0">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition x:Name="ColSchematic" Width="1.18*" MinWidth="280" />
+                            <ColumnDefinition x:Name="ColTypeList" Width="230" MinWidth="170" />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition x:Name="ColSchematic" Width="1.05*" MinWidth="260" />
                             <ColumnDefinition Width="8" />
-                            <ColumnDefinition x:Name="ColParams" Width="0.82*" MinWidth="320" />
+                            <ColumnDefinition x:Name="ColParams" Width="0.95*" MinWidth="300" />
                         </Grid.ColumnDefinitions>
 
-                        <controls:StructureSchematicControl x:Name="SchematicView" Grid.Column="0" />
+                        <Border x:Name="PanelTypeList" Grid.Column="0"
+                                BorderBrush="{x:Static SystemColors.ControlDarkBrush}"
+                                BorderThickness="1"
+                                Padding="4"
+                                SnapsToDevicePixels="True">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top" Text="构件类型" FontWeight="SemiBold" Margin="2,2,2,6" />
+                                <TextBox x:Name="TxtTypeSearch" DockPanel.Dock="Top" Margin="0,0,0,6"
+                                         ToolTip="按构件名称或分类搜索" TextChanged="OnTypeSearchChanged" />
+                                <TextBlock x:Name="TxtTypeCount" DockPanel.Dock="Bottom" FontSize="11"
+                                           Foreground="{x:Static SystemColors.GrayTextBrush}" Margin="2,4,2,0" />
+                                <ListBox x:Name="LstParamTypes" SelectionChanged="OnParamTypeListChanged">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="2,1">
+                                                <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Category}" FontSize="11"
+                                                           Foreground="{x:Static SystemColors.GrayTextBrush}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
+                        </Border>
 
-                        <GridSplitter Grid.Column="1"
+                        <GridSplitter x:Name="SplitTypeList" Grid.Column="1"
+                                      Width="6"
+                                      HorizontalAlignment="Stretch"
+                                      VerticalAlignment="Stretch"
+                                      Background="{x:Static SystemColors.ControlBrush}"
+                                      BorderBrush="{x:Static SystemColors.ControlDarkBrush}"
+                                      BorderThickness="1,0,1,0"
+                                      ResizeBehavior="PreviousAndNext"
+                                      Cursor="SizeWE"
+                                      ToolTip="拖动调整构件类型列表宽度" />
+
+                        <controls:StructureSchematicControl x:Name="SchematicView" Grid.Column="2" />
+
+                        <GridSplitter Grid.Column="3"
                                       Width="8"
                                       HorizontalAlignment="Stretch"
                                       VerticalAlignment="Stretch"
@@ -97,7 +136,7 @@
                                       Cursor="SizeWE"
                                       ToolTip="拖动调整轴测示意图与参数编辑区宽度" />
 
-                        <Border Grid.Column="2"
+                        <Border Grid.Column="4"
                                 BorderBrush="{x:Static SystemColors.ControlDarkBrush}"
                                 BorderThickness="1"
                                 SnapsToDevicePixels="True">

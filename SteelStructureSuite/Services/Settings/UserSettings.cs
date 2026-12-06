@@ -635,6 +635,30 @@ namespace SteelStructureSuite.Services.Settings
         }
 
         /// <summary>保存三维建模与施工详图的图层、颜色、文字及标注样式配置。</summary>
+        private const string FavoriteStructuresKey = "Catalog.FavoriteStructures";
+
+        /// <summary>获取用户收藏的常用参数化构件枚举名集合。</summary>
+        public static HashSet<string> GetFavoriteStructureTypes()
+        {
+            string raw = GetString(FavoriteStructuresKey, string.Empty);
+            var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (string.IsNullOrWhiteSpace(raw)) return set;
+            foreach (string part in raw.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string trimmed = part.Trim();
+                if (!string.IsNullOrEmpty(trimmed)) set.Add(trimmed);
+            }
+            return set;
+        }
+
+        /// <summary>保存用户收藏的常用参数化构件枚举名集合。</summary>
+        public static void SetFavoriteStructureTypes(IEnumerable<string> typeNames)
+        {
+            string joined = typeNames == null ? string.Empty : string.Join(",", typeNames);
+            SetString(FavoriteStructuresKey, joined);
+            Save();
+        }
+
         public static void SaveCadDisplaySettings(CadDisplaySettings cfg)
         {
             if (cfg == null) return;

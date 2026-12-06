@@ -1,13 +1,16 @@
 using System;
+using System.ComponentModel;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using SteelStructureSuite.Commands;
 
 using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
+using SteelStructureSuite.Domain.Standards;
 using SteelStructureSuite.Services.Catalog;
 using SteelStructureSuite.Services.Modeling;
 using SteelStructureSuite.Services.Settings;
@@ -30,6 +33,9 @@ namespace SteelStructureSuite.Views
 
         private bool _isInitializing = true;
         private readonly List<ParametricStructureType> _availableTypes = new List<ParametricStructureType>();
+        private readonly List<ParametricTypeListItem> _typeItems = new List<ParametricTypeListItem>();
+        private ICollectionView _typeView;
+        private bool _suppressTypeSync;
         private List<StructureTemplate> _currentTemplates = new List<StructureTemplate>();
 
         private bool _suppressParamSync;
@@ -118,6 +124,7 @@ namespace SteelStructureSuite.Views
             SchematicView.SizeChanged += (s, e) => SchematicView.RenderSchematic(Data);
 
             _isInitializing = false;
+            InitializeTypeCatalog();
             UpdatePerComponentFieldVisibilityAndLabels();
             RefreshLivePreview();
 
@@ -736,6 +743,101 @@ namespace SteelStructureSuite.Views
             return new SteelStructureParams { StructureType = t }.StructureTypeDisplayName;
         }
 
+        private sealed class ParametricTypeListItem
+        {
+            public ParametricStructureType Type { get; set; }
+            public string DisplayName { get; set; }
+            public string Category { get; set; }
+        }
+
+        /// <summary>
+        /// 初始化左侧“构件类型”列表：所有类型可搜索、可选择；锁定类型的编辑场景隐藏列表。
+        /// </summary>
+        private void InitializeTypeCatalog()
+        {
+            if (LstParamTypes == null) return;
+
+            if (LockStructureType)
+            {
+                PanelTypeList.Visibility = Visibility.Collapsed;
+                SplitTypeList.Visibility = Visibility.Collapsed;
+                ColTypeList.Width = new GridLength(0);
+                ColTypeList.MinWidth = 0;
+                return;
+            }
+
+            _typeItems.Clear();
+            foreach (ParametricStructureType t in _availableTypes)
+            {
+                StandardCatalogEntry entry = ComponentStandardRegistry.GetByStructureType(t);
+                _typeItems.Add(new ParametricTypeListItem
+                {
+                    Type = t,
+                    DisplayName = DisplayNameOf(t),
+                    Category = entry?.SubGroup ?? entry?.Category ?? string.Empty
+                });
+            }
+
+            LstParamTypes.ItemsSource = _typeItems;
+            _typeView = CollectionViewSource.GetDefaultView(_typeItems);
+            _typeView.Filter = FilterTypeListItem;
+            UpdateTypeCount();
+
+            SyncTypeListFromCombo();
+        }
+
+        private bool FilterTypeListItem(object item)
+        {
+            if (!(item is ParametricTypeListItem typeItem)) return false;
+
+            string keyword = (TxtTypeSearch?.Text ?? string.Empty).Trim();
+            if (keyword.Length == 0) return true;
+
+            return (typeItem.DisplayName?.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0
+                || (typeItem.Category?.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0;
+        }
+
+        private void UpdateTypeCount()
+        {
+            if (TxtTypeCount == null) return;
+            int visible = _typeView?.Cast<object>().Count() ?? _typeItems.Count;
+            TxtTypeCount.Text = $"显示 {visible} / {_typeItems.Count} 种";
+        }
+
+        private void OnTypeSearchChanged(object sender, TextChangedEventArgs e)
+        {
+            _typeView?.Refresh();
+            UpdateTypeCount();
+        }
+
+        private void OnParamTypeListChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_suppressTypeSync || _isInitializing) return;
+            if (!(LstParamTypes.SelectedItem is ParametricTypeListItem item)) return;
+
+            int idx = _availableTypes.IndexOf(item.Type);
+            if (idx >= 0 && CmbStructureType.SelectedIndex != idx)
+            {
+                _suppressTypeSync = true;
+                CmbStructureType.SelectedIndex = idx;
+                _suppressTypeSync = false;
+            }
+        }
+
+        private void SyncTypeListFromCombo()
+        {
+            if (_suppressTypeSync || LstParamTypes == null || _typeItems.Count == 0) return;
+
+            ParametricStructureType current = GetSelectedType();
+            ParametricTypeListItem item = _typeItems.FirstOrDefault(x => x.Type == current);
+            if (item == null) return;
+
+            _suppressTypeSync = true;
+            LstParamTypes.SelectedItem = item;
+            LstParamTypes.ScrollIntoView(item);
+            _suppressTypeSync = false;
+        }
+
         private static void SetRowVisible(UIElement label, UIElement input, bool visible)
         {
             Visibility v = visible ? Visibility.Visible : Visibility.Collapsed;
@@ -819,6 +921,7 @@ namespace SteelStructureSuite.Views
             UpdatePerComponentFieldVisibilityAndLabels();
             UpdatePlacementButtons();
             RefreshLivePreview();
+            SyncTypeListFromCombo();
         }
 
         private ParametricStructureType GetSelectedType()

@@ -47,6 +47,16 @@ $bundleName = 'SteelStructureSuite.bundle'
 $bundleDir = Join-Path $root ("dist\" + $bundleName)
 $contents = Join-Path $bundleDir 'Contents'
 
+# 0. XAML 资源引用静态检查（未定义资源键直接终止，避免发布后才在窗口打开时崩溃）
+$xamlChecker = Join-Path $root 'tools\Check-XamlResources.ps1'
+if (Test-Path -LiteralPath $xamlChecker) {
+    Write-Host '检查 XAML 资源引用...' -ForegroundColor Cyan
+    & pwsh -NoProfile -ExecutionPolicy Bypass -File $xamlChecker -Root $root
+    if ($LASTEXITCODE -ne 0) {
+        throw 'XAML 资源引用检查失败，已终止发布。'
+    }
+}
+
 function Remove-LegacyBundles {
     $legacyRoots = @(
         (Join-Path $env:ProgramData 'Autodesk\ApplicationPlugins'),
@@ -150,8 +160,14 @@ $dataDir = Join-Path $contents 'Data'
 New-Item -ItemType Directory -Force -Path $helpDir | Out-Null
 New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
 Copy-Item (Join-Path $root 'SteelStructureSuite\Data\DefaultSectionCatalog.csv') $dataDir -Force
+$boltCsv = Join-Path $root 'SteelStructureSuite\Data\DefaultBoltCatalog.csv'
+if (Test-Path $boltCsv) { Copy-Item $boltCsv $dataDir -Force }
 Copy-Item (Join-Path $root 'installer\PackageContents.xml') (Join-Path $bundleDir 'PackageContents.xml') -Force
 Copy-Item (Join-Path $root 'docs\UserManual.md') $helpDir -Force
+$htmlManual = Join-Path $root 'docs\SteelStructureSuite_帮助与规范速查.html'
+if (Test-Path $htmlManual) { Copy-Item $htmlManual $helpDir -Force }
+$imagesSrc = Join-Path $root 'docs\images'
+if (Test-Path $imagesSrc) { Copy-Item $imagesSrc (Join-Path $contents 'images') -Recurse -Force }
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $helpDir 'UserManual-license.txt') -Force
 Write-Host "已生成统一架构插件包 dist\$bundleName" -ForegroundColor Green
 
@@ -170,7 +186,7 @@ if ($Install) {
 }
 
 # 4. 打包绿色 zip 包（仅包含统一的 SteelStructureSuite.bundle）
-$zip = Join-Path $root 'dist\SteelStructureSuite-bundle-1.6.0.zip'
+$zip = Join-Path $root 'dist\SteelStructureSuite-bundle-1.8.0.zip'
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path $bundleDir -DestinationPath $zip -Force
 Write-Host "已打包绿色分发包 $zip" -ForegroundColor Green

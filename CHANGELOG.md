@@ -2,20 +2,29 @@
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [Unreleased] - ZWCAD 2026 移植（`feature/zwcad` 分支）
+## [1.8.0] - 2026-12-06
 
 ### 新增
-- **ZWCAD 2025 / 2026 (x64) 宿主支持**：新增 `feature/zwcad` 分支，同一套代码同时支持 AutoCAD 与 ZWCAD；宿主程序集改为 `ZwDatabaseMgd` / `ZwDatabaseMgdBrep` / `ZwManaged` / `ZdWindows`，目标框架固定为 .NET Framework 4.8。
-- **ZWCAD 自动加载机制**：新增 `tools/Publish-Zwcad.ps1`（编译 / 打包 / 安装 / 卸载）与 `installer/SteelStructureSuite-Zwcad.iss`（Inno Setup 6 安装包）。托管模块安装到 ZWCAD 安装根目录（与 ZWSOFT 自带托管插件同一布局），自动加载注册表项写入 `HKLM` 与 `HKCU` 的 `SOFTWARE\ZWSOFT\ZWCAD\<版本>\<语言>\Applications\SteelStructureSuite`（`LOADER` / `MANAGED=1` / `LOADCTRLS=13` / 77 个命令 / `STEELSTRUCTURESUITE_CMDS` 命令组）。
-- **ZWCAD 下的 DWG→DXF 转换**：ZWCAD 无 AutoCAD 核心控制台进程，新增 `DxfOutConverter`（CAD 主线程内边库 `Database.DxfOut()`），批量转换按文件拆分为多条 CAD 命令逐个执行，转换期间 CAD 仍可响应。
+- **树形行业分类构件库与收藏（`SS_PARAM_CATALOG`）**：新增 `ParametricCatalogWindow`，支持 8 大行业分类树、常用收藏持久化、关键字搜索与 AutoCAD 真实三维图库预览，选定后无缝进入参数面板；Ribbon 新增 `SS_CAT_*` 行业直达入口。
+- **12 类国标节点深化与计算复核（`SS_CONN_DETAIL`）**：覆盖端板刚接、栓焊刚接、剪力板、支撑节点板、梁/柱拼接、外露/埋入柱脚、双角钢、屋脊端板、悬臂牛腿与管桁架 KT 节点；支持实时国标复核、HTML 计算书、DXF 施工详图、主次构件联动监测（`SS_CONN_SYNC`）与同件归并顺号（`SS_CONN_RENUMBER`）。
+- **60 类构件与 12 类节点真实图库及一键更新脚本**：新增 `tools/Update-DocImages.ps1`，可自动编译并驱动 AutoCAD 2021 截取 Ribbon、60 类构件三维图、12 类节点三维图、无网格施工详图、材料汇总表与 6 大主要 UI 界面。
+- **可搜索下拉控件（`SearchableComboBox`）**：封装可输入筛选的下拉框控件，应用于节点类型与型钢规格选择。
 
 ### 变更
-- **界面与文案适配 ZWCAD**：关于窗口、使用说明、文件过滤器与合并图纸提示中的 AutoCAD 字样改为 ZWCAD。
-- **默认截面库路径**：新增 `SteelStructureSuite\Data\DefaultSectionCatalog.csv` 候选路径，支持「托管模块在 ZWCAD 安装根目录、数据在同级子目录」的安装布局。
+- **Ribbon 紧凑零孤儿重构**：保留 6 大面板（模型管理、参数化构件、节点深化、建模辅助、算量出图、帮助与规范），全部小按钮按 3 行满列排布、消除全部孤立小按钮，并将「构件库(收藏)」精简为「构件库」。
+- **UI 风格与交互统一**：统一 `ConnectionDetailEditWindow` 视觉令牌至 `DefaultMetrics.xaml`；`SS_CONN_DETAIL` 去除命令行关键字提示直接进入 UI；`BracePlacementWindow` 与 `JointTrimWindow` 下拉选项改为单选按钮。
+- **帮助与规范速查合并（`SS_HELP` / `SS_STANDARDS`）**：合并为单一带目录 HTML 手册（`docs/SteelStructureSuite_帮助与规范速查.html`），精简冗余文字、聚焦功能与操作并嵌入真实三维图，支持窗内浏览、默认浏览器打开与导出。
+
+## [1.7.0] - 2026-12-05
+
+### 新增
+- **ZWCAD 2026 支持**：新增 `feature/zwcad` 分支，同一套代码同时支持 AutoCAD 2019–2026 与 ZWCAD 2026 (x64)；ZWCAD 通过 `NETLOAD` 手动加载 `SteelStructureSuite.dll`，所有 77 个 `SS_*` 命令与 Ribbon 完全一致。
+- **ZWCAD 安装包**：新增 `SteelStructureSuite-ZWCAD-1.7.0-setup.exe`（Inno Setup 6），可自动写入 ZWCAD 注册表自动加载项。
+
+### 变更
 - **UI·属性网格**：属性网格去掉行横线（原生 WinForms 风格），RadioButton 自适应换行对齐，参数列宽收窄。
 - **UI·色值统一**：消除全局 33 个硬编码色值与固定列宽，全部改为 `Brush.*` token 或 `SystemColors`；`DefaultMetrics.xaml` 新增具名 Brush 资源（`Brush.Accent`、`Brush.Danger` 等）。
-- **UI·输入框**：TextBox/ComboBox/PasswordBox 上下内边距由 5,3 调为 5,2，确保下边框不被裁剪。
-- **更新提示弹窗**：Release Notes 由 Markdown 源码转纯文本显示，覆盖标题、加粗/斜体/删除线/行内代码、图片与链接、任务列表、嵌套列表、有序列表、引用、表格、代码围栏、水平分隔线、HTML 标签与常见 HTML 实体。
+- **UI·输入框**：TextBox/ComboBox/PasswordBox 上下内边距由 5,3 调为 5,2，确保下边框不被裁剪。- **更新提示弹窗**：Release Notes 由 Markdown 源码转纯文本显示，覆盖标题、加粗/斜体/删除线/行内代码、图片与链接、任务列表、嵌套列表、有序列表、引用、表格、代码围栏、水平分隔线、HTML 标签与常见 HTML 实体。
 - **文档**：README 中英文新增 ZWCAD 2026 安装说明章节，`快速安装` 表格增加 ZWCAD 一行。
 ## [1.6.0] - 2026-12-05
 

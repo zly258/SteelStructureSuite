@@ -1,0 +1,220 @@
+<Window x:Class="SteelStructureSuite.Views.ConnectionDetailEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:SteelStructureSuite.Views.Controls"
+        Title="节点深化参数编辑与实时规范复核"
+        Width="1040"
+        Height="700"
+        MinWidth="860"
+        MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResize"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/SteelStructureSuite;component/Views/Styles/DefaultMetrics.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 顶部节点类型与规范依据条 -->
+        <Border Grid.Row="0" Style="{StaticResource Panel.ToolStrip}" Margin="0,0,0,8">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                    <TextBlock Text="节点类型：" FontWeight="SemiBold" Margin="0,0,6,0" />
+                    <controls:SearchableComboBox x:Name="CmbConnectionType"
+                                                 Width="270"
+                                                 DisplayMemberPath="DisplayName"
+                                                 SelectionChanged="OnConnectionTypeChanged" />
+                    <TextBlock Text="节点编号：" FontWeight="SemiBold" Margin="14,0,6,0" />
+                    <TextBox x:Name="TxtConnectionId" Width="90" Text="JD-01" />
+                </StackPanel>
+                <TextBlock x:Name="TxtStandardRef"
+                           DockPanel.Dock="Right"
+                           HorizontalAlignment="Right"
+                           Foreground="{StaticResource Brush.Accent}"
+                           FontWeight="SemiBold"
+                           Text="依据：GB 50017-2017 / GB 51022-2015 / 16G519" />
+            </DockPanel>
+        </Border>
+
+        <!-- 主体左右两列：左实时节点示意图与 KPI + 右分组参数/计算/复核 -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="420" MinWidth="320" />
+                <ColumnDefinition Width="6" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 左侧：示意图与关键指标 -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Style="{StaticResource Panel.Card}" Padding="8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="实时节点构造与钢板孔位预览" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <Canvas x:Name="CanvasPreview" Grid.Row="1" Background="White" ClipToBounds="True" />
+                    </Grid>
+                </Border>
+
+                <UniformGrid Grid.Row="1" Columns="2" Margin="0,8,0,0">
+                    <Border Style="{StaticResource Panel.Card}" Padding="8" Margin="0,0,4,4">
+                        <StackPanel>
+                            <TextBlock Text="最大应力比 η_max" Foreground="{x:Static SystemColors.GrayTextBrush}" FontSize="11" />
+                            <TextBlock x:Name="TxtKpiEta" Text="0.651" FontSize="17" FontWeight="Bold" Foreground="{StaticResource Brush.Accent}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Panel.Card}" Padding="8" Margin="4,0,0,4">
+                        <StackPanel>
+                            <TextBlock Text="规范复核状态" Foreground="{x:Static SystemColors.GrayTextBrush}" FontSize="11" />
+                            <TextBlock x:Name="TxtKpiReview" Text="通过 (26/0/0)" FontSize="14" FontWeight="Bold" Foreground="{StaticResource Brush.Accent}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Panel.Card}" Padding="8" Margin="0,4,4,0">
+                        <StackPanel>
+                            <TextBlock Text="钢板零件总重" Foreground="{x:Static SystemColors.GrayTextBrush}" FontSize="11" />
+                            <TextBlock x:Name="TxtKpiPlateWt" Text="40.92 kg" FontSize="14" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Panel.Card}" Padding="8" Margin="4,4,0,0">
+                        <StackPanel>
+                            <TextBlock Text="螺栓/锚栓总重" Foreground="{x:Static SystemColors.GrayTextBrush}" FontSize="11" />
+                            <TextBlock x:Name="TxtKpiBoltWt" Text="5.16 kg" FontSize="14" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+            </Grid>
+
+            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="Transparent" />
+
+            <!-- 右侧：参数编辑 + 计算步 + 规范复核 -->
+            <TabControl Grid.Column="2">
+                <TabItem Header="内力与构造参数">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="135" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="135" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="剪力 V (kN)：" />
+                            <TextBox x:Name="TxtShear" Grid.Row="0" Grid.Column="1" Text="160" Margin="0,2,10,2" />
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="弯矩 M (kN·m)：" />
+                            <TextBox x:Name="TxtMoment" Grid.Row="0" Grid.Column="3" Text="150" />
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="轴力 N (kN)：" />
+                            <TextBox x:Name="TxtAxial" Grid.Row="1" Grid.Column="1" Text="20" Margin="0,2,10,2" />
+                            <TextBlock Grid.Row="1" Grid.Column="2" Text="抗震设防烈度：" />
+                            <TextBox x:Name="TxtSeismic" Grid.Row="1" Grid.Column="3" Text="7" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="主板厚 t (mm)：" />
+                            <TextBox x:Name="TxtPlateT" Grid.Row="2" Grid.Column="1" Text="24" Margin="0,2,10,2" />
+                            <TextBlock Grid.Row="2" Grid.Column="2" Text="主板宽×高 (mm)：" />
+                            <StackPanel Grid.Row="2" Grid.Column="3" Orientation="Horizontal">
+                                <TextBox x:Name="TxtPlateW" Width="62" Text="220" />
+                                <TextBlock Text=" × " Margin="4,0" />
+                                <TextBox x:Name="TxtPlateH" Width="62" Text="560" />
+                            </StackPanel>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="螺栓直径 M (mm)：" />
+                            <TextBox x:Name="TxtBoltDia" Grid.Row="3" Grid.Column="1" Text="20" Margin="0,2,10,2" />
+                            <TextBlock Grid.Row="3" Grid.Column="2" Text="螺栓排数×列数：" />
+                            <StackPanel Grid.Row="3" Grid.Column="3" Orientation="Horizontal">
+                                <TextBox x:Name="TxtBoltRows" Width="55" Text="6" />
+                                <TextBlock Text=" × " Margin="4,0" />
+                                <TextBox x:Name="TxtBoltCols" Width="55" Text="2" />
+                            </StackPanel>
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="螺栓间距 p (mm)：" />
+                            <TextBox x:Name="TxtPitch" Grid.Row="4" Grid.Column="1" Text="80" Margin="0,2,10,2" />
+                            <TextBlock Grid.Row="4" Grid.Column="2" Text="横向距 g (mm)：" />
+                            <TextBox x:Name="TxtGauge" Grid.Row="4" Grid.Column="3" Text="110" />
+
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="边距 / 端距 (mm)：" />
+                            <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" Margin="0,2,10,2">
+                                <TextBox x:Name="TxtEdge" Width="55" Text="55" />
+                                <TextBlock Text=" / " Margin="4,0" />
+                                <TextBox x:Name="TxtEnd" Width="55" Text="45" />
+                            </StackPanel>
+                            <TextBlock Grid.Row="5" Grid.Column="2" Text="腹板焊脚 hf (mm)：" />
+                            <TextBox x:Name="TxtWeldLeg" Grid.Row="5" Grid.Column="3" Text="8" />
+
+                            <CheckBox x:Name="ChkStiffener" Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2" Content="设置柱腹板加劲肋" IsChecked="True" Margin="0,8,0,0" />
+                            <CheckBox x:Name="ChkFullPen" Grid.Row="6" Grid.Column="2" Grid.ColumnSpan="2" Content="梁翼缘全熔透坡口焊" IsChecked="True" Margin="0,8,0,0" />
+                        </Grid>
+                    </ScrollViewer>
+                </TabItem>
+
+                <TabItem Header="力学验算明细">
+                    <DataGrid x:Name="DgCalcSteps" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="编号" Binding="{Binding StepId}" Width="65" />
+                            <DataGridTextColumn Header="验算项" Binding="{Binding Name}" Width="180" />
+                            <DataGridTextColumn Header="规范条款" Binding="{Binding ClauseReference}" Width="140" />
+                            <DataGridTextColumn Header="应力比 η" Binding="{Binding UtilizationRatio, StringFormat=F3}" Width="75" />
+                            <DataGridTextColumn Header="结论" Binding="{Binding Status}" Width="70" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </TabItem>
+
+                <TabItem Header="规范复核意见">
+                    <DataGrid x:Name="DgReviewFindings" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="审查域" Binding="{Binding Domain}" Width="90" />
+                            <DataGridTextColumn Header="规范条款" Binding="{Binding CodeClause}" Width="135" />
+                            <DataGridTextColumn Header="检查项" Binding="{Binding Title}" Width="165" />
+                            <DataGridTextColumn Header="实测值" Binding="{Binding ActualValue}" Width="115" />
+                            <DataGridTextColumn Header="结论" Binding="{Binding Severity}" Width="65" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </TabItem>
+            </TabControl>
+        </Grid>
+
+        <!-- 实时规范告警提示条 -->
+        <Border x:Name="BannerStatus" Grid.Row="2" Background="{x:Static SystemColors.ControlBrush}" BorderBrush="{x:Static SystemColors.ControlDarkBrush}" BorderThickness="1" CornerRadius="3" Padding="10,6" Margin="0,8,0,8">
+            <TextBlock x:Name="TxtStatusBanner" Foreground="{x:Static SystemColors.ControlTextBrush}" Text="实时复核通过：全部构造与承载力条款满足 GB 50017-2017 / JGJ 82-2011 要求。" />
+        </Border>
+
+        <!-- 底部操作按钮 -->
+        <DockPanel Grid.Row="3">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                <Button Content="立即计算复核" Margin="0,0,8,0" Click="OnCalculateClick" />
+                <Button Content="导出 DXF 详图" Margin="0,0,8,0" Click="OnExportDxfClick" />
+                <Button Content="导出 HTML 计算书" Click="OnExportReportClick" />
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="确定并生成三维节点" Style="{StaticResource Button.Primary}" Margin="0,0,8,0" Click="OnConfirmClick" />
+                <Button Content="取消" IsCancel="True" Click="OnCancelClick" />
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

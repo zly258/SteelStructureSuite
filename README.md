@@ -10,20 +10,20 @@
   <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2026%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2026 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
- **SteelStructureSuite（参数化钢结构套件）** 在 AutoCAD (x64) 上基于 Autodesk ApplicationPlugins Bundle 规范集成，随宿主启动自动加载并在顶部生成专属「参数化钢结构」功能区；在 ZWCAD 2026 (x64) 上通过 `NETLOAD` 手动加载 `SteelStructureSuite.dll` 即可使用（Ribbon 随即激活）。套件覆盖 44 类参数化钢结构构件（含 9 类管道支吊架与 8 类区域组合布置），适用于厂房刚架、平台梯道、空间管廊、轻钢厂房、连廊通廊、设备框架、钢雨棚、管道支吊架以及化工、电力与冶金行业的标准支承结构。
+ **SteelStructureSuite（参数化钢结构套件）** 在 AutoCAD (x64) 上基于 Autodesk ApplicationPlugins Bundle 规范集成，随宿主启动自动加载并在顶部生成专属「参数化钢结构」功能区；在 ZWCAD 2026 (x64) 上通过 `NETLOAD` 手动加载 `SteelStructureSuite.dll` 即可使用（Ribbon 随即激活）。套件覆盖 **60 类参数化钢结构构件**（含 18 类管道支吊架、8 类特种工业构件、8 类区域组合布置）与 **12 类国标节点深化计算/DXF 详图**，适用于厂房刚架、平台梯道、空间管廊、轻钢厂房、连廊通廊、设备框架、钢雨棚、管道支吊架以及化工、电力与冶金行业的标准支承结构。
 
 ## 核心亮点
 
 | 亮点能力 | 工程价值 |
 |---|---|
-| 44 类行业参数化构件 | 涵盖单根型钢、型钢立柱与柱脚基础、门式刚架、平台梯道、化工/电力/冶金标准组件、9 类管道支吊架（含 5 种生根形式与光滑旋转管卡/管托），以及 8 类区域组合构件（全支持动态预览与完整算量）。 |
-| 分类下拉紧凑功能区 | 保留最左侧「模型管理」操作习惯，依次排布 5 大面板（模型管理、参数化构件、建模与节点、出图与统计、帮助），3 行齐整无孤儿行，大屏小屏均清晰不遮挡。 |
-| 左轴测图右参数两列可调编辑 | 建模窗口左侧实时渲染单幅三维轴测示意图，右侧采用分组 `PropertyGrid`（含可检索截面树形下拉），中间支持 `GridSplitter` 拖拽调宽并记忆比例。 |
+| 60 类行业参数化构件 | 涵盖型钢绘制、厂房框架、平台梯道、化工设备、电力冶金、18 类管道支吊架、8 类特种工业构件及 8 类区域组合构件（全支持 AutoCAD 真实三维实体与完整算量）。 |
+| 6 大紧凑功能区 + 行业树形图库 | 顶部 Ribbon 按「模型管理 / 参数化构件 / 节点深化 / 建模辅助 / 算量出图 / 帮助与规范」6 大面板紧凑排布；支持「行业分类树 + 常用收藏 + 真实三维图库预览 + 搜索」选型（`SS_PARAM_CATALOG`），选定后无缝进入参数面板。 |
+| 12 类国标节点深化与复核 | 覆盖端板螺栓连接、柱脚锚栓、斜撑节点板、管桁架 KT 节点等 12 类连接，内置 GB 50017 / JGJ 82 / 16G519 实时规范复核、HTML 计算书与 DXF 施工详图输出。 |
 | 5 大类 24 种型钢截面库 | 内置 `DefaultSectionCatalog.csv` 共 176 条预置规格，成对保存「类型 + 截面」并校验全局名称唯一，支持 2D 实时轮廓预览、手册单重修正及 CSV/Excel 导入导出。 |
 | 真实参数与自由组合体模板库 | 每种构件内置 3 种常用预设，并接入本地 JSON 模板库（`Templates.json`）与自由组合体模板库（`AssemblyTemplates.json`）；模板管理支持分类树、模糊检索、JSON 导入导出及组合体 `DrawJig` 旋转预览放置。 |
-| 材料统计与高精度施工详图 | 按截面规格、材质、单长及组合体分项（`3_组合体分项汇总表`）统计累重并导出 `.xlsx`（`SS_BOM`）；`SS_DRAWING`（单个出图）与 `SS_BATCHDRAW`（批量出图）输出国标 A1–A4 施工详图，支持自由组合体整体出图与无轴测三视图 L 形绕排。 |
-| 自由组合、节点切平与立面斜撑 | 支持 `SS_GROUP`/`SS_UNGROUP` 逻辑编组、`SS_BRACE` 选柱一键布置标准立面斜撑、`SS_TRIM_MEMBER` 多类型规范节点切平（贴面平切/对角斜切/单杆斜切/水平切平），以及 `SS_LINE2STEEL`（含圆弧/整圆）与 `SS_ARRAY` 三维阵列。 |
-| 多版本自适应统一 Bundle | 单个 `SteelStructureSuite.bundle` 内置 R23（`2019–2020`，.NET 4.8）、R24（`2021–2024`，.NET 4.8）与 R25（`2025–2026`，.NET 8.0）三个运行时模块，按宿主 AutoCAD 版本自动匹配加载。 |
+| 材料统计与高精度施工详图 | 按截面规格、材质、单长及组合体分项统计累重并导出 `.xlsx`（`SS_BOM`）；`SS_DRAWING`（单个出图）与 `SS_BATCHDRAW`（批量出图）输出国标 A1–A4 施工详图。 |
+| 自由组合、节点切平与立面斜撑 | 支持 `SS_GROUP`/`SS_UNGROUP` 逻辑编组、`SS_BRACE` 选柱一键布置标准立面斜撑、`SS_TRIM_MEMBER` 多类型规范节点切平，以及 `SS_LINE2STEEL`（含圆弧/整圆）与 `SS_ARRAY` 三维阵列。 |
+| 统一 HTML 帮助与规范速查 | 帮助手册与规范速查合并为单一入口（`SS_HELP` / `SS_STANDARDS`），内置目录跳转、全部 60 类构件真实三维实景图与规范条文索引，支持窗口内阅读、默认浏览器打开与导出：[完整速查手册](./docs/SteelStructureSuite_帮助与规范速查.html)。 |
 
 ## 系统架构
 
@@ -66,15 +66,49 @@
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
-## 界面与出图预览
+## 界面与实景效果预览（AutoCAD 2021 实测）
 
-### 型钢截面库管理（`SS_SECTIONS`）
+### 顶部功能区 Ribbon（6 大面板紧凑布局）
 
-![型钢截面库管理窗口，含左侧分类树、右侧规格表与 2D 实时截面预览](./docs/images/section-catalog.jpg)
+![AutoCAD 2021 顶部参数化钢结构 Ribbon 功能区](./docs/images/ribbon-compact.png)
+
+### 主要业务界面实景（AutoCAD 2021 实测）
+
+| 参数化构件库（`SS_PARAM_CATALOG`） | 参数面板与轴测示意（`SS_EDIT`） |
+|---|---|
+| ![参数化构件库](./docs/images/ui-catalog.png) | ![参数面板与轴测示意](./docs/images/ui-structure-edit.png) |
+
+| 节点深化与规范复核（`SS_CONN_DETAIL`） | 型钢截面库管理（`SS_SECTIONS`） |
+|---|---|
+| ![节点深化与规范复核](./docs/images/ui-connection-detail.png) | ![型钢截面库管理](./docs/images/ui-sections.png) |
+
+| 材料统计与套裁窗口（`SS_BOM`） | 帮助与规范速查（`SS_HELP`） |
+|---|---|
+| ![材料统计与套裁窗口](./docs/images/ui-takeoff.png) | ![帮助与规范速查](./docs/images/ui-help.png) |
+
+### 典型参数化构件三维实体（真实视觉样式 · 西南等轴测）
+
+| 单跨门式刚架 (`PortalFrame`) | 塔器环形平台 (`TowerCircularPlatform`) |
+|---|---|
+| ![单跨门式刚架](./docs/images/components/PortalFrame.png) | ![塔器环形平台](./docs/images/components/TowerCircularPlatform.png) |
+
+| 可变弹簧支吊架 (`PipeSpringHanger`) | 空间网架单元 (`SpaceGridTruss`) |
+|---|---|
+| ![可变弹簧支吊架](./docs/images/components/PipeSpringHanger.png) | ![空间网架单元](./docs/images/components/SpaceGridTruss.png) |
+
+| 端板刚接三维节点 (`BeamColumnEndPlateMoment`) | 外露式柱脚三维节点 (`ColumnBasePlate`) |
+|---|---|
+| ![端板刚接](./docs/images/connections/BeamColumnEndPlateMoment.png) | ![外露式柱脚](./docs/images/connections/ColumnBasePlate.png) |
+
+> 全部 60 类构件与 12 类深化节点的真实三维实景图与操作指南，请查看：[《SteelStructureSuite 使用指南与功能速查》（HTML 带目录）](./docs/SteelStructureSuite_帮助与规范速查.html)。
 
 ### 国标 A1–A4 施工详图输出（`SS_DRAWING`）
 
 ![施工详图输出效果，含三视图详细尺寸标注、轴测图带圆圈 MLeader 件号引线与材料明细表](./docs/images/detail-drawing.png)
+
+### 材料统计汇总表（`SS_BOM`）
+
+![钢结构材料统计汇总表，自动归并截面规格、材质、件数、总重与防腐面积](./docs/images/takeoff-sample.png)
 
 ## 快速安装
 
@@ -91,7 +125,7 @@
 ### 方式一：Windows 安装包（推荐）
 
 1. 先关闭所有正在运行的 AutoCAD（`acad.exe`）进程，避免 DLL 被占用。
-2. 前往 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载最新版本的 `SteelStructureSuite-1.6.0-setup.exe`。
+2. 前往 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载最新版本的 `SteelStructureSuite-1.8.0-setup.exe`。
 3. 运行安装向导，插件将自动安装到受 `SECURELOAD=1` 默认信任的系统插件目录：
 
 ```text
@@ -102,7 +136,7 @@ C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle\
 
 ### 方式二：绿色免安装 Bundle
 
-从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-bundle-1.6.0.zip`，解压至 `C:\Program Files\Autodesk\ApplicationPlugins\`，保持如下目录结构：
+从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-bundle-1.8.0.zip`，解压至 `C:\Program Files\Autodesk\ApplicationPlugins\`，保持如下目录结构：
 
 ```text
 C:\Program Files\Autodesk\ApplicationPlugins\
@@ -125,7 +159,7 @@ ZWCAD 版在 `feature/zwcad` 分支单独维护，主分支 AutoCAD 版 DLL **�
 
 **安装步骤**
 
-1. 从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-ZWCAD-1.7.0-setup.exe` 并运行；  
+1. 从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-ZWCAD-1.8.0-setup.exe` 并运行；  
    或手动将 ZWCAD 版 DLL 放置到任意目录。
 2. 启动 ZWCAD 2026，在命令行执行 `NETLOAD`，选择 `SteelStructureSuite.dll`（ZWCAD 版）。
 3. 若顶部「参数化钢结构」选项卡未出现，执行 `SS_RIBBON` 激活。
@@ -280,7 +314,7 @@ msbuild SteelStructureSuite.sln /t:Rebuild /p:Configuration=Release /p:Platform=
         /p:AutoCADDir="C:\Program Files\Autodesk\AutoCAD 2026" /p:TargetFramework=net8.0-windows
 ```
 
-使用发布脚本一键编译本机已安装的各版本目标、组装统一 Bundle 并生成 `dist\SteelStructureSuite-bundle-1.6.0.zip`（检测到 Inno Setup 6 时同步生成 `dist\SteelStructureSuite-1.6.0-setup.exe`）：
+使用发布脚本一键编译本机已安装的各版本目标、组装统一 Bundle 并生成 `dist\SteelStructureSuite-bundle-1.8.0.zip`（检测到 Inno Setup 6 时同步生成 `dist\SteelStructureSuite-1.8.0-setup.exe`）：
 
 ```powershell
 # 仅编译并在 dist\ 目录生成发布产物
@@ -293,7 +327,7 @@ pwsh tools\Publish.ps1 -Install
 单独调用 Inno Setup 6 构建安装包：
 
 ```powershell
-"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=1.6.0 installer\SteelStructureSuite.iss
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=1.8.0 installer\SteelStructureSuite.iss
 ```
 
 ## 文档导航

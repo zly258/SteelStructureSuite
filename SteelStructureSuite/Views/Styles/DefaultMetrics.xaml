@@ -5,6 +5,16 @@
         不设置任何 Template 或自定义配色；控件外观仍为 WPF 系统默认模板，仅把背景统一为白色。
     -->
 
+    <!-- ============================================================
+         语义色令牌：业务 XAML 只引用这些 Brush.* 键，禁止直接写十六进制颜色。
+         色值与 WPF UI Skills 设计令牌一致：Accent #2F6F9F（白字 5.39:1）、
+         AccentDark #285F88、Danger #B43B32（白字 5.81:1）。
+         ============================================================ -->
+    <SolidColorBrush x:Key="Brush.Accent" Color="#2F6F9F" />
+    <SolidColorBrush x:Key="Brush.AccentDark" Color="#285F88" />
+    <SolidColorBrush x:Key="Brush.AccentHighlight" Color="#2F6F9F" />
+    <SolidColorBrush x:Key="Brush.Danger" Color="#B43B32" />
+
     <Style TargetType="{x:Type TextBlock}">
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>

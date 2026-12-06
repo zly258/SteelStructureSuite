@@ -1,0 +1,1438 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Text;
+using SteelStructureSuite.Domain.Connection;
+using SteelStructureSuite.Domain.Enums;
+
+namespace SteelStructureSuite.Domain.Standards
+{
+    /// <summary>
+    /// 构件、支吊架、深化节点与辅助命令的权威规范依据注册条目（纯领域模型，零 AutoCAD/WPF 依赖）。
+    /// </summary>
+    public sealed class StandardCatalogEntry
+    {
+        public string Key { get; set; }
+        public string DisplayName { get; set; }
+        public string Category { get; set; }
+        public string SubGroup { get; set; }
+        public string CommandName { get; set; }
+        public string Glyph { get; set; }
+        public string PrimaryStandardCode { get; set; }
+        public List<string> SecondaryStandardCodes { get; set; } = new List<string>();
+        public string ClauseOrAtlasRef { get; set; }
+        public string EngineeringSummary { get; set; }
+        public bool HasCalculationEngine { get; set; }
+        public bool HasDxfDetailEngine { get; set; }
+        public ParametricStructureType? StructureType { get; set; }
+        public ConnectionType? ConnectionType { get; set; }
+
+        /// <summary>
+        /// 自动拼接工程功能说明与规范图集依据，供 Ribbon Tooltip 与规范手册统一复用。
+        /// </summary>
+        public string FullTooltip
+        {
+            get
+            {
+                var sb = new StringBuilder();
+                if (!string.IsNullOrWhiteSpace(EngineeringSummary))
+                {
+                    sb.Append(EngineeringSummary.Trim());
+                }
+
+                var stdParts = new List<string>();
+                if (!string.IsNullOrWhiteSpace(PrimaryStandardCode))
+                {
+                    stdParts.Add(PrimaryStandardCode.Trim());
+                }
+                if (SecondaryStandardCodes != null)
+                {
+                    foreach (string s in SecondaryStandardCodes)
+                    {
+                        if (!string.IsNullOrWhiteSpace(s))
+                        {
+                            stdParts.Add(s.Trim());
+                        }
+                    }
+                }
+
+                if (stdParts.Count > 0 || !string.IsNullOrWhiteSpace(ClauseOrAtlasRef))
+                {
+                    if (sb.Length > 0) sb.Append('\n');
+                    sb.Append("【规范依据】");
+                    sb.Append(string.Join(" / ", stdParts));
+                    if (!string.IsNullOrWhiteSpace(ClauseOrAtlasRef))
+                    {
+                        sb.Append("（");
+                        sb.Append(ClauseOrAtlasRef.Trim());
+                        sb.Append("）");
+                    }
+                }
+
+                if (HasCalculationEngine || HasDxfDetailEngine)
+                {
+                    var caps = new List<string>();
+                    if (HasCalculationEngine) caps.Add("国标计算复核");
+                    if (HasDxfDetailEngine) caps.Add("DXF 详图引擎");
+                    sb.Append("\n【内置能力】");
+                    sb.Append(string.Join(" + ", caps));
+                }
+
+                return sb.ToString();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Ribbon 分组呈现方式。
+    /// </summary>
+    public enum RibbonGroupDisplayStyle
+    {
+        LargeButtons = 0,
+        DropdownMenu = 1,
+        SmallButtonColumns = 2
+    }
+
+    /// <summary>
+    /// Ribbon 面板内的功能分组规范模型。
+    /// </summary>
+    public sealed class RibbonMenuGroupSpec
+    {
+        public string GroupId { get; set; }
+        public string Title { get; set; }
+        public string Glyph { get; set; }
+        public RibbonGroupDisplayStyle DisplayStyle { get; set; }
+        public int MaxRows { get; set; } = 3;
+        public List<StandardCatalogEntry> Items { get; set; } = new List<StandardCatalogEntry>();
+    }
+
+    /// <summary>
+    /// Ribbon 顶层面板规范模型。
+    /// </summary>
+    public sealed class RibbonMenuPanelSpec
+    {
+        public string PanelId { get; set; }
+        public string Title { get; set; }
+        public string Description { get; set; }
+        /// <summary>true 时把本面板内的所有 DropdownMenu 分组压成多列小号下拉按钮，避免功能区横向溢出。</summary>
+        public bool CompactDropdowns { get; set; }
+        /// <summary>非空时该面板只渲染一个统一入口按钮（例如参数化构件库窗口），分组数据仍保留用于审计与文档。</summary>
+        public string UnifiedCatalogCommand { get; set; }
+        /// <summary>当面板使用紧凑快捷入口时，按此命令列表渲染（大按钮 + 小按钮列），分组数据仍保留用于审计与文档。</summary>
+        public List<string> RibbonLargeCommands { get; set; } = new List<string>();
+        public List<string> RibbonSmallCommands { get; set; } = new List<string>();
+        public List<RibbonMenuGroupSpec> Groups { get; set; } = new List<RibbonMenuGroupSpec>();
+    }
+
+    /// <summary>
+    /// 菜单架构与规范覆盖度自动审计结果。
+    /// </summary>
+    public sealed class RibbonMenuAuditResult
+    {
+        public int TotalPanels { get; set; }
+        public int TotalGroups { get; set; }
+        public int TotalCommands { get; set; }
+        public List<string> DuplicateCommands { get; set; } = new List<string>();
+        public List<ParametricStructureType> UncoveredStructureTypes { get; set; } = new List<ParametricStructureType>();
+        public List<ConnectionType> UncoveredConnectionTypes { get; set; } = new List<ConnectionType>();
+        public List<string> MissingStandardCitations { get; set; } = new List<string>();
+
+        public bool IsClean =>
+            TotalPanels == 6 &&
+            DuplicateCommands.Count == 0 &&
+            UncoveredStructureTypes.Count == 0 &&
+            UncoveredConnectionTypes.Count == 0 &&
+            MissingStandardCitations.Count == 0;
+    }
+
+    /// <summary>
+    /// SteelStructureSuite 权威规范依据注册表与无冗余 Ribbon 菜单架构模型。
+    /// 覆盖全部 60 类 ParametricStructureType、12 类 ConnectionType 及全套建模/管理/出图辅助命令。
+    /// </summary>
+    public static class ComponentStandardRegistry
+    {
+        private static readonly Lazy<IReadOnlyList<StandardCatalogEntry>> _allEntries =
+            new Lazy<IReadOnlyList<StandardCatalogEntry>>(BuildAllEntries);
+
+        private static readonly Lazy<IReadOnlyDictionary<ParametricStructureType, StandardCatalogEntry>> _byStructureType =
+            new Lazy<IReadOnlyDictionary<ParametricStructureType, StandardCatalogEntry>>(() =>
+                _allEntries.Value
+                    .Where(e => e.StructureType.HasValue)
+                    .ToDictionary(e => e.StructureType.Value, e => e));
+
+        private static readonly Lazy<IReadOnlyDictionary<ConnectionType, StandardCatalogEntry>> _byConnectionType =
+            new Lazy<IReadOnlyDictionary<ConnectionType, StandardCatalogEntry>>(() =>
+                _allEntries.Value
+                    .Where(e => e.ConnectionType.HasValue)
+                    .ToDictionary(e => e.ConnectionType.Value, e => e));
+
+        private static readonly Lazy<IReadOnlyDictionary<string, StandardCatalogEntry>> _byCommand =
+            new Lazy<IReadOnlyDictionary<string, StandardCatalogEntry>>(() =>
+                _allEntries.Value
+                    .ToDictionary(e => NormalizeCommand(e.CommandName), e => e, StringComparer.OrdinalIgnoreCase));
+
+        /// <summary>获取注册表内全部规范条目。</summary>
+        public static IReadOnlyList<StandardCatalogEntry> AllEntries => _allEntries.Value;
+
+        /// <summary>获取全部 60 类参数化构件/支吊架条目。</summary>
+        public static IReadOnlyList<StandardCatalogEntry> StructureEntries =>
+            _allEntries.Value.Where(e => e.StructureType.HasValue).ToList();
+
+        /// <summary>获取全部 12 类深化节点条目。</summary>
+        public static IReadOnlyList<StandardCatalogEntry> ConnectionEntries =>
+            _allEntries.Value.Where(e => e.ConnectionType.HasValue).ToList();
+
+        /// <summary>按参数化构件枚举查询规范条目。</summary>
+        public static StandardCatalogEntry GetByStructureType(ParametricStructureType type)
+        {
+            return _byStructureType.Value.TryGetValue(type, out StandardCatalogEntry entry) ? entry : null;
+        }
+
+        /// <summary>按深化节点枚举查询规范条目。</summary>
+        public static StandardCatalogEntry GetByConnectionType(ConnectionType type)
+        {
+            return _byConnectionType.Value.TryGetValue(type, out StandardCatalogEntry entry) ? entry : null;
+        }
+
+        /// <summary>按 AutoCAD 命令名查询规范条目（忽略大小写与首尾空格）。</summary>
+        public static StandardCatalogEntry GetByCommand(string commandName)
+        {
+            if (string.IsNullOrWhiteSpace(commandName)) return null;
+            return _byCommand.Value.TryGetValue(NormalizeCommand(commandName), out StandardCatalogEntry entry) ? entry : null;
+        }
+
+        /// <summary>
+        /// 构建 6 大零冗余优化面板：
+        /// 1. 模型管理  2. 参数化构件  3. 节点深化  4. 建模辅助  5. 算量出图报告  6. 帮助与规范
+        /// </summary>
+        public static List<RibbonMenuPanelSpec> BuildOptimizedMenuPanels()
+        {
+            return new List<RibbonMenuPanelSpec>
+            {
+                // 面板 1：模型管理
+                new RibbonMenuPanelSpec
+                {
+                    PanelId = "PANEL_MODEL_MGR",
+                    Title = "模型管理",
+                    Description = "全图构件检索编辑、国标截面库、模板复用与图层样式配置",
+                    Groups = new List<RibbonMenuGroupSpec>
+                    {
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_MGR_PRIMARY",
+                            Title = "核心管理",
+                            Glyph = "manager",
+                            DisplayStyle = RibbonGroupDisplayStyle.LargeButtons,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireCmd("SS_MANAGER")
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_MGR_TOOLS",
+                            Title = "截面模板与编辑",
+                            Glyph = "edit",
+                            DisplayStyle = RibbonGroupDisplayStyle.SmallButtonColumns,
+                            MaxRows = 3,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireCmd("SS_SECTIONS"),
+                                RequireCmd("SS_TEMPLATES"),
+                                RequireCmd("SS_EDIT"),
+                                RequireCmd("SS_RENUMBER"),
+                                RequireCmd("SS_MATCH"),
+                                RequireCmd("SS_SETTINGS")
+                            }
+                        }
+                    }
+                },
+
+                // 面板 2：参数化构件（功能区保留主构件库大按钮 + 行业分类小按钮直达；完整 8 分类 60 类构件在树形图库窗口内选型）
+                new RibbonMenuPanelSpec
+                {
+                    PanelId = "PANEL_PARAMETRIC",
+                    Title = "参数化构件",
+                    Description = "涵盖型钢绘制、厂房框架、平台梯道、18类管道支吊架、化工设备、电力冶金、8类特种构件与区域成套组合",
+                    RibbonLargeCommands = new List<string> { "SS_PARAM_CATALOG" },
+                    RibbonSmallCommands = new List<string>
+                    {
+                        "SS_CAT_STEEL", "SS_CAT_FRAME", "SS_CAT_PLATFORM",
+                        "SS_CAT_PIPE", "SS_CAT_CHEM", "SS_CAT_POWER",
+                        "SS_CAT_SPECIAL", "SS_CAT_ZONE", "SS_LINE2STEEL"
+                    },
+                    Groups = new List<RibbonMenuGroupSpec>
+                    {
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_STEEL_DRAW",
+                            Title = "型钢绘制",
+                            Glyph = "member",
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireStruct(ParametricStructureType.SteelColumn),
+                                RequireStruct(ParametricStructureType.LinearSteelMember),
+                                RequireCmd("SS_BRACE"),
+                                RequireCmd("SS_LINEAR_CHAIN"),
+                                RequireCmd("SS_LINE2STEEL"),
+                                RequireStruct(ParametricStructureType.ArcSteelMember),
+                                RequireStruct(ParametricStructureType.SpiralSteelMember)
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_FRAMES_TRUSSES",
+                            Title = "厂房框架",
+                            Glyph = "portal",
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireStruct(ParametricStructureType.PortalFrame),
+                                RequireStruct(ParametricStructureType.MultiSpanPortalFrame),
+                                RequireStruct(ParametricStructureType.BracedFrame),
+                                RequireStruct(ParametricStructureType.DoubleTierFrame),
+                                RequireStruct(ParametricStructureType.MultiBaySpaceFrame),
+                                RequireStruct(ParametricStructureType.RoofTruss),
+                                RequireStruct(ParametricStructureType.PipeBridgeTruss)
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_PLATFORMS_STAIRS",
+                            Title = "平台梯道",
+                            Glyph = "platform",
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireStruct(ParametricStructureType.SpacePlatform),
+                                RequireStruct(ParametricStructureType.CantileverBracket),
+                                RequireStruct(ParametricStructureType.CantileverWalkway),
+                                RequireStruct(ParametricStructureType.StraightStair),
+                                RequireStruct(ParametricStructureType.SpiralStair),
+                                RequireStruct(ParametricStructureType.SafetyCagedLadder),
+                                RequireStruct(ParametricStructureType.HandrailGuardrail)
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_PIPE_SUPPORTS",
+                            Title = "管道支吊架",
+                            Glyph = "ps_portal",
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireStruct(ParametricStructureType.PipeShoeSupport),
+                                RequireStruct(ParametricStructureType.PipeCantileverSupport),
+                                RequireStruct(ParametricStructureType.PipeTriangularSupport),
+                                RequireStruct(ParametricStructureType.PipeLFrameSupport),
+                                RequireStruct(ParametricStructureType.PipeTFrameSupport),
+                                RequireStruct(ParametricStructureType.PipePortalSupport),
+                                RequireStruct(ParametricStructureType.PipeSingleRodHanger),
+                                RequireStruct(ParametricStructureType.PipeDoubleRodHanger),
+                                RequireStruct(ParametricStructureType.PipeTrunnionSupport),
+                                RequireStruct(ParametricStructureType.PipeAdjustableSupport),
+                                RequireStruct(ParametricStructureType.PipeSpringHanger),
+                                RequireStruct(ParametricStructureType.PipeConstantSpringHanger),
+                                RequireStruct(ParametricStructureType.PipeGuideStopSupport),
+                                RequireStruct(ParametricStructureType.PipeAnchorFixedSupport),
+                                RequireStruct(ParametricStructureType.PipeSlidingPtfeShoe),
+                                RequireStruct(ParametricStructureType.PipeCryogenicInsulatedSupport),
+                                RequireStruct(ParametricStructureType.PipeRiserClampSupport),
+                                RequireStruct(ParametricStructureType.PipeSwayBraceSnubber)
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_CHEMICAL_EQUIP",
+                            Title = "化工设备",
+                            Glyph = "tower",
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireStruct(ParametricStructureType.TowerCircularPlatform),
+                                RequireStruct(ParametricStructureType.VerticalVesselSkirt),
+                                RequireStruct(ParametricStructureType.VesselSupport),
+                                RequireStruct(ParametricStructureType.TankRoofHandrail)
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_POWER_METALLURGY",
+                            Title = "电力冶金",
+                            Glyph = "gantry",
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireStruct(ParametricStructureType.SubstationGantryFrame),
+                                RequireStruct(ParametricStructureType.CrossBracingFrame),
+                                RequireStruct(ParametricStructureType.CraneRunwayGirder),
+                                RequireStruct(ParametricStructureType.CableTrenchSupport)
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_SPECIAL_INDUSTRIAL",
+                            Title = "特种构件",
+                            Glyph = "space",
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireStruct(ParametricStructureType.SpaceGridTruss),
+                                RequireStruct(ParametricStructureType.BoxGirderBeam),
+                                RequireStruct(ParametricStructureType.LatticeLacedColumn),
+                                RequireStruct(ParametricStructureType.PurlinGirtSystem),
+                                RequireStruct(ParametricStructureType.MonorailHoistBeam),
+                                RequireStruct(ParametricStructureType.SteelChimneyStack),
+                                RequireStruct(ParametricStructureType.EquipmentSkidBase),
+                                RequireStruct(ParametricStructureType.SteelSiloHopper)
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_ZONE_ASSEMBLIES",
+                            Title = "区域组合",
+                            Glyph = "zoneplat",
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireStruct(ParametricStructureType.PlatformAssembly),
+                                RequireStruct(ParametricStructureType.ColumnRowAssembly),
+                                RequireStruct(ParametricStructureType.PipeRackAssembly),
+                                RequireStruct(ParametricStructureType.StairAssembly),
+                                RequireStruct(ParametricStructureType.EquipmentFrameAssembly),
+                                RequireStruct(ParametricStructureType.PortalHallAssembly),
+                                RequireStruct(ParametricStructureType.WalkwayBridgeAssembly),
+                                RequireStruct(ParametricStructureType.CanopyAssembly)
+                            }
+                        }
+                    }
+                },
+
+                // 面板 3：节点深化（功能区保留统一深化入口 + 常用小按钮；12 类节点在深化窗口内可搜索切换）
+                new RibbonMenuPanelSpec
+                {
+                    PanelId = "PANEL_CONNECTION",
+                    Title = "节点深化",
+                    Description = "12 类钢结构国标节点计算复核、DXF 施工详图与端部切平联动工具",
+                    RibbonLargeCommands = new List<string> { "SS_CONN_DETAIL" },
+                    RibbonSmallCommands = new List<string>
+                    {
+                        "SS_TRIM_MEMBER", "SS_ADDBASE", "SS_CONN_SYNC"
+                    },
+                    Groups = new List<RibbonMenuGroupSpec>
+                    {
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_CONN_RIGID_SPLICE",
+                            Title = "刚接与拼接",
+                            Glyph = "edit",
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireConn(ConnectionType.BeamColumnEndPlateMoment),
+                                RequireConn(ConnectionType.BeamColumnWeldedBoltedMoment),
+                                RequireConn(ConnectionType.BeamSpliceBolted),
+                                RequireConn(ConnectionType.ColumnSpliceBolted),
+                                RequireConn(ConnectionType.PortalFrameRidgeEndPlate),
+                                RequireConn(ConnectionType.CantileverCorbelBracket)
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_CONN_SHEAR_BASE",
+                            Title = "铰接支撑柱脚",
+                            Glyph = "base",
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireConn(ConnectionType.BeamToBeamShearPlate),
+                                RequireConn(ConnectionType.BeamColumnDoubleAngleShear),
+                                RequireConn(ConnectionType.BraceGussetPlate),
+                                RequireConn(ConnectionType.TubularKTJointWelded),
+                                RequireConn(ConnectionType.ColumnBasePlate),
+                                RequireConn(ConnectionType.ColumnBaseEmbedded)
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_CONN_PRIMARY",
+                            Title = "节点切平与向导",
+                            Glyph = "edit",
+                            DisplayStyle = RibbonGroupDisplayStyle.LargeButtons,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireCmd("SS_TRIM_MEMBER"),
+                                RequireCmd("SS_CONN_DETAIL")
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_CONN_UTILITIES",
+                            Title = "节点联动维护",
+                            Glyph = "regen",
+                            DisplayStyle = RibbonGroupDisplayStyle.SmallButtonColumns,
+                            MaxRows = 3,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireCmd("SS_CONN_SYNC"),
+                                RequireCmd("SS_CONN_RENUMBER"),
+                                RequireCmd("SS_ADDBASE")
+                            }
+                        }
+                    }
+                },
+
+                // 面板 4：建模辅助（空间编组、对齐、阵列、标高与模板应用）
+                new RibbonMenuPanelSpec
+                {
+                    PanelId = "PANEL_MODEL_ASSIST",
+                    Title = "建模辅助",
+                    Description = "组合体编组、三维空间对齐、定距/离散阵列复制与标高归零工具",
+                    Groups = new List<RibbonMenuGroupSpec>
+                    {
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_ASSIST_PRIMARY",
+                            Title = "编组与定位",
+                            Glyph = "zoneeq",
+                            DisplayStyle = RibbonGroupDisplayStyle.SmallButtonColumns,
+                            MaxRows = 3,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireCmd("SS_GROUP"),
+                                RequireCmd("SS_ALIGN"),
+                                RequireCmd("SS_ARRAY")
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_ASSIST_SECONDARY",
+                            Title = "辅助操作",
+                            Glyph = "drop",
+                            DisplayStyle = RibbonGroupDisplayStyle.SmallButtonColumns,
+                            MaxRows = 3,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireCmd("SS_UNGROUP"),
+                                RequireCmd("SS_DROPZ0"),
+                                RequireCmd("SS_APPLYTEMPLATE")
+                            }
+                        }
+                    }
+                },
+
+                // 面板 5：算量出图
+                new RibbonMenuPanelSpec
+                {
+                    PanelId = "PANEL_TAKEOFF_DRAWING",
+                    Title = "算量出图",
+                    Description = "A1~A4 施工详图批量生成、材料表算量套裁导出与多图纸合并",
+                    Groups = new List<RibbonMenuGroupSpec>
+                    {
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_OUT_LARGE",
+                            Title = "出图",
+                            Glyph = "drawing",
+                            DisplayStyle = RibbonGroupDisplayStyle.LargeButtons,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireCmd("SS_DRAWING")
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_OUT_PRIMARY",
+                            Title = "算量与批处理",
+                            Glyph = "bom",
+                            DisplayStyle = RibbonGroupDisplayStyle.SmallButtonColumns,
+                            MaxRows = 3,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireCmd("SS_BOM"),
+                                RequireCmd("SS_BATCHDRAW"),
+                                RequireCmd("SS_DWGMERGE")
+                            }
+                        }
+                    }
+                },
+
+                // 面板 6：帮助与规范（3 行满列小按钮，零孤立项）
+                new RibbonMenuPanelSpec
+                {
+                    PanelId = "PANEL_HELP_STANDARDS",
+                    Title = "帮助与规范",
+                    Description = "帮助与规范速查（HTML 目录视图，可浏览器打开）、环境重置与版本信息",
+                    Groups = new List<RibbonMenuGroupSpec>
+                    {
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_HELP_UTIL",
+                            Title = "帮助与支持",
+                            Glyph = "help",
+                            DisplayStyle = RibbonGroupDisplayStyle.SmallButtonColumns,
+                            MaxRows = 3,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireCmd("SS_HELP"),
+                                RequireCmd("SS_RESETSETTINGS"),
+                                RequireCmd("SS_ABOUT")
+                            }
+                        }
+                    }
+                }
+            };
+        }
+
+        /// <summary>
+        /// 自动校验菜单架构：检查 6 面板结构、0 重复命令、60/60 构件覆盖、12/12 节点覆盖、100% 规范引用完整。
+        /// </summary>
+        public static RibbonMenuAuditResult AuditMenuArchitecture()
+        {
+            List<RibbonMenuPanelSpec> panels = BuildOptimizedMenuPanels();
+            var result = new RibbonMenuAuditResult
+            {
+                TotalPanels = panels.Count
+            };
+
+            var seenCommands = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var dupSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var coveredStructures = new HashSet<ParametricStructureType>();
+            var coveredConnections = new HashSet<ConnectionType>();
+
+            foreach (RibbonMenuPanelSpec panel in panels)
+            {
+                result.TotalGroups += panel.Groups.Count;
+                foreach (RibbonMenuGroupSpec group in panel.Groups)
+                {
+                    foreach (StandardCatalogEntry entry in group.Items)
+                    {
+                        result.TotalCommands++;
+                        string cmd = NormalizeCommand(entry.CommandName);
+                        if (!seenCommands.Add(cmd))
+                        {
+                            dupSet.Add(cmd);
+                        }
+
+                        if (entry.StructureType.HasValue)
+                        {
+                            coveredStructures.Add(entry.StructureType.Value);
+                        }
+
+                        if (entry.ConnectionType.HasValue)
+                        {
+                            coveredConnections.Add(entry.ConnectionType.Value);
+                        }
+
+                        if (string.IsNullOrWhiteSpace(entry.PrimaryStandardCode) ||
+                            string.IsNullOrWhiteSpace(entry.ClauseOrAtlasRef) ||
+                            string.IsNullOrWhiteSpace(entry.EngineeringSummary))
+                        {
+                            result.MissingStandardCitations.Add($"{entry.Key} ({cmd})");
+                        }
+                    }
+                }
+            }
+
+            result.DuplicateCommands = dupSet.OrderBy(c => c, StringComparer.OrdinalIgnoreCase).ToList();
+
+            foreach (ParametricStructureType st in Enum.GetValues(typeof(ParametricStructureType)))
+            {
+                if (!coveredStructures.Contains(st))
+                {
+                    result.UncoveredStructureTypes.Add(st);
+                }
+            }
+
+            foreach (ConnectionType ct in Enum.GetValues(typeof(ConnectionType)))
+            {
+                if (!coveredConnections.Contains(ct))
+                {
+                    result.UncoveredConnectionTypes.Add(ct);
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// 生成《SteelStructureSuite 帮助与规范速查》（带目录与真实三维图库的独立 HTML）。
+        /// 采用较大字号与简洁条目排版，既可在窗口内阅读，也可用默认浏览器打开或导出。
+        /// </summary>
+        public static string GenerateStandardsReferenceHtml(string imageBaseUri = "images/components/")
+        {
+            List<RibbonMenuPanelSpec> panels = BuildOptimizedMenuPanels();
+            RibbonMenuAuditResult audit = AuditMenuArchitecture();
+            string baseUri = string.IsNullOrWhiteSpace(imageBaseUri)
+                ? "images/components/"
+                : (imageBaseUri.EndsWith("/") ? imageBaseUri : imageBaseUri + "/");
+
+            var sb = new StringBuilder();
+            sb.AppendLine("<!DOCTYPE html>");
+            sb.AppendLine("<html lang=\"zh-CN\">");
+            sb.AppendLine("<head>");
+            sb.AppendLine("<meta charset=\"utf-8\" />");
+            sb.AppendLine("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />");
+            sb.AppendLine("<title>SteelStructureSuite 帮助与规范速查</title>");
+            sb.AppendLine("<style>");
+            sb.AppendLine("body{font-family:'Microsoft YaHei','PingFang SC',sans-serif;margin:28px auto;max-width:1180px;padding:0 24px;color:#1f2937;background:#f8fafc;line-height:1.7;font-size:17px;}");
+            sb.AppendLine("h1{color:#0f172a;border-bottom:3px solid #2F6F9F;padding-bottom:10px;margin-bottom:14px;font-size:30px;}");
+            sb.AppendLine("h2{color:#0369a1;margin-top:34px;border-left:5px solid #2F6F9F;padding-left:12px;font-size:23px;}");
+            sb.AppendLine("h3{color:#334155;margin-top:22px;font-size:19px;}");
+            sb.AppendLine(".summary{background:#e4eef5;border:1px solid #b9d3e5;border-radius:8px;padding:14px 18px;margin-bottom:22px;font-size:15px;}");
+            sb.AppendLine(".toc{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:14px 22px;margin-bottom:26px;}");
+            sb.AppendLine(".toc ol{margin:8px 0 0 20px;padding:0;}");
+            sb.AppendLine(".toc li{margin:5px 0;}");
+            sb.AppendLine(".toc a{color:#0369a1;text-decoration:none;}");
+            sb.AppendLine(".toc a:hover{text-decoration:underline;}");
+            sb.AppendLine(".item{background:#fff;border:1px solid #e2e8f0;border-radius:6px;padding:14px 18px;margin:12px 0;display:flex;gap:16px;align-items:flex-start;}");
+            sb.AppendLine(".item-thumb{width:220px;height:148px;object-fit:contain;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:4px;flex-shrink:0;}");
+            sb.AppendLine(".item-body{flex:1;min-width:0;}");
+            sb.AppendLine(".item-title{font-size:18px;font-weight:600;color:#0f172a;}");
+            sb.AppendLine(".item-meta{font-size:15px;color:#475569;margin-top:6px;}");
+            sb.AppendLine(".item-desc{font-size:16px;color:#334155;margin-top:6px;}");
+            sb.AppendLine("code{background:#f1f5f9;padding:2px 7px;border-radius:4px;color:#0f172a;font-family:Consolas,monospace;font-size:14px;}");
+            sb.AppendLine(".badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:13px;font-weight:600;margin-left:6px;}");
+            sb.AppendLine(".badge-calc{background:#dcfce7;color:#166534;}");
+            sb.AppendLine(".badge-dxf{background:#ede9fe;color:#5b21b6;}");
+            sb.AppendLine(".badge-model{background:#f1f5f9;color:#475569;}");
+            sb.AppendLine("</style>");
+            sb.AppendLine("</head>");
+            sb.AppendLine("<body>");
+            sb.AppendLine("<h1>SteelStructureSuite 使用指南与功能速查</h1>");
+            sb.AppendLine("<p style=\"color:#475569;margin-bottom:18px;\">本手册汇总套件全部功能、常用命令与操作方式；点击下方目录可快速跳转。</p>");
+
+            string rootImgUri = baseUri.EndsWith("components/", StringComparison.OrdinalIgnoreCase)
+                ? baseUri.Substring(0, baseUri.Length - "components/".Length)
+                : baseUri;
+            string connImgUri = rootImgUri + "connections/";
+            sb.AppendLine("<div style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:22px;\">");
+            sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">功能区 Ribbon</div><img src=\"{Html(rootImgUri + "ribbon-compact.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
+            sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">参数化构件库（SS_PARAM_CATALOG）</div><img src=\"{Html(rootImgUri + "ui-catalog.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
+            sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">节点深化与复核（SS_CONN_DETAIL）</div><img src=\"{Html(rootImgUri + "ui-connection-detail.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
+            sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">国标施工详图输出（SS_DRAWING）</div><img src=\"{Html(rootImgUri + "detail-drawing.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
+            sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">材料统计汇总表（SS_BOM）</div><img src=\"{Html(rootImgUri + "takeoff-sample.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
+            sb.AppendLine($"<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-weight:600;margin-bottom:6px;\">型钢截面库（SS_SECTIONS）</div><img src=\"{Html(rootImgUri + "ui-sections.png")}\" style=\"width:100%;border-radius:4px;\" onerror=\"this.parentElement.style.display='none'\" /></div>");
+            sb.AppendLine("</div>");
+
+            // 目录：面板 → 分组
+            sb.AppendLine("<nav class=\"toc\"><strong>目录</strong><ol>");
+            for (int pi = 0; pi < panels.Count; pi++)
+            {
+                RibbonMenuPanelSpec panel = panels[pi];
+                sb.Append($"<li><a href=\"#p{pi}\">{Html(panel.Title)}</a>");
+                if (panel.Groups.Count > 0)
+                {
+                    sb.Append("<ol>");
+                    for (int gi = 0; gi < panel.Groups.Count; gi++)
+                    {
+                        sb.Append($"<li><a href=\"#p{pi}g{gi}\">{Html(panel.Groups[gi].Title)}</a></li>");
+                    }
+                    sb.Append("</ol>");
+                }
+                sb.AppendLine("</li>");
+            }
+            sb.AppendLine("</ol></nav>");
+
+            for (int pi = 0; pi < panels.Count; pi++)
+            {
+                RibbonMenuPanelSpec panel = panels[pi];
+                sb.AppendLine($"<h2 id=\"p{pi}\">{Html(panel.Title)}</h2>");
+                if (!string.IsNullOrWhiteSpace(panel.Description))
+                {
+                    sb.AppendLine($"<p>{Html(panel.Description)}</p>");
+                }
+
+                for (int gi = 0; gi < panel.Groups.Count; gi++)
+                {
+                    RibbonMenuGroupSpec group = panel.Groups[gi];
+                    sb.AppendLine($"<h3 id=\"p{pi}g{gi}\">{Html(group.Title)}</h3>");
+                    foreach (StandardCatalogEntry item in group.Items)
+                    {
+                        string usage = BuildUserUsageHint(item);
+                        sb.AppendLine("<div class=\"item\">");
+                        if (item.StructureType.HasValue)
+                        {
+                            string imgSrc = Html(baseUri + item.StructureType.Value + ".png");
+                            sb.AppendLine($"<img class=\"item-thumb\" src=\"{imgSrc}\" alt=\"{Html(item.DisplayName)}\" loading=\"lazy\" onerror=\"this.style.display='none'\" />");
+                        }
+                        else if (item.ConnectionType.HasValue)
+                        {
+                            string imgSrc = Html(connImgUri + item.ConnectionType.Value + ".png");
+                            sb.AppendLine($"<img class=\"item-thumb\" src=\"{imgSrc}\" alt=\"{Html(item.DisplayName)}\" loading=\"lazy\" onerror=\"this.style.display='none'\" />");
+                        }
+                        sb.AppendLine("<div class=\"item-body\">");
+                        sb.AppendLine($"<div class=\"item-title\">{Html(item.DisplayName)} <code>{Html(item.CommandName)}</code></div>");
+                        sb.AppendLine($"<div class=\"item-desc\"><strong>功能：</strong>{Html(item.EngineeringSummary)}</div>");
+                        sb.AppendLine($"<div class=\"item-meta\"><strong>操作：</strong>{Html(usage)}</div>");
+                        sb.AppendLine("</div></div>");
+                    }
+                }
+            }
+
+            sb.AppendLine("</body>");
+            sb.AppendLine("</html>");
+            return sb.ToString();
+        }
+
+        private static string BuildUserUsageHint(StandardCatalogEntry item)
+        {
+            if (item == null) return string.Empty;
+            if (item.StructureType.HasValue)
+                return $"在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 {item.CommandName}），选定「{item.DisplayName}」后配置参数并在图中放置。";
+            if (item.ConnectionType.HasValue)
+                return $"点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「{item.DisplayName}」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。";
+            return $"在顶部功能区直接点击「{item.DisplayName}」按钮，或在命令行输入 {item.CommandName} 按界面提示完成操作。";
+        }
+
+        private static string NormalizeCommand(string cmd) => (cmd ?? string.Empty).Trim();
+
+        private static string Html(string text) => WebUtility.HtmlEncode(text ?? string.Empty);
+
+        private static StandardCatalogEntry RequireStruct(ParametricStructureType type)
+        {
+            StandardCatalogEntry entry = GetByStructureType(type);
+            if (entry == null)
+            {
+                throw new InvalidOperationException($"ParametricStructureType.{type} 未在 ComponentStandardRegistry 中登记。");
+            }
+            return entry;
+        }
+
+        private static StandardCatalogEntry RequireConn(ConnectionType type)
+        {
+            StandardCatalogEntry entry = GetByConnectionType(type);
+            if (entry == null)
+            {
+                throw new InvalidOperationException($"ConnectionType.{type} 未在 ComponentStandardRegistry 中登记。");
+            }
+            return entry;
+        }
+
+        private static StandardCatalogEntry RequireCmd(string commandName)
+        {
+            StandardCatalogEntry entry = GetByCommand(commandName);
+            if (entry == null)
+            {
+                throw new InvalidOperationException($"命令 {commandName} 未在 ComponentStandardRegistry 中登记。");
+            }
+            return entry;
+        }
+
+        private static StandardCatalogEntry Entry(
+            string key,
+            string displayName,
+            string category,
+            string subGroup,
+            string commandName,
+            string glyph,
+            string primaryStandard,
+            string clauseOrAtlas,
+            string summary,
+            bool hasCalc = false,
+            bool hasDxf = false,
+            ParametricStructureType? structureType = null,
+            ConnectionType? connectionType = null,
+            params string[] secondaryStandards)
+        {
+            return new StandardCatalogEntry
+            {
+                Key = key,
+                DisplayName = displayName,
+                Category = category,
+                SubGroup = subGroup,
+                CommandName = commandName.Trim(),
+                Glyph = glyph,
+                PrimaryStandardCode = primaryStandard,
+                SecondaryStandardCodes = secondaryStandards != null ? secondaryStandards.Where(s => !string.IsNullOrWhiteSpace(s)).ToList() : new List<string>(),
+                ClauseOrAtlasRef = clauseOrAtlas,
+                EngineeringSummary = summary,
+                HasCalculationEngine = hasCalc,
+                HasDxfDetailEngine = hasDxf,
+                StructureType = structureType,
+                ConnectionType = connectionType
+            };
+        }
+
+        private static IReadOnlyList<StandardCatalogEntry> BuildAllEntries()
+        {
+            return new List<StandardCatalogEntry>
+            {
+                // ==================== 一、型钢绘制（4 类参数化型钢 + 3 项绘制命令） ====================
+                Entry("STRUCT_STEEL_COLUMN", "型钢立柱", "参数化构件", "型钢绘制", "SS_COLUMN", "column",
+                    "GB 50017-2017", "第7.1~7.4节 / GB/T 11263-2017",
+                    "单点放置竖向热轧或焊接型钢立柱，支持一键附带外露式柱脚底板与加劲肋。",
+                    false, true, ParametricStructureType.SteelColumn, null, "GB/T 11263-2017", "GB 50205-2020"),
+
+                Entry("STRUCT_LINEAR_MEMBER", "直线型钢", "参数化构件", "型钢绘制", "SS_MEMBER", "member",
+                    "GB 50017-2017", "第6.1~6.2节 / GB/T 706-2016",
+                    "三维两点动态绘制直线钢梁、系杆或斜撑，支持多截面对齐基准与端头延伸。",
+                    false, true, ParametricStructureType.LinearSteelMember, null, "GB/T 11263-2017", "GB/T 706-2016"),
+
+                Entry("CMD_BRACE", "立面斜撑", "参数化构件", "型钢绘制", "SS_BRACE", "braced",
+                    "GB 50017-2017", "第7.4节 / 19G518",
+                    "选柱一键布置单斜撑、人字撑、V形撑、X形撑或隅撑，亦支持三维两点直绘。",
+                    false, true, null, null, "19G518", "GB 50011-2010"),
+
+                Entry("CMD_LINEAR_CHAIN", "连续绘制", "参数化构件", "型钢绘制", "SS_LINEAR_CHAIN", "chain",
+                    "GB 50017-2017", "第6章 / GB 4053.3-2009",
+                    "按连续折线路径批量绘制钢梁、安全栏杆、走道或电缆支架，支持正交锁定与回退。",
+                    false, false, null, null, "GB 4053.3-2009"),
+
+                Entry("CMD_LINE2STEEL", "线转型钢", "参数化构件", "型钢绘制", "SS_LINE2STEEL", "chain",
+                    "GB/T 11263-2017", "表1~表4 / GB/T 706-2016",
+                    "框选 AutoCAD 直线、多段线、圆弧或整圆一键批量生成对应截面的参数化型钢。",
+                    false, false, null, null, "GB/T 706-2016", "GB/T 6728-2017"),
+
+                Entry("STRUCT_ARC_MEMBER", "弧形型钢", "参数化构件", "型钢绘制", "SS_ARC", "arc",
+                    "GB 50017-2017", "第6章 / GB 50205-2020 第7.4节",
+                    "选取空间圆弧路径进行国标型钢截面扫掠，适用于弧形雨棚梁与罐壁环梁。",
+                    false, true, ParametricStructureType.ArcSteelMember, null, "GB 50205-2020"),
+
+                Entry("STRUCT_SPIRAL_MEMBER", "螺旋型钢", "参数化构件", "型钢绘制", "SS_SPIRAL", "helix",
+                    "GB 50017-2017", "第6章 / GB 50205-2020 第7.4节",
+                    "沿空间螺旋线扫掠生成型钢构件，适用于储罐盘梯斜梁与异形空间构件。",
+                    false, true, ParametricStructureType.SpiralSteelMember, null, "GB 50205-2020"),
+
+                // ==================== 二、厂房框架与桁架（7 类） ====================
+                Entry("STRUCT_PORTAL_FRAME", "单跨门架", "参数化构件", "厂房框架", "SS_PORTAL", "portal",
+                    "GB 51022-2015", "第4.3节 / 第7.1节 / 02SG518-1",
+                    "单跨双坡轻型门式刚架，支持等截面或变截面楔形梁柱及屋面坡度参数化配置。",
+                    false, true, ParametricStructureType.PortalFrame, null, "GB 50017-2017", "02SG518-1"),
+
+                Entry("STRUCT_MULTISPAN_PORTAL", "多跨门架", "参数化构件", "厂房框架", "SS_MULTIPORTAL", "multiportal",
+                    "GB 51022-2015", "第4.3.2条 / 第7.1节",
+                    "多跨连续门式刚架，自动布置中柱摇摆柱或刚接柱与连续双坡刚架斜梁。",
+                    false, true, ParametricStructureType.MultiSpanPortalFrame, null, "GB 50017-2017"),
+
+                Entry("STRUCT_BRACED_FRAME", "人字撑架", "参数化构件", "厂房框架", "SS_BRACED", "braced",
+                    "GB 50017-2017", "第8.3节 / 第17.2节",
+                    "带中心人字形斜撑的抗侧力钢框架，提升工业厂房与管廊纵向刚度。",
+                    false, true, ParametricStructureType.BracedFrame, null, "GB 50011-2010"),
+
+                Entry("STRUCT_DOUBLE_TIER", "双层管廊", "参数化构件", "厂房框架", "SS_DOUBLE", "double",
+                    "SH/T 3055-2017", "第5~6章 / GB 50017-2017",
+                    "石油化工双层管廊钢支架，支持双层横梁标高、悬臂挑出与纵向系杆参数化。",
+                    false, true, ParametricStructureType.DoubleTierFrame, null, "GB 50017-2017"),
+
+                Entry("STRUCT_MULTIBAY_SPACEFRAME", "装置框架", "参数化构件", "厂房框架", "SS_SPACEFRAME", "space",
+                    "SH/T 3070-2016", "第4~5章 / GB 50017-2017 第8章",
+                    "多层多跨空间工艺装置钢框架，适用于化工反应塔、换热器与大型设备承重框架。",
+                    false, true, ParametricStructureType.MultiBaySpaceFrame, null, "GB 50017-2017"),
+
+                Entry("STRUCT_ROOF_TRUSS", "屋面桁架", "参数化构件", "厂房框架", "SS_TRUSS", "truss",
+                    "GB 50017-2017", "第12.4节 / 05G511",
+                    "双坡三角形或梯形屋面钢桁架，自动划分节间并生成上下弦杆、腹杆与竖杆。",
+                    false, true, ParametricStructureType.RoofTruss, null, "05G511"),
+
+                Entry("STRUCT_PIPEBRIDGE_TRUSS", "管廊桁桥", "参数化构件", "厂房框架", "SS_PIPEBRIDGE", "bridge",
+                    "SH/T 3055-2017", "第6.3节 / GB 50017-2017 第12.4节",
+                    "大跨度空间管廊桁架桥，支持线性两点布置，自动生成四面弦杆与空间腹杆。",
+                    false, true, ParametricStructureType.PipeBridgeTruss, null, "GB 50017-2017"),
+
+                // ==================== 三、平台、托架与梯道栏杆（7 类） ====================
+                Entry("STRUCT_SPACE_PLATFORM", "四柱平台", "参数化构件", "平台梯道", "SS_PLATFORM", "platform",
+                    "GB 50017-2017", "第6章 / GB 4053.3-2009 第4章",
+                    "四柱独立空间检修钢平台，集成主次梁网格、花纹钢板铺面与四周安全防护栏杆。",
+                    false, true, ParametricStructureType.SpacePlatform, null, "GB 4053.3-2009"),
+
+                Entry("STRUCT_CANTILEVER_BRACKET", "悬臂托架", "参数化构件", "平台梯道", "SS_BRACKET", "bracket",
+                    "GB 50017-2017", "第12.2节 / 16G519",
+                    "附墙或附柱悬臂三角形钢托架，含水平悬臂梁、斜撑杆与贴壁安装背板。",
+                    false, true, ParametricStructureType.CantileverBracket, null, "16G519"),
+
+                Entry("STRUCT_CANTILEVER_WALKWAY", "悬挑走道", "参数化构件", "平台梯道", "SS_WALKWAY", "walkway",
+                    "GB 4053.3-2009", "第4.2节 / GB 50017-2017",
+                    "沿设备或管廊侧边布置的悬挑检修走道平台，支持两点线性绘制并自动配护栏。",
+                    false, true, ParametricStructureType.CantileverWalkway, null, "GB 50017-2017"),
+
+                Entry("STRUCT_STRAIGHT_STAIR", "直跑斜梯", "参数化构件", "平台梯道", "SS_STAIR_STRAIGHT", "stair",
+                    "GB 4053.2-2009", "第4~5章 / 15J401",
+                    "工业固定式直跑钢斜梯（倾角 30°~45°），自动计算踏步步数并生成双侧扶手。",
+                    false, true, ParametricStructureType.StraightStair, null, "15J401"),
+
+                Entry("STRUCT_SPIRAL_STAIR", "螺旋盘梯", "参数化构件", "平台梯道", "SS_STAIR", "spiral",
+                    "SH/T 3070-2016", "第6.4节 / GB 4053.2-2009",
+                    "立式储罐外壁连续螺旋盘梯，按罐体半径与倾角自动布置悬挑踏步支架及外侧栏杆。",
+                    false, true, ParametricStructureType.SpiralStair, null, "GB 4053.2-2009", "GB 50341-2014"),
+
+                Entry("STRUCT_SAFETY_LADDER", "护笼直梯", "参数化构件", "平台梯道", "SS_LADDER", "ladder",
+                    "GB 4053.1-2009", "第4~5章 / 15J401",
+                    "固定式钢直梯，攀登高度超 3m 自动配置安全护笼水平箍与纵向立杆。",
+                    false, true, ParametricStructureType.SafetyCagedLadder, null, "15J401"),
+
+                Entry("STRUCT_HANDRAIL", "安全栏杆", "参数化构件", "平台梯道", "SS_HANDRAIL", "rail",
+                    "GB 4053.3-2009", "第5章 / 15J401",
+                    "平台与通道连续安全防护栏杆，含立柱、顶扶手、中横杆与 100mm 高踢脚板。",
+                    false, true, ParametricStructureType.HandrailGuardrail, null, "15J401"),
+
+                // ==================== 四、管道支吊架（18 类：原加劲管托 + 原 9 类 + 新增 8 类） ====================
+                Entry("STRUCT_PIPE_SHOE", "加劲管托", "参数化构件", "管道支吊架", "SS_PIPESHOE", "pipeshoe",
+                    "HG/T 21629-2021", "A1~A14 / E1~E4",
+                    "化工及热力管道焊接/管夹式加劲管托，含弧形鞍板、腹板肋板与底滑板。",
+                    true, true, ParametricStructureType.PipeShoeSupport, null, "SH/T 3073-2016"),
+
+                Entry("STRUCT_PS_CANTILEVER", "悬臂管架", "参数化构件", "管道支吊架", "SS_PS_CANTILEVER", "ps_cantilever",
+                    "HG/T 21629-2021", "D2 / D3 / G11",
+                    "附墙或附柱悬臂型钢管道支架，支持生根锚板、加劲肋与 U 形管卡参数化配置。",
+                    false, true, ParametricStructureType.PipeCantileverSupport, null, "25S402"),
+
+                Entry("STRUCT_PS_TRIANGLE", "三角管架", "参数化构件", "管道支吊架", "SS_PS_TRIANGLE", "ps_triangle",
+                    "HG/T 21629-2021", "D5 / D6 / G12",
+                    "带斜撑的三角形悬臂管架，支持上斜撑与下斜撑切换，适合中大口径管道承重。",
+                    false, true, ParametricStructureType.PipeTriangularSupport, null, "25S402"),
+
+                Entry("STRUCT_PS_LFRAME", "L形/倒L架", "参数化构件", "管道支吊架", "SS_PS_LFRAME", "ps_lframe",
+                    "HG/T 21629-2021", "D7 / G13",
+                    "落地式 L 形与悬吊式倒 L 形管道支架，适用于单管或双管侧向生根支撑。",
+                    false, true, ParametricStructureType.PipeLFrameSupport, null, "25S402"),
+
+                Entry("STRUCT_PS_TFRAME", "T形/倒T架", "参数化构件", "管道支吊架", "SS_PS_TFRAME", "ps_tframe",
+                    "HG/T 21629-2021", "D12 / G4",
+                    "单立柱双侧悬臂 T 形/倒 T 形管道支架，适用于管廊多根并行管道对称支承。",
+                    false, true, ParametricStructureType.PipeTFrameSupport, null, "25S402"),
+
+                Entry("STRUCT_PS_PORTAL", "门形/倒门架", "参数化构件", "管道支吊架", "SS_PS_PORTAL", "ps_portal",
+                    "HG/T 21629-2021", "D8 / D13 / D20 / G5 / G6 / G14",
+                    "双柱门形落地管架与倒门形悬吊管架，适用于多管成排布置与重荷载支承。",
+                    false, true, ParametricStructureType.PipePortalSupport, null, "25S402"),
+
+                Entry("STRUCT_PS_RODHANGER", "单杆吊架", "参数化构件", "管道支吊架", "SS_PS_RODHANGER", "ps_rod",
+                    "25S402", "C1 / HG/T 21629-2021 C1~C3",
+                    "单拉杆刚性管道吊架，配光滑旋转抱箍、花篮螺丝与上部梁夹/焊接吊耳。",
+                    false, true, ParametricStructureType.PipeSingleRodHanger, null, "HG/T 21629-2021", "GB/T 17116.1-2018"),
+
+                Entry("STRUCT_PS_DOUBLEROD", "双杆吊架", "参数化构件", "管道支吊架", "SS_PS_DOUBLEROD", "ps_double",
+                    "25S402", "C7 / HG/T 21629-2021 C7~C9",
+                    "双拉杆秋千式横担管道吊架，抗侧向摆动能力强，适用于成排或大口径管道悬吊。",
+                    false, true, ParametricStructureType.PipeDoubleRodHanger, null, "HG/T 21629-2021", "GB/T 17116.1-2018"),
+
+                Entry("STRUCT_PS_TRUNNION", "耳轴支腿", "参数化构件", "管道支吊架", "SS_PS_TRUNNION", "ps_trunnion",
+                    "HG/T 21629-2021", "F2 / F3",
+                    "直管底焊或弯头假管耳轴圆管支腿，配补强垫板与底板，适合大口径高温管道。",
+                    false, true, ParametricStructureType.PipeTrunnionSupport, null, "SH/T 3073-2016"),
+
+                Entry("STRUCT_PS_ADJUSTABLE", "可调支架", "参数化构件", "管道支吊架", "SS_PS_ADJUSTABLE", "ps_adjust",
+                    "HG/T 21629-2021", "H1 / H2",
+                    "带丝杠或套管微调机构的可调管道支座，配光滑弧形托板，便于现场安装找平。",
+                    false, true, ParametricStructureType.PipeAdjustableSupport, null, "SH/T 3073-2016"),
+
+                Entry("STRUCT_PS_SPRING", "可变弹簧", "参数化构件", "管道支吊架", "SS_PS_SPRING", "ps_rod",
+                    "GB/T 17116.2-2018", "第5~6章 / VS/TD 系列 / NB/T 47039-2013",
+                    "可变弹簧支吊架选型与校核，自动计算冷/热态荷载、刚度、荷载变化率与位移余量。",
+                    true, true, ParametricStructureType.PipeSpringHanger, null, "NB/T 47039-2013", "SH/T 3073-2016"),
+
+                Entry("STRUCT_PS_CONSTSPRING", "恒力弹簧", "参数化构件", "管道支吊架", "SS_PS_CONSTSPRING", "ps_double",
+                    "GB/T 17116.2-2018", "第7章 / PH/LH 系列",
+                    "大热位移管道恒力弹簧支吊架，校验恒定度偏差、总行程余量与拉杆强度并出详图。",
+                    true, true, ParametricStructureType.PipeConstantSpringHanger, null, "SH/T 3073-2016", "DL/T 5366-2014"),
+
+                Entry("STRUCT_PS_GUIDE", "导向限位", "参数化构件", "管道支吊架", "SS_PS_GUIDE", "ps_portal",
+                    "HG/T 21629-2021", "J1 / J2 / J3",
+                    "控制管道轴向或横向热膨胀方向的导向与限位管架，验算挡板抗剪抗弯及焊缝承载力。",
+                    true, true, ParametricStructureType.PipeGuideStopSupport, null, "SH/T 3073-2016", "GB 50017-2017"),
+
+                Entry("STRUCT_PS_ANCHOR", "固定管架", "参数化构件", "管道支吊架", "SS_PS_ANCHOR", "ps_portal",
+                    "HG/T 21629-2021", "G1 / G2 / J8",
+                    "承受管道三向推力与弯矩的刚性固定管架，执行组合应力、焊缝与锚固拉剪复核。",
+                    true, true, ParametricStructureType.PipeAnchorFixedSupport, null, "SH/T 3073-2016", "GB 50017-2017"),
+
+                Entry("STRUCT_PS_PTFE", "PTFE滑托", "参数化构件", "管道支吊架", "SS_PS_PTFE", "pipeshoe",
+                    "HG/T 21629-2021", "E1 / E2",
+                    "聚四氟乙烯（PTFE）配不锈钢镜面板低摩擦滑动管托，验算面压与热位移滑移余量。",
+                    true, true, ParametricStructureType.PipeSlidingPtfeShoe, null, "SH/T 3073-2016", "GB 50017-2017"),
+
+                Entry("STRUCT_PS_CRYO", "保冷管托", "参数化构件", "管道支吊架", "SS_PS_CRYO", "pipeshoe",
+                    "SH/T 3073-2016", "第7.3节 / HG/T 21629-2021 E6/E7",
+                    "深冷/保冷管道高密度 PIR/红松木保冷管托，校核保冷块抗压强度与防冷桥热流密度。",
+                    true, true, ParametricStructureType.PipeCryogenicInsulatedSupport, null, "HG/T 21629-2021", "GB/T 8175-2008"),
+
+                Entry("STRUCT_PS_RISER", "立管管夹", "参数化构件", "管道支吊架", "SS_PS_RISER", "ps_trunnion",
+                    "HG/T 21629-2021", "F1 / F4 / 25S402",
+                    "垂直立管承重管夹与防滑挡块支架，验算管夹环拉弯、螺栓抗剪及支耳局部承压。",
+                    true, true, ParametricStructureType.PipeRiserClampSupport, null, "25S402", "GB 50017-2017"),
+
+                Entry("STRUCT_PS_SWAYBRACE", "刚性拉撑", "参数化构件", "管道支吊架", "SS_PS_SWAYBRACE", "ps_adjust",
+                    "GB/T 17116.1-2018", "第5~6章 / A6/B4",
+                    "管道刚性拉撑与防振阻尼支架，执行长细比压杆稳定、球铰销轴抗剪与动荷载校核。",
+                    true, true, ParametricStructureType.PipeSwayBraceSnubber, null, "SH/T 3073-2016", "GB 50017-2017"),
+
+                // ==================== 五、化工设备组件（4 类） ====================
+                Entry("STRUCT_TOWER_PLAT", "塔器平台", "参数化构件", "化工设备", "SS_TOWER_PLAT", "tower",
+                    "HG/T 21574-2018", "第5~6章 / SH/T 3070-2016",
+                    "立式化工塔器外壁环形/扇形检修平台，自动布置径向悬臂牛腿、环梁、铺板与护栏。",
+                    false, true, ParametricStructureType.TowerCircularPlatform, null, "SH/T 3070-2016", "GB 4053.3-2009"),
+
+                Entry("STRUCT_VESSEL_SKIRT", "塔器裙座", "参数化构件", "化工设备", "SS_SKIRT", "skirt",
+                    "NB/T 47041-2014", "第6章 / 表6-1",
+                    "立式塔器与压力容器圆筒形/圆锥形钢裙座，含基础环板、盖板、加劲筋与地脚螺栓座。",
+                    false, true, ParametricStructureType.VerticalVesselSkirt, null, "GB/T 150.3-2024"),
+
+                Entry("STRUCT_VESSEL_SADDLE", "容器鞍座", "参数化构件", "化工设备", "SS_SADDLE", "saddle",
+                    "NB/T 47042-2014", "第5~6章 / A/B 型轻重型鞍座",
+                    "卧式压力容器双鞍式钢支座，含包角垫板、腹板、筋板与固定/滑动底板螺栓孔。",
+                    false, true, ParametricStructureType.VesselSupport, null, "GB/T 150.3-2024"),
+
+                Entry("STRUCT_TANK_RAIL", "罐顶栏杆", "参数化构件", "化工设备", "SS_TANK_RAIL", "tank",
+                    "SH/T 3070-2016", "第6.5节 / GB 4053.3-2009",
+                    "立式拱顶/内浮顶储罐顶部环形安全防护栏杆，按罐顶包边角钢半径自动均布立柱。",
+                    false, true, ParametricStructureType.TankRoofHandrail, null, "GB 4053.3-2009", "GB 50341-2014"),
+
+                // ==================== 六、电力与冶金组件（4 类） ====================
+                Entry("STRUCT_GANTRY", "变电构架", "参数化构件", "电力冶金", "SS_GANTRY", "gantry",
+                    "DL/T 5218-2012", "第6章 / DL/T 5457-2012",
+                    "变电站 A 字型人字柱与格构式钢横梁龙门构架，适用于 110kV~500kV 配电装置。",
+                    false, true, ParametricStructureType.SubstationGantryFrame, null, "DL/T 5457-2012"),
+
+                Entry("STRUCT_XBRACE", "柱间支撑", "参数化构件", "电力冶金", "SS_XBRACE", "xbrace",
+                    "19G518", "第1~3册 / GB 50017-2017 第7.4节",
+                    "工业与冶金厂房柱间交叉支撑系统，支持线性两点布置并自动配中节点板与系杆。",
+                    false, true, ParametricStructureType.CrossBracingFrame, null, "GB 50017-2017"),
+
+                Entry("STRUCT_CRANE_BEAM", "重吊车梁", "参数化构件", "电力冶金", "SS_CRANE_BEAM", "crane",
+                    "16G519", "吊车梁详图 / GB 50017-2017 第6.5节",
+                    "工业厂房实腹式重型吊车梁与制动桁架/制动板系统，支持按柱距线性布置。",
+                    false, true, ParametricStructureType.CraneRunwayGirder, null, "GB 50017-2017", "05G514-1"),
+
+                Entry("STRUCT_CABLE_RACK", "电缆支架", "参数化构件", "电力冶金", "SS_CABLE_RACK", "cable",
+                    "DL/T 5221-2016", "第5.4节 / GB 50217-2018",
+                    "电力电缆沟与电缆隧道多层悬臂型钢支架，支持按间距线性连续布置。",
+                    false, true, ParametricStructureType.CableTrenchSupport, null, "GB 50217-2018"),
+
+                // ==================== 七、特种与工业扩展构件（8 类，含完整计算与 DXF 详图引擎） ====================
+                Entry("STRUCT_SPACE_GRID", "空间网架", "参数化构件", "特种构件", "SS_SPACEGRID", "space",
+                    "JGJ 7-2010", "第3~5章 / 第6.2节",
+                    "正放四角锥螺栓球/焊接球空间网架单元，校核上下弦与腹杆内力、挠度及球节点承载。",
+                    true, true, ParametricStructureType.SpaceGridTruss, null, "GB 50017-2017"),
+
+                Entry("STRUCT_BOX_GIRDER", "箱形主梁", "参数化构件", "特种构件", "SS_BOXGIRDER", "member",
+                    "GB 50017-2017", "第6.1~6.3节 / 表6.3.2",
+                    "大跨度焊接箱形截面钢主梁，执行抗弯抗剪、宽厚比局部稳定、横隔板间距与挠度验算。",
+                    true, true, ParametricStructureType.BoxGirderBeam, null, "GB 50661-2011"),
+
+                Entry("STRUCT_LATTICE_COL", "格构式柱", "参数化构件", "特种构件", "SS_LATTICECOL", "column",
+                    "GB 50017-2017", "第7.2节 / 式(7.2.2-1)~(7.2.2-4)",
+                    "双肢格构式缀条/缀板压弯柱，计算虚轴换算长细比、单肢稳定及缀材剪力校核。",
+                    true, true, ParametricStructureType.LatticeLacedColumn, null, "GB 50205-2020"),
+
+                Entry("STRUCT_PURLIN_GIRT", "檩条拉条", "参数化构件", "特种构件", "SS_PURLIN", "truss",
+                    "GB 50018-2002", "第4~5章 / GB 51022-2015 第9章",
+                    "冷弯薄壁卷边 C/Z 型钢屋面檩条与墙梁拉条系统，校核双向受弯、风吸力稳定与挠度。",
+                    true, true, ParametricStructureType.PurlinGirtSystem, null, "GB 51022-2015"),
+
+                Entry("STRUCT_MONORAIL", "单轨吊梁", "参数化构件", "特种构件", "SS_MONORAIL", "crane",
+                    "GB 50017-2017", "第6.1~6.2节 / 第16章",
+                    "电动葫芦悬挂工字钢单轨吊梁，验算主弯矩、下翼缘局部弯曲应力、整体稳定与挠度。",
+                    true, true, ParametricStructureType.MonorailHoistBeam, null, "GB 50009-2012"),
+
+                Entry("STRUCT_CHIMNEY", "工业烟囱", "参数化构件", "特种构件", "SS_CHIMNEY", "skirt",
+                    "GB 50051-2021", "第10章 / 表10.3.2",
+                    "自立式工业钢烟囱/火炬塔筒，校核风荷载顺横风向涡激共振、筒壁局部屈曲与锚栓。",
+                    true, true, ParametricStructureType.SteelChimneyStack, null, "GB 50009-2012", "GB 50017-2017"),
+
+                Entry("STRUCT_SKID_BASE", "撬装底座", "参数化构件", "特种构件", "SS_SKID", "platform",
+                    "SH/T 3070-2016", "第5章 / GB 50017-2017 第6章",
+                    "工业撬装工艺设备钢结构底座与吊装撬块，校核四点吊装动载系数、纵横梁弯剪与吊耳。",
+                    true, true, ParametricStructureType.EquipmentSkidBase, null, "GB 50017-2017", "HG/T 21574-2018"),
+
+                Entry("STRUCT_SILO_HOPPER", "钢制筒仓", "参数化构件", "特种构件", "SS_SILO", "tower",
+                    "GB 50077-2017", "第4~5章 / 第8章",
+                    "圆形钢筒仓与锥形卸料漏斗，按 Janssen 公式计算贮料侧压、仓壁环向拉应力与支腿。",
+                    true, true, ParametricStructureType.SteelSiloHopper, null, "GB 50017-2017"),
+
+                // ==================== 八、区域组合构件（8 类） ====================
+                Entry("STRUCT_ZONE_PLATFORM", "钢平台成套", "参数化构件", "区域组合", "SS_ZONE_PLATFORM", "zoneplat",
+                    "GB 50017-2017", "第6~8章 / GB 4053.2~3-2009",
+                    "一键生成钢平台柱网、主次梁、花纹铺板、四周防护栏杆与配套直跑钢斜梯。",
+                    false, true, ParametricStructureType.PlatformAssembly, null, "GB 4053.2-2009", "GB 4053.3-2009"),
+
+                Entry("STRUCT_ZONE_COLROW", "厂房柱列", "参数化构件", "区域组合", "SS_ZONE_COLROW", "zonecol",
+                    "GB 50017-2017", "第7~8章 / 19G518 / 16G519",
+                    "按柱距一键阵列生成厂房排架柱列、柱间交叉支撑、吊车梁与屋面纵向系杆。",
+                    false, true, ParametricStructureType.ColumnRowAssembly, null, "19G518", "16G519"),
+
+                Entry("STRUCT_ZONE_PIPERACK", "管廊成套", "参数化构件", "区域组合", "SS_ZONE_PIPERACK", "zonerack",
+                    "SH/T 3055-2017", "第4~6章 / GB 50017-2017",
+                    "按跨数与层数批量生成多跨多层化工管廊区段，含纵向梁、柱间撑与悬臂挑梁。",
+                    false, true, ParametricStructureType.PipeRackAssembly, null, "GB 50017-2017"),
+
+                Entry("STRUCT_ZONE_STAIR", "楼梯成套", "参数化构件", "区域组合", "SS_ZONE_STAIR", "zonestair",
+                    "GB 4053.2-2009", "第4~5章 / 15J401",
+                    "多层折跑钢楼梯成套生成，集成梯柱、梯梁、踏步板、休息平台与连续扶手栏杆。",
+                    false, true, ParametricStructureType.StairAssembly, null, "GB 4053.3-2009", "15J401"),
+
+                Entry("STRUCT_ZONE_EQFRAME", "设备框架成套", "参数化构件", "区域组合", "SS_ZONE_EQFRAME", "zoneeq",
+                    "SH/T 3070-2016", "第4~6章 / GB 50017-2017",
+                    "多层多跨化工设备承重框架成套生成，含柱网、各层主次梁、平台铺板与安全护栏。",
+                    false, true, ParametricStructureType.EquipmentFrameAssembly, null, "GB 50017-2017", "GB 4053.3-2009"),
+
+                Entry("STRUCT_ZONE_HALL", "轻钢厂房成套", "参数化构件", "区域组合", "SS_ZONE_HALL", "zonehall",
+                    "GB 51022-2015", "第4~9章 / 02SG518-1",
+                    "轻型门式刚架厂房整体成套生成，含多榀门架、屋面檩条、系杆与柱间支撑。",
+                    false, true, ParametricStructureType.PortalHallAssembly, null, "02SG518-1", "GB 50017-2017"),
+
+                Entry("STRUCT_ZONE_WALKWAY", "连廊通廊成套", "参数化构件", "区域组合", "SS_ZONE_WALKWAY", "zonewalk",
+                    "GB 50017-2017", "第6~8章 / GB 4053.3-2009",
+                    "跨区高架连廊与检修通廊成套生成，含支墩柱、纵横梁、花纹板铺面与双侧栏杆。",
+                    false, true, ParametricStructureType.WalkwayBridgeAssembly, null, "GB 4053.3-2009"),
+
+                Entry("STRUCT_ZONE_CANOPY", "钢雨棚成套", "参数化构件", "区域组合", "SS_ZONE_CANOPY", "zonecanopy",
+                    "GB 50017-2017", "第6章 / GB 51022-2015 第9章",
+                    "工业厂房入口与装卸区钢雨棚成套生成，含立柱、悬挑斜梁、拉杆斜撑与纵向檩条。",
+                    false, true, ParametricStructureType.CanopyAssembly, null, "GB 51022-2015"),
+
+                // ==================== 九、节点深化（12 类国标深化节点 + 5 项节点辅助命令） ====================
+                Entry("CONN_ENDPLATE_MOMENT", "端板刚接", "节点深化", "刚接与拼接", "SS_CONN_ENDPLATE", "edit",
+                    "GB 51022-2015", "第10.2节 / 16G519 第22~28页",
+                    "梁-柱外伸/平齐端板高强螺栓刚接，校核螺栓拉剪、端板抗弯、撬力及柱腹板抗剪。",
+                    true, true, null, ConnectionType.BeamColumnEndPlateMoment, "16G519", "GB 50017-2017"),
+
+                Entry("CONN_WELDBOLT_MOMENT", "栓焊刚接", "节点深化", "刚接与拼接", "SS_CONN_WELDBOLT", "edit",
+                    "GB 50017-2017", "第12.3节 / 16G519 第11~18页",
+                    "梁-柱栓焊混合刚接（翼缘坡口全熔透焊 + 腹板高强螺栓剪力板），校核节点域抗剪。",
+                    true, true, null, ConnectionType.BeamColumnWeldedBoltedMoment, "16G519", "GB 50661-2011"),
+
+                Entry("CONN_BEAM_SPLICE", "钢梁拼接", "节点深化", "刚接与拼接", "SS_CONN_BEAMSPLICE", "edit",
+                    "GB 50017-2017", "第11.4节 / 16G519 第44~49页",
+                    "钢梁现场高强螺栓等强拼接节点（翼缘与腹板双面拼接板），校核净截面与滑移承载力。",
+                    true, true, null, ConnectionType.BeamSpliceBolted, "16G519", "JGJ 82-2011"),
+
+                Entry("CONN_COL_SPLICE", "钢柱拼接", "节点深化", "刚接与拼接", "SS_CONN_COLSPLICE", "column",
+                    "GB 50017-2017", "第12.2节 / 16G519 第50~55页",
+                    "钢柱现场高强螺栓拼接节点，支持上下柱变截面填板折减校核与翼缘/腹板螺栓群验算。",
+                    true, true, null, ConnectionType.ColumnSpliceBolted, "16G519", "JGJ 99-2015"),
+
+                Entry("CONN_PORTAL_RIDGE", "门架屋脊端板", "节点深化", "刚接与拼接", "SS_CONN_RIDGE", "portal",
+                    "GB 51022-2015", "第10.2.1~10.2.8条 / 02SG518-1",
+                    "门式刚架屋脊双坡外伸端板高强螺栓拼接节点，校核斜梁弯剪轴力组合与端板厚度。",
+                    true, true, null, ConnectionType.PortalFrameRidgeEndPlate, "02SG518-1", "GB 50017-2017"),
+
+                Entry("CONN_CORBEL_BRACKET", "钢柱牛腿托座", "节点深化", "刚接与拼接", "SS_CONN_CORBEL", "bracket",
+                    "GB 50017-2017", "第12.2节 / 16G519 第56~60页",
+                    "钢柱悬臂焊接牛腿/吊车梁托座深化节点，校核根部弯剪焊缝、加劲肋承压与局部稳定。",
+                    true, true, null, ConnectionType.CantileverCorbelBracket, "16G519", "GB 50661-2011"),
+
+                Entry("CONN_SHEAR_PLATE", "主次梁剪力板", "节点深化", "铰接支撑柱脚", "SS_CONN_SHEARPLATE", "member",
+                    "16G519", "第33~38页 / GB 50017-2017 第11.4节",
+                    "主次梁单侧剪力板高强螺栓铰接（含次梁翼缘切角），校核螺栓抗剪、块剪撕裂与角焊缝。",
+                    true, true, null, ConnectionType.BeamToBeamShearPlate, "GB 50017-2017"),
+
+                Entry("CONN_DOUBLE_ANGLE", "双角钢铰接", "节点深化", "铰接支撑柱脚", "SS_CONN_DBLANGLE", "braced",
+                    "GB 50017-2017", "第11.4节 / 16G519 第39~42页",
+                    "梁-柱双角钢双剪高强螺栓铰接节点，校核双剪螺栓群、角钢肢净截面及承压承载力。",
+                    true, true, null, ConnectionType.BeamColumnDoubleAngleShear, "16G519"),
+
+                Entry("CONN_BRACE_GUSSET", "支撑节点板", "节点深化", "铰接支撑柱脚", "SS_CONN_GUSSET", "xbrace",
+                    "GB 50017-2017", "第11.4节 / 第12.4节 / 16G519",
+                    "支撑节点板高强螺栓/焊接连接，执行 Whitmore 有效宽度、块剪撕裂与节点板受压稳定校核。",
+                    true, true, null, ConnectionType.BraceGussetPlate, "16G519", "19G518"),
+
+                Entry("CONN_TUBULAR_KT", "管相贯K/T/Y节点", "节点深化", "铰接支撑柱脚", "SS_CONN_KTJOINT", "truss",
+                    "GB 50017-2017", "第13章 / 表13.1.2 / 式(13.2.1)",
+                    "圆管/方管直接相贯焊接 K/T/Y 型管节点，校验几何适用范围参数比与主管塑性承载力。",
+                    true, true, null, ConnectionType.TubularKTJointWelded, "JGJ 7-2010", "GB 50661-2011"),
+
+                Entry("CONN_BASE_PLATE", "外露式柱脚", "节点深化", "铰接支撑柱脚", "SS_CONN_BASEPLATE", "base",
+                    "GB 50017-2017", "第12.7节 / GB 51022-2015 第10.2.12条",
+                    "外露式钢柱脚深化节点，校核混凝土局压、底板抗弯、加劲肋、抗剪键与锚栓抗拔。",
+                    true, true, null, ConnectionType.ColumnBasePlate, "GB 51022-2015", "16G519"),
+
+                Entry("CONN_BASE_EMBEDDED", "埋入/插入式柱脚", "节点深化", "铰接支撑柱脚", "SS_CONN_EMBEDBASE", "base",
+                    "GB 50017-2017", "第12.7.5条 / JGJ 99-2015 第8.6节",
+                    "埋入式/插入式刚接钢柱脚，校核最小埋置深度、柱翼缘侧向混凝土承压与栓钉抗剪。",
+                    true, true, null, ConnectionType.ColumnBaseEmbedded, "JGJ 99-2015", "GB 50010-2010"),
+
+                Entry("CMD_TRIM_MEMBER", "节点切平", "节点深化", "节点切平与向导", "SS_TRIM_MEMBER", "edit",
+                    "GB 50205-2020", "第7.2节 / 16G519",
+                    "按工程构造对相交型钢执行贴面平切、对角斜切、单杆斜切或水平切平。",
+                    false, false, null, null, "16G519"),
+
+                Entry("CMD_CONN_DETAIL", "节点深化向导", "节点深化", "节点切平与向导", "SS_CONN_DETAIL", "drawing",
+                    "GB 50017-2017", "第11~13章 / 16G519",
+                    "一体化交互式节点深化命令，按所选节点自动执行国标计算、复核、DXF 详图与计算书输出。",
+                    true, true, null, null, "16G519", "GB 51022-2015"),
+
+                Entry("CMD_CONN_SYNC", "联动刷新", "节点深化", "节点联动维护", "SS_CONN_SYNC", "regen",
+                    "GB 50017-2017", "第11~13章 / GB/T 50105-2010",
+                    "当关联梁柱截面或内力调整后，一键重新驱动节点计算复核并刷新三维节点与详图。",
+                    true, true, null, null, "GB/T 50105-2010"),
+
+                Entry("CMD_CONN_RENUMBER", "节点编号", "节点深化", "节点联动维护", "SS_CONN_RENUMBER", "renumber",
+                    "GB/T 50105-2010", "第3.2节 / 第4章",
+                    "按节点类型与特征归并同类深化节点，统一生成规范化的 JD-XX 节点详图索引编号。",
+                    false, false, null, null, "GB/T 50001-2017"),
+
+                Entry("CMD_ADDBASE", "快速柱脚", "节点深化", "节点联动维护", "SS_ADDBASE", "base",
+                    "GB 50017-2017", "第12.7节 / 16G519",
+                    "为图面选中的型钢立柱快速添加或修改三维外露式柱脚底板、靴梁加劲肋与锚栓。",
+                    false, true, null, null, "16G519"),
+
+                // ==================== 十、模型管理命令（8 项） ====================
+                Entry("CMD_MANAGER", "模型管理", "模型管理", "核心管理", "SS_MANAGER", "manager",
+                    "GB/T 50105-2010", "第3章 / 全模型索引",
+                    "集中检索、定位、编辑、批量修改截面材质、编组与删除全图全部参数化钢结构构件。",
+                    false, false, null, null, "GB 50205-2020"),
+
+                Entry("CMD_SECTIONS", "截面管理", "模型管理", "核心管理", "SS_SECTIONS", "section",
+                    "GB/T 11263-2017", "表1~表4 / GB/T 706-2016 / GB/T 6728-2017",
+                    "浏览与维护国标 H 型钢、工字钢、槽钢、角钢、方矩管与圆管截面库及力学特性参数。",
+                    false, false, null, null, "GB/T 706-2016", "GB/T 6728-2017"),
+
+                Entry("CMD_TEMPLATES", "模板管理", "模型管理", "模板与编辑", "SS_TEMPLATES", "templ",
+                    "GB/T 50001-2017", "第3章 / 标准化复用",
+                    "管理单构件与自由组合体标准模板库，支持参数预览与交互式三维定位放置。",
+                    false, false, null, null, "GB 50205-2020"),
+
+                Entry("CMD_SAVETEMPLATE", "存为模板", "模型管理", "模板与编辑", "SS_SAVETEMPLATE", "tplsave",
+                    "GB/T 50001-2017", "第3章 / 标准化复用",
+                    "将图面选中的单个参数化构件或自由搭建组合体保存为可跨项目复用的企业模板。",
+                    false, false, null, null),
+
+                Entry("CMD_EDIT", "编辑参数", "模型管理", "模板与编辑", "SS_EDIT", "edit",
+                    "GB 50017-2017", "全构件参数驱动",
+                    "点选图面构件打开参数编辑对话框，实时修改几何尺寸、截面型号、材质与位号。",
+                    false, false, null, null),
+
+                Entry("CMD_RENUMBER", "位号顺号", "模型管理", "模板与编辑", "SS_RENUMBER", "renumber",
+                    "GB/T 50105-2010", "第3.2节 / 构件代号规则",
+                    "按构件类型或空间坐标顺序批量统一前缀与递增位号，保障图面与材料表编号一致。",
+                    false, false, null, null),
+
+                Entry("CMD_MATCH", "参数格式刷", "模型管理", "模板与编辑", "SS_MATCH", "edit",
+                    "GB/T 50105-2010", "第3章 / 属性一致性",
+                    "拾取源构件，将截面型号、钢材牌号、图层或对齐属性批量刷入目标构件。",
+                    false, false, null, null),
+
+                Entry("CMD_SETTINGS", "图层样式", "模型管理", "模板与编辑", "SS_SETTINGS", "settings",
+                    "GB/T 50001-2017", "第4~8章 / 图层线宽字高",
+                    "统一配置建模与出图图层名、颜色、线型、标注样式与工程字高标准。",
+                    false, false, null, null, "GB/T 50105-2010"),
+
+                // ==================== 十一、建模辅助命令（6 项） ====================
+                Entry("CMD_GROUP", "组合编组", "建模辅助", "编组与定位", "SS_GROUP", "zoneeq",
+                    "GB/T 50105-2010", "第4章 / 组合件出图",
+                    "将自由搭建的立柱、横梁、斜撑与平台编为结构组合体，便于整体移动、统计与出详图。",
+                    false, false, null, null),
+
+                Entry("CMD_ALIGN", "三维对齐", "建模辅助", "编组与定位", "SS_ALIGN", "align",
+                    "GB 50205-2020", "第10章 / 安装定位基准",
+                    "将多个选中构件按 X/Y/Z 轴外皮、顶底面或形心轴线执行一键精确三维对齐。",
+                    false, false, null, null),
+
+                Entry("CMD_ARRAY", "阵列复制", "建模辅助", "编组与定位", "SS_ARRAY", "array",
+                    "GB/T 50105-2010", "第3.2节 / 柱网阵列",
+                    "按定距或离散柱距批量三维阵列复制构件与组合体，自动递增位号并保持编组。",
+                    false, false, null, null),
+
+                Entry("CMD_UNGROUP", "取消编组", "建模辅助", "辅助操作", "SS_UNGROUP", "drop",
+                    "GB/T 50105-2010", "第4章 / 组合件管理",
+                    "解散已有组合体或将选中构件移出组合体，恢复独立单构件编辑状态。",
+                    false, false, null, null),
+
+                Entry("CMD_DROPZ0", "标高归零", "建模辅助", "辅助操作", "SS_DROPZ0", "drop",
+                    "GB/T 50001-2017", "第10.8节 / 标高基准",
+                    "一键将选中构件底部包络面对齐至绝对标高 Z=0.000，消除建模高程漂移。",
+                    false, false, null, null),
+
+                Entry("CMD_APPLYTEMPLATE", "应用模板", "建模辅助", "辅助操作", "SS_APPLYTEMPLATE", "templ",
+                    "GB/T 50001-2017", "第3章 / 标准化复用",
+                    "将已保存的模板参数快速应用到当前选中的同类型构件，实现批量规格统一。",
+                    false, false, null, null),
+
+                // ==================== 十二、算量出图报告命令（5 项） ====================
+                Entry("CMD_DRAWING", "单个出图", "算量出图报告", "出图与统计", "SS_DRAWING", "drawing",
+                    "GB/T 50105-2010", "第4~5章 / GB/T 50001-2017",
+                    "点选单个构件或组合体自动消隐投影并生成带尺寸标注与零件表的 A1~A4 施工详图。",
+                    false, true, null, null, "GB/T 50001-2017"),
+
+                Entry("CMD_BATCHDRAW", "批量出图", "算量出图报告", "出图与统计", "SS_BATCHDRAW", "drawing",
+                    "GB/T 50105-2010", "第4~5章 / 相同构件归并",
+                    "框选多个构件或组合体批量生成施工详图，自动归并同规格构件并统计件数。",
+                    false, true, null, null, "GB/T 50001-2017"),
+
+                Entry("CMD_BOM", "材料统计", "算量出图报告", "出图与统计", "SS_BOM", "bom",
+                    "GB 50205-2020", "附录A / GB/T 11263-2017 理论重量",
+                    "汇总全图或框选区域型钢、钢板与螺栓重量，执行一维定尺下料套裁并导出 Excel。",
+                    true, false, null, null, "GB/T 11263-2017"),
+
+                Entry("CMD_DWGMERGE", "合并图纸", "算量出图报告", "出图与统计", "SS_DWGMERGE", "merge",
+                    "GB/T 50001-2017", "第3章 / 图集汇编",
+                    "将多张独立导出的 DWG/DXF 施工详图按行列网格自动拼合至单张总图文件。",
+                    false, true, null, null),
+
+                Entry("CMD_DRAWCFG", "出图配置", "算量出图报告", "出图配置", "SS_DRAWCFG", "settings",
+                    "GB/T 50001-2017", "第3~8章 / 图幅比例图框",
+                    "配置详图图幅（A1~A4）、视图比例、消隐精度、标题栏模板及材料表列项。",
+                    false, false, null, null, "GB/T 50105-2010"),
+
+                // ==================== 十三、帮助与规范命令（4 项） ====================
+                Entry("CMD_STANDARDS", "规范速查", "帮助与规范", "规范速查", "SS_STANDARDS", "help",
+                    "GB 50017-2017", "全套件 60 构件 + 12 节点规范映射",
+                    "导出并查阅《SteelStructureSuite 构件、支吊架与深化节点规范依据速查手册》。",
+                    false, false, null, null, "HG/T 21629-2021", "16G519"),
+
+                Entry("CMD_PARAM_CATALOG", "构件库", "参数化构件", "构件库", "SS_PARAM_CATALOG", "member",
+                    "GB 50017-2017", "60 类构件树形分类图库",
+                    "打开树形分类构件库：支持行业分类筛选、常用收藏、真实三维预览与搜索，选定后进入参数建模。",
+                    false, false, null, null),
+
+                Entry("CMD_CAT_STEEL", "型钢绘制", "参数化构件", "行业入口", "SS_CAT_STEEL", "member",
+                    "GB/T 11263-2017", "热轧H型钢/槽钢/角钢/圆管",
+                    "打开参数化构件库并定位至【型钢绘制】分类。",
+                    false, false, null, null),
+
+                Entry("CMD_CAT_FRAME", "厂房框架", "参数化构件", "行业入口", "SS_CAT_FRAME", "portal",
+                    "GB 51022-2015", "门式刚架/多层框架/桁架",
+                    "打开参数化构件库并定位至【厂房框架】分类。",
+                    false, false, null, null),
+
+                Entry("CMD_CAT_PLATFORM", "平台梯道", "参数化构件", "行业入口", "SS_CAT_PLATFORM", "platform",
+                    "GB 4053-2009", "工业平台/直梯/螺旋梯/护笼梯",
+                    "打开参数化构件库并定位至【平台梯道】分类。",
+                    false, false, null, null),
+
+                Entry("CMD_CAT_PIPE", "管道支吊架", "参数化构件", "行业入口", "SS_CAT_PIPE", "ps_portal",
+                    "HG/T 21629-2021", "18 类标准管架与弹簧吊架",
+                    "打开参数化构件库并定位至【管道支吊架】分类。",
+                    false, false, null, null),
+
+                Entry("CMD_CAT_CHEM", "化工设备", "参数化构件", "行业入口", "SS_CAT_CHEM", "tower",
+                    "HG/T 20582-2020", "塔器圆形平台/裙座/罐顶栏杆",
+                    "打开参数化构件库并定位至【化工设备】分类。",
+                    false, false, null, null),
+
+                Entry("CMD_CAT_POWER", "电力冶金", "参数化构件", "行业入口", "SS_CAT_POWER", "gantry",
+                    "DL/T 5218-2012", "变电构架/吊车梁/交叉支撑/电缆沟",
+                    "打开参数化构件库并定位至【电力冶金】分类。",
+                    false, false, null, null),
+
+                Entry("CMD_CAT_SPECIAL", "特种构件", "参数化构件", "行业入口", "SS_CAT_SPECIAL", "space",
+                    "JGJ 7-2010", "网架/箱形梁/格构柱/烟囱/料仓",
+                    "打开参数化构件库并定位至【特种构件】分类。",
+                    false, false, null, null),
+
+                Entry("CMD_CAT_ZONE", "区域组合", "参数化构件", "行业入口", "SS_CAT_ZONE", "zoneplat",
+                    "GB 50017-2017", "成套平台/管廊/厂房/栈桥/雨棚",
+                    "打开参数化构件库并定位至【区域组合】分类。",
+                    false, false, null, null),
+
+                Entry("CMD_HELP", "帮助与规范", "帮助与规范", "帮助与规范", "SS_HELP", "help",
+                    "GB/T 50001-2017", "软件操作与制图工作流",
+                    "查看 SteelStructureSuite 完整命令清单、快捷键与建模/节点/出图操作指南。",
+                    false, false, null, null),
+
+                Entry("CMD_RESETSETTINGS", "重置设置", "帮助与规范", "帮助支持", "SS_RESETSETTINGS", "regen",
+                    "GB/T 50001-2017", "默认制图环境恢复",
+                    "清除本地界面布局记忆与自定义配置，恢复符合国标默认值的图层与出图设置。",
+                    false, false, null, null),
+
+                Entry("CMD_ABOUT", "关于", "帮助与规范", "帮助支持", "SS_ABOUT", "about",
+                    "GB 50017-2017", "版本与规范体系声明",
+                    "查看插件版本号、所支持的 AutoCAD/ZWCAD 平台、规范标准体系及开源许可证信息。",
+                    false, false, null, null)
+            };
+        }
+    }
+}

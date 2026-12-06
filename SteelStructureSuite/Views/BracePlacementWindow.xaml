@@ -1,8 +1,9 @@
 ﻿<Window x:Class="SteelStructureSuite.Views.BracePlacementWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:SteelStructureSuite.Views.Controls"
         Title="立面斜撑布置与绘制"
-        Width="480"
+        Width="520"
         SizeToContent="Height"
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize"
@@ -48,21 +49,21 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="30"/>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="30"/>
                     <RowDefinition Height="30"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="斜撑形式：" VerticalAlignment="Center"/>
-                <ComboBox x:Name="CmbBracePattern" Grid.Row="0" Grid.Column="1" VerticalContentAlignment="Center" SelectedIndex="0">
-                    <ComboBoxItem Content="单斜撑（左下 → 右上 /）"/>
-                    <ComboBoxItem Content="反单斜撑（左上 → 右下 \）"/>
-                    <ComboBoxItem Content="人字撑（/\）"/>
-                    <ComboBoxItem Content="V 型撑（\/）"/>
-                    <ComboBoxItem Content="X 型交叉撑（X）"/>
-                    <ComboBoxItem Content="双侧上隅撑（45° 角撑）"/>
-                </ComboBox>
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="斜撑形式：" VerticalAlignment="Top" Margin="0,4,0,0"/>
+                <UniformGrid Grid.Row="0" Grid.Column="1" Columns="2" Margin="0,2,0,6">
+                    <RadioButton x:Name="RbPatForward" GroupName="BracePattern" Content="单斜撑 ( / )" IsChecked="True" Margin="0,2"/>
+                    <RadioButton x:Name="RbPatBackward" GroupName="BracePattern" Content="反单斜撑 ( \ )" Margin="0,2"/>
+                    <RadioButton x:Name="RbPatChevronUp" GroupName="BracePattern" Content="人字撑 ( /\ )" Margin="0,2"/>
+                    <RadioButton x:Name="RbPatChevronDown" GroupName="BracePattern" Content="V 型撑 ( \/ )" Margin="0,2"/>
+                    <RadioButton x:Name="RbPatCrossX" GroupName="BracePattern" Content="X 型交叉撑 ( X )" Margin="0,2"/>
+                    <RadioButton x:Name="RbPatKnee" GroupName="BracePattern" Content="双侧上隅撑 (45°)" Margin="0,2"/>
+                </UniformGrid>
 
                 <TextBlock Grid.Row="1" Grid.Column="0" Text="下端距柱底偏移 (mm)：" VerticalAlignment="Center"/>
                 <TextBox x:Name="TxtBottomOffset" Grid.Row="1" Grid.Column="1" Text="150" MinHeight="26" VerticalContentAlignment="Center"/>
@@ -90,15 +91,15 @@
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0" Grid.Column="0" Text="型钢规格：" VerticalAlignment="Center"/>
-                <ComboBox x:Name="CmbSection" Grid.Row="0" Grid.Column="1" IsEditable="True" VerticalContentAlignment="Center"/>
+                <controls:SearchableComboBox x:Name="CmbSection" Grid.Row="0" Grid.Column="1"/>
 
                 <TextBlock Grid.Row="1" Grid.Column="0" Text="钢材材质：" VerticalAlignment="Center"/>
-                <ComboBox x:Name="CmbMaterial" Grid.Row="1" Grid.Column="1" SelectedIndex="0" VerticalContentAlignment="Center">
-                    <ComboBoxItem Content="Q235B"/>
-                    <ComboBoxItem Content="Q355B"/>
-                    <ComboBoxItem Content="304"/>
-                    <ComboBoxItem Content="316L"/>
-                </ComboBox>
+                <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <RadioButton x:Name="RbMatQ235B" GroupName="BraceMaterial" Content="Q235B" IsChecked="True" Margin="0,0,14,0"/>
+                    <RadioButton x:Name="RbMatQ355B" GroupName="BraceMaterial" Content="Q355B" Margin="0,0,14,0"/>
+                    <RadioButton x:Name="RbMat304" GroupName="BraceMaterial" Content="304" Margin="0,0,14,0"/>
+                    <RadioButton x:Name="RbMat316L" GroupName="BraceMaterial" Content="316L"/>
+                </StackPanel>
             </Grid>
         </GroupBox>
 

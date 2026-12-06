@@ -80,12 +80,12 @@ namespace SteelStructureSuite.Views
                     return;
                 }
                 BevelAngleDeg = ang;
-                BevelInWebPlane = CmbBevelPlane.SelectedIndex == 0;
+                BevelInWebPlane = RbBevelWeb.IsChecked == true;
             }
             else if (RbHorizontal.IsChecked == true)
             {
                 SelectedMode = JointTrimMode.HorizontalLevel;
-                HorizontalBottomEnd = CmbHorizEnd.SelectedIndex == 0;
+                HorizontalBottomEnd = RbHorizBottom.IsChecked == true;
                 if (ChkCustomZ.IsChecked == true)
                 {
                     if (!double.TryParse(TxtTargetZ.Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double zVal))
