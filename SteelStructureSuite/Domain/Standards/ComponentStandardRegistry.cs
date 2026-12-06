@@ -240,7 +240,6 @@ namespace SteelStructureSuite.Domain.Standards
                             {
                                 RequireCmd("SS_SECTIONS"),
                                 RequireCmd("SS_TEMPLATES"),
-                                RequireCmd("SS_SAVETEMPLATE"),
                                 RequireCmd("SS_EDIT"),
                                 RequireCmd("SS_RENUMBER"),
                                 RequireCmd("SS_MATCH"),
@@ -261,8 +260,7 @@ namespace SteelStructureSuite.Domain.Standards
                     {
                         "SS_CAT_STEEL", "SS_CAT_FRAME", "SS_CAT_PLATFORM",
                         "SS_CAT_PIPE", "SS_CAT_CHEM", "SS_CAT_POWER",
-                        "SS_CAT_SPECIAL", "SS_CAT_ZONE", "SS_LINE2STEEL",
-                        "SS_BRACE", "SS_LINEAR_CHAIN"
+                        "SS_CAT_SPECIAL", "SS_CAT_ZONE", "SS_LINE2STEEL"
                     },
                     Groups = new List<RibbonMenuGroupSpec>
                     {
@@ -421,7 +419,7 @@ namespace SteelStructureSuite.Domain.Standards
                     RibbonLargeCommands = new List<string> { "SS_CONN_DETAIL" },
                     RibbonSmallCommands = new List<string>
                     {
-                        "SS_TRIM_MEMBER", "SS_ADDBASE", "SS_CONN_SYNC", "SS_CONN_RENUMBER"
+                        "SS_TRIM_MEMBER", "SS_ADDBASE", "SS_CONN_SYNC"
                     },
                     Groups = new List<RibbonMenuGroupSpec>
                     {
@@ -555,14 +553,13 @@ namespace SteelStructureSuite.Domain.Standards
                             {
                                 RequireCmd("SS_BOM"),
                                 RequireCmd("SS_BATCHDRAW"),
-                                RequireCmd("SS_DWGMERGE"),
-                                RequireCmd("SS_DRAWCFG")
+                                RequireCmd("SS_DWGMERGE")
                             }
                         }
                     }
                 },
 
-                // 面板 6：帮助与规范（帮助手册与规范速查已合并为单一入口，不再拆成两个按钮）
+                // 面板 6：帮助与规范（3 行满列小按钮，零孤立项）
                 new RibbonMenuPanelSpec
                 {
                     PanelId = "PANEL_HELP_STANDARDS",
@@ -572,24 +569,14 @@ namespace SteelStructureSuite.Domain.Standards
                     {
                         new RibbonMenuGroupSpec
                         {
-                            GroupId = "GRP_HELP_STANDARDS",
-                            Title = "帮助与规范",
-                            Glyph = "help",
-                            DisplayStyle = RibbonGroupDisplayStyle.LargeButtons,
-                            Items = new List<StandardCatalogEntry>
-                            {
-                                RequireCmd("SS_HELP")
-                            }
-                        },
-                        new RibbonMenuGroupSpec
-                        {
                             GroupId = "GRP_HELP_UTIL",
-                            Title = "工具",
-                            Glyph = "about",
+                            Title = "帮助与支持",
+                            Glyph = "help",
                             DisplayStyle = RibbonGroupDisplayStyle.SmallButtonColumns,
                             MaxRows = 3,
                             Items = new List<StandardCatalogEntry>
                             {
+                                RequireCmd("SS_HELP"),
                                 RequireCmd("SS_RESETSETTINGS"),
                                 RequireCmd("SS_ABOUT")
                             }
@@ -1386,7 +1373,7 @@ namespace SteelStructureSuite.Domain.Standards
                     "导出并查阅《SteelStructureSuite 构件、支吊架与深化节点规范依据速查手册》。",
                     false, false, null, null, "HG/T 21629-2021", "16G519"),
 
-                Entry("CMD_PARAM_CATALOG", "构件库(收藏)", "参数化构件", "构件库", "SS_PARAM_CATALOG", "member",
+                Entry("CMD_PARAM_CATALOG", "构件库", "参数化构件", "构件库", "SS_PARAM_CATALOG", "member",
                     "GB 50017-2017", "60 类构件树形分类图库",
                     "打开树形分类构件库：支持行业分类筛选、常用收藏、真实三维预览与搜索，选定后进入参数建模。",
                     false, false, null, null),
