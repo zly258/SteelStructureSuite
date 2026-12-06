@@ -3080,7 +3080,7 @@ namespace SteelStructureSuite.Services.Drawing
         /// <summary>
         /// 绘制标准国家制图图框 (A1 / A2 / A3 / A4) 及右下角紧凑标题栏
         /// </summary>
-        private static void DrawStandardSheetFrameAndTitleBlock(
+        public static void DrawStandardSheetFrameAndTitleBlock(
             Transaction tr,
             BlockTableRecord ms,
             SteelStructureParams p,

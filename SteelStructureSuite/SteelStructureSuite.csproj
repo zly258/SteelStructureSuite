@@ -301,8 +301,15 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Views\ConnectionReportWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Compile Include="Views\ConnectionLinkageSyncWindow.xaml.cs">
       <DependentUpon>ConnectionLinkageSyncWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\ConnectionReportWindow.xaml.cs">
+      <DependentUpon>ConnectionReportWindow.xaml</DependentUpon>
     </Compile>
     <Page Include="Views\ParametricCatalogWindow.xaml">
       <SubType>Designer</SubType>
