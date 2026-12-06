@@ -122,7 +122,7 @@ namespace SteelStructureSuite.Services.Drawing
                     // 将 420x297 节点详图内容按比例缩放到当前选定图框内
                     double contentScale = Math.Min(rawW / 420.0, rawH / 297.0) * scale;
                     Vector3d offset = new Vector3d(sheetOrigin.X, sheetOrigin.Y, sheetOrigin.Z);
-                    RenderSingleSheet(tr, ms, sheets[i], offset, contentScale, cnStyleId);
+                    RenderSingleSheet(tr, ms, sheets[i], offset, contentScale, cnStyleId, db.Dimstyle);
                 }
 
                 tr.Commit();
@@ -147,7 +147,8 @@ namespace SteelStructureSuite.Services.Drawing
             ConnectionDrawingSheet sheet,
             Vector3d offset,
             double s,
-            ObjectId cnStyleId)
+            ObjectId cnStyleId,
+            ObjectId dimStyleId)
         {
             if (sheet == null) return;
 
@@ -257,7 +258,7 @@ namespace SteelStructureSuite.Services.Drawing
                     var dimPt = new Point3d(d.DimLineX * s + offset.X, d.DimLineY * s + offset.Y, offset.Z);
                     double rot = d.IsVertical ? Math.PI * 0.5 : 0.0;
 
-                    var dim = new RotatedDimension(rot, p1, p2, dimPt, d.TextOverride ?? string.Empty, ObjectId.Null)
+                    var dim = new RotatedDimension(rot, p1, p2, dimPt, d.TextOverride ?? string.Empty, dimStyleId)
                     {
                         Layer = SafeLayer(d.Layer),
                         Dimtxt = Math.Max(1.2 * s, d.TextHeight * s)
@@ -343,6 +344,7 @@ namespace SteelStructureSuite.Services.Drawing
             EnsureLayer(db, tr, DwgLayers.Text, 7);
             EnsureLayer(db, tr, DwgLayers.Weld, 6);
             EnsureLayer(db, tr, DwgLayers.Frame, 7);
+            EnsureLayer(db, tr, SteelHlrDrawingService.LayerFrame, 7);
         }
 
         private static void EnsureLayer(Database db, Transaction tr, string name, short colorIndex)

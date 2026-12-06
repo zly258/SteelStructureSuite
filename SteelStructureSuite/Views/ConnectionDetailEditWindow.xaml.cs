@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -8,10 +10,11 @@ using SteelStructureSuite.Domain.Connection;
 using SteelStructureSuite.Domain.Standards;
 using SteelStructureSuite.Services.Connection;
 using SteelStructureSuite.Services.Settings;
+using SteelStructureSuite.Views.Controls;
 
 namespace SteelStructureSuite.Views
 {
-    /// <summary>节点深化构造参数编辑窗口（仅保留构造参数与二维预览，报告在放置完成后一键生成）</summary>
+    /// <summary>节点深化构造参数编辑窗口（与参数化构件共用 WpfPropertyGridControl，报告在放置后单独生成）</summary>
     public partial class ConnectionDetailEditWindow : Window
     {
         public ConnectionDesignInput DesignInput { get; private set; }
@@ -37,32 +40,177 @@ namespace SteelStructureSuite.Views
             CmbConnectionType.SelectedItem = connEntries.FirstOrDefault(c => c.ConnectionType == DesignInput.ConnectionType)
                                              ?? connEntries.FirstOrDefault();
 
-            LoadInputToControls();
+            ParamPropertyGrid.PropertyValueChanged += _ => RefreshPreviewAndWeights();
+
+            BindPropertyGrid();
+            UpdateSummaryHeader();
             RefreshPreviewAndWeights();
             UserSettings.AlignWindowToAutoCadScreen(this);
         }
 
-        private void LoadInputToControls()
+        private void BindPropertyGrid()
         {
-            TxtConnectionId.Text = DesignInput.ConnectionId;
-            TxtShear.Text = DesignInput.ShearKn.ToString("F1");
-            TxtMoment.Text = DesignInput.MomentKnM.ToString("F1");
-            TxtAxial.Text = DesignInput.AxialKn.ToString("F1");
-            TxtSeismic.Text = DesignInput.SeismicIntensity.ToString();
-            TxtPlateT.Text = DesignInput.PlateThicknessMm.ToString("F0");
-            TxtPlateW.Text = DesignInput.PlateWidthMm.ToString("F0");
-            TxtPlateH.Text = DesignInput.PlateHeightMm.ToString("F0");
-            TxtBoltDia.Text = DesignInput.BoltDiameterMm.ToString();
-            TxtBoltRows.Text = DesignInput.BoltRows.ToString();
-            TxtBoltCols.Text = DesignInput.BoltColumns.ToString();
-            TxtPitch.Text = DesignInput.BoltPitchMm.ToString("F0");
-            TxtGauge.Text = DesignInput.BoltGaugeMm.ToString("F0");
-            TxtEdge.Text = DesignInput.EdgeDistanceMm.ToString("F0");
-            TxtEnd.Text = DesignInput.EndDistanceMm.ToString("F0");
-            TxtWeldLeg.Text = DesignInput.WebFilletLegMm.ToString("F0");
-            ChkStiffener.IsChecked = DesignInput.HasColumnWebStiffener;
-            ChkFullPen.IsChecked = DesignInput.IsFlangeFullPenetrationWeld;
+            var fields = new List<StructureParameterModel.FieldSpec>
+            {
+                new StructureParameterModel.FieldSpec
+                {
+                    Category = "基本参数",
+                    Label = "节点编号",
+                    ValueType = typeof(string),
+                    Get = () => DesignInput.ConnectionId,
+                    Set = v => DesignInput.ConnectionId = string.IsNullOrWhiteSpace(v?.ToString()) ? "JD-01" : v.ToString().Trim()
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Category = "板件构造 (mm)",
+                    Label = "主板厚 t",
+                    ValueType = typeof(double),
+                    Get = () => DesignInput.PlateThicknessMm,
+                    Set = v => { if (TryD(v, out double d) && d > 0) DesignInput.PlateThicknessMm = d; }
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Category = "板件构造 (mm)",
+                    Label = "主板宽 W",
+                    ValueType = typeof(double),
+                    Get = () => DesignInput.PlateWidthMm,
+                    Set = v => { if (TryD(v, out double d) && d > 0) DesignInput.PlateWidthMm = d; }
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Category = "板件构造 (mm)",
+                    Label = "主板高 H",
+                    ValueType = typeof(double),
+                    Get = () => DesignInput.PlateHeightMm,
+                    Set = v => { if (TryD(v, out double d) && d > 0) DesignInput.PlateHeightMm = d; }
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Category = "板件构造 (mm)",
+                    Label = "外伸端板",
+                    ValueType = typeof(bool),
+                    Get = () => DesignInput.IsExtendedEndPlate,
+                    Set = v => { if (v is bool b) DesignInput.IsExtendedEndPlate = b; }
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Category = "板件构造 (mm)",
+                    Label = "柱腹板加劲肋",
+                    ValueType = typeof(bool),
+                    Get = () => DesignInput.HasColumnWebStiffener,
+                    Set = v => { if (v is bool b) DesignInput.HasColumnWebStiffener = b; }
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Category = "螺栓与焊缝",
+                    Label = "螺栓直径 M (mm)",
+                    ValueType = typeof(int),
+                    Get = () => DesignInput.BoltDiameterMm,
+                    Set = v => { if (TryI(v, out int n) && n >= 8) DesignInput.BoltDiameterMm = n; }
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Category = "螺栓与焊缝",
+                    Label = "螺栓排数",
+                    ValueType = typeof(int),
+                    Get = () => DesignInput.BoltRows,
+                    Set = v => { if (TryI(v, out int n) && n >= 1) DesignInput.BoltRows = n; }
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Category = "螺栓与焊缝",
+                    Label = "螺栓列数",
+                    ValueType = typeof(int),
+                    Get = () => DesignInput.BoltColumns,
+                    Set = v => { if (TryI(v, out int n) && n >= 1) DesignInput.BoltColumns = n; }
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Category = "螺栓与焊缝",
+                    Label = "螺栓间距 p (mm)",
+                    ValueType = typeof(double),
+                    Get = () => DesignInput.BoltPitchMm,
+                    Set = v => { if (TryD(v, out double d) && d > 0) DesignInput.BoltPitchMm = d; }
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Category = "螺栓与焊缝",
+                    Label = "横向距 g (mm)",
+                    ValueType = typeof(double),
+                    Get = () => DesignInput.BoltGaugeMm,
+                    Set = v => { if (TryD(v, out double d) && d > 0) DesignInput.BoltGaugeMm = d; }
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Category = "螺栓与焊缝",
+                    Label = "边距 e1 (mm)",
+                    ValueType = typeof(double),
+                    Get = () => DesignInput.EdgeDistanceMm,
+                    Set = v => { if (TryD(v, out double d) && d > 0) DesignInput.EdgeDistanceMm = d; }
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Category = "螺栓与焊缝",
+                    Label = "端距 e2 (mm)",
+                    ValueType = typeof(double),
+                    Get = () => DesignInput.EndDistanceMm,
+                    Set = v => { if (TryD(v, out double d) && d > 0) DesignInput.EndDistanceMm = d; }
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Category = "螺栓与焊缝",
+                    Label = "腹板焊脚 hf (mm)",
+                    ValueType = typeof(double),
+                    Get = () => DesignInput.WebFilletLegMm,
+                    Set = v => { if (TryD(v, out double d) && d >= 0) DesignInput.WebFilletLegMm = d; }
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Category = "螺栓与焊缝",
+                    Label = "翼缘全熔透焊",
+                    ValueType = typeof(bool),
+                    Get = () => DesignInput.IsFlangeFullPenetrationWeld,
+                    Set = v => { if (v is bool b) DesignInput.IsFlangeFullPenetrationWeld = b; }
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Category = "设计内力 (供报告)",
+                    Label = "剪力 V (kN)",
+                    ValueType = typeof(double),
+                    Get = () => DesignInput.ShearKn,
+                    Set = v => { if (TryD(v, out double d)) DesignInput.ShearKn = d; }
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Category = "设计内力 (供报告)",
+                    Label = "弯矩 M (kN·m)",
+                    ValueType = typeof(double),
+                    Get = () => DesignInput.MomentKnM,
+                    Set = v => { if (TryD(v, out double d)) DesignInput.MomentKnM = d; }
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Category = "设计内力 (供报告)",
+                    Label = "轴力 N (kN)",
+                    ValueType = typeof(double),
+                    Get = () => DesignInput.AxialKn,
+                    Set = v => { if (TryD(v, out double d)) DesignInput.AxialKn = d; }
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Category = "设计内力 (供报告)",
+                    Label = "抗震设防烈度",
+                    ValueType = typeof(int),
+                    Get = () => DesignInput.SeismicIntensity,
+                    Set = v => { if (TryI(v, out int n)) DesignInput.SeismicIntensity = n; }
+                }
+            };
 
+            ParamPropertyGrid.BindFields(fields);
+        }
+
+        private void UpdateSummaryHeader()
+        {
             string mainName = DesignInput.MainSection?.Name ?? "未指定";
             string secName = DesignInput.SecondarySection?.Name ?? "未指定";
             TxtMemberSummary.Text = string.IsNullOrWhiteSpace(_linkageStatusNote)
@@ -70,33 +218,11 @@ namespace SteelStructureSuite.Views
                 : $"主构件：{mainName} | 次构件：{secName}\n{_linkageStatusNote}";
         }
 
-        private void ReadControlsToInput()
+        private void RefreshPreviewAndWeights()
         {
             if (CmbConnectionType.SelectedItem is StandardCatalogEntry selectedEntry && selectedEntry.ConnectionType.HasValue)
                 DesignInput.ConnectionType = selectedEntry.ConnectionType.Value;
-            DesignInput.ConnectionId = string.IsNullOrWhiteSpace(TxtConnectionId.Text) ? "JD-01" : TxtConnectionId.Text.Trim();
-            if (double.TryParse(TxtShear.Text, out double v)) DesignInput.ShearKn = v;
-            if (double.TryParse(TxtMoment.Text, out double m)) DesignInput.MomentKnM = m;
-            if (double.TryParse(TxtAxial.Text, out double n)) DesignInput.AxialKn = n;
-            if (int.TryParse(TxtSeismic.Text, out int s)) DesignInput.SeismicIntensity = s;
-            if (double.TryParse(TxtPlateT.Text, out double pt)) DesignInput.PlateThicknessMm = pt;
-            if (double.TryParse(TxtPlateW.Text, out double pw)) DesignInput.PlateWidthMm = pw;
-            if (double.TryParse(TxtPlateH.Text, out double ph)) DesignInput.PlateHeightMm = ph;
-            if (int.TryParse(TxtBoltDia.Text, out int bd)) DesignInput.BoltDiameterMm = bd;
-            if (int.TryParse(TxtBoltRows.Text, out int br)) DesignInput.BoltRows = br;
-            if (int.TryParse(TxtBoltCols.Text, out int bc)) DesignInput.BoltColumns = bc;
-            if (double.TryParse(TxtPitch.Text, out double p)) DesignInput.BoltPitchMm = p;
-            if (double.TryParse(TxtGauge.Text, out double g)) DesignInput.BoltGaugeMm = g;
-            if (double.TryParse(TxtEdge.Text, out double e1)) DesignInput.EdgeDistanceMm = e1;
-            if (double.TryParse(TxtEnd.Text, out double e2)) DesignInput.EndDistanceMm = e2;
-            if (double.TryParse(TxtWeldLeg.Text, out double hf)) DesignInput.WebFilletLegMm = hf;
-            DesignInput.HasColumnWebStiffener = ChkStiffener.IsChecked == true;
-            DesignInput.IsFlangeFullPenetrationWeld = ChkFullPen.IsChecked == true;
-        }
 
-        private void RefreshPreviewAndWeights()
-        {
-            ReadControlsToInput();
             var std = ComponentStandardRegistry.GetByConnectionType(DesignInput.ConnectionType);
             if (std != null)
             {
@@ -179,6 +305,20 @@ namespace SteelStructureSuite.Views
         {
             DialogResult = false;
             Close();
+        }
+
+        private static bool TryD(object v, out double result)
+        {
+            result = 0;
+            if (v is double d) { result = d; return true; }
+            return double.TryParse(v?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out result);
+        }
+
+        private static bool TryI(object v, out int result)
+        {
+            result = 0;
+            if (v is int i) { result = i; return true; }
+            return int.TryParse(v?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out result);
         }
     }
 }
