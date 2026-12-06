@@ -17,6 +17,29 @@
     <Compile Include="..\SteelStructureSuite\Domain\Models\MemberPartBillItem.cs" Link="Linked\MemberPartBillItem.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\DrawingGenerationOptions.cs" Link="Linked\DrawingGenerationOptions.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Takeoff\CuttingStockOptimizer.cs" Link="Linked\CuttingStockOptimizer.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Takeoff\ConnectionBomTakeoffAggregator.cs" Link="Linked\ConnectionBomTakeoffAggregator.cs" />
+
+    <!-- 节点深化全套核心引擎（计算、复核、详图、DXF、报告） -->
+    <Compile Include="..\SteelStructureSuite\Domain\Connection\ConnectionEnums.cs" Link="Linked\Connection\ConnectionEnums.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Connection\ConnectionModels.cs" Link="Linked\Connection\ConnectionModels.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Catalog\BoltCatalogService.cs" Link="Linked\Connection\BoltCatalogService.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Connection\SteelMaterialTable.cs" Link="Linked\Connection\SteelMaterialTable.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Connection\ConnectionCalculationService.cs" Link="Linked\Connection\ConnectionCalculationService.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Connection\ConnectionReviewService.cs" Link="Linked\Connection\ConnectionReviewService.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Connection\ConnectionReportService.cs" Link="Linked\Connection\ConnectionReportService.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Drawing\ConnectionDetailDrawingBuilder.cs" Link="Linked\Connection\ConnectionDetailDrawingBuilder.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Drawing\ConnectionDxfExporter.cs" Link="Linked\Connection\ConnectionDxfExporter.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Connection\ConnectionDetailingPipeline.cs" Link="Linked\Connection\ConnectionDetailingPipeline.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Connection\ConnectionLinkageAndNumberingService.cs" Link="Linked\Connection\ConnectionLinkageAndNumberingService.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Enums\ParametricStructureType.cs" Link="Linked\ParametricStructureType.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Connection\ExtendedConnectionCalculationService.cs" Link="Linked\Connection\ExtendedConnectionCalculationService.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Connection\ExtendedConnectionReviewService.cs" Link="Linked\Connection\ExtendedConnectionReviewService.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Drawing\ExtendedConnectionDrawingBuilder.cs" Link="Linked\Connection\ExtendedConnectionDrawingBuilder.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Engineering\PipeSupportModels.cs" Link="Linked\Engineering\PipeSupportModels.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Engineering\PipeSupportEngineeringService.cs" Link="Linked\Engineering\PipeSupportEngineeringService.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Engineering\ParametricComponentModels.cs" Link="Linked\Engineering\ParametricComponentModels.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Engineering\ParametricComponentEngineeringService.cs" Link="Linked\Engineering\ParametricComponentEngineeringService.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Standards\ComponentStandardRegistry.cs" Link="Linked\Standards\ComponentStandardRegistry.cs" />
   </ItemGroup>
 
 </Project>

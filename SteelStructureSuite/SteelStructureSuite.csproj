@@ -43,6 +43,8 @@
     <Compile Include="Commands\ModelingCommands.cs" />
     <Compile Include="Commands\LayoutCommands.cs" />
     <Compile Include="Commands\DrawingExchangeCommands.cs" />
+    <Compile Include="Commands\ConnectionDetailingCommands.cs" />
+    <Compile Include="Commands\GalleryCommands.cs" />
 
     <!-- 3. Domain (枚举与领域数据模型) -->
     <Compile Include="Domain\Enums\SectionShapeType.cs" />
@@ -57,6 +59,8 @@
     <Compile Include="Domain\Models\SectionSummaryRow.cs" />
     <Compile Include="Domain\Models\StructureRecordItem.cs" />
     <Compile Include="Domain\Models\DrawingGenerationOptions.cs" />
+    <Compile Include="Domain\Connection\ConnectionEnums.cs" />
+    <Compile Include="Domain\Connection\ConnectionModels.cs" />
 
     <!-- 4. Services (截面库、三维造型、动态交互、算量导出、详图生成服务) -->
     <Compile Include="Services\Catalog\SectionCatalogService.cs" />
@@ -72,6 +76,8 @@
     <Compile Include="Services\Modeling\AssemblyGroupService.cs" />
     <Compile Include="Services\Modeling\ColumnBaseBuilder.cs" />
     <Compile Include="Services\Modeling\PipeSupportBuilder.cs" />
+    <Compile Include="Services\Modeling\Connection3DSolidBuilder.cs" />
+    <Compile Include="Services\Modeling\Extended3DSolidBuilders.cs" />
     <Compile Include="Services\Interaction\SteelPlacementJig.cs" />
     <Compile Include="Services\Interaction\SteelGripOverrule.cs" />
     <Compile Include="Services\Interaction\SteelOsnapOverrule.cs" />
@@ -79,6 +85,7 @@
     <Compile Include="Services\Interaction\SteelContextMenu.cs" />
     <Compile Include="Services\Interaction\MainThreadDispatcher.cs" />
     <Compile Include="Services\Takeoff\MaterialTakeoffService.cs" />
+    <Compile Include="Services\Takeoff\ConnectionBomTakeoffAggregator.cs" />
     <Compile Include="Services\Takeoff\ExcelOpenXmlExporter.cs" />
     <Compile Include="Services\Takeoff\CuttingStockOptimizer.cs" />
     <Compile Include="Services\Settings\UserSettings.cs" />
@@ -91,6 +98,26 @@
     <Compile Include="Services\Drawing\BatchDrawingPlan.cs" />
     <Compile Include="Services\Drawing\BatchDrawingService.cs" />
     <Compile Include="Services\Drawing\JointDetailDrawingService.cs" />
+    <Compile Include="Services\Catalog\BoltCatalogService.cs" />
+    <None Include="Data\DefaultBoltCatalog.csv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <Compile Include="Services\Connection\SteelMaterialTable.cs" />
+    <Compile Include="Services\Connection\ConnectionCalculationService.cs" />
+    <Compile Include="Services\Connection\ConnectionReviewService.cs" />
+    <Compile Include="Services\Connection\ConnectionReportService.cs" />
+    <Compile Include="Services\Connection\ConnectionDetailingPipeline.cs" />
+    <Compile Include="Services\Connection\ConnectionLinkageAndNumberingService.cs" />
+    <Compile Include="Services\Drawing\ConnectionDetailDrawingBuilder.cs" />
+    <Compile Include="Services\Drawing\ConnectionDxfExporter.cs" />
+    <Compile Include="Domain\Engineering\PipeSupportModels.cs" />
+    <Compile Include="Domain\Engineering\ParametricComponentModels.cs" />
+    <Compile Include="Services\Connection\ExtendedConnectionCalculationService.cs" />
+    <Compile Include="Services\Connection\ExtendedConnectionReviewService.cs" />
+    <Compile Include="Services\Drawing\ExtendedConnectionDrawingBuilder.cs" />
+    <Compile Include="Services\Engineering\PipeSupportEngineeringService.cs" />
+    <Compile Include="Services\Engineering\ParametricComponentEngineeringService.cs" />
+    <Compile Include="Domain\Standards\ComponentStandardRegistry.cs" />
     <Compile Include="Services\Drawing\DwgExchangeService.cs" />
     <Compile Include="Services\Drawing\DxfOutOfProcessConverter.cs" />
 
@@ -256,6 +283,34 @@
       <DependentUpon>DwgMergeWindow.xaml</DependentUpon>
     </Compile>
 
+    <Page Include="Views\ConnectionDetailEditWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\ConnectionDetailEditWindow.xaml.cs">
+      <DependentUpon>ConnectionDetailEditWindow.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\ConnectionLinkageSyncWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\ConnectionLinkageSyncWindow.xaml.cs">
+      <DependentUpon>ConnectionLinkageSyncWindow.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\ParametricCatalogWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\ParametricCatalogWindow.xaml.cs">
+      <DependentUpon>ParametricCatalogWindow.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\Controls\SearchableComboBox.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\Controls\SearchableComboBox.xaml.cs">
+      <DependentUpon>SearchableComboBox.xaml</DependentUpon>
+    </Compile>
     <Page Include="Views\HelpManualWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -307,5 +362,16 @@
       <Private>False</Private>
     </Reference>
   </ItemGroup>
+
+  <!--
+    XAML 资源引用静态检查：
+    任何 {StaticResource X} / {DynamicResource X} 引用了未定义的资源键，直接让编译失败。
+    防止运行时出现 “'{DependencyProperty.UnsetValue}' 不是属性 'BorderBrush' 的有效值”。
+  -->
+  <Target Name="CheckXamlResources"
+          BeforeTargets="Build"
+          Condition="'$(OS)' == 'Windows_NT' and Exists('$(MSBuildProjectDirectory)\..\tools\Check-XamlResources.ps1')">
+    <Exec Command="pwsh -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\tools\Check-XamlResources.ps1&quot; -Root &quot;$(MSBuildProjectDirectory)\..&quot;" />
+  </Target>
 
 </Project>

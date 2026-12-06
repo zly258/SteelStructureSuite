@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
+using SteelStructureSuite.Domain.Engineering;
 using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
 
@@ -13,6 +14,33 @@ namespace SteelStructureSuite.Services.Modeling
     /// </summary>
     public static class PipeSupportBuilder
     {
+        /// <summary>
+        /// 判断指定类型是否属于扩展 8 类工业管道支吊架（ParametricStructureType ID 44–51）。
+        /// </summary>
+        public static bool IsExtendedPipeSupport(ParametricStructureType type)
+        {
+            int code = (int)type;
+            return code >= (int)ParametricStructureType.PipeSpringHanger
+                && code <= (int)ParametricStructureType.PipeSwayBraceSnubber;
+        }
+
+        /// <summary>
+        /// 扩展 8 类工业管道支吊架（ID 44–51）三维 Solid3d 构建分派入口。
+        /// </summary>
+        public static List<ObjectId> BuildExtendedPipeSupport3D(
+            Database db,
+            Transaction tr,
+            BlockTableRecord ms,
+            Point3d origin,
+            PipeSupportDesignInput input,
+            PipeSupportEngineeringResult result = null)
+        {
+            if (input == null) throw new ArgumentNullException(nameof(input));
+            if (!IsExtendedPipeSupport(input.SupportType))
+                return new List<ObjectId>();
+            return Extended3DSolidBuilders.BuildPipeSupport3D(db, tr, ms, origin, input, result);
+        }
+
         /// <summary>根据公称直径 DN (mm) 返回常用钢管外径 OD (mm)。</summary>
         public static double ResolvePipeOuterDiameter(double dn)
         {

@@ -60,7 +60,8 @@ namespace SteelStructureSuite.Views
         private void ReloadData(IEnumerable<ObjectId> filterIds)
         {
             var structures = MaterialTakeoffService.CollectStructures(_db, filterIds);
-            _detailedItems = MaterialTakeoffService.BuildDetailedPartList(structures);
+            var connectionHardwareItems = MaterialTakeoffService.CollectConnectionHardwareItems(_db, filterIds);
+            _detailedItems = MaterialTakeoffService.BuildDetailedPartList(structures, connectionHardwareItems);
             _summaryRows = MaterialTakeoffService.BuildSectionSummary(_detailedItems);
             _assemblyRows = MaterialTakeoffService.BuildAssemblySummary(structures);
 

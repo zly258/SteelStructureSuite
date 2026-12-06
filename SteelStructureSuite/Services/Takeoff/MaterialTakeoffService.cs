@@ -67,6 +67,115 @@ namespace SteelStructureSuite.Services.Takeoff
             return result.OrderBy(s => s.Tag).ToList();
         }
 
+        /// <summary>
+        /// 扫描指定实体集合上 AppName = "STEEL_CONN" 的扩展数据，按 ConnectionId 去重后汇总节点钢板与螺栓/锚栓清单。
+        /// 若实体中不包含节点扩展数据，返回空集合（零影响）。
+        /// </summary>
+        public static List<MemberPartBillItem> ExtractConnectionHardwareItems(
+            Transaction tr,
+            IEnumerable<ObjectId> entityIds)
+        {
+            if (tr == null || entityIds == null)
+                return new List<MemberPartBillItem>();
+
+            var recordsById = new Dictionary<string, ConnectionXDataRecord>(StringComparer.OrdinalIgnoreCase);
+            var anonymousRecords = new List<ConnectionXDataRecord>();
+
+            foreach (ObjectId id in entityIds)
+            {
+                if (!id.IsValid || id.IsErased) continue;
+                if (!(tr.GetObject(id, OpenMode.ForRead) is Entity ent)) continue;
+
+                ResultBuffer rb = ent.GetXDataForApplication(ConnectionBomTakeoffAggregator.XDataAppName);
+                if (rb == null) continue;
+
+                List<string> tokens;
+                using (rb)
+                {
+                    tokens = new List<string>();
+                    foreach (TypedValue tv in rb)
+                    {
+                        if (tv.TypeCode == (int)DxfCode.ExtendedDataAsciiString && tv.Value is string s)
+                        {
+                            tokens.Add(s);
+                        }
+                        else if (tv.TypeCode == (int)DxfCode.ExtendedDataReal && tv.Value is double d)
+                        {
+                            tokens.Add(d.ToString(CultureInfo.InvariantCulture));
+                        }
+                        else if ((tv.TypeCode == (int)DxfCode.ExtendedDataInteger16 ||
+                                  tv.TypeCode == (int)DxfCode.ExtendedDataInteger32) &&
+                                 tv.Value != null)
+                        {
+                            tokens.Add(Convert.ToString(tv.Value, CultureInfo.InvariantCulture));
+                        }
+                    }
+                }
+
+                var record = ConnectionBomTakeoffAggregator.ParseXDataTokens(tokens);
+                if (record == null) continue;
+
+                string connId = (record.ConnectionId ?? string.Empty).Trim();
+                if (string.IsNullOrEmpty(connId))
+                {
+                    anonymousRecords.Add(record);
+                }
+                else if (!recordsById.TryGetValue(connId, out var existing))
+                {
+                    recordsById[connId] = record;
+                }
+                else if ((record.PlateWeightKg > 0.0 || record.BoltCount > 0 || record.BoltWeightKg > 0.0) &&
+                         (existing.PlateWeightKg <= 0.0 && existing.BoltCount <= 0 && existing.BoltWeightKg <= 0.0))
+                {
+                    recordsById[connId] = record;
+                }
+            }
+
+            if (recordsById.Count == 0 && anonymousRecords.Count == 0)
+                return new List<MemberPartBillItem>();
+
+            var allRecords = new List<ConnectionXDataRecord>(recordsById.Count + anonymousRecords.Count);
+            allRecords.AddRange(recordsById.Values);
+            allRecords.AddRange(anonymousRecords);
+
+            ConnectionBomSummary summary = ConnectionBomTakeoffAggregator.AggregateFromXDataRecords(allRecords);
+            return summary.GetAllBillItems();
+        }
+
+        /// <summary>
+        /// 收集全图（filterIds 为空）或框选实体集合中的深化节点钢板与螺栓/锚栓汇总清单。
+        /// </summary>
+        public static List<MemberPartBillItem> CollectConnectionHardwareItems(
+            Database db,
+            IEnumerable<ObjectId> filterIds = null)
+        {
+            if (db == null)
+                return new List<MemberPartBillItem>();
+
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                List<MemberPartBillItem> items;
+                if (filterIds != null)
+                {
+                    items = ExtractConnectionHardwareItems(tr, filterIds);
+                }
+                else
+                {
+                    BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                    BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead);
+                    var modelSpaceIds = new List<ObjectId>();
+                    foreach (ObjectId id in ms)
+                    {
+                        modelSpaceIds.Add(id);
+                    }
+                    items = ExtractConnectionHardwareItems(tr, modelSpaceIds);
+                }
+
+                tr.Commit();
+                return items;
+            }
+        }
+
         public static List<AssemblySummaryRow> BuildAssemblySummary(IEnumerable<SteelStructureParams> structures)
         {
             var rows = new List<AssemblySummaryRow>();
@@ -125,10 +234,40 @@ namespace SteelStructureSuite.Services.Takeoff
 
         public static List<MemberPartBillItem> BuildDetailedPartList(IEnumerable<SteelStructureParams> structures)
         {
+            return BuildDetailedPartList(structures, null);
+        }
+
+        /// <summary>
+        /// 构建全图或框选范围的完整零件明细表（自动合并主结构构件与 STEEL_CONN 深化节点五金汇总）。
+        /// </summary>
+        public static List<MemberPartBillItem> BuildDetailedPartList(Database db, IEnumerable<ObjectId> filterIds = null)
+        {
+            var structures = CollectStructures(db, filterIds);
+            var connectionHardware = CollectConnectionHardwareItems(db, filterIds);
+            return BuildDetailedPartList(structures, connectionHardware);
+        }
+
+        public static List<MemberPartBillItem> BuildDetailedPartList(
+            IEnumerable<SteelStructureParams> structures,
+            IEnumerable<MemberPartBillItem> connectionHardwareItems)
+        {
             var allParts = new List<MemberPartBillItem>();
-            foreach (var s in structures)
+            if (structures != null)
             {
-                allParts.AddRange(SteelStructureBuilder.CalculatePartBillItems(s));
+                foreach (var s in structures)
+                {
+                    if (s == null) continue;
+                    allParts.AddRange(SteelStructureBuilder.CalculatePartBillItems(s));
+                }
+            }
+
+            if (connectionHardwareItems != null)
+            {
+                foreach (var hw in connectionHardwareItems)
+                {
+                    if (hw != null)
+                        allParts.Add(hw);
+                }
             }
 
             // 按位号、件号排序，保证表格与图纸引线编号顺序一致
@@ -177,6 +316,8 @@ namespace SteelStructureSuite.Services.Takeoff
                 case "方矩管": return 4;
                 case "圆钢管": return 5;
                 case "钢板": return 6;
+                case "高强螺栓": return 7;
+                case "地脚螺栓": return 8;
                 default: return 9;
             }
         }

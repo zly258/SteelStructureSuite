@@ -4,6 +4,7 @@ using System.Linq;
 using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
+using SteelStructureSuite.Domain.Engineering;
 using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Services.Catalog;
@@ -31,6 +32,33 @@ namespace SteelStructureSuite.Services.Modeling
             public Point3d EndPt { get; set; }
             /// <summary>弯曲或折线杆件的扫略中心线。出图按整条路径取轮廓，而不是只取首尾。</summary>
             public List<Point3d> PathPoints { get; set; }
+        }
+
+        /// <summary>
+        /// 判断指定类型是否属于扩展 8 类工业与特种参数化构件（ParametricStructureType ID 52–59）。
+        /// </summary>
+        public static bool IsExtendedComponent(ParametricStructureType type)
+        {
+            int code = (int)type;
+            return code >= (int)ParametricStructureType.SpaceGridTruss
+                && code <= (int)ParametricStructureType.SteelSiloHopper;
+        }
+
+        /// <summary>
+        /// 扩展 8 类工业与特种参数化构件（ID 52–59）三维 Solid3d 构建分派入口。
+        /// </summary>
+        public static List<ObjectId> BuildExtendedComponent3D(
+            Database db,
+            Transaction tr,
+            BlockTableRecord ms,
+            Point3d origin,
+            ParametricComponentDesignInput input,
+            ParametricComponentResult result = null)
+        {
+            if (input == null) throw new ArgumentNullException(nameof(input));
+            if (!IsExtendedComponent(input.ComponentType))
+                return new List<ObjectId>();
+            return Extended3DSolidBuilders.BuildParametricComponent3D(db, tr, ms, origin, input, result);
         }
 
         /// <summary>最近一次建模过程中的告警（例如布尔合并失败导致构件缺失）。</summary>

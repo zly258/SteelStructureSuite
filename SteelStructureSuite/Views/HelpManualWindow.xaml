@@ -1,11 +1,11 @@
 <Window x:Class="SteelStructureSuite.Views.HelpManualWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="参数化钢结构套件 - 使用说明"
-        Width="680"
-        Height="560"
-        MinWidth="520"
-        MinHeight="420"
+        Title="参数化钢结构套件 — 帮助与规范速查"
+        Width="1120"
+        Height="760"
+        MinWidth="820"
+        MinHeight="540"
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanResize"
         UseLayoutRounding="True"
@@ -20,31 +20,34 @@
 
     <Grid Margin="12">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Style="{StaticResource Panel.Card}">
-            <TextBox x:Name="TxtManual"
-                     IsReadOnly="True"
-                     IsReadOnlyCaretVisible="True"
-                     TextWrapping="Wrap"
-                     AcceptsReturn="True"
-                     BorderThickness="0"
-                     Background="Transparent"
-                     VerticalScrollBarVisibility="Auto"
-                     HorizontalScrollBarVisibility="Disabled"
-                     Padding="4" />
+        <!-- 顶部：标题 + 打开方式 -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,8">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Content="在默认浏览器中打开" Margin="0,0,8,0" Click="OnOpenInBrowserClick" />
+                <Button Content="导出 HTML" Style="{StaticResource Button.Primary}" Click="OnExportHtmlClick" />
+            </StackPanel>
+            <TextBlock Text="帮助与规范速查（含目录）"
+                       FontSize="18"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center" />
+        </DockPanel>
+
+        <!-- 主体：内嵌 HTML 手册（目录 + 全文） -->
+        <Border Grid.Row="1" Style="{StaticResource Panel.Card}" Padding="0">
+            <WebBrowser x:Name="BrowserHandbook" />
         </Border>
 
-        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
-            <Button Content="复制全部"
-                    Margin="0,0,8,0"
-                    Click="OnCopyAllClick" />
-            <Button Content="关闭"
-                    IsDefault="True"
-                    IsCancel="True"
-                    Click="OnCloseClick" />
-        </StackPanel>
+        <!-- 底部：提示 + 关闭 -->
+        <DockPanel Grid.Row="2" Margin="0,8,0,0">
+            <Button DockPanel.Dock="Right" Content="关闭" Width="84" IsCancel="True" Click="OnCloseClick" />
+            <TextBlock Text="提示：目录可点击跳转；需要更大字号时可用“在默认浏览器中打开”。"
+                       Foreground="{x:Static SystemColors.GrayTextBrush}"
+                       VerticalAlignment="Center" />
+        </DockPanel>
     </Grid>
 </Window>

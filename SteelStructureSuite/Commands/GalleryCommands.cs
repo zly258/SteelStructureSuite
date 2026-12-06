@@ -1,0 +1,599 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Windows.Interop;
+using System.Windows.Threading;
+using Autodesk.AutoCAD.ApplicationServices;
+using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.Geometry;
+using Autodesk.AutoCAD.Runtime;
+using SteelStructureSuite.Domain.Engineering;
+using SteelStructureSuite.Domain.Enums;
+using SteelStructureSuite.Domain.Models;
+using SteelStructureSuite.Domain.Standards;
+using SteelStructureSuite.Services.Drawing;
+using SteelStructureSuite.Services.Modeling;
+using SteelStructureSuite.Services.Takeoff;
+using SteelStructureSuite.Views;
+
+[assembly: CommandClass(typeof(SteelStructureSuite.Commands.GalleryCommands))]
+
+namespace SteelStructureSuite.Commands
+{
+    /// <summary>
+    /// 构件图库自动化命令：由外部脚本按索引逐件驱动，真实调用三维造型管线，
+    /// 不生成任何示例贴图或伪造示意图。
+    /// </summary>
+    public class GalleryCommands
+    {
+        private const string GalleryLayerName = "SS_GALLERY";
+        private const string DefaultOutputDirectory = @"D:\workspace\inventor\SteelStructureSuite\_gallery";
+
+        private static string OutputDirectory =>
+            string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("SS_GALLERY_OUT"))
+                ? DefaultOutputDirectory
+                : Environment.GetEnvironmentVariable("SS_GALLERY_OUT");
+
+        private static string IndexPath => Path.Combine(OutputDirectory, "gallery_index.txt");
+
+        private static string ManifestPath => Path.Combine(OutputDirectory, "gallery_manifest.tsv");
+
+        /// <summary>
+        /// 构建单个构件并清空当前模型空间，索引来自 &lt;输出目录&gt;\gallery_index.txt。
+        /// 索引按 ParametricStructureType 枚举值升序排列。
+        /// </summary>
+        [CommandMethod("SS_GALLERY_ONE", CommandFlags.Modal | CommandFlags.Session)]
+        public static void BuildOne()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+
+            Directory.CreateDirectory(OutputDirectory);
+            int index = ReadIndex();
+            List<StandardCatalogEntry> entries = ComponentStandardRegistry.StructureEntries
+                .Where(e => e.StructureType.HasValue)
+                .OrderBy(e => (int)e.StructureType.Value)
+                .ToList();
+
+            if (index < 0 || index >= entries.Count)
+            {
+                doc.Editor.WriteMessage($"\n[SteelStructureSuite 图库] 索引 {index} 超出范围 0..{entries.Count - 1}。");
+                return;
+            }
+
+            StandardCatalogEntry entry = entries[index];
+            ParametricStructureType type = entry.StructureType.Value;
+            LastBuiltTypeName = type.ToString();
+            string status = "ok";
+            string error = string.Empty;
+            Extents3d extents = default(Extents3d);
+
+            using (DocumentLock dl = doc.LockDocument())
+            {
+                using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
+                {
+                    BlockTable bt = (BlockTable)tr.GetObject(doc.Database.BlockTableId, OpenMode.ForRead);
+                    BlockTableRecord ms = (BlockTableRecord)tr.GetObject(
+                        bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+
+                    foreach (ObjectId id in ms)
+                    {
+                        if (id.IsValid && !id.IsErased)
+                        {
+                            tr.GetObject(id, OpenMode.ForWrite, false, true)?.Erase();
+                        }
+                    }
+
+                    EnsureGalleryLayer(doc.Database, tr);
+
+                    try
+                    {
+                        if (PipeSupportBuilder.IsExtendedPipeSupport(type))
+                        {
+                            var input = new PipeSupportDesignInput { SupportType = type };
+                            List<ObjectId> ids = PipeSupportBuilder.BuildExtendedPipeSupport3D(
+                                doc.Database, tr, ms, Point3d.Origin, input);
+                            if (ids == null || ids.Count == 0)
+                            {
+                                status = "empty";
+                            }
+                            else
+                            {
+                                foreach (ObjectId id in ids)
+                                {
+                                    if (tr.GetObject(id, OpenMode.ForWrite) is Entity ent)
+                                    {
+                                        ent.Layer = GalleryLayerName;
+                                        ent.ColorIndex = 30;
+                                        try { extents.AddExtents(ent.GeometricExtents); } catch { }
+                                    }
+                                }
+                            }
+                        }
+                        else if (SteelStructureBuilder.IsExtendedComponent(type))
+                        {
+                            var input = new ParametricComponentDesignInput { ComponentType = type };
+                            List<ObjectId> ids = SteelStructureBuilder.BuildExtendedComponent3D(
+                                doc.Database, tr, ms, Point3d.Origin, input);
+                            if (ids == null || ids.Count == 0)
+                            {
+                                status = "empty";
+                            }
+                            else
+                            {
+                                foreach (ObjectId id in ids)
+                                {
+                                    if (tr.GetObject(id, OpenMode.ForWrite) is Entity ent)
+                                    {
+                                        ent.Layer = GalleryLayerName;
+                                        ent.ColorIndex = 30;
+                                        try { extents.AddExtents(ent.GeometricExtents); } catch { }
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            SteelStructureParams p = ModelingCommands.CreateDefaultParamsForType(type);
+                            p.Origin = Point3d.Origin;
+                            p.RotationRad = 0.0;
+
+                            Solid3d solid = SteelStructureBuilder.BuildCombinedSolid(p);
+                            if (solid == null)
+                            {
+                                status = "empty";
+                            }
+                            else
+                            {
+                                solid.Layer = GalleryLayerName;
+                                solid.ColorIndex = 30;
+                                ms.AppendEntity(solid);
+                                tr.AddNewlyCreatedDBObject(solid, true);
+                                extents = solid.GeometricExtents;
+                            }
+                        }
+                    }
+                    catch (System.Exception ex)
+                    {
+                        status = "failed";
+                        error = ex.GetType().Name + ": " + ex.Message;
+                    }
+
+                    tr.Commit();
+                }
+            }
+
+            WriteManifestLine(index, type, entry.DisplayName, entry.Category, status, extents, error);
+            doc.Editor.WriteMessage(
+                $"\n[SteelStructureSuite 图库] {index:00} {entry.DisplayName} -> {status}" +
+                (string.IsNullOrEmpty(error) ? string.Empty : " | " + error));
+        }
+
+        /// <summary>
+        /// 按当前 gallery_index.txt 构建一个构件，并自动把索引 +1 写回，便于 .scr 脚本连续驱动全部 60 类构件。
+        /// </summary>
+        [CommandMethod("SS_GALLERY_STEP", CommandFlags.Modal | CommandFlags.Session)]
+        public static void BuildStepAndAdvance()
+        {
+            int current = ReadIndex();
+            BuildOne();
+            try
+            {
+                Directory.CreateDirectory(OutputDirectory);
+                File.WriteAllText(IndexPath, (current + 1).ToString(CultureInfo.InvariantCulture), new UTF8Encoding(false));
+            }
+            catch { }
+        }
+
+        /// <summary>返回构件数量，供外部脚本确定循环范围。</summary>
+        [CommandMethod("SS_GALLERY_COUNT", CommandFlags.Modal | CommandFlags.Session)]
+        public static void Count()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            int count = ComponentStandardRegistry.StructureEntries.Count(e => e.StructureType.HasValue);
+            Directory.CreateDirectory(OutputDirectory);
+            File.WriteAllText(Path.Combine(OutputDirectory, "gallery_count.txt"),
+                count.ToString(CultureInfo.InvariantCulture), new UTF8Encoding(true));
+            doc.Editor.WriteMessage($"\n[SteelStructureSuite 图库] 共 {count} 类参数化构件。");
+        }
+
+        private static string LastBuiltTypeName = "Component";
+
+        /// <summary>截取当前 AutoCAD 绘图视口为 PNG，文件名取自上次构建的构件枚举名。</summary>
+        [CommandMethod("SS_GALLERY_SNAPSHOT", CommandFlags.Modal | CommandFlags.Session)]
+        public static void CaptureViewportSnapshot()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+
+            try
+            {
+                doc.Editor.UpdateScreen();
+                System.Windows.Forms.Application.DoEvents();
+                System.Threading.Thread.Sleep(180);
+
+                IntPtr hwnd = doc.Window.Handle;
+                if (!GetWindowRect(hwnd, out RECT rect)) return;
+
+                int width = rect.Right - rect.Left;
+                int height = rect.Bottom - rect.Top;
+                if (width <= 20 || height <= 20) return;
+
+                // 裁掉文档窗口外框与底部命令行/状态栏微边缘
+                int cropLeft = rect.Left + 4;
+                int cropTop = rect.Top + 4;
+                int cropW = Math.Max(100, width - 8);
+                int cropH = Math.Max(100, height - 8);
+
+                string outDir = Path.Combine(@"D:\workspace\inventor\SteelStructureSuite\docs\images\components");
+                Directory.CreateDirectory(outDir);
+                string outPath = Path.Combine(outDir, LastBuiltTypeName + ".png");
+
+                using (var bmp = CaptureWindowBitmap(hwnd, width, height))
+                {
+                    if (bmp == null) return;
+                    using (var cropped = bmp.Clone(new Rectangle(4, 4, cropW, cropH), bmp.PixelFormat))
+                    {
+                        cropped.Save(outPath, ImageFormat.Png);
+                    }
+                }
+            }
+            catch (System.Exception ex)
+            {
+                doc.Editor.WriteMessage("\n[SteelStructureSuite 图库] 截图失败: " + ex.Message);
+            }
+        }
+
+        /// <summary>截取 AutoCAD 主窗口顶部 Ribbon 功能区。</summary>
+        [CommandMethod("SS_GALLERY_RIBBON", CommandFlags.Modal | CommandFlags.Session)]
+        public static void CaptureRibbonSnapshot()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            try
+            {
+                System.Windows.Forms.Application.DoEvents();
+                System.Threading.Thread.Sleep(250);
+
+                string outDir = @"D:\workspace\inventor\SteelStructureSuite\docs\images";
+                Directory.CreateDirectory(outDir);
+                string outPath = Path.Combine(outDir, "ribbon-compact.png");
+
+                // 优先直接用 WPF RenderTargetBitmap 渲染 RibbonControl 本体，避免 PrintWindow 对底层 MDI 区域的遮挡裁切
+                var ribbon = Autodesk.Windows.ComponentManager.Ribbon;
+                if (ribbon != null && ribbon.ActualWidth > 100 && ribbon.ActualHeight > 40)
+                {
+                    var source = System.Windows.PresentationSource.FromVisual(ribbon);
+                    double dpiX = source?.CompositionTarget?.TransformToDevice.M11 ?? 1.0;
+                    double dpiY = source?.CompositionTarget?.TransformToDevice.M22 ?? 1.0;
+                    int pxW = (int)Math.Ceiling(ribbon.ActualWidth * dpiX);
+                    int pxH = (int)Math.Ceiling(ribbon.ActualHeight * dpiY);
+
+                    var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(
+                        pxW, pxH, 96.0 * dpiX, 96.0 * dpiY, System.Windows.Media.PixelFormats.Pbgra32);
+                    rtb.Render(ribbon);
+
+                    var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                    encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
+                    using (var fs = File.Create(outPath))
+                    {
+                        encoder.Save(fs);
+                    }
+                    return;
+                }
+
+                IntPtr hwnd = Application.MainWindow.Handle;
+                if (!GetWindowRect(hwnd, out RECT rect)) return;
+
+                int width = rect.Right - rect.Left;
+                int fullHeight = rect.Bottom - rect.Top;
+                int height = Math.Min(245, fullHeight);
+                if (width <= 200 || height <= 80) return;
+
+                using (var bmp = CaptureWindowBitmap(hwnd, width, fullHeight))
+                {
+                    if (bmp == null) return;
+                    using (var cropped = bmp.Clone(new Rectangle(0, 0, width, height), bmp.PixelFormat))
+                    {
+                        cropped.Save(outPath, ImageFormat.Png);
+                    }
+                }
+            }
+            catch (System.Exception ex)
+            {
+                doc.Editor.WriteMessage("\n[SteelStructureSuite 图库] Ribbon 截图失败: " + ex.Message);
+            }
+        }
+
+        /// <summary>清空模型空间并生成悬臂托架的真实二维施工详图（含三视图、尺寸标注、零件表与图框）。</summary>
+        [CommandMethod("SS_GALLERY_DETAIL_DRAW", CommandFlags.Modal | CommandFlags.Session)]
+        public static void BuildSampleDetailDrawing()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            try
+            {
+                using (DocumentLock dl = doc.LockDocument())
+                {
+                    using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
+                    {
+                        BlockTable bt = (BlockTable)tr.GetObject(doc.Database.BlockTableId, OpenMode.ForRead);
+                        BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+                        foreach (ObjectId id in ms)
+                        {
+                            if (id.IsValid && !id.IsErased) tr.GetObject(id, OpenMode.ForWrite, false, true)?.Erase();
+                        }
+                        tr.Commit();
+                    }
+
+                    SteelStructureParams p = ModelingCommands.CreateDefaultParamsForType(ParametricStructureType.CantileverBracket);
+                    SteelHlrDrawingService.GenerateDetailDrawingSheet(doc.Database, p, Point3d.Origin);
+                }
+                doc.Editor.WriteMessage("\n[SteelStructureSuite 测试] 已生成施工详图。");
+            }
+            catch (System.Exception ex)
+            {
+                doc.Editor.WriteMessage("\n[SteelStructureSuite 测试] 施工详图失败: " + ex);
+            }
+        }
+
+        /// <summary>清空模型空间，运行材料统计服务并插入真实 CAD 材料汇总表。</summary>
+        [CommandMethod("SS_GALLERY_TAKEOFF_TEST", CommandFlags.Modal | CommandFlags.Session)]
+        public static void TestMaterialTakeoff()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            try
+            {
+                using (DocumentLock dl = doc.LockDocument())
+                {
+                    using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
+                    {
+                        BlockTable bt = (BlockTable)tr.GetObject(doc.Database.BlockTableId, OpenMode.ForRead);
+                        BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+                        foreach (ObjectId id in ms)
+                        {
+                            if (id.IsValid && !id.IsErased) tr.GetObject(id, OpenMode.ForWrite, false, true)?.Erase();
+                        }
+                        tr.Commit();
+                    }
+
+                    SteelStructureParams p1 = ModelingCommands.CreateDefaultParamsForType(ParametricStructureType.PortalFrame);
+                    SteelStructureParams p2 = ModelingCommands.CreateDefaultParamsForType(ParametricStructureType.SpacePlatform);
+                    List<MemberPartBillItem> items = MaterialTakeoffService.BuildDetailedPartList(new[] { p1, p2 });
+                    List<SectionSummaryRow> summary = MaterialTakeoffService.BuildSectionSummary(items);
+                    double totalKg = summary.Sum(r => r.TotalWeightKg);
+
+                    MaterialTakeoffService.CreateCadBomTableInModelSpace(doc.Database, Point3d.Origin, summary);
+
+                    Directory.CreateDirectory(OutputDirectory);
+                    File.WriteAllText(
+                        Path.Combine(OutputDirectory, "takeoff_test.txt"),
+                        $"parts={items.Count}\tsummaryRows={summary.Count}\ttotalWeightKg={totalKg:F2}",
+                        new UTF8Encoding(false));
+
+                    doc.Editor.WriteMessage($"\n[SteelStructureSuite 测试] 材料统计完成：零件 {items.Count} 项，汇总 {summary.Count} 类截面，总重 {totalKg:F2} kg。");
+                }
+            }
+            catch (System.Exception ex)
+            {
+                doc.Editor.WriteMessage("\n[SteelStructureSuite 测试] 材料统计失败: " + ex);
+            }
+        }
+
+        /// <summary>依次打开并截取主要 WPF 业务窗口的真实 UI 界面图到 docs/images/ui-*.png。</summary>
+        [CommandMethod("SS_GALLERY_CAPTURE_UIS", CommandFlags.Modal | CommandFlags.Session)]
+        public static void CaptureMainUiScreenshots()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+
+            string outDir = @"D:\workspace\inventor\SteelStructureSuite\docs\images";
+            Directory.CreateDirectory(outDir);
+
+            try
+            {
+                // 确保图中有示例构件，便于“材料统计”窗口显示真实数据
+                using (DocumentLock dl = doc.LockDocument())
+                using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
+                {
+                    BlockTable bt = (BlockTable)tr.GetObject(doc.Database.BlockTableId, OpenMode.ForRead);
+                    BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+                    foreach (ObjectId id in ms)
+                    {
+                        if (id.IsValid && !id.IsErased) tr.GetObject(id, OpenMode.ForWrite, false, true)?.Erase();
+                    }
+
+                    SteelStructureParams p1 = ModelingCommands.CreateDefaultParamsForType(ParametricStructureType.PortalFrame);
+                    Solid3d s1 = SteelStructureBuilder.BuildCombinedSolid(p1);
+                    if (s1 != null)
+                    {
+                        ms.AppendEntity(s1);
+                        tr.AddNewlyCreatedDBObject(s1, true);
+                        SteelDataStorage.WriteParams(tr, s1, p1);
+                    }
+                    tr.Commit();
+                }
+
+                CaptureWpfWindow(() => new ParametricCatalogWindow("GRP_FRAMES_TRUSSES"), Path.Combine(outDir, "ui-catalog.png"), 450);
+                CaptureWpfWindow(() => new StructureEditWindow(
+                    ModelingCommands.CreateDefaultParamsForType(ParametricStructureType.PortalFrame),
+                    isEditMode: false, lockStructureType: true), Path.Combine(outDir, "ui-structure-edit.png"), 450);
+                CaptureWpfWindow(() => new ConnectionDetailEditWindow(), Path.Combine(outDir, "ui-connection-detail.png"), 450);
+                CaptureWpfWindow(() => new SectionCatalogWindow(), Path.Combine(outDir, "ui-sections.png"), 450);
+                CaptureWpfWindow(() => new MaterialTakeoffWindow(doc.Database), Path.Combine(outDir, "ui-takeoff.png"), 450);
+                CaptureWpfWindow(() => new HelpManualWindow(), Path.Combine(outDir, "ui-help.png"), 900);
+
+                doc.Editor.WriteMessage("\n[SteelStructureSuite 测试] 已完成 6 个主要 UI 窗口真实截图。");
+            }
+            catch (System.Exception ex)
+            {
+                doc.Editor.WriteMessage("\n[SteelStructureSuite 测试] UI 截图失败: " + ex);
+            }
+        }
+
+        private static void CaptureWpfWindow(Func<System.Windows.Window> factory, string outPath, int settleMs)
+        {
+            System.Windows.Window win = null;
+            try
+            {
+                win = factory();
+                win.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterScreen;
+                win.Show();
+
+                win.Dispatcher.Invoke(DispatcherPriority.Render, new Action(() => { }));
+                System.Windows.Forms.Application.DoEvents();
+                System.Threading.Thread.Sleep(settleMs);
+                System.Windows.Forms.Application.DoEvents();
+
+                IntPtr hwnd = new WindowInteropHelper(win).Handle;
+                if (hwnd != IntPtr.Zero && GetWindowRect(hwnd, out RECT rect))
+                {
+                    int w = rect.Right - rect.Left;
+                    int h = rect.Bottom - rect.Top;
+                    if (w > 40 && h > 40)
+                    {
+                        using (var bmp = CaptureWindowBitmap(hwnd, w, h))
+                        {
+                            bmp?.Save(outPath, ImageFormat.Png);
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                try { win?.Close(); } catch { }
+            }
+        }
+
+        private static Bitmap CaptureWindowBitmap(IntPtr hwnd, int width, int height)
+        {
+            var bmp = new Bitmap(width, height, PixelFormat.Format32bppArgb);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                IntPtr hdc = g.GetHdc();
+                try
+                {
+                    bool ok = PrintWindow(hwnd, hdc, 2);
+                    if (!ok) PrintWindow(hwnd, hdc, 0);
+                }
+                finally
+                {
+                    g.ReleaseHdc(hdc);
+                }
+            }
+            return bmp;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT
+        {
+            public int Left;
+            public int Top;
+            public int Right;
+            public int Bottom;
+        }
+
+        [DllImport("user32.dll")]
+        private static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+
+        [DllImport("user32.dll")]
+        private static extern bool PrintWindow(IntPtr hwnd, IntPtr hdcBlt, uint nFlags);
+
+        private static int ReadIndex()
+        {
+            try
+            {
+                if (!File.Exists(IndexPath)) return 0;
+                string text = File.ReadAllText(IndexPath).Trim();
+                return int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int index)
+                    ? index
+                    : 0;
+            }
+            catch
+            {
+                return 0;
+            }
+        }
+
+        private static void EnsureGalleryLayer(Database db, Transaction tr)
+        {
+            LayerTable lt = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead);
+            if (lt.Has(GalleryLayerName)) return;
+
+            lt.UpgradeOpen();
+            var layer = new LayerTableRecord
+            {
+                Name = GalleryLayerName,
+                Color = Autodesk.AutoCAD.Colors.Color.FromColorIndex(
+                    Autodesk.AutoCAD.Colors.ColorMethod.ByAci, 30)
+            };
+            lt.Add(layer);
+            tr.AddNewlyCreatedDBObject(layer, true);
+        }
+
+        private static void WriteManifestLine(
+            int index,
+            ParametricStructureType type,
+            string displayName,
+            string category,
+            string status,
+            Extents3d extents,
+            string error)
+        {
+            try
+            {
+                Directory.CreateDirectory(OutputDirectory);
+                bool writeHeader = !File.Exists(ManifestPath);
+                var sb = new StringBuilder();
+                if (writeHeader)
+                {
+                    sb.AppendLine("index\ttype\tdisplayName\tcategory\tstatus\tminX\tminY\tminZ\tmaxX\tmaxY\tmaxZ\terror");
+                }
+
+                string Safe(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+                sb.Append(index.ToString(CultureInfo.InvariantCulture)).Append('\t')
+                  .Append(type.ToString()).Append('\t')
+                  .Append(Clean(displayName)).Append('\t')
+                  .Append(Clean(category)).Append('\t')
+                  .Append(status).Append('\t');
+
+                if (extents != null)
+                {
+                    sb.Append(Safe(extents.MinPoint.X)).Append('\t')
+                      .Append(Safe(extents.MinPoint.Y)).Append('\t')
+                      .Append(Safe(extents.MinPoint.Z)).Append('\t')
+                      .Append(Safe(extents.MaxPoint.X)).Append('\t')
+                      .Append(Safe(extents.MaxPoint.Y)).Append('\t')
+                      .Append(Safe(extents.MaxPoint.Z)).Append('\t');
+                }
+                else
+                {
+                    sb.Append("\t\t\t\t\t\t");
+                }
+
+                sb.AppendLine(Clean(error));
+                File.AppendAllText(ManifestPath, sb.ToString(), new UTF8Encoding(true));
+            }
+            catch
+            {
+                // 图库清单仅用于自动化定位，写入失败不影响主流程。
+            }
+        }
+
+        private static string Clean(string text)
+        {
+            return (text ?? string.Empty)
+                .Replace('\t', ' ')
+                .Replace('\r', ' ')
+                .Replace('\n', ' ');
+        }
+    }
+}

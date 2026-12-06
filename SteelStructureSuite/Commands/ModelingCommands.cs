@@ -2017,6 +2017,50 @@ namespace SteelStructureSuite.Commands
             return result;
         }
 
+        /// <summary>统一参数化构件库：树形行业分类 + 常用收藏 + 真实三维预览，选定后进入参数面板。</summary>
+        [CommandMethod("SS_PARAM_CATALOG", CommandFlags.Modal)]
+        public void OpenParametricCatalog() => OpenCatalogForGroup(null);
+
+        [CommandMethod("SS_CAT_STEEL", CommandFlags.Modal)]
+        public void OpenCatalogSteel() => OpenCatalogForGroup("GRP_STEEL_DRAW");
+
+        [CommandMethod("SS_CAT_FRAME", CommandFlags.Modal)]
+        public void OpenCatalogFrame() => OpenCatalogForGroup("GRP_FRAMES_TRUSSES");
+
+        [CommandMethod("SS_CAT_PLATFORM", CommandFlags.Modal)]
+        public void OpenCatalogPlatform() => OpenCatalogForGroup("GRP_PLATFORMS_STAIRS");
+
+        [CommandMethod("SS_CAT_PIPE", CommandFlags.Modal)]
+        public void OpenCatalogPipe() => OpenCatalogForGroup("GRP_PIPE_SUPPORTS");
+
+        [CommandMethod("SS_CAT_CHEM", CommandFlags.Modal)]
+        public void OpenCatalogChem() => OpenCatalogForGroup("GRP_CHEMICAL_EQUIP");
+
+        [CommandMethod("SS_CAT_POWER", CommandFlags.Modal)]
+        public void OpenCatalogPower() => OpenCatalogForGroup("GRP_POWER_METALLURGY");
+
+        [CommandMethod("SS_CAT_SPECIAL", CommandFlags.Modal)]
+        public void OpenCatalogSpecial() => OpenCatalogForGroup("GRP_SPECIAL_INDUSTRIAL");
+
+        [CommandMethod("SS_CAT_ZONE", CommandFlags.Modal)]
+        public void OpenCatalogZone() => OpenCatalogForGroup("GRP_ZONE_ASSEMBLIES");
+
+        private static void OpenCatalogForGroup(string groupId)
+        {
+            var catalog = new ParametricCatalogWindow(groupId);
+            if (UserSettings.ShowModalWindowOnAutoCad(catalog) != true) return;
+
+            if (catalog.SelectedStructureType.HasValue)
+            {
+                CreateStructureInteractive(catalog.SelectedStructureType.Value, lockType: false);
+            }
+            else if (!string.IsNullOrWhiteSpace(catalog.SelectedCommandName))
+            {
+                Document doc = Application.DocumentManager.MdiActiveDocument;
+                doc?.SendStringToExecute(catalog.SelectedCommandName.Trim() + " ", true, false, true);
+            }
+        }
+
         private static void CreateStructureInteractive(ParametricStructureType defaultType, bool lockType = true)
         {
             Document doc = Application.DocumentManager.MdiActiveDocument;

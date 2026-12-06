@@ -47,6 +47,16 @@ $bundleName = 'SteelStructureSuite.bundle'
 $bundleDir = Join-Path $root ("dist\" + $bundleName)
 $contents = Join-Path $bundleDir 'Contents'
 
+# 0. XAML 资源引用静态检查（未定义资源键直接终止，避免发布后才在窗口打开时崩溃）
+$xamlChecker = Join-Path $root 'tools\Check-XamlResources.ps1'
+if (Test-Path -LiteralPath $xamlChecker) {
+    Write-Host '检查 XAML 资源引用...' -ForegroundColor Cyan
+    & pwsh -NoProfile -ExecutionPolicy Bypass -File $xamlChecker -Root $root
+    if ($LASTEXITCODE -ne 0) {
+        throw 'XAML 资源引用检查失败，已终止发布。'
+    }
+}
+
 function Remove-LegacyBundles {
     $legacyRoots = @(
         (Join-Path $env:ProgramData 'Autodesk\ApplicationPlugins'),
