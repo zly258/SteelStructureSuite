@@ -548,6 +548,16 @@ namespace SteelStructureSuite.Commands
             };
 
             int createdCount = 0;
+            var braceIds = new List<ObjectId>();
+            string colAHandle = string.Empty;
+            string colBHandle = string.Empty;
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                if (!colA.Id.IsNull) colAHandle = tr.GetObject(colA.Id, OpenMode.ForRead).Handle.ToString();
+                if (!colB.Id.IsNull) colBHandle = tr.GetObject(colB.Id, OpenMode.ForRead).Handle.ToString();
+                tr.Commit();
+            }
+
             using (DocumentLock dl = doc.LockDocument())
             {
                 foreach (var seg in segments)
@@ -574,36 +584,68 @@ namespace SteelStructureSuite.Commands
                     }
 
                     ObjectId newId = SteelStructureBuilder.AppendToCurrentDatabase(db, bp);
-                    if (!newId.IsNull && dlg.AutoTrimToColumns)
+                    if (!newId.IsNull)
                     {
-                        using (Transaction tr = db.TransactionManager.StartTransaction())
+                        if (dlg.AutoTrimToColumns)
                         {
-                            if (tr.GetObject(newId, OpenMode.ForWrite, false) is Solid3d braceSolid)
+                            using (Transaction tr = db.TransactionManager.StartTransaction())
                             {
-                                var proxy = new SteelStructureBuilder.SolidMemberPart
+                                if (tr.GetObject(newId, OpenMode.ForWrite, false) is Solid3d braceSolid)
                                 {
-                                    Solid = braceSolid.Clone() as Solid3d,
-                                    RoleName = "斜撑",
-                                    Section = secObj,
-                                    StartPt = seg.S,
-                                    EndPt = seg.E
-                                };
-                                if (proxy.Solid != null)
-                                {
-                                    bool cutA = SteelJointService.TrimSecondaryToPrimary(proxy, colPartA, embedMm: 0.0);
-                                    bool cutB = SteelJointService.TrimSecondaryToPrimary(proxy, colPartB, embedMm: 0.0);
-                                    if (cutA || cutB)
+                                    var proxy = new SteelStructureBuilder.SolidMemberPart
                                     {
-                                        SteelStructureBuilder.CopySolidKeepingLook(braceSolid, proxy.Solid);
-                                        SteelDataStorage.WriteParams(tr, braceSolid, bp);
+                                        Solid = braceSolid.Clone() as Solid3d,
+                                        RoleName = "斜撑",
+                                        Section = secObj,
+                                        StartPt = seg.S,
+                                        EndPt = seg.E
+                                    };
+                                    if (proxy.Solid != null)
+                                    {
+                                        bool cutA = SteelJointService.TrimSecondaryToPrimary(proxy, colPartA, embedMm: 0.0);
+                                        bool cutB = SteelJointService.TrimSecondaryToPrimary(proxy, colPartB, embedMm: 0.0);
+                                        if (cutA || cutB)
+                                        {
+                                            SteelStructureBuilder.CopySolidKeepingLook(braceSolid, proxy.Solid);
+                                            SteelDataStorage.WriteParams(tr, braceSolid, bp);
+                                        }
+                                        proxy.Solid?.Dispose();
                                     }
-                                    proxy.Solid?.Dispose();
                                 }
+                                tr.Commit();
                             }
-                            tr.Commit();
                         }
+                        braceIds.Add(newId);
                     }
                     createdCount++;
+                }
+
+                // 将斜撑各杆件编入整体斜撑 Group 并关联两根立柱句柄，支持双击整体修改形式
+                if (braceIds.Count > 0)
+                {
+                    using (Transaction tr = db.TransactionManager.StartTransaction())
+                    {
+                        var braceRec = new StoredBraceRecord
+                        {
+                            Pattern = (int)dlg.SelectedPattern,
+                            SectionName = dlg.SectionName,
+                            MaterialName = dlg.MaterialName,
+                            BottomOffsetMm = dlg.BottomOffsetMm,
+                            TopOffsetMm = dlg.TopOffsetMm,
+                            AutoTrimToColumns = dlg.AutoTrimToColumns,
+                            ColumnAHandle = colAHandle,
+                            ColumnBHandle = colBHandle,
+                            CachedColAOrigin = colA.Params.Origin,
+                            CachedColAHeight = Math.Max(colA.Params.Height, 200.0),
+                            CachedColASection = colA.Params.ColumnSection,
+                            CachedColBOrigin = colB.Params.Origin,
+                            CachedColBHeight = Math.Max(colB.Params.Height, 200.0),
+                            CachedColBSection = colB.Params.ColumnSection,
+                            MemberEntityIds = braceIds
+                        };
+                        BraceDataStorage.SaveBraceGroupAndData(db, tr, braceIds, braceRec);
+                        tr.Commit();
+                    }
                 }
 
                 // 若新建了组合编组，同步把两根立柱也写入该组
@@ -905,10 +947,13 @@ namespace SteelStructureSuite.Commands
             Editor ed = doc.Editor;
             Database db = doc.Database;
 
-            ObjectId targetId = PickParametricStructure(ed, db, "\n请选择要修改参数的三维钢结构实体或节点: ");
+            ObjectId targetId = PickParametricStructure(ed, db, "\n请选择要修改参数的三维钢结构实体、斜撑或节点: ");
             if (targetId.IsNull) return;
 
             if (ConnectionDetailingCommands.EditConnectionEntity(db, ed, targetId))
+                return;
+
+            if (EditBraceSystemEntity(db, ed, targetId))
                 return;
 
             SteelStructureParams currentParams = null;
@@ -930,13 +975,66 @@ namespace SteelStructureSuite.Commands
             var win = new StructureEditWindow(currentParams, isEditMode: true, lockStructureType: true);
             if (UserSettings.ShowModalWindowOnAutoCad(win) != true) return;
 
+            (int updatedBraces, int updatedConns) = (0, 0);
             using (DocumentLock dl = doc.LockDocument())
             {
                 SteelStructureBuilder.UpdateStructureInDatabase(db, targetId, win.Data);
+                (updatedBraces, updatedConns) = LinkageReconcileService.ReconcileAfterMemberUpdated(db, targetId);
             }
 
             ed.Regen();
-            ed.WriteMessage($"\n[SteelStructureSuite] 已更新钢结构 [{win.Data.Tag}] ({win.Data.BuildSpecSummary()})。\n");
+            string linkMsg = (updatedBraces > 0 || updatedConns > 0)
+                ? $"（已联动刷新 {updatedBraces} 组斜撑、{updatedConns} 个节点）"
+                : string.Empty;
+            ed.WriteMessage($"\n[SteelStructureSuite] 已更新钢结构 [{win.Data.Tag}] ({win.Data.BuildSpecSummary()}){linkMsg}。\n");
+        }
+
+        private static bool EditBraceSystemEntity(Database db, Editor ed, ObjectId pickedId)
+        {
+            if (db == null || ed == null || pickedId.IsNull) return false;
+
+            StoredBraceRecord record = null;
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                if (tr.GetObject(pickedId, OpenMode.ForRead) is Entity ent)
+                {
+                    BraceDataStorage.TryReadBraceData(tr, ent, out record);
+                }
+                tr.Commit();
+            }
+
+            if (record == null) return false;
+
+            bool isDetached = !BraceDataStorage.TryResolveHandleObjectId(db, record.ColumnAHandle, out _) ||
+                              !BraceDataStorage.TryResolveHandleObjectId(db, record.ColumnBHandle, out _);
+
+            var dlg = new Views.BracePlacementWindow();
+            dlg.LoadForEdit(
+                record.Pattern,
+                record.SectionName,
+                record.MaterialName,
+                record.BottomOffsetMm,
+                record.TopOffsetMm,
+                record.AutoTrimToColumns,
+                isDetached);
+            if (UserSettings.ShowModalWindowOnAutoCad(dlg) != true) return true;
+
+            record.Pattern = (int)dlg.SelectedPattern;
+            record.SectionName = dlg.SectionName;
+            record.MaterialName = dlg.MaterialName;
+            record.BottomOffsetMm = dlg.BottomOffsetMm;
+            record.TopOffsetMm = dlg.TopOffsetMm;
+            record.AutoTrimToColumns = dlg.AutoTrimToColumns;
+
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            using (DocumentLock dl = doc?.LockDocument())
+            {
+                LinkageReconcileService.RebuildBraceGroup(db, record, out bool detachedNow);
+                ed.Regen();
+                string detachNote = detachedNow ? "（原关联立柱已删除，已按缓存位置独立更新）" : "";
+                ed.WriteMessage($"\n[SteelStructureSuite] 已更新立面斜撑形式与截面 ({record.SectionName}){detachNote}。\n");
+            }
+            return true;
         }
 
         [CommandMethod("SS_BOM", CommandFlags.Modal)]
@@ -980,14 +1078,17 @@ namespace SteelStructureSuite.Commands
             Editor ed = doc.Editor;
             Database db = doc.Database;
 
-            // 单个出图：点选单个构件（若属于已编组组合体则自动展开整组出图）
+            // 单个出图：点选单个构件（若属于节点直接导出节点详图；若属于组合体则自动展开整组出图）
             ObjectId pickedId = PickParametricStructure(
-                ed, db, "\n请点选一个钢结构构件或组合体成员（单个出图）: ");
+                ed, db, "\n请点选一个钢结构构件、节点或组合体成员（单个出图）: ");
             if (pickedId.IsNull)
             {
                 ed.WriteMessage("\n[SteelStructureSuite] 未选择到有效的参数化钢结构，单个出图已取消。\n");
                 return;
             }
+
+            if (ConnectionDetailingCommands.ExportConnectionDxfForPickedEntity(db, ed, pickedId))
+                return;
 
             List<SteelStructureParams> targets = ExpandStructuresWithAssemblyGroups(
                 db, new List<ObjectId> { pickedId }, out string groupName, out _);

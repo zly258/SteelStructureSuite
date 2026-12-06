@@ -98,7 +98,17 @@ namespace SteelStructureSuite.Commands
 
             if (record == null) return false;
 
-            var win = new ConnectionDetailEditWindow(record.Input, isEditMode: true);
+            bool mainAlive = string.IsNullOrWhiteSpace(record.MainHandle) ||
+                             record.MainHandle.StartsWith("M-", StringComparison.OrdinalIgnoreCase) ||
+                             BraceDataStorage.TryResolveHandleObjectId(db, record.MainHandle, out _);
+            bool secAlive = string.IsNullOrWhiteSpace(record.SecondaryHandle) ||
+                            record.SecondaryHandle.StartsWith("S-", StringComparison.OrdinalIgnoreCase) ||
+                            BraceDataStorage.TryResolveHandleObjectId(db, record.SecondaryHandle, out _);
+            string linkNote = (!mainAlive || !secAlive)
+                ? "⚠ 原关联主/次构件已从图面删除，当前按缓存截面与坐标独立编辑"
+                : string.Empty;
+
+            var win = new ConnectionDetailEditWindow(record.Input, isEditMode: true, linkageStatusNote: linkNote);
             if (UserSettings.ShowModalWindowOnAutoCad(win) != true) return true;
 
             ConnectionDesignInput updatedInput = win.DesignInput;
@@ -539,6 +549,18 @@ namespace SteelStructureSuite.Commands
                     Process.Start(new ProcessStartInfo(connHtmlPath) { UseShellExecute = true });
                 }
                 catch { }
+
+                if (TryPickInsertionPoint(ed, "\n可选：在图面拾取「节点验算汇总表」插入点（直接回车跳过）: ", out Point3d tablePt) &&
+                    !tablePt.IsEqualTo(Point3d.Origin))
+                {
+                    InsertConnectionVerificationTable(db, tablePt, selectedConnections);
+                    ed.Regen();
+                    ed.WriteMessage($"\n[SteelStructureSuite 一键报告] 已在图面生成「节点验算汇总表」({selectedConnections.Count} 个节点)。\n");
+                }
+                else
+                {
+                    // 若用户回车（AllowNone=true 返回 Origin），不强行插表；仅提示 HTML 已生成
+                }
             }
             catch (System.Exception ex)
             {
@@ -578,6 +600,112 @@ namespace SteelStructureSuite.Commands
             catch (System.Exception ex)
             {
                 ed.WriteMessage($"\n[SteelStructureSuite 节点详图] 执行失败: {ex.Message}\n");
+            }
+        }
+
+        /// <summary>供 SS_DRAWING 调用：若点选的是参数化节点，直接导出该节点的 A3 施工详图 DXF。</summary>
+        public static bool ExportConnectionDxfForPickedEntity(Database db, Editor ed, ObjectId pickedId)
+        {
+            if (db == null || ed == null || pickedId.IsNull) return false;
+            StoredConnectionRecord record = null;
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                if (tr.GetObject(pickedId, OpenMode.ForRead) is Entity ent)
+                {
+                    ConnectionDataStorage.TryReadConnectionData(tr, ent, out record);
+                }
+                tr.Commit();
+            }
+
+            if (record == null) return false;
+
+            string connDir = Path.Combine(RootExportDir, "BatchDxf");
+            Directory.CreateDirectory(connDir);
+            var (_, _, dxfs) = ConnectionDetailingPipeline.ExecuteBatchAndExport(
+                $"节点详图_{record.Input.ConnectionId}",
+                new List<ConnectionDesignInput> { record.Input },
+                connDir);
+            ed.WriteMessage($"\n[SteelStructureSuite 节点详图] 已为节点 {record.Input.ConnectionId} ({record.Input.NodeLabel}) 导出 A3 施工详图 ({dxfs.Count} 份) -> {connDir}\n");
+            return true;
+        }
+
+        private static void InsertConnectionVerificationTable(
+            Database db,
+            Point3d insertPt,
+            List<StoredConnectionRecord> records)
+        {
+            if (db == null || records == null || records.Count == 0) return;
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            using (DocumentLock dl = doc?.LockDocument())
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+
+                int colCount = 7;
+                int rowCount = records.Count + 2;
+                double textH = 180.0;
+
+                Table tb = new Table();
+                tb.SetDatabaseDefaults(db);
+                tb.TableStyle = db.Tablestyle;
+                tb.Position = insertPt;
+                tb.SetSize(rowCount, colCount);
+                tb.SetRowHeight(textH * 2.2);
+
+                double[] widths = { 1800, 3200, 4200, 3800, 2000, 2800, 1800 };
+                for (int c = 0; c < colCount; c++)
+                    tb.Columns[c].Width = widths[c];
+
+                tb.Cells[0, 0].TextString = "钢结构节点验算汇总表";
+                tb.Cells[0, 0].TextHeight = textH * 1.15;
+                tb.Cells[0, 0].Alignment = CellAlignment.MiddleCenter;
+
+                string[] headers = { "节点编号", "节点类型", "主 / 次构件截面", "连接板与螺栓", "最大应力比 η", "规范依据", "验算结论" };
+                for (int c = 0; c < colCount; c++)
+                {
+                    tb.Cells[1, c].TextString = headers[c];
+                    tb.Cells[1, c].TextHeight = textH;
+                    tb.Cells[1, c].Alignment = CellAlignment.MiddleCenter;
+                }
+
+                for (int i = 0; i < records.Count; i++)
+                {
+                    var rec = records[i];
+                    var pkg = ConnectionDetailingPipeline.Execute(rec.Input);
+                    var std = ComponentStandardRegistry.GetByConnectionType(rec.Input.ConnectionType);
+                    int r = i + 2;
+
+                    string mainSec = rec.Input.MainSection?.Name ?? "-";
+                    string secSec = rec.Input.SecondarySection?.Name ?? "-";
+                    string plateBolt = $"t={rec.Input.PlateThicknessMm:F0} / {rec.Input.BoltRows}x{rec.Input.BoltColumns} M{rec.Input.BoltDiameterMm}";
+                    string eta = pkg.Calculation.MaxUtilizationRatio.ToString("F3");
+                    string code = std?.PrimaryStandardCode ?? "GB 50017-2017";
+                    string verdict = pkg.Review.FailCount == 0 ? "通过 (PASS)" : $"不通过 ({pkg.Review.FailCount}项)";
+
+                    string[] vals =
+                    {
+                        rec.Input.ConnectionId,
+                        rec.Input.NodeLabel,
+                        $"{mainSec} / {secSec}",
+                        plateBolt,
+                        eta,
+                        code,
+                        verdict
+                    };
+
+                    for (int c = 0; c < colCount; c++)
+                    {
+                        tb.Cells[r, c].TextString = vals[c];
+                        tb.Cells[r, c].TextHeight = textH * 0.9;
+                        tb.Cells[r, c].Alignment = CellAlignment.MiddleCenter;
+                    }
+                }
+
+                tb.GenerateLayout();
+                ms.AppendEntity(tb);
+                tr.AddNewlyCreatedDBObject(tb, true);
+                tr.Commit();
             }
         }
 

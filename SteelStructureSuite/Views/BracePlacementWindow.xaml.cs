@@ -49,6 +49,36 @@ namespace SteelStructureSuite.Views
                 CmbSection.SelectedItem = preferred;
         }
 
+        /// <summary>加载已有斜撑系统记录用于双击/SS_EDIT整体修改形式与截面。</summary>
+        public void LoadForEdit(int pattern, string sectionName, string materialName, double bottomOffsetMm, double topOffsetMm, bool autoTrim, bool isDetached)
+        {
+            Title = isDetached ? "修改立面斜撑（原关联立柱已删除，按缓存编辑）" : "修改立面斜撑形式与截面";
+            RbByColumns.IsChecked = true;
+            ChkAutoGroup.IsEnabled = false;
+
+            switch (pattern)
+            {
+                case 0: RbPatForward.IsChecked = true; break;
+                case 1: RbPatBackward.IsChecked = true; break;
+                case 2: RbPatChevronUp.IsChecked = true; break;
+                case 3: RbPatChevronDown.IsChecked = true; break;
+                case 4: RbPatCrossX.IsChecked = true; break;
+                case 5: RbPatKnee.IsChecked = true; break;
+            }
+
+            TxtBottomOffset.Text = bottomOffsetMm.ToString("F0", CultureInfo.InvariantCulture);
+            TxtTopOffset.Text = topOffsetMm.ToString("F0", CultureInfo.InvariantCulture);
+            ChkAutoTrim.IsChecked = autoTrim;
+
+            if (!string.IsNullOrWhiteSpace(sectionName))
+                CmbSection.SelectedItem = sectionName;
+
+            if (materialName == "Q355B") RbMatQ355B.IsChecked = true;
+            else if (materialName == "304") RbMat304.IsChecked = true;
+            else if (materialName == "316L") RbMat316L.IsChecked = true;
+            else RbMatQ235B.IsChecked = true;
+        }
+
         private void OnModeChanged(object sender, RoutedEventArgs e)
         {
             if (GrpColumnMode == null) return;

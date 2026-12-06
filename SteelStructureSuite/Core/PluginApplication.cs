@@ -181,17 +181,22 @@ namespace SteelStructureSuite.Core
             try
             {
                 PromptSelectionResult psr = doc.Editor.SelectImplied();
-                if (psr.Status != PromptStatus.OK || psr.Value == null || psr.Value.Count != 1)
+                if (psr.Status != PromptStatus.OK || psr.Value == null || psr.Value.Count == 0)
                     return;
 
                 ObjectId id = psr.Value.GetObjectIds()[0];
                 using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
                 {
                     Entity ent = tr.GetObject(id, OpenMode.ForRead) as Entity;
-                    if (ent != null && (ent is Solid3d || ent is BlockReference) &&
-                        SteelDataStorage.TryReadParams(ent, out SteelStructureParams _))
+                    if (ent != null && (ent is Solid3d || ent is BlockReference))
                     {
-                        doc.SendStringToExecute("SS_EDIT ", true, false, false);
+                        bool isConnection = Services.Modeling.ConnectionDataStorage.TryReadConnectionData(tr, ent, out _);
+                        bool isBrace = !isConnection && Services.Modeling.BraceDataStorage.TryReadBraceData(tr, ent, out _);
+                        bool isSingleStruct = psr.Value.Count == 1 && SteelDataStorage.TryReadParams(ent, out _);
+                        if (isConnection || isBrace || isSingleStruct)
+                        {
+                            doc.SendStringToExecute("SS_EDIT ", true, false, false);
+                        }
                     }
                     tr.Commit();
                 }
