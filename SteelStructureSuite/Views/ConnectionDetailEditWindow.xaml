@@ -4,7 +4,7 @@
         xmlns:controls="clr-namespace:SteelStructureSuite.Views.Controls"
         Title="节点深化构造参数"
         Width="860"
-        Height="560"
+        Height="580"
         MinWidth="740"
         MinHeight="480"
         WindowStartupLocation="CenterScreen"
@@ -26,33 +26,32 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- 顶部节点类型、编号与规范依据 -->
+        <!-- 顶部节点类型与规范依据 -->
         <Border Grid.Row="0" Style="{StaticResource Panel.ToolStrip}" Margin="0,0,0,8">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                    <TextBlock Text="节点类型：" FontWeight="SemiBold" Margin="0,0,6,0" />
+                    <TextBlock Text="节点类型：" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0" />
                     <controls:SearchableComboBox x:Name="CmbConnectionType"
                                                  Width="240"
                                                  DisplayMemberPath="DisplayName"
                                                  SelectionChanged="OnConnectionTypeChanged" />
-                    <TextBlock Text="节点编号：" FontWeight="SemiBold" Margin="14,0,6,0" />
-                    <TextBox x:Name="TxtConnectionId" Width="85" Text="JD-01" />
                 </StackPanel>
                 <TextBlock x:Name="TxtStandardRef"
                            DockPanel.Dock="Right"
                            HorizontalAlignment="Right"
+                           VerticalAlignment="Center"
                            Foreground="{StaticResource Brush.Accent}"
                            FontWeight="SemiBold"
                            Text="依据：GB 50017-2017" />
             </DockPanel>
         </Border>
 
-        <!-- 主体左右两列：左实时构造预览 + 右构造参数 -->
+        <!-- 主体左右两列：左实时构造预览 + 右 WpfPropertyGridControl -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="340" MinWidth="260" />
                 <ColumnDefinition Width="8" />
-                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" MinWidth="340" />
             </Grid.ColumnDefinitions>
 
             <!-- 左侧：构造孔位预览 + 构件截面与重量摘要 -->
@@ -100,89 +99,12 @@
 
             <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Stretch" Background="Transparent" />
 
-            <!-- 右侧：核心构造参数 + 可选设计内力 -->
-            <Border Grid.Column="2" Style="{StaticResource Panel.Card}" Padding="10">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel>
-                        <TextBlock Text="板件与螺栓构造参数" FontWeight="SemiBold" Margin="0,0,0,8" />
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="130" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="130" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="主板厚 t (mm)：" />
-                            <TextBox x:Name="TxtPlateT" Grid.Row="0" Grid.Column="1" Text="20" Margin="0,3,10,3" />
-                            <TextBlock Grid.Row="0" Grid.Column="2" Text="主板宽×高 (mm)：" />
-                            <StackPanel Grid.Row="0" Grid.Column="3" Orientation="Horizontal" Margin="0,3,0,3">
-                                <TextBox x:Name="TxtPlateW" Width="62" Text="220" />
-                                <TextBlock Text=" × " Margin="4,0" />
-                                <TextBox x:Name="TxtPlateH" Width="62" Text="560" />
-                            </StackPanel>
-
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="螺栓直径 M (mm)：" />
-                            <TextBox x:Name="TxtBoltDia" Grid.Row="1" Grid.Column="1" Text="20" Margin="0,3,10,3" />
-                            <TextBlock Grid.Row="1" Grid.Column="2" Text="螺栓排数×列数：" />
-                            <StackPanel Grid.Row="1" Grid.Column="3" Orientation="Horizontal" Margin="0,3,0,3">
-                                <TextBox x:Name="TxtBoltRows" Width="55" Text="6" />
-                                <TextBlock Text=" × " Margin="4,0" />
-                                <TextBox x:Name="TxtBoltCols" Width="55" Text="2" />
-                            </StackPanel>
-
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="螺栓间距 p (mm)：" />
-                            <TextBox x:Name="TxtPitch" Grid.Row="2" Grid.Column="1" Text="75" Margin="0,3,10,3" />
-                            <TextBlock Grid.Row="2" Grid.Column="2" Text="横向距 g (mm)：" />
-                            <TextBox x:Name="TxtGauge" Grid.Row="2" Grid.Column="3" Text="110" Margin="0,3,0,3" />
-
-                            <TextBlock Grid.Row="3" Grid.Column="0" Text="边距 / 端距 (mm)：" />
-                            <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Margin="0,3,10,3">
-                                <TextBox x:Name="TxtEdge" Width="55" Text="45" />
-                                <TextBlock Text=" / " Margin="4,0" />
-                                <TextBox x:Name="TxtEnd" Width="55" Text="45" />
-                            </StackPanel>
-                            <TextBlock Grid.Row="3" Grid.Column="2" Text="腹板焊脚 hf (mm)：" />
-                            <TextBox x:Name="TxtWeldLeg" Grid.Row="3" Grid.Column="3" Text="8" Margin="0,3,0,3" />
-
-                            <CheckBox x:Name="ChkStiffener" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Content="设置柱腹板加劲肋" IsChecked="True" Margin="0,8,0,0" />
-                            <CheckBox x:Name="ChkFullPen" Grid.Row="4" Grid.Column="2" Grid.ColumnSpan="2" Content="梁翼缘全熔透坡口焊" IsChecked="True" Margin="0,8,0,0" />
-                        </Grid>
-
-                        <Separator Margin="0,12,0,10" />
-                        <TextBlock Text="设计内力（供放置后一键生成计算报告使用）" FontWeight="SemiBold" Margin="0,0,0,8" />
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="130" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="130" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="剪力 V (kN)：" />
-                            <TextBox x:Name="TxtShear" Grid.Row="0" Grid.Column="1" Text="180" Margin="0,3,10,3" />
-                            <TextBlock Grid.Row="0" Grid.Column="2" Text="弯矩 M (kN·m)：" />
-                            <TextBox x:Name="TxtMoment" Grid.Row="0" Grid.Column="3" Text="160" Margin="0,3,0,3" />
-
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="轴力 N (kN)：" />
-                            <TextBox x:Name="TxtAxial" Grid.Row="1" Grid.Column="1" Text="0" Margin="0,3,10,3" />
-                            <TextBlock Grid.Row="1" Grid.Column="2" Text="抗震设防烈度：" />
-                            <TextBox x:Name="TxtSeismic" Grid.Row="1" Grid.Column="3" Text="7" Margin="0,3,0,3" />
-                        </Grid>
-                    </StackPanel>
-                </ScrollViewer>
+            <!-- 右侧：与参数化构件完全一致的 WpfPropertyGridControl -->
+            <Border Grid.Column="2"
+                    BorderBrush="{x:Static SystemColors.ControlDarkBrush}"
+                    BorderThickness="1"
+                    SnapsToDevicePixels="True">
+                <controls:WpfPropertyGridControl x:Name="ParamPropertyGrid" />
             </Border>
         </Grid>
 
