@@ -503,28 +503,49 @@ namespace SteelStructureSuite.Services.Modeling
                     }
                     else
                     {
-                        // 端板三角加劲肋（上肋直角靠紧端板与梁上翼缘，下肋翻转 180° 靠紧端板与梁下翼缘）
                         double endPlateT = Math.Max(4.0, input.PlateThicknessMm);
                         double zOff = secH * 0.5 + part.LengthMm * 0.5;
-                        Point3d ribBase = origin + secDir * (mainH * 0.5 + endPlateT + part.WidthMm * 0.5);
-                        list.Add(new PlatePlacement
+                        if (input.ConnectionType == ConnectionType.PortalFrameRidgeEndPlate)
                         {
-                            Origin = ribBase + mainDir * zOff,
-                            UAxis = secDir,
-                            VAxis = mainDir,
-                            NormalAxis = outDir,
-                            PlaceBolts = false
-                        });
-                        if (qty >= 2)
+                            // 屋脊双坡外伸端板加劲肋：沿屋脊两侧对称紧贴端板外侧
+                            int pairs = qty >= 2 ? 2 : 1;
+                            for (int i = 0; i < pairs; i++)
+                            {
+                                double xSign = (pairs == 2 && i == 1) ? -1.0 : 1.0;
+                                Point3d ribBase = origin + secDir * (xSign * (endPlateT + part.WidthMm * 0.5));
+                                list.Add(new PlatePlacement
+                                {
+                                    Origin = ribBase + mainDir * zOff,
+                                    UAxis = secDir * xSign,
+                                    VAxis = mainDir,
+                                    NormalAxis = outDir * xSign,
+                                    PlaceBolts = false
+                                });
+                            }
+                        }
+                        else
                         {
+                            // 梁柱端板三角加劲肋（上肋直角靠紧端板与梁上翼缘，下肋翻转 180° 靠紧端板与梁下翼缘）
+                            Point3d ribBase = origin + secDir * (mainH * 0.5 + endPlateT + part.WidthMm * 0.5);
                             list.Add(new PlatePlacement
                             {
-                                Origin = ribBase - mainDir * zOff,
+                                Origin = ribBase + mainDir * zOff,
                                 UAxis = secDir,
-                                VAxis = -mainDir,
-                                NormalAxis = -outDir,
+                                VAxis = mainDir,
+                                NormalAxis = outDir,
                                 PlaceBolts = false
                             });
+                            if (qty >= 2)
+                            {
+                                list.Add(new PlatePlacement
+                                {
+                                    Origin = ribBase - mainDir * zOff,
+                                    UAxis = secDir,
+                                    VAxis = -mainDir,
+                                    NormalAxis = -outDir,
+                                    PlaceBolts = false
+                                });
+                            }
                         }
                     }
                     break;
@@ -587,26 +608,51 @@ namespace SteelStructureSuite.Services.Modeling
 
                 case ConnectionType.BeamSpliceBolted:
                 case ConnectionType.ColumnSpliceBolted:
-                    if (role.Contains("翼缘"))
-                    {
-                        double flangeOff = mainH * 0.5 + th * 0.5;
-                        AddSymmetricPlacements(list, origin, mainDir, outDir, secDir, flangeOff, Math.Min(qty, 2), true);
-                    }
-                    else if (role.Contains("填板"))
+                {
+                    double mainTf = Math.Max(8.0, input.MainSection?.Tf ?? 14.0);
+                    if (role.Contains("填板"))
                     {
                         double fillerOff = mainH * 0.5 - th * 0.5;
-                        AddSymmetricPlacements(list, origin, mainDir, outDir, secDir, fillerOff, Math.Min(qty, 2), false);
+                        AddSymmetricPlacements(list, origin, outDir, mainDir, secDir, fillerOff, Math.Min(qty, 2), false);
+                    }
+                    else if (role.Contains("翼缘") && role.Contains("内"))
+                    {
+                        double flgInOff = Math.Max(20.0, mainH * 0.5 - mainTf - th * 0.5);
+                        double yOff = mainTw * 0.5 + part.WidthMm * 0.5;
+                        foreach (double zs in new[] { 1.0, -1.0 })
+                        {
+                            foreach (double ys in new[] { 1.0, -1.0 })
+                            {
+                                list.Add(new PlatePlacement
+                                {
+                                    Origin = origin + secDir * (zs * flgInOff) + outDir * (ys * yOff),
+                                    UAxis = outDir,
+                                    VAxis = mainDir,
+                                    NormalAxis = secDir,
+                                    PlaceBolts = zs > 0 && ys > 0
+                                });
+                            }
+                        }
+                    }
+                    else if (role.Contains("翼缘"))
+                    {
+                        double flangeOff = mainH * 0.5 + th * 0.5;
+                        AddSymmetricPlacements(list, origin, outDir, mainDir, secDir, flangeOff, Math.Min(qty, 2), true);
                     }
                     else
                     {
                         double webOff = mainTw * 0.5 + th * 0.5;
-                        AddSymmetricPlacements(list, origin, mainDir, secDir, outDir, webOff, Math.Min(qty, 2), true);
+                        bool isBeamSplice = input.ConnectionType == ConnectionType.BeamSpliceBolted;
+                        Vector3d uWeb = isBeamSplice ? mainDir : secDir;
+                        Vector3d vWeb = isBeamSplice ? secDir : mainDir;
+                        AddSymmetricPlacements(list, origin, uWeb, vWeb, outDir, webOff, Math.Min(qty, 2), true);
                     }
                     break;
+                }
 
                 case ConnectionType.ColumnBasePlate:
                 case ConnectionType.ColumnBaseEmbedded:
-                    if (role.Contains("底板"))
+                    if (role.Contains("底板") || role.Contains("端板"))
                     {
                         list.Add(new PlatePlacement
                         {
@@ -628,6 +674,12 @@ namespace SteelStructureSuite.Services.Modeling
                             PlaceBolts = false
                         });
                     }
+                    else if (input.ConnectionType == ConnectionType.ColumnBaseEmbedded && (role.Contains("水平") || role.Contains("埋入段")))
+                    {
+                        double embedZ = Math.Max(400.0, input.EmbeddedDepthMm);
+                        double yOff = mainTw * 0.5 + part.WidthMm * 0.5;
+                        AddSymmetricPlacements(list, origin + mainDir * embedZ, outDir, secDir, mainDir, yOff, Math.Min(qty, 2), false, outDir);
+                    }
                     else
                     {
                         // 柱脚加劲肋 / 靴梁竖板
@@ -638,35 +690,74 @@ namespace SteelStructureSuite.Services.Modeling
                     break;
 
                 case ConnectionType.CantileverCorbelBracket:
-                    if (role.Contains("翼缘"))
+                {
+                    double corbelLen = Math.Max(200.0, input.CorbelCantileverLengthMm);
+                    double corbelRootH = Math.Max(250.0, input.CorbelRootDepthMm);
+                    double corbelTipH = Math.Max(150.0, Math.Min(corbelRootH, input.CorbelTipDepthMm > 0.0 ? input.CorbelTipDepthMm : corbelRootH * 0.55));
+                    double flgT = Math.Max(8.0, input.PlateThicknessMm);
+                    double webRootH = Math.Max(120.0, corbelRootH - 2.0 * flgT);
+
+                    if (role.Contains("柱腹板") || role.Contains("横向加劲"))
                     {
-                        double zOff = input.CorbelRootDepthMm * 0.5;
-                        Point3d flgBase = origin + secDir * (mainH * 0.5 + part.LengthMm * 0.5);
-                        AddSymmetricPlacements(list, flgBase, secDir, outDir, mainDir, zOff, Math.Min(qty, 2), false);
+                        AddColumnWebStiffenerPlacements(
+                            list,
+                            origin,
+                            mainDir,
+                            secDir,
+                            outDir,
+                            mainTw,
+                            corbelRootH,
+                            flgT,
+                            part.WidthMm,
+                            qty);
                     }
-                    else if (role.Contains("端板"))
+                    else if (role.Contains("上翼缘"))
                     {
                         list.Add(new PlatePlacement
                         {
-                            Origin = origin + secDir * (mainH * 0.5 + input.CorbelCantileverLengthMm + th * 0.5),
-                            UAxis = outDir,
-                            VAxis = mainDir,
-                            NormalAxis = secDir,
-                            PlaceBolts = true
+                            Origin = origin + secDir * (mainH * 0.5 + part.WidthMm * 0.5) + mainDir * (webRootH * 0.5 + th * 0.5),
+                            UAxis = secDir,
+                            VAxis = outDir,
+                            NormalAxis = mainDir,
+                            PlaceBolts = part.Holes != null && part.Holes.Count > 0
                         });
+                    }
+                    else if (role.Contains("下翼缘"))
+                    {
+                        double slopeRad = Math.Atan2(corbelRootH - corbelTipH, corbelLen);
+                        Vector3d botU = secDir.RotateBy(slopeRad, -outDir).GetNormal();
+                        Vector3d botN = mainDir.RotateBy(slopeRad, -outDir).GetNormal();
+                        double midZ = -(webRootH * 0.5 - (corbelRootH - corbelTipH) * 0.5) - th * 0.5;
+                        list.Add(new PlatePlacement
+                        {
+                            Origin = origin + secDir * (mainH * 0.5 + corbelLen * 0.5) + mainDir * midZ,
+                            UAxis = botU,
+                            VAxis = outDir,
+                            NormalAxis = botN,
+                            PlaceBolts = false
+                        });
+                    }
+                    else if (role.Contains("端部") || role.Contains("支承加劲"))
+                    {
+                        double tipCenterZ = (corbelRootH - corbelTipH) * 0.5 * 0.5;
+                        double yOff = Math.Max(10.0, (input.SecondarySection?.Tw ?? 10.0) * 0.5) + part.WidthMm * 0.5;
+                        Point3d tipPt = origin + secDir * (mainH * 0.5 + corbelLen - th * 0.5) + mainDir * tipCenterZ;
+                        AddSymmetricPlacements(list, tipPt, outDir, mainDir, secDir, yOff, Math.Min(qty, 2), false, outDir);
                     }
                     else
                     {
+                        // 牛腿变截面梯形腹板
                         list.Add(new PlatePlacement
                         {
                             Origin = origin + secDir * (mainH * 0.5 + part.WidthMm * 0.5),
                             UAxis = secDir,
                             VAxis = mainDir,
                             NormalAxis = outDir,
-                            PlaceBolts = part.Holes != null && part.Holes.Count > 0
+                            PlaceBolts = false
                         });
                     }
                     break;
+                }
 
                 case ConnectionType.TubularKTJointWelded:
                     if (role.Contains("套管") || role.Contains("环板") || role.Contains("主管"))
