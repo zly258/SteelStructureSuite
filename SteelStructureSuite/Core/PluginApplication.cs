@@ -86,8 +86,22 @@ namespace SteelStructureSuite.Core
             }
         }
 
+        private static bool _catalogPrewarmed;
+
         private static void OnApplicationIdleAutoLoadRibbon(object sender, EventArgs e)
         {
+            if (!_catalogPrewarmed)
+            {
+                _catalogPrewarmed = true;
+                try
+                {
+                    // 空闲时安全预热截面库与标准注册表，加速首次打开参数化窗口（异常隔离不闪退）
+                    Services.Catalog.SectionCatalogService.GetByName("HW200x200x8x12");
+                    _ = Domain.Standards.ComponentStandardRegistry.AllEntries;
+                }
+                catch { }
+            }
+
             if (ComponentManager.Ribbon != null)
             {
                 Application.Idle -= OnApplicationIdleAutoLoadRibbon;

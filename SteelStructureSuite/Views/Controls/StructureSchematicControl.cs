@@ -38,6 +38,21 @@ namespace SteelStructureSuite.Views.Controls
         private static readonly Brush TriadYBrush = new SolidColorBrush(Color.FromRgb(22, 163, 74));
         private static readonly Brush TriadZBrush = new SolidColorBrush(Color.FromRgb(37, 99, 235));
 
+        static StructureSchematicControl()
+        {
+            foreach (var b in new[]
+            {
+                BgBrush, BorderLineBrush, RefLineBrush, AxisLineBrush,
+                SteelMemberBrush, SteelBlueSubBrush, SteelSubBrush,
+                PlateBrush, RibBrush, BoltBrush, ConcreteBrush,
+                DimLineBrush, DimTextBrush, TitleBrush,
+                TriadXBrush, TriadYBrush, TriadZBrush
+            })
+            {
+                if (b.CanFreeze) b.Freeze();
+            }
+        }
+
         /// <summary>是否在右下角显示截面/材质徽标（窄卡片中可关闭以避免裁切）。</summary>
         public bool ShowBadge { get; set; } = true;
 
@@ -212,13 +227,25 @@ namespace SteelStructureSuite.Views.Controls
             return r;
         }
 
+        private string _lastRenderKey;
+
         public void RenderSchematic(SteelStructureParams p)
         {
-            _canvas.Children.Clear();
-            if (p == null) return;
+            if (p == null)
+            {
+                _canvas.Children.Clear();
+                _lastRenderKey = null;
+                return;
+            }
 
             double w = _canvas.ActualWidth > 80 ? _canvas.ActualWidth : 440;
             double h = _canvas.ActualHeight > 80 ? _canvas.ActualHeight : 360;
+            string renderKey = $"{(int)p.StructureType}|{p.Span:F1}|{p.Length:F1}|{p.Height:F1}|{p.SubHeight:F1}|{p.BayCount}|{(int)p.BaseType}|{p.ColumnSection}|{p.Material}|{w:F0}x{h:F0}|{FocusOnColumnBase}|{ShowBadge}";
+            if (string.Equals(_lastRenderKey, renderKey, StringComparison.Ordinal))
+                return;
+            _lastRenderKey = renderKey;
+
+            _canvas.Children.Clear();
 
             var scene = new IsoScene();
             BuildIsoScene(scene, p);
