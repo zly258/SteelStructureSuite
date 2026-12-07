@@ -4984,6 +4984,202 @@ namespace SteelStructureSuite.Services.Modeling
             }
         }
 
+        /// <summary>
+        /// 将区域组合（或复合多杆件）参数拆解为多个独立可编辑的参数化单构件（SteelColumn / LinearSteelMember）参数列表。
+        /// </summary>
+        public static List<SteelStructureParams> DecomposeZoneAssemblyToParams(SteelStructureParams zoneParams)
+        {
+            var result = new List<SteelStructureParams>();
+            if (zoneParams == null) return result;
+
+            double baseOffsetZ = GetBaseOffsetZ(zoneParams);
+            Matrix3d worldMat = GetPlacementMatrix(zoneParams) *
+                                Matrix3d.Displacement(new Vector3d(0, 0, -baseOffsetZ));
+
+            List<SolidMemberPart> parts = BuildDetailedParts(zoneParams);
+            if (parts == null || parts.Count == 0) return result;
+
+            int seq = 1;
+            string baseTag = string.IsNullOrWhiteSpace(zoneParams.Tag) ? "ZN" : zoneParams.Tag.Trim();
+            try
+            {
+                foreach (var part in parts)
+                {
+                    if (part == null) continue;
+                    Point3d p0 = part.StartPt.TransformBy(worldMat);
+                    Point3d p1 = part.EndPt.TransformBy(worldMat);
+                    double len3d = p0.DistanceTo(p1);
+                    if (len3d < 1.0) continue;
+
+                    double dx = p1.X - p0.X;
+                    double dy = p1.Y - p0.Y;
+                    double dz = p1.Z - p0.Z;
+                    double horizDist = Math.Sqrt(dx * dx + dy * dy);
+                    string secName = !string.IsNullOrWhiteSpace(part.SectionName)
+                        ? part.SectionName
+                        : (part.Section?.Name ?? (horizDist < 5.0 ? zoneParams.ColumnSection : zoneParams.BeamSection));
+
+                    var member = new SteelStructureParams
+                    {
+                        Tag = $"{baseTag}-{seq:D2}",
+                        Material = string.IsNullOrWhiteSpace(zoneParams.Material) ? "Q355B" : zoneParams.Material,
+                        ColumnSection = secName,
+                        BeamSection = secName,
+                        BraceSection = secName,
+                        BaseType = ColumnBaseType.None
+                    };
+
+                    if (horizDist < 5.0 && Math.Abs(dz) >= 10.0)
+                    {
+                        member.StructureType = ParametricStructureType.SteelColumn;
+                        member.Origin = new Point3d(p0.X, p0.Y, Math.Min(p0.Z, p1.Z));
+                        member.Height = Math.Round(Math.Abs(dz), 2);
+                        member.RotationRad = zoneParams.RotationRad;
+                    }
+                    else
+                    {
+                        member.StructureType = ParametricStructureType.LinearSteelMember;
+                        member.Origin = p0;
+                        member.Span = Math.Round(Math.Max(horizDist, 10.0), 2);
+                        member.EndPointOffsetZ = Math.Round(dz, 2);
+                        member.RotationRad = horizDist >= 1e-4 ? Math.Atan2(dy, dx) : zoneParams.RotationRad;
+                        member.SectionAlign = SectionAlignment.Center;
+                    }
+
+                    result.Add(member);
+                    seq++;
+                }
+            }
+            finally
+            {
+                foreach (var part in parts)
+                {
+                    part?.Solid?.Dispose();
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// 将区域组合按独立参数化构件逐一写入当前图纸数据库，使每根柱、梁、支撑、梯梁、扶手均可单独编辑、切分和连接。
+        /// </summary>
+        public static List<ObjectId> AppendZoneAssemblyAsIndependentMembers(
+            Database db,
+            SteelStructureParams zoneParams,
+            string targetLayer = null)
+        {
+            var ids = new List<ObjectId>();
+            if (db == null || zoneParams == null) return ids;
+
+            List<SteelStructureParams> members = DecomposeZoneAssemblyToParams(zoneParams);
+            if (members.Count == 0) return ids;
+
+            var cadCfg = UserSettings.GetCadDisplaySettings();
+            string layerName = string.IsNullOrWhiteSpace(targetLayer) ? cadCfg.LayerModel3D : targetLayer;
+            EnsureLayerExists(db, layerName, cadCfg.ColorModel3D);
+
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+
+                foreach (var m in members)
+                {
+                    Solid3d solid = BuildCombinedSolid(m);
+                    if (solid == null) continue;
+                    solid.Layer = layerName;
+                    ObjectId id = ms.AppendEntity(solid);
+                    tr.AddNewlyCreatedDBObject(solid, true);
+                    SteelDataStorage.WriteParams(tr, solid, m);
+                    ids.Add(id);
+                }
+
+                tr.Commit();
+            }
+
+            return ids;
+        }
+
+        /// <summary>
+        /// 将图纸中已放置的区域组合（或复合参数化构件）就地分解为多个独立参数化构件并删除原组合实体。
+        /// </summary>
+        public static List<ObjectId> ExplodeZoneAssemblyEntity(Database db, ObjectId entityId, out string message)
+        {
+            var createdIds = new List<ObjectId>();
+            message = string.Empty;
+            if (db == null || entityId.IsNull || entityId.IsErased)
+            {
+                message = "目标实体无效。";
+                return createdIds;
+            }
+
+            SteelStructureParams p = null;
+            string originalLayer = null;
+            using (Transaction tr = db.TransactionManager.StartOpenCloseTransaction())
+            {
+                if (tr.GetObject(entityId, OpenMode.ForRead, false) is Solid3d solid)
+                {
+                    SteelDataStorage.TryReadParams(solid, out p);
+                    originalLayer = solid.Layer;
+                }
+                tr.Commit();
+            }
+
+            if (p == null)
+            {
+                message = "所选实体不是有效的参数化钢结构实体。";
+                return createdIds;
+            }
+
+            if (p.StructureType == ParametricStructureType.LinearSteelMember ||
+                p.StructureType == ParametricStructureType.SteelColumn ||
+                p.StructureType == ParametricStructureType.ArcSteelMember ||
+                p.StructureType == ParametricStructureType.SpiralSteelMember)
+            {
+                message = $"[{p.Tag}] 已是单根独立构件，无需再分解。";
+                return createdIds;
+            }
+
+            List<SteelStructureParams> members = DecomposeZoneAssemblyToParams(p);
+            if (members.Count <= 1)
+            {
+                message = $"[{p.Tag}] 仅包含单个几何体，无需分解。";
+                return createdIds;
+            }
+
+            var cadCfg = UserSettings.GetCadDisplaySettings();
+            string layerName = string.IsNullOrWhiteSpace(originalLayer) ? cadCfg.LayerModel3D : originalLayer;
+            EnsureLayerExists(db, layerName, cadCfg.ColorModel3D);
+
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+
+                foreach (var m in members)
+                {
+                    Solid3d solid = BuildCombinedSolid(m);
+                    if (solid == null) continue;
+                    solid.Layer = layerName;
+                    ObjectId id = ms.AppendEntity(solid);
+                    tr.AddNewlyCreatedDBObject(solid, true);
+                    SteelDataStorage.WriteParams(tr, solid, m);
+                    createdIds.Add(id);
+                }
+
+                if (createdIds.Count > 0 && tr.GetObject(entityId, OpenMode.ForWrite, false) is Entity origEnt)
+                {
+                    origEnt.Erase();
+                }
+
+                tr.Commit();
+            }
+
+            message = $"已将 [{p.Tag}] ({p.StructureTypeDisplayName}) 分解为 {createdIds.Count} 个独立参数化构件。";
+            return createdIds;
+        }
+
         public static void UpdateStructureInDatabase(Database db, ObjectId entityId, SteelStructureParams newParams)
         {
             if (entityId.IsNull || entityId.IsErased || newParams == null) return;

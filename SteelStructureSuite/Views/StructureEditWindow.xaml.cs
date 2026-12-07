@@ -27,6 +27,7 @@ namespace SteelStructureSuite.Views
         public bool UseTwoPointLinearDraw { get; private set; }
         public bool UseCurvePick { get; private set; }
         public bool ChainPlacementMode { get; }
+        public bool PlaceZoneAsIndependentMembers { get; private set; }
 
         /// <summary>打开窗口后直接展开「存为模板」输入区（供 SS_SAVETEMPLATE 使用）。</summary>
         public bool StartInTemplateSaveMode { get; set; }
@@ -690,6 +691,12 @@ namespace SteelStructureSuite.Views
         private void UpdatePlacementButtons()
         {
             if (BtnSinglePt == null || BtnLinearTwoPt == null) return;
+
+            if (ZonePlacementPanel != null)
+            {
+                bool showZoneMode = !IsEditMode && !ChainPlacementMode && Data != null && Data.IsZoneAssembly;
+                ZonePlacementPanel.Visibility = showZoneMode ? Visibility.Visible : Visibility.Collapsed;
+            }
 
             if (IsEditMode)
             {
@@ -1747,6 +1754,8 @@ namespace SteelStructureSuite.Views
 
             UseCurvePick = Data.RequiresPickedCurve;
             UseTwoPointLinearDraw = useLinearDraw && !UseCurvePick;
+            PlaceZoneAsIndependentMembers = !IsEditMode && !ChainPlacementMode && Data != null && Data.IsZoneAssembly
+                && CmbZonePlacementMode != null && CmbZonePlacementMode.SelectedIndex == 1;
             DialogResult = true;
             Close();
         }

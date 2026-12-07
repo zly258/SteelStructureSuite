@@ -1292,9 +1292,46 @@ namespace SteelStructureSuite.Commands
                 cleared = AssemblyGroupService.ClearGroup(db, selectedIds, dissolveAll);
             }
 
-            ed.WriteMessage(cleared > 0
-                ? $"\n[SteelStructureSuite] 已取消 {cleared} 根构件的组合体编组。\n"
-                : "\n[SteelStructureSuite] 所选构件均未编组。\n");
+                ed.WriteMessage(cleared > 0
+                    ? $"\n[SteelStructureSuite] 已取消 {cleared} 根构件的组合体编组。\n"
+                    : "\n[SteelStructureSuite] 所选构件均未编组。\n");
+        }
+
+        [CommandMethod("SS_EXPLODE_ZONE", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void ExplodeZoneAssemblyCommand()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+            Database db = doc.Database;
+
+            List<ObjectId> selectedIds = CollectParametricObjectIds(
+                ed, db, "\n请选择要分解为独立参数化构件的区域组合/复合结构: ");
+            if (selectedIds.Count == 0)
+            {
+                ed.WriteMessage("\n[SteelStructureSuite] 未选择到有效的参数化钢结构，操作已取消。\n");
+                return;
+            }
+
+            int totalCreated = 0;
+            int totalExploded = 0;
+            using (DocumentLock dl = doc.LockDocument())
+            {
+                foreach (ObjectId id in selectedIds)
+                {
+                    var created = SteelStructureBuilder.ExplodeZoneAssemblyEntity(db, id, out string msg);
+                    if (!string.IsNullOrEmpty(msg))
+                        ed.WriteMessage($"\n[SteelStructureSuite] {msg}\n");
+                    if (created.Count > 0)
+                    {
+                        totalExploded++;
+                        totalCreated += created.Count;
+                    }
+                }
+            }
+
+            if (totalExploded > 0)
+                ed.WriteMessage($"\n[SteelStructureSuite] 共分解 {totalExploded} 个组合实体，生成 {totalCreated} 个可独立编辑、切分与连接的参数化构件。\n");
         }
 
         [CommandMethod("SS_LINE2STEEL", CommandFlags.Modal | CommandFlags.UsePickSet)]
@@ -2374,6 +2411,20 @@ namespace SteelStructureSuite.Commands
                 if (jigRes.Status != PromptStatus.OK) return;
 
                 finalParams.Origin = singleJig.PickedPoint;
+            }
+
+            if (win.PlaceZoneAsIndependentMembers && finalParams.IsZoneAssembly)
+            {
+                List<ObjectId> createdIds;
+                using (DocumentLock dl = doc.LockDocument())
+                {
+                    createdIds = SteelStructureBuilder.AppendZoneAssemblyAsIndependentMembers(db, finalParams);
+                    ReportBuildWarnings(ed);
+                }
+
+                _tagSeq++;
+                ed.WriteMessage($"\n[SteelStructureSuite] 已按独立参数化构件生成 [{finalParams.Tag}] ({finalParams.StructureTypeDisplayName})，共 {createdIds.Count} 个可独立编辑构件。\n");
+                return;
             }
 
             using (DocumentLock dl = doc.LockDocument())
