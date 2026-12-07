@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -6,24 +7,43 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using SteelStructureSuite.Domain.Enums;
+using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Domain.Standards;
 using SteelStructureSuite.Services.Settings;
+using SteelStructureSuite.Views.Controls;
 
 namespace SteelStructureSuite.Views
 {
     /// <summary>
     /// 参数化构件库选型窗口：
-    /// 左侧为「常用收藏 + 8 大行业分类树 + 关键字搜索」，右侧为「AutoCAD 真实三维预览图 + 规范与功能摘要」，
-    /// 选定后进入对应构件的参数设置面板。
+    /// 左侧为「常用收藏 + 8 大行业分类树 + 关键字搜索」，
+    /// 右侧为「紧凑图文卡片网格（小图适当裁剪 + 名称）+ 底部精简详情条」，
+    /// 双击卡片或点击“下一步”进入对应构件的参数设置面板。
     /// </summary>
     public partial class ParametricCatalogWindow : Window
     {
+        private sealed class CatalogCardItem
+        {
+            public StandardCatalogEntry Entry { get; set; }
+            public string DisplayName => Entry?.DisplayName ?? string.Empty;
+            public ImageSource Thumbnail { get; set; }
+            public bool IsFavorite { get; set; }
+            public Visibility HasImageVisibility => Thumbnail != null ? Visibility.Visible : Visibility.Collapsed;
+            public Visibility FallbackSchematicVisibility => Thumbnail == null ? Visibility.Visible : Visibility.Collapsed;
+            public Visibility FavoriteStarVisibility => IsFavorite ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private static readonly ConcurrentDictionary<string, ImageSource> ThumbnailCache =
+            new ConcurrentDictionary<string, ImageSource>(StringComparer.OrdinalIgnoreCase);
+
         private readonly string _initialGroupId;
         private readonly HashSet<string> _favorites;
         private readonly List<RibbonMenuGroupSpec> _catalogGroups;
         private StandardCatalogEntry _selectedEntry;
+        private string _activeGroupId;
 
         public ParametricStructureType? SelectedStructureType { get; private set; }
         public string SelectedCommandName { get; private set; }
@@ -38,156 +58,166 @@ namespace SteelStructureSuite.Views
             RibbonMenuPanelSpec paramPanel = panels.FirstOrDefault(p => p.PanelId == "PANEL_PARAMETRIC");
             _catalogGroups = paramPanel?.Groups ?? new List<RibbonMenuGroupSpec>();
 
-            RebuildTree(_initialGroupId);
+            _activeGroupId = string.IsNullOrWhiteSpace(_initialGroupId) ? "ALL" : _initialGroupId;
+            RebuildTreeAndCards();
             UserSettings.AlignWindowToAutoCadScreen(this);
         }
 
-        private void RebuildTree(string preferredGroupId = null)
+        private void RebuildTreeAndCards()
         {
             string query = (TxtSearch.Text ?? string.Empty).Trim();
             bool favoritesOnly = ChkFavoritesOnly.IsChecked == true;
 
             TreeCatalog.Items.Clear();
 
-            // 1. 常用收藏分组
-            List<StandardCatalogEntry> favEntries = _catalogGroups
+            List<StandardCatalogEntry> allEntries = _catalogGroups
                 .SelectMany(g => g.Items)
-                .Where(e => IsFavorite(e) && MatchesQuery(e, query))
                 .GroupBy(e => e.CommandName, StringComparer.OrdinalIgnoreCase)
                 .Select(g => g.First())
                 .ToList();
 
-            if (favEntries.Count > 0 || favoritesOnly)
+            List<StandardCatalogEntry> favMatched = allEntries
+                .Where(e => IsFavorite(e) && MatchesQuery(e, query))
+                .ToList();
+
+            List<StandardCatalogEntry> allMatched = allEntries
+                .Where(e => (!favoritesOnly || IsFavorite(e)) && MatchesQuery(e, query))
+                .ToList();
+
+            TreeViewItem nodeToSelect = null;
+
+            // 1. 全部构件节点
+            var allNode = new TreeViewItem
             {
-                var favNode = new TreeViewItem
-                {
-                    Header = $"★ 常用收藏（{favEntries.Count}）",
-                    IsExpanded = true,
-                    FontWeight = FontWeights.SemiBold
-                };
-                foreach (StandardCatalogEntry entry in favEntries)
-                {
-                    favNode.Items.Add(CreateLeafNode(entry));
-                }
-                TreeCatalog.Items.Add(favNode);
-            }
-
-            if (favoritesOnly)
-            {
-                TxtCatalogStats.Text = $"收藏夹：{favEntries.Count} 项";
-                SelectFirstLeaf();
-                return;
-            }
-
-            // 2. 行业/专业分类分组
-            int totalShown = 0;
-            TreeViewItem preferredGroupNode = null;
-
-            foreach (RibbonMenuGroupSpec group in _catalogGroups)
-            {
-                List<StandardCatalogEntry> matched = group.Items
-                    .Where(e => MatchesQuery(e, query))
-                    .ToList();
-                if (matched.Count == 0) continue;
-
-                totalShown += matched.Count;
-                bool isPreferred = !string.IsNullOrEmpty(preferredGroupId) &&
-                                   string.Equals(group.GroupId, preferredGroupId, StringComparison.OrdinalIgnoreCase);
-
-                var groupNode = new TreeViewItem
-                {
-                    Header = $"{group.Title}（{matched.Count}）",
-                    IsExpanded = isPreferred || !string.IsNullOrEmpty(query) || string.IsNullOrEmpty(preferredGroupId),
-                    FontWeight = FontWeights.SemiBold
-                };
-
-                foreach (StandardCatalogEntry entry in matched)
-                {
-                    groupNode.Items.Add(CreateLeafNode(entry));
-                }
-
-                TreeCatalog.Items.Add(groupNode);
-                if (isPreferred) preferredGroupNode = groupNode;
-            }
-
-            TxtCatalogStats.Text = $"已显示 {totalShown} 项构件 · 收藏 {_favorites.Count} 项";
-
-            if (preferredGroupNode != null && preferredGroupNode.Items.Count > 0)
-            {
-                if (preferredGroupNode.Items[0] is TreeViewItem firstLeaf)
-                {
-                    firstLeaf.IsSelected = true;
-                    firstLeaf.BringIntoView();
-                    return;
-                }
-            }
-
-            SelectFirstLeaf();
-        }
-
-        private TreeViewItem CreateLeafNode(StandardCatalogEntry entry)
-        {
-            string star = IsFavorite(entry) ? "★ " : string.Empty;
-            string std = string.IsNullOrWhiteSpace(entry.PrimaryStandardCode)
-                ? string.Empty
-                : $" [{entry.PrimaryStandardCode}]";
-            return new TreeViewItem
-            {
-                Header = $"{star}{entry.DisplayName}{std}",
-                Tag = entry,
-                FontWeight = FontWeights.Normal
+                Header = $"全部构件（{allMatched.Count}）",
+                Tag = "ALL",
+                IsExpanded = true,
+                FontWeight = FontWeights.SemiBold
             };
-        }
+            TreeCatalog.Items.Add(allNode);
+            if (_activeGroupId == "ALL" && !favoritesOnly) nodeToSelect = allNode;
 
-        private void SelectFirstLeaf()
-        {
-            foreach (object obj in TreeCatalog.Items)
+            // 2. 常用收藏节点
+            var favNode = new TreeViewItem
             {
-                if (obj is TreeViewItem groupNode && groupNode.Items.Count > 0 && groupNode.Items[0] is TreeViewItem leaf)
+                Header = $"★ 常用收藏（{favMatched.Count}）",
+                Tag = "FAV",
+                FontWeight = FontWeights.SemiBold
+            };
+            TreeCatalog.Items.Add(favNode);
+            if (favoritesOnly || _activeGroupId == "FAV") nodeToSelect = favNode;
+
+            // 3. 各行业分类分组节点
+            if (!favoritesOnly)
+            {
+                foreach (RibbonMenuGroupSpec group in _catalogGroups)
                 {
-                    leaf.IsSelected = true;
-                    return;
+                    List<StandardCatalogEntry> matched = group.Items
+                        .Where(e => MatchesQuery(e, query))
+                        .ToList();
+                    if (matched.Count == 0) continue;
+
+                    var groupNode = new TreeViewItem
+                    {
+                        Header = $"{group.Title}（{matched.Count}）",
+                        Tag = group.GroupId,
+                        FontWeight = FontWeights.SemiBold
+                    };
+                    allNode.Items.Add(groupNode);
+                    if (string.Equals(_activeGroupId, group.GroupId, StringComparison.OrdinalIgnoreCase))
+                        nodeToSelect = groupNode;
                 }
             }
-            UpdatePreview(null);
+
+            TxtCatalogStats.Text = $"共 {allMatched.Count} 项 · 收藏 {_favorites.Count} 项";
+
+            if (nodeToSelect == null) nodeToSelect = allNode;
+            nodeToSelect.IsSelected = true;
+            nodeToSelect.BringIntoView();
+            RefreshCardsForActiveGroup();
+        }
+
+        private void RefreshCardsForActiveGroup()
+        {
+            string query = (TxtSearch.Text ?? string.Empty).Trim();
+            bool favoritesOnly = ChkFavoritesOnly.IsChecked == true;
+
+            IEnumerable<StandardCatalogEntry> source;
+            if (favoritesOnly || _activeGroupId == "FAV")
+            {
+                source = _catalogGroups
+                    .SelectMany(g => g.Items)
+                    .Where(IsFavorite)
+                    .GroupBy(e => e.CommandName, StringComparer.OrdinalIgnoreCase)
+                    .Select(g => g.First());
+            }
+            else if (string.IsNullOrEmpty(_activeGroupId) || _activeGroupId == "ALL")
+            {
+                source = _catalogGroups
+                    .SelectMany(g => g.Items)
+                    .GroupBy(e => e.CommandName, StringComparer.OrdinalIgnoreCase)
+                    .Select(g => g.First());
+            }
+            else
+            {
+                RibbonMenuGroupSpec grp = _catalogGroups.FirstOrDefault(
+                    g => string.Equals(g.GroupId, _activeGroupId, StringComparison.OrdinalIgnoreCase));
+                source = grp?.Items ?? Enumerable.Empty<StandardCatalogEntry>();
+            }
+
+            List<CatalogCardItem> cards = source
+                .Where(e => MatchesQuery(e, query))
+                .Select(e => new CatalogCardItem
+                {
+                    Entry = e,
+                    Thumbnail = LoadCachedThumbnail(e),
+                    IsFavorite = IsFavorite(e)
+                })
+                .ToList();
+
+            LstCards.ItemsSource = cards;
+            if (cards.Count > 0)
+            {
+                CatalogCardItem keep = _selectedEntry != null
+                    ? cards.FirstOrDefault(c => string.Equals(c.Entry.CommandName, _selectedEntry.CommandName, StringComparison.OrdinalIgnoreCase))
+                    : null;
+                LstCards.SelectedItem = keep ?? cards[0];
+            }
+            else
+            {
+                UpdateSelectedDetail(null);
+            }
         }
 
         private static bool MatchesQuery(StandardCatalogEntry entry, string query)
         {
-            if (string.IsNullOrEmpty(query)) return true;
-            return (entry.DisplayName?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0) ||
-                   (entry.Category?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0) ||
-                   (entry.SubGroup?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0) ||
-                   (entry.PrimaryStandardCode?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0) ||
-                   (entry.EngineeringSummary?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0);
+            if (entry == null) return false;
+            if (string.IsNullOrWhiteSpace(query)) return true;
+
+            return (entry.DisplayName?.IndexOf(query, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0 ||
+                   (entry.Category?.IndexOf(query, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0 ||
+                   (entry.SubGroup?.IndexOf(query, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0 ||
+                   (entry.PrimaryStandardCode?.IndexOf(query, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0 ||
+                   (entry.CommandName?.IndexOf(query, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0 ||
+                   (entry.EngineeringSummary?.IndexOf(query, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0;
         }
 
-        private string GetFavoriteKey(StandardCatalogEntry entry)
-        {
-            if (entry == null) return string.Empty;
-            return entry.StructureType.HasValue ? entry.StructureType.Value.ToString() : (entry.CommandName ?? string.Empty);
-        }
+        private bool IsFavorite(StandardCatalogEntry entry) =>
+            entry != null && _favorites.Contains(GetFavoriteKey(entry));
 
-        private bool IsFavorite(StandardCatalogEntry entry)
-        {
-            string key = GetFavoriteKey(entry);
-            return !string.IsNullOrEmpty(key) && _favorites.Contains(key);
-        }
+        private static string GetFavoriteKey(StandardCatalogEntry entry) =>
+            entry.StructureType.HasValue ? entry.StructureType.Value.ToString() : entry.CommandName;
 
-        private void UpdatePreview(StandardCatalogEntry entry)
+        private void UpdateSelectedDetail(StandardCatalogEntry entry)
         {
             _selectedEntry = entry;
             if (entry == null)
             {
-                TxtSelectedTitle.Text = "请选择左侧构件";
-                TxtSelectedCategory.Text = string.Empty;
+                TxtSelectedTitle.Text = "请选择构件卡片";
                 TxtStandardLine.Text = string.Empty;
                 TxtSummary.Text = string.Empty;
-                TxtCapabilities.Text = string.Empty;
                 BtnToggleFavorite.IsEnabled = false;
                 BtnNextParams.IsEnabled = false;
-                ImgPreview.Source = null;
-                TxtNoPreview.Visibility = Visibility.Visible;
                 return;
             }
 
@@ -197,47 +227,37 @@ namespace SteelStructureSuite.Views
             BtnNextParams.Content = entry.StructureType.HasValue ? "下一步：配置参数并建模" : "执行绘图命令";
 
             TxtSelectedTitle.Text = entry.DisplayName;
-            TxtSelectedCategory.Text = $"{entry.Category} / {entry.SubGroup}  ({entry.CommandName})";
-
             string secondary = (entry.SecondaryStandardCodes != null && entry.SecondaryStandardCodes.Count > 0)
-                ? "  |  关联：" + string.Join(" / ", entry.SecondaryStandardCodes)
+                ? " | " + string.Join(" / ", entry.SecondaryStandardCodes)
                 : string.Empty;
-            TxtStandardLine.Text = $"规范依据：{entry.PrimaryStandardCode}（{entry.ClauseOrAtlasRef}）{secondary}";
+            TxtStandardLine.Text = $"{entry.PrimaryStandardCode}（{entry.ClauseOrAtlasRef}）{secondary}";
             TxtSummary.Text = entry.EngineeringSummary;
-
-            var caps = new List<string> { "三维参数化实体" };
-            if (entry.HasCalculationEngine) caps.Add("国标计算复核");
-            if (entry.HasDxfDetailEngine) caps.Add("DXF 详图引擎");
-            TxtCapabilities.Text = "内置能力：" + string.Join(" + ", caps);
-
-            LoadRealComponentImage(entry);
         }
 
-        private void LoadRealComponentImage(StandardCatalogEntry entry)
+        private static ImageSource LoadCachedThumbnail(StandardCatalogEntry entry)
         {
             string imagePath = ResolveComponentImagePath(entry);
-            if (!string.IsNullOrEmpty(imagePath) && File.Exists(imagePath))
+            if (string.IsNullOrEmpty(imagePath)) return null;
+
+            return ThumbnailCache.GetOrAdd(imagePath, path =>
             {
                 try
                 {
+                    if (!File.Exists(path)) return null;
                     var bmp = new BitmapImage();
                     bmp.BeginInit();
+                    bmp.DecodePixelWidth = 240;
                     bmp.CacheOption = BitmapCacheOption.OnLoad;
-                    bmp.UriSource = new Uri(imagePath, UriKind.Absolute);
+                    bmp.UriSource = new Uri(path, UriKind.Absolute);
                     bmp.EndInit();
                     bmp.Freeze();
-                    ImgPreview.Source = bmp;
-                    TxtNoPreview.Visibility = Visibility.Collapsed;
-                    return;
+                    return bmp;
                 }
                 catch
                 {
-                    // 图片读取异常时退回占位提示
+                    return null;
                 }
-            }
-
-            ImgPreview.Source = null;
-            TxtNoPreview.Visibility = Visibility.Visible;
+            });
         }
 
         public static string ResolveComponentImagePath(StandardCatalogEntry entry)
@@ -258,23 +278,44 @@ namespace SteelStructureSuite.Views
             return candidates.FirstOrDefault(File.Exists);
         }
 
-        private void OnSearchTextChanged(object sender, TextChangedEventArgs e) => RebuildTree();
-
-        private void OnFilterChanged(object sender, RoutedEventArgs e) => RebuildTree();
-
-        private void OnTreeSelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
+        private void OnCardSchematicLoaded(object sender, RoutedEventArgs e)
         {
-            if (e.NewValue is TreeViewItem item && item.Tag is StandardCatalogEntry entry)
+            if (sender is StructureSchematicControl ctrl &&
+                ctrl.DataContext is CatalogCardItem card &&
+                card.Entry?.StructureType != null &&
+                card.Thumbnail == null)
             {
-                UpdatePreview(entry);
-            }
-            else
-            {
-                UpdatePreview(null);
+                var sample = new SteelStructureParams { StructureType = card.Entry.StructureType.Value };
+                ctrl.RenderSchematic(sample);
             }
         }
 
-        private void OnTreeMouseDoubleClick(object sender, MouseButtonEventArgs e)
+        private void OnSearchTextChanged(object sender, TextChangedEventArgs e) => RebuildTreeAndCards();
+
+        private void OnFilterChanged(object sender, RoutedEventArgs e) => RebuildTreeAndCards();
+
+        private void OnTreeSelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
+        {
+            if (e.NewValue is TreeViewItem item && item.Tag is string grpId)
+            {
+                _activeGroupId = grpId;
+                RefreshCardsForActiveGroup();
+            }
+        }
+
+        private void OnCardSelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (LstCards.SelectedItem is CatalogCardItem card)
+            {
+                UpdateSelectedDetail(card.Entry);
+            }
+            else
+            {
+                UpdateSelectedDetail(null);
+            }
+        }
+
+        private void OnCardMouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             if (_selectedEntry != null)
             {
@@ -290,29 +331,7 @@ namespace SteelStructureSuite.Views
             else _favorites.Add(key);
 
             UserSettings.SetFavoriteStructureTypes(_favorites);
-            StandardCatalogEntry keep = _selectedEntry;
-            RebuildTree();
-            SelectEntryInTree(keep);
-        }
-
-        private void SelectEntryInTree(StandardCatalogEntry target)
-        {
-            if (target == null) return;
-            foreach (object obj in TreeCatalog.Items)
-            {
-                if (obj is TreeViewItem groupNode)
-                {
-                    foreach (object child in groupNode.Items)
-                    {
-                        if (child is TreeViewItem leaf && ReferenceEquals(leaf.Tag, target))
-                        {
-                            leaf.IsSelected = true;
-                            leaf.BringIntoView();
-                            return;
-                        }
-                    }
-                }
-            }
+            RebuildTreeAndCards();
         }
 
         private void OnOpenHelpClick(object sender, RoutedEventArgs e)
