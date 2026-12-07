@@ -716,21 +716,27 @@ namespace SteelStructureSuite.Views.Controls
                         : 0.0;
                     double secMax = FocusOnColumnBase ? 0.56 : 0.48;
 
-                    // 一根清晰中心轴线
-                    s.Primary(0, 0, 0, len, 0, dz, 2.8);
-
-                    // 起点真实截面轮廓（垂直于杆件轴线，截面高度朝 +Z、宽度沿 +Y）
+                    // 起点与终点真实截面轮廓（垂直于杆件轴线，截面高度朝 +Z、宽度沿 +Y）
                     double axLen = Math.Sqrt(len * len + dz * dz);
                     double tx = len / Math.Max(axLen, 1e-6);
                     double tz = dz / Math.Max(axLen, 1e-6);
                     // 截面高度方向 U 垂直于切向 (tx,0,tz) 且位于 XZ 平面，尽量朝 +Z
                     double ux = -tz, uy = 0.0, uz = tx;
                     DrawRealSectionLoop(s, sec, 0, 0, 0, ux, uy, uz, 0, 1, 0, secMax, 0.0, out double secScale);
+                    DrawRealSectionLoop(s, sec, len, 0, dz, ux, uy, uz, 0, 1, 0, secMax, 0.0, out _);
 
-                    // 终点小十字端标
-                    double mk = 0.09;
-                    s.Sub(len - ux * mk, 0, dz - uz * mk, len + ux * mk, 0, dz + uz * mk, 1.8);
-                    s.Sub(len, -mk, dz, len, mk, dz, 1.8);
+                    // 中心轴线（虚线参考）+ 4 条完整纵向包络棱线
+                    s.Ref(0, 0, 0, len, 0, dz);
+                    double halfH = Math.Max(0.04, sec.H * 0.5 * secScale);
+                    double halfB = Math.Max(0.03, sec.B * 0.5 * secScale);
+                    foreach (double su in new[] { -halfH, halfH })
+                    {
+                        foreach (double sv in new[] { -halfB, halfB })
+                        {
+                            double ox = ux * su, oy = sv, oz = uz * su;
+                            s.Primary(ox, oy, oz, len + ox, oy, dz + oz, 2.2);
+                        }
+                    }
 
                     // 若带底部基础/柱脚，按柱脚类型绘制真实差异化构造
                     if (p.BaseType != ColumnBaseType.None)
@@ -765,14 +771,24 @@ namespace SteelStructureSuite.Views.Controls
                     double plateThIso = p.BaseType == ColumnBaseType.None ? 0.0 : (focusBase ? 0.09 : 0.07);
                     double ch = focusBase ? 1.45 : 2.75;
 
-                    // 底部真实截面轮廓（位于底板顶面 Z = plateThIso，随 RotationRad 旋转）
+                    // 底部与顶部真实截面轮廓（随 RotationRad 旋转）
                     DrawRealSectionLoop(s, sec, 0, 0, plateThIso, 1, 0, 0, 0, 1, 0, secMax, p.RotationRad, out double secScale);
+                    DrawRealSectionLoop(s, sec, 0, 0, ch, 1, 0, 0, 0, 1, 0, secMax, p.RotationRad, out _);
 
-                    // 一根竖直中心轴线（从柱底至柱顶） + 柱顶小十字端标
-                    s.Primary(0, 0, 0, 0, 0, ch, 2.8);
-                    double mk = 0.10;
-                    s.Sub(-mk, 0, ch, mk, 0, ch, 1.8);
-                    s.Sub(0, -mk, ch, 0, mk, ch, 1.8);
+                    // 中心轴线 + 4 条竖向包络棱线（随 RotationRad 旋转）
+                    s.Ref(0, 0, 0, 0, 0, ch);
+                    double halfH = Math.Max(0.04, sec.H * 0.5 * secScale);
+                    double halfB = Math.Max(0.03, sec.B * 0.5 * secScale);
+                    double cosR = Math.Cos(p.RotationRad), sinR = Math.Sin(p.RotationRad);
+                    foreach (double lx in new[] { -halfH, halfH })
+                    {
+                        foreach (double ly in new[] { -halfB, halfB })
+                        {
+                            double rx = lx * cosR - ly * sinR;
+                            double ry = lx * sinR + ly * cosR;
+                            s.Primary(rx, ry, plateThIso, rx, ry, ch, 2.2);
+                        }
+                    }
 
                     // 差异化柱脚构造（简易垫板 / 铰接螺栓 / 刚接四面加劲肋 / 靴座 / 混凝土基础墩）
                     if (p.BaseType != ColumnBaseType.None)
@@ -816,49 +832,73 @@ namespace SteelStructureSuite.Views.Controls
                     break;
                 }
 
-                // ==================== 16. 弧形单根型钢（起点真实截面 + 中心弧线） ====================
+                // ==================== 16. 弧形单根型钢（起终点真实截面 + 完整包络弧线） ====================
                 case ParametricStructureType.ArcSteelMember:
                 {
                     SectionProfile sec = SectionCatalogService.GetByName(p.ColumnSection);
                     double r = 1.15;
                     double sweep = Math.Min(360.0, Math.Max(20.0, p.SubHeight));
                     double dz = Math.Abs(p.EndPointOffsetZ) > 10 ? 0.55 * Math.Sign(p.EndPointOffsetZ) : 0;
-                    // 起点真实截面轮廓
-                    DrawRealSectionLoop(s, sec, r, 0, 0, 1, 0, 0, 0, 0, 1, 0.34, 0.0, out _);
-                    int segs = 28;
+                    double aEnd = sweep * Math.PI / 180.0;
+                    // 起点与终点真实截面轮廓
+                    DrawRealSectionLoop(s, sec, r, 0, 0, 1, 0, 0, 0, 0, 1, 0.34, 0.0, out double secScale);
+                    if (sweep < 359.0 || Math.Abs(dz) > 1e-3)
+                    {
+                        DrawRealSectionLoop(s, sec, r * Math.Cos(aEnd), r * Math.Sin(aEnd), dz,
+                            Math.Cos(aEnd), Math.Sin(aEnd), 0, 0, 0, 1, 0.34, 0.0, out _);
+                    }
+                    double halfR = Math.Max(0.04, sec.H * 0.5 * secScale);
+                    double halfZ = Math.Max(0.03, sec.B * 0.5 * secScale);
+                    int segs = 32;
                     for (int i = 0; i < segs; i++)
                     {
                         double t0 = (double)i / segs, t1 = (double)(i + 1) / segs;
                         double a0 = sweep * t0 * Math.PI / 180.0;
                         double a1 = sweep * t1 * Math.PI / 180.0;
+                        double c0 = Math.Cos(a0), s0 = Math.Sin(a0);
+                        double c1 = Math.Cos(a1), s1 = Math.Sin(a1);
                         double z0 = dz * t0, z1 = dz * t1;
-                        s.Primary(r * Math.Cos(a0), r * Math.Sin(a0), z0,
-                                  r * Math.Cos(a1), r * Math.Sin(a1), z1, 2.8);
+                        s.Ref(r * c0, r * s0, z0, r * c1, r * s1, z1);
+                        foreach (double dr in new[] { -halfR, halfR })
+                        {
+                            foreach (double dzOff in new[] { -halfZ, halfZ })
+                            {
+                                double rr = r + dr;
+                                s.Primary(rr * c0, rr * s0, z0 + dzOff, rr * c1, rr * s1, z1 + dzOff, 2.0);
+                            }
+                        }
                     }
                     s.Ref(0, 0, 0, r, 0, 0);
-                    double aEnd = sweep * Math.PI / 180.0;
                     s.Ref(0, 0, 0, r * Math.Cos(aEnd), r * Math.Sin(aEnd), 0);
                     s.Dim(0, 0, 0, r, 0, 0, 0, -0.32, 0, $"R={p.Span:0} · {p.SubHeight:0}°");
                     break;
                 }
 
-                // ==================== 17. 螺旋单根型钢（起点真实截面 + 中心螺旋线） ====================
+                // ==================== 17. 螺旋单根型钢（起终点真实截面 + 完整包络螺旋线） ====================
                 case ParametricStructureType.SpiralSteelMember:
                 {
                     SectionProfile sec = SectionCatalogService.GetByName(p.ColumnSection);
                     double r = 0.85;
                     double hHelix = 2.0;
                     double turns = Math.Max(0.25, Math.Min(4.5, p.SubHeight));
-                    // 起点真实截面轮廓
-                    DrawRealSectionLoop(s, sec, r, 0, 0, 1, 0, 0, 0, 0, 1, 0.28, 0.0, out _);
+                    double aEnd = turns * 2 * Math.PI;
+                    // 起点与终点真实截面轮廓
+                    DrawRealSectionLoop(s, sec, r, 0, 0, 1, 0, 0, 0, 0, 1, 0.28, 0.0, out double secScale);
+                    DrawRealSectionLoop(s, sec, r * Math.Cos(aEnd), r * Math.Sin(aEnd), hHelix,
+                        Math.Cos(aEnd), Math.Sin(aEnd), 0, 0, 0, 1, 0.28, 0.0, out _);
+                    double halfR = Math.Max(0.03, sec.H * 0.5 * secScale);
                     int segs = 72;
                     for (int i = 0; i < segs; i++)
                     {
                         double t0 = (double)i / segs, t1 = (double)(i + 1) / segs;
                         double a0 = turns * 2 * Math.PI * t0;
                         double a1 = turns * 2 * Math.PI * t1;
-                        s.Primary(r * Math.Cos(a0), r * Math.Sin(a0), hHelix * t0,
-                                  r * Math.Cos(a1), r * Math.Sin(a1), hHelix * t1, 2.8);
+                        double c0 = Math.Cos(a0), s0 = Math.Sin(a0);
+                        double c1 = Math.Cos(a1), s1 = Math.Sin(a1);
+                        double z0 = hHelix * t0, z1 = hHelix * t1;
+                        s.Ref(r * c0, r * s0, z0, r * c1, r * s1, z1);
+                        s.Primary((r + halfR) * c0, (r + halfR) * s0, z0, (r + halfR) * c1, (r + halfR) * s1, z1, 2.1);
+                        s.Primary((r - halfR) * c0, (r - halfR) * s0, z0, (r - halfR) * c1, (r - halfR) * s1, z1, 1.8);
                     }
                     s.Ref(0, 0, 0, 0, 0, hHelix);
                     s.ArcXY(0, 0, 0, r, 0, 360, RefLineBrush, 1.0, true, 0);

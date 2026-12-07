@@ -430,18 +430,51 @@ namespace SteelStructureSuite.Services.Modeling
                     double sweepDeg = Math.Min(360.0, Math.Max(1.0, p.SubHeight));
                     double sweep = sweepDeg * Math.PI / 180.0;
                     bool full = sweepDeg >= 359.0 && Math.Abs(p.EndPointOffsetZ) < 1.0;
-                    int n = full ? 36 : Math.Max(8, (int)Math.Ceiling(sweepDeg / 8.0));
-                    // 起点真实截面轮廓（垂直于起点切向 +Y，截面高度沿径向 +X、宽度沿 +Z）
+                    double totalAngle = full ? Math.PI * 2.0 : sweep;
+                    int n = full ? 36 : Math.Max(12, (int)Math.Ceiling(sweepDeg / 6.0));
+                    double halfR = Math.Max(15.0, colSec.H * 0.5);
+                    double halfZ = Math.Max(10.0, colSec.B * 0.5);
+                    double endZ = Math.Abs(p.EndPointOffsetZ) < 1.0 ? 0.0 : p.EndPointOffsetZ;
+
+                    // 起点与终点真实截面轮廓
                     AddProfileLoopWireframe(addSeg, colSec, new Point3d(radius, 0, 0), Vector3d.XAxis, Vector3d.ZAxis);
-                    Point3d prev = new Point3d(radius, 0, 0);
+                    if (!full)
+                    {
+                        Point3d endCenter = new Point3d(radius * Math.Cos(totalAngle), radius * Math.Sin(totalAngle), endZ);
+                        Vector3d endRadial = new Vector3d(Math.Cos(totalAngle), Math.Sin(totalAngle), 0);
+                        AddProfileLoopWireframe(addSeg, colSec, endCenter, endRadial, Vector3d.ZAxis);
+                    }
+
+                    // 中心弧线 + 内外上下 4 条完整包络弧线
+                    Point3d prevC = new Point3d(radius, 0, 0);
+                    Point3d prevOT = new Point3d(radius + halfR, 0, halfZ);
+                    Point3d prevOB = new Point3d(radius + halfR, 0, -halfZ);
+                    Point3d prevIT = new Point3d(Math.Max(10.0, radius - halfR), 0, halfZ);
+                    Point3d prevIB = new Point3d(Math.Max(10.0, radius - halfR), 0, -halfZ);
                     for (int i = 1; i <= n; i++)
                     {
                         double t = (double)i / n;
-                        double a = (full ? Math.PI * 2.0 : sweep) * t;
-                        double z = Math.Abs(p.EndPointOffsetZ) < 1.0 ? 0.0 : p.EndPointOffsetZ * t;
-                        Point3d cur = new Point3d(radius * Math.Cos(a), radius * Math.Sin(a), z);
-                        addSeg(prev, cur);
-                        prev = cur;
+                        double a = totalAngle * t;
+                        double cosA = Math.Cos(a), sinA = Math.Sin(a);
+                        double z = endZ * t;
+                        double rOut = radius + halfR;
+                        double rIn = Math.Max(10.0, radius - halfR);
+
+                        Point3d curC = new Point3d(radius * cosA, radius * sinA, z);
+                        Point3d curOT = new Point3d(rOut * cosA, rOut * sinA, z + halfZ);
+                        Point3d curOB = new Point3d(rOut * cosA, rOut * sinA, z - halfZ);
+                        Point3d curIT = new Point3d(rIn * cosA, rIn * sinA, z + halfZ);
+                        Point3d curIB = new Point3d(rIn * cosA, rIn * sinA, z - halfZ);
+
+                        addSeg(prevC, curC);
+                        addSeg(prevOT, curOT);
+                        addSeg(prevOB, curOB);
+                        addSeg(prevIT, curIT);
+                        addSeg(prevIB, curIB);
+
+                        prevC = curC;
+                        prevOT = curOT; prevOB = curOB;
+                        prevIT = curIT; prevIB = curIB;
                     }
                     break;
                 }
@@ -452,19 +485,37 @@ namespace SteelStructureSuite.Services.Modeling
                     double turns = SpiralTurns(p.SubHeight);
                     double height = Math.Max(p.Span, 1.0);
                     double dir = p.HelixCounterClockwise ? 1.0 : -1.0;
-                    int n = Math.Max(24, (int)Math.Ceiling(turns * 16.0));
+                    int n = Math.Max(28, (int)Math.Ceiling(turns * 18.0));
                     if (n > 180) n = 180;
-                    // 起点真实截面轮廓
+                    double halfR = Math.Max(12.0, colSec.H * 0.5);
+
+                    // 起点与终点真实截面轮廓
                     AddProfileLoopWireframe(addSeg, colSec, new Point3d(radius, 0, 0), Vector3d.XAxis, Vector3d.ZAxis);
-                    Point3d prev = new Point3d(radius, 0, 0);
+                    double aEnd = dir * turns * Math.PI * 2.0;
+                    AddProfileLoopWireframe(addSeg, colSec,
+                        new Point3d(topR * Math.Cos(aEnd), topR * Math.Sin(aEnd), height),
+                        new Vector3d(Math.Cos(aEnd), Math.Sin(aEnd), 0), Vector3d.ZAxis);
+
+                    // 中心螺旋线 + 内外两条包络螺旋线
+                    Point3d prevC = new Point3d(radius, 0, 0);
+                    Point3d prevOut = new Point3d(radius + halfR, 0, 0);
+                    Point3d prevIn = new Point3d(Math.Max(5.0, radius - halfR), 0, 0);
                     for (int i = 1; i <= n; i++)
                     {
                         double t = (double)i / n;
                         double a = dir * t * turns * Math.PI * 2.0;
+                        double cosA = Math.Cos(a), sinA = Math.Sin(a);
                         double rr = radius + (topR - radius) * t;
-                        Point3d cur = new Point3d(rr * Math.Cos(a), rr * Math.Sin(a), height * t);
-                        addSeg(prev, cur);
-                        prev = cur;
+                        double z = height * t;
+                        Point3d curC = new Point3d(rr * cosA, rr * sinA, z);
+                        Point3d curOut = new Point3d((rr + halfR) * cosA, (rr + halfR) * sinA, z);
+                        Point3d curIn = new Point3d(Math.Max(5.0, rr - halfR) * cosA, Math.Max(5.0, rr - halfR) * sinA, z);
+                        addSeg(prevC, curC);
+                        addSeg(prevOut, curOut);
+                        addSeg(prevIn, curIn);
+                        prevC = curC;
+                        prevOut = curOut;
+                        prevIn = curIn;
                     }
                     break;
                 }
@@ -472,9 +523,9 @@ namespace SteelStructureSuite.Services.Modeling
                 {
                     Point3d p0 = new Point3d(0, 0, GetSectionAlignOffset(p, colSec));
                     Point3d p1 = new Point3d(span, 0, p.EndPointOffsetZ + p0.Z);
-                    // 一根中心轴线
+                    // 中心轴线
                     addSeg(p0, p1);
-                    // 起点真实截面轮廓（垂直于杆件轴线，截面高度方向尽量朝 +Z，宽度沿 +Y）
+                    // 起点与终点真实截面轮廓（垂直于杆件轴线，截面高度方向尽量朝 +Z，宽度沿 +Y）
                     Vector3d axisDir = (p1 - p0);
                     axisDir = axisDir.Length > 1e-6 ? axisDir.GetNormal() : Vector3d.XAxis;
                     Vector3d secY = Vector3d.YAxis;
@@ -490,10 +541,18 @@ namespace SteelStructureSuite.Services.Modeling
                         if (secX.Z < 0) secX = -secX;
                     }
                     AddProfileLoopWireframe(addSeg, colSec, p0, secX, secY);
-                    // 终点小十字标记，便于三维视口定位终点
-                    double mk = Math.Max(25.0, Math.Min(colSec.H, colSec.B) * 0.2);
-                    addSeg(p1 - secX * mk, p1 + secX * mk);
-                    addSeg(p1 - secY * mk, p1 + secY * mk);
+                    AddProfileLoopWireframe(addSeg, colSec, p1, secX, secY);
+                    // 4 条纵向包络棱线，完整呈现型钢外形
+                    double hh = Math.Max(15.0, colSec.H * 0.5);
+                    double hb = Math.Max(10.0, colSec.B * 0.5);
+                    foreach (double sx in new[] { -hh, hh })
+                    {
+                        foreach (double sy in new[] { -hb, hb })
+                        {
+                            Vector3d off = secX * sx + secY * sy;
+                            addSeg(p0 + off, p1 + off);
+                        }
+                    }
 
                     if (p.BaseType != ColumnBaseType.None)
                     {
@@ -505,12 +564,19 @@ namespace SteelStructureSuite.Services.Modeling
                 {
                     double th = p.BaseType == ColumnBaseType.None ? 0.0 : ColumnBaseBuilder.GetEffectivePlateThickness(p);
                     double top = Math.Max(h, th + 100.0);
-                    // 底部真实截面轮廓 + 一根竖直轴线（+ 柱顶小十字端标）
+                    // 底部与顶部真实截面轮廓 + 中心轴线 + 4 条竖向包络棱线
                     AddProfileLoopWireframe(addSeg, colSec, new Point3d(0, 0, th), Vector3d.XAxis, Vector3d.YAxis);
+                    AddProfileLoopWireframe(addSeg, colSec, new Point3d(0, 0, top), Vector3d.XAxis, Vector3d.YAxis);
                     addSeg(new Point3d(0, 0, 0), new Point3d(0, 0, top));
-                    double mk = Math.Max(30.0, Math.Min(colSec.H, colSec.B) * 0.22);
-                    addSeg(new Point3d(-mk, 0, top), new Point3d(mk, 0, top));
-                    addSeg(new Point3d(0, -mk, top), new Point3d(0, mk, top));
+                    double hh = Math.Max(15.0, colSec.H * 0.5);
+                    double hb = Math.Max(10.0, colSec.B * 0.5);
+                    foreach (double sx in new[] { -hh, hh })
+                    {
+                        foreach (double sy in new[] { -hb, hb })
+                        {
+                            addSeg(new Point3d(sx, sy, th), new Point3d(sx, sy, top));
+                        }
+                    }
 
                     if (p.BaseType != ColumnBaseType.None)
                     {
@@ -883,6 +949,8 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.CantileverInspectionPlatform:
                 {
                     double railZ = h + Math.Max(subH, 1100.0);
+                    addSeg(new Point3d(0, 0, 0), new Point3d(0, 0, railZ));
+                    addSeg(new Point3d(span, 0, 0), new Point3d(span, 0, railZ));
                     addSeg(new Point3d(0, 0, h), new Point3d(span, 0, h));
                     addSeg(new Point3d(0, len, h), new Point3d(span, len, h));
                     addSeg(new Point3d(0, 0, h), new Point3d(0, len, h));
@@ -890,6 +958,8 @@ namespace SteelStructureSuite.Services.Modeling
                     addSeg(new Point3d(0, 0, h - len * 0.8), new Point3d(0, len, h));
                     addSeg(new Point3d(span, 0, h - len * 0.8), new Point3d(span, len, h));
                     addSeg(new Point3d(0, len, railZ), new Point3d(span, len, railZ));
+                    addSeg(new Point3d(0, 0, railZ), new Point3d(0, len, railZ));
+                    addSeg(new Point3d(span, 0, railZ), new Point3d(span, len, railZ));
                     break;
                 }
                 case ParametricStructureType.HeatExchangerRackFrame:
@@ -901,6 +971,11 @@ namespace SteelStructureSuite.Services.Modeling
                             addSeg(new Point3d(x, y, 0), new Point3d(x, y, h));
                         addSeg(new Point3d(x, 0, z1), new Point3d(x, len, z1));
                         addSeg(new Point3d(x, 0, h), new Point3d(x, len, h));
+                    }
+                    foreach (double y in new[] { 0.0, len })
+                    {
+                        addSeg(new Point3d(0, y, z1), new Point3d(span, y, z1));
+                        addSeg(new Point3d(0, y, h), new Point3d(span, y, h));
                     }
                     addSeg(new Point3d(-1200, len * 0.5, h + 900), new Point3d(span + 600, len * 0.5, h + 900));
                     break;
@@ -934,17 +1009,25 @@ namespace SteelStructureSuite.Services.Modeling
                 }
                 case ParametricStructureType.SpaceBarrelVaultTruss:
                 {
-                    int segs = 6;
+                    int segs = 8;
                     double archR = Math.Max(subH, span * 0.22);
+                    foreach (double xCol in new[] { 0.0, span })
+                    {
+                        addSeg(new Point3d(xCol, 0, 0), new Point3d(xCol, 0, h));
+                        addSeg(new Point3d(xCol, len, 0), new Point3d(xCol, len, h));
+                        addSeg(new Point3d(xCol, len * 0.5, 0), new Point3d(xCol, len * 0.5, h));
+                    }
                     for (int i = 0; i < segs; i++)
                     {
                         double x0 = span * i / segs, x1 = span * (i + 1) / segs;
                         double z0 = h + Math.Sin(Math.PI * i / segs) * archR;
                         double z1 = h + Math.Sin(Math.PI * (i + 1) / segs) * archR;
                         addSeg(new Point3d(x0, 0, z0), new Point3d(x1, 0, z1));
+                        addSeg(new Point3d(x0, len * 0.5, z0), new Point3d(x1, len * 0.5, z1));
                         addSeg(new Point3d(x0, len, z0), new Point3d(x1, len, z1));
                         addSeg(new Point3d(x0, 0, z0), new Point3d(x0, len, z0));
                     }
+                    addSeg(new Point3d(span, 0, h), new Point3d(span, len, h));
                     break;
                 }
                 case ParametricStructureType.SubstationSwitchyardAssembly:
