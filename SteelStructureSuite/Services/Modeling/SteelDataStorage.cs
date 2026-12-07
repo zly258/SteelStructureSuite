@@ -160,7 +160,8 @@ namespace SteelStructureSuite.Services.Modeling
                 new TypedValue((int)DxfCode.Text, p.AssemblyGroupName ?? string.Empty),
                 new TypedValue((int)DxfCode.Real, localCenterOffset.X),
                 new TypedValue((int)DxfCode.Real, localCenterOffset.Y),
-                new TypedValue((int)DxfCode.Real, localCenterOffset.Z)
+                new TypedValue((int)DxfCode.Real, localCenterOffset.Z),
+                new TypedValue((int)DxfCode.Text, p.SerializeTrimRecords())
             );
 
             xrec.Data = rb;
@@ -528,6 +529,10 @@ namespace SteelStructureSuite.Services.Modeling
                     Convert.ToDouble(vals[40].Value),
                     Convert.ToDouble(vals[41].Value),
                     Convert.ToDouble(vals[42].Value));
+            }
+            if (vals.Length >= 44)
+            {
+                p.LoadTrimRecordsFromSerialized(vals[43].Value as string);
             }
             return true;
         }

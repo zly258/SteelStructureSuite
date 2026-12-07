@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="节点切平与端头修剪 (GB 50017 / 钢结构构造规范)"
-        Width="520"
+        Width="800"
         SizeToContent="Height"
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize"
@@ -20,110 +20,142 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <!-- 标题说明 -->
         <StackPanel Grid.Row="0" Margin="0,0,0,12">
             <TextBlock Text="选择节点切平构造类型" FontSize="15" FontWeight="SemiBold" Foreground="{x:Static SystemColors.ControlTextBrush}"/>
-            <TextBlock Text="仅裁剪实体三维几何，绝不改动构件原始轴线端点，确保下料与 BOM 长度准确。"
+            <TextBlock Text="先自动延长端头再执行布尔裁剪，按端头替换旧剪切并持久化保存（改截面不丢失），绝不改动原始轴线与 BOM 长度。"
                        FontSize="12" Foreground="{x:Static SystemColors.GrayTextBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
         </StackPanel>
 
-        <!-- 切平类型单选卡片 -->
-        <GroupBox Grid.Row="1" Header="切平构造方式" Padding="10" Margin="0,0,0,10" Background="White">
-            <StackPanel>
-                <RadioButton x:Name="RbAuto" GroupName="TrimMode" IsChecked="True" Margin="0,3" Checked="OnModeChanged">
-                    <StackPanel>
-                        <TextBlock Text="自动判定（智能节点）" FontWeight="SemiBold" Foreground="{x:Static SystemColors.ControlTextBrush}"/>
-                        <TextBlock Text="主从构件（柱/梁 vs 斜撑）采用贴面平切；同级斜交/转角采用对角斜切。"
-                                   FontSize="11.5" Foreground="{x:Static SystemColors.GrayTextBrush}" TextWrapping="Wrap"/>
-                    </StackPanel>
-                </RadioButton>
+        <!-- 主体左右两栏：左侧模式与参数 + 右侧实时工程示意图 -->
+        <Grid Grid.Row="1" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="270"/>
+            </Grid.ColumnDefinitions>
 
-                <RadioButton x:Name="RbFlush" GroupName="TrimMode" Margin="0,8,0,3" Checked="OnModeChanged">
+            <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                <!-- 切平类型单选卡片 -->
+                <GroupBox Header="切平构造方式" Padding="10" Margin="0,0,0,10" Background="White">
                     <StackPanel>
-                        <TextBlock Text="贴面平切（T型 / K型 / 斜撑节点，GB 50017）" FontWeight="SemiBold" Foreground="{x:Static SystemColors.ControlTextBrush}"/>
-                        <TextBlock Text="次杆端头贴合主杆外轮廓面切平，主杆保持完整（适用于立柱与斜撑/横梁连接）。"
-                                   FontSize="11.5" Foreground="{x:Static SystemColors.GrayTextBrush}" TextWrapping="Wrap"/>
-                    </StackPanel>
-                </RadioButton>
+                        <RadioButton x:Name="RbAuto" GroupName="TrimMode" IsChecked="True" Margin="0,3" Checked="OnModeChanged">
+                            <StackPanel>
+                                <TextBlock Text="自动判定（智能节点）" FontWeight="SemiBold" Foreground="{x:Static SystemColors.ControlTextBrush}"/>
+                                <TextBlock Text="主从构件（柱/主梁 vs 次梁/斜撑）采用贴面平切；同级转角采用对角斜切。"
+                                           FontSize="11.5" Foreground="{x:Static SystemColors.GrayTextBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </RadioButton>
 
-                <RadioButton x:Name="RbMiter" GroupName="TrimMode" Margin="0,8,0,3" Checked="OnModeChanged">
-                    <StackPanel>
-                        <TextBlock Text="对角斜切（L型转角 / 屋脊节点，45° / 角平分斜接）" FontWeight="SemiBold" Foreground="{x:Static SystemColors.ControlTextBrush}"/>
-                        <TextBlock Text="两根相交杆件沿角平分面各自斜切（90° 转角即为经典 45° 对角斜切），切口严密对合。"
-                                   FontSize="11.5" Foreground="{x:Static SystemColors.GrayTextBrush}" TextWrapping="Wrap"/>
-                    </StackPanel>
-                </RadioButton>
+                        <RadioButton x:Name="RbFlush" GroupName="TrimMode" Margin="0,8,0,3" Checked="OnModeChanged">
+                            <StackPanel>
+                                <TextBlock Text="贴面平切（T型 / K型 / 斜撑节点，GB 50017）" FontWeight="SemiBold" Foreground="{x:Static SystemColors.ControlTextBrush}"/>
+                                <TextBlock Text="次杆先延长再贴合主杆外轮廓面切平，主杆保持完整（支持立柱-斜撑与主次梁）。"
+                                           FontSize="11.5" Foreground="{x:Static SystemColors.GrayTextBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </RadioButton>
 
-                <RadioButton x:Name="RbBevel" GroupName="TrimMode" Margin="0,8,0,3" Checked="OnModeChanged">
-                    <StackPanel>
-                        <TextBlock Text="单杆定角斜切（坡口 / 斜切端头）" FontWeight="SemiBold" Foreground="{x:Static SystemColors.ControlTextBrush}"/>
-                        <TextBlock Text="对单根杆件指定端头按设定角度斜切（适用于牛腿端头削斜、悬臂端斜切等）。"
-                                   FontSize="11.5" Foreground="{x:Static SystemColors.GrayTextBrush}" TextWrapping="Wrap"/>
-                    </StackPanel>
-                </RadioButton>
+                        <RadioButton x:Name="RbMiter" GroupName="TrimMode" Margin="0,8,0,3" Checked="OnModeChanged">
+                            <StackPanel>
+                                <TextBlock Text="对角斜切（L型转角 / 屋脊节点，45° / 角平分斜接）" FontWeight="SemiBold" Foreground="{x:Static SystemColors.ControlTextBrush}"/>
+                                <TextBlock Text="两根相交杆件先延长外角再沿角平分面各自斜切，转角外侧无缺口、严密对合。"
+                                           FontSize="11.5" Foreground="{x:Static SystemColors.GrayTextBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </RadioButton>
 
-                <RadioButton x:Name="RbHorizontal" GroupName="TrimMode" Margin="0,8,0,3" Checked="OnModeChanged">
-                    <StackPanel>
-                        <TextBlock Text="水平切平（端头按标高水平切齐）" FontWeight="SemiBold" Foreground="{x:Static SystemColors.ControlTextBrush}"/>
-                        <TextBlock Text="将斜撑或斜杆底端/顶端沿水平面切平，防止斜切尖角探出底板或基准面。"
-                                   FontSize="11.5" Foreground="{x:Static SystemColors.GrayTextBrush}" TextWrapping="Wrap"/>
+                        <RadioButton x:Name="RbBevel" GroupName="TrimMode" Margin="0,8,0,3" Checked="OnModeChanged">
+                            <StackPanel>
+                                <TextBlock Text="单杆定角斜切（坡口 / 斜切端头）" FontWeight="SemiBold" Foreground="{x:Static SystemColors.ControlTextBrush}"/>
+                                <TextBlock Text="对单根杆件指定端头先微延长再按设定角度斜切（适用于牛腿削斜、悬臂斜切等）。"
+                                           FontSize="11.5" Foreground="{x:Static SystemColors.GrayTextBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="RbHorizontal" GroupName="TrimMode" Margin="0,8,0,3" Checked="OnModeChanged">
+                            <StackPanel>
+                                <TextBlock Text="水平切平（端头按标高水平切齐）" FontWeight="SemiBold" Foreground="{x:Static SystemColors.ControlTextBrush}"/>
+                                <TextBlock Text="将斜撑或斜杆底端/顶端沿水平面切平，防止斜切尖角探出底板或基准面。"
+                                           FontSize="11.5" Foreground="{x:Static SystemColors.GrayTextBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="RbRestoreFlat" GroupName="TrimMode" Margin="0,8,0,3" Checked="OnModeChanged">
+                            <StackPanel>
+                                <TextBlock Text="恢复平端（清除既有切平记录）" FontWeight="SemiBold" Foreground="{x:Static SystemColors.ControlTextBrush}"/>
+                                <TextBlock Text="清除所选构件已记忆的节点切平记录，并按原始截面与长度还原为完整平端。"
+                                           FontSize="11.5" Foreground="{x:Static SystemColors.GrayTextBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </RadioButton>
                     </StackPanel>
-                </RadioButton>
+                </GroupBox>
+
+                <!-- 参数面板 -->
+                <GroupBox Header="构造参数" Padding="10" Background="White">
+                    <StackPanel>
+                        <!-- 贴面平切参数 -->
+                        <StackPanel x:Name="PanelFlush" Orientation="Horizontal" Margin="0,2">
+                            <TextBlock Text="端面间隙/嵌入 (mm)：" VerticalAlignment="Center" Width="140"/>
+                            <TextBox x:Name="TxtWeldGap" Text="0" MinWidth="70" HorizontalAlignment="Left" VerticalContentAlignment="Center" TextChanged="OnParamChanged"/>
+                            <TextBlock Text="（0=紧贴，正值=焊缝间隙）" FontSize="11.5" Foreground="{x:Static SystemColors.GrayTextBrush}"
+                                       VerticalAlignment="Center" Margin="8,0,0,0"/>
+                        </StackPanel>
+
+                        <!-- 单杆定角斜切参数 -->
+                        <StackPanel x:Name="PanelBevel" Visibility="Collapsed">
+                            <StackPanel Orientation="Horizontal" Margin="0,2">
+                                <TextBlock Text="斜切角度 (°)：" VerticalAlignment="Center" Width="140"/>
+                                <TextBox x:Name="TxtBevelAngle" Text="45" MinWidth="70" HorizontalAlignment="Left" VerticalContentAlignment="Center" TextChanged="OnParamChanged"/>
+                                <TextBlock Text="（15°~75°，负值反向）" FontSize="11.5" Foreground="{x:Static SystemColors.GrayTextBrush}"
+                                           VerticalAlignment="Center" Margin="8,0,0,0"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                <TextBlock Text="斜切投影面：" VerticalAlignment="Center" Width="140"/>
+                                <RadioButton x:Name="RbBevelWeb" GroupName="BevelPlane" Content="腹板面 (立面)" IsChecked="True" Margin="0,0,12,0" Checked="OnParamChanged"/>
+                                <RadioButton x:Name="RbBevelFlange" GroupName="BevelPlane" Content="翼缘面 (平面)" Checked="OnParamChanged"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- 水平切平参数 -->
+                        <StackPanel x:Name="PanelHorizontal" Visibility="Collapsed">
+                            <StackPanel Orientation="Horizontal" Margin="0,2">
+                                <TextBlock Text="切平端头：" VerticalAlignment="Center" Width="140"/>
+                                <RadioButton x:Name="RbHorizBottom" GroupName="HorizEnd" Content="底端" IsChecked="True" Margin="0,0,16,0" Checked="OnParamChanged"/>
+                                <RadioButton x:Name="RbHorizTop" GroupName="HorizEnd" Content="顶端" Checked="OnParamChanged"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                <CheckBox x:Name="ChkCustomZ" Content="指定标高 Z (mm)：" Width="140" VerticalAlignment="Center" Checked="OnParamChanged" Unchecked="OnParamChanged"/>
+                                <TextBox x:Name="TxtTargetZ" Text="0" MinWidth="70" HorizontalAlignment="Left" VerticalContentAlignment="Center" TextChanged="OnParamChanged"/>
+                                <TextBlock Text="（不勾按端点Z）" FontSize="11.5" Foreground="{x:Static SystemColors.GrayTextBrush}"
+                                           VerticalAlignment="Center" Margin="8,0,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- 自动/对角/恢复提示 -->
+                        <TextBlock x:Name="TxtNoParamHint" Text="该模式将自动识别所选构件空间交点与角平分面，无需额外参数。"
+                                   FontSize="12" Foreground="{x:Static SystemColors.GrayTextBrush}" TextWrapping="Wrap" Visibility="Collapsed"/>
+                    </StackPanel>
+                </GroupBox>
             </StackPanel>
-        </GroupBox>
 
-        <!-- 参数面板 -->
-        <GroupBox Grid.Row="2" Header="构造参数" Padding="10" Margin="0,0,0,12" Background="White">
-            <StackPanel>
-                <!-- 贴面平切参数 -->
-                <StackPanel x:Name="PanelFlush" Orientation="Horizontal" Margin="0,2">
-                    <TextBlock Text="端面间隙/嵌入 (mm)：" VerticalAlignment="Center" Width="150"/>
-                    <TextBox x:Name="TxtWeldGap" Text="0" MinWidth="80" HorizontalAlignment="Left" VerticalContentAlignment="Center"/>
-                    <TextBlock Text="（0=紧贴外皮，正值=留焊缝间隙如 2mm）" FontSize="11.5" Foreground="{x:Static SystemColors.GrayTextBrush}"
-                               VerticalAlignment="Center" Margin="8,0,0,0"/>
-                </StackPanel>
-
-                <!-- 单杆定角斜切参数 -->
-                <StackPanel x:Name="PanelBevel" Visibility="Collapsed">
-                    <StackPanel Orientation="Horizontal" Margin="0,2">
-                        <TextBlock Text="斜切角度 (°)：" VerticalAlignment="Center" Width="150"/>
-                        <TextBox x:Name="TxtBevelAngle" Text="45" MinWidth="80" HorizontalAlignment="Left" VerticalContentAlignment="Center"/>
-                        <TextBlock Text="（15°~75°，负值如 -45 可反向斜切）" FontSize="11.5" Foreground="{x:Static SystemColors.GrayTextBrush}"
-                                   VerticalAlignment="Center" Margin="8,0,0,0"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                        <TextBlock Text="斜切投影面：" VerticalAlignment="Center" Width="150"/>
-                        <RadioButton x:Name="RbBevelWeb" GroupName="BevelPlane" Content="强轴腹板面 (立面斜切)" IsChecked="True" Margin="0,0,16,0"/>
-                        <RadioButton x:Name="RbBevelFlange" GroupName="BevelPlane" Content="弱轴翼缘面 (平面斜切)"/>
-                    </StackPanel>
-                </StackPanel>
-
-                <!-- 水平切平参数 -->
-                <StackPanel x:Name="PanelHorizontal" Visibility="Collapsed">
-                    <StackPanel Orientation="Horizontal" Margin="0,2">
-                        <TextBlock Text="切平端头：" VerticalAlignment="Center" Width="150"/>
-                        <RadioButton x:Name="RbHorizBottom" GroupName="HorizEnd" Content="底端（向下方切齐）" IsChecked="True" Margin="0,0,16,0"/>
-                        <RadioButton x:Name="RbHorizTop" GroupName="HorizEnd" Content="顶端（向上方切齐）"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                        <CheckBox x:Name="ChkCustomZ" Content="指定绝对标高 Z (mm)：" Width="150" VerticalAlignment="Center"/>
-                        <TextBox x:Name="TxtTargetZ" Text="0" MinWidth="80" HorizontalAlignment="Left" VerticalContentAlignment="Center"/>
-                        <TextBlock Text="（不勾选则按各自端点 Z 切平）" FontSize="11.5" Foreground="{x:Static SystemColors.GrayTextBrush}"
-                                   VerticalAlignment="Center" Margin="8,0,0,0"/>
-                    </StackPanel>
-                </StackPanel>
-
-                <!-- 自动/对角提示 -->
-                <TextBlock x:Name="TxtNoParamHint" Text="该模式将自动识别所选构件空间交点与角平分面，无需额外参数。"
-                           FontSize="12" Foreground="{x:Static SystemColors.GrayTextBrush}" Visibility="Collapsed"/>
-            </StackPanel>
-        </GroupBox>
+            <!-- 右侧：实时工程示意图 -->
+            <GroupBox Grid.Column="1" Header="切平构造示意图" Padding="8" Background="White">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="3" Background="#F8FAFC">
+                        <Canvas x:Name="CanvasPreview" MinHeight="290" ClipToBounds="True" SizeChanged="OnPreviewSizeChanged"/>
+                    </Border>
+                    <TextBlock Grid.Row="1" Margin="0,6,0,0" FontSize="11" Foreground="#475569" TextWrapping="Wrap"
+                               Text="蓝=主杆  青=次杆  灰虚线=延长轮廓  红线=切平面"/>
+                </Grid>
+            </GroupBox>
+        </Grid>
 
         <!-- 底部按钮 -->
-        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Content="确定并选择构件" Width="128" Height="30" IsDefault="True"
                     Style="{StaticResource Button.Primary}" Click="OnOkClick"/>
             <Button Content="取消" Width="80" Height="30" IsCancel="True" Margin="8,0,0,0"/>
