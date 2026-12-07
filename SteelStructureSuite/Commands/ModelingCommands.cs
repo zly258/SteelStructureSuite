@@ -2552,21 +2552,21 @@ namespace SteelStructureSuite.Commands
                     break;
                 case ParametricStructureType.PipeTrunnionSupport:
                     p.Span = 300; p.Length = 200; p.Height = 600; p.SubHeight = 100;
-                    p.ColumnSection = "P114x4.5"; p.BeamSection = "P114x4.5"; p.BraceSection = "L50x50x5";
+                    p.ColumnSection = "P114x6"; p.BeamSection = "P114x6"; p.BraceSection = "L50x50x5";
                     p.SupportRoot = SupportRootType.GroundAnchorPlate;
                     p.PipeClamp = PipeClampType.None;
                     p.PipeNominalDia = 200; p.PipeCount = 1;
                     break;
                 case ParametricStructureType.PipeAdjustableSupport:
                     p.Span = 300; p.Length = 200; p.Height = 500; p.SubHeight = 100;
-                    p.ColumnSection = "P89x4"; p.BeamSection = "P89x4"; p.BraceSection = "L50x50x5";
+                    p.ColumnSection = "P89x5"; p.BeamSection = "P89x5"; p.BraceSection = "L50x50x5";
                     p.SupportRoot = SupportRootType.GroundAnchorPlate;
                     p.PipeClamp = PipeClampType.None;
                     p.PipeNominalDia = 200; p.PipeCount = 1;
                     break;
                 case ParametricStructureType.ArcSteelMember:
                     p.Span = 1500; p.Length = 200; p.Height = 200; p.SubHeight = 90;
-                    p.ColumnSection = "P89x4"; p.BeamSection = "P89x4"; p.BraceSection = "P48x3.5";
+                    p.ColumnSection = "P89x5"; p.BeamSection = "P89x5"; p.BraceSection = "P48x3.5";
                     break;
                 case ParametricStructureType.SpiralSteelMember:
                     p.Span = 4000; p.Length = 280; p.Height = 200; p.SubHeight = 3;
@@ -2618,7 +2618,7 @@ namespace SteelStructureSuite.Commands
                     break;
                 case ParametricStructureType.SubstationBusbarBridge:
                     p.Span = 12000; p.Length = 3200; p.Height = 5500; p.SubHeight = 1200; p.BayCount = 3;
-                    p.ColumnSection = "P219x8"; p.BeamSection = "HN300x150x6.5x9"; p.BraceSection = "P114x5";
+                    p.ColumnSection = "P219x8"; p.BeamSection = "HN300x150x6.5x9"; p.BraceSection = "P114x6";
                     break;
                 case ParametricStructureType.SubstationTransformerFirewallFrame:
                     p.Span = 10000; p.Length = 350; p.Height = 7500; p.SubHeight = 1500; p.BayCount = 4;
@@ -2638,7 +2638,7 @@ namespace SteelStructureSuite.Commands
                     break;
                 case ParametricStructureType.SubstationCableBridge:
                     p.Span = 12000; p.Length = 1400; p.Height = 4200; p.SubHeight = 450; p.BayCount = 2;
-                    p.ColumnSection = "HW200x200x8x12"; p.BeamSection = "C12"; p.BraceSection = "C10";
+                    p.ColumnSection = "HW200x200x8x12"; p.BeamSection = "C12.6"; p.BraceSection = "C10";
                     break;
 
                 // ---- 扩展行业构件与区域组合 (69..78) ----
@@ -2672,15 +2672,15 @@ namespace SteelStructureSuite.Commands
                     break;
                 case ParametricStructureType.SpaceBarrelVaultTruss:
                     p.Span = 18000; p.Length = 24000; p.Height = 5000; p.SubHeight = 3200; p.BayCount = 6;
-                    p.ColumnSection = "HW250x250x9x14"; p.BeamSection = "P140x6"; p.BraceSection = "P89x4.5";
+                    p.ColumnSection = "HW250x250x9x14"; p.BeamSection = "P140x6"; p.BraceSection = "P89x5";
                     break;
                 case ParametricStructureType.SubstationSwitchyardAssembly:
                     p.Span = 16000; p.Length = 12000; p.Height = 9500; p.SubHeight = 4800; p.BayCount = 2;
-                    p.ColumnSection = "P245x8"; p.BeamSection = "P168x6"; p.BraceSection = "L75x75x6";
+                    p.ColumnSection = "P273x8"; p.BeamSection = "P159x6"; p.BraceSection = "L75x75x6";
                     break;
                 case ParametricStructureType.IndustrialCorridorAssembly:
                     p.Span = 20000; p.Length = 4000; p.Height = 7600; p.SubHeight = 3800; p.BayCount = 4;
-                    p.ColumnSection = "HW250x250x9x14"; p.BeamSection = "HN300x150x6.5x9"; p.BraceSection = "C16";
+                    p.ColumnSection = "HW250x250x9x14"; p.BeamSection = "HN300x150x6.5x9"; p.BraceSection = "C16a";
                     break;
 
                 // ---- 区域组合构件 ----
@@ -2698,7 +2698,7 @@ namespace SteelStructureSuite.Commands
                     break;
                 case ParametricStructureType.StairAssembly:
                     p.Span = 3600; p.Length = 900; p.Height = 3000; p.SubHeight = 1050; p.BayCount = 0;
-                    p.ColumnSection = "C200x70x20x2.5"; p.BeamSection = "C200x70x20x2.5"; p.BraceSection = "PL4x250";
+                    p.ColumnSection = "C200x70x20x2.5"; p.BeamSection = "C200x70x20x2.5"; p.BraceSection = "L50x50x5";
                     break;
                 case ParametricStructureType.PortalHallAssembly:
                     p.Span = 12000; p.Length = 24000; p.Height = 6000; p.SubHeight = 1200; p.BayCount = 4;
