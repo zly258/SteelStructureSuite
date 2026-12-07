@@ -121,7 +121,10 @@ namespace SteelStructureSuite.Views
             UpdatePlacementButtons();
 
             SchematicView.Loaded += (s, e) => SchematicView.RenderSchematic(Data);
-            SchematicView.SizeChanged += (s, e) => SchematicView.RenderSchematic(Data);
+            SchematicView.SizeChanged += (s, e) =>
+            {
+                if (SchematicView.IsLoaded) SchematicView.RenderSchematic(Data);
+            };
 
             _isInitializing = false;
             InitializeTypeCatalog();
@@ -1580,7 +1583,10 @@ namespace SteelStructureSuite.Views
             if (_isInitializing) return;
             if (!TryReadFormToData(out _)) return;
 
-            SchematicView?.RenderSchematic(Data);
+            if (SchematicView != null && SchematicView.IsLoaded)
+            {
+                SchematicView.RenderSchematic(Data);
+            }
 
             var items = SteelStructureBuilder.CalculatePartBillItems(Data);
             DgPreviewBom.ItemsSource = items;
