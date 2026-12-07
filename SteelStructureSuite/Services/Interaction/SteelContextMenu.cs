@@ -43,6 +43,10 @@ namespace SteelStructureSuite.Services.Interaction
             itemUngroup.Click += (s, e) => SendCommand("SS_UNGROUP ");
             _menuExt.MenuItems.Add(itemUngroup);
 
+            MenuItem itemExplodeZone = new MenuItem("分解为独立参数化构件(X)");
+            itemExplodeZone.Click += (s, e) => SendCommand("SS_EXPLODE_ZONE ");
+            _menuExt.MenuItems.Add(itemExplodeZone);
+
             MenuItem itemBom = new MenuItem("材料统计与导出 Excel .xlsx (B)...");
             itemBom.Click += (s, e) => SendCommand("SS_BOM ");
             _menuExt.MenuItems.Add(itemBom);

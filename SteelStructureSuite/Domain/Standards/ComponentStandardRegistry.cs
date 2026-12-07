@@ -510,6 +510,7 @@ namespace SteelStructureSuite.Domain.Standards
                             Items = new List<StandardCatalogEntry>
                             {
                                 RequireCmd("SS_UNGROUP"),
+                                RequireCmd("SS_EXPLODE_ZONE"),
                                 RequireCmd("SS_DROPZ0"),
                                 RequireCmd("SS_APPLYTEMPLATE")
                             }
@@ -1432,6 +1433,11 @@ namespace SteelStructureSuite.Domain.Standards
                 Entry("CMD_UNGROUP", "取消编组", "建模辅助", "辅助操作", "SS_UNGROUP", "drop",
                     "GB/T 50105-2010", "第4章 / 组合件管理",
                     "解散已有组合体或将选中构件移出组合体，恢复独立单构件编辑状态。",
+                    false, false, null, null),
+
+                Entry("CMD_EXPLODE_ZONE", "分解组合", "建模辅助", "辅助操作", "SS_EXPLODE_ZONE", "drop",
+                    "GB/T 50105-2010", "第4章 / 组合分解",
+                    "将区域组合或复合结构就地分解为多个独立参数化构件，保留各自截面与参数，支持单独改参、切分与节点连接。",
                     false, false, null, null),
 
                 Entry("CMD_DROPZ0", "标高归零", "建模辅助", "辅助操作", "SS_DROPZ0", "drop",

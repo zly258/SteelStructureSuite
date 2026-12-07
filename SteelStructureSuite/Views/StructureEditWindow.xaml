@@ -209,6 +209,14 @@
                        ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
 
             <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <StackPanel x:Name="ZonePlacementPanel" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0" Visibility="Collapsed">
+                    <TextBlock Text="放置模式:" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <ComboBox x:Name="CmbZonePlacementMode" Width="138" SelectedIndex="0"
+                              ToolTip="整体组合实体：单实体联动改参；多个独立参数化构件：按立柱/梁/撑/扶手拆分放置，可逐件编辑、切分和连接。">
+                        <ComboBoxItem Content="整体组合实体" />
+                        <ComboBoxItem Content="多个独立参数化构件" />
+                    </ComboBox>
+                </StackPanel>
                 <Button x:Name="BtnUpdate" Content="更新模型" Margin="0,0,8,0" Click="OnSinglePointConfirmClick" />
                 <Button x:Name="BtnSinglePt" Content="单点放置" Margin="0,0,8,0" Click="OnSinglePointConfirmClick" />
                 <Button x:Name="BtnLinearTwoPt" Content="两点线性绘制" Margin="0,0,8,0" Click="OnLinearDrawConfirmClick" />

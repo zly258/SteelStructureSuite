@@ -336,6 +336,8 @@ namespace SteelStructureSuite.Domain.Models
             }
         }
 
+        public bool IsZoneAssembly => CategoryName == "区域组合构件";
+
         public int CategoryOrder
         {
             get
