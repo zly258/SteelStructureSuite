@@ -4322,6 +4322,10 @@ namespace SteelStructureSuite.Services.Modeling
                         if (tr.GetObject(entityId, OpenMode.ForWrite, false) is Solid3d existing)
                         {
                             CopySolidKeepingLook(existing, newSolid);
+                            if (newParams.TrimRecords != null && newParams.TrimRecords.Count > 0)
+                            {
+                                SteelJointService.ApplyPersistedTrims(db, existing, newParams, tr);
+                            }
                             SteelDataStorage.WriteParams(tr, existing, newParams);
                         }
                         tr.Commit();

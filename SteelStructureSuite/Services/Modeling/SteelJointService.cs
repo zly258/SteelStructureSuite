@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
+using SteelStructureSuite.Domain.Enums;
+using SteelStructureSuite.Domain.Models;
+using SteelStructureSuite.Services.Catalog;
 
 namespace SteelStructureSuite.Services.Modeling
 {
@@ -17,7 +20,9 @@ namespace SteelStructureSuite.Services.Modeling
         /// <summary>单杆定角斜切：按指定角度与截面轴向对杆件端头斜切（30°/45°/60°等）。</summary>
         BevelEnd = 3,
         /// <summary>水平切平：将斜杆或立柱端头按水平面（Z=0 或指定标高）切平。</summary>
-        HorizontalLevel = 4
+        HorizontalLevel = 4,
+        /// <summary>恢复平端：清除既有节点切平记录，恢复为原始完整平端。</summary>
+        RestoreFlat = 5
     }
 
     /// <summary>
@@ -667,6 +672,554 @@ namespace SteelStructureSuite.Services.Modeling
             double t = (pt - axis.Start).DotProduct(v) / vv;
             t = Math.Max(0.0, Math.Min(1.0, t));
             return axis.Start + v * t;
+        }
+
+        // ------------------------------------------------------------------
+        // 先延长再切分、主次梁判定与持久化重切引擎
+        // ------------------------------------------------------------------
+
+        /// <summary>从参数化构件（立柱或直线型钢）提取世界坐标系轴线端点、截面与默认主从角色。</summary>
+        public static bool TryComputeMemberEndpoints(
+            SteelStructureParams p,
+            out SectionProfile sec,
+            out Point3d startPt,
+            out Point3d endPt,
+            out string roleName,
+            out bool isPrimary)
+        {
+            sec = null;
+            startPt = Point3d.Origin;
+            endPt = Point3d.Origin;
+            roleName = string.Empty;
+            isPrimary = false;
+            if (p == null) return false;
+
+            Matrix3d xf = SteelStructureBuilder.GetPlacementMatrix(p);
+            if (p.StructureType == ParametricStructureType.SteelColumn)
+            {
+                sec = SectionCatalogService.GetByName(p.ColumnSection);
+                double h = Math.Max(p.Height, 200.0);
+                startPt = Point3d.Origin.TransformBy(xf);
+                endPt = new Point3d(0, 0, h).TransformBy(xf);
+                roleName = "立柱";
+                isPrimary = true;
+                return sec != null;
+            }
+            if (p.StructureType == ParametricStructureType.LinearSteelMember)
+            {
+                sec = SectionCatalogService.GetByName(p.ColumnSection);
+                double span = Math.Max(p.Span, 50.0);
+                startPt = Point3d.Origin.TransformBy(xf);
+                endPt = new Point3d(span, 0, p.EndPointOffsetZ).TransformBy(xf);
+                bool isHoriz = Math.Abs(p.EndPointOffsetZ) <= 20.0;
+                roleName = isHoriz ? "横杆" : "斜撑";
+                isPrimary = isHoriz;
+                return sec != null;
+            }
+            return false;
+        }
+
+        /// <summary>自动计算最小安全延长量（覆盖交点缺口与主/次杆截面投影 + 100mm 余量，不误伤跨中）。</summary>
+        public static double ComputeSafeExtendMm(double gapToJointMm, SectionProfile sec, SectionProfile priSec = null)
+        {
+            double secProj = sec != null ? Math.Max(sec.H, sec.B) : 200.0;
+            double priProj = priSec != null ? Math.Max(priSec.H, priSec.B) : 0.0;
+            return Math.Max(100.0, Math.Max(0.0, gapToJointMm) + secProj + priProj + 100.0);
+        }
+
+        /// <summary>
+        /// 判定两根同级水平梁谁为主梁、谁为次梁（端点落在对方中间段者为次梁；若均在端角则截面较大者为主梁）。
+        /// </summary>
+        public static bool TryResolveBeamTJointRoles(
+            SteelStructureBuilder.SolidMemberPart partA,
+            SteelStructureBuilder.SolidMemberPart partB,
+            out int primaryIndex,
+            out int secondaryIndex)
+        {
+            primaryIndex = 0;
+            secondaryIndex = 1;
+            if (partA?.Section == null || partB?.Section == null) return false;
+            AxisInfo aa = MakeAxis(partA.StartPt, partA.EndPt, Math.Max(partA.Section.H, partA.Section.B) * 0.5);
+            AxisInfo ab = MakeAxis(partB.StartPt, partB.EndPt, Math.Max(partB.Section.H, partB.Section.B) * 0.5);
+            if (aa == null || ab == null) return false;
+
+            if (!TryClosestPoints(aa, ab, out Point3d xa, out Point3d xb, out double dist))
+                return false;
+
+            double maxGap = aa.HalfWidth + ab.HalfWidth + 250.0;
+            if (dist > maxGap) return false;
+
+            double ta = ParameterOnAxis(aa, xa);
+            double tb = ParameterOnAxis(ab, xb);
+            bool aEnd = ta <= EndZoneMin || ta >= EndZoneMax;
+            bool bEnd = tb <= EndZoneMin || tb >= EndZoneMax;
+
+            if (aEnd && !bEnd)
+            {
+                primaryIndex = 1;
+                secondaryIndex = 0;
+                return true;
+            }
+            if (bEnd && !aEnd)
+            {
+                primaryIndex = 0;
+                secondaryIndex = 1;
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>规划贴面平切平面与延长量（允许次杆端头在主杆外皮附近或略短于主杆时仍能准确识别）。</summary>
+        public static bool TryPlanFlushTrim(
+            SteelStructureBuilder.SolidMemberPart secondary,
+            SteelStructureBuilder.SolidMemberPart primary,
+            double embedMm,
+            out bool trimStartEnd,
+            out Point3d planePoint,
+            out Vector3d keepNormal,
+            out double safeExtendMm)
+        {
+            trimStartEnd = true;
+            planePoint = Point3d.Origin;
+            keepNormal = Vector3d.ZAxis;
+            safeExtendMm = 150.0;
+
+            if (secondary?.Section == null || primary?.Section == null) return false;
+            AxisInfo secAxis = MakeAxis(secondary.StartPt, secondary.EndPt, Math.Max(secondary.Section.H, secondary.Section.B) * 0.5);
+            AxisInfo priAxis = MakeAxis(primary.StartPt, primary.EndPt, Math.Max(primary.Section.H, primary.Section.B) * 0.5);
+            if (secAxis == null || priAxis == null) return false;
+
+            if (!TryClosestPointsUnclampedFirst(secAxis, priAxis, out Point3d xs, out Point3d xp, out double dist, out double rawGap))
+                return false;
+
+            double searchLimit = secAxis.HalfWidth + priAxis.HalfWidth + 250.0;
+            if (dist > searchLimit) return false;
+
+            double ts = ParameterOnAxis(secAxis, xs);
+            if (ts > EndZoneMin && ts < EndZoneMax) return false;
+            trimStartEnd = ts <= 0.5;
+
+            Vector3d dSec = DirectionAwayFromJoint(secAxis, xs);
+            double cos = Math.Abs(dSec.DotProduct(priAxis.Dir));
+            if (cos > CollinearCos) return false;
+
+            Vector3d outNormal = dSec - priAxis.Dir * dSec.DotProduct(priAxis.Dir);
+            if (outNormal.Length < 1e-4) return false;
+            outNormal = outNormal.GetNormal();
+
+            SectionSolidBuilder.GetMemberAxes(priAxis.Dir, out Vector3d px, out Vector3d py, out _);
+            double priHalfExtent =
+                Math.Abs(px.DotProduct(outNormal)) * (primary.Section.H * 0.5) +
+                Math.Abs(py.DotProduct(outNormal)) * (primary.Section.B * 0.5);
+
+            double offset = Math.Max(0.0, priHalfExtent - embedMm);
+            planePoint = xp + outNormal * offset;
+            keepNormal = outNormal;
+            safeExtendMm = ComputeSafeExtendMm(rawGap, secondary.Section, primary.Section);
+            return true;
+        }
+
+        /// <summary>规划对角斜切平面与两端最小安全延长量。</summary>
+        public static bool TryPlanMiterPair(
+            SteelStructureBuilder.SolidMemberPart partA,
+            SteelStructureBuilder.SolidMemberPart partB,
+            out bool trimStartA,
+            out bool trimStartB,
+            out Point3d planePoint,
+            out Vector3d normalA,
+            out Vector3d normalB,
+            out double safeExtendA,
+            out double safeExtendB)
+        {
+            trimStartA = true;
+            trimStartB = true;
+            planePoint = Point3d.Origin;
+            normalA = Vector3d.ZAxis;
+            normalB = -Vector3d.ZAxis;
+            safeExtendA = 150.0;
+            safeExtendB = 150.0;
+
+            if (partA?.Section == null || partB?.Section == null) return false;
+            AxisInfo aa = MakeAxis(partA.StartPt, partA.EndPt, Math.Max(partA.Section.H, partA.Section.B) * 0.5);
+            AxisInfo ab = MakeAxis(partB.StartPt, partB.EndPt, Math.Max(partB.Section.H, partB.Section.B) * 0.5);
+            if (aa == null || ab == null) return false;
+
+            if (!TryClosestPointsUnclampedFirst(aa, ab, out Point3d xa, out Point3d xb, out double dist, out double rawGap))
+                return false;
+
+            double contactLimit = aa.HalfWidth + ab.HalfWidth + 250.0;
+            if (dist > contactLimit) return false;
+
+            double ta = ParameterOnAxis(aa, xa);
+            double tb = ParameterOnAxis(ab, xb);
+            if (ta > EndZoneMin && ta < EndZoneMax) return false;
+            if (tb > EndZoneMin && tb < EndZoneMax) return false;
+
+            trimStartA = ta <= 0.5;
+            trimStartB = tb <= 0.5;
+            planePoint = new Point3d((xa.X + xb.X) * 0.5, (xa.Y + xb.Y) * 0.5, (xa.Z + xb.Z) * 0.5);
+
+            Vector3d dA = DirectionAwayFromJoint(aa, planePoint);
+            Vector3d dB = DirectionAwayFromJoint(ab, planePoint);
+            if (dA.Length < 0.5 || dB.Length < 0.5) return false;
+
+            double cos = Math.Abs(dA.DotProduct(dB));
+            if (cos > CollinearCos) return false;
+
+            Vector3d diff = dA - dB;
+            if (diff.Length < 1e-6) return false;
+            normalA = diff.GetNormal();
+            normalB = -normalA;
+            safeExtendA = ComputeSafeExtendMm(rawGap, partA.Section, partB.Section);
+            safeExtendB = ComputeSafeExtendMm(rawGap, partB.Section, partA.Section);
+            return true;
+        }
+
+        /// <summary>规划单杆定角斜切平面与最小安全延长量。</summary>
+        public static bool TryPlanBevelEnd(
+            SteelStructureBuilder.SolidMemberPart part,
+            Point3d nearPoint,
+            double bevelAngleDeg,
+            bool inWebPlane,
+            out bool trimStartEnd,
+            out Point3d planePoint,
+            out Vector3d keepNormal,
+            out double safeExtendMm)
+        {
+            trimStartEnd = true;
+            planePoint = Point3d.Origin;
+            keepNormal = Vector3d.ZAxis;
+            safeExtendMm = 120.0;
+
+            if (part == null) return false;
+            Vector3d axisVec = part.EndPt - part.StartPt;
+            double len = axisVec.Length;
+            if (len < 20.0) return false;
+
+            trimStartEnd = nearPoint.DistanceTo(part.StartPt) <= nearPoint.DistanceTo(part.EndPt);
+            planePoint = trimStartEnd ? part.StartPt : part.EndPt;
+            Vector3d dAway = trimStartEnd ? (axisVec / len) : (-axisVec / len);
+
+            SectionSolidBuilder.GetMemberAxes(axisVec / len, out Vector3d px, out Vector3d py, out _);
+            Vector3d perp = inWebPlane ? px : py;
+            double ang = bevelAngleDeg;
+            if (ang < 0)
+            {
+                perp = -perp;
+                ang = -ang;
+            }
+            double clampedDeg = Math.Max(15.0, Math.Min(75.0, ang));
+            double rad = clampedDeg * Math.PI / 180.0;
+            keepNormal = (dAway * Math.Sin(rad) + perp * Math.Cos(rad)).GetNormal();
+
+            double secSize = part.Section != null ? Math.Max(part.Section.H, part.Section.B) : 200.0;
+            safeExtendMm = Math.Max(80.0, secSize * 0.6 / Math.Tan(rad) + 60.0);
+            return true;
+        }
+
+        /// <summary>规划水平切平平面与最小安全延长量。</summary>
+        public static bool TryPlanHorizontalEnd(
+            SteelStructureBuilder.SolidMemberPart part,
+            bool trimBottomEnd,
+            double? targetZ,
+            out bool trimStartEnd,
+            out Point3d planePoint,
+            out Vector3d keepNormal,
+            out double safeExtendMm)
+        {
+            trimStartEnd = true;
+            planePoint = Point3d.Origin;
+            keepNormal = Vector3d.ZAxis;
+            safeExtendMm = 120.0;
+
+            if (part == null) return false;
+            Vector3d axisVec = part.EndPt - part.StartPt;
+            double len = axisVec.Length;
+            if (len < 20.0) return false;
+
+            bool startIsLower = part.StartPt.Z <= part.EndPt.Z;
+            trimStartEnd = trimBottomEnd ? startIsLower : !startIsLower;
+            double endZ = trimBottomEnd
+                ? Math.Min(part.StartPt.Z, part.EndPt.Z)
+                : Math.Max(part.StartPt.Z, part.EndPt.Z);
+            double zPlane = targetZ ?? endZ;
+            planePoint = new Point3d(0, 0, zPlane);
+            keepNormal = trimBottomEnd ? Vector3d.ZAxis : -Vector3d.ZAxis;
+
+            double extraZ = trimBottomEnd ? Math.Max(0.0, endZ - zPlane) : Math.Max(0.0, zPlane - endZ);
+            double sinSlope = Math.Max(0.25, Math.Abs(axisVec.Z) / len);
+            safeExtendMm = ComputeSafeExtendMm(extraZ / sinSlope, part.Section);
+            return true;
+        }
+
+        private static bool TryClosestPointsUnclampedFirst(
+            AxisInfo a,
+            AxisInfo b,
+            out Point3d pa,
+            out Point3d pb,
+            out double dist,
+            out double rawGap)
+        {
+            rawGap = 0.0;
+            if (!TryClosestPoints(a, b, out pa, out pb, out dist))
+                return false;
+
+            Vector3d u = a.End - a.Start;
+            Vector3d v = b.End - b.Start;
+            Vector3d w = a.Start - b.Start;
+            double uu = u.DotProduct(u);
+            double vv = v.DotProduct(v);
+            double uv = u.DotProduct(v);
+            double uw = u.DotProduct(w);
+            double vw = v.DotProduct(w);
+            double denom = uu * vv - uv * uv;
+            if (Math.Abs(denom) > 1e-9 * uu * vv)
+            {
+                double sRaw = (uv * vw - vv * uw) / denom;
+                double tRaw = (uu * vw - uv * uw) / denom;
+                Point3d paRaw = a.Start + u * sRaw;
+                Point3d pbRaw = b.Start + v * tRaw;
+                if (paRaw.DistanceTo(pbRaw) <= a.HalfWidth + b.HalfWidth + 200.0 &&
+                    sRaw >= -0.35 && sRaw <= 1.35 && tRaw >= -0.35 && tRaw <= 1.35)
+                {
+                    rawGap = Math.Max(pa.DistanceTo(paRaw), pb.DistanceTo(pbRaw));
+                    pa = paRaw;
+                    pb = pbRaw;
+                    dist = paRaw.DistanceTo(pbRaw);
+                }
+            }
+            return true;
+        }
+
+        /// <summary>基于原始参数临时向待切端头延长构造型钢实体（绝不修改参数中的 Span/Origin）。</summary>
+        public static Solid3d BuildExtendedStructureSolid(
+            SteelStructureParams p,
+            double extendStartMm,
+            double extendEndMm)
+        {
+            if (p == null) return null;
+            if (extendStartMm <= 1e-3 && extendEndMm <= 1e-3)
+                return SteelStructureBuilder.BuildCombinedSolid(p);
+
+            SteelStructureParams ext = p.Clone();
+            Matrix3d xf = SteelStructureBuilder.GetPlacementMatrix(p);
+
+            if (p.StructureType == ParametricStructureType.SteelColumn)
+            {
+                if (extendStartMm > 1e-3)
+                {
+                    Vector3d zDir = Vector3d.ZAxis.TransformBy(xf).GetNormal();
+                    ext.Origin = p.Origin - zDir * extendStartMm;
+                    ext.Height = Math.Max(p.Height, 200.0) + extendStartMm;
+                }
+                if (extendEndMm > 1e-3)
+                {
+                    ext.Height = Math.Max(ext.Height, 200.0) + extendEndMm;
+                }
+                return SteelStructureBuilder.BuildCombinedSolid(ext);
+            }
+
+            if (p.StructureType == ParametricStructureType.LinearSteelMember)
+            {
+                double span = Math.Max(p.Span, 50.0);
+                Vector3d localVec = new Vector3d(span, 0.0, p.EndPointOffsetZ);
+                double len = localVec.Length;
+                if (len > 1e-3)
+                {
+                    Vector3d localDir = localVec / len;
+                    if (extendStartMm > 1e-3)
+                    {
+                        Vector3d worldDir = localDir.TransformBy(xf).GetNormal();
+                        ext.Origin = p.Origin - worldDir * extendStartMm;
+                        ext.Span += localDir.X * extendStartMm;
+                        ext.EndPointOffsetZ += localDir.Z * extendStartMm;
+                    }
+                    if (extendEndMm > 1e-3)
+                    {
+                        ext.Span += localDir.X * extendEndMm;
+                        ext.EndPointOffsetZ += localDir.Z * extendEndMm;
+                    }
+                }
+                return SteelStructureBuilder.BuildCombinedSolid(ext);
+            }
+
+            return SteelStructureBuilder.BuildCombinedSolid(p);
+        }
+
+        /// <summary>
+        /// 按构件持久化的 TrimRecords 从完整型钢出发先延长再逐条重切（用于多次剪切替换、修改截面、夹点拖拽与主杆联动）。
+        /// </summary>
+        public static bool ApplyPersistedTrims(
+            Database db,
+            Solid3d targetSolid,
+            SteelStructureParams p,
+            Transaction tr = null)
+        {
+            if (targetSolid == null || p == null || p.TrimRecords == null || p.TrimRecords.Count == 0)
+                return false;
+            if (!TryComputeMemberEndpoints(p, out SectionProfile sec, out Point3d startPt, out Point3d endPt, out string role, out _))
+                return false;
+
+            double extStart = 0.0;
+            double extEnd = 0.0;
+            foreach (var rec in p.TrimRecords)
+            {
+                if (rec == null) continue;
+                double e = Math.Max(80.0, rec.ExtendMm);
+                if (rec.TrimStartEnd) extStart = Math.Max(extStart, e);
+                else extEnd = Math.Max(extEnd, e);
+            }
+
+            Solid3d work = BuildExtendedStructureSolid(p, extStart, extEnd);
+            if (work == null) return false;
+
+            var proxy = new SteelStructureBuilder.SolidMemberPart
+            {
+                Solid = work,
+                RoleName = role,
+                Section = sec,
+                StartPt = startPt,
+                EndPt = endPt
+            };
+
+            try
+            {
+                bool anyCut = false;
+                foreach (var rec in p.TrimRecords)
+                {
+                    if (rec == null) continue;
+                    Point3d planePt = new Point3d(rec.PlanePointX, rec.PlanePointY, rec.PlanePointZ);
+                    Vector3d keepNormal = new Vector3d(rec.KeepNormalX, rec.KeepNormalY, rec.KeepNormalZ);
+                    if (keepNormal.Length < 1e-6) keepNormal = Vector3d.ZAxis;
+
+                    JointTrimMode mode = (JointTrimMode)rec.ModeInt;
+                    if (mode == JointTrimMode.BevelEnd)
+                    {
+                        Point3d refPt = rec.TrimStartEnd ? startPt : endPt;
+                        if (TryPlanBevelEnd(proxy, refPt, rec.BevelAngleDeg, rec.BevelInWebPlane,
+                            out _, out Point3d bPt, out Vector3d bNorm, out _))
+                        {
+                            planePt = bPt;
+                            keepNormal = bNorm;
+                            rec.PlanePointX = bPt.X; rec.PlanePointY = bPt.Y; rec.PlanePointZ = bPt.Z;
+                            rec.KeepNormalX = bNorm.X; rec.KeepNormalY = bNorm.Y; rec.KeepNormalZ = bNorm.Z;
+                        }
+                    }
+                    else if (mode == JointTrimMode.HorizontalLevel)
+                    {
+                        bool trimBottom = rec.TrimStartEnd ? (startPt.Z <= endPt.Z) : (endPt.Z < startPt.Z);
+                        if (TryPlanHorizontalEnd(proxy, trimBottom, rec.TargetZ,
+                            out _, out Point3d hPt, out Vector3d hNorm, out _))
+                        {
+                            planePt = hPt;
+                            keepNormal = hNorm;
+                            rec.PlanePointX = hPt.X; rec.PlanePointY = hPt.Y; rec.PlanePointZ = hPt.Z;
+                            rec.KeepNormalX = hNorm.X; rec.KeepNormalY = hNorm.Y; rec.KeepNormalZ = hNorm.Z;
+                        }
+                    }
+                    else if (db != null && !string.IsNullOrWhiteSpace(rec.TargetHandle) &&
+                             TryResolveMemberByHandle(db, tr, rec.TargetHandle, out var targetPart))
+                    {
+                        if (mode == JointTrimMode.MiterBisector)
+                        {
+                            if (TryPlanMiterPair(proxy, targetPart, out _, out _, out Point3d mPt,
+                                out Vector3d nA, out _, out _, out _))
+                            {
+                                planePt = mPt;
+                                keepNormal = nA;
+                                rec.PlanePointX = mPt.X; rec.PlanePointY = mPt.Y; rec.PlanePointZ = mPt.Z;
+                                rec.KeepNormalX = nA.X; rec.KeepNormalY = nA.Y; rec.KeepNormalZ = nA.Z;
+                            }
+                        }
+                        else
+                        {
+                            double embedMm = -rec.WeldGapMm;
+                            if (TryPlanFlushTrim(proxy, targetPart, embedMm,
+                                out _, out Point3d fPt, out Vector3d fNorm, out _))
+                            {
+                                planePt = fPt;
+                                keepNormal = fNorm;
+                                rec.PlanePointX = fPt.X; rec.PlanePointY = fPt.Y; rec.PlanePointZ = fPt.Z;
+                                rec.KeepNormalX = fNorm.X; rec.KeepNormalY = fNorm.Y; rec.KeepNormalZ = fNorm.Z;
+                            }
+                        }
+                    }
+
+                    if (CutMember(proxy, planePt, keepNormal, null))
+                        anyCut = true;
+                }
+
+                if (anyCut && proxy.Solid != null)
+                {
+                    SteelStructureBuilder.CopySolidKeepingLook(targetSolid, proxy.Solid);
+                    return true;
+                }
+                return false;
+            }
+            finally
+            {
+                proxy.Solid?.Dispose();
+            }
+        }
+
+        private static bool TryResolveMemberByHandle(
+            Database db,
+            Transaction outerTr,
+            string handleHex,
+            out SteelStructureBuilder.SolidMemberPart part)
+        {
+            part = null;
+            if (db == null || string.IsNullOrWhiteSpace(handleHex)) return false;
+            if (!long.TryParse(handleHex.Trim(), System.Globalization.NumberStyles.HexNumber,
+                System.Globalization.CultureInfo.InvariantCulture, out long hVal))
+                return false;
+
+            try
+            {
+                if (!db.TryGetObjectId(new Handle(hVal), out ObjectId id) || id.IsNull || id.IsErased)
+                    return false;
+
+                Entity ent = null;
+                if (outerTr != null)
+                {
+                    ent = outerTr.GetObject(id, OpenMode.ForRead, false) as Entity;
+                }
+                else
+                {
+                    using (Transaction tr = db.TransactionManager.StartOpenCloseTransaction())
+                    {
+                        ent = tr.GetObject(id, OpenMode.ForRead, false) as Entity;
+                        if (ent != null && SteelDataStorage.TryReadParams(ent, out SteelStructureParams tp) &&
+                            TryComputeMemberEndpoints(tp, out SectionProfile tSec, out Point3d tStart, out Point3d tEnd, out string tRole, out _))
+                        {
+                            part = new SteelStructureBuilder.SolidMemberPart
+                            {
+                                RoleName = tRole,
+                                Section = tSec,
+                                StartPt = tStart,
+                                EndPt = tEnd
+                            };
+                        }
+                        tr.Commit();
+                        return part != null;
+                    }
+                }
+
+                if (ent != null && SteelDataStorage.TryReadParams(ent, out SteelStructureParams p2) &&
+                    TryComputeMemberEndpoints(p2, out SectionProfile sec2, out Point3d s2, out Point3d e2, out string r2, out _))
+                {
+                    part = new SteelStructureBuilder.SolidMemberPart
+                    {
+                        RoleName = r2,
+                        Section = sec2,
+                        StartPt = s2,
+                        EndPt = e2
+                    };
+                    return true;
+                }
+            }
+            catch { }
+            return false;
         }
     }
 }

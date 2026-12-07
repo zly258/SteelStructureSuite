@@ -162,6 +162,9 @@ namespace SteelStructureSuite.Domain.Models
             }
         }
 
+        /// <summary>节点切平持久化记录（仅记录端头裁剪参数，绝不改动构件原始轴线与 BOM 长度）。</summary>
+        public List<MemberTrimRecord> TrimRecords { get; set; } = new List<MemberTrimRecord>();
+
         [XmlIgnore]
         public double RotationDeg
         {
@@ -724,6 +727,9 @@ namespace SteelStructureSuite.Domain.Models
             FrameZx = source.FrameZx;
             FrameZy = source.FrameZy;
             FrameZz = source.FrameZz;
+            TrimRecords = source.TrimRecords != null
+                ? source.TrimRecords.ConvertAll(r => r?.Clone()).FindAll(r => r != null)
+                : new List<MemberTrimRecord>();
         }
 
         public SteelStructureParams Clone()
@@ -774,7 +780,138 @@ namespace SteelStructureSuite.Domain.Models
                 FrameYz = FrameYz,
                 FrameZx = FrameZx,
                 FrameZy = FrameZy,
-                FrameZz = FrameZz
+                FrameZz = FrameZz,
+                TrimRecords = TrimRecords != null
+                    ? TrimRecords.ConvertAll(r => r?.Clone()).FindAll(r => r != null)
+                    : new List<MemberTrimRecord>()
+            };
+        }
+
+        /// <summary>按端头替换切平记录：清除同一端头的旧剪切，保留另一端头已有剪切。</summary>
+        public void SetTrimRecordForEnd(MemberTrimRecord record)
+        {
+            if (record == null) return;
+            if (TrimRecords == null) TrimRecords = new List<MemberTrimRecord>();
+            TrimRecords.RemoveAll(r => r == null || r.TrimStartEnd == record.TrimStartEnd);
+            TrimRecords.Add(record.Clone());
+        }
+
+        public string SerializeTrimRecords()
+        {
+            if (TrimRecords == null || TrimRecords.Count == 0) return string.Empty;
+            var items = new List<string>(TrimRecords.Count);
+            foreach (var r in TrimRecords)
+            {
+                if (r == null) continue;
+                items.Add(r.Serialize());
+            }
+            return string.Join(";", items);
+        }
+
+        public void LoadTrimRecordsFromSerialized(string text)
+        {
+            TrimRecords = new List<MemberTrimRecord>();
+            if (string.IsNullOrWhiteSpace(text)) return;
+            foreach (string token in text.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var rec = MemberTrimRecord.Deserialize(token);
+                if (rec != null) SetTrimRecordForEnd(rec);
+            }
+        }
+    }
+
+    /// <summary>单次端头切平持久化记录（供修改截面、拖拽夹点或主杆联动时自动延长重切）。</summary>
+    public sealed class MemberTrimRecord
+    {
+        public int ModeInt { get; set; }
+        public bool TrimStartEnd { get; set; }
+        public string TargetHandle { get; set; } = string.Empty;
+        public double PlanePointX { get; set; }
+        public double PlanePointY { get; set; }
+        public double PlanePointZ { get; set; }
+        public double KeepNormalX { get; set; }
+        public double KeepNormalY { get; set; }
+        public double KeepNormalZ { get; set; } = 1.0;
+        public double WeldGapMm { get; set; }
+        public double BevelAngleDeg { get; set; } = 45.0;
+        public bool BevelInWebPlane { get; set; } = true;
+        public double? TargetZ { get; set; }
+        public double ExtendMm { get; set; }
+
+        public MemberTrimRecord Clone()
+        {
+            return new MemberTrimRecord
+            {
+                ModeInt = ModeInt,
+                TrimStartEnd = TrimStartEnd,
+                TargetHandle = TargetHandle ?? string.Empty,
+                PlanePointX = PlanePointX,
+                PlanePointY = PlanePointY,
+                PlanePointZ = PlanePointZ,
+                KeepNormalX = KeepNormalX,
+                KeepNormalY = KeepNormalY,
+                KeepNormalZ = KeepNormalZ,
+                WeldGapMm = WeldGapMm,
+                BevelAngleDeg = BevelAngleDeg,
+                BevelInWebPlane = BevelInWebPlane,
+                TargetZ = TargetZ,
+                ExtendMm = ExtendMm
+            };
+        }
+
+        public string Serialize()
+        {
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            string tz = TargetZ.HasValue ? TargetZ.Value.ToString("G17", inv) : string.Empty;
+            string safeHandle = (TargetHandle ?? string.Empty).Replace("|", "").Replace(";", "");
+            return string.Join("|",
+                ModeInt.ToString(inv),
+                TrimStartEnd ? "1" : "0",
+                safeHandle,
+                PlanePointX.ToString("G17", inv),
+                PlanePointY.ToString("G17", inv),
+                PlanePointZ.ToString("G17", inv),
+                KeepNormalX.ToString("G17", inv),
+                KeepNormalY.ToString("G17", inv),
+                KeepNormalZ.ToString("G17", inv),
+                WeldGapMm.ToString("G17", inv),
+                BevelAngleDeg.ToString("G17", inv),
+                BevelInWebPlane ? "1" : "0",
+                tz,
+                ExtendMm.ToString("G17", inv));
+        }
+
+        public static MemberTrimRecord Deserialize(string token)
+        {
+            if (string.IsNullOrWhiteSpace(token)) return null;
+            string[] parts = token.Split('|');
+            if (parts.Length < 14) return null;
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            if (!int.TryParse(parts[0], System.Globalization.NumberStyles.Integer, inv, out int modeInt)) return null;
+            double ParseD(string s, double defVal = 0.0) =>
+                double.TryParse(s, System.Globalization.NumberStyles.Float, inv, out double v) ? v : defVal;
+
+            double? tz = null;
+            if (!string.IsNullOrWhiteSpace(parts[12]) &&
+                double.TryParse(parts[12], System.Globalization.NumberStyles.Float, inv, out double tzVal))
+                tz = tzVal;
+
+            return new MemberTrimRecord
+            {
+                ModeInt = modeInt,
+                TrimStartEnd = parts[1] == "1",
+                TargetHandle = parts[2] ?? string.Empty,
+                PlanePointX = ParseD(parts[3]),
+                PlanePointY = ParseD(parts[4]),
+                PlanePointZ = ParseD(parts[5]),
+                KeepNormalX = ParseD(parts[6]),
+                KeepNormalY = ParseD(parts[7]),
+                KeepNormalZ = ParseD(parts[8], 1.0),
+                WeldGapMm = ParseD(parts[9]),
+                BevelAngleDeg = ParseD(parts[10], 45.0),
+                BevelInWebPlane = parts[11] != "0",
+                TargetZ = tz,
+                ExtendMm = ParseD(parts[13])
             };
         }
     }

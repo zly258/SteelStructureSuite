@@ -178,11 +178,37 @@ namespace SteelStructureSuite.Services.Modeling
                                 };
                                 if (proxy.Solid != null)
                                 {
-                                    bool cutA = SteelJointService.TrimSecondaryToPrimary(proxy, colPartA, embedMm: 0.0);
-                                    bool cutB = SteelJointService.TrimSecondaryToPrimary(proxy, colPartB, embedMm: 0.0);
-                                    if (cutA || cutB)
+                                    bool hasTrim = false;
+                                    if (SteelJointService.TryPlanFlushTrim(proxy, colPartA, 0.0,
+                                        out bool tStartA, out Point3d ptA, out Vector3d nA, out double extA))
                                     {
-                                        SteelStructureBuilder.CopySolidKeepingLook(braceSolid, proxy.Solid);
+                                        bp.SetTrimRecordForEnd(new MemberTrimRecord
+                                        {
+                                            ModeInt = (int)JointTrimMode.FlushToPrimary,
+                                            TrimStartEnd = tStartA,
+                                            TargetHandle = record.ColumnAHandle ?? string.Empty,
+                                            PlanePointX = ptA.X, PlanePointY = ptA.Y, PlanePointZ = ptA.Z,
+                                            KeepNormalX = nA.X, KeepNormalY = nA.Y, KeepNormalZ = nA.Z,
+                                            ExtendMm = extA
+                                        });
+                                        hasTrim = true;
+                                    }
+                                    if (SteelJointService.TryPlanFlushTrim(proxy, colPartB, 0.0,
+                                        out bool tStartB, out Point3d ptB, out Vector3d nB, out double extB))
+                                    {
+                                        bp.SetTrimRecordForEnd(new MemberTrimRecord
+                                        {
+                                            ModeInt = (int)JointTrimMode.FlushToPrimary,
+                                            TrimStartEnd = tStartB,
+                                            TargetHandle = record.ColumnBHandle ?? string.Empty,
+                                            PlanePointX = ptB.X, PlanePointY = ptB.Y, PlanePointZ = ptB.Z,
+                                            KeepNormalX = nB.X, KeepNormalY = nB.Y, KeepNormalZ = nB.Z,
+                                            ExtendMm = extB
+                                        });
+                                        hasTrim = true;
+                                    }
+                                    if (hasTrim && SteelJointService.ApplyPersistedTrims(db, braceSolid, bp, tr))
+                                    {
                                         SteelDataStorage.WriteParams(tr, braceSolid, bp);
                                     }
                                     proxy.Solid?.Dispose();
@@ -243,6 +269,32 @@ namespace SteelStructureSuite.Services.Modeling
 
                 RebuildConnectionFromMemberHandles(db, conn);
                 updatedConnections++;
+            }
+
+            // 同步联动重切：若其它独立横杆/斜撑的 TrimRecords 引用了当前更新构件，自动按新截面重切
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead);
+                foreach (ObjectId oid in ms)
+                {
+                    if (oid == updatedMemberId) continue;
+                    if (!(tr.GetObject(oid, OpenMode.ForRead) is Solid3d solid)) continue;
+                    if (!SteelDataStorage.TryReadParams(solid, out SteelStructureParams tp) ||
+                        tp?.TrimRecords == null || tp.TrimRecords.Count == 0)
+                        continue;
+
+                    bool refsTarget = tp.TrimRecords.Any(r =>
+                        r != null && string.Equals(r.TargetHandle, targetHandle, StringComparison.OrdinalIgnoreCase));
+                    if (!refsTarget) continue;
+
+                    solid.UpgradeOpen();
+                    if (SteelJointService.ApplyPersistedTrims(db, solid, tp, tr))
+                    {
+                        SteelDataStorage.WriteParams(tr, solid, tp);
+                    }
+                }
+                tr.Commit();
             }
 
             return (updatedBraces, updatedConnections);

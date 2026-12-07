@@ -1524,14 +1524,14 @@ namespace SteelStructureSuite.Commands
                 return;
 
             JointTrimMode mode = dlg.SelectedMode;
-            string promptMsg = (mode == JointTrimMode.BevelEnd || mode == JointTrimMode.HorizontalLevel)
-                ? "\n请选择需要切平端头的参数化型钢构件（立柱、横杆、斜撑）: "
+            string promptMsg = (mode == JointTrimMode.BevelEnd || mode == JointTrimMode.HorizontalLevel || mode == JointTrimMode.RestoreFlat)
+                ? "\n请选择需要处理端头的参数化型钢构件（立柱、横杆、斜撑）: "
                 : "\n请框选需要节点切平的参数化构件（至少 2 根相交构件）: ";
 
             List<ObjectId> selectedIds = CollectParametricObjectIds(ed, db, promptMsg);
             if (selectedIds.Count == 0) return;
 
-            if (mode != JointTrimMode.BevelEnd && mode != JointTrimMode.HorizontalLevel && selectedIds.Count < 2)
+            if (mode != JointTrimMode.BevelEnd && mode != JointTrimMode.HorizontalLevel && mode != JointTrimMode.RestoreFlat && selectedIds.Count < 2)
             {
                 ed.WriteMessage("\n[SteelStructureSuite] 贴面平切 / 对角斜切 / 自动判定需要至少选择 2 根相交构件。\n");
                 return;
@@ -1616,103 +1616,220 @@ namespace SteelStructureSuite.Commands
 
                 try
                 {
-                    if (mode == JointTrimMode.BevelEnd)
+                    if (mode == JointTrimMode.RestoreFlat)
                     {
                         for (int i = 0; i < items.Count; i++)
                         {
-                            if (proxies[i].Solid != null &&
-                                SteelJointService.TrimMemberBevelEnd(proxies[i], bevelRefPt, dlg.BevelAngleDeg, dlg.BevelInWebPlane))
+                            if (targetSolids[i] == null) continue;
+                            if (items[i].Params.TrimRecords == null)
+                                items[i].Params.TrimRecords = new List<MemberTrimRecord>();
+                            items[i].Params.TrimRecords.Clear();
+                            using (Solid3d flatSolid = SteelStructureBuilder.BuildCombinedSolid(items[i].Params))
                             {
-                                modifiedFlags[i] = true;
-                            }
-                        }
-                    }
-                    else if (mode == JointTrimMode.HorizontalLevel)
-                    {
-                        for (int i = 0; i < items.Count; i++)
-                        {
-                            if (proxies[i].Solid != null &&
-                                SteelJointService.TrimMemberHorizontalEnd(proxies[i], dlg.HorizontalBottomEnd, dlg.CustomTargetZ))
-                            {
-                                modifiedFlags[i] = true;
-                            }
-                        }
-                    }
-                    else if (mode == JointTrimMode.MiterBisector)
-                    {
-                        for (int i = 0; i < items.Count; i++)
-                        {
-                            for (int j = i + 1; j < items.Count; j++)
-                            {
-                                if (proxies[i].Solid == null || proxies[j].Solid == null) continue;
-                                if (SteelJointService.TrimMiterPair(proxies[i], proxies[j], out bool cutA, out bool cutB))
+                                if (flatSolid != null)
                                 {
-                                    if (cutA) modifiedFlags[i] = true;
-                                    if (cutB) modifiedFlags[j] = true;
+                                    SteelStructureBuilder.CopySolidKeepingLook(targetSolids[i], flatSolid);
+                                    SteelDataStorage.WriteParams(tr, targetSolids[i], items[i].Params);
+                                    trimmedMembers++;
                                 }
                             }
                         }
                     }
-                    else if (mode == JointTrimMode.FlushToPrimary)
+                    else
                     {
-                        double embedMm = -dlg.WeldGapMm;
+                        var handleHexes = new string[items.Count];
                         for (int i = 0; i < items.Count; i++)
+                            handleHexes[i] = targetSolids[i]?.Handle.ToString() ?? string.Empty;
+
+                        void RecordFlush(int secIdx, int priIdx, double embedMm)
                         {
-                            if (proxies[i].Solid == null) continue;
-                            // 立柱作为纯主杆不切；横杆可被立柱切，斜撑可被立柱或横杆切
-                            if (items[i].Part.RoleName == "立柱") continue;
-
-                            for (int pIdx = 0; pIdx < items.Count; pIdx++)
+                            if (SteelJointService.TryPlanFlushTrim(proxies[secIdx], proxies[priIdx], embedMm,
+                                out bool trimStart, out Point3d pt, out Vector3d norm, out double extMm))
                             {
-                                if (pIdx == i || !items[pIdx].IsPrimary) continue;
-                                // 横杆不被同为横杆的构件当主从切平
-                                if (items[i].Part.RoleName == "横杆" && items[pIdx].Part.RoleName == "横杆") continue;
-
-                                if (SteelJointService.TrimSecondaryToPrimary(proxies[i], proxies[pIdx], embedMm))
-                                    modifiedFlags[i] = true;
-                            }
-                        }
-                    }
-                    else // JointTrimMode.Auto
-                    {
-                        // 1) 主从贴面平切
-                        for (int i = 0; i < items.Count; i++)
-                        {
-                            if (proxies[i].Solid == null || items[i].Part.RoleName == "立柱") continue;
-                            for (int pIdx = 0; pIdx < items.Count; pIdx++)
-                            {
-                                if (pIdx == i || !items[pIdx].IsPrimary) continue;
-                                if (items[i].Part.RoleName == "横杆" && items[pIdx].Part.RoleName == "横杆") continue;
-
-                                if (SteelJointService.TrimSecondaryToPrimary(proxies[i], proxies[pIdx], embedMm: 0.0))
-                                    modifiedFlags[i] = true;
-                            }
-                        }
-                        // 2) 同级构件转角/斜交对角斜切
-                        for (int i = 0; i < items.Count; i++)
-                        {
-                            for (int j = i + 1; j < items.Count; j++)
-                            {
-                                if (proxies[i].Solid == null || proxies[j].Solid == null) continue;
-                                if (items[i].Part.RoleName != items[j].Part.RoleName) continue;
-                                if (items[i].Part.RoleName == "立柱") continue;
-
-                                if (SteelJointService.TrimMiterPair(proxies[i], proxies[j], out bool cutA, out bool cutB))
+                                items[secIdx].Params.SetTrimRecordForEnd(new MemberTrimRecord
                                 {
-                                    if (cutA) modifiedFlags[i] = true;
-                                    if (cutB) modifiedFlags[j] = true;
+                                    ModeInt = (int)JointTrimMode.FlushToPrimary,
+                                    TrimStartEnd = trimStart,
+                                    TargetHandle = handleHexes[priIdx],
+                                    PlanePointX = pt.X, PlanePointY = pt.Y, PlanePointZ = pt.Z,
+                                    KeepNormalX = norm.X, KeepNormalY = norm.Y, KeepNormalZ = norm.Z,
+                                    WeldGapMm = -embedMm,
+                                    ExtendMm = extMm
+                                });
+                                modifiedFlags[secIdx] = true;
+                            }
+                        }
+
+                        if (mode == JointTrimMode.BevelEnd)
+                        {
+                            for (int i = 0; i < items.Count; i++)
+                            {
+                                if (proxies[i].Solid != null &&
+                                    SteelJointService.TryPlanBevelEnd(proxies[i], bevelRefPt, dlg.BevelAngleDeg, dlg.BevelInWebPlane,
+                                        out bool trimStart, out Point3d pt, out Vector3d norm, out double extMm))
+                                {
+                                    items[i].Params.SetTrimRecordForEnd(new MemberTrimRecord
+                                    {
+                                        ModeInt = (int)JointTrimMode.BevelEnd,
+                                        TrimStartEnd = trimStart,
+                                        PlanePointX = pt.X, PlanePointY = pt.Y, PlanePointZ = pt.Z,
+                                        KeepNormalX = norm.X, KeepNormalY = norm.Y, KeepNormalZ = norm.Z,
+                                        BevelAngleDeg = dlg.BevelAngleDeg,
+                                        BevelInWebPlane = dlg.BevelInWebPlane,
+                                        ExtendMm = extMm
+                                    });
+                                    modifiedFlags[i] = true;
                                 }
                             }
                         }
-                    }
-
-                    for (int i = 0; i < items.Count; i++)
-                    {
-                        if (modifiedFlags[i] && targetSolids[i] != null && proxies[i].Solid != null)
+                        else if (mode == JointTrimMode.HorizontalLevel)
                         {
-                            SteelStructureBuilder.CopySolidKeepingLook(targetSolids[i], proxies[i].Solid);
-                            SteelDataStorage.WriteParams(tr, targetSolids[i], items[i].Params);
-                            trimmedMembers++;
+                            for (int i = 0; i < items.Count; i++)
+                            {
+                                if (proxies[i].Solid != null &&
+                                    SteelJointService.TryPlanHorizontalEnd(proxies[i], dlg.HorizontalBottomEnd, dlg.CustomTargetZ,
+                                        out bool trimStart, out Point3d pt, out Vector3d norm, out double extMm))
+                                {
+                                    items[i].Params.SetTrimRecordForEnd(new MemberTrimRecord
+                                    {
+                                        ModeInt = (int)JointTrimMode.HorizontalLevel,
+                                        TrimStartEnd = trimStart,
+                                        PlanePointX = pt.X, PlanePointY = pt.Y, PlanePointZ = pt.Z,
+                                        KeepNormalX = norm.X, KeepNormalY = norm.Y, KeepNormalZ = norm.Z,
+                                        TargetZ = dlg.CustomTargetZ,
+                                        ExtendMm = extMm
+                                    });
+                                    modifiedFlags[i] = true;
+                                }
+                            }
+                        }
+                        else if (mode == JointTrimMode.MiterBisector)
+                        {
+                            for (int i = 0; i < items.Count; i++)
+                            {
+                                for (int j = i + 1; j < items.Count; j++)
+                                {
+                                    if (proxies[i].Solid == null || proxies[j].Solid == null) continue;
+                                    if (SteelJointService.TryPlanMiterPair(proxies[i], proxies[j],
+                                        out bool trimStartA, out bool trimStartB, out Point3d pt,
+                                        out Vector3d normA, out Vector3d normB, out double extA, out double extB))
+                                    {
+                                        items[i].Params.SetTrimRecordForEnd(new MemberTrimRecord
+                                        {
+                                            ModeInt = (int)JointTrimMode.MiterBisector,
+                                            TrimStartEnd = trimStartA,
+                                            TargetHandle = handleHexes[j],
+                                            PlanePointX = pt.X, PlanePointY = pt.Y, PlanePointZ = pt.Z,
+                                            KeepNormalX = normA.X, KeepNormalY = normA.Y, KeepNormalZ = normA.Z,
+                                            ExtendMm = extA
+                                        });
+                                        items[j].Params.SetTrimRecordForEnd(new MemberTrimRecord
+                                        {
+                                            ModeInt = (int)JointTrimMode.MiterBisector,
+                                            TrimStartEnd = trimStartB,
+                                            TargetHandle = handleHexes[i],
+                                            PlanePointX = pt.X, PlanePointY = pt.Y, PlanePointZ = pt.Z,
+                                            KeepNormalX = normB.X, KeepNormalY = normB.Y, KeepNormalZ = normB.Z,
+                                            ExtendMm = extB
+                                        });
+                                        modifiedFlags[i] = true;
+                                        modifiedFlags[j] = true;
+                                    }
+                                }
+                            }
+                        }
+                        else if (mode == JointTrimMode.FlushToPrimary)
+                        {
+                            double embedMm = -dlg.WeldGapMm;
+                            for (int i = 0; i < items.Count; i++)
+                            {
+                                if (proxies[i].Solid == null || items[i].Part.RoleName == "立柱") continue;
+                                for (int pIdx = 0; pIdx < items.Count; pIdx++)
+                                {
+                                    if (pIdx == i || !items[pIdx].IsPrimary) continue;
+                                    if (items[i].Part.RoleName == "横杆" && items[pIdx].Part.RoleName == "横杆")
+                                    {
+                                        if (pIdx > i && SteelJointService.TryResolveBeamTJointRoles(proxies[i], proxies[pIdx], out int priLocal, out int secLocal))
+                                        {
+                                            RecordFlush(secLocal == 0 ? i : pIdx, priLocal == 0 ? i : pIdx, embedMm);
+                                        }
+                                        continue;
+                                    }
+                                    RecordFlush(i, pIdx, embedMm);
+                                }
+                            }
+                        }
+                        else // JointTrimMode.Auto
+                        {
+                            // 1) 主从贴面平切（含主次梁 T 型）
+                            for (int i = 0; i < items.Count; i++)
+                            {
+                                if (proxies[i].Solid == null || items[i].Part.RoleName == "立柱") continue;
+                                for (int pIdx = 0; pIdx < items.Count; pIdx++)
+                                {
+                                    if (pIdx == i || !items[pIdx].IsPrimary) continue;
+                                    if (items[i].Part.RoleName == "横杆" && items[pIdx].Part.RoleName == "横杆")
+                                    {
+                                        if (pIdx > i && SteelJointService.TryResolveBeamTJointRoles(proxies[i], proxies[pIdx], out int priLocal, out int secLocal))
+                                        {
+                                            RecordFlush(secLocal == 0 ? i : pIdx, priLocal == 0 ? i : pIdx, 0.0);
+                                        }
+                                        continue;
+                                    }
+                                    RecordFlush(i, pIdx, 0.0);
+                                }
+                            }
+                            // 2) 同级构件转角/斜交对角斜切（跳过已做 T 型贴面平切的横杆）
+                            for (int i = 0; i < items.Count; i++)
+                            {
+                                for (int j = i + 1; j < items.Count; j++)
+                                {
+                                    if (proxies[i].Solid == null || proxies[j].Solid == null) continue;
+                                    if (items[i].Part.RoleName != items[j].Part.RoleName) continue;
+                                    if (items[i].Part.RoleName == "立柱") continue;
+                                    if (items[i].Part.RoleName == "横杆" &&
+                                        SteelJointService.TryResolveBeamTJointRoles(proxies[i], proxies[j], out _, out _))
+                                        continue;
+
+                                    if (SteelJointService.TryPlanMiterPair(proxies[i], proxies[j],
+                                        out bool trimStartA, out bool trimStartB, out Point3d pt,
+                                        out Vector3d normA, out Vector3d normB, out double extA, out double extB))
+                                    {
+                                        items[i].Params.SetTrimRecordForEnd(new MemberTrimRecord
+                                        {
+                                            ModeInt = (int)JointTrimMode.MiterBisector,
+                                            TrimStartEnd = trimStartA,
+                                            TargetHandle = handleHexes[j],
+                                            PlanePointX = pt.X, PlanePointY = pt.Y, PlanePointZ = pt.Z,
+                                            KeepNormalX = normA.X, KeepNormalY = normA.Y, KeepNormalZ = normA.Z,
+                                            ExtendMm = extA
+                                        });
+                                        items[j].Params.SetTrimRecordForEnd(new MemberTrimRecord
+                                        {
+                                            ModeInt = (int)JointTrimMode.MiterBisector,
+                                            TrimStartEnd = trimStartB,
+                                            TargetHandle = handleHexes[i],
+                                            PlanePointX = pt.X, PlanePointY = pt.Y, PlanePointZ = pt.Z,
+                                            KeepNormalX = normB.X, KeepNormalY = normB.Y, KeepNormalZ = normB.Z,
+                                            ExtendMm = extB
+                                        });
+                                        modifiedFlags[i] = true;
+                                        modifiedFlags[j] = true;
+                                    }
+                                }
+                            }
+                        }
+
+                        for (int i = 0; i < items.Count; i++)
+                        {
+                            if (modifiedFlags[i] && targetSolids[i] != null)
+                            {
+                                if (SteelJointService.ApplyPersistedTrims(db, targetSolids[i], items[i].Params, tr))
+                                {
+                                    SteelDataStorage.WriteParams(tr, targetSolids[i], items[i].Params);
+                                    trimmedMembers++;
+                                }
+                            }
                         }
                     }
                 }
