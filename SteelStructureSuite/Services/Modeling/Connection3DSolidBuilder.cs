@@ -489,15 +489,43 @@ namespace SteelStructureSuite.Services.Modeling
                     }
                     else if (role.Contains("柱腹板") || role.Contains("横向加劲"))
                     {
-                        double zOff = secH * 0.5 - (input.SecondarySection?.Tf ?? 12.0) * 0.5;
-                        AddSymmetricPlacements(list, origin, secDir, outDir, mainDir, zOff, qty, false);
+                        AddColumnWebStiffenerPlacements(
+                            list,
+                            origin,
+                            mainDir,
+                            secDir,
+                            outDir,
+                            mainTw,
+                            secH,
+                            input.SecondarySection?.Tf ?? 12.0,
+                            part.WidthMm,
+                            qty);
                     }
                     else
                     {
-                        // 端板三角加劲肋
+                        // 端板三角加劲肋（上肋直角靠紧端板与梁上翼缘，下肋翻转 180° 靠紧端板与梁下翼缘）
+                        double endPlateT = Math.Max(4.0, input.PlateThicknessMm);
                         double zOff = secH * 0.5 + part.LengthMm * 0.5;
-                        Point3d ribBase = origin + secDir * (mainH * 0.5 + input.PlateThicknessMm + part.WidthMm * 0.5);
-                        AddSymmetricPlacements(list, ribBase, secDir, mainDir, outDir, zOff, Math.Min(qty, 2), false, mainDir);
+                        Point3d ribBase = origin + secDir * (mainH * 0.5 + endPlateT + part.WidthMm * 0.5);
+                        list.Add(new PlatePlacement
+                        {
+                            Origin = ribBase + mainDir * zOff,
+                            UAxis = secDir,
+                            VAxis = mainDir,
+                            NormalAxis = outDir,
+                            PlaceBolts = false
+                        });
+                        if (qty >= 2)
+                        {
+                            list.Add(new PlatePlacement
+                            {
+                                Origin = ribBase - mainDir * zOff,
+                                UAxis = secDir,
+                                VAxis = -mainDir,
+                                NormalAxis = -outDir,
+                                PlaceBolts = false
+                            });
+                        }
                     }
                     break;
 
@@ -512,8 +540,17 @@ namespace SteelStructureSuite.Services.Modeling
                     }
                     else if (role.Contains("加劲"))
                     {
-                        double zOff = secH * 0.5 - (input.SecondarySection?.Tf ?? 12.0) * 0.5;
-                        AddSymmetricPlacements(list, origin, secDir, outDir, mainDir, zOff, Math.Min(qty, 2), false);
+                        AddColumnWebStiffenerPlacements(
+                            list,
+                            origin,
+                            mainDir,
+                            secDir,
+                            outDir,
+                            mainTw,
+                            secH,
+                            input.SecondarySection?.Tf ?? 12.0,
+                            part.WidthMm,
+                            qty);
                     }
                     else if (qty >= 2 && (role.Contains("角钢") || role.Contains("双面")))
                     {
@@ -663,6 +700,39 @@ namespace SteelStructureSuite.Services.Modeling
             }
 
             return list;
+        }
+
+        private static void AddColumnWebStiffenerPlacements(
+            List<PlatePlacement> list,
+            Point3d origin,
+            Vector3d mainDir,
+            Vector3d secDir,
+            Vector3d outDir,
+            double mainTw,
+            double secH,
+            double secTf,
+            double stiffenerWidth,
+            int qty)
+        {
+            double zOff = Math.Max(20.0, secH * 0.5 - secTf * 0.5);
+            double yOff = mainTw * 0.5 + stiffenerWidth * 0.5;
+            double[] zSigns = { 1.0, -1.0 };
+            double[] ySigns = qty >= 4 ? new[] { 1.0, -1.0 } : new[] { 1.0 };
+
+            foreach (double zs in zSigns)
+            {
+                foreach (double ys in ySigns)
+                {
+                    list.Add(new PlatePlacement
+                    {
+                        Origin = origin + mainDir * (zs * zOff) + outDir * (ys * yOff),
+                        UAxis = outDir,
+                        VAxis = secDir,
+                        NormalAxis = mainDir,
+                        PlaceBolts = false
+                    });
+                }
+            }
         }
 
         private static void AddSymmetricPlacements(
