@@ -5,6 +5,7 @@ using System.Drawing.Imaging;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Interop;
@@ -47,6 +48,55 @@ namespace SteelStructureSuite.Commands
         private static string ConnIndexPath => Path.Combine(OutputDirectory, "conn_index.txt");
 
         private static string ManifestPath => Path.Combine(OutputDirectory, "gallery_manifest.tsv");
+
+        private static uint? _savedBgColor;
+        private static object _savedVsBg;
+
+        /// <summary>切换为浅色模型空间背景（#F8FAFC）并关闭三维渐变背景，供图库截图使用。</summary>
+        [CommandMethod("SS_GALLERY_LIGHT_BG", CommandFlags.Modal | CommandFlags.Session)]
+        public static void SetLightGalleryBackground()
+        {
+            try
+            {
+                object prefs = Application.Preferences;
+                object disp = prefs.GetType().InvokeMember("Display", BindingFlags.GetProperty, null, prefs, null);
+                object cur = disp.GetType().InvokeMember("GraphicsWinModelBackgrndColor", BindingFlags.GetProperty, null, disp, null);
+                _savedBgColor = Convert.ToUInt32(cur, CultureInfo.InvariantCulture);
+                uint lightOle = (uint)ColorTranslator.ToOle(Color.FromArgb(248, 250, 252));
+                disp.GetType().InvokeMember("GraphicsWinModelBackgrndColor", BindingFlags.SetProperty, null, disp, new object[] { lightOle });
+            }
+            catch { }
+
+            try
+            {
+                _savedVsBg = Application.GetSystemVariable("VSBACKGROUNDS");
+                Application.SetSystemVariable("VSBACKGROUNDS", 0);
+            }
+            catch { }
+        }
+
+        /// <summary>恢复原始模型空间背景色与三维渐变设置。</summary>
+        [CommandMethod("SS_GALLERY_RESTORE_BG", CommandFlags.Modal | CommandFlags.Session)]
+        public static void RestoreGalleryBackground()
+        {
+            try
+            {
+                if (_savedBgColor.HasValue)
+                {
+                    object prefs = Application.Preferences;
+                    object disp = prefs.GetType().InvokeMember("Display", BindingFlags.GetProperty, null, prefs, null);
+                    disp.GetType().InvokeMember("GraphicsWinModelBackgrndColor", BindingFlags.SetProperty, null, disp, new object[] { _savedBgColor.Value });
+                }
+            }
+            catch { }
+
+            try
+            {
+                if (_savedVsBg != null)
+                    Application.SetSystemVariable("VSBACKGROUNDS", _savedVsBg);
+            }
+            catch { }
+        }
 
         /// <summary>
         /// 构建单个构件并清空当前模型空间，索引来自 &lt;输出目录&gt;\gallery_index.txt。

@@ -56,7 +56,18 @@ namespace SteelStructureSuite.Views
 
             List<RibbonMenuPanelSpec> panels = ComponentStandardRegistry.BuildOptimizedMenuPanels();
             RibbonMenuPanelSpec paramPanel = panels.FirstOrDefault(p => p.PanelId == "PANEL_PARAMETRIC");
-            _catalogGroups = paramPanel?.Groups ?? new List<RibbonMenuGroupSpec>();
+            _catalogGroups = (paramPanel?.Groups ?? new List<RibbonMenuGroupSpec>())
+                .Select(g => new RibbonMenuGroupSpec
+                {
+                    GroupId = g.GroupId,
+                    Title = g.Title,
+                    Glyph = g.Glyph,
+                    Items = (g.Items ?? new List<StandardCatalogEntry>())
+                        .Where(e => e.StructureType.HasValue)
+                        .ToList()
+                })
+                .Where(g => g.Items.Count > 0)
+                .ToList();
 
             _activeGroupId = string.IsNullOrWhiteSpace(_initialGroupId) ? "ALL" : _initialGroupId;
             RebuildTreeAndCards();

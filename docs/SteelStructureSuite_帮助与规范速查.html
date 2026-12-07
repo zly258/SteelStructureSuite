@@ -40,7 +40,8 @@ code{background:#f1f5f9;padding:2px 7px;border-radius:4px;color:#0f172a;font-fam
 <nav class="toc"><strong>目录</strong><ol>
 <li><a href="#p0">模型管理</a><ol><li><a href="#p0g0">核心管理</a></li><li><a href="#p0g1">截面模板与编辑</a></li></ol></li>
 <li><a href="#p1">参数化构件</a><ol><li><a href="#p1g0">型钢绘制</a></li><li><a href="#p1g1">厂房框架</a></li><li><a href="#p1g2">平台梯道</a></li><li><a href="#p1g3">管道支吊架</a></li><li><a href="#p1g4">化工设备</a></li><li><a href="#p1g5">电力冶金</a></li><li><a href="#p1g6">特种构件</a></li><li><a href="#p1g7">区域组合</a></li></ol></li>
-<li><a href="#p3">建模辅助</a><ol><li><a href="#p3g0">编组与定位</a></li><li><a href="#p3g1">辅助操作</a></li></ol></li>
+<li><a href="#p2">节点深化</a><ol><li><a href="#p2g0">刚接与拼接</a></li><li><a href="#p2g1">铰接支撑柱脚</a></li></ol></li>
+<li><a href="#p3">建模辅助</a><ol><li><a href="#p3g0">编组与定位</a></li><li><a href="#p3g1">辅助操作</a></li><li><a href="#p3g2">切平与柱脚</a></li></ol></li>
 <li><a href="#p4">算量出图</a><ol><li><a href="#p4g0">出图</a></li><li><a href="#p4g1">算量与批处理</a></li></ol></li>
 <li><a href="#p5">帮助与规范</a><ol><li><a href="#p5g0">帮助与支持</a></li></ol></li>
 </ol></nav>
@@ -404,6 +405,62 @@ code{background:#f1f5f9;padding:2px 7px;border-radius:4px;color:#0f172a;font-fam
 <div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_GANTRY），选定「变电构架」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
+<img class="item-thumb" src="images/components/SubstationLightningMast.png" alt="独立避雷针" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">独立避雷针 <code>SS_LIGHTNING_MAST</code></div>
+<div class="item-desc"><strong>功能：</strong>变电站独立四柱角钢格构塔+顶部钢管避雷针组合构架，含柱脚法兰与避雷针尖。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_LIGHTNING_MAST），选定「独立避雷针」后配置参数并在图中放置。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/components/SubstationEquipmentSupport.png" alt="一次设备支架" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">一次设备支架 <code>SS_EQUIP_SUPPORT</code></div>
+<div class="item-desc"><strong>功能：</strong>变电站GIS/CT/PT/断路器及避雷器双柱格构/工字钢设备支架，含顶部设备安装法兰板与地脚板。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_EQUIP_SUPPORT），选定「一次设备支架」后配置参数并在图中放置。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/components/SubstationBusbarBridge.png" alt="管母线支撑架" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">管母线支撑架 <code>SS_BUSBAR_SUPPORT</code></div>
+<div class="item-desc"><strong>功能：</strong>变电站110kV~500kV管母线门型/A型支撑构架与支柱绝缘子底座托架，支持线性沿线布置。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_BUSBAR_SUPPORT），选定「管母线支撑架」后配置参数并在图中放置。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/components/SubstationTransformerFirewallFrame.png" alt="主变防火墙骨架" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">主变防火墙骨架 <code>SS_FIREWALL_FRAME</code></div>
+<div class="item-desc"><strong>功能：</strong>主变压器间防爆防火墙H型钢立柱、抗风横梁与斜撑钢骨架，支持按跨距线性连续绘制。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_FIREWALL_FRAME），选定「主变防火墙骨架」后配置参数并在图中放置。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/components/SubstationGISPlatform.png" alt="GIS检修钢平台" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">GIS检修钢平台 <code>SS_GIS_PLATFORM</code></div>
+<div class="item-desc"><strong>功能：</strong>GIS 组合电器室多层检修操作钢平台，含H型钢立柱、花纹钢板面层、四周安全护栏与直爬梯。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_GIS_PLATFORM），选定「GIS检修钢平台」后配置参数并在图中放置。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/components/SubstationTransformerGantry.png" alt="主变门型构架" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">主变门型构架 <code>SS_XFMR_GANTRY</code></div>
+<div class="item-desc"><strong>功能：</strong>主变压器侧四肢角钢格构门型出线构架，含空间格构横梁、地线柱与三相挂线横担。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_XFMR_GANTRY），选定「主变门型构架」后配置参数并在图中放置。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/components/SubstationCapacitorRack.png" alt="电容器钢构架" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">电容器钢构架 <code>SS_CAPACITOR_RACK</code></div>
+<div class="item-desc"><strong>功能：</strong>高压并联电容器组多层绝缘台架钢构架，含多层支撑梁、柱间斜撑与柱脚法兰底板。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_CAPACITOR_RACK），选定「电容器钢构架」后配置参数并在图中放置。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/components/SubstationCableBridge.png" alt="架空电缆桥架柱" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">架空电缆桥架柱 <code>SS_CABLE_BRIDGE</code></div>
+<div class="item-desc"><strong>功能：</strong>变电站户外/室内架空电缆桥架门型/T型钢支架与多层托臂横担，支持按走向线性连续绘制。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_CABLE_BRIDGE），选定「架空电缆桥架柱」后配置参数并在图中放置。</div>
+</div></div>
+<div class="item">
 <img class="item-thumb" src="images/components/CrossBracingFrame.png" alt="柱间支撑" loading="lazy" onerror="this.style.display='none'" />
 <div class="item-body">
 <div class="item-title">柱间支撑 <code>SS_XBRACE</code></div>
@@ -538,6 +595,94 @@ code{background:#f1f5f9;padding:2px 7px;border-radius:4px;color:#0f172a;font-fam
 <div class="item-desc"><strong>功能：</strong>工业厂房入口与装卸区钢雨棚成套生成，含立柱、悬挑斜梁、拉杆斜撑与纵向檩条。</div>
 <div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_ZONE_CANOPY），选定「钢雨棚成套」后配置参数并在图中放置。</div>
 </div></div>
+<h2 id="p2">节点深化</h2>
+<p>选构件生成整体三维节点，支持原位修改及放置后一键生成规范复核报告与 DXF 详图</p>
+<h3 id="p2g0">刚接与拼接</h3>
+<div class="item">
+<img class="item-thumb" src="images/connections/BeamColumnEndPlateMoment.png" alt="端板刚接" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">端板刚接 <code>SS_CONN_ENDPLATE</code></div>
+<div class="item-desc"><strong>功能：</strong>梁-柱外伸/平齐端板高强螺栓刚接，校核螺栓拉剪、端板抗弯、撬力及柱腹板抗剪。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「端板刚接」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/connections/BeamColumnWeldedBoltedMoment.png" alt="栓焊刚接" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">栓焊刚接 <code>SS_CONN_WELDBOLT</code></div>
+<div class="item-desc"><strong>功能：</strong>梁-柱栓焊混合刚接（翼缘坡口全熔透焊 + 腹板高强螺栓剪力板），校核节点域抗剪。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「栓焊刚接」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/connections/BeamSpliceBolted.png" alt="钢梁拼接" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">钢梁拼接 <code>SS_CONN_BEAMSPLICE</code></div>
+<div class="item-desc"><strong>功能：</strong>钢梁现场高强螺栓等强拼接节点（翼缘与腹板双面拼接板），校核净截面与滑移承载力。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「钢梁拼接」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/connections/ColumnSpliceBolted.png" alt="钢柱拼接" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">钢柱拼接 <code>SS_CONN_COLSPLICE</code></div>
+<div class="item-desc"><strong>功能：</strong>钢柱现场高强螺栓拼接节点，支持上下柱变截面填板折减校核与翼缘/腹板螺栓群验算。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「钢柱拼接」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/connections/PortalFrameRidgeEndPlate.png" alt="门架屋脊端板" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">门架屋脊端板 <code>SS_CONN_RIDGE</code></div>
+<div class="item-desc"><strong>功能：</strong>门式刚架屋脊双坡外伸端板高强螺栓拼接节点，校核斜梁弯剪轴力组合与端板厚度。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「门架屋脊端板」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/connections/CantileverCorbelBracket.png" alt="钢柱牛腿托座" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">钢柱牛腿托座 <code>SS_CONN_CORBEL</code></div>
+<div class="item-desc"><strong>功能：</strong>钢柱悬臂焊接牛腿/吊车梁托座深化节点，校核根部弯剪焊缝、加劲肋承压与局部稳定。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「钢柱牛腿托座」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<h3 id="p2g1">铰接支撑柱脚</h3>
+<div class="item">
+<img class="item-thumb" src="images/connections/BeamToBeamShearPlate.png" alt="主次梁剪力板" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">主次梁剪力板 <code>SS_CONN_SHEARPLATE</code></div>
+<div class="item-desc"><strong>功能：</strong>主次梁单侧剪力板高强螺栓铰接（含次梁翼缘切角），校核螺栓抗剪、块剪撕裂与角焊缝。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「主次梁剪力板」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/connections/BeamColumnDoubleAngleShear.png" alt="双角钢铰接" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">双角钢铰接 <code>SS_CONN_DBLANGLE</code></div>
+<div class="item-desc"><strong>功能：</strong>梁-柱双角钢双剪高强螺栓铰接节点，校核双剪螺栓群、角钢肢净截面及承压承载力。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「双角钢铰接」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/connections/BraceGussetPlate.png" alt="支撑节点板" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">支撑节点板 <code>SS_CONN_GUSSET</code></div>
+<div class="item-desc"><strong>功能：</strong>支撑节点板高强螺栓/焊接连接，执行 Whitmore 有效宽度、块剪撕裂与节点板受压稳定校核。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「支撑节点板」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/connections/TubularKTJointWelded.png" alt="管相贯K/T/Y节点" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">管相贯K/T/Y节点 <code>SS_CONN_KTJOINT</code></div>
+<div class="item-desc"><strong>功能：</strong>圆管/方管直接相贯焊接 K/T/Y 型管节点，校验几何适用范围参数比与主管塑性承载力。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「管相贯K/T/Y节点」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/connections/ColumnBasePlate.png" alt="外露式柱脚" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">外露式柱脚 <code>SS_CONN_BASEPLATE</code></div>
+<div class="item-desc"><strong>功能：</strong>外露式钢柱脚深化节点，校核混凝土局压、底板抗弯、加劲肋、抗剪键与锚栓抗拔。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「外露式柱脚」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/connections/ColumnBaseEmbedded.png" alt="埋入/插入式柱脚" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">埋入/插入式柱脚 <code>SS_CONN_EMBEDBASE</code></div>
+<div class="item-desc"><strong>功能：</strong>埋入式/插入式刚接钢柱脚，校核最小埋置深度、柱翼缘侧向混凝土承压与栓钉抗剪。</div>
+<div class="item-meta"><strong>操作：</strong>点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「埋入/插入式柱脚」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。</div>
+</div></div>
 <h2 id="p3">建模辅助</h2>
 <p>组合体编组、三维空间对齐、定距/离散阵列复制与标高归零工具</p>
 <h3 id="p3g0">编组与定位</h3>
@@ -577,6 +722,25 @@ code{background:#f1f5f9;padding:2px 7px;border-radius:4px;color:#0f172a;font-fam
 <div class="item-title">应用模板 <code>SS_APPLYTEMPLATE</code></div>
 <div class="item-desc"><strong>功能：</strong>将已保存的模板参数快速应用到当前选中的同类型构件，实现批量规格统一。</div>
 <div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「应用模板」按钮，或在命令行输入 SS_APPLYTEMPLATE 按界面提示完成操作。</div>
+</div></div>
+<h3 id="p3g2">切平与柱脚</h3>
+<div class="item">
+<div class="item-body">
+<div class="item-title">节点切平 <code>SS_TRIM_MEMBER</code></div>
+<div class="item-desc"><strong>功能：</strong>按工程构造对相交型钢执行贴面平切、对角斜切、单杆斜切或水平切平。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「节点切平」按钮，或在命令行输入 SS_TRIM_MEMBER 按界面提示完成操作。</div>
+</div></div>
+<div class="item">
+<div class="item-body">
+<div class="item-title">快速柱脚 <code>SS_ADDBASE</code></div>
+<div class="item-desc"><strong>功能：</strong>为图面选中的型钢立柱快速添加或修改三维外露式柱脚底板、靴梁加劲肋与锚栓。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「快速柱脚」按钮，或在命令行输入 SS_ADDBASE 按界面提示完成操作。</div>
+</div></div>
+<div class="item">
+<div class="item-body">
+<div class="item-title">存为模板 <code>SS_SAVETEMPLATE</code></div>
+<div class="item-desc"><strong>功能：</strong>将图面选中的单个参数化构件或自由搭建组合体保存为可跨项目复用的企业模板。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「存为模板」按钮，或在命令行输入 SS_SAVETEMPLATE 按界面提示完成操作。</div>
 </div></div>
 <h2 id="p4">算量出图</h2>
 <p>A1~A4 施工详图批量生成、材料表算量套裁导出与多图纸合并</p>
