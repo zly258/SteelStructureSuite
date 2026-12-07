@@ -193,9 +193,9 @@ namespace SteelStructureSuite.Services.Modeling
                 }
             }
 
-            if (Math.Abs(zDir.Z) > 0.95)
+            if (Math.Abs(zDir.Z) > 0.99999)
             {
-                xDir = Vector3d.XAxis;
+                xDir = (Vector3d.XAxis - zDir * zDir.X).GetNormal();
                 yDir = zDir.CrossProduct(xDir).GetNormal();
                 return;
             }

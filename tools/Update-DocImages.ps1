@@ -10,7 +10,7 @@ param(
     [string]$AutoCADDir = 'C:\Program Files\Autodesk\AutoCAD 2021',
     [switch]$SkipComponents,
     [switch]$SkipConnections,
-    [int]$TimeoutSeconds = 240
+    [int]$TimeoutSeconds = 360
 )
 
 $ErrorActionPreference = 'Stop'
@@ -26,7 +26,7 @@ $releaseDir = Join-Path $repoRoot 'SteelStructureSuite\bin\Release'
 New-Item -ItemType Directory -Force -Path $imagesDir, $compDir, $connDir, $galleryDir | Out-Null
 
 Write-Host '[1/4] 编译 SteelStructureSuite (net48 Release) 与测试程序集...' -ForegroundColor Cyan
-dotnet build (Join-Path $repoRoot 'SteelStructureSuite\SteelStructureSuite.csproj') -c Release -p:AutoCADDir="$AutoCADDir" -p:TargetFramework=net48
+dotnet build (Join-Path $repoRoot 'SteelStructureSuite\SteelStructureSuite.csproj') -c Release "-p:AutoCADDir=$AutoCADDir" -p:TargetFramework=net48
 if ($LASTEXITCODE -ne 0) { throw 'SteelStructureSuite 编译失败' }
 
 dotnet build (Join-Path $repoRoot 'SteelStructureSuite.Tests\SteelStructureSuite.Tests.csproj') -c Release
@@ -47,6 +47,7 @@ $lines.Add('_SECURELOAD 0')
 $lines.Add('_GRIDMODE 0')
 $lines.Add('_LOGFILEON')
 $lines.Add('SS_RIBBON')
+$lines.Add('SS_GALLERY_LIGHT_BG')
 
 if (-not $SkipComponents) {
     Remove-Item -Force -ErrorAction SilentlyContinue "$compDir\*.png"
@@ -66,6 +67,7 @@ if (-not $SkipComponents) {
     foreach ($name in $orderedNames) {
         $lines.Add('SS_GALLERY_STEP')
         $lines.Add('_ZOOM _E')
+        $lines.Add('_ZOOM 0.85x')
         $lines.Add('_REGEN')
         $lines.Add("_PNGOUT `"$compDir\$name.png`"")
         $lines.Add('')
@@ -93,6 +95,7 @@ if (-not $SkipConnections) {
     foreach ($cname in $orderedConnNames) {
         $lines.Add('SS_GALLERY_CONN_STEP')
         $lines.Add('_ZOOM _E')
+        $lines.Add('_ZOOM 0.85x')
         $lines.Add('_REGEN')
         $lines.Add("_PNGOUT `"$connDir\$cname.png`"")
         $lines.Add('')
@@ -120,6 +123,7 @@ $lines.Add('')
 
 # 截取全部主要 WPF 业务窗口真实 UI
 $lines.Add('SS_GALLERY_CAPTURE_UIS')
+$lines.Add('SS_GALLERY_RESTORE_BG')
 $lines.Add('_LOGFILEOFF')
 $lines.Add('_QUIT')
 $lines.Add('_N')
@@ -141,7 +145,97 @@ if (-not $proc.WaitForExit($TimeoutSeconds * 1000)) {
     $proc.Kill()
 }
 
-Write-Host '[4/4] 同步图片资源并重新生成 HTML 帮助与规范速查手册...' -ForegroundColor Cyan
+Write-Host '[4/4] 转换浅色背景、智能裁剪并同步图片资源与 HTML 手册...' -ForegroundColor Cyan
+$postScript = @'
+param([string]$cDir, [string]$nDir)
+Add-Type -AssemblyName System.Drawing
+$csCrop = @"
+using System;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+using System.IO;
+using System.Runtime.InteropServices;
+
+public static class DocImagePostProcessor
+{
+    public static void ConvertToLightCropped(string pngPath)
+    {
+        if (!File.Exists(pngPath)) return;
+        byte[] bytes = File.ReadAllBytes(pngPath);
+        using (var ms = new MemoryStream(bytes))
+        using (var srcRaw = (Bitmap)Image.FromStream(ms))
+        using (var src = srcRaw.PixelFormat == PixelFormat.Format32bppArgb
+            ? (Bitmap)srcRaw.Clone()
+            : srcRaw.Clone(new Rectangle(0, 0, srcRaw.Width, srcRaw.Height), PixelFormat.Format32bppArgb))
+        {
+            int w = src.Width, h = src.Height;
+            var rect = new Rectangle(0, 0, w, h);
+            BitmapData data = src.LockBits(rect, ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
+            int stride = Math.Abs(data.Stride);
+            byte[] buf = new byte[stride * h];
+            Marshal.Copy(data.Scan0, buf, 0, buf.Length);
+
+            int minX = w, minY = h, maxX = -1, maxY = -1;
+            const int bgR = 33, bgG = 40, bgB = 48;
+            for (int y = 0; y < h; y++)
+            {
+                int row = y * stride;
+                for (int x = 0; x < w; x++)
+                {
+                    int idx = row + x * 4;
+                    byte b = buf[idx], g = buf[idx + 1], r = buf[idx + 2];
+                    bool isTopRightButtons = x > w - 70 && y < 32;
+                    bool isBg = Math.Abs(r - bgR) <= 18 && Math.Abs(g - bgG) <= 18 && Math.Abs(b - bgB) <= 18;
+                    if (isBg || isTopRightButtons)
+                    {
+                        buf[idx] = 252; buf[idx + 1] = 250; buf[idx + 2] = 248; buf[idx + 3] = 255;
+                    }
+                    else
+                    {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+            }
+            Marshal.Copy(buf, 0, data.Scan0, buf.Length);
+            src.UnlockBits(data);
+
+            const int outW = 960, outH = 640;
+            using (var dst = new Bitmap(outW, outH, PixelFormat.Format32bppArgb))
+            using (var g = Graphics.FromImage(dst))
+            {
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.Clear(Color.FromArgb(248, 250, 252));
+                if (maxX > minX && maxY > minY)
+                {
+                    int bw = maxX - minX + 1, bh = maxY - minY + 1;
+                    int pad = (int)(Math.Max(bw, bh) * 0.12);
+                    int cx0 = Math.Max(0, minX - pad), cy0 = Math.Max(0, minY - pad);
+                    int cx1 = Math.Min(w - 1, maxX + pad), cy1 = Math.Min(h - 1, maxY + pad);
+                    int cw = cx1 - cx0 + 1, ch = cy1 - cy0 + 1;
+                    double scale = Math.Min((outW - 32.0) / cw, (outH - 32.0) / ch);
+                    int dw = Math.Max(1, (int)(cw * scale)), dh = Math.Max(1, (int)(ch * scale));
+                    int dx = (outW - dw) / 2, dy = (outH - dh) / 2;
+                    g.DrawImage(src, new Rectangle(dx, dy, dw, dh), new Rectangle(cx0, cy0, cw, ch), GraphicsUnit.Pixel);
+                }
+                dst.Save(pngPath, ImageFormat.Png);
+            }
+        }
+    }
+}
+"@
+Add-Type -TypeDefinition $csCrop -ReferencedAssemblies System.Drawing
+Get-ChildItem "$cDir\*.png","$nDir\*.png" -ErrorAction SilentlyContinue | ForEach-Object {
+    [DocImagePostProcessor]::ConvertToLightCropped($_.FullName)
+}
+'@
+$postPs1 = Join-Path $galleryDir 'post_crop.ps1'
+Set-Content -Path $postPs1 -Value $postScript -Encoding UTF8
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File $postPs1 $compDir $connDir
+if ($LASTEXITCODE -ne 0) { throw '浅色背景裁剪失败' }
 New-Item -ItemType Directory -Force -Path (Join-Path $releaseDir 'images\components'), (Join-Path $releaseDir 'images\connections') | Out-Null
 Copy-Item "$imagesDir\*.png" (Join-Path $releaseDir 'images\') -Force -ErrorAction SilentlyContinue
 Copy-Item "$compDir\*.png" (Join-Path $releaseDir 'images\components\') -Force -ErrorAction SilentlyContinue
