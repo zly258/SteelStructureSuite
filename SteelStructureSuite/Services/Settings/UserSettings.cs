@@ -327,6 +327,16 @@ namespace SteelStructureSuite.Services.Settings
                 case ParametricStructureType.SubstationTransformerGantry: return "TG";
                 case ParametricStructureType.SubstationCapacitorRack: return "CRK";
                 case ParametricStructureType.SubstationCableBridge: return "CB";
+                case ParametricStructureType.GableEndWindColumnFrame: return "WC";
+                case ParametricStructureType.MezzanineCompositeFrame: return "MZ";
+                case ParametricStructureType.CrossoverStairBridge: return "COB";
+                case ParametricStructureType.CantileverInspectionPlatform: return "CIP";
+                case ParametricStructureType.HeatExchangerRackFrame: return "HER";
+                case ParametricStructureType.FlareStackGuyedTower: return "FLR";
+                case ParametricStructureType.ConveyorGalleryTruss: return "CGT";
+                case ParametricStructureType.SpaceBarrelVaultTruss: return "BVT";
+                case ParametricStructureType.SubstationSwitchyardAssembly: return "ZSY";
+                case ParametricStructureType.IndustrialCorridorAssembly: return "ZCR";
 
                 case ParametricStructureType.PlatformAssembly: return "ZP";
                 case ParametricStructureType.ColumnRowAssembly: return "ZC";

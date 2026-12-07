@@ -826,6 +826,149 @@ namespace SteelStructureSuite.Services.Modeling
                     addSeg(new Point3d(0, halfW, h), new Point3d(span, halfW, h));
                     break;
                 }
+                case ParametricStructureType.GableEndWindColumnFrame:
+                {
+                    int cols = Math.Max(2, p.BayCount + 1);
+                    for (int i = 0; i < cols; i++)
+                    {
+                        double x = span * i / (cols - 1);
+                        addThickMemberXZ(new Point3d(x, 0, 0), new Point3d(x, 0, h), colSec.H * 0.45);
+                    }
+                    int tiers = Math.Max(2, (int)Math.Floor(h / Math.Max(subH, 1400.0)));
+                    for (int t = 1; t <= tiers; t++)
+                    {
+                        double z = h * t / tiers;
+                        addSeg(new Point3d(0, 0, z), new Point3d(span, 0, z));
+                    }
+                    break;
+                }
+                case ParametricStructureType.MezzanineCompositeFrame:
+                {
+                    int baysX = Math.Max(2, Math.Min(5, p.BayCount));
+                    int baysY = Math.Max(1, Math.Min(3, (int)Math.Round(len / 4000.0)));
+                    for (int ix = 0; ix <= baysX; ix++)
+                    {
+                        double x = span * ix / baysX;
+                        for (int iy = 0; iy <= baysY; iy++)
+                        {
+                            double y = len * iy / baysY;
+                            addSeg(new Point3d(x, y, 0), new Point3d(x, y, h));
+                        }
+                        addSeg(new Point3d(x, 0, h), new Point3d(x, len, h));
+                    }
+                    for (int iy = 0; iy <= baysY; iy++)
+                    {
+                        double y = len * iy / baysY;
+                        addSeg(new Point3d(0, y, h), new Point3d(span, y, h));
+                    }
+                    break;
+                }
+                case ParametricStructureType.CrossoverStairBridge:
+                {
+                    double run = Math.Max(1200.0, h * 1.1);
+                    double platLen = Math.Max(1200.0, span - 2.0 * run);
+                    double x1 = run, x2 = run + platLen;
+                    foreach (double y in new[] { 0.0, len })
+                    {
+                        addSeg(new Point3d(0, y, 0), new Point3d(x1, y, h));
+                        addSeg(new Point3d(x1, y, h), new Point3d(x2, y, h));
+                        addSeg(new Point3d(x2, y, h), new Point3d(x2 + run, y, 0));
+                    }
+                    addSeg(new Point3d(x1, 0, 0), new Point3d(x1, 0, h));
+                    addSeg(new Point3d(x1, len, 0), new Point3d(x1, len, h));
+                    addSeg(new Point3d(x2, 0, 0), new Point3d(x2, 0, h));
+                    addSeg(new Point3d(x2, len, 0), new Point3d(x2, len, h));
+                    break;
+                }
+                case ParametricStructureType.CantileverInspectionPlatform:
+                {
+                    double railZ = h + Math.Max(subH, 1100.0);
+                    addSeg(new Point3d(0, 0, h), new Point3d(span, 0, h));
+                    addSeg(new Point3d(0, len, h), new Point3d(span, len, h));
+                    addSeg(new Point3d(0, 0, h), new Point3d(0, len, h));
+                    addSeg(new Point3d(span, 0, h), new Point3d(span, len, h));
+                    addSeg(new Point3d(0, 0, h - len * 0.8), new Point3d(0, len, h));
+                    addSeg(new Point3d(span, 0, h - len * 0.8), new Point3d(span, len, h));
+                    addSeg(new Point3d(0, len, railZ), new Point3d(span, len, railZ));
+                    break;
+                }
+                case ParametricStructureType.HeatExchangerRackFrame:
+                {
+                    double z1 = Math.Max(1400.0, subH);
+                    foreach (double x in new[] { 0.0, span })
+                    {
+                        foreach (double y in new[] { 0.0, len })
+                            addSeg(new Point3d(x, y, 0), new Point3d(x, y, h));
+                        addSeg(new Point3d(x, 0, z1), new Point3d(x, len, z1));
+                        addSeg(new Point3d(x, 0, h), new Point3d(x, len, h));
+                    }
+                    addSeg(new Point3d(-1200, len * 0.5, h + 900), new Point3d(span + 600, len * 0.5, h + 900));
+                    break;
+                }
+                case ParametricStructureType.FlareStackGuyedTower:
+                {
+                    double halfB = Math.Max(span * 0.5, 900.0);
+                    double halfT = Math.Max(500.0, halfB * 0.65);
+                    addSeg(new Point3d(-halfB, -halfB, 0), new Point3d(-halfT, -halfT, h));
+                    addSeg(new Point3d(halfB, -halfB, 0), new Point3d(halfT, -halfT, h));
+                    addSeg(new Point3d(halfB, halfB, 0), new Point3d(halfT, halfT, h));
+                    addSeg(new Point3d(-halfB, halfB, 0), new Point3d(-halfT, halfT, h));
+                    addSeg(new Point3d(-halfT, -halfT, h), new Point3d(halfT, -halfT, h));
+                    addSeg(new Point3d(halfT, -halfT, h), new Point3d(halfT, halfT, h));
+                    addSeg(new Point3d(halfT, halfT, h), new Point3d(-halfT, halfT, h));
+                    addSeg(new Point3d(-halfT, halfT, h), new Point3d(-halfT, -halfT, h));
+                    break;
+                }
+                case ParametricStructureType.ConveyorGalleryTruss:
+                {
+                    double th = Math.Max(subH, 2400.0);
+                    addSeg(new Point3d(0, 0, h), new Point3d(span, 0, h));
+                    addSeg(new Point3d(0, len, h), new Point3d(span, len, h));
+                    addSeg(new Point3d(0, 0, h + th), new Point3d(span, 0, h + th));
+                    addSeg(new Point3d(0, len, h + th), new Point3d(span, len, h + th));
+                    addSeg(new Point3d(0, 0, 0), new Point3d(0, 0, h));
+                    addSeg(new Point3d(0, len, 0), new Point3d(0, len, h));
+                    addSeg(new Point3d(span, 0, 0), new Point3d(span, 0, h));
+                    addSeg(new Point3d(span, len, 0), new Point3d(span, len, h));
+                    break;
+                }
+                case ParametricStructureType.SpaceBarrelVaultTruss:
+                {
+                    int segs = 6;
+                    double archR = Math.Max(subH, span * 0.22);
+                    for (int i = 0; i < segs; i++)
+                    {
+                        double x0 = span * i / segs, x1 = span * (i + 1) / segs;
+                        double z0 = h + Math.Sin(Math.PI * i / segs) * archR;
+                        double z1 = h + Math.Sin(Math.PI * (i + 1) / segs) * archR;
+                        addSeg(new Point3d(x0, 0, z0), new Point3d(x1, 0, z1));
+                        addSeg(new Point3d(x0, len, z0), new Point3d(x1, len, z1));
+                        addSeg(new Point3d(x0, 0, z0), new Point3d(x0, len, z0));
+                    }
+                    break;
+                }
+                case ParametricStructureType.SubstationSwitchyardAssembly:
+                {
+                    foreach (double yRow in new[] { 0.0, len })
+                    {
+                        addSeg(new Point3d(0, yRow, 0), new Point3d(0, yRow, h));
+                        addSeg(new Point3d(span, yRow, 0), new Point3d(span, yRow, h));
+                        addSeg(new Point3d(0, yRow, h), new Point3d(span, yRow, h));
+                    }
+                    addSeg(new Point3d(0, len * 0.5, subH), new Point3d(span, len * 0.5, subH));
+                    break;
+                }
+                case ParametricStructureType.IndustrialCorridorAssembly:
+                {
+                    addSeg(new Point3d(0, 0, 0), new Point3d(0, 0, h));
+                    addSeg(new Point3d(span, 0, 0), new Point3d(span, 0, h));
+                    addSeg(new Point3d(0, len, 0), new Point3d(0, len, h));
+                    addSeg(new Point3d(span, len, 0), new Point3d(span, len, h));
+                    addSeg(new Point3d(0, 0, h), new Point3d(span, 0, h));
+                    addSeg(new Point3d(0, len, h), new Point3d(span, len, h));
+                    addSeg(new Point3d(0, -1100, subH), new Point3d(span, -1100, subH));
+                    break;
+                }
                 // ---- 区域组合构件单线快速预览 ----
                 case ParametricStructureType.PlatformAssembly:
                 {
@@ -1297,6 +1440,30 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.SubstationCableBridge:
                     BuildSubstationCableBridgeParts(parts, colProf, beamProf, braceProf, span, len, h, subH, Math.Max(1, p.BayCount));
                     break;
+                case ParametricStructureType.GableEndWindColumnFrame:
+                    BuildGableEndWindColumnFrameParts(parts, colProf, beamProf, braceProf, span, h, subH, Math.Max(2, p.BayCount));
+                    break;
+                case ParametricStructureType.MezzanineCompositeFrame:
+                    BuildMezzanineCompositeFrameParts(parts, colProf, beamProf, braceProf, span, len, h, Math.Max(2, p.BayCount));
+                    break;
+                case ParametricStructureType.CrossoverStairBridge:
+                    BuildCrossoverStairBridgeParts(parts, colProf, beamProf, braceProf, span, len, h, subH);
+                    break;
+                case ParametricStructureType.CantileverInspectionPlatform:
+                    BuildCantileverInspectionPlatformParts(parts, colProf, beamProf, braceProf, span, len, h, subH);
+                    break;
+                case ParametricStructureType.HeatExchangerRackFrame:
+                    BuildHeatExchangerRackFrameParts(parts, colProf, beamProf, braceProf, span, len, h, subH, Math.Max(2, p.BayCount));
+                    break;
+                case ParametricStructureType.FlareStackGuyedTower:
+                    BuildFlareStackGuyedTowerParts(parts, colProf, beamProf, braceProf, span, h, subH, Math.Max(5, p.BayCount));
+                    break;
+                case ParametricStructureType.ConveyorGalleryTruss:
+                    BuildConveyorGalleryTrussParts(parts, colProf, beamProf, braceProf, span, len, h, subH, Math.Max(4, p.BayCount));
+                    break;
+                case ParametricStructureType.SpaceBarrelVaultTruss:
+                    BuildSpaceBarrelVaultTrussParts(parts, colProf, beamProf, braceProf, span, len, h, subH, Math.Max(4, p.BayCount));
+                    break;
 
                 // ---- 区域组合构件：一次布置一整片 ----
                 case ParametricStructureType.PlatformAssembly:
@@ -1330,6 +1497,14 @@ namespace SteelStructureSuite.Services.Modeling
                     break;
                 case ParametricStructureType.CanopyAssembly:
                     ZoneAssemblyBuilder.BuildCanopyAssembly(parts, colProf, beamProf, braceProf,
+                        span, len, h, p.SubHeight, Math.Max(2, p.BayCount));
+                    break;
+                case ParametricStructureType.SubstationSwitchyardAssembly:
+                    ZoneAssemblyBuilder.BuildSubstationSwitchyardAssembly(parts, colProf, beamProf, braceProf,
+                        span, len, h, p.SubHeight, Math.Max(1, p.BayCount));
+                    break;
+                case ParametricStructureType.IndustrialCorridorAssembly:
+                    ZoneAssemblyBuilder.BuildIndustrialCorridorAssembly(parts, colProf, beamProf, braceProf,
                         span, len, h, p.SubHeight, Math.Max(2, p.BayCount));
                     break;
             }
@@ -3154,6 +3329,338 @@ namespace SteelStructureSuite.Services.Modeling
             AddBasePlate(parts, "纵向接地扁钢(-50x5)", new Point3d(bridgeLength * 0.5, 0, 120.0), bridgeLength, 8.0, 50.0);
         }
 
+        // ==================== 69. 门式刚架山墙抗风柱框架 (GB 51022) ====================
+        private static void BuildGableEndWindColumnFrameParts(
+            List<SolidMemberPart> parts,
+            SectionProfile colProf,
+            SectionProfile girtProf,
+            SectionProfile braceProf,
+            double wallSpan,
+            double ridgeHeight,
+            double girtSpacing,
+            int bayCount)
+        {
+            int bays = Math.Max(2, bayCount);
+            double pitch = wallSpan / bays;
+            double basePlateT = 20.0;
+            for (int i = 0; i <= bays; i++)
+            {
+                double x = i * pitch;
+                double frac = 1.0 - Math.Abs(2.0 * i / bays - 1.0);
+                double colH = Math.Max(3000.0, ridgeHeight * (0.78 + 0.22 * frac));
+                AddMember(parts, "山墙抗风柱", colProf, new Point3d(x, 0, basePlateT), new Point3d(x, 0, colH));
+                AddBasePlate(parts, "抗风柱铰接底板", new Point3d(x, 0, 0), colProf.H + 120.0, colProf.B + 120.0, basePlateT);
+                AddBasePlate(parts, "柱顶弹簧滑移托板", new Point3d(x, 0, colH), colProf.H + 140.0, colProf.B + 140.0, 14.0);
+            }
+            double spacing = Math.Max(1200.0, girtSpacing);
+            int tiers = Math.Max(2, (int)Math.Floor((ridgeHeight * 0.78 - 600.0) / spacing));
+            for (int t = 1; t <= tiers; t++)
+            {
+                double z = ridgeHeight * 0.78 * t / (tiers + 0.5);
+                AddMember(parts, "抗风墙梁", girtProf, new Point3d(0, 0, z), new Point3d(wallSpan, 0, z));
+            }
+            AddMemberExtended(parts, "山墙柱间斜撑", braceProf, new Point3d(0, 0, basePlateT + 80), new Point3d(pitch, 0, ridgeHeight * 0.75), 14.0);
+            AddMemberExtended(parts, "山墙柱间斜撑", braceProf, new Point3d(pitch, 0, basePlateT + 80), new Point3d(0, 0, ridgeHeight * 0.75), 14.0);
+        }
+
+        // ==================== 70. 工业厂房钢结构夹层楼盖框架 (GB 50017) ====================
+        private static void BuildMezzanineCompositeFrameParts(
+            List<SolidMemberPart> parts,
+            SectionProfile colProf,
+            SectionProfile beamProf,
+            SectionProfile braceProf,
+            double totalSpan,
+            double totalDepth,
+            double deckHeight,
+            int bayCount)
+        {
+            int baysX = Math.Max(2, Math.Min(5, bayCount));
+            int baysY = Math.Max(1, Math.Min(3, (int)Math.Round(totalDepth / 4000.0)));
+            double pitchX = totalSpan / baysX;
+            double pitchY = totalDepth / baysY;
+            double basePlateT = 22.0;
+            double colTop = Math.Max(800.0, deckHeight - beamProf.H * 0.5);
+
+            for (int ix = 0; ix <= baysX; ix++)
+            {
+                double x = ix * pitchX;
+                for (int iy = 0; iy <= baysY; iy++)
+                {
+                    double y = iy * pitchY;
+                    AddMember(parts, "夹层钢柱", colProf, new Point3d(x, y, basePlateT), new Point3d(x, y, colTop));
+                    AddBasePlate(parts, "夹层柱脚底板", new Point3d(x, y, 0), colProf.H + 140.0, colProf.B + 140.0, basePlateT);
+                }
+                AddMember(parts, "夹层主梁", beamProf, new Point3d(x, 0, deckHeight), new Point3d(x, totalDepth, deckHeight));
+            }
+            for (int iy = 0; iy <= baysY; iy++)
+            {
+                double y = iy * pitchY;
+                AddMember(parts, "夹层次梁", beamProf, new Point3d(0, y, deckHeight), new Point3d(totalSpan, y, deckHeight));
+            }
+            AddBasePlate(parts, "花纹压型钢楼板", new Point3d(totalSpan * 0.5, totalDepth * 0.5, deckHeight + beamProf.H * 0.5), totalSpan, totalDepth, 10.0);
+            AddMemberExtended(parts, "边跨柱间斜撑", braceProf, new Point3d(0, 0, basePlateT + 80), new Point3d(pitchX, 0, colTop), 14.0);
+            AddMemberExtended(parts, "边跨柱间斜撑", braceProf, new Point3d(pitchX, 0, basePlateT + 80), new Point3d(0, 0, colTop), 14.0);
+        }
+
+        // ==================== 71. 跨线过桥双侧钢斜梯 (GB 4053.2/3) ====================
+        private static void BuildCrossoverStairBridgeParts(
+            List<SolidMemberPart> parts,
+            SectionProfile colProf,
+            SectionProfile stringerProf,
+            SectionProfile railProf,
+            double totalLength,
+            double stairWidth,
+            double bridgeHeight,
+            double railHeight)
+        {
+            double run = Math.Max(1200.0, Math.Min(bridgeHeight * 1.15, totalLength * 0.36));
+            double platLen = Math.Max(1000.0, totalLength - 2.0 * run);
+            double x1 = run;
+            double x2 = run + platLen;
+            double rH = Math.Max(railHeight, 1050.0);
+            double basePlateT = 16.0;
+
+            foreach (double x in new[] { x1, x2 })
+            {
+                foreach (double y in new[] { 0.0, stairWidth })
+                {
+                    AddMember(parts, "过桥支架立柱", colProf, new Point3d(x, y, basePlateT), new Point3d(x, y, bridgeHeight));
+                    AddBasePlate(parts, "过桥柱脚底板", new Point3d(x, y, 0), colProf.H + 100.0, colProf.B + 100.0, basePlateT);
+                    AddMember(parts, "过桥护栏立柱", railProf, new Point3d(x, y, bridgeHeight), new Point3d(x, y, bridgeHeight + rH));
+                }
+                AddMember(parts, "平台横梁", stringerProf, new Point3d(x, 0, bridgeHeight), new Point3d(x, stairWidth, bridgeHeight));
+            }
+            foreach (double y in new[] { 0.0, stairWidth })
+            {
+                AddMember(parts, "斜梯梯梁", stringerProf, new Point3d(0, y, 0), new Point3d(x1, y, bridgeHeight));
+                AddMember(parts, "过桥平台纵梁", stringerProf, new Point3d(x1, y, bridgeHeight), new Point3d(x2, y, bridgeHeight));
+                AddMember(parts, "斜梯梯梁", stringerProf, new Point3d(x2, y, bridgeHeight), new Point3d(x2 + run, y, 0));
+                AddMember(parts, "连续扶手管", railProf, new Point3d(0, y, rH), new Point3d(x1, y, bridgeHeight + rH));
+                AddMember(parts, "连续扶手管", railProf, new Point3d(x1, y, bridgeHeight + rH), new Point3d(x2, y, bridgeHeight + rH));
+                AddMember(parts, "连续扶手管", railProf, new Point3d(x2, y, bridgeHeight + rH), new Point3d(x2 + run, y, rH));
+            }
+            AddBasePlate(parts, "过桥平台花纹钢板", new Point3d((x1 + x2) * 0.5, stairWidth * 0.5, bridgeHeight + stringerProf.H * 0.5), platLen, stairWidth, 8.0);
+            int steps = Math.Max(4, (int)Math.Round(bridgeHeight / 230.0));
+            for (int s = 1; s < steps; s++)
+            {
+                double t = (double)s / steps;
+                AddBasePlate(parts, "花纹钢踏步板", new Point3d(x1 * t, stairWidth * 0.5, bridgeHeight * t), 220.0, stairWidth - 20.0, 6.0);
+                AddBasePlate(parts, "花纹钢踏步板", new Point3d(x2 + run * t, stairWidth * 0.5, bridgeHeight * (1.0 - t)), 220.0, stairWidth - 20.0, 6.0);
+            }
+        }
+
+        // ==================== 72. 设备高空双撑悬挑检修平台 (GB 4053.3) ====================
+        private static void BuildCantileverInspectionPlatformParts(
+            List<SolidMemberPart> parts,
+            SectionProfile colProf,
+            SectionProfile beamProf,
+            SectionProfile railProf,
+            double platLength,
+            double cantileverWidth,
+            double elevationH,
+            double railHeight)
+        {
+            double rH = Math.Max(railHeight, 1100.0);
+            double dropZ = Math.Max(600.0, cantileverWidth * 0.78);
+            foreach (double x in new[] { 0.0, platLength })
+            {
+                AddBasePlate(parts, "附壁锚固背板", new Point3d(x, 0, elevationH), 260.0, 16.0, 320.0);
+                AddBasePlate(parts, "斜撑锚固背板", new Point3d(x, 0, elevationH - dropZ), 220.0, 16.0, 260.0);
+                AddMember(parts, "悬挑挑梁", beamProf, new Point3d(x, 0, elevationH), new Point3d(x, cantileverWidth, elevationH));
+                AddMemberExtended(parts, "悬挑斜撑", colProf, new Point3d(x, 0, elevationH - dropZ), new Point3d(x, cantileverWidth * 0.78, elevationH), 14.0);
+                AddMember(parts, "护栏立柱", railProf, new Point3d(x, cantileverWidth, elevationH), new Point3d(x, cantileverWidth, elevationH + rH));
+                AddMember(parts, "护栏立柱", railProf, new Point3d(x, 0, elevationH), new Point3d(x, 0, elevationH + rH));
+            }
+            AddMember(parts, "平台外边梁", beamProf, new Point3d(0, cantileverWidth, elevationH), new Point3d(platLength, cantileverWidth, elevationH));
+            AddBasePlate(parts, "花纹钢板平台面", new Point3d(platLength * 0.5, cantileverWidth * 0.5, elevationH + beamProf.H * 0.5), platLength, cantileverWidth, 8.0);
+            foreach (double frac in new[] { 0.5, 1.0 })
+            {
+                double rz = elevationH + rH * frac;
+                AddMember(parts, "安全护栏横杆", railProf, new Point3d(0, cantileverWidth, rz), new Point3d(platLength, cantileverWidth, rz));
+                AddMember(parts, "安全护栏横杆", railProf, new Point3d(0, 0, rz), new Point3d(0, cantileverWidth, rz));
+                AddMember(parts, "安全护栏横杆", railProf, new Point3d(platLength, 0, rz), new Point3d(platLength, cantileverWidth, rz));
+            }
+        }
+
+        // ==================== 73. 炼化管壳换热器重叠抽芯框架 (SH/T 3070) ====================
+        private static void BuildHeatExchangerRackFrameParts(
+            List<SolidMemberPart> parts,
+            SectionProfile colProf,
+            SectionProfile beamProf,
+            SectionProfile braceProf,
+            double rackLength,
+            double rackWidth,
+            double totalHeight,
+            double lowerTierZ,
+            int bayCount)
+        {
+            int bays = Math.Max(2, Math.Min(4, bayCount));
+            double pitch = rackLength / bays;
+            double z1 = Math.Min(Math.Max(lowerTierZ, 1600.0), totalHeight - 1800.0);
+            double basePlateT = 24.0;
+            double hoistZ = totalHeight + 950.0;
+
+            for (int i = 0; i <= bays; i++)
+            {
+                double x = i * pitch;
+                foreach (double y in new[] { 0.0, rackWidth })
+                {
+                    AddMember(parts, "换热器框架立柱", colProf, new Point3d(x, y, basePlateT), new Point3d(x, y, hoistZ));
+                    AddBasePlate(parts, "框架柱脚底板", new Point3d(x, y, 0), colProf.H + 140.0, colProf.B + 140.0, basePlateT);
+                }
+                AddMember(parts, "鞍座承重横梁", beamProf, new Point3d(x, 0, z1), new Point3d(x, rackWidth, z1));
+                AddMember(parts, "顶层承重横梁", beamProf, new Point3d(x, 0, totalHeight), new Point3d(x, rackWidth, totalHeight));
+                AddMember(parts, "抽芯吊梁横梁", beamProf, new Point3d(x, 0, hoistZ), new Point3d(x, rackWidth, hoistZ));
+            }
+            foreach (double y in new[] { 0.0, rackWidth })
+            {
+                AddMember(parts, "框架纵向连系梁", beamProf, new Point3d(0, y, z1), new Point3d(rackLength, y, z1));
+                AddMember(parts, "框架纵向连系梁", beamProf, new Point3d(0, y, totalHeight), new Point3d(rackLength, y, totalHeight));
+                AddMemberExtended(parts, "柱间交叉斜撑", braceProf, new Point3d(0, y, basePlateT + 100), new Point3d(pitch, y, z1), 14.0);
+                AddMemberExtended(parts, "柱间交叉斜撑", braceProf, new Point3d(pitch, y, basePlateT + 100), new Point3d(0, y, z1), 14.0);
+            }
+            AddMember(parts, "抽芯检修单轨吊梁", beamProf, new Point3d(-1600.0, rackWidth * 0.5, hoistZ - beamProf.H), new Point3d(rackLength + 600.0, rackWidth * 0.5, hoistZ - beamProf.H));
+        }
+
+        // ==================== 74. 化工格构式火炬支撑塔架 (SH/T 3070) ====================
+        private static void BuildFlareStackGuyedTowerParts(
+            List<SolidMemberPart> parts,
+            SectionProfile legProf,
+            SectionProfile ringProf,
+            SectionProfile webProf,
+            double baseWidth,
+            double towerHeight,
+            double topPlatformW,
+            int tierCount)
+        {
+            double halfB = Math.Max(baseWidth * 0.5, 900.0);
+            double halfT = Math.Max(450.0, Math.Min(halfB * 0.85, topPlatformW > 400 ? topPlatformW * 0.5 : halfB * 0.6));
+            int tiers = Math.Max(5, Math.Min(12, tierCount));
+            double basePlateT = 24.0;
+
+            Point3d[] bot = { new Point3d(-halfB, -halfB, basePlateT), new Point3d(halfB, -halfB, basePlateT), new Point3d(halfB, halfB, basePlateT), new Point3d(-halfB, halfB, basePlateT) };
+            Point3d[] top = { new Point3d(-halfT, -halfT, towerHeight), new Point3d(halfT, -halfT, towerHeight), new Point3d(halfT, halfT, towerHeight), new Point3d(-halfT, halfT, towerHeight) };
+
+            for (int c = 0; c < 4; c++)
+            {
+                AddMemberExtended(parts, "火炬塔架斜柱主材", legProf, bot[c], top[c], 20.0);
+                AddBasePlate(parts, "塔架柱脚底板", new Point3d(bot[c].X, bot[c].Y, 0), legProf.H + 140.0, legProf.B + 140.0, basePlateT);
+            }
+            for (int t = 0; t < tiers; t++)
+            {
+                double r0 = (double)t / tiers, r1 = (double)(t + 1) / tiers;
+                double z0 = basePlateT + (towerHeight - basePlateT) * r0;
+                double z1 = basePlateT + (towerHeight - basePlateT) * r1;
+                double w0 = halfB + (halfT - halfB) * r0, w1 = halfB + (halfT - halfB) * r1;
+                Point3d[] l0 = { new Point3d(-w0, -w0, z0), new Point3d(w0, -w0, z0), new Point3d(w0, w0, z0), new Point3d(-w0, w0, z0) };
+                Point3d[] l1 = { new Point3d(-w1, -w1, z1), new Point3d(w1, -w1, z1), new Point3d(w1, w1, z1), new Point3d(-w1, w1, z1) };
+                for (int s = 0; s < 4; s++)
+                {
+                    int n = (s + 1) % 4;
+                    AddMemberExtended(parts, "塔身水平横隔", webProf, l1[s], l1[n], 14.0);
+                    AddMemberExtended(parts, "塔身斜腹杆", webProf, l0[s], l1[n], 14.0);
+                }
+            }
+            AddBasePlate(parts, "火炬顶部防风平台", new Point3d(0, 0, towerHeight), halfT * 2.0 + 450.0, halfT * 2.0 + 450.0, 14.0);
+            AddMember(parts, "火炬筒体导向套管", ringProf, new Point3d(0, 0, towerHeight - 800), new Point3d(0, 0, towerHeight + 1600));
+        }
+
+        // ==================== 75. 皮带机封闭/半封闭通廊钢桁架 (GB 50017) ====================
+        private static void BuildConveyorGalleryTrussParts(
+            List<SolidMemberPart> parts,
+            SectionProfile chordProf,
+            SectionProfile legProf,
+            SectionProfile webProf,
+            double totalSpan,
+            double galleryWidth,
+            double bottomElevationH,
+            double trussDepth,
+            int panelCount)
+        {
+            int panels = Math.Max(4, Math.Min(14, panelCount));
+            double pitch = totalSpan / panels;
+            double th = Math.Max(trussDepth, 2200.0);
+            double zTop = bottomElevationH + th;
+            double basePlateT = 22.0;
+
+            foreach (double x in new[] { 0.0, totalSpan })
+            {
+                foreach (double y in new[] { 0.0, galleryWidth })
+                {
+                    AddMember(parts, "通廊支撑排架柱", legProf, new Point3d(x, y, basePlateT), new Point3d(x, y, bottomElevationH));
+                    AddBasePlate(parts, "排架柱脚底板", new Point3d(x, y, 0), legProf.H + 140.0, legProf.B + 140.0, basePlateT);
+                }
+                AddMember(parts, "排架横梁", chordProf, new Point3d(x, 0, bottomElevationH), new Point3d(x, galleryWidth, bottomElevationH));
+            }
+            foreach (double y in new[] { 0.0, galleryWidth })
+            {
+                AddMember(parts, "通廊桁架下弦杆", chordProf, new Point3d(0, y, bottomElevationH), new Point3d(totalSpan, y, bottomElevationH));
+                AddMember(parts, "通廊桁架上弦杆", chordProf, new Point3d(0, y, zTop), new Point3d(totalSpan, y, zTop));
+                for (int i = 0; i <= panels; i++)
+                {
+                    double x = i * pitch;
+                    AddMemberExtended(parts, "通廊竖腹杆", webProf, new Point3d(x, y, bottomElevationH), new Point3d(x, y, zTop), 14.0);
+                    if (i < panels)
+                        AddMemberExtended(parts, "通廊斜腹杆", webProf, new Point3d(x, y, bottomElevationH), new Point3d((i + 1) * pitch, y, zTop), 14.0);
+                }
+            }
+            for (int i = 0; i <= panels; i++)
+            {
+                double x = i * pitch;
+                AddMember(parts, "通廊底部横梁", webProf, new Point3d(x, 0, bottomElevationH), new Point3d(x, galleryWidth, bottomElevationH));
+                AddMember(parts, "通廊顶部横梁", webProf, new Point3d(x, 0, zTop), new Point3d(x, galleryWidth, zTop));
+            }
+            AddBasePlate(parts, "通廊检修走道板", new Point3d(totalSpan * 0.5, galleryWidth * 0.5, bottomElevationH + chordProf.H * 0.5), totalSpan, galleryWidth - 80.0, 8.0);
+        }
+
+        // ==================== 76. 柱面网壳拱形大跨屋盖单元 (JGJ 7) ====================
+        private static void BuildSpaceBarrelVaultTrussParts(
+            List<SolidMemberPart> parts,
+            SectionProfile chordProf,
+            SectionProfile tieProf,
+            SectionProfile webProf,
+            double vaultSpan,
+            double vaultLength,
+            double eaveHeight,
+            double archRise,
+            int bayCount)
+        {
+            int arcSegs = 8;
+            int longBays = Math.Max(3, Math.Min(10, bayCount));
+            double rise = Math.Max(archRise, vaultSpan * 0.22);
+            double pitchY = vaultLength / longBays;
+            double gridDepth = 700.0;
+            double basePlateT = 20.0;
+
+            for (int iy = 0; iy <= longBays; iy++)
+            {
+                double y = iy * pitchY;
+                AddMember(parts, "网壳边支承立柱", chordProf, new Point3d(0, y, basePlateT), new Point3d(0, y, eaveHeight));
+                AddMember(parts, "网壳边支承立柱", chordProf, new Point3d(vaultSpan, y, basePlateT), new Point3d(vaultSpan, y, eaveHeight));
+                AddBasePlate(parts, "网壳柱脚底板", new Point3d(0, y, 0), chordProf.H + 120.0, chordProf.B + 120.0, basePlateT);
+                AddBasePlate(parts, "网壳柱脚底板", new Point3d(vaultSpan, y, 0), chordProf.H + 120.0, chordProf.B + 120.0, basePlateT);
+
+                for (int ia = 0; ia < arcSegs; ia++)
+                {
+                    double t0 = (double)ia / arcSegs, t1 = (double)(ia + 1) / arcSegs;
+                    double x0 = vaultSpan * t0, x1 = vaultSpan * t1;
+                    double z0 = eaveHeight + Math.Sin(Math.PI * t0) * rise;
+                    double z1 = eaveHeight + Math.Sin(Math.PI * t1) * rise;
+                    AddMember(parts, "拱形下弦杆", chordProf, new Point3d(x0, y, z0), new Point3d(x1, y, z1));
+                    AddMember(parts, "拱形上弦杆", tieProf, new Point3d(x0, y, z0 + gridDepth), new Point3d(x1, y, z1 + gridDepth));
+                    AddMemberExtended(parts, "网壳腹杆", webProf, new Point3d(x0, y, z0), new Point3d(x1, y, z1 + gridDepth), 12.0);
+                }
+            }
+            for (int ia = 0; ia <= arcSegs; ia++)
+            {
+                double t = (double)ia / arcSegs;
+                double x = vaultSpan * t;
+                double z = eaveHeight + Math.Sin(Math.PI * t) * rise;
+                AddMember(parts, "网壳纵向系杆", webProf, new Point3d(x, 0, z), new Point3d(x, vaultLength, z));
+                AddMember(parts, "网壳纵向系杆", webProf, new Point3d(x, 0, z + gridDepth), new Point3d(x, vaultLength, z + gridDepth));
+            }
+        }
+
         // ==================== 25. 冶金厂房重型吊车梁系统 (16G519，支持线性绘制) ====================
         private static void BuildCraneRunwayGirderParts(
             List<SolidMemberPart> parts,
@@ -3941,6 +4448,99 @@ namespace SteelStructureSuite.Services.Modeling
                     addRow("桥架纵向边槽钢", brace, tiers * 2, span);
                     addPlate("桥架柱脚底板", 20, col.H + 140, col.B + 140, cols);
                     addPlate("纵向接地扁钢(-50x5)", 8, 50, span, 1);
+                    break;
+                }
+                case ParametricStructureType.GableEndWindColumnFrame:
+                {
+                    int bays = Math.Max(2, p.BayCount);
+                    addRow("山墙抗风柱", col, bays + 1, h * 0.88);
+                    addRow("抗风墙梁", beam, Math.Max(2, (int)Math.Floor(h * 0.78 / Math.Max(subH, 1200.0))), span);
+                    addRow("山墙柱间斜撑", brace, 2, Math.Sqrt(Math.Pow(span / bays, 2) + Math.Pow(h * 0.75, 2)));
+                    addPlate("抗风柱铰接底板", 20, col.H + 120, col.B + 120, bays + 1);
+                    break;
+                }
+                case ParametricStructureType.MezzanineCompositeFrame:
+                {
+                    int baysX = Math.Max(2, Math.Min(5, p.BayCount));
+                    int baysY = Math.Max(1, Math.Min(3, (int)Math.Round(len / 4000.0)));
+                    int cols = (baysX + 1) * (baysY + 1);
+                    addRow("夹层钢柱", col, cols, h);
+                    addRow("夹层主次梁", beam, baysX + 1, len);
+                    addRow("夹层次梁", beam, baysY + 1, span);
+                    addPlate("花纹压型钢楼板", 10, len, span, 1);
+                    addPlate("夹层柱脚底板", 22, col.H + 140, col.B + 140, cols);
+                    break;
+                }
+                case ParametricStructureType.CrossoverStairBridge:
+                {
+                    double run = Math.Max(1200.0, Math.Min(h * 1.15, span * 0.36));
+                    double platLen = Math.Max(1000.0, span - 2.0 * run);
+                    addRow("过桥支架立柱", col, 4, h);
+                    addRow("斜梯梯梁与平台纵梁", beam, 2, platLen + 2.0 * Math.Sqrt(run * run + h * h));
+                    addRow("连续扶手管与立柱", brace, 4, span + h);
+                    addPlate("过桥平台花纹钢板", 8, len, platLen, 1);
+                    break;
+                }
+                case ParametricStructureType.CantileverInspectionPlatform:
+                {
+                    addRow("悬挑挑梁与边梁", beam, 3, Math.Max(span, len));
+                    addRow("悬挑斜撑", col, 2, len * 1.25);
+                    addRow("安全护栏杆件", brace, 4, span + 2.0 * len);
+                    addPlate("花纹钢板平台面", 8, len, span, 1);
+                    break;
+                }
+                case ParametricStructureType.HeatExchangerRackFrame:
+                {
+                    int bays = Math.Max(2, Math.Min(4, p.BayCount));
+                    addRow("换热器框架立柱", col, (bays + 1) * 2, h + 950.0);
+                    addRow("鞍座与顶层承重横梁", beam, (bays + 1) * 3, len);
+                    addRow("框架纵向连系梁", beam, 4, span);
+                    addRow("抽芯检修单轨吊梁", beam, 1, span + 2200.0);
+                    addPlate("框架柱脚底板", 24, col.H + 140, col.B + 140, (bays + 1) * 2);
+                    break;
+                }
+                case ParametricStructureType.FlareStackGuyedTower:
+                {
+                    int tiers = Math.Max(5, Math.Min(12, p.BayCount));
+                    addRow("火炬塔架斜柱主材", col, 4, h);
+                    addRow("塔身横隔与斜腹杆", brace, tiers * 8, span * 0.9);
+                    addPlate("塔架柱脚底板", 24, col.H + 140, col.B + 140, 4);
+                    addPlate("火炬顶部防风平台", 14, span * 0.6, span * 0.6, 1);
+                    break;
+                }
+                case ParametricStructureType.ConveyorGalleryTruss:
+                {
+                    int panels = Math.Max(4, Math.Min(14, p.BayCount));
+                    addRow("通廊桁架上下弦杆", col, 4, span);
+                    addRow("通廊支撑排架柱", beam, 4, h);
+                    addRow("通廊腹杆与横梁", brace, panels * 6, Math.Max(subH, 2200.0));
+                    addPlate("通廊检修走道板", 8, len - 80, span, 1);
+                    break;
+                }
+                case ParametricStructureType.SpaceBarrelVaultTruss:
+                {
+                    int longBays = Math.Max(3, Math.Min(10, p.BayCount));
+                    addRow("网壳边支承立柱", col, (longBays + 1) * 2, h);
+                    addRow("拱形上下弦杆", beam, (longBays + 1) * 2, span * 1.15);
+                    addRow("网壳纵向系杆与腹杆", brace, 18, len);
+                    break;
+                }
+                case ParametricStructureType.SubstationSwitchyardAssembly:
+                {
+                    int bays = Math.Max(1, Math.Min(4, p.BayCount));
+                    addRow("配电区构架与设备立柱", col, (bays + 1) * 8, h * 0.85);
+                    addRow("格构挂线横梁与管母横梁", beam, 8, span);
+                    addRow("格构腹杆与绝缘子座", brace, (bays + 1) * 14, 1500.0);
+                    addPlate("构架与设备柱脚底板", 24, col.H + 120, col.B + 120, (bays + 1) * 8);
+                    break;
+                }
+                case ParametricStructureType.IndustrialCorridorAssembly:
+                {
+                    int bays = Math.Max(2, Math.Min(8, p.BayCount));
+                    addRow("管廊立柱", col, (bays + 1) * 2, h);
+                    addRow("管廊横纵梁与走道托梁", beam, (bays + 1) * 3 + 5, Math.Max(len, span * 0.4));
+                    addRow("走道斜撑、护栏与直跑梯", brace, (bays + 1) * 2 + 8, 1600.0);
+                    addPlate("走道花纹钢板", 8, 1100, span, 1);
                     break;
                 }
                 // ---- 区域组合构件 ----
