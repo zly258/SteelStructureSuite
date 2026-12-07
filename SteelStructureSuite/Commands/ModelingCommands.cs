@@ -732,6 +732,37 @@ namespace SteelStructureSuite.Commands
         [CommandMethod("SS_CABLE_BRIDGE", CommandFlags.Modal)]
         public void CreateSubstationCableBridge() => CreateStructureInteractive(ParametricStructureType.SubstationCableBridge);
 
+        // ==================== 扩展行业构件与区域组合命令 (69..78) ====================
+        [CommandMethod("SS_WIND_COLUMN", CommandFlags.Modal)]
+        public void CreateGableEndWindColumnFrame() => CreateStructureInteractive(ParametricStructureType.GableEndWindColumnFrame);
+
+        [CommandMethod("SS_MEZZANINE", CommandFlags.Modal)]
+        public void CreateMezzanineCompositeFrame() => CreateStructureInteractive(ParametricStructureType.MezzanineCompositeFrame);
+
+        [CommandMethod("SS_CROSSOVER_BRIDGE", CommandFlags.Modal)]
+        public void CreateCrossoverStairBridge() => CreateStructureInteractive(ParametricStructureType.CrossoverStairBridge);
+
+        [CommandMethod("SS_CANTILEVER_PLAT", CommandFlags.Modal)]
+        public void CreateCantileverInspectionPlatform() => CreateStructureInteractive(ParametricStructureType.CantileverInspectionPlatform);
+
+        [CommandMethod("SS_EXCHANGER_RACK", CommandFlags.Modal)]
+        public void CreateHeatExchangerRackFrame() => CreateStructureInteractive(ParametricStructureType.HeatExchangerRackFrame);
+
+        [CommandMethod("SS_FLARE_TOWER", CommandFlags.Modal)]
+        public void CreateFlareStackGuyedTower() => CreateStructureInteractive(ParametricStructureType.FlareStackGuyedTower);
+
+        [CommandMethod("SS_CONVEYOR_TRUSS", CommandFlags.Modal)]
+        public void CreateConveyorGalleryTruss() => CreateStructureInteractive(ParametricStructureType.ConveyorGalleryTruss);
+
+        [CommandMethod("SS_BARREL_VAULT", CommandFlags.Modal)]
+        public void CreateSpaceBarrelVaultTruss() => CreateStructureInteractive(ParametricStructureType.SpaceBarrelVaultTruss);
+
+        [CommandMethod("SS_ZONE_SWITCHYARD", CommandFlags.Modal)]
+        public void CreateSubstationSwitchyardAssembly() => CreateStructureInteractive(ParametricStructureType.SubstationSwitchyardAssembly);
+
+        [CommandMethod("SS_ZONE_CORRIDOR", CommandFlags.Modal)]
+        public void CreateIndustrialCorridorAssembly() => CreateStructureInteractive(ParametricStructureType.IndustrialCorridorAssembly);
+
         // ==================== 管道支吊架标准组件命令 (HG/T 21629, 25S402) ====================
         [CommandMethod("SS_PS_CANTILEVER", CommandFlags.Modal)]
         public void CreatePipeCantileverSupport() => CreateStructureInteractive(ParametricStructureType.PipeCantileverSupport);
@@ -2608,6 +2639,48 @@ namespace SteelStructureSuite.Commands
                 case ParametricStructureType.SubstationCableBridge:
                     p.Span = 12000; p.Length = 1400; p.Height = 4200; p.SubHeight = 450; p.BayCount = 2;
                     p.ColumnSection = "HW200x200x8x12"; p.BeamSection = "C12"; p.BraceSection = "C10";
+                    break;
+
+                // ---- 扩展行业构件与区域组合 (69..78) ----
+                case ParametricStructureType.GableEndWindColumnFrame:
+                    p.Span = 18000; p.Length = 6000; p.Height = 6500; p.SubHeight = 1500; p.BayCount = 3;
+                    p.ColumnSection = "HN300x150x6.5x9"; p.BeamSection = "HN350x175x7x11"; p.BraceSection = "C160x60x20x2.5";
+                    break;
+                case ParametricStructureType.MezzanineCompositeFrame:
+                    p.Span = 9000; p.Length = 12000; p.Height = 4200; p.SubHeight = 1200; p.BayCount = 3;
+                    p.ColumnSection = "HW250x250x9x14"; p.BeamSection = "HN350x175x7x11"; p.BraceSection = "HN250x125x6x9";
+                    break;
+                case ParametricStructureType.CrossoverStairBridge:
+                    p.Span = 2400; p.Length = 900; p.Height = 2200; p.SubHeight = 1050; p.BayCount = 2;
+                    p.ColumnSection = "HW150x150x7x10"; p.BeamSection = "C200x70x20x2.5"; p.BraceSection = "L50x50x5";
+                    break;
+                case ParametricStructureType.CantileverInspectionPlatform:
+                    p.Span = 2000; p.Length = 3000; p.Height = 4500; p.SubHeight = 1050; p.BayCount = 1;
+                    p.ColumnSection = "HW200x200x8x12"; p.BeamSection = "HN250x125x6x9"; p.BraceSection = "L90x90x8";
+                    break;
+                case ParametricStructureType.HeatExchangerRackFrame:
+                    p.Span = 4200; p.Length = 9000; p.Height = 7200; p.SubHeight = 3200; p.BayCount = 2;
+                    p.ColumnSection = "HW250x250x9x14"; p.BeamSection = "HN350x175x7x11"; p.BraceSection = "L90x90x8";
+                    break;
+                case ParametricStructureType.FlareStackGuyedTower:
+                    p.Span = 4200; p.Length = 4200; p.Height = 18000; p.SubHeight = 1800; p.BayCount = 8;
+                    p.ColumnSection = "P219x8"; p.BeamSection = "L90x90x8"; p.BraceSection = "L75x75x6";
+                    break;
+                case ParametricStructureType.ConveyorGalleryTruss:
+                    p.Span = 18000; p.Length = 2600; p.Height = 2600; p.SubHeight = 4500; p.BayCount = 6;
+                    p.ColumnSection = "HW250x250x9x14"; p.BeamSection = "HN250x125x6x9"; p.BraceSection = "L90x90x8";
+                    break;
+                case ParametricStructureType.SpaceBarrelVaultTruss:
+                    p.Span = 18000; p.Length = 24000; p.Height = 5000; p.SubHeight = 3200; p.BayCount = 6;
+                    p.ColumnSection = "HW250x250x9x14"; p.BeamSection = "P140x6"; p.BraceSection = "P89x4.5";
+                    break;
+                case ParametricStructureType.SubstationSwitchyardAssembly:
+                    p.Span = 16000; p.Length = 12000; p.Height = 9500; p.SubHeight = 4800; p.BayCount = 2;
+                    p.ColumnSection = "P245x8"; p.BeamSection = "P168x6"; p.BraceSection = "L75x75x6";
+                    break;
+                case ParametricStructureType.IndustrialCorridorAssembly:
+                    p.Span = 20000; p.Length = 4000; p.Height = 7600; p.SubHeight = 3800; p.BayCount = 4;
+                    p.ColumnSection = "HW250x250x9x14"; p.BeamSection = "HN300x150x6.5x9"; p.BraceSection = "C16";
                     break;
 
                 // ---- 区域组合构件 ----

@@ -1307,6 +1307,308 @@ namespace SteelStructureSuite.Views.Controls
                     break;
                 }
 
+                // ==================== 69. 山墙抗风柱框架 ====================
+                case ParametricStructureType.GableEndWindColumnFrame:
+                {
+                    double ridge = H + Math.Min(0.65, Math.Max(0.25, h1));
+                    int bays = Math.Max(2, Math.Min(5, p.BayCount));
+                    s.Primary(0, 0, 0, 0, 0, H, 3.0);
+                    s.Primary(B, 0, 0, B, 0, H, 3.0);
+                    s.Primary(0, 0, H, B / 2.0, 0, ridge, 2.8);
+                    s.Primary(B / 2.0, 0, ridge, B, 0, H, 2.8);
+                    s.Base(0, 0, 0, 0.12);
+                    s.Base(B, 0, 0, 0.12);
+                    for (int i = 1; i < bays; i++)
+                    {
+                        double x = B * i / bays;
+                        double zTop = H + (ridge - H) * (1.0 - Math.Abs(x - B / 2.0) / (B / 2.0));
+                        s.BlueSub(x, 0, 0, x, 0, zTop, 2.4);
+                        s.Base(x, 0, 0, 0.09);
+                    }
+                    for (int k = 1; k <= 2; k++)
+                    {
+                        double z = H * k / 3.0;
+                        s.Sub(0, 0, z, B, 0, z, 1.4);
+                    }
+                    s.Dim(0, 0, 0, B, 0, 0, 0, -0.35, 0, $"B={p.Span:0}");
+                    s.Dim(0, 0, 0, 0, 0, H, -0.32, 0, 0, $"H={p.Height:0}");
+                    s.Dim(B / 2.0, 0, H, B / 2.0, 0, ridge, 0.25, 0, 0, $"f={p.SubHeight:0}");
+                    break;
+                }
+
+                // ==================== 70. 厂房钢夹层楼盖框架 ====================
+                case ParametricStructureType.MezzanineCompositeFrame:
+                {
+                    int bays = Math.Max(2, Math.Min(4, p.BayCount));
+                    for (int i = 0; i <= bays; i++)
+                    {
+                        double y = L * i / bays;
+                        s.Primary(0, y, 0, 0, y, H, 2.8);
+                        s.Primary(B, y, 0, B, y, H, 2.8);
+                        s.Primary(0, y, H, B, y, H, 2.4);
+                        s.Base(0, y, 0, 0.10);
+                        s.Base(B, y, 0, 0.10);
+                    }
+                    s.Primary(0, 0, H, 0, L, H, 2.2);
+                    s.Primary(B, 0, H, B, L, H, 2.2);
+                    for (int j = 1; j <= 2; j++)
+                    {
+                        double x = B * j / 3.0;
+                        s.BlueSub(x, 0, H, x, L, H, 1.5);
+                    }
+                    s.Sub(0, 0, 0, 0, L / bays, H, 1.5);
+                    s.Sub(0, L / bays, 0, 0, 0, H, 1.5);
+                    s.Dim(0, 0, 0, B, 0, 0, 0, -0.32, 0, $"B={p.Span:0}");
+                    s.Dim(B, 0, 0, B, L, 0, 0.32, 0, 0, $"L={p.Length:0}");
+                    s.Dim(0, 0, 0, 0, 0, H, -0.32, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                // ==================== 71. 跨线过桥双侧钢梯 ====================
+                case ParametricStructureType.CrossoverStairBridge:
+                {
+                    double len = 2.6;
+                    double w = 0.72;
+                    double hTop = 1.25;
+                    double railH = 0.38;
+                    double run = 0.65;
+                    double x1 = run, x2 = len - run;
+                    s.Primary(x1, 0, 0, x1, 0, hTop, 2.6);
+                    s.Primary(x1, w, 0, x1, w, hTop, 2.6);
+                    s.Primary(x2, 0, 0, x2, 0, hTop, 2.6);
+                    s.Primary(x2, w, 0, x2, w, hTop, 2.6);
+                    s.Primary(x1, 0, hTop, x2, 0, hTop, 2.4);
+                    s.Primary(x1, w, hTop, x2, w, hTop, 2.4);
+                    // 左右斜梯段
+                    s.BlueSub(0, 0, 0, x1, 0, hTop, 2.2);
+                    s.BlueSub(0, w, 0, x1, w, hTop, 2.2);
+                    s.BlueSub(len, 0, 0, x2, 0, hTop, 2.2);
+                    s.BlueSub(len, w, 0, x2, w, hTop, 2.2);
+                    // 平台与斜梯扶手
+                    s.Sub(x1, 0, hTop + railH, x2, 0, hTop + railH, 1.4);
+                    s.Sub(x1, w, hTop + railH, x2, w, hTop + railH, 1.4);
+                    s.Sub(0, 0, railH, x1, 0, hTop + railH, 1.3);
+                    s.Sub(len, 0, railH, x2, 0, hTop + railH, 1.3);
+                    s.Dim(x1, 0, 0, x2, 0, 0, 0, -0.32, 0, $"B={p.Span:0}");
+                    s.Dim(x1, 0, 0, x1, 0, hTop, -0.28, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                // ==================== 72. 设备高空悬挑检修平台 ====================
+                case ParametricStructureType.CantileverInspectionPlatform:
+                {
+                    double outB = 1.45;
+                    double w = 1.30;
+                    double hTop = 1.40;
+                    double hBrace = 0.72;
+                    double railH = 0.38;
+                    s.Primary(0, 0, 0, 0, 0, hTop + railH, 3.0);
+                    s.Primary(0, w, 0, 0, w, hTop + railH, 3.0);
+                    s.Base(0, 0, 0, 0.12);
+                    s.Base(0, w, 0, 0.12);
+                    s.Primary(0, 0, hTop, outB, 0, hTop, 2.5);
+                    s.Primary(0, w, hTop, outB, w, hTop, 2.5);
+                    s.Primary(outB, 0, hTop, outB, w, hTop, 2.2);
+                    s.BlueSub(0, 0, hBrace, outB * 0.85, 0, hTop, 2.2);
+                    s.BlueSub(0, w, hBrace, outB * 0.85, w, hTop, 2.2);
+                    s.Sub(0, 0, hTop + railH, outB, 0, hTop + railH, 1.4);
+                    s.Sub(outB, 0, hTop + railH, outB, w, hTop + railH, 1.4);
+                    s.Sub(outB, w, hTop + railH, 0, w, hTop + railH, 1.4);
+                    s.Dim(0, 0, hTop, outB, 0, hTop, 0, -0.30, 0, $"B={p.Span:0}");
+                    s.Dim(0, 0, 0, 0, 0, hTop, -0.32, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                // ==================== 73. 换热器抽芯钢框架 ====================
+                case ParametricStructureType.HeatExchangerRackFrame:
+                {
+                    int tiers = Math.Max(2, Math.Min(3, p.BayCount));
+                    for (int i = 0; i <= 2; i++)
+                    {
+                        double y = L * i / 2.0;
+                        s.Primary(0, y, 0, 0, y, H, 2.8);
+                        s.Primary(B, y, 0, B, y, H, 2.8);
+                        s.Base(0, y, 0, 0.10);
+                        s.Base(B, y, 0, 0.10);
+                        for (int t = 1; t <= tiers; t++)
+                        {
+                            double z = H * t / tiers;
+                            s.Primary(0, y, z, B, y, z, 2.2);
+                        }
+                    }
+                    // 顶部检修电动葫芦挑梁
+                    s.BlueSub(B / 2.0, 0, H, B / 2.0, L + 0.45, H, 2.6);
+                    s.Sub(0, 0, 0, 0, L / 2.0, H / tiers, 1.5);
+                    s.Sub(0, L / 2.0, 0, 0, 0, H / tiers, 1.5);
+                    s.Dim(0, 0, 0, B, 0, 0, 0, -0.32, 0, $"B={p.Span:0}");
+                    s.Dim(B, 0, 0, B, L, 0, 0.30, 0, 0, $"L={p.Length:0}");
+                    s.Dim(0, 0, 0, 0, 0, H, -0.32, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                // ==================== 74. 化工格构火炬塔架 ====================
+                case ParametricStructureType.FlareStackGuyedTower:
+                {
+                    double bBot = 1.25;
+                    double bTop = 0.65;
+                    double hTower = 2.40;
+                    int segs = 5;
+                    for (int i = 0; i < segs; i++)
+                    {
+                        double t0 = (double)i / segs;
+                        double t1 = (double)(i + 1) / segs;
+                        double z0 = hTower * t0, z1 = hTower * t1;
+                        double s0 = bBot + (bTop - bBot) * t0;
+                        double s1 = bBot + (bTop - bBot) * t1;
+                        double o0 = (bBot - s0) / 2.0, o1 = (bBot - s1) / 2.0;
+                        double[,] c0 = { { o0, o0 }, { o0 + s0, o0 }, { o0 + s0, o0 + s0 }, { o0, o0 + s0 } };
+                        double[,] c1 = { { o1, o1 }, { o1 + s1, o1 }, { o1 + s1, o1 + s1 }, { o1, o1 + s1 } };
+                        for (int k = 0; k < 4; k++)
+                        {
+                            int k2 = (k + 1) % 4;
+                            s.Primary(c0[k, 0], c0[k, 1], z0, c1[k, 0], c1[k, 1], z1, 2.5);
+                            s.Sub(c1[k, 0], c1[k, 1], z1, c1[k2, 0], c1[k2, 1], z1, 1.5);
+                            s.Sub(c0[k, 0], c0[k, 1], z0, c1[k2, 0], c1[k2, 1], z1, 1.2);
+                        }
+                    }
+                    // 中心火炬筒体示意
+                    s.BlueSub(bBot / 2.0, bBot / 2.0, 0, bBot / 2.0, bBot / 2.0, hTower + 0.25, 2.4);
+                    s.Dim(0, 0, 0, bBot, 0, 0, 0, -0.30, 0, $"B={p.Span:0}");
+                    s.Dim(0, 0, 0, 0, 0, hTower, -0.35, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                // ==================== 75. 皮带机通廊钢桁架 ====================
+                case ParametricStructureType.ConveyorGalleryTruss:
+                {
+                    double len = 2.6;
+                    double w = 0.78;
+                    double hLeg = 0.72;
+                    double hTruss = 0.65;
+                    int segs = 5;
+                    // 两端支腿
+                    s.Primary(0, 0, 0, 0, 0, hLeg, 2.6);
+                    s.Primary(0, w, 0, 0, w, hLeg, 2.6);
+                    s.Primary(len, 0, 0, len, 0, hLeg, 2.6);
+                    s.Primary(len, w, 0, len, w, hLeg, 2.6);
+                    // 空间桁架上下弦与腹杆
+                    foreach (double y in new[] { 0.0, w })
+                    {
+                        s.Primary(0, y, hLeg, len, y, hLeg, 2.3);
+                        s.Primary(0, y, hLeg + hTruss, len, y, hLeg + hTruss, 2.3);
+                        for (int i = 0; i < segs; i++)
+                        {
+                            double x0 = len * i / segs;
+                            double x1 = len * (i + 1) / segs;
+                            s.Sub(x0, y, hLeg, x0, y, hLeg + hTruss, 1.4);
+                            s.Sub(x0, y, hLeg, x1, y, hLeg + hTruss, 1.4);
+                        }
+                        s.Sub(len, y, hLeg, len, y, hLeg + hTruss, 1.4);
+                    }
+                    s.BlueSub(0, 0, hLeg + hTruss, 0, w, hLeg + hTruss, 1.8);
+                    s.BlueSub(len, 0, hLeg + hTruss, len, w, hLeg + hTruss, 1.8);
+                    s.Dim(0, 0, 0, len, 0, 0, 0, -0.32, 0, $"L={p.Span:0}");
+                    s.Dim(0, 0, hLeg, 0, 0, hLeg + hTruss, -0.30, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                // ==================== 76. 柱面网壳拱形屋盖 ====================
+                case ParametricStructureType.SpaceBarrelVaultTruss:
+                {
+                    double rise = 0.62;
+                    int segs = 6;
+                    int bays = 4;
+                    double hEave = 0.72;
+                    for (int j = 0; j <= bays; j++)
+                    {
+                        double y = L * j / bays;
+                        s.Primary(0, y, 0, 0, y, hEave, 2.2);
+                        s.Primary(B, y, 0, B, y, hEave, 2.2);
+                        for (int i = 0; i < segs; i++)
+                        {
+                            double t0 = (double)i / segs;
+                            double t1 = (double)(i + 1) / segs;
+                            double x0 = B * t0, x1 = B * t1;
+                            double z0 = hEave + rise * Math.Sin(Math.PI * t0);
+                            double z1 = hEave + rise * Math.Sin(Math.PI * t1);
+                            s.BlueSub(x0, y, z0, x1, y, z1, 2.0);
+                        }
+                    }
+                    for (int i = 0; i <= segs; i++)
+                    {
+                        double t = (double)i / segs;
+                        double x = B * t;
+                        double z = hEave + rise * Math.Sin(Math.PI * t);
+                        s.Sub(x, 0, z, x, L, z, 1.3);
+                    }
+                    s.Dim(0, 0, 0, B, 0, 0, 0, -0.32, 0, $"B={p.Span:0}");
+                    s.Dim(B, 0, 0, B, L, 0, 0.30, 0, 0, $"L={p.Length:0}");
+                    s.Dim(B / 2.0, 0, hEave, B / 2.0, 0, hEave + rise, 0.25, 0, 0, $"f={p.SubHeight:0}");
+                    break;
+                }
+
+                // ==================== 77. 变电站配电区成套构架组合 ====================
+                case ParametricStructureType.SubstationSwitchyardAssembly:
+                {
+                    double len = 2.6;
+                    double depth = 1.65;
+                    double hG = 1.45;
+                    double hBus = 0.72;
+                    int bays = Math.Max(1, Math.Min(3, p.BayCount));
+                    foreach (double yRow in new[] { 0.0, depth })
+                    {
+                        for (int i = 0; i <= bays; i++)
+                        {
+                            double x = len * i / bays;
+                            s.Primary(x, yRow - 0.14, 0, x, yRow, hG, 2.5);
+                            s.Primary(x, yRow + 0.14, 0, x, yRow, hG, 2.5);
+                        }
+                        s.Primary(0, yRow, hG, len, yRow, hG, 2.6);
+                    }
+                    // 中央母线支撑架与跨线
+                    for (int i = 0; i <= bays; i++)
+                    {
+                        double x = len * i / bays;
+                        s.BlueSub(x, depth * 0.5, 0, x, depth * 0.5, hBus, 2.0);
+                        s.Sub(x, 0, hG * 0.86, x, depth, hG * 0.86, 1.3);
+                    }
+                    s.BlueSub(0, depth * 0.5, hBus, len, depth * 0.5, hBus, 1.8);
+                    s.Dim(0, 0, 0, len, 0, 0, 0, -0.32, 0, $"W={p.Span:0}");
+                    s.Dim(len, 0, 0, len, depth, 0, 0.32, 0, 0, $"D={p.Length:0}");
+                    s.Dim(0, 0, 0, 0, 0, hG, -0.32, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                // ==================== 78. 装置管廊+走道+梯道成套组合 ====================
+                case ParametricStructureType.IndustrialCorridorAssembly:
+                {
+                    double len = 2.6;
+                    double w = 0.95;
+                    double hTop = 1.45;
+                    double hWalk = 0.75;
+                    int bays = Math.Max(2, Math.Min(4, p.BayCount));
+                    for (int i = 0; i <= bays; i++)
+                    {
+                        double x = len * i / bays;
+                        s.Primary(x, 0, 0, x, 0, hTop, 2.4);
+                        s.Primary(x, w, 0, x, w, hTop, 2.4);
+                        s.Primary(x, 0, hTop, x, w, hTop, 2.0);
+                        s.Primary(x, 0, hWalk, x, w, hWalk, 2.0);
+                        // 走道悬挑托架
+                        s.BlueSub(x, 0, hWalk, x, -0.32, hWalk, 1.8);
+                    }
+                    s.Primary(0, 0, hTop, len, 0, hTop, 2.0);
+                    s.Primary(0, w, hTop, len, w, hTop, 2.0);
+                    s.BlueSub(0, -0.32, hWalk, len, -0.32, hWalk, 1.8);
+                    s.BlueSub(0, -0.32, hWalk + 0.25, len, -0.32, hWalk + 0.25, 1.3);
+                    // 端部斜梯
+                    s.BlueSub(0, -0.32, hWalk, -0.45, -0.32, 0, 2.0);
+                    s.Dim(0, 0, 0, len, 0, 0, 0, -0.35, 0, $"L={p.Span:0}");
+                    s.Dim(len, 0, 0, len, w, 0, 0.30, 0, 0, $"W={p.Length:0}");
+                    s.Dim(0, 0, 0, 0, 0, hTop, -0.32, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
                 // ==================== 26. 冶金厂房柱间交叉支撑 ====================
                 case ParametricStructureType.CrossBracingFrame:
                 {

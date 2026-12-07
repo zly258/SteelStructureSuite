@@ -1072,5 +1072,180 @@ namespace SteelStructureSuite.Services.Modeling
                     p0, p1, canopyNormal);
             }
         }
+
+        // ==================================================================
+        // 9. 变电站配电区成套构架组合：多跨A字龙门构架 + 管母线支撑架 + 一次设备支架
+        // ==================================================================
+        internal static void BuildSubstationSwitchyardAssembly(
+            List<SteelStructureBuilder.SolidMemberPart> parts,
+            SectionProfile colProf,
+            SectionProfile beamProf,
+            SectionProfile braceProf,
+            double totalWidth,
+            double zoneDepth,
+            double gantryH,
+            double busbarH,
+            int bayCount)
+        {
+            if (parts == null) return;
+            totalWidth = Math.Max(totalWidth, 8000.0);
+            zoneDepth = Math.Max(zoneDepth, 9000.0);
+            gantryH = Math.Max(gantryH, 7500.0);
+            busbarH = Math.Min(Math.Max(busbarH, 3200.0), gantryH - 1800.0);
+            int bays = Math.Max(1, Math.Min(4, bayCount));
+            double baySpan = totalWidth / bays;
+            double halfLeg = 850.0;
+            double basePlateT = 24.0;
+            double beamDepth = 950.0;
+
+            // 1) 前后两排多跨 A 字型变电站出线龙门构架
+            foreach (double yRow in new[] { 0.0, zoneDepth })
+            {
+                for (int i = 0; i <= bays; i++)
+                {
+                    double x = i * baySpan;
+                    Point3d pF = new Point3d(x, yRow - halfLeg, basePlateT);
+                    Point3d pB = new Point3d(x, yRow + halfLeg, basePlateT);
+                    Point3d apex = new Point3d(x, yRow, gantryH);
+
+                    int idxF = parts.Count;
+                    SteelStructureBuilder.AddMemberExtended(parts, "A字柱斜腿主材", colProf, pF, apex, 20.0);
+                    if (parts.Count > idxF)
+                        SteelJointService.TrimMemberToPlane(parts[idxF], new Point3d(x, yRow, basePlateT), Vector3d.ZAxis, SteelStructureBuilder.LastBuildWarnings);
+
+                    int idxB = parts.Count;
+                    SteelStructureBuilder.AddMemberExtended(parts, "A字柱斜腿主材", colProf, pB, apex, 20.0);
+                    if (parts.Count > idxB)
+                        SteelJointService.TrimMemberToPlane(parts[idxB], new Point3d(x, yRow, basePlateT), Vector3d.ZAxis, SteelStructureBuilder.LastBuildWarnings);
+
+                    SteelStructureBuilder.AddBasePlate(parts, "构架柱法兰底板", new Point3d(x, yRow - halfLeg, 0), colProf.H + 120, colProf.B + 120, basePlateT);
+                    SteelStructureBuilder.AddBasePlate(parts, "构架柱法兰底板", new Point3d(x, yRow + halfLeg, 0), colProf.H + 120, colProf.B + 120, basePlateT);
+                    SteelStructureBuilder.AddMember(parts, "柱顶避雷针架", braceProf, apex, new Point3d(x, yRow, gantryH + 1800.0));
+                }
+
+                // 顶部三角形空间格构挂线横梁
+                double wHalf = 420.0;
+                double zBot = gantryH - beamDepth;
+                SteelStructureBuilder.AddMember(parts, "格构梁上弦杆", beamProf, new Point3d(0, yRow, gantryH), new Point3d(totalWidth, yRow, gantryH));
+                SteelStructureBuilder.AddMember(parts, "格构梁下弦杆", beamProf, new Point3d(0, yRow - wHalf, zBot), new Point3d(totalWidth, yRow - wHalf, zBot));
+                SteelStructureBuilder.AddMember(parts, "格构梁下弦杆", beamProf, new Point3d(0, yRow + wHalf, zBot), new Point3d(totalWidth, yRow + wHalf, zBot));
+                int panels = Math.Max(4, (int)Math.Round(totalWidth / 1800.0));
+                for (int k = 0; k <= panels; k++)
+                {
+                    double xk = totalWidth * k / panels;
+                    SteelStructureBuilder.AddMemberExtended(parts, "格构梁腹杆", braceProf, new Point3d(xk, yRow - wHalf, zBot), new Point3d(xk, yRow + wHalf, zBot), 14.0);
+                    SteelStructureBuilder.AddMemberExtended(parts, "格构梁腹杆", braceProf, new Point3d(xk, yRow - wHalf, zBot), new Point3d(xk, yRow, gantryH), 14.0);
+                    SteelStructureBuilder.AddMemberExtended(parts, "格构梁腹杆", braceProf, new Point3d(xk, yRow + wHalf, zBot), new Point3d(xk, yRow, gantryH), 14.0);
+                }
+            }
+
+            // 2) 中央管母线支撑架 + 三相管母线参考线
+            double busY = zoneDepth * 0.5;
+            for (int i = 0; i <= bays; i++)
+            {
+                double x = i * baySpan;
+                SteelStructureBuilder.AddMember(parts, "管母线支撑立柱", colProf, new Point3d(x, busY - 1200, basePlateT), new Point3d(x, busY - 1200, busbarH));
+                SteelStructureBuilder.AddMember(parts, "管母线支撑立柱", colProf, new Point3d(x, busY + 1200, basePlateT), new Point3d(x, busY + 1200, busbarH));
+                SteelStructureBuilder.AddBasePlate(parts, "管母线柱脚底板", new Point3d(x, busY - 1200, 0), colProf.H + 100, colProf.B + 100, basePlateT);
+                SteelStructureBuilder.AddBasePlate(parts, "管母线柱脚底板", new Point3d(x, busY + 1200, 0), colProf.H + 100, colProf.B + 100, basePlateT);
+                SteelStructureBuilder.AddMember(parts, "管母线支撑横梁", beamProf, new Point3d(x, busY - 1400, busbarH), new Point3d(x, busY + 1400, busbarH));
+                foreach (double py in new[] { busY - 850, busY, busY + 850 })
+                    SteelStructureBuilder.AddMember(parts, "支柱绝缘子钢底座", braceProf, new Point3d(x, py, busbarH), new Point3d(x, py, busbarH + 450));
+            }
+            foreach (double py in new[] { busY - 850, busY, busY + 850 })
+                SteelStructureBuilder.AddMember(parts, "管母线导体参考线", braceProf, new Point3d(0, py, busbarH + 500), new Point3d(totalWidth, py, busbarH + 500));
+
+            // 3) 两侧一次设备支架（CT/断路器支柱）
+            double eqH = Math.Max(2200.0, busbarH * 0.48);
+            foreach (double eqY in new[] { zoneDepth * 0.25, zoneDepth * 0.75 })
+            {
+                for (int b = 0; b < bays; b++)
+                {
+                    double xc = (b + 0.5) * baySpan;
+                    SteelStructureBuilder.AddMember(parts, "一次设备立柱", colProf, new Point3d(xc - 700, eqY, basePlateT), new Point3d(xc - 700, eqY, eqH));
+                    SteelStructureBuilder.AddMember(parts, "一次设备立柱", colProf, new Point3d(xc + 700, eqY, basePlateT), new Point3d(xc + 700, eqY, eqH));
+                    SteelStructureBuilder.AddMember(parts, "设备安装顶梁", beamProf, new Point3d(xc - 850, eqY, eqH), new Point3d(xc + 850, eqY, eqH));
+                    SteelStructureBuilder.AddBasePlate(parts, "设备支架柱脚底板", new Point3d(xc - 700, eqY, 0), colProf.H + 100, colProf.B + 100, basePlateT);
+                    SteelStructureBuilder.AddBasePlate(parts, "设备支架柱脚底板", new Point3d(xc + 700, eqY, 0), colProf.H + 100, colProf.B + 100, basePlateT);
+                }
+            }
+        }
+
+        // ==================================================================
+        // 10. 装置管廊 + 悬挑检修走道 + 直跑斜梯成套组合
+        // ==================================================================
+        internal static void BuildIndustrialCorridorAssembly(
+            List<SteelStructureBuilder.SolidMemberPart> parts,
+            SectionProfile colProf,
+            SectionProfile beamProf,
+            SectionProfile braceProf,
+            double totalLength,
+            double rackWidth,
+            double topH,
+            double walkH,
+            int bayCount)
+        {
+            if (parts == null) return;
+            totalLength = Math.Max(totalLength, 8000.0);
+            rackWidth = Math.Max(rackWidth, 2800.0);
+            topH = Math.Max(topH, 5400.0);
+            walkH = Math.Min(Math.Max(walkH, 2400.0), topH - 1800.0);
+            int bays = Math.Max(2, Math.Min(8, bayCount));
+            double bayLen = totalLength / bays;
+            double basePlateT = 20.0;
+            double walkW = 1100.0;
+            double railH = 1100.0;
+
+            // 1) 双层多跨工艺管廊主体
+            for (int i = 0; i <= bays; i++)
+            {
+                double x = i * bayLen;
+                foreach (double y in new[] { 0.0, rackWidth })
+                {
+                    SteelStructureBuilder.AddMember(parts, "管廊立柱", colProf, new Point3d(x, y, basePlateT), new Point3d(x, y, topH));
+                    SteelStructureBuilder.AddBasePlate(parts, "管廊柱脚底板", new Point3d(x, y, 0), colProf.H + 120, colProf.B + 120, basePlateT);
+                }
+                SteelStructureBuilder.AddMember(parts, "管廊底层横梁", beamProf, new Point3d(x, 0, walkH), new Point3d(x, rackWidth, walkH));
+                SteelStructureBuilder.AddMember(parts, "管廊顶层横梁", beamProf, new Point3d(x, 0, topH), new Point3d(x, rackWidth, topH));
+
+                // 侧挂悬挑检修走道托梁与斜撑（位于 y = -walkW .. 0）
+                SteelStructureBuilder.AddMember(parts, "悬挑走道托梁", beamProf, new Point3d(x, -walkW, walkH), new Point3d(x, 0, walkH));
+                SteelStructureBuilder.AddMemberExtended(parts, "走道斜撑", braceProf, new Point3d(x, 0, walkH - 950.0), new Point3d(x, -walkW * 0.72, walkH), 14.0);
+                SteelStructureBuilder.AddMember(parts, "安全护栏立柱", braceProf, new Point3d(x, -walkW, walkH), new Point3d(x, -walkW, walkH + railH));
+            }
+
+            // 纵向管廊纵梁与柱间支撑
+            foreach (double y in new[] { 0.0, rackWidth })
+            {
+                SteelStructureBuilder.AddMember(parts, "管廊纵向系梁", beamProf, new Point3d(0, y, walkH), new Point3d(totalLength, y, walkH));
+                SteelStructureBuilder.AddMember(parts, "管廊纵向系梁", beamProf, new Point3d(0, y, topH), new Point3d(totalLength, y, topH));
+                SteelStructureBuilder.AddMemberExtended(parts, "管廊柱间交叉撑", braceProf, new Point3d(0, y, basePlateT + 80), new Point3d(bayLen, y, walkH), 14.0);
+                SteelStructureBuilder.AddMemberExtended(parts, "管廊柱间交叉撑", braceProf, new Point3d(bayLen, y, basePlateT + 80), new Point3d(0, y, walkH), 14.0);
+            }
+
+            // 2) 走道花纹铺板与纵向护栏扶手
+            SteelStructureBuilder.AddMember(parts, "走道外边梁", beamProf, new Point3d(0, -walkW, walkH), new Point3d(totalLength, -walkW, walkH));
+            SteelStructureBuilder.AddBasePlate(parts, "走道花纹钢板", new Point3d(totalLength * 0.5, -walkW * 0.5, walkH), totalLength, walkW, 8.0);
+            foreach (double frac in new[] { 0.5, 1.0 })
+                SteelStructureBuilder.AddMember(parts, "安全护栏扶手", braceProf, new Point3d(0, -walkW, walkH + railH * frac), new Point3d(totalLength, -walkW, walkH + railH * frac));
+
+            // 3) 端头直跑检修斜梯（从地面踏至走道标高）
+            double stairRun = Math.Max(2200.0, walkH * 1.05);
+            double stairW = 800.0;
+            double yS1 = -walkW * 0.5 - stairW * 0.5;
+            double yS2 = -walkW * 0.5 + stairW * 0.5;
+            SteelStructureBuilder.AddMember(parts, "直跑梯梁", beamProf, new Point3d(-stairRun, yS1, 0), new Point3d(0, yS1, walkH));
+            SteelStructureBuilder.AddMember(parts, "直跑梯梁", beamProf, new Point3d(-stairRun, yS2, 0), new Point3d(0, yS2, walkH));
+            SteelStructureBuilder.AddMember(parts, "楼梯扶手", braceProf, new Point3d(-stairRun, yS1, 950), new Point3d(0, yS1, walkH + 950));
+            SteelStructureBuilder.AddMember(parts, "楼梯扶手", braceProf, new Point3d(-stairRun, yS2, 950), new Point3d(0, yS2, walkH + 950));
+            int steps = Math.Max(6, (int)Math.Round(walkH / 240.0));
+            for (int s = 1; s < steps; s++)
+            {
+                double t = (double)s / steps;
+                double sx = -stairRun * (1.0 - t);
+                double sz = walkH * t;
+                SteelStructureBuilder.AddBasePlate(parts, "花纹钢踏步板", new Point3d(sx, -walkW * 0.5, sz), 220.0, stairW - 20.0, 6.0);
+            }
+        }
     }
 }

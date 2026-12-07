@@ -88,6 +88,18 @@ namespace SteelStructureSuite.Domain.Enums
         SubstationGISPlatform = 64,             // 65. GIS室检修钢平台(DL/T 5218)
         SubstationTransformerGantry = 65,       // 66. 主变门型出线构架(四肢格构柱+格构横梁, DL/T 5218)
         SubstationCapacitorRack = 66,           // 67. 电容器组多层钢构架(DL/T 5218)
-        SubstationCableBridge = 67              // 68. 变电站架空电缆桥架柱(支持线性绘制, DL/T 5221)
+        SubstationCableBridge = 67,             // 68. 变电站架空电缆桥架柱(支持线性绘制, DL/T 5221)
+
+        // 十、各行业扩展构件与成套区域组合 (Cross-Industry & Zone Assemblies)
+        GableEndWindColumnFrame = 68,           // 69. 门式刚架山墙抗风柱框架(支持线性绘制, GB 51022)
+        MezzanineCompositeFrame = 69,           // 70. 工业厂房钢结构夹层楼盖框架(GB 50017)
+        CrossoverStairBridge = 70,              // 71. 跨线过桥双侧钢斜梯(GB 4053.2/3)
+        CantileverInspectionPlatform = 71,      // 72. 设备高空双撑悬挑检修平台(GB 4053.3)
+        HeatExchangerRackFrame = 72,            // 73. 炼化管壳换热器重叠抽芯框架(SH/T 3070)
+        FlareStackGuyedTower = 73,              // 74. 化工格构式火炬支撑塔架(SH/T 3070)
+        ConveyorGalleryTruss = 74,              // 75. 皮带机封闭/半封闭通廊钢桁架(支持线性绘制, GB 50017)
+        SpaceBarrelVaultTruss = 75,             // 76. 柱面网壳拱形大跨屋盖单元(JGJ 7)
+        SubstationSwitchyardAssembly = 76,      // 77. 变电站配电区成套构架组合(DL/T 5218)
+        IndustrialCorridorAssembly = 77         // 78. 装置双层管廊+悬挑走道+直跑梯组合(SH/T 3070)
     }
 }

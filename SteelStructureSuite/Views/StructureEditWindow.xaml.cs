@@ -1422,6 +1422,122 @@ namespace SteelStructureSuite.Views
                     LblBraceSec.Text = "纵向边槽钢:";
                     break;
 
+                case ParametricStructureType.GableEndWindColumnFrame:
+                    LblSpan.Text = "山墙跨度 B:";
+                    SetRowVisible(LblLength, TxtLength, false);
+                    LblHeight.Text = "檐口高度 H:";
+                    LblSubHeight.Text = "屋脊矢高 f:";
+                    LblBayCount.Text = "抗风柱间数:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "边柱/抗风柱:";
+                    LblBeamSec.Text = "屋面斜梁:";
+                    LblBraceSec.Text = "墙梁/斜撑:";
+                    break;
+
+                case ParametricStructureType.MezzanineCompositeFrame:
+                    LblSpan.Text = "夹层宽度 B:";
+                    LblLength.Text = "夹层总长 L:";
+                    LblHeight.Text = "夹层标高 H:";
+                    SetRowVisible(LblSubHeight, TxtSubHeight, false);
+                    LblBayCount.Text = "纵向跨数 N:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "夹层立柱:";
+                    LblBeamSec.Text = "主框架梁:";
+                    LblBraceSec.Text = "次梁/斜撑:";
+                    break;
+
+                case ParametricStructureType.CrossoverStairBridge:
+                    LblSpan.Text = "过桥顶跨度 B:";
+                    LblLength.Text = "梯段净宽 W:";
+                    LblHeight.Text = "桥面标高 H:";
+                    LblSubHeight.Text = "护栏高度 h1:";
+                    LblColSec.Text = "平台柱/主梁:";
+                    LblBeamSec.Text = "梯梁斜梁:";
+                    LblBraceSec.Text = "护栏/斜撑:";
+                    break;
+
+                case ParametricStructureType.CantileverInspectionPlatform:
+                    LblSpan.Text = "悬挑长度 B:";
+                    LblLength.Text = "平台宽度 L:";
+                    LblHeight.Text = "平台标高 H:";
+                    LblSubHeight.Text = "护栏高度 h1:";
+                    LblColSec.Text = "附墙立柱:";
+                    LblBeamSec.Text = "悬挑主梁:";
+                    LblBraceSec.Text = "斜撑/护栏:";
+                    break;
+
+                case ParametricStructureType.HeatExchangerRackFrame:
+                    LblSpan.Text = "框架宽度 B:";
+                    LblLength.Text = "框架总长 L:";
+                    LblHeight.Text = "框架总高 H:";
+                    LblSubHeight.Text = "底层标高 h1:";
+                    LblBayCount.Text = "换热器层数:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "框架立柱:";
+                    LblBeamSec.Text = "承重横梁/纵梁:";
+                    LblBraceSec.Text = "抽芯吊梁/斜撑:";
+                    break;
+
+                case ParametricStructureType.FlareStackGuyedTower:
+                    LblSpan.Text = "塔底根开 B:";
+                    SetRowVisible(LblLength, TxtLength, false);
+                    LblHeight.Text = "塔架总高 H:";
+                    LblSubHeight.Text = "塔顶缩口 B1:";
+                    LblBayCount.Text = "塔身节间数:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "塔架主肢:";
+                    LblBeamSec.Text = "水平横杆:";
+                    LblBraceSec.Text = "交叉腹杆:";
+                    break;
+
+                case ParametricStructureType.ConveyorGalleryTruss:
+                    LblSpan.Text = "通廊跨度 L:";
+                    LblLength.Text = "通廊净宽 W:";
+                    LblHeight.Text = "桁架高度 H:";
+                    LblSubHeight.Text = "支腿高度 h1:";
+                    LblBayCount.Text = "桁架节间数:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "通廊支腿:";
+                    LblBeamSec.Text = "桁架弦杆:";
+                    LblBraceSec.Text = "腹杆/水平撑:";
+                    break;
+
+                case ParametricStructureType.SpaceBarrelVaultTruss:
+                    LblSpan.Text = "拱壳跨度 B:";
+                    LblLength.Text = "纵向总长 L:";
+                    LblHeight.Text = "支座标高 H:";
+                    LblSubHeight.Text = "拱壳矢高 f:";
+                    LblBayCount.Text = "纵向分格数:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "拱壳支座柱:";
+                    LblBeamSec.Text = "拱向主肋:";
+                    LblBraceSec.Text = "纵向系杆/斜杆:";
+                    break;
+
+                case ParametricStructureType.SubstationSwitchyardAssembly:
+                    LblSpan.Text = "构架总宽 W:";
+                    LblLength.Text = "区域进深 D:";
+                    LblHeight.Text = "龙门顶高 H:";
+                    LblSubHeight.Text = "母线标高 h1:";
+                    LblBayCount.Text = "间隔跨数 (1~4):";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "A字柱/母线柱:";
+                    LblBeamSec.Text = "格构横梁:";
+                    LblBraceSec.Text = "横腹杆/地线柱:";
+                    break;
+
+                case ParametricStructureType.IndustrialCorridorAssembly:
+                    LblSpan.Text = "管廊总长 L:";
+                    LblLength.Text = "管廊净宽 W:";
+                    LblHeight.Text = "顶层标高 H:";
+                    LblSubHeight.Text = "走道标高 h1:";
+                    LblBayCount.Text = "纵向跨数 (2~8):";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "管廊立柱:";
+                    LblBeamSec.Text = "横梁/纵梁:";
+                    LblBraceSec.Text = "托架/护栏/梯梁:";
+                    break;
+
                 case ParametricStructureType.PlatformAssembly:
                     LblSpan.Text = "平台总长 B:";
                     LblLength.Text = "平台宽度 L:";

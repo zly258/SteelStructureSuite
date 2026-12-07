@@ -257,7 +257,7 @@ namespace SteelStructureSuite.Views
                     if (!File.Exists(path)) return null;
                     var bmp = new BitmapImage();
                     bmp.BeginInit();
-                    bmp.DecodePixelWidth = 240;
+                    bmp.DecodePixelWidth = 360;
                     bmp.CacheOption = BitmapCacheOption.OnLoad;
                     bmp.UriSource = new Uri(path, UriKind.Absolute);
                     bmp.EndInit();

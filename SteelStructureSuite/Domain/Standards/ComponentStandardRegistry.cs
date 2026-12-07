@@ -296,7 +296,9 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireStruct(ParametricStructureType.DoubleTierFrame),
                                 RequireStruct(ParametricStructureType.MultiBaySpaceFrame),
                                 RequireStruct(ParametricStructureType.RoofTruss),
-                                RequireStruct(ParametricStructureType.PipeBridgeTruss)
+                                RequireStruct(ParametricStructureType.PipeBridgeTruss),
+                                RequireStruct(ParametricStructureType.GableEndWindColumnFrame),
+                                RequireStruct(ParametricStructureType.MezzanineCompositeFrame)
                             }
                         },
                         new RibbonMenuGroupSpec
@@ -313,7 +315,9 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireStruct(ParametricStructureType.StraightStair),
                                 RequireStruct(ParametricStructureType.SpiralStair),
                                 RequireStruct(ParametricStructureType.SafetyCagedLadder),
-                                RequireStruct(ParametricStructureType.HandrailGuardrail)
+                                RequireStruct(ParametricStructureType.HandrailGuardrail),
+                                RequireStruct(ParametricStructureType.CrossoverStairBridge),
+                                RequireStruct(ParametricStructureType.CantileverInspectionPlatform)
                             }
                         },
                         new RibbonMenuGroupSpec
@@ -355,7 +359,9 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireStruct(ParametricStructureType.TowerCircularPlatform),
                                 RequireStruct(ParametricStructureType.VerticalVesselSkirt),
                                 RequireStruct(ParametricStructureType.VesselSupport),
-                                RequireStruct(ParametricStructureType.TankRoofHandrail)
+                                RequireStruct(ParametricStructureType.TankRoofHandrail),
+                                RequireStruct(ParametricStructureType.HeatExchangerRackFrame),
+                                RequireStruct(ParametricStructureType.FlareStackGuyedTower)
                             }
                         },
                         new RibbonMenuGroupSpec
@@ -395,7 +401,9 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireStruct(ParametricStructureType.MonorailHoistBeam),
                                 RequireStruct(ParametricStructureType.SteelChimneyStack),
                                 RequireStruct(ParametricStructureType.EquipmentSkidBase),
-                                RequireStruct(ParametricStructureType.SteelSiloHopper)
+                                RequireStruct(ParametricStructureType.SteelSiloHopper),
+                                RequireStruct(ParametricStructureType.ConveyorGalleryTruss),
+                                RequireStruct(ParametricStructureType.SpaceBarrelVaultTruss)
                             }
                         },
                         new RibbonMenuGroupSpec
@@ -413,7 +421,9 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireStruct(ParametricStructureType.EquipmentFrameAssembly),
                                 RequireStruct(ParametricStructureType.PortalHallAssembly),
                                 RequireStruct(ParametricStructureType.WalkwayBridgeAssembly),
-                                RequireStruct(ParametricStructureType.CanopyAssembly)
+                                RequireStruct(ParametricStructureType.CanopyAssembly),
+                                RequireStruct(ParametricStructureType.SubstationSwitchyardAssembly),
+                                RequireStruct(ParametricStructureType.IndustrialCorridorAssembly)
                             }
                         }
                     }
@@ -928,6 +938,16 @@ namespace SteelStructureSuite.Domain.Standards
                     "大跨度空间管廊桁架桥，支持线性两点布置，自动生成四面弦杆与空间腹杆。",
                     false, true, ParametricStructureType.PipeBridgeTruss, null, "GB 50017-2017"),
 
+                Entry("STRUCT_WIND_COLUMN", "山墙抗风柱", "参数化构件", "厂房框架", "SS_WIND_COLUMN", "portal",
+                    "GB 51022-2015", "第7.2节 / 02SG518-1",
+                    "门式刚架山墙抗风柱与水平抗风墙梁框架，含柱脚底板与柱顶滑移连接节点，支持线性布置。",
+                    false, true, ParametricStructureType.GableEndWindColumnFrame, null, "02SG518-1"),
+
+                Entry("STRUCT_MEZZANINE", "钢夹层框架", "参数化构件", "厂房框架", "SS_MEZZANINE", "space",
+                    "GB 50017-2017", "第6~8章 / 第14章",
+                    "工业厂房内部钢结构夹层楼盖框架，含多跨柱网、主次梁网格、花纹钢板面层与柱间斜撑。",
+                    false, true, ParametricStructureType.MezzanineCompositeFrame, null, "GB 50017-2017"),
+
                 // ==================== 三、平台、托架与梯道栏杆（7 类） ====================
                 Entry("STRUCT_SPACE_PLATFORM", "四柱平台", "参数化构件", "平台梯道", "SS_PLATFORM", "platform",
                     "GB 50017-2017", "第6章 / GB 4053.3-2009 第4章",
@@ -963,6 +983,16 @@ namespace SteelStructureSuite.Domain.Standards
                     "GB 4053.3-2009", "第5章 / 15J401",
                     "平台与通道连续安全防护栏杆，含立柱、顶扶手、中横杆与 100mm 高踢脚板。",
                     false, true, ParametricStructureType.HandrailGuardrail, null, "15J401"),
+
+                Entry("STRUCT_CROSSOVER_BRIDGE", "跨线过桥梯", "参数化构件", "平台梯道", "SS_CROSSOVER_BRIDGE", "stair",
+                    "GB 4053.2-2009", "第4~5章 / GB 4053.3-2009",
+                    "跨越管道与输送线的双侧斜梯+顶部水平过桥平台组合，含花纹踏步、平台板与连续双侧护栏。",
+                    false, true, ParametricStructureType.CrossoverStairBridge, null, "GB 4053.3-2009"),
+
+                Entry("STRUCT_CANTILEVER_PLAT", "高空悬挑平台", "参数化构件", "平台梯道", "SS_CANTILEVER_PLAT", "walkway",
+                    "GB 4053.3-2009", "第4~5章 / GB 50017-2017",
+                    "附着于设备/框架侧面的双斜撑悬挑检修平台，含斜撑托架、花纹钢板面层与 1100mm 护栏。",
+                    false, true, ParametricStructureType.CantileverInspectionPlatform, null, "GB 50017-2017"),
 
                 // ==================== 四、管道支吊架（18 类：原加劲管托 + 原 9 类 + 新增 8 类） ====================
                 Entry("STRUCT_PIPE_SHOE", "加劲管托", "参数化构件", "管道支吊架", "SS_PIPESHOE", "pipeshoe",
@@ -1076,6 +1106,16 @@ namespace SteelStructureSuite.Domain.Standards
                     "立式拱顶/内浮顶储罐顶部环形安全防护栏杆，按罐顶包边角钢半径自动均布立柱。",
                     false, true, ParametricStructureType.TankRoofHandrail, null, "GB 4053.3-2009", "GB 50341-2014"),
 
+                Entry("STRUCT_EXCHANGER_RACK", "换热器抽芯架", "参数化构件", "化工设备", "SS_EXCHANGER_RACK", "space",
+                    "SH/T 3070-2016", "第5章 / HG/T 20670",
+                    "炼化管壳式换热器重叠布置钢框架，含多层鞍座承重梁、抽芯检修单轨吊梁与操作平台。",
+                    false, true, ParametricStructureType.HeatExchangerRackFrame, null, "GB 50017-2017"),
+
+                Entry("STRUCT_FLARE_TOWER", "火炬支撑塔架", "参数化构件", "化工设备", "SS_FLARE_TOWER", "tower",
+                    "SH/T 3070-2016", "第7章 / GB 50135-2019",
+                    "化工火炬四肢/三肢角钢格构支撑塔架，含分层水平横隔、交叉腹杆与顶部防风平台。",
+                    false, true, ParametricStructureType.FlareStackGuyedTower, null, "GB 50135-2019"),
+
                 // ==================== 六、电力与冶金组件（4 类） ====================
                 Entry("STRUCT_GANTRY", "变电构架", "参数化构件", "电力冶金", "SS_GANTRY", "gantry",
                     "DL/T 5218-2012", "第6章 / DL/T 5457-2012",
@@ -1170,6 +1210,16 @@ namespace SteelStructureSuite.Domain.Standards
                     "圆形钢筒仓与锥形卸料漏斗，按 Janssen 公式计算贮料侧压、仓壁环向拉应力与支腿。",
                     true, true, ParametricStructureType.SteelSiloHopper, null, "GB 50017-2017"),
 
+                Entry("STRUCT_CONVEYOR_TRUSS", "皮带机通廊桁架", "参数化构件", "特种构件", "SS_CONVEYOR_TRUSS", "bridge",
+                    "GB 50017-2017", "第12.4节 / GB 50431-2020",
+                    "带式输送机封闭/半封闭通廊空间钢桁架，含上下弦杆、斜腹杆、检修走道板与支腿，支持线性绘制。",
+                    false, true, ParametricStructureType.ConveyorGalleryTruss, null, "GB 50431-2020"),
+
+                Entry("STRUCT_BARREL_VAULT", "柱面网壳屋盖", "参数化构件", "特种构件", "SS_BARREL_VAULT", "truss",
+                    "JGJ 7-2010", "第4~5章 / GB 50017-2017",
+                    "大跨度煤棚/料仓柱面双层拱形网壳钢屋盖单元，自动划分环向弧段与纵向网格腹杆。",
+                    false, true, ParametricStructureType.SpaceBarrelVaultTruss, null, "GB 50017-2017"),
+
                 // ==================== 八、区域组合构件（8 类） ====================
                 Entry("STRUCT_ZONE_PLATFORM", "钢平台成套", "参数化构件", "区域组合", "SS_ZONE_PLATFORM", "zoneplat",
                     "GB 50017-2017", "第6~8章 / GB 4053.2~3-2009",
@@ -1210,6 +1260,16 @@ namespace SteelStructureSuite.Domain.Standards
                     "GB 50017-2017", "第6章 / GB 51022-2015 第9章",
                     "工业厂房入口与装卸区钢雨棚成套生成，含立柱、悬挑斜梁、拉杆斜撑与纵向檩条。",
                     false, true, ParametricStructureType.CanopyAssembly, null, "GB 51022-2015"),
+
+                Entry("STRUCT_ZONE_SWITCHYARD", "变电配电区成套", "参数化构件", "区域组合", "SS_ZONE_SWITCHYARD", "gantry",
+                    "DL/T 5218-2012", "第7章 / DL/T 5457-2012",
+                    "一键成片布置变电站配电区成套构架：含A字龙门出线构架、管母线支撑架与一次设备支架组合。",
+                    false, true, ParametricStructureType.SubstationSwitchyardAssembly, null, "DL/T 5457-2012"),
+
+                Entry("STRUCT_ZONE_CORRIDOR", "管廊走道梯道组合", "参数化构件", "区域组合", "SS_ZONE_CORRIDOR", "zonerack",
+                    "SH/T 3055-2017", "第4~6章 / GB 4053.2~3-2009",
+                    "一键生成装置双层多跨工艺管廊 + 侧挂悬挑检修走道 + 上下直跑斜梯成套工业走廊组合。",
+                    false, true, ParametricStructureType.IndustrialCorridorAssembly, null, "GB 4053.3-2009"),
 
                 // ==================== 九、节点深化（12 类国标深化节点 + 5 项节点辅助命令） ====================
                 Entry("CONN_ENDPLATE_MOMENT", "端板刚接", "节点深化", "刚接与拼接", "SS_CONN_ENDPLATE", "edit",

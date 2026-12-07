@@ -222,6 +222,16 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.SubstationTransformerGantry: return "主变门型出线构架(DL/T)";
                     case ParametricStructureType.SubstationCapacitorRack: return "电容器组钢构架(DL/T)";
                     case ParametricStructureType.SubstationCableBridge: return "变电站架空电缆桥架柱(DL/T)";
+                    case ParametricStructureType.GableEndWindColumnFrame: return "山墙抗风柱框架(GB 51022)";
+                    case ParametricStructureType.MezzanineCompositeFrame: return "厂房钢夹层楼盖框架(GB 50017)";
+                    case ParametricStructureType.CrossoverStairBridge: return "跨线过桥双侧钢梯(GB 4053)";
+                    case ParametricStructureType.CantileverInspectionPlatform: return "设备高空悬挑检修平台(GB 4053)";
+                    case ParametricStructureType.HeatExchangerRackFrame: return "换热器抽芯钢框架(SH/T 3070)";
+                    case ParametricStructureType.FlareStackGuyedTower: return "化工格构火炬塔架(SH/T 3070)";
+                    case ParametricStructureType.ConveyorGalleryTruss: return "皮带机通廊钢桁架(GB 50017)";
+                    case ParametricStructureType.SpaceBarrelVaultTruss: return "柱面网壳拱形屋盖(JGJ 7)";
+                    case ParametricStructureType.SubstationSwitchyardAssembly: return "变电站配电区成套构架组合";
+                    case ParametricStructureType.IndustrialCorridorAssembly: return "装置管廊+走道+梯道成套组合";
                     case ParametricStructureType.PlatformAssembly: return "钢平台成套(柱+梁+板+栏杆+梯)";
                     case ParametricStructureType.ColumnRowAssembly: return "厂房柱列(柱+支撑+吊车梁+系杆)";
                     case ParametricStructureType.PipeRackAssembly: return "管廊成套区段(多层按跨数)";
@@ -248,6 +258,8 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.DoubleTierFrame:
                     case ParametricStructureType.MultiBaySpaceFrame:
                     case ParametricStructureType.RoofTruss:
+                    case ParametricStructureType.GableEndWindColumnFrame:
+                    case ParametricStructureType.MezzanineCompositeFrame:
                         return "厂房与装置框架";
                     case ParametricStructureType.SpacePlatform:
                     case ParametricStructureType.CantileverBracket:
@@ -257,12 +269,16 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.StraightStair:
                     case ParametricStructureType.SafetyCagedLadder:
                     case ParametricStructureType.HandrailGuardrail:
+                    case ParametricStructureType.CrossoverStairBridge:
+                    case ParametricStructureType.CantileverInspectionPlatform:
                         return "平台梯道与栏杆";
                     case ParametricStructureType.VesselSupport:
                     case ParametricStructureType.TowerCircularPlatform:
                     case ParametricStructureType.VerticalVesselSkirt:
                     case ParametricStructureType.PipeShoeSupport:
                     case ParametricStructureType.TankRoofHandrail:
+                    case ParametricStructureType.HeatExchangerRackFrame:
+                    case ParametricStructureType.FlareStackGuyedTower:
                         return "化工设备标准件";
                     case ParametricStructureType.SubstationGantryFrame:
                     case ParametricStructureType.CableTrenchSupport:
@@ -300,7 +316,20 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.WalkwayBridgeAssembly:
                     case ParametricStructureType.EquipmentFrameAssembly:
                     case ParametricStructureType.CanopyAssembly:
+                    case ParametricStructureType.SubstationSwitchyardAssembly:
+                    case ParametricStructureType.IndustrialCorridorAssembly:
                         return "区域组合构件";
+                    case ParametricStructureType.SpaceGridTruss:
+                    case ParametricStructureType.BoxGirderBeam:
+                    case ParametricStructureType.LatticeLacedColumn:
+                    case ParametricStructureType.PurlinGirtSystem:
+                    case ParametricStructureType.MonorailHoistBeam:
+                    case ParametricStructureType.SteelChimneyStack:
+                    case ParametricStructureType.EquipmentSkidBase:
+                    case ParametricStructureType.SteelSiloHopper:
+                    case ParametricStructureType.ConveyorGalleryTruss:
+                    case ParametricStructureType.SpaceBarrelVaultTruss:
+                        return "特种工业构件";
                     default:
                         return "其他结构";
                 }
@@ -339,7 +368,9 @@ namespace SteelStructureSuite.Domain.Models
                        StructureType == ParametricStructureType.CrossBracingFrame ||
                        StructureType == ParametricStructureType.SubstationBusbarBridge ||
                        StructureType == ParametricStructureType.SubstationTransformerFirewallFrame ||
-                       StructureType == ParametricStructureType.SubstationCableBridge;
+                       StructureType == ParametricStructureType.SubstationCableBridge ||
+                       StructureType == ParametricStructureType.GableEndWindColumnFrame ||
+                       StructureType == ParametricStructureType.ConveyorGalleryTruss;
             }
         }
 
@@ -435,7 +466,9 @@ namespace SteelStructureSuite.Domain.Models
                        StructureType == ParametricStructureType.CrossBracingFrame ||
                        StructureType == ParametricStructureType.SubstationBusbarBridge ||
                        StructureType == ParametricStructureType.SubstationTransformerFirewallFrame ||
-                       StructureType == ParametricStructureType.SubstationCableBridge;
+                       StructureType == ParametricStructureType.SubstationCableBridge ||
+                       StructureType == ParametricStructureType.GableEndWindColumnFrame ||
+                       StructureType == ParametricStructureType.ConveyorGalleryTruss;
             }
         }
 
