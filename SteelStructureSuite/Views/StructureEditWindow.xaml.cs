@@ -26,6 +26,8 @@ namespace SteelStructureSuite.Views
         public bool LockStructureType { get; }
         public bool UseTwoPointLinearDraw { get; private set; }
         public bool UseCurvePick { get; private set; }
+        public bool UsePolygonDraw { get; private set; }
+        public bool UsePolylinePick { get; private set; }
         public bool ChainPlacementMode { get; }
         public bool PlaceZoneAsIndependentMembers { get; private set; }
 
@@ -275,6 +277,10 @@ namespace SteelStructureSuite.Views
             {
                 RefreshParamGrid();
             }
+            else if (changedLabel == "轮廓形态" || changedLabel == "放置姿态" || changedLabel == "表面板型")
+            {
+                UpdatePerComponentFieldVisibilityAndLabels();
+            }
 
             RefreshLivePreview();
         }
@@ -310,7 +316,8 @@ namespace SteelStructureSuite.Views
             bool isSingleMember = Data.StructureType == ParametricStructureType.LinearSteelMember ||
                                   Data.StructureType == ParametricStructureType.ArcSteelMember ||
                                   Data.StructureType == ParametricStructureType.SpiralSteelMember ||
-                                  Data.StructureType == ParametricStructureType.SteelColumn;
+                                  Data.StructureType == ParametricStructureType.SteelColumn ||
+                                  Data.StructureType == ParametricStructureType.SteelPlate;
 
             var list = new List<StructureParameterModel.FieldSpec>
             {
@@ -395,6 +402,46 @@ namespace SteelStructureSuite.Views
                     Visible = IsShown(BraceTypePicker), Get = () => Data.BraceSection, Set = v => Data.BraceSection = (v as string) ?? Data.BraceSection
                 }
             };
+
+            if (Data.StructureType == ParametricStructureType.SteelPlate)
+            {
+                const string catPlate = "钢板参数";
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "轮廓形态", Category = catPlate, ValueType = typeof(SteelPlateShapeMode),
+                    ConverterType = typeof(SteelPlateShapeModeConverter),
+                    Description = "矩形钢板支持单点/两点绘制；异形多边形支持拾取多段线或逐点绘制。",
+                    Visible = true,
+                    Get = () => Data.PlateShapeMode,
+                    Set = v => Data.PlateShapeMode = v is SteelPlateShapeMode m ? m : SteelPlateShapeMode.Rectangle
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "放置姿态", Category = catPlate, ValueType = typeof(SteelPlateOrientation),
+                    ConverterType = typeof(SteelPlateOrientationConverter),
+                    Description = "水平板沿 Z 向挤出板厚；竖向板沿两点方向延伸，Z 向为板高。",
+                    Visible = true,
+                    Get = () => Data.PlateOrientation,
+                    Set = v => Data.PlateOrientation = v is SteelPlateOrientation o ? o : SteelPlateOrientation.Horizontal
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "表面板型", Category = catPlate, ValueType = typeof(SteelPlateSurfaceType),
+                    ConverterType = typeof(SteelPlateSurfaceTypeConverter),
+                    Description = "普通光面钢板按理论厚度计重；花纹钢板按 GB/T 3277 分项统计。",
+                    Visible = true,
+                    Get = () => Data.PlateSurfaceType,
+                    Set = v => Data.PlateSurfaceType = v is SteelPlateSurfaceType t ? t : SteelPlateSurfaceType.Plain
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "板厚 t (mm)", Category = catPlate, ValueType = typeof(double),
+                    Description = "钢板厚度（2~200 mm）。",
+                    Visible = true,
+                    Get = () => Data.PlateThickness,
+                    Set = v => Data.PlateThickness = Math.Max(2.0, Math.Min(200.0, Convert.ToDouble(v)))
+                });
+            }
 
             // 仅型钢立柱、近竖直直线型钢或已附加柱脚的构件显示柱脚基础参数；斜撑与水平横梁不显示多余柱脚字段
             bool isVerticalLinear = Data.StructureType == ParametricStructureType.LinearSteelMember &&
@@ -720,6 +767,19 @@ namespace SteelStructureSuite.Views
                 BtnSinglePt.Visibility = Visibility.Collapsed;
                 BtnLinearTwoPt.Visibility = Visibility.Visible;
                 BtnLinearTwoPt.Content = Data.PickedCurveButtonText;
+                BtnLinearTwoPt.IsDefault = true;
+                BtnSinglePt.IsDefault = false;
+                ApplyActionStyle(BtnSinglePt, false);
+                ApplyActionStyle(BtnLinearTwoPt, true);
+                return;
+            }
+
+            if (Data.StructureType == ParametricStructureType.SteelPlate &&
+                Data.PlateShapeMode == SteelPlateShapeMode.Polygon)
+            {
+                BtnSinglePt.Content = "逐点绘制轮廓";
+                BtnLinearTwoPt.Visibility = Visibility.Visible;
+                BtnLinearTwoPt.Content = "拾取闭合多段线";
                 BtnLinearTwoPt.IsDefault = true;
                 BtnSinglePt.IsDefault = false;
                 ApplyActionStyle(BtnSinglePt, false);
@@ -1116,6 +1176,36 @@ namespace SteelStructureSuite.Views
                     SetRowVisible(LblSubHeight, TxtSubHeight, false);
                     SetRowVisible(LblEndDz, TxtEndOffsetZ, false);
                     LblColSec.Text = "型钢截面:";
+                    SetSectionRowVisible(LblBeamSec, BeamTypePicker, BeamSpecPicker, false);
+                    SetSectionRowVisible(LblBraceSec, BraceTypePicker, BraceSpecPicker, false);
+                    break;
+
+                case ParametricStructureType.SteelPlate:
+                    if (Data.PlateShapeMode == SteelPlateShapeMode.Polygon)
+                    {
+                        SetRowVisible(LblSpan, TxtSpan, false);
+                        SetRowVisible(LblLength, TxtLength, false);
+                        SetRowVisible(LblHeight, TxtHeight, false);
+                    }
+                    else if (Data.PlateOrientation == SteelPlateOrientation.Vertical)
+                    {
+                        LblSpan.Text = "板长 L (mm):";
+                        LblHeight.Text = "板高 H (mm):";
+                        SetRowVisible(LblSpan, TxtSpan, true);
+                        SetRowVisible(LblLength, TxtLength, false);
+                        SetRowVisible(LblHeight, TxtHeight, true);
+                    }
+                    else
+                    {
+                        LblSpan.Text = "板长 L (mm):";
+                        LblLength.Text = "板宽 B (mm):";
+                        SetRowVisible(LblSpan, TxtSpan, true);
+                        SetRowVisible(LblLength, TxtLength, true);
+                        SetRowVisible(LblHeight, TxtHeight, false);
+                    }
+                    SetRowVisible(LblSubHeight, TxtSubHeight, false);
+                    SetRowVisible(LblEndDz, TxtEndOffsetZ, false);
+                    SetSectionRowVisible(LblColSec, ColTypePicker, ColSpecPicker, false);
                     SetSectionRowVisible(LblBeamSec, BeamTypePicker, BeamSpecPicker, false);
                     SetSectionRowVisible(LblBraceSec, BraceTypePicker, BraceSpecPicker, false);
                     break;
@@ -1752,8 +1842,12 @@ namespace SteelStructureSuite.Views
                 return;
             }
 
+            bool isPolyPlate = Data.StructureType == ParametricStructureType.SteelPlate &&
+                               Data.PlateShapeMode == SteelPlateShapeMode.Polygon;
+            UsePolylinePick = isPolyPlate && useLinearDraw;
+            UsePolygonDraw = isPolyPlate && !useLinearDraw;
             UseCurvePick = Data.RequiresPickedCurve;
-            UseTwoPointLinearDraw = useLinearDraw && !UseCurvePick;
+            UseTwoPointLinearDraw = !isPolyPlate && useLinearDraw && !UseCurvePick;
             PlaceZoneAsIndependentMembers = !IsEditMode && !ChainPlacementMode && Data != null && Data.IsZoneAssembly
                 && CmbZonePlacementMode != null && CmbZonePlacementMode.SelectedIndex == 1;
             DialogResult = true;

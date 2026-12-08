@@ -161,7 +161,12 @@ namespace SteelStructureSuite.Services.Modeling
                 new TypedValue((int)DxfCode.Real, localCenterOffset.X),
                 new TypedValue((int)DxfCode.Real, localCenterOffset.Y),
                 new TypedValue((int)DxfCode.Real, localCenterOffset.Z),
-                new TypedValue((int)DxfCode.Text, p.SerializeTrimRecords())
+                new TypedValue((int)DxfCode.Text, p.SerializeTrimRecords()),
+                new TypedValue((int)DxfCode.Int32, (int)p.PlateShapeMode),
+                new TypedValue((int)DxfCode.Int32, (int)p.PlateOrientation),
+                new TypedValue((int)DxfCode.Int32, (int)p.PlateSurfaceType),
+                new TypedValue((int)DxfCode.Real, p.PlateThickness),
+                new TypedValue((int)DxfCode.Text, p.PlateContourSerialized ?? string.Empty)
             );
 
             xrec.Data = rb;
@@ -534,6 +539,16 @@ namespace SteelStructureSuite.Services.Modeling
             {
                 p.LoadTrimRecordsFromSerialized(vals[43].Value as string);
             }
+            if (vals.Length >= 45)
+                p.PlateShapeMode = (SteelPlateShapeMode)Convert.ToInt32(vals[44].Value);
+            if (vals.Length >= 46)
+                p.PlateOrientation = (SteelPlateOrientation)Convert.ToInt32(vals[45].Value);
+            if (vals.Length >= 47)
+                p.PlateSurfaceType = (SteelPlateSurfaceType)Convert.ToInt32(vals[46].Value);
+            if (vals.Length >= 48)
+                p.PlateThickness = Convert.ToDouble(vals[47].Value);
+            if (vals.Length >= 49)
+                p.PlateContourSerialized = vals[48].Value as string ?? string.Empty;
             return true;
         }
     }

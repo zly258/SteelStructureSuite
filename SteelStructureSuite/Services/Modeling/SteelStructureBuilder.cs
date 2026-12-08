@@ -560,6 +560,70 @@ namespace SteelStructureSuite.Services.Modeling
                     }
                     break;
                 }
+                case ParametricStructureType.SteelPlate:
+                {
+                    double th = Math.Max(2.0, p.PlateThickness);
+                    if (p.PlateShapeMode == SteelPlateShapeMode.Polygon)
+                    {
+                        List<Point2d> pts = p.GetPlateContourPoints();
+                        if (pts.Count >= 3)
+                        {
+                            if (p.PlateOrientation == SteelPlateOrientation.Vertical)
+                            {
+                                double halfT = th * 0.5;
+                                for (int i = 0; i < pts.Count; i++)
+                                {
+                                    Point2d a = pts[i];
+                                    Point2d b = pts[(i + 1) % pts.Count];
+                                    addSeg(new Point3d(a.X, -halfT, a.Y), new Point3d(b.X, -halfT, b.Y));
+                                    addSeg(new Point3d(a.X, halfT, a.Y), new Point3d(b.X, halfT, b.Y));
+                                    addSeg(new Point3d(a.X, -halfT, a.Y), new Point3d(a.X, halfT, a.Y));
+                                }
+                            }
+                            else
+                            {
+                                for (int i = 0; i < pts.Count; i++)
+                                {
+                                    Point2d a = pts[i];
+                                    Point2d b = pts[(i + 1) % pts.Count];
+                                    addSeg(new Point3d(a.X, a.Y, 0.0), new Point3d(b.X, b.Y, 0.0));
+                                    addSeg(new Point3d(a.X, a.Y, th), new Point3d(b.X, b.Y, th));
+                                    addSeg(new Point3d(a.X, a.Y, 0.0), new Point3d(a.X, a.Y, th));
+                                }
+                            }
+                            break;
+                        }
+                    }
+
+                    if (p.PlateOrientation == SteelPlateOrientation.Vertical)
+                    {
+                        double l = Math.Max(10.0, p.Span);
+                        double vh = Math.Max(10.0, p.Height);
+                        double halfT = th * 0.5;
+                        Point3d[] btm = { new Point3d(0, -halfT, 0), new Point3d(l, -halfT, 0), new Point3d(l, halfT, 0), new Point3d(0, halfT, 0) };
+                        Point3d[] top = { new Point3d(0, -halfT, vh), new Point3d(l, -halfT, vh), new Point3d(l, halfT, vh), new Point3d(0, halfT, vh) };
+                        for (int i = 0; i < 4; i++)
+                        {
+                            addSeg(btm[i], btm[(i + 1) % 4]);
+                            addSeg(top[i], top[(i + 1) % 4]);
+                            addSeg(btm[i], top[i]);
+                        }
+                    }
+                    else
+                    {
+                        double hx = Math.Max(10.0, p.Span) * 0.5;
+                        double hy = Math.Max(10.0, p.Length) * 0.5;
+                        Point3d[] btm = { new Point3d(-hx, -hy, 0), new Point3d(hx, -hy, 0), new Point3d(hx, hy, 0), new Point3d(-hx, hy, 0) };
+                        Point3d[] top = { new Point3d(-hx, -hy, th), new Point3d(hx, -hy, th), new Point3d(hx, hy, th), new Point3d(-hx, hy, th) };
+                        for (int i = 0; i < 4; i++)
+                        {
+                            addSeg(btm[i], btm[(i + 1) % 4]);
+                            addSeg(top[i], top[(i + 1) % 4]);
+                            addSeg(btm[i], top[i]);
+                        }
+                    }
+                    break;
+                }
                 case ParametricStructureType.SteelColumn:
                 {
                     double th = p.BaseType == ColumnBaseType.None ? 0.0 : ColumnBaseBuilder.GetEffectivePlateThickness(p);
@@ -1454,6 +1518,9 @@ namespace SteelStructureSuite.Services.Modeling
                     break;
                 case ParametricStructureType.SteelColumn:
                     BuildSteelColumnParts(parts, colProf, h, p);
+                    break;
+                case ParametricStructureType.SteelPlate:
+                    BuildSteelPlateParts(parts, p);
                     break;
                 case ParametricStructureType.PipeCantileverSupport:
                 case ParametricStructureType.PipeTriangularSupport:
@@ -2434,6 +2501,85 @@ namespace SteelStructureSuite.Services.Modeling
             if (p.BaseType != ColumnBaseType.None)
             {
                 ColumnBaseBuilder.AddColumnBase(parts, Point3d.Origin, mainProf, p);
+            }
+        }
+
+        // ==================== 15.2 参数化钢板（矩形/异形多边形，水平/竖向，普通/花纹钢板） ====================
+        private static void BuildSteelPlateParts(List<SolidMemberPart> parts, SteelStructureParams p)
+        {
+            double th = Math.Max(2.0, p.PlateThickness);
+            string roleName = p.PlateSurfaceType == SteelPlateSurfaceType.Checkered ? "花纹钢板" : "钢板";
+            string prefix = p.PlateSurfaceType == SteelPlateSurfaceType.Checkered ? "花纹钢板" : "PL";
+
+            if (p.PlateShapeMode == SteelPlateShapeMode.Polygon)
+            {
+                List<Point2d> contour = p.GetPlateContourPoints();
+                if (contour.Count >= 3)
+                {
+                    Point3d polyOrigin = p.PlateOrientation == SteelPlateOrientation.Vertical
+                        ? Point3d.Origin
+                        : new Point3d(0, 0, th * 0.5);
+                    Vector3d xAxis = Vector3d.XAxis;
+                    Vector3d yAxis = p.PlateOrientation == SteelPlateOrientation.Vertical
+                        ? Vector3d.ZAxis
+                        : Vector3d.YAxis;
+
+                    Solid3d polySolid = SectionSolidBuilder.CreateExtrudedPolygonPlate(
+                        contour, th, polyOrigin, xAxis, yAxis);
+                    if (polySolid != null)
+                    {
+                        double areaM2 = p.ComputePolygonPlateAreaMm2() / 1e6;
+                        parts.Add(new SolidMemberPart
+                        {
+                            Solid = polySolid,
+                            RoleName = roleName,
+                            SectionName = $"{prefix}{th:0.#} 异形({areaM2:0.###}m2)",
+                            IsPlate = true,
+                            StartPt = Point3d.Origin,
+                            EndPt = p.PlateOrientation == SteelPlateOrientation.Vertical
+                                ? new Point3d(Math.Max(10.0, p.Span), 0, 0)
+                                : new Point3d(0, 0, th)
+                        });
+                        return;
+                    }
+                }
+            }
+
+            if (p.PlateOrientation == SteelPlateOrientation.Vertical)
+            {
+                double plateLen = Math.Max(10.0, p.Span);
+                double plateH = Math.Max(10.0, p.Height);
+                Solid3d box = new Solid3d();
+                box.SetDatabaseDefaults();
+                box.CreateBox(plateLen, th, plateH);
+                box.TransformBy(Matrix3d.Displacement(new Vector3d(plateLen * 0.5, 0, plateH * 0.5)));
+                parts.Add(new SolidMemberPart
+                {
+                    Solid = box,
+                    RoleName = roleName,
+                    SectionName = $"{prefix}{th:0.#}x{plateH:0.#}x{plateLen:0.#}",
+                    IsPlate = true,
+                    StartPt = Point3d.Origin,
+                    EndPt = new Point3d(plateLen, 0, 0)
+                });
+            }
+            else
+            {
+                double sx = Math.Max(10.0, p.Span);
+                double sy = Math.Max(10.0, p.Length);
+                Solid3d box = new Solid3d();
+                box.SetDatabaseDefaults();
+                box.CreateBox(sx, sy, th);
+                box.TransformBy(Matrix3d.Displacement(new Vector3d(0, 0, th * 0.5)));
+                parts.Add(new SolidMemberPart
+                {
+                    Solid = box,
+                    RoleName = roleName,
+                    SectionName = $"{prefix}{th:0.#}x{sy:0.#}x{sx:0.#}",
+                    IsPlate = true,
+                    StartPt = Point3d.Origin,
+                    EndPt = new Point3d(0, 0, th)
+                });
             }
         }
 
@@ -4314,6 +4460,63 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.SteelColumn:
                     addRow("型钢立柱", col, 1, h);
                     break;
+                case ParametricStructureType.SteelPlate:
+                {
+                    double t = Math.Max(2.0, p.PlateThickness);
+                    bool isCheckered = p.PlateSurfaceType == SteelPlateSurfaceType.Checkered;
+                    string shapeName = isCheckered ? "花纹钢板" : "钢板";
+                    string roleName = isCheckered ? "花纹钢板" : "钢板";
+                    string prefix = isCheckered ? "花纹钢板" : "PL";
+                    // 花纹钢板按 GB/T 3277 考虑花纹附加重量（约 +1.7 kg/m²）
+                    double patternExtraKgPerM2 = isCheckered ? 1.7 : 0.0;
+
+                    if (p.PlateShapeMode == SteelPlateShapeMode.Polygon && p.GetPlateContourPoints().Count >= 3)
+                    {
+                        double areaMm2 = p.ComputePolygonPlateAreaMm2();
+                        double areaM2 = areaMm2 / 1e6;
+                        double weightKg = areaM2 * (t * 7.85 + patternExtraKgPerM2);
+                        list.Add(new MemberPartBillItem
+                        {
+                            ParentTag = p.Tag,
+                            PartNo = seq++,
+                            PartRole = roleName,
+                            SectionName = $"{prefix}{t:0.#} 异形({areaM2:0.###}m2)",
+                            ShapeTypeName = shapeName,
+                            Material = p.Material,
+                            Count = 1,
+                            SingleLengthMm = Math.Round(Math.Max(10.0, p.Span), 0),
+                            UnitWeightKgPerM = 0.0,
+                            TotalWeightKg = Math.Round(weightKg, 2),
+                            TotalSurfaceAreaM2 = Math.Round(2.0 * areaM2, 2),
+                            TotalVolumeM3 = Math.Round(areaM2 * t * 0.001, 4)
+                        });
+                    }
+                    else
+                    {
+                        double w2 = p.PlateOrientation == SteelPlateOrientation.Vertical
+                            ? Math.Max(10.0, p.Height)
+                            : Math.Max(10.0, p.Length);
+                        double l2 = Math.Max(10.0, p.Span);
+                        double areaM2 = (w2 * l2) / 1e6;
+                        double weightKg = areaM2 * (t * 7.85 + patternExtraKgPerM2);
+                        list.Add(new MemberPartBillItem
+                        {
+                            ParentTag = p.Tag,
+                            PartNo = seq++,
+                            PartRole = roleName,
+                            SectionName = $"{prefix}{t:0.#}x{w2:0.#}x{l2:0.#}",
+                            ShapeTypeName = shapeName,
+                            Material = p.Material,
+                            Count = 1,
+                            SingleLengthMm = Math.Round(l2, 0),
+                            UnitWeightKgPerM = 0.0,
+                            TotalWeightKg = Math.Round(weightKg, 2),
+                            TotalSurfaceAreaM2 = Math.Round(2.0 * areaM2, 2),
+                            TotalVolumeM3 = Math.Round(areaM2 * t * 0.001, 4)
+                        });
+                    }
+                    break;
+                }
                 case ParametricStructureType.PipeCantileverSupport:
                 case ParametricStructureType.PipeTriangularSupport:
                 case ParametricStructureType.PipeLFrameSupport:

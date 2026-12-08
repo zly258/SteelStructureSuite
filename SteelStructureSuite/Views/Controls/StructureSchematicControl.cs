@@ -817,6 +817,54 @@ namespace SteelStructureSuite.Views.Controls
                     break;
                 }
 
+                // ==================== 15.2 参数化钢板 ====================
+                case ParametricStructureType.SteelPlate:
+                {
+                    double tIso = Math.Max(0.06, Math.Min(0.18, p.PlateThickness * 0.004));
+                    bool isCheckered = p.PlateSurfaceType == SteelPlateSurfaceType.Checkered;
+                    if (p.PlateOrientation == SteelPlateOrientation.Vertical)
+                    {
+                        double lIso = 1.65;
+                        double hIso = 1.15;
+                        double ht = tIso * 0.5;
+                        s.Box(0, -ht, 0, lIso, tIso, hIso, PlateBrush, 2.2);
+                        if (isCheckered)
+                        {
+                            for (double xx = 0.2; xx < lIso - 0.1; xx += 0.35)
+                                s.Sub(xx, -ht, 0.12, xx + 0.18, -ht, hIso - 0.12);
+                        }
+                        s.Dim(0, 0, 0, lIso, 0, 0, 0, -0.35, 0, $"L={p.Span:0}");
+                        s.Dim(lIso, 0, 0, lIso, 0, hIso, 0.30, 0, 0, $"H={p.Height:0}");
+                    }
+                    else if (p.PlateShapeMode == SteelPlateShapeMode.Polygon)
+                    {
+                        double[] px = { -0.8, 0.5, 0.9, 0.2, -0.7 };
+                        double[] py = { -0.6, -0.6, 0.2, 0.7, 0.5 };
+                        for (int i = 0; i < px.Length; i++)
+                        {
+                            int j = (i + 1) % px.Length;
+                            s.Primary(px[i], py[i], 0, px[j], py[j], 0, 2.0);
+                            s.Primary(px[i], py[i], tIso, px[j], py[j], tIso, 2.4);
+                            s.Primary(px[i], py[i], 0, px[i], py[i], tIso, 1.8);
+                        }
+                        s.Dim(-0.8, -0.6, 0, 0.9, -0.6, 0, 0, -0.30, 0, $"异形板 t={p.PlateThickness:0}");
+                    }
+                    else
+                    {
+                        double hx = 0.95;
+                        double hy = 0.65;
+                        s.Box(-hx, -hy, 0, hx * 2.0, hy * 2.0, tIso, PlateBrush, 2.2);
+                        if (isCheckered)
+                        {
+                            for (double xx = -hx + 0.2; xx < hx - 0.2; xx += 0.35)
+                                s.Sub(xx, -hy + 0.15, tIso, xx + 0.22, hy - 0.15, tIso);
+                        }
+                        s.Dim(-hx, -hy, 0, hx, -hy, 0, 0, -0.32, 0, $"L={p.Span:0}");
+                        s.Dim(hx, -hy, 0, hx, hy, 0, 0.32, 0, 0, $"B={p.Length:0}");
+                    }
+                    break;
+                }
+
                 // ==================== 15.2 管道支吊架（5 大主体 × 生根形式 × 配套管卡） ====================
                 case ParametricStructureType.PipeCantileverSupport:
                 case ParametricStructureType.PipeTriangularSupport:

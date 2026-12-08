@@ -102,6 +102,18 @@ namespace SteelStructureSuite.Domain.Models
         /// <summary>所属组合体独立编号/名称（如 ZH-001）。</summary>
         public string AssemblyGroupName { get; set; } = string.Empty;
 
+        // ---- 参数化钢板专属属性 ----
+        /// <summary>钢板轮廓形态（矩形 / 异形多边形）。</summary>
+        public SteelPlateShapeMode PlateShapeMode { get; set; } = SteelPlateShapeMode.Rectangle;
+        /// <summary>钢板空间放置姿态（水平板 / 竖向板）。</summary>
+        public SteelPlateOrientation PlateOrientation { get; set; } = SteelPlateOrientation.Horizontal;
+        /// <summary>钢板表面型式（普通光面钢板 / 花纹钢板）。</summary>
+        public SteelPlateSurfaceType PlateSurfaceType { get; set; } = SteelPlateSurfaceType.Plain;
+        /// <summary>钢板厚度 (mm)。</summary>
+        public double PlateThickness { get; set; } = 12.0;
+        /// <summary>异形多边形钢板相对 Origin 局部二维轮廓点序列化字符串（格式: x1,y1;x2,y2;...）。</summary>
+        public string PlateContourSerialized { get; set; } = string.Empty;
+
         [XmlIgnore]
         public bool HasAssemblyGroup => !string.IsNullOrWhiteSpace(AssemblyGroupId);
 
@@ -196,6 +208,7 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.ArcSteelMember: return "弧形型钢";
                     case ParametricStructureType.SpiralSteelMember: return "螺旋型钢";
                     case ParametricStructureType.SteelColumn: return "型钢立柱";
+                    case ParametricStructureType.SteelPlate: return "参数化钢板";
                     case ParametricStructureType.PipeCantileverSupport: return "悬臂管架 (D2/D3/G11)";
                     case ParametricStructureType.PipeTriangularSupport: return "三角管架 (D5/D6/G12)";
                     case ParametricStructureType.PipeLFrameSupport: return "L形/倒L形管架 (D7/G13)";
@@ -297,6 +310,7 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.ArcSteelMember:
                     case ParametricStructureType.SpiralSteelMember:
                     case ParametricStructureType.SteelColumn:
+                    case ParametricStructureType.SteelPlate:
                         return "单根型钢构件";
                     case ParametricStructureType.PipeCantileverSupport:
                     case ParametricStructureType.PipeTriangularSupport:
@@ -372,7 +386,8 @@ namespace SteelStructureSuite.Domain.Models
                        StructureType == ParametricStructureType.SubstationTransformerFirewallFrame ||
                        StructureType == ParametricStructureType.SubstationCableBridge ||
                        StructureType == ParametricStructureType.GableEndWindColumnFrame ||
-                       StructureType == ParametricStructureType.ConveyorGalleryTruss;
+                       StructureType == ParametricStructureType.ConveyorGalleryTruss ||
+                       (StructureType == ParametricStructureType.SteelPlate && PlateShapeMode == SteelPlateShapeMode.Rectangle);
             }
         }
 
@@ -410,6 +425,8 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.ArcSteelMember: return "两点定半径";
                     case ParametricStructureType.LinearSteelMember:
                     case ParametricStructureType.SpiralSteelMember: return "两点绘轴线";
+                    case ParametricStructureType.SteelPlate:
+                        return PlateOrientation == SteelPlateOrientation.Vertical ? "两点定板长" : "两点定长宽";
                     case ParametricStructureType.StraightStair: return "两点绘梯段";
                     default: return PrefersLinearTwoPointDraw ? "两点绘制" : "两点定跨向";
                 }
@@ -427,6 +444,10 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.LinearSteelMember:
                     case ParametricStructureType.SpiralSteelMember:
                         return $"\n请拾取 [{Tag}] 的轴线起点: ";
+                    case ParametricStructureType.SteelPlate:
+                        return PlateOrientation == SteelPlateOrientation.Vertical
+                            ? $"\n请拾取 [{Tag}] 竖向钢板的起点: "
+                            : $"\n请拾取 [{Tag}] 水平钢板的角点或起点: ";
                     default:
                         return $"\n请拾取 [{Tag}] {StructureTypeDisplayName} 的起点: ";
                 }
@@ -445,6 +466,10 @@ namespace SteelStructureSuite.Domain.Models
                         return $"\n指定 [{StructureTypeDisplayName}] 的轴线终点（半径与圈数取对话框）: ";
                     case ParametricStructureType.LinearSteelMember:
                         return $"\n指定 [{StructureTypeDisplayName}] 的轴线终点: ";
+                    case ParametricStructureType.SteelPlate:
+                        return PlateOrientation == SteelPlateOrientation.Vertical
+                            ? $"\n指定 [{StructureTypeDisplayName}] 竖向钢板的终点（定长度与方向）: "
+                            : $"\n指定 [{StructureTypeDisplayName}] 水平钢板的对角点: ";
                     case ParametricStructureType.StraightStair:
                         return $"\n指定 [{StructureTypeDisplayName}] 的梯段终点（平距为投影长，高差较大时作为层高）: ";
                     default:
@@ -470,7 +495,8 @@ namespace SteelStructureSuite.Domain.Models
                        StructureType == ParametricStructureType.SubstationTransformerFirewallFrame ||
                        StructureType == ParametricStructureType.SubstationCableBridge ||
                        StructureType == ParametricStructureType.GableEndWindColumnFrame ||
-                       StructureType == ParametricStructureType.ConveyorGalleryTruss;
+                       StructureType == ParametricStructureType.ConveyorGalleryTruss ||
+                       (StructureType == ParametricStructureType.SteelPlate && PlateShapeMode == SteelPlateShapeMode.Rectangle);
             }
         }
 
@@ -488,6 +514,18 @@ namespace SteelStructureSuite.Domain.Models
                     return $"{StructureTypeDisplayName} L={Span:0.#} ({ColumnSection})";
                 case ParametricStructureType.SteelColumn:
                     return $"{StructureTypeDisplayName} H={Height:0.#} Z={OriginZ:0.#} ({ColumnSection})";
+                case ParametricStructureType.SteelPlate:
+                {
+                    string prefix = PlateSurfaceType == SteelPlateSurfaceType.Checkered ? "花纹钢板" : "PL";
+                    double t = Math.Max(2.0, PlateThickness);
+                    if (PlateShapeMode == SteelPlateShapeMode.Polygon)
+                    {
+                        double areaM2 = ComputePolygonPlateAreaMm2() / 1e6;
+                        return $"{prefix}{t:0.#} 异形板 (A={areaM2:0.###}m²)";
+                    }
+                    double w = PlateOrientation == SteelPlateOrientation.Vertical ? Height : Length;
+                    return $"{prefix}{t:0.#}x{w:0.#}x{Span:0.#}";
+                }
                 case ParametricStructureType.PipeCantileverSupport:
                 case ParametricStructureType.PipeTriangularSupport:
                 case ParametricStructureType.PipeLFrameSupport:
@@ -753,6 +791,11 @@ namespace SteelStructureSuite.Domain.Models
             PipeSpacing = source.PipeSpacing;
             AssemblyGroupId = source.AssemblyGroupId ?? string.Empty;
             AssemblyGroupName = source.AssemblyGroupName ?? string.Empty;
+            PlateShapeMode = source.PlateShapeMode;
+            PlateOrientation = source.PlateOrientation;
+            PlateSurfaceType = source.PlateSurfaceType;
+            PlateThickness = source.PlateThickness;
+            PlateContourSerialized = source.PlateContourSerialized ?? string.Empty;
             FrameXx = source.FrameXx;
             FrameXy = source.FrameXy;
             FrameXz = source.FrameXz;
@@ -807,6 +850,11 @@ namespace SteelStructureSuite.Domain.Models
                 PipeSpacing = PipeSpacing,
                 AssemblyGroupId = AssemblyGroupId ?? string.Empty,
                 AssemblyGroupName = AssemblyGroupName ?? string.Empty,
+                PlateShapeMode = PlateShapeMode,
+                PlateOrientation = PlateOrientation,
+                PlateSurfaceType = PlateSurfaceType,
+                PlateThickness = PlateThickness,
+                PlateContourSerialized = PlateContourSerialized ?? string.Empty,
                 FrameXx = FrameXx,
                 FrameXy = FrameXy,
                 FrameXz = FrameXz,
@@ -852,6 +900,58 @@ namespace SteelStructureSuite.Domain.Models
                 var rec = MemberTrimRecord.Deserialize(token);
                 if (rec != null) SetTrimRecordForEnd(rec);
             }
+        }
+
+        /// <summary>解析异形多边形钢板局部二维轮廓顶点。</summary>
+        public List<Point2d> GetPlateContourPoints()
+        {
+            var pts = new List<Point2d>();
+            if (string.IsNullOrWhiteSpace(PlateContourSerialized)) return pts;
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            foreach (string seg in PlateContourSerialized.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string[] xy = seg.Split(',');
+                if (xy.Length >= 2 &&
+                    double.TryParse(xy[0], System.Globalization.NumberStyles.Float, inv, out double x) &&
+                    double.TryParse(xy[1], System.Globalization.NumberStyles.Float, inv, out double y))
+                {
+                    pts.Add(new Point2d(x, y));
+                }
+            }
+            return pts;
+        }
+
+        /// <summary>序列化异形多边形钢板局部二维轮廓顶点。</summary>
+        public void SetPlateContourPoints(IEnumerable<Point2d> points)
+        {
+            if (points == null)
+            {
+                PlateContourSerialized = string.Empty;
+                return;
+            }
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var tokens = new List<string>();
+            foreach (Point2d pt in points)
+            {
+                tokens.Add(string.Concat(pt.X.ToString("G17", inv), ",", pt.Y.ToString("G17", inv)));
+            }
+            PlateContourSerialized = string.Join(";", tokens);
+        }
+
+        /// <summary>按鞋带公式计算异形多边形钢板投影净面积（mm²）。</summary>
+        public double ComputePolygonPlateAreaMm2()
+        {
+            List<Point2d> pts = GetPlateContourPoints();
+            if (pts.Count < 3) return Math.Max(10.0, Span) * Math.Max(10.0, Length);
+            double sum = 0.0;
+            for (int i = 0; i < pts.Count; i++)
+            {
+                Point2d a = pts[i];
+                Point2d b = pts[(i + 1) % pts.Count];
+                sum += a.X * b.Y - b.X * a.Y;
+            }
+            double area = Math.Abs(sum) * 0.5;
+            return area > 1.0 ? area : Math.Max(10.0, Span) * Math.Max(10.0, Length);
         }
     }
 

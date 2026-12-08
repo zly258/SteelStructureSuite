@@ -240,6 +240,7 @@ namespace SteelStructureSuite.Domain.Standards
                             {
                                 RequireCmd("SS_SECTIONS"),
                                 RequireCmd("SS_TEMPLATES"),
+                                RequireCmd("SS_SAVETEMPLATE"),
                                 RequireCmd("SS_EDIT"),
                                 RequireCmd("SS_RENUMBER"),
                                 RequireCmd("SS_MATCH"),
@@ -275,6 +276,7 @@ namespace SteelStructureSuite.Domain.Standards
                             {
                                 RequireStruct(ParametricStructureType.SteelColumn),
                                 RequireStruct(ParametricStructureType.LinearSteelMember),
+                                RequireStruct(ParametricStructureType.SteelPlate),
                                 RequireCmd("SS_BRACE"),
                                 RequireCmd("SS_LINEAR_CHAIN"),
                                 RequireCmd("SS_LINE2STEEL"),
@@ -511,8 +513,7 @@ namespace SteelStructureSuite.Domain.Standards
                             {
                                 RequireCmd("SS_UNGROUP"),
                                 RequireCmd("SS_EXPLODE_ZONE"),
-                                RequireCmd("SS_DROPZ0"),
-                                RequireCmd("SS_APPLYTEMPLATE")
+                                RequireCmd("SS_DROPZ0")
                             }
                         },
                         new RibbonMenuGroupSpec
@@ -525,8 +526,7 @@ namespace SteelStructureSuite.Domain.Standards
                             Items = new List<StandardCatalogEntry>
                             {
                                 RequireCmd("SS_TRIM_MEMBER"),
-                                RequireCmd("SS_ADDBASE"),
-                                RequireCmd("SS_SAVETEMPLATE")
+                                RequireCmd("SS_ADDBASE")
                             }
                         }
                     }
@@ -877,6 +877,11 @@ namespace SteelStructureSuite.Domain.Standards
                     "GB 50017-2017", "第6.1~6.2节 / GB/T 706-2016",
                     "三维两点动态绘制直线钢梁、系杆或斜撑，支持多截面对齐基准与端头延伸。",
                     false, true, ParametricStructureType.LinearSteelMember, null, "GB/T 11263-2017", "GB/T 706-2016"),
+
+                Entry("STRUCT_STEEL_PLATE", "参数化钢板", "参数化构件", "型钢绘制", "SS_PLATE", "plate",
+                    "GB/T 709-2019", "第5~6章 / GB/T 3277-2023",
+                    "绘制矩形或异形多边形三维钢板（支持水平/竖向放置及普通/花纹钢板分项算量）。",
+                    false, true, ParametricStructureType.SteelPlate, null, "GB/T 3277-2023", "GB 50017-2017"),
 
                 Entry("CMD_BRACE", "立面斜撑", "参数化构件", "型钢绘制", "SS_BRACE", "braced",
                     "GB 50017-2017", "第7.4节 / 19G518",
@@ -1445,11 +1450,6 @@ namespace SteelStructureSuite.Domain.Standards
                     "一键将选中构件底部包络面对齐至绝对标高 Z=0.000，消除建模高程漂移。",
                     false, false, null, null),
 
-                Entry("CMD_APPLYTEMPLATE", "应用模板", "建模辅助", "辅助操作", "SS_APPLYTEMPLATE", "templ",
-                    "GB/T 50001-2017", "第3章 / 标准化复用",
-                    "将已保存的模板参数快速应用到当前选中的同类型构件，实现批量规格统一。",
-                    false, false, null, null),
-
                 // ==================== 十二、算量出图报告命令（5 项） ====================
                 Entry("CMD_DRAWING", "单个出图", "算量出图报告", "出图与统计", "SS_DRAWING", "drawing",
                     "GB/T 50105-2010", "第4~5章 / GB/T 50001-2017",
@@ -1476,12 +1476,7 @@ namespace SteelStructureSuite.Domain.Standards
                     "配置详图图幅（A1~A4）、视图比例、消隐精度、标题栏模板及材料表列项。",
                     false, false, null, null, "GB/T 50105-2010"),
 
-                // ==================== 十三、帮助与规范命令（4 项） ====================
-                Entry("CMD_STANDARDS", "规范速查", "帮助与规范", "规范速查", "SS_STANDARDS", "help",
-                    "GB 50017-2017", "全套件 60 构件 + 12 节点规范映射",
-                    "导出并查阅《SteelStructureSuite 构件、支吊架与深化节点规范依据速查手册》。",
-                    false, false, null, null, "HG/T 21629-2021", "16G519"),
-
+                // ==================== 十三、构件库与分类入口命令 ====================
                 Entry("CMD_PARAM_CATALOG", "构件库", "参数化构件", "构件库", "SS_PARAM_CATALOG", "member",
                     "GB 50017-2017", "60 类构件树形分类图库",
                     "打开树形分类构件库：支持行业分类筛选、常用收藏、真实三维预览与搜索，选定后进入参数建模。",

@@ -298,4 +298,88 @@ namespace SteelStructureSuite.Views.Controls
             return base.ConvertFrom(context, culture, value);
         }
     }
+
+    /// <summary>钢板轮廓形态中文下拉转换器。</summary>
+    public sealed class SteelPlateShapeModeConverter : EnumConverter
+    {
+        public SteelPlateShapeModeConverter() : base(typeof(SteelPlateShapeMode)) { }
+
+        public static string ToDisplayName(SteelPlateShapeMode m) =>
+            m == SteelPlateShapeMode.Polygon ? "异形多边形钢板" : "矩形钢板";
+
+        public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType) =>
+            destinationType == typeof(string) && value is SteelPlateShapeMode m
+                ? ToDisplayName(m)
+                : base.ConvertTo(context, culture, value, destinationType);
+
+        public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
+        {
+            if (value is string s)
+            {
+                foreach (SteelPlateShapeMode m in Enum.GetValues(typeof(SteelPlateShapeMode)))
+                {
+                    if (string.Equals(ToDisplayName(m), s, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(m.ToString(), s, StringComparison.OrdinalIgnoreCase))
+                        return m;
+                }
+            }
+            return base.ConvertFrom(context, culture, value);
+        }
+    }
+
+    /// <summary>钢板空间放置姿态中文下拉转换器。</summary>
+    public sealed class SteelPlateOrientationConverter : EnumConverter
+    {
+        public SteelPlateOrientationConverter() : base(typeof(SteelPlateOrientation)) { }
+
+        public static string ToDisplayName(SteelPlateOrientation o) =>
+            o == SteelPlateOrientation.Vertical ? "竖向板 (立面)" : "水平板 (XY平面)";
+
+        public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType) =>
+            destinationType == typeof(string) && value is SteelPlateOrientation o
+                ? ToDisplayName(o)
+                : base.ConvertTo(context, culture, value, destinationType);
+
+        public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
+        {
+            if (value is string s)
+            {
+                foreach (SteelPlateOrientation o in Enum.GetValues(typeof(SteelPlateOrientation)))
+                {
+                    if (string.Equals(ToDisplayName(o), s, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(o.ToString(), s, StringComparison.OrdinalIgnoreCase))
+                        return o;
+                }
+            }
+            return base.ConvertFrom(context, culture, value);
+        }
+    }
+
+    /// <summary>钢板表面型式中文下拉转换器。</summary>
+    public sealed class SteelPlateSurfaceTypeConverter : EnumConverter
+    {
+        public SteelPlateSurfaceTypeConverter() : base(typeof(SteelPlateSurfaceType)) { }
+
+        public static string ToDisplayName(SteelPlateSurfaceType t) =>
+            t == SteelPlateSurfaceType.Checkered ? "花纹钢板 (GB/T 3277)" : "普通光面钢板 (PL)";
+
+        public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType) =>
+            destinationType == typeof(string) && value is SteelPlateSurfaceType t
+                ? ToDisplayName(t)
+                : base.ConvertTo(context, culture, value, destinationType);
+
+        public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
+        {
+            if (value is string s)
+            {
+                foreach (SteelPlateSurfaceType t in Enum.GetValues(typeof(SteelPlateSurfaceType)))
+                {
+                    if (string.Equals(ToDisplayName(t), s, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(t.ToString(), s, StringComparison.OrdinalIgnoreCase))
+                        return t;
+                }
+            }
+            return base.ConvertFrom(context, culture, value);
+        }
+    }
 }

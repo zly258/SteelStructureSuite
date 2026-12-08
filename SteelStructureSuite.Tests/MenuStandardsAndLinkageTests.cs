@@ -28,7 +28,7 @@ namespace SteelStructureSuite.Tests
             Assert.Empty(audit.UncoveredStructureTypes);
             Assert.Empty(audit.UncoveredConnectionTypes);
             Assert.Empty(audit.MissingStandardCitations);
-            Assert.Equal(60, ComponentStandardRegistry.StructureEntries.Count);
+            Assert.Equal(79, ComponentStandardRegistry.StructureEntries.Count);
             Assert.Equal(12, ComponentStandardRegistry.ConnectionEntries.Count);
 
             // 验证用户指出的冗余已彻底消除：SS_LINEAR_CHAIN 与 SS_LINE2STEEL 归入「型钢绘制」，SS_PIPESHOE 归入「管道支吊架」
@@ -42,6 +42,7 @@ namespace SteelStructureSuite.Tests
             Assert.Contains(drawGroup.Items, i => i.CommandName == "SS_LINEAR_CHAIN");
             Assert.Contains(drawGroup.Items, i => i.CommandName == "SS_LINE2STEEL");
             Assert.Contains(drawGroup.Items, i => i.CommandName == "SS_MEMBER");
+            Assert.Contains(drawGroup.Items, i => i.CommandName == "SS_PLATE");
 
             var pipeGroup = memberPanel.Groups.First(g => g.Title == "管道支吊架");
             Assert.Contains(pipeGroup.Items, i => i.CommandName == "SS_PIPESHOE");
