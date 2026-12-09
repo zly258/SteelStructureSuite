@@ -255,13 +255,16 @@ namespace SteelStructureSuite.Services.Modeling
             double clearance = Clamp(input.GuideClearanceMm, 2.0, 10.0);
 
             double shoeBaseW = Math.Max(pipeOd * 0.72, 140.0);
-            double stopH = Math.Min(shoeH * 0.75, 110.0);
             double stopL = shoeL * 0.72;
             double basePlateW = shoeBaseW + 2.0 * (clearance + t + 75.0);
             double basePlateL = shoeL + 120.0;
 
             // Z = 0 为支座底面，管心位于 Z = t + shoeH + pipeR
             double pipeCenterZ = t + shoeH + pipeR;
+
+            // 导向挡块须从底板上表面一直升到管道弹簧线（管心），
+            // 否则挡块停在 shoeH 高度、与上方的弧形托板脱开，三维图形会呈现"悬空屋顶"。
+            double stopH = Math.Max(pipeCenterZ - t, 110.0);
 
             // 1. 公共底板
             AddSpec(specs, CreateBoxAt(new Point3d(0, 0, t * 0.5), basePlateL, basePlateW, t), SupportLayerName);

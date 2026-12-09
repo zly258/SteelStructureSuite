@@ -1,4 +1,4 @@
-﻿<h1 align="center">SteelStructureSuite</h1>
+<h1 align="center">SteelStructureSuite</h1>
 
 <p align="center">Parametric steel structure modeling, BOM takeoff, and engineering detailing suite for AutoCAD / ZWCAD (x64).</p>
 
@@ -10,13 +10,68 @@
   <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2026%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2026 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
- **SteelStructureSuite** supports both AutoCAD (x64) via the Autodesk ApplicationPlugins Bundle (auto-loads on startup) and ZWCAD 2026 (x64) via `NETLOAD` / installer. It adds a dedicated Ribbon tab, and covers **60 parametric steel structure types** (including 18 pipe support & hanger types, 8 special industrial structures, and 8 multi-member zone assemblies) across industrial buildings, platforms, stairs, pipe racks, walkways, canopies, pipe supports, and chemical, power, and metallurgy equipment supports.
+ **SteelStructureSuite** supports both AutoCAD (x64) via the Autodesk ApplicationPlugins Bundle (auto-loads on startup) and ZWCAD 2026 (x64) via `NETLOAD` / installer. It adds a dedicated Ribbon tab and ships **79 parametric structure types plus 12 detailing connections** across 8 industry categories, each built as a real AutoCAD 3D solid with full BOM takeoff.
+
+<p align="center">
+  <a href="./docs/MODEL-CATALOG.en.md"><img src="https://img.shields.io/badge/Catalog-79%20structures%20%2B%2012%20connections-F59E0B?style=for-the-badge" alt="Model catalog"></a>
+  <a href="./docs/MODEL-CATALOG.en.md"><img src="https://img.shields.io/badge/Gallery-91%20real%203D%20images-3776AB?style=for-the-badge" alt="Gallery images"></a>
+</p>
+
+## Model Gallery
+
+**8 industry categories · 79 parametric structures · 12 detailing connections · 91 real AutoCAD 3D images**
+
+All 24 images below were captured from AutoCAD immediately after the plugin built the geometry (SW isometric, Realistic visual style) - no illustrative stand-ins.
+
+| Single-Span Portal Frame | Multi-Span Portal Frame | Portal Hall Set | Chevron-Braced Frame |
+|---|---|---|---|
+| [<img src="./docs/images/components/PortalFrame.png" width="260" alt="Single-span portal frame">](./docs/images/components/PortalFrame.png) | [<img src="./docs/images/components/MultiSpanPortalFrame.png" width="260" alt="Multi-span portal frame">](./docs/images/components/MultiSpanPortalFrame.png) | [<img src="./docs/images/components/PortalHallAssembly.png" width="260" alt="Portal hall set">](./docs/images/components/PortalHallAssembly.png) | [<img src="./docs/images/components/BracedFrame.png" width="260" alt="Chevron-braced frame">](./docs/images/components/BracedFrame.png) |
+
+| Four-Column Platform | Spiral Stair | Crossover Stair Bridge | Caged Ladder |
+|---|---|---|---|
+| [<img src="./docs/images/components/SpacePlatform.png" width="260" alt="Four-column platform">](./docs/images/components/SpacePlatform.png) | [<img src="./docs/images/components/SpiralStair.png" width="260" alt="Spiral stair">](./docs/images/components/SpiralStair.png) | [<img src="./docs/images/components/CrossoverStairBridge.png" width="260" alt="Crossover stair bridge">](./docs/images/components/CrossoverStairBridge.png) | [<img src="./docs/images/components/SafetyCagedLadder.png" width="260" alt="Caged ladder">](./docs/images/components/SafetyCagedLadder.png) |
+
+| Pipe Rack Bay Set | Equipment Frame Set | Platform Set | Canopy Set |
+|---|---|---|---|
+| [<img src="./docs/images/components/PipeRackAssembly.png" width="260" alt="Pipe rack bay set">](./docs/images/components/PipeRackAssembly.png) | [<img src="./docs/images/components/EquipmentFrameAssembly.png" width="260" alt="Equipment frame set">](./docs/images/components/EquipmentFrameAssembly.png) | [<img src="./docs/images/components/PlatformAssembly.png" width="260" alt="Platform set">](./docs/images/components/PlatformAssembly.png) | [<img src="./docs/images/components/CanopyAssembly.png" width="260" alt="Canopy set">](./docs/images/components/CanopyAssembly.png) |
+
+| Tower Circular Platform | Vessel Skirt | Substation Gantry | Space Grid Truss |
+|---|---|---|---|
+| [<img src="./docs/images/components/TowerCircularPlatform.png" width="260" alt="Tower circular platform">](./docs/images/components/TowerCircularPlatform.png) | [<img src="./docs/images/components/VerticalVesselSkirt.png" width="260" alt="Vessel skirt">](./docs/images/components/VerticalVesselSkirt.png) | [<img src="./docs/images/components/SubstationGantryFrame.png" width="260" alt="Substation gantry">](./docs/images/components/SubstationGantryFrame.png) | [<img src="./docs/images/components/SpaceGridTruss.png" width="260" alt="Space grid truss">](./docs/images/components/SpaceGridTruss.png) |
+
+| Variable Spring Hanger | Constant Spring Hanger | Cryogenic Insulated Support | PTFE Sliding Shoe |
+|---|---|---|---|
+| [<img src="./docs/images/components/PipeSpringHanger.png" width="260" alt="Variable spring hanger">](./docs/images/components/PipeSpringHanger.png) | [<img src="./docs/images/components/PipeConstantSpringHanger.png" width="260" alt="Constant spring hanger">](./docs/images/components/PipeConstantSpringHanger.png) | [<img src="./docs/images/components/PipeCryogenicInsulatedSupport.png" width="260" alt="Cryogenic insulated support">](./docs/images/components/PipeCryogenicInsulatedSupport.png) | [<img src="./docs/images/components/PipeSlidingPtfeShoe.png" width="260" alt="PTFE sliding shoe">](./docs/images/components/PipeSlidingPtfeShoe.png) |
+
+| Steel Chimney | Lattice Column | Conveyor Gallery Truss | Equipment Skid Base |
+|---|---|---|---|
+| [<img src="./docs/images/components/SteelChimneyStack.png" width="260" alt="Steel chimney">](./docs/images/components/SteelChimneyStack.png) | [<img src="./docs/images/components/LatticeLacedColumn.png" width="260" alt="Lattice column">](./docs/images/components/LatticeLacedColumn.png) | [<img src="./docs/images/components/ConveyorGalleryTruss.png" width="260" alt="Conveyor gallery truss">](./docs/images/components/ConveyorGalleryTruss.png) | [<img src="./docs/images/components/EquipmentSkidBase.png" width="260" alt="Equipment skid base">](./docs/images/components/EquipmentSkidBase.png) |
+
+**[Browse the full catalog: 79 structures + 12 connections with categories, commands, and standards →](./docs/MODEL-CATALOG.en.md)**
+
+## Catalog Breakdown
+
+**18 pipe supports · 12 power & metallurgy · 10 special structures · 10 zone assemblies · 9 industrial frames · 9 platforms & stairs · 6 chemical equipment · 5 steel members · 12 detailing connections**
+
+| Category | Structures | Representative types | Primary standards |
+|---|---:|---|---|
+| Pipe Supports & Hangers | 18 | Variable/constant spring hangers, PTFE shoe, cryogenic shoe, riser clamp | HG/T 21629, GB/T 17116.2, SH/T 3073 |
+| Power & Metallurgy | 12 | Substation gantry, lightning mast, transformer gantry, cable trench rack | DL/T 5218, DL/T 5221, 16G519, 19G518 |
+| Special Structures | 10 | Space grid, lattice column, steel chimney, silo, monorail hoist beam | JGJ 7, GB 50017, GB 50051, GB 50077 |
+| Zone Assemblies | 10 | Column row, pipe rack bay, portal hall, equipment frame, canopy | GB 50017, GB 51022, SH/T 3055 |
+| Industrial Frames | 9 | Single/multi-span portal, chevron-braced, space frame, roof truss | GB 51022, GB 50017, SH/T 3070 |
+| Platforms & Stairs | 9 | Four-column platform, spiral stair, straight stair, caged ladder | GB 4053.1/.2/.3, GB 50017 |
+| Chemical Equipment | 6 | Vessel saddle, tower platform, vessel skirt, pipe shoe, tank railing | NB/T 47041, NB/T 47042, HG/T 21574 |
+| Steel Members | 5 | Straight/arc/spiral member, steel column, parametric plate | GB 50017, GB/T 11263, GB/T 709 |
+| **Total** | **79** | Plus 12 detailing connections (moment/shear/splice/base/tubular) | 10 standard families |
+
+> Counts and categories are generated from the source registry by `tools/Update-ModelCatalog.ps1`, so they stay in sync with the code.
 
 ## Highlights
 
 | Highlight | Why it matters |
 |---|---|
-| 60 parametric structure types | Covers single members, steel columns, portal frames, platforms, stairs, handrails, chemical/power/metallurgy standard assemblies, 18 pipe support & hanger types, 8 special industrial structures, and 8 multi-member zone assemblies with live preview and full BOM takeoff. |
+| 79 parametric structure types | 8 industry categories: 18 pipe supports & hangers, 12 power & metallurgy, 10 special structures, 10 zone assemblies, 9 industrial frames, 9 platforms & stairs, 6 chemical equipment, 5 steel members - plus 12 detailing connections, all as real 3D solids with full BOM takeoff. |
 | Compact 5-panel Ribbon + Tree Catalog | Compact 5-panel Ribbon layout keeping the `SS_PARAM_CATALOG` tree catalog button alongside direct 1-click shortcuts and 8 category dropdowns; `SS_PARAM_CATALOG` provides an industry category tree, favorites, search, and real 3D AutoCAD shaded previews before opening the parameter editor. |
 | 5-category, 24-shape section catalog | Ships with 176 preset specifications in `DefaultSectionCatalog.csv`, stores section type + name pairs with global name uniqueness validation, 2D preview, manual weight overrides, and CSV/Excel import-export. |
 | Parameter templates with tree manager | Keeps 3 built-in presets per structure type alongside a persistent JSON user template library; `SS_TEMPLATES` provides a left category tree, searchable right list, inline rename/notes, and JSON import/export. |
@@ -65,21 +120,13 @@
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
-## Interface and Output Preview (AutoCAD 2021)
+## Interface and Output (AutoCAD 2021)
 
-### Main UI Windows
+### Main Windows
 
-| Parametric Catalog (`SS_PARAM_CATALOG`) | Parameter Editor (`SS_EDIT`) |
-|---|---|
-| ![Parametric Catalog](./docs/images/ui-catalog.png) | ![Parameter Editor](./docs/images/ui-structure-edit.png) |
-
-| Material Takeoff (`SS_BOM`) | Section Catalog (`SS_SECTIONS`) |
-|---|---|
-| ![Material Takeoff](./docs/images/ui-takeoff.png) | ![Section Catalog](./docs/images/ui-sections.png) |
-
-| Help & Reference (`SS_HELP`) | |
-|---|---|
-| ![Help & Reference](./docs/images/ui-help.png) | |
+| Parametric Catalog (`SS_PARAM_CATALOG`) | Parameter Editor (`SS_EDIT`) | Material Takeoff (`SS_BOM`) |
+|---|---|---|
+| [<img src="./docs/images/ui-catalog.png" width="300" alt="Parametric Catalog">](./docs/images/ui-catalog.png) | [<img src="./docs/images/ui-structure-edit.png" width="300" alt="Parameter Editor">](./docs/images/ui-structure-edit.png) | [<img src="./docs/images/ui-takeoff.png" width="300" alt="Material Takeoff">](./docs/images/ui-takeoff.png) |
 
 ### Engineering Detail Drawing (`SS_DRAWING`)
 
@@ -104,7 +151,7 @@
 ### Option 1: Windows Installer (Recommended)
 
 1. Close all running AutoCAD (`acad.exe`) instances.
-2. Download `SteelStructureSuite-1.8.0-setup.exe` from the [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) page.
+2. Download `SteelStructureSuite-1.10.0-setup.exe` from the [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) page.
 3. Run the installer. It installs the unified adaptive bundle into the trusted system plugin path (`SECURELOAD=1` compatible):
 
 ```text
@@ -115,7 +162,7 @@ C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle\
 
 ### Option 2: Portable Bundle (No Installer)
 
-Extract `SteelStructureSuite-bundle-1.8.0.zip` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) to `C:\Program Files\Autodesk\ApplicationPlugins\`, preserving this layout:
+Extract `SteelStructureSuite-bundle-1.10.0.zip` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) to `C:\Program Files\Autodesk\ApplicationPlugins\`, preserving this layout:
 
 ```text
 C:\Program Files\Autodesk\ApplicationPlugins\
@@ -138,7 +185,7 @@ The ZWCAD build is maintained on the `feature/zwcad` branch. The AutoCAD DLL is 
 
 **Steps**
 
-1. Download `SteelStructureSuite-ZWCAD-1.8.0-setup.exe` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) and run it,  
+1. Download `SteelStructureSuite-ZWCAD-1.10.0-setup.exe` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) and run it,  
    or copy the ZWCAD DLL to any directory.
 2. Open ZWCAD 2026, run NETLOAD, and select `SteelStructureSuite.dll` (ZWCAD build).
 3. If the **Parametric Steel** Ribbon tab does not appear, run `SS_RIBBON`.
@@ -218,55 +265,23 @@ The template manager provides a left category tree, searchable right list, inlin
 | `SS_OVERRULE_OFF` | Disable parametric grip and OSNAP overrules and revert to native AutoCAD grips |
 | `SS_RESETSETTINGS` | Reset saved local UI preferences to factory defaults |
 
-### Parametric Structure Commands (44 Types)
+### Parametric Structures and Connections
 
-| Category | Structure | Command | Reference Standard | Placement Mode |
-|---|---|---|---|---|
-| Single Steel Members | Straight Steel Member | `SS_MEMBER` | GB/T 11263 | Two-point 3D |
-| | Steel Column (vertical, optional base) | `SS_COLUMN` | GB 50017 | Single point + elevation keywords |
-| | Add / edit column base | `SS_ADDBASE` | GB 50017, GB 51022 | Select members |
-| | Arc Steel Member | `SS_ARC` | Sweep along arc/circle/polyline | Pick path entity |
-| | Spiral Steel Member | `SS_SPIRAL` | Sweep along AutoCAD `HELIX` | Pick helix entity |
-| Industrial Frames | Single-Span Portal Frame | `SS_PORTAL` | GB 51022 | Single point |
-| | Multi-Span Portal Frame | `SS_MULTIPORTAL` | GB 51022 | Single point |
-| | Chevron-Braced Frame | `SS_BRACED` | GB 50017 | Single point |
-| | Double-Tier Pipe Rack | `SS_DOUBLE` | HG/T 20670 | Single point |
-| | Multi-Bay Space Frame | `SS_SPACEFRAME` | GB 50017 | Single point |
-| | Pitched Roof Truss | `SS_TRUSS` | 05G515 | Single point |
-| Platforms, Stairs & Handrails | Four-Column Space Platform | `SS_PLATFORM` | GB 50017, GB 4053 | Single point |
-| | Cantilever Triangular Bracket | `SS_BRACKET` | GB 50017 | Single point |
-| | Cantilever Inspection Walkway | `SS_WALKWAY` | GB 4053.3 | Single / two-point / chain |
-| | Space Pipe Bridge Truss | `SS_PIPEBRIDGE` | HG/T 21629 | Single / two-point / chain |
-| | Spiral Tank Stair | `SS_STAIR` | GB 4053.2 | Single point |
-| | Straight Steel Stair | `SS_STAIR_STRAIGHT` | GB 4053.2 | Single / two-point |
-| | Caged Vertical Ladder | `SS_LADDER` | GB 4053.1 | Single point |
-| | Safety Handrail | `SS_HANDRAIL` | GB 4053.3 | Two-point / chain |
-| Chemical Equipment | Tower Circular Platform | `SS_TOWER_PLAT` | HG/T 21543, GB 4053.3 | Single point (60°–360°) |
-| | Vertical Vessel Steel Skirt | `SS_SKIRT` | NB/T 47041 | Single point |
-| | Stiffened Pipe Shoe Support | `SS_PIPESHOE` | HG/T 21629 | Single / two-point |
-| | Tank Roof Circular Handrail | `SS_TANK_RAIL` | SH/T 3007, GB 4053.3 | Single point (60°–360°) |
-| | Horizontal Vessel Saddle | `SS_SADDLE` | NB/T 47042 | Single point |
-| Power & Metallurgy | Substation A-Frame Gantry | `SS_GANTRY` | DL/T 5218 | Single point |
-| | Cable Trench Multi-Tier Rack | `SS_CABLE_RACK` | DL/T 5221 | Two-point / chain |
-| | Heavy Crane Runway Girder | `SS_CRANE_BEAM` | 20G520-1~2 | Two-point linear |
-| | Column Cross Bracing | `SS_XBRACE` | 19G518-3 | Two-point linear |
-| Zone Assemblies | Platform Assembly (columns + beams + deck + railing + stair) | `SS_ZONE_PLATFORM` | GB 50017 / GB 4053.3 | Single point (wire preview) |
-| | Column Row (columns + bracing + corbels + crane girder + tie) | `SS_ZONE_COLROW` | GB 50017 / 16G519 | Single point (wire preview) |
-| | Pipe Rack Bay Set (multi-tier by bay count) | `SS_ZONE_PIPERACK` | HG/T 20670 | Single point (wire preview) |
-| | Stair Set (stringers + tread plates + handrails + supported landing) | `SS_ZONE_STAIR` | GB 4053.2 | Single point (wire preview) |
-| | Portal Hall Set (multi-bay portal frames + purlins + bracing) | `SS_ZONE_HALL` | GB 51022 | Single point (wire preview) |
-| | Walkway Bridge Set (piers + girders + deck + dual handrails) | `SS_ZONE_WALKWAY` | GB 50017 / GB 4053.3 | Single point (wire preview) |
-| | Equipment Frame Set (multi-tier/bay frame + top deck + railing) | `SS_ZONE_EQFRAME` | GB 50017 | Single point (wire preview) |
-| | Steel Canopy Set (columns + cantilevered rafters + struts + purlins) | `SS_ZONE_CANOPY` | GB 50017 | Single point (wire preview) |
-| Pipe Supports & Hangers | Cantilever Pipe Support | `SS_PS_CANTILEVER` | HG/T 21629 D2/D3/G11 | Single point |
-| | Triangular Pipe Support (under/over-braced) | `SS_PS_TRIANGLE` | HG/T 21629 D5/D6/G12 | Single point |
-| | L / Inverted-L Pipe Frame | `SS_PS_LFRAME` | HG/T 21629 D7/G13 | Single point |
-| | T / Inverted-T Pipe Frame | `SS_PS_TFRAME` | HG/T 21629 D12/G4 | Single point |
-| | Portal / Inverted-Portal Pipe Frame | `SS_PS_PORTAL` | HG/T 21629 D8/D13/G5 | Single point |
-| | Single-Rod Pipe Hanger | `SS_PS_RODHANGER` | 25S402 / C1 | Single point |
-| | Double-Rod Trapeze Pipe Hanger | `SS_PS_DOUBLEROD` | 25S402 / C7 | Single point |
-| | Pipe Trunnion Support Leg | `SS_PS_TRUNNION` | HG/T 21629 F2/F3 | Single point |
-| | Adjustable Pipe Support | `SS_PS_ADJUSTABLE` | HG/T 21629 H1/H2 | Single point |
+Every structure is grouped into one of 8 industry categories; counts and commands come from the source registry:
+
+| Category | Count | Command prefix | Coverage |
+|---|---:|---|---|
+| Pipe Supports & Hangers | 18 | `SS_PS_*` | Cantilever, triangular, L/T/portal frames, single & double-rod hangers, trunnion, adjustable, spring & constant-spring hangers, guide/stop, anchor, PTFE shoe, cryogenic shoe, riser clamp, sway brace |
+| Power & Metallurgy | 12 | `SS_GANTRY` etc. | Substation gantry, lightning mast, equipment support, busbar bridge, firewall frame, GIS platform, capacitor rack, cable bridge column |
+| Special Structures | 10 | `SS_SPACEGRID` etc. | Space grid, box girder, lattice column, purlin system, monorail beam, steel chimney, skid base, silo, barrel vault, conveyor truss |
+| Zone Assemblies | 10 | `SS_ZONE_*` | Platform, column row, pipe rack bay, stair, portal hall, walkway bridge, equipment frame, canopy, switchyard, industrial corridor |
+| Industrial Frames | 9 | `SS_PORTAL` etc. | Single/multi-span portal, chevron-braced, double-tier rack, space frame, roof truss, pipe bridge, gable wind column, mezzanine |
+| Platforms & Stairs | 9 | `SS_PLATFORM` etc. | Four-column platform, cantilever bracket, walkway, spiral stair, straight stair, caged ladder, handrail, crossover bridge, cantilever inspection platform |
+| Chemical Equipment | 6 | `SS_SADDLE` etc. | Vessel saddle, tower platform, vessel skirt, pipe shoe, tank roof railing, exchanger rack, flare tower |
+| Steel Members | 5 | `SS_MEMBER` etc. | Straight/arc/spiral member, steel column, parametric plate (rectangular/polygon, horizontal/vertical, plain/checkered) |
+| **Total** | **79** | - | Plus 12 detailing connections: end-plate, welded-bolted, beam/column splice, ridge, corbel, shear plate, double angle, gusset, tubular K/T/Y, exposed/embedded base |
+
+> Full names, preview images, commands, and clause references live in the [Model Catalog](./docs/MODEL-CATALOG.en.md); modeling options and placement modes are in the [User Manual](./docs/UserManual.md).
 
 ## Build and Packaging
 
@@ -293,7 +308,7 @@ msbuild SteelStructureSuite.sln /t:Rebuild /p:Configuration=Release /p:Platform=
         /p:AutoCADDir="C:\Program Files\Autodesk\AutoCAD 2026" /p:TargetFramework=net8.0-windows
 ```
 
-Build all installed targets, assemble the unified bundle, and generate `dist\SteelStructureSuite-bundle-1.8.0.zip` (and `dist\SteelStructureSuite-1.8.0-setup.exe` when Inno Setup 6 is installed):
+Build all installed targets, assemble the unified bundle, and generate `dist\SteelStructureSuite-bundle-1.10.0.zip` (and `dist\SteelStructureSuite-1.10.0-setup.exe` when Inno Setup 6 is installed):
 
 ```powershell
 # Build and package into dist\
@@ -306,13 +321,15 @@ pwsh tools\Publish.ps1 -Install
 To invoke Inno Setup 6 directly:
 
 ```powershell
-"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=1.8.0 installer\SteelStructureSuite.iss
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=1.10.0 installer\SteelStructureSuite.iss
 ```
 
 ## Documentation
 
 | Topic | What it covers | Link |
 |---|---|---|
+| Model Catalog | All 79 structures + 12 detailing connections with previews, commands, and standards | [docs/MODEL-CATALOG.en.md](./docs/MODEL-CATALOG.en.md) |
+| Gallery & Scripts | Full inventory of all 99 documentation images (structures, connections, UI, drawing samples) plus `tools/` scripts and regeneration commands | [docs/SCRIPT-CATALOG.en.md](./docs/SCRIPT-CATALOG.en.md) |
 | User Manual | Ribbon panel overview, model manager, renumbering, section catalog, BOM, and detailing workflows (Chinese) | [docs/UserManual.md](./docs/UserManual.md) |
 | Release History | Versioned changes and feature additions | [CHANGELOG.md](./CHANGELOG.md) |
 | User Feedback & Log | Community feature requests and shipped status | [docs/FEEDBACK.md](./docs/FEEDBACK.md) |

@@ -69,6 +69,12 @@ code{background:#f1f5f9;padding:2px 7px;border-radius:4px;color:#0f172a;font-fam
 </div></div>
 <div class="item">
 <div class="item-body">
+<div class="item-title">存为模板 <code>SS_SAVETEMPLATE</code></div>
+<div class="item-desc"><strong>功能：</strong>将图面选中的单个参数化构件或自由搭建组合体保存为可跨项目复用的企业模板。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「存为模板」按钮，或在命令行输入 SS_SAVETEMPLATE 按界面提示完成操作。</div>
+</div></div>
+<div class="item">
+<div class="item-body">
 <div class="item-title">编辑参数 <code>SS_EDIT</code></div>
 <div class="item-desc"><strong>功能：</strong>点选图面构件打开参数编辑对话框，实时修改几何尺寸、截面型号、材质与位号。</div>
 <div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「编辑参数」按钮，或在命令行输入 SS_EDIT 按界面提示完成操作。</div>
@@ -107,6 +113,13 @@ code{background:#f1f5f9;padding:2px 7px;border-radius:4px;color:#0f172a;font-fam
 <div class="item-title">直线型钢 <code>SS_MEMBER</code></div>
 <div class="item-desc"><strong>功能：</strong>三维两点动态绘制直线钢梁、系杆或斜撑，支持多截面对齐基准与端头延伸。</div>
 <div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_MEMBER），选定「直线型钢」后配置参数并在图中放置。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/components/SteelPlate.png" alt="参数化钢板" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">参数化钢板 <code>SS_PLATE</code></div>
+<div class="item-desc"><strong>功能：</strong>绘制矩形或异形多边形三维钢板（支持水平/竖向放置及普通/花纹钢板分项算量）。</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「参数化构件」点击【构件库(收藏)】或对应行业按钮（也可直接输入 SS_PLATE），选定「参数化钢板」后配置参数并在图中放置。</div>
 </div></div>
 <div class="item">
 <div class="item-body">
@@ -783,15 +796,15 @@ code{background:#f1f5f9;padding:2px 7px;border-radius:4px;color:#0f172a;font-fam
 </div></div>
 <div class="item">
 <div class="item-body">
-<div class="item-title">标高归零 <code>SS_DROPZ0</code></div>
-<div class="item-desc"><strong>功能：</strong>一键将选中构件底部包络面对齐至绝对标高 Z=0.000，消除建模高程漂移。</div>
-<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「标高归零」按钮，或在命令行输入 SS_DROPZ0 按界面提示完成操作。</div>
+<div class="item-title">分解组合 <code>SS_EXPLODE_ZONE</code></div>
+<div class="item-desc"><strong>功能：</strong>将区域组合或复合结构就地分解为多个独立参数化构件，保留各自截面与参数，支持单独改参、切分与节点连接。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「分解组合」按钮，或在命令行输入 SS_EXPLODE_ZONE 按界面提示完成操作。</div>
 </div></div>
 <div class="item">
 <div class="item-body">
-<div class="item-title">应用模板 <code>SS_APPLYTEMPLATE</code></div>
-<div class="item-desc"><strong>功能：</strong>将已保存的模板参数快速应用到当前选中的同类型构件，实现批量规格统一。</div>
-<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「应用模板」按钮，或在命令行输入 SS_APPLYTEMPLATE 按界面提示完成操作。</div>
+<div class="item-title">标高归零 <code>SS_DROPZ0</code></div>
+<div class="item-desc"><strong>功能：</strong>一键将选中构件底部包络面对齐至绝对标高 Z=0.000，消除建模高程漂移。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「标高归零」按钮，或在命令行输入 SS_DROPZ0 按界面提示完成操作。</div>
 </div></div>
 <h3 id="p3g2">切平与柱脚</h3>
 <div class="item">
@@ -805,12 +818,6 @@ code{background:#f1f5f9;padding:2px 7px;border-radius:4px;color:#0f172a;font-fam
 <div class="item-title">快速柱脚 <code>SS_ADDBASE</code></div>
 <div class="item-desc"><strong>功能：</strong>为图面选中的型钢立柱快速添加或修改三维外露式柱脚底板、靴梁加劲肋与锚栓。</div>
 <div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「快速柱脚」按钮，或在命令行输入 SS_ADDBASE 按界面提示完成操作。</div>
-</div></div>
-<div class="item">
-<div class="item-body">
-<div class="item-title">存为模板 <code>SS_SAVETEMPLATE</code></div>
-<div class="item-desc"><strong>功能：</strong>将图面选中的单个参数化构件或自由搭建组合体保存为可跨项目复用的企业模板。</div>
-<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「存为模板」按钮，或在命令行输入 SS_SAVETEMPLATE 按界面提示完成操作。</div>
 </div></div>
 <h2 id="p4">算量出图</h2>
 <p>A1~A4 施工详图批量生成、材料表算量套裁导出与多图纸合并</p>

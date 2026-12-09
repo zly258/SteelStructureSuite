@@ -2,6 +2,20 @@
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### 新增
+- **模型库清单文档**：新增 `tools/Update-ModelCatalog.ps1`，直接从 `ComponentStandardRegistry` 与 `ParametricStructureType` 源码生成 `docs/MODEL-CATALOG.md` / `docs/MODEL-CATALOG.en.md`，包含 8 大分类量化总览、规范来源分布、79 类构件与 12 类深化节点逐条明细（缩略图 + 命令 + 规范），并自动校验图片完整性。
+- **图库与脚本清单**：新增独立文档 `docs/SCRIPT-CATALOG.md` / `docs/SCRIPT-CATALOG.en.md`，列出全部 99 张文档图片（构件 79、节点 12、界面与出图样例 8）、`tools/` 脚本用途与重绘命令，并在 README 与模型清单中加入入口链接。
+
+### 变更
+- **README 中英文重构**：以模型库实拍图为主体（24 张真实三维图），UI 截图精简为 3 张；新增 8 大分类数量表与 91 张图库量化徽章，构件数量统一由 60 类更正为 79 类，并补充模型库、图库脚本清单入口。
+- **文档图片全量重生成**：重新生成 79 张构件图、12 张节点图与 8 张顶层图，全部为浅色背景、无网格的真实视觉样式。
+
+### 修复
+- **图库图片与构件错位**：`tools/Update-DocImages.ps1` 解析枚举时误把 `SteelPlateShapeMode` 等后续子枚举计入构件，导致索引整体偏移、图片与文件名不符；现仅解析主枚举并增加空解析保护。
+- **导向限位管架几何缺陷**：`PipeGuideStopSupport` 挡块高度止于托座高度，与上方弧形托板脱开呈「悬空」状；现按管心高度计算挡块高度，使挡块与托板连续受力。
+
 ## [1.8.0] - 2026-12-06
 
 ### 新增
