@@ -528,6 +528,33 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireCmd("SS_TRIM_MEMBER"),
                                 RequireCmd("SS_ADDBASE")
                             }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_ASSIST_AXIS_GRID",
+                            Title = "结构轴网",
+                            Glyph = "grid",
+                            DisplayStyle = RibbonGroupDisplayStyle.SmallButtonColumns,
+                            MaxRows = 3,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireCmd("SS_GRID2D"),
+                                RequireCmd("SS_GRID3D")
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_ASSIST_GRID_MODEL",
+                            Title = "轴网快速建模",
+                            Glyph = "column",
+                            DisplayStyle = RibbonGroupDisplayStyle.SmallButtonColumns,
+                            MaxRows = 3,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireCmd("SS_GRID_COLUMNS"),
+                                RequireCmd("SS_GRID_BEAMS"),
+                                RequireCmd("SS_GRID_PLATFORM")
+                            }
                         }
                     }
                 },
@@ -1448,6 +1475,31 @@ namespace SteelStructureSuite.Domain.Standards
                 Entry("CMD_DROPZ0", "标高归零", "建模辅助", "辅助操作", "SS_DROPZ0", "drop",
                     "GB/T 50001-2017", "第10.8节 / 标高基准",
                     "一键将选中构件底部包络面对齐至绝对标高 Z=0.000，消除建模高程漂移。",
+                    false, false, null, null),
+
+                Entry("CMD_GRID_2D", "二维轴网", "建模辅助", "结构轴网", "SS_GRID2D", "grid",
+                    "GB/T 50001-2017", "第5章 / 轴网与轴号",
+                    "按可自定义的 X/Y 轴距与数字或字母轴号生成二维结构轴网，支持沿 X/Y 向坡度与轴号气泡。",
+                    false, false, null, null),
+
+                Entry("CMD_GRID_3D", "三维轴网", "建模辅助", "结构轴网", "SS_GRID3D", "grid",
+                    "GB/T 50001-2017", "第5章 / 标高与竖向轴线",
+                    "生成带楼层标高与贯通竖向轴线的三维结构轴网，轴线可带坡度，轴号数字或字母可自行指定。",
+                    false, false, null, null),
+
+                Entry("CMD_GRID_COLUMNS", "轴网生柱", "建模辅助", "轴网快速建模", "SS_GRID_COLUMNS", "column",
+                    "GB 50017-2017", "第7章 / 柱网布置与计算长度",
+                    "选取结构轴网后在每个轴线交点批量生成参数化型钢立柱，三维轴网可选按楼层分段生柱。",
+                    false, false, null, null),
+
+                Entry("CMD_GRID_BEAMS", "轴网生梁", "建模辅助", "轴网快速建模", "SS_GRID_BEAMS", "member",
+                    "GB 50017-2017", "第6章 / 框架梁与次梁布置",
+                    "选取结构轴网后沿各层轴线在相邻交点之间批量生成参数化型钢横梁，自动计入坡度高差。",
+                    false, false, null, null),
+
+                Entry("CMD_GRID_PLATFORM", "柱生平台板", "建模辅助", "轴网快速建模", "SS_GRID_PLATFORM", "plate",
+                    "GB/T 709-2019", "第5~6章 / GB 50017-2017 第8章",
+                    "框选多根型钢立柱，按其平面包络与最高柱顶一键生成整块水平平台钢板。",
                     false, false, null, null),
 
                 // ==================== 十二、算量出图报告命令（5 项） ====================

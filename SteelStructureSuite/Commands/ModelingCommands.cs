@@ -1551,17 +1551,11 @@ namespace SteelStructureSuite.Commands
             {
                 PromptSelectionOptions pso = new PromptSelectionOptions
                 {
-                    MessageForAdding = "\n请框选要转换为参数化型钢的 CAD 直线/多段线/圆弧: "
+                    MessageForAdding = "\n请框选要转换为参数化型钢的 CAD 直线（仅执行直线，其余图元自动过滤）: "
                 };
                 TypedValue[] filterVals =
                 {
-                    new TypedValue((int)DxfCode.Operator, "<OR"),
-                    new TypedValue((int)DxfCode.Start, "LINE"),
-                    new TypedValue((int)DxfCode.Start, "LWPOLYLINE"),
-                    new TypedValue((int)DxfCode.Start, "POLYLINE"),
-                    new TypedValue((int)DxfCode.Start, "ARC"),
-                    new TypedValue((int)DxfCode.Start, "CIRCLE"),
-                    new TypedValue((int)DxfCode.Operator, "OR>")
+                    new TypedValue((int)DxfCode.Start, "LINE")
                 };
                 PromptSelectionResult psr = ed.GetSelection(pso, new SelectionFilter(filterVals));
                 if (psr.Status != PromptStatus.OK || psr.Value == null) return;
@@ -1569,8 +1563,8 @@ namespace SteelStructureSuite.Commands
             }
 
             var segments = new List<Tuple<Point3d, Point3d>>();
-            var arcSpecs = new List<Tuple<Point3d, double, double, double>>(); // Center, Radius, StartAngleRad, SweepDeg
             var sourceLineIds = new List<ObjectId>();
+            int skippedCount = 0;
 
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
@@ -1580,84 +1574,26 @@ namespace SteelStructureSuite.Commands
                     Entity ent = tr.GetObject(id, OpenMode.ForRead) as Entity;
                     if (ent == null) continue;
 
-                    int beforeCount = segments.Count + arcSpecs.Count;
+                    int beforeCount = segments.Count;
                     if (ent is Line line)
                     {
                         if (line.StartPoint.DistanceTo(line.EndPoint) >= 10.0)
                             segments.Add(Tuple.Create(line.StartPoint, line.EndPoint));
                     }
-                    else if (ent is Arc arc && arc.Radius >= 50.0)
+                    else
                     {
-                        Vector3d vStart = arc.StartPoint - arc.Center;
-                        double startAng = Math.Atan2(vStart.Y, vStart.X);
-                        double sweepDeg = arc.TotalAngle * 180.0 / Math.PI;
-                        if (arc.Normal.Z < 0)
-                        {
-                            Vector3d vEnd = arc.EndPoint - arc.Center;
-                            startAng = Math.Atan2(vEnd.Y, vEnd.X);
-                        }
-                        arcSpecs.Add(Tuple.Create(arc.Center, arc.Radius, startAng, Math.Min(360.0, Math.Max(1.0, sweepDeg))));
-                    }
-                    else if (ent is Circle circle && circle.Radius >= 50.0)
-                    {
-                        arcSpecs.Add(Tuple.Create(circle.Center, circle.Radius, 0.0, 360.0));
-                    }
-                    else if (ent is Polyline pl)
-                    {
-                        int n = pl.NumberOfVertices;
-                        int segCount = pl.Closed ? n : Math.Max(0, n - 1);
-                        for (int i = 0; i < segCount; i++)
-                        {
-                            Point3d a = pl.GetPoint3dAt(i);
-                            Point3d b = pl.GetPoint3dAt((i + 1) % n);
-                            if (a.DistanceTo(b) >= 10.0)
-                                segments.Add(Tuple.Create(a, b));
-                        }
-                    }
-                    else if (ent is Polyline2d pl2)
-                    {
-                        var pts = new List<Point3d>();
-                        foreach (ObjectId vId in pl2)
-                        {
-                            if (tr.GetObject(vId, OpenMode.ForRead) is Vertex2d v)
-                                pts.Add(pl2.VertexPosition(v));
-                        }
-                        int segCount = pl2.Closed ? pts.Count : Math.Max(0, pts.Count - 1);
-                        for (int i = 0; i < segCount; i++)
-                        {
-                            Point3d a = pts[i];
-                            Point3d b = pts[(i + 1) % pts.Count];
-                            if (a.DistanceTo(b) >= 10.0)
-                                segments.Add(Tuple.Create(a, b));
-                        }
-                    }
-                    else if (ent is Polyline3d pl3)
-                    {
-                        var pts = new List<Point3d>();
-                        foreach (ObjectId vId in pl3)
-                        {
-                            if (tr.GetObject(vId, OpenMode.ForRead) is PolylineVertex3d v)
-                                pts.Add(v.Position);
-                        }
-                        int segCount = pl3.Closed ? pts.Count : Math.Max(0, pts.Count - 1);
-                        for (int i = 0; i < segCount; i++)
-                        {
-                            Point3d a = pts[i];
-                            Point3d b = pts[(i + 1) % pts.Count];
-                            if (a.DistanceTo(b) >= 10.0)
-                                segments.Add(Tuple.Create(a, b));
-                        }
+                        skippedCount++;
                     }
 
-                    if (segments.Count + arcSpecs.Count > beforeCount)
+                    if (segments.Count > beforeCount)
                         sourceLineIds.Add(id);
                 }
                 tr.Commit();
             }
 
-            if (segments.Count == 0 && arcSpecs.Count == 0)
+            if (segments.Count == 0)
             {
-                ed.WriteMessage("\n[SteelStructureSuite] 未识别到有效的直线、多段线或圆弧（长度需 >= 10mm，圆弧半径 >= 50mm）。\n");
+                ed.WriteMessage("\n[SteelStructureSuite] 未识别到有效直线（长度需 >= 10mm）；本命令只处理直线，圆弧/圆/多段线已过滤。\n");
                 return;
             }
 
@@ -1673,7 +1609,7 @@ namespace SteelStructureSuite.Commands
                 else braceCount++;
             }
 
-            var win = new LineToSteelWindow(segments.Count, colCount, beamCount, braceCount, arcSpecs.Count);
+            var win = new LineToSteelWindow(segments.Count, colCount, beamCount, braceCount, 0);
             if (UserSettings.ShowModalWindowOnAutoCad(win) != true) return;
 
             string groupId = win.AutoGroupAsAssembly ? Guid.NewGuid().ToString("N") : string.Empty;
@@ -1731,30 +1667,6 @@ namespace SteelStructureSuite.Commands
                     createdCount++;
                 }
 
-                foreach (var arcSpec in arcSpecs)
-                {
-                    SteelStructureParams item = CreateDefaultParamsForType(ParametricStructureType.ArcSteelMember);
-                    item.Tag = GetNextAutoTag(ParametricStructureType.ArcSteelMember);
-                    item.Origin = arcSpec.Item1;
-                    item.Span = Math.Round(arcSpec.Item2, 1);
-                    item.RotationRad = arcSpec.Item3;
-                    item.SubHeight = Math.Round(arcSpec.Item4, 2);
-                    item.EndPointOffsetZ = 0.0;
-                    item.ColumnSection = win.BeamSection;
-                    item.BeamSection = win.BeamSection;
-                    item.Material = win.Material;
-                    item.SectionAlign = win.SectionAlign;
-
-                    if (win.AutoGroupAsAssembly)
-                    {
-                        item.AssemblyGroupId = groupId;
-                        item.AssemblyGroupName = groupName;
-                    }
-
-                    SteelStructureBuilder.AppendToCurrentDatabase(db, item);
-                    createdCount++;
-                }
-
                 if (win.DeleteSourceLines && sourceLineIds.Count > 0)
                 {
                     using (Transaction tr = db.TransactionManager.StartTransaction())
@@ -1774,8 +1686,8 @@ namespace SteelStructureSuite.Commands
 
             ed.Regen();
             string grpNote = win.AutoGroupAsAssembly ? $"，并已自动编组为 [{groupName}]" : string.Empty;
-            string arcNote = arcSpecs.Count > 0 ? $" / 弧形 {arcSpecs.Count}" : string.Empty;
-            ed.WriteMessage($"\n[SteelStructureSuite] 已将 {createdCount} 条辅助线转换为参数化型钢（立柱 {colCount} / 横杆 {beamCount} / 斜撑 {braceCount}{arcNote}）{grpNote}。\n");
+            string skipNote = skippedCount > 0 ? $"；已过滤 {skippedCount} 个非直线图元" : string.Empty;
+            ed.WriteMessage($"\n[SteelStructureSuite] 已将 {createdCount} 条直线转换为参数化型钢（立柱 {colCount} / 横杆 {beamCount} / 斜撑 {braceCount}）{grpNote}{skipNote}。\n");
         }
 
         [CommandMethod("SS_TRIM_MEMBER", CommandFlags.Modal | CommandFlags.UsePickSet)]
@@ -2618,7 +2530,7 @@ namespace SteelStructureSuite.Commands
         private static readonly Dictionary<ParametricStructureType, int> _typeTagSeqMap =
             new Dictionary<ParametricStructureType, int>();
 
-        private static string GetNextAutoTag(ParametricStructureType type)
+        public static string GetNextAutoTag(ParametricStructureType type)
         {
             int nextSeq = 1;
             if (_typeTagSeqMap.TryGetValue(type, out int last))
@@ -2653,11 +2565,13 @@ namespace SteelStructureSuite.Commands
             return UserSettings.FormatTag(type, nextSeq);
         }
 
-        public static SteelStructureParams CreateDefaultParamsForType(ParametricStructureType type)
+        public static SteelStructureParams CreateDefaultParamsForType(
+            ParametricStructureType type,
+            bool queryExistingTags = true)
         {
             var p = new SteelStructureParams
             {
-                Tag = GetNextAutoTag(type),
+                Tag = queryExistingTags ? GetNextAutoTag(type) : "ST-101",
                 StructureType = type,
                 Material = "Q355B"
             };

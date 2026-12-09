@@ -26,9 +26,9 @@
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <AssemblyName>SteelStructureSuite</AssemblyName>
     <RootNamespace>SteelStructureSuite</RootNamespace>
-    <Version>1.10.0</Version>
-    <AssemblyVersion>1.10.0.0</AssemblyVersion>
-    <FileVersion>1.10.0.0</FileVersion>
+    <Version>1.10.1</Version>
+    <AssemblyVersion>1.10.1.0</AssemblyVersion>
+    <FileVersion>1.10.1.0</FileVersion>
     <Product>SteelStructureSuite</Product>
     <Description>AutoCAD 参数化钢结构套件</Description>
     <Company>zhangly1403</Company>
@@ -59,6 +59,8 @@
     <Compile Include="Domain\Models\SectionSummaryRow.cs" />
     <Compile Include="Domain\Models\StructureRecordItem.cs" />
     <Compile Include="Domain\Models\DrawingGenerationOptions.cs" />
+    <Compile Include="Domain\Models\AxisGridParams.cs" />
+    <Compile Include="Domain\Models\AxisGridDetailPlan.cs" />
     <Compile Include="Domain\Connection\ConnectionEnums.cs" />
     <Compile Include="Domain\Connection\ConnectionModels.cs" />
 
@@ -81,6 +83,9 @@
     <Compile Include="Services\Modeling\ConnectionDataStorage.cs" />
     <Compile Include="Services\Modeling\LinkageReconcileService.cs" />
     <Compile Include="Services\Modeling\Extended3DSolidBuilders.cs" />
+    <Compile Include="Services\Modeling\AxisGridBuilder.cs" />
+    <Compile Include="Services\Modeling\AxisGridStorage.cs" />
+    <Compile Include="Services\Modeling\AxisGridSteelService.cs" />
     <Compile Include="Services\Interaction\SteelPlacementJig.cs" />
     <Compile Include="Services\Interaction\SteelGripOverrule.cs" />
     <Compile Include="Services\Interaction\SteelOsnapOverrule.cs" />
@@ -124,6 +129,7 @@
     <Compile Include="Domain\Standards\ComponentStandardRegistry.cs" />
     <Compile Include="Services\Drawing\DwgExchangeService.cs" />
     <Compile Include="Services\Drawing\DxfOutOfProcessConverter.cs" />
+    <Compile Include="Services\Drawing\AxisGridDetailService.cs" />
 
     <!-- 5. Ribbon (顶部功能区构建器) -->
     <Compile Include="Ribbon\SteelRibbonBuilder.cs" />
@@ -221,6 +227,22 @@
     </Page>
     <Compile Include="Views\Array3DWindow.xaml.cs">
       <DependentUpon>Array3DWindow.xaml</DependentUpon>
+    </Compile>
+
+    <Page Include="Views\AxisGridWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\AxisGridWindow.xaml.cs">
+      <DependentUpon>AxisGridWindow.xaml</DependentUpon>
+    </Compile>
+
+    <Page Include="Views\AxisGridSteelWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\AxisGridSteelWindow.xaml.cs">
+      <DependentUpon>AxisGridSteelWindow.xaml</DependentUpon>
     </Compile>
 
     <Page Include="Views\LineToSteelWindow.xaml">

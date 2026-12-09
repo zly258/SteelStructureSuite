@@ -263,9 +263,14 @@ The template manager provides a left category tree, searchable right list, inlin
 | `SS_ALIGN` | Align selected structures to an explicitly picked reference entity or spatial point (`P`) |
 | `SS_ARRAY` | Open the 3D Array GUI supporting multi-selection, `+/-` X/Y/Z directions, uniform or discrete spacing sequences |
 | `SS_DROPZ0` | Drop selected structures so their bottom elevation aligns to `Z = 0` |
+| `SS_GRID2D` | Create a 2D structural axis grid with custom X/Y spacings, user-defined numeric or letter axis labels, sloped planes, and axis bubbles |
+| `SS_GRID3D` | Create a 3D structural axis grid by adding level elevations and continuous vertical axes on top of the 2D grid, with optional slope |
+| `SS_GRID` | Alias of `SS_GRID2D` |
 | `SS_OVERRULE_ON` | Enable orthogonal parametric grip and centerline OSNAP overrules (enabled by default) |
 | `SS_OVERRULE_OFF` | Disable parametric grip and OSNAP overrules and revert to native AutoCAD grips |
 | `SS_RESETSETTINGS` | Reset saved local UI preferences to factory defaults |
+
+Structural axis grids (`SS_GRID2D` / `SS_GRID3D`) live on the dedicated `SS_AXIS_GRID` layer. Single and batch detail drawings automatically bring in axis grids within 6 m of the structure, clip them to the plan view, and add axis bubbles at the line ends; nothing is drawn when no grid is nearby. This can be disabled in `SS_DRAWCFG`.
 
 ### Parametric Structures and Connections
 

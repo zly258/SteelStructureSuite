@@ -16,6 +16,8 @@
     <Compile Include="..\SteelStructureSuite\Domain\Models\SectionProfile.cs" Link="Linked\SectionProfile.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\MemberPartBillItem.cs" Link="Linked\MemberPartBillItem.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\DrawingGenerationOptions.cs" Link="Linked\DrawingGenerationOptions.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\AxisGridParams.cs" Link="Linked\AxisGridParams.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\AxisGridDetailPlan.cs" Link="Linked\AxisGridDetailPlan.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Takeoff\CuttingStockOptimizer.cs" Link="Linked\CuttingStockOptimizer.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Takeoff\ConnectionBomTakeoffAggregator.cs" Link="Linked\ConnectionBomTakeoffAggregator.cs" />
 

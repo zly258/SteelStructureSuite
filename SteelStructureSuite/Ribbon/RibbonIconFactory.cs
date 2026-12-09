@@ -105,6 +105,7 @@ namespace SteelStructureSuite.Ribbon
                 case "drop":
                 case "gripon":
                 case "gripoff":
+                case "grid":
                     return Color.FromRgb(217, 119, 6);
 
                 // 5. 统计出图

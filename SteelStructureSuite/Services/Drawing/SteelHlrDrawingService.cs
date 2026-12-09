@@ -703,6 +703,38 @@ namespace SteelStructureSuite.Services.Drawing
             ViewBounds planBounds = hasPlan ? ComputeProjectedBounds(parts3d, planProj) : new ViewBounds();
             ViewBounds isoBounds = hasIso ? ComputeProjectedBounds(parts3d, isoProj) : new ViewBounds();
 
+            // 构件附近确有结构轴网时，把轴网裁剪后并入平面图范围，布局与缩放一并按含轴网后的包络计算。
+            AxisGridDetailPlan axisGridPlan = null;
+            if (hasPlan && options.IncludeAxisGridInPlan && planBounds.Width > 1.0 && planBounds.Height > 1.0)
+            {
+                Database gridSourceDb = ResolveAxisGridSourceDatabase(db);
+                ViewBounds worldBounds = planBounds;
+                Matrix3d worldToView = Matrix3d.Identity;
+                if (!groupSheet)
+                {
+                    Matrix3d placement = SteelStructureBuilder.GetPlacementMatrix(p);
+                    worldBounds = TransformBounds(planBounds, placement);
+                    worldToView = placement.Inverse();
+                }
+
+                double gridPad = Math.Max(180.0, Math.Min(1500.0,
+                    0.10 * Math.Max(worldBounds.Width, worldBounds.Height)));
+                axisGridPlan = AxisGridDetailService.ReadNearbyPlan(
+                    gridSourceDb,
+                    worldBounds.MinX, worldBounds.MaxX,
+                    worldBounds.MinY, worldBounds.MaxY,
+                    gridPad);
+
+                if (axisGridPlan != null)
+                {
+                    if (!groupSheet) axisGridPlan = AxisGridDetailService.Transform(axisGridPlan, worldToView);
+                    planBounds.MinX = Math.Min(planBounds.MinX, axisGridPlan.MinX);
+                    planBounds.MaxX = Math.Max(planBounds.MaxX, axisGridPlan.MaxX);
+                    planBounds.MinY = Math.Min(planBounds.MinY, axisGridPlan.MinY);
+                    planBounds.MaxY = Math.Max(planBounds.MaxY, axisGridPlan.MaxY);
+                }
+            }
+
             double scale = SelectBestScale(options, paperWMm, paperHMm, bomRows.Count,
                 hasFront, frontBounds, hasSide, sideBounds, hasPlan, planBounds, hasIso, isoBounds, hasBom);
 
@@ -859,7 +891,7 @@ namespace SteelStructureSuite.Services.Drawing
                             planBounds.Width, planBounds.Height,
                             isFrontView: false, isSideView: false, isPlanView: true,
                             options, simSunTextStyleId, simSunDimStyleId, textH, dimGapStep, groupSheet,
-                            bomRows, leaderOnPlan);
+                            bomRows, leaderOnPlan, axisGridPlan);
                     }
 
                     // 右上区：西南等轴测图（严格控制在 [rightTableTop + IsoFloorReserve, innerY1 - margin - IsoCeilReserve] 与左右引线安全边距内，绝不穿出图框！）
@@ -1431,7 +1463,8 @@ namespace SteelStructureSuite.Services.Drawing
             double dimGapStep,
             bool overallOnly = false,
             List<MemberPartBillItem> billItems = null,
-            bool drawPartLeaders = false)
+            bool drawPartLeaders = false,
+            AxisGridDetailPlan axisGridPlan = null)
         {
             var boxes = new List<ProjectedPart2D>();
             double minViewX = double.MaxValue, maxViewX = double.MinValue;
@@ -1518,6 +1551,11 @@ namespace SteelStructureSuite.Services.Drawing
                     continue;
 
                 DrawOrthographicPart2D(batch, cur, proj2d, towardCamera);
+            }
+
+            if (isPlanView && axisGridPlan != null && !axisGridPlan.IsEmpty)
+            {
+                DrawAxisGridPlan(tr, ms, viewBase, axisGridPlan, textH, textStyleId);
             }
 
             batch.Emit(tr, ms, viewBase, textH);
@@ -2037,6 +2075,98 @@ namespace SteelStructureSuite.Services.Drawing
                 clean.Add(Math.Round(maxBound));
             }
             return clean;
+        }
+
+        /// <summary>
+        /// 平面图轴网：仅在构件附近确有轴网时，按裁剪结果绘制轴线，并在上端/右端绘制轴号气泡。
+        /// </summary>
+        private static void DrawAxisGridPlan(
+            Transaction tr,
+            BlockTableRecord ms,
+            Point3d viewBase,
+            AxisGridDetailPlan plan,
+            double textH,
+            ObjectId textStyleId)
+        {
+            if (plan == null || plan.IsEmpty) return;
+
+            double span = Math.Max(plan.MaxX - plan.MinX, plan.MaxY - plan.MinY);
+            double radius = Math.Min(2.2 * textH, Math.Max(textH * 0.9, span * 0.08));
+            double labelHeight = textH * 0.82;
+
+            foreach (AxisGridDetailLine line in plan.Lines)
+            {
+                AppendLine2D(
+                    tr, ms, viewBase,
+                    line.X1, line.Y1, line.X2, line.Y2,
+                    AxisGridBuilder.LayerName);
+
+                if (string.IsNullOrWhiteSpace(line.Text)) continue;
+
+                double cx, cy;
+                if (line.IsVertical)
+                {
+                    cx = line.X1;
+                    cy = Math.Max(line.Y1, line.Y2) - radius;
+                }
+                else
+                {
+                    cx = Math.Max(line.X1, line.X2) - radius;
+                    cy = line.Y1;
+                }
+
+                var circle = new Circle(
+                    new Point3d(viewBase.X + cx, viewBase.Y + cy, 0),
+                    Vector3d.ZAxis,
+                    radius);
+                circle.SetDatabaseDefaults(ms.Database);
+                circle.Layer = AxisGridBuilder.LayerName;
+                circle.ColorIndex = 256;
+                ms.AppendEntity(circle);
+                tr.AddNewlyCreatedDBObject(circle, true);
+
+                AppendCenteredSimSunText(
+                    tr, ms,
+                    new Point3d(viewBase.X + cx, viewBase.Y + cy, 0),
+                    line.Text,
+                    textStyleId, labelHeight, AxisGridBuilder.LayerName);
+            }
+        }
+
+        /// <summary>新 DWG / 批量出图时，轴网仍从当前模型空间数据库读取。</summary>
+        private static Database ResolveAxisGridSourceDatabase(Database fallback)
+        {
+            Database active = Autodesk.AutoCAD.ApplicationServices.Application
+                .DocumentManager.MdiActiveDocument?.Database;
+            return active ?? fallback;
+        }
+
+        private static ViewBounds TransformBounds(ViewBounds bounds, Matrix3d matrix)
+        {
+            var result = new ViewBounds
+            {
+                MinX = double.MaxValue,
+                MaxX = double.MinValue,
+                MinY = double.MaxValue,
+                MaxY = double.MinValue
+            };
+
+            Point3d[] corners =
+            {
+                new Point3d(bounds.MinX, bounds.MinY, 0),
+                new Point3d(bounds.MaxX, bounds.MinY, 0),
+                new Point3d(bounds.MinX, bounds.MaxY, 0),
+                new Point3d(bounds.MaxX, bounds.MaxY, 0)
+            };
+            foreach (Point3d corner in corners)
+            {
+                Point3d p = corner.TransformBy(matrix);
+                result.MinX = Math.Min(result.MinX, p.X);
+                result.MaxX = Math.Max(result.MaxX, p.X);
+                result.MinY = Math.Min(result.MinY, p.Y);
+                result.MaxY = Math.Max(result.MaxY, p.Y);
+            }
+            return result;
         }
 
         private static void DrawStructuralAxisLines(
@@ -3460,6 +3590,7 @@ namespace SteelStructureSuite.Services.Drawing
                 CreateOrUpdateLayer(tr, lt, cfg.LayerAxis, cfg.ColorAxis, centerId, LineWeight.LineWeight013);
                 CreateOrUpdateLayer(tr, lt, cfg.LayerDim, cfg.ColorDim, ObjectId.Null, LineWeight.LineWeight018);
                 CreateOrUpdateLayer(tr, lt, cfg.LayerFrame, cfg.ColorFrame, ObjectId.Null, LineWeight.LineWeight025);
+                CreateOrUpdateLayer(tr, lt, AxisGridBuilder.LayerName, 8, ObjectId.Null, LineWeight.LineWeight013);
 
                 tr.Commit();
             }
