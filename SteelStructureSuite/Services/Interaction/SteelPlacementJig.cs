@@ -249,6 +249,19 @@ namespace SteelStructureSuite.Services.Interaction
             double dz = _endPt.Z - _startPt.Z;
             double horizDist = Math.Sqrt(dx * dx + dy * dy);
 
+            if (_params.StructureType == ParametricStructureType.SteelPlate &&
+                _params.PlateOrientation == SteelPlateOrientation.Horizontal)
+            {
+                _params.Origin = new Point3d(
+                    (_startPt.X + _endPt.X) * 0.5,
+                    (_startPt.Y + _endPt.Y) * 0.5,
+                    _startPt.Z);
+                _params.Span = Math.Max(10.0, Math.Round(Math.Abs(dx), 1));
+                _params.Length = Math.Max(10.0, Math.Round(Math.Abs(dy), 1));
+                _params.RotationRad = 0.0;
+                return SamplerStatus.OK;
+            }
+
             if (horizDist >= 1.0)
             {
                 _params.Span = Math.Round(horizDist, 1);
@@ -301,6 +314,102 @@ namespace SteelStructureSuite.Services.Interaction
                 draw.Geometry.WorldLine(_endPt, new Point3d(_endPt.X, _endPt.Y, 0));
             }
 
+            draw.SubEntityTraits.Color = oldColor;
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// 异形多边形钢板逐点轮廓拾取 Jig：支持实时闭合预览、U(回退上一点)、C(闭合完成)。
+    /// </summary>
+    public class SteelPlatePolygonJig : DrawJig
+    {
+        private readonly List<Point3d> _points = new List<Point3d>();
+        private Point3d _currentPt;
+        private readonly bool _isVertical;
+        private readonly double _planeZ;
+
+        public bool CompletedByClose { get; private set; }
+        public IReadOnlyList<Point3d> Points => _points;
+
+        public SteelPlatePolygonJig(Point3d firstPoint, bool isVertical)
+        {
+            _points.Add(firstPoint);
+            _currentPt = firstPoint;
+            _isVertical = isVertical;
+            _planeZ = firstPoint.Z;
+        }
+
+        protected override SamplerStatus Sampler(JigPrompts prompts)
+        {
+            var opts = new JigPromptPointOptions("\n指定下一点 [回退(U)/闭合完成(C)]: ")
+            {
+                UseBasePoint = _points.Count > 0,
+                BasePoint = _points[_points.Count - 1],
+                UserInputControls = UserInputControls.Accept3dCoordinates | UserInputControls.NullResponseAccepted
+            };
+            opts.Keywords.Add("U", "U", "回退(U)");
+            if (_points.Count >= 3)
+                opts.Keywords.Add("C", "C", "闭合(C)");
+
+            PromptPointResult res = prompts.AcquirePoint(opts);
+            if (res.Status == PromptStatus.Keyword)
+            {
+                string kw = (res.StringResult ?? string.Empty).ToUpperInvariant();
+                if (kw == "U")
+                {
+                    if (_points.Count > 1)
+                        _points.RemoveAt(_points.Count - 1);
+                    return SamplerStatus.OK;
+                }
+                if (kw == "C" && _points.Count >= 3)
+                {
+                    CompletedByClose = true;
+                    return SamplerStatus.Cancel;
+                }
+                return SamplerStatus.NoChange;
+            }
+            if (res.Status == PromptStatus.None)
+            {
+                if (_points.Count >= 3)
+                    CompletedByClose = true;
+                return SamplerStatus.Cancel;
+            }
+            if (res.Status != PromptStatus.OK)
+                return SamplerStatus.Cancel;
+
+            Point3d pt = _isVertical ? res.Value : new Point3d(res.Value.X, res.Value.Y, _planeZ);
+            if (pt.DistanceTo(_currentPt) < 1e-2)
+                return SamplerStatus.NoChange;
+
+            _currentPt = pt;
+            return SamplerStatus.OK;
+        }
+
+        public void CommitCurrentPoint()
+        {
+            if (_points.Count == 0 || _currentPt.DistanceTo(_points[_points.Count - 1]) >= 1.0)
+                _points.Add(_currentPt);
+        }
+
+        protected override bool WorldDraw(WorldDraw draw)
+        {
+            short oldColor = draw.SubEntityTraits.Color;
+            draw.SubEntityTraits.Color = 3; // 绿色轮廓
+            for (int i = 0; i < _points.Count - 1; i++)
+            {
+                draw.Geometry.WorldLine(_points[i], _points[i + 1]);
+            }
+            if (_points.Count >= 1)
+            {
+                draw.SubEntityTraits.Color = 2; // 黄色当前橡皮筋边
+                draw.Geometry.WorldLine(_points[_points.Count - 1], _currentPt);
+            }
+            if (_points.Count >= 2)
+            {
+                draw.SubEntityTraits.Color = 8; // 灰色预闭合线
+                draw.Geometry.WorldLine(_currentPt, _points[0]);
+            }
             draw.SubEntityTraits.Color = oldColor;
             return true;
         }

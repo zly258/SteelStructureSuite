@@ -772,7 +772,7 @@ namespace SteelStructureSuite.Services.Modeling
         /// 局部坐标系下圆截面位于 XZ 平面 (majorRadius, 0, 0)，绕 Z 轴从 startAngleRad 扫掠 sweepAngleRad，
         /// 再变换至 (center, zeroAngleDir, axisDir × zeroAngleDir, axisDir)。
         /// </summary>
-        private static Solid3d CreateRevolvedCircularArcSolid(
+        internal static Solid3d CreateRevolvedCircularArcSolid(
             Point3d center,
             Vector3d axisDir,
             Vector3d zeroAngleDir,
@@ -816,7 +816,7 @@ namespace SteelStructureSuite.Services.Modeling
         /// <summary>
         /// 使用 ACIS 原生 CreateRevolvedSolid 生成光滑矩形截面圆弧带/整圆抱箍/弧形托板（零接缝）。
         /// </summary>
-        private static Solid3d CreateRevolvedRectArcSolid(
+        internal static Solid3d CreateRevolvedRectArcSolid(
             Point3d center,
             Vector3d axisDir,
             Vector3d zeroAngleDir,

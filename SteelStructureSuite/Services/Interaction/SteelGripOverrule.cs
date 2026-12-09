@@ -465,6 +465,19 @@ namespace SteelStructureSuite.Services.Interaction
                     spanPt = ToWorld(p, 0, 0, p.Height);
                     heightPt = spanPt;
                     break;
+                case ParametricStructureType.SteelPlate:
+                    if (p.PlateShapeMode == SteelPlateShapeMode.Rectangle &&
+                        p.PlateOrientation == SteelPlateOrientation.Vertical)
+                    {
+                        spanPt = ToWorld(p, p.Span, 0, 0);
+                        heightPt = ToWorld(p, 0, 0, p.Height);
+                    }
+                    else
+                    {
+                        spanPt = origin;
+                        heightPt = origin;
+                    }
+                    break;
                 case ParametricStructureType.PipeTFrameSupport:
                     spanPt = ToWorld(p, span * 0.5, 0, p.SupportInverted ? 0.0 : h);
                     heightPt = ToWorld(p, 0, 0, h);
@@ -533,7 +546,10 @@ namespace SteelStructureSuite.Services.Interaction
             hasHeight = p.StructureType != ParametricStructureType.LinearSteelMember &&
                         p.StructureType != ParametricStructureType.ArcSteelMember &&
                         p.StructureType != ParametricStructureType.SpiralSteelMember &&
-                        p.StructureType != ParametricStructureType.PipeCantileverSupport;
+                        p.StructureType != ParametricStructureType.PipeCantileverSupport &&
+                        !(p.StructureType == ParametricStructureType.SteelPlate &&
+                          (p.PlateShapeMode == SteelPlateShapeMode.Polygon ||
+                           p.PlateOrientation == SteelPlateOrientation.Horizontal));
             hasWidth = p.StructureType == ParametricStructureType.SpiralSteelMember ||
                        p.StructureType == ParametricStructureType.SpacePlatform ||
                        p.StructureType == ParametricStructureType.CantileverWalkway ||

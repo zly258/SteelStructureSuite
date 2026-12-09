@@ -156,6 +156,9 @@ _test*/
 # AutoCAD 临时图纸
 _.PlantLoadTP.dwg
 
+# 文档图片自动生成中间产物（由 tools/Update-DocImages.ps1 生成）
+_gallery/
+
 
 
 # 临时截图/逐帧分析产物

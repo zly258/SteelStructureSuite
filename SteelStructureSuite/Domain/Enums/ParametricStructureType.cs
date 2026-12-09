@@ -100,6 +100,34 @@ namespace SteelStructureSuite.Domain.Enums
         ConveyorGalleryTruss = 74,              // 75. 皮带机封闭/半封闭通廊钢桁架(支持线性绘制, GB 50017)
         SpaceBarrelVaultTruss = 75,             // 76. 柱面网壳拱形大跨屋盖单元(JGJ 7)
         SubstationSwitchyardAssembly = 76,      // 77. 变电站配电区成套构架组合(DL/T 5218)
-        IndustrialCorridorAssembly = 77         // 78. 装置双层管廊+悬挑走道+直跑梯组合(SH/T 3070)
+        IndustrialCorridorAssembly = 77,        // 78. 装置双层管廊+悬挑走道+直跑梯组合(SH/T 3070)
+        SteelPlate = 78                         // 79. 参数化钢板(矩形/异形多边形，支持水平/竖向及普通/花纹钢板)
+    }
+
+    /// <summary>钢板轮廓形态</summary>
+    public enum SteelPlateShapeMode
+    {
+        /// <summary>矩形钢板</summary>
+        Rectangle = 0,
+        /// <summary>异形多边形钢板</summary>
+        Polygon = 1
+    }
+
+    /// <summary>钢板空间放置姿态</summary>
+    public enum SteelPlateOrientation
+    {
+        /// <summary>水平放置（轮廓位于 XY 平面，沿 Z 向挤出板厚）</summary>
+        Horizontal = 0,
+        /// <summary>竖向放置（两点方向为长度，Z 向为高度，法向为板厚）</summary>
+        Vertical = 1
+    }
+
+    /// <summary>钢板表面型式</summary>
+    public enum SteelPlateSurfaceType
+    {
+        /// <summary>普通光面钢板 (GB/T 709)</summary>
+        Plain = 0,
+        /// <summary>花纹钢板 (GB/T 3277)</summary>
+        Checkered = 1
     }
 }

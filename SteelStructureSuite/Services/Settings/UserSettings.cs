@@ -296,6 +296,7 @@ namespace SteelStructureSuite.Services.Settings
 
                 case ParametricStructureType.LinearSteelMember: return "MB";
                 case ParametricStructureType.SteelColumn: return "GZ";
+                case ParametricStructureType.SteelPlate: return "GB";
                 case ParametricStructureType.ArcSteelMember: return "AM";
                 case ParametricStructureType.SpiralSteelMember: return "SM";
 

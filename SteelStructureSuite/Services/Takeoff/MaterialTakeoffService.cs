@@ -359,9 +359,10 @@ namespace SteelStructureSuite.Services.Takeoff
                 case "方矩管": return 4;
                 case "圆钢管": return 5;
                 case "钢板": return 6;
-                case "高强螺栓": return 7;
-                case "地脚螺栓": return 8;
-                default: return 9;
+                case "花纹钢板": return 7;
+                case "高强螺栓": return 8;
+                case "地脚螺栓": return 9;
+                default: return 10;
             }
         }
 

@@ -1,4 +1,4 @@
-﻿﻿<h1 align="center">SteelStructureSuite</h1>
+<h1 align="center">SteelStructureSuite</h1>
 
 <p align="center">面向 AutoCAD / ZWCAD (x64) 的参数化钢结构三维建模、材料统计与施工详图套件。</p>
 
@@ -6,23 +6,80 @@
   <a href="./README.md">简体中文</a> | <a href="./README.en.md">English</a>
 </p>
 
+> **开源免费声明**：本软件开源免费（GPL-3.0），作者**从未授权任何人或机构售卖本软件**。任何通过付费渠道获取本软件的售卖行为均与作者无关，请勿购买。官方获取渠道只有本仓库源码与 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases)。
+
 <p align="center">
   <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2026%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2026 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
- **SteelStructureSuite（参数化钢结构套件）** 在 AutoCAD (x64) 上基于 Autodesk ApplicationPlugins Bundle 规范集成，随宿主启动自动加载并在顶部生成专属「参数化钢结构」功能区；在 ZWCAD 2026 (x64) 上通过 `NETLOAD` 手动加载 `SteelStructureSuite.dll` 即可使用（Ribbon 随即激活）。套件覆盖 **60 类参数化钢结构构件**（含 18 类管道支吊架、8 类特种工业构件、8 类区域组合布置），适用于厂房刚架、平台梯道、空间管廊、轻钢厂房、连廊通廊、设备框架、钢雨棚、管道支吊架以及化工、电力与冶金行业的标准支承结构。
+ **SteelStructureSuite（参数化钢结构套件）** 在 AutoCAD (x64) 上基于 Autodesk ApplicationPlugins Bundle 规范集成，随宿主启动自动加载并在顶部生成专属「参数化钢结构」功能区；在 ZWCAD 2026 (x64) 上通过 `NETLOAD` 手动加载 `SteelStructureSuite.dll` 即可使用（Ribbon 随即激活）。套件内置 **79 类参数化钢结构构件 + 12 类深化节点**，覆盖 8 大行业分类，每一类都生成 AutoCAD 真实三维实体并附带完整算量。
+
+<p align="center">
+  <a href="./docs/MODEL-CATALOG.md"><img src="https://img.shields.io/badge/模型库-79%20类构件%20%2B%2012%20类节点-F59E0B?style=for-the-badge" alt="模型库清单"></a>
+  <a href="./docs/MODEL-CATALOG.md"><img src="https://img.shields.io/badge/图库图片-91%20张真实三维图-3776AB?style=for-the-badge" alt="图库图片"></a>
+</p>
+
+## 模型库概览
+
+**8 大行业分类 · 79 类参数化构件 · 12 类深化节点 · 91 张 AutoCAD 实拍三维图**
+
+以下 24 张图全部由插件在 AutoCAD 中实时建模后直接截图（西南等轴测 · 真实视觉样式），未使用任何示意贴图。
+
+| 单跨门式刚架 | 多跨连续门架 | 轻钢厂房成套 | 人字斜撑框架 |
+|---|---|---|---|
+| [<img src="./docs/images/components/PortalFrame.png" width="260" alt="单跨门式刚架">](./docs/images/components/PortalFrame.png) | [<img src="./docs/images/components/MultiSpanPortalFrame.png" width="260" alt="多跨连续门架">](./docs/images/components/MultiSpanPortalFrame.png) | [<img src="./docs/images/components/PortalHallAssembly.png" width="260" alt="轻钢厂房成套">](./docs/images/components/PortalHallAssembly.png) | [<img src="./docs/images/components/BracedFrame.png" width="260" alt="人字斜撑框架">](./docs/images/components/BracedFrame.png) |
+
+| 四柱空间平台 | 螺旋盘梯 | 跨线过桥梯 | 护笼钢直梯 |
+|---|---|---|---|
+| [<img src="./docs/images/components/SpacePlatform.png" width="260" alt="四柱空间平台">](./docs/images/components/SpacePlatform.png) | [<img src="./docs/images/components/SpiralStair.png" width="260" alt="螺旋盘梯">](./docs/images/components/SpiralStair.png) | [<img src="./docs/images/components/CrossoverStairBridge.png" width="260" alt="跨线过桥梯">](./docs/images/components/CrossoverStairBridge.png) | [<img src="./docs/images/components/SafetyCagedLadder.png" width="260" alt="护笼钢直梯">](./docs/images/components/SafetyCagedLadder.png) |
+
+| 管廊成套区段 | 设备框架成套 | 钢平台成套 | 钢雨棚成套 |
+|---|---|---|---|
+| [<img src="./docs/images/components/PipeRackAssembly.png" width="260" alt="管廊成套区段">](./docs/images/components/PipeRackAssembly.png) | [<img src="./docs/images/components/EquipmentFrameAssembly.png" width="260" alt="设备框架成套">](./docs/images/components/EquipmentFrameAssembly.png) | [<img src="./docs/images/components/PlatformAssembly.png" width="260" alt="钢平台成套">](./docs/images/components/PlatformAssembly.png) | [<img src="./docs/images/components/CanopyAssembly.png" width="260" alt="钢雨棚成套">](./docs/images/components/CanopyAssembly.png) |
+
+| 塔器环形平台 | 立式塔器裙座 | 变电站龙门构架 | 空间网架单元 |
+|---|---|---|---|
+| [<img src="./docs/images/components/TowerCircularPlatform.png" width="260" alt="塔器环形平台">](./docs/images/components/TowerCircularPlatform.png) | [<img src="./docs/images/components/VerticalVesselSkirt.png" width="260" alt="立式塔器裙座">](./docs/images/components/VerticalVesselSkirt.png) | [<img src="./docs/images/components/SubstationGantryFrame.png" width="260" alt="变电站龙门构架">](./docs/images/components/SubstationGantryFrame.png) | [<img src="./docs/images/components/SpaceGridTruss.png" width="260" alt="空间网架单元">](./docs/images/components/SpaceGridTruss.png) |
+
+| 可变弹簧支吊架 | 恒力弹簧支吊架 | 保冷深冷管托 | 聚四氟乙烯滑托 |
+|---|---|---|---|
+| [<img src="./docs/images/components/PipeSpringHanger.png" width="260" alt="可变弹簧支吊架">](./docs/images/components/PipeSpringHanger.png) | [<img src="./docs/images/components/PipeConstantSpringHanger.png" width="260" alt="恒力弹簧支吊架">](./docs/images/components/PipeConstantSpringHanger.png) | [<img src="./docs/images/components/PipeCryogenicInsulatedSupport.png" width="260" alt="保冷深冷管托">](./docs/images/components/PipeCryogenicInsulatedSupport.png) | [<img src="./docs/images/components/PipeSlidingPtfeShoe.png" width="260" alt="聚四氟乙烯滑托">](./docs/images/components/PipeSlidingPtfeShoe.png) |
+
+| 工业钢烟囱 | 格构式柱 | 皮带机通廊桁架 | 撬装设备底座 |
+|---|---|---|---|
+| [<img src="./docs/images/components/SteelChimneyStack.png" width="260" alt="工业钢烟囱">](./docs/images/components/SteelChimneyStack.png) | [<img src="./docs/images/components/LatticeLacedColumn.png" width="260" alt="格构式柱">](./docs/images/components/LatticeLacedColumn.png) | [<img src="./docs/images/components/ConveyorGalleryTruss.png" width="260" alt="皮带机通廊桁架">](./docs/images/components/ConveyorGalleryTruss.png) | [<img src="./docs/images/components/EquipmentSkidBase.png" width="260" alt="撬装设备底座">](./docs/images/components/EquipmentSkidBase.png) |
+
+**[查看全部 79 类构件 + 12 类节点的完整图库清单（含分类、命令、规范来源）→](./docs/MODEL-CATALOG.md)**
+
+## 构件库分类与数量
+
+**18 管道支吊架 · 12 电力冶金 · 10 特种构件 · 10 区域组合 · 9 厂房框架 · 9 平台梯道 · 6 化工设备 · 5 型钢绘制 · 12 深化节点**
+
+| 行业分类 | 构件数量 | 代表构件 | 主要规范依据 |
+|---|---:|---|---|
+| 管道支吊架 | 18 | 可变/恒力弹簧吊架、PTFE 滑托、保冷管托、立管管夹 | HG/T 21629、GB/T 17116.2、SH/T 3073 |
+| 电力冶金 | 12 | 变电站龙门构架、独立避雷针、主变门型构架、电缆沟支架 | DL/T 5218、DL/T 5221、16G519、19G518 |
+| 特种构件 | 10 | 空间网架、格构柱、钢烟囱、钢筒仓、单轨吊梁 | JGJ 7、GB 50017、GB 50051、GB 50077 |
+| 区域组合 | 10 | 厂房柱列、管廊区段、轻钢厂房、设备框架、钢雨棚成套 | GB 50017、GB 51022、SH/T 3055 |
+| 厂房框架 | 9 | 单/多跨门架、人字撑架、装置框架、屋面桁架、山墙抗风柱 | GB 51022、GB 50017、SH/T 3070 |
+| 平台梯道 | 9 | 四柱平台、螺旋盘梯、直跑斜梯、护笼直梯、跨线过桥梯 | GB 4053.1/.2/.3、GB 50017 |
+| 化工设备 | 6 | 容器鞍座、塔器环形平台、塔器裙座、加劲管托、罐顶栏杆 | NB/T 47041、NB/T 47042、HG/T 21574 |
+| 型钢绘制 | 5 | 直线型钢、弧形型钢、螺旋型钢、型钢立柱、参数化钢板 | GB 50017、GB/T 11263、GB/T 709 |
+| **合计** | **79** | 另含 12 类深化节点（刚接/铰接/柱脚/管相贯） | 10 个标准系列 |
+
+> 数量与分类由 `tools/Update-ModelCatalog.ps1` 直接从源码注册表统计生成，随代码同步更新。
 
 ## 核心亮点
 
 | 亮点能力 | 工程价值 |
 |---|---|
-| 60 类行业参数化构件 | 涵盖型钢绘制、厂房框架、平台梯道、化工设备、电力冶金、18 类管道支吊架、8 类特种工业构件及 8 类区域组合构件（全支持 AutoCAD 真实三维实体与完整算量）。 |
+| 79 类行业参数化构件 | 8 大行业分类：管道支吊架 18、电力冶金 12、特种构件 10、区域组合 10、厂房框架 9、平台梯道 9、化工设备 6、型钢绘制 5；另含 12 类深化节点，全部生成 AutoCAD 真实三维实体并支持完整算量。 |
 | 5 大紧凑功能区 + 行业树形图库 | 顶部 Ribbon 按「模型管理 / 参数化构件 / 建模辅助 / 算量出图 / 帮助与规范」5 大面板紧凑排布；保留 `构件库`（`SS_PARAM_CATALOG`）大按钮（支持行业分类树、常用收藏、真实三维图库预览与搜索），同时在 Ribbon 直接提供常用快捷入口与 8 大专业分类下拉。 |
 | 5 大类 24 种型钢截面库 | 内置 `DefaultSectionCatalog.csv` 共 176 条预置规格，成对保存「类型 + 截面」并校验全局名称唯一，支持 2D 实时轮廓预览、手册单重修正及 CSV/Excel 导入导出。 |
 | 真实参数与自由组合体模板库 | 每种构件内置 3 种常用预设，并接入本地 JSON 模板库（`Templates.json`）与自由组合体模板库（`AssemblyTemplates.json`）；模板管理支持分类树、模糊检索、JSON 导入导出及组合体 `DrawJig` 旋转预览放置。 |
 | 材料统计与高精度施工详图 | 按截面规格、材质、单长及组合体分项统计累重并导出 `.xlsx`（`SS_BOM`）；`SS_DRAWING`（单个出图）与 `SS_BATCHDRAW`（批量出图）输出国标 A1–A4 施工详图。 |
 | 自由组合、节点切平与立面斜撑 | 支持 `SS_GROUP`/`SS_UNGROUP` 逻辑编组、`SS_BRACE` 选柱一键布置标准立面斜撑、`SS_TRIM_MEMBER` 多类型规范节点切平，以及 `SS_LINE2STEEL`（含圆弧/整圆）与 `SS_ARRAY` 三维阵列。 |
-| 统一 HTML 帮助与规范速查 | 帮助手册与规范速查合并为单一入口（`SS_HELP` / `SS_STANDARDS`），内置目录跳转、全部 60 类构件真实三维实景图与规范条文索引，支持窗口内阅读、默认浏览器打开与导出：[完整速查手册](./docs/SteelStructureSuite_帮助与规范速查.html)。 |
+| 统一 HTML 帮助与规范速查 | 帮助手册与规范速查合并为单一入口（`SS_HELP` / `SS_STANDARDS`），内置目录跳转、全部 79 类构件真实三维实景图与规范条文索引，支持窗口内阅读、默认浏览器打开与导出：[完整速查手册](./docs/SteelStructureSuite_帮助与规范速查.html)。 |
 
 ## 系统架构
 
@@ -65,33 +122,13 @@
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
-## 界面与实景效果预览（AutoCAD 2021 实测）
+## 界面与出图效果（AutoCAD 2021 实测）
 
-### 主要业务界面实景（AutoCAD 2021 实测）
+### 主要业务界面
 
-| 参数化构件库（`SS_PARAM_CATALOG`） | 参数面板与轴测示意（`SS_EDIT`） |
-|---|---|
-| ![参数化构件库](./docs/images/ui-catalog.png) | ![参数面板与轴测示意](./docs/images/ui-structure-edit.png) |
-
-| 材料统计与套裁窗口（`SS_BOM`） | 型钢截面库管理（`SS_SECTIONS`） |
-|---|---|
-| ![材料统计与套裁窗口](./docs/images/ui-takeoff.png) | ![型钢截面库管理](./docs/images/ui-sections.png) |
-
-| 帮助与规范速查（`SS_HELP`） | |
-|---|---|
-| ![帮助与规范速查](./docs/images/ui-help.png) | |
-
-### 典型参数化构件三维实体（真实视觉样式 · 西南等轴测）
-
-| 单跨门式刚架 (`PortalFrame`) | 塔器环形平台 (`TowerCircularPlatform`) |
-|---|---|
-| ![单跨门式刚架](./docs/images/components/PortalFrame.png) | ![塔器环形平台](./docs/images/components/TowerCircularPlatform.png) |
-
-| 可变弹簧支吊架 (`PipeSpringHanger`) | 空间网架单元 (`SpaceGridTruss`) |
-|---|---|
-| ![可变弹簧支吊架](./docs/images/components/PipeSpringHanger.png) | ![空间网架单元](./docs/images/components/SpaceGridTruss.png) |
-
-> 全部 60 类构件的真实三维实景图与操作指南，请查看：[《SteelStructureSuite 使用指南与功能速查》（HTML 带目录）](./docs/SteelStructureSuite_帮助与规范速查.html)。
+| 参数化构件库（`SS_PARAM_CATALOG`） | 参数面板与轴测示意（`SS_EDIT`） | 材料统计与套裁（`SS_BOM`） |
+|---|---|---|
+| [<img src="./docs/images/ui-catalog.png" width="300" alt="参数化构件库">](./docs/images/ui-catalog.png) | [<img src="./docs/images/ui-structure-edit.png" width="300" alt="参数面板与轴测示意">](./docs/images/ui-structure-edit.png) | [<img src="./docs/images/ui-takeoff.png" width="300" alt="材料统计与套裁">](./docs/images/ui-takeoff.png) |
 
 ### 国标 A1–A4 施工详图输出（`SS_DRAWING`）
 
@@ -116,7 +153,7 @@
 ### 方式一：Windows 安装包（推荐）
 
 1. 先关闭所有正在运行的 AutoCAD（`acad.exe`）进程，避免 DLL 被占用。
-2. 前往 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载最新版本的 `SteelStructureSuite-1.8.0-setup.exe`。
+2. 前往 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载最新版本的 `SteelStructureSuite-1.10.0-setup.exe`。
 3. 运行安装向导，插件将自动安装到受 `SECURELOAD=1` 默认信任的系统插件目录：
 
 ```text
@@ -127,7 +164,7 @@ C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle\
 
 ### 方式二：绿色免安装 Bundle
 
-从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-bundle-1.8.0.zip`，解压至 `C:\Program Files\Autodesk\ApplicationPlugins\`，保持如下目录结构：
+从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-bundle-1.10.0.zip`，解压至 `C:\Program Files\Autodesk\ApplicationPlugins\`，保持如下目录结构：
 
 ```text
 C:\Program Files\Autodesk\ApplicationPlugins\
@@ -150,7 +187,7 @@ ZWCAD 版在 `feature/zwcad` 分支单独维护，主分支 AutoCAD 版 DLL **�
 
 **安装步骤**
 
-1. 从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-ZWCAD-1.8.0-setup.exe` 并运行；  
+1. 从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-ZWCAD-1.10.0-setup.exe` 并运行；  
    或手动将 ZWCAD 版 DLL 放置到任意目录。
 2. 启动 ZWCAD 2026，在命令行执行 `NETLOAD`，选择 `SteelStructureSuite.dll`（ZWCAD 版）。
 3. 若顶部「参数化钢结构」选项卡未出现，执行 `SS_RIBBON` 激活。
@@ -229,56 +266,23 @@ SS_DRAWING    # 生成国标 A1-A4 消隐施工详图
 | `SS_OVERRULE_OFF` | 关闭参数夹点与中心捕捉复写，回退为原生夹点 |
 | `SS_RESETSETTINGS` | 清除本地界面记忆，恢复默认预设值 |
 
-### 44 种参数化构件清单
+### 参数化构件与深化节点
 
-| 行业大类 | 构件名称 | 命令 | 参照标准 / 图集 | 绘制模式 |
-|---|---|---|---|---|
-| 单根型钢构件 | 单根直线型钢 | `SS_MEMBER` | GB/T 11263 | 三维两点拾取 |
-| | 型钢立柱（可带柱脚基础） | `SS_COLUMN` | GB 50017 | 单点放置 + 标高/柱高/旋转关键字 |
-| | 立面斜撑（选柱自动布置 / 三维直绘） | `SS_BRACE` | GB 50017 | 选柱一键布置单斜/人字/V/X/隅撑（自动切平编组）或三维两点直绘 |
-| | 添加/修改柱脚基础 | `SS_ADDBASE` | GB 50017、GB 51022 | 选择构件后追加 |
-| | 单根弧形型钢 | `SS_ARC` | 沿圆弧/圆/多段线扫掠 | 拾取路径图元 |
-| | 单根螺旋型钢 | `SS_SPIRAL` | 沿 AutoCAD `HELIX` 扫掠 | 拾取螺旋线图元 |
-| 厂房与装置框架 | 单跨门式刚架 | `SS_PORTAL` | GB 51022 | 单点放置 |
-| | 多跨门式刚架 | `SS_MULTIPORTAL` | GB 51022 | 单点放置 |
-| | 人字斜撑框架 | `SS_BRACED` | GB 50017 | 单点放置 |
-| | 双层管廊支架 | `SS_DOUBLE` | HG/T 20670 | 单点放置 |
-| | 多层空间装置框架 | `SS_SPACEFRAME` | GB 50017 | 单点放置 |
-| | 双坡屋面桁架 | `SS_TRUSS` | 05G515 | 单点放置 |
-| 平台梯道与栏杆 | 四柱空间平台 | `SS_PLATFORM` | GB 50017、GB 4053 | 单点放置 |
-| | 悬臂三角托架 | `SS_BRACKET` | GB 50017 | 单点放置 |
-| | 悬挑检修走道 | `SS_WALKWAY` | GB 4053.3 | 单点 / 两点 / 连续折线 |
-| | 空间管廊桁桥 | `SS_PIPEBRIDGE` | HG/T 21629 | 单点 / 两点 / 连续折线 |
-| | 螺旋盘梯 | `SS_STAIR` | GB 4053.2 | 单点放置 |
-| | 直跑钢斜梯 | `SS_STAIR_STRAIGHT` | GB 4053.2 | 单点 / 两点定向 |
-| | 护笼钢直梯 | `SS_LADDER` | GB 4053.1 | 单点放置 |
-| | 安全栏杆 | `SS_HANDRAIL` | GB 4053.3 | 两点 / 连续折线 |
-| 化工设备标准件 | 塔器环形检修平台 | `SS_TOWER_PLAT` | HG/T 21543、GB 4053.3 | 单点（60°–360° 包角） |
-| | 立式塔器钢裙座 | `SS_SKIRT` | NB/T 47041 | 单点放置 |
-| | 化工管道加劲管托 | `SS_PIPESHOE` | HG/T 21629 | 单点 / 两点定向 |
-| | 储罐拱顶环形安全栏杆 | `SS_TANK_RAIL` | SH/T 3007、GB 4053.3 | 单点（60°–360° 包角） |
-| | 卧式容器鞍式支座 | `SS_SADDLE` | NB/T 47042 | 单点放置 |
-| 电力与冶金标准件 | 变电站 A 字型龙门构架 | `SS_GANTRY` | DL/T 5218 | 单点放置 |
-| | 电力电缆沟多层支架 | `SS_CABLE_RACK` | DL/T 5221 | 两点 / 连续折线 |
-| | 冶金厂房重型吊车梁系统 | `SS_CRANE_BEAM` | 20G520-1~2 | 两点线性 |
-| | 冶金厂房柱间交叉支撑 | `SS_XBRACE` | 19G518-3 | 两点线性 |
-| 区域组合构件 | 钢平台成套（柱+主次梁+花纹板+栏杆+斜梯） | `SS_ZONE_PLATFORM` | GB 50017 / GB 4053.3 | 单点（单线预览） |
-| | 厂房柱列（柱+柱间支撑+牛腿+吊车梁+系杆） | `SS_ZONE_COLROW` | GB 50017 / 16G519 | 单点（单线预览） |
-| | 管廊成套区段（多层按跨数生成） | `SS_ZONE_PIPERACK` | HG/T 20670 | 单点（单线预览） |
-| | 楼梯成套（梯梁+踏步板+扶手+落地休息平台） | `SS_ZONE_STAIR` | GB 4053.2 | 单点（单线预览） |
-| | 轻钢厂房成套（多榀双坡门架+檩条+柱间支撑） | `SS_ZONE_HALL` | GB 51022 | 单点（单线预览） |
-| | 连廊通廊成套（支墩柱+主次梁+铺板+双侧栏杆） | `SS_ZONE_WALKWAY` | GB 50017 / GB 4053.3 | 单点（单线预览） |
-| | 设备框架成套（多层多跨框架+顶层平台+护栏） | `SS_ZONE_EQFRAME` | GB 50017 | 单点（单线预览） |
-| | 钢雨棚成套（多榀立柱+悬挑斜梁+斜撑+檩条） | `SS_ZONE_CANOPY` | GB 50017 | 单点（单线预览） |
-| 管道支吊架 | 悬臂管架（可选锚板与管卡） | `SS_PS_CANTILEVER` | HG/T 21629 D2/D3/G11 | 单点放置 |
-| | 三角管架（支持上/下斜撑） | `SS_PS_TRIANGLE` | HG/T 21629 D5/D6/G12 | 单点放置 |
-| | L形 / 倒L形管架 | `SS_PS_LFRAME` | HG/T 21629 D7/G13 | 单点放置 |
-| | T形 / 倒T形管架 | `SS_PS_TFRAME` | HG/T 21629 D12/G4 | 单点放置 |
-| | 门形 / 倒门形管架 | `SS_PS_PORTAL` | HG/T 21629 D8/D13/G5 | 单点放置 |
-| | 单杆管道吊架（光滑旋转抱箍） | `SS_PS_RODHANGER` | 25S402 / C1 | 单点放置 |
-| | 双杆秋千管道吊架 | `SS_PS_DOUBLEROD` | 25S402 / C7 | 单点放置 |
-| | 直管 / 弯头耳轴圆管支腿 | `SS_PS_TRUNNION` | HG/T 21629 F2/F3 | 单点放置 |
-| | 可调管道支架（光滑弧形托板） | `SS_PS_ADJUSTABLE` | HG/T 21629 H1/H2 | 单点放置 |
+全部构件按 8 大行业分类组织，数量与命令均由源码注册表统计：
+
+| 行业分类 | 数量 | 命令前缀 | 说明 |
+|---|---:|---|---|
+| 管道支吊架 | 18 | `SS_PS_*` | 悬臂/三角/L 形/T 形/门形管架、单双杆吊架、耳轴、可调支架、弹簧吊架、导向限位、固定管架、PTFE 滑托、保冷管托、立管管夹、刚性拉撑 |
+| 电力冶金 | 12 | `SS_GANTRY` 等 | 变电站龙门/门型构架、独立避雷针、设备支架、管母线架、防火墙骨架、GIS 平台、电容器架、电缆桥架柱 |
+| 特种构件 | 10 | `SS_SPACEGRID` 等 | 空间网架、箱形主梁、格构柱、檩条拉条、单轨吊梁、工业烟囱、撬装底座、钢筒仓、柱面网壳、皮带机通廊 |
+| 区域组合 | 10 | `SS_ZONE_*` | 钢平台、厂房柱列、管廊区段、楼梯、轻钢厂房、连廊、设备框架、钢雨棚、变电配电区、管廊走道梯道 |
+| 厂房框架 | 9 | `SS_PORTAL` 等 | 单/多跨门架、人字撑架、双层管廊、装置框架、屋面桁架、管廊桁桥、山墙抗风柱、钢夹层 |
+| 平台梯道 | 9 | `SS_PLATFORM` 等 | 四柱平台、悬臂托架、悬挑走道、螺旋盘梯、直跑斜梯、护笼直梯、安全栏杆、跨线过桥梯、高空悬挑平台 |
+| 化工设备 | 6 | `SS_SADDLE` 等 | 容器鞍座、塔器环形平台、塔器裙座、加劲管托、罐顶栏杆、换热器抽芯架、火炬支撑塔架 |
+| 型钢绘制 | 5 | `SS_MEMBER` 等 | 直线/弧形/螺旋型钢、型钢立柱、参数化钢板（矩形/异形，水平/竖向，普通/花纹） |
+| **合计** | **79** | — | 另有 12 类深化节点：端板刚接、栓焊刚接、梁柱拼接、屋脊端板、牛腿托座、剪力板、双角钢、节点板、管相贯、外露/埋入柱脚 |
+
+> 完整构件名称、预览图、命令与规范条文索引见 [模型库清单](./docs/MODEL-CATALOG.md)；单构件建模命令、绘制模式与参数说明见 [用户手册](./docs/UserManual.md)。
 
 ## 源码编译与打包
 
@@ -305,7 +309,7 @@ msbuild SteelStructureSuite.sln /t:Rebuild /p:Configuration=Release /p:Platform=
         /p:AutoCADDir="C:\Program Files\Autodesk\AutoCAD 2026" /p:TargetFramework=net8.0-windows
 ```
 
-使用发布脚本一键编译本机已安装的各版本目标、组装统一 Bundle 并生成 `dist\SteelStructureSuite-bundle-1.8.0.zip`（检测到 Inno Setup 6 时同步生成 `dist\SteelStructureSuite-1.8.0-setup.exe`）：
+使用发布脚本一键编译本机已安装的各版本目标、组装统一 Bundle 并生成 `dist\SteelStructureSuite-bundle-1.10.0.zip`（检测到 Inno Setup 6 时同步生成 `dist\SteelStructureSuite-1.10.0-setup.exe`）：
 
 ```powershell
 # 仅编译并在 dist\ 目录生成发布产物
@@ -315,16 +319,32 @@ pwsh tools\Publish.ps1
 pwsh tools\Publish.ps1 -Install
 ```
 
+**ZWCAD 版**（`feature/zwcad` 分支）使用独立发布脚本，编译目标为 ZWCAD 托管程序集（`-p:ZwCADDir`），产物输出到 `dist\zwcad\SteelStructureSuite`：
+
+```powershell
+# 编译并生成 ZWCAD 版产物
+pwsh tools\Publish-Zwcad.ps1
+
+# 编译并安装到本机 ZWCAD（写入自动加载注册表，需要管理员）
+pwsh tools\Publish-Zwcad.ps1 -Install
+
+# 卸载本机 ZWCAD 版
+pwsh tools\Publish-Zwcad.ps1 -Uninstall
+```
+
 单独调用 Inno Setup 6 构建安装包：
 
 ```powershell
-"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=1.8.0 installer\SteelStructureSuite.iss
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=1.10.0 installer\SteelStructureSuite.iss
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=1.10.0 installer\SteelStructureSuite-Zwcad.iss
 ```
 
 ## 文档导航
 
 | 主题 | 内容说明 | 文档链接 |
 |---|---|---|
+| 模型库清单 | 79 类构件 + 12 类深化节点完整图库，含分类、预览图、命令与规范来源 | [docs/MODEL-CATALOG.md](./docs/MODEL-CATALOG.md) |
+| 图库与脚本清单 | 全部 99 张文档图片清单（构件/节点/界面/出图样例）与 `tools/` 脚本用途、重绘命令 | [docs/SCRIPT-CATALOG.md](./docs/SCRIPT-CATALOG.md) |
 | 详细使用说明 | 功能区面板说明、模型管理、位号顺号、截面库与出图操作指引 | [docs/UserManual.md](./docs/UserManual.md) |
 | 版本更新日志 | 各版本新增功能与缺陷修复记录 | [CHANGELOG.md](./CHANGELOG.md) |
 | 用户反馈与迭代 | 社区用户反馈建议与版本上线进度 | [docs/FEEDBACK.md](./docs/FEEDBACK.md) |

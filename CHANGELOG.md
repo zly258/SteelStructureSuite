@@ -2,6 +2,26 @@
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### 新增
+- **模型库清单文档**：新增 `tools/Update-ModelCatalog.ps1`，直接从 `ComponentStandardRegistry` 与 `ParametricStructureType` 源码生成 `docs/MODEL-CATALOG.md` / `docs/MODEL-CATALOG.en.md`，包含 8 大分类量化总览、规范来源分布、79 类构件与 12 类深化节点逐条明细（缩略图 + 命令 + 规范），并自动校验图片完整性。
+- **图库与脚本清单**：新增独立文档 `docs/SCRIPT-CATALOG.md` / `docs/SCRIPT-CATALOG.en.md`，列出全部 99 张文档图片（构件 79、节点 12、界面与出图样例 8）、`tools/` 脚本用途与重绘命令，并在 README 与模型清单中加入入口链接。
+- **开源免费与反售卖声明**：README 中英文与 `SS_ABOUT` 关于窗口新增「本软件开源免费，作者未授权任何人或机构售卖」声明。
+- **打赏名单新增**：`docs/SPONSORS.md` 与关于窗口补充爱发电用户 `0bbb0`。
+- **三维建模禁止拼接弧线（强制规范）**：`CONTRIBUTING.md` 明确禁止以「兼容性兜底」「极端环境降级」为由保留多段折板/多段圆柱拼接弧面，评审时把「是否存在拼接兜底分支」列为必查项。
+
+### 变更
+- **README 中英文重构**：以模型库实拍图为主体（24 张真实三维图），UI 截图精简为 3 张；新增 8 大分类数量表与 91 张图库量化徽章，构件数量统一由 60 类更正为 79 类，并补充模型库、图库脚本清单入口。
+- **文档图片全量重生成**：重新生成 79 张构件图、12 张节点图与 8 张顶层图，全部为浅色背景、无网格的真实视觉样式。
+- **ZWCAD 分支同步主分支**：`feature/zwcad` 合并 main，同步 79 类构件、模型库/脚本清单、钢板参数化命令（`SS_PLATE`）与弧形托板旋转实体修复；适配 ZWCAD 命名空间（`ZwSoft.ZwCAD.*`），版本号升至 1.10.0，补充 ZWCAD 构建/安装文档（`Publish-Zwcad.ps1`）。
+
+### 修复
+- **弧形托板拼接接缝**：`PipeGuideStopSupport` / `PipeAnchorFixedSupport` / `PipeSlidingPtfeShoe` 的 120° 弧形托板原由 4 段折板盒体拼出，段间存在接缝与台阶；现改为 ACIS 原生旋转实体一次成型并**删除折板兜底分支**，单件实体数各减少 3 个。实测托板体积与解析值偏差 0.12%~0.14%（ACIS 容差内），Y/Z 包络与理论 `R_out·cos30°`、`pipeCenterZ − R_out` 完全吻合。
+- **多行文本框文字居中**：全局 `TextBox` 样式对 `AcceptsReturn="True"` 的控件设置 `VerticalContentAlignment="Top"`，多行文字从顶部开始排列。
+- **图库图片与构件错位**：`tools/Update-DocImages.ps1` 解析枚举时误把 `SteelPlateShapeMode` 等后续子枚举计入构件，导致索引整体偏移、图片与文件名不符；现仅解析主枚举并增加空解析保护。
+- **导向限位管架几何缺陷**：`PipeGuideStopSupport` 挡块高度止于托座高度，与上方弧形托板脱开呈「悬空」状；现按管心高度计算挡块高度，使挡块与托板连续受力。
+
 ## [1.8.0] - 2026-12-06
 
 ### 新增

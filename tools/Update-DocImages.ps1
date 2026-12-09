@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    一键编译插件、启动 AutoCAD 2021 自动生成并更新所有文档图片（Ribbon、60类构件三维图、施工详图、材料表、主要 UI 界面）及 HTML 速查手册。
+    一键编译插件、启动 AutoCAD 2021 自动生成并更新所有文档图片（Ribbon、79 类构件与 12 类深化节点三维图、施工详图、材料表、主要 UI 界面）及 HTML 速查手册。
 .EXAMPLE
     pwsh -ExecutionPolicy Bypass -File tools\Update-DocImages.ps1
     pwsh -ExecutionPolicy Bypass -File tools\Update-DocImages.ps1 -SkipComponents
@@ -54,12 +54,23 @@ if (-not $SkipComponents) {
     Set-Content -Path (Join-Path $galleryDir 'gallery_index.txt') -Value '0' -NoNewline
     Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $galleryDir 'gallery_manifest.tsv')
 
+    # 只解析 ParametricStructureType 主枚举，遇到第一个右花括号即停止；
+    # 否则紧随其后的 SteelPlateShapeMode / SteelPlateOrientation / SteelPlateSurfaceType
+    # 会被误读成构件，导致索引整体错位、图片与文件名对不上。
     $enumText = Get-Content (Join-Path $repoRoot 'SteelStructureSuite\Domain\Enums\ParametricStructureType.cs')
-    $enumPairs = foreach ($line in $enumText) {
+    $inMainEnum = $false
+    $enumPairs = @()
+    foreach ($line in $enumText) {
+        if (-not $inMainEnum) {
+            if ($line -match 'enum\s+ParametricStructureType\b') { $inMainEnum = $true }
+            continue
+        }
+        if ($line -match '^\s*\}') { break }
         if ($line -match '^\s*([A-Za-z0-9_]+)\s*=\s*(\d+)') {
-            [PSCustomObject]@{ Name = $Matches[1]; Id = [int]$Matches[2] }
+            $enumPairs += [PSCustomObject]@{ Name = $Matches[1]; Id = [int]$Matches[2] }
         }
     }
+    if ($enumPairs.Count -eq 0) { throw '未能从 ParametricStructureType.cs 解析出任何构件枚举' }
     $orderedNames = ($enumPairs | Sort-Object Id | Select-Object -ExpandProperty Name)
 
     $lines.Add('_-VIEW _SWISO')

@@ -255,13 +255,16 @@ namespace SteelStructureSuite.Services.Modeling
             double clearance = Clamp(input.GuideClearanceMm, 2.0, 10.0);
 
             double shoeBaseW = Math.Max(pipeOd * 0.72, 140.0);
-            double stopH = Math.Min(shoeH * 0.75, 110.0);
             double stopL = shoeL * 0.72;
             double basePlateW = shoeBaseW + 2.0 * (clearance + t + 75.0);
             double basePlateL = shoeL + 120.0;
 
             // Z = 0 为支座底面，管心位于 Z = t + shoeH + pipeR
             double pipeCenterZ = t + shoeH + pipeR;
+
+            // 导向挡块须从底板上表面一直升到管道弹簧线（管心），
+            // 否则挡块停在 shoeH 高度、与上方的弧形托板脱开，三维图形会呈现"悬空屋顶"。
+            double stopH = Math.Max(pipeCenterZ - t, 110.0);
 
             // 1. 公共底板
             AddSpec(specs, CreateBoxAt(new Point3d(0, 0, t * 0.5), basePlateL, basePlateW, t), SupportLayerName);
@@ -1154,29 +1157,26 @@ namespace SteelStructureSuite.Services.Modeling
             double thickness,
             string layerName)
         {
-            // 用下半弧段（约 120° 包角，3 段折板贴合管底，避免复杂布尔退化）
+            // 120° 包角弧形托板：ACIS 原生 CreateRevolvedSolid 一次成型，零接缝、无折板台阶
             double arcHalfAng = Math.PI / 3.0;
-            int segs = 4;
-            double step = (2.0 * arcHalfAng) / segs;
-            double rMid = pipeR + thickness * 0.5;
-
-            for (int i = 0; i < segs; i++)
+            Solid3d cradle = PipeSupportBuilder.CreateRevolvedRectArcSolid(
+                new Point3d(0, 0, pipeCenterZ),
+                Vector3d.XAxis,
+                Vector3d.YAxis,
+                pipeR,
+                thickness,
+                lengthX,
+                -Math.PI * 0.5 - arcHalfAng,
+                arcHalfAng * 2.0);
+            if (cradle != null)
             {
-                double a0 = -Math.PI * 0.5 - arcHalfAng + i * step;
-                double a1 = a0 + step;
-                double aMid = 0.5 * (a0 + a1);
-                double chord = 2.0 * rMid * Math.Sin(step * 0.5) + thickness * 0.4;
-
-                double cy = rMid * Math.Cos(aMid);
-                double cz = pipeCenterZ + rMid * Math.Sin(aMid);
-                Solid3d seg = CreateBoxAt(Point3d.Origin, lengthX, chord, thickness);
-                if (seg != null)
-                {
-                    seg.TransformBy(Matrix3d.Rotation(aMid + Math.PI * 0.5, Vector3d.XAxis, Point3d.Origin));
-                    seg.TransformBy(Matrix3d.Displacement(new Vector3d(0, cy, cz)));
-                    AddSpec(specs, seg, layerName);
-                }
+                AddSpec(specs, cradle, layerName);
+                return;
             }
+
+            // 严禁回退到多段折板拼接：旋转实体失败时宁可缺件并记录告警，也不生成带接缝的伪弧面。
+            System.Diagnostics.Debug.WriteLine(
+                $"[SteelStructureSuite] 弧形托板旋转实体创建失败（R={pipeR:0.###}, t={thickness:0.###}, L={lengthX:0.###}），已跳过该零件。");
         }
 
         private static void AddHorizontalHalfPipeShell(

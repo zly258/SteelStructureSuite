@@ -51,6 +51,7 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
                     <TextBlock Grid.Row="0" Grid.Column="0" Text="版本" Margin="0,2" />
@@ -69,18 +70,23 @@
                         <Hyperlink Click="OnOpenLicenseLinkClick">查看完整许可证</Hyperlink>
                     </TextBlock>
 
-                    <TextBlock Grid.Row="4" Grid.Column="0" Text="仓库地址" Margin="0,2" />
-                    <TextBlock Grid.Row="4" Grid.Column="2" TextWrapping="Wrap" Margin="0,2">
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="授权声明" Margin="0,2" />
+                    <TextBlock Grid.Row="4" Grid.Column="2" TextWrapping="Wrap" Margin="0,2"
+                               FontWeight="SemiBold"
+                               Text="本软件开源免费，作者未授权任何人或机构售卖。" />
+
+                    <TextBlock Grid.Row="5" Grid.Column="0" Text="仓库地址" Margin="0,2" />
+                    <TextBlock Grid.Row="5" Grid.Column="2" TextWrapping="Wrap" Margin="0,2">
                         <Hyperlink NavigateUri="https://github.com/zly258/SteelStructureSuite" RequestNavigate="OnRequestNavigate">https://github.com/zly258/SteelStructureSuite</Hyperlink>
                     </TextBlock>
 
-                    <TextBlock Grid.Row="5" Grid.Column="0" Text="联系邮箱" Margin="0,2" />
-                    <TextBlock Grid.Row="5" Grid.Column="2" Margin="0,2">
+                    <TextBlock Grid.Row="6" Grid.Column="0" Text="联系邮箱" Margin="0,2" />
+                    <TextBlock Grid.Row="6" Grid.Column="2" Margin="0,2">
                         <Hyperlink NavigateUri="mailto:zhangly1403@qq.com" RequestNavigate="OnRequestNavigate">zhangly1403@qq.com</Hyperlink>
                     </TextBlock>
 
-                    <TextBlock Grid.Row="6" Grid.Column="0" Text="赞助地址" Margin="0,2" />
-                    <TextBlock Grid.Row="6" Grid.Column="2" TextWrapping="Wrap" Margin="0,2">
+                    <TextBlock Grid.Row="7" Grid.Column="0" Text="赞助地址" Margin="0,2" />
+                    <TextBlock Grid.Row="7" Grid.Column="2" TextWrapping="Wrap" Margin="0,2">
                         <Hyperlink NavigateUri="https://ifdian.net/a/zhangly1403" RequestNavigate="OnRequestNavigate">爱发电创作者主页</Hyperlink>
                         <Run Text="  ·  " />
                         <Hyperlink NavigateUri="https://github.com/zly258/SteelStructureSuite/blob/main/docs/SPONSORS.md" RequestNavigate="OnRequestNavigate">查看完整打赏名单</Hyperlink>
@@ -93,7 +99,7 @@
                     <StackPanel>
                         <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                             <Run Text="· 打赏名单：" FontWeight="SemiBold" />
-                            <Run Text="爱发电用户_6bc3e、E站环境工程" />
+                            <Run Text="爱发电用户_0bbb0、爱发电用户_6bc3e、E站环境工程" />
                         </TextBlock>
                         <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                             <Run Text="· 反馈采纳（v1.4.1 / B站用户）：" FontWeight="SemiBold" />

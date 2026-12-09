@@ -40,15 +40,6 @@ namespace SteelStructureSuite.Commands
                 "\n[SteelStructureSuite] 顶部 [参数化钢结构] 选项卡已激活。\n");
         }
 
-        /// <summary>刷新并激活紧凑分类功能区菜单。</summary>
-        [CommandMethod("SS_RIBBONMODE", CommandFlags.Modal)]
-        public void ToggleRibbonDisplayMode()
-        {
-            SteelRibbonBuilder.BuildOrShowRibbon(activateTab: true);
-            Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage(
-                "\n[SteelStructureSuite] 当前版本已统一为紧凑分类下拉菜单，功能区已刷新。\n");
-        }
-
         [CommandMethod("SS_OVERRULE_ON", CommandFlags.Modal)]
         public void TurnOverruleOn()
         {
@@ -269,6 +260,214 @@ namespace SteelStructureSuite.Commands
 
             if (count > 0)
                 ed.WriteMessage($"\n[SteelStructureSuite] 共放置 {count} 根直线型钢。\n");
+        }
+
+        [CommandMethod("SS_PLATE", CommandFlags.Modal)]
+        public void CreateSteelPlate()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+            Database db = doc.Database;
+
+            SteelStructureParams init = CreateDefaultParamsForType(ParametricStructureType.SteelPlate);
+            var win = new StructureEditWindow(init, isEditMode: false, lockStructureType: true);
+            if (UserSettings.ShowModalWindowOnAutoCad(win) != true) return;
+
+            SteelStructureParams templateData = win.Data;
+            if (win.UsePolylinePick)
+            {
+                var peo = new PromptEntityOptions("\n请选择用于生成三维钢板的闭合多段线 (Polyline): ");
+                peo.SetRejectMessage("\n请选择闭合多段线 (Polyline)。");
+                peo.AddAllowedClass(typeof(Polyline), exactMatch: false);
+                PromptEntityResult per = ed.GetEntity(peo);
+                if (per.Status != PromptStatus.OK) return;
+
+                var ptsWorld = new List<Point3d>();
+                using (Transaction tr = db.TransactionManager.StartTransaction())
+                {
+                    if (tr.GetObject(per.ObjectId, OpenMode.ForRead) is Polyline pl &&
+                        pl.NumberOfVertices >= 3)
+                    {
+                        for (int i = 0; i < pl.NumberOfVertices; i++)
+                        {
+                            ptsWorld.Add(pl.GetPoint3dAt(i));
+                        }
+                    }
+                    tr.Commit();
+                }
+
+                if (ptsWorld.Count < 3)
+                {
+                    ed.WriteMessage("\n[SteelStructureSuite] 所选多段线顶点数不足 3 个，已取消。\n");
+                    return;
+                }
+
+                SteelStructureParams placed = BuildPolygonPlateParamsFromWorldPoints(templateData, ptsWorld);
+                using (DocumentLock dl = doc.LockDocument())
+                {
+                    SteelStructureBuilder.AppendToCurrentDatabase(db, placed);
+                    ReportBuildWarnings(ed);
+                }
+                _tagSeq++;
+                ed.WriteMessage($"\n[SteelStructureSuite] 已生成 [{placed.Tag}] ({placed.BuildSpecSummary()})。\n");
+                return;
+            }
+
+            if (win.UsePolygonDraw)
+            {
+                PromptPointResult pprFirst = ed.GetPoint("\n请指定异形钢板第 1 个轮廓点: ");
+                if (pprFirst.Status != PromptStatus.OK) return;
+
+                bool isVertical = templateData.PlateOrientation == SteelPlateOrientation.Vertical;
+                var polyJig = new SteelPlatePolygonJig(pprFirst.Value, isVertical);
+                while (true)
+                {
+                    PromptResult jr = ed.Drag(polyJig);
+                    if (jr.Status == PromptStatus.OK)
+                    {
+                        polyJig.CommitCurrentPoint();
+                        continue;
+                    }
+                    break;
+                }
+
+                if (polyJig.Points.Count < 3)
+                {
+                    ed.WriteMessage("\n[SteelStructureSuite] 轮廓点少于 3 个，已取消生成。\n");
+                    return;
+                }
+
+                SteelStructureParams placed = BuildPolygonPlateParamsFromWorldPoints(templateData, polyJig.Points);
+                using (DocumentLock dl = doc.LockDocument())
+                {
+                    SteelStructureBuilder.AppendToCurrentDatabase(db, placed);
+                    ReportBuildWarnings(ed);
+                }
+                _tagSeq++;
+                ed.WriteMessage($"\n[SteelStructureSuite] 已生成 [{placed.Tag}] ({placed.BuildSpecSummary()})。\n");
+                return;
+            }
+
+            bool useLinearDraw = win.UseTwoPointLinearDraw && templateData.SupportsTwoPointDraw;
+            int count = 0;
+            while (true)
+            {
+                SteelStructureParams placed;
+                if (useLinearDraw)
+                {
+                    PromptPointResult pprStart = ed.GetPoint(templateData.TwoPointStartPrompt);
+                    if (pprStart.Status != PromptStatus.OK) break;
+
+                    var linearJig = new SteelTwoPointLinearJig(templateData, pprStart.Value);
+                    PromptResult jigRes = ed.Drag(linearJig);
+                    if (jigRes.Status != PromptStatus.OK) break;
+
+                    placed = linearJig.UpdatedParams.Clone();
+                }
+                else
+                {
+                    var singleJig = new SteelSinglePointPlacementJig(templateData);
+                    PromptResult jigRes = ed.Drag(singleJig);
+                    if (jigRes.Status != PromptStatus.OK) break;
+
+                    placed = singleJig.UpdatedParams.Clone();
+                    placed.Origin = singleJig.PickedPoint;
+                }
+
+                placed.Tag = count == 0 ? templateData.Tag : GetNextAutoTag(ParametricStructureType.SteelPlate);
+                using (DocumentLock dl = doc.LockDocument())
+                {
+                    SteelStructureBuilder.AppendToCurrentDatabase(db, placed);
+                    ReportBuildWarnings(ed);
+                }
+                count++;
+                _tagSeq++;
+                ed.WriteMessage($"\n[SteelStructureSuite] 已生成 [{placed.Tag}] ({placed.BuildSpecSummary()})。继续绘制下一块，按 ESC 退出。\n");
+                templateData = placed;
+            }
+
+            if (count > 0)
+                ed.WriteMessage($"\n[SteelStructureSuite] 共放置 {count} 块参数化钢板。\n");
+        }
+
+        private static SteelStructureParams BuildPolygonPlateParamsFromWorldPoints(
+            SteelStructureParams templateData,
+            IReadOnlyList<Point3d> ptsWorld)
+        {
+            SteelStructureParams placed = templateData.Clone();
+            placed.PlateShapeMode = SteelPlateShapeMode.Polygon;
+
+            if (placed.PlateOrientation == SteelPlateOrientation.Vertical)
+            {
+                // 取水平投影跨度最大的方向作为竖向板局部 X 轴，世界 +Z 为局部 Y 轴
+                Point3d first = ptsWorld[0];
+                Point3d farthest = first;
+                double maxHoriz = 0.0;
+                foreach (Point3d pt in ptsWorld)
+                {
+                    double hd = Math.Sqrt(Math.Pow(pt.X - first.X, 2) + Math.Pow(pt.Y - first.Y, 2));
+                    if (hd > maxHoriz)
+                    {
+                        maxHoriz = hd;
+                        farthest = pt;
+                    }
+                }
+                double angle = maxHoriz > 1e-3 ? Math.Atan2(farthest.Y - first.Y, farthest.X - first.X) : 0.0;
+                Vector3d dirX = new Vector3d(Math.Cos(angle), Math.Sin(angle), 0.0);
+                double minZ = double.MaxValue, maxZ = double.MinValue;
+                double minU = double.MaxValue, maxU = double.MinValue;
+                foreach (Point3d pt in ptsWorld)
+                {
+                    double u = (pt.X - first.X) * dirX.X + (pt.Y - first.Y) * dirX.Y;
+                    if (u < minU) minU = u;
+                    if (u > maxU) maxU = u;
+                    if (pt.Z < minZ) minZ = pt.Z;
+                    if (pt.Z > maxZ) maxZ = pt.Z;
+                }
+                Point3d origin = new Point3d(first.X + dirX.X * minU, first.Y + dirX.Y * minU, minZ);
+                placed.Origin = origin;
+                placed.RotationRad = angle;
+                placed.Span = Math.Max(10.0, Math.Round(maxU - minU, 1));
+                placed.Height = Math.Max(10.0, Math.Round(maxZ - minZ, 1));
+
+                var localPts = new List<Point2d>(ptsWorld.Count);
+                foreach (Point3d pt in ptsWorld)
+                {
+                    double u = (pt.X - origin.X) * dirX.X + (pt.Y - origin.Y) * dirX.Y;
+                    double v = pt.Z - origin.Z;
+                    localPts.Add(new Point2d(u, v));
+                }
+                placed.SetPlateContourPoints(localPts);
+            }
+            else
+            {
+                double minX = double.MaxValue, maxX = double.MinValue;
+                double minY = double.MaxValue, maxY = double.MinValue;
+                double sumZ = 0.0;
+                foreach (Point3d pt in ptsWorld)
+                {
+                    if (pt.X < minX) minX = pt.X;
+                    if (pt.X > maxX) maxX = pt.X;
+                    if (pt.Y < minY) minY = pt.Y;
+                    if (pt.Y > maxY) maxY = pt.Y;
+                    sumZ += pt.Z;
+                }
+                Point3d center = new Point3d((minX + maxX) * 0.5, (minY + maxY) * 0.5, sumZ / ptsWorld.Count);
+                placed.Origin = center;
+                placed.RotationRad = 0.0;
+                placed.Span = Math.Max(10.0, Math.Round(maxX - minX, 1));
+                placed.Length = Math.Max(10.0, Math.Round(maxY - minY, 1));
+
+                var localPts = new List<Point2d>(ptsWorld.Count);
+                foreach (Point3d pt in ptsWorld)
+                {
+                    localPts.Add(new Point2d(pt.X - center.X, pt.Y - center.Y));
+                }
+                placed.SetPlateContourPoints(localPts);
+            }
+
+            return placed;
         }
 
         [CommandMethod("SS_COLUMN", CommandFlags.Modal)]
@@ -2105,27 +2304,6 @@ namespace SteelStructureSuite.Commands
             ed.WriteMessage("\n[SteelStructureSuite] 模板操作完成。\n");
         }
 
-        [CommandMethod("SS_APPLYTEMPLATE", CommandFlags.Modal | CommandFlags.UsePickSet)]
-        public void ApplyTemplateToSelected()
-        {
-            Document doc = Application.DocumentManager.MdiActiveDocument;
-            if (doc == null) return;
-            Editor ed = doc.Editor;
-
-            SteelStructureParams picked = PickSingleStructure(ed, doc.Database);
-            if (picked == null)
-            {
-                ed.WriteMessage("\n[SteelStructureSuite] 未选择到有效的参数化钢结构，已取消。\n");
-                return;
-            }
-
-            // 用建模窗口承载模板套用：类型锁定，模板下拉直接选
-            var win = new StructureEditWindow(picked, isEditMode: true, lockStructureType: true);
-            if (UserSettings.ShowModalWindowOnAutoCad(win) != true) return;
-
-            ed.WriteMessage($"\n[SteelStructureSuite] 模板套用完成，请用 SS_EDIT 或夹点更新模型。\n");
-        }
-
         /// <summary>拾取单个参数化钢结构（优先用预选集中的唯一构件）。</summary>
         private static SteelStructureParams PickSingleStructure(Editor ed, Database db)
         {
@@ -2551,6 +2729,13 @@ namespace SteelStructureSuite.Commands
                     p.ColumnSection = "HW200x200x8x12"; p.BeamSection = "HW200x200x8x12"; p.BraceSection = "L100x100x8";
                     p.OriginZ = 0.0;
                     p.LockBaseElevation = true;
+                    break;
+                case ParametricStructureType.SteelPlate:
+                    p.Span = 1000; p.Length = 600; p.Height = 500; p.SubHeight = 100;
+                    p.PlateShapeMode = SteelPlateShapeMode.Rectangle;
+                    p.PlateOrientation = SteelPlateOrientation.Horizontal;
+                    p.PlateSurfaceType = SteelPlateSurfaceType.Plain;
+                    p.PlateThickness = 12.0;
                     break;
                 case ParametricStructureType.PipeCantileverSupport:
                     p.Span = 600; p.Length = 200; p.Height = 300; p.SubHeight = 100;
