@@ -18,7 +18,7 @@
                 <ResourceDictionary Source="pack://application:,,,/SteelStructureSuite;component/Views/Styles/DefaultMetrics.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- 紧凑构件卡片样式 -->
+            <!-- 紧凑构件卡片样式：纯白底 #FFFFFF + #E2E8F0 边框，选中态 #2F6F9F 描边，无阴影无渐变 -->
             <Style x:Key="CatalogCardItemStyle" TargetType="ListBoxItem">
                 <Setter Property="Padding" Value="0" />
                 <Setter Property="Margin" Value="5" />
@@ -30,23 +30,24 @@
                             <Border x:Name="CardBorder"
                                     Width="184"
                                     Height="176"
-                                    Background="White"
-                                    BorderBrush="#CBD5E1"
+                                    Background="{StaticResource Brush.SurfaceWhite}"
+                                    BorderBrush="{StaticResource Brush.BorderLight}"
                                     BorderThickness="1"
-                                    CornerRadius="4"
+                                    CornerRadius="3"
                                     Padding="6"
-                                    Cursor="Hand">
+                                    Cursor="Hand"
+                                    SnapsToDevicePixels="True">
                                 <ContentPresenter />
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="CardBorder" Property="BorderBrush" Value="#3B82F6" />
-                                    <Setter TargetName="CardBorder" Property="Background" Value="#F8FAFC" />
+                                    <Setter TargetName="CardBorder" Property="BorderBrush" Value="{StaticResource Brush.Accent}" />
+                                    <Setter TargetName="CardBorder" Property="Background" Value="{StaticResource Brush.SurfaceWhite}" />
                                 </Trigger>
                                 <Trigger Property="IsSelected" Value="True">
-                                    <Setter TargetName="CardBorder" Property="BorderBrush" Value="#0F6CBD" />
+                                    <Setter TargetName="CardBorder" Property="BorderBrush" Value="{StaticResource Brush.Accent}" />
                                     <Setter TargetName="CardBorder" Property="BorderThickness" Value="2" />
-                                    <Setter TargetName="CardBorder" Property="Background" Value="#EFF6FF" />
+                                    <Setter TargetName="CardBorder" Property="Background" Value="{StaticResource Brush.SurfaceWhite}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -72,7 +73,7 @@
             <!-- 左侧：行业分类 Tree + 搜索与收藏筛选 -->
             <Border Grid.Column="0" Style="{StaticResource Panel.Card}" Padding="8">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="行业分类目录" FontWeight="SemiBold" Margin="0,0,0,6" />
+                    <TextBlock DockPanel.Dock="Top" Text="行业分类目录" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
                         <CheckBox x:Name="ChkFavoritesOnly"
                                   DockPanel.Dock="Right"
@@ -89,10 +90,12 @@
                                DockPanel.Dock="Bottom"
                                FontSize="11"
                                Foreground="{x:Static SystemColors.GrayTextBrush}"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                                Margin="2,6,2,0" />
                     <TreeView x:Name="TreeCatalog"
                               BorderThickness="1"
-                              BorderBrush="{x:Static SystemColors.ControlDarkBrush}"
+                              BorderBrush="{StaticResource Brush.BorderLight}"
                               SelectedItemChanged="OnTreeSelectedItemChanged" />
                 </DockPanel>
             </Border>
@@ -134,12 +137,12 @@
                                         <RowDefinition Height="*" />
                                     </Grid.RowDefinitions>
 
-                                    <!-- 缩略图区域：小图 + 适当裁剪 (UniformToFill) -->
+                                    <!-- 缩略图区域：纯白背景 #FFFFFF + #E2E8F0 边框 -->
                                     <Border Grid.Row="0"
-                                            Background="#F8FAFC"
-                                            BorderBrush="#E2E8F0"
+                                            Background="{StaticResource Brush.SurfaceWhite}"
+                                            BorderBrush="{StaticResource Brush.BorderLight}"
                                             BorderThickness="1"
-                                            CornerRadius="3"
+                                            CornerRadius="2"
                                             ClipToBounds="True">
                                         <Grid>
                                             <Image Source="{Binding Thumbnail}"
@@ -157,13 +160,20 @@
                                                    DataContext="{Binding}"
                                                    Loaded="OnCardSchematicLoaded"
                                                    Visibility="{Binding FallbackSchematicVisibility}" />
-                                            <TextBlock Text="★"
-                                                       FontSize="12"
-                                                       Foreground="#D97706"
-                                                       HorizontalAlignment="Right"
-                                                       VerticalAlignment="Top"
-                                                       Margin="0,2,4,0"
-                                                       Visibility="{Binding FavoriteStarVisibility}" />
+                                            <Border Background="{StaticResource Brush.SurfaceWhite}"
+                                                    BorderBrush="{StaticResource Brush.Accent}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="2"
+                                                    Padding="4,1"
+                                                    HorizontalAlignment="Right"
+                                                    VerticalAlignment="Top"
+                                                    Margin="0,3,3,0"
+                                                    Visibility="{Binding FavoriteStarVisibility}">
+                                                <TextBlock Text="已收藏"
+                                                           FontSize="10"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{StaticResource Brush.Accent}" />
+                                            </Border>
                                         </Grid>
                                     </Border>
 
@@ -172,11 +182,12 @@
                                                Text="{Binding DisplayName}"
                                                FontSize="12"
                                                FontWeight="SemiBold"
-                                               Foreground="#1E293B"
+                                               Foreground="{x:Static SystemColors.ControlTextBrush}"
                                                TextAlignment="Center"
-                                               TextWrapping="Wrap"
+                                               TextWrapping="NoWrap"
                                                TextTrimming="CharacterEllipsis"
-                                               HorizontalAlignment="Center"
+                                               ToolTip="{Binding DisplayName}"
+                                               HorizontalAlignment="Stretch"
                                                VerticalAlignment="Center"
                                                Margin="2,4,2,0" />
                                 </Grid>
@@ -190,28 +201,39 @@
                     <DockPanel>
                         <Button x:Name="BtnToggleFavorite"
                                 DockPanel.Dock="Right"
-                                Content="☆ 收藏"
+                                Content="收藏"
                                 MinWidth="80"
                                 Height="28"
                                 VerticalAlignment="Center"
                                 Margin="10,0,0,0"
                                 Click="OnToggleFavoriteClick" />
                         <StackPanel>
-                            <StackPanel Orientation="Horizontal">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
                                 <TextBlock x:Name="TxtSelectedTitle"
+                                           Grid.Column="0"
                                            Text="请选择构件卡片"
                                            FontSize="14"
-                                           FontWeight="SemiBold" />
+                                           FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                                 <TextBlock x:Name="TxtStandardLine"
+                                           Grid.Column="1"
                                            FontSize="12"
                                            Foreground="{StaticResource Brush.Accent}"
                                            VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                                            Margin="12,0,0,0" />
-                            </StackPanel>
+                            </Grid>
                             <TextBlock x:Name="TxtSummary"
                                        FontSize="12"
                                        Foreground="{x:Static SystemColors.GrayTextBrush}"
                                        TextTrimming="CharacterEllipsis"
+                                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                                        Margin="0,3,0,0" />
                         </StackPanel>
                     </DockPanel>

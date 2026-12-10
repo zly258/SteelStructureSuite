@@ -102,6 +102,26 @@ namespace SteelStructureSuite.Services.Drawing
                 case ConnectionType.CantileverCorbelBracket:
                 case ConnectionType.TubularKTJointWelded:
                 case ConnectionType.ColumnBaseEmbedded:
+                case ConnectionType.BeamColumnFlushEndPlate:
+                case ConnectionType.BeamColumnFlangePlateMoment:
+                case ConnectionType.BeamColumnRbsDogbone:
+                case ConnectionType.ColumnBasePinned:
+                case ConnectionType.ColumnBaseEncased:
+                case ConnectionType.ColumnBaseSocket:
+                case ConnectionType.ColumnBaseShearKey:
+                case ConnectionType.BeamSpliceEndPlate:
+                case ConnectionType.BeamCantileverSplice:
+                case ConnectionType.BracePinConnection:
+                case ConnectionType.BraceBrbConnection:
+                case ConnectionType.PurlinCzLapConnection:
+                case ConnectionType.PurlinKneeBraceConnection:
+                case ConnectionType.CraneBrakePlateConnection:
+                case ConnectionType.CraneRailClampStop:
+                case ConnectionType.TubularYXJointWelded:
+                case ConnectionType.SpaceGridSphereNode:
+                case ConnectionType.PipeFlangeBolted:
+                case ConnectionType.WebStiffenerRibDetail:
+                case ConnectionType.EmbeddedAnchorPlate:
                     return true;
                 default:
                     return false;
@@ -244,9 +264,35 @@ namespace SteelStructureSuite.Services.Drawing
                     estModelH = he + cover + colAbove + 220.0;
                     break;
 
+                case ConnectionType.ColumnBasePinned:
+                case ConnectionType.ColumnBaseEncased:
+                case ConnectionType.ColumnBaseSocket:
+                case ConnectionType.ColumnBaseShearKey:
+                    estModelW = Math.Max(plateW + 320.0, mainH + 520.0);
+                    estModelH = Math.Max(mainH * 1.5 + 520.0, 950.0);
+                    break;
+
+                case ConnectionType.PipeFlangeBolted:
+                case ConnectionType.SpaceGridSphereNode:
+                    estModelW = Math.Max(mainH * 3.0, plateW * 2.2) + 220.0;
+                    estModelH = Math.Max(mainH * 2.0, plateH) + 260.0;
+                    break;
+
+                case ConnectionType.TubularYXJointWelded:
+                    estModelW = Math.Max(mainH * 3.6, 860.0);
+                    estModelH = Math.Max(mainH * 2.6, 720.0);
+                    break;
+
+                case ConnectionType.BeamSpliceEndPlate:
+                case ConnectionType.BeamCantileverSplice:
+                case ConnectionType.PurlinCzLapConnection:
+                    estModelW = Math.Max(plateW * 2.5, 960.0);
+                    estModelH = Math.Max(secH + 360.0, 720.0);
+                    break;
+
                 default:
-                    estModelW = mainH + 600.0;
-                    estModelH = secH + 500.0;
+                    estModelW = mainH + 640.0;
+                    estModelH = Math.Max(secH, plateH) + 460.0;
                     break;
             }
 
@@ -381,6 +427,42 @@ namespace SteelStructureSuite.Services.Drawing
                     break;
                 case ConnectionType.ColumnBaseEmbedded:
                     DrawElevationColumnBaseEmbedded(sheet, input, tf);
+                    break;
+                case ConnectionType.BeamColumnFlushEndPlate:
+                case ConnectionType.BeamColumnFlangePlateMoment:
+                case ConnectionType.BeamColumnRbsDogbone:
+                    DrawElevationBeamColumnMomentVariant(sheet, input, tf);
+                    break;
+                case ConnectionType.ColumnBasePinned:
+                case ConnectionType.ColumnBaseEncased:
+                case ConnectionType.ColumnBaseSocket:
+                case ConnectionType.ColumnBaseShearKey:
+                    DrawElevationColumnBaseVariant(sheet, input, tf);
+                    break;
+                case ConnectionType.BeamSpliceEndPlate:
+                case ConnectionType.BeamCantileverSplice:
+                    DrawElevationBeamSpliceVariant(sheet, input, tf);
+                    break;
+                case ConnectionType.BracePinConnection:
+                case ConnectionType.BraceBrbConnection:
+                    DrawElevationBraceVariant(sheet, input, tf);
+                    break;
+                case ConnectionType.PurlinCzLapConnection:
+                case ConnectionType.PurlinKneeBraceConnection:
+                    DrawElevationPurlinVariant(sheet, input, tf);
+                    break;
+                case ConnectionType.CraneBrakePlateConnection:
+                case ConnectionType.CraneRailClampStop:
+                    DrawElevationCraneVariant(sheet, input, tf);
+                    break;
+                case ConnectionType.TubularYXJointWelded:
+                case ConnectionType.SpaceGridSphereNode:
+                case ConnectionType.PipeFlangeBolted:
+                    DrawElevationTubularAndFlangeVariant(sheet, input, tf);
+                    break;
+                case ConnectionType.WebStiffenerRibDetail:
+                case ConnectionType.EmbeddedAnchorPlate:
+                    DrawElevationStiffenerOrAnchor(sheet, input, tf);
                     break;
             }
         }
@@ -1425,7 +1507,12 @@ namespace SteelStructureSuite.Services.Drawing
             double cy = 0.5 * (SecZoneY1 + 16.0 + SecZoneY2 - 8.0);
             var tf = new ViewTransform(cx, cy, scale);
 
-            string title = input.ConnectionType == ConnectionType.ColumnBaseEmbedded
+            bool isPlanView = input.ConnectionType == ConnectionType.ColumnBaseEmbedded
+                || input.ConnectionType == ConnectionType.ColumnBasePinned
+                || input.ConnectionType == ConnectionType.ColumnBaseEncased
+                || input.ConnectionType == ConnectionType.ColumnBaseSocket
+                || input.ConnectionType == ConnectionType.ColumnBaseShearKey;
+            string title = isPlanView
                 ? "A-A 柱脚平面图  " + scaleText
                 : "A-A 剖面图  " + scaleText;
             DrawViewTitle(sheet, cx, SecZoneY1 + 3.0, title);
@@ -1449,6 +1536,42 @@ namespace SteelStructureSuite.Services.Drawing
                     break;
                 case ConnectionType.ColumnBaseEmbedded:
                     DrawSectionColumnBaseEmbedded(sheet, input, tf);
+                    break;
+                case ConnectionType.BeamColumnFlushEndPlate:
+                case ConnectionType.BeamColumnFlangePlateMoment:
+                case ConnectionType.BeamColumnRbsDogbone:
+                    DrawSectionBeamColumnMomentVariant(sheet, input, tf);
+                    break;
+                case ConnectionType.ColumnBasePinned:
+                case ConnectionType.ColumnBaseEncased:
+                case ConnectionType.ColumnBaseSocket:
+                case ConnectionType.ColumnBaseShearKey:
+                    DrawSectionColumnBaseVariant(sheet, input, tf);
+                    break;
+                case ConnectionType.BeamSpliceEndPlate:
+                case ConnectionType.BeamCantileverSplice:
+                    DrawSectionBeamSpliceVariant(sheet, input, tf);
+                    break;
+                case ConnectionType.BracePinConnection:
+                case ConnectionType.BraceBrbConnection:
+                    DrawSectionBraceVariant(sheet, input, tf);
+                    break;
+                case ConnectionType.PurlinCzLapConnection:
+                case ConnectionType.PurlinKneeBraceConnection:
+                    DrawSectionPurlinVariant(sheet, input, tf);
+                    break;
+                case ConnectionType.CraneBrakePlateConnection:
+                case ConnectionType.CraneRailClampStop:
+                    DrawSectionCraneVariant(sheet, input, tf);
+                    break;
+                case ConnectionType.TubularYXJointWelded:
+                case ConnectionType.SpaceGridSphereNode:
+                case ConnectionType.PipeFlangeBolted:
+                    DrawSectionTubularAndFlangeVariant(sheet, input, tf);
+                    break;
+                case ConnectionType.WebStiffenerRibDetail:
+                case ConnectionType.EmbeddedAnchorPlate:
+                    DrawSectionStiffenerOrAnchor(sheet, input, tf);
                     break;
             }
         }
@@ -1783,6 +1906,588 @@ namespace SteelStructureSuite.Services.Drawing
         // =========================================================================
         // 4. 主要钢板零件下料加工图（根据 calcResult.PlateParts 绘制外形、孔位与尺寸）
         // =========================================================================
+
+        // =========================================================================
+        // 2.7~2.14 新增 20 类节点主立面大样图与 A-A 剖面/平面图
+        // =========================================================================
+
+        private static void DrawElevationBeamColumnMomentVariant(ConnectionDrawingSheet sheet, ConnectionDesignInput input, ViewTransform tf)
+        {
+            double colH = SafePos(input.MainSection.H, 300.0, 140.0);
+            double colTf = SafePos(input.MainSection.Tf, 15.0, 6.0);
+            double beamH = SafePos(input.SecondarySection.H, 400.0, 160.0);
+            double beamTf = SafePos(input.SecondarySection.Tf, 13.0, 6.0);
+            double plateT = SafePos(input.PlateThicknessMm, 20.0, 10.0);
+            double colHalf = Math.Max(beamH * 0.5 + 160.0, 360.0);
+            double beamLen = Math.Max(460.0, beamH * 1.15);
+            var bolt = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, false);
+
+            // 钢柱立面（X: -colH ~ 0）
+            AddModelRect(sheet, tf, -colH, -colHalf, colH, colHalf * 2.0, DwgLayers.Outline);
+            AddModelLine(sheet, tf, -colH + colTf, -colHalf, -colH + colTf, colHalf, DwgLayers.Outline);
+            AddModelLine(sheet, tf, -colTf, -colHalf, -colTf, colHalf, DwgLayers.Outline);
+            DrawModelBreakLineHorizontal(sheet, tf, -colH - 18.0, 18.0, colHalf);
+            DrawModelBreakLineHorizontal(sheet, tf, -colH - 18.0, 18.0, -colHalf);
+
+            // 柱内加劲肋
+            AddModelRect(sheet, tf, -colH + colTf, beamH * 0.5 - beamTf, colH - 2.0 * colTf, beamTf, DwgLayers.Plate);
+            AddModelRect(sheet, tf, -colH + colTf, -beamH * 0.5, colH - 2.0 * colTf, beamTf, DwgLayers.Plate);
+
+            double beamStart = input.ConnectionType == ConnectionType.BeamColumnFlushEndPlate ? plateT : 10.0;
+            // 钢梁立面
+            AddModelRect(sheet, tf, beamStart, -beamH * 0.5, beamLen, beamH, DwgLayers.Outline);
+            AddModelLine(sheet, tf, beamStart, beamH * 0.5 - beamTf, beamStart + beamLen, beamH * 0.5 - beamTf, DwgLayers.Outline);
+            AddModelLine(sheet, tf, beamStart, -beamH * 0.5 + beamTf, beamStart + beamLen, -beamH * 0.5 + beamTf, DwgLayers.Outline);
+            AddModelLine(sheet, tf, -colH - 35.0, 0.0, beamStart + beamLen + 35.0, 0.0, DwgLayers.Center);
+            DrawModelBreakLineVertical(sheet, tf, beamStart + beamLen, -beamH * 0.5 - 16.0, beamH * 0.5 + 16.0);
+
+            int rows = Math.Max(2, input.BoltRows);
+            double pitch = SafePos(input.BoltPitchMm, 75.0, 50.0);
+
+            if (input.ConnectionType == ConnectionType.BeamColumnFlushEndPlate)
+            {
+                // 平齐端板
+                AddModelRect(sheet, tf, 0.0, -beamH * 0.5, plateT, beamH, DwgLayers.Plate);
+                double yTop = Math.Min(beamH * 0.5 - beamTf - 40.0, (rows - 1) * pitch * 0.5);
+                for (int r = 0; r < rows; r++)
+                {
+                    double y = rows == 1 ? 0.0 : yTop - r * (2.0 * yTop / (rows - 1));
+                    DrawModelHorizontalBoltSideView(sheet, tf, -colTf, plateT, y, bolt);
+                }
+            }
+            else if (input.ConnectionType == ConnectionType.BeamColumnFlangePlateMoment)
+            {
+                // 上下翼缘盖板 + 腹板剪切板
+                double fpLen = Math.Max(240.0, Math.Max(2, input.BoltColumns) * pitch + 90.0);
+                AddModelRect(sheet, tf, 0.0, beamH * 0.5, fpLen, plateT, DwgLayers.Plate);
+                AddModelRect(sheet, tf, 0.0, -beamH * 0.5 - plateT, fpLen, plateT, DwgLayers.Plate);
+                int cols = Math.Max(2, input.BoltColumns);
+                for (int c = 0; c < cols; c++)
+                {
+                    double bx = 55.0 + c * pitch;
+                    DrawModelVerticalBoltSideView(sheet, tf, bx, beamH * 0.5 - beamTf, beamH * 0.5 + plateT, bolt);
+                    DrawModelVerticalBoltSideView(sheet, tf, bx, -beamH * 0.5 - plateT, -beamH * 0.5 + beamTf, bolt);
+                }
+                double spH = Math.Max(140.0, beamH - 2.0 * beamTf - 30.0);
+                AddModelRect(sheet, tf, 0.0, -spH * 0.5, 110.0, spH, DwgLayers.Plate);
+                for (int r = 0; r < Math.Min(4, rows); r++)
+                {
+                    double y = spH * 0.5 - 35.0 - r * Math.Max(40.0, (spH - 70.0) / Math.Max(1, Math.Min(4, rows) - 1));
+                    DrawModelBoltFaceView(sheet, tf, 65.0, y, bolt.HoleDiameterMm * 0.5);
+                }
+            }
+            else
+            {
+                // RBS 狗骨式削弱区标注与削弱线
+                double rbsA = Math.Max(100.0, input.SecondarySection.B * 0.65);
+                double rbsB = Math.Max(220.0, beamH * 0.75);
+                AddModelRect(sheet, tf, beamStart + rbsA, beamH * 0.5 - beamTf, rbsB, beamTf, DwgLayers.Hidden);
+                AddModelRect(sheet, tf, beamStart + rbsA, -beamH * 0.5, rbsB, beamTf, DwgLayers.Hidden);
+                AddModelLine(sheet, tf, beamStart + rbsA + rbsB * 0.5, -beamH * 0.5 - 35.0, beamStart + rbsA + rbsB * 0.5, beamH * 0.5 + 35.0, DwgLayers.Center);
+                sheet.Texts.Add(new DwgText2D(tf.ToX(beamStart + rbsA + rbsB * 0.5), tf.ToY(beamH * 0.5 + 48.0), "RBS削弱区", 2.2, DwgLayers.Text, 1, 0));
+                double spH = Math.Max(140.0, beamH - 2.0 * beamTf - 30.0);
+                AddModelRect(sheet, tf, 0.0, -spH * 0.5, 100.0, spH, DwgLayers.Plate);
+                for (int r = 0; r < Math.Min(4, rows); r++)
+                {
+                    double y = spH * 0.5 - 35.0 - r * Math.Max(40.0, (spH - 70.0) / Math.Max(1, Math.Min(4, rows) - 1));
+                    DrawModelBoltFaceView(sheet, tf, 55.0, y, bolt.HoleDiameterMm * 0.5);
+                }
+            }
+
+            AddLinearDim(sheet, tf.ToX(beamStart), tf.ToY(-beamH * 0.5), tf.ToX(beamStart), tf.ToY(beamH * 0.5), tf.ToX(beamStart + beamLen) + 6.0, true, beamH, FormatNum(beamH));
+            AddLinearDim(sheet, tf.ToX(-colH), tf.ToY(colHalf), tf.ToX(0.0), tf.ToY(colHalf), tf.ToY(colHalf) + 6.0, false, colH, FormatNum(colH));
+            DrawSectionCutMark(sheet, tf, beamStart + 70.0, beamH * 0.5 + 55.0, -beamH * 0.5 - 55.0, "A", -1);
+        }
+
+        private static void DrawSectionBeamColumnMomentVariant(ConnectionDrawingSheet sheet, ConnectionDesignInput input, ViewTransform tf)
+        {
+            double colB = SafePos(input.MainSection.B, 300.0, 120.0);
+            double beamH = SafePos(input.SecondarySection.H, 400.0, 160.0);
+            double beamB = SafePos(input.SecondarySection.B, 200.0, 100.0);
+            double beamTw = SafePos(input.SecondarySection.Tw, 8.0, 5.0);
+            double beamTf = SafePos(input.SecondarySection.Tf, 13.0, 6.0);
+            double plateW = Math.Max(beamB + 20.0, SafePos(input.PlateWidthMm, beamB + 20.0, 100.0));
+            var bolt = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, false);
+
+            AddModelRect(sheet, tf, -colB * 0.5, -beamH * 0.5 - 80.0, colB, beamH + 160.0, DwgLayers.Hidden);
+            AddModelRect(sheet, tf, -plateW * 0.5, -beamH * 0.5, plateW, beamH, DwgLayers.Plate);
+            DrawModelHSectionOutline(sheet, tf, 0.0, 0.0, beamH, beamB, beamTw, beamTf, DwgLayers.Outline);
+
+            int rows = Math.Max(2, input.BoltRows);
+            double gauge = Math.Min(plateW - 60.0, Math.Max(90.0, beamB * 0.55));
+            double ySpan = Math.Max(80.0, beamH - 2.0 * beamTf - 70.0);
+            for (int r = 0; r < rows; r++)
+            {
+                double y = rows == 1 ? 0.0 : ySpan * 0.5 - r * (ySpan / (rows - 1));
+                DrawModelBoltFaceView(sheet, tf, -gauge * 0.5, y, bolt.HoleDiameterMm * 0.5);
+                DrawModelBoltFaceView(sheet, tf, gauge * 0.5, y, bolt.HoleDiameterMm * 0.5);
+            }
+
+            AddLinearDim(sheet, tf.ToX(-plateW * 0.5), tf.ToY(-beamH * 0.5), tf.ToX(plateW * 0.5), tf.ToY(-beamH * 0.5), tf.ToY(-beamH * 0.5) - 7.0, false, plateW, FormatNum(plateW));
+            AddLinearDim(sheet, tf.ToX(plateW * 0.5), tf.ToY(-beamH * 0.5), tf.ToX(plateW * 0.5), tf.ToY(beamH * 0.5), tf.ToX(plateW * 0.5) + 7.0, true, beamH, FormatNum(beamH));
+        }
+
+        private static void DrawElevationColumnBaseVariant(ConnectionDrawingSheet sheet, ConnectionDesignInput input, ViewTransform tf)
+        {
+            double colH = SafePos(input.MainSection.H, 300.0, 140.0);
+            double colTf = SafePos(input.MainSection.Tf, 15.0, 6.0);
+            double bpW = Math.Max(colH + 160.0, SafePos(input.PlateWidthMm, colH + 180.0, 260.0));
+            double bpT = SafePos(input.PlateThicknessMm, 24.0, 12.0);
+            double fdW = bpW + 220.0;
+            double fdH = 340.0;
+            double colTop = 380.0;
+            var anchor = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, true);
+
+            // 混凝土基础
+            AddModelRect(sheet, tf, -fdW * 0.5, -fdH, fdW, fdH, DwgLayers.Hidden);
+            AddModelLine(sheet, tf, -fdW * 0.5 - 30.0, 0.0, fdW * 0.5 + 30.0, 0.0, DwgLayers.Center);
+
+            // 底板与钢柱
+            double plateY = input.ConnectionType == ConnectionType.ColumnBaseSocket ? -240.0 : 20.0;
+            if (input.ConnectionType == ConnectionType.ColumnBaseEncased)
+            {
+                // 外包钢筋混凝土短柱
+                double encW = colH + 240.0;
+                double encH = Math.Min(colTop - 60.0, Math.Max(220.0, colH * 0.8));
+                AddModelRect(sheet, tf, -encW * 0.5, 0.0, encW, encH, DwgLayers.Hidden);
+            }
+            else if (input.ConnectionType == ConnectionType.ColumnBaseSocket)
+            {
+                // 杯口基础壁
+                double cupInner = colH + 120.0;
+                AddModelRect(sheet, tf, -cupInner * 0.5, -240.0, cupInner, 240.0, DwgLayers.Hidden);
+            }
+
+            AddModelRect(sheet, tf, -bpW * 0.5, plateY, bpW, bpT, DwgLayers.Plate);
+            AddModelRect(sheet, tf, -colH * 0.5, plateY + bpT, colH, colTop - plateY - bpT, DwgLayers.Outline);
+            AddModelLine(sheet, tf, -colH * 0.5 + colTf, plateY + bpT, -colH * 0.5 + colTf, colTop, DwgLayers.Outline);
+            AddModelLine(sheet, tf, colH * 0.5 - colTf, plateY + bpT, colH * 0.5 - colTf, colTop, DwgLayers.Outline);
+            DrawModelBreakLineHorizontal(sheet, tf, -colH * 0.5 - 20.0, colH * 0.5 + 20.0, colTop);
+
+            // 锚栓
+            double anchorX = input.ConnectionType == ConnectionType.ColumnBasePinned
+                ? Math.Max(45.0, colH * 0.25)
+                : Math.Max(colH * 0.5 + 45.0, bpW * 0.5 - 50.0);
+            DrawModelVerticalBoltSideView(sheet, tf, -anchorX, -220.0, plateY + bpT + 30.0, anchor);
+            DrawModelVerticalBoltSideView(sheet, tf, anchorX, -220.0, plateY + bpT + 30.0, anchor);
+
+            if (input.ConnectionType == ConnectionType.ColumnBaseShearKey)
+            {
+                // 底板下抗剪键短型钢
+                double skW = Math.Max(100.0, colH * 0.4);
+                double skH = 160.0;
+                AddModelRect(sheet, tf, -skW * 0.5, plateY - skH, skW, skH, DwgLayers.Plate);
+                sheet.Texts.Add(new DwgText2D(tf.ToX(skW * 0.5 + 30.0), tf.ToY(plateY - skH * 0.5), "抗剪键", 2.2, DwgLayers.Text, 0, 2));
+            }
+
+            AddLinearDim(sheet, tf.ToX(-bpW * 0.5), tf.ToY(plateY + bpT), tf.ToX(bpW * 0.5), tf.ToY(plateY + bpT), tf.ToY(colTop) + 6.0, false, bpW, FormatNum(bpW));
+            AddLinearDim(sheet, tf.ToX(fdW * 0.5), tf.ToY(-fdH), tf.ToX(fdW * 0.5), tf.ToY(0.0), tf.ToX(fdW * 0.5) + 6.0, true, fdH, FormatNum(fdH));
+        }
+
+        private static void DrawSectionColumnBaseVariant(ConnectionDrawingSheet sheet, ConnectionDesignInput input, ViewTransform tf)
+        {
+            double colH = SafePos(input.MainSection.H, 300.0, 140.0);
+            double colB = SafePos(input.MainSection.B, 300.0, 140.0);
+            double colTw = SafePos(input.MainSection.Tw, 10.0, 6.0);
+            double colTf = SafePos(input.MainSection.Tf, 15.0, 6.0);
+            double bpW = Math.Max(colB + 140.0, SafePos(input.PlateWidthMm, colB + 160.0, 240.0));
+            double bpL = Math.Max(colH + 140.0, SafePos(input.PlateHeightMm, colH + 160.0, 240.0));
+            var anchor = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, true);
+
+            AddModelRect(sheet, tf, -bpW * 0.5, -bpL * 0.5, bpW, bpL, DwgLayers.Plate);
+            DrawModelHSectionOutline(sheet, tf, 0.0, 0.0, colH, colB, colTw, colTf, DwgLayers.Outline);
+
+            double ax = bpW * 0.5 - 50.0;
+            double ay = bpL * 0.5 - 50.0;
+            DrawModelBoltFaceView(sheet, tf, -ax, -ay, anchor.HoleDiameterMm * 0.5);
+            DrawModelBoltFaceView(sheet, tf, ax, -ay, anchor.HoleDiameterMm * 0.5);
+            DrawModelBoltFaceView(sheet, tf, -ax, ay, anchor.HoleDiameterMm * 0.5);
+            DrawModelBoltFaceView(sheet, tf, ax, ay, anchor.HoleDiameterMm * 0.5);
+
+            AddLinearDim(sheet, tf.ToX(-bpW * 0.5), tf.ToY(-bpL * 0.5), tf.ToX(bpW * 0.5), tf.ToY(-bpL * 0.5), tf.ToY(-bpL * 0.5) - 6.5, false, bpW, FormatNum(bpW));
+            AddLinearDim(sheet, tf.ToX(bpW * 0.5), tf.ToY(-bpL * 0.5), tf.ToX(bpW * 0.5), tf.ToY(bpL * 0.5), tf.ToX(bpW * 0.5) + 6.5, true, bpL, FormatNum(bpL));
+        }
+
+        private static void DrawElevationBeamSpliceVariant(ConnectionDrawingSheet sheet, ConnectionDesignInput input, ViewTransform tf)
+        {
+            double beamH = SafePos(input.SecondarySection.H, 400.0, 160.0);
+            double beamTf = SafePos(input.SecondarySection.Tf, 13.0, 6.0);
+            double plateT = SafePos(input.PlateThicknessMm, 20.0, 10.0);
+            double halfLen = 420.0;
+            var bolt = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, false);
+
+            // 左右钢梁
+            AddModelRect(sheet, tf, -halfLen, -beamH * 0.5, halfLen - plateT, beamH, DwgLayers.Outline);
+            AddModelRect(sheet, tf, plateT, -beamH * 0.5, halfLen - plateT, beamH, DwgLayers.Outline);
+            AddModelLine(sheet, tf, -halfLen, beamH * 0.5 - beamTf, halfLen, beamH * 0.5 - beamTf, DwgLayers.Outline);
+            AddModelLine(sheet, tf, -halfLen, -beamH * 0.5 + beamTf, halfLen, -beamH * 0.5 + beamTf, DwgLayers.Outline);
+            AddModelLine(sheet, tf, -halfLen - 25.0, 0.0, halfLen + 25.0, 0.0, DwgLayers.Center);
+            DrawModelBreakLineVertical(sheet, tf, -halfLen, -beamH * 0.5 - 15.0, beamH * 0.5 + 15.0);
+            DrawModelBreakLineVertical(sheet, tf, halfLen, -beamH * 0.5 - 15.0, beamH * 0.5 + 15.0);
+
+            if (input.ConnectionType == ConnectionType.BeamSpliceEndPlate)
+            {
+                double epH = beamH + 140.0;
+                AddModelRect(sheet, tf, -plateT, -epH * 0.5, plateT, epH, DwgLayers.Plate);
+                AddModelRect(sheet, tf, 0.0, -epH * 0.5, plateT, epH, DwgLayers.Plate);
+                int rows = Math.Max(4, input.BoltRows);
+                double ySpan = epH - 90.0;
+                for (int r = 0; r < rows; r++)
+                {
+                    double y = ySpan * 0.5 - r * (ySpan / Math.Max(1, rows - 1));
+                    DrawModelHorizontalBoltSideView(sheet, tf, -plateT, plateT, y, bolt);
+                }
+            }
+            else
+            {
+                double fpLen = 460.0;
+                AddModelRect(sheet, tf, -fpLen * 0.5, beamH * 0.5, fpLen, plateT, DwgLayers.Plate);
+                AddModelRect(sheet, tf, -fpLen * 0.5, -beamH * 0.5 - plateT, fpLen, plateT, DwgLayers.Plate);
+                double wpH = Math.Max(140.0, beamH - 2.0 * beamTf - 30.0);
+                AddModelRect(sheet, tf, -140.0, -wpH * 0.5, 280.0, wpH, DwgLayers.Plate);
+                foreach (double bx in new[] { -160.0, -90.0, 90.0, 160.0 })
+                {
+                    DrawModelVerticalBoltSideView(sheet, tf, bx, beamH * 0.5 - beamTf, beamH * 0.5 + plateT, bolt);
+                    DrawModelVerticalBoltSideView(sheet, tf, bx, -beamH * 0.5 - plateT, -beamH * 0.5 + beamTf, bolt);
+                }
+            }
+
+            AddLinearDim(sheet, tf.ToX(halfLen), tf.ToY(-beamH * 0.5), tf.ToX(halfLen), tf.ToY(beamH * 0.5), tf.ToX(halfLen) + 6.5, true, beamH, FormatNum(beamH));
+            DrawSectionCutMark(sheet, tf, 0.0, beamH * 0.5 + 85.0, -beamH * 0.5 - 85.0, "A", 1);
+        }
+
+        private static void DrawSectionBeamSpliceVariant(ConnectionDrawingSheet sheet, ConnectionDesignInput input, ViewTransform tf)
+        {
+            DrawSectionBeamColumnMomentVariant(sheet, input, tf);
+        }
+
+        private static void DrawElevationBraceVariant(ConnectionDrawingSheet sheet, ConnectionDesignInput input, ViewTransform tf)
+        {
+            double colH = SafePos(input.MainSection.H, 300.0, 140.0);
+            double gusW = SafePos(input.PlateWidthMm, 420.0, 220.0);
+            double gusH = SafePos(input.PlateHeightMm, 420.0, 220.0);
+            double angleRad = Clamp(SafeVal(input.IntersectionAngleDeg, 45.0), 25.0, 70.0) * Math.PI / 180.0;
+            var bolt = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, false);
+
+            // 主柱与横梁边界
+            AddModelRect(sheet, tf, -colH, -220.0, colH, gusH + 340.0, DwgLayers.Outline);
+            AddModelRect(sheet, tf, 0.0, -220.0, gusW + 220.0, 220.0, DwgLayers.Outline);
+
+            // 切角节点板
+            var gusPts = new[]
+            {
+                new Point2D(0.0, 0.0),
+                new Point2D(gusW, 0.0),
+                new Point2D(gusW, gusH * 0.45),
+                new Point2D(gusW * 0.45, gusH),
+                new Point2D(0.0, gusH)
+            };
+            AddModelPolygon(sheet, tf, gusPts, true, DwgLayers.Plate);
+
+            // 斜向支撑轴线与轮廓
+            double cx = gusW * 0.42;
+            double cy = gusH * 0.42;
+            double dx = Math.Cos(angleRad);
+            double dy = Math.Sin(angleRad);
+            double nx = -dy;
+            double ny = dx;
+            double halfB = 70.0;
+            double len = 460.0;
+            AddModelLine(sheet, tf, cx - dx * 60.0, cy - dy * 60.0, cx + dx * (len + 40.0), cy + dy * (len + 40.0), DwgLayers.Center);
+
+            var bracePts = new[]
+            {
+                new Point2D(cx + nx * halfB, cy + ny * halfB),
+                new Point2D(cx + dx * len + nx * halfB, cy + dy * len + ny * halfB),
+                new Point2D(cx + dx * len - nx * halfB, cy + dy * len - ny * halfB),
+                new Point2D(cx - nx * halfB, cy - ny * halfB)
+            };
+            AddModelPolygon(sheet, tf, bracePts, true, DwgLayers.Outline);
+
+            if (input.ConnectionType == ConnectionType.BracePinConnection)
+            {
+                // 销轴大孔
+                double pinR = Math.Max(30.0, input.BoltDiameterMm * 1.4);
+                DrawModelBoltFaceView(sheet, tf, cx + dx * 40.0, cy + dy * 40.0, pinR);
+            }
+            else
+            {
+                // BRB 端板螺栓群
+                for (int i = 0; i < 3; i++)
+                {
+                    double s = 40.0 + i * 75.0;
+                    DrawModelBoltFaceView(sheet, tf, cx + dx * s + nx * 35.0, cy + dy * s + ny * 35.0, bolt.HoleDiameterMm * 0.5);
+                    DrawModelBoltFaceView(sheet, tf, cx + dx * s - nx * 35.0, cy + dy * s - ny * 35.0, bolt.HoleDiameterMm * 0.5);
+                }
+            }
+
+            AddLinearDim(sheet, tf.ToX(0.0), tf.ToY(0.0), tf.ToX(gusW), tf.ToY(0.0), tf.ToY(-220.0) - 6.0, false, gusW, FormatNum(gusW));
+            AddLinearDim(sheet, tf.ToX(0.0), tf.ToY(0.0), tf.ToX(0.0), tf.ToY(gusH), tf.ToX(-colH) - 6.0, true, gusH, FormatNum(gusH));
+        }
+
+        private static void DrawSectionBraceVariant(ConnectionDrawingSheet sheet, ConnectionDesignInput input, ViewTransform tf)
+        {
+            double gusT = SafePos(input.PlateThicknessMm, 20.0, 10.0);
+            double earT = Math.Max(12.0, gusT * 0.75);
+            double h = 240.0;
+            AddModelRect(sheet, tf, -gusT * 0.5, -h * 0.5, gusT, h, DwgLayers.Plate);
+            AddModelRect(sheet, tf, -gusT * 0.5 - earT - 6.0, -h * 0.4, earT, h * 0.8, DwgLayers.Outline);
+            AddModelRect(sheet, tf, gusT * 0.5 + 6.0, -h * 0.4, earT, h * 0.8, DwgLayers.Outline);
+            var bolt = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, false);
+            DrawModelHorizontalBoltSideView(sheet, tf, -gusT * 0.5 - earT - 6.0, gusT * 0.5 + earT + 6.0, 0.0, bolt);
+            AddLinearDim(sheet, tf.ToX(-gusT * 0.5 - earT - 6.0), tf.ToY(h * 0.5), tf.ToX(gusT * 0.5 + earT + 6.0), tf.ToY(h * 0.5), tf.ToY(h * 0.5) + 6.5, false, gusT + 2.0 * earT + 12.0, FormatNum(gusT + 2.0 * earT + 12.0));
+        }
+
+        private static void DrawElevationPurlinVariant(ConnectionDrawingSheet sheet, ConnectionDesignInput input, ViewTransform tf)
+        {
+            double pH = SafePos(input.SecondarySection.H, 200.0, 100.0);
+            double lapLen = Math.Max(320.0, SafePos(input.PlateWidthMm, 420.0, 200.0));
+            var bolt = BoltCatalogService.GetByDiameter(Math.Min(16, input.BoltDiameterMm), false);
+
+            if (input.ConnectionType == ConnectionType.PurlinCzLapConnection)
+            {
+                // 刚架斜梁顶面 + 檩托板 + 搭接 C/Z 檩条
+                AddModelRect(sheet, tf, -120.0, -160.0, 240.0, 160.0, DwgLayers.Outline);
+                AddModelRect(sheet, tf, -40.0, 0.0, 80.0, pH - 20.0, DwgLayers.Plate);
+                AddModelRect(sheet, tf, -lapLen * 0.9, 0.0, lapLen * 1.4, pH, DwgLayers.Outline);
+                AddModelRect(sheet, tf, -lapLen * 0.5, 6.0, lapLen * 1.4, pH - 12.0, DwgLayers.Hidden);
+                foreach (double bx in new[] { -lapLen * 0.35, 0.0, lapLen * 0.35 })
+                {
+                    DrawModelBoltFaceView(sheet, tf, bx, pH * 0.3, bolt.HoleDiameterMm * 0.5);
+                    DrawModelBoltFaceView(sheet, tf, bx, pH * 0.7, bolt.HoleDiameterMm * 0.5);
+                }
+                AddLinearDim(sheet, tf.ToX(-lapLen * 0.5), tf.ToY(pH), tf.ToX(lapLen * 0.5), tf.ToY(pH), tf.ToY(pH) + 6.5, false, lapLen, FormatNum(lapLen));
+            }
+            else
+            {
+                // 刚架梁 + 顶面檩条 + 斜向隅撑角钢
+                double beamH = SafePos(input.MainSection.H, 400.0, 180.0);
+                AddModelRect(sheet, tf, -160.0, -beamH * 0.5, 320.0, beamH, DwgLayers.Outline);
+                AddModelRect(sheet, tf, 180.0, beamH * 0.5, 160.0, pH * 0.8, DwgLayers.Outline);
+                AddModelLine(sheet, tf, 0.0, -beamH * 0.5 + 30.0, 240.0, beamH * 0.5 + 40.0, DwgLayers.Plate);
+                AddModelLine(sheet, tf, 24.0, -beamH * 0.5 + 15.0, 264.0, beamH * 0.5 + 25.0, DwgLayers.Plate);
+                DrawModelBoltFaceView(sheet, tf, 16.0, -beamH * 0.5 + 25.0, bolt.HoleDiameterMm * 0.5);
+                DrawModelBoltFaceView(sheet, tf, 248.0, beamH * 0.5 + 32.0, bolt.HoleDiameterMm * 0.5);
+                AddLinearDim(sheet, tf.ToX(-160.0), tf.ToY(-beamH * 0.5), tf.ToX(-160.0), tf.ToY(beamH * 0.5), tf.ToX(-160.0) - 6.5, true, beamH, FormatNum(beamH));
+            }
+        }
+
+        private static void DrawSectionPurlinVariant(ConnectionDrawingSheet sheet, ConnectionDesignInput input, ViewTransform tf)
+        {
+            double pH = SafePos(input.SecondarySection.H, 200.0, 100.0);
+            double pB = SafePos(input.SecondarySection.B, 70.0, 40.0);
+            var cPts = new[]
+            {
+                new Point2D(pB, pH * 0.5 - 20.0),
+                new Point2D(pB, pH * 0.5),
+                new Point2D(0.0, pH * 0.5),
+                new Point2D(0.0, -pH * 0.5),
+                new Point2D(pB, -pH * 0.5),
+                new Point2D(pB, -pH * 0.5 + 20.0)
+            };
+            AddModelPolygon(sheet, tf, cPts, false, DwgLayers.Outline);
+            AddModelRect(sheet, tf, -12.0, -pH * 0.45, 12.0, pH * 0.9, DwgLayers.Plate);
+            AddLinearDim(sheet, tf.ToX(pB), tf.ToY(-pH * 0.5), tf.ToX(pB), tf.ToY(pH * 0.5), tf.ToX(pB) + 6.5, true, pH, FormatNum(pH));
+        }
+
+        private static void DrawElevationCraneVariant(ConnectionDrawingSheet sheet, ConnectionDesignInput input, ViewTransform tf)
+        {
+            double beamH = SafePos(input.MainSection.H, 600.0, 240.0);
+            double beamB = SafePos(input.MainSection.B, 280.0, 140.0);
+            double beamTw = SafePos(input.MainSection.Tw, 12.0, 6.0);
+            double beamTf = SafePos(input.MainSection.Tf, 18.0, 8.0);
+            var bolt = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, false);
+
+            DrawModelHSectionOutline(sheet, tf, -120.0, 0.0, beamH, beamB, beamTw, beamTf, DwgLayers.Outline);
+            if (input.ConnectionType == ConnectionType.CraneBrakePlateConnection)
+            {
+                // 水平制动板连接至辅助桁架/制动梁
+                double bpW = SafePos(input.PlateWidthMm, 500.0, 260.0);
+                double bpT = SafePos(input.PlateThicknessMm, 12.0, 8.0);
+                AddModelRect(sheet, tf, -120.0 + beamB * 0.3, beamH * 0.5, bpW, bpT, DwgLayers.Plate);
+                DrawModelVerticalBoltSideView(sheet, tf, -120.0 + beamB * 0.4, beamH * 0.5 - beamTf, beamH * 0.5 + bpT, bolt);
+                DrawModelVerticalBoltSideView(sheet, tf, -120.0 + beamB * 0.3 + bpW - 45.0, beamH * 0.5 - 16.0, beamH * 0.5 + bpT, bolt);
+                AddLinearDim(sheet, tf.ToX(-120.0 + beamB * 0.3), tf.ToY(beamH * 0.5 + bpT), tf.ToX(-120.0 + beamB * 0.3 + bpW), tf.ToY(beamH * 0.5 + bpT), tf.ToY(beamH * 0.5 + bpT) + 6.5, false, bpW, FormatNum(bpW));
+            }
+            else
+            {
+                // 轨道 + 压板 + 车挡示意
+                AddModelRect(sheet, tf, -155.0, beamH * 0.5, 70.0, 110.0, DwgLayers.Plate);
+                AddModelRect(sheet, tf, -230.0, beamH * 0.5, 75.0, 24.0, DwgLayers.Plate);
+                AddModelRect(sheet, tf, -85.0, beamH * 0.5, 75.0, 24.0, DwgLayers.Plate);
+                DrawModelVerticalBoltSideView(sheet, tf, -195.0, beamH * 0.5 - beamTf, beamH * 0.5 + 24.0, bolt);
+                DrawModelVerticalBoltSideView(sheet, tf, -45.0, beamH * 0.5 - beamTf, beamH * 0.5 + 24.0, bolt);
+                AddLinearDim(sheet, tf.ToX(-120.0 - beamB * 0.5), tf.ToY(-beamH * 0.5), tf.ToX(-120.0 + beamB * 0.5), tf.ToY(-beamH * 0.5), tf.ToY(-beamH * 0.5) - 6.5, false, beamB, FormatNum(beamB));
+            }
+        }
+
+        private static void DrawSectionCraneVariant(ConnectionDrawingSheet sheet, ConnectionDesignInput input, ViewTransform tf)
+        {
+            double bpW = SafePos(input.PlateWidthMm, 360.0, 160.0);
+            double bpL = SafePos(input.PlateHeightMm, 480.0, 200.0);
+            var bolt = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, false);
+            AddModelRect(sheet, tf, -bpW * 0.5, -bpL * 0.5, bpW, bpL, DwgLayers.Plate);
+            foreach (double y in new[] { -bpL * 0.32, 0.0, bpL * 0.32 })
+            {
+                DrawModelBoltFaceView(sheet, tf, -bpW * 0.32, y, bolt.HoleDiameterMm * 0.5);
+                DrawModelBoltFaceView(sheet, tf, bpW * 0.32, y, bolt.HoleDiameterMm * 0.5);
+            }
+            AddLinearDim(sheet, tf.ToX(-bpW * 0.5), tf.ToY(-bpL * 0.5), tf.ToX(bpW * 0.5), tf.ToY(-bpL * 0.5), tf.ToY(-bpL * 0.5) - 6.5, false, bpW, FormatNum(bpW));
+        }
+
+        private static void DrawElevationTubularAndFlangeVariant(ConnectionDrawingSheet sheet, ConnectionDesignInput input, ViewTransform tf)
+        {
+            double mainD = SafePos(input.MainSection.H, 219.0, 89.0);
+            double secD = SafePos(input.SecondarySection.H, 140.0, 60.0);
+            var bolt = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, false);
+
+            if (input.ConnectionType == ConnectionType.TubularYXJointWelded)
+            {
+                double chordL = Math.Max(700.0, mainD * 3.2);
+                AddModelRect(sheet, tf, -chordL * 0.5, -mainD * 0.5, chordL, mainD, DwgLayers.Outline);
+                AddModelLine(sheet, tf, -chordL * 0.5 - 25.0, 0.0, chordL * 0.5 + 25.0, 0.0, DwgLayers.Center);
+                double rad = Clamp(SafeVal(input.IntersectionAngleDeg, 50.0), 30.0, 85.0) * Math.PI / 180.0;
+                double dx = Math.Cos(rad);
+                double dy = Math.Sin(rad);
+                double nx = -dy;
+                double ny = dx;
+                double bLen = Math.Max(320.0, secD * 2.2);
+                foreach (double sign in new[] { 1.0, -1.0 })
+                {
+                    var pts = new[]
+                    {
+                        new Point2D(nx * secD * 0.5, sign * (mainD * 0.5) + ny * secD * 0.5),
+                        new Point2D(dx * bLen + nx * secD * 0.5, sign * (mainD * 0.5 + dy * bLen) + ny * secD * 0.5),
+                        new Point2D(dx * bLen - nx * secD * 0.5, sign * (mainD * 0.5 + dy * bLen) - ny * secD * 0.5),
+                        new Point2D(-nx * secD * 0.5, sign * (mainD * 0.5) - ny * secD * 0.5)
+                    };
+                    AddModelPolygon(sheet, tf, pts, true, DwgLayers.Plate);
+                }
+                AddLinearDim(sheet, tf.ToX(-chordL * 0.5), tf.ToY(-mainD * 0.5), tf.ToX(-chordL * 0.5), tf.ToY(mainD * 0.5), tf.ToX(-chordL * 0.5) - 6.5, true, mainD, "Ø" + FormatNum(mainD));
+            }
+            else if (input.ConnectionType == ConnectionType.SpaceGridSphereNode)
+            {
+                double sphereD = Math.Max(160.0, SafePos(input.PlateWidthMm, 260.0, 120.0));
+                sheet.Circles.Add(new DwgCircle2D(tf.ToX(0.0), tf.ToY(0.0), tf.ToLen(sphereD * 0.5), DwgLayers.Plate));
+                AddModelLine(sheet, tf, -sphereD * 1.4, 0.0, sphereD * 1.4, 0.0, DwgLayers.Center);
+                AddModelLine(sheet, tf, 0.0, -sphereD * 1.1, 0.0, sphereD * 1.1, DwgLayers.Center);
+                foreach (double deg in new[] { 0.0, 45.0, 135.0, 180.0, 225.0, 315.0 })
+                {
+                    double r = deg * Math.PI / 180.0;
+                    double x1 = Math.Cos(r) * sphereD * 0.5;
+                    double y1 = Math.Sin(r) * sphereD * 0.5;
+                    double x2 = Math.Cos(r) * (sphereD * 0.5 + 180.0);
+                    double y2 = Math.Sin(r) * (sphereD * 0.5 + 180.0);
+                    AddModelLine(sheet, tf, x1, y1, x2, y2, DwgLayers.Outline);
+                }
+                AddLinearDim(sheet, tf.ToX(-sphereD * 0.5), tf.ToY(0.0), tf.ToX(sphereD * 0.5), tf.ToY(0.0), tf.ToY(-sphereD * 0.5) - 7.0, false, sphereD, "SØ" + FormatNum(sphereD));
+            }
+            else
+            {
+                // 圆管法兰螺栓节点立面
+                double flgD = Math.Max(mainD + 140.0, SafePos(input.PlateWidthMm, mainD + 160.0, 240.0));
+                double flgT = SafePos(input.PlateThicknessMm, 22.0, 12.0);
+                double pLen = 280.0;
+                AddModelRect(sheet, tf, -pLen - flgT, -mainD * 0.5, pLen, mainD, DwgLayers.Outline);
+                AddModelRect(sheet, tf, flgT, -mainD * 0.5, pLen, mainD, DwgLayers.Outline);
+                AddModelRect(sheet, tf, -flgT, -flgD * 0.5, flgT, flgD, DwgLayers.Plate);
+                AddModelRect(sheet, tf, 0.0, -flgD * 0.5, flgT, flgD, DwgLayers.Plate);
+                AddModelLine(sheet, tf, -pLen - flgT - 25.0, 0.0, pLen + flgT + 25.0, 0.0, DwgLayers.Center);
+                double bY = (mainD * 0.5 + flgD * 0.5) * 0.5;
+                DrawModelHorizontalBoltSideView(sheet, tf, -flgT, flgT, bY, bolt);
+                DrawModelHorizontalBoltSideView(sheet, tf, -flgT, flgT, -bY, bolt);
+                AddLinearDim(sheet, tf.ToX(flgT), tf.ToY(-flgD * 0.5), tf.ToX(flgT), tf.ToY(flgD * 0.5), tf.ToX(pLen + flgT) + 6.5, true, flgD, "Ø" + FormatNum(flgD));
+            }
+        }
+
+        private static void DrawSectionTubularAndFlangeVariant(ConnectionDrawingSheet sheet, ConnectionDesignInput input, ViewTransform tf)
+        {
+            double mainD = SafePos(input.MainSection.H, 219.0, 89.0);
+            if (input.ConnectionType == ConnectionType.PipeFlangeBolted)
+            {
+                double flgD = Math.Max(mainD + 140.0, SafePos(input.PlateWidthMm, mainD + 160.0, 240.0));
+                double pcd = (mainD + flgD) * 0.5;
+                var bolt = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, false);
+                sheet.Circles.Add(new DwgCircle2D(tf.ToX(0.0), tf.ToY(0.0), tf.ToLen(flgD * 0.5), DwgLayers.Plate));
+                sheet.Circles.Add(new DwgCircle2D(tf.ToX(0.0), tf.ToY(0.0), tf.ToLen(mainD * 0.5), DwgLayers.Outline));
+                sheet.Circles.Add(new DwgCircle2D(tf.ToX(0.0), tf.ToY(0.0), tf.ToLen(pcd * 0.5), DwgLayers.Center));
+                int nBolts = Math.Max(6, input.BoltRows * Math.Max(1, input.BoltColumns));
+                for (int i = 0; i < nBolts; i++)
+                {
+                    double a = 2.0 * Math.PI * i / nBolts;
+                    DrawModelBoltFaceView(sheet, tf, Math.Cos(a) * pcd * 0.5, Math.Sin(a) * pcd * 0.5, bolt.HoleDiameterMm * 0.5);
+                }
+                AddLinearDim(sheet, tf.ToX(-flgD * 0.5), tf.ToY(0.0), tf.ToX(flgD * 0.5), tf.ToY(0.0), tf.ToY(-flgD * 0.5) - 6.5, false, flgD, "Ø" + FormatNum(flgD));
+            }
+            else
+            {
+                double d = input.ConnectionType == ConnectionType.SpaceGridSphereNode ? Math.Max(160.0, SafePos(input.PlateWidthMm, 260.0, 120.0)) : mainD;
+                sheet.Circles.Add(new DwgCircle2D(tf.ToX(0.0), tf.ToY(0.0), tf.ToLen(d * 0.5), DwgLayers.Outline));
+                AddModelLine(sheet, tf, -d * 0.65, 0.0, d * 0.65, 0.0, DwgLayers.Center);
+                AddModelLine(sheet, tf, 0.0, -d * 0.65, 0.0, d * 0.65, DwgLayers.Center);
+                AddLinearDim(sheet, tf.ToX(-d * 0.5), tf.ToY(0.0), tf.ToX(d * 0.5), tf.ToY(0.0), tf.ToY(-d * 0.5) - 6.5, false, d, "Ø" + FormatNum(d));
+            }
+        }
+
+        private static void DrawElevationStiffenerOrAnchor(ConnectionDrawingSheet sheet, ConnectionDesignInput input, ViewTransform tf)
+        {
+            if (input.ConnectionType == ConnectionType.WebStiffenerRibDetail)
+            {
+                double beamH = SafePos(input.MainSection.H, 500.0, 200.0);
+                double beamTf = SafePos(input.MainSection.Tf, 16.0, 8.0);
+                double ribT = SafePos(input.PlateThicknessMm, 12.0, 8.0);
+                double span = 620.0;
+                AddModelRect(sheet, tf, -span * 0.5, -beamH * 0.5, span, beamH, DwgLayers.Outline);
+                AddModelLine(sheet, tf, -span * 0.5, beamH * 0.5 - beamTf, span * 0.5, beamH * 0.5 - beamTf, DwgLayers.Outline);
+                AddModelLine(sheet, tf, -span * 0.5, -beamH * 0.5 + beamTf, span * 0.5, -beamH * 0.5 + beamTf, DwgLayers.Outline);
+                AddModelRect(sheet, tf, -ribT * 0.5, -beamH * 0.5 + beamTf, ribT, beamH - 2.0 * beamTf, DwgLayers.Plate);
+                AddLinearDim(sheet, tf.ToX(span * 0.5), tf.ToY(-beamH * 0.5), tf.ToX(span * 0.5), tf.ToY(beamH * 0.5), tf.ToX(span * 0.5) + 6.5, true, beamH, FormatNum(beamH));
+            }
+            else
+            {
+                // 预埋件/后扩底锚栓立面
+                double pH = SafePos(input.PlateHeightMm, 320.0, 160.0);
+                double pT = SafePos(input.PlateThicknessMm, 16.0, 10.0);
+                double concW = 280.0;
+                var anchor = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, true);
+                AddModelRect(sheet, tf, -concW, -pH * 0.75, concW, pH * 1.5, DwgLayers.Hidden);
+                AddModelRect(sheet, tf, 0.0, -pH * 0.5, pT, pH, DwgLayers.Plate);
+                DrawModelHorizontalBoltSideView(sheet, tf, -180.0, pT, pH * 0.3, anchor);
+                DrawModelHorizontalBoltSideView(sheet, tf, -180.0, pT, -pH * 0.3, anchor);
+                AddLinearDim(sheet, tf.ToX(pT), tf.ToY(-pH * 0.5), tf.ToX(pT), tf.ToY(pH * 0.5), tf.ToX(pT) + 7.5, true, pH, FormatNum(pH));
+            }
+        }
+
+        private static void DrawSectionStiffenerOrAnchor(ConnectionDrawingSheet sheet, ConnectionDesignInput input, ViewTransform tf)
+        {
+            if (input.ConnectionType == ConnectionType.WebStiffenerRibDetail)
+            {
+                double beamH = SafePos(input.MainSection.H, 500.0, 200.0);
+                double beamB = SafePos(input.MainSection.B, 220.0, 100.0);
+                double beamTw = SafePos(input.MainSection.Tw, 10.0, 6.0);
+                double beamTf = SafePos(input.MainSection.Tf, 16.0, 8.0);
+                DrawModelHSectionOutline(sheet, tf, 0.0, 0.0, beamH, beamB, beamTw, beamTf, DwgLayers.Outline);
+                double ribW = (beamB - beamTw) * 0.5 - 8.0;
+                double ribH = beamH - 2.0 * beamTf;
+                AddModelRect(sheet, tf, beamTw * 0.5, -ribH * 0.5, ribW, ribH, DwgLayers.Plate);
+                AddModelRect(sheet, tf, -beamTw * 0.5 - ribW, -ribH * 0.5, ribW, ribH, DwgLayers.Plate);
+                AddLinearDim(sheet, tf.ToX(-beamB * 0.5), tf.ToY(-beamH * 0.5), tf.ToX(beamB * 0.5), tf.ToY(-beamH * 0.5), tf.ToY(-beamH * 0.5) - 6.5, false, beamB, FormatNum(beamB));
+            }
+            else
+            {
+                double pW = SafePos(input.PlateWidthMm, 300.0, 140.0);
+                double pH = SafePos(input.PlateHeightMm, 320.0, 140.0);
+                var anchor = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, true);
+                AddModelRect(sheet, tf, -pW * 0.5, -pH * 0.5, pW, pH, DwgLayers.Plate);
+                double ax = pW * 0.5 - 45.0;
+                double ay = pH * 0.5 - 45.0;
+                DrawModelBoltFaceView(sheet, tf, -ax, -ay, anchor.HoleDiameterMm * 0.5);
+                DrawModelBoltFaceView(sheet, tf, ax, -ay, anchor.HoleDiameterMm * 0.5);
+                DrawModelBoltFaceView(sheet, tf, -ax, ay, anchor.HoleDiameterMm * 0.5);
+                DrawModelBoltFaceView(sheet, tf, ax, ay, anchor.HoleDiameterMm * 0.5);
+                AddLinearDim(sheet, tf.ToX(-pW * 0.5), tf.ToY(-pH * 0.5), tf.ToX(pW * 0.5), tf.ToY(-pH * 0.5), tf.ToY(-pH * 0.5) - 6.5, false, pW, FormatNum(pW));
+            }
+        }
 
         private static void DrawPlateFabricationDetails(
             ConnectionDrawingSheet sheet,
@@ -2199,6 +2904,16 @@ namespace SteelStructureSuite.Services.Drawing
                         SafePos(input.EmbeddedDepthMm, 900.0, 300.0),
                         SafePos(input.EmbeddedConcreteCoverMm, 250.0, 100.0),
                         string.IsNullOrWhiteSpace(input.ConcreteGrade) ? "C30" : input.ConcreteGrade));
+                    break;
+
+                default:
+                    sheet.Notes.Add(string.Format(
+                        CultureInfo.InvariantCulture,
+                        "3. 节点专项构造：{0}，连接件采用 M{1} {2} ({3})，板厚与孔距严格按零件加工图及 BOM 制作。",
+                        GetConnectionTypeName(input.ConnectionType),
+                        input.BoltDiameterMm,
+                        FormatBoltGradeShort(input.BoltGrade),
+                        FormatBoltKindName(input.BoltKind)));
                     break;
             }
 
@@ -2743,6 +3458,26 @@ namespace SteelStructureSuite.Services.Drawing
                 case ConnectionType.CantileverCorbelBracket: return "钢柱悬臂牛腿节点";
                 case ConnectionType.TubularKTJointWelded: return "圆管方管相贯焊接节点";
                 case ConnectionType.ColumnBaseEmbedded: return "埋入式钢柱脚节点";
+                case ConnectionType.BeamColumnFlushEndPlate: return "梁柱平齐端板节点";
+                case ConnectionType.BeamColumnFlangePlateMoment: return "梁柱翼缘盖板刚接节点";
+                case ConnectionType.BeamColumnRbsDogbone: return "梁柱狗骨式削弱节点";
+                case ConnectionType.ColumnBasePinned: return "铰接平板柱脚节点";
+                case ConnectionType.ColumnBaseEncased: return "外包式钢柱脚节点";
+                case ConnectionType.ColumnBaseSocket: return "杯口式钢柱脚节点";
+                case ConnectionType.ColumnBaseShearKey: return "锚栓+抗剪键柱脚节点";
+                case ConnectionType.BeamSpliceEndPlate: return "钢梁端板拼接节点";
+                case ConnectionType.BeamCantileverSplice: return "悬挑梁刚接节点";
+                case ConnectionType.BracePinConnection: return "支撑销轴连接节点";
+                case ConnectionType.BraceBrbConnection: return "BRB屈曲约束支撑节点";
+                case ConnectionType.PurlinCzLapConnection: return "C/Z型檩条搭接节点";
+                case ConnectionType.PurlinKneeBraceConnection: return "檩条/墙梁隅撑节点";
+                case ConnectionType.CraneBrakePlateConnection: return "吊车梁制动板节点";
+                case ConnectionType.CraneRailClampStop: return "吊车轨道压板与车挡节点";
+                case ConnectionType.TubularYXJointWelded: return "管桁架Y/X相贯节点";
+                case ConnectionType.SpaceGridSphereNode: return "网架螺栓球/焊接空心球节点";
+                case ConnectionType.PipeFlangeBolted: return "圆管法兰螺栓节点";
+                case ConnectionType.WebStiffenerRibDetail: return "腹板加劲肋深化节点";
+                case ConnectionType.EmbeddedAnchorPlate: return "预埋件/化学及后扩底锚栓节点";
                 default: return "钢结构扩展连接节点";
             }
         }

@@ -28,32 +28,105 @@ namespace SteelStructureSuite.Tests
             Assert.Empty(audit.UncoveredStructureTypes);
             Assert.Empty(audit.UncoveredConnectionTypes);
             Assert.Empty(audit.MissingStandardCitations);
-            Assert.Equal(79, ComponentStandardRegistry.StructureEntries.Count);
-            Assert.Equal(12, ComponentStandardRegistry.ConnectionEntries.Count);
+            Assert.Equal(116, ComponentStandardRegistry.StructureEntries.Count);
+            Assert.Equal(32, ComponentStandardRegistry.ConnectionEntries.Count);
 
-            // 验证用户指出的冗余已彻底消除：SS_LINEAR_CHAIN 与 SS_LINE2STEEL 归入「型钢绘制」，SS_PIPESHOE 归入「管道支吊架」
+            // 验证按工程工作流排序的 6 大面板标题与顺序
             var panels = ComponentStandardRegistry.BuildOptimizedMenuPanels();
-            var memberPanel = panels.First(p => p.Title == "参数化构件");
-            Assert.True(memberPanel.CompactDropdowns, "参数化构件面板应启用紧凑多列下拉，避免功能区横向溢出。");
-            Assert.Equal("SS_PARAM_CATALOG", memberPanel.UnifiedCatalogCommand);
-            Assert.True(panels.First(p => p.Title == "节点深化").CompactDropdowns,
-                "节点深化面板应启用紧凑多列下拉，避免功能区横向溢出。");
-            var drawGroup = memberPanel.Groups.First(g => g.Title == "型钢绘制");
+            Assert.Equal(
+                new[] { "轴网与建模", "编辑与辅助", "节点深化", "算量出图", "库与管理", "帮助与系统" },
+                panels.Select(p => p.Title).ToArray());
+
+            // 面板 1：轴网与建模（保留 PANEL_PARAMETRIC 兼容构件库窗口，仅在 Ribbon 暴露结构轴网拆分下拉）
+            var modelingPanel = panels[0];
+            Assert.Equal("PANEL_PARAMETRIC", modelingPanel.PanelId);
+            Assert.False(modelingPanel.CompactDropdowns, "轴网与建模面板不在 Ribbon 展开 8 大行业下拉，行业分类留在构件库中。");
+            Assert.Equal("SS_PARAM_CATALOG", modelingPanel.UnifiedCatalogCommand);
+            Assert.Equal(new[] { "SS_PARAM_CATALOG" }, modelingPanel.RibbonLargeCommands);
+            Assert.Equal(
+                new[] { "SS_COLUMN", "SS_MEMBER", "SS_PLATE", "SS_BRACE", "SS_LINE2STEEL", "SS_LINEAR_CHAIN" },
+                modelingPanel.RibbonSmallCommands);
+            Assert.Equal(new[] { "GRP_AXIS_GRID_MODELING" }, modelingPanel.RibbonDropdownGroupIds);
+
+            var axisGridGroup = modelingPanel.Groups.First(g => g.GroupId == "GRP_AXIS_GRID_MODELING");
+            Assert.Equal("结构轴网", axisGridGroup.Title);
+            Assert.Equal(
+                new[]
+                {
+                    "SS_GRID",
+                    "SS_GRID_COLUMNS",
+                    "SS_GRID_BEAMS",
+                    "SS_GRID_PLATFORM",
+                    "SS_GRID_BRACES",
+                    "SS_GRID_SYNC",
+                    "SS_GRID_DETACH"
+                },
+                axisGridGroup.Items.Select(i => i.CommandName).ToArray());
+
+            var drawGroup = modelingPanel.Groups.First(g => g.Title == "型钢绘制");
             Assert.Contains(drawGroup.Items, i => i.CommandName == "SS_LINEAR_CHAIN");
             Assert.Contains(drawGroup.Items, i => i.CommandName == "SS_LINE2STEEL");
             Assert.Contains(drawGroup.Items, i => i.CommandName == "SS_MEMBER");
             Assert.Contains(drawGroup.Items, i => i.CommandName == "SS_PLATE");
 
-            var pipeGroup = memberPanel.Groups.First(g => g.Title == "管道支吊架");
+            var pipeGroup = modelingPanel.Groups.First(g => g.Title == "管道支吊架");
             Assert.Contains(pipeGroup.Items, i => i.CommandName == "SS_PIPESHOE");
             Assert.Contains(pipeGroup.Items, i => i.CommandName == "SS_PS_SPRING");
             Assert.Contains(pipeGroup.Items, i => i.CommandName == "SS_PS_PTFE");
 
-            // 帮助手册与规范速查已合并为单一入口：功能区只保留 SS_HELP，不再单独出现 SS_STANDARDS
-            var helpPanel = panels.First(p => p.Title == "帮助与规范");
+            // 面板 2：编辑与辅助
+            var assistPanel = panels[1];
+            Assert.Equal("PANEL_MODEL_ASSIST", assistPanel.PanelId);
+            var assistCommands = assistPanel.Groups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
+            Assert.Equal(
+                new[] { "SS_ALIGN", "SS_ARRAY", "SS_DROPZ0", "SS_GROUP", "SS_UNGROUP", "SS_EXPLODE_ZONE", "SS_EDIT", "SS_MATCH", "SS_RENUMBER", "SS_BATCH_SECTION", "SS_BATCH_MATERIAL" },
+                assistCommands);
+
+            // 面板 3：节点深化（恢复 SS_CONN_SYNC / SS_CONN_RENUMBER，并归位 SS_ADDBASE / SS_TRIM_MEMBER）
+            var connPanel = panels[2];
+            Assert.Equal("PANEL_CONNECTION", connPanel.PanelId);
+            Assert.True(connPanel.CompactDropdowns, "节点深化面板应启用紧凑多列下拉，避免功能区横向溢出。");
+            Assert.Equal(new[] { "SS_CONN_DETAIL" }, connPanel.RibbonLargeCommands);
+            Assert.Equal(
+                new[] { "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_CONN_SYNC", "SS_CONN_RENUMBER", "SS_CONN_REPORT", "SS_CONN_DXF" },
+                connPanel.RibbonSmallCommands);
+            var connGroupCommands = connPanel.Groups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
+            Assert.Contains("SS_CONN_SYNC", connGroupCommands);
+            Assert.Contains("SS_CONN_RENUMBER", connGroupCommands);
+            Assert.Contains("SS_ADDBASE", connGroupCommands);
+            Assert.Contains("SS_TRIM_MEMBER", connGroupCommands);
+
+            // 面板 4：算量出图（恢复 SS_DRAWCFG）
+            var drawingPanel = panels[3];
+            Assert.Equal("PANEL_TAKEOFF_DRAWING", drawingPanel.PanelId);
+            var drawingCommands = drawingPanel.Groups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
+            Assert.Equal(new[] { "SS_DRAWING", "SS_BATCHDRAW", "SS_BOM", "SS_DWGMERGE", "SS_DRAWCFG", "SS_BATCH_TAKEOFF" }, drawingCommands);
+
+            // 面板 5：库与管理
+            var mgrPanel = panels[4];
+            Assert.Equal("PANEL_MODEL_MGR", mgrPanel.PanelId);
+            var mgrCommands = mgrPanel.Groups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
+            Assert.Equal(new[] { "SS_MANAGER", "SS_SECTIONS", "SS_TEMPLATES", "SS_SAVETEMPLATE", "SS_SETTINGS" }, mgrCommands);
+
+            // 面板 6：帮助与系统（保留 SS_HELP，不再单独出现 SS_STANDARDS）
+            var helpPanel = panels[5];
+            Assert.Equal("PANEL_HELP_STANDARDS", helpPanel.PanelId);
             var helpCommands = helpPanel.Groups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
             Assert.Contains("SS_HELP", helpCommands);
+            Assert.Contains("SS_RESETSETTINGS", helpCommands);
+            Assert.Contains("SS_ABOUT", helpCommands);
             Assert.DoesNotContain("SS_STANDARDS", helpCommands);
+
+            // 验证标准化命名修正
+            Assert.Equal("钢板", ComponentStandardRegistry.GetByCommand("SS_PLATE")?.DisplayName);
+            Assert.Equal("重型吊车梁", ComponentStandardRegistry.GetByCommand("SS_CRANE_BEAM")?.DisplayName);
+            Assert.Equal("构件详图", ComponentStandardRegistry.GetByCommand("SS_DRAWING")?.DisplayName);
+            Assert.Equal("参数刷", ComponentStandardRegistry.GetByCommand("SS_MATCH")?.DisplayName);
+            Assert.Equal("解散编组", ComponentStandardRegistry.GetByCommand("SS_UNGROUP")?.DisplayName);
+            Assert.Equal("拆分为单件", ComponentStandardRegistry.GetByCommand("SS_EXPLODE_ZONE")?.DisplayName);
+            Assert.Equal("截面与螺栓库", ComponentStandardRegistry.GetByCommand("SS_SECTIONS")?.DisplayName);
+            Assert.Equal("厂房柱列成套", ComponentStandardRegistry.GetByCommand("SS_ZONE_COLROW")?.DisplayName);
+            Assert.Equal("管廊走道梯道成套", ComponentStandardRegistry.GetByCommand("SS_ZONE_CORRIDOR")?.DisplayName);
 
             // 验证所有条目的 FullTooltip 均含规范依据
             Assert.All(ComponentStandardRegistry.AllEntries, e =>

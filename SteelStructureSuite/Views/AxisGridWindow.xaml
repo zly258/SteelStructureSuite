@@ -1,11 +1,12 @@
 <Window x:Class="SteelStructureSuite.Views.AxisGridWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:SteelStructureSuite.Views.Controls"
         Title="新建结构轴网"
-        Width="680"
-        MinWidth="600"
-        SizeToContent="Height"
-        MaxHeight="760"
+        Width="980"
+        Height="660"
+        MinWidth="820"
+        MinHeight="540"
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanResize"
         UseLayoutRounding="True"
@@ -18,256 +19,74 @@
         </ResourceDictionary>
     </Window.Resources>
 
-    <!-- layout-check: allow-fixed-window-height（内容区独立滚动，底部操作条始终可见） -->
+    <!-- layout-check: allow-fixed-window-height（左右两栏各自滚动，底部操作条始终可见） -->
     <Grid Margin="12">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ScrollViewer Grid.Row="0" MaxHeight="560" VerticalScrollBarVisibility="Auto">
-            <StackPanel>
-                <GroupBox Header="轴网类型与定位基点">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <RadioButton x:Name="Rdo2D" Content="二维轴网（平面轴线）" GroupName="AxisGridMode"
-                                         IsChecked="True" Margin="0,2,24,2" Checked="OnModeChanged" />
-                            <RadioButton x:Name="Rdo3D" Content="三维轴网（含竖向轴线与楼层标高）" GroupName="AxisGridMode"
-                                         Margin="0,2" Checked="OnModeChanged" />
-                        </StackPanel>
-                        <Grid Margin="0,8,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" MinWidth="88" />
-                                <ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="*" MinWidth="130" />
-                                <ColumnDefinition Width="18" />
-                                <ColumnDefinition Width="Auto" MinWidth="88" />
-                                <ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="*" MinWidth="130" />
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.05*" MinWidth="300" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="0.95*" MinWidth="330" />
+            </Grid.ColumnDefinitions>
 
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="X 基点 (mm)" />
-                            <TextBox x:Name="TxtOriginX" Grid.Row="0" Grid.Column="2" Text="0" TextChanged="OnAnyChanged" />
-                            <TextBlock Grid.Row="0" Grid.Column="4" Text="Y 基点 (mm)" />
-                            <TextBox x:Name="TxtOriginY" Grid.Row="0" Grid.Column="6" Text="0" TextChanged="OnAnyChanged" />
+            <Border Grid.Column="0"
+                    BorderBrush="{x:Static SystemColors.ControlDarkBrush}"
+                    BorderThickness="1"
+                    SnapsToDevicePixels="True">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="轴网示意图" FontWeight="SemiBold" Margin="8,6,8,6" />
 
-                            <TextBlock x:Name="LblOriginZ" Grid.Row="1" Grid.Column="0" Text="Z 基点 (mm)" />
-                            <TextBox x:Name="TxtOriginZ" Grid.Row="1" Grid.Column="2" Text="0" TextChanged="OnAnyChanged"
-                                     ToolTip="三维轴网的标高基准；二维轴网按 0 处理" />
-                            <TextBlock Grid.Row="1" Grid.Column="4" Grid.ColumnSpan="3"
-                                       Text="以该点为左下角基准，轴线向 +X / +Y 延伸。"
-                                       TextWrapping="Wrap" Foreground="{x:Static SystemColors.GrayTextBrush}" />
-                        </Grid>
-                    </StackPanel>
-                </GroupBox>
+                    <Border DockPanel.Dock="Bottom" Style="{StaticResource Panel.InfoBar}" Margin="8,6,8,8">
+                        <TextBlock x:Name="TxtPreview" Text="轴网预览" TextWrapping="Wrap" />
+                    </Border>
 
-                <GroupBox Header="X 向轴号与轴距">
-                    <StackPanel>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" MinWidth="88" />
-                                <ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="*" MinWidth="80" />
-                                <ColumnDefinition Width="18" />
-                                <ColumnDefinition Width="Auto" MinWidth="88" />
-                                <ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="*" MinWidth="80" />
-                                <ColumnDefinition Width="18" />
-                                <ColumnDefinition Width="Auto" MinWidth="88" />
-                                <ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="*" MinWidth="80" />
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
+                    <controls:AxisGridSchematicControl x:Name="SchematicView" Margin="8,0,8,0" />
+                </DockPanel>
+            </Border>
 
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="起始编号" />
-                            <TextBox x:Name="TxtXStart" Grid.Row="0" Grid.Column="2" Text="1" TextChanged="OnAnyChanged"
-                                     ToolTip="数字轴号起始值，可自行指定（例如 1、10、-2）" />
+            <GridSplitter Grid.Column="1"
+                          Width="8"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch"
+                          Background="{x:Static SystemColors.ControlBrush}"
+                          BorderBrush="{x:Static SystemColors.ControlDarkBrush}"
+                          BorderThickness="1,0,1,0"
+                          ResizeBehavior="PreviousAndNext"
+                          Cursor="SizeWE"
+                          ToolTip="拖动调整轴网示意图与参数编辑区宽度" />
 
-                            <TextBlock Grid.Row="0" Grid.Column="4" Text="编号步长" />
-                            <TextBox x:Name="TxtXStep" Grid.Row="0" Grid.Column="6" Text="1" TextChanged="OnAnyChanged"
-                                     ToolTip="相邻轴号的数字增量" />
+            <Border Grid.Column="2"
+                    BorderBrush="{x:Static SystemColors.ControlDarkBrush}"
+                    BorderThickness="1"
+                    SnapsToDevicePixels="True">
+                <controls:WpfPropertyGridControl x:Name="ParamGrid" />
+            </Border>
+        </Grid>
 
-                            <TextBlock Grid.Row="0" Grid.Column="8" Text="编号位数" />
-                            <ComboBox x:Name="CmbXDigits" Grid.Row="0" Grid.Column="10" SelectionChanged="OnAnyChanged">
-                                <ComboBoxItem Content="1 位 (1,2,3)" Tag="1" IsSelected="True" />
-                                <ComboBoxItem Content="2 位 (01,02)" Tag="2" />
-                                <ComboBoxItem Content="3 位 (001,002)" Tag="3" />
-                            </ComboBox>
+        <Border Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="{x:Static SystemColors.ControlDarkBrush}"
+                Padding="0,8,0,0" Margin="0,8,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="120" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
 
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="轴距序列" Margin="0,8,0,0" />
-                            <TextBox x:Name="TxtXSpacings" Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="9"
-                                     Text="6000 6000 6000" Margin="0,8,0,0" TextChanged="OnAnyChanged"
-                                     ToolTip="相邻轴线间距，mm；支持空格/逗号分隔，或 3*6000 的重复写法" />
+                <TextBlock Grid.Column="0"
+                           Text="修改参数后左侧示意图即时更新；双击已生成轴网可整体改参。"
+                           Foreground="{x:Static SystemColors.GrayTextBrush}"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
 
-                            <TextBlock x:Name="TxtXSummary" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="11"
-                                       Text="X 向共 4 道轴线" TextWrapping="Wrap"
-                                       Foreground="{x:Static SystemColors.GrayTextBrush}" Margin="0,6,0,0" />
-                        </Grid>
-                    </StackPanel>
-                </GroupBox>
-
-                <GroupBox Header="Y 向轴号与轴距">
-                    <StackPanel>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" MinWidth="88" />
-                                <ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="*" MinWidth="90" />
-                                <ColumnDefinition Width="18" />
-                                <ColumnDefinition Width="Auto" MinWidth="88" />
-                                <ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="*" MinWidth="80" />
-                                <ColumnDefinition Width="18" />
-                                <ColumnDefinition Width="Auto" MinWidth="88" />
-                                <ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="*" MinWidth="80" />
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="编号方式" />
-                            <ComboBox x:Name="CmbYMode" Grid.Row="0" Grid.Column="2" SelectionChanged="OnYModeChanged">
-                                <ComboBoxItem Content="数字 (1,2,3)" Tag="Numeric" IsSelected="True" />
-                                <ComboBoxItem Content="字母 (A,B,C)" Tag="Alphabetic" />
-                            </ComboBox>
-
-                            <TextBlock x:Name="LblYStart" Grid.Row="0" Grid.Column="4" Text="起始编号" />
-                            <TextBox x:Name="TxtYStart" Grid.Row="0" Grid.Column="6" Text="1" TextChanged="OnAnyChanged"
-                                     ToolTip="数字方式填起始数字；字母方式填起始字母（如 A）" />
-
-                            <TextBlock Grid.Row="0" Grid.Column="8" Text="编号位数" />
-                            <ComboBox x:Name="CmbYDigits" Grid.Row="0" Grid.Column="10" SelectionChanged="OnAnyChanged">
-                                <ComboBoxItem Content="1 位 (1,2,3)" Tag="1" IsSelected="True" />
-                                <ComboBoxItem Content="2 位 (01,02)" Tag="2" />
-                                <ComboBoxItem Content="3 位 (001,002)" Tag="3" />
-                            </ComboBox>
-
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="编号步长" Margin="0,8,0,0" />
-                            <TextBox x:Name="TxtYStep" Grid.Row="1" Grid.Column="2" Text="1" TextChanged="OnAnyChanged"
-                                     Margin="0,8,0,0"
-                                     ToolTip="相邻轴号的数字或字母增量" />
-                            <CheckBox x:Name="ChkSkipIoZ" Grid.Row="1" Grid.Column="4" Grid.ColumnSpan="7"
-                                      Content="字母跳过 I/O/Z" IsChecked="True" Margin="6,8,0,0"
-                                      Checked="OnAnyChanged" Unchecked="OnAnyChanged"
-                                      ToolTip="结构制图惯例：字母轴号不使用 I、O、Z，避免与 1、0、2 混淆" />
-
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="轴距序列" Margin="0,8,0,0" />
-                            <TextBox x:Name="TxtYSpacings" Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="9"
-                                     Text="6000 6000" Margin="0,8,0,0" TextChanged="OnAnyChanged"
-                                     ToolTip="相邻轴线间距，mm；支持空格/逗号分隔，或 2*6000 的重复写法" />
-
-                            <TextBlock x:Name="TxtYSummary" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="11"
-                                       Text="Y 向共 3 道轴线" TextWrapping="Wrap"
-                                       Foreground="{x:Static SystemColors.GrayTextBrush}" Margin="0,6,0,0" />
-                        </Grid>
-                    </StackPanel>
-                </GroupBox>
-
-                <GroupBox Header="三维楼层与坡度">
-                    <StackPanel>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" MinWidth="88" />
-                                <ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="*" MinWidth="130" />
-                                <ColumnDefinition Width="18" />
-                                <ColumnDefinition Width="Auto" MinWidth="88" />
-                                <ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="*" MinWidth="130" />
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-
-                            <TextBlock x:Name="LblLevels" Grid.Row="0" Grid.Column="0" Text="楼层标高 (mm)" />
-                            <TextBox x:Name="TxtLevels" Grid.Row="0" Grid.Column="2" Text="0 4000 8000"
-                                     TextChanged="OnAnyChanged"
-                                     ToolTip="相对 Z 基点的标高序列，可含负值；支持 3*4000 重复写法" />
-                            <TextBlock x:Name="LblLevelLabels" Grid.Row="0" Grid.Column="4" Text="标高标签（可选）" />
-                            <TextBox x:Name="TxtLevelLabels" Grid.Row="0" Grid.Column="6" Text=""
-                                     TextChanged="OnAnyChanged"
-                                     ToolTip="与标高数量一致的标签，如 1F 2F 3F；留空时自动写为 ±0.000 / +4.000" />
-
-                            <TextBlock x:Name="LblSlope" Grid.Row="1" Grid.Column="0" Text="坡度 (%)" Margin="0,8,0,0" />
-                            <TextBox x:Name="TxtSlope" Grid.Row="1" Grid.Column="2" Text="0" Margin="0,8,0,0"
-                                     TextChanged="OnAnyChanged"
-                                     ToolTip="2 表示 2%；0 为水平轴网；负值为反向起坡" />
-                            <TextBlock x:Name="LblSlopeDir" Grid.Row="1" Grid.Column="4" Text="坡度方向" Margin="0,8,0,0" />
-                            <ComboBox x:Name="CmbSlopeDir" Grid.Row="1" Grid.Column="6" Margin="0,8,0,0"
-                                      SelectionChanged="OnAnyChanged">
-                                <ComboBoxItem Content="沿 X 向起坡" Tag="AlongX" IsSelected="True" />
-                                <ComboBoxItem Content="沿 Y 向起坡" Tag="AlongY" />
-                            </ComboBox>
-
-                            <TextBlock x:Name="LblLevelHint" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="7"
-                                       Text="三维轴网在交点生成贯通竖向轴线，并按标高分层绘制；标高文字带引线。"
-                                       TextWrapping="Wrap" Foreground="{x:Static SystemColors.GrayTextBrush}"
-                                       Margin="0,6,0,0" />
-                        </Grid>
-                    </StackPanel>
-                </GroupBox>
-
-                <GroupBox Header="轴号绘制样式">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" MinWidth="88" />
-                            <ColumnDefinition Width="10" />
-                            <ColumnDefinition Width="*" MinWidth="80" />
-                            <ColumnDefinition Width="18" />
-                            <ColumnDefinition Width="Auto" MinWidth="88" />
-                            <ColumnDefinition Width="10" />
-                            <ColumnDefinition Width="*" MinWidth="80" />
-                            <ColumnDefinition Width="18" />
-                            <ColumnDefinition Width="Auto" MinWidth="88" />
-                            <ColumnDefinition Width="10" />
-                            <ColumnDefinition Width="*" MinWidth="80" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="气泡半径 (mm)" />
-                        <TextBox x:Name="TxtBubbleRadius" Grid.Row="0" Grid.Column="2" Text="400"
-                                 TextChanged="OnAnyChanged" ToolTip="轴号圆圈半径" />
-                        <TextBlock Grid.Row="0" Grid.Column="4" Text="文字高度 (mm)" />
-                        <TextBox x:Name="TxtTextHeight" Grid.Row="0" Grid.Column="6" Text="250"
-                                 TextChanged="OnAnyChanged" ToolTip="轴号与标高文字高度" />
-                        <TextBlock Grid.Row="0" Grid.Column="8" Text="外伸长度 (mm)" />
-                        <TextBox x:Name="TxtExtension" Grid.Row="0" Grid.Column="10" Text="1000"
-                                 TextChanged="OnAnyChanged" ToolTip="轴线超出最外侧轴线的长度，用于放置轴号气泡" />
-
-                        <CheckBox x:Name="ChkDrawBubbles" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="11"
-                                  Content="绘制轴号气泡与轴号文字" IsChecked="True" Margin="0,8,0,0"
-                                  Checked="OnAnyChanged" Unchecked="OnAnyChanged" />
-                    </Grid>
-                </GroupBox>
-
-                <Border Style="{StaticResource Panel.InfoBar}" Margin="0,0,0,4">
-                    <TextBlock x:Name="TxtPreview" Text="轴网预览" TextWrapping="Wrap" />
-                </Border>
-            </StackPanel>
-        </ScrollViewer>
-
-        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
-            <Button x:Name="BtnOk" Content="生成轴网" Width="110" Margin="0,0,8,0" IsDefault="True" Click="OnConfirmClick" />
-            <Button Content="取消" Width="80" IsCancel="True" Click="OnCancelClick" />
-        </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button x:Name="BtnOk" Content="生成轴网" Width="110" Margin="0,0,8,0" IsDefault="True" Click="OnConfirmClick" />
+                    <Button Content="取消" Width="80" IsCancel="True" Click="OnCancelClick" />
+                </StackPanel>
+            </Grid>
+        </Border>
     </Grid>
 </Window>

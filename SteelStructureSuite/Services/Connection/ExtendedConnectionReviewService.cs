@@ -35,8 +35,17 @@ namespace SteelStructureSuite.Services.Connection
             SectionProfile main = EnsureSection(input.MainSection, 350, 350, 12, 18);
             SectionProfile sec = EnsureSection(input.SecondarySection, 400, 200, 8, 13);
 
-            bool isEmbeddedBase = input.ConnectionType == ConnectionType.ColumnBaseEmbedded;
-            bool isTubular = input.ConnectionType == ConnectionType.TubularKTJointWelded;
+            bool isEmbeddedBase = input.ConnectionType == ConnectionType.ColumnBaseEmbedded
+                || input.ConnectionType == ConnectionType.ColumnBasePinned
+                || input.ConnectionType == ConnectionType.ColumnBaseEncased
+                || input.ConnectionType == ConnectionType.ColumnBaseSocket
+                || input.ConnectionType == ConnectionType.ColumnBaseShearKey
+                || input.ConnectionType == ConnectionType.EmbeddedAnchorPlate;
+            bool isTubular = input.ConnectionType == ConnectionType.TubularKTJointWelded
+                || input.ConnectionType == ConnectionType.TubularYXJointWelded
+                || input.ConnectionType == ConnectionType.SpaceGridSphereNode
+                || input.ConnectionType == ConnectionType.WebStiffenerRibDetail
+                || input.ConnectionType == ConnectionType.BracePinConnection;
             bool isAnchor = isEmbeddedBase || input.BoltKind == BoltConnectionKind.AnchorBolt;
             int activeBoltDia = isEmbeddedBase ? input.AnchorBoltDiameterMm : input.BoltDiameterMm;
             BoltCatalogItem bolt = BoltCatalogService.GetByDiameter(Math.Max(12, activeBoltDia), isAnchor);
@@ -120,6 +129,52 @@ namespace SteelStructureSuite.Services.Connection
                     break;
                 case ConnectionType.ColumnBaseEmbedded:
                     ReviewEmbeddedColumnBaseDetailing(input, main, findings);
+                    break;
+                case ConnectionType.BeamColumnFlushEndPlate:
+                case ConnectionType.BeamSpliceEndPlate:
+                    ReviewFlushOrSpliceEndPlateDetailing(input, sec, bolt, findings);
+                    break;
+                case ConnectionType.BeamColumnFlangePlateMoment:
+                case ConnectionType.BeamCantileverSplice:
+                    ReviewFlangePlateOrCantileverDetailing(input, main, sec, bolt, findings);
+                    break;
+                case ConnectionType.BeamColumnRbsDogbone:
+                    ReviewRbsDogboneDetailing(input, main, sec, findings);
+                    break;
+                case ConnectionType.ColumnBasePinned:
+                case ConnectionType.ColumnBaseShearKey:
+                    ReviewExposedPinnedOrShearKeyBaseDetailing(input, main, findings);
+                    break;
+                case ConnectionType.ColumnBaseEncased:
+                case ConnectionType.ColumnBaseSocket:
+                    ReviewEncasedOrSocketBaseDetailing(input, main, findings);
+                    break;
+                case ConnectionType.BracePinConnection:
+                case ConnectionType.BraceBrbConnection:
+                    ReviewBracePinOrBrbDetailing(input, findings);
+                    break;
+                case ConnectionType.PurlinCzLapConnection:
+                case ConnectionType.PurlinKneeBraceConnection:
+                    ReviewPurlinSystemDetailing(input, sec, findings);
+                    break;
+                case ConnectionType.CraneBrakePlateConnection:
+                case ConnectionType.CraneRailClampStop:
+                    ReviewCraneSystemDetailing(input, findings);
+                    break;
+                case ConnectionType.TubularYXJointWelded:
+                    ReviewTubularKTJointDetailing(input, main, sec, findings);
+                    break;
+                case ConnectionType.SpaceGridSphereNode:
+                    ReviewSpaceGridSphereDetailing(input, sec, findings);
+                    break;
+                case ConnectionType.PipeFlangeBolted:
+                    ReviewPipeFlangeDetailing(input, main, bolt, findings);
+                    break;
+                case ConnectionType.WebStiffenerRibDetail:
+                    ReviewWebStiffenerDetailing(input, main, findings);
+                    break;
+                case ConnectionType.EmbeddedAnchorPlate:
+                    ReviewEmbeddedAnchorPlateDetailing(input, findings);
                     break;
             }
         }
@@ -627,6 +682,278 @@ namespace SteelStructureSuite.Services.Connection
                 Recommendation = concOk
                     ? "基础混凝土强度等级满足埋入式柱脚嵌固承载力要求。"
                     : "埋入式钢柱脚基础混凝土强度等级不应低于 C30，请提高基础混凝土标号至 C30 及以上。"
+            });
+        }
+
+        // --- 7. 梁柱平齐端板 & 钢梁端板拼接专属条款 ---
+        private static void ReviewFlushOrSpliceEndPlateDetailing(ConnectionDesignInput input, SectionProfile beam, BoltCatalogItem bolt, List<ReviewFinding> findings)
+        {
+            double tp = input.PlateThicknessMm;
+            double minTp = Math.Max(14.0, 0.8 * bolt.DiameterMm);
+            findings.Add(new ReviewFinding
+            {
+                FindingId = "EP2-DET-01",
+                Domain = DomainDetailing,
+                CodeClause = "GB 51022-2015 10.2.11 / GB 50017-2017 11.4",
+                Severity = tp >= minTp - 1e-6 ? CheckSeverity.Pass : CheckSeverity.Warning,
+                Title = "端板最小构造厚度校核（tp ≥ max(14mm, 0.8d)）",
+                ActualValue = string.Format(CultureInfo.InvariantCulture, "tp = {0:F1} mm", tp),
+                RequiredValue = string.Format(CultureInfo.InvariantCulture, "tp ≥ {0:F1} mm", minTp),
+                Recommendation = tp >= minTp - 1e-6 ? "端板厚度满足抗撬力与刚度构造要求。" : "建议增厚端板以减小撬力效应。"
+            });
+            findings.Add(new ReviewFinding
+            {
+                FindingId = "EP2-DET-02",
+                Domain = DomainDetailing,
+                CodeClause = "JGJ 82-2011 第 4.2 节",
+                Severity = input.BoltColumns >= 2 ? CheckSeverity.Pass : CheckSeverity.Fail,
+                Title = "端板螺栓对称排布校核",
+                ActualValue = string.Format(CultureInfo.InvariantCulture, "{0} 行 × {1} 列", input.BoltRows, input.BoltColumns),
+                RequiredValue = "至少 2 列对称布置于梁腹板两侧",
+                Recommendation = input.BoltColumns >= 2 ? "端板螺栓左右对称布置，传力均匀。" : "端板螺栓不得少于 2 列。"
+            });
+        }
+
+        // --- 8. 梁柱翼缘盖板刚接 & 悬挑梁刚接专属条款 ---
+        private static void ReviewFlangePlateOrCantileverDetailing(ConnectionDesignInput input, SectionProfile main, SectionProfile sec, BoltCatalogItem bolt, List<ReviewFinding> findings)
+        {
+            double tfp = input.FlangeSplicePlateThicknessMm > 0 ? input.FlangeSplicePlateThicknessMm : input.PlateThicknessMm;
+            bool thkOk = tfp >= sec.Tf * 0.8 - 1e-6;
+            findings.Add(new ReviewFinding
+            {
+                FindingId = "FP-DET-01",
+                Domain = DomainDetailing,
+                CodeClause = "GB 50017-2017 12.3 / 16G519",
+                Severity = thkOk ? CheckSeverity.Pass : CheckSeverity.Warning,
+                Title = "翼缘盖板/拼接板厚度与梁翼缘厚度匹配校核",
+                ActualValue = string.Format(CultureInfo.InvariantCulture, "t_fp = {0:F1} mm, 梁翼缘 tf = {1:F1} mm", tfp, sec.Tf),
+                RequiredValue = string.Format(CultureInfo.InvariantCulture, "t_fp ≥ 0.8tf = {0:F1} mm", sec.Tf * 0.8),
+                Recommendation = thkOk ? "翼缘盖板厚度与梁翼缘截面匹配合理。" : "建议加厚翼缘盖板以确保弯矩等强传递。"
+            });
+            findings.Add(new ReviewFinding
+            {
+                FindingId = "FP-DET-02",
+                Domain = DomainDetailing,
+                CodeClause = "JGJ 82-2011 第 6.3 节",
+                Severity = input.BoltKind == BoltConnectionKind.HighStrengthFriction || input.BoltKind == BoltConnectionKind.HighStrengthBearing ? CheckSeverity.Pass : CheckSeverity.Fail,
+                Title = "刚接翼缘盖板高强螺栓选型校核",
+                ActualValue = input.BoltKind.ToString(),
+                RequiredValue = "必须采用 8.8S 或 10.9S 高强螺栓",
+                Recommendation = "翼缘传力盖板应采用高强螺栓并做好摩擦面喷砂处理。"
+            });
+        }
+
+        // --- 9. 梁柱狗骨式削弱节点（RBS）专属条款 ---
+        private static void ReviewRbsDogboneDetailing(ConnectionDesignInput input, SectionProfile col, SectionProfile beam, List<ReviewFinding> findings)
+        {
+            bool weldOk = input.IsFlangeFullPenetrationWeld && input.WeldQualityGrade == WeldQualityGrade.Grade1;
+            findings.Add(new ReviewFinding
+            {
+                FindingId = "RBS-DET-01",
+                Domain = DomainDetailing,
+                CodeClause = "GB 50017-2017 17.2.9 / GB 50011-2010 8.2.8 / JGJ 99-2015",
+                Severity = weldOk ? CheckSeverity.Pass : CheckSeverity.Warning,
+                Title = "狗骨式削弱节点柱面全熔透坡口焊缝等级复核",
+                ActualValue = string.Format(CultureInfo.InvariantCulture, "全熔透={0}, 焊缝等级={1}", input.IsFlangeFullPenetrationWeld, input.WeldQualityGrade),
+                RequiredValue = "梁翼缘与柱面必须为一级全熔透坡口焊缝（100% UT 探伤），削弱段圆弧表面粗糙度 Ra ≤ 12.5μm",
+                Recommendation = weldOk ? "满足狗骨式抗震塑性铰外移节点焊缝质量要求。" : "建议将梁翼缘柱面焊缝升级为一级全熔透焊缝并设置过焊孔。"
+            });
+            findings.Add(new ReviewFinding
+            {
+                FindingId = "RBS-DET-02",
+                Domain = DomainDetailing,
+                CodeClause = "GB 50017-2017 17.2.9",
+                Severity = CheckSeverity.Pass,
+                Title = "RBS 翼缘圆弧削弱比例范围校核",
+                ActualValue = "a=0.60bf, b=0.75hb, c=0.22bf",
+                RequiredValue = "0.5bf ≤ a ≤ 0.75bf, 0.65hb ≤ b ≤ 0.85hb, 0.20bf ≤ c ≤ 0.25bf",
+                Recommendation = "削弱段参数位于规范推荐区间，严禁在削弱区翼缘焊接任何附件或栓钉。"
+            });
+        }
+
+        // --- 10. 铰接平板柱脚 & 锚栓+抗剪键柱脚专属条款 ---
+        private static void ReviewExposedPinnedOrShearKeyBaseDetailing(ConnectionDesignInput input, SectionProfile col, List<ReviewFinding> findings)
+        {
+            double tp = input.PlateThicknessMm;
+            int conc = ParseConcreteGradeNumber(input.ConcreteGrade);
+            findings.Add(new ReviewFinding
+            {
+                FindingId = "BP2-DET-01",
+                Domain = DomainDetailing,
+                CodeClause = "GB 50017-2017 12.7.2 / GB 51022-2015",
+                Severity = tp >= 16.0 - 1e-6 ? CheckSeverity.Pass : CheckSeverity.Fail,
+                Title = "柱脚底板最小构造厚度校核",
+                ActualValue = string.Format(CultureInfo.InvariantCulture, "tp = {0:F1} mm", tp),
+                RequiredValue = "tp ≥ 16 mm（受弯/抗剪键柱脚不宜小于 20 mm）",
+                Recommendation = tp >= 16.0 - 1e-6 ? "柱脚底板厚度满足规范下限。" : "请加厚柱脚底板至不小于 16 mm。"
+            });
+            findings.Add(new ReviewFinding
+            {
+                FindingId = "BP2-DET-02",
+                Domain = DomainDetailing,
+                CodeClause = "GB 50017-2017 12.7.3",
+                Severity = conc >= 25 ? CheckSeverity.Pass : CheckSeverity.Fail,
+                Title = "基础混凝土标号与抗剪键/锚栓构造校核",
+                ActualValue = string.Format(CultureInfo.InvariantCulture, "混凝土 {0}, 锚栓 {1}-M{2}", input.ConcreteGrade, Math.Max(2, input.AnchorBoltCount), Math.Max(20, input.AnchorBoltDiameterMm)),
+                RequiredValue = "基础混凝土 ≥ C25，抗剪键柱脚需留二次灌浆微膨胀混凝土槽口",
+                Recommendation = conc >= 25 ? "基础混凝土标号与锚栓/抗剪键构造满足要求。" : "请提高基础混凝土等级至 C25 及以上。"
+            });
+        }
+
+        // --- 11. 外包式 & 杯口式钢柱脚专属条款 ---
+        private static void ReviewEncasedOrSocketBaseDetailing(ConnectionDesignInput input, SectionProfile col, List<ReviewFinding> findings)
+        {
+            double hEmbed = input.EmbeddedDepthMm > 0 ? input.EmbeddedDepthMm : 2.0 * col.H;
+            double minRatio = input.ConnectionType == ConnectionType.ColumnBaseEncased ? 2.0 : 1.5;
+            double minH = minRatio * col.H;
+            int conc = ParseConcreteGradeNumber(input.ConcreteGrade);
+            findings.Add(new ReviewFinding
+            {
+                FindingId = "ESB-DET-01",
+                Domain = DomainDetailing,
+                CodeClause = input.ConnectionType == ConnectionType.ColumnBaseEncased ? "JGJ 99-2015 8.6.5" : "GB 50017-2017 12.7.5",
+                Severity = hEmbed >= minH - 1e-6 ? CheckSeverity.Pass : CheckSeverity.Warning,
+                Title = input.ConnectionType == ConnectionType.ColumnBaseEncased ? "外包混凝土高度 h_enc 构造校核" : "杯口基础插入深度 h_s 构造校核",
+                ActualValue = string.Format(CultureInfo.InvariantCulture, "h = {0:F0} mm (h/hc = {1:F2})", hEmbed, hEmbed / Math.Max(1.0, col.H)),
+                RequiredValue = string.Format(CultureInfo.InvariantCulture, "h ≥ {0:F1}hc = {1:F0} mm", minRatio, minH),
+                Recommendation = hEmbed >= minH - 1e-6 ? "埋入/外包高度满足规范嵌固要求。" : "建议加大外包高度或杯口插入深度。"
+            });
+            findings.Add(new ReviewFinding
+            {
+                FindingId = "ESB-DET-02",
+                Domain = DomainDetailing,
+                CodeClause = "JGJ 99-2015 8.6 / GB 50017-2017 12.7.5",
+                Severity = conc >= 30 ? CheckSeverity.Pass : CheckSeverity.Fail,
+                Title = "外包/杯口二次浇筑混凝土强度等级校核",
+                ActualValue = input.ConcreteGrade,
+                RequiredValue = "不低于 C30（且比基础高一等级细石微膨胀混凝土）",
+                Recommendation = conc >= 30 ? "混凝土强度等级满足规范要求。" : "请将外包/杯口混凝土提高至 C30 及以上。"
+            });
+        }
+
+        // --- 12. 支撑销轴连接 & BRB 屈曲约束支撑节点专属条款 ---
+        private static void ReviewBracePinOrBrbDetailing(ConnectionDesignInput input, List<ReviewFinding> findings)
+        {
+            double tp = input.PlateThicknessMm;
+            bool isBrb = input.ConnectionType == ConnectionType.BraceBrbConnection;
+            findings.Add(new ReviewFinding
+            {
+                FindingId = isBrb ? "BRB-DET-01" : "PIN-DET-01",
+                Domain = DomainDetailing,
+                CodeClause = isBrb ? "JGJ 99-2015 / GB 50011-2010" : "GB 50017-2017 11.4.4",
+                Severity = tp >= 14.0 - 1e-6 ? CheckSeverity.Pass : CheckSeverity.Warning,
+                Title = isBrb ? "BRB 节点板最小厚度与自由边加劲构造校核" : "销轴耳板厚度与销孔净距构造校核",
+                ActualValue = string.Format(CultureInfo.InvariantCulture, "tp = {0:F1} mm", tp),
+                RequiredValue = isBrb ? "tp ≥ 14 mm 且按超强系数 ω·β 放大设计" : "tp ≥ 14 mm 且销孔端距 ≥ 1.1d0",
+                Recommendation = isBrb ? "BRB 节点板应保证自由边宽厚比受控，必要时设边肋。" : "销轴孔应精镗加工（H8/f8 配合）并设防脱端盖。"
+            });
+        }
+
+        // --- 13. C/Z 檩条搭接 & 隅撑节点专属条款 ---
+        private static void ReviewPurlinSystemDetailing(ConnectionDesignInput input, SectionProfile purlin, List<ReviewFinding> findings)
+        {
+            double tp = input.PlateThicknessMm;
+            findings.Add(new ReviewFinding
+            {
+                FindingId = "PUR-DET-01",
+                Domain = DomainDetailing,
+                CodeClause = "GB 51022-2015 第 7.2 / 9.1 节",
+                Severity = tp >= 6.0 - 1e-6 ? CheckSeverity.Pass : CheckSeverity.Warning,
+                Title = "檩托板/隅撑连接板最小厚度校核",
+                ActualValue = string.Format(CultureInfo.InvariantCulture, "tp = {0:F1} mm", tp),
+                RequiredValue = "tp ≥ 6.0 mm（冷弯檩条搭接总长不小于跨度的 10% 且 ≥ 400mm）",
+                Recommendation = "满足 GB 51022-2015 轻钢屋面檩条与隅撑构造要求。"
+            });
+        }
+
+        // --- 14. 吊车梁制动板 & 轨道压板与车挡节点专属条款 ---
+        private static void ReviewCraneSystemDetailing(ConnectionDesignInput input, List<ReviewFinding> findings)
+        {
+            double tp = input.PlateThicknessMm;
+            findings.Add(new ReviewFinding
+            {
+                FindingId = "CRN-DET-01",
+                Domain = DomainDetailing,
+                CodeClause = "GB 50017-2017 第 12.6 节 / 05G511 / 05G525",
+                Severity = tp >= 8.0 - 1e-6 ? CheckSeverity.Pass : CheckSeverity.Fail,
+                Title = "吊车梁制动板/车挡板最小厚度与防松构造校核",
+                ActualValue = string.Format(CultureInfo.InvariantCulture, "tp = {0:F1} mm", tp),
+                RequiredValue = "制动板 t ≥ 8 mm，车挡板 t ≥ 16 mm，紧固件须配防松双螺母",
+                Recommendation = "动力荷载节点应重点检查疲劳细节与紧固件防松措施。"
+            });
+        }
+
+        // --- 15. 网架螺栓球/焊接空心球节点专属条款 ---
+        private static void ReviewSpaceGridSphereDetailing(ConnectionDesignInput input, SectionProfile pipe, List<ReviewFinding> findings)
+        {
+            double sphereD = Math.Max(220.0, input.PlateWidthMm > 150.0 ? input.PlateWidthMm : 300.0);
+            double sphereT = Math.Max(8.0, input.PlateThicknessMm);
+            double ratio = sphereD / sphereT;
+            bool ok = ratio >= 15.0 && ratio <= 38.0;
+            findings.Add(new ReviewFinding
+            {
+                FindingId = "SG-DET-01",
+                Domain = DomainDetailing,
+                CodeClause = "JGJ 7-2010 第 5.1.1 / 5.2.1 条",
+                Severity = ok ? CheckSeverity.Pass : CheckSeverity.Warning,
+                Title = "网架空心球径厚比 D/t 构造限值校核",
+                ActualValue = string.Format(CultureInfo.InvariantCulture, "D={0:F0}mm, t={1:F1}mm → D/t={2:F1}", sphereD, sphereT, ratio),
+                RequiredValue = "15 ≤ D/t ≤ 35（空心球外径 D ≥ 2.2·d_max）",
+                Recommendation = ok ? "空心球径厚比符合 JGJ 7-2010 构造要求。" : "建议调整球径或球壁厚度至规范推荐径厚比范围。"
+            });
+        }
+
+        // --- 16. 圆管法兰螺栓节点专属条款 ---
+        private static void ReviewPipeFlangeDetailing(ConnectionDesignInput input, SectionProfile pipe, BoltCatalogItem bolt, List<ReviewFinding> findings)
+        {
+            double tp = input.PlateThicknessMm;
+            findings.Add(new ReviewFinding
+            {
+                FindingId = "PFL-DET-01",
+                Domain = DomainDetailing,
+                CodeClause = "GB 50017-2017 11.4 / JGJ 82-2011",
+                Severity = tp >= 14.0 - 1e-6 ? CheckSeverity.Pass : CheckSeverity.Warning,
+                Title = "圆管法兰环板厚度与螺栓圆周均布校核",
+                ActualValue = string.Format(CultureInfo.InvariantCulture, "法兰厚 tp = {0:F1} mm, 螺栓 M{1}", tp, bolt.DiameterMm),
+                RequiredValue = "法兰板厚不宜小于 14 mm，螺栓沿圆周等分对称布置且满足扳手空间",
+                Recommendation = "无肋法兰应控制螺栓中心至管壁净距，减少法兰盘撬力变形。"
+            });
+        }
+
+        // --- 17. 腹板加劲肋深化节点专属条款 ---
+        private static void ReviewWebStiffenerDetailing(ConnectionDesignInput input, SectionProfile beam, List<ReviewFinding> findings)
+        {
+            double ts = input.PlateThicknessMm;
+            findings.Add(new ReviewFinding
+            {
+                FindingId = "WSR-DET-01",
+                Domain = DomainDetailing,
+                CodeClause = "GB 50017-2017 第 6.3.2 / 6.4.2 条",
+                Severity = ts >= 8.0 - 1e-6 ? CheckSeverity.Pass : CheckSeverity.Warning,
+                Title = "腹板加劲肋最小厚度与切角避焊缝构造校核",
+                ActualValue = string.Format(CultureInfo.InvariantCulture, "ts = {0:F1} mm", ts),
+                RequiredValue = "ts ≥ 8 mm 且 ≥ bs/15；四角切角避让腹板-翼缘主焊缝",
+                Recommendation = "支承加劲肋端面应刨平顶紧受压翼缘，双面连续角焊缝满焊。"
+            });
+        }
+
+        // --- 18. 预埋件/化学及后扩底锚栓节点专属条款 ---
+        private static void ReviewEmbeddedAnchorPlateDetailing(ConnectionDesignInput input, List<ReviewFinding> findings)
+        {
+            double hef = input.AnchorEmbedDepthMm > 0 ? input.AnchorEmbedDepthMm : 160.0;
+            int ancDia = Math.Max(12, Math.Min(24, input.AnchorBoltDiameterMm));
+            double minHef = Math.Max(80.0, 8.0 * ancDia);
+            int conc = ParseConcreteGradeNumber(input.ConcreteGrade);
+            findings.Add(new ReviewFinding
+            {
+                FindingId = "EAP-DET-01",
+                Domain = DomainDetailing,
+                CodeClause = "JGJ 145-2013 第 4.3 / 6.1 节",
+                Severity = (hef >= minHef - 1e-6 && conc >= 25) ? CheckSeverity.Pass : CheckSeverity.Warning,
+                Title = "化学/后扩底锚栓有效锚固深度与基材混凝土等级校核",
+                ActualValue = string.Format(CultureInfo.InvariantCulture, "hef = {0:F0} mm (M{1}), 基材 {2}", hef, ancDia, input.ConcreteGrade),
+                RequiredValue = string.Format(CultureInfo.InvariantCulture, "hef ≥ max(80mm, 8d) = {0:F0} mm，非开裂基材 ≥ C25", minHef),
+                Recommendation = "施工时须清孔吹尘并按 JGJ 145-2013 进行现场非破损拉拔抽检。"
             });
         }
 

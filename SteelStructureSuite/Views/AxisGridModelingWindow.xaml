@@ -1,0 +1,375 @@
+<Window x:Class="SteelStructureSuite.Views.AxisGridModelingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:SteelStructureSuite.Views.Controls"
+        Title="轴网快速结构建模"
+        Width="660"
+        Height="620"
+        MinWidth="580"
+        MinHeight="520"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResize"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display"
+        Background="{x:Static SystemColors.ControlBrush}">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/SteelStructureSuite;component/Views/Styles/DefaultMetrics.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 顶部模式切换栏 -->
+        <Border Grid.Row="0" Style="{StaticResource Panel.ToolStrip}" Margin="0,0,0,8">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="建模类型：" FontWeight="SemiBold" Margin="2,0,10,0" />
+                <RadioButton x:Name="RadColumns" Content="轴网生柱" GroupName="GridModelingMode" Margin="0,0,14,0" Checked="OnModeChanged" />
+                <RadioButton x:Name="RadBeams" Content="轴网生梁" GroupName="GridModelingMode" Margin="0,0,14,0" Checked="OnModeChanged" />
+                <RadioButton x:Name="RadPlatform" Content="轴网生平台" GroupName="GridModelingMode" Margin="0,0,14,0" Checked="OnModeChanged" />
+                <RadioButton x:Name="RadBraces" Content="轴网生斜撑" GroupName="GridModelingMode" Checked="OnModeChanged" />
+            </StackPanel>
+        </Border>
+
+        <!-- 当前轴网概览 -->
+        <Border Grid.Row="1" Style="{StaticResource Panel.InfoBar}" Margin="0,0,0,8">
+            <TextBlock x:Name="TxtGridInfo" Text="已识别轴网" TextWrapping="Wrap" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+        </Border>
+
+        <!-- 主参数区 -->
+        <Border Grid.Row="2" Style="{StaticResource Panel.Card}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="4">
+                    <!-- 1. 轴网生柱 -->
+                    <StackPanel x:Name="PanelColumns" Visibility="Visible">
+                        <TextBlock Text="立柱截面配置" Style="{StaticResource Text.GroupHeader}" />
+                        <Grid Style="{StaticResource Panel.GroupBody}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="130" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="默认/中柱截面：" />
+                            <controls:SectionPickerControl Grid.Row="0" Grid.Column="1" x:Name="PicColSection" SelectedSectionName="HW250x250x9x14" Margin="0,2" />
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="角柱截面（可选）：" />
+                            <controls:SectionPickerControl Grid.Row="1" Grid.Column="1" x:Name="PicColCornerSection" Placeholder="留空则沿用默认截面" Margin="0,2" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="边柱截面（可选）：" />
+                            <controls:SectionPickerControl Grid.Row="2" Grid.Column="1" x:Name="PicColEdgeSection" Placeholder="留空则沿用默认截面" Margin="0,2" />
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="钢材材质：" />
+                            <ComboBox Grid.Row="3" Grid.Column="1" x:Name="CmbColMaterial" SelectedIndex="0">
+                                <ComboBoxItem Content="Q355B" />
+                                <ComboBoxItem Content="Q235B" />
+                                <ComboBoxItem Content="Q345B" />
+                                <ComboBoxItem Content="Q390B" />
+                                <ComboBoxItem Content="Q420B" />
+                            </ComboBox>
+                        </Grid>
+
+                        <TextBlock Text="标高与范围设置" Style="{StaticResource Text.GroupHeader}" />
+                        <Grid Style="{StaticResource Panel.GroupBody}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="130" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="二维默认柱高(mm)：" />
+                            <TextBox Grid.Row="0" Grid.Column="1" x:Name="TxtColHeight" Text="4000" Margin="0,2,12,2" TextChanged="OnInputChanged" />
+
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="柱底偏移(mm)：" />
+                            <TextBox Grid.Row="0" Grid.Column="3" x:Name="TxtColBaseOffset" Text="0" TextChanged="OnInputChanged" />
+
+                            <CheckBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="4" x:Name="ChkColSegmented"
+                                      Content="三维轴网按楼层逐层分段生柱（不勾选则生成贯通整柱）"
+                                      Margin="0,4,0,4" Checked="OnInputChanged" Unchecked="OnInputChanged" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="X 轴索引筛选：" />
+                            <TextBox Grid.Row="2" Grid.Column="1" x:Name="TxtColXIndices" Margin="0,2,12,2"
+                                     ToolTip="留空表示全部 X 轴；可填 0,1,2 指定局部区域" TextChanged="OnInputChanged" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="2" Text="Y 轴索引筛选：" />
+                            <TextBox Grid.Row="2" Grid.Column="3" x:Name="TxtColYIndices"
+                                     ToolTip="留空表示全部 Y 轴；可填 0,1 指定局部区域" TextChanged="OnInputChanged" />
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- 2. 轴网生梁 -->
+                    <StackPanel x:Name="PanelBeams" Visibility="Collapsed">
+                        <TextBlock Text="主梁配置（默认梁顶齐平 TOS）" Style="{StaticResource Text.GroupHeader}" />
+                        <Grid Style="{StaticResource Panel.GroupBody}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="130" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="主梁布置方向：" />
+                            <ComboBox Grid.Row="0" Grid.Column="1" x:Name="CmbBeamDirection" SelectionChanged="OnSelectionChanged">
+                                <ComboBoxItem Content="双向主梁 (X + Y)" Tag="Both" />
+                                <ComboBoxItem Content="仅 X 向主梁" Tag="XOnly" />
+                                <ComboBoxItem Content="仅 Y 向主梁" Tag="YOnly" />
+                            </ComboBox>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="主梁截面规格：" />
+                            <controls:SectionPickerControl Grid.Row="1" Grid.Column="1" x:Name="PicBeamPrimary" SelectedSectionName="HN350x175x7x11" Margin="0,2" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="钢材材质：" />
+                            <ComboBox Grid.Row="2" Grid.Column="1" x:Name="CmbBeamMaterial" SelectedIndex="0">
+                                <ComboBoxItem Content="Q355B" />
+                                <ComboBoxItem Content="Q235B" />
+                                <ComboBoxItem Content="Q345B" />
+                                <ComboBoxItem Content="Q390B" />
+                            </ComboBox>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="标高偏移(mm)：" />
+                            <TextBox Grid.Row="3" Grid.Column="1" x:Name="TxtBeamElevOffset" Text="4000"
+                                     ToolTip="二维轴网为梁顶标高；三维轴网为相对各楼层标高的附加偏移（默认 0）" TextChanged="OnInputChanged" />
+
+                            <CheckBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" x:Name="ChkBeamAutoTrim"
+                                      Content="主梁两端自动贴面平切至轴网立柱翼缘外皮" IsChecked="True" Margin="0,4,0,2" />
+                        </Grid>
+
+                        <TextBlock Text="次梁等分布置" Style="{StaticResource Text.GroupHeader}" />
+                        <Grid Style="{StaticResource Panel.GroupBody}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="130" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <CheckBox Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" x:Name="ChkBeamSecondary"
+                                      Content="在各开间内按等分自动生成次梁" Margin="0,2,0,4"
+                                      Checked="OnInputChanged" Unchecked="OnInputChanged" />
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="次梁截面规格：" />
+                            <controls:SectionPickerControl Grid.Row="1" Grid.Column="1" x:Name="PicBeamSecondary" SelectedSectionName="HN250x125x6x9" Margin="0,2" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="单开间等分数：" />
+                            <ComboBox Grid.Row="2" Grid.Column="1" x:Name="CmbBeamSubdivisions" SelectionChanged="OnSelectionChanged">
+                                <ComboBoxItem Content="2 等分（每跨 1 根次梁）" Tag="2" />
+                                <ComboBoxItem Content="3 等分（每跨 2 根次梁）" Tag="3" />
+                                <ComboBoxItem Content="4 等分（每跨 3 根次梁）" Tag="4" />
+                            </ComboBox>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="次梁走向：" />
+                            <ComboBox Grid.Row="3" Grid.Column="1" x:Name="CmbBeamSecDir" SelectionChanged="OnSelectionChanged">
+                                <ComboBoxItem Content="沿 X 向（等分 Y 跨）" Tag="XOnly" />
+                                <ComboBoxItem Content="沿 Y 向（等分 X 跨）" Tag="YOnly" />
+                                <ComboBoxItem Content="双向网格次梁" Tag="Both" />
+                            </ComboBox>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- 3. 轴网生平台 -->
+                    <StackPanel x:Name="PanelPlatform" Visibility="Collapsed">
+                        <TextBlock Text="平台铺板参数" Style="{StaticResource Text.GroupHeader}" />
+                        <Grid Style="{StaticResource Panel.GroupBody}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="130" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="115" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="标高参考基准：" />
+                            <ComboBox Grid.Row="0" Grid.Column="1" x:Name="CmbPlatElevRef" SelectedIndex="0" Margin="0,2,12,2">
+                                <ComboBoxItem Content="柱顶标高" Tag="ColumnTop" />
+                                <ComboBoxItem Content="梁顶标高" Tag="BeamTop" />
+                                <ComboBoxItem Content="轴网标高" Tag="GridLevel" />
+                            </ComboBox>
+
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="标高偏移(mm)：" />
+                            <TextBox Grid.Row="0" Grid.Column="3" x:Name="TxtPlatElevOffset" Text="0" TextChanged="OnInputChanged" />
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="四周外挑(mm)：" />
+                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="TxtPlatOverhang" Text="150" Margin="0,2,12,2" TextChanged="OnInputChanged" />
+
+                            <TextBlock Grid.Row="1" Grid.Column="2" Text="铺板厚度(mm)：" />
+                            <TextBox Grid.Row="1" Grid.Column="3" x:Name="TxtPlatThickness" Text="8" TextChanged="OnInputChanged" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="钢板表面型式：" />
+                            <ComboBox Grid.Row="2" Grid.Column="1" x:Name="CmbPlatSurface" SelectedIndex="0" Margin="0,2,12,2">
+                                <ComboBoxItem Content="花纹钢板 (GB/T 3277)" Tag="Checkered" />
+                                <ComboBoxItem Content="普通光面钢板 (GB/T 709)" Tag="Plain" />
+                            </ComboBox>
+
+                            <TextBlock Grid.Row="2" Grid.Column="2" Text="钢材材质：" />
+                            <ComboBox Grid.Row="2" Grid.Column="3" x:Name="CmbPlatMaterial" SelectedIndex="0">
+                                <ComboBoxItem Content="Q235B" />
+                                <ComboBoxItem Content="Q355B" />
+                            </ComboBox>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="X 轴起止索引：" />
+                            <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Margin="0,2,12,2">
+                                <TextBox x:Name="TxtPlatXStart" Text="0" Width="56" TextChanged="OnInputChanged" />
+                                <TextBlock Text=" ~ " Margin="4,0" />
+                                <TextBox x:Name="TxtPlatXEnd" Text="-1" Width="56" ToolTip="-1 表示最末轴" TextChanged="OnInputChanged" />
+                            </StackPanel>
+
+                            <TextBlock Grid.Row="3" Grid.Column="2" Text="Y 轴起止索引：" />
+                            <StackPanel Grid.Row="3" Grid.Column="3" Orientation="Horizontal">
+                                <TextBox x:Name="TxtPlatYStart" Text="0" Width="56" TextChanged="OnInputChanged" />
+                                <TextBlock Text=" ~ " Margin="4,0" />
+                                <TextBox x:Name="TxtPlatYEnd" Text="-1" Width="56" ToolTip="-1 表示最末轴" TextChanged="OnInputChanged" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="平台周边护栏" Style="{StaticResource Text.GroupHeader}" />
+                        <Grid Style="{StaticResource Panel.GroupBody}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="130" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <CheckBox Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" x:Name="ChkPlatHandrails"
+                                      Content="同步生成平台四周安全栏杆扶手 (GB 4053.3)" IsChecked="True" Margin="0,2,0,4"
+                                      Checked="OnInputChanged" Unchecked="OnInputChanged" />
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="栏杆高度(mm)：" />
+                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="TxtPlatHandrailHeight" Text="1100" TextChanged="OnInputChanged" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="栏杆管材规格：" />
+                            <controls:SectionPickerControl Grid.Row="2" Grid.Column="1" x:Name="PicPlatHandrailSec" SelectedSectionName="P48x3.5" Margin="0,2" />
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- 4. 轴网生斜撑 -->
+                    <StackPanel x:Name="PanelBraces" Visibility="Collapsed">
+                        <TextBlock Text="柱间斜撑配置（自动绑定轴网托管立柱句柄）" Style="{StaticResource Text.GroupHeader}" />
+                        <Grid Style="{StaticResource Panel.GroupBody}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="130" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="115" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="布置方向：" />
+                            <ComboBox Grid.Row="0" Grid.Column="1" x:Name="CmbBraceDir" Margin="0,2,12,2" SelectionChanged="OnSelectionChanged">
+                                <ComboBoxItem Content="沿 X 向柱列" Tag="AlongX" />
+                                <ComboBoxItem Content="沿 Y 向柱列" Tag="AlongY" />
+                                <ComboBoxItem Content="双向外周柱列" Tag="Both" />
+                            </ComboBox>
+
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="斜撑形式：" />
+                            <ComboBox Grid.Row="0" Grid.Column="3" x:Name="CmbBracePattern" SelectedIndex="0">
+                                <ComboBoxItem Content="交叉 X 撑" Tag="4" />
+                                <ComboBoxItem Content="人字撑 (Chevron)" Tag="2" />
+                                <ComboBoxItem Content="倒 V 撑" Tag="3" />
+                                <ComboBoxItem Content="单斜撑 (正向)" Tag="0" />
+                                <ComboBoxItem Content="单斜撑 (反向)" Tag="1" />
+                                <ComboBoxItem Content="隅撑 (Knee)" Tag="5" />
+                            </ComboBox>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="斜撑截面规格：" />
+                            <controls:SectionPickerControl Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3"
+                                                           x:Name="PicBraceSection" SelectedSectionName="L75x75x6" Margin="0,2" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="钢材材质：" />
+                            <ComboBox Grid.Row="2" Grid.Column="1" x:Name="CmbBraceMaterial" SelectedIndex="0" Margin="0,2,12,2">
+                                <ComboBoxItem Content="Q235B" />
+                                <ComboBoxItem Content="Q355B" />
+                            </ComboBox>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="底部留空(mm)：" />
+                            <TextBox Grid.Row="3" Grid.Column="1" x:Name="TxtBraceBotOffset" Text="150" Margin="0,2,12,2" />
+
+                            <TextBlock Grid.Row="3" Grid.Column="2" Text="顶部留空(mm)：" />
+                            <TextBox Grid.Row="3" Grid.Column="3" x:Name="TxtBraceTopOffset" Text="150" />
+
+                            <CheckBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="4" x:Name="ChkBraceAutoTrim"
+                                      Content="斜撑端头自动贴面平切至立柱" IsChecked="True" Margin="0,4,0,2" />
+
+                            <CheckBox Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="4" x:Name="ChkBraceSegmented"
+                                      Content="按三维逐层分段立柱匹配（与分段生柱一致）" Margin="0,2,0,2"
+                                      Checked="OnInputChanged" Unchecked="OnInputChanged" />
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- 实时规划预览条 -->
+        <Border Grid.Row="3" Style="{StaticResource Panel.InfoBar}" Margin="0,8,0,0">
+            <TextBlock x:Name="TxtSummary" Text="预览" TextWrapping="Wrap" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+        </Border>
+
+        <!-- 底部操作栏 -->
+        <Border Grid.Row="4" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Brush.BorderLight}"
+                Padding="0,8,0,0" Margin="0,8,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0"
+                           Text="重复执行将按拓扑槽位原位更新，不产生重复构件并保护已脱离(Detached)构件。"
+                           Foreground="{x:Static SystemColors.GrayTextBrush}"
+                           TextTrimming="CharacterEllipsis"
+                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button x:Name="BtnOk" Content="生成 / 同步" Style="{StaticResource Button.Primary}"
+                            Width="112" Margin="0,0,8,0" IsDefault="True" Click="OnConfirmClick" />
+                    <Button Content="取消" Width="80" IsCancel="True" Click="OnCancelClick" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

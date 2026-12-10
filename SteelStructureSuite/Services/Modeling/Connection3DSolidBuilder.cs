@@ -19,10 +19,10 @@ namespace SteelStructureSuite.Services.Modeling
     }
 
     /// <summary>
-    /// AutoCAD Solid3d 12 类钢结构节点三维实体构造器：
-    /// 1. 依据 ConnectionCalculationResult.PlateParts 轮廓多边形与板厚，通过 Region + Solid3d.Extrude 构造真实板件实体（图层 SS_PLATE）。
-    /// 2. 依据 BoltHole2D 与 BoltBillItems 构造三维圆柱螺杆与六角螺帽/螺头实体（图层 SS_BOLT）。
-    /// 3. 为所有生成实体写入 AppName = "STEEL_CONN" 的 XData 元数据，支持后续拾取编辑与主次构件变更联动刷新。
+    /// AutoCAD Solid3d 32 类钢结构节点三维装配实体构造器：
+    /// 1. 为全部 32 类节点构造包含主/次构件短段、连接板/法兰/节点球/轨道/压板/车挡、高强螺栓/锚栓与焊缝的真实三维装配体。
+    /// 2. 所有钢板/构件实体置于图层 SS_PLATE，高强螺栓/锚栓置于图层 SS_BOLT。
+    /// 3. 为所有生成实体写入 AppName = "STEEL_CONN" 的 XData 元数据，保持 100% 向后兼容。
     /// </summary>
     public static class Connection3DSolidBuilder
     {
@@ -30,7 +30,7 @@ namespace SteelStructureSuite.Services.Modeling
         public const string PlateLayerName = "SS_PLATE";
         public const string BoltLayerName = "SS_BOLT";
 
-        private const short PlateLayerColorIndex = 4;  // Cyan（钢板件高对比色）
+        private const short PlateLayerColorIndex = 4;  // Cyan（钢板与构件高对比色）
         private const short BoltLayerColorIndex = 2;   // Yellow（高强螺栓/锚栓醒目色）
 
         private struct PlatePlacement
@@ -42,8 +42,33 @@ namespace SteelStructureSuite.Services.Modeling
             public bool PlaceBolts;
         }
 
+        private sealed class AssemblyContext
+        {
+            public BlockTableRecord Ms;
+            public Transaction Tr;
+            public ConnectionXDataInfo XData;
+            public List<ObjectId> CreatedIds;
+            public Point3d Origin;
+            public Vector3d MainDir;
+            public Vector3d SecDir;
+            public Vector3d OutDir;
+            public ConnectionDesignInput Input;
+            public ConnectionCalculationResult CalcResult;
+            public double MainH;
+            public double MainB;
+            public double MainTw;
+            public double MainTf;
+            public double SecH;
+            public double SecB;
+            public double SecTw;
+            public double SecTf;
+            public double PlateT;
+            public double BoltDia;
+            public double BoltLen;
+        }
+
         /// <summary>
-        /// 在模型空间中将节点的全部三维钢板与螺栓实体封装为单一块参照（BlockReference），
+        /// 在模型空间中将节点的全部三维构件、钢板、焊缝与螺栓实体封装为单一块参照（BlockReference），
         /// 确保单击任意零件即选中整个节点，双击直接进入参数/类型修改，并写入完整参数 XRecord。
         /// </summary>
         public static StoredConnectionRecord BuildAndPersistConnectionGroup(
@@ -77,12 +102,10 @@ namespace SteelStructureSuite.Services.Modeling
             ObjectId btrId = bt.Add(btr);
             tr.AddNewlyCreatedDBObject(btr, true);
 
-            // 在块定义局部原点 (0,0,0) 处构造所有钢板与高强螺栓 Solid3d
             BuildConnectionSolids(
                 db, tr, btr, Point3d.Origin, mainAxis, secondaryAxis,
                 input, calcResult, mainHandle, secondaryHandle);
 
-            // 在模型空间插入唯一 BlockReference 作为整体节点
             BlockReference blkRef = new BlockReference(origin, btrId)
             {
                 Layer = PlateLayerName
@@ -107,7 +130,7 @@ namespace SteelStructureSuite.Services.Modeling
         }
 
         /// <summary>
-        /// 在模型空间中构建指定节点的全部三维钢板与螺栓实体，并写入 STEEL_CONN 扩展数据。
+        /// 在模型空间中构建指定节点的全部三维实体，并写入 STEEL_CONN 扩展数据。
         /// </summary>
         public static List<ObjectId> BuildConnectionSolids(
             Database db,
@@ -120,20 +143,13 @@ namespace SteelStructureSuite.Services.Modeling
             ConnectionCalculationResult calcResult)
         {
             return BuildConnectionSolids(
-                db,
-                tr,
-                ms,
-                origin,
-                mainAxis,
-                secondaryAxis,
-                input,
-                calcResult,
-                mainHandle: string.Empty,
-                secondaryHandle: string.Empty);
+                db, tr, ms, origin, mainAxis, secondaryAxis,
+                input, calcResult, string.Empty, string.Empty);
         }
 
         /// <summary>
-        /// 在模型空间中构建指定节点的全部三维钢板与螺栓实体，并附带主/次构件句柄写入 STEEL_CONN 扩展数据。
+        /// 在模型空间中构建指定节点的全部三维装配实体（主次构件短段 + 连接板/法兰/球/轨道 + 螺栓 + 焊缝），
+        /// 并附带主/次构件句柄写入 STEEL_CONN 扩展数据。
         /// </summary>
         public static List<ObjectId> BuildConnectionSolids(
             Database db,
@@ -158,70 +174,42 @@ namespace SteelStructureSuite.Services.Modeling
             EnsureRegAppExists(db, tr, XDataAppName);
 
             BuildOrthonormalFrame(mainAxis, secondaryAxis, out Vector3d mainDir, out Vector3d secDir, out Vector3d outDir);
-
-            var createdIds = new List<ObjectId>();
-            var xdata = new ConnectionXDataInfo
-            {
-                ConnectionId = string.IsNullOrWhiteSpace(input.ConnectionId) ? "JD-01" : input.ConnectionId.Trim(),
-                ConnectionType = input.ConnectionType,
-                MainHandle = mainHandle ?? string.Empty,
-                SecondaryHandle = secondaryHandle ?? string.Empty,
-                MaxEta = calcResult.MaxUtilizationRatio
-            };
-
             ResolveBoltGeometry(input, calcResult, out double defaultBoltDia, out double defaultBoltLen);
 
-            var plateParts = calcResult.PlateParts ?? new List<ConnectionPlatePart>();
-            for (int partIdx = 0; partIdx < plateParts.Count; partIdx++)
+            var ctx = new AssemblyContext
             {
-                var part = plateParts[partIdx];
-                if (part == null) continue;
-
-                var placements = ComputePlatePlacements(
-                    origin, mainDir, secDir, outDir, input, part, partIdx);
-
-                foreach (var placement in placements)
+                Ms = ms,
+                Tr = tr,
+                CreatedIds = new List<ObjectId>(),
+                XData = new ConnectionXDataInfo
                 {
-                    Solid3d plateSolid = CreateExtrudedPlateSolid(part, placement, out Vector2d centerShift);
-                    if (plateSolid != null)
-                    {
-                        plateSolid.Layer = PlateLayerName;
-                        plateSolid.ColorIndex = 256; // ByLayer
-                        ObjectId plateId = AppendEntityWithXData(ms, tr, plateSolid, xdata);
-                        if (!plateId.IsNull)
-                            createdIds.Add(plateId);
-                    }
+                    ConnectionId = string.IsNullOrWhiteSpace(input.ConnectionId) ? "JD-01" : input.ConnectionId.Trim(),
+                    ConnectionType = input.ConnectionType,
+                    MainHandle = mainHandle ?? string.Empty,
+                    SecondaryHandle = secondaryHandle ?? string.Empty,
+                    MaxEta = calcResult.MaxUtilizationRatio
+                },
+                Origin = origin,
+                MainDir = mainDir,
+                SecDir = secDir,
+                OutDir = outDir,
+                Input = input,
+                CalcResult = calcResult,
+                MainH = Clamp(input.MainSection?.H ?? 300.0, 120.0, 1200.0),
+                MainB = Clamp(input.MainSection?.B ?? 300.0, 100.0, 800.0),
+                MainTw = Clamp(input.MainSection?.Tw ?? 10.0, 6.0, 40.0),
+                MainTf = Clamp(input.MainSection?.Tf ?? 14.0, 8.0, 50.0),
+                SecH = Clamp(input.SecondarySection?.H ?? 400.0, 120.0, 1200.0),
+                SecB = Clamp(input.SecondarySection?.B ?? 200.0, 100.0, 600.0),
+                SecTw = Clamp(input.SecondarySection?.Tw ?? 8.0, 6.0, 36.0),
+                SecTf = Clamp(input.SecondarySection?.Tf ?? 12.0, 8.0, 46.0),
+                PlateT = Clamp(input.PlateThicknessMm > 0 ? input.PlateThicknessMm : 16.0, 8.0, 60.0),
+                BoltDia = Clamp(defaultBoltDia, 12.0, 48.0),
+                BoltLen = Clamp(defaultBoltLen, 50.0, 500.0)
+            };
 
-                    if (placement.PlaceBolts && part.Holes != null && part.Holes.Count > 0)
-                    {
-                        foreach (var hole in part.Holes)
-                        {
-                            if (hole == null) continue;
-                            double boltDia = ResolveBoltDiameterForHole(hole, defaultBoltDia);
-                            double boltLen = Math.Max(defaultBoltLen, Math.Max(part.ThicknessMm * 2.5, boltDia * 3.0));
-
-                            Solid3d boltSolid = CreateBoltAssemblySolid(
-                                placement,
-                                hole.X - centerShift.X,
-                                hole.Y - centerShift.Y,
-                                boltDia,
-                                boltLen,
-                                Math.Max(4.0, part.ThicknessMm));
-
-                            if (boltSolid != null)
-                            {
-                                boltSolid.Layer = BoltLayerName;
-                                boltSolid.ColorIndex = 256; // ByLayer
-                                ObjectId boltId = AppendEntityWithXData(ms, tr, boltSolid, xdata);
-                                if (!boltId.IsNull)
-                                    createdIds.Add(boltId);
-                            }
-                        }
-                    }
-                }
-            }
-
-            return createdIds;
+            BuildTypedConnectionAssembly(ctx);
+            return ctx.CreatedIds;
         }
 
         /// <summary>
@@ -278,45 +266,1801 @@ namespace SteelStructureSuite.Services.Modeling
         }
 
         /// <summary>
-        /// 通过闭合多边形轮廓构造 Region，再调用 Solid3d.Extrude 生成三维钢板实体并变换到目标空间坐标系。
+        /// 构造单颗高强螺栓/锚栓三维实体（圆柱螺杆 + 六角螺头 + 六角螺帽布尔合并）。
         /// </summary>
-        private static Solid3d CreateExtrudedPlateSolid(ConnectionPlatePart part, PlatePlacement placement, out Vector2d centerShift)
+        public static Solid3d CreateStandaloneBoltSolid(
+            Point3d origin,
+            Vector3d normalAxis,
+            double boltDiameterMm,
+            double boltLengthMm,
+            double gripThicknessMm)
         {
-            double thickness = Math.Max(4.0, part.ThicknessMm);
-            var poly2d = BuildSanitizedPolygon(part, out centerShift);
-            if (poly2d.Count < 3) return null;
-
-            using (Polyline pl = new Polyline(poly2d.Count))
+            Vector3d normal = normalAxis.Length > 1e-6 ? normalAxis.GetNormal() : Vector3d.ZAxis;
+            Vector3d uAxis = normal.GetPerpendicularVector().GetNormal();
+            Vector3d vAxis = normal.CrossProduct(uAxis).GetNormal();
+            var placement = new PlatePlacement
             {
-                pl.SetDatabaseDefaults();
-                pl.Normal = Vector3d.ZAxis;
-                for (int i = 0; i < poly2d.Count; i++)
+                Origin = origin,
+                UAxis = uAxis,
+                VAxis = vAxis,
+                NormalAxis = normal,
+                PlaceBolts = true
+            };
+            return CreateBoltAssemblySolid(placement, 0.0, 0.0, boltDiameterMm, boltLengthMm, gripThicknessMm);
+        }
+
+        #region 32 类节点真实三维装配路由
+
+        private static void BuildTypedConnectionAssembly(AssemblyContext ctx)
+        {
+            switch (ctx.Input.ConnectionType)
+            {
+                // ==================== 一、梁柱节点（6 类） ====================
+                case ConnectionType.BeamColumnEndPlateMoment:
+                    BuildBeamColumnEndPlate(ctx, extended: true);
+                    break;
+                case ConnectionType.BeamColumnFlushEndPlate:
+                    BuildBeamColumnEndPlate(ctx, extended: false);
+                    break;
+                case ConnectionType.BeamColumnWeldedBoltedMoment:
+                    BuildBeamColumnWeldedBolted(ctx);
+                    break;
+                case ConnectionType.BeamColumnFlangePlateMoment:
+                    BuildBeamColumnFlangePlate(ctx);
+                    break;
+                case ConnectionType.BeamColumnRbsDogbone:
+                    BuildBeamColumnRbsDogbone(ctx);
+                    break;
+                case ConnectionType.BeamColumnDoubleAngleShear:
+                    BuildBeamColumnDoubleAngle(ctx);
+                    break;
+
+                // ==================== 二、柱脚与预埋锚固节点（7 类） ====================
+                case ConnectionType.ColumnBasePlate:
+                    BuildColumnBaseRigidExposed(ctx, withShearKey: false);
+                    break;
+                case ConnectionType.ColumnBasePinned:
+                    BuildColumnBasePinned(ctx);
+                    break;
+                case ConnectionType.ColumnBaseShearKey:
+                    BuildColumnBaseRigidExposed(ctx, withShearKey: true);
+                    break;
+                case ConnectionType.ColumnBaseEmbedded:
+                    BuildColumnBaseEmbedded(ctx);
+                    break;
+                case ConnectionType.ColumnBaseEncased:
+                    BuildColumnBaseEncased(ctx);
+                    break;
+                case ConnectionType.ColumnBaseSocket:
+                    BuildColumnBaseSocket(ctx);
+                    break;
+                case ConnectionType.EmbeddedAnchorPlate:
+                    BuildEmbeddedAnchorPlate(ctx);
+                    break;
+
+                // ==================== 三、梁梁拼接、悬挑与屋脊（6 类） ====================
+                case ConnectionType.BeamToBeamShearPlate:
+                    BuildBeamToBeamShearPlate(ctx);
+                    break;
+                case ConnectionType.BeamSpliceBolted:
+                    BuildBeamSpliceBolted(ctx);
+                    break;
+                case ConnectionType.BeamSpliceEndPlate:
+                    BuildBeamSpliceEndPlate(ctx);
+                    break;
+                case ConnectionType.BeamCantileverSplice:
+                    BuildBeamCantileverSplice(ctx);
+                    break;
+                case ConnectionType.ColumnSpliceBolted:
+                    BuildColumnSpliceBolted(ctx);
+                    break;
+                case ConnectionType.PortalFrameRidgeEndPlate:
+                    BuildPortalFrameRidgeEndPlate(ctx);
+                    break;
+
+                // ==================== 四、牛腿、支撑与加劲肋（4 类） ====================
+                case ConnectionType.CantileverCorbelBracket:
+                    BuildCantileverCorbelBracket(ctx);
+                    break;
+                case ConnectionType.BraceGussetPlate:
+                    BuildBraceGussetPlate(ctx, isBrb: false);
+                    break;
+                case ConnectionType.BraceBrbConnection:
+                    BuildBraceGussetPlate(ctx, isBrb: true);
+                    break;
+                case ConnectionType.BracePinConnection:
+                    BuildBracePinConnection(ctx);
+                    break;
+                case ConnectionType.WebStiffenerRibDetail:
+                    BuildWebStiffenerRibDetail(ctx);
+                    break;
+
+                // ==================== 五、檩条与吊车梁节点（4 类） ====================
+                case ConnectionType.PurlinCzLapConnection:
+                    BuildPurlinCzLapConnection(ctx);
+                    break;
+                case ConnectionType.PurlinKneeBraceConnection:
+                    BuildPurlinKneeBraceConnection(ctx);
+                    break;
+                case ConnectionType.CraneBrakePlateConnection:
+                    BuildCraneBrakePlateConnection(ctx);
+                    break;
+                case ConnectionType.CraneRailClampStop:
+                    BuildCraneRailClampStop(ctx);
+                    break;
+
+                // ==================== 六、空间网架与管结构节点（4 类） ====================
+                case ConnectionType.TubularKTJointWelded:
+                    BuildTubularKTJoint(ctx);
+                    break;
+                case ConnectionType.TubularYXJointWelded:
+                    BuildTubularYXJoint(ctx);
+                    break;
+                case ConnectionType.SpaceGridSphereNode:
+                    BuildSpaceGridSphereNode(ctx);
+                    break;
+                case ConnectionType.PipeFlangeBolted:
+                    BuildPipeFlangeBolted(ctx);
+                    break;
+
+                default:
+                    BuildBeamColumnEndPlate(ctx, extended: true);
+                    break;
+            }
+        }
+
+        #endregion
+
+        #region 一、梁柱节点（6 类）
+
+        private static void BuildBeamColumnEndPlate(AssemblyContext ctx, bool extended)
+        {
+            double colLen = Math.Max(900.0, ctx.SecH * 2.2);
+            double beamLen = Math.Max(650.0, ctx.SecH * 1.6);
+            double epT = Math.Max(16.0, ctx.PlateT);
+            double epW = Math.Max(ctx.SecB + 30.0, ctx.MainB * 0.92);
+            double epExt = extended ? Math.Max(95.0, ctx.BoltDia * 4.5) : 12.0;
+            double epH = ctx.SecH + 2.0 * epExt;
+
+            // 1. 竖向 H 型钢柱段
+            AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
+                ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+
+            // 2. 端板（紧贴柱翼缘外皮）
+            Point3d epCenter = ctx.Origin + ctx.SecDir * (ctx.MainH * 0.5 + epT * 0.5);
+            AddBox(ctx, epCenter, ctx.OutDir, ctx.MainDir, ctx.SecDir, epW, epH, epT);
+
+            // 3. 水平 H 型钢梁段（从端板外侧伸出）
+            Point3d beamStart = ctx.Origin + ctx.SecDir * (ctx.MainH * 0.5 + epT);
+            AddHSection(ctx, beamStart, beamStart + ctx.SecDir * beamLen,
+                ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+
+            // 4. 端板与梁翼缘/腹板角焊缝
+            AddWeldBead(ctx, beamStart + ctx.MainDir * (ctx.SecH * 0.5 + 3.0) - ctx.OutDir * (ctx.SecB * 0.48),
+                beamStart + ctx.MainDir * (ctx.SecH * 0.5 + 3.0) + ctx.OutDir * (ctx.SecB * 0.48), 10.0);
+            AddWeldBead(ctx, beamStart - ctx.MainDir * (ctx.SecH * 0.5 + 3.0) - ctx.OutDir * (ctx.SecB * 0.48),
+                beamStart - ctx.MainDir * (ctx.SecH * 0.5 + 3.0) + ctx.OutDir * (ctx.SecB * 0.48), 10.0);
+
+            // 5. 柱腹板横向加劲肋（两侧各上下 2 块）
+            AddColumnWebContinuityStiffeners(ctx, ctx.SecH, ctx.SecTf, Math.Max(10.0, ctx.SecTf));
+
+            // 6. 外伸端板专属：上下三角加劲肋
+            if (extended)
+            {
+                double ribL = epExt * 0.88;
+                double ribW = Math.Max(110.0, epExt * 1.15);
+                double ribT = Math.Max(10.0, ctx.SecTw);
+                AddRightTrianglePlate(ctx, beamStart + ctx.MainDir * (ctx.SecH * 0.5),
+                    ctx.SecDir, ctx.MainDir, ctx.OutDir, ribW, ribL, ribT);
+                AddRightTrianglePlate(ctx, beamStart - ctx.MainDir * (ctx.SecH * 0.5),
+                    ctx.SecDir, -ctx.MainDir, -ctx.OutDir, ribW, ribL, ribT);
+            }
+
+            // 7. 高强螺栓群（穿过柱翼缘 + 端板）
+            double gage = Math.Max(90.0, Math.Min(epW - 60.0, ctx.SecB * 0.55));
+            double[] xs = { -gage * 0.5, gage * 0.5 };
+            double[] ys = extended
+                ? new[]
                 {
-                    pl.AddVertexAt(i, poly2d[i], 0.0, 0.0, 0.0);
+                    ctx.SecH * 0.5 + epExt * 0.52,
+                    ctx.SecH * 0.5 - ctx.SecTf - 55.0,
+                    -(ctx.SecH * 0.5 - ctx.SecTf - 55.0),
+                    -(ctx.SecH * 0.5 + epExt * 0.52)
                 }
-                pl.Closed = true;
-
-                using (Region region = CreateRegionFromCurve(pl))
+                : new[]
                 {
-                    if (region == null) return null;
+                    ctx.SecH * 0.5 - ctx.SecTf - 50.0,
+                    0.0,
+                    -(ctx.SecH * 0.5 - ctx.SecTf - 50.0)
+                };
+            Point3d boltPlane = ctx.Origin + ctx.SecDir * (ctx.MainH * 0.5 + epT * 0.5 - ctx.MainTf * 0.5);
+            AddBoltGrid(ctx, boltPlane, ctx.OutDir, ctx.MainDir, ctx.SecDir, xs, ys,
+                ctx.BoltDia, epT + ctx.MainTf + ctx.BoltDia * 2.4, epT + ctx.MainTf);
+        }
 
-                    Solid3d solid = new Solid3d();
-                    solid.SetDatabaseDefaults();
-                    solid.Extrude(region, thickness, 0.0);
+        private static void BuildBeamColumnWeldedBolted(AssemblyContext ctx)
+        {
+            double colLen = Math.Max(900.0, ctx.SecH * 2.2);
+            double beamLen = Math.Max(680.0, ctx.SecH * 1.65);
+            double tabT = Math.Max(12.0, ctx.PlateT);
+            double tabW = Math.Max(120.0, ctx.BoltDia * 5.5);
+            double tabH = Math.Max(160.0, ctx.SecH - 2.0 * ctx.SecTf - 50.0);
 
-                    // 沿局部 Z 轴居中偏移 -thickness/2，再对齐到三维节点局部坐标系
-                    solid.TransformBy(Matrix3d.Displacement(new Vector3d(0.0, 0.0, -thickness * 0.5)));
-                    solid.TransformBy(Matrix3d.AlignCoordinateSystem(
-                        Point3d.Origin, Vector3d.XAxis, Vector3d.YAxis, Vector3d.ZAxis,
-                        placement.Origin, placement.UAxis, placement.VAxis, placement.NormalAxis));
-                    return solid;
+            // 1. 柱段 + 梁段（梁翼缘直接顶贴柱翼缘全熔透坡口焊）
+            AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
+                ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            Point3d colFace = ctx.Origin + ctx.SecDir * (ctx.MainH * 0.5);
+            AddHSection(ctx, colFace + ctx.SecDir * 4.0, colFace + ctx.SecDir * beamLen,
+                ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+
+            // 2. 梁上下翼缘全熔透焊缝 + 衬垫板
+            double backingT = 8.0;
+            AddBox(ctx, colFace + ctx.SecDir * 14.0 + ctx.MainDir * (ctx.SecH * 0.5 - ctx.SecTf - backingT * 0.5),
+                ctx.SecDir, ctx.OutDir, ctx.MainDir, 24.0, ctx.SecB * 0.96, backingT);
+            AddBox(ctx, colFace + ctx.SecDir * 14.0 - ctx.MainDir * (ctx.SecH * 0.5 - ctx.SecTf - backingT * 0.5),
+                ctx.SecDir, ctx.OutDir, ctx.MainDir, 24.0, ctx.SecB * 0.96, backingT);
+            AddWeldBead(ctx, colFace + ctx.MainDir * (ctx.SecH * 0.5 + 4.0) - ctx.OutDir * (ctx.SecB * 0.5),
+                colFace + ctx.MainDir * (ctx.SecH * 0.5 + 4.0) + ctx.OutDir * (ctx.SecB * 0.5), 14.0);
+            AddWeldBead(ctx, colFace - ctx.MainDir * (ctx.SecH * 0.5 + 4.0) - ctx.OutDir * (ctx.SecB * 0.5),
+                colFace - ctx.MainDir * (ctx.SecH * 0.5 + 4.0) + ctx.OutDir * (ctx.SecB * 0.5), 14.0);
+
+            // 3. 腹板单侧高强螺栓剪力板 + 柱腹板加劲肋
+            Point3d tabCenter = colFace + ctx.SecDir * (tabW * 0.5) + ctx.OutDir * (ctx.SecTw * 0.5 + tabT * 0.5);
+            AddBox(ctx, tabCenter, ctx.SecDir, ctx.MainDir, ctx.OutDir, tabW, tabH, tabT);
+            AddColumnWebContinuityStiffeners(ctx, ctx.SecH, ctx.SecTf, Math.Max(10.0, ctx.SecTf));
+
+            // 4. 剪力板高强螺栓（4 颗竖向单列）
+            double pitch = Math.Max(60.0, (tabH - 80.0) / 3.0);
+            double[] ys = { 1.5 * pitch, 0.5 * pitch, -0.5 * pitch, -1.5 * pitch };
+            AddBoltGrid(ctx, colFace + ctx.SecDir * (tabW * 0.65) + ctx.OutDir * (tabT * 0.5),
+                ctx.SecDir, ctx.MainDir, ctx.OutDir, new[] { 0.0 }, ys,
+                ctx.BoltDia, tabT + ctx.SecTw + ctx.BoltDia * 2.2, tabT + ctx.SecTw);
+        }
+
+        private static void BuildBeamColumnFlangePlate(AssemblyContext ctx)
+        {
+            double colLen = Math.Max(920.0, ctx.SecH * 2.25);
+            double beamLen = Math.Max(780.0, ctx.SecH * 1.9);
+            double fpT = Math.Max(16.0, ctx.PlateT);
+            double fpLen = Math.Max(320.0, ctx.BoltDia * 15.0);
+            double fpW = Math.Max(ctx.SecB + 20.0, ctx.SecB * 1.08);
+            double gap = 15.0;
+
+            // 1. 柱段 + 梁段
+            AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
+                ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            Point3d colFace = ctx.Origin + ctx.SecDir * (ctx.MainH * 0.5);
+            AddHSection(ctx, colFace + ctx.SecDir * gap, colFace + ctx.SecDir * beamLen,
+                ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+
+            // 2. 上下翼缘盖板（焊接于柱翼缘，高强螺栓栓接于梁翼缘）
+            Point3d topPlate = colFace + ctx.SecDir * (fpLen * 0.5) + ctx.MainDir * (ctx.SecH * 0.5 + fpT * 0.5);
+            Point3d botPlate = colFace + ctx.SecDir * (fpLen * 0.5) - ctx.MainDir * (ctx.SecH * 0.5 + fpT * 0.5);
+            AddBox(ctx, topPlate, ctx.SecDir, ctx.OutDir, ctx.MainDir, fpLen, fpW, fpT);
+            AddBox(ctx, botPlate, ctx.SecDir, ctx.OutDir, ctx.MainDir, fpLen, fpW, fpT);
+
+            // 盖板与柱翼缘根部焊缝
+            AddWeldBead(ctx, colFace + ctx.MainDir * (ctx.SecH * 0.5 + fpT + 2.0) - ctx.OutDir * (fpW * 0.48),
+                colFace + ctx.MainDir * (ctx.SecH * 0.5 + fpT + 2.0) + ctx.OutDir * (fpW * 0.48), 12.0);
+            AddWeldBead(ctx, colFace - ctx.MainDir * (ctx.SecH * 0.5 + fpT + 2.0) - ctx.OutDir * (fpW * 0.48),
+                colFace - ctx.MainDir * (ctx.SecH * 0.5 + fpT + 2.0) + ctx.OutDir * (fpW * 0.48), 12.0);
+
+            // 3. 翼缘盖板竖向高强螺栓群（2列×3排）
+            double pitchX = Math.Max(70.0, (fpLen - 110.0) / 2.0);
+            double startX = gap + 65.0;
+            double[] flangeXs = { startX - fpLen * 0.5, startX + pitchX - fpLen * 0.5, startX + 2.0 * pitchX - fpLen * 0.5 };
+            double[] flangeYs = { -ctx.SecB * 0.30, ctx.SecB * 0.30 };
+            AddBoltGrid(ctx, topPlate - ctx.MainDir * (ctx.SecTf * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir,
+                flangeXs, flangeYs, ctx.BoltDia, fpT + ctx.SecTf + ctx.BoltDia * 2.2, fpT + ctx.SecTf);
+            AddBoltGrid(ctx, botPlate + ctx.MainDir * (ctx.SecTf * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir,
+                flangeXs, flangeYs, ctx.BoltDia, fpT + ctx.SecTf + ctx.BoltDia * 2.2, fpT + ctx.SecTf);
+
+            // 4. 腹板剪力板 + 螺栓 + 柱腹板加劲肋
+            double tabW = Math.Max(120.0, ctx.BoltDia * 5.5);
+            double tabH = Math.Max(160.0, ctx.SecH - 2.0 * ctx.SecTf - 55.0);
+            double tabT = Math.Max(10.0, ctx.SecTw + 2.0);
+            AddBox(ctx, colFace + ctx.SecDir * (tabW * 0.5) + ctx.OutDir * (ctx.SecTw * 0.5 + tabT * 0.5),
+                ctx.SecDir, ctx.MainDir, ctx.OutDir, tabW, tabH, tabT);
+            AddBoltGrid(ctx, colFace + ctx.SecDir * (tabW * 0.65) + ctx.OutDir * (tabT * 0.5),
+                ctx.SecDir, ctx.MainDir, ctx.OutDir, new[] { 0.0 }, new[] { -tabH * 0.28, 0.0, tabH * 0.28 },
+                ctx.BoltDia, tabT + ctx.SecTw + ctx.BoltDia * 2.0, tabT + ctx.SecTw);
+            AddColumnWebContinuityStiffeners(ctx, ctx.SecH, ctx.SecTf, fpT);
+        }
+
+        private static void BuildBeamColumnRbsDogbone(AssemblyContext ctx)
+        {
+            double colLen = Math.Max(920.0, ctx.SecH * 2.25);
+            double beamLen = Math.Max(820.0, ctx.SecH * 2.0);
+
+            // 1. 柱段
+            AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
+                ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+
+            // 2. 梁段（上下翼缘带真实狗骨式圆弧削弱 RBS）
+            Point3d colFace = ctx.Origin + ctx.SecDir * (ctx.MainH * 0.5);
+            double webH = Math.Max(60.0, ctx.SecH - 2.0 * ctx.SecTf);
+            AddBox(ctx, colFace + ctx.SecDir * (beamLen * 0.5), ctx.SecDir, ctx.MainDir, ctx.OutDir, beamLen, webH, ctx.SecTw);
+
+            double rbsA = Math.Max(100.0, ctx.SecB * 0.65);
+            double rbsB = Math.Max(260.0, ctx.SecH * 0.72);
+            double rbsC = Math.Max(32.0, ctx.SecB * 0.22);
+            AddDogboneFlangePlate(ctx, colFace + ctx.MainDir * (ctx.SecH * 0.5 - ctx.SecTf * 0.5),
+                ctx.SecDir, ctx.OutDir, ctx.MainDir, beamLen, ctx.SecB, ctx.SecTf, rbsA, rbsB, rbsC);
+            AddDogboneFlangePlate(ctx, colFace - ctx.MainDir * (ctx.SecH * 0.5 - ctx.SecTf * 0.5),
+                ctx.SecDir, ctx.OutDir, ctx.MainDir, beamLen, ctx.SecB, ctx.SecTf, rbsA, rbsB, rbsC);
+
+            // 3. 翼缘坡口焊缝 + 腹板剪力板 + 螺栓 + 柱腹板加劲肋
+            AddWeldBead(ctx, colFace + ctx.MainDir * (ctx.SecH * 0.5 + 3.0) - ctx.OutDir * (ctx.SecB * 0.5),
+                colFace + ctx.MainDir * (ctx.SecH * 0.5 + 3.0) + ctx.OutDir * (ctx.SecB * 0.5), 14.0);
+            AddWeldBead(ctx, colFace - ctx.MainDir * (ctx.SecH * 0.5 + 3.0) - ctx.OutDir * (ctx.SecB * 0.5),
+                colFace - ctx.MainDir * (ctx.SecH * 0.5 + 3.0) + ctx.OutDir * (ctx.SecB * 0.5), 14.0);
+
+            double tabW = Math.Max(110.0, ctx.BoltDia * 5.0);
+            double tabH = Math.Max(160.0, ctx.SecH - 2.0 * ctx.SecTf - 50.0);
+            double tabT = Math.Max(10.0, ctx.SecTw + 2.0);
+            AddBox(ctx, colFace + ctx.SecDir * (tabW * 0.5) + ctx.OutDir * (ctx.SecTw * 0.5 + tabT * 0.5),
+                ctx.SecDir, ctx.MainDir, ctx.OutDir, tabW, tabH, tabT);
+            AddBoltGrid(ctx, colFace + ctx.SecDir * (tabW * 0.62) + ctx.OutDir * (tabT * 0.5),
+                ctx.SecDir, ctx.MainDir, ctx.OutDir, new[] { 0.0 }, new[] { -tabH * 0.30, 0.0, tabH * 0.30 },
+                ctx.BoltDia, tabT + ctx.SecTw + ctx.BoltDia * 2.0, tabT + ctx.SecTw);
+            AddColumnWebContinuityStiffeners(ctx, ctx.SecH, ctx.SecTf, Math.Max(12.0, ctx.SecTf));
+        }
+
+        private static void BuildBeamColumnDoubleAngle(AssemblyContext ctx)
+        {
+            double colLen = Math.Max(860.0, ctx.SecH * 2.1);
+            double beamLen = Math.Max(650.0, ctx.SecH * 1.6);
+            double gap = 12.0;
+            double leg = Math.Max(90.0, ctx.BoltDia * 4.5);
+            double angT = Math.Max(10.0, ctx.PlateT * 0.75);
+            double angH = Math.Max(180.0, ctx.SecH - 2.0 * ctx.SecTf - 50.0);
+
+            // 1. 柱段 + 梁段
+            AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
+                ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            Point3d colFace = ctx.Origin + ctx.SecDir * (ctx.MainH * 0.5);
+            AddHSection(ctx, colFace + ctx.SecDir * gap, colFace + ctx.SecDir * beamLen,
+                ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+
+            // 2. 梁腹板两侧双角钢（L 形肢分别紧贴梁腹板与柱翼缘）
+            foreach (double sign in new[] { 1.0, -1.0 })
+            {
+                Point3d corner = colFace + ctx.OutDir * (sign * ctx.SecTw * 0.5);
+                // 贴梁腹板肢
+                AddBox(ctx, corner + ctx.SecDir * (leg * 0.5) + ctx.OutDir * (sign * angT * 0.5),
+                    ctx.SecDir, ctx.MainDir, ctx.OutDir, leg, angH, angT);
+                // 贴柱翼缘肢
+                AddBox(ctx, corner + ctx.SecDir * (angT * 0.5) + ctx.OutDir * (sign * leg * 0.5),
+                    ctx.OutDir, ctx.MainDir, ctx.SecDir, leg, angH, angT);
+            }
+
+            // 3. 两组正交高强螺栓（梁腹板双剪螺栓 + 柱翼缘抗剪螺栓）
+            double[] ys = { -angH * 0.30, 0.0, angH * 0.30 };
+            AddBoltGrid(ctx, colFace + ctx.SecDir * (leg * 0.62), ctx.SecDir, ctx.MainDir, ctx.OutDir,
+                new[] { 0.0 }, ys, ctx.BoltDia, ctx.SecTw + 2.0 * angT + ctx.BoltDia * 2.2, ctx.SecTw + 2.0 * angT);
+            double colBoltY = ctx.SecTw * 0.5 + leg * 0.58;
+            AddBoltGrid(ctx, colFace + ctx.SecDir * (angT * 0.5 - ctx.MainTf * 0.5), ctx.OutDir, ctx.MainDir, ctx.SecDir,
+                new[] { -colBoltY, colBoltY }, ys, ctx.BoltDia, angT + ctx.MainTf + ctx.BoltDia * 2.2, angT + ctx.MainTf);
+        }
+
+        #endregion
+
+        #region 二、柱脚与预埋锚固节点（7 类）
+
+        private static void BuildColumnBaseRigidExposed(AssemblyContext ctx, bool withShearKey)
+        {
+            double bpT = Math.Max(24.0, ctx.PlateT);
+            double bpW = Math.Max(ctx.MainH + 220.0, 520.0);
+            double bpL = Math.Max(ctx.MainB + 220.0, 520.0);
+            double colLen = Math.Max(700.0, ctx.MainH * 2.2);
+
+            // 1. 柱脚底板
+            AddBox(ctx, ctx.Origin + ctx.MainDir * (bpT * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir, bpW, bpL, bpT);
+
+            // 2. H 型钢柱脚短段（从底板顶面向上延伸）
+            Point3d colBase = ctx.Origin + ctx.MainDir * bpT;
+            AddHSection(ctx, colBase, colBase + ctx.MainDir * colLen,
+                ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+
+            // 3. 柱脚靴梁/加劲肋（四周加劲板）
+            double ribH = Math.Max(220.0, ctx.MainH * 0.65);
+            double ribT = Math.Max(12.0, ctx.MainTw);
+            // 翼缘外侧双靴板
+            foreach (double ys in new[] { -1.0, 1.0 })
+            {
+                AddBox(ctx, colBase + ctx.MainDir * (ribH * 0.5) + ctx.OutDir * (ys * (ctx.MainB * 0.5 + ribT * 0.5)),
+                    ctx.SecDir, ctx.MainDir, ctx.OutDir, bpW * 0.88, ribH, ribT);
+            }
+            // 翼缘外侧三角加劲肋
+            double triW = (bpW - ctx.MainH) * 0.45;
+            foreach (double xs in new[] { -1.0, 1.0 })
+            {
+                AddRightTrianglePlate(ctx, colBase + ctx.SecDir * (xs * ctx.MainH * 0.5),
+                    ctx.SecDir * xs, ctx.MainDir, ctx.OutDir * xs, triW, ribH * 0.85, ribT);
+            }
+
+            // 4. 四角 4~8 颗外露锚栓（带螺帽与底板下方锚固杆）
+            double ax = bpW * 0.38;
+            double ay = bpL * 0.36;
+            double anchorDia = Math.Max(24.0, ctx.BoltDia);
+            double anchorLen = Math.Max(340.0, anchorDia * 13.0);
+            AddBoltGrid(ctx, ctx.Origin - ctx.MainDir * (anchorLen * 0.32), ctx.SecDir, ctx.OutDir, ctx.MainDir,
+                new[] { -ax, ax }, new[] { -ay, ay }, anchorDia, anchorLen, bpT + 40.0);
+
+            // 5. 柱脚围焊焊缝
+            AddWeldBead(ctx, colBase + ctx.SecDir * (ctx.MainH * 0.5 + 3.0) - ctx.OutDir * (ctx.MainB * 0.5),
+                colBase + ctx.SecDir * (ctx.MainH * 0.5 + 3.0) + ctx.OutDir * (ctx.MainB * 0.5), 12.0);
+            AddWeldBead(ctx, colBase - ctx.SecDir * (ctx.MainH * 0.5 + 3.0) - ctx.OutDir * (ctx.MainB * 0.5),
+                colBase - ctx.SecDir * (ctx.MainH * 0.5 + 3.0) + ctx.OutDir * (ctx.MainB * 0.5), 12.0);
+
+            // 6. 抗剪键柱脚专属：底板下方突出十字型钢抗剪键
+            if (withShearKey)
+            {
+                double skDepth = Math.Max(220.0, ctx.MainH * 0.68);
+                double skW = Math.Max(180.0, ctx.MainH * 0.55);
+                double skT = Math.Max(18.0, bpT * 0.75);
+                Point3d skCenter = ctx.Origin - ctx.MainDir * (skDepth * 0.5);
+                AddBox(ctx, skCenter, ctx.SecDir, ctx.MainDir, ctx.OutDir, skW, skDepth, skT);
+                AddBox(ctx, skCenter, ctx.OutDir, ctx.MainDir, ctx.SecDir, skW, skDepth, skT);
+            }
+        }
+
+        private static void BuildColumnBasePinned(AssemblyContext ctx)
+        {
+            double bpT = Math.Max(20.0, ctx.PlateT);
+            double bpW = Math.Max(ctx.MainH + 100.0, 380.0);
+            double bpL = Math.Max(ctx.MainB + 120.0, 400.0);
+            double colLen = Math.Max(680.0, ctx.MainH * 2.1);
+
+            // 1. 紧凑型铰接平板底板（无高大靴梁加劲肋）
+            AddBox(ctx, ctx.Origin + ctx.MainDir * (bpT * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir, bpW, bpL, bpT);
+
+            // 2. H 型钢柱脚短段
+            Point3d colBase = ctx.Origin + ctx.MainDir * bpT;
+            AddHSection(ctx, colBase, colBase + ctx.MainDir * colLen,
+                ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+
+            // 3. 靠近柱腹板中心区的 4 颗铰接锚栓（布置在翼缘内侧，明显区别于外露刚接柱脚）
+            double ax = Math.Max(55.0, ctx.MainH * 0.22);
+            double ay = Math.Max(75.0, ctx.MainB * 0.30);
+            double anchorDia = Math.Max(20.0, ctx.BoltDia);
+            double anchorLen = Math.Max(300.0, anchorDia * 12.0);
+            AddBoltGrid(ctx, ctx.Origin - ctx.MainDir * (anchorLen * 0.30), ctx.SecDir, ctx.OutDir, ctx.MainDir,
+                new[] { -ax, ax }, new[] { -ay, ay }, anchorDia, anchorLen, bpT + 30.0);
+
+            // 4. 柱底连续角焊缝
+            AddWeldBead(ctx, colBase + ctx.SecDir * (ctx.MainH * 0.5 + 3.0) - ctx.OutDir * (ctx.MainB * 0.5),
+                colBase + ctx.SecDir * (ctx.MainH * 0.5 + 3.0) + ctx.OutDir * (ctx.MainB * 0.5), 10.0);
+            AddWeldBead(ctx, colBase - ctx.SecDir * (ctx.MainH * 0.5 + 3.0) - ctx.OutDir * (ctx.MainB * 0.5),
+                colBase - ctx.SecDir * (ctx.MainH * 0.5 + 3.0) + ctx.OutDir * (ctx.MainB * 0.5), 10.0);
+        }
+
+        private static void BuildColumnBaseEmbedded(AssemblyContext ctx)
+        {
+            double embedD = Clamp(ctx.Input.EmbeddedDepthMm > 0 ? ctx.Input.EmbeddedDepthMm : ctx.MainH * 2.2, 480.0, 1200.0);
+            double aboveH = Math.Max(480.0, ctx.MainH * 1.4);
+            double bpT = Math.Max(20.0, ctx.PlateT);
+            double bpW = ctx.MainH + 160.0;
+            double bpL = ctx.MainB + 160.0;
+
+            // 1. 贯穿埋入段与地上段的 H 型钢柱
+            AddHSection(ctx, ctx.Origin + ctx.MainDir * bpT, ctx.Origin + ctx.MainDir * (embedD + aboveH),
+                ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+
+            // 2. 埋入底部定位底板 + 4 颗定位锚栓
+            AddBox(ctx, ctx.Origin + ctx.MainDir * (bpT * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir, bpW, bpL, bpT);
+            AddBoltGrid(ctx, ctx.Origin - ctx.MainDir * 60.0, ctx.SecDir, ctx.OutDir, ctx.MainDir,
+                new[] { -bpW * 0.36, bpW * 0.36 }, new[] { -bpL * 0.36, bpL * 0.36 },
+                Math.Max(20.0, ctx.BoltDia), 220.0, bpT + 25.0);
+
+            // 3. 混凝土顶面标高处的水平防裂加劲环板（双侧水平加劲肋）
+            double ringZ = embedD;
+            AddBox(ctx, ctx.Origin + ctx.MainDir * ringZ + ctx.SecDir * (ctx.MainH * 0.5 + 35.0),
+                ctx.SecDir, ctx.OutDir, ctx.MainDir, 70.0, ctx.MainB + 80.0, 14.0);
+            AddBox(ctx, ctx.Origin + ctx.MainDir * ringZ - ctx.SecDir * (ctx.MainH * 0.5 + 35.0),
+                ctx.SecDir, ctx.OutDir, ctx.MainDir, 70.0, ctx.MainB + 80.0, 14.0);
+
+            // 4. 埋入段两侧翼缘抗剪栓钉（3 层 × 2 列）
+            for (int r = 1; r <= 3; r++)
+            {
+                double z = embedD * (r / 4.0);
+                foreach (double xs in new[] { -1.0, 1.0 })
+                {
+                    foreach (double ys in new[] { -ctx.MainB * 0.25, ctx.MainB * 0.25 })
+                    {
+                        Point3d studBase = ctx.Origin + ctx.MainDir * z
+                            + ctx.SecDir * (xs * ctx.MainH * 0.5)
+                            + ctx.OutDir * ys;
+                        AddCylinder(ctx, studBase, studBase + ctx.SecDir * (xs * 90.0), 10.0, BoltLayerName);
+                        AddCylinder(ctx, studBase + ctx.SecDir * (xs * 80.0), studBase + ctx.SecDir * (xs * 96.0), 16.0, BoltLayerName);
+                    }
                 }
             }
         }
 
-        /// <summary>
-        /// 构造单颗高强螺栓/锚栓三维实体（圆柱螺杆 + 六角螺头 + 六角螺帽布尔合并）。
-        /// </summary>
+        private static void BuildColumnBaseEncased(AssemblyContext ctx)
+        {
+            double bpT = Math.Max(22.0, ctx.PlateT);
+            double bpW = ctx.MainH + 180.0;
+            double bpL = ctx.MainB + 180.0;
+            double encaseH = Math.Max(460.0, ctx.MainH * 1.5);
+            double colLen = encaseH + Math.Max(460.0, ctx.MainH * 1.3);
+            double cuffOutW = ctx.MainH + 280.0;
+            double cuffOutL = ctx.MainB + 280.0;
+            double wallT = 65.0;
+
+            // 1. 底板 + 锚栓 + H 型钢柱
+            AddBox(ctx, ctx.Origin + ctx.MainDir * (bpT * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir, bpW, bpL, bpT);
+            AddHSection(ctx, ctx.Origin + ctx.MainDir * bpT, ctx.Origin + ctx.MainDir * (bpT + colLen),
+                ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            AddBoltGrid(ctx, ctx.Origin - ctx.MainDir * 85.0, ctx.SecDir, ctx.OutDir, ctx.MainDir,
+                new[] { -bpW * 0.36, bpW * 0.36 }, new[] { -bpL * 0.36, bpL * 0.36 },
+                Math.Max(22.0, ctx.BoltDia), 260.0, bpT + 30.0);
+
+            // 2. 外包式钢筋混凝土外包箍笼（四面阶梯围框 + 竖向纵筋 + 水平箍筋环，清晰呈现外包式特征）
+            Point3d cuffMid = ctx.Origin + ctx.MainDir * (bpT + encaseH * 0.5);
+            AddBox(ctx, cuffMid + ctx.SecDir * ((cuffOutW - wallT) * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir, wallT, cuffOutL, encaseH);
+            AddBox(ctx, cuffMid - ctx.SecDir * ((cuffOutW - wallT) * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir, wallT, cuffOutL, encaseH);
+            AddBox(ctx, cuffMid + ctx.OutDir * ((cuffOutL - wallT) * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir, cuffOutW - 2.0 * wallT, wallT, encaseH);
+            AddBox(ctx, cuffMid - ctx.OutDir * ((cuffOutL - wallT) * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir, cuffOutW - 2.0 * wallT, wallT, encaseH);
+
+            // 外包顶面抗剪栓钉/纵筋出头
+            foreach (double xs in new[] { -1.0, 1.0 })
+            {
+                foreach (double ys in new[] { -1.0, 1.0 })
+                {
+                    Point3d barBot = ctx.Origin + ctx.MainDir * bpT
+                        + ctx.SecDir * (xs * (cuffOutW * 0.5 - 24.0))
+                        + ctx.OutDir * (ys * (cuffOutL * 0.5 - 24.0));
+                    AddCylinder(ctx, barBot, barBot + ctx.MainDir * (encaseH + 60.0), 11.0, BoltLayerName);
+                }
+            }
+        }
+
+        private static void BuildColumnBaseSocket(AssemblyContext ctx)
+        {
+            double cupDepth = Math.Max(460.0, ctx.MainH * 1.45);
+            double colLen = cupDepth + Math.Max(480.0, ctx.MainH * 1.4);
+            double cupWall = 95.0;
+            double gap = 45.0;
+            double innerW = ctx.MainH + 2.0 * gap;
+            double innerL = ctx.MainB + 2.0 * gap;
+            double outerW = innerW + 2.0 * cupWall;
+            double outerL = innerL + 2.0 * cupWall;
+            double baseSlabT = 90.0;
+
+            // 1. 杯口基础底板 + 扩大底座
+            AddBox(ctx, ctx.Origin + ctx.MainDir * (baseSlabT * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir,
+                outerW + 120.0, outerL + 120.0, baseSlabT);
+
+            // 2. 四壁杯口（中空杯槽）
+            Point3d wallMid = ctx.Origin + ctx.MainDir * (baseSlabT + cupDepth * 0.5);
+            AddBox(ctx, wallMid + ctx.SecDir * ((outerW - cupWall) * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir, cupWall, outerL, cupDepth);
+            AddBox(ctx, wallMid - ctx.SecDir * ((outerW - cupWall) * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir, cupWall, outerL, cupDepth);
+            AddBox(ctx, wallMid + ctx.OutDir * ((outerL - cupWall) * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir, innerW, cupWall, cupDepth);
+            AddBox(ctx, wallMid - ctx.OutDir * ((outerL - cupWall) * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir, innerW, cupWall, cupDepth);
+
+            // 3. 插入杯口内的 H 型钢柱 + 柱底垫板
+            AddBox(ctx, ctx.Origin + ctx.MainDir * (baseSlabT + 12.0), ctx.SecDir, ctx.OutDir, ctx.MainDir,
+                ctx.MainH + 50.0, ctx.MainB + 50.0, 24.0);
+            AddHSection(ctx, ctx.Origin + ctx.MainDir * (baseSlabT + 24.0), ctx.Origin + ctx.MainDir * (baseSlabT + colLen),
+                ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+        }
+
+        private static void BuildEmbeddedAnchorPlate(AssemblyContext ctx)
+        {
+            double epT = Math.Max(18.0, ctx.PlateT);
+            double epW = Math.Max(360.0, ctx.MainH + 140.0);
+            double epH = Math.Max(360.0, ctx.MainB + 140.0);
+            double stubLen = Math.Max(360.0, ctx.MainH * 1.15);
+            double anchorLen = Math.Max(260.0, ctx.BoltDia * 11.0);
+
+            // 1. 竖向预埋钢板（背面锚入混凝土，正面焊出构件）
+            AddBox(ctx, ctx.Origin, ctx.OutDir, ctx.MainDir, ctx.SecDir, epW, epH, epT);
+
+            // 2. 正面焊出的 H 型钢短柱/牛腿段 + 围焊焊缝
+            Point3d frontFace = ctx.Origin + ctx.SecDir * (epT * 0.5);
+            AddHSection(ctx, frontFace, frontFace + ctx.SecDir * stubLen,
+                ctx.MainDir, ctx.MainH * 0.72, ctx.MainB * 0.72, ctx.MainTw, ctx.MainTf);
+            AddWeldBead(ctx, frontFace + ctx.MainDir * (ctx.MainH * 0.36 + 3.0) - ctx.OutDir * (ctx.MainB * 0.36),
+                frontFace + ctx.MainDir * (ctx.MainH * 0.36 + 3.0) + ctx.OutDir * (ctx.MainB * 0.36), 10.0);
+            AddWeldBead(ctx, frontFace - ctx.MainDir * (ctx.MainH * 0.36 + 3.0) - ctx.OutDir * (ctx.MainB * 0.36),
+                frontFace - ctx.MainDir * (ctx.MainH * 0.36 + 3.0) + ctx.OutDir * (ctx.MainB * 0.36), 10.0);
+
+            // 3. 背面 4 根长锚筋 / 化学后扩底锚栓（带端部锚头）
+            double ax = epW * 0.34;
+            double ay = epH * 0.34;
+            double r = Math.Max(10.0, ctx.BoltDia * 0.5);
+            foreach (double sx in new[] { -ax, ax })
+            {
+                foreach (double sy in new[] { -ay, ay })
+                {
+                    Point3d backBase = ctx.Origin - ctx.SecDir * (epT * 0.5) + ctx.OutDir * sx + ctx.MainDir * sy;
+                    Point3d backTip = backBase - ctx.SecDir * anchorLen;
+                    AddCylinder(ctx, backBase, backTip, r, BoltLayerName);
+                    // 端部扩底锚盘/锚头
+                    AddCylinder(ctx, backTip, backTip + ctx.SecDir * 22.0, r * 1.9, BoltLayerName);
+                    // 正面高强螺帽
+                    AddCylinder(ctx, frontFace + ctx.OutDir * sx + ctx.MainDir * sy,
+                        frontFace + ctx.SecDir * 22.0 + ctx.OutDir * sx + ctx.MainDir * sy, r * 1.65, BoltLayerName);
+                }
+            }
+        }
+
+        #endregion
+
+        #region 三、梁梁拼接、悬挑与屋脊（6 类）
+
+        private static void BuildBeamToBeamShearPlate(AssemblyContext ctx)
+        {
+            double mainLen = Math.Max(900.0, ctx.MainH * 2.4);
+            double secLen = Math.Max(680.0, ctx.SecH * 1.7);
+            double tabT = Math.Max(10.0, ctx.PlateT);
+            double tabW = Math.Max(120.0, ctx.BoltDia * 5.2);
+            double tabH = Math.Max(160.0, ctx.SecH - 2.0 * ctx.SecTf - 40.0);
+
+            // 1. 水平主梁（沿 OutDir 延伸，腹板竖直沿 MainDir）
+            AddHSection(ctx, ctx.Origin - ctx.OutDir * (mainLen * 0.5), ctx.Origin + ctx.OutDir * (mainLen * 0.5),
+                ctx.MainDir, Math.Max(ctx.MainH, ctx.SecH + 60.0), ctx.MainB, ctx.MainTw, ctx.MainTf);
+
+            // 2. 垂直次梁（沿 SecDir 伸出，顶面平齐主梁且上翼缘端部切角）
+            double mainHUsed = Math.Max(ctx.MainH, ctx.SecH + 60.0);
+            double topShift = (mainHUsed - ctx.SecH) * 0.5;
+            Point3d secStart = ctx.Origin + ctx.SecDir * (ctx.MainTw * 0.5 + 15.0) + ctx.MainDir * topShift;
+            double copeLen = ctx.MainB * 0.5 + 10.0;
+            // 次梁腹板 + 下翼缘全长，上翼缘从主梁翼缘外侧起
+            AddBox(ctx, secStart + ctx.SecDir * (secLen * 0.5), ctx.SecDir, ctx.MainDir, ctx.OutDir, secLen, ctx.SecH - 2.0 * ctx.SecTf, ctx.SecTw);
+            AddBox(ctx, secStart + ctx.SecDir * (secLen * 0.5) - ctx.MainDir * (ctx.SecH * 0.5 - ctx.SecTf * 0.5),
+                ctx.SecDir, ctx.OutDir, ctx.MainDir, secLen, ctx.SecB, ctx.SecTf);
+            double topFlgLen = Math.Max(120.0, secLen - copeLen);
+            AddBox(ctx, secStart + ctx.SecDir * (copeLen + topFlgLen * 0.5) + ctx.MainDir * (ctx.SecH * 0.5 - ctx.SecTf * 0.5),
+                ctx.SecDir, ctx.OutDir, ctx.MainDir, topFlgLen, ctx.SecB, ctx.SecTf);
+
+            // 3. 单侧剪力板 + 竖向角焊缝 + 高强螺栓
+            Point3d tabCenter = ctx.Origin + ctx.SecDir * (ctx.MainTw * 0.5 + tabW * 0.5)
+                + ctx.OutDir * (ctx.SecTw * 0.5 + tabT * 0.5) + ctx.MainDir * topShift;
+            AddBox(ctx, tabCenter, ctx.SecDir, ctx.MainDir, ctx.OutDir, tabW, tabH, tabT);
+            AddWeldBead(ctx, ctx.Origin + ctx.SecDir * (ctx.MainTw * 0.5 + 3.0) + ctx.OutDir * (ctx.SecTw * 0.5 + tabT + 2.0) + ctx.MainDir * (topShift - tabH * 0.48),
+                ctx.Origin + ctx.SecDir * (ctx.MainTw * 0.5 + 3.0) + ctx.OutDir * (ctx.SecTw * 0.5 + tabT + 2.0) + ctx.MainDir * (topShift + tabH * 0.48), 9.0);
+
+            AddBoltGrid(ctx, ctx.Origin + ctx.SecDir * (ctx.MainTw * 0.5 + tabW * 0.65) + ctx.OutDir * (tabT * 0.5) + ctx.MainDir * topShift,
+                ctx.SecDir, ctx.MainDir, ctx.OutDir, new[] { 0.0 }, new[] { -tabH * 0.30, 0.0, tabH * 0.30 },
+                ctx.BoltDia, tabT + ctx.SecTw + ctx.BoltDia * 2.0, tabT + ctx.SecTw);
+        }
+
+        private static void BuildBeamSpliceBolted(AssemblyContext ctx)
+        {
+            double halfLen = Math.Max(480.0, ctx.SecH * 1.25);
+            double gap = 10.0;
+            double fpT = Math.Max(14.0, ctx.SecTf);
+            double fpLen = Math.Max(420.0, ctx.BoltDia * 18.0);
+            double wpT = Math.Max(10.0, ctx.SecTw);
+            double wpLen = Math.Max(280.0, ctx.BoltDia * 12.0);
+            double wpH = Math.Max(160.0, ctx.SecH - 2.0 * ctx.SecTf - 50.0);
+
+            // 1. 左右两段对接 H 型钢梁（沿 SecDir 水平对接）
+            AddHSection(ctx, ctx.Origin - ctx.SecDir * halfLen, ctx.Origin - ctx.SecDir * (gap * 0.5),
+                ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+            AddHSection(ctx, ctx.Origin + ctx.SecDir * (gap * 0.5), ctx.Origin + ctx.SecDir * halfLen,
+                ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+
+            // 2. 上下翼缘外拼接板 + 双侧腹板拼接板
+            foreach (double zs in new[] { -1.0, 1.0 })
+            {
+                Point3d fpCenter = ctx.Origin + ctx.MainDir * (zs * (ctx.SecH * 0.5 + fpT * 0.5));
+                AddBox(ctx, fpCenter, ctx.SecDir, ctx.OutDir, ctx.MainDir, fpLen, ctx.SecB * 0.96, fpT);
+                AddBoltGrid(ctx, fpCenter - ctx.MainDir * (zs * ctx.SecTf * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir,
+                    new[] { -fpLen * 0.35, -fpLen * 0.14, fpLen * 0.14, fpLen * 0.35 },
+                    new[] { -ctx.SecB * 0.28, ctx.SecB * 0.28 },
+                    ctx.BoltDia, fpT + ctx.SecTf + ctx.BoltDia * 2.2, fpT + ctx.SecTf);
+            }
+
+            foreach (double ys in new[] { -1.0, 1.0 })
+            {
+                AddBox(ctx, ctx.Origin + ctx.OutDir * (ys * (ctx.SecTw * 0.5 + wpT * 0.5)),
+                    ctx.SecDir, ctx.MainDir, ctx.OutDir, wpLen, wpH, wpT);
+            }
+            AddBoltGrid(ctx, ctx.Origin, ctx.SecDir, ctx.MainDir, ctx.OutDir,
+                new[] { -wpLen * 0.32, -wpLen * 0.12, wpLen * 0.12, wpLen * 0.32 },
+                new[] { -wpH * 0.28, 0.0, wpH * 0.28 },
+                ctx.BoltDia, ctx.SecTw + 2.0 * wpT + ctx.BoltDia * 2.2, ctx.SecTw + 2.0 * wpT);
+        }
+
+        private static void BuildBeamSpliceEndPlate(AssemblyContext ctx)
+        {
+            double halfLen = Math.Max(460.0, ctx.SecH * 1.2);
+            double epT = Math.Max(18.0, ctx.PlateT);
+            double epExt = Math.Max(80.0, ctx.BoltDia * 3.8);
+            double epH = ctx.SecH + 2.0 * epExt;
+            double epW = ctx.SecB + 30.0;
+
+            // 1. 两片贴合的外伸端板
+            AddBox(ctx, ctx.Origin - ctx.SecDir * (epT * 0.5 + 1.0), ctx.OutDir, ctx.MainDir, ctx.SecDir, epW, epH, epT);
+            AddBox(ctx, ctx.Origin + ctx.SecDir * (epT * 0.5 + 1.0), ctx.OutDir, ctx.MainDir, ctx.SecDir, epW, epH, epT);
+
+            // 2. 左右两段 H 型钢梁
+            AddHSection(ctx, ctx.Origin - ctx.SecDir * halfLen, ctx.Origin - ctx.SecDir * (epT + 1.0),
+                ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+            AddHSection(ctx, ctx.Origin + ctx.SecDir * (epT + 1.0), ctx.Origin + ctx.SecDir * halfLen,
+                ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+
+            // 3. 两侧外伸端板三角加劲肋
+            foreach (double sx in new[] { -1.0, 1.0 })
+            {
+                Point3d basePt = ctx.Origin + ctx.SecDir * (sx * (epT + 1.0));
+                AddRightTrianglePlate(ctx, basePt + ctx.MainDir * (ctx.SecH * 0.5), ctx.SecDir * sx, ctx.MainDir, ctx.OutDir * sx, epExt, epExt * 0.85, ctx.SecTw);
+                AddRightTrianglePlate(ctx, basePt - ctx.MainDir * (ctx.SecH * 0.5), ctx.SecDir * sx, -ctx.MainDir, -ctx.OutDir * sx, epExt, epExt * 0.85, ctx.SecTw);
+            }
+
+            // 4. 对拉高强螺栓群（贯穿两片端板）
+            double gage = ctx.SecB * 0.56;
+            double[] ys = { ctx.SecH * 0.5 + epExt * 0.5, ctx.SecH * 0.5 - ctx.SecTf - 50.0, -(ctx.SecH * 0.5 - ctx.SecTf - 50.0), -(ctx.SecH * 0.5 + epExt * 0.5) };
+            AddBoltGrid(ctx, ctx.Origin, ctx.OutDir, ctx.MainDir, ctx.SecDir,
+                new[] { -gage * 0.5, gage * 0.5 }, ys, ctx.BoltDia, 2.0 * epT + ctx.BoltDia * 2.4, 2.0 * epT);
+        }
+
+        private static void BuildBeamCantileverSplice(AssemblyContext ctx)
+        {
+            double colLen = Math.Max(900.0, ctx.SecH * 2.2);
+            double mainSpanLen = Math.Max(520.0, ctx.SecH * 1.3);
+            double cantLen = Math.Max(560.0, ctx.SecH * 1.4);
+            double fpT = Math.Max(18.0, ctx.SecTf + 4.0);
+            double topPlateLen = ctx.MainH + 380.0;
+
+            // 1. 支座柱段 + 左侧主梁 + 右侧悬挑梁（高差拼接）
+            AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
+                ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            AddHSection(ctx, ctx.Origin - ctx.SecDir * (ctx.MainH * 0.5 + mainSpanLen), ctx.Origin - ctx.SecDir * (ctx.MainH * 0.5 + 8.0),
+                ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+            AddHSection(ctx, ctx.Origin + ctx.SecDir * (ctx.MainH * 0.5 + 8.0), ctx.Origin + ctx.SecDir * (ctx.MainH * 0.5 + cantLen),
+                ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+
+            // 2. 贯通柱顶的连续受拉上翼缘盖板（悬挑刚接核心特征）+ 螺栓
+            Point3d topPlate = ctx.Origin + ctx.MainDir * (ctx.SecH * 0.5 + fpT * 0.5);
+            AddBox(ctx, topPlate, ctx.SecDir, ctx.OutDir, ctx.MainDir, topPlateLen, ctx.SecB + 20.0, fpT);
+            double bx1 = ctx.MainH * 0.5 + 70.0;
+            double bx2 = ctx.MainH * 0.5 + 145.0;
+            AddBoltGrid(ctx, topPlate - ctx.MainDir * (ctx.SecTf * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir,
+                new[] { -bx2, -bx1, bx1, bx2 }, new[] { -ctx.SecB * 0.28, ctx.SecB * 0.28 },
+                ctx.BoltDia, fpT + ctx.SecTf + ctx.BoltDia * 2.2, fpT + ctx.SecTf);
+
+            // 3. 下翼缘传压盖板 + 双侧腹板拼接剪力板 + 柱腹板加劲肋
+            AddBox(ctx, ctx.Origin - ctx.MainDir * (ctx.SecH * 0.5 + fpT * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir, topPlateLen * 0.85, ctx.SecB + 10.0, fpT);
+            AddColumnWebContinuityStiffeners(ctx, ctx.SecH, ctx.SecTf, fpT);
+            foreach (double sx in new[] { -1.0, 1.0 })
+            {
+                Point3d tab = ctx.Origin + ctx.SecDir * (sx * (ctx.MainH * 0.5 + 65.0)) + ctx.OutDir * (ctx.SecTw * 0.5 + 6.0);
+                double tabH = ctx.SecH - 2.0 * ctx.SecTf - 50.0;
+                AddBox(ctx, tab, ctx.SecDir, ctx.MainDir, ctx.OutDir, 120.0, tabH, 12.0);
+                AddBoltGrid(ctx, tab - ctx.OutDir * 6.0, ctx.SecDir, ctx.MainDir, ctx.OutDir,
+                    new[] { 0.0 }, new[] { -tabH * 0.28, 0.0, tabH * 0.28 }, ctx.BoltDia, ctx.SecTw + 12.0 + ctx.BoltDia * 2.0, ctx.SecTw + 12.0);
+            }
+        }
+
+        private static void BuildColumnSpliceBolted(AssemblyContext ctx)
+        {
+            double halfLen = Math.Max(480.0, ctx.MainH * 1.45);
+            double gap = 10.0;
+            double upperH = Math.Max(140.0, ctx.MainH - 24.0);
+            double fillT = (ctx.MainH - upperH) * 0.5;
+            double fpT = Math.Max(14.0, ctx.MainTf);
+            double fpLen = Math.Max(420.0, ctx.BoltDia * 18.0);
+            double wpT = Math.Max(10.0, ctx.MainTw);
+            double wpLen = Math.Max(300.0, ctx.BoltDia * 13.0);
+            double wpW = Math.Max(140.0, upperH - 2.0 * ctx.MainTf - 50.0);
+
+            // 1. 下段重柱 + 上段略窄柱（体现变截面柱拼接特征）
+            AddHSection(ctx, ctx.Origin - ctx.MainDir * halfLen, ctx.Origin - ctx.MainDir * (gap * 0.5),
+                ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            AddHSection(ctx, ctx.Origin + ctx.MainDir * (gap * 0.5), ctx.Origin + ctx.MainDir * halfLen,
+                ctx.SecDir, upperH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+
+            // 2. 上柱填板 + 双侧翼缘外拼接板 + 螺栓
+            foreach (double xs in new[] { -1.0, 1.0 })
+            {
+                AddBox(ctx, ctx.Origin + ctx.MainDir * (fpLen * 0.25) + ctx.SecDir * (xs * (upperH * 0.5 + fillT * 0.5)),
+                    ctx.OutDir, ctx.MainDir, ctx.SecDir, ctx.MainB * 0.92, fpLen * 0.48, fillT);
+
+                Point3d fpCenter = ctx.Origin + ctx.SecDir * (xs * (ctx.MainH * 0.5 + fpT * 0.5));
+                AddBox(ctx, fpCenter, ctx.OutDir, ctx.MainDir, ctx.SecDir, ctx.MainB * 0.96, fpLen, fpT);
+                AddBoltGrid(ctx, fpCenter - ctx.SecDir * (xs * ctx.MainTf * 0.5), ctx.OutDir, ctx.MainDir, ctx.SecDir,
+                    new[] { -ctx.MainB * 0.28, ctx.MainB * 0.28 },
+                    new[] { -fpLen * 0.35, -fpLen * 0.14, fpLen * 0.14, fpLen * 0.35 },
+                    ctx.BoltDia, fpT + fillT + ctx.MainTf + ctx.BoltDia * 2.2, fpT + ctx.MainTf);
+            }
+
+            // 3. 腹板双侧拼接板 + 螺栓
+            foreach (double ys in new[] { -1.0, 1.0 })
+            {
+                AddBox(ctx, ctx.Origin + ctx.OutDir * (ys * (ctx.MainTw * 0.5 + wpT * 0.5)),
+                    ctx.SecDir, ctx.MainDir, ctx.OutDir, wpW, wpLen, wpT);
+            }
+            AddBoltGrid(ctx, ctx.Origin, ctx.SecDir, ctx.MainDir, ctx.OutDir,
+                new[] { -wpW * 0.24, wpW * 0.24 },
+                new[] { -wpLen * 0.30, -wpLen * 0.10, wpLen * 0.10, wpLen * 0.30 },
+                ctx.BoltDia, ctx.MainTw + 2.0 * wpT + ctx.BoltDia * 2.2, ctx.MainTw + 2.0 * wpT);
+        }
+
+        private static void BuildPortalFrameRidgeEndPlate(AssemblyContext ctx)
+        {
+            double slope = Math.Max(0.14, Math.Abs(ctx.Input.RoofSlopeRatio) > 0.05 ? Math.Abs(ctx.Input.RoofSlopeRatio) : 0.16);
+            double rafterLen = Math.Max(600.0, ctx.SecH * 1.55);
+            double epT = Math.Max(18.0, ctx.PlateT);
+            double epExt = Math.Max(90.0, ctx.BoltDia * 4.0);
+            double epH = ctx.SecH + 2.0 * epExt;
+            double epW = ctx.SecB + 30.0;
+
+            // 1. 屋脊处两片竖向贴合外伸端板
+            AddBox(ctx, ctx.Origin - ctx.SecDir * (epT * 0.5 + 1.0), ctx.OutDir, ctx.MainDir, ctx.SecDir, epW, epH, epT);
+            AddBox(ctx, ctx.Origin + ctx.SecDir * (epT * 0.5 + 1.0), ctx.OutDir, ctx.MainDir, ctx.SecDir, epW, epH, epT);
+
+            // 2. 左右双坡斜梁（向下倾斜形成人字屋脊）
+            Vector3d leftAxis = (-ctx.SecDir - ctx.MainDir * slope).GetNormal();
+            Vector3d rightAxis = (ctx.SecDir - ctx.MainDir * slope).GetNormal();
+            Vector3d leftWebDir = leftAxis.CrossProduct(ctx.OutDir).GetNormal();
+            Vector3d rightWebDir = ctx.OutDir.CrossProduct(rightAxis).GetNormal();
+
+            Point3d leftStart = ctx.Origin - ctx.SecDir * (epT + 1.0);
+            Point3d rightStart = ctx.Origin + ctx.SecDir * (epT + 1.0);
+            AddHSection(ctx, leftStart, leftStart + leftAxis * rafterLen, leftWebDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+            AddHSection(ctx, rightStart, rightStart + rightAxis * rafterLen, rightWebDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+
+            // 3. 屋脊下部加劲肋 + 对拉高强螺栓
+            AddRightTrianglePlate(ctx, rightStart - ctx.MainDir * (ctx.SecH * 0.5), ctx.SecDir, -ctx.MainDir, -ctx.OutDir, epExt, epExt * 0.9, ctx.SecTw);
+            AddRightTrianglePlate(ctx, leftStart - ctx.MainDir * (ctx.SecH * 0.5), -ctx.SecDir, -ctx.MainDir, ctx.OutDir, epExt, epExt * 0.9, ctx.SecTw);
+
+            double gage = ctx.SecB * 0.56;
+            double[] ys = { ctx.SecH * 0.5 + epExt * 0.45, ctx.SecH * 0.22, -ctx.SecH * 0.22, -(ctx.SecH * 0.5 + epExt * 0.45) };
+            AddBoltGrid(ctx, ctx.Origin, ctx.OutDir, ctx.MainDir, ctx.SecDir,
+                new[] { -gage * 0.5, gage * 0.5 }, ys, ctx.BoltDia, 2.0 * epT + ctx.BoltDia * 2.4, 2.0 * epT);
+        }
+
+        #endregion
+
+        #region 四、牛腿、支撑与加劲肋（5 类）
+
+        private static void BuildCantileverCorbelBracket(AssemblyContext ctx)
+        {
+            double colLen = Math.Max(950.0, ctx.MainH * 2.8);
+            double cLen = Clamp(ctx.Input.CorbelCantileverLengthMm > 0 ? ctx.Input.CorbelCantileverLengthMm : 550.0, 320.0, 900.0);
+            double rootH = Clamp(ctx.Input.CorbelRootDepthMm > 0 ? ctx.Input.CorbelRootDepthMm : 480.0, 260.0, 800.0);
+            double tipH = Clamp(ctx.Input.CorbelTipDepthMm > 0 ? ctx.Input.CorbelTipDepthMm : rootH * 0.52, 140.0, rootH * 0.8);
+            double flgT = Math.Max(16.0, ctx.PlateT);
+            double webT = Math.Max(12.0, ctx.MainTw);
+            double flgW = Math.Max(ctx.MainB * 0.92, 220.0);
+
+            // 1. 竖向 H 型钢柱段 + 柱腹板加劲肋
+            AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
+                ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            AddColumnWebContinuityStiffeners(ctx, rootH, flgT, flgT);
+
+            // 2. 悬臂变截面牛腿（梯形腹板 + 水平上翼缘 + 斜下翼缘 + 端部承压加劲肋）
+            Point3d face = ctx.Origin + ctx.SecDir * (ctx.MainH * 0.5);
+            double topZ = rootH * 0.5;
+            AddTrapezoidPlate(ctx, face, ctx.SecDir, ctx.MainDir, ctx.OutDir,
+                new[] { new Point2d(0, -rootH * 0.5), new Point2d(cLen, topZ - tipH), new Point2d(cLen, topZ), new Point2d(0, topZ) }, webT);
+            // 水平上翼缘
+            AddBox(ctx, face + ctx.SecDir * (cLen * 0.5) + ctx.MainDir * (topZ + flgT * 0.5),
+                ctx.SecDir, ctx.OutDir, ctx.MainDir, cLen, flgW, flgT);
+            // 倾斜下翼缘
+            Point3d botStart = face - ctx.MainDir * (rootH * 0.5);
+            Point3d botEnd = face + ctx.SecDir * cLen + ctx.MainDir * (topZ - tipH);
+            Vector3d slopeDir = (botEnd - botStart).GetNormal();
+            Vector3d slopeNorm = ctx.OutDir.CrossProduct(slopeDir).GetNormal();
+            double slopeLen = botStart.DistanceTo(botEnd);
+            AddBox(ctx, botStart + slopeDir * (slopeLen * 0.5) - slopeNorm * (flgT * 0.5),
+                slopeDir, ctx.OutDir, slopeNorm, slopeLen, flgW, flgT);
+            // 端部双侧竖向加劲肋
+            foreach (double ys in new[] { -1.0, 1.0 })
+            {
+                AddBox(ctx, face + ctx.SecDir * (cLen - 25.0) + ctx.MainDir * (topZ - tipH * 0.5) + ctx.OutDir * (ys * (webT * 0.5 + (flgW - webT) * 0.24)),
+                    ctx.OutDir, ctx.MainDir, ctx.SecDir, (flgW - webT) * 0.45, tipH, 12.0);
+            }
+            // 上翼缘支座固定螺栓
+            AddBoltGrid(ctx, face + ctx.SecDir * (cLen * 0.65) + ctx.MainDir * (topZ + flgT * 0.5),
+                ctx.SecDir, ctx.OutDir, ctx.MainDir, new[] { -45.0, 45.0 }, new[] { -flgW * 0.28, flgW * 0.28 },
+                ctx.BoltDia, flgT + ctx.BoltDia * 2.5, flgT);
+        }
+
+        private static void BuildBraceGussetPlate(AssemblyContext ctx, bool isBrb)
+        {
+            double colLen = Math.Max(880.0, ctx.MainH * 2.4);
+            double beamLen = Math.Max(780.0, ctx.SecH * 2.0);
+            double gpT = Math.Max(16.0, ctx.PlateT);
+            double gpW = Math.Max(420.0, ctx.MainH * 1.35);
+            double gpH = Math.Max(420.0, ctx.SecH * 1.15);
+
+            // 1. 梁柱角部主构件
+            AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.4), ctx.Origin + ctx.MainDir * (colLen * 0.6),
+                ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            Point3d colFace = ctx.Origin + ctx.SecDir * (ctx.MainH * 0.5);
+            AddHSection(ctx, colFace, colFace + ctx.SecDir * beamLen,
+                ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+
+            // 2. 切角五边形节点板（紧贴柱翼缘与梁上翼缘）
+            Point3d corner = colFace + ctx.MainDir * (ctx.SecH * 0.5);
+            AddTrapezoidPlate(ctx, corner, ctx.SecDir, ctx.MainDir, ctx.OutDir,
+                new[]
+                {
+                    new Point2d(0, 0),
+                    new Point2d(gpW, 0),
+                    new Point2d(gpW, gpH * 0.35),
+                    new Point2d(gpW * 0.42, gpH),
+                    new Point2d(0, gpH)
+                }, gpT);
+            // 节点板双边焊缝
+            AddWeldBead(ctx, corner + ctx.SecDir * 5.0, corner + ctx.SecDir * (gpW - 5.0), 11.0);
+            AddWeldBead(ctx, corner + ctx.MainDir * 5.0, corner + ctx.MainDir * (gpH - 5.0), 11.0);
+
+            Vector3d braceDir = (ctx.SecDir + ctx.MainDir).GetNormal();
+            Vector3d bracePerp = ctx.OutDir.CrossProduct(braceDir).GetNormal();
+            Point3d braceEntry = corner + braceDir * 170.0;
+
+            if (isBrb)
+            {
+                // BRB 专属：节点板自由边防屈曲加劲肋 + 矩形套筒耗能段 + 十字双拼接板与高强螺栓群
+                Point3d edgeP1 = corner + ctx.SecDir * gpW + ctx.MainDir * (gpH * 0.35);
+                Point3d edgeP2 = corner + ctx.SecDir * (gpW * 0.42) + ctx.MainDir * gpH;
+                Vector3d edgeDir = (edgeP2 - edgeP1).GetNormal();
+                AddBox(ctx, edgeP1 + edgeDir * (edgeP1.DistanceTo(edgeP2) * 0.5),
+                    edgeDir, ctx.OutDir, edgeDir.CrossProduct(ctx.OutDir).GetNormal(),
+                    edgeP1.DistanceTo(edgeP2), gpT * 4.5, 12.0);
+
+                // BRB 拼接双盖板 + 8 颗高强螺栓
+                double spLen = 260.0;
+                double spW = 190.0;
+                foreach (double ys in new[] { -1.0, 1.0 })
+                {
+                    AddBox(ctx, braceEntry + braceDir * (spLen * 0.45) + ctx.OutDir * (ys * (gpT * 0.5 + 8.0)),
+                        braceDir, bracePerp, ctx.OutDir, spLen, spW, 14.0);
+                }
+                AddBoltGrid(ctx, braceEntry + braceDir * (spLen * 0.45), braceDir, bracePerp, ctx.OutDir,
+                    new[] { -80.0, -25.0, 30.0, 85.0 }, new[] { -48.0, 48.0 },
+                    ctx.BoltDia, gpT + 28.0 + ctx.BoltDia * 2.2, gpT + 28.0);
+
+                // BRB 外部方形套筒（明显粗于连接板段，一眼识别屈曲约束支撑）
+                Point3d casingStart = braceEntry + braceDir * (spLen * 0.95);
+                double casingLen = 460.0;
+                AddBox(ctx, casingStart + braceDir * (casingLen * 0.5), braceDir, bracePerp, ctx.OutDir,
+                    casingLen, 210.0, 210.0);
+                // 套筒端部封板
+                AddBox(ctx, casingStart, bracePerp, ctx.OutDir, braceDir, 230.0, 230.0, 16.0);
+            }
+            else
+            {
+                // 常规支撑：斜向 H 型钢支撑杆 + 双侧螺栓连接
+                double braceLen = 620.0;
+                AddHSection(ctx, braceEntry, braceEntry + braceDir * braceLen,
+                    bracePerp, 180.0, 150.0, 8.0, 12.0);
+                AddBoltGrid(ctx, braceEntry + braceDir * 110.0, braceDir, bracePerp, ctx.OutDir,
+                    new[] { -60.0, 0.0, 60.0 }, new[] { -38.0, 38.0 },
+                    ctx.BoltDia, gpT + 24.0 + ctx.BoltDia * 2.2, gpT + 24.0);
+            }
+        }
+
+        private static void BuildBracePinConnection(AssemblyContext ctx)
+        {
+            double beamLen = Math.Max(680.0, ctx.SecH * 1.7);
+            double earT = Math.Max(22.0, ctx.PlateT);
+            double earW = 210.0;
+            double earH = 230.0;
+            double pinR = Math.Max(34.0, ctx.BoltDia * 1.5);
+            double tongueT = Math.Max(28.0, earT * 1.25);
+
+            // 1. 底部水平承力梁段
+            AddHSection(ctx, ctx.Origin - ctx.SecDir * (beamLen * 0.5), ctx.Origin + ctx.SecDir * (beamLen * 0.5),
+                ctx.MainDir, ctx.SecH * 0.75, ctx.SecB, ctx.SecTw, ctx.SecTf);
+
+            Point3d topFace = ctx.Origin + ctx.MainDir * (ctx.SecH * 0.375);
+            Vector3d braceDir = (ctx.SecDir * 0.707 + ctx.MainDir * 0.707).GetNormal();
+            Vector3d bracePerp = ctx.OutDir.CrossProduct(braceDir).GetNormal();
+            Point3d pinCenter = topFace + ctx.MainDir * (earH * 0.62);
+
+            // 2. 双叉耳板（带顶部圆弧轮廓）
+            double earGap = tongueT * 0.5 + earT * 0.5 + 4.0;
+            foreach (double ys in new[] { -1.0, 1.0 })
+            {
+                Point3d earCenter = topFace + ctx.MainDir * (earH * 0.35) + ctx.OutDir * (ys * earGap);
+                AddBox(ctx, earCenter, ctx.SecDir, ctx.MainDir, ctx.OutDir, earW, earH * 0.7, earT);
+                AddCylinder(ctx, pinCenter + ctx.OutDir * (ys * (earGap - earT * 0.5)),
+                    pinCenter + ctx.OutDir * (ys * (earGap + earT * 0.5)), earW * 0.46, PlateLayerName);
+            }
+
+            // 3. 中央斜撑舌板（插在双耳板之间）+ 45° 圆管拉杆
+            Point3d tongueCenter = pinCenter + braceDir * 110.0;
+            AddBox(ctx, tongueCenter, braceDir, bracePerp, ctx.OutDir, 220.0, earW * 0.75, tongueT);
+            AddCylinder(ctx, pinCenter - ctx.OutDir * (tongueT * 0.5), pinCenter + ctx.OutDir * (tongueT * 0.5),
+                earW * 0.38, PlateLayerName);
+            Point3d tubeStart = pinCenter + braceDir * 210.0;
+            AddHollowTube(ctx, tubeStart, tubeStart + braceDir * 440.0, 72.0, 60.0);
+
+            // 4. 贯通销轴 + 两侧限位端盖螺母
+            double pinHalf = earGap + earT * 0.5 + 36.0;
+            AddCylinder(ctx, pinCenter - ctx.OutDir * pinHalf, pinCenter + ctx.OutDir * pinHalf, pinR, BoltLayerName);
+            AddCylinder(ctx, pinCenter - ctx.OutDir * (pinHalf + 18.0), pinCenter - ctx.OutDir * (pinHalf - 4.0), pinR * 1.38, BoltLayerName);
+            AddCylinder(ctx, pinCenter + ctx.OutDir * (pinHalf - 4.0), pinCenter + ctx.OutDir * (pinHalf + 18.0), pinR * 1.38, BoltLayerName);
+        }
+
+        private static void BuildWebStiffenerRibDetail(AssemblyContext ctx)
+        {
+            double segLen = Math.Max(840.0, ctx.MainH * 2.1);
+            double H = Math.Max(ctx.MainH, 420.0);
+            double B = Math.Max(ctx.MainB, 240.0);
+            double Tw = Math.Max(ctx.MainTw, 10.0);
+            double Tf = Math.Max(ctx.MainTf, 16.0);
+            double ribT = Math.Max(14.0, ctx.PlateT);
+            double ribW = (B - Tw) * 0.46;
+            double ribH = H - 2.0 * Tf - 4.0;
+
+            // 1. 水平 H 型钢梁主体段
+            AddHSection(ctx, ctx.Origin - ctx.SecDir * (segLen * 0.5), ctx.Origin + ctx.SecDir * (segLen * 0.5),
+                ctx.MainDir, H, B, Tw, Tf);
+
+            // 2. 两侧各 2 对竖向横向加劲肋（共 4 块）+ 连续角焊缝
+            foreach (double xs in new[] { -segLen * 0.20, segLen * 0.20 })
+            {
+                foreach (double ys in new[] { -1.0, 1.0 })
+                {
+                    Point3d ribPt = ctx.Origin + ctx.SecDir * xs + ctx.OutDir * (ys * (Tw * 0.5 + ribW * 0.5));
+                    AddBox(ctx, ribPt, ctx.OutDir, ctx.MainDir, ctx.SecDir, ribW, ribH, ribT);
+                    // 加劲肋与腹板竖向角焊缝
+                    AddWeldBead(ctx, ctx.Origin + ctx.SecDir * (xs + ribT * 0.5 + 3.0) + ctx.OutDir * (ys * (Tw * 0.5 + 3.0)) - ctx.MainDir * (ribH * 0.48),
+                        ctx.Origin + ctx.SecDir * (xs + ribT * 0.5 + 3.0) + ctx.OutDir * (ys * (Tw * 0.5 + 3.0)) + ctx.MainDir * (ribH * 0.48), 8.0);
+                    // 加劲肋与上翼缘水平角焊缝
+                    AddWeldBead(ctx, ctx.Origin + ctx.SecDir * (xs + ribT * 0.5 + 3.0) + ctx.MainDir * (ribH * 0.5 - 3.0) + ctx.OutDir * (ys * (Tw * 0.5 + 10.0)),
+                        ctx.Origin + ctx.SecDir * (xs + ribT * 0.5 + 3.0) + ctx.MainDir * (ribH * 0.5 - 3.0) + ctx.OutDir * (ys * (Tw * 0.5 + ribW - 6.0)), 8.0);
+                }
+            }
+
+            // 3. 中部双侧水平纵向加劲肋
+            double longLen = segLen * 0.40 - ribT;
+            foreach (double ys in new[] { -1.0, 1.0 })
+            {
+                AddBox(ctx, ctx.Origin + ctx.MainDir * (H * 0.14) + ctx.OutDir * (ys * (Tw * 0.5 + ribW * 0.42)),
+                    ctx.SecDir, ctx.OutDir, ctx.MainDir, longLen, ribW * 0.80, ribT * 0.85);
+            }
+        }
+
+        #endregion
+
+        #region 五、檩条与吊车梁节点（4 类）
+
+        private static void BuildPurlinCzLapConnection(AssemblyContext ctx)
+        {
+            double rafterLen = 520.0;
+            double purlinH = 200.0;
+            double purlinB = 75.0;
+            double purlinLip = 22.0;
+            double purlinT = 4.0;
+            double halfSpan = 520.0;
+            double lapHalf = 180.0;
+
+            // 1. 下方屋面刚架斜梁短段（沿 SecDir，檩条沿 OutDir 垂直跨过）
+            AddHSection(ctx, ctx.Origin - ctx.SecDir * (rafterLen * 0.5) - ctx.MainDir * 180.0,
+                ctx.Origin + ctx.SecDir * (rafterLen * 0.5) - ctx.MainDir * 180.0,
+                ctx.MainDir, 360.0, 200.0, 8.0, 12.0);
+
+            // 2. 檩托板（带加劲肋焊接于刚架梁上翼缘）
+            double cleatT = 10.0;
+            Point3d cleatBase = ctx.Origin;
+            AddBox(ctx, cleatBase + ctx.MainDir * (purlinH * 0.42) - ctx.SecDir * (cleatT * 0.5),
+                ctx.OutDir, ctx.MainDir, ctx.SecDir, 150.0, purlinH * 0.84, cleatT);
+            AddRightTrianglePlate(ctx, cleatBase - ctx.SecDir * cleatT, -ctx.SecDir, ctx.MainDir, -ctx.OutDir, 75.0, purlinH * 0.65, 8.0);
+
+            // 3. 左右两根冷弯 C 型檩条在支座处背靠背/嵌套搭接
+            AddCSection(ctx, cleatBase - ctx.OutDir * halfSpan + ctx.SecDir * 2.0,
+                cleatBase + ctx.OutDir * lapHalf + ctx.SecDir * 2.0,
+                ctx.MainDir, ctx.SecDir, purlinH, purlinB, purlinLip, purlinT);
+            AddCSection(ctx, cleatBase - ctx.OutDir * lapHalf + ctx.SecDir * (purlinT + 4.0),
+                cleatBase + ctx.OutDir * halfSpan + ctx.SecDir * (purlinT + 4.0),
+                ctx.MainDir, ctx.SecDir, purlinH - 8.0, purlinB - 6.0, purlinLip - 2.0, purlinT);
+
+            // 4. 搭接高强/普通螺栓群（穿过两根檩条腹板与檩托板）
+            double bDia = Math.Min(16.0, ctx.BoltDia);
+            AddBoltGrid(ctx, cleatBase + ctx.MainDir * (purlinH * 0.5) + ctx.SecDir * 2.0,
+                ctx.OutDir, ctx.MainDir, ctx.SecDir,
+                new[] { -lapHalf * 0.72, -35.0, 35.0, lapHalf * 0.72 },
+                new[] { -purlinH * 0.26, purlinH * 0.26 },
+                bDia, 48.0, 20.0);
+        }
+
+        private static void BuildPurlinKneeBraceConnection(AssemblyContext ctx)
+        {
+            double rafterLen = 780.0;
+            double rafterH = 380.0;
+            double rafterB = 200.0;
+            double purlinLen = 760.0;
+            double purlinH = 180.0;
+            double purlinB = 70.0;
+
+            // 1. 刚架主梁段（沿 SecDir 水平）
+            AddHSection(ctx, ctx.Origin - ctx.SecDir * (rafterLen * 0.5), ctx.Origin + ctx.SecDir * (rafterLen * 0.5),
+                ctx.MainDir, rafterH, rafterB, 8.0, 12.0);
+
+            // 2. 顶部正交冷弯 C 型檩条（沿 OutDir 跨过主梁顶面）
+            Point3d purlinCenter = ctx.Origin + ctx.MainDir * (rafterH * 0.5);
+            AddCSection(ctx, purlinCenter - ctx.OutDir * (purlinLen * 0.5), purlinCenter + ctx.OutDir * (purlinLen * 0.5),
+                ctx.MainDir, ctx.SecDir, purlinH, purlinB, 20.0, 4.0);
+
+            // 3. 檩托板
+            AddBox(ctx, purlinCenter + ctx.MainDir * (purlinH * 0.42) - ctx.SecDir * 6.0,
+                ctx.OutDir, ctx.MainDir, ctx.SecDir, 120.0, purlinH * 0.84, 10.0);
+
+            // 4. 双侧 45° 角钢隅撑（连接刚架梁下翼缘与檩条腹板）
+            double bDia = Math.Min(16.0, ctx.BoltDia);
+            foreach (double ys in new[] { -1.0, 1.0 })
+            {
+                Point3d botPt = ctx.Origin - ctx.MainDir * (rafterH * 0.5 - 20.0) + ctx.OutDir * (ys * (rafterB * 0.32));
+                Point3d topPt = purlinCenter + ctx.MainDir * (purlinH * 0.48) + ctx.OutDir * (ys * (purlinLen * 0.42));
+                AddAngleBetween(ctx, botPt, topPt, ctx.SecDir, 56.0, 56.0, 6.0);
+
+                // 下端耳板 + 螺栓
+                AddBox(ctx, botPt + ctx.MainDir * 12.0, ctx.OutDir, ctx.MainDir, ctx.SecDir, 80.0, 70.0, 10.0);
+                AddBoltGrid(ctx, botPt + ctx.MainDir * 12.0, ctx.OutDir, ctx.MainDir, ctx.SecDir,
+                    new[] { 0.0 }, new[] { 0.0 }, bDia, 46.0, 18.0);
+                // 上端檩条连接螺栓
+                AddBoltGrid(ctx, topPt, ctx.OutDir, ctx.MainDir, ctx.SecDir,
+                    new[] { 0.0 }, new[] { 0.0 }, bDia, 44.0, 16.0);
+            }
+        }
+
+        private static void BuildCraneBrakePlateConnection(AssemblyContext ctx)
+        {
+            double girderLen = Math.Max(980.0, ctx.MainH * 2.2);
+            double girderH = Math.Max(ctx.MainH, 520.0);
+            double girderB = Math.Max(ctx.MainB, 280.0);
+            double brakeW = Math.Max(520.0, girderB * 1.8);
+            double brakeT = Math.Max(12.0, ctx.PlateT);
+
+            // 1. 重型吊车梁段（沿 SecDir）+ 竖向加劲肋
+            AddHSection(ctx, ctx.Origin - ctx.SecDir * (girderLen * 0.5), ctx.Origin + ctx.SecDir * (girderLen * 0.5),
+                ctx.MainDir, girderH, girderB, 12.0, 18.0);
+            foreach (double xs in new[] { -girderLen * 0.28, girderLen * 0.28 })
+            {
+                foreach (double ys in new[] { -1.0, 1.0 })
+                {
+                    AddBox(ctx, ctx.Origin + ctx.SecDir * xs + ctx.OutDir * (ys * (6.0 + (girderB - 12.0) * 0.23)),
+                        ctx.OutDir, ctx.MainDir, ctx.SecDir, (girderB - 12.0) * 0.45, girderH - 40.0, 12.0);
+                }
+            }
+
+            // 2. 上翼缘侧向宽水平制动钢板
+            Point3d topFlange = ctx.Origin + ctx.MainDir * (girderH * 0.5);
+            Point3d bpCenter = topFlange + ctx.MainDir * (brakeT * 0.5) + ctx.OutDir * (brakeW * 0.5 - girderB * 0.28);
+            AddBox(ctx, bpCenter, ctx.SecDir, ctx.OutDir, ctx.MainDir, girderLen * 0.94, brakeW, brakeT);
+
+            // 3. 制动板外边缘槽钢/角钢边弦杆
+            Point3d edgeChord = topFlange + ctx.OutDir * (brakeW - girderB * 0.28 - 40.0) - ctx.MainDir * 60.0;
+            AddCSection(ctx, edgeChord - ctx.SecDir * (girderLen * 0.47), edgeChord + ctx.SecDir * (girderLen * 0.47),
+                ctx.MainDir, -ctx.OutDir, 120.0, 58.0, 14.0, 8.0);
+
+            // 4. 制动板与吊车梁上翼缘高强螺栓排
+            AddBoltGrid(ctx, topFlange + ctx.OutDir * (girderB * 0.28), ctx.SecDir, ctx.OutDir, ctx.MainDir,
+                new[] { -girderLen * 0.36, -girderLen * 0.18, 0.0, girderLen * 0.18, girderLen * 0.36 },
+                new[] { 0.0 }, ctx.BoltDia, brakeT + 18.0 + ctx.BoltDia * 2.2, brakeT + 18.0);
+
+            // 5. 制动板上表面轨道（示意位置）
+            AddCraneRail(ctx, topFlange - ctx.SecDir * (girderLen * 0.46), topFlange + ctx.SecDir * (girderLen * 0.46),
+                ctx.MainDir, 100.0, 110.0, 65.0, 22.0);
+        }
+
+        private static void BuildCraneRailClampStop(AssemblyContext ctx)
+        {
+            double girderLen = Math.Max(920.0, ctx.MainH * 2.1);
+            double girderH = Math.Max(ctx.MainH, 460.0);
+            double girderB = Math.Max(ctx.MainB, 280.0);
+            double railH = 120.0;
+            double railBaseW = 120.0;
+
+            // 1. 吊车梁端部短段
+            AddHSection(ctx, ctx.Origin - ctx.SecDir * (girderLen * 0.5), ctx.Origin + ctx.SecDir * (girderLen * 0.5),
+                ctx.MainDir, girderH, girderB, 12.0, 18.0);
+
+            // 2. QU 型吊车钢轨（延伸至车挡前）
+            Point3d topFace = ctx.Origin + ctx.MainDir * (girderH * 0.5);
+            AddCraneRail(ctx, topFace - ctx.SecDir * (girderLen * 0.46), topFace + ctx.SecDir * (girderLen * 0.12),
+                ctx.MainDir, railH, railBaseW, 72.0, 24.0);
+
+            // 3. 两侧轨道压板组 + 固定螺栓（共 2 组 4 块压板）
+            foreach (double xs in new[] { -girderLen * 0.30, -girderLen * 0.06 })
+            {
+                foreach (double ys in new[] { -1.0, 1.0 })
+                {
+                    Point3d clampPt = topFace + ctx.SecDir * xs + ctx.OutDir * (ys * (railBaseW * 0.5 + 24.0)) + ctx.MainDir * 16.0;
+                    AddBox(ctx, clampPt, ctx.SecDir, ctx.OutDir, ctx.MainDir, 76.0, 62.0, 24.0);
+                    AddBoltGrid(ctx, clampPt + ctx.OutDir * (ys * 10.0) - ctx.MainDir * 16.0, ctx.SecDir, ctx.OutDir, ctx.MainDir,
+                        new[] { 0.0 }, new[] { 0.0 }, ctx.BoltDia, 78.0, 42.0);
+                }
+            }
+
+            // 4. 梁端重型焊接车挡（三角斜撑框架 + 撞击竖板 + 橡胶缓冲块）
+            Point3d stopFront = topFace + ctx.SecDir * (girderLen * 0.14);
+            double stopH = railH + 170.0;
+            double stopLen = girderLen * 0.30;
+            double stopW = girderB * 0.78;
+            // 车挡底板
+            AddBox(ctx, stopFront + ctx.SecDir * (stopLen * 0.5) + ctx.MainDir * 10.0, ctx.SecDir, ctx.OutDir, ctx.MainDir, stopLen + 20.0, stopW, 20.0);
+            // 正面迎撞厚钢板 + 缓冲垫块
+            AddBox(ctx, stopFront + ctx.MainDir * (stopH * 0.5), ctx.OutDir, ctx.MainDir, ctx.SecDir, stopW * 0.92, stopH, 24.0);
+            AddBox(ctx, stopFront - ctx.SecDir * 22.0 + ctx.MainDir * (stopH * 0.68), ctx.OutDir, ctx.MainDir, ctx.SecDir, stopW * 0.68, stopH * 0.34, 24.0);
+            // 背面两片直角三角支撑肋板
+            foreach (double ys in new[] { -stopW * 0.30, stopW * 0.30 })
+            {
+                AddRightTrianglePlate(ctx, stopFront + ctx.SecDir * 12.0 + ctx.MainDir * 20.0 + ctx.OutDir * ys,
+                    ctx.SecDir, ctx.MainDir, ctx.OutDir, stopLen - 16.0, stopH - 22.0, 16.0);
+            }
+        }
+
+        #endregion
+
+        #region 六、空间网架与管结构节点（4 类）
+
+        private static void BuildTubularKTJoint(AssemblyContext ctx)
+        {
+            double chordR = Clamp(ctx.MainH * 0.38, 85.0, 180.0);
+            double chordInnerR = Math.Max(chordR - 14.0, chordR * 0.84);
+            double branchR = Clamp(chordR * 0.56, 48.0, chordR * 0.78);
+            double branchInnerR = Math.Max(branchR - 10.0, branchR * 0.82);
+            double chordLen = Math.Max(1100.0, chordR * 9.5);
+            double branchLen = Math.Max(560.0, chordR * 5.0);
+
+            // 1. 连续水平圆管主管（沿 SecDir）
+            AddHollowTube(ctx, ctx.Origin - ctx.SecDir * (chordLen * 0.5), ctx.Origin + ctx.SecDir * (chordLen * 0.5),
+                chordR, chordInnerR);
+
+            // 2. K 形对称双斜支管（±50° 相贯汇交于主管顶部，留有规范间隙 g）
+            double gapHalf = Math.Max(30.0, branchR * 0.65);
+            double angRad = 52.0 * Math.PI / 180.0;
+            Vector3d leftDir = (-ctx.SecDir * Math.Cos(angRad) + ctx.MainDir * Math.Sin(angRad)).GetNormal();
+            Vector3d rightDir = (ctx.SecDir * Math.Cos(angRad) + ctx.MainDir * Math.Sin(angRad)).GetNormal();
+
+            Point3d leftFoot = ctx.Origin - ctx.SecDir * gapHalf + ctx.MainDir * (chordR * 0.45);
+            Point3d rightFoot = ctx.Origin + ctx.SecDir * gapHalf + ctx.MainDir * (chordR * 0.45);
+            AddHollowTube(ctx, leftFoot, leftFoot + leftDir * branchLen, branchR, branchInnerR);
+            AddHollowTube(ctx, rightFoot, rightFoot + rightDir * branchLen, branchR, branchInnerR);
+
+            // 3. 相贯口加厚焊缝环领
+            AddCylinder(ctx, leftFoot + leftDir * (chordR * 0.48), leftFoot + leftDir * (chordR * 0.66), branchR + 8.0, PlateLayerName);
+            AddCylinder(ctx, rightFoot + rightDir * (chordR * 0.48), rightFoot + rightDir * (chordR * 0.66), branchR + 8.0, PlateLayerName);
+        }
+
+        private static void BuildTubularYXJoint(AssemblyContext ctx)
+        {
+            double chordR = Clamp(ctx.MainH * 0.40, 90.0, 185.0);
+            double chordInnerR = Math.Max(chordR - 14.0, chordR * 0.84);
+            double branchR = Clamp(chordR * 0.58, 52.0, chordR * 0.80);
+            double branchInnerR = Math.Max(branchR - 10.0, branchR * 0.82);
+            double chordLen = Math.Max(1100.0, chordR * 9.5);
+            double branchLen = Math.Max(540.0, chordR * 4.8);
+
+            // 1. 连续水平圆管主管（沿 SecDir）
+            AddHollowTube(ctx, ctx.Origin - ctx.SecDir * (chordLen * 0.5), ctx.Origin + ctx.SecDir * (chordLen * 0.5),
+                chordR, chordInnerR);
+
+            // 2. X/Y 型正反双侧斜交相贯支管（上下对穿形成典型 X 型 + 60° 斜交 Y 型相贯）
+            double angRad = 58.0 * Math.PI / 180.0;
+            Vector3d upDir = (ctx.SecDir * Math.Cos(angRad) + ctx.MainDir * Math.Sin(angRad)).GetNormal();
+            Vector3d downDir = (-ctx.SecDir * Math.Cos(angRad) - ctx.MainDir * Math.Sin(angRad)).GetNormal();
+
+            Point3d upStart = ctx.Origin + upDir * (chordR * 0.35);
+            Point3d downStart = ctx.Origin + downDir * (chordR * 0.35);
+            AddHollowTube(ctx, upStart, upStart + upDir * branchLen, branchR, branchInnerR);
+            AddHollowTube(ctx, downStart, downStart + downDir * branchLen, branchR, branchInnerR);
+
+            // 3. 上下相贯焊缝环领
+            AddCylinder(ctx, ctx.Origin + upDir * (chordR * 0.90), ctx.Origin + upDir * (chordR * 1.08), branchR + 9.0, PlateLayerName);
+            AddCylinder(ctx, ctx.Origin + downDir * (chordR * 0.90), ctx.Origin + downDir * (chordR * 1.08), branchR + 9.0, PlateLayerName);
+        }
+
+        private static void BuildSpaceGridSphereNode(AssemblyContext ctx)
+        {
+            double sphereR = Clamp(ctx.MainH * 0.42, 95.0, 175.0);
+            double strutR = Math.Max(32.0, sphereR * 0.32);
+            double strutInnerR = Math.Max(24.0, strutR - 7.0);
+            double strutLen = Math.Max(360.0, sphereR * 3.1);
+            double sleeveLen = Math.Max(46.0, sphereR * 0.40);
+            double coneLen = Math.Max(68.0, sphereR * 0.56);
+
+            // 1. 中心实心/空心网架钢球
+            AddSphere(ctx, ctx.Origin, sphereR);
+
+            // 2. 6 根放射杆件（4 根水平正交弦杆 + 2 根上部斜腹杆）+ 套筒 + 锥头 + 高强螺栓
+            Vector3d[] dirs =
+            {
+                ctx.SecDir,
+                -ctx.SecDir,
+                ctx.OutDir,
+                -ctx.OutDir,
+                (ctx.SecDir * 0.65 + ctx.OutDir * 0.40 + ctx.MainDir * 0.65).GetNormal(),
+                (-ctx.SecDir * 0.65 - ctx.OutDir * 0.40 + ctx.MainDir * 0.65).GetNormal(),
+                (-ctx.SecDir * 0.65 + ctx.OutDir * 0.40 + ctx.MainDir * 0.65).GetNormal(),
+                (ctx.SecDir * 0.65 - ctx.OutDir * 0.40 + ctx.MainDir * 0.65).GetNormal()
+            };
+
+            foreach (Vector3d dir in dirs)
+            {
+                Point3d pBoltStart = ctx.Origin + dir * (sphereR * 0.72);
+                Point3d pSleeveStart = ctx.Origin + dir * (sphereR * 0.94);
+                Point3d pSleeveEnd = pSleeveStart + dir * sleeveLen;
+                Point3d pConeEnd = pSleeveEnd + dir * coneLen;
+                Point3d pStrutEnd = pConeEnd + dir * strutLen;
+
+                // 高强连接螺栓杆
+                AddCylinder(ctx, pBoltStart, pSleeveEnd + dir * 20.0, Math.Max(12.0, ctx.BoltDia * 0.55), BoltLayerName);
+                // 六角套筒
+                AddHexPrismBetween(ctx, pSleeveStart, pSleeveEnd, Math.Max(22.0, strutR * 0.72), BoltLayerName);
+                // 锥头过渡段
+                AddCone(ctx, pSleeveEnd, pConeEnd, strutR * 0.55, strutR);
+                // 圆管杆件短段
+                AddHollowTube(ctx, pConeEnd, pStrutEnd, strutR, strutInnerR);
+            }
+        }
+
+        private static void BuildPipeFlangeBolted(AssemblyContext ctx)
+        {
+            double pipeOuterR = Clamp(ctx.MainH * 0.42, 95.0, 210.0);
+            double pipeInnerR = Math.Max(pipeOuterR - 14.0, pipeOuterR * 0.85);
+            double flangeOuterR = pipeOuterR + Math.Max(85.0, ctx.BoltDia * 3.8);
+            double flangeT = Math.Max(22.0, ctx.PlateT);
+            double pipeStubLen = Math.Max(340.0, pipeOuterR * 2.4);
+            double pcdR = pipeOuterR + (flangeOuterR - pipeOuterR) * 0.55;
+
+            // 1. 左右两片带中心通孔的环形法兰盘（沿 SecDir 贴合）
+            Point3d leftFlangeStart = ctx.Origin - ctx.SecDir * (flangeT + 2.0);
+            Point3d leftFlangeEnd = ctx.Origin - ctx.SecDir * 2.0;
+            Point3d rightFlangeStart = ctx.Origin + ctx.SecDir * 2.0;
+            Point3d rightFlangeEnd = ctx.Origin + ctx.SecDir * (flangeT + 2.0);
+
+            AddHollowTube(ctx, leftFlangeStart, leftFlangeEnd, flangeOuterR, pipeInnerR);
+            AddHollowTube(ctx, rightFlangeStart, rightFlangeEnd, flangeOuterR, pipeInnerR);
+
+            // 2. 两侧短圆管段
+            AddHollowTube(ctx, leftFlangeStart - ctx.SecDir * pipeStubLen, leftFlangeStart, pipeOuterR, pipeInnerR);
+            AddHollowTube(ctx, rightFlangeEnd, rightFlangeEnd + ctx.SecDir * pipeStubLen, pipeOuterR, pipeInnerR);
+
+            // 3. 环向 8 颗高强螺栓（贯穿两片法兰盘）
+            const int boltCount = 8;
+            double gripT = 2.0 * flangeT + 4.0;
+            double boltLen = gripT + ctx.BoltDia * 2.5;
+            for (int i = 0; i < boltCount; i++)
+            {
+                double ang = (2.0 * Math.PI * i / boltCount) + Math.PI / boltCount;
+                Point3d bp = ctx.Origin
+                    + ctx.OutDir * (pcdR * Math.Cos(ang))
+                    + ctx.MainDir * (pcdR * Math.Sin(ang));
+                var placement = new PlatePlacement
+                {
+                    Origin = bp,
+                    UAxis = ctx.OutDir,
+                    VAxis = ctx.MainDir,
+                    NormalAxis = ctx.SecDir,
+                    PlaceBolts = true
+                };
+                Solid3d bolt = CreateBoltAssemblySolid(placement, 0.0, 0.0, ctx.BoltDia, boltLen, gripT);
+                AddSolid(ctx, bolt, BoltLayerName);
+            }
+
+            // 4. 两侧各 8 块径向三角加劲肋（夹在相邻螺栓之间）
+            double ribW = (flangeOuterR - pipeOuterR) * 0.90;
+            double ribL = Math.Max(110.0, ribW * 1.35);
+            double ribT = Math.Max(10.0, flangeT * 0.45);
+            for (int i = 0; i < boltCount; i++)
+            {
+                double ang = 2.0 * Math.PI * i / boltCount;
+                Vector3d radDir = (ctx.OutDir * Math.Cos(ang) + ctx.MainDir * Math.Sin(ang)).GetNormal();
+                Vector3d tanDir = ctx.SecDir.CrossProduct(radDir).GetNormal();
+                AddRightTrianglePlate(ctx, rightFlangeEnd + radDir * pipeOuterR, ctx.SecDir, radDir, tanDir, ribL, ribW, ribT);
+                AddRightTrianglePlate(ctx, leftFlangeStart + radDir * pipeOuterR, -ctx.SecDir, radDir, -tanDir, ribL, ribW, ribT);
+            }
+        }
+
+        #endregion
+
+        #region 几何构建基础原语（安全、防越界、全版本兼容）
+
+        private static void AddColumnWebContinuityStiffeners(AssemblyContext ctx, double beamH, double beamTf, double stiffT)
+        {
+            double zOff = Math.Max(25.0, beamH * 0.5 - beamTf * 0.5);
+            double stiffW = Math.Max(20.0, (ctx.MainB - ctx.MainTw) * 0.46);
+            double stiffL = Math.Max(40.0, ctx.MainH - 2.0 * ctx.MainTf - 4.0);
+            foreach (double zs in new[] { -1.0, 1.0 })
+            {
+                foreach (double ys in new[] { -1.0, 1.0 })
+                {
+                    Point3d pt = ctx.Origin
+                        + ctx.MainDir * (zs * zOff)
+                        + ctx.OutDir * (ys * (ctx.MainTw * 0.5 + stiffW * 0.5));
+                    AddBox(ctx, pt, ctx.SecDir, ctx.OutDir, ctx.MainDir, stiffL, stiffW, stiffT);
+                }
+            }
+        }
+
+        private static void AddHSection(
+            AssemblyContext ctx,
+            Point3d pStart,
+            Point3d pEnd,
+            Vector3d webDir,
+            double H,
+            double B,
+            double Tw,
+            double Tf)
+        {
+            Vector3d span = pEnd - pStart;
+            double len = span.Length;
+            if (len < 2.0) return;
+
+            Vector3d axis = span.GetNormal();
+            Vector3d wDir = webDir - axis * webDir.DotProduct(axis);
+            if (wDir.Length < 1e-6) wDir = axis.GetPerpendicularVector();
+            wDir = wDir.GetNormal();
+            Vector3d fDir = axis.CrossProduct(wDir).GetNormal();
+
+            Point3d mid = pStart + axis * (len * 0.5);
+            double webH = Math.Max(10.0, H - 2.0 * Tf);
+
+            AddBox(ctx, mid, axis, wDir, fDir, len, webH, Tw);
+            AddBox(ctx, mid + wDir * (H * 0.5 - Tf * 0.5), axis, fDir, wDir, len, B, Tf);
+            AddBox(ctx, mid - wDir * (H * 0.5 - Tf * 0.5), axis, fDir, wDir, len, B, Tf);
+        }
+
+        private static void AddCSection(
+            AssemblyContext ctx,
+            Point3d pStart,
+            Point3d pEnd,
+            Vector3d webDir,
+            Vector3d flangeDir,
+            double H,
+            double B,
+            double lip,
+            double t)
+        {
+            Vector3d span = pEnd - pStart;
+            double len = span.Length;
+            if (len < 2.0) return;
+
+            Vector3d axis = span.GetNormal();
+            Vector3d wDir = webDir.GetNormal();
+            Vector3d fDir = flangeDir.GetNormal();
+            Point3d mid = pStart + axis * (len * 0.5) + wDir * (H * 0.5);
+
+            // 腹板
+            AddBox(ctx, mid, axis, wDir, fDir, len, H, t);
+            // 上下翼缘
+            AddBox(ctx, mid + wDir * (H * 0.5 - t * 0.5) + fDir * (B * 0.5), axis, fDir, wDir, len, B, t);
+            AddBox(ctx, mid - wDir * (H * 0.5 - t * 0.5) + fDir * (B * 0.5), axis, fDir, wDir, len, B, t);
+            // 卷边
+            if (lip > t + 2.0)
+            {
+                AddBox(ctx, mid + wDir * (H * 0.5 - lip * 0.5) + fDir * (B - t * 0.5), axis, wDir, fDir, len, lip, t);
+                AddBox(ctx, mid - wDir * (H * 0.5 - lip * 0.5) + fDir * (B - t * 0.5), axis, wDir, fDir, len, lip, t);
+            }
+        }
+
+        private static void AddAngleBetween(
+            AssemblyContext ctx,
+            Point3d pStart,
+            Point3d pEnd,
+            Vector3d refLegDir,
+            double leg1,
+            double leg2,
+            double t)
+        {
+            Vector3d span = pEnd - pStart;
+            double len = span.Length;
+            if (len < 2.0) return;
+
+            Vector3d axis = span.GetNormal();
+            Vector3d l1 = refLegDir - axis * refLegDir.DotProduct(axis);
+            if (l1.Length < 1e-6) l1 = axis.GetPerpendicularVector();
+            l1 = l1.GetNormal();
+            Vector3d l2 = axis.CrossProduct(l1).GetNormal();
+            Point3d mid = pStart + axis * (len * 0.5);
+
+            AddBox(ctx, mid + l1 * (leg1 * 0.5) + l2 * (t * 0.5), axis, l1, l2, len, leg1, t);
+            AddBox(ctx, mid + l1 * (t * 0.5) + l2 * (leg2 * 0.5), axis, l2, l1, len, leg2, t);
+        }
+
+        private static void AddCraneRail(
+            AssemblyContext ctx,
+            Point3d pStart,
+            Point3d pEnd,
+            Vector3d upDir,
+            double railH,
+            double baseW,
+            double headW,
+            double webT)
+        {
+            Vector3d span = pEnd - pStart;
+            double len = span.Length;
+            if (len < 2.0) return;
+
+            Vector3d axis = span.GetNormal();
+            Vector3d up = upDir.GetNormal();
+            Vector3d side = axis.CrossProduct(up).GetNormal();
+            Point3d mid = pStart + axis * (len * 0.5);
+
+            double baseT = Math.Max(14.0, railH * 0.16);
+            double headH = Math.Max(26.0, railH * 0.30);
+            double webH = Math.Max(20.0, railH - baseT - headH);
+
+            AddBox(ctx, mid + up * (baseT * 0.5), axis, side, up, len, baseW, baseT);
+            AddBox(ctx, mid + up * (baseT + webH * 0.5), axis, up, side, len, webH, webT);
+            AddBox(ctx, mid + up * (baseT + webH + headH * 0.5), axis, side, up, len, headW, headH);
+        }
+
+        private static void AddDogboneFlangePlate(
+            AssemblyContext ctx,
+            Point3d startCenter,
+            Vector3d lenDir,
+            Vector3d widthDir,
+            Vector3d thickDir,
+            double length,
+            double width,
+            double thickness,
+            double rbsA,
+            double rbsB,
+            double rbsC)
+        {
+            double hw = width * 0.5;
+            double cut = Math.Min(rbsC, hw * 0.48);
+            const int arcSegs = 8;
+
+            var pts = new List<Point2d> { new Point2d(0.0, -hw), new Point2d(rbsA, -hw) };
+            for (int i = 1; i <= arcSegs; i++)
+            {
+                double t = (double)i / arcSegs;
+                double x = rbsA + rbsB * t;
+                double y = -hw + cut * Math.Sin(Math.PI * t);
+                pts.Add(new Point2d(x, y));
+            }
+            pts.Add(new Point2d(length, -hw));
+            pts.Add(new Point2d(length, hw));
+            pts.Add(new Point2d(rbsA + rbsB, hw));
+            for (int i = arcSegs - 1; i >= 0; i--)
+            {
+                double t = (double)i / arcSegs;
+                double x = rbsA + rbsB * t;
+                double y = hw - cut * Math.Sin(Math.PI * t);
+                pts.Add(new Point2d(x, y));
+            }
+            pts.Add(new Point2d(0.0, hw));
+
+            AddTrapezoidPlate(ctx, startCenter, lenDir, widthDir, thickDir, pts, thickness);
+        }
+
+        private static void AddRightTrianglePlate(
+            AssemblyContext ctx,
+            Point3d corner,
+            Vector3d uAxis,
+            Vector3d vAxis,
+            Vector3d normalAxis,
+            double lenU,
+            double lenV,
+            double thickness)
+        {
+            if (lenU < 2.0 || lenV < 2.0 || thickness < 2.0) return;
+            AddTrapezoidPlate(ctx, corner, uAxis, vAxis, normalAxis,
+                new[] { new Point2d(0.0, 0.0), new Point2d(lenU, 0.0), new Point2d(0.0, lenV) },
+                thickness);
+        }
+
+        private static void AddTrapezoidPlate(
+            AssemblyContext ctx,
+            Point3d origin,
+            Vector3d uAxis,
+            Vector3d vAxis,
+            Vector3d normalAxis,
+            IList<Point2d> pts,
+            double thickness)
+        {
+            if (pts == null || pts.Count < 3 || thickness < 1.0) return;
+            using (Polyline pl = new Polyline(pts.Count))
+            {
+                pl.SetDatabaseDefaults();
+                pl.Normal = Vector3d.ZAxis;
+                for (int i = 0; i < pts.Count; i++)
+                    pl.AddVertexAt(i, pts[i], 0.0, 0.0, 0.0);
+                pl.Closed = true;
+
+                using (Region reg = CreateRegionFromCurve(pl))
+                {
+                    if (reg == null) return;
+                    Solid3d solid = new Solid3d();
+                    solid.SetDatabaseDefaults();
+                    solid.Extrude(reg, thickness, 0.0);
+                    solid.TransformBy(Matrix3d.Displacement(new Vector3d(0.0, 0.0, -thickness * 0.5)));
+
+                    Vector3d u = uAxis.GetNormal();
+                    Vector3d v = vAxis.GetNormal();
+                    Vector3d n = u.CrossProduct(v);
+                    if (n.Length < 1e-6)
+                    {
+                        solid.Dispose();
+                        return;
+                    }
+                    n = n.GetNormal();
+                    solid.TransformBy(Matrix3d.AlignCoordinateSystem(
+                        Point3d.Origin, Vector3d.XAxis, Vector3d.YAxis, Vector3d.ZAxis,
+                        origin, u, v, n));
+                    AddSolid(ctx, solid, PlateLayerName);
+                }
+            }
+        }
+
+        private static void AddBox(
+            AssemblyContext ctx,
+            Point3d center,
+            Vector3d uAxis,
+            Vector3d vAxis,
+            Vector3d wAxis,
+            double lenU,
+            double lenV,
+            double lenW,
+            string layerName = PlateLayerName)
+        {
+            if (lenU < 1.0 || lenV < 1.0 || lenW < 1.0) return;
+            Vector3d u = uAxis.GetNormal();
+            Vector3d v = vAxis - u * vAxis.DotProduct(u);
+            if (v.Length < 1e-6) v = u.GetPerpendicularVector();
+            v = v.GetNormal();
+            Vector3d w = u.CrossProduct(v).GetNormal();
+
+            Solid3d box = new Solid3d();
+            box.SetDatabaseDefaults();
+            box.CreateBox(lenU, lenV, lenW);
+            box.TransformBy(Matrix3d.AlignCoordinateSystem(
+                Point3d.Origin, Vector3d.XAxis, Vector3d.YAxis, Vector3d.ZAxis,
+                center, u, v, w));
+            AddSolid(ctx, box, layerName);
+        }
+
+        private static void AddWeldBead(AssemblyContext ctx, Point3d p1, Point3d p2, double legSize)
+        {
+            double len = p1.DistanceTo(p2);
+            if (len < 4.0) return;
+            AddCylinder(ctx, p1, p2, Math.Max(3.5, legSize * 0.45), PlateLayerName);
+        }
+
+        private static void AddSphere(AssemblyContext ctx, Point3d center, double radius, string layerName = PlateLayerName)
+        {
+            if (radius < 2.0) return;
+            Solid3d s = new Solid3d();
+            s.SetDatabaseDefaults();
+            s.CreateSphere(radius);
+            s.TransformBy(Matrix3d.Displacement(center.GetAsVector()));
+            AddSolid(ctx, s, layerName);
+        }
+
+        private static void AddCylinder(AssemblyContext ctx, Point3d p1, Point3d p2, double radius, string layerName = PlateLayerName)
+        {
+            double len = p1.DistanceTo(p2);
+            if (len < 1.0 || radius < 1.0) return;
+            Vector3d z = (p2 - p1).GetNormal();
+            Vector3d x = z.GetPerpendicularVector().GetNormal();
+            Vector3d y = z.CrossProduct(x).GetNormal();
+            Point3d mid = p1 + z * (len * 0.5);
+
+            Solid3d cyl = new Solid3d();
+            cyl.SetDatabaseDefaults();
+            cyl.CreateFrustum(len, radius, radius, radius);
+            cyl.TransformBy(Matrix3d.AlignCoordinateSystem(
+                Point3d.Origin, Vector3d.XAxis, Vector3d.YAxis, Vector3d.ZAxis,
+                mid, x, y, z));
+            AddSolid(ctx, cyl, layerName);
+        }
+
+        private static void AddCone(AssemblyContext ctx, Point3d p1, Point3d p2, double r1, double r2, string layerName = PlateLayerName)
+        {
+            double len = p1.DistanceTo(p2);
+            if (len < 1.0 || r1 < 1.0 || r2 < 1.0) return;
+            Vector3d z = (p2 - p1).GetNormal();
+            Vector3d x = z.GetPerpendicularVector().GetNormal();
+            Vector3d y = z.CrossProduct(x).GetNormal();
+            Point3d mid = p1 + z * (len * 0.5);
+
+            Solid3d cone = new Solid3d();
+            cone.SetDatabaseDefaults();
+            cone.CreateFrustum(len, r1, r1, r2);
+            cone.TransformBy(Matrix3d.AlignCoordinateSystem(
+                Point3d.Origin, Vector3d.XAxis, Vector3d.YAxis, Vector3d.ZAxis,
+                mid, x, y, z));
+            AddSolid(ctx, cone, layerName);
+        }
+
+        private static void AddHollowTube(AssemblyContext ctx, Point3d p1, Point3d p2, double outerR, double innerR, string layerName = PlateLayerName)
+        {
+            double len = p1.DistanceTo(p2);
+            if (len < 1.0 || outerR < 2.0) return;
+            Vector3d z = (p2 - p1).GetNormal();
+            Vector3d x = z.GetPerpendicularVector().GetNormal();
+            Vector3d y = z.CrossProduct(x).GetNormal();
+            Point3d mid = p1 + z * (len * 0.5);
+
+            Solid3d outer = new Solid3d();
+            outer.SetDatabaseDefaults();
+            outer.CreateFrustum(len, outerR, outerR, outerR);
+
+            if (innerR >= 2.0 && innerR < outerR - 2.0)
+            {
+                Solid3d inner = new Solid3d();
+                inner.SetDatabaseDefaults();
+                inner.CreateFrustum(len + 4.0, innerR, innerR, innerR);
+                try
+                {
+                    outer.BooleanOperation(BooleanOperationType.BoolSubtract, inner);
+                }
+                catch { }
+                finally
+                {
+                    inner.Dispose();
+                }
+            }
+
+            outer.TransformBy(Matrix3d.AlignCoordinateSystem(
+                Point3d.Origin, Vector3d.XAxis, Vector3d.YAxis, Vector3d.ZAxis,
+                mid, x, y, z));
+            AddSolid(ctx, outer, layerName);
+        }
+
+        private static void AddHexPrismBetween(AssemblyContext ctx, Point3d p1, Point3d p2, double circumRadius, string layerName)
+        {
+            double len = p1.DistanceTo(p2);
+            if (len < 1.0 || circumRadius < 2.0) return;
+            Solid3d hex = CreateHexPrismSolid(circumRadius, len);
+            if (hex == null) return;
+
+            Vector3d z = (p2 - p1).GetNormal();
+            Vector3d x = z.GetPerpendicularVector().GetNormal();
+            Vector3d y = z.CrossProduct(x).GetNormal();
+            Point3d mid = p1 + z * (len * 0.5);
+
+            hex.TransformBy(Matrix3d.AlignCoordinateSystem(
+                Point3d.Origin, Vector3d.XAxis, Vector3d.YAxis, Vector3d.ZAxis,
+                mid, x, y, z));
+            AddSolid(ctx, hex, layerName);
+        }
+
+        private static void AddBoltGrid(
+            AssemblyContext ctx,
+            Point3d center,
+            Vector3d uAxis,
+            Vector3d vAxis,
+            Vector3d normalAxis,
+            double[] xs,
+            double[] ys,
+            double boltDia,
+            double boltLen,
+            double gripThickness)
+        {
+            var placement = new PlatePlacement
+            {
+                Origin = center,
+                UAxis = uAxis.GetNormal(),
+                VAxis = vAxis.GetNormal(),
+                NormalAxis = normalAxis.GetNormal(),
+                PlaceBolts = true
+            };
+
+            foreach (double x in xs)
+            {
+                foreach (double y in ys)
+                {
+                    Solid3d bolt = CreateBoltAssemblySolid(placement, x, y, boltDia, boltLen, gripThickness);
+                    AddSolid(ctx, bolt, BoltLayerName);
+                }
+            }
+        }
+
+        private static void AddSolid(AssemblyContext ctx, Solid3d solid, string layerName)
+        {
+            if (solid == null) return;
+            solid.Layer = layerName;
+            solid.ColorIndex = 256; // ByLayer
+            ObjectId id = AppendEntityWithXData(ctx.Ms, ctx.Tr, solid, ctx.XData);
+            if (!id.IsNull)
+                ctx.CreatedIds.Add(id);
+        }
+
         private static Solid3d CreateBoltAssemblySolid(
             PlatePlacement placement,
             double localX,
@@ -337,37 +2081,23 @@ namespace SteelStructureSuite.Services.Modeling
             shank.SetDatabaseDefaults();
             shank.CreateFrustum(len, r, r, r);
 
-            // 六角螺头（位于局部 -Z 侧）
             Solid3d head = CreateHexPrismSolid(hexCircumRadius, headHeight);
             if (head != null)
             {
                 head.TransformBy(Matrix3d.Displacement(new Vector3d(0.0, 0.0, -len * 0.5)));
-                try
-                {
-                    shank.BooleanOperation(BooleanOperationType.BoolUnite, head);
-                }
+                try { shank.BooleanOperation(BooleanOperationType.BoolUnite, head); }
                 catch { }
-                finally
-                {
-                    head.Dispose();
-                }
+                finally { head.Dispose(); }
             }
 
-            // 六角螺帽（位于局部 +Z 侧）
             Solid3d nut = CreateHexPrismSolid(hexCircumRadius, nutHeight);
             if (nut != null)
             {
                 double nutZ = Math.Min(len * 0.5 - nutHeight * 0.5, plateThicknessMm * 0.5 + nutHeight * 0.6);
                 nut.TransformBy(Matrix3d.Displacement(new Vector3d(0.0, 0.0, nutZ)));
-                try
-                {
-                    shank.BooleanOperation(BooleanOperationType.BoolUnite, nut);
-                }
+                try { shank.BooleanOperation(BooleanOperationType.BoolUnite, nut); }
                 catch { }
-                finally
-                {
-                    nut.Dispose();
-                }
+                finally { nut.Dispose(); }
             }
 
             Point3d holeWorldOrigin = placement.Origin
@@ -433,489 +2163,12 @@ namespace SteelStructureSuite.Services.Modeling
             }
         }
 
-        /// <summary>
-        /// 依据 12 类节点的空间构造特征，计算每块钢板零件在三维坐标系中的摆放位姿与对称实例。
-        /// </summary>
-        private static List<PlatePlacement> ComputePlatePlacements(
-            Point3d origin,
-            Vector3d mainDir,
-            Vector3d secDir,
-            Vector3d outDir,
-            ConnectionDesignInput input,
-            ConnectionPlatePart part,
-            int partIndex)
+        private static double Clamp(double val, double min, double max)
         {
-            var list = new List<PlatePlacement>();
-            string role = part.Role ?? string.Empty;
-            int qty = Math.Max(1, part.Quantity);
-
-            double mainH = Math.Max(100.0, input.MainSection?.H ?? 300.0);
-            double mainB = Math.Max(100.0, input.MainSection?.B ?? 300.0);
-            double mainTw = Math.Max(6.0, input.MainSection?.Tw ?? 10.0);
-            double secH = Math.Max(100.0, input.SecondarySection?.H ?? 400.0);
-            double secTw = Math.Max(6.0, input.SecondarySection?.Tw ?? 8.0);
-            double th = Math.Max(4.0, part.ThicknessMm);
-
-            switch (input.ConnectionType)
-            {
-                case ConnectionType.BeamColumnEndPlateMoment:
-                case ConnectionType.PortalFrameRidgeEndPlate:
-                    if (role.Contains("端板") && !role.Contains("加劲"))
-                    {
-                        Vector3d plateNormal = secDir;
-                        if (input.ConnectionType == ConnectionType.PortalFrameRidgeEndPlate && Math.Abs(input.RoofSlopeRatio) > 1e-4)
-                        {
-                            double slopeRad = Math.Atan(input.RoofSlopeRatio);
-                            plateNormal = secDir.RotateBy(slopeRad, outDir).GetNormal();
-                        }
-                        Vector3d vAxis = outDir.CrossProduct(plateNormal).GetNormal();
-                        double offset = input.ConnectionType == ConnectionType.PortalFrameRidgeEndPlate
-                            ? th * 0.5
-                            : mainH * 0.5 + th * 0.5;
-
-                        int pairs = input.ConnectionType == ConnectionType.PortalFrameRidgeEndPlate && qty >= 2 ? 2 : 1;
-                        for (int i = 0; i < pairs; i++)
-                        {
-                            double sign = (pairs == 2 && i == 1) ? -1.0 : 1.0;
-                            list.Add(new PlatePlacement
-                            {
-                                Origin = origin + plateNormal * (offset * sign),
-                                UAxis = outDir,
-                                VAxis = vAxis,
-                                NormalAxis = plateNormal,
-                                PlaceBolts = i == 0
-                            });
-                        }
-                    }
-                    else if (role.Contains("柱腹板") || role.Contains("横向加劲"))
-                    {
-                        AddColumnWebStiffenerPlacements(
-                            list,
-                            origin,
-                            mainDir,
-                            secDir,
-                            outDir,
-                            mainTw,
-                            secH,
-                            input.SecondarySection?.Tf ?? 12.0,
-                            part.WidthMm,
-                            qty);
-                    }
-                    else
-                    {
-                        double endPlateT = Math.Max(4.0, input.PlateThicknessMm);
-                        double zOff = secH * 0.5 + part.LengthMm * 0.5;
-                        if (input.ConnectionType == ConnectionType.PortalFrameRidgeEndPlate)
-                        {
-                            // 屋脊双坡外伸端板加劲肋：沿屋脊两侧对称紧贴端板外侧
-                            int pairs = qty >= 2 ? 2 : 1;
-                            for (int i = 0; i < pairs; i++)
-                            {
-                                double xSign = (pairs == 2 && i == 1) ? -1.0 : 1.0;
-                                Point3d ribBase = origin + secDir * (xSign * (endPlateT + part.WidthMm * 0.5));
-                                list.Add(new PlatePlacement
-                                {
-                                    Origin = ribBase + mainDir * zOff,
-                                    UAxis = secDir * xSign,
-                                    VAxis = mainDir,
-                                    NormalAxis = outDir * xSign,
-                                    PlaceBolts = false
-                                });
-                            }
-                        }
-                        else
-                        {
-                            // 梁柱端板三角加劲肋（上肋直角靠紧端板与梁上翼缘，下肋翻转 180° 靠紧端板与梁下翼缘）
-                            Point3d ribBase = origin + secDir * (mainH * 0.5 + endPlateT + part.WidthMm * 0.5);
-                            list.Add(new PlatePlacement
-                            {
-                                Origin = ribBase + mainDir * zOff,
-                                UAxis = secDir,
-                                VAxis = mainDir,
-                                NormalAxis = outDir,
-                                PlaceBolts = false
-                            });
-                            if (qty >= 2)
-                            {
-                                list.Add(new PlatePlacement
-                                {
-                                    Origin = ribBase - mainDir * zOff,
-                                    UAxis = secDir,
-                                    VAxis = -mainDir,
-                                    NormalAxis = -outDir,
-                                    PlaceBolts = false
-                                });
-                            }
-                        }
-                    }
-                    break;
-
-                case ConnectionType.BeamColumnWeldedBoltedMoment:
-                case ConnectionType.BeamToBeamShearPlate:
-                case ConnectionType.BeamColumnDoubleAngleShear:
-                    if (role.Contains("翼缘") || role.Contains("衬板"))
-                    {
-                        double zOff = secH * 0.5 + th * 0.5;
-                        Point3d flgPt = origin + secDir * (mainH * 0.5 + part.WidthMm * 0.5);
-                        AddSymmetricPlacements(list, flgPt, secDir, outDir, mainDir, zOff, Math.Min(qty, 2), false);
-                    }
-                    else if (role.Contains("加劲"))
-                    {
-                        AddColumnWebStiffenerPlacements(
-                            list,
-                            origin,
-                            mainDir,
-                            secDir,
-                            outDir,
-                            mainTw,
-                            secH,
-                            input.SecondarySection?.Tf ?? 12.0,
-                            part.WidthMm,
-                            qty);
-                    }
-                    else if (qty >= 2 && (role.Contains("角钢") || role.Contains("双面")))
-                    {
-                        double sideOff = secTw * 0.5 + th * 0.5;
-                        Point3d basePt = origin + secDir * (mainH * 0.5 + part.WidthMm * 0.5);
-                        AddSymmetricPlacements(list, basePt, secDir, mainDir, outDir, sideOff, 2, true);
-                    }
-                    else
-                    {
-                        Point3d shearPt = origin
-                            + secDir * (mainH * 0.5 + input.EndClearanceMm + part.WidthMm * 0.5)
-                            + outDir * (secTw * 0.5 + th * 0.5);
-                        list.Add(new PlatePlacement
-                        {
-                            Origin = shearPt,
-                            UAxis = secDir,
-                            VAxis = mainDir,
-                            NormalAxis = outDir,
-                            PlaceBolts = true
-                        });
-                    }
-                    break;
-
-                case ConnectionType.BraceGussetPlate:
-                    list.Add(new PlatePlacement
-                    {
-                        Origin = origin + secDir * (mainH * 0.5 + part.WidthMm * 0.45) + mainDir * (part.LengthMm * 0.25),
-                        UAxis = secDir,
-                        VAxis = mainDir,
-                        NormalAxis = outDir,
-                        PlaceBolts = true
-                    });
-                    break;
-
-                case ConnectionType.BeamSpliceBolted:
-                case ConnectionType.ColumnSpliceBolted:
-                {
-                    double mainTf = Math.Max(8.0, input.MainSection?.Tf ?? 14.0);
-                    if (role.Contains("填板"))
-                    {
-                        double fillerOff = mainH * 0.5 - th * 0.5;
-                        AddSymmetricPlacements(list, origin, outDir, mainDir, secDir, fillerOff, Math.Min(qty, 2), false);
-                    }
-                    else if (role.Contains("翼缘") && role.Contains("内"))
-                    {
-                        double flgInOff = Math.Max(20.0, mainH * 0.5 - mainTf - th * 0.5);
-                        double yOff = mainTw * 0.5 + part.WidthMm * 0.5;
-                        foreach (double zs in new[] { 1.0, -1.0 })
-                        {
-                            foreach (double ys in new[] { 1.0, -1.0 })
-                            {
-                                list.Add(new PlatePlacement
-                                {
-                                    Origin = origin + secDir * (zs * flgInOff) + outDir * (ys * yOff),
-                                    UAxis = outDir,
-                                    VAxis = mainDir,
-                                    NormalAxis = secDir,
-                                    PlaceBolts = zs > 0 && ys > 0
-                                });
-                            }
-                        }
-                    }
-                    else if (role.Contains("翼缘"))
-                    {
-                        double flangeOff = mainH * 0.5 + th * 0.5;
-                        AddSymmetricPlacements(list, origin, outDir, mainDir, secDir, flangeOff, Math.Min(qty, 2), true);
-                    }
-                    else
-                    {
-                        double webOff = mainTw * 0.5 + th * 0.5;
-                        bool isBeamSplice = input.ConnectionType == ConnectionType.BeamSpliceBolted;
-                        Vector3d uWeb = isBeamSplice ? mainDir : secDir;
-                        Vector3d vWeb = isBeamSplice ? secDir : mainDir;
-                        AddSymmetricPlacements(list, origin, uWeb, vWeb, outDir, webOff, Math.Min(qty, 2), true);
-                    }
-                    break;
-                }
-
-                case ConnectionType.ColumnBasePlate:
-                case ConnectionType.ColumnBaseEmbedded:
-                    if (role.Contains("底板") || role.Contains("端板"))
-                    {
-                        list.Add(new PlatePlacement
-                        {
-                            Origin = origin + mainDir * (th * 0.5),
-                            UAxis = secDir,
-                            VAxis = outDir,
-                            NormalAxis = mainDir,
-                            PlaceBolts = true
-                        });
-                    }
-                    else if (role.Contains("抗剪键"))
-                    {
-                        list.Add(new PlatePlacement
-                        {
-                            Origin = origin - mainDir * (part.LengthMm * 0.5),
-                            UAxis = secDir,
-                            VAxis = mainDir,
-                            NormalAxis = outDir,
-                            PlaceBolts = false
-                        });
-                    }
-                    else if (input.ConnectionType == ConnectionType.ColumnBaseEmbedded && (role.Contains("水平") || role.Contains("埋入段")))
-                    {
-                        double embedZ = Math.Max(400.0, input.EmbeddedDepthMm);
-                        double yOff = mainTw * 0.5 + part.WidthMm * 0.5;
-                        AddSymmetricPlacements(list, origin + mainDir * embedZ, outDir, secDir, mainDir, yOff, Math.Min(qty, 2), false, outDir);
-                    }
-                    else
-                    {
-                        // 柱脚加劲肋 / 靴梁竖板
-                        double ribOff = mainB * 0.5 + th * 0.5;
-                        Point3d ribBase = origin + mainDir * (input.PlateThicknessMm + part.LengthMm * 0.5);
-                        AddSymmetricPlacements(list, ribBase, secDir, mainDir, outDir, ribOff, Math.Min(qty, 2), false);
-                    }
-                    break;
-
-                case ConnectionType.CantileverCorbelBracket:
-                {
-                    double corbelLen = Math.Max(200.0, input.CorbelCantileverLengthMm);
-                    double corbelRootH = Math.Max(250.0, input.CorbelRootDepthMm);
-                    double corbelTipH = Math.Max(150.0, Math.Min(corbelRootH, input.CorbelTipDepthMm > 0.0 ? input.CorbelTipDepthMm : corbelRootH * 0.55));
-                    double flgT = Math.Max(8.0, input.PlateThicknessMm);
-                    double webRootH = Math.Max(120.0, corbelRootH - 2.0 * flgT);
-
-                    if (role.Contains("柱腹板") || role.Contains("横向加劲"))
-                    {
-                        AddColumnWebStiffenerPlacements(
-                            list,
-                            origin,
-                            mainDir,
-                            secDir,
-                            outDir,
-                            mainTw,
-                            corbelRootH,
-                            flgT,
-                            part.WidthMm,
-                            qty);
-                    }
-                    else if (role.Contains("上翼缘"))
-                    {
-                        list.Add(new PlatePlacement
-                        {
-                            Origin = origin + secDir * (mainH * 0.5 + part.WidthMm * 0.5) + mainDir * (webRootH * 0.5 + th * 0.5),
-                            UAxis = secDir,
-                            VAxis = outDir,
-                            NormalAxis = mainDir,
-                            PlaceBolts = part.Holes != null && part.Holes.Count > 0
-                        });
-                    }
-                    else if (role.Contains("下翼缘"))
-                    {
-                        double slopeRad = Math.Atan2(corbelRootH - corbelTipH, corbelLen);
-                        Vector3d botU = secDir.RotateBy(slopeRad, -outDir).GetNormal();
-                        Vector3d botN = mainDir.RotateBy(slopeRad, -outDir).GetNormal();
-                        double midZ = -(webRootH * 0.5 - (corbelRootH - corbelTipH) * 0.5) - th * 0.5;
-                        list.Add(new PlatePlacement
-                        {
-                            Origin = origin + secDir * (mainH * 0.5 + corbelLen * 0.5) + mainDir * midZ,
-                            UAxis = botU,
-                            VAxis = outDir,
-                            NormalAxis = botN,
-                            PlaceBolts = false
-                        });
-                    }
-                    else if (role.Contains("端部") || role.Contains("支承加劲"))
-                    {
-                        double tipCenterZ = (corbelRootH - corbelTipH) * 0.5 * 0.5;
-                        double yOff = Math.Max(10.0, (input.SecondarySection?.Tw ?? 10.0) * 0.5) + part.WidthMm * 0.5;
-                        Point3d tipPt = origin + secDir * (mainH * 0.5 + corbelLen - th * 0.5) + mainDir * tipCenterZ;
-                        AddSymmetricPlacements(list, tipPt, outDir, mainDir, secDir, yOff, Math.Min(qty, 2), false, outDir);
-                    }
-                    else
-                    {
-                        // 牛腿变截面梯形腹板
-                        list.Add(new PlatePlacement
-                        {
-                            Origin = origin + secDir * (mainH * 0.5 + part.WidthMm * 0.5),
-                            UAxis = secDir,
-                            VAxis = mainDir,
-                            NormalAxis = outDir,
-                            PlaceBolts = false
-                        });
-                    }
-                    break;
-                }
-
-                case ConnectionType.TubularKTJointWelded:
-                    if (role.Contains("套管") || role.Contains("环板") || role.Contains("主管"))
-                    {
-                        AddSymmetricPlacements(list, origin, secDir, outDir, mainDir, mainH * 0.45, Math.Min(qty, 2), false);
-                    }
-                    else
-                    {
-                        double sideOff = partIndex == 0 ? 0.0 : outDir.Length * (mainB * 0.25);
-                        list.Add(new PlatePlacement
-                        {
-                            Origin = origin + secDir * (mainH * 0.5 + part.WidthMm * 0.35) + outDir * sideOff,
-                            UAxis = secDir,
-                            VAxis = mainDir,
-                            NormalAxis = outDir,
-                            PlaceBolts = false
-                        });
-                    }
-                    break;
-
-                default:
-                    list.Add(new PlatePlacement
-                    {
-                        Origin = origin + outDir * (partIndex * (th + 10.0)),
-                        UAxis = secDir,
-                        VAxis = mainDir,
-                        NormalAxis = outDir,
-                        PlaceBolts = part.Holes != null && part.Holes.Count > 0
-                    });
-                    break;
-            }
-
-            return list;
-        }
-
-        private static void AddColumnWebStiffenerPlacements(
-            List<PlatePlacement> list,
-            Point3d origin,
-            Vector3d mainDir,
-            Vector3d secDir,
-            Vector3d outDir,
-            double mainTw,
-            double secH,
-            double secTf,
-            double stiffenerWidth,
-            int qty)
-        {
-            double zOff = Math.Max(20.0, secH * 0.5 - secTf * 0.5);
-            double yOff = mainTw * 0.5 + stiffenerWidth * 0.5;
-            double[] zSigns = { 1.0, -1.0 };
-            double[] ySigns = qty >= 4 ? new[] { 1.0, -1.0 } : new[] { 1.0 };
-
-            foreach (double zs in zSigns)
-            {
-                foreach (double ys in ySigns)
-                {
-                    list.Add(new PlatePlacement
-                    {
-                        Origin = origin + mainDir * (zs * zOff) + outDir * (ys * yOff),
-                        UAxis = outDir,
-                        VAxis = secDir,
-                        NormalAxis = mainDir,
-                        PlaceBolts = false
-                    });
-                }
-            }
-        }
-
-        private static void AddSymmetricPlacements(
-            List<PlatePlacement> list,
-            Point3d center,
-            Vector3d uAxis,
-            Vector3d vAxis,
-            Vector3d normalAxis,
-            double offsetDist,
-            int count,
-            bool placeBoltsOnFirstOnly,
-            Vector3d? customOffsetAxis = null)
-        {
-            Vector3d offsetAxis = customOffsetAxis ?? normalAxis;
-            if (count <= 1)
-            {
-                list.Add(new PlatePlacement
-                {
-                    Origin = center + offsetAxis * offsetDist,
-                    UAxis = uAxis,
-                    VAxis = vAxis,
-                    NormalAxis = normalAxis,
-                    PlaceBolts = true
-                });
-                return;
-            }
-
-            list.Add(new PlatePlacement
-            {
-                Origin = center + offsetAxis * offsetDist,
-                UAxis = uAxis,
-                VAxis = vAxis,
-                NormalAxis = normalAxis,
-                PlaceBolts = true
-            });
-
-            list.Add(new PlatePlacement
-            {
-                Origin = center - offsetAxis * offsetDist,
-                UAxis = uAxis,
-                VAxis = vAxis,
-                NormalAxis = normalAxis,
-                PlaceBolts = !placeBoltsOnFirstOnly
-            });
-        }
-
-        private static List<Point2d> BuildSanitizedPolygon(ConnectionPlatePart part, out Vector2d centerShift)
-        {
-            centerShift = new Vector2d(0.0, 0.0);
-            var pts = new List<Point2d>();
-            if (part.OutlinePolygon != null && part.OutlinePolygon.Count >= 3)
-            {
-                foreach (var p in part.OutlinePolygon)
-                {
-                    if (p == null) continue;
-                    var pt = new Point2d(p.X, p.Y);
-                    if (pts.Count == 0 || pts[pts.Count - 1].GetDistanceTo(pt) > 1e-3)
-                        pts.Add(pt);
-                }
-
-                if (pts.Count >= 3 && pts[0].GetDistanceTo(pts[pts.Count - 1]) <= 1e-3)
-                    pts.RemoveAt(pts.Count - 1);
-
-                if (pts.Count >= 3)
-                {
-                    double minX = pts.Min(pt => pt.X);
-                    double maxX = pts.Max(pt => pt.X);
-                    double minY = pts.Min(pt => pt.Y);
-                    double maxY = pts.Max(pt => pt.Y);
-                    double cx = (minX + maxX) * 0.5;
-                    double cy = (minY + maxY) * 0.5;
-                    if (Math.Abs(cx) > 1e-3 || Math.Abs(cy) > 1e-3)
-                    {
-                        centerShift = new Vector2d(cx, cy);
-                        for (int k = 0; k < pts.Count; k++)
-                            pts[k] = new Point2d(pts[k].X - cx, pts[k].Y - cy);
-                    }
-                }
-            }
-
-            if (pts.Count < 3)
-            {
-                double hw = Math.Max(20.0, part.WidthMm) * 0.5;
-                double hl = Math.Max(20.0, part.LengthMm) * 0.5;
-                pts.Clear();
-                pts.Add(new Point2d(-hw, -hl));
-                pts.Add(new Point2d(hw, -hl));
-                pts.Add(new Point2d(hw, hl));
-                pts.Add(new Point2d(-hw, hl));
-            }
-
-            return pts;
+            if (double.IsNaN(val) || double.IsInfinity(val)) return min;
+            if (val < min) return min;
+            if (val > max) return max;
+            return val;
         }
 
         private static void BuildOrthonormalFrame(
@@ -957,16 +2210,6 @@ namespace SteelStructureSuite.Services.Modeling
             boltLen = firstBolt != null && firstBolt.LengthMm > 0
                 ? firstBolt.LengthMm
                 : (calcResult.RecommendedBoltLengthMm > 0 ? calcResult.RecommendedBoltLengthMm : Math.Max(60.0, boltDia * 3.5));
-        }
-
-        private static double ResolveBoltDiameterForHole(BoltHole2D hole, double fallbackDiameter)
-        {
-            if (hole != null && hole.DiameterMm > 4.0)
-            {
-                // 孔径通常比螺栓直径大 1.5~3mm，估算匹配公称直径
-                return Math.Max(8.0, hole.DiameterMm - 2.0);
-            }
-            return fallbackDiameter;
         }
 
         private static ObjectId AppendEntityWithXData(
@@ -1021,5 +2264,7 @@ namespace SteelStructureSuite.Services.Modeling
             rat.Add(ratr);
             tr.AddNewlyCreatedDBObject(ratr, true);
         }
+
+        #endregion
     }
 }

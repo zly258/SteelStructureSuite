@@ -31,9 +31,9 @@ namespace SteelStructureSuite.Views
             public string DisplayName => Entry?.DisplayName ?? string.Empty;
             public ImageSource Thumbnail { get; set; }
             public bool IsFavorite { get; set; }
-            public Visibility HasImageVisibility => Thumbnail != null ? Visibility.Visible : Visibility.Collapsed;
-            public Visibility FallbackSchematicVisibility => Thumbnail == null ? Visibility.Visible : Visibility.Collapsed;
-            public Visibility FavoriteStarVisibility => IsFavorite ? Visibility.Visible : Visibility.Collapsed;
+            public System.Windows.Visibility HasImageVisibility => Thumbnail != null ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+            public System.Windows.Visibility FallbackSchematicVisibility => Thumbnail == null ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+            public System.Windows.Visibility FavoriteStarVisibility => IsFavorite ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
         }
 
         private static readonly ConcurrentDictionary<string, ImageSource> ThumbnailCache =
@@ -111,7 +111,7 @@ namespace SteelStructureSuite.Views
             // 2. 常用收藏节点
             var favNode = new TreeViewItem
             {
-                Header = $"★ 常用收藏（{favMatched.Count}）",
+                Header = $"常用收藏（{favMatched.Count}）",
                 Tag = "FAV",
                 FontWeight = FontWeights.SemiBold
             };
@@ -234,7 +234,7 @@ namespace SteelStructureSuite.Views
 
             BtnToggleFavorite.IsEnabled = true;
             BtnNextParams.IsEnabled = true;
-            BtnToggleFavorite.Content = IsFavorite(entry) ? "★ 已收藏" : "☆ 收藏";
+            BtnToggleFavorite.Content = IsFavorite(entry) ? "取消收藏" : "收藏";
             BtnNextParams.Content = entry.StructureType.HasValue ? "下一步：配置参数并建模" : "执行绘图命令";
 
             TxtSelectedTitle.Text = entry.DisplayName;

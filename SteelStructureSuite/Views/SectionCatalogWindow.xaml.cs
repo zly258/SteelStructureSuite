@@ -47,6 +47,15 @@ namespace SteelStructureSuite.Views
             public override string ToString() => DisplayText;
         }
 
+        private sealed class BoltKindOption
+        {
+            public string Code { get; set; }
+            public string DisplayText { get; set; }
+            public override string ToString() => DisplayText;
+        }
+
+        private bool _isSuppressingBoltEvents;
+
         private TreeNodeTag _currentFilter = new TreeNodeTag { Kind = TreeFilterKind.All, Key = "ALL" };
         private bool _isSuppressingEvents;
         private bool _isManualMetricsActive;
@@ -62,6 +71,8 @@ namespace SteelStructureSuite.Views
             UpdateParameterFieldLayout(GetSelectedEditShapeType());
             UpdateLivePreview();
             TxtStorageInfo.Text = "本地截面库（UTF-8 CSV，可用 Excel 编辑）";
+
+            InitBoltTab();
 
             UserSettings.RestoreWindowState(this, "SectionCatalogWindow");
             Closed += (s, e) =>
@@ -706,6 +717,314 @@ namespace SteelStructureSuite.Views
             SectionCatalogService.SaveCatalog();
             DialogResult = true;
             Close();
+        }
+
+        // ==================== Tab 2: 螺栓标准件库管理 ====================
+
+        private void SetBoltStatus(string text)
+        {
+            if (TxtBoltStorageInfo != null) TxtBoltStorageInfo.Text = text ?? string.Empty;
+        }
+
+        private void InitBoltTab()
+        {
+            _isSuppressingBoltEvents = true;
+            try
+            {
+                if (CmbBoltKindFilter != null)
+                {
+                    CmbBoltKindFilter.Items.Clear();
+                    CmbBoltKindFilter.Items.Add(new BoltKindOption { Code = "ALL", DisplayText = "全部" });
+                    CmbBoltKindFilter.Items.Add(new BoltKindOption { Code = "HighStrengthHex", DisplayText = "高强六角" });
+                    CmbBoltKindFilter.Items.Add(new BoltKindOption { Code = "Torshear", DisplayText = "扭剪型" });
+                    CmbBoltKindFilter.Items.Add(new BoltKindOption { Code = "OrdinaryHex", DisplayText = "普通螺栓" });
+                    CmbBoltKindFilter.Items.Add(new BoltKindOption { Code = "Anchor", DisplayText = "地脚锚栓" });
+                    CmbBoltKindFilter.SelectedIndex = 0;
+                }
+
+                if (CmbBoltKind != null)
+                {
+                    CmbBoltKind.Items.Clear();
+                    CmbBoltKind.Items.Add(new BoltKindOption { Code = "HighStrengthHex", DisplayText = "高强六角螺栓" });
+                    CmbBoltKind.Items.Add(new BoltKindOption { Code = "Torshear", DisplayText = "扭剪型高强螺栓" });
+                    CmbBoltKind.Items.Add(new BoltKindOption { Code = "OrdinaryHex", DisplayText = "普通六角螺栓" });
+                    CmbBoltKind.Items.Add(new BoltKindOption { Code = "Anchor", DisplayText = "地脚锚栓" });
+                    CmbBoltKind.SelectedIndex = 0;
+                }
+            }
+            finally
+            {
+                _isSuppressingBoltEvents = false;
+            }
+
+            RefreshBoltTable();
+            SetBoltStatus($"本地螺栓库（UTF-8 CSV）：{BoltCatalogService.GetUserCatalogPath()}");
+        }
+
+        private void RefreshBoltTable(string selectDesignation = null)
+        {
+            if (GridBolts == null) return;
+
+            var all = BoltCatalogService.GetAll();
+            if (TxtBoltSummary != null)
+                TxtBoltSummary.Text = $"共 {all.Count} 条标准螺栓规格";
+
+            string kindCode = (CmbBoltKindFilter?.SelectedItem as BoltKindOption)?.Code ?? "ALL";
+            IEnumerable<BoltCatalogItem> filtered = all;
+            if (!string.Equals(kindCode, "ALL", StringComparison.OrdinalIgnoreCase))
+            {
+                filtered = filtered.Where(b =>
+                    string.Equals(b.BoltKind, kindCode, StringComparison.OrdinalIgnoreCase));
+            }
+
+            string keyword = TxtBoltSearch?.Text?.Trim();
+            if (!string.IsNullOrEmpty(keyword))
+            {
+                filtered = filtered.Where(b =>
+                    (b.Designation != null && b.Designation.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                    (b.Standard != null && b.Standard.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                    (b.BoltKindDisplay != null && b.BoltKindDisplay.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0));
+            }
+
+            var list = filtered.ToList();
+            GridBolts.ItemsSource = null;
+            GridBolts.ItemsSource = list;
+
+            if (TxtBoltFilteredCount != null)
+                TxtBoltFilteredCount.Text = $"{list.Count} 项";
+
+            if (!string.IsNullOrWhiteSpace(selectDesignation))
+            {
+                var target = list.FirstOrDefault(b =>
+                    string.Equals(b.Designation, selectDesignation, StringComparison.OrdinalIgnoreCase));
+                if (target != null)
+                {
+                    GridBolts.SelectedItem = target;
+                    GridBolts.ScrollIntoView(target);
+                }
+            }
+            else if (list.Count > 0 && string.IsNullOrWhiteSpace(TxtBoltDesignation?.Text))
+            {
+                FillBoltForm(list[0]);
+            }
+
+            if (BtnDeleteBolt != null)
+                BtnDeleteBolt.IsEnabled = GridBolts.SelectedItem is BoltCatalogItem;
+        }
+
+        private void OnBoltFilterChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_isSuppressingBoltEvents) return;
+            RefreshBoltTable();
+        }
+
+        private void OnBoltSearchTextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_isSuppressingBoltEvents) return;
+            RefreshBoltTable();
+        }
+
+        private void OnClearBoltSearchClick(object sender, RoutedEventArgs e)
+        {
+            if (TxtBoltSearch != null)
+            {
+                TxtBoltSearch.Text = string.Empty;
+                TxtBoltSearch.Focus();
+            }
+        }
+
+        private void OnBoltGridSelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (BtnDeleteBolt != null)
+                BtnDeleteBolt.IsEnabled = GridBolts.SelectedItem is BoltCatalogItem;
+
+            if (GridBolts.SelectedItem is BoltCatalogItem sel)
+            {
+                FillBoltForm(sel);
+            }
+        }
+
+        private void FillBoltForm(BoltCatalogItem bolt)
+        {
+            if (bolt == null) return;
+            var inv = CultureInfo.InvariantCulture;
+            TxtBoltDesignation.Text = bolt.Designation ?? string.Empty;
+            TxtBoltStandard.Text = bolt.Standard ?? string.Empty;
+            SelectBoltKindCombo(bolt.BoltKind);
+            TxtBoltDiameter.Text = bolt.DiameterMm.ToString(inv);
+            TxtBoltHoleDiameter.Text = bolt.HoleDiameterMm.ToString("0.##", inv);
+            TxtBoltEffectiveArea.Text = bolt.EffectiveAreaMm2.ToString("0.##", inv);
+            TxtBoltPreload10_9.Text = bolt.Preload10_9Kn.ToString("0.##", inv);
+            TxtBoltPreload8_8.Text = bolt.Preload8_8Kn.ToString("0.##", inv);
+            TxtBoltHeadAcrossFlats.Text = bolt.HeadAcrossFlatsMm.ToString("0.##", inv);
+            TxtBoltWasherOuterDia.Text = bolt.WasherOuterDiaMm.ToString("0.##", inv);
+            TxtBoltNutHeight.Text = bolt.NutHeightMm.ToString("0.##", inv);
+            TxtBoltHeadHeight.Text = bolt.HeadHeightMm.ToString("0.##", inv);
+            TxtBoltWasherThickness.Text = bolt.WasherThicknessMm.ToString("0.##", inv);
+            TxtBoltUnitWeightBase.Text = bolt.UnitWeightBaseKg.ToString("0.####", inv);
+            TxtBoltWeightPer10Mm.Text = bolt.WeightPer10MmKg.ToString("0.####", inv);
+        }
+
+        private void SelectBoltKindCombo(string boltKind)
+        {
+            if (CmbBoltKind == null) return;
+            for (int i = 0; i < CmbBoltKind.Items.Count; i++)
+            {
+                if (CmbBoltKind.Items[i] is BoltKindOption opt &&
+                    string.Equals(opt.Code, boltKind, StringComparison.OrdinalIgnoreCase))
+                {
+                    CmbBoltKind.SelectedIndex = i;
+                    return;
+                }
+            }
+            if (CmbBoltKind.Items.Count > 0)
+                CmbBoltKind.SelectedIndex = 0;
+        }
+
+        private bool TryBuildBoltFromForm(out BoltCatalogItem bolt, out string errorMsg)
+        {
+            bolt = null;
+            errorMsg = null;
+
+            string desig = TxtBoltDesignation.Text?.Trim();
+            if (string.IsNullOrEmpty(desig))
+            {
+                errorMsg = "请输入螺栓规格代号（如 M20、M16C）。";
+                return false;
+            }
+
+            if (!int.TryParse(TxtBoltDiameter.Text?.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int dia) || dia <= 0)
+            {
+                errorMsg = "公称直径必须为正整数（mm）。";
+                return false;
+            }
+
+            if (!TryParseVal(TxtBoltHoleDiameter.Text, out double hole) || hole <= 0)
+            {
+                errorMsg = "标准孔径必须为正数（mm）。";
+                return false;
+            }
+
+            double ParseNonNeg(string s, double defVal = 0.0) =>
+                TryParseVal(s, out double v) && v >= 0 ? v : defVal;
+
+            string kindCode = (CmbBoltKind.SelectedItem as BoltKindOption)?.Code ?? "HighStrengthHex";
+            string standard = TxtBoltStandard.Text?.Trim();
+            if (string.IsNullOrEmpty(standard))
+            {
+                switch (kindCode)
+                {
+                    case "Torshear": standard = "GB/T 3632-2008"; break;
+                    case "OrdinaryHex": standard = "GB/T 5780-2016"; break;
+                    case "Anchor": standard = "GB/T 799-2020"; break;
+                    default: standard = "GB/T 1228-2006"; break;
+                }
+            }
+
+            bolt = new BoltCatalogItem
+            {
+                Designation = desig,
+                Standard = standard,
+                BoltKind = kindCode,
+                DiameterMm = dia,
+                HoleDiameterMm = hole,
+                EffectiveAreaMm2 = ParseNonNeg(TxtBoltEffectiveArea.Text),
+                Preload10_9Kn = ParseNonNeg(TxtBoltPreload10_9.Text),
+                Preload8_8Kn = ParseNonNeg(TxtBoltPreload8_8.Text),
+                HeadAcrossFlatsMm = ParseNonNeg(TxtBoltHeadAcrossFlats.Text, Math.Round(dia * 1.6)),
+                WasherOuterDiaMm = ParseNonNeg(TxtBoltWasherOuterDia.Text, Math.Round(dia * 2.0)),
+                NutHeightMm = ParseNonNeg(TxtBoltNutHeight.Text, dia),
+                HeadHeightMm = ParseNonNeg(TxtBoltHeadHeight.Text, kindCode == "Anchor" ? 0 : Math.Round(dia * 0.65)),
+                WasherThicknessMm = ParseNonNeg(TxtBoltWasherThickness.Text, dia >= 27 ? 5 : 4),
+                WrenchClearanceMm = Math.Round(dia * 1.8),
+                UnitWeightBaseKg = ParseNonNeg(TxtBoltUnitWeightBase.Text),
+                WeightPer10MmKg = ParseNonNeg(TxtBoltWeightPer10Mm.Text)
+            };
+            return true;
+        }
+
+        private void OnAddOrUpdateBoltClick(object sender, RoutedEventArgs e)
+        {
+            if (!TryBuildBoltFromForm(out BoltCatalogItem bolt, out string err))
+            {
+                SetBoltStatus(err);
+                MessageBox.Show(this, err, "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            bool existed = BoltCatalogService.GetByDesignation(bolt.Designation) != null;
+            BoltCatalogService.AddOrUpdate(bolt);
+            RefreshBoltTable(bolt.Designation);
+            SetBoltStatus(existed
+                ? $"已更新螺栓规格「{bolt.Designation}」（{bolt.BoltKindDisplay}）"
+                : $"已新增螺栓规格「{bolt.Designation}」（{bolt.BoltKindDisplay}）");
+        }
+
+        private void OnDeleteBoltClick(object sender, RoutedEventArgs e)
+        {
+            if (GridBolts.SelectedItem is BoltCatalogItem sel)
+            {
+                if (MessageBox.Show(
+                        this,
+                        $"确定删除螺栓规格「{sel.Designation}」（{sel.BoltKindDisplay}）吗？",
+                        "确认删除",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Question) != MessageBoxResult.Yes)
+                {
+                    return;
+                }
+
+                if (!BoltCatalogService.Delete(sel.Designation))
+                {
+                    MessageBox.Show(this, "螺栓库至少需保留 1 条规格，无法删除最后一条。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
+
+                RefreshBoltTable();
+                SetBoltStatus($"已删除螺栓规格「{sel.Designation}」");
+            }
+            else
+            {
+                MessageBox.Show(this, "请先在表格中选中要删除的螺栓规格行。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+
+        private void OnResetDefaultBoltsClick(object sender, RoutedEventArgs e)
+        {
+            if (MessageBox.Show(
+                    this,
+                    "确定恢复默认国标螺栓库吗？当前自定义修改将被覆盖。",
+                    "确认恢复默认",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question) == MessageBoxResult.Yes)
+            {
+                BoltCatalogService.ResetToDefault();
+                RefreshBoltTable();
+                SetBoltStatus("已恢复默认国标螺栓库");
+            }
+        }
+
+        private void OnOpenBoltStorageFolderClick(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                string filePath = BoltCatalogService.GetUserCatalogPath();
+                string dir = Path.GetDirectoryName(filePath);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+
+                if (File.Exists(filePath))
+                {
+                    Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{filePath}\"") { UseShellExecute = true });
+                }
+                else if (!string.IsNullOrEmpty(dir))
+                {
+                    Process.Start(new ProcessStartInfo("explorer.exe", $"\"{dir}\"") { UseShellExecute = true });
+                }
+            }
+            catch (Exception ex)
+            {
+                SetBoltStatus("无法打开目录：" + ex.Message);
+            }
         }
     }
 }

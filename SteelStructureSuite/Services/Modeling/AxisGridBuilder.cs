@@ -107,6 +107,11 @@ namespace SteelStructureSuite.Services.Modeling
                     if (tr.GetObject(id, OpenMode.ForWrite, false) is DBObject obj)
                     {
                         AxisGridStorage.WriteParams(tr, obj, parameters, resolvedId);
+                        if (obj is Entity gridEntity &&
+                            AxisGridStorage.TryGetEntityAnchor(gridEntity, out Point3d anchor))
+                        {
+                            AxisGridStorage.WriteAnchor(tr, obj, anchor);
+                        }
                     }
                 }
 

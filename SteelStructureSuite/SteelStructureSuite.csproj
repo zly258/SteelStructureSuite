@@ -26,9 +26,9 @@
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <AssemblyName>SteelStructureSuite</AssemblyName>
     <RootNamespace>SteelStructureSuite</RootNamespace>
-    <Version>1.10.1</Version>
-    <AssemblyVersion>1.10.1.0</AssemblyVersion>
-    <FileVersion>1.10.1.0</FileVersion>
+    <Version>2.0.0</Version>
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <FileVersion>2.0.0.0</FileVersion>
     <Product>SteelStructureSuite</Product>
     <Description>AutoCAD 参数化钢结构套件</Description>
     <Company>zhangly1403</Company>
@@ -61,6 +61,7 @@
     <Compile Include="Domain\Models\DrawingGenerationOptions.cs" />
     <Compile Include="Domain\Models\AxisGridParams.cs" />
     <Compile Include="Domain\Models\AxisGridDetailPlan.cs" />
+    <Compile Include="Domain\Models\AxisGridLinkageModels.cs" />
     <Compile Include="Domain\Connection\ConnectionEnums.cs" />
     <Compile Include="Domain\Connection\ConnectionModels.cs" />
 
@@ -85,13 +86,14 @@
     <Compile Include="Services\Modeling\Extended3DSolidBuilders.cs" />
     <Compile Include="Services\Modeling\AxisGridBuilder.cs" />
     <Compile Include="Services\Modeling\AxisGridStorage.cs" />
-    <Compile Include="Services\Modeling\AxisGridSteelService.cs" />
+    <Compile Include="Services\Modeling\AxisGridModelingService.cs" />
     <Compile Include="Services\Interaction\SteelPlacementJig.cs" />
     <Compile Include="Services\Interaction\SteelGripOverrule.cs" />
     <Compile Include="Services\Interaction\SteelOsnapOverrule.cs" />
     <Compile Include="Services\Interaction\AssemblyPlacementJig.cs" />
     <Compile Include="Services\Interaction\SteelContextMenu.cs" />
     <Compile Include="Services\Interaction\MainThreadDispatcher.cs" />
+    <Compile Include="Services\Diagnostics\PluginDiagnosticsLog.cs" />
     <Compile Include="Services\Takeoff\MaterialTakeoffService.cs" />
     <Compile Include="Services\Takeoff\ConnectionBomTakeoffAggregator.cs" />
     <Compile Include="Services\Takeoff\ExcelOpenXmlExporter.cs" />
@@ -137,6 +139,8 @@
 
     <!-- 6. Views (WPF XAML 界面与自定义示意图控件) -->
     <Compile Include="Views\Controls\StructureSchematicControl.cs" />
+    <Compile Include="Views\Controls\AxisGridSchematicControl.cs" />
+    <Compile Include="Views\Controls\AxisGridParameterConverters.cs" />
     <Compile Include="Views\Controls\SectionPreviewControl.cs" />
     <Compile Include="Views\Controls\StructureParameterModel.cs" />
     <Compile Include="Views\Controls\SectionSelectEditor.cs" />
@@ -237,12 +241,12 @@
       <DependentUpon>AxisGridWindow.xaml</DependentUpon>
     </Compile>
 
-    <Page Include="Views\AxisGridSteelWindow.xaml">
+    <Page Include="Views\AxisGridModelingWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Compile Include="Views\AxisGridSteelWindow.xaml.cs">
-      <DependentUpon>AxisGridSteelWindow.xaml</DependentUpon>
+    <Compile Include="Views\AxisGridModelingWindow.xaml.cs">
+      <DependentUpon>AxisGridModelingWindow.xaml</DependentUpon>
     </Compile>
 
     <Page Include="Views\LineToSteelWindow.xaml">

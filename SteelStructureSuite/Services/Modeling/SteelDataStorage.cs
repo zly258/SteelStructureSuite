@@ -166,7 +166,15 @@ namespace SteelStructureSuite.Services.Modeling
                 new TypedValue((int)DxfCode.Int32, (int)p.PlateOrientation),
                 new TypedValue((int)DxfCode.Int32, (int)p.PlateSurfaceType),
                 new TypedValue((int)DxfCode.Real, p.PlateThickness),
-                new TypedValue((int)DxfCode.Text, p.PlateContourSerialized ?? string.Empty)
+                new TypedValue((int)DxfCode.Text, p.PlateContourSerialized ?? string.Empty),
+                new TypedValue((int)DxfCode.Int32, p.PlateBoltEnabled ? 1 : 0),
+                new TypedValue((int)DxfCode.Real, p.PlateBoltDiameter),
+                new TypedValue((int)DxfCode.Int32, p.PlateBoltRows),
+                new TypedValue((int)DxfCode.Int32, p.PlateBoltColumns),
+                new TypedValue((int)DxfCode.Real, p.PlateBoltEdgeMargin),
+                new TypedValue((int)DxfCode.Real, p.PlateBoltLength),
+                new TypedValue((int)DxfCode.Text, p.PlateBoltDesignation ?? "M20"),
+                new TypedValue((int)DxfCode.Text, p.PlateBoltGrade ?? "10.9S")
             );
 
             xrec.Data = rb;
@@ -549,6 +557,22 @@ namespace SteelStructureSuite.Services.Modeling
                 p.PlateThickness = Convert.ToDouble(vals[47].Value);
             if (vals.Length >= 49)
                 p.PlateContourSerialized = vals[48].Value as string ?? string.Empty;
+            if (vals.Length >= 50)
+                p.PlateBoltEnabled = Convert.ToInt32(vals[49].Value) != 0;
+            if (vals.Length >= 51)
+                p.PlateBoltDiameter = Convert.ToDouble(vals[50].Value);
+            if (vals.Length >= 52)
+                p.PlateBoltRows = Convert.ToInt32(vals[51].Value);
+            if (vals.Length >= 53)
+                p.PlateBoltColumns = Convert.ToInt32(vals[52].Value);
+            if (vals.Length >= 54)
+                p.PlateBoltEdgeMargin = Convert.ToDouble(vals[53].Value);
+            if (vals.Length >= 55)
+                p.PlateBoltLength = Convert.ToDouble(vals[54].Value);
+            if (vals.Length >= 56 && vals[55].Value is string boltDesig && !string.IsNullOrWhiteSpace(boltDesig))
+                p.PlateBoltDesignation = boltDesig;
+            if (vals.Length >= 57 && vals[56].Value is string boltGrade && !string.IsNullOrWhiteSpace(boltGrade))
+                p.PlateBoltGrade = boltGrade;
             return true;
         }
     }

@@ -388,7 +388,7 @@ namespace SteelStructureSuite.Domain.Models
                 for (int i = 0; i < xs.Length; i++)
                 {
                     double x = xs[i];
-                    double y = yMin - ext;
+                    double y = yMin - ext - p.BubbleRadius;
                     geometry.Bubbles.Add(new AxisGridBubble
                     {
                         Center = new AxisGridPoint(x, y, ZAt(x, y) + bubbleLevel),
@@ -400,7 +400,7 @@ namespace SteelStructureSuite.Domain.Models
                 for (int i = 0; i < ys.Length; i++)
                 {
                     double y = ys[i];
-                    double x = xMin - ext;
+                    double x = xMin - ext - p.BubbleRadius;
                     geometry.Bubbles.Add(new AxisGridBubble
                     {
                         Center = new AxisGridPoint(x, y, ZAt(x, y) + bubbleLevel),
@@ -417,8 +417,9 @@ namespace SteelStructureSuite.Domain.Models
                     string text = i < p.LevelLabels.Count && !string.IsNullOrWhiteSpace(p.LevelLabels[i])
                         ? p.LevelLabels[i].Trim()
                         : AxisGridParams.FormatElevation(levels[i]);
-                    double x = xMax + ext * 0.8;
-                    double y = yMin - ext * 1.6;
+                    // 标高文字放在轴网右前方，并保留足够长的引线，避免与轴线挤在一起。
+                    double x = xMax + ext * 1.15;
+                    double y = yMin - ext * 2.1;
                     double labelZ = ZAt(x, y) + levels[i];
                     geometry.LevelLabels.Add(new AxisGridLevelLabel
                     {

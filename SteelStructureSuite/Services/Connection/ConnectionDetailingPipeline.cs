@@ -82,13 +82,21 @@ namespace SteelStructureSuite.Services.Connection
             {
                 var pkg = Execute(input);
                 batchItems.Add((pkg.Input, pkg.Calculation, pkg.Review));
+                string safeId = string.IsNullOrWhiteSpace(pkg.Input.ConnectionId) ? $"JD-{dxfPaths.Count + 1:00}" : pkg.Input.ConnectionId.Trim();
+                string dxfPath = Path.Combine(outputDirectory, $"{safeId}_节点深化详图.dxf");
+                File.WriteAllText(dxfPath, pkg.DxfContent ?? string.Empty, new UTF8Encoding(false));
+                dxfPaths.Add(dxfPath);
             }
 
             string batchHtml = ConnectionReportService.GenerateBatchHtmlReport(projectTitle, batchItems);
             string batchHtmlPath = Path.Combine(outputDirectory, "节点深化汇总计算书与复核报告.html");
             File.WriteAllText(batchHtmlPath, batchHtml, new UTF8Encoding(true));
 
-            return (batchHtmlPath, string.Empty, dxfPaths);
+            string batchMd = ConnectionReportService.GenerateBatchMarkdownReport(projectTitle, batchItems);
+            string batchMdPath = Path.Combine(outputDirectory, "节点深化汇总计算书与复核报告.md");
+            File.WriteAllText(batchMdPath, batchMd, new UTF8Encoding(true));
+
+            return (batchHtmlPath, batchMdPath, dxfPaths);
         }
 
         /// <summary>按用户指定完整文件路径导出单个汇总 HTML 计算书（不生成 MD）。</summary>
