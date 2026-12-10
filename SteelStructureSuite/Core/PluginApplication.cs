@@ -202,6 +202,15 @@ namespace SteelStructureSuite.Core
                 using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
                 {
                     Entity ent = tr.GetObject(id, OpenMode.ForRead) as Entity;
+                    if (ent != null &&
+                        string.Equals(ent.Layer, Services.Modeling.AxisGridBuilder.LayerName, StringComparison.OrdinalIgnoreCase) &&
+                        Services.Modeling.AxisGridStorage.TryReadGridId(ent, out _))
+                    {
+                        tr.Commit();
+                        doc.SendStringToExecute("SS_GRID_EDIT ", true, false, false);
+                        return;
+                    }
+
                     if (ent != null && (ent is Solid3d || ent is BlockReference))
                     {
                         bool isConnection = Services.Modeling.ConnectionDataStorage.TryReadConnectionData(tr, ent, out _);

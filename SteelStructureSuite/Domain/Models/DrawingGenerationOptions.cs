@@ -20,6 +20,8 @@ namespace SteelStructureSuite.Domain.Models
         public bool IncludeSideView { get; set; } = true;
         public bool IncludePlanView { get; set; } = true;
         public bool IncludeIsoView { get; set; } = true;   // 轴测图默认开启
+        /// <summary>平面图是否绘制构件附近的结构轴网（附近无轴网时自动不画）。</summary>
+        public bool IncludeAxisGridInPlan { get; set; } = true;
         public bool IncludeAutoDimensions { get; set; } = true;
         public bool IncludeLeaderAnnotations { get; set; } = true;
         public LeaderPlacementMode LeaderPlacement { get; set; } = LeaderPlacementMode.Auto;
@@ -66,6 +68,7 @@ namespace SteelStructureSuite.Domain.Models
                 IncludeSideView = IncludeSideView,
                 IncludePlanView = IncludePlanView,
                 IncludeIsoView = IncludeIsoView,
+                IncludeAxisGridInPlan = IncludeAxisGridInPlan,
                 IncludeAutoDimensions = IncludeAutoDimensions,
                 IncludeLeaderAnnotations = IncludeLeaderAnnotations,
                 LeaderPlacement = LeaderPlacement,

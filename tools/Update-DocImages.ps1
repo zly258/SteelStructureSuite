@@ -150,6 +150,7 @@ $argsList = @('/nologo')
 if (Test-Path $dwt) { $argsList += @('/t', "`"$dwt`"") }
 $argsList += @('/b', "`"$scrPath`"")
 
+$env:SS_GALLERY_OUT = $galleryDir
 $proc = Start-Process -FilePath $acadExe -ArgumentList $argsList -PassThru
 if (-not $proc.WaitForExit($TimeoutSeconds * 1000)) {
     Write-Warning "AutoCAD 超过 ${TimeoutSeconds}s 未自动退出，已强制结束进程。"
@@ -188,7 +189,8 @@ public static class DocImagePostProcessor
             Marshal.Copy(data.Scan0, buf, 0, buf.Length);
 
             int minX = w, minY = h, maxX = -1, maxY = -1;
-            const int bgR = 33, bgG = 40, bgB = 48;
+            const int darkBgR = 33, darkBgG = 40, darkBgB = 48;
+            const int lightBgR = 248, lightBgG = 250, lightBgB = 252;
             for (int y = 0; y < h; y++)
             {
                 int row = y * stride;
@@ -197,7 +199,9 @@ public static class DocImagePostProcessor
                     int idx = row + x * 4;
                     byte b = buf[idx], g = buf[idx + 1], r = buf[idx + 2];
                     bool isTopRightButtons = x > w - 70 && y < 32;
-                    bool isBg = Math.Abs(r - bgR) <= 18 && Math.Abs(g - bgG) <= 18 && Math.Abs(b - bgB) <= 18;
+                    bool isDarkBg = Math.Abs(r - darkBgR) <= 18 && Math.Abs(g - darkBgG) <= 18 && Math.Abs(b - darkBgB) <= 18;
+                    bool isLightBg = Math.Abs(r - lightBgR) <= 10 && Math.Abs(g - lightBgG) <= 10 && Math.Abs(b - lightBgB) <= 10;
+                    bool isBg = isDarkBg || isLightBg;
                     if (isBg || isTopRightButtons)
                     {
                         buf[idx] = 252; buf[idx + 1] = 250; buf[idx + 2] = 248; buf[idx + 3] = 255;
@@ -248,11 +252,15 @@ Set-Content -Path $postPs1 -Value $postScript -Encoding UTF8
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File $postPs1 $compDir $connDir
 if ($LASTEXITCODE -ne 0) { throw '浅色背景裁剪失败' }
 New-Item -ItemType Directory -Force -Path (Join-Path $releaseDir 'images\components'), (Join-Path $releaseDir 'images\connections') | Out-Null
+if (-not $SkipComponents) { Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $releaseDir 'images\components\*.png') }
+if (-not $SkipConnections) { Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $releaseDir 'images\connections\*.png') }
 Copy-Item "$imagesDir\*.png" (Join-Path $releaseDir 'images\') -Force -ErrorAction SilentlyContinue
 Copy-Item "$compDir\*.png" (Join-Path $releaseDir 'images\components\') -Force -ErrorAction SilentlyContinue
 Copy-Item "$connDir\*.png" (Join-Path $releaseDir 'images\connections\') -Force -ErrorAction SilentlyContinue
 if (Test-Path $bundle21) {
-    New-Item -ItemType Directory -Force -Path (Join-Path $bundle21 'images\connections') | Out-Null
+    New-Item -ItemType Directory -Force -Path (Join-Path $bundle21 'images\components'), (Join-Path $bundle21 'images\connections') | Out-Null
+    if (-not $SkipComponents) { Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $bundle21 'images\components\*.png') }
+    if (-not $SkipConnections) { Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $bundle21 'images\connections\*.png') }
     Copy-Item "$imagesDir\*.png" (Join-Path $bundle21 'images\') -Force -ErrorAction SilentlyContinue
     Copy-Item "$compDir\*.png" (Join-Path $bundle21 'images\components\') -Force -ErrorAction SilentlyContinue
     Copy-Item "$connDir\*.png" (Join-Path $bundle21 'images\connections\') -Force -ErrorAction SilentlyContinue

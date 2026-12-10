@@ -10,7 +10,8 @@
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanResize"
         UseLayoutRounding="True"
-        TextOptions.TextFormattingMode="Display">
+        TextOptions.TextFormattingMode="Display"
+        Background="{x:Static SystemColors.ControlBrush}">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -27,7 +28,7 @@
 
         <TabControl Grid.Row="0">
             <TabItem x:Name="TbiParams" Header="参数与示意">
-            <Grid x:Name="ParamsPanel">
+                <Grid x:Name="ParamsPanel" Margin="6">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
@@ -72,7 +73,7 @@
                         </Grid.ColumnDefinitions>
                         <TextBox x:Name="TxtTemplateName" Grid.Column="0" ToolTip="模板名称" />
                         <TextBox x:Name="TxtTemplateNote" Grid.Column="2" ToolTip="备注（可留空）" />
-                        <Button Grid.Column="4" Content="保存" Margin="0,0,8,0" Click="OnConfirmSaveTemplateClick" />
+                        <Button Grid.Column="4" Content="保存" Style="{StaticResource Button.Primary}" Margin="0,0,8,0" Click="OnConfirmSaveTemplateClick" />
                         <Button Grid.Column="5" Content="取消" Click="OnCancelSaveTemplateClick" />
                     </Grid>
 
@@ -87,24 +88,33 @@
                         </Grid.ColumnDefinitions>
 
                         <Border x:Name="PanelTypeList" Grid.Column="0"
-                                BorderBrush="{x:Static SystemColors.ControlDarkBrush}"
-                                BorderThickness="1"
-                                Padding="4"
-                                SnapsToDevicePixels="True">
+                                Style="{StaticResource Panel.Card}"
+                                Padding="6">
                             <DockPanel>
-                                <TextBlock DockPanel.Dock="Top" Text="构件类型" FontWeight="SemiBold" Margin="2,2,2,6" />
+                                <TextBlock DockPanel.Dock="Top" Text="构件类型" FontSize="12" FontWeight="SemiBold" Margin="2,2,2,6" />
                                 <TextBox x:Name="TxtTypeSearch" DockPanel.Dock="Top" Margin="0,0,0,6"
                                          ToolTip="按构件名称或分类搜索" TextChanged="OnTypeSearchChanged" />
                                 <TextBlock x:Name="TxtTypeCount" DockPanel.Dock="Bottom" FontSize="11"
-                                           Foreground="{x:Static SystemColors.GrayTextBrush}" Margin="2,4,2,0" />
-                                <ListBox x:Name="LstParamTypes" SelectionChanged="OnParamTypeListChanged">
+                                           Foreground="{x:Static SystemColors.GrayTextBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                           Margin="2,4,2,0" />
+                                <ListBox x:Name="LstParamTypes"
+                                         BorderBrush="{StaticResource Brush.BorderLight}"
+                                         BorderThickness="1"
+                                         SelectionChanged="OnParamTypeListChanged">
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
                                             <StackPanel Margin="2,1">
-                                                <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Text="{Binding Category}" FontSize="11"
+                                                <TextBlock Text="{Binding DisplayName}"
+                                                           FontSize="12"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           ToolTip="{Binding DisplayName}" />
+                                                <TextBlock Text="{Binding Category}"
+                                                           FontSize="11"
                                                            Foreground="{x:Static SystemColors.GrayTextBrush}"
-                                                           TextTrimming="CharacterEllipsis" />
+                                                           TextTrimming="CharacterEllipsis"
+                                                           ToolTip="{Binding Category}" />
                                             </StackPanel>
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
@@ -116,9 +126,7 @@
                                       Width="6"
                                       HorizontalAlignment="Stretch"
                                       VerticalAlignment="Stretch"
-                                      Background="{x:Static SystemColors.ControlBrush}"
-                                      BorderBrush="{x:Static SystemColors.ControlDarkBrush}"
-                                      BorderThickness="1,0,1,0"
+                                      Background="Transparent"
                                       ResizeBehavior="PreviousAndNext"
                                       Cursor="SizeWE"
                                       ToolTip="拖动调整构件类型列表宽度" />
@@ -129,17 +137,14 @@
                                       Width="8"
                                       HorizontalAlignment="Stretch"
                                       VerticalAlignment="Stretch"
-                                      Background="{x:Static SystemColors.ControlBrush}"
-                                      BorderBrush="{x:Static SystemColors.ControlDarkBrush}"
-                                      BorderThickness="1,0,1,0"
+                                      Background="Transparent"
                                       ResizeBehavior="PreviousAndNext"
                                       Cursor="SizeWE"
                                       ToolTip="拖动调整轴测示意图与参数编辑区宽度" />
 
                         <Border Grid.Column="4"
-                                BorderBrush="{x:Static SystemColors.ControlDarkBrush}"
-                                BorderThickness="1"
-                                SnapsToDevicePixels="True">
+                                Style="{StaticResource Panel.Card}"
+                                Padding="0">
                             <controls:WpfPropertyGridControl x:Name="ParamPropertyGrid" />
                         </Border>
                     </Grid>
@@ -165,16 +170,18 @@
                         <controls:SectionTypePickerControl x:Name="BraceTypePicker" SelectionChanged="OnBraceTypeChanged" />
                         <controls:SectionPickerControl x:Name="BraceSpecPicker" SelectionChanged="OnAnyParameterChanged" />
                     </StackPanel>
-            </Grid>
+                </Grid>
             </TabItem>
 
             <TabItem x:Name="TbiBom" Header="材料清单">
-            <Grid x:Name="BomPanel">
+                <Grid x:Name="BomPanel" Margin="6">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <TextBlock x:Name="TxtLiveWeightSummary" Grid.Row="0" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <Border Grid.Row="0" Style="{StaticResource Panel.InfoBar}" Margin="0,0,0,8">
+                        <TextBlock x:Name="TxtLiveWeightSummary" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    </Border>
                     <DataGrid x:Name="DgPreviewBom" Grid.Row="1"
                               AutoGenerateColumns="False"
                               CanUserAddRows="False"
@@ -183,19 +190,19 @@
                               HorizontalScrollBarVisibility="Auto"
                               VerticalScrollBarVisibility="Auto">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="件号" Binding="{Binding PartNo, StringFormat=#{0}}" Width="56" MinWidth="50" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
-                            <DataGridTextColumn Header="构件部位" Binding="{Binding PartRole}" Width="1.15*" MinWidth="110" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
-                            <DataGridTextColumn Header="截面规格" Binding="{Binding SectionName}" Width="1.35*" MinWidth="130" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
-                            <DataGridTextColumn Header="数量" Binding="{Binding Count}" Width="56" MinWidth="50" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
-                            <DataGridTextColumn Header="单长(mm)" Binding="{Binding SingleLengthMm, StringFormat=0}" Width="84" MinWidth="75" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
-                            <DataGridTextColumn Header="小计重(kg)" Binding="{Binding TotalWeightKg, StringFormat=0.00}" Width="88" MinWidth="80" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}"/>
+                            <DataGridTextColumn Header="件号" Binding="{Binding PartNo, StringFormat=#{0}}" Width="56" MinWidth="50" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}" />
+                            <DataGridTextColumn Header="构件部位" Binding="{Binding PartRole}" Width="1.15*" MinWidth="110" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}" />
+                            <DataGridTextColumn Header="截面规格" Binding="{Binding SectionName}" Width="1.35*" MinWidth="130" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}" />
+                            <DataGridTextColumn Header="数量" Binding="{Binding Count}" Width="56" MinWidth="50" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}" />
+                            <DataGridTextColumn Header="单长(mm)" Binding="{Binding SingleLengthMm, StringFormat=0}" Width="84" MinWidth="75" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}" />
+                            <DataGridTextColumn Header="小计重(kg)" Binding="{Binding TotalWeightKg, StringFormat=0.00}" Width="88" MinWidth="80" ElementStyle="{StaticResource DataGridText.Cell}" EditingElementStyle="{StaticResource DataGridText.EditingCell}" />
                         </DataGrid.Columns>
                     </DataGrid>
-            </Grid>
+                </Grid>
             </TabItem>
         </TabControl>
 
-        <Grid Grid.Row="1" Margin="0,8,0,0">
+        <Grid Grid.Row="1" Margin="0,10,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" MinWidth="120" />
                 <ColumnDefinition Width="Auto" />
@@ -203,6 +210,7 @@
 
             <TextBlock x:Name="TxtHint"
                        Grid.Column="0"
+                       FontSize="11.5"
                        Foreground="{x:Static SystemColors.GrayTextBrush}"
                        VerticalAlignment="Center"
                        TextTrimming="CharacterEllipsis"
@@ -217,8 +225,8 @@
                         <ComboBoxItem Content="多个独立参数化构件" />
                     </ComboBox>
                 </StackPanel>
-                <Button x:Name="BtnUpdate" Content="更新模型" Margin="0,0,8,0" Click="OnSinglePointConfirmClick" />
-                <Button x:Name="BtnSinglePt" Content="单点放置" Margin="0,0,8,0" Click="OnSinglePointConfirmClick" />
+                <Button x:Name="BtnUpdate" Content="更新模型" Style="{StaticResource Button.Primary}" Margin="0,0,8,0" Click="OnSinglePointConfirmClick" />
+                <Button x:Name="BtnSinglePt" Content="单点放置" Style="{StaticResource Button.Primary}" Margin="0,0,8,0" Click="OnSinglePointConfirmClick" />
                 <Button x:Name="BtnLinearTwoPt" Content="两点线性绘制" Margin="0,0,8,0" Click="OnLinearDrawConfirmClick" />
                 <Button x:Name="BtnCancel" Content="取消" IsCancel="True" Click="OnCancelClick" />
             </StackPanel>

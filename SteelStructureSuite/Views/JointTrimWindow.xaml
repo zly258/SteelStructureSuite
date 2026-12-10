@@ -145,10 +145,10 @@
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <Border Grid.Row="0" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="3" Background="#F8FAFC">
+                    <Border Grid.Row="0" BorderBrush="{StaticResource Brush.BorderLight}" BorderThickness="1" CornerRadius="2" Background="{StaticResource Brush.SurfaceSubtle}">
                         <Canvas x:Name="CanvasPreview" MinHeight="290" ClipToBounds="True" SizeChanged="OnPreviewSizeChanged"/>
                     </Border>
-                    <TextBlock Grid.Row="1" Margin="0,6,0,0" FontSize="11" Foreground="#475569" TextWrapping="Wrap"
+                    <TextBlock Grid.Row="1" Margin="0,6,0,0" FontSize="11" Foreground="{x:Static SystemColors.GrayTextBrush}" TextWrapping="Wrap"
                                Text="蓝=主杆  青=次杆  灰虚线=延长轮廓  红线=切平面"/>
                 </Grid>
             </GroupBox>

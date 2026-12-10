@@ -471,7 +471,7 @@ namespace SteelStructureSuite.Tests
         [Fact]
         public void EndToEnd_ExportAllSixNodes_DeliverablesToArtifacts()
         {
-            string outDir = "/working_dir/c_2944f4cb13df0555/artifacts/file_generation/ttl=63d/output/connection_detailing_demo";
+            string outDir = Path.Combine(Path.GetTempPath(), "SteelStructureSuite_Tests", "connection_detailing_demo");
             var cases = BuildStandardSixNodeCases();
             var (batchHtmlPath, batchMdPath, dxfPaths) = ConnectionDetailingPipeline.ExecuteBatchAndExport(
                 "某工业厂房钢结构节点深化工程（6类典型节点）",

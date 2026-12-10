@@ -10,7 +10,8 @@
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanResize"
         UseLayoutRounding="True"
-        TextOptions.TextFormattingMode="Display">
+        TextOptions.TextFormattingMode="Display"
+        Background="{x:Static SystemColors.ControlBrush}">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -28,8 +29,13 @@
 
         <!-- 顶部节点类型与规范依据 -->
         <Border Grid.Row="0" Style="{StaticResource Panel.ToolStrip}" Margin="0,0,0,8">
-            <DockPanel>
-                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
                     <TextBlock Text="节点类型：" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0" />
                     <controls:SearchableComboBox x:Name="CmbConnectionType"
                                                  Width="240"
@@ -37,13 +43,15 @@
                                                  SelectionChanged="OnConnectionTypeChanged" />
                 </StackPanel>
                 <TextBlock x:Name="TxtStandardRef"
-                           DockPanel.Dock="Right"
+                           Grid.Column="2"
                            HorizontalAlignment="Right"
                            VerticalAlignment="Center"
                            Foreground="{StaticResource Brush.Accent}"
                            FontWeight="SemiBold"
+                           TextTrimming="CharacterEllipsis"
+                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                            Text="依据：GB 50017-2017" />
-            </DockPanel>
+            </Grid>
         </Border>
 
         <!-- 主体左右两列：左实时构造预览 + 右 WpfPropertyGridControl -->
@@ -68,8 +76,14 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <TextBlock Text="连接板与螺栓孔位示意" FontWeight="SemiBold" Margin="0,0,0,6" />
-                        <Canvas x:Name="CanvasPreview" Grid.Row="1" Background="White" ClipToBounds="True" />
+                        <TextBlock Text="连接板与螺栓孔位示意" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <Border Grid.Row="1"
+                                Background="{StaticResource Brush.SurfaceWhite}"
+                                BorderBrush="{StaticResource Brush.BorderLight}"
+                                BorderThickness="1"
+                                CornerRadius="2">
+                            <Canvas x:Name="CanvasPreview" Background="{StaticResource Brush.SurfaceWhite}" ClipToBounds="True" />
+                        </Border>
                     </Grid>
                 </Border>
 
@@ -78,6 +92,7 @@
                                TextWrapping="Wrap"
                                FontSize="12"
                                Foreground="{x:Static SystemColors.ControlTextBrush}"
+                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                                Text="主构件：HW300x300x10x15 | 次构件：HN400x200x8x13" />
                 </Border>
 
@@ -85,13 +100,23 @@
                     <Border Style="{StaticResource Panel.Card}" Padding="8" Margin="0,0,4,0">
                         <StackPanel>
                             <TextBlock Text="钢板预估总重" Foreground="{x:Static SystemColors.GrayTextBrush}" FontSize="11" />
-                            <TextBlock x:Name="TxtKpiPlateWt" Text="40.92 kg" FontSize="14" FontWeight="SemiBold" />
+                            <TextBlock x:Name="TxtKpiPlateWt"
+                                       Text="40.92 kg"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Panel.Card}" Padding="8" Margin="4,0,0,0">
                         <StackPanel>
                             <TextBlock Text="螺栓/锚栓总重" Foreground="{x:Static SystemColors.GrayTextBrush}" FontSize="11" />
-                            <TextBlock x:Name="TxtKpiBoltWt" Text="5.16 kg" FontSize="14" FontWeight="SemiBold" />
+                            <TextBlock x:Name="TxtKpiBoltWt"
+                                       Text="5.16 kg"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                         </StackPanel>
                     </Border>
                 </UniformGrid>
@@ -101,9 +126,8 @@
 
             <!-- 右侧：与参数化构件完全一致的 WpfPropertyGridControl -->
             <Border Grid.Column="2"
-                    BorderBrush="{x:Static SystemColors.ControlDarkBrush}"
-                    BorderThickness="1"
-                    SnapsToDevicePixels="True">
+                    Style="{StaticResource Panel.Card}"
+                    Padding="0">
                 <controls:WpfPropertyGridControl x:Name="ParamPropertyGrid" />
             </Border>
         </Grid>

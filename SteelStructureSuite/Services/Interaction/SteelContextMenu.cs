@@ -39,13 +39,17 @@ namespace SteelStructureSuite.Services.Interaction
             itemGroup.Click += (s, e) => SendCommand("SS_GROUP ");
             _menuExt.MenuItems.Add(itemGroup);
 
-            MenuItem itemUngroup = new MenuItem("取消组合体编组(U)");
+            MenuItem itemUngroup = new MenuItem("解散编组(U)");
             itemUngroup.Click += (s, e) => SendCommand("SS_UNGROUP ");
             _menuExt.MenuItems.Add(itemUngroup);
 
-            MenuItem itemExplodeZone = new MenuItem("分解为独立参数化构件(X)");
+            MenuItem itemExplodeZone = new MenuItem("拆分为单件(X)");
             itemExplodeZone.Click += (s, e) => SendCommand("SS_EXPLODE_ZONE ");
             _menuExt.MenuItems.Add(itemExplodeZone);
+
+            MenuItem itemDetach = new MenuItem("脱离轴网托管(L)");
+            itemDetach.Click += (s, e) => SendCommand("SS_GRID_DETACH ");
+            _menuExt.MenuItems.Add(itemDetach);
 
             MenuItem itemBom = new MenuItem("材料统计与导出 Excel .xlsx (B)...");
             itemBom.Click += (s, e) => SendCommand("SS_BOM ");

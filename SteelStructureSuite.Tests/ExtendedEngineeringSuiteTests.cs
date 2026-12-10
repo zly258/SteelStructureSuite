@@ -413,7 +413,7 @@ namespace SteelStructureSuite.Tests
         [Fact]
         public void EndToEnd_ExportAll28ExpandedDeliverables()
         {
-            string rootOut = "/working_dir/c_2944f4cb13df0555/artifacts/file_generation/ttl=63d/output/expanded_suite_demo";
+            string rootOut = Path.Combine(Path.GetTempPath(), "SteelStructureSuite_Tests", "expanded_suite_demo");
             string connDir = Path.Combine(rootOut, "01_connections_12");
             string pipeDir = Path.Combine(rootOut, "02_pipe_supports_8");
             string compDir = Path.Combine(rootOut, "03_parametric_components_8");

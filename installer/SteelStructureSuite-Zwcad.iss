@@ -25,7 +25,7 @@
 #define AppName "参数化钢结构套件 (ZWCAD 版)"
 #define AppShortName "SteelStructureSuite"
 #ifndef AppVersion
-  #define AppVersion "1.10.0"
+  #define AppVersion "2.0.0"
 #endif
 #define AppPublisher "zhangly1403"
 #define AppCopyright "Copyright (c) 2026 zhangly1403 | zhangly1403@qq.com"
@@ -70,6 +70,7 @@ Source: "{#RuntimeDir}\SteelStructureSuite.pdb"; DestDir: "{code:ZwCADDir}"; Fla
 
 ; 附属数据与使用说明
 Source: "..\SteelStructureSuite\Data\DefaultSectionCatalog.csv"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\Data"; Flags: ignoreversion
+Source: "..\SteelStructureSuite\Data\DefaultBoltCatalog.csv"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\Data"; Flags: ignoreversion
 Source: "..\docs\UserManual.md"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\Help"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\Help"; DestName: "LICENSE.txt"; Flags: ignoreversion
 

@@ -114,6 +114,60 @@ namespace SteelStructureSuite.Domain.Models
         /// <summary>异形多边形钢板相对 Origin 局部二维轮廓点序列化字符串（格式: x1,y1;x2,y2;...）。</summary>
         public string PlateContourSerialized { get; set; } = string.Empty;
 
+        // ---- 参数化钢板附属螺栓 ----
+        private double _plateBoltDiameter = 20.0;
+        private string _plateBoltDesignation = "M20";
+
+        /// <summary>是否在钢板上附加参数化螺栓组。</summary>
+        public bool PlateBoltEnabled { get; set; }
+        /// <summary>螺栓公称直径 (mm)，如 16/20/24；修改时自动同步标准规格代号。</summary>
+        public double PlateBoltDiameter
+        {
+            get => _plateBoltDiameter;
+            set
+            {
+                double dia = value > 0 ? value : 20.0;
+                _plateBoltDiameter = dia;
+                if (string.IsNullOrWhiteSpace(_plateBoltDesignation) ||
+                    TryParseNominalDiameterFromDesignation(_plateBoltDesignation) != (int)Math.Round(dia))
+                {
+                    _plateBoltDesignation = $"M{(int)Math.Round(dia)}";
+                }
+            }
+        }
+        /// <summary>标准螺栓规格代号（如 M20 / M24 / M16C / M20T / M24A）；修改时自动同步公称直径。</summary>
+        public string PlateBoltDesignation
+        {
+            get => string.IsNullOrWhiteSpace(_plateBoltDesignation)
+                ? $"M{(int)Math.Round(Math.Max(8.0, _plateBoltDiameter))}"
+                : _plateBoltDesignation;
+            set
+            {
+                if (string.IsNullOrWhiteSpace(value))
+                {
+                    _plateBoltDesignation = $"M{(int)Math.Round(Math.Max(8.0, _plateBoltDiameter))}";
+                    return;
+                }
+                string trimmed = value.Trim();
+                _plateBoltDesignation = trimmed;
+                int parsedDia = TryParseNominalDiameterFromDesignation(trimmed);
+                if (parsedDia > 0)
+                {
+                    _plateBoltDiameter = parsedDia;
+                }
+            }
+        }
+        /// <summary>螺栓性能等级（如 4.8 / 8.8S / 10.9S / Q235B锚栓）。</summary>
+        public string PlateBoltGrade { get; set; } = "10.9S";
+        /// <summary>螺栓行数（沿板宽/板高方向）。</summary>
+        public int PlateBoltRows { get; set; } = 2;
+        /// <summary>螺栓列数（沿板长方向）。</summary>
+        public int PlateBoltColumns { get; set; } = 2;
+        /// <summary>螺栓中心距板边的最小边距 (mm)。</summary>
+        public double PlateBoltEdgeMargin { get; set; } = 50.0;
+        /// <summary>螺栓长度 (mm)；0 表示按板厚与规格自动计算。</summary>
+        public double PlateBoltLength { get; set; }
+
         [XmlIgnore]
         public bool HasAssemblyGroup => !string.IsNullOrWhiteSpace(AssemblyGroupId);
 
@@ -518,13 +572,22 @@ namespace SteelStructureSuite.Domain.Models
                 {
                     string prefix = PlateSurfaceType == SteelPlateSurfaceType.Checkered ? "花纹钢板" : "PL";
                     double t = Math.Max(2.0, PlateThickness);
+                    string boltSpec = !string.IsNullOrWhiteSpace(PlateBoltDesignation)
+                        ? PlateBoltDesignation
+                        : $"M{Math.Max(8, PlateBoltDiameter):0}";
+                    string boltGradeText = !string.IsNullOrWhiteSpace(PlateBoltGrade)
+                        ? $"({PlateBoltGrade})"
+                        : string.Empty;
+                    string boltText = PlateBoltEnabled
+                        ? $" + {boltSpec}{boltGradeText}×{Math.Max(1, PlateBoltRows) * Math.Max(1, PlateBoltColumns)}螺栓"
+                        : string.Empty;
                     if (PlateShapeMode == SteelPlateShapeMode.Polygon)
                     {
                         double areaM2 = ComputePolygonPlateAreaMm2() / 1e6;
-                        return $"{prefix}{t:0.#} 异形板 (A={areaM2:0.###}m²)";
+                        return $"{prefix}{t:0.#} 异形板 (A={areaM2:0.###}m²){boltText}";
                     }
                     double w = PlateOrientation == SteelPlateOrientation.Vertical ? Height : Length;
-                    return $"{prefix}{t:0.#}x{w:0.#}x{Span:0.#}";
+                    return $"{prefix}{t:0.#}x{w:0.#}x{Span:0.#}{boltText}";
                 }
                 case ParametricStructureType.PipeCantileverSupport:
                 case ParametricStructureType.PipeTriangularSupport:
@@ -796,6 +859,14 @@ namespace SteelStructureSuite.Domain.Models
             PlateSurfaceType = source.PlateSurfaceType;
             PlateThickness = source.PlateThickness;
             PlateContourSerialized = source.PlateContourSerialized ?? string.Empty;
+            PlateBoltEnabled = source.PlateBoltEnabled;
+            PlateBoltDiameter = source.PlateBoltDiameter;
+            PlateBoltDesignation = source.PlateBoltDesignation;
+            PlateBoltGrade = string.IsNullOrWhiteSpace(source.PlateBoltGrade) ? "10.9S" : source.PlateBoltGrade;
+            PlateBoltRows = source.PlateBoltRows;
+            PlateBoltColumns = source.PlateBoltColumns;
+            PlateBoltEdgeMargin = source.PlateBoltEdgeMargin;
+            PlateBoltLength = source.PlateBoltLength;
             FrameXx = source.FrameXx;
             FrameXy = source.FrameXy;
             FrameXz = source.FrameXz;
@@ -855,6 +926,14 @@ namespace SteelStructureSuite.Domain.Models
                 PlateSurfaceType = PlateSurfaceType,
                 PlateThickness = PlateThickness,
                 PlateContourSerialized = PlateContourSerialized ?? string.Empty,
+                PlateBoltEnabled = PlateBoltEnabled,
+                PlateBoltDiameter = PlateBoltDiameter,
+                PlateBoltDesignation = PlateBoltDesignation,
+                PlateBoltGrade = string.IsNullOrWhiteSpace(PlateBoltGrade) ? "10.9S" : PlateBoltGrade,
+                PlateBoltRows = PlateBoltRows,
+                PlateBoltColumns = PlateBoltColumns,
+                PlateBoltEdgeMargin = PlateBoltEdgeMargin,
+                PlateBoltLength = PlateBoltLength,
                 FrameXx = FrameXx,
                 FrameXy = FrameXy,
                 FrameXz = FrameXz,
@@ -952,6 +1031,19 @@ namespace SteelStructureSuite.Domain.Models
             }
             double area = Math.Abs(sum) * 0.5;
             return area > 1.0 ? area : Math.Max(10.0, Span) * Math.Max(10.0, Length);
+        }
+
+        private static int TryParseNominalDiameterFromDesignation(string designation)
+        {
+            if (string.IsNullOrWhiteSpace(designation)) return 0;
+            string s = designation.Trim();
+            int start = 0;
+            while (start < s.Length && !char.IsDigit(s[start])) start++;
+            int end = start;
+            while (end < s.Length && char.IsDigit(s[end])) end++;
+            if (end > start && int.TryParse(s.Substring(start, end - start), out int dia) && dia > 0)
+                return dia;
+            return 0;
         }
     }
 

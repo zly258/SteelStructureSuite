@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -164,7 +164,7 @@ namespace SteelStructureSuite.Commands
                                     if (tr.GetObject(id, OpenMode.ForWrite) is Entity ent)
                                     {
                                         ent.Layer = GalleryLayerName;
-                                        ent.ColorIndex = 30;
+                                        ent.ColorIndex = 4;
                                         try { extents.AddExtents(ent.GeometricExtents); } catch { }
                                     }
                                 }
@@ -186,7 +186,7 @@ namespace SteelStructureSuite.Commands
                                     if (tr.GetObject(id, OpenMode.ForWrite) is Entity ent)
                                     {
                                         ent.Layer = GalleryLayerName;
-                                        ent.ColorIndex = 30;
+                                        ent.ColorIndex = 4;
                                         try { extents.AddExtents(ent.GeometricExtents); } catch { }
                                     }
                                 }
@@ -206,7 +206,7 @@ namespace SteelStructureSuite.Commands
                             else
                             {
                                 solid.Layer = GalleryLayerName;
-                                solid.ColorIndex = 30;
+                                solid.ColorIndex = 4;
                                 ms.AppendEntity(solid);
                                 tr.AddNewlyCreatedDBObject(solid, true);
                                 extents = solid.GeometricExtents;
@@ -291,6 +291,16 @@ namespace SteelStructureSuite.Commands
                     ConnectionDetailingPackage pkg = ConnectionDetailingPipeline.Execute(input);
                     Connection3DSolidBuilder.BuildConnectionSolids(
                         doc.Database, tr, ms, Point3d.Origin, Vector3d.ZAxis, Vector3d.XAxis, input, pkg.Calculation);
+
+                    foreach (ObjectId cid in ms)
+                    {
+                        if (!cid.IsValid || cid.IsErased) continue;
+                        if (tr.GetObject(cid, OpenMode.ForWrite) is Entity cent)
+                        {
+                            cent.Layer = GalleryLayerName;
+                            cent.ColorIndex = 4;
+                        }
+                    }
 
                     tr.Commit();
                 }
@@ -638,15 +648,21 @@ namespace SteelStructureSuite.Commands
 
         private static void EnsureGalleryLayer(Database db, Transaction tr)
         {
+            var cyanColor = ZwSoft.ZwCAD.Colors.Color.FromColorIndex(
+                ZwSoft.ZwCAD.Colors.ColorMethod.ByAci, 4);
             LayerTable lt = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead);
-            if (lt.Has(GalleryLayerName)) return;
+            if (lt.Has(GalleryLayerName))
+            {
+                var existing = (LayerTableRecord)tr.GetObject(lt[GalleryLayerName], OpenMode.ForWrite);
+                existing.Color = cyanColor;
+                return;
+            }
 
             lt.UpgradeOpen();
             var layer = new LayerTableRecord
             {
                 Name = GalleryLayerName,
-                Color = ZwSoft.ZwCAD.Colors.Color.FromColorIndex(
-                    ZwSoft.ZwCAD.Colors.ColorMethod.ByAci, 30)
+                Color = cyanColor
             };
             lt.Add(layer);
             tr.AddNewlyCreatedDBObject(layer, true);
@@ -678,19 +694,12 @@ namespace SteelStructureSuite.Commands
                   .Append(Clean(category)).Append('\t')
                   .Append(status).Append('\t');
 
-                if (extents != null)
-                {
-                    sb.Append(Safe(extents.MinPoint.X)).Append('\t')
-                      .Append(Safe(extents.MinPoint.Y)).Append('\t')
-                      .Append(Safe(extents.MinPoint.Z)).Append('\t')
-                      .Append(Safe(extents.MaxPoint.X)).Append('\t')
-                      .Append(Safe(extents.MaxPoint.Y)).Append('\t')
-                      .Append(Safe(extents.MaxPoint.Z)).Append('\t');
-                }
-                else
-                {
-                    sb.Append("\t\t\t\t\t\t");
-                }
+                sb.Append(Safe(extents.MinPoint.X)).Append('\t')
+                  .Append(Safe(extents.MinPoint.Y)).Append('\t')
+                  .Append(Safe(extents.MinPoint.Z)).Append('\t')
+                  .Append(Safe(extents.MaxPoint.X)).Append('\t')
+                  .Append(Safe(extents.MaxPoint.Y)).Append('\t')
+                  .Append(Safe(extents.MaxPoint.Z)).Append('\t');
 
                 sb.AppendLine(Clean(error));
                 File.AppendAllText(ManifestPath, sb.ToString(), new UTF8Encoding(true));

@@ -1159,23 +1159,51 @@ namespace SteelStructureSuite.Services.Connection
         // 2. 内嵌自适应 SVG 钢板零件下料图生成器
         // =====================================================================
 
-        private static string BuildPlatePartSvg(ConnectionPlatePart part)
+        /// <summary>生成符合国标工程制图规范的钢板零件下料矢量 SVG（白底 #FFFFFF + 工程蓝黑线 #1B365D + 分层尺寸标注 + 规范图签栏）</summary>
+        public static string BuildPlatePartSvg(ConnectionPlatePart part)
         {
             if (part == null) return string.Empty;
 
-            bool hasPolygon = part.OutlinePolygon != null && part.OutlinePolygon.Count >= 3;
-            double widthFallback = part.WidthMm > 0 ? part.WidthMm : 200.0;
-            double lengthFallback = part.LengthMm > 0 ? part.LengthMm : 300.0;
+            bool isCircular = string.Equals(part.ShapeKind, "CircularFlange", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(part.ShapeKind, "SphereNode", StringComparison.OrdinalIgnoreCase)
+                || part.OuterDiameterMm > 1e-3;
 
-            List<Point2D> outline = hasPolygon
-                ? part.OutlinePolygon
-                : new List<Point2D>
+            double outerDia = part.OuterDiameterMm > 1e-3
+                ? part.OuterDiameterMm
+                : Math.Max(part.WidthMm, part.LengthMm);
+            double innerDia = part.InnerDiameterMm > 1e-3 ? Math.Min(part.InnerDiameterMm, outerDia * 0.92) : 0.0;
+            double pcdDia = part.BoltCircleDiameterMm > 1e-3 ? part.BoltCircleDiameterMm : 0.0;
+
+            bool hasPolygon = part.OutlinePolygon != null && part.OutlinePolygon.Count >= 3;
+            double widthFallback = part.WidthMm > 0 ? part.WidthMm : (isCircular ? outerDia : 200.0);
+            double lengthFallback = part.LengthMm > 0 ? part.LengthMm : (isCircular ? outerDia : 300.0);
+
+            List<Point2D> outline;
+            if (isCircular && !hasPolygon)
+            {
+                double rOut = outerDia * 0.5;
+                outline = new List<Point2D>
+                {
+                    new Point2D(0.0, 0.0),
+                    new Point2D(outerDia, 0.0),
+                    new Point2D(outerDia, outerDia),
+                    new Point2D(0.0, outerDia)
+                };
+            }
+            else if (hasPolygon)
+            {
+                outline = part.OutlinePolygon;
+            }
+            else
+            {
+                outline = new List<Point2D>
                 {
                     new Point2D(0.0, 0.0),
                     new Point2D(widthFallback, 0.0),
                     new Point2D(widthFallback, lengthFallback),
                     new Point2D(0.0, lengthFallback)
                 };
+            }
 
             double minX = outline.Min(p => p.X);
             double maxX = outline.Max(p => p.X);
@@ -1185,6 +1213,7 @@ namespace SteelStructureSuite.Services.Connection
             List<BoltHole2D> holes = part.Holes ?? new List<BoltHole2D>();
             foreach (BoltHole2D hole in holes)
             {
+                if (hole == null) continue;
                 double r = (hole.DiameterMm > 0 ? hole.DiameterMm : 20.0) * 0.5;
                 if (hole.X - r < minX) minX = hole.X - r;
                 if (hole.X + r > maxX) maxX = hole.X + r;
@@ -1195,15 +1224,14 @@ namespace SteelStructureSuite.Services.Connection
             double spanX = Math.Max(maxX - minX, 10.0);
             double spanY = Math.Max(maxY - minY, 10.0);
 
-            // 根据板件长宽比动态确定 SVG 画布高度，保证立式端板与横向节点板均清晰美观
-            double vbWidth = 760.0;
-            double aspect = spanY / spanX;
-            double vbHeight = Clamp(320.0 + aspect * 120.0, 380.0, 540.0);
+            // 固定 A4 友好工程画布，四周留足分层尺寸标注轨道与底部图签栏空间，彻底杜绝重叠
+            double vbWidth = 820.0;
+            double vbHeight = 560.0;
 
-            double marginLeft = 86.0;
-            double marginRight = 96.0;
-            double marginTop = 64.0;
-            double marginBottom = 76.0;
+            double marginLeft = 110.0;
+            double marginRight = 136.0;
+            double marginTop = 88.0;
+            double marginBottom = 114.0; // 为底部规范图签栏 (高度 56px) 与底部标注留足空间
 
             double availW = vbWidth - marginLeft - marginRight;
             double availH = vbHeight - marginTop - marginBottom;
@@ -1221,152 +1249,340 @@ namespace SteelStructureSuite.Services.Connection
             double plateRight = sx(maxX);
             double plateTop = sy(maxY);
             double plateBottom = sy(minY);
-
-            var svg = new StringBuilder(8192);
-            svg.AppendLine($"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {Fmt(vbWidth, "0")} {Fmt(vbHeight, "0")}\" class=\"plate-svg\" role=\"img\" aria-label=\"{H(part.PartMark)} 钢板下料零件图\">");
-            svg.AppendLine("  <defs>");
-            svg.AppendLine("    <marker id=\"dimArrowStart\" markerWidth=\"8\" markerHeight=\"8\" refX=\"0\" refY=\"3\" orient=\"auto\">");
-            svg.AppendLine("      <path d=\"M8,0 L0,3 L8,6 Z\" fill=\"#1B365D\" />");
-            svg.AppendLine("    </marker>");
-            svg.AppendLine("    <marker id=\"dimArrowEnd\" markerWidth=\"8\" markerHeight=\"8\" refX=\"8\" refY=\"3\" orient=\"auto\">");
-            svg.AppendLine("      <path d=\"M0,0 L8,3 L0,6 Z\" fill=\"#1B365D\" />");
-            svg.AppendLine("    </marker>");
-            svg.AppendLine("    <linearGradient id=\"plateFill\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">");
-            svg.AppendLine("      <stop offset=\"0%\" stop-color=\"#EBF2FA\" />");
-            svg.AppendLine("      <stop offset=\"100%\" stop-color=\"#DCE8F5\" />");
-            svg.AppendLine("    </linearGradient>");
-            svg.AppendLine("  </defs>");
-
-            // 白色图纸底板与外框
-            svg.AppendLine($"  <rect x=\"1\" y=\"1\" width=\"{Fmt(vbWidth - 2, "0")}\" height=\"{Fmt(vbHeight - 2, "0")}\" rx=\"4\" fill=\"#FFFFFF\" stroke=\"#CBD5E1\" stroke-width=\"1.2\" />");
-
-            // 顶部图名标题栏
-            string headerText = $"件号 {part.PartMark} · {part.Role} ｜ {GetSteelGradeName(part.SteelGrade)} t={Fmt(part.ThicknessMm, "0.#")}mm ｜ 外形 {Fmt(part.WidthMm, "0.#")}×{Fmt(part.LengthMm, "0.#")}mm ｜ 数量 {Math.Max(1, part.Quantity)} 件";
-            svg.AppendLine($"  <rect x=\"1\" y=\"1\" width=\"{Fmt(vbWidth - 2, "0")}\" height=\"28\" rx=\"4\" fill=\"#F1F5F9\" />");
-            svg.AppendLine($"  <line x1=\"1\" y1=\"29\" x2=\"{Fmt(vbWidth - 1, "0")}\" y2=\"29\" stroke=\"#CBD5E1\" stroke-width=\"1\" />");
-            svg.AppendLine($"  <text x=\"14\" y=\"19\" font-size=\"11.5\" font-weight=\"700\" fill=\"#1B365D\">{H(headerText)}</text>");
-            svg.AppendLine($"  <text x=\"{Fmt(vbWidth - 14, "0")}\" y=\"19\" text-anchor=\"end\" font-size=\"10\" fill=\"#64748B\">单位：mm</text>");
-
-            // 坐标网格与标尺（X 轴在底部，Y 轴在左侧）
-            double xTickStep = ComputeNiceTickStep(spanX);
-            double yTickStep = ComputeNiceTickStep(spanY);
-            double axisBottomY = plateBottom + 24.0;
-            double axisLeftX = plateLeft - 24.0;
-
-            svg.AppendLine("  <g class=\"svg-grid\">");
-            double firstTickX = Math.Ceiling(minX / xTickStep) * xTickStep;
-            for (double tx = firstTickX; tx <= maxX + 1e-6; tx += xTickStep)
-            {
-                double px = sx(tx);
-                svg.AppendLine($"    <line x1=\"{Fmt(px, "F1")}\" y1=\"{Fmt(plateTop, "F1")}\" x2=\"{Fmt(px, "F1")}\" y2=\"{Fmt(plateBottom, "F1")}\" stroke=\"#E2E8F0\" stroke-width=\"0.7\" stroke-dasharray=\"3,3\" />");
-                svg.AppendLine($"    <line x1=\"{Fmt(px, "F1")}\" y1=\"{Fmt(axisBottomY - 4, "F1")}\" x2=\"{Fmt(px, "F1")}\" y2=\"{Fmt(axisBottomY + 4, "F1")}\" stroke=\"#64748B\" stroke-width=\"1\" />");
-                svg.AppendLine($"    <text x=\"{Fmt(px, "F1")}\" y=\"{Fmt(axisBottomY + 16, "F1")}\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#475569\">{Fmt(tx, "0.#")}</text>");
-            }
-
-            double firstTickY = Math.Ceiling(minY / yTickStep) * yTickStep;
-            for (double ty = firstTickY; ty <= maxY + 1e-6; ty += yTickStep)
-            {
-                double py = sy(ty);
-                svg.AppendLine($"    <line x1=\"{Fmt(plateLeft, "F1")}\" y1=\"{Fmt(py, "F1")}\" x2=\"{Fmt(plateRight, "F1")}\" y2=\"{Fmt(py, "F1")}\" stroke=\"#E2E8F0\" stroke-width=\"0.7\" stroke-dasharray=\"3,3\" />");
-                svg.AppendLine($"    <line x1=\"{Fmt(axisLeftX - 4, "F1")}\" y1=\"{Fmt(py, "F1")}\" x2=\"{Fmt(axisLeftX + 4, "F1")}\" y2=\"{Fmt(py, "F1")}\" stroke=\"#64748B\" stroke-width=\"1\" />");
-                svg.AppendLine($"    <text x=\"{Fmt(axisLeftX - 8, "F1")}\" y=\"{Fmt(py + 3.2, "F1")}\" text-anchor=\"end\" font-size=\"9.5\" fill=\"#475569\">{Fmt(ty, "0.#")}</text>");
-            }
-
-            // 坐标轴线
-            svg.AppendLine($"    <line x1=\"{Fmt(plateLeft - 8, "F1")}\" y1=\"{Fmt(axisBottomY, "F1")}\" x2=\"{Fmt(plateRight + 16, "F1")}\" y2=\"{Fmt(axisBottomY, "F1")}\" stroke=\"#64748B\" stroke-width=\"1.1\" />");
-            svg.AppendLine($"    <text x=\"{Fmt(plateRight + 20, "F1")}\" y=\"{Fmt(axisBottomY + 3.5, "F1")}\" font-size=\"10\" font-weight=\"600\" fill=\"#475569\">X</text>");
-            svg.AppendLine($"    <line x1=\"{Fmt(axisLeftX, "F1")}\" y1=\"{Fmt(plateBottom + 8, "F1")}\" x2=\"{Fmt(axisLeftX, "F1")}\" y2=\"{Fmt(plateTop - 12, "F1")}\" stroke=\"#64748B\" stroke-width=\"1.1\" />");
-            svg.AppendLine($"    <text x=\"{Fmt(axisLeftX, "F1")}\" y=\"{Fmt(plateTop - 16, "F1")}\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#475569\">Y</text>");
-            svg.AppendLine("  </g>");
-
-            // 钢板外轮廓多边形
-            var ptsBuilder = new StringBuilder();
-            for (int i = 0; i < outline.Count; i++)
-            {
-                if (i > 0) ptsBuilder.Append(' ');
-                ptsBuilder.Append(Fmt(sx(outline[i].X), "F1"));
-                ptsBuilder.Append(',');
-                ptsBuilder.Append(Fmt(sy(outline[i].Y), "F1"));
-            }
-            svg.AppendLine($"  <polygon points=\"{ptsBuilder}\" fill=\"url(#plateFill)\" stroke=\"#1B365D\" stroke-width=\"2.2\" stroke-linejoin=\"miter\" />");
-
-            // 钢板中心点划线
             double midX = (plateLeft + plateRight) * 0.5;
             double midY = (plateTop + plateBottom) * 0.5;
-            svg.AppendLine($"  <line x1=\"{Fmt(midX, "F1")}\" y1=\"{Fmt(plateTop - 6, "F1")}\" x2=\"{Fmt(midX, "F1")}\" y2=\"{Fmt(plateBottom + 6, "F1")}\" stroke=\"#94A3B8\" stroke-width=\"0.9\" stroke-dasharray=\"8,3,2,3\" />");
-            svg.AppendLine($"  <line x1=\"{Fmt(plateLeft - 6, "F1")}\" y1=\"{Fmt(midY, "F1")}\" x2=\"{Fmt(plateRight + 6, "F1")}\" y2=\"{Fmt(midY, "F1")}\" stroke=\"#94A3B8\" stroke-width=\"0.9\" stroke-dasharray=\"8,3,2,3\" />");
 
-            // 螺栓孔位圆、十字中心线与标注
-            svg.AppendLine("  <g class=\"svg-holes\">");
-            for (int i = 0; i < holes.Count; i++)
+            double displayWidth = part.WidthMm > 0 ? part.WidthMm : spanX;
+            double displayLength = part.LengthMm > 0 ? part.LengthMm : spanY;
+            string holeSpecSummary = BuildCompactHoleSpec(holes);
+            string partNo = string.IsNullOrWhiteSpace(part.PartMark) ? "PL-1" : part.PartMark;
+            string materialText = GetSteelGradeName(part.SteelGrade);
+            int qty = Math.Max(1, part.Quantity);
+
+            var svg = new StringBuilder(12288);
+            svg.AppendLine($"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {Fmt(vbWidth, "0")} {Fmt(vbHeight, "0")}\" class=\"plate-svg\" font-family=\"Segoe UI, Microsoft YaHei, PingFang SC, Arial, sans-serif\" role=\"img\" aria-label=\"{EscapeSvgText(partNo)} 钢板下料零件图\">");
+            svg.AppendLine("  <defs>");
+            svg.AppendLine("    <marker id=\"dimArrowStart\" markerWidth=\"7\" markerHeight=\"6\" refX=\"0\" refY=\"3\" orient=\"auto\">");
+            svg.AppendLine("      <path d=\"M7,0.5 L0,3 L7,5.5 Z\" fill=\"#1B365D\" />");
+            svg.AppendLine("    </marker>");
+            svg.AppendLine("    <marker id=\"dimArrowEnd\" markerWidth=\"7\" markerHeight=\"6\" refX=\"7\" refY=\"3\" orient=\"auto\">");
+            svg.AppendLine("      <path d=\"M0,0.5 L7,3 L0,5.5 Z\" fill=\"#1B365D\" />");
+            svg.AppendLine("    </marker>");
+            svg.AppendLine("  </defs>");
+
+            // 1. 纯白图纸底板 (#FFFFFF) 与国标双线外图框 (#1B365D)
+            svg.AppendLine($"  <rect x=\"0\" y=\"0\" width=\"{Fmt(vbWidth, "0")}\" height=\"{Fmt(vbHeight, "0")}\" fill=\"#FFFFFF\" />");
+            svg.AppendLine($"  <rect x=\"6\" y=\"6\" width=\"{Fmt(vbWidth - 12, "0")}\" height=\"{Fmt(vbHeight - 12, "0")}\" fill=\"#FFFFFF\" stroke=\"#1B365D\" stroke-width=\"1.6\" />");
+            svg.AppendLine($"  <rect x=\"10\" y=\"10\" width=\"{Fmt(vbWidth - 20, "0")}\" height=\"{Fmt(vbHeight - 20, "0")}\" fill=\"none\" stroke=\"#1B365D\" stroke-width=\"0.6\" />");
+
+            // 左上角简洁工程图注（单位与视图说明，不侵占绘图区）
+            svg.AppendLine($"  <text x=\"20\" y=\"27\" font-size=\"10.5\" font-weight=\"700\" fill=\"#1B365D\">零件下料详图 · {EscapeSvgText(partNo)} ({EscapeSvgText(part.Role)})</text>");
+            svg.AppendLine($"  <text x=\"{Fmt(vbWidth - 20, "0")}\" y=\"27\" text-anchor=\"end\" font-size=\"9.5\" fill=\"#1B365D\">单位：mm ｜ 比例自适应</text>");
+
+            // 2. 钢板真实轮廓绘制（圆形法兰 / 节点板多边形 / 带切槽端板 / 标准矩形）
+            svg.AppendLine("  <g class=\"svg-contour\">");
+            if (isCircular)
             {
-                BoltHole2D hole = holes[i];
-                double cx = sx(hole.X);
-                double cy = sy(hole.Y);
-                double dia = hole.DiameterMm > 0 ? hole.DiameterMm : 20.0;
-                double rPx = Clamp(dia * 0.5 * scale, 3.2, 22.0);
-                double cross = rPx + 4.0;
-
-                svg.AppendLine($"    <circle cx=\"{Fmt(cx, "F1")}\" cy=\"{Fmt(cy, "F1")}\" r=\"{Fmt(rPx, "F1")}\" fill=\"#FFFFFF\" stroke=\"#B91C1C\" stroke-width=\"1.6\" />");
-                svg.AppendLine($"    <line x1=\"{Fmt(cx - cross, "F1")}\" y1=\"{Fmt(cy, "F1")}\" x2=\"{Fmt(cx + cross, "F1")}\" y2=\"{Fmt(cy, "F1")}\" stroke=\"#B91C1C\" stroke-width=\"0.75\" />");
-                svg.AppendLine($"    <line x1=\"{Fmt(cx, "F1")}\" y1=\"{Fmt(cy - cross, "F1")}\" x2=\"{Fmt(cx, "F1")}\" y2=\"{Fmt(cy + cross, "F1")}\" stroke=\"#B91C1C\" stroke-width=\"0.75\" />");
-
-                string label = string.IsNullOrWhiteSpace(hole.Tag) ? $"H{i + 1}" : hole.Tag;
-                if (holes.Count <= 24)
+                double rOutPx = outerDia * 0.5 * scale;
+                svg.AppendLine($"    <circle cx=\"{Fmt(midX, "F1")}\" cy=\"{Fmt(midY, "F1")}\" r=\"{Fmt(rOutPx, "F1")}\" fill=\"#FFFFFF\" stroke=\"#1B365D\" stroke-width=\"2.2\" />");
+                if (innerDia > 1e-3)
                 {
-                    svg.AppendLine($"    <text x=\"{Fmt(cx + rPx + 3.5, "F1")}\" y=\"{Fmt(cy - rPx * 0.3, "F1")}\" font-size=\"8.8\" font-weight=\"600\" fill=\"#7F1D1D\">{H(label)}</text>");
+                    double rInPx = innerDia * 0.5 * scale;
+                    svg.AppendLine($"    <circle cx=\"{Fmt(midX, "F1")}\" cy=\"{Fmt(midY, "F1")}\" r=\"{Fmt(rInPx, "F1")}\" fill=\"#FFFFFF\" stroke=\"#1B365D\" stroke-width=\"1.8\" />");
+                }
+                if (pcdDia > 1e-3)
+                {
+                    double rPcdPx = pcdDia * 0.5 * scale;
+                    svg.AppendLine($"    <circle cx=\"{Fmt(midX, "F1")}\" cy=\"{Fmt(midY, "F1")}\" r=\"{Fmt(rPcdPx, "F1")}\" fill=\"none\" stroke=\"#1B365D\" stroke-width=\"0.85\" stroke-dasharray=\"8,3,2,3\" />");
+                }
+            }
+            else
+            {
+                var ptsBuilder = new StringBuilder();
+                for (int i = 0; i < outline.Count; i++)
+                {
+                    if (i > 0) ptsBuilder.Append(' ');
+                    ptsBuilder.Append(Fmt(sx(outline[i].X), "F1"));
+                    ptsBuilder.Append(',');
+                    ptsBuilder.Append(Fmt(sy(outline[i].Y), "F1"));
+                }
+                svg.AppendLine($"    <polygon points=\"{ptsBuilder}\" fill=\"#FFFFFF\" stroke=\"#1B365D\" stroke-width=\"2.2\" stroke-linejoin=\"miter\" />");
+
+                // 内切槽 / 工艺开孔多边形（如带开孔/切槽端板）
+                if (part.CutoutPolygon != null && part.CutoutPolygon.Count >= 3)
+                {
+                    var cutBuilder = new StringBuilder();
+                    for (int i = 0; i < part.CutoutPolygon.Count; i++)
+                    {
+                        if (i > 0) cutBuilder.Append(' ');
+                        cutBuilder.Append(Fmt(sx(part.CutoutPolygon[i].X), "F1"));
+                        cutBuilder.Append(',');
+                        cutBuilder.Append(Fmt(sy(part.CutoutPolygon[i].Y), "F1"));
+                    }
+                    svg.AppendLine($"    <polygon points=\"{cutBuilder}\" fill=\"#FFFFFF\" stroke=\"#1B365D\" stroke-width=\"1.6\" stroke-linejoin=\"miter\" />");
                 }
             }
             svg.AppendLine("  </g>");
 
-            // 顶部总宽尺寸标注 B
-            double dimTopY = plateTop - 16.0;
-            svg.AppendLine("  <g class=\"svg-dims\">");
-            svg.AppendLine($"    <line x1=\"{Fmt(plateLeft, "F1")}\" y1=\"{Fmt(plateTop - 2, "F1")}\" x2=\"{Fmt(plateLeft, "F1")}\" y2=\"{Fmt(dimTopY - 4, "F1")}\" stroke=\"#1B365D\" stroke-width=\"0.85\" />");
-            svg.AppendLine($"    <line x1=\"{Fmt(plateRight, "F1")}\" y1=\"{Fmt(plateTop - 2, "F1")}\" x2=\"{Fmt(plateRight, "F1")}\" y2=\"{Fmt(dimTopY - 4, "F1")}\" stroke=\"#1B365D\" stroke-width=\"0.85\" />");
-            svg.AppendLine($"    <line x1=\"{Fmt(plateLeft, "F1")}\" y1=\"{Fmt(dimTopY, "F1")}\" x2=\"{Fmt(plateRight, "F1")}\" y2=\"{Fmt(dimTopY, "F1")}\" stroke=\"#1B365D\" stroke-width=\"1.1\" marker-start=\"url(#dimArrowStart)\" marker-end=\"url(#dimArrowEnd)\" />");
-            double displayWidth = part.WidthMm > 0 ? part.WidthMm : spanX;
-            svg.AppendLine($"    <rect x=\"{Fmt(midX - 36, "F1")}\" y=\"{Fmt(dimTopY - 9, "F1")}\" width=\"72\" height=\"14\" fill=\"#FFFFFF\" />");
-            svg.AppendLine($"    <text x=\"{Fmt(midX, "F1")}\" y=\"{Fmt(dimTopY + 1.5, "F1")}\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#1B365D\">B = {Fmt(displayWidth, "0.#")}</text>");
-
-            // 右侧总长/总高尺寸标注 L
-            double dimRightX = plateRight + 26.0;
-            svg.AppendLine($"    <line x1=\"{Fmt(plateRight + 2, "F1")}\" y1=\"{Fmt(plateTop, "F1")}\" x2=\"{Fmt(dimRightX + 5, "F1")}\" y2=\"{Fmt(plateTop, "F1")}\" stroke=\"#1B365D\" stroke-width=\"0.85\" />");
-            svg.AppendLine($"    <line x1=\"{Fmt(plateRight + 2, "F1")}\" y1=\"{Fmt(plateBottom, "F1")}\" x2=\"{Fmt(dimRightX + 5, "F1")}\" y2=\"{Fmt(plateBottom, "F1")}\" stroke=\"#1B365D\" stroke-width=\"0.85\" />");
-            svg.AppendLine($"    <line x1=\"{Fmt(dimRightX, "F1")}\" y1=\"{Fmt(plateTop, "F1")}\" x2=\"{Fmt(dimRightX, "F1")}\" y2=\"{Fmt(plateBottom, "F1")}\" stroke=\"#1B365D\" stroke-width=\"1.1\" marker-start=\"url(#dimArrowStart)\" marker-end=\"url(#dimArrowEnd)\" />");
-            double displayLength = part.LengthMm > 0 ? part.LengthMm : spanY;
-            svg.AppendLine($"    <text x=\"{Fmt(dimRightX + 8, "F1")}\" y=\"{Fmt(midY + 4, "F1")}\" font-size=\"10.5\" font-weight=\"700\" fill=\"#1B365D\">L = {Fmt(displayLength, "0.#")}</text>");
+            // 3. 零件对称中心点划线
+            svg.AppendLine("  <g class=\"svg-centerlines\">");
+            svg.AppendLine($"    <line x1=\"{Fmt(midX, "F1")}\" y1=\"{Fmt(plateTop - 8, "F1")}\" x2=\"{Fmt(midX, "F1")}\" y2=\"{Fmt(plateBottom + 8, "F1")}\" stroke=\"#1B365D\" stroke-width=\"0.65\" stroke-dasharray=\"10,3,2,3\" opacity=\"0.65\" />");
+            svg.AppendLine($"    <line x1=\"{Fmt(plateLeft - 8, "F1")}\" y1=\"{Fmt(midY, "F1")}\" x2=\"{Fmt(plateRight + 8, "F1")}\" y2=\"{Fmt(midY, "F1")}\" stroke=\"#1B365D\" stroke-width=\"0.65\" stroke-dasharray=\"10,3,2,3\" opacity=\"0.65\" />");
             svg.AppendLine("  </g>");
 
-            // 底部图例信息栏
-            string holeLegend = BuildHoleLegendSummary(holes);
-            svg.AppendLine($"  <text x=\"14\" y=\"{Fmt(vbHeight - 10, "F1")}\" font-size=\"10\" fill=\"#475569\">孔位统计：{H(holeLegend)} ｜ 净面积：{Fmt(part.NetAreaMm2, "F1")} mm² ｜ 净重：{Fmt(part.NetWeightKg, "F2")} kg ｜ 毛重：{Fmt(part.GrossWeightKg, "F2")} kg</text>");
+            // 4. 螺栓孔按真实坐标比例绘制 + 十字中心线（严禁示意点）
+            svg.AppendLine("  <g class=\"svg-holes\">");
+            for (int i = 0; i < holes.Count; i++)
+            {
+                BoltHole2D hole = holes[i];
+                if (hole == null) continue;
+                double cx = sx(hole.X);
+                double cy = sy(hole.Y);
+                double dia = hole.DiameterMm > 0 ? hole.DiameterMm : 20.0;
+                double rPx = Clamp(dia * 0.5 * scale, 2.8, 28.0);
+                double cross = rPx + 4.5;
+
+                svg.AppendLine($"    <circle cx=\"{Fmt(cx, "F1")}\" cy=\"{Fmt(cy, "F1")}\" r=\"{Fmt(rPx, "F1")}\" fill=\"#FFFFFF\" stroke=\"#1B365D\" stroke-width=\"1.45\" />");
+                svg.AppendLine($"    <line x1=\"{Fmt(cx - cross, "F1")}\" y1=\"{Fmt(cy, "F1")}\" x2=\"{Fmt(cx + cross, "F1")}\" y2=\"{Fmt(cy, "F1")}\" stroke=\"#1B365D\" stroke-width=\"0.7\" />");
+                svg.AppendLine($"    <line x1=\"{Fmt(cx, "F1")}\" y1=\"{Fmt(cy - cross, "F1")}\" x2=\"{Fmt(cx, "F1")}\" y2=\"{Fmt(cy + cross, "F1")}\" stroke=\"#1B365D\" stroke-width=\"0.7\" />");
+            }
+            svg.AppendLine("  </g>");
+
+            // 5. 外侧分层尺寸标注（总宽、总长、边距、孔距、孔径、板厚，绝不重叠不穿文字）
+            svg.AppendLine("  <g class=\"svg-dims\">");
+            if (isCircular)
+            {
+                // 顶部分层：内层内径 / PCD，外层外径 ØD
+                double dimTopOuterY = plateTop - 36.0;
+                AppendHorizontalDimSvg(svg, plateLeft, plateRight, plateTop, dimTopOuterY, $"ØD = {Fmt(outerDia, "0.#")}");
+
+                if (pcdDia > 1e-3)
+                {
+                    double rPcdPx = pcdDia * 0.5 * scale;
+                    double dimTopInnerY = plateTop - 16.0;
+                    AppendHorizontalDimSvg(svg, midX - rPcdPx, midX + rPcdPx, plateTop, dimTopInnerY, $"PCD = {Fmt(pcdDia, "0.#")}");
+                }
+                if (innerDia > 1e-3)
+                {
+                    double rInPx = innerDia * 0.5 * scale;
+                    double dimRightInnerX = plateRight + 28.0;
+                    AppendVerticalDimSvg(svg, midY - rInPx, midY + rInPx, plateRight, dimRightInnerX, $"Ød = {Fmt(innerDia, "0.#")}");
+                }
+                double dimRightOuterX = plateRight + 68.0;
+                AppendVerticalDimSvg(svg, plateTop, plateBottom, plateRight, dimRightOuterX, $"ØD = {Fmt(outerDia, "0.#")}");
+            }
+            else
+            {
+                // 顶部内层：X 向边距/孔距链
+                List<double> xCoords = ExtractDistinctSortedCoords(holes.Select(h => h.X), minX, maxX);
+                if (xCoords.Count >= 3)
+                {
+                    double dimTopInnerY = plateTop - 18.0;
+                    AppendHorizontalChainDimSvg(svg, xCoords, sx, plateTop, dimTopInnerY);
+                }
+
+                // 顶部外层：总宽 B
+                double dimTopOuterY = plateTop - (xCoords.Count >= 3 ? 42.0 : 22.0);
+                AppendHorizontalDimSvg(svg, plateLeft, plateRight, plateTop, dimTopOuterY, $"B = {Fmt(displayWidth, "0.#")}");
+
+                // 右侧内层：Y 向端距/孔距链
+                List<double> yCoords = ExtractDistinctSortedCoords(holes.Select(h => h.Y), minY, maxY);
+                if (yCoords.Count >= 3)
+                {
+                    double dimRightInnerX = plateRight + 24.0;
+                    AppendVerticalChainDimSvg(svg, yCoords, sy, plateRight, dimRightInnerX);
+                }
+
+                // 右侧外层：总长 L
+                double dimRightOuterX = plateRight + (yCoords.Count >= 3 ? 66.0 : 28.0);
+                AppendVerticalDimSvg(svg, plateTop, plateBottom, plateRight, dimRightOuterX, $"L = {Fmt(displayLength, "0.#")}");
+            }
+
+            // 左侧独立标注区：板厚 t=xx mm 与孔径规格（如 4-Ø22），与零件轮廓保持安全净距
+            double noteBoxX = 20.0;
+            double noteBoxY = Math.Max(46.0, plateTop + 6.0);
+            svg.AppendLine($"    <rect x=\"{Fmt(noteBoxX, "F1")}\" y=\"{Fmt(noteBoxY, "F1")}\" width=\"82\" height=\"52\" rx=\"2\" fill=\"#FFFFFF\" stroke=\"#1B365D\" stroke-width=\"0.85\" />");
+            svg.AppendLine($"    <text x=\"{Fmt(noteBoxX + 6, "F1")}\" y=\"{Fmt(noteBoxY + 16, "F1")}\" font-size=\"9.8\" font-weight=\"700\" fill=\"#1B365D\">t = {Fmt(part.ThicknessMm, "0.#")} mm</text>");
+            svg.AppendLine($"    <line x1=\"{Fmt(noteBoxX + 4, "F1")}\" y1=\"{Fmt(noteBoxY + 23, "F1")}\" x2=\"{Fmt(noteBoxX + 78, "F1")}\" y2=\"{Fmt(noteBoxY + 23, "F1")}\" stroke=\"#1B365D\" stroke-width=\"0.55\" />");
+            svg.AppendLine($"    <text x=\"{Fmt(noteBoxX + 6, "F1")}\" y=\"{Fmt(noteBoxY + 37, "F1")}\" font-size=\"9.2\" font-weight=\"600\" fill=\"#1B365D\">{EscapeSvgText(holeSpecSummary)}</text>");
+            svg.AppendLine($"    <text x=\"{Fmt(noteBoxX + 6, "F1")}\" y=\"{Fmt(noteBoxY + 48, "F1")}\" font-size=\"8.2\" fill=\"#1B365D\">{EscapeSvgText(materialText)} · {qty}件</text>");
+            svg.AppendLine("  </g>");
+
+            // 6. 底部规范工程图签栏（Title Block：PartNo / Material / Quantity / ThicknessMm）
+            double tbX = 16.0;
+            double tbW = vbWidth - 32.0;
+            double tbH = 48.0;
+            double tbY = vbHeight - tbH - 14.0;
+            double tbMidY = tbY + 20.0;
+            double[] colX = { tbX, tbX + 118.0, tbX + 340.0, tbX + 455.0, tbX + 555.0, tbX + 660.0, tbX + tbW };
+
+            svg.AppendLine("  <g class=\"svg-title-block\">");
+            svg.AppendLine($"    <rect x=\"{Fmt(tbX, "F1")}\" y=\"{Fmt(tbY, "F1")}\" width=\"{Fmt(tbW, "F1")}\" height=\"{Fmt(tbH, "F1")}\" fill=\"#FFFFFF\" stroke=\"#1B365D\" stroke-width=\"1.4\" />");
+            svg.AppendLine($"    <line x1=\"{Fmt(tbX, "F1")}\" y1=\"{Fmt(tbMidY, "F1")}\" x2=\"{Fmt(tbX + tbW, "F1")}\" y2=\"{Fmt(tbMidY, "F1")}\" stroke=\"#1B365D\" stroke-width=\"0.85\" />");
+            for (int c = 1; c < colX.Length - 1; c++)
+            {
+                svg.AppendLine($"    <line x1=\"{Fmt(colX[c], "F1")}\" y1=\"{Fmt(tbY, "F1")}\" x2=\"{Fmt(colX[c], "F1")}\" y2=\"{Fmt(tbY + tbH, "F1")}\" stroke=\"#1B365D\" stroke-width=\"0.85\" />");
+            }
+
+            string[] headers = { "零件号 (PartNo)", "零件名称", "材质 (Material)", "数量 (Qty)", "板厚 (Thickness)", "规格 / 净重" };
+            string[] values =
+            {
+                partNo,
+                TruncateSvgText(part.Role, 18),
+                materialText,
+                $"{qty} 件",
+                $"t = {Fmt(part.ThicknessMm, "0.#")} mm",
+                $"{Fmt(displayWidth, "0.#")}×{Fmt(displayLength, "0.#")} / {Fmt(part.NetWeightKg, "F2")} kg"
+            };
+
+            for (int c = 0; c < headers.Length; c++)
+            {
+                double cellCenter = (colX[c] + colX[c + 1]) * 0.5;
+                svg.AppendLine($"    <text x=\"{Fmt(cellCenter, "F1")}\" y=\"{Fmt(tbY + 13.5, "F1")}\" text-anchor=\"middle\" font-size=\"8.8\" font-weight=\"600\" fill=\"#1B365D\">{EscapeSvgText(headers[c])}</text>");
+                svg.AppendLine($"    <text x=\"{Fmt(cellCenter, "F1")}\" y=\"{Fmt(tbMidY + 18.5, "F1")}\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"700\" fill=\"#1B365D\">{EscapeSvgText(values[c])}</text>");
+            }
+            svg.AppendLine("  </g>");
             svg.AppendLine("</svg>");
 
             return svg.ToString();
         }
 
-        private static string BuildHoleLegendSummary(List<BoltHole2D> holes)
+        private static void AppendHorizontalDimSvg(StringBuilder svg, double x1, double x2, double refY, double dimY, string label)
         {
-            if (holes == null || holes.Count == 0) return "无钻孔";
-            List<string> groups = holes
-                .GroupBy(h => Math.Round(h.DiameterMm > 0 ? h.DiameterMm : 20.0, 1))
-                .OrderBy(g => g.Key)
-                .Select(g => $"Ø{Fmt(g.Key, "0.#")}×{g.Count()}")
-                .ToList();
-            return $"共 {holes.Count} 孔（{string.Join(", ", groups)}）";
+            double left = Math.Min(x1, x2);
+            double right = Math.Max(x1, x2);
+            double mid = (left + right) * 0.5;
+            svg.AppendLine($"    <line x1=\"{Fmt(left, "F1")}\" y1=\"{Fmt(refY - 2, "F1")}\" x2=\"{Fmt(left, "F1")}\" y2=\"{Fmt(dimY - 4, "F1")}\" stroke=\"#1B365D\" stroke-width=\"0.75\" />");
+            svg.AppendLine($"    <line x1=\"{Fmt(right, "F1")}\" y1=\"{Fmt(refY - 2, "F1")}\" x2=\"{Fmt(right, "F1")}\" y2=\"{Fmt(dimY - 4, "F1")}\" stroke=\"#1B365D\" stroke-width=\"0.75\" />");
+            svg.AppendLine($"    <line x1=\"{Fmt(left, "F1")}\" y1=\"{Fmt(dimY, "F1")}\" x2=\"{Fmt(right, "F1")}\" y2=\"{Fmt(dimY, "F1")}\" stroke=\"#1B365D\" stroke-width=\"0.95\" marker-start=\"url(#dimArrowStart)\" marker-end=\"url(#dimArrowEnd)\" />");
+            double boxW = Math.Max(46.0, label.Length * 6.4 + 10.0);
+            svg.AppendLine($"    <rect x=\"{Fmt(mid - boxW * 0.5, "F1")}\" y=\"{Fmt(dimY - 8.5, "F1")}\" width=\"{Fmt(boxW, "F1")}\" height=\"13\" fill=\"#FFFFFF\" />");
+            svg.AppendLine($"    <text x=\"{Fmt(mid, "F1")}\" y=\"{Fmt(dimY + 1.5, "F1")}\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#1B365D\">{EscapeSvgText(label)}</text>");
         }
 
-        private static double ComputeNiceTickStep(double span)
+        private static void AppendVerticalDimSvg(StringBuilder svg, double y1, double y2, double refX, double dimX, string label)
         {
-            if (span <= 0) return 50.0;
-            double rough = span / 5.0;
-            double[] niceSteps = { 10, 20, 25, 50, 100, 150, 200, 250, 500, 1000 };
-            foreach (double step in niceSteps)
+            double top = Math.Min(y1, y2);
+            double bot = Math.Max(y1, y2);
+            double mid = (top + bot) * 0.5;
+            svg.AppendLine($"    <line x1=\"{Fmt(refX + 2, "F1")}\" y1=\"{Fmt(top, "F1")}\" x2=\"{Fmt(dimX + 4, "F1")}\" y2=\"{Fmt(top, "F1")}\" stroke=\"#1B365D\" stroke-width=\"0.75\" />");
+            svg.AppendLine($"    <line x1=\"{Fmt(refX + 2, "F1")}\" y1=\"{Fmt(bot, "F1")}\" x2=\"{Fmt(dimX + 4, "F1")}\" y2=\"{Fmt(bot, "F1")}\" stroke=\"#1B365D\" stroke-width=\"0.75\" />");
+            svg.AppendLine($"    <line x1=\"{Fmt(dimX, "F1")}\" y1=\"{Fmt(top, "F1")}\" x2=\"{Fmt(dimX, "F1")}\" y2=\"{Fmt(bot, "F1")}\" stroke=\"#1B365D\" stroke-width=\"0.95\" marker-start=\"url(#dimArrowStart)\" marker-end=\"url(#dimArrowEnd)\" />");
+            double boxW = Math.Max(48.0, label.Length * 6.2 + 8.0);
+            svg.AppendLine($"    <rect x=\"{Fmt(dimX + 5, "F1")}\" y=\"{Fmt(mid - 7, "F1")}\" width=\"{Fmt(boxW, "F1")}\" height=\"13\" fill=\"#FFFFFF\" />");
+            svg.AppendLine($"    <text x=\"{Fmt(dimX + 8, "F1")}\" y=\"{Fmt(mid + 3, "F1")}\" font-size=\"9.8\" font-weight=\"700\" fill=\"#1B365D\">{EscapeSvgText(label)}</text>");
+        }
+
+        private static void AppendHorizontalChainDimSvg(StringBuilder svg, List<double> xCoords, Func<double, double> sx, double refY, double dimY)
+        {
+            // 若中间段过多或过密，合并显示首边距、中间总距与尾边距，保证文字绝不重叠
+            List<double> pts = xCoords;
+            if (pts.Count > 5)
             {
-                if (step >= rough) return step;
+                pts = new List<double> { xCoords[0], xCoords[1], xCoords[xCoords.Count - 2], xCoords[xCoords.Count - 1] };
             }
-            return Math.Ceiling(rough / 500.0) * 500.0;
+            for (int i = 0; i < pts.Count; i++)
+            {
+                double px = sx(pts[i]);
+                svg.AppendLine($"    <line x1=\"{Fmt(px, "F1")}\" y1=\"{Fmt(refY - 1, "F1")}\" x2=\"{Fmt(px, "F1")}\" y2=\"{Fmt(dimY - 3, "F1")}\" stroke=\"#1B365D\" stroke-width=\"0.65\" />");
+            }
+            for (int i = 0; i < pts.Count - 1; i++)
+            {
+                double p1 = sx(pts[i]);
+                double p2 = sx(pts[i + 1]);
+                double segMm = Math.Abs(pts[i + 1] - pts[i]);
+                if (segMm < 1.0) continue;
+                svg.AppendLine($"    <line x1=\"{Fmt(p1, "F1")}\" y1=\"{Fmt(dimY, "F1")}\" x2=\"{Fmt(p2, "F1")}\" y2=\"{Fmt(dimY, "F1")}\" stroke=\"#1B365D\" stroke-width=\"0.8\" />");
+                if (Math.Abs(p2 - p1) >= 22.0)
+                {
+                    double mid = (p1 + p2) * 0.5;
+                    string lbl = Fmt(segMm, "0.#");
+                    double bw = Math.Max(22.0, lbl.Length * 5.8 + 6.0);
+                    svg.AppendLine($"    <rect x=\"{Fmt(mid - bw * 0.5, "F1")}\" y=\"{Fmt(dimY - 7, "F1")}\" width=\"{Fmt(bw, "F1")}\" height=\"11\" fill=\"#FFFFFF\" />");
+                    svg.AppendLine($"    <text x=\"{Fmt(mid, "F1")}\" y=\"{Fmt(dimY + 1.5, "F1")}\" text-anchor=\"middle\" font-size=\"8.6\" fill=\"#1B365D\">{EscapeSvgText(lbl)}</text>");
+                }
+            }
+        }
+
+        private static void AppendVerticalChainDimSvg(StringBuilder svg, List<double> yCoords, Func<double, double> sy, double refX, double dimX)
+        {
+            List<double> pts = yCoords;
+            bool compressed = false;
+            int innerSegCount = Math.Max(0, yCoords.Count - 3);
+            if (pts.Count > 5)
+            {
+                compressed = true;
+                pts = new List<double> { yCoords[0], yCoords[1], yCoords[yCoords.Count - 2], yCoords[yCoords.Count - 1] };
+            }
+            for (int i = 0; i < pts.Count; i++)
+            {
+                double py = sy(pts[i]);
+                svg.AppendLine($"    <line x1=\"{Fmt(refX + 1, "F1")}\" y1=\"{Fmt(py, "F1")}\" x2=\"{Fmt(dimX + 3, "F1")}\" y2=\"{Fmt(py, "F1")}\" stroke=\"#1B365D\" stroke-width=\"0.65\" />");
+            }
+            for (int i = 0; i < pts.Count - 1; i++)
+            {
+                double p1 = sy(pts[i]);
+                double p2 = sy(pts[i + 1]);
+                double segMm = Math.Abs(pts[i + 1] - pts[i]);
+                if (segMm < 1.0) continue;
+                svg.AppendLine($"    <line x1=\"{Fmt(dimX, "F1")}\" y1=\"{Fmt(p1, "F1")}\" x2=\"{Fmt(dimX, "F1")}\" y2=\"{Fmt(p2, "F1")}\" stroke=\"#1B365D\" stroke-width=\"0.8\" />");
+                if (Math.Abs(p2 - p1) >= 16.0)
+                {
+                    double mid = (p1 + p2) * 0.5;
+                    string lbl = (compressed && i == 1 && innerSegCount > 1)
+                        ? $"{innerSegCount}@{Fmt(segMm / innerSegCount, "0.#")}"
+                        : Fmt(segMm, "0.#");
+                    double bw = Math.Max(26.0, lbl.Length * 5.6 + 6.0);
+                    svg.AppendLine($"    <rect x=\"{Fmt(dimX + 4, "F1")}\" y=\"{Fmt(mid - 6, "F1")}\" width=\"{Fmt(bw, "F1")}\" height=\"11\" fill=\"#FFFFFF\" />");
+                    svg.AppendLine($"    <text x=\"{Fmt(dimX + 6, "F1")}\" y=\"{Fmt(mid + 2.5, "F1")}\" font-size=\"8.6\" fill=\"#1B365D\">{EscapeSvgText(lbl)}</text>");
+                }
+            }
+        }
+
+        private static List<double> ExtractDistinctSortedCoords(IEnumerable<double> holeCoords, double edgeMin, double edgeMax)
+        {
+            var raw = new List<double> { edgeMin, edgeMax };
+            foreach (double v in holeCoords)
+            {
+                if (v > edgeMin + 1.0 && v < edgeMax - 1.0) raw.Add(v);
+            }
+            raw.Sort();
+            var dedup = new List<double>();
+            foreach (double v in raw)
+            {
+                if (dedup.Count == 0 || Math.Abs(v - dedup[dedup.Count - 1]) > 1.5)
+                    dedup.Add(v);
+            }
+            return dedup;
+        }
+
+        private static string BuildCompactHoleSpec(List<BoltHole2D> holes)
+        {
+            if (holes == null || holes.Count == 0) return "无钻孔";
+            var groups = holes
+                .Where(h => h != null)
+                .GroupBy(h => Math.Round(h.DiameterMm > 0 ? h.DiameterMm : 20.0, 1))
+                .OrderByDescending(g => g.Count())
+                .Select(g => $"{g.Count()}-Ø{Fmt(g.Key, "0.#")}")
+                .ToList();
+            return groups.Count == 0 ? "无钻孔" : string.Join(" ", groups.Take(2));
+        }
+
+                private static string EscapeSvgText(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return string.Empty;
+            return text
+                .Replace("&", "&amp;")
+                .Replace("<", "&lt;")
+                .Replace(">", "&gt;")
+                .Replace("\"", "&quot;")
+                .Replace("'", "&apos;");
+        }
+
+private static string TruncateSvgText(string text, int maxChars)
+        {
+            if (string.IsNullOrEmpty(text)) return "-";
+            return text.Length <= maxChars ? text : text.Substring(0, maxChars - 1) + "…";
         }
 
         // =====================================================================
@@ -1403,7 +1619,45 @@ namespace SteelStructureSuite.Services.Connection
                 });
             }
 
-            if (input.ConnectionType == ConnectionType.ColumnBasePlate || input.BoltKind == BoltConnectionKind.AnchorBolt)
+            if (input.ConnectionType == ConnectionType.SpaceGridSphereNode)
+            {
+                list.Add(new CodeStandardItem
+                {
+                    Code = "JGJ 7-2010",
+                    Title = "《空间网格结构技术规程》",
+                    Scope = "网架螺栓球与焊接空心球节点受拉/受压承载力与杆件防碰撞构造校核"
+                });
+            }
+            if (input.ConnectionType == ConnectionType.EmbeddedAnchorPlate)
+            {
+                list.Add(new CodeStandardItem
+                {
+                    Code = "JGJ 145-2013",
+                    Title = "《混凝土结构后锚固技术规程》",
+                    Scope = "预埋件、化学锚栓及后扩底锚栓抗拉/抗剪与混凝土锥体破坏验算"
+                });
+            }
+            if (input.ConnectionType == ConnectionType.ColumnBaseEncased
+                || input.ConnectionType == ConnectionType.ColumnBaseEmbedded
+                || input.ConnectionType == ConnectionType.BeamColumnRbsDogbone
+                || input.ConnectionType == ConnectionType.BraceBrbConnection)
+            {
+                list.Add(new CodeStandardItem
+                {
+                    Code = "JGJ 99-2015",
+                    Title = "《高层民用建筑钢结构技术规程》",
+                    Scope = "外包式/埋入式柱脚、狗骨式削弱节点及屈曲约束支撑节点抗震构造与计算"
+                });
+            }
+
+            if (input.ConnectionType == ConnectionType.ColumnBasePlate
+                || input.ConnectionType == ConnectionType.ColumnBasePinned
+                || input.ConnectionType == ConnectionType.ColumnBaseEncased
+                || input.ConnectionType == ConnectionType.ColumnBaseSocket
+                || input.ConnectionType == ConnectionType.ColumnBaseShearKey
+                || input.ConnectionType == ConnectionType.ColumnBaseEmbedded
+                || input.ConnectionType == ConnectionType.EmbeddedAnchorPlate
+                || input.BoltKind == BoltConnectionKind.AnchorBolt)
             {
                 list.Add(new CodeStandardItem
                 {
@@ -1834,6 +2088,32 @@ namespace SteelStructureSuite.Services.Connection
                 case ConnectionType.BraceGussetPlate: return "支撑节点板连接";
                 case ConnectionType.BeamSpliceBolted: return "梁现场高强螺栓拼接";
                 case ConnectionType.ColumnBasePlate: return "外露式柱脚底板与锚栓连接";
+                case ConnectionType.BeamColumnDoubleAngleShear: return "梁-柱双角钢高强螺栓铰接";
+                case ConnectionType.ColumnSpliceBolted: return "钢柱现场高强螺栓拼接";
+                case ConnectionType.PortalFrameRidgeEndPlate: return "门式刚架屋脊双坡外伸端板拼接";
+                case ConnectionType.CantileverCorbelBracket: return "钢柱悬臂牛腿托座节点";
+                case ConnectionType.TubularKTJointWelded: return "圆管/方管相贯焊接 K/T 管节点";
+                case ConnectionType.ColumnBaseEmbedded: return "埋入式钢柱脚节点";
+                case ConnectionType.BeamColumnFlushEndPlate: return "梁柱平齐端板节点";
+                case ConnectionType.BeamColumnFlangePlateMoment: return "梁柱翼缘盖板刚接";
+                case ConnectionType.BeamColumnRbsDogbone: return "梁柱狗骨式削弱节点";
+                case ConnectionType.ColumnBasePinned: return "铰接平板柱脚";
+                case ConnectionType.ColumnBaseEncased: return "外包式钢柱脚";
+                case ConnectionType.ColumnBaseSocket: return "杯口式钢柱脚";
+                case ConnectionType.ColumnBaseShearKey: return "锚栓+抗剪键柱脚";
+                case ConnectionType.BeamSpliceEndPlate: return "钢梁端板拼接节点";
+                case ConnectionType.BeamCantileverSplice: return "悬挑梁刚接节点";
+                case ConnectionType.BracePinConnection: return "支撑销轴连接节点";
+                case ConnectionType.BraceBrbConnection: return "BRB屈曲约束支撑节点";
+                case ConnectionType.PurlinCzLapConnection: return "C/Z型檩条搭接节点";
+                case ConnectionType.PurlinKneeBraceConnection: return "檩条/墙梁隅撑节点";
+                case ConnectionType.CraneBrakePlateConnection: return "吊车梁制动板节点";
+                case ConnectionType.CraneRailClampStop: return "吊车轨道压板与车挡节点";
+                case ConnectionType.TubularYXJointWelded: return "管桁架Y/X相贯节点";
+                case ConnectionType.SpaceGridSphereNode: return "网架螺栓球/焊接空心球节点";
+                case ConnectionType.PipeFlangeBolted: return "圆管法兰螺栓节点";
+                case ConnectionType.WebStiffenerRibDetail: return "腹板加劲肋深化节点";
+                case ConnectionType.EmbeddedAnchorPlate: return "预埋件/化学及后扩底锚栓节点";
                 default: return type.ToString();
             }
         }

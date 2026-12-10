@@ -56,6 +56,7 @@
                             <CheckBox x:Name="ChkIso" Content="轴测图" IsChecked="True" Margin="0,3,0,3" Checked="OnViewOptionChanged" Unchecked="OnViewOptionChanged" />
                         </WrapPanel>
                         <CheckBox x:Name="ChkDim" Content="正立面 / 侧立面 / 平面图标注轴网尺寸" IsChecked="True" Margin="0,3" />
+                        <CheckBox x:Name="ChkGridPlan" Content="平面图显示构件附近的结构轴网（附近无轴网时自动不画）" IsChecked="True" Margin="0,3" />
                         <Grid Margin="0,3">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />

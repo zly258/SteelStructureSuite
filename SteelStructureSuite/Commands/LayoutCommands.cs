@@ -7,6 +7,7 @@ using ZwSoft.ZwCAD.DatabaseServices;
 using ZwSoft.ZwCAD.EditorInput;
 using ZwSoft.ZwCAD.Geometry;
 using ZwSoft.ZwCAD.Runtime;
+using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Services.Modeling;
 using SteelStructureSuite.Services.Settings;
@@ -302,6 +303,362 @@ namespace SteelStructureSuite.Commands
             }
 
             ed.WriteMessage($"\n[SteelStructureSuite] 三维阵列完成：共在 {copyIndex} 处偏移位置生成 {totalCreated} 个构件。\n");
+        }
+
+        // ==================== 结构轴网 ====================
+
+        [CommandMethod("SS_GRID", CommandFlags.Modal)]
+        public void CreateAxisGrid() => OpenAxisGridWindow(null);
+
+        [CommandMethod("SS_GRID2D", CommandFlags.Modal)]
+        public void CreateAxisGrid2D() => OpenAxisGridWindow(AxisGridMode.TwoDimensional);
+
+        [CommandMethod("SS_GRID3D", CommandFlags.Modal)]
+        public void CreateAxisGrid3D() => OpenAxisGridWindow(AxisGridMode.ThreeDimensional);
+
+        private static void OpenAxisGridWindow(AxisGridMode? mode)
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+
+            var win = mode.HasValue ? new AxisGridWindow(mode.Value) : new AxisGridWindow();
+            if (UserSettings.ShowModalWindowOnAutoCad(win) != true) return;
+
+            try
+            {
+                int created = AxisGridBuilder.Draw(doc, win.Parameters);
+                AxisGridGeometry geometry = AxisGridPlanner.Build(win.Parameters);
+                string modeText = win.Parameters.Mode == AxisGridMode.ThreeDimensional
+                    ? $"三维（{win.Parameters.Levels.Count} 层标高、{geometry.VerticalAxisCount} 条竖向轴线）"
+                    : "二维";
+                doc.Editor.WriteMessage(
+                    $"\n[SteelStructureSuite] {modeText}轴网已生成：X 向 {geometry.XLabels.Count} 道、" +
+                    $"Y 向 {geometry.YLabels.Count} 道轴线，共写入 {created} 个图元（图层 {AxisGridBuilder.LayerName}）。\n");
+            }
+            catch (System.Exception ex)
+            {
+                doc.Editor.WriteMessage("\n[SteelStructureSuite] 轴网生成失败：" + ex.Message + "\n");
+            }
+        }
+
+        [CommandMethod("SS_GRID_EDIT", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void EditExistingAxisGrid()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+
+            if (!TryPickAxisGrid(doc, ed, out ObjectId targetId, out AxisGridParams current, out string gridId, out _))
+            {
+                ed.WriteMessage("\n未识别到结构轴网，请选择 SS_AXIS_GRID 图层上的轴网图元。\n");
+                return;
+            }
+
+            var win = new AxisGridWindow(current);
+            if (UserSettings.ShowModalWindowOnAutoCad(win) != true) return;
+
+            try
+            {
+                int erased = AxisGridBuilder.EraseGrid(doc, gridId);
+                int created = AxisGridBuilder.Draw(doc, win.Parameters, gridId);
+                ed.WriteMessage(
+                    $"\n[SteelStructureSuite] 结构轴网已整体更新：擦除旧图元 {erased} 个，重绘 {created} 个（整体标识 {gridId.Substring(0, Math.Min(8, gridId.Length))}）。\n");
+
+                int managedCount = AxisGridModelingService.CountManagedMembers(doc.Database, gridId);
+                if (managedCount > 0)
+                {
+                    var pko = new PromptKeywordOptions(
+                        $"\n检测到该轴网关联 {managedCount} 个托管钢结构构件，是否立即联动同步更新？[是(Y)/否(N)] <Y>: ",
+                        "Y N");
+                    pko.Keywords.Default = "Y";
+                    PromptResult pkr = ed.GetKeywords(pko);
+                    if (pkr.Status == PromptStatus.OK &&
+                        string.Equals(pkr.StringResult, "Y", StringComparison.OrdinalIgnoreCase))
+                    {
+                        AxisGridModelingResult syncResult = AxisGridModelingService.SyncGridMembers(doc, gridId, win.Parameters);
+                        WriteModelingSummary(ed, "轴网托管构件联动同步", syncResult);
+                    }
+                }
+            }
+            catch (System.Exception ex)
+            {
+                ed.WriteMessage("\n[SteelStructureSuite] 轴网更新失败：" + ex.Message + "\n");
+            }
+        }
+
+        // ==================== 轴网托管联动与快速结构建模 ====================
+
+        [CommandMethod("SS_GRID_COLUMNS", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void GenerateGridColumns() => RunAxisGridModelingCommand(AxisGridModelingMode.Columns);
+
+        [CommandMethod("SS_GRID_BEAMS", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void GenerateGridBeams() => RunAxisGridModelingCommand(AxisGridModelingMode.Beams);
+
+        [CommandMethod("SS_GRID_PLATFORM", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void GenerateGridPlatform()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+
+            List<ObjectId> selected = CollectSelectedEntities(ed, "\n请选择结构轴网图元（或框选 2 根以上钢柱直接生平台）: ");
+            if (selected.Count == 0)
+            {
+                ed.WriteMessage("\n未选择轴网或立柱。\n");
+                return;
+            }
+
+            if (TryResolveAxisGridFromSelection(doc, selected, out AxisGridParams gridParams, out string gridId))
+            {
+                RunModelingDialogForGrid(doc, ed, gridParams, gridId, AxisGridModelingMode.Platform);
+                return;
+            }
+
+            // 未选中轴网时，检查是否选中了 2 根以上立柱
+            var columnIds = new List<ObjectId>();
+            using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
+            {
+                foreach (ObjectId id in selected)
+                {
+                    if (!id.IsValid || id.IsErased) continue;
+                    if (tr.GetObject(id, OpenMode.ForRead, false) is Entity ent &&
+                        SteelDataStorage.TryReadParams(ent, out SteelStructureParams p) &&
+                        p != null &&
+                        p.StructureType == ParametricStructureType.SteelColumn)
+                    {
+                        columnIds.Add(id);
+                    }
+                }
+                tr.Commit();
+            }
+
+            if (columnIds.Count < 2)
+            {
+                ed.WriteMessage("\n未识别到结构轴网，且所选钢柱不足 2 根。\n");
+                return;
+            }
+
+            var win = new AxisGridModelingWindow(new AxisGridParams(), AxisGridModelingMode.Platform);
+            if (UserSettings.ShowModalWindowOnAutoCad(win) != true) return;
+
+            try
+            {
+                AxisGridModelingResult res = AxisGridModelingService.GeneratePlatformFromColumns(doc, columnIds, win.PlatformOptions);
+                WriteModelingSummary(ed, "按选定立柱生成平台", res);
+            }
+            catch (System.Exception ex)
+            {
+                ed.WriteMessage("\n[SteelStructureSuite] 平台生成失败：" + ex.Message + "\n");
+            }
+        }
+
+        [CommandMethod("SS_GRID_BRACES", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void GenerateGridBraces() => RunAxisGridModelingCommand(AxisGridModelingMode.Braces);
+
+        [CommandMethod("SS_GRID_SYNC", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void SyncAxisGridMembers()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+
+            if (!TryPickAxisGrid(doc, ed, out _, out AxisGridParams placed, out string gridId, out _))
+            {
+                ed.WriteMessage("\n未识别到结构轴网，请选择 SS_AXIS_GRID 图层上的轴网图元。\n");
+                return;
+            }
+
+            try
+            {
+                AxisGridModelingResult res = AxisGridModelingService.SyncGridMembers(doc, gridId, placed);
+                WriteModelingSummary(ed, "轴网托管构件同步", res);
+            }
+            catch (System.Exception ex)
+            {
+                ed.WriteMessage("\n[SteelStructureSuite] 轴网构件同步失败：" + ex.Message + "\n");
+            }
+        }
+
+        [CommandMethod("SS_GRID_DETACH", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void DetachAxisGridMembers()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+
+            List<ObjectId> ids = CollectSelectedEntities(ed, "\n请选择要脱离轴网托管（Detached）的钢结构构件: ");
+            if (ids.Count == 0)
+            {
+                ed.WriteMessage("\n未选择任何构件。\n");
+                return;
+            }
+
+            try
+            {
+                int count = AxisGridModelingService.DetachMembers(doc, ids);
+                ed.WriteMessage($"\n[SteelStructureSuite] 已将 {count} 个构件标记为 Detached（脱离轴网托管，后续轴网同步将不再覆盖或删除）。\n");
+            }
+            catch (System.Exception ex)
+            {
+                ed.WriteMessage("\n[SteelStructureSuite] 脱离托管失败：" + ex.Message + "\n");
+            }
+        }
+
+        private static void RunAxisGridModelingCommand(AxisGridModelingMode initialMode)
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+
+            if (!TryPickAxisGrid(doc, ed, out _, out AxisGridParams placed, out string gridId, out _))
+            {
+                ed.WriteMessage("\n未识别到结构轴网，请选择 SS_AXIS_GRID 图层上的轴网图元。\n");
+                return;
+            }
+
+            RunModelingDialogForGrid(doc, ed, placed, gridId, initialMode);
+        }
+
+        private static void RunModelingDialogForGrid(
+            Document doc,
+            Editor ed,
+            AxisGridParams gridParams,
+            string gridId,
+            AxisGridModelingMode initialMode)
+        {
+            var win = new AxisGridModelingWindow(gridParams, initialMode);
+            if (UserSettings.ShowModalWindowOnAutoCad(win) != true) return;
+
+            try
+            {
+                AxisGridModelingResult res;
+                string title;
+                switch (win.SelectedMode)
+                {
+                    case AxisGridModelingMode.Columns:
+                        res = AxisGridModelingService.GenerateColumns(doc, gridParams, gridId, win.ColumnOptions);
+                        title = "轴网生柱";
+                        break;
+                    case AxisGridModelingMode.Beams:
+                        res = AxisGridModelingService.GenerateBeams(doc, gridParams, gridId, win.BeamOptions);
+                        title = "轴网生梁";
+                        break;
+                    case AxisGridModelingMode.Platform:
+                        res = AxisGridModelingService.GeneratePlatformFromGrid(doc, gridParams, gridId, win.PlatformOptions);
+                        title = "轴网生平台";
+                        break;
+                    case AxisGridModelingMode.Braces:
+                        res = AxisGridModelingService.GenerateBraces(doc, gridParams, gridId, win.BraceOptions);
+                        title = "轴网生斜撑";
+                        break;
+                    default:
+                        return;
+                }
+
+                WriteModelingSummary(ed, title, res);
+            }
+            catch (System.Exception ex)
+            {
+                ed.WriteMessage("\n[SteelStructureSuite] 轴网快速建模失败：" + ex.Message + "\n");
+            }
+        }
+
+        private static void WriteModelingSummary(Editor ed, string actionName, AxisGridModelingResult res)
+        {
+            if (ed == null || res == null) return;
+            string linkageNote = (res.ReconciledBraces > 0 || res.ReconciledConnections > 0)
+                ? $"，联动刷新斜撑 {res.ReconciledBraces} 组、节点 {res.ReconciledConnections} 处"
+                : string.Empty;
+            ed.WriteMessage(
+                $"\n[SteelStructureSuite] {actionName}完成：新建 {res.Created}、原位更新 {res.UpdatedInPlace}、" +
+                $"收缩清理 {res.ErasedManaged}、保护 Detached {res.SkippedDetached}{linkageNote}。\n");
+            foreach (string note in res.Notes)
+            {
+                if (!string.IsNullOrWhiteSpace(note))
+                    ed.WriteMessage("  - " + note + "\n");
+            }
+        }
+
+        private static bool TryResolveAxisGridFromSelection(
+            Document doc,
+            List<ObjectId> ids,
+            out AxisGridParams parameters,
+            out string gridId)
+        {
+            parameters = null;
+            gridId = string.Empty;
+            if (doc == null || ids == null || ids.Count == 0) return false;
+
+            using (DocumentLock dl = doc.LockDocument())
+            using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
+            {
+                foreach (ObjectId id in ids)
+                {
+                    if (!id.IsValid || id.IsErased) continue;
+                    if (!(tr.GetObject(id, OpenMode.ForRead) is Entity ent)) continue;
+                    if (!string.Equals(ent.Layer, AxisGridBuilder.LayerName, StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    if (AxisGridStorage.TryReadPlacedParams(tr, ent, out parameters, out gridId) && parameters != null)
+                    {
+                        AxisGridStorage.EnsureUniqueGridIdIfCopied(tr, doc.Database, ent, ref gridId, parameters);
+                        tr.Commit();
+                        return true;
+                    }
+                }
+                tr.Commit();
+            }
+
+            return false;
+        }
+
+        private static bool TryPickAxisGrid(
+            Document doc, Editor ed,
+            out ObjectId targetId, out AxisGridParams parameters, out string gridId,
+            out AxisGridParams rawParameters)
+        {
+            targetId = ObjectId.Null;
+            parameters = null;
+            gridId = string.Empty;
+            rawParameters = null;
+
+            var ids = new List<ObjectId>();
+            PromptSelectionResult implied = ed.SelectImplied();
+            if (implied.Status == PromptStatus.OK && implied.Value != null && implied.Value.Count > 0)
+            {
+                ids.AddRange(implied.Value.GetObjectIds());
+            }
+            else
+            {
+                var pso = new PromptSelectionOptions
+                {
+                    MessageForAdding = "\n请选择结构轴网图元（轴线 / 轴号 / 标高）: "
+                };
+                PromptSelectionResult psr = ed.GetSelection(pso);
+                if (psr.Status != PromptStatus.OK || psr.Value == null) return false;
+                ids.AddRange(psr.Value.GetObjectIds());
+            }
+
+            using (DocumentLock dl = doc.LockDocument())
+            using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
+            {
+                foreach (ObjectId id in ids)
+                {
+                    if (!id.IsValid || id.IsErased) continue;
+                    if (!(tr.GetObject(id, OpenMode.ForRead) is Entity ent)) continue;
+                    if (!string.Equals(ent.Layer, AxisGridBuilder.LayerName, StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    if (AxisGridStorage.TryReadPlacedParams(tr, ent, out parameters, out gridId) && parameters != null)
+                    {
+                        AxisGridStorage.EnsureUniqueGridIdIfCopied(tr, doc.Database, ent, ref gridId, parameters);
+                        targetId = id;
+                        AxisGridStorage.TryReadParams(ent, out rawParameters, out _);
+                        break;
+                    }
+                }
+                tr.Commit();
+            }
+
+            return targetId.IsValid && parameters != null;
         }
 
         private static List<ObjectId> CollectSelectedEntities(Editor ed, string promptMessage)

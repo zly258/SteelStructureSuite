@@ -17,6 +17,7 @@ using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Domain.Standards;
 using SteelStructureSuite.Services.Catalog;
 using SteelStructureSuite.Services.Connection;
+using SteelStructureSuite.Services.Diagnostics;
 using SteelStructureSuite.Services.Drawing;
 using SteelStructureSuite.Services.Engineering;
 using SteelStructureSuite.Services.Modeling;
@@ -73,14 +74,22 @@ namespace SteelStructureSuite.Commands
             Editor ed = doc.Editor;
             Database db = doc.Database;
 
-            var peo = new PromptEntityOptions("\n请选择图面中要修改的参数化节点（任意钢板或螺栓）: ")
+            try
             {
-                AllowNone = false
-            };
-            PromptEntityResult per = ed.GetEntity(peo);
-            if (per.Status != PromptStatus.OK || per.ObjectId.IsNull) return;
+                var peo = new PromptEntityOptions("\n请选择图面中要修改的参数化节点（任意钢板或螺栓）: ")
+                {
+                    AllowNone = false
+                };
+                PromptEntityResult per = ed.GetEntity(peo);
+                if (per.Status != PromptStatus.OK || per.ObjectId.IsNull) return;
 
-            EditConnectionEntity(db, ed, per.ObjectId);
+                EditConnectionEntity(db, ed, per.ObjectId);
+            }
+            catch (System.Exception ex)
+            {
+                PluginDiagnosticsLog.LogException("SS_CONN_EDIT", ex);
+                ed.WriteMessage($"\n[SteelStructureSuite 节点修改] 执行失败: {ex.Message}\n");
+            }
         }
 
         /// <summary>原位修改图面已放置的参数化节点（供 SS_CONN_EDIT 与 SS_EDIT 统一调用）。</summary>
@@ -194,6 +203,66 @@ namespace SteelStructureSuite.Commands
         [CommandMethod("SS_CONN_EMBEDBASE", CommandFlags.Modal)]
         public void RunConnEmbeddedBase() => ExecuteConnectionCommand("EB");
 
+        [CommandMethod("SS_CONN_FLUSH_EP", CommandFlags.Modal)]
+        public void RunConnFlushEndPlate() => ExecuteConnectionCommand("FLUSH_EP");
+
+        [CommandMethod("SS_CONN_FLANGE_PL", CommandFlags.Modal)]
+        public void RunConnFlangePlateMoment() => ExecuteConnectionCommand("FLANGE_PL");
+
+        [CommandMethod("SS_CONN_RBS_DOGBONE", CommandFlags.Modal)]
+        public void RunConnRbsDogbone() => ExecuteConnectionCommand("RBS_DOGBONE");
+
+        [CommandMethod("SS_CONN_BASE_PIN", CommandFlags.Modal)]
+        public void RunConnColumnBasePinned() => ExecuteConnectionCommand("BASE_PIN");
+
+        [CommandMethod("SS_CONN_BASE_ENCASED", CommandFlags.Modal)]
+        public void RunConnColumnBaseEncased() => ExecuteConnectionCommand("BASE_ENCASED");
+
+        [CommandMethod("SS_CONN_BASE_SOCKET", CommandFlags.Modal)]
+        public void RunConnColumnBaseSocket() => ExecuteConnectionCommand("BASE_SOCKET");
+
+        [CommandMethod("SS_CONN_BASE_SKEY", CommandFlags.Modal)]
+        public void RunConnColumnBaseShearKey() => ExecuteConnectionCommand("BASE_SKEY");
+
+        [CommandMethod("SS_CONN_BEAM_EP_SPL", CommandFlags.Modal)]
+        public void RunConnBeamSpliceEndPlate() => ExecuteConnectionCommand("BEAM_EP_SPL");
+
+        [CommandMethod("SS_CONN_CANTILEVER", CommandFlags.Modal)]
+        public void RunConnBeamCantileverSplice() => ExecuteConnectionCommand("CANTILEVER");
+
+        [CommandMethod("SS_CONN_BRACE_PIN", CommandFlags.Modal)]
+        public void RunConnBracePin() => ExecuteConnectionCommand("BRACE_PIN");
+
+        [CommandMethod("SS_CONN_BRACE_BRB", CommandFlags.Modal)]
+        public void RunConnBraceBrb() => ExecuteConnectionCommand("BRACE_BRB");
+
+        [CommandMethod("SS_CONN_PURLIN_LAP", CommandFlags.Modal)]
+        public void RunConnPurlinCzLap() => ExecuteConnectionCommand("PURLIN_LAP");
+
+        [CommandMethod("SS_CONN_KNEE_BRACE", CommandFlags.Modal)]
+        public void RunConnPurlinKneeBrace() => ExecuteConnectionCommand("KNEE_BRACE");
+
+        [CommandMethod("SS_CONN_CRANE_BRAKE", CommandFlags.Modal)]
+        public void RunConnCraneBrakePlate() => ExecuteConnectionCommand("CRANE_BRAKE");
+
+        [CommandMethod("SS_CONN_CRANE_CLAMP", CommandFlags.Modal)]
+        public void RunConnCraneRailClampStop() => ExecuteConnectionCommand("CRANE_CLAMP");
+
+        [CommandMethod("SS_CONN_TUBE_YX", CommandFlags.Modal)]
+        public void RunConnTubularYXJoint() => ExecuteConnectionCommand("TUBE_YX");
+
+        [CommandMethod("SS_CONN_SPHERE_NODE", CommandFlags.Modal)]
+        public void RunConnSpaceGridSphereNode() => ExecuteConnectionCommand("SPHERE_NODE");
+
+        [CommandMethod("SS_CONN_PIPE_FLANGE", CommandFlags.Modal)]
+        public void RunConnPipeFlangeBolted() => ExecuteConnectionCommand("PIPE_FLANGE");
+
+        [CommandMethod("SS_CONN_STIFFENER", CommandFlags.Modal)]
+        public void RunConnWebStiffenerRib() => ExecuteConnectionCommand("STIFFENER");
+
+        [CommandMethod("SS_CONN_EMBED_ANCHOR", CommandFlags.Modal)]
+        public void RunConnEmbeddedAnchorPlate() => ExecuteConnectionCommand("EMBED_ANCHOR");
+
         private void ExecuteConnectionCommand(string key)
         {
             Document doc = Application.DocumentManager.MdiActiveDocument;
@@ -206,7 +275,12 @@ namespace SteelStructureSuite.Commands
                 // 1. 构建默认输入并先在图面拾取主/次构件，或输入 B 框选一堆构件批量生成
                 ConnectionDesignInput defaultInput = CreateDefaultConnectionInput(key, assignSequenceId: true);
                 bool isBasePlate = defaultInput.ConnectionType == ConnectionType.ColumnBasePlate
-                                || defaultInput.ConnectionType == ConnectionType.ColumnBaseEmbedded;
+                                || defaultInput.ConnectionType == ConnectionType.ColumnBaseEmbedded
+                                || defaultInput.ConnectionType == ConnectionType.ColumnBasePinned
+                                || defaultInput.ConnectionType == ConnectionType.ColumnBaseEncased
+                                || defaultInput.ConnectionType == ConnectionType.ColumnBaseSocket
+                                || defaultInput.ConnectionType == ConnectionType.ColumnBaseShearKey
+                                || defaultInput.ConnectionType == ConnectionType.EmbeddedAnchorPlate;
 
                 Point3d origin = Point3d.Origin;
                 Vector3d mainAxis = Vector3d.ZAxis;
@@ -301,6 +375,7 @@ namespace SteelStructureSuite.Commands
             }
             catch (System.Exception ex)
             {
+                PluginDiagnosticsLog.LogException($"SS_CONN({key})", ex);
                 ed.WriteMessage($"\n[SteelStructureSuite 节点深化] 执行失败 ({key}): {ex.Message}\n");
             }
         }
@@ -377,6 +452,7 @@ namespace SteelStructureSuite.Commands
             }
             catch (System.Exception ex)
             {
+                PluginDiagnosticsLog.LogException($"SS_PS({supportType})", ex);
                 ed.WriteMessage($"\n[SteelStructureSuite 管道支吊架] 执行失败 ({supportType}): {ex.Message}\n");
             }
         }
@@ -460,6 +536,7 @@ namespace SteelStructureSuite.Commands
             }
             catch (System.Exception ex)
             {
+                PluginDiagnosticsLog.LogException($"SS_COMP({componentType})", ex);
                 ed.WriteMessage($"\n[SteelStructureSuite 特种参数化构件] 执行失败 ({componentType}): {ex.Message}\n");
             }
         }
@@ -469,6 +546,7 @@ namespace SteelStructureSuite.Commands
         // =====================================================================
 
         /// <summary>节点主次构件联动检测与一键刷新（暂不入库）</summary>
+        [CommandMethod("SS_CONN_SYNC", CommandFlags.Modal)]
         public void RunConnectionLinkageSync()
         {
             Document doc = Application.DocumentManager.MdiActiveDocument;
@@ -494,11 +572,13 @@ namespace SteelStructureSuite.Commands
             }
             catch (System.Exception ex)
             {
+                PluginDiagnosticsLog.LogException("SS_CONN_SYNC", ex);
                 ed.WriteMessage($"\n[SteelStructureSuite 节点联动] 执行失败: {ex.Message}\n");
             }
         }
 
         /// <summary>节点与钢板零件同规格归并统一顺号（暂不入库）</summary>
+        [CommandMethod("SS_CONN_RENUMBER", CommandFlags.Modal)]
         public void RunConnectionUnifiedRenumber()
         {
             Document doc = Application.DocumentManager.MdiActiveDocument;
@@ -518,6 +598,7 @@ namespace SteelStructureSuite.Commands
             }
             catch (System.Exception ex)
             {
+                PluginDiagnosticsLog.LogException("SS_CONN_RENUMBER", ex);
                 ed.WriteMessage($"\n[SteelStructureSuite 统一归并编号] 执行失败: {ex.Message}\n");
             }
         }
@@ -578,6 +659,7 @@ namespace SteelStructureSuite.Commands
             }
             catch (System.Exception ex)
             {
+                PluginDiagnosticsLog.LogException("SS_CONN_REPORT", ex);
                 ed.WriteMessage($"\n[SteelStructureSuite 节点报告] 执行失败: {ex.Message}\n");
             }
         }
@@ -604,6 +686,7 @@ namespace SteelStructureSuite.Commands
             }
             catch (System.Exception ex)
             {
+                PluginDiagnosticsLog.LogException("SS_CONN_DXF", ex);
                 ed.WriteMessage($"\n[SteelStructureSuite 节点详图] 执行失败: {ex.Message}\n");
             }
         }
@@ -768,6 +851,7 @@ namespace SteelStructureSuite.Commands
             }
             catch (System.Exception ex)
             {
+                PluginDiagnosticsLog.LogException("SS_STANDARDS", ex);
                 doc.Editor.WriteMessage($"\n[SteelStructureSuite 帮助与规范] 执行失败: {ex.Message}\n");
             }
         }
@@ -1640,6 +1724,263 @@ namespace SteelStructureSuite.Commands
                         FoundationLengthMm = 1200,
                         FlangeFilletLegMm = 10,
                         WebFilletLegMm = 10
+                    };
+
+                case "FLUSH_EP":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-FEP{seqSuffix}",
+                        NodeLabel = "梁柱平齐端板节点",
+                        ConnectionType = ConnectionType.BeamColumnFlushEndPlate,
+                        MainSection = new SectionProfile { Name = "HW300x300x10x15", Shape = SectionShapeType.HBeam, H = 300, B = 300, Tw = 10, Tf = 15 },
+                        SecondarySection = new SectionProfile { Name = "HN400x200x8x13", Shape = SectionShapeType.HBeam, H = 400, B = 200, Tw = 8, Tf = 13 },
+                        MomentKnM = 120, ShearKn = 140, AxialKn = 0,
+                        PlateThicknessMm = 20, PlateWidthMm = 220, PlateHeightMm = 400,
+                        BoltDiameterMm = 20, BoltRows = 4, BoltColumns = 2, BoltPitchMm = 75, BoltGaugeMm = 110
+                    };
+
+                case "FLANGE_PL":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-FPL{seqSuffix}",
+                        NodeLabel = "梁柱翼缘盖板刚接节点",
+                        ConnectionType = ConnectionType.BeamColumnFlangePlateMoment,
+                        MainSection = new SectionProfile { Name = "HW350x350x12x19", Shape = SectionShapeType.HBeam, H = 350, B = 350, Tw = 12, Tf = 19 },
+                        SecondarySection = new SectionProfile { Name = "HN450x200x9x14", Shape = SectionShapeType.HBeam, H = 450, B = 200, Tw = 9, Tf = 14 },
+                        MomentKnM = 210, ShearKn = 180, AxialKn = 0,
+                        PlateThicknessMm = 18, PlateWidthMm = 220, PlateHeightMm = 360,
+                        BoltDiameterMm = 20, BoltRows = 4, BoltColumns = 3, BoltPitchMm = 75, BoltGaugeMm = 110
+                    };
+
+                case "RBS_DOGBONE":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-RBS{seqSuffix}",
+                        NodeLabel = "梁柱狗骨式削弱节点",
+                        ConnectionType = ConnectionType.BeamColumnRbsDogbone,
+                        MainSection = new SectionProfile { Name = "HW400x400x13x21", Shape = SectionShapeType.HBeam, H = 400, B = 400, Tw = 13, Tf = 21 },
+                        SecondarySection = new SectionProfile { Name = "HN500x200x10x16", Shape = SectionShapeType.HBeam, H = 500, B = 200, Tw = 10, Tf = 16 },
+                        SeismicIntensity = 8, SeismicFactorGammaRE = 0.85,
+                        MomentKnM = 260, ShearKn = 210, AxialKn = 0,
+                        PlateThicknessMm = 14, PlateWidthMm = 130, PlateHeightMm = 360,
+                        BoltDiameterMm = 20, BoltRows = 4, BoltColumns = 1, BoltPitchMm = 75
+                    };
+
+                case "BASE_PIN":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-BPN{seqSuffix}",
+                        NodeLabel = "铰接平板柱脚节点",
+                        ConnectionType = ConnectionType.ColumnBasePinned,
+                        MainSection = new SectionProfile { Name = "HW250x250x9x14", Shape = SectionShapeType.HBeam, H = 250, B = 250, Tw = 9, Tf = 14 },
+                        SecondarySection = new SectionProfile { Name = "HW250x250x9x14", Shape = SectionShapeType.HBeam, H = 250, B = 250, Tw = 9, Tf = 14 },
+                        AxialKn = -650, ShearKn = 60, MomentKnM = 0,
+                        PlateThicknessMm = 22, PlateWidthMm = 400, PlateHeightMm = 400,
+                        ConcreteGrade = "C30", AnchorBoltDiameterMm = 24, AnchorBoltCount = 4
+                    };
+
+                case "BASE_ENCASED":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-BEN{seqSuffix}",
+                        NodeLabel = "外包式钢柱脚节点",
+                        ConnectionType = ConnectionType.ColumnBaseEncased,
+                        MainSection = new SectionProfile { Name = "HW350x350x12x19", Shape = SectionShapeType.HBeam, H = 350, B = 350, Tw = 12, Tf = 19 },
+                        SecondarySection = new SectionProfile { Name = "HW350x350x12x19", Shape = SectionShapeType.HBeam, H = 350, B = 350, Tw = 12, Tf = 19 },
+                        AxialKn = -1500, ShearKn = 180, MomentKnM = 220,
+                        PlateThicknessMm = 26, PlateWidthMm = 520, PlateHeightMm = 520,
+                        EmbeddedDepthMm = 900, ConcreteGrade = "C35", AnchorBoltDiameterMm = 24, AnchorBoltCount = 4
+                    };
+
+                case "BASE_SOCKET":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-BSK{seqSuffix}",
+                        NodeLabel = "杯口式钢柱脚节点",
+                        ConnectionType = ConnectionType.ColumnBaseSocket,
+                        MainSection = new SectionProfile { Name = "HW350x350x12x19", Shape = SectionShapeType.HBeam, H = 350, B = 350, Tw = 12, Tf = 19 },
+                        SecondarySection = new SectionProfile { Name = "HW350x350x12x19", Shape = SectionShapeType.HBeam, H = 350, B = 350, Tw = 12, Tf = 19 },
+                        AxialKn = -1400, ShearKn = 160, MomentKnM = 190,
+                        PlateThicknessMm = 24, PlateWidthMm = 500, PlateHeightMm = 500,
+                        EmbeddedDepthMm = 850, ConcreteGrade = "C30", AnchorBoltDiameterMm = 24, AnchorBoltCount = 4
+                    };
+
+                case "BASE_SKEY":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-BKY{seqSuffix}",
+                        NodeLabel = "锚栓+抗剪键柱脚节点",
+                        ConnectionType = ConnectionType.ColumnBaseShearKey,
+                        MainSection = new SectionProfile { Name = "HW300x300x10x15", Shape = SectionShapeType.HBeam, H = 300, B = 300, Tw = 10, Tf = 15 },
+                        SecondarySection = new SectionProfile { Name = "HW300x300x10x15", Shape = SectionShapeType.HBeam, H = 300, B = 300, Tw = 10, Tf = 15 },
+                        AxialKn = -1100, ShearKn = 240, MomentKnM = 130,
+                        PlateThicknessMm = 28, PlateWidthMm = 500, PlateHeightMm = 500,
+                        HasShearKey = true, ConcreteGrade = "C30", AnchorBoltDiameterMm = 27, AnchorBoltCount = 4
+                    };
+
+                case "BEAM_EP_SPL":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-BES{seqSuffix}",
+                        NodeLabel = "钢梁端板拼接节点",
+                        ConnectionType = ConnectionType.BeamSpliceEndPlate,
+                        MainSection = new SectionProfile { Name = "HN450x200x9x14", Shape = SectionShapeType.HBeam, H = 450, B = 200, Tw = 9, Tf = 14 },
+                        SecondarySection = new SectionProfile { Name = "HN450x200x9x14", Shape = SectionShapeType.HBeam, H = 450, B = 200, Tw = 9, Tf = 14 },
+                        MomentKnM = 180, ShearKn = 150, AxialKn = 20,
+                        PlateThicknessMm = 22, PlateWidthMm = 220, PlateHeightMm = 590,
+                        BoltDiameterMm = 20, BoltRows = 6, BoltColumns = 2, BoltPitchMm = 80, BoltGaugeMm = 110
+                    };
+
+                case "CANTILEVER":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-CTL{seqSuffix}",
+                        NodeLabel = "悬挑梁刚接节点",
+                        ConnectionType = ConnectionType.BeamCantileverSplice,
+                        MainSection = new SectionProfile { Name = "HN450x200x9x14", Shape = SectionShapeType.HBeam, H = 450, B = 200, Tw = 9, Tf = 14 },
+                        SecondarySection = new SectionProfile { Name = "HN450x200x9x14", Shape = SectionShapeType.HBeam, H = 450, B = 200, Tw = 9, Tf = 14 },
+                        MomentKnM = 210, ShearKn = 170, AxialKn = 0,
+                        PlateThicknessMm = 16, PlateWidthMm = 220, PlateHeightMm = 340,
+                        BoltDiameterMm = 20, BoltRows = 4, BoltColumns = 2, BoltPitchMm = 75, BoltGaugeMm = 110
+                    };
+
+                case "BRACE_PIN":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-BPN2{seqSuffix}",
+                        NodeLabel = "支撑销轴连接节点",
+                        ConnectionType = ConnectionType.BracePinConnection,
+                        MainSection = new SectionProfile { Name = "HW300x300x10x15", Shape = SectionShapeType.HBeam, H = 300, B = 300, Tw = 10, Tf = 15 },
+                        SecondarySection = new SectionProfile { Name = "P168x8", Shape = SectionShapeType.PipeTube, H = 168, B = 168, Tw = 8, Tf = 8 },
+                        IntersectionAngleDeg = 45.0, AxialKn = 420, ShearKn = 0, MomentKnM = 0,
+                        PlateThicknessMm = 24, PlateWidthMm = 380, PlateHeightMm = 420, BoltDiameterMm = 24
+                    };
+
+                case "BRACE_BRB":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-BRB{seqSuffix}",
+                        NodeLabel = "BRB屈曲约束支撑节点",
+                        ConnectionType = ConnectionType.BraceBrbConnection,
+                        MainSection = new SectionProfile { Name = "HW350x350x12x19", Shape = SectionShapeType.HBeam, H = 350, B = 350, Tw = 12, Tf = 19 },
+                        SecondarySection = new SectionProfile { Name = "HM200x200x8x12", Shape = SectionShapeType.HBeam, H = 200, B = 200, Tw = 8, Tf = 12 },
+                        IntersectionAngleDeg = 45.0, SeismicIntensity = 8, AxialKn = 650, ShearKn = 0, MomentKnM = 0,
+                        PlateThicknessMm = 20, PlateWidthMm = 460, PlateHeightMm = 480,
+                        BoltDiameterMm = 22, BoltRows = 4, BoltColumns = 2, BoltPitchMm = 75, BoltGaugeMm = 90
+                    };
+
+                case "PURLIN_LAP":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-PLP{seqSuffix}",
+                        NodeLabel = "C/Z型檩条搭接节点",
+                        ConnectionType = ConnectionType.PurlinCzLapConnection,
+                        MainSection = new SectionProfile { Name = "HN400x200x8x13", Shape = SectionShapeType.HBeam, H = 400, B = 200, Tw = 8, Tf = 13 },
+                        SecondarySection = new SectionProfile { Name = "Z200x70x20x2.5", Shape = SectionShapeType.Channel, H = 200, B = 70, Tw = 2.5, Tf = 2.5 },
+                        MomentKnM = 12, ShearKn = 18, AxialKn = 0,
+                        PlateThicknessMm = 8, PlateWidthMm = 420, PlateHeightMm = 180,
+                        BoltDiameterMm = 12, BoltRows = 2, BoltColumns = 2, BoltPitchMm = 90, BoltGaugeMm = 100
+                    };
+
+                case "KNEE_BRACE":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-KBR{seqSuffix}",
+                        NodeLabel = "檩条/墙梁隅撑节点",
+                        ConnectionType = ConnectionType.PurlinKneeBraceConnection,
+                        MainSection = new SectionProfile { Name = "HN450x200x9x14", Shape = SectionShapeType.HBeam, H = 450, B = 200, Tw = 9, Tf = 14 },
+                        SecondarySection = new SectionProfile { Name = "L50x5", Shape = SectionShapeType.Angle, H = 50, B = 50, Tw = 5, Tf = 5 },
+                        IntersectionAngleDeg = 45.0, AxialKn = 22, ShearKn = 0, MomentKnM = 0,
+                        PlateThicknessMm = 8, PlateWidthMm = 120, PlateHeightMm = 140,
+                        BoltDiameterMm = 12, BoltRows = 2, BoltColumns = 1, BoltPitchMm = 50
+                    };
+
+                case "CRANE_BRAKE":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-CBK{seqSuffix}",
+                        NodeLabel = "吊车梁制动板节点",
+                        ConnectionType = ConnectionType.CraneBrakePlateConnection,
+                        MainSection = new SectionProfile { Name = "HN600x280x12x18", Shape = SectionShapeType.HBeam, H = 600, B = 280, Tw = 12, Tf = 18 },
+                        SecondarySection = new SectionProfile { Name = "HN300x150x6.5x9", Shape = SectionShapeType.HBeam, H = 300, B = 150, Tw = 6.5, Tf = 9 },
+                        ShearKn = 95, MomentKnM = 0, AxialKn = 60,
+                        PlateThicknessMm = 12, PlateWidthMm = 520, PlateHeightMm = 600,
+                        BoltDiameterMm = 20, BoltRows = 4, BoltColumns = 2, BoltPitchMm = 100, BoltGaugeMm = 100
+                    };
+
+                case "CRANE_CLAMP":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-CCL{seqSuffix}",
+                        NodeLabel = "吊车轨道压板与车挡节点",
+                        ConnectionType = ConnectionType.CraneRailClampStop,
+                        MainSection = new SectionProfile { Name = "HN600x280x12x18", Shape = SectionShapeType.HBeam, H = 600, B = 280, Tw = 12, Tf = 18 },
+                        SecondarySection = new SectionProfile { Name = "QU70", Shape = SectionShapeType.HBeam, H = 120, B = 120, Tw = 28, Tf = 20 },
+                        ShearKn = 80, AxialKn = 55, MomentKnM = 0,
+                        PlateThicknessMm = 20, PlateWidthMm = 180, PlateHeightMm = 260,
+                        BoltDiameterMm = 20, BoltRows = 2, BoltColumns = 2, BoltPitchMm = 90, BoltGaugeMm = 90
+                    };
+
+                case "TUBE_YX":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-TYX{seqSuffix}",
+                        NodeLabel = "管桁架Y/X相贯节点",
+                        ConnectionType = ConnectionType.TubularYXJointWelded,
+                        MainSection = new SectionProfile { Name = "P273x10", Shape = SectionShapeType.PipeTube, H = 273, B = 273, Tw = 10, Tf = 10 },
+                        SecondarySection = new SectionProfile { Name = "P159x8", Shape = SectionShapeType.PipeTube, H = 159, B = 159, Tw = 8, Tf = 8 },
+                        IntersectionAngleDeg = 55.0, AxialKn = 240, ShearKn = 0, MomentKnM = 0,
+                        WebFilletLegMm = 8
+                    };
+
+                case "SPHERE_NODE":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-SPH{seqSuffix}",
+                        NodeLabel = "网架螺栓球/焊接空心球节点",
+                        ConnectionType = ConnectionType.SpaceGridSphereNode,
+                        MainSection = new SectionProfile { Name = "WS300x10", Shape = SectionShapeType.PipeTube, H = 300, B = 300, Tw = 10, Tf = 10 },
+                        SecondarySection = new SectionProfile { Name = "P114x4.5", Shape = SectionShapeType.PipeTube, H = 114, B = 114, Tw = 4.5, Tf = 4.5 },
+                        AxialKn = 220, ShearKn = 0, MomentKnM = 0,
+                        PlateThicknessMm = 12, PlateWidthMm = 300, PlateHeightMm = 300, BoltDiameterMm = 24
+                    };
+
+                case "PIPE_FLANGE":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-PFL{seqSuffix}",
+                        NodeLabel = "圆管法兰螺栓节点",
+                        ConnectionType = ConnectionType.PipeFlangeBolted,
+                        MainSection = new SectionProfile { Name = "P219x8", Shape = SectionShapeType.PipeTube, H = 219, B = 219, Tw = 8, Tf = 8 },
+                        SecondarySection = new SectionProfile { Name = "P219x8", Shape = SectionShapeType.PipeTube, H = 219, B = 219, Tw = 8, Tf = 8 },
+                        AxialKn = 280, MomentKnM = 35, ShearKn = 45,
+                        PlateThicknessMm = 22, PlateWidthMm = 380, PlateHeightMm = 380,
+                        BoltDiameterMm = 20, BoltRows = 8, BoltColumns = 1
+                    };
+
+                case "STIFFENER":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-STF{seqSuffix}",
+                        NodeLabel = "腹板加劲肋深化节点",
+                        ConnectionType = ConnectionType.WebStiffenerRibDetail,
+                        MainSection = new SectionProfile { Name = "HN550x220x10x16", Shape = SectionShapeType.HBeam, H = 550, B = 220, Tw = 10, Tf = 16 },
+                        SecondarySection = new SectionProfile { Name = "HN550x220x10x16", Shape = SectionShapeType.HBeam, H = 550, B = 220, Tw = 10, Tf = 16 },
+                        ShearKn = 360, AxialKn = 0, MomentKnM = 0,
+                        PlateThicknessMm = 12, PlateWidthMm = 100, PlateHeightMm = 518, WebFilletLegMm = 8
+                    };
+
+                case "EMBED_ANCHOR":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-EMA{seqSuffix}",
+                        NodeLabel = "预埋件/化学及后扩底锚栓节点",
+                        ConnectionType = ConnectionType.EmbeddedAnchorPlate,
+                        MainSection = new SectionProfile { Name = "HW250x250x9x14", Shape = SectionShapeType.HBeam, H = 250, B = 250, Tw = 9, Tf = 14 },
+                        SecondarySection = new SectionProfile { Name = "HN250x125x6x9", Shape = SectionShapeType.HBeam, H = 250, B = 125, Tw = 6, Tf = 9 },
+                        ShearKn = 85, AxialKn = 45, MomentKnM = 25,
+                        PlateThicknessMm = 16, PlateWidthMm = 300, PlateHeightMm = 320,
+                        ConcreteGrade = "C30", AnchorBoltDiameterMm = 16, AnchorBoltCount = 4
                     };
 
                 default: // "EP"

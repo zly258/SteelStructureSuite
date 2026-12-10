@@ -1,5 +1,7 @@
+using System;
 using ZwSoft.ZwCAD.ApplicationServices;
 using ZwSoft.ZwCAD.Runtime;
+using SteelStructureSuite.Services.Diagnostics;
 using SteelStructureSuite.Services.Interaction;
 using SteelStructureSuite.Services.Settings;
 using SteelStructureSuite.Views;
@@ -14,9 +16,18 @@ namespace SteelStructureSuite.Commands
         [CommandMethod("SS_DWGMERGE", CommandFlags.Modal)]
         public void MergeDwgs()
         {
-            if (Application.DocumentManager.MdiActiveDocument == null) return;
-            var window = new DwgMergeWindow();
-            UserSettings.ShowModelessWindowOnAutoCad(window);
+            try
+            {
+                if (Application.DocumentManager.MdiActiveDocument == null) return;
+                var window = new DwgMergeWindow();
+                UserSettings.ShowModelessWindowOnAutoCad(window);
+            }
+            catch (System.Exception ex)
+            {
+                PluginDiagnosticsLog.LogException("DrawingExchangeCommands.SS_DWGMERGE", ex);
+                Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage(
+                    $"\n[SteelStructureSuite] 命令 SS_DWGMERGE 执行异常：{ex.Message}\n");
+            }
         }
 
         /// <summary>
@@ -26,7 +37,16 @@ namespace SteelStructureSuite.Commands
         [CommandMethod("SS_INTERNAL_RUN", CommandFlags.Modal)]
         public void RunPendingTasks()
         {
-            MainThreadDispatcher.RunPending();
+            try
+            {
+                MainThreadDispatcher.RunPending();
+            }
+            catch (System.Exception ex)
+            {
+                PluginDiagnosticsLog.LogException("DrawingExchangeCommands.SS_INTERNAL_RUN", ex);
+                Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage(
+                    $"\n[SteelStructureSuite] 命令 SS_INTERNAL_RUN 执行异常：{ex.Message}\n");
+            }
         }
     }
 }

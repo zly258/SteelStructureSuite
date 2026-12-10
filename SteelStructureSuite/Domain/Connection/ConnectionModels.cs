@@ -247,6 +247,21 @@ namespace SteelStructureSuite.Domain.Connection
         public double NetWeightKg { get; set; }
         public List<BoltHole2D> Holes { get; set; } = new List<BoltHole2D>();
         public List<Point2D> OutlinePolygon { get; set; } = new List<Point2D>();
+
+        /// <summary>零件板形类别（Rect / Polygon / CircularFlange / SlottedEndPlate / PinEarPlate / SphereNode，空值按多边形或矩形自动识别）</summary>
+        public string ShapeKind { get; set; } = string.Empty;
+
+        /// <summary>圆形法兰或空心球外径 (mm，仅环形/圆形零件使用)</summary>
+        public double OuterDiameterMm { get; set; }
+
+        /// <summary>圆形法兰或加劲环内孔直径 (mm，>0 时在 SVG 中绘制内圆)</summary>
+        public double InnerDiameterMm { get; set; }
+
+        /// <summary>圆周螺栓分布圆直径 PCD (mm，>0 时在 SVG 中绘制点划线分布圆)</summary>
+        public double BoltCircleDiameterMm { get; set; }
+
+        /// <summary>内切槽或开孔多边形轮廓（如带切槽端板/工艺开孔，局部坐标 mm）</summary>
+        public List<Point2D> CutoutPolygon { get; set; } = new List<Point2D>();
     }
 
     /// <summary>节点螺栓清单项（用于 BOM 与采购汇总）</summary>

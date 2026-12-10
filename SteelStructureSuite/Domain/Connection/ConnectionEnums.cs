@@ -1,6 +1,6 @@
 namespace SteelStructureSuite.Domain.Connection
 {
-    /// <summary>钢结构深化节点类型（12 类全覆盖，参照 16G519 / GB 50017-2017 / GB 51022-2015 / JGJ 99-2015）</summary>
+    /// <summary>钢结构深化节点类型（32 类全覆盖，参照 16G519 / GB 50017-2017 / GB 51022-2015 / JGJ 82 / JGJ 99 / JGJ 7 / JGJ 145）</summary>
     public enum ConnectionType
     {
         /// <summary>1. 梁-柱外伸/平齐端板高强螺栓刚接（16G519 / GB 51022）</summary>
@@ -37,7 +37,67 @@ namespace SteelStructureSuite.Domain.Connection
         TubularKTJointWelded = 10,
 
         /// <summary>12. 埋入式/插入式钢柱脚深化节点（GB 50017-2017 第 12.7 节 / JGJ 99-2015）</summary>
-        ColumnBaseEmbedded = 11
+        ColumnBaseEmbedded = 11,
+
+        /// <summary>13. 梁柱平齐端板节点（SS_CONN_FLUSH_EP，GB 50017 / GB 51022）</summary>
+        BeamColumnFlushEndPlate = 12,
+
+        /// <summary>14. 梁柱翼缘盖板刚接（SS_CONN_FLANGE_PL，GB 50017 / 16G519）</summary>
+        BeamColumnFlangePlateMoment = 13,
+
+        /// <summary>15. 梁柱狗骨式削弱节点（SS_CONN_RBS_DOGBONE，GB 50011 / GB 50017 第 17 章）</summary>
+        BeamColumnRbsDogbone = 14,
+
+        /// <summary>16. 铰接平板柱脚（SS_CONN_BASE_PIN，GB 50017 第 12.7 节 / GB 51022）</summary>
+        ColumnBasePinned = 15,
+
+        /// <summary>17. 外包式钢柱脚（SS_CONN_BASE_ENCASED，JGJ 99-2015 第 8.6 节）</summary>
+        ColumnBaseEncased = 16,
+
+        /// <summary>18. 杯口式钢柱脚（SS_CONN_BASE_SOCKET，GB 50017 第 12.7.5 条）</summary>
+        ColumnBaseSocket = 17,
+
+        /// <summary>19. 锚栓+抗剪键柱脚（SS_CONN_BASE_SKEY，GB 50017 第 12.7.3 条）</summary>
+        ColumnBaseShearKey = 18,
+
+        /// <summary>20. 钢梁端板拼接节点（SS_CONN_BEAM_EP_SPL，GB 50017 / GB 51022）</summary>
+        BeamSpliceEndPlate = 19,
+
+        /// <summary>21. 悬挑梁刚接节点（SS_CONN_CANTILEVER，GB 50017 / 16G519）</summary>
+        BeamCantileverSplice = 20,
+
+        /// <summary>22. 支撑销轴连接节点（SS_CONN_BRACE_PIN，GB 50017 第 11.4.4 条）</summary>
+        BracePinConnection = 21,
+
+        /// <summary>23. BRB屈曲约束支撑节点（SS_CONN_BRACE_BRB，GB 50011 / JGJ 99）</summary>
+        BraceBrbConnection = 22,
+
+        /// <summary>24. C/Z型檩条搭接节点（SS_CONN_PURLIN_LAP，GB 51022）</summary>
+        PurlinCzLapConnection = 23,
+
+        /// <summary>25. 檩条/墙梁隅撑节点（SS_CONN_KNEE_BRACE，GB 51022）</summary>
+        PurlinKneeBraceConnection = 24,
+
+        /// <summary>26. 吊车梁制动板节点（SS_CONN_CRANE_BRAKE，GB 50017 第 12.6 节）</summary>
+        CraneBrakePlateConnection = 25,
+
+        /// <summary>27. 吊车轨道压板与车挡节点（SS_CONN_CRANE_CLAMP，GB 50017 / 05G525）</summary>
+        CraneRailClampStop = 26,
+
+        /// <summary>28. 管桁架Y/X相贯节点（SS_CONN_TUBE_YX，GB 50017 第 13 章）</summary>
+        TubularYXJointWelded = 27,
+
+        /// <summary>29. 网架螺栓球/焊接空心球节点（SS_CONN_SPHERE_NODE，JGJ 7-2010）</summary>
+        SpaceGridSphereNode = 28,
+
+        /// <summary>30. 圆管法兰螺栓节点（SS_CONN_PIPE_FLANGE，GB 50017 / JGJ 82）</summary>
+        PipeFlangeBolted = 29,
+
+        /// <summary>31. 腹板加劲肋深化节点（SS_CONN_STIFFENER，GB 50017 第 6.3/6.4 节）</summary>
+        WebStiffenerRibDetail = 30,
+
+        /// <summary>32. 预埋件/化学及后扩底锚栓节点（SS_CONN_EMBED_ANCHOR，JGJ 145-2013）</summary>
+        EmbeddedAnchorPlate = 31
     }
 
     /// <summary>螺栓连接类型（GB 50017-2017 第 11.4 节）</summary>

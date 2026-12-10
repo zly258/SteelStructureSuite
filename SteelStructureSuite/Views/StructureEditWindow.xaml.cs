@@ -273,7 +273,8 @@ namespace SteelStructureSuite.Views
             SyncControlsFromData();
             _isInitializing = false;
 
-            if (changedLabel == "柱脚类型" || changedLabel == "配套管卡")
+            if (changedLabel == "柱脚类型" || changedLabel == "配套管卡" ||
+                changedLabel == "附加参数化螺栓" || changedLabel == "螺栓规格")
             {
                 RefreshParamGrid();
             }
@@ -440,6 +441,88 @@ namespace SteelStructureSuite.Views
                     Visible = true,
                     Get = () => Data.PlateThickness,
                     Set = v => Data.PlateThickness = Math.Max(2.0, Math.Min(200.0, Convert.ToDouble(v)))
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "附加参数化螺栓", Category = catPlate, ValueType = typeof(bool),
+                    Description = "在钢板上按行列布置参数化高强螺栓，随板材一起生成并单独计入算量。",
+                    Visible = true,
+                    Get = () => Data.PlateBoltEnabled,
+                    Set = v => Data.PlateBoltEnabled = v is bool b ? b : Convert.ToBoolean(v)
+                });
+                bool showPlateBolts = Data.PlateBoltEnabled;
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "螺栓规格", Category = catPlate, ValueType = typeof(string),
+                    ConverterType = typeof(PlateBoltSpecConverter),
+                    Description = "从标准螺栓库选择螺栓规格，自动同步公称直径与推荐最小边距。",
+                    Visible = showPlateBolts,
+                    Get = () => Data.PlateBoltDesignation,
+                    Set = v =>
+                    {
+                        string raw = v as string;
+                        string desig = BoltCatalogService.TryParseDesignationFromDisplay(raw) ?? raw;
+                        if (string.IsNullOrWhiteSpace(desig)) return;
+
+                        double prevRec = BoltCatalogService.GetRecommendedEdgeMarginMm(
+                            BoltCatalogService.GetByDesignation(Data.PlateBoltDesignation));
+                        bool wasDefaultMargin = Data.PlateBoltEdgeMargin <= 0 ||
+                                                Math.Abs(Data.PlateBoltEdgeMargin - 50.0) < 0.01 ||
+                                                Math.Abs(Data.PlateBoltEdgeMargin - prevRec) < 0.01;
+
+                        Data.PlateBoltDesignation = desig;
+                        var bolt = BoltCatalogService.GetByDesignation(desig);
+                        if (bolt != null)
+                        {
+                            Data.PlateBoltDiameter = bolt.DiameterMm;
+                            double recMargin = BoltCatalogService.GetRecommendedEdgeMarginMm(bolt);
+                            if (wasDefaultMargin || Data.PlateBoltEdgeMargin < recMargin)
+                            {
+                                Data.PlateBoltEdgeMargin = recMargin;
+                            }
+                        }
+                    }
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "螺栓等级", Category = catPlate, ValueType = typeof(string),
+                    ConverterType = typeof(PlateBoltGradeConverter),
+                    Description = "螺栓性能等级（4.8 / 8.8S / 10.9S / Q235B锚栓）。",
+                    Visible = showPlateBolts,
+                    Get = () => string.IsNullOrWhiteSpace(Data.PlateBoltGrade) ? "10.9S" : Data.PlateBoltGrade,
+                    Set = v => Data.PlateBoltGrade = string.IsNullOrWhiteSpace(v as string) ? "10.9S" : ((string)v).Trim()
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "螺栓行数", Category = catPlate, ValueType = typeof(int),
+                    Description = "沿板宽（水平板）或板高（竖向板）方向的螺栓排数。",
+                    Visible = showPlateBolts,
+                    Get = () => Data.PlateBoltRows,
+                    Set = v => Data.PlateBoltRows = Math.Max(1, Math.Min(20, Convert.ToInt32(v)))
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "螺栓列数", Category = catPlate, ValueType = typeof(int),
+                    Description = "沿板长方向的螺栓列数。",
+                    Visible = showPlateBolts,
+                    Get = () => Data.PlateBoltColumns,
+                    Set = v => Data.PlateBoltColumns = Math.Max(1, Math.Min(20, Convert.ToInt32(v)))
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "螺栓边距 (mm)", Category = catPlate, ValueType = typeof(double),
+                    Description = "最外排螺栓中心到板边的最小距离。",
+                    Visible = showPlateBolts,
+                    Get = () => Data.PlateBoltEdgeMargin,
+                    Set = v => Data.PlateBoltEdgeMargin = Math.Max(10.0, Math.Min(500.0, Convert.ToDouble(v)))
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "螺栓长度 (mm，0=自动)", Category = catPlate, ValueType = typeof(double),
+                    Description = "0 表示按板厚与螺栓规格自动计算长度。",
+                    Visible = showPlateBolts,
+                    Get = () => Data.PlateBoltLength,
+                    Set = v => Data.PlateBoltLength = Math.Max(0.0, Math.Min(500.0, Convert.ToDouble(v)))
                 });
             }
 
@@ -1730,6 +1813,210 @@ namespace SteelStructureSuite.Views
                     LblBeamSec.Text = "悬挑斜梁:";
                     LblBraceSec.Text = "檩条/斜撑:";
                     break;
+
+                // ---- 扩展管道支吊架 (IDs 44..51) ----
+                case ParametricStructureType.PipeSpringHanger:
+                case ParametricStructureType.PipeConstantSpringHanger:
+                case ParametricStructureType.PipeSwayBraceSnubber:
+                    LblSpan.Text = "安装跨距 B:";
+                    LblLength.Text = "套筒/行程 L:";
+                    LblHeight.Text = "吊杆总高 H:";
+                    LblSubHeight.Text = "管中心高 h1:";
+                    LblColSec.Text = "吊杆/套筒:";
+                    LblBeamSec.Text = "辅助横梁:";
+                    SetSectionRowVisible(LblBraceSec, BraceTypePicker, BraceSpecPicker, false);
+                    break;
+
+                case ParametricStructureType.PipeGuideStopSupport:
+                case ParametricStructureType.PipeAnchorFixedSupport:
+                case ParametricStructureType.PipeSlidingPtfeShoe:
+                case ParametricStructureType.PipeCryogenicInsulatedSupport:
+                case ParametricStructureType.PipeRiserClampSupport:
+                    LblSpan.Text = "管托/限位宽 B:";
+                    LblLength.Text = "支座长度 L:";
+                    LblHeight.Text = "支座高度 H:";
+                    LblSubHeight.Text = "隔热/板厚 h1:";
+                    LblColSec.Text = "支座主型钢:";
+                    LblBeamSec.Text = "底板/限位块:";
+                    SetSectionRowVisible(LblBraceSec, BraceTypePicker, BraceSpecPicker, false);
+                    break;
+
+                // ---- 扩展工业与特种构件 (IDs 52..59) ----
+                case ParametricStructureType.SpaceGridTruss:
+                case ParametricStructureType.DiagonalSquarePyramidGrid:
+                case ParametricStructureType.TriangularPyramidGrid:
+                case ParametricStructureType.HoneycombSpaceGrid:
+                    LblSpan.Text = "网架 X 跨度 B:";
+                    LblLength.Text = "网架 Y 跨度 L:";
+                    LblHeight.Text = "网架厚度 H:";
+                    LblSubHeight.Text = "支座高度 h1:";
+                    LblBayCount.Text = "网格格数 N:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "上下弦杆:";
+                    LblBeamSec.Text = "斜腹杆:";
+                    LblBraceSec.Text = "球节点/支座:";
+                    break;
+
+                case ParametricStructureType.BoxGirderBeam:
+                case ParametricStructureType.CompositeFloorBeam:
+                case ParametricStructureType.MonorailHoistBeam:
+                    LblSpan.Text = "梁计算跨度 L:";
+                    LblLength.Text = "截面宽度 B:";
+                    LblHeight.Text = "截面高度 H:";
+                    LblSubHeight.Text = "板厚/加劲 h1:";
+                    LblColSec.Text = "主梁截面:";
+                    LblBeamSec.Text = "翼缘/加劲:";
+                    SetSectionRowVisible(LblBraceSec, BraceTypePicker, BraceSpecPicker, false);
+                    break;
+
+                case ParametricStructureType.LatticeLacedColumn:
+                case ParametricStructureType.GableEndColumn:
+                    LblSpan.Text = "柱宽/肢距 B:";
+                    LblLength.Text = "柱深/底板 L:";
+                    LblHeight.Text = "柱总高度 H:";
+                    LblSubHeight.Text = "缀条间距 h1:";
+                    LblBayCount.Text = "缀条节数 N:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "柱肢主截面:";
+                    LblBeamSec.Text = "横缀条:";
+                    LblBraceSec.Text = "斜缀条/柱脚:";
+                    break;
+
+                case ParametricStructureType.PurlinGirtSystem:
+                case ParametricStructureType.WallGirtBeam:
+                case ParametricStructureType.RoofHorizontalBracing:
+                case ParametricStructureType.LongitudinalTieStrut:
+                case ParametricStructureType.KneeBraceStrut:
+                case ParametricStructureType.SagRodBracing:
+                case ParametricStructureType.RoofSteelGutter:
+                    LblSpan.Text = "跨度/柱距 L:";
+                    LblLength.Text = "布设宽度 B:";
+                    LblHeight.Text = "安装标高/深 H:";
+                    LblSubHeight.Text = "间距/坡高 h1:";
+                    LblBayCount.Text = "布置道数 N:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "主构件截面:";
+                    LblBeamSec.Text = "拉条/系杆:";
+                    LblBraceSec.Text = "支撑/托架:";
+                    break;
+
+                case ParametricStructureType.SteelChimneyStack:
+                case ParametricStructureType.WindTurbineTower:
+                case ParametricStructureType.StorageTankShell:
+                    LblSpan.Text = "底部直径 D1:";
+                    LblLength.Text = "顶部直径 D2:";
+                    LblHeight.Text = "筒体总高 H:";
+                    LblSubHeight.Text = "壁厚/平台 h1:";
+                    LblBayCount.Text = "筒节段数 N:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "筒壁/法兰:";
+                    LblBeamSec.Text = "加强圈/平台:";
+                    SetSectionRowVisible(LblBraceSec, BraceTypePicker, BraceSpecPicker, false);
+                    break;
+
+                case ParametricStructureType.EquipmentSkidBase:
+                case ParametricStructureType.EnergyStoragePlatform:
+                case ParametricStructureType.PipeSaddleSupport:
+                    LblSpan.Text = "底座宽度 B:";
+                    LblLength.Text = "底座长度 L:";
+                    LblHeight.Text = "底座高度 H:";
+                    LblSubHeight.Text = "垫板/弧高 h1:";
+                    LblBayCount.Text = "横梁道数 N:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "主纵梁:";
+                    LblBeamSec.Text = "横向次梁:";
+                    LblBraceSec.Text = "吊耳/加劲:";
+                    break;
+
+                case ParametricStructureType.SteelSiloHopper:
+                    LblSpan.Text = "筒仓直径 D:";
+                    LblLength.Text = "出料口径 d:";
+                    LblHeight.Text = "仓体总高 H:";
+                    LblSubHeight.Text = "锥斗高度 h1:";
+                    LblBayCount.Text = "支腿根数 N:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "仓壁/支腿:";
+                    LblBeamSec.Text = "环梁/加劲:";
+                    LblBraceSec.Text = "柱间支撑:";
+                    break;
+
+                // ---- Round 3 厂房门架与多高层体系 (IDs 79..95) ----
+                case ParametricStructureType.SingleSlopePortalFrame:
+                case ParametricStructureType.HighLowSpanPortalFrame:
+                case ParametricStructureType.CranePortalFrame:
+                case ParametricStructureType.SkylightPortalFrame:
+                    LblSpan.Text = "刚架跨度 B:";
+                    LblLength.Text = "纵向总长 L:";
+                    LblHeight.Text = "檐口高度 H:";
+                    LblSubHeight.Text = "屋脊/高差 h1:";
+                    LblBayCount.Text = "纵向跨数 N:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "刚架钢柱:";
+                    LblBeamSec.Text = "屋面钢梁:";
+                    LblBraceSec.Text = "系杆/支撑:";
+                    break;
+
+                case ParametricStructureType.EccentricBracedFrame:
+                case ParametricStructureType.BucklingRestrainedBraceFrame:
+                case ParametricStructureType.MultiTierPipeRack:
+                case ParametricStructureType.FurnaceSteelFrame:
+                case ParametricStructureType.ColdBoxSteelFrame:
+                    LblSpan.Text = "框架跨度 B:";
+                    LblLength.Text = "框架进深 L:";
+                    LblHeight.Text = "框架总高 H:";
+                    LblSubHeight.Text = "标准层高 h1:";
+                    LblBayCount.Text = "跨数/层数 N:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "框架钢柱:";
+                    LblBeamSec.Text = "框架钢梁:";
+                    LblBraceSec.Text = "支撑/耗能杆:";
+                    break;
+
+                case ParametricStructureType.OutriggerTruss:
+                case ParametricStructureType.BeltTruss:
+                case ParametricStructureType.TransferTruss:
+                case ParametricStructureType.BeamStringStructure:
+                case ParametricStructureType.TriangularPipeTruss:
+                case ParametricStructureType.TrapezoidalPipeTruss:
+                case ParametricStructureType.PedestrianOverpassBridge:
+                    LblSpan.Text = "桁架/主跨 L:";
+                    LblLength.Text = "截面宽度 B:";
+                    LblHeight.Text = "桁架高度 H:";
+                    LblSubHeight.Text = "矢高/垂度 h1:";
+                    LblBayCount.Text = "节间格数 N:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "上下弦杆:";
+                    LblBeamSec.Text = "腹杆/撑杆:";
+                    LblBraceSec.Text = "拉索/联结系:";
+                    break;
+
+                case ParametricStructureType.SphericalDomeShell:
+                    LblSpan.Text = "球壳跨度 D:";
+                    LblLength.Text = "环向分段 L:";
+                    LblHeight.Text = "矢高 H:";
+                    LblSubHeight.Text = "支座标高 h1:";
+                    LblBayCount.Text = "环向圈数 N:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "径向肋杆:";
+                    LblBeamSec.Text = "环向杆件:";
+                    LblBraceSec.Text = "斜向腹杆:";
+                    break;
+
+                case ParametricStructureType.AFrameSubstationGantry:
+                case ParametricStructureType.FixedPvMountingRack:
+                case ParametricStructureType.TrackingPvMountingRack:
+                case ParametricStructureType.CurtainWallMullionFrame:
+                case ParametricStructureType.BillboardTrafficPole:
+                    LblSpan.Text = "跨度/悬臂 B:";
+                    LblLength.Text = "排架长度 L:";
+                    LblHeight.Text = "结构总高 H:";
+                    LblSubHeight.Text = "倾角/横梁高 h1:";
+                    LblBayCount.Text = "跨数/柱数 N:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "主立柱:";
+                    LblBeamSec.Text = "横梁/檩条:";
+                    LblBraceSec.Text = "斜撑/拉杆:";
+                    break;
             }
         
             RefreshParamGrid();
@@ -1853,6 +2140,54 @@ namespace SteelStructureSuite.Views
             DialogResult = true;
             Close();
         }
+    }
+
+    /// <summary>参数化钢板标准螺栓规格下拉转换器（动态读取 BoltCatalogService）。</summary>
+    public sealed class PlateBoltSpecConverter : StringConverter
+    {
+        public override bool GetStandardValuesSupported(ITypeDescriptorContext context) => true;
+        public override bool GetStandardValuesExclusive(ITypeDescriptorContext context) => true;
+
+        public override StandardValuesCollection GetStandardValues(ITypeDescriptorContext context)
+        {
+            var designations = BoltCatalogService.GetAll()
+                .Select(b => b.Designation)
+                .ToList();
+            return new StandardValuesCollection(designations);
+        }
+
+        public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
+        {
+            if (destinationType == typeof(string) && value is string s)
+            {
+                string desig = BoltCatalogService.TryParseDesignationFromDisplay(s) ?? s;
+                var bolt = BoltCatalogService.GetByDesignation(desig);
+                if (bolt != null)
+                    return BoltCatalogService.FormatDisplayLabel(bolt);
+            }
+            return base.ConvertTo(context, culture, value, destinationType);
+        }
+
+        public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
+        {
+            if (value is string s)
+            {
+                return BoltCatalogService.TryParseDesignationFromDisplay(s) ?? s.Trim();
+            }
+            return base.ConvertFrom(context, culture, value);
+        }
+    }
+
+    /// <summary>参数化钢板螺栓性能等级下拉转换器。</summary>
+    public sealed class PlateBoltGradeConverter : StringConverter
+    {
+        private static readonly string[] Grades = { "4.8", "8.8S", "10.9S", "Q235B锚栓" };
+
+        public override bool GetStandardValuesSupported(ITypeDescriptorContext context) => true;
+        public override bool GetStandardValuesExclusive(ITypeDescriptorContext context) => false;
+
+        public override StandardValuesCollection GetStandardValues(ITypeDescriptorContext context)
+            => new StandardValuesCollection(Grades);
     }
 }
 

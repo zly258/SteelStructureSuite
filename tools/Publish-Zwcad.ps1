@@ -204,6 +204,7 @@ if (Test-Path (Join-Path $outDir 'SteelStructureSuite.pdb')) {
 }
 New-Item -ItemType Directory -Force -Path (Join-Path $stageDir 'Data') | Out-Null
 Copy-Item (Join-Path $root 'SteelStructureSuite\Data\DefaultSectionCatalog.csv') (Join-Path $stageDir 'Data') -Force
+Copy-Item (Join-Path $root 'SteelStructureSuite\Data\DefaultBoltCatalog.csv') (Join-Path $stageDir 'Data') -Force
 New-Item -ItemType Directory -Force -Path (Join-Path $stageDir 'Help') | Out-Null
 Copy-Item (Join-Path $root 'docs\UserManual.md') (Join-Path $stageDir 'Help') -Force
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $stageDir 'Help\UserManual-license.txt') -Force

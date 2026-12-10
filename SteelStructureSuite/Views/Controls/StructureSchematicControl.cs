@@ -862,6 +862,61 @@ namespace SteelStructureSuite.Views.Controls
                         s.Dim(-hx, -hy, 0, hx, -hy, 0, 0, -0.32, 0, $"L={p.Span:0}");
                         s.Dim(hx, -hy, 0, hx, hy, 0, 0.32, 0, 0, $"B={p.Length:0}");
                     }
+
+                    if (p.PlateBoltEnabled)
+                    {
+                        int rows = Math.Max(1, Math.Min(20, p.PlateBoltRows));
+                        int cols = Math.Max(1, Math.Min(20, p.PlateBoltColumns));
+                        double boltR = 0.032 + Math.Min(0.03, Math.Max(8.0, p.PlateBoltDiameter) * 0.0012);
+                        bool vertical = p.PlateOrientation == SteelPlateOrientation.Vertical;
+
+                        Action<double, double, double, bool> boltMarker = (cx, cb, cw, isVertical) =>
+                        {
+                            for (int k = 0; k < 6; k++)
+                            {
+                                double a1 = k * Math.PI / 3.0;
+                                double a2 = (k + 1) * Math.PI / 3.0;
+                                if (isVertical)
+                                {
+                                    s.Primary(cx + boltR * Math.Cos(a1), cb, cw + boltR * Math.Sin(a1),
+                                              cx + boltR * Math.Cos(a2), cb, cw + boltR * Math.Sin(a2), 1.5);
+                                }
+                                else
+                                {
+                                    s.Primary(cx + boltR * Math.Cos(a1), cb + boltR * Math.Sin(a1), cw,
+                                              cx + boltR * Math.Cos(a2), cb + boltR * Math.Sin(a2), cw, 1.5);
+                                }
+                            }
+                        };
+
+                        double x0, x1, b0, b1;
+                        if (vertical)
+                        {
+                            x0 = 0.20; x1 = 1.65 - 0.20;
+                            b0 = 0.20; b1 = 1.15 - 0.20;
+                        }
+                        else if (p.PlateShapeMode == SteelPlateShapeMode.Polygon)
+                        {
+                            x0 = -0.62; x1 = 0.70;
+                            b0 = -0.45; b1 = 0.50;
+                        }
+                        else
+                        {
+                            x0 = -0.68; x1 = 0.68;
+                            b0 = -0.46; b1 = 0.46;
+                        }
+
+                        for (int i = 0; i < cols; i++)
+                        {
+                            double cx = cols == 1 ? (x0 + x1) * 0.5 : x0 + (x1 - x0) * i / (cols - 1);
+                            for (int j = 0; j < rows; j++)
+                            {
+                                double cb = rows == 1 ? (b0 + b1) * 0.5 : b0 + (b1 - b0) * j / (rows - 1);
+                                if (vertical) boltMarker(cx, -tIso * 0.5 - 0.006, cb, true);
+                                else boltMarker(cx, cb, tIso + 0.006, false);
+                            }
+                        }
+                    }
                     break;
                 }
 
@@ -1932,6 +1987,286 @@ namespace SteelStructureSuite.Views.Controls
                     s.Dim(0, 0, 0, totX, 0, 0, 0, -0.34, 0, $"L={p.Span:0} ({bays}跨)");
                     s.Dim(totX, 0, eH, totX, cw, eH, 0.30, 0, 0, $"W={p.Length:0}");
                     s.Dim(0, 0, 0, 0, 0, eH, -0.32, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                // ---- 扩展管道支吊架 (IDs 44..51) ----
+                case ParametricStructureType.PipeSpringHanger:
+                case ParametricStructureType.PipeConstantSpringHanger:
+                case ParametricStructureType.PipeSwayBraceSnubber:
+                {
+                    double hh = Math.Max(1.0, H);
+                    s.Primary(0, 0, 0.25, 0, 0, hh, 2.5);
+                    s.Box(-0.18, -0.18, hh * 0.42, 0.36, 0.36, hh * 0.34, RibBrush, 2.0, false, 3);
+                    s.ArcXZ(0, 0, 0, 0.22, 0, 360, SteelMemberBrush, 2.4, false, 3);
+                    s.Dim(0, 0, 0, 0, 0, hh, -0.45, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                case ParametricStructureType.PipeGuideStopSupport:
+                case ParametricStructureType.PipeAnchorFixedSupport:
+                case ParametricStructureType.PipeSlidingPtfeShoe:
+                case ParametricStructureType.PipeCryogenicInsulatedSupport:
+                case ParametricStructureType.PipeRiserClampSupport:
+                {
+                    double bw = Math.Max(0.8, B);
+                    double bl = Math.Max(0.6, L);
+                    double bh = Math.Max(0.45, H * 0.55);
+                    s.Box(0, 0, 0, bw, bl, 0.08, SteelMemberBrush, 2.2, false, 3);
+                    s.Primary(bw * 0.25, bl * 0.5, 0.08, bw * 0.25, bl * 0.5, bh, 2.6);
+                    s.Primary(bw * 0.75, bl * 0.5, 0.08, bw * 0.75, bl * 0.5, bh, 2.6);
+                    s.ArcXZ(bw * 0.5, bl * 0.5, bh + 0.26, 0.26, 0, 360, RibBrush, 2.2, false, 3);
+                    s.Dim(0, 0, 0, bw, 0, 0, 0, -0.35, 0, $"B={p.Span:0}");
+                    s.Dim(0, 0, 0, 0, 0, bh, -0.35, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                // ---- 网架与网壳 (IDs 52, 96..99) ----
+                case ParametricStructureType.SpaceGridTruss:
+                case ParametricStructureType.DiagonalSquarePyramidGrid:
+                case ParametricStructureType.TriangularPyramidGrid:
+                case ParametricStructureType.HoneycombSpaceGrid:
+                {
+                    int nx = 4, ny = 3;
+                    double gh = Math.Max(0.28, H * 0.38);
+                    for (int ix = 0; ix <= nx; ix++)
+                    {
+                        double x = B * ix / nx;
+                        s.Primary(x, 0, gh, x, L, gh, 2.0);
+                        if (ix < nx) s.Sub(x + B / (2.0 * nx), 0, 0, x + B / (2.0 * nx), L, 0, 1.5);
+                    }
+                    for (int iy = 0; iy <= ny; iy++)
+                    {
+                        double y = L * iy / ny;
+                        s.Primary(0, y, gh, B, y, gh, 2.0);
+                        if (iy < ny) s.Sub(0, y + L / (2.0 * ny), 0, B, y + L / (2.0 * ny), 0, 1.5);
+                    }
+                    for (int ix = 0; ix < nx; ix++)
+                        for (int iy = 0; iy < ny; iy++)
+                        {
+                            double cx = B * (ix + 0.5) / nx, cy = L * (iy + 0.5) / ny;
+                            s.Sub(B * ix / nx, L * iy / ny, gh, cx, cy, 0, 1.2);
+                            s.Sub(B * (ix + 1) / nx, L * (iy + 1) / ny, gh, cx, cy, 0, 1.2);
+                        }
+                    s.Dim(0, 0, 0, B, 0, 0, 0, -0.34, 0, $"Bx={p.Span:0}");
+                    s.Dim(B, 0, 0, B, L, 0, 0.30, 0, 0, $"By={p.Length:0}");
+                    s.Dim(0, 0, 0, 0, 0, gh, -0.32, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                case ParametricStructureType.SphericalDomeShell:
+                {
+                    double r = Math.Max(0.9, B * 0.55);
+                    double rise = Math.Max(0.45, H * 0.55);
+                    s.ArcXY(r, r, 0, r, 0, 360, SteelMemberBrush, 2.2, false, 3);
+                    s.ArcXY(r, r, rise * 0.55, r * 0.65, 0, 360, SteelMemberBrush, 1.8, false, 3);
+                    for (int k = 0; k < 8; k++)
+                    {
+                        double ang = k * Math.PI / 4.0;
+                        double x0 = r + r * Math.Cos(ang), y0 = r + r * Math.Sin(ang);
+                        double x1 = r + r * 0.65 * Math.Cos(ang), y1 = r + r * 0.65 * Math.Sin(ang);
+                        s.Primary(x0, y0, 0, x1, y1, rise * 0.55, 2.0);
+                        s.Primary(x1, y1, rise * 0.55, r, r, rise, 2.0);
+                    }
+                    s.Dim(0, r, 0, 2 * r, r, 0, 0, -0.34, 0, $"D={p.Span:0}");
+                    s.Dim(r, r, 0, r, r, rise, -0.36, 0, 0, $"f={p.Height:0}");
+                    break;
+                }
+
+                // ---- 箱梁/组合梁/单轨梁/檩条/墙梁/天沟/系杆 (IDs 53, 55, 56, 84..89, 92) ----
+                case ParametricStructureType.BoxGirderBeam:
+                case ParametricStructureType.CompositeFloorBeam:
+                case ParametricStructureType.MonorailHoistBeam:
+                case ParametricStructureType.PurlinGirtSystem:
+                case ParametricStructureType.WallGirtBeam:
+                case ParametricStructureType.RoofHorizontalBracing:
+                case ParametricStructureType.LongitudinalTieStrut:
+                case ParametricStructureType.KneeBraceStrut:
+                case ParametricStructureType.SagRodBracing:
+                case ParametricStructureType.RoofSteelGutter:
+                {
+                    double bl = Math.Max(1.3, B);
+                    double bw = Math.Max(0.28, L * 0.32);
+                    double bh = Math.Max(0.32, H * 0.35);
+                    s.Box(0, 0, 0, bl, bw, bh, SteelMemberBrush, 2.4, false, 3);
+                    s.Sub(bl * 0.25, 0, 0, bl * 0.25, 0, bh, 1.5);
+                    s.Sub(bl * 0.50, 0, 0, bl * 0.50, 0, bh, 1.5);
+                    s.Sub(bl * 0.75, 0, 0, bl * 0.75, 0, bh, 1.5);
+                    s.Dim(0, 0, 0, bl, 0, 0, 0, -0.34, 0, $"L={p.Span:0}");
+                    s.Dim(0, 0, 0, 0, 0, bh, -0.32, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                // ---- 格构柱与山墙柱 (IDs 54, 83) ----
+                case ParametricStructureType.LatticeLacedColumn:
+                case ParametricStructureType.GableEndColumn:
+                {
+                    double cw = Math.Max(0.36, B * 0.32);
+                    double ch = Math.Max(1.35, H);
+                    s.Primary(0, 0, 0, 0, 0, ch, 2.8);
+                    s.Primary(cw, 0, 0, cw, 0, ch, 2.8);
+                    s.Base(0, 0, 0, 0.12);
+                    s.Base(cw, 0, 0, 0.12);
+                    int segs = 5;
+                    for (int i = 0; i < segs; i++)
+                    {
+                        double z0 = ch * i / segs, z1 = ch * (i + 1) / segs;
+                        s.Sub(0, 0, z0, cw, 0, z1, 1.6);
+                        s.Sub(cw, 0, z0, 0, 0, z1, 1.6);
+                        s.Sub(0, 0, z1, cw, 0, z1, 1.5);
+                    }
+                    s.Dim(0, 0, 0, cw, 0, 0, 0, -0.34, 0, $"B={p.Span:0}");
+                    s.Dim(0, 0, 0, 0, 0, ch, -0.34, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                // ---- 圆筒烟囱/风机塔筒/储罐/料仓 (IDs 57, 59, 105, 111) ----
+                case ParametricStructureType.SteelChimneyStack:
+                case ParametricStructureType.WindTurbineTower:
+                case ParametricStructureType.StorageTankShell:
+                case ParametricStructureType.SteelSiloHopper:
+                {
+                    double rBot = Math.Max(0.36, B * 0.28);
+                    double rTop = p.StructureType == ParametricStructureType.StorageTankShell ? rBot : rBot * 0.65;
+                    double th = Math.Max(1.25, H);
+                    s.ArcXY(rBot, rBot, 0, rBot, 0, 360, SteelMemberBrush, 2.4, false, 3);
+                    s.ArcXY(rBot, rBot, th * 0.5, (rBot + rTop) * 0.5, 0, 360, SteelMemberBrush, 1.6, false, 3);
+                    s.ArcXY(rBot, rBot, th, rTop, 0, 360, SteelMemberBrush, 2.4, false, 3);
+                    s.Primary(0, rBot, 0, rBot - rTop, rBot, th, 2.5);
+                    s.Primary(2 * rBot, rBot, 0, rBot + rTop, rBot, th, 2.5);
+                    s.Dim(0, rBot, 0, 2 * rBot, rBot, 0, 0, -0.34, 0, $"D={p.Span:0}");
+                    s.Dim(0, rBot, 0, 0, rBot, th, -0.34, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                // ---- 设备撬座/储能平台/鞍座 (IDs 58, 106, 112) ----
+                case ParametricStructureType.EquipmentSkidBase:
+                case ParametricStructureType.EnergyStoragePlatform:
+                case ParametricStructureType.PipeSaddleSupport:
+                {
+                    double sb = Math.Max(1.1, B);
+                    double sl = Math.Max(0.8, L);
+                    double sh = Math.Max(0.24, H * 0.25);
+                    s.Box(0, 0, 0, sb, sl, sh, SteelMemberBrush, 2.4, false, 3);
+                    for (int i = 1; i <= 3; i++)
+                    {
+                        double x = sb * i / 4.0;
+                        s.Sub(x, 0, sh, x, sl, sh, 1.6);
+                    }
+                    s.Dim(0, 0, 0, sb, 0, 0, 0, -0.34, 0, $"B={p.Span:0}");
+                    s.Dim(sb, 0, 0, sb, sl, 0, 0.30, 0, 0, $"L={p.Length:0}");
+                    break;
+                }
+
+                // ---- 门式刚架衍生 (IDs 79..82) ----
+                case ParametricStructureType.SingleSlopePortalFrame:
+                case ParametricStructureType.HighLowSpanPortalFrame:
+                case ParametricStructureType.CranePortalFrame:
+                case ParametricStructureType.SkylightPortalFrame:
+                {
+                    double eH = Math.Max(0.9, H * 0.72);
+                    double rise = Math.Max(0.26, H * 0.28);
+                    s.Primary(0, 0, 0, 0, 0, eH, 2.8);
+                    s.Primary(B, 0, 0, B, 0, p.StructureType == ParametricStructureType.SingleSlopePortalFrame ? eH + rise : eH, 2.8);
+                    s.Base(0, 0, 0, 0.10);
+                    s.Base(B, 0, 0, 0.10);
+                    if (p.StructureType == ParametricStructureType.SingleSlopePortalFrame)
+                    {
+                        s.Primary(0, 0, eH, B, 0, eH + rise, 2.8);
+                    }
+                    else
+                    {
+                        s.Primary(0, 0, eH, B * 0.5, 0, eH + rise, 2.8);
+                        s.Primary(B * 0.5, 0, eH + rise, B, 0, eH, 2.8);
+                        if (p.StructureType == ParametricStructureType.CranePortalFrame)
+                        {
+                            s.Sub(0, 0, eH * 0.62, B * 0.12, 0, eH * 0.62, 2.2);
+                            s.Sub(B, 0, eH * 0.62, B * 0.88, 0, eH * 0.62, 2.2);
+                        }
+                        if (p.StructureType == ParametricStructureType.SkylightPortalFrame)
+                        {
+                            s.Sub(B * 0.35, 0, eH + rise * 0.7, B * 0.35, 0, eH + rise * 1.35, 1.8);
+                            s.Sub(B * 0.65, 0, eH + rise * 0.7, B * 0.65, 0, eH + rise * 1.35, 1.8);
+                            s.Sub(B * 0.35, 0, eH + rise * 1.35, B * 0.65, 0, eH + rise * 1.35, 1.8);
+                        }
+                    }
+                    s.Dim(0, 0, 0, B, 0, 0, 0, -0.34, 0, $"B={p.Span:0}");
+                    s.Dim(0, 0, 0, 0, 0, eH, -0.34, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                // ---- 多层/支撑框架/管廊/炉体/冷箱 (IDs 90, 91, 103, 104, 107) ----
+                case ParametricStructureType.EccentricBracedFrame:
+                case ParametricStructureType.BucklingRestrainedBraceFrame:
+                case ParametricStructureType.MultiTierPipeRack:
+                case ParametricStructureType.FurnaceSteelFrame:
+                case ParametricStructureType.ColdBoxSteelFrame:
+                {
+                    int floors = 3;
+                    for (int f = 0; f <= floors; f++)
+                    {
+                        double z = H * f / floors;
+                        if (f > 0)
+                        {
+                            s.Primary(0, 0, z, B, 0, z, 2.4);
+                            s.Primary(0, L, z, B, L, z, 2.0);
+                            s.Sub(0, 0, z, 0, L, z, 1.8);
+                            s.Sub(B, 0, z, B, L, z, 1.8);
+                        }
+                    }
+                    foreach (double x in new[] { 0.0, B })
+                        foreach (double y in new[] { 0.0, L })
+                        {
+                            s.Primary(x, y, 0, x, y, H, 2.6);
+                            s.Base(x, y, 0, 0.09);
+                        }
+                    s.Sub(0, 0, 0, B * 0.42, 0, H / floors, 1.8);
+                    s.Sub(B, 0, 0, B * 0.58, 0, H / floors, 1.8);
+                    s.Dim(0, 0, 0, B, 0, 0, 0, -0.34, 0, $"B={p.Span:0}");
+                    s.Dim(0, 0, 0, 0, 0, H, -0.34, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                // ---- 桁架/张弦梁/管桁架/天桥 (IDs 93..95, 100..102, 113) ----
+                case ParametricStructureType.OutriggerTruss:
+                case ParametricStructureType.BeltTruss:
+                case ParametricStructureType.TransferTruss:
+                case ParametricStructureType.BeamStringStructure:
+                case ParametricStructureType.TriangularPipeTruss:
+                case ParametricStructureType.TrapezoidalPipeTruss:
+                case ParametricStructureType.PedestrianOverpassBridge:
+                {
+                    double th = Math.Max(0.42, H * 0.45);
+                    s.Primary(0, 0, 0, B, 0, 0, 2.6);
+                    s.Primary(0, 0, th, B, 0, th, 2.6);
+                    int segs = 6;
+                    for (int i = 0; i < segs; i++)
+                    {
+                        double x0 = B * i / segs, x1 = B * (i + 1) / segs;
+                        s.Sub(x0, 0, 0, x0, 0, th, 1.6);
+                        s.Sub(x0, 0, i % 2 == 0 ? 0 : th, x1, 0, i % 2 == 0 ? th : 0, 1.8);
+                    }
+                    s.Sub(B, 0, 0, B, 0, th, 1.6);
+                    s.Dim(0, 0, 0, B, 0, 0, 0, -0.34, 0, $"L={p.Span:0}");
+                    s.Dim(0, 0, 0, 0, 0, th, -0.32, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                // ---- 变电人字柱/光伏支架/幕墙龙骨/标志杆 (IDs 108..110, 114, 115) ----
+                case ParametricStructureType.AFrameSubstationGantry:
+                case ParametricStructureType.FixedPvMountingRack:
+                case ParametricStructureType.TrackingPvMountingRack:
+                case ParametricStructureType.CurtainWallMullionFrame:
+                case ParametricStructureType.BillboardTrafficPole:
+                {
+                    s.Primary(0, 0, 0, 0, 0, H, 2.8);
+                    s.Primary(B, 0, 0, B, 0, H, 2.8);
+                    s.Base(0, 0, 0, 0.10);
+                    s.Base(B, 0, 0, 0.10);
+                    s.Primary(0, 0, H, B, 0, H, 2.6);
+                    s.Sub(0, 0, H * 0.62, B, 0, H * 0.62, 1.8);
+                    s.Dim(0, 0, 0, B, 0, 0, 0, -0.34, 0, $"B={p.Span:0}");
+                    s.Dim(0, 0, 0, 0, 0, H, -0.34, 0, 0, $"H={p.Height:0}");
                     break;
                 }
 

@@ -99,6 +99,7 @@ namespace SteelStructureSuite.Views
             ChkPlan.IsChecked = UserSettings.GetBool("Drawing.PlanView", true);
             ChkIso.IsChecked = UserSettings.GetBool("Drawing.IsoView", true);
             ChkDim.IsChecked = UserSettings.GetBool("Drawing.Dimensions", true);
+            ChkGridPlan.IsChecked = UserSettings.GetBool("Drawing.AxisGridInPlan", true);
             ChkLeader.IsChecked = UserSettings.GetBool("Drawing.Leaders", true);
             if (CmbLeaderTarget != null)
             {
@@ -168,6 +169,7 @@ namespace SteelStructureSuite.Views
             UserSettings.SetBool("Drawing.PlanView", ChkPlan.IsChecked == true);
             UserSettings.SetBool("Drawing.IsoView", ChkIso.IsChecked == true);
             UserSettings.SetBool("Drawing.Dimensions", ChkDim.IsChecked == true);
+            UserSettings.SetBool("Drawing.AxisGridInPlan", ChkGridPlan.IsChecked == true);
             UserSettings.SetBool("Drawing.Leaders", ChkLeader.IsChecked == true);
             if (CmbLeaderTarget != null)
                 UserSettings.SetInt("Drawing.LeaderPlacement", CmbLeaderTarget.SelectedIndex);
@@ -253,6 +255,7 @@ namespace SteelStructureSuite.Views
             Options.IncludeSideView = ChkSide.IsChecked == true;
             Options.IncludePlanView = ChkPlan.IsChecked == true;
             Options.IncludeIsoView = ChkIso.IsChecked == true;
+            Options.IncludeAxisGridInPlan = ChkGridPlan.IsChecked == true;
             Options.IncludeAutoDimensions = ChkDim.IsChecked == true;
             Options.IncludeLeaderAnnotations = ChkLeader.IsChecked == true;
             Options.LeaderPlacement = (CmbLeaderTarget != null && CmbLeaderTarget.SelectedIndex >= 0 && CmbLeaderTarget.SelectedIndex <= 3)

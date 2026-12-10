@@ -5,6 +5,13 @@
              MinHeight="26"
              MinWidth="120"
              SnapsToDevicePixels="True">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/SteelStructureSuite;component/Views/Styles/DefaultMetrics.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
     <Grid>
         <ToggleButton x:Name="BtnToggle"
                       IsChecked="{Binding IsDropDownOpen, ElementName=Root, Mode=TwoWay}"
@@ -12,7 +19,7 @@
                       VerticalContentAlignment="Center"
                       Padding="6,2"
                       Margin="0"
-                      Background="White">
+                      Background="{StaticResource Brush.SurfaceWhite}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -39,7 +46,7 @@
                IsOpen="{Binding IsDropDownOpen, ElementName=Root, Mode=TwoWay}"
                MinWidth="{Binding ActualWidth, ElementName=BtnToggle}"
                MaxHeight="320">
-            <Border Background="White"
+            <Border Background="{StaticResource Brush.SurfaceWhite}"
                     BorderBrush="{x:Static SystemColors.ControlDarkBrush}"
                     BorderThickness="1"
                     Padding="4">

@@ -12,16 +12,16 @@
   <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2026%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2026 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
- **SteelStructureSuite** supports both AutoCAD (x64) via the Autodesk ApplicationPlugins Bundle (auto-loads on startup) and ZWCAD 2026 (x64) via `NETLOAD` / installer. It adds a dedicated Ribbon tab and ships **79 parametric structure types plus 12 detailing connections** across 8 industry categories, each built as a real AutoCAD 3D solid with full BOM takeoff.
+ **SteelStructureSuite** supports both AutoCAD (x64) via the Autodesk ApplicationPlugins Bundle (auto-loads on startup) and ZWCAD 2026 (x64) via `NETLOAD` / installer. It adds a dedicated Ribbon tab and ships **116 parametric structure types plus 32 detailing connections** across 8 industry categories, each built as a real AutoCAD 3D solid with full BOM takeoff.
 
 <p align="center">
-  <a href="./docs/MODEL-CATALOG.en.md"><img src="https://img.shields.io/badge/Catalog-79%20structures%20%2B%2012%20connections-F59E0B?style=for-the-badge" alt="Model catalog"></a>
-  <a href="./docs/MODEL-CATALOG.en.md"><img src="https://img.shields.io/badge/Gallery-91%20real%203D%20images-3776AB?style=for-the-badge" alt="Gallery images"></a>
+  <a href="./docs/MODEL-CATALOG.en.md"><img src="https://img.shields.io/badge/Catalog-116%20structures%20%2B%2032%20connections-F59E0B?style=for-the-badge" alt="Model catalog"></a>
+  <a href="./docs/MODEL-CATALOG.en.md"><img src="https://img.shields.io/badge/Gallery-148%20real%203D%20images-3776AB?style=for-the-badge" alt="Gallery images"></a>
 </p>
 
 ## Model Gallery
 
-**8 industry categories · 79 parametric structures · 12 detailing connections · 91 real AutoCAD 3D images**
+**8 industry categories · 116 parametric structures · 32 detailing connections · 148 real AutoCAD 3D images**
 
 All 24 images below were captured from AutoCAD immediately after the plugin built the geometry (SW isometric, Realistic visual style) - no illustrative stand-ins.
 
@@ -49,23 +49,23 @@ All 24 images below were captured from AutoCAD immediately after the plugin buil
 |---|---|---|---|
 | [<img src="./docs/images/components/SteelChimneyStack.png" width="260" alt="Steel chimney">](./docs/images/components/SteelChimneyStack.png) | [<img src="./docs/images/components/LatticeLacedColumn.png" width="260" alt="Lattice column">](./docs/images/components/LatticeLacedColumn.png) | [<img src="./docs/images/components/ConveyorGalleryTruss.png" width="260" alt="Conveyor gallery truss">](./docs/images/components/ConveyorGalleryTruss.png) | [<img src="./docs/images/components/EquipmentSkidBase.png" width="260" alt="Equipment skid base">](./docs/images/components/EquipmentSkidBase.png) |
 
-**[Browse the full catalog: 79 structures + 12 connections with categories, commands, and standards →](./docs/MODEL-CATALOG.en.md)**
+**[Browse the full catalog: 116 structures + 32 connections with categories, commands, and standards →](./docs/MODEL-CATALOG.en.md)**
 
 ## Catalog Breakdown
 
-**18 pipe supports · 12 power & metallurgy · 10 special structures · 10 zone assemblies · 9 industrial frames · 9 platforms & stairs · 6 chemical equipment · 5 steel members · 12 detailing connections**
+**18 pipe supports · 17 power & metallurgy · 20 special structures · 10 zone assemblies · 26 industrial frames · 9 platforms & stairs · 11 chemical equipment · 5 steel members · 32 detailing connections**
 
 | Category | Structures | Representative types | Primary standards |
 |---|---:|---|---|
 | Pipe Supports & Hangers | 18 | Variable/constant spring hangers, PTFE shoe, cryogenic shoe, riser clamp | HG/T 21629, GB/T 17116.2, SH/T 3073 |
-| Power & Metallurgy | 12 | Substation gantry, lightning mast, transformer gantry, cable trench rack | DL/T 5218, DL/T 5221, 16G519, 19G518 |
-| Special Structures | 10 | Space grid, lattice column, steel chimney, silo, monorail hoist beam | JGJ 7, GB 50017, GB 50051, GB 50077 |
+| Power & Metallurgy | 17 | Substation gantry, lightning mast, transformer gantry, cable trench rack, PV rack, wind tower | DL/T 5218, DL/T 5221, 16G519, 19G518, NB/T 10115, NB/T 10907 |
+| Special Structures | 20 | Space grid, lattice column, steel chimney, silo, monorail beam, dome shell, pedestrian bridge | JGJ 7, GB 50017, GB 50051, GB 50077, JGJ 257, CJJ 69 |
 | Zone Assemblies | 10 | Column row, pipe rack bay, portal hall, equipment frame, canopy | GB 50017, GB 51022, SH/T 3055 |
-| Industrial Frames | 9 | Single/multi-span portal, chevron-braced, space frame, roof truss | GB 51022, GB 50017, SH/T 3070 |
+| Industrial Frames | 26 | Single/multi-span portal, high-low/crane/skylight portal, wall girt, knee brace, outrigger/belt/transfer truss | GB 51022, GB 50017, SH/T 3070, JGJ 99 |
 | Platforms & Stairs | 9 | Four-column platform, spiral stair, straight stair, caged ladder | GB 4053.1/.2/.3, GB 50017 |
-| Chemical Equipment | 6 | Vessel saddle, tower platform, vessel skirt, pipe shoe, tank railing | NB/T 47041, NB/T 47042, HG/T 21574 |
+| Chemical Equipment | 11 | Vessel saddle, tower platform, vessel skirt, pipe shoe, tank railing, multi-tier pipe rack, furnace frame, storage tank, cold box | NB/T 47041, NB/T 47042, HG/T 21574, SH/T 3070, GB 50341 |
 | Steel Members | 5 | Straight/arc/spiral member, steel column, parametric plate | GB 50017, GB/T 11263, GB/T 709 |
-| **Total** | **79** | Plus 12 detailing connections (moment/shear/splice/base/tubular) | 10 standard families |
+| **Total** | **116** | Plus 32 detailing connections (moment/shear/splice/base/tubular) | 12 standard families |
 
 > Counts and categories are generated from the source registry by `tools/Update-ModelCatalog.ps1`, so they stay in sync with the code.
 
@@ -73,7 +73,7 @@ All 24 images below were captured from AutoCAD immediately after the plugin buil
 
 | Highlight | Why it matters |
 |---|---|
-| 79 parametric structure types | 8 industry categories: 18 pipe supports & hangers, 12 power & metallurgy, 10 special structures, 10 zone assemblies, 9 industrial frames, 9 platforms & stairs, 6 chemical equipment, 5 steel members - plus 12 detailing connections, all as real 3D solids with full BOM takeoff. |
+| 116 parametric structure types | 8 industry categories: 18 pipe supports & hangers, 17 power & metallurgy, 20 special structures, 10 zone assemblies, 26 industrial frames, 9 platforms & stairs, 11 chemical equipment, 5 steel members - plus 32 detailing connections, all as real 3D solids with full BOM takeoff. |
 | Compact 5-panel Ribbon + Tree Catalog | Compact 5-panel Ribbon layout keeping the `SS_PARAM_CATALOG` tree catalog button alongside direct 1-click shortcuts and 8 category dropdowns; `SS_PARAM_CATALOG` provides an industry category tree, favorites, search, and real 3D AutoCAD shaded previews before opening the parameter editor. |
 | 5-category, 24-shape section catalog | Ships with 176 preset specifications in `DefaultSectionCatalog.csv`, stores section type + name pairs with global name uniqueness validation, 2D preview, manual weight overrides, and CSV/Excel import-export. |
 | Parameter templates with tree manager | Keeps 3 built-in presets per structure type alongside a persistent JSON user template library; `SS_TEMPLATES` provides a left category tree, searchable right list, inline rename/notes, and JSON import/export. |
@@ -153,7 +153,7 @@ All 24 images below were captured from AutoCAD immediately after the plugin buil
 ### Option 1: Windows Installer (Recommended)
 
 1. Close all running AutoCAD (`acad.exe`) instances.
-2. Download `SteelStructureSuite-1.10.0-setup.exe` from the [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) page.
+2. Download `SteelStructureSuite-2.0.0-setup.exe` from the [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) page.
 3. Run the installer. It installs the unified adaptive bundle into the trusted system plugin path (`SECURELOAD=1` compatible):
 
 ```text
@@ -164,7 +164,7 @@ C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle\
 
 ### Option 2: Portable Bundle (No Installer)
 
-Extract `SteelStructureSuite-bundle-1.10.0.zip` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) to `C:\Program Files\Autodesk\ApplicationPlugins\`, preserving this layout:
+Extract `SteelStructureSuite-bundle-2.0.0.zip` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) to `C:\Program Files\Autodesk\ApplicationPlugins\`, preserving this layout:
 
 ```text
 C:\Program Files\Autodesk\ApplicationPlugins\
@@ -187,7 +187,7 @@ The ZWCAD build is maintained on the `feature/zwcad` branch. The AutoCAD DLL is 
 
 **Steps**
 
-1. Download `SteelStructureSuite-ZWCAD-1.10.0-setup.exe` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) and run it,  
+1. Download `SteelStructureSuite-ZWCAD-2.0.0-setup.exe` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) and run it,  
    or copy the ZWCAD DLL to any directory.
 2. Open ZWCAD 2026, run NETLOAD, and select `SteelStructureSuite.dll` (ZWCAD build).
 3. If the **Parametric Steel** Ribbon tab does not appear, run `SS_RIBBON`.
@@ -263,9 +263,12 @@ The template manager provides a left category tree, searchable right list, inlin
 | `SS_ALIGN` | Align selected structures to an explicitly picked reference entity or spatial point (`P`) |
 | `SS_ARRAY` | Open the 3D Array GUI supporting multi-selection, `+/-` X/Y/Z directions, uniform or discrete spacing sequences |
 | `SS_DROPZ0` | Drop selected structures so their bottom elevation aligns to `Z = 0` |
+| `SS_GRID` | Create a structural axis grid: switch between 2D/3D in one window and remember the last choice; custom X/Y spacings, numeric or letter labels, slope, 3D levels, and axis bubbles (`SS_GRID2D` / `SS_GRID3D` still force a mode) |
 | `SS_OVERRULE_ON` | Enable orthogonal parametric grip and centerline OSNAP overrules (enabled by default) |
 | `SS_OVERRULE_OFF` | Disable parametric grip and OSNAP overrules and revert to native AutoCAD grips |
 | `SS_RESETSETTINGS` | Reset saved local UI preferences to factory defaults |
+
+Structural axis grids (`SS_GRID2D` / `SS_GRID3D`) live on the dedicated `SS_AXIS_GRID` layer. Single and batch detail drawings automatically bring in axis grids within 6 m of the structure, clip them to the plan view, and add axis bubbles at the line ends; nothing is drawn when no grid is nearby. This can be disabled in `SS_DRAWCFG`.
 
 ### Parametric Structures and Connections
 
@@ -281,7 +284,7 @@ Every structure is grouped into one of 8 industry categories; counts and command
 | Platforms & Stairs | 9 | `SS_PLATFORM` etc. | Four-column platform, cantilever bracket, walkway, spiral stair, straight stair, caged ladder, handrail, crossover bridge, cantilever inspection platform |
 | Chemical Equipment | 6 | `SS_SADDLE` etc. | Vessel saddle, tower platform, vessel skirt, pipe shoe, tank roof railing, exchanger rack, flare tower |
 | Steel Members | 5 | `SS_MEMBER` etc. | Straight/arc/spiral member, steel column, parametric plate (rectangular/polygon, horizontal/vertical, plain/checkered) |
-| **Total** | **79** | - | Plus 12 detailing connections: end-plate, welded-bolted, beam/column splice, ridge, corbel, shear plate, double angle, gusset, tubular K/T/Y, exposed/embedded base |
+| **Total** | **116** | - | Plus 32 detailing connections: end-plate, welded-bolted, beam/column splice, ridge, corbel, shear plate, double angle, gusset, tubular K/T/Y, exposed/embedded base |
 
 > Full names, preview images, commands, and clause references live in the [Model Catalog](./docs/MODEL-CATALOG.en.md); modeling options and placement modes are in the [User Manual](./docs/UserManual.md).
 
@@ -310,7 +313,7 @@ msbuild SteelStructureSuite.sln /t:Rebuild /p:Configuration=Release /p:Platform=
         /p:AutoCADDir="C:\Program Files\Autodesk\AutoCAD 2026" /p:TargetFramework=net8.0-windows
 ```
 
-Build all installed targets, assemble the unified bundle, and generate `dist\SteelStructureSuite-bundle-1.10.0.zip` (and `dist\SteelStructureSuite-1.10.0-setup.exe` when Inno Setup 6 is installed):
+Build all installed targets, assemble the unified bundle, and generate `dist\SteelStructureSuite-bundle-2.0.0.zip` (and `dist\SteelStructureSuite-2.0.0-setup.exe` when Inno Setup 6 is installed):
 
 ```powershell
 # Build and package into dist\
@@ -320,10 +323,16 @@ pwsh tools\Publish.ps1
 pwsh tools\Publish.ps1 -Install
 ```
 
-**ZWCAD build** (on the `feature/zwcad` branch) uses a dedicated script that targets the ZWCAD managed assemblies (`-p:ZwCADDir`); output goes to `dist\zwcad\SteelStructureSuite`:
+To invoke Inno Setup 6 directly:
 
 ```powershell
-# Build and stage the ZWCAD build
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=2.0.0 installer\SteelStructureSuite.iss
+```
+
+**ZWCAD build** (on the `feature/zwcad` branch) uses a dedicated script that targets the ZWCAD 2026 managed assemblies (`-p:ZwCADDir`, `net48` only); output goes to `bin\x64\Release_ZWCAD`:
+
+```powershell
+# Build the ZWCAD package and generate dist\SteelStructureSuite-ZWCAD-2.0.0-setup.exe
 pwsh tools\Publish-Zwcad.ps1
 
 # Build and install into the local ZWCAD (writes the auto-load registry key; requires admin)
@@ -333,18 +342,11 @@ pwsh tools\Publish-Zwcad.ps1 -Install
 pwsh tools\Publish-Zwcad.ps1 -Uninstall
 ```
 
-To invoke Inno Setup 6 directly:
-
-```powershell
-"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=1.10.0 installer\SteelStructureSuite.iss
-"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=1.10.0 installer\SteelStructureSuite-Zwcad.iss
-```
-
 ## Documentation
 
 | Topic | What it covers | Link |
 |---|---|---|
-| Model Catalog | All 79 structures + 12 detailing connections with previews, commands, and standards | [docs/MODEL-CATALOG.en.md](./docs/MODEL-CATALOG.en.md) |
+| Model Catalog | All 116 structures + 32 detailing connections with previews, commands, and standards | [docs/MODEL-CATALOG.en.md](./docs/MODEL-CATALOG.en.md) |
 | Gallery & Scripts | Full inventory of all 99 documentation images (structures, connections, UI, drawing samples) plus `tools/` scripts and regeneration commands | [docs/SCRIPT-CATALOG.en.md](./docs/SCRIPT-CATALOG.en.md) |
 | User Manual | Ribbon panel overview, model manager, renumbering, section catalog, BOM, and detailing workflows (Chinese) | [docs/UserManual.md](./docs/UserManual.md) |
 | Release History | Versioned changes and feature additions | [CHANGELOG.md](./CHANGELOG.md) |

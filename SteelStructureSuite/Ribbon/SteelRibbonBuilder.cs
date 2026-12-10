@@ -9,21 +9,24 @@ using SteelStructureSuite.Domain.Standards;
 namespace SteelStructureSuite.Ribbon
 {
     /// <summary>
-    /// 功能区构建器：直接由 <see cref="ComponentStandardRegistry.BuildOptimizedMenuPanels"/>
-    /// 动态驱动生成 6 大零冗余面板（模型管理、参数化构件、节点深化、建模辅助、算量出图报告、帮助与规范），
-    /// 并在每个按钮与下拉菜单项的 Tooltip 中展示完整的工程说明、权威规范依据与命令名。
+    /// 功能区构建器（紧凑三行密度版）：
+    /// 由 <see cref="ComponentStandardRegistry.BuildOptimizedMenuPanels"/> 动态驱动生成 6 大工作流面板；
+    /// 全条 Ribbon 仅保留「构件库」1 个大按钮，其余入口统一为 16px 横排小按钮或小号下拉（每列最多 3 行），
+    /// 8 个行业分类收敛为单个「行业分类」小号下拉菜单，保持三行 Ribbon 高度。
     /// </summary>
     public static class SteelRibbonBuilder
     {
         private const string TabId = "STEEL_STRUCTURE_SUITE_TAB";
+        private const string PrimaryLargeCatalogCommand = "SS_PARAM_CATALOG";
+        private const int MaxCompactRows = 3;
 
-        /// <summary>功能区显示模式（已统一为 6 面板紧凑分类菜单）。</summary>
+        /// <summary>功能区显示模式（统一使用紧凑单行密度）。</summary>
         public enum RibbonDisplayMode
         {
             Compact = 1
         }
 
-        /// <summary>当前显示模式（统一使用紧凑分类菜单）。</summary>
+        /// <summary>当前显示模式（统一使用紧凑单行密度）。</summary>
         public static RibbonDisplayMode DisplayMode
         {
             get => RibbonDisplayMode.Compact;
@@ -66,38 +69,7 @@ namespace SteelStructureSuite.Ribbon
             foreach (RibbonMenuPanelSpec panelSpec in panelSpecs)
             {
                 RibbonPanelSource panelSource = CreatePanel(tab, panelSpec.Title);
-
-                // 紧凑快捷入口面板：优先按 RibbonLargeCommands + RibbonSmallCommands 渲染（大按钮 + 小按钮列）；
-                // 若同时启用 CompactDropdowns，则在右侧继续渲染紧凑下拉菜单列（如 8 大行业分类下拉），实现一步直达。
-                if ((panelSpec.RibbonLargeCommands != null && panelSpec.RibbonLargeCommands.Count > 0) ||
-                    (panelSpec.RibbonSmallCommands != null && panelSpec.RibbonSmallCommands.Count > 0))
-                {
-                    PopulateCompactShortcutPanel(panelSource, panelSpec);
-                    if (panelSpec.CompactDropdowns && panelSpec.Groups != null)
-                    {
-                        List<RibbonMenuGroupSpec> dropdownGroups = panelSpec.Groups
-                            .Where(g => g != null
-                                        && g.DisplayStyle == RibbonGroupDisplayStyle.DropdownMenu
-                                        && g.Items != null
-                                        && g.Items.Count > 0)
-                            .ToList();
-                        AddCompactDropdownColumns(panelSource, dropdownGroups);
-                    }
-                    continue;
-                }
-
-                // 统一入口面板：只渲染一个“构件库/目录”按钮，具体分类在窗口左侧列表中完成。
-                if (!string.IsNullOrWhiteSpace(panelSpec.UnifiedCatalogCommand))
-                {
-                    RibbonButton catalogButton = CreateCatalogButton(panelSpec.UnifiedCatalogCommand);
-                    if (catalogButton != null)
-                    {
-                        panelSource.Items.Add(catalogButton);
-                    }
-                    continue;
-                }
-
-                PopulatePanel(panelSource, panelSpec);
+                PopulateCompactPanel(panelSource, panelSpec);
             }
 
             ribbon.Tabs.Add(tab);
@@ -107,96 +79,183 @@ namespace SteelStructureSuite.Ribbon
             }
         }
 
-        private static void PopulateCompactShortcutPanel(RibbonPanelSource panelSource, RibbonMenuPanelSpec panelSpec)
+        /// <summary>
+        /// 统一紧凑面板排布：
+        /// - 仅 SS_PARAM_CATALOG（构件库）使用 32px 大按钮；
+        /// - 其余所有命令与分组下拉统一使用 16px 横排小按钮/小号下拉，按每列最多 3 行分列排布；
+        /// - PANEL_PARAMETRIC 中的 8 个行业分类收敛为 1 个「行业分类」小号级联下拉按钮。
+        /// </summary>
+        private static void PopulateCompactPanel(RibbonPanelSource panelSource, RibbonMenuPanelSpec panelSpec)
         {
-            if (panelSpec.RibbonLargeCommands != null)
+            if (panelSource == null || panelSpec == null) return;
+
+            var compactItems = new List<RibbonItem>();
+
+            // 1. 若有快捷命令配置（轴网与建模、节点深化）
+            if ((panelSpec.RibbonLargeCommands != null && panelSpec.RibbonLargeCommands.Count > 0) ||
+                (panelSpec.RibbonSmallCommands != null && panelSpec.RibbonSmallCommands.Count > 0))
             {
-                foreach (string cmd in panelSpec.RibbonLargeCommands)
+                if (panelSpec.RibbonLargeCommands != null)
                 {
-                    StandardCatalogEntry entry = ComponentStandardRegistry.GetByCommand(cmd);
-                    if (entry != null)
+                    foreach (string cmd in panelSpec.RibbonLargeCommands)
                     {
-                        panelSource.Items.Add(CreateLargeButton(entry));
+                        StandardCatalogEntry entry = ComponentStandardRegistry.GetByCommand(cmd);
+                        if (entry == null) continue;
+
+                        if (string.Equals(cmd, PrimaryLargeCatalogCommand, StringComparison.OrdinalIgnoreCase))
+                        {
+                            panelSource.Items.Add(CreateLargeButton(entry));
+                        }
+                        else
+                        {
+                            compactItems.Add(CreateSmallButton(entry));
+                        }
+                    }
+                }
+
+                if (panelSpec.RibbonSmallCommands != null)
+                {
+                    foreach (string cmd in panelSpec.RibbonSmallCommands)
+                    {
+                        StandardCatalogEntry entry = ComponentStandardRegistry.GetByCommand(cmd);
+                        if (entry != null)
+                        {
+                            compactItems.Add(CreateSmallButton(entry));
+                        }
+                    }
+                }
+
+                var renderedDropdownIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                // 指定下拉分组（如 结构轴网）：渲染为 16px 小号下拉，不再占大图标
+                if (panelSpec.RibbonDropdownGroupIds != null && panelSpec.Groups != null)
+                {
+                    foreach (string groupId in panelSpec.RibbonDropdownGroupIds)
+                    {
+                        if (string.IsNullOrWhiteSpace(groupId)) continue;
+                        RibbonMenuGroupSpec group = panelSpec.Groups.FirstOrDefault(
+                            g => g != null && string.Equals(g.GroupId, groupId, StringComparison.OrdinalIgnoreCase));
+                        if (group?.Items != null && group.Items.Count > 0)
+                        {
+                            compactItems.Add(CreateCompactDropdownMenu(group));
+                            renderedDropdownIds.Add(group.GroupId);
+                        }
+                    }
+                }
+
+                // PANEL_PARAMETRIC：将 8 个行业分类合并为 1 个「行业分类」小号级联下拉
+                if (string.Equals(panelSpec.PanelId, "PANEL_PARAMETRIC", StringComparison.OrdinalIgnoreCase) &&
+                    panelSpec.Groups != null)
+                {
+                    List<RibbonMenuGroupSpec> industryGroups = panelSpec.Groups
+                        .Where(g => g != null
+                                    && g.Items != null
+                                    && g.Items.Count > 0
+                                    && (string.IsNullOrWhiteSpace(g.GroupId) || !renderedDropdownIds.Contains(g.GroupId)))
+                        .ToList();
+                    if (industryGroups.Count > 0)
+                    {
+                        compactItems.Add(CreateMergedIndustryDropdown(industryGroups));
+                    }
+                }
+                else if (panelSpec.CompactDropdowns && panelSpec.Groups != null)
+                {
+                    List<RibbonMenuGroupSpec> dropdownGroups = panelSpec.Groups
+                        .Where(g => g != null
+                                    && g.DisplayStyle == RibbonGroupDisplayStyle.DropdownMenu
+                                    && g.Items != null
+                                    && g.Items.Count > 0
+                                    && (string.IsNullOrWhiteSpace(g.GroupId) || !renderedDropdownIds.Contains(g.GroupId)))
+                        .ToList();
+                    foreach (RibbonMenuGroupSpec grp in dropdownGroups)
+                    {
+                        compactItems.Add(CreateCompactDropdownMenu(grp));
+                    }
+                }
+
+                AddCompactColumns(panelSource, compactItems, MaxCompactRows);
+                return;
+            }
+
+            // 2. 其余常规面板（编辑与辅助、算量出图、库与管理、帮助与系统）：全部压缩为 3 行小按钮/小下拉
+            if (panelSpec.Groups != null)
+            {
+                foreach (RibbonMenuGroupSpec group in panelSpec.Groups)
+                {
+                    if (group?.Items == null || group.Items.Count == 0) continue;
+
+                    if (group.DisplayStyle == RibbonGroupDisplayStyle.DropdownMenu)
+                    {
+                        compactItems.Add(CreateCompactDropdownMenu(group));
+                    }
+                    else
+                    {
+                        foreach (StandardCatalogEntry entry in group.Items)
+                        {
+                            compactItems.Add(CreateSmallButton(entry));
+                        }
                     }
                 }
             }
 
-            if (panelSpec.RibbonSmallCommands != null && panelSpec.RibbonSmallCommands.Count > 0)
-            {
-                List<StandardCatalogEntry> smallEntries = panelSpec.RibbonSmallCommands
-                    .Select(ComponentStandardRegistry.GetByCommand)
-                    .Where(e => e != null)
-                    .ToList();
-                AddSmallButtonColumns(panelSource, smallEntries, maxRows: 3);
-            }
+            AddCompactColumns(panelSource, compactItems, MaxCompactRows);
         }
 
-        /// <summary>按分组呈现方式将规范模型渲染为对应 Ribbon 控件。</summary>
-        private static void PopulatePanel(RibbonPanelSource panelSource, RibbonMenuPanelSpec panelSpec)
+        /// <summary>将 8 个行业分类合并为 1 个「行业分类」16px 小号下拉菜单（每项展开对应行业全部构件）。</summary>
+        private static RibbonMenuButton CreateMergedIndustryDropdown(IList<RibbonMenuGroupSpec> groups)
         {
-            if (panelSource == null || panelSpec?.Groups == null) return;
-
-            // 紧凑面板：把多个下拉菜单压成多列小号下拉按钮（每列最多 3 行），避免功能区横向溢出。
-            if (panelSpec.CompactDropdowns)
+            int totalEntries = groups.Sum(g => g.Items?.Count ?? 0);
+            var rootMenu = new RibbonMenuButton
             {
-                List<RibbonMenuGroupSpec> dropdownGroups = panelSpec.Groups
-                    .Where(g => g != null
-                                && g.DisplayStyle == RibbonGroupDisplayStyle.DropdownMenu
-                                && g.Items != null
-                                && g.Items.Count > 0)
-                    .ToList();
-                AddCompactDropdownColumns(panelSource, dropdownGroups);
-            }
-
-            foreach (RibbonMenuGroupSpec group in panelSpec.Groups)
-            {
-                if (group?.Items == null || group.Items.Count == 0) continue;
-                if (panelSpec.CompactDropdowns && group.DisplayStyle == RibbonGroupDisplayStyle.DropdownMenu)
-                    continue;
-
-                switch (group.DisplayStyle)
+                Text = "行业分类",
+                ShowText = true,
+                ShowImage = true,
+                Size = RibbonItemSize.Standard,
+                Orientation = Orientation.Horizontal,
+                Image = RibbonIconFactory.Create(16, "catalog"),
+                IsSplit = false,
+                ToolTip = new RibbonToolTip
                 {
-                    case RibbonGroupDisplayStyle.DropdownMenu:
-                        panelSource.Items.Add(CreateDropdownMenu(group, compact: false));
-                        break;
-
-                    case RibbonGroupDisplayStyle.LargeButtons:
-                        foreach (StandardCatalogEntry entry in group.Items)
-                        {
-                            panelSource.Items.Add(CreateLargeButton(entry));
-                        }
-                        break;
-
-                    case RibbonGroupDisplayStyle.SmallButtonColumns:
-                        AddSmallButtonColumns(panelSource, group.Items, group.MaxRows > 0 ? group.MaxRows : 3);
-                        break;
+                    Title = "行业分类（全部参数化构件）",
+                    Content = $"按 {groups.Count} 个行业分类快速调用全部 {totalEntries} 类参数化钢结构构件。"
                 }
+            };
+
+            foreach (RibbonMenuGroupSpec group in groups)
+            {
+                var catItem = new RibbonMenuItem
+                {
+                    Text = $"{group.Title} ({group.Items.Count})",
+                    Image = RibbonIconFactory.Create(16, group.Glyph),
+                    ShowImage = true,
+                    ToolTip = new RibbonToolTip
+                    {
+                        Title = group.Title,
+                        Content = $"包含 {group.Items.Count} 项标准构件，悬停展开直接放置。"
+                    }
+                };
+
+                foreach (StandardCatalogEntry entry in group.Items)
+                {
+                    catItem.Items.Add(new RibbonMenuItem
+                    {
+                        Text = entry.DisplayName,
+                        Image = RibbonIconFactory.Create(16, entry.Glyph),
+                        ShowImage = true,
+                        CommandParameter = FormatCommandParameter(entry.CommandName),
+                        CommandHandler = new CadRibbonCommandHandler(),
+                        ToolTip = CreateToolTip(entry)
+                    });
+                }
+
+                rootMenu.Items.Add(catItem);
             }
+
+            return rootMenu;
         }
 
-        /// <summary>把多个下拉菜单分组压成多列小号下拉按钮（每列最多 3 行）。</summary>
-        private static void AddCompactDropdownColumns(
-            RibbonPanelSource panel,
-            IList<RibbonMenuGroupSpec> groups,
-            int maxRows = 3)
-        {
-            if (groups == null || groups.Count == 0) return;
-
-            for (int start = 0; start < groups.Count; start += maxRows)
-            {
-                var col = new RibbonRowPanel();
-                int end = Math.Min(start + maxRows, groups.Count);
-                for (int i = start; i < end; i++)
-                {
-                    if (i > start) col.Items.Add(CreateRowBreak());
-                    col.Items.Add(CreateDropdownMenu(groups[i], compact: true));
-                }
-                panel.Items.Add(col);
-            }
-        }
-
-        /// <summary>把一个大类分组构建为下拉菜单按钮；compact=true 时使用小图标小字号，供多列紧凑排布。</summary>
-        private static RibbonMenuButton CreateDropdownMenu(RibbonMenuGroupSpec group, bool compact)
+        /// <summary>把单个分组构建为 16px 横排小号下拉菜单按钮。</summary>
+        private static RibbonMenuButton CreateCompactDropdownMenu(RibbonMenuGroupSpec group)
         {
             string standardsPreview = string.Join(
                 " / ",
@@ -215,9 +274,8 @@ namespace SteelStructureSuite.Ribbon
                 Text = group.Title,
                 ShowText = true,
                 ShowImage = true,
-                Size = compact ? RibbonItemSize.Standard : RibbonItemSize.Large,
-                Orientation = compact ? Orientation.Horizontal : Orientation.Vertical,
-                LargeImage = compact ? null : RibbonIconFactory.Create(32, group.Glyph),
+                Size = RibbonItemSize.Standard,
+                Orientation = Orientation.Horizontal,
                 Image = RibbonIconFactory.Create(16, group.Glyph),
                 IsSplit = false,
                 ToolTip = new RibbonToolTip
@@ -243,13 +301,11 @@ namespace SteelStructureSuite.Ribbon
             return menu;
         }
 
-        /// <summary>
-        /// 把一组小按钮按「每列最多 maxRows 行」分列排布，保证面板高度紧凑整齐。
-        /// </summary>
-        private static void AddSmallButtonColumns(
+        /// <summary>按「每列最多 maxRows 行」将小按钮与小号下拉紧凑分列排布。</summary>
+        private static void AddCompactColumns(
             RibbonPanelSource panel,
-            IList<StandardCatalogEntry> items,
-            int maxRows = 3)
+            IList<RibbonItem> items,
+            int maxRows = MaxCompactRows)
         {
             if (items == null || items.Count == 0) return;
 
@@ -260,7 +316,7 @@ namespace SteelStructureSuite.Ribbon
                 for (int i = start; i < end; i++)
                 {
                     if (i > start) col.Items.Add(CreateRowBreak());
-                    col.Items.Add(CreateSmallButton(items[i]));
+                    col.Items.Add(items[i]);
                 }
                 panel.Items.Add(col);
             }
@@ -289,12 +345,6 @@ namespace SteelStructureSuite.Ribbon
                 CommandHandler = new CadRibbonCommandHandler(),
                 ToolTip = CreateToolTip(entry)
             };
-        }
-
-        private static RibbonButton CreateCatalogButton(string commandName)
-        {
-            StandardCatalogEntry entry = ComponentStandardRegistry.GetByCommand(commandName);
-            return entry == null ? null : CreateLargeButton(entry);
         }
 
         private static RibbonButton CreateSmallButton(StandardCatalogEntry entry, bool active = false)
@@ -343,7 +393,21 @@ namespace SteelStructureSuite.Ribbon
 
             public void Execute(object parameter)
             {
-                string cmd = (parameter as RibbonCommandItem)?.CommandParameter as string ?? parameter as string;
+                string cmd;
+                if (parameter is RibbonSplitButton splitBtn)
+                {
+                    cmd = (splitBtn.Current as RibbonCommandItem)?.CommandParameter as string
+                          ?? splitBtn.CommandParameter as string;
+                }
+                else if (parameter is RibbonCommandItem cmdItem)
+                {
+                    cmd = cmdItem.CommandParameter as string;
+                }
+                else
+                {
+                    cmd = parameter as string;
+                }
+
                 if (string.IsNullOrWhiteSpace(cmd)) return;
 
                 Document doc = Application.DocumentManager.MdiActiveDocument;

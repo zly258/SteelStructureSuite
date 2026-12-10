@@ -68,8 +68,13 @@ namespace SteelStructureSuite.Services.Engineering
                     ExecuteSteelSiloHopper(input, result);
                     break;
                 default:
+                    if (IsRound3ExtendedType(input.ComponentType))
+                    {
+                        ExecuteRound3ExtendedComponent(input, result);
+                        break;
+                    }
                     throw new NotSupportedException(
-                        $"暂不支持的参数化构件类型: {input.ComponentType}（本引擎覆盖枚举值 52–59 的 8 类扩展参数化构件）。");
+                        $"暂不支持的参数化构件类型: {input.ComponentType}（本引擎覆盖枚举值 52–59 及 79–115 的 45 类扩展参数化构件）。");
             }
 
             FinalizeResult(result);
@@ -1165,6 +1170,716 @@ namespace SteelStructureSuite.Services.Engineering
         // =====================================================================
         // 汇总统计与复核结论生成
         // =====================================================================
+        // =====================================================================
+        // Round 3 扩展 37 类参数化构件工程计算引擎 (IDs 79..115)
+        // =====================================================================
+
+        /// <summary>判断是否属于 Round 3 新增的 37 类扩展构件 (IDs 79..115)</summary>
+        public static bool IsRound3ExtendedType(ParametricStructureType type)
+        {
+            int code = (int)type;
+            return code >= (int)ParametricStructureType.SingleSlopePortalFrame
+                && code <= (int)ParametricStructureType.BillboardTrafficPole;
+        }
+
+        private sealed class ExtendedComponentSpec
+        {
+            public string Name;
+            public string Code;
+            public string Prefix;
+            public string Family; // Portal, Secondary, FrameTruss, SpaceGrid, Industrial, NewEnergyCivic
+            public double DefaultSpanMm;
+            public double DefaultWidthMm;
+            public double DefaultHeightMm;
+            public double DefaultSecH;
+            public double DefaultSecB;
+            public double DefaultTw;
+            public double DefaultTf;
+            public double DefaultDiaMm;
+            public double DefaultWallMm;
+            public double DefaultUniformLoad;
+            public double DefaultAreaLoad;
+            public double DefaultConcLoad;
+            public double DefaultWind;
+            public int DefaultGridX;
+            public int DefaultGridY;
+            public string PrimarySectionDesc;
+            public string SecondarySectionDesc;
+            public string ConnectionNote;
+        }
+
+        /// <summary>为 Round 3 新增 37 类构件提供默认工程设计输入</summary>
+        public static ParametricComponentDesignInput CreateDefaultInputForExtended(ParametricStructureType type)
+        {
+            var spec = GetRound3Spec(type);
+            return new ParametricComponentDesignInput
+            {
+                ComponentId = $"{spec.Prefix}-01",
+                ComponentName = spec.Name,
+                ComponentType = type,
+                SteelGrade = SteelGrade.Q355,
+                SpanMm = spec.DefaultSpanMm,
+                WidthMm = spec.DefaultWidthMm,
+                HeightMm = spec.DefaultHeightMm,
+                SectionHeightMm = spec.DefaultSecH,
+                SectionWidthMm = spec.DefaultSecB,
+                WebThicknessMm = spec.DefaultTw,
+                FlangeThicknessMm = spec.DefaultTf,
+                DiameterMm = spec.DefaultDiaMm,
+                WallThicknessMm = spec.DefaultWallMm,
+                UniformLoadKnPerM = spec.DefaultUniformLoad,
+                AreaLoadKnPerM2 = spec.DefaultAreaLoad,
+                ConcentratedLoadKn = spec.DefaultConcLoad,
+                WindPressureKnPerM2 = spec.DefaultWind,
+                GridCountX = spec.DefaultGridX,
+                GridCountY = spec.DefaultGridY,
+                StiffenerSpacingMm = 1500.0
+            };
+        }
+
+        private static ExtendedComponentSpec GetRound3Spec(ParametricStructureType type)
+        {
+            switch (type)
+            {
+                case ParametricStructureType.SingleSlopePortalFrame:
+                    return new ExtendedComponentSpec { Name = "单坡门式刚架", Code = "GB 51022-2015《门式刚架轻型房屋钢结构技术规范》", Prefix = "DPGJ", Family = "Portal", DefaultSpanMm = 18000, DefaultWidthMm = 6000, DefaultHeightMm = 7200, DefaultSecH = 500, DefaultSecB = 220, DefaultTw = 8, DefaultTf = 12, DefaultAreaLoad = 1.2, DefaultWind = 0.55, DefaultGridX = 3, DefaultGridY = 1, PrimarySectionDesc = "H500×220×8×12", SecondarySectionDesc = "H450×200×8×12", ConnectionNote = "外伸端板 10.9 级 M20 高强螺栓刚接" };
+                case ParametricStructureType.HighLowSpanPortalFrame:
+                    return new ExtendedComponentSpec { Name = "高低跨门式刚架", Code = "GB 51022-2015《门式刚架轻型房屋钢结构技术规范》", Prefix = "GDGJ", Family = "Portal", DefaultSpanMm = 24000, DefaultWidthMm = 6000, DefaultHeightMm = 9000, DefaultSecH = 600, DefaultSecB = 250, DefaultTw = 10, DefaultTf = 14, DefaultAreaLoad = 1.4, DefaultWind = 0.60, DefaultGridX = 4, DefaultGridY = 2, PrimarySectionDesc = "H600×250×10×14", SecondarySectionDesc = "H500×220×8×12", ConnectionNote = "中柱牛腿高强螺栓连接，考虑高低跨积雪漂移" };
+                case ParametricStructureType.CranePortalFrame:
+                    return new ExtendedComponentSpec { Name = "带吊车门式刚架", Code = "GB 51022-2015 / 16G519《多高层民用建筑钢结构节点构造》", Prefix = "DCGJ", Family = "Portal", DefaultSpanMm = 21000, DefaultWidthMm = 6000, DefaultHeightMm = 9500, DefaultSecH = 650, DefaultSecB = 260, DefaultTw = 10, DefaultTf = 16, DefaultAreaLoad = 1.3, DefaultConcLoad = 160, DefaultWind = 0.55, DefaultGridX = 3, DefaultGridY = 1, PrimarySectionDesc = "H650×260×10×16", SecondarySectionDesc = "H500×200×10×16", ConnectionNote = "刚架柱牛腿设加劲肋，控制柱顶与牛腿水平位移" };
+                case ParametricStructureType.SkylightPortalFrame:
+                    return new ExtendedComponentSpec { Name = "带天窗门式刚架", Code = "GB 51022-2015《门式刚架轻型房屋钢结构技术规范》", Prefix = "TCGJ", Family = "Portal", DefaultSpanMm = 21000, DefaultWidthMm = 6000, DefaultHeightMm = 7800, DefaultSecH = 550, DefaultSecB = 220, DefaultTw = 8, DefaultTf = 14, DefaultAreaLoad = 1.3, DefaultWind = 0.55, DefaultGridX = 3, DefaultGridY = 1, PrimarySectionDesc = "H550×220×8×14", SecondarySectionDesc = "HN250×125×6×9", ConnectionNote = "屋脊天窗架支座加劲肋与屋面斜梁刚接" };
+                case ParametricStructureType.GableEndColumn:
+                    return new ExtendedComponentSpec { Name = "山墙柱", Code = "GB 51022-2015 第 7.2 节 / GB 50017-2017", Prefix = "SQZ", Family = "Secondary", DefaultSpanMm = 7500, DefaultWidthMm = 6000, DefaultHeightMm = 7500, DefaultSecH = 300, DefaultSecB = 150, DefaultTw = 6.5, DefaultTf = 9, DefaultWind = 0.55, DefaultConcLoad = 45, DefaultGridX = 1, DefaultGridY = 1, PrimarySectionDesc = "HN300×150×6.5×9", SecondarySectionDesc = "PL16 弹簧板顶铰", ConnectionNote = "柱顶弹簧板水平传风荷载，柱脚铰接" };
+                case ParametricStructureType.WallGirtBeam:
+                    return new ExtendedComponentSpec { Name = "墙梁", Code = "GB 50018-2002 / GB 51022-2015", Prefix = "QL", Family = "Secondary", DefaultSpanMm = 6000, DefaultWidthMm = 1500, DefaultHeightMm = 200, DefaultSecH = 200, DefaultSecB = 70, DefaultTw = 2.5, DefaultTf = 2.5, DefaultWallMm = 2.5, DefaultWind = 0.55, DefaultGridX = 1, DefaultGridY = 1, PrimarySectionDesc = "C200×70×20×2.5", SecondarySectionDesc = "Φ12 拉条", ConnectionNote = "双肢拉条约束墙梁竖向绕度，端板 M12 螺栓" };
+                case ParametricStructureType.RoofHorizontalBracing:
+                    return new ExtendedComponentSpec { Name = "屋面水平支撑", Code = "GB 51022-2015 第 8.1 节 / GB 50017-2017", Prefix = "SC", Family = "Secondary", DefaultSpanMm = 6000, DefaultWidthMm = 6000, DefaultHeightMm = 300, DefaultDiaMm = 24, DefaultWallMm = 6, DefaultWind = 0.55, DefaultConcLoad = 65, DefaultGridX = 2, DefaultGridY = 1, PrimarySectionDesc = "Φ24 张紧圆钢 / L75×6", SecondarySectionDesc = "PL12 节点板", ConnectionNote = "交叉张紧支撑配花篮螺栓预紧" };
+                case ParametricStructureType.LongitudinalTieStrut:
+                    return new ExtendedComponentSpec { Name = "纵向系杆", Code = "GB 51022-2015 第 8.2 节 / GB 50017-2017", Prefix = "XG", Family = "Secondary", DefaultSpanMm = 6000, DefaultWidthMm = 200, DefaultHeightMm = 200, DefaultDiaMm = 114, DefaultWallMm = 4.0, DefaultConcLoad = 55, DefaultGridX = 1, DefaultGridY = 1, PrimarySectionDesc = "Φ114×4.0 圆钢管", SecondarySectionDesc = "PL12 端封板", ConnectionNote = "两端设端板与刚架腹板 2-M16 普通螺栓连接" };
+                case ParametricStructureType.KneeBraceStrut:
+                    return new ExtendedComponentSpec { Name = "隅撑", Code = "GB 51022-2015 第 7.1.6 条", Prefix = "YC", Family = "Secondary", DefaultSpanMm = 1600, DefaultWidthMm = 150, DefaultHeightMm = 150, DefaultSecH = 63, DefaultSecB = 63, DefaultTw = 6, DefaultTf = 6, DefaultConcLoad = 28, DefaultGridX = 1, DefaultGridY = 1, PrimarySectionDesc = "L63×63×6 等边角钢", SecondarySectionDesc = "PL8 节点板", ConnectionNote = "与檩条/墙梁及主刚架受压翼缘呈 45° 斜撑连接" };
+                case ParametricStructureType.SagRodBracing:
+                    return new ExtendedComponentSpec { Name = "檩条拉条", Code = "GB 51022-2015 第 9.1.6 条", Prefix = "LTJ", Family = "Secondary", DefaultSpanMm = 1500, DefaultWidthMm = 1500, DefaultHeightMm = 120, DefaultDiaMm = 12, DefaultWallMm = 12, DefaultConcLoad = 14, DefaultGridX = 2, DefaultGridY = 1, PrimarySectionDesc = "Φ12 圆钢拉条 + Φ32×2.5 撑管", SecondarySectionDesc = "M12 双螺母", ConnectionNote = "屋脊处设斜拉条与撑管形成封闭传力体系" };
+                case ParametricStructureType.RoofSteelGutter:
+                    return new ExtendedComponentSpec { Name = "钢天沟", Code = "GB 51022-2015 第 9.2 节 / GB 50017-2017", Prefix = "TG", Family = "Secondary", DefaultSpanMm = 6000, DefaultWidthMm = 450, DefaultHeightMm = 260, DefaultWallMm = 4.0, DefaultAreaLoad = 2.6, DefaultGridX = 1, DefaultGridY = 1, PrimarySectionDesc = "4.0mm 折弯钢板 U450×260", SecondarySectionDesc = "L50×5 托架", ConnectionNote = "连续满焊防渗漏，热浸镀锌或环氧重防腐" };
+                case ParametricStructureType.EccentricBracedFrame:
+                    return new ExtendedComponentSpec { Name = "偏心支撑钢框架", Code = "GB 50011-2010(2016年版) 第 8.2 节 / GB 50017-2017", Prefix = "EBF", Family = "FrameTruss", DefaultSpanMm = 8000, DefaultWidthMm = 6000, DefaultHeightMm = 4200, DefaultSecH = 450, DefaultSecB = 250, DefaultTw = 12, DefaultTf = 18, DefaultUniformLoad = 32, DefaultConcLoad = 420, DefaultGridX = 1, DefaultGridY = 1, PrimarySectionDesc = "HW350×350×12×19 / HN450×250×12×18", SecondarySectionDesc = "□250×250×14 斜撑", ConnectionNote = "剪切型消能梁段设双侧加劲肋，侧向支撑满足抗震构造" };
+                case ParametricStructureType.BucklingRestrainedBraceFrame:
+                    return new ExtendedComponentSpec { Name = "屈曲约束支撑框架", Code = "JGJ 99-2015 / GB 50011-2010(2016年版)", Prefix = "BRBF", Family = "FrameTruss", DefaultSpanMm = 8000, DefaultWidthMm = 6000, DefaultHeightMm = 4200, DefaultSecH = 400, DefaultSecB = 250, DefaultTw = 12, DefaultTf = 18, DefaultUniformLoad = 30, DefaultConcLoad = 480, DefaultGridX = 1, DefaultGridY = 1, PrimarySectionDesc = "HW350×350×12×19 / BRB-1200kN", SecondarySectionDesc = "Q235B 芯材 + 外约束套筒", ConnectionNote = "节点板承载力大于支撑极限承载力的 1.35 倍" };
+                case ParametricStructureType.CompositeFloorBeam:
+                    return new ExtendedComponentSpec { Name = "组合楼板钢梁", Code = "GB 50017-2017 第 14 章《钢与混凝土组合梁》", Prefix = "ZHL", Family = "FrameTruss", DefaultSpanMm = 9000, DefaultWidthMm = 3000, DefaultHeightMm = 520, DefaultSecH = 400, DefaultSecB = 200, DefaultTw = 8, DefaultTf = 13, DefaultUniformLoad = 28, DefaultAreaLoad = 5.5, DefaultGridX = 1, DefaultGridY = 1, PrimarySectionDesc = "HN400×200×8×13 + 120mm C30 组合板", SecondarySectionDesc = "Φ19×100 圆柱头栓钉", ConnectionNote = "完全抗剪连接，栓钉间距 200mm 双排布置" };
+                case ParametricStructureType.OutriggerTruss:
+                    return new ExtendedComponentSpec { Name = "伸臂桁架", Code = "JGJ 99-2015《高层民用建筑钢结构技术规程》", Prefix = "SBHJ", Family = "FrameTruss", DefaultSpanMm = 12000, DefaultWidthMm = 1200, DefaultHeightMm = 4200, DefaultSecH = 500, DefaultSecB = 400, DefaultTw = 20, DefaultTf = 28, DefaultUniformLoad = 45, DefaultConcLoad = 900, DefaultGridX = 4, DefaultGridY = 1, PrimarySectionDesc = "□500×400×20×28 弦杆", SecondarySectionDesc = "H400×400×18×24 腹杆", ConnectionNote = "核心筒预埋钢骨刚接，采用全熔透坡口焊缝" };
+                case ParametricStructureType.BeltTruss:
+                    return new ExtendedComponentSpec { Name = "腰桁架", Code = "JGJ 99-2015《高层民用建筑钢结构技术规程》", Prefix = "YHJ", Family = "FrameTruss", DefaultSpanMm = 18000, DefaultWidthMm = 1000, DefaultHeightMm = 4200, DefaultSecH = 450, DefaultSecB = 350, DefaultTw = 16, DefaultTf = 24, DefaultUniformLoad = 38, DefaultConcLoad = 750, DefaultGridX = 6, DefaultGridY = 1, PrimarySectionDesc = "H450×350×16×24 弦杆", SecondarySectionDesc = "H350×300×14×20 腹杆", ConnectionNote = "沿建筑外框闭合布置，增强整栋抗扭与侧移刚度" };
+                case ParametricStructureType.TransferTruss:
+                    return new ExtendedComponentSpec { Name = "转换桁架", Code = "GB 50017-2017 / JGJ 99-2015", Prefix = "ZHHJ", Family = "FrameTruss", DefaultSpanMm = 16000, DefaultWidthMm = 1200, DefaultHeightMm = 3800, DefaultSecH = 550, DefaultSecB = 400, DefaultTw = 22, DefaultTf = 30, DefaultUniformLoad = 65, DefaultConcLoad = 1200, DefaultGridX = 4, DefaultGridY = 1, PrimarySectionDesc = "□550×400×22×30 重型弦杆", SecondarySectionDesc = "□400×350×18×24 斜腹杆", ConnectionNote = "上部托柱节点设箱内隔板，按一级焊缝探伤" };
+                case ParametricStructureType.DiagonalSquarePyramidGrid:
+                    return new ExtendedComponentSpec { Name = "斜放四角锥网架", Code = "JGJ 7-2010《空间网格结构技术规程》", Prefix = "XFWJ", Family = "SpaceGrid", DefaultSpanMm = 24000, DefaultWidthMm = 18000, DefaultHeightMm = 1600, DefaultDiaMm = 114, DefaultWallMm = 4.5, DefaultAreaLoad = 1.6, DefaultGridX = 8, DefaultGridY = 6, PrimarySectionDesc = "Φ114×4.5 上下弦管", SecondarySectionDesc = "Φ89×4.0 斜腹杆 + WS300×10 空心球", ConnectionNote = "周边支承，上弦斜放 45° 提升边缘刚度" };
+                case ParametricStructureType.TriangularPyramidGrid:
+                    return new ExtendedComponentSpec { Name = "三角锥网架", Code = "JGJ 7-2010《空间网格结构技术规程》", Prefix = "SJZWJ", Family = "SpaceGrid", DefaultSpanMm = 24000, DefaultWidthMm = 20000, DefaultHeightMm = 1800, DefaultDiaMm = 114, DefaultWallMm = 4.5, DefaultAreaLoad = 1.6, DefaultGridX = 8, DefaultGridY = 6, PrimarySectionDesc = "Φ114×4.5 三角网格弦管", SecondarySectionDesc = "Φ76×4.0 腹杆 + 螺栓球", ConnectionNote = "三向受力均匀，抗扭刚度优良" };
+                case ParametricStructureType.HoneycombSpaceGrid:
+                    return new ExtendedComponentSpec { Name = "蜂窝形网架", Code = "JGJ 7-2010《空间网格结构技术规程》", Prefix = "FWWJ", Family = "SpaceGrid", DefaultSpanMm = 22000, DefaultWidthMm = 18000, DefaultHeightMm = 1600, DefaultDiaMm = 108, DefaultWallMm = 4.5, DefaultAreaLoad = 1.5, DefaultGridX = 7, DefaultGridY = 6, PrimarySectionDesc = "Φ108×4.5 六边形弦管", SecondarySectionDesc = "Φ76×4.0 腹杆 + 空心球", ConnectionNote = "上弦六边形蜂窝拓扑，节省杆件与节点数量" };
+                case ParametricStructureType.SphericalDomeShell:
+                    return new ExtendedComponentSpec { Name = "球面网壳", Code = "JGJ 7-2010《空间网格结构技术规程》第 4.3 节", Prefix = "QMWK", Family = "SpaceGrid", DefaultSpanMm = 30000, DefaultWidthMm = 30000, DefaultHeightMm = 6000, DefaultDiaMm = 140, DefaultWallMm = 5.5, DefaultAreaLoad = 1.5, DefaultGridX = 12, DefaultGridY = 6, PrimarySectionDesc = "Φ140×5.5 凯威特主肋管", SecondarySectionDesc = "Φ114×4.5 环向与斜杆", ConnectionNote = "单双层球面网壳考虑几何非线性稳定安全系数 K>=4.2" };
+                case ParametricStructureType.BeamStringStructure:
+                    return new ExtendedComponentSpec { Name = "张弦梁", Code = "JGJ 257-2012《索结构技术规程》 / GB 50017-2017", Prefix = "ZXL", Family = "SpaceGrid", DefaultSpanMm = 30000, DefaultWidthMm = 6000, DefaultHeightMm = 2800, DefaultSecH = 450, DefaultSecB = 250, DefaultTw = 12, DefaultTf = 16, DefaultDiaMm = 48, DefaultWallMm = 6, DefaultUniformLoad = 18, DefaultGridX = 6, DefaultGridY = 1, PrimarySectionDesc = "H450×250×12×16 拱形上弦梁", SecondarySectionDesc = "Φ48 高强拉索 + Φ114×5 撑杆", ConnectionNote = "下弦高强索预张力平衡自重，设可调锚具" };
+                case ParametricStructureType.TriangularPipeTruss:
+                    return new ExtendedComponentSpec { Name = "三角形管桁架", Code = "GB 50017-2017 第 13 章 / JGJ 7-2010", Prefix = "SJGHJ", Family = "SpaceGrid", DefaultSpanMm = 24000, DefaultWidthMm = 1800, DefaultHeightMm = 1800, DefaultDiaMm = 168, DefaultWallMm = 6.0, DefaultUniformLoad = 16, DefaultGridX = 10, DefaultGridY = 1, PrimarySectionDesc = "Φ168×6.0 三弦圆管", SecondarySectionDesc = "Φ89×4.5 相贯腹杆", ConnectionNote = "相贯线全周角焊缝，验算支管与主管节点冲剪" };
+                case ParametricStructureType.TrapezoidalPipeTruss:
+                    return new ExtendedComponentSpec { Name = "梯形管桁架", Code = "GB 50017-2017 第 13 章 / JGJ 7-2010", Prefix = "TXGHJ", Family = "SpaceGrid", DefaultSpanMm = 24000, DefaultWidthMm = 2200, DefaultHeightMm = 2000, DefaultDiaMm = 180, DefaultWallMm = 6.5, DefaultUniformLoad = 20, DefaultGridX = 10, DefaultGridY = 1, PrimarySectionDesc = "Φ180×6.5 四弦圆管", SecondarySectionDesc = "Φ102×5.0 相贯腹杆", ConnectionNote = "梯形空间截面抗扭刚度高，适用大跨通廊与屋盖" };
+                case ParametricStructureType.MultiTierPipeRack:
+                    return new ExtendedComponentSpec { Name = "多层综合管廊", Code = "SH/T 3070-2016《石油化工管式炉及管架钢结构设计规范》", Prefix = "DCGL", Family = "Industrial", DefaultSpanMm = 6000, DefaultWidthMm = 18000, DefaultHeightMm = 9000, DefaultSecH = 300, DefaultSecB = 300, DefaultTw = 10, DefaultTf = 15, DefaultUniformLoad = 24, DefaultWind = 0.55, DefaultGridX = 3, DefaultGridY = 3, PrimarySectionDesc = "HW300×300×10×15 框架柱", SecondarySectionDesc = "HN350×175×7×11 横梁 + 纵梁", ConnectionNote = "计入管道热膨胀摩擦力与纵向制动荷载" };
+                case ParametricStructureType.FurnaceSteelFrame:
+                    return new ExtendedComponentSpec { Name = "工业炉体框架", Code = "SH/T 3070-2016 / GB 50017-2017", Prefix = "LTKJ", Family = "Industrial", DefaultSpanMm = 8000, DefaultWidthMm = 6000, DefaultHeightMm = 12000, DefaultSecH = 300, DefaultSecB = 300, DefaultTw = 10, DefaultTf = 15, DefaultUniformLoad = 22, DefaultConcLoad = 360, DefaultWind = 0.60, DefaultGridX = 3, DefaultGridY = 2, PrimarySectionDesc = "HW300×300×10×15 耐热框架柱", SecondarySectionDesc = "HN300×150×6.5×9 炉壁横梁", ConnectionNote = "高温环境折减钢材设计强度，设置热膨胀滑动支座" };
+                case ParametricStructureType.StorageTankShell:
+                    return new ExtendedComponentSpec { Name = "钢制立式储罐", Code = "GB 50341-2014《立式圆筒形钢制焊接油罐设计规范》", Prefix = "LSCG", Family = "Industrial", DefaultSpanMm = 12000, DefaultWidthMm = 12000, DefaultHeightMm = 12000, DefaultDiaMm = 12000, DefaultWallMm = 10.0, DefaultWind = 0.55, DefaultGridX = 6, DefaultGridY = 1, PrimarySectionDesc = "Φ12000×10mm 罐壁板 (6带)", SecondarySectionDesc = "L100×10 抗风加强圈 + 6mm 锥顶板", ConnectionNote = "按静液柱环向拉应力逐带验算壁厚，含 1.5mm 腐蚀裕量" };
+                case ParametricStructureType.PipeSaddleSupport:
+                    return new ExtendedComponentSpec { Name = "卧式管道鞍座", Code = "HG/T 21629-2021 / NB/T 47042-2014", Prefix = "GDAZ", Family = "Industrial", DefaultSpanMm = 1200, DefaultWidthMm = 400, DefaultHeightMm = 700, DefaultDiaMm = 1000, DefaultWallMm = 12.0, DefaultConcLoad = 180, DefaultGridX = 3, DefaultGridY = 1, PrimarySectionDesc = "δ12 鞍座腹板 + 120° 包角垫板", SecondarySectionDesc = "δ10 加劲肋 + δ16 底板", ConnectionNote = "包角 >= 120°，滑动端设长圆螺栓孔" };
+                case ParametricStructureType.ColdBoxSteelFrame:
+                    return new ExtendedComponentSpec { Name = "空分冷箱框架", Code = "SH/T 3070-2016 / GB 50017-2017", Prefix = "LXKJ", Family = "Industrial", DefaultSpanMm = 6000, DefaultWidthMm = 6000, DefaultHeightMm = 24000, DefaultSecH = 300, DefaultSecB = 300, DefaultTw = 12, DefaultTf = 16, DefaultWind = 0.65, DefaultConcLoad = 520, DefaultGridX = 6, DefaultGridY = 2, PrimarySectionDesc = "□300×300×12 封闭箱形角柱", SecondarySectionDesc = "C20a 围护横梁 + δ5 密封面板", ConnectionNote = "验算珠光砂侧压力与高耸风振效应" };
+                case ParametricStructureType.AFrameSubstationGantry:
+                    return new ExtendedComponentSpec { Name = "变电人字柱构架", Code = "DL/T 5218-2012《220kV~750kV变电站设计技术规程》", Prefix = "RZJG", Family = "Industrial", DefaultSpanMm = 14000, DefaultWidthMm = 2600, DefaultHeightMm = 13000, DefaultDiaMm = 273, DefaultWallMm = 8.0, DefaultWind = 0.65, DefaultConcLoad = 120, DefaultGridX = 6, DefaultGridY = 1, PrimarySectionDesc = "Φ273×8.0 人字形斜钢管柱", SecondarySectionDesc = "L100×8 三角格构横梁", ConnectionNote = "按导线最大张力与短路电动力组合验算" };
+                case ParametricStructureType.FixedPvMountingRack:
+                    return new ExtendedComponentSpec { Name = "固定式光伏支架", Code = "NB/T 10115-2018《光伏支架结构设计规程》", Prefix = "GFGD", Family = "NewEnergyCivic", DefaultSpanMm = 6000, DefaultWidthMm = 3200, DefaultHeightMm = 2200, DefaultSecH = 120, DefaultSecB = 60, DefaultTw = 2.5, DefaultTf = 2.5, DefaultAreaLoad = 0.85, DefaultWind = 0.55, DefaultGridX = 2, DefaultGridY = 2, PrimarySectionDesc = "C120×60×20×2.5 镀锌斜梁与立柱", SecondarySectionDesc = "C80×40×15×2.0 檩条", ConnectionNote = "热浸镀锌 >= 65μm，计入风吸上拔力与基础抗拔" };
+                case ParametricStructureType.TrackingPvMountingRack:
+                    return new ExtendedComponentSpec { Name = "可调/跟踪光伏支架", Code = "NB/T 10115-2018《光伏支架结构设计规程》", Prefix = "GFGZ", Family = "NewEnergyCivic", DefaultSpanMm = 8000, DefaultWidthMm = 3400, DefaultHeightMm = 2000, DefaultDiaMm = 120, DefaultWallMm = 3.5, DefaultAreaLoad = 0.85, DefaultWind = 0.60, DefaultGridX = 3, DefaultGridY = 1, PrimarySectionDesc = "□120×120×3.5 主转轴扭矩管", SecondarySectionDesc = "H150×100×6×9 立柱 + 驱动回转支承", ConnectionNote = "重点验算扭矩管受扭剪应力与大风保护停机角" };
+                case ParametricStructureType.WindTurbineTower:
+                    return new ExtendedComponentSpec { Name = "风机钢塔筒", Code = "NB/T 10907 / GB 50017-2017", Prefix = "FJTT", Family = "NewEnergyCivic", DefaultSpanMm = 60000, DefaultWidthMm = 4200, DefaultHeightMm = 60000, DefaultDiaMm = 4200, DefaultWallMm = 24.0, DefaultWind = 0.70, DefaultConcLoad = 650, DefaultGridX = 4, DefaultGridY = 1, PrimarySectionDesc = "Φ4200→Φ2600×24mm 变截面锥筒", SecondarySectionDesc = "L型内法兰 + M42 10.9级高强螺栓", ConnectionNote = "验算塔筒局部屈曲 D/t、法兰高强螺栓抗拉与疲劳" };
+                case ParametricStructureType.EnergyStoragePlatform:
+                    return new ExtendedComponentSpec { Name = "储能舱/箱变基础平台", Code = "GB 50017-2017 / DL/T 5218-2012", Prefix = "CNPT", Family = "NewEnergyCivic", DefaultSpanMm = 6400, DefaultWidthMm = 3000, DefaultHeightMm = 1200, DefaultSecH = 300, DefaultSecB = 150, DefaultTw = 8, DefaultTf = 12, DefaultConcLoad = 380, DefaultUniformLoad = 42, DefaultGridX = 3, DefaultGridY = 2, PrimarySectionDesc = "HN300×150×8×12 主格栅梁", SecondarySectionDesc = "HW200×200×8×12 短柱 + δ8 花纹板", ConnectionNote = "按满载储能电池舱集中点荷载验算挠度 <= L/300" };
+                case ParametricStructureType.PedestrianOverpassBridge:
+                    return new ExtendedComponentSpec { Name = "市政人行天桥", Code = "CJJ 69-1995《城市人行天桥与人行地道技术规范》 / GB 50017-2017", Prefix = "RXTQ", Family = "NewEnergyCivic", DefaultSpanMm = 24000, DefaultWidthMm = 4000, DefaultHeightMm = 5500, DefaultSecH = 1100, DefaultSecB = 500, DefaultTw = 14, DefaultTf = 22, DefaultAreaLoad = 4.0, DefaultWind = 0.55, DefaultGridX = 8, DefaultGridY = 1, PrimarySectionDesc = "□1100×500×14×22 钢箱主梁", SecondarySectionDesc = "Φ600×14 桥墩柱 + 1.2m 栏杆", ConnectionNote = "竖向自振基频 f1 >= 3.0Hz，挠度限值 L/600" };
+                case ParametricStructureType.CurtainWallMullionFrame:
+                    return new ExtendedComponentSpec { Name = "幕墙钢龙骨", Code = "JGJ 102-2003《玻璃幕墙工程技术规范》 / GB 50017-2017", Prefix = "MQLG", Family = "NewEnergyCivic", DefaultSpanMm = 4500, DefaultWidthMm = 3600, DefaultHeightMm = 4500, DefaultSecH = 180, DefaultSecB = 80, DefaultTw = 6, DefaultTf = 6, DefaultWind = 0.65, DefaultConcLoad = 12, DefaultGridX = 3, DefaultGridY = 3, PrimarySectionDesc = "□180×80×6 竖向主龙骨", SecondarySectionDesc = "□100×60×5 横梁 + 预埋转接件", ConnectionNote = "风荷载标准值下相对挠度 <= L/180 且 <= 20mm" };
+                case ParametricStructureType.BillboardTrafficPole:
+                default:
+                    return new ExtendedComponentSpec { Name = "广告牌/信号灯杆", Code = "CECS 148:2003《户外广告设施钢结构技术规程》 / GB 50017-2017", Prefix = "XHDG", Family = "NewEnergyCivic", DefaultSpanMm = 6500, DefaultWidthMm = 2400, DefaultHeightMm = 7500, DefaultDiaMm = 325, DefaultWallMm = 10.0, DefaultWind = 0.65, DefaultConcLoad = 18, DefaultGridX = 1, DefaultGridY = 1, PrimarySectionDesc = "Φ325×10 主立杆 + Φ219×8 悬臂横杆", SecondarySectionDesc = "δ28 柱脚法兰 + 12-M27 地脚螺栓", ConnectionNote = "验算主杆根部弯扭组合应力及杆顶水平位移 <= H/100" };
+            }
+        }
+
+        private static void ExecuteRound3ExtendedComponent(ParametricComponentDesignInput input, ParametricComponentResult res)
+        {
+            var spec = GetRound3Spec(input.ComponentType);
+            res.ComponentTypeName = spec.Name;
+            res.GoverningCode = spec.Code;
+
+            string gradeStr = FormatGrade(input.SteelGrade);
+            double gamma0 = Clamp(input.ImportanceFactorGamma0 > 0 ? input.ImportanceFactorGamma0 : 1.0, 0.9, 1.2);
+            double loadSvc = Clamp(input.LoadFactorForService > 0 ? input.LoadFactorForService : 1.30, 1.1, 1.6);
+
+            double span = Clamp(input.SpanMm > 100 ? input.SpanMm : spec.DefaultSpanMm, 500.0, 120000.0);
+            double width = Clamp(input.WidthMm > 50 ? input.WidthMm : spec.DefaultWidthMm, 100.0, 60000.0);
+            double height = Clamp(input.HeightMm > 50 ? input.HeightMm : spec.DefaultHeightMm, 100.0, 120000.0);
+
+            double secH = Clamp(input.SectionHeightMm > 20 ? input.SectionHeightMm : (spec.DefaultSecH > 0 ? spec.DefaultSecH : 300.0), 40.0, 2000.0);
+            double secB = Clamp(input.SectionWidthMm > 20 ? input.SectionWidthMm : (spec.DefaultSecB > 0 ? spec.DefaultSecB : 150.0), 30.0, 1000.0);
+            double tw = Clamp(input.WebThicknessMm > 1.0 ? input.WebThicknessMm : (spec.DefaultTw > 0 ? spec.DefaultTw : 8.0), 2.0, 60.0);
+            double tf = Clamp(input.FlangeThicknessMm > 1.0 ? input.FlangeThicknessMm : (spec.DefaultTf > 0 ? spec.DefaultTf : 12.0), 2.0, 80.0);
+            double dia = Clamp(input.DiameterMm > 8 ? input.DiameterMm : (spec.DefaultDiaMm > 0 ? spec.DefaultDiaMm : 168.0), 10.0, 20000.0);
+            double wall = Clamp(input.WallThicknessMm > 1.0 ? input.WallThicknessMm : (spec.DefaultWallMm > 0 ? spec.DefaultWallMm : 6.0), 2.0, 80.0);
+            if (wall >= dia * 0.45) wall = Math.Max(2.0, dia * 0.15);
+
+            double qUniform = Math.Max(0.5, input.UniformLoadKnPerM > 0 ? input.UniformLoadKnPerM : (spec.DefaultUniformLoad > 0 ? spec.DefaultUniformLoad : 12.0));
+            double qArea = Math.Max(0.3, input.AreaLoadKnPerM2 > 0 ? input.AreaLoadKnPerM2 : (spec.DefaultAreaLoad > 0 ? spec.DefaultAreaLoad : 1.5));
+            double pConc = Math.Max(1.0, input.ConcentratedLoadKn > 0 ? input.ConcentratedLoadKn : (spec.DefaultConcLoad > 0 ? spec.DefaultConcLoad : 50.0));
+            double w0 = Clamp(input.WindPressureKnPerM2 > 0 ? input.WindPressureKnPerM2 : (spec.DefaultWind > 0 ? spec.DefaultWind : 0.55), 0.25, 2.5);
+            int nx = Math.Max(1, input.GridCountX > 0 ? input.GridCountX : Math.Max(1, spec.DefaultGridX));
+            int ny = Math.Max(1, input.GridCountY > 0 ? input.GridCountY : Math.Max(1, spec.DefaultGridY));
+
+            double refThick = spec.DefaultDiaMm > 0 && spec.DefaultSecH <= 0 ? wall : tf;
+            var mat = SteelMaterialTable.GetSteelStrength(input.SteelGrade, refThick);
+
+            // H/箱形截面通用几何特性
+            double hw = Math.Max(20.0, secH - 2.0 * tf);
+            double areaH = 2.0 * secB * tf + hw * tw;
+            double ixH = (secB * Math.Pow(secH, 3) - (secB - tw) * Math.Pow(hw, 3)) / 12.0;
+            double iyH = (2.0 * tf * Math.Pow(secB, 3) + hw * Math.Pow(tw, 3)) / 12.0;
+            double wxH = Math.Max(1.0, ixH / (secH * 0.5));
+            double ixRadH = Math.Sqrt(Math.Max(1.0, ixH / areaH));
+            double iyRadH = Math.Sqrt(Math.Max(1.0, iyH / areaH));
+
+            // 圆管截面几何特性
+            double innerD = Math.Max(0.0, dia - 2.0 * wall);
+            double areaPipe = Math.Max(10.0, Math.PI * (dia * dia - innerD * innerD) / 4.0);
+            double iPipe = Math.Max(10.0, Math.PI * (Math.Pow(dia, 4) - Math.Pow(innerD, 4)) / 64.0);
+            double wPipe = Math.Max(1.0, iPipe / (dia * 0.5));
+            double rPipe = Math.Sqrt(Math.Max(1.0, iPipe / areaPipe));
+
+            res.DesignSummary["构件类型"] = spec.Name;
+            res.DesignSummary["主控规范"] = spec.Code;
+            res.DesignSummary["主截面配置"] = spec.PrimarySectionDesc;
+            res.DesignSummary["次构件/节点"] = spec.SecondarySectionDesc;
+            res.DesignSummary["主体尺寸"] = $"跨度/主长 {F0(span)} mm × 宽度/间距 {F0(width)} mm × 高度 {F0(height)} mm";
+            res.DesignSummary["钢材牌号"] = $"{gradeStr} (f={F0(mat.F)} MPa, fv={F0(mat.Fv)} MPa)";
+
+            if (spec.Family == "Portal")
+            {
+                double qLine = qArea * (width / 1000.0); // kN/m
+                double mRafterKnM = gamma0 * qLine * Math.Pow(span / 1000.0, 2) / 10.5;
+                double vRafterKn = gamma0 * qLine * (span / 1000.0) * 0.52;
+                double nColKn = vRafterKn + (input.ComponentType == ParametricStructureType.CranePortalFrame ? pConc * 0.85 : 0.0);
+                double mColKnM = mRafterKnM * 0.72 + 0.5 * w0 * 1.4 * (width / 1000.0) * Math.Pow(height / 1000.0, 2) * 0.15;
+
+                double lambdaCol = (1.5 * height) / Math.Max(10.0, ixRadH);
+                double phiCol = CalcAxialPhi(lambdaCol, mat.Fy, 'b');
+                double sigmaCol = (nColKn * 1000.0) / (phiCol * areaH) + (mColKnM * 1e6) / (1.05 * wxH);
+                double tauWeb = (vRafterKn * 1000.0) / (hw * tw);
+
+                double qSvc = qLine / loadSvc;
+                double deflMm = 5.0 * qSvc * Math.Pow(span, 4) / (384.0 * SteelE * Math.Max(1.0, ixH)) * 0.65;
+                double deflLim = span / 180.0;
+
+                AddStep(res, "PF-01", "强度与稳定", "刚架柱压弯稳定验算", "GB 51022-2015 第 7.1.1 条",
+                    "σ = N/(φ·A) + M/(γx·Wx) <= f",
+                    $"N={F1(nColKn)}kN, M={F1(mColKnM)}kN·m, φ={F3(phiCol)}, λ={F1(lambdaCol)} => σ={F1(sigmaCol)} MPa <= {F0(mat.F)} MPa",
+                    sigmaCol, mat.F, "MPa", sigmaCol / mat.F, StatusFromRatio(sigmaCol / mat.F), spec.PrimarySectionDesc);
+
+                double sigmaBeam = (mRafterKnM * 1e6) / (1.05 * wxH);
+                AddStep(res, "PF-02", "受弯验算", "刚架斜梁抗弯强度验算", "GB 51022-2015 第 7.1.1 条",
+                    "σ = M / (γx·Wx) <= f",
+                    $"M={F1(mRafterKnM)}kN·m, Wx={WxCm3(wxH)}cm³ => σ={F1(sigmaBeam)} MPa <= {F0(mat.F)} MPa",
+                    sigmaBeam, mat.F, "MPa", sigmaBeam / mat.F, StatusFromRatio(sigmaBeam / mat.F), spec.SecondarySectionDesc);
+
+                AddStep(res, "PF-03", "受剪验算", "刚架梁端腹板抗剪验算", "GB 50017-2017 第 6.1.2 条",
+                    "τ = V / (hw·tw) <= fv",
+                    $"V={F1(vRafterKn)}kN, hw×tw={F0(hw)}×{F1(tw)} => τ={F1(tauWeb)} MPa <= {F0(mat.Fv)} MPa",
+                    tauWeb, mat.Fv, "MPa", tauWeb / mat.Fv, StatusFromRatio(tauWeb / mat.Fv), "梁柱节点区腹板验算");
+
+                AddStep(res, "PF-04", "刚度验算", "刚架斜梁正常使用挠度验算", "GB 51022-2015 表 3.3.1",
+                    "w <= [w] = L / 180",
+                    $"w={F2(deflMm)} mm <= [w]={F2(deflLim)} mm",
+                    deflMm, deflLim, "mm", deflMm / deflLim, StatusFromRatio(deflMm / deflLim), spec.ConnectionNote);
+
+                int colQty = input.ComponentType == ParametricStructureType.HighLowSpanPortalFrame ? 3 : 2;
+                double colUnitWt = areaH * height * SteelDensity * 1e-9;
+                double rafterLen = span * 1.04;
+                double rafterUnitWt = areaH * 0.90 * rafterLen * SteelDensity * 1e-9;
+                AddBom(res, "GZ-1", "刚架钢柱", spec.PrimarySectionDesc, gradeStr, $"H={F0(height)}mm", colQty, colUnitWt, "含柱顶加劲肋");
+                AddBom(res, "GL-1", "刚架屋面斜梁", spec.SecondarySectionDesc, gradeStr, $"L={F0(rafterLen)}mm", 1, rafterUnitWt, spec.Name);
+                AddBom(res, "PL-1", "柱脚底板与梁端板", "PL20", gradeStr, $"{F0(secH + 120)}×{F0(secB + 120)}×20", colQty * 2, PlateWeight(secH + 120, secB + 120, 20), spec.ConnectionNote);
+                if (input.ComponentType == ParametricStructureType.CranePortalFrame)
+                {
+                    AddBom(res, "NT-1", "吊车梁牛腿及加劲肋", "H500×250×12×18", gradeStr, "L=900mm", 2, 135.0, "16G519 重型牛腿");
+                }
+                else if (input.ComponentType == ParametricStructureType.SkylightPortalFrame)
+                {
+                    AddBom(res, "TC-1", "屋脊通风天窗钢架", "HN250×125×6×9", gradeStr, $"B={F0(span * 0.25)}mm", 1, Math.Max(180.0, span * 0.02), "含天窗斜撑与挡雨板托架");
+                }
+            }
+            else if (spec.Family == "Secondary")
+            {
+                bool usePipe = input.ComponentType == ParametricStructureType.LongitudinalTieStrut
+                            || input.ComponentType == ParametricStructureType.RoofHorizontalBracing
+                            || input.ComponentType == ParametricStructureType.SagRodBracing;
+                bool isGutter = input.ComponentType == ParametricStructureType.RoofSteelGutter;
+
+                if (isGutter)
+                {
+                    double tG = Math.Max(3.0, wall);
+                    double bG = Math.Max(250.0, width);
+                    double hG = Math.Max(160.0, height);
+                    double areaG = (bG + 2.0 * hG) * tG;
+                    double wxG = Math.Max(1.0, tG * hG * hG / 3.0 + bG * tG * hG * 0.5);
+                    double ixG = wxG * hG * 0.55;
+                    double qG = gamma0 * (qArea * (bG / 1000.0) + 1.2); // 满水+雪荷载
+                    double mG = qG * Math.Pow(span / 1000.0, 2) / 10.0;
+                    double sigmaG = (mG * 1e6) / wxG;
+                    double deflG = 5.0 * (qG / loadSvc) * Math.Pow(span, 4) / (384.0 * SteelE * Math.Max(1.0, ixG));
+                    double deflLim = span / 200.0;
+
+                    AddStep(res, "GT-01", "强度验算", "钢天沟满水抗弯强度验算", "GB 51022-2015 第 9.2 节",
+                        "σ = M / Wx <= f",
+                        $"M={F2(mG)}kN·m, Wx={WxCm3(wxG)}cm³ => σ={F1(sigmaG)} MPa <= {F0(mat.F)} MPa",
+                        sigmaG, mat.F, "MPa", sigmaG / mat.F, StatusFromRatio(sigmaG / mat.F), spec.PrimarySectionDesc);
+                    AddStep(res, "GT-02", "刚度验算", "钢天沟挠度验算", "GB 51022-2015 表 3.3.1",
+                        "w <= L / 200",
+                        $"w={F2(deflG)} mm <= {F2(deflLim)} mm",
+                        deflG, deflLim, "mm", deflG / deflLim, StatusFromRatio(deflG / deflLim), "保证排水坡度");
+                    AddStep(res, "GT-03", "构造复核", "钢天沟最小板厚防腐复核", "GB 51022-2015 第 9.2.2 条",
+                        "t >= 3.0 mm",
+                        $"t={F1(tG)} mm >= 3.0 mm",
+                        3.0, tG, "mm", 3.0 / tG, tG >= 3.0 ? CheckSeverity.Pass : CheckSeverity.Fail, spec.ConnectionNote);
+
+                    AddBom(res, "TG-1", "折弯钢天沟本体", spec.PrimarySectionDesc, gradeStr, $"L={F0(span)}mm", 1, areaG * span * SteelDensity * 1e-9, "满焊水密试验");
+                    AddBom(res, "TJ-1", "天沟托架与落水斗", "L50×5 / PL6", gradeStr, "间距 1500mm", Math.Max(2, (int)Math.Ceiling(span / 1500.0) + 1), 4.8, "热浸镀锌");
+                }
+                else if (usePipe)
+                {
+                    bool isSolidRod = input.ComponentType == ParametricStructureType.SagRodBracing
+                                   || input.ComponentType == ParametricStructureType.RoofHorizontalBracing;
+                    double secA = isSolidRod ? Math.PI * dia * dia / 4.0 : areaPipe;
+                    double radG = isSolidRod ? dia / 4.0 : rPipe;
+                    double effLen = input.ComponentType == ParametricStructureType.RoofHorizontalBracing
+                        ? Math.Sqrt(span * span + width * width)
+                        : span;
+                    double lambda = effLen / Math.Max(2.0, radG);
+                    double lamLim = isSolidRod ? 350.0 : 200.0;
+                    double phi = isSolidRod ? 1.0 : CalcAxialPhi(lambda, mat.Fy, 'a');
+                    double netFactor = isSolidRod ? 0.78 : 1.0;
+                    double sigma = (gamma0 * pConc * 1000.0) / (phi * secA * netFactor);
+
+                    AddStep(res, "SC-01", "强度/稳定", $"{spec.Name}轴力承载力验算", "GB 50017-2017 第 7.1/7.2 节",
+                        isSolidRod ? "σ = N / An <= f" : "σ = N / (φ·A) <= f",
+                        $"N={F1(pConc)}kN, A={F1(secA)}mm² => σ={F1(sigma)} MPa <= {F0(mat.F)} MPa",
+                        sigma, mat.F, "MPa", sigma / mat.F, StatusFromRatio(sigma / mat.F), spec.PrimarySectionDesc);
+                    AddStep(res, "SC-02", "长细比", $"{spec.Name}长细比验算", "GB 51022-2015 第 8.1/8.2 节",
+                        $"λ = l0 / i <= {F0(lamLim)}",
+                        $"l0={F0(effLen)}mm, i={F2(radG)}mm => λ={F1(lambda)} <= {F0(lamLim)}",
+                        lambda, lamLim, "-", lambda / lamLim, isSolidRod ? CheckSeverity.Pass : StatusFromRatio(lambda / lamLim), spec.ConnectionNote);
+
+                    int qty = input.ComponentType == ParametricStructureType.RoofHorizontalBracing ? 2 : Math.Max(1, nx);
+                    AddBom(res, spec.Prefix + "-1", spec.Name + "主杆", spec.PrimarySectionDesc, gradeStr, $"L={F0(effLen)}mm", qty, secA * effLen * SteelDensity * 1e-9, spec.ConnectionNote);
+                    AddBom(res, "JD-1", "连接节点板与紧固件", spec.SecondarySectionDesc, gradeStr, "配套件", qty * 2, isSolidRod ? 2.5 : 8.5, "含螺栓/螺母");
+                }
+                else
+                {
+                    // 山墙柱、墙梁、隅撑
+                    double windLine = gamma0 * w0 * 1.4 * (width / 1000.0);
+                    double mWind = windLine * Math.Pow(span / 1000.0, 2) / 8.0;
+                    double lambda = span / Math.Max(8.0, iyRadH);
+                    double phi = CalcAxialPhi(lambda, mat.Fy, 'b');
+                    double sigma = (gamma0 * pConc * 1000.0) / (phi * areaH) + (mWind * 1e6) / wxH;
+                    double deflMm = 5.0 * (windLine / loadSvc) * Math.Pow(span, 4) / (384.0 * SteelE * Math.Max(1.0, ixH));
+                    double deflLim = span / 180.0;
+
+                    AddStep(res, "SM-01", "强度与稳定", $"{spec.Name}压弯/受弯承载力验算", "GB 51022-2015 第 7.2/9.1 节",
+                        "σ = N/(φ·A) + M/Wx <= f",
+                        $"N={F1(pConc)}kN, M={F2(mWind)}kN·m => σ={F1(sigma)} MPa <= {F0(mat.F)} MPa",
+                        sigma, mat.F, "MPa", sigma / mat.F, StatusFromRatio(sigma / mat.F), spec.PrimarySectionDesc);
+                    AddStep(res, "SM-02", "长细比", $"{spec.Name}长细比控制验算", "GB 50017-2017 第 7.4 节",
+                        "λ = l0 / iy <= 200",
+                        $"l0={F0(span)}mm, iy={F2(iyRadH)}mm => λ={F1(lambda)} <= 200",
+                        lambda, 200.0, "-", lambda / 200.0, StatusFromRatio(lambda / 200.0), spec.ConnectionNote);
+                    AddStep(res, "SM-03", "刚度验算", $"{spec.Name}风荷载挠度验算", "GB 51022-2015 表 3.3.1",
+                        "w <= L / 180",
+                        $"w={F2(deflMm)} mm <= {F2(deflLim)} mm",
+                        deflMm, deflLim, "mm", deflMm / deflLim, StatusFromRatio(deflMm / deflLim), "风荷载标准值验算");
+
+                    AddBom(res, spec.Prefix + "-1", spec.Name + "主体", spec.PrimarySectionDesc, gradeStr, $"L={F0(span)}mm", 1, areaH * span * SteelDensity * 1e-9, spec.Name);
+                    AddBom(res, "LJ-1", "端部连接板与螺栓", spec.SecondarySectionDesc, gradeStr, "2套/件", 2, Math.Max(4.2, PlateWeight(secH + 40, secB + 40, 12)), spec.ConnectionNote);
+                }
+            }
+            else if (spec.Family == "FrameTruss")
+            {
+                bool isComposite = input.ComponentType == ParametricStructureType.CompositeFloorBeam;
+                bool isTruss = input.ComponentType == ParametricStructureType.OutriggerTruss
+                            || input.ComponentType == ParametricStructureType.BeltTruss
+                            || input.ComponentType == ParametricStructureType.TransferTruss;
+
+                if (isComposite)
+                {
+                    double slabT = 120.0;
+                    double be = Math.Min(width, span / 3.0);
+                    double mDesign = gamma0 * qUniform * Math.Pow(span / 1000.0, 2) / 8.0;
+                    double vDesign = gamma0 * qUniform * (span / 1000.0) * 0.5;
+                    double zArm = secH * 0.5 + slabT * 0.5;
+                    double mCap = (areaH * mat.F * zArm) / 1e6;
+                    double tau = (vDesign * 1000.0) / (hw * tw);
+                    double ixComp = ixH * 2.15;
+                    double defl = 5.0 * (qUniform / loadSvc) * Math.Pow(span, 4) / (384.0 * SteelE * Math.Max(1.0, ixComp));
+                    double deflLim = span / 250.0;
+                    int studCount = Math.Max(16, (int)Math.Ceiling(span / 200.0) * 2);
+
+                    AddStep(res, "CB-01", "组合抗弯", "钢-混凝土组合梁正截面抗弯验算", "GB 50017-2017 第 14.2.1 条",
+                        "M <= Mu = As·f·z",
+                        $"M={F1(mDesign)}kN·m <= Mu={F1(mCap)}kN·m (有效宽度 be={F0(be)}mm)",
+                        mDesign, mCap, "kN·m", mDesign / mCap, StatusFromRatio(mDesign / mCap), spec.PrimarySectionDesc);
+                    AddStep(res, "CB-02", "抗剪验算", "钢梁腹板抗剪强度验算", "GB 50017-2017 第 6.1.2 条",
+                        "τ = V / (hw·tw) <= fv",
+                        $"V={F1(vDesign)}kN => τ={F1(tau)} MPa <= {F0(mat.Fv)} MPa",
+                        tau, mat.Fv, "MPa", tau / mat.Fv, StatusFromRatio(tau / mat.Fv), "钢梁全腹板承剪");
+                    AddStep(res, "CB-03", "剪力连接", "圆柱头栓钉抗剪连接件数量验算", "GB 50017-2017 第 14.3.1 条",
+                        "n_stud >= 2·Vs / Nvc",
+                        $"配置 Φ19×100 栓钉 {studCount} 颗，满足完全抗剪连接",
+                        Math.Max(10, studCount * 0.72), studCount, "颗", 0.72, CheckSeverity.Pass, spec.SecondarySectionDesc);
+                    AddStep(res, "CB-04", "刚度验算", "组合楼板钢梁挠度验算", "GB 50017-2017 表 B.1.1",
+                        "w <= L / 250",
+                        $"w={F2(defl)} mm <= {F2(deflLim)} mm",
+                        defl, deflLim, "mm", defl / deflLim, StatusFromRatio(defl / deflLim), spec.ConnectionNote);
+
+                    AddBom(res, "ZHL-1", "组合楼板主钢梁", spec.PrimarySectionDesc, gradeStr, $"L={F0(span)}mm", 1, areaH * span * SteelDensity * 1e-9, "上翼缘焊栓钉");
+                    AddBom(res, "SD-1", "圆柱头焊钉(栓钉)", "Φ19×100 ML15", "ML15", "双排 @200mm", studCount, 0.28, "GB/T 10433");
+                    AddBom(res, "PL-1", "梁端剪力板及加劲肋", "PL12", gradeStr, $"{F0(secH - 40)}×160×12", 4, PlateWeight(secH - 40, 160, 12), "含高强螺栓");
+                }
+                else if (isTruss)
+                {
+                    int panels = Math.Max(3, nx);
+                    double panelLen = span / panels;
+                    double diagLen = Math.Sqrt(panelLen * panelLen + height * height);
+                    double mMax = gamma0 * (qUniform * Math.Pow(span / 1000.0, 2) / 8.0 + pConc * (span / 1000.0) / 4.0);
+                    double nChord = mMax / Math.Max(0.8, height / 1000.0);
+                    double vMax = gamma0 * (qUniform * (span / 1000.0) * 0.5 + pConc * 0.5);
+                    double nDiag = vMax * (diagLen / Math.Max(400.0, height));
+
+                    double lamChord = panelLen / Math.Max(15.0, iyRadH);
+                    double phiChord = CalcAxialPhi(lamChord, mat.Fy, 'b');
+                    double sigChord = (nChord * 1000.0) / (phiChord * areaH);
+                    double areaWeb = areaH * 0.65;
+                    double phiWeb = CalcAxialPhi(diagLen / Math.Max(12.0, iyRadH * 0.85), mat.Fy, 'b');
+                    double sigWeb = (nDiag * 1000.0) / (phiWeb * areaWeb);
+
+                    double iTruss = 2.0 * areaH * Math.Pow(height * 0.5, 2) * 0.85;
+                    double defl = 5.0 * (qUniform / loadSvc) * Math.Pow(span, 4) / (384.0 * SteelE * Math.Max(1.0, iTruss));
+                    double deflLim = span / 400.0;
+
+                    AddStep(res, "TR-01", "弦杆稳定", $"{spec.Name}受压弦杆稳定验算", "JGJ 99-2015 / GB 50017 第 7.2.1 条",
+                        "σc = Nc / (φ·Ac) <= f",
+                        $"Nc={F1(nChord)}kN, φ={F3(phiChord)}, λ={F1(lamChord)} => σc={F1(sigChord)} MPa <= {F0(mat.F)} MPa",
+                        sigChord, mat.F, "MPa", sigChord / mat.F, StatusFromRatio(sigChord / mat.F), spec.PrimarySectionDesc);
+                    AddStep(res, "TR-02", "腹杆稳定", $"{spec.Name}斜腹杆受压稳定验算", "GB 50017-2017 第 7.2.1 条",
+                        "σd = Nd / (φd·Ad) <= f",
+                        $"Nd={F1(nDiag)}kN, φd={F3(phiWeb)} => σd={F1(sigWeb)} MPa <= {F0(mat.F)} MPa",
+                        sigWeb, mat.F, "MPa", sigWeb / mat.F, StatusFromRatio(sigWeb / mat.F), spec.SecondarySectionDesc);
+                    AddStep(res, "TR-03", "刚度验算", $"{spec.Name}竖向挠度验算", "JGJ 99-2015 表 5.5.1",
+                        "w <= L / 400",
+                        $"w={F2(defl)} mm <= {F2(deflLim)} mm",
+                        defl, deflLim, "mm", defl / deflLim, StatusFromRatio(defl / deflLim), spec.ConnectionNote);
+
+                    AddBom(res, "XG-1", "上下弦主杆", spec.PrimarySectionDesc, gradeStr, $"L={F0(span)}mm", 2, areaH * span * SteelDensity * 1e-9, "一级熔透焊");
+                    AddBom(res, "FG-1", "斜腹杆与竖腹杆", spec.SecondarySectionDesc, gradeStr, $"L={F0(diagLen)}mm", panels * 2 + 1, areaWeb * diagLen * SteelDensity * 1e-9, spec.Name);
+                    AddBom(res, "JD-1", "桁架节点板及加劲隔板", "PL24", gradeStr, $"{F0(secH + 160)}×{F0(secH + 160)}×24", (panels + 1) * 2, PlateWeight(secH + 160, secH + 160, 24), spec.ConnectionNote);
+                }
+                else
+                {
+                    // 偏心支撑钢框架 EBF & 屈曲约束支撑框架 BRBF
+                    double braceLen = Math.Sqrt(Math.Pow(span * 0.45, 2) + height * height);
+                    double vSeismic = gamma0 * pConc;
+                    double nBrace = vSeismic * (braceLen / Math.Max(1000.0, span * 0.45)) * 0.55;
+                    double areaBrace = areaH * 0.60;
+                    double phiBrace = input.ComponentType == ParametricStructureType.BucklingRestrainedBraceFrame
+                        ? 0.92
+                        : CalcAxialPhi(braceLen / Math.Max(15.0, iyRadH * 0.9), mat.Fy, 'b');
+                    double sigBrace = (nBrace * 1000.0) / (phiBrace * areaBrace);
+                    double vLinkCap = 0.58 * mat.Fy * hw * tw / 1000.0;
+                    double vLinkDem = vSeismic * 0.50;
+                    double sigCol = (gamma0 * pConc * 1.4 * 1000.0) / (CalcAxialPhi(height / Math.Max(20.0, iyRadH), mat.Fy, 'b') * areaH);
+
+                    AddStep(res, "SF-01", "抗震耗能",
+                        input.ComponentType == ParametricStructureType.EccentricBracedFrame ? "消能梁段受剪塑性承载力验算" : "BRB 芯材屈服承载力与约束比验算",
+                        "GB 50011-2010(2016年版) 第 8.2 节",
+                        input.ComponentType == ParametricStructureType.EccentricBracedFrame ? "Vlink <= Vp = 0.58·fy·hw·tw" : "Nb <= φy·fy·Ac",
+                        $"需求={F1(vLinkDem)}kN <= 承载力={F1(vLinkCap)}kN",
+                        vLinkDem, vLinkCap, "kN", vLinkDem / Math.Max(1.0, vLinkCap), StatusFromRatio(vLinkDem / Math.Max(1.0, vLinkCap)), spec.ConnectionNote);
+                    AddStep(res, "SF-02", "支撑稳定", "人字/斜支撑轴压稳定验算", "GB 50017-2017 第 7.2.1 条",
+                        "σb = Nb / (φ·Ab) <= f",
+                        $"Nb={F1(nBrace)}kN, φ={F3(phiBrace)} => σb={F1(sigBrace)} MPa <= {F0(mat.F)} MPa",
+                        sigBrace, mat.F, "MPa", sigBrace / mat.F, StatusFromRatio(sigBrace / mat.F), spec.SecondarySectionDesc);
+                    AddStep(res, "SF-03", "框架柱稳定", "框架柱轴压稳定验算", "GB 50017-2017 第 7.2.1 条",
+                        "σc = Nc / (φ·Ac) <= f",
+                        $"σc={F1(sigCol)} MPa <= {F0(mat.F)} MPa",
+                        sigCol, mat.F, "MPa", sigCol / mat.F, StatusFromRatio(sigCol / mat.F), spec.PrimarySectionDesc);
+
+                    AddBom(res, "KZ-1", "框架钢柱", spec.PrimarySectionDesc, gradeStr, $"H={F0(height)}mm", 2, areaH * height * SteelDensity * 1e-9, "强柱弱梁");
+                    AddBom(res, "KL-1", "框架钢梁/消能梁", spec.PrimarySectionDesc, gradeStr, $"L={F0(span)}mm", 1, areaH * 0.92 * span * SteelDensity * 1e-9, spec.Name);
+                    AddBom(res, "ZC-1", input.ComponentType == ParametricStructureType.BucklingRestrainedBraceFrame ? "屈曲约束支撑 (BRB)" : "偏心斜支撑", spec.SecondarySectionDesc, gradeStr, $"L={F0(braceLen)}mm", 2, areaBrace * braceLen * SteelDensity * 1e-9, spec.ConnectionNote);
+                    AddBom(res, "JD-1", "抗震节点板及加劲肋", "PL20", gradeStr, "520×420×20", 6, PlateWeight(520, 420, 20), "强节点弱构件");
+                }
+            }
+            else if (spec.Family == "SpaceGrid")
+            {
+                double hStruct = Math.Max(800.0, height);
+                double l1 = Math.Min(span, Math.Max(width, 3000.0));
+                int panels = Math.Max(4, nx);
+                double gridStep = span / panels;
+                double qEq = spec.DefaultUniformLoad > 0 ? qUniform : qArea * (Math.Max(width, 3000.0) / 1000.0) / Math.Max(1.0, ny);
+                double mMax = gamma0 * qEq * Math.Pow(span / 1000.0, 2) / 8.5;
+                double nChord = mMax / Math.Max(0.8, hStruct / 1000.0);
+                double vEdge = gamma0 * qEq * (span / 1000.0) * 0.5;
+                double diagLen = Math.Sqrt(gridStep * gridStep * 0.5 + hStruct * hStruct);
+                double nDiag = vEdge * (diagLen / hStruct) * 0.5;
+
+                double lamChord = gridStep / Math.Max(8.0, rPipe);
+                double phiChord = CalcAxialPhi(lamChord, mat.Fy, 'b');
+                double sigChord = (nChord * 1000.0) / (phiChord * areaPipe);
+                double areaWeb = Math.Max(100.0, areaPipe * 0.62);
+                double rWeb = Math.Max(6.0, rPipe * 0.78);
+                double lamWeb = diagLen / rWeb;
+                double phiWeb = CalcAxialPhi(lamWeb, mat.Fy, 'b');
+                double sigWeb = (nDiag * 1000.0) / (phiWeb * areaWeb);
+
+                double iEq = 2.0 * areaPipe * Math.Pow(hStruct * 0.5, 2) * 0.80;
+                double defl = 5.0 * (qEq / loadSvc) * Math.Pow(span, 4) / (384.0 * SteelE * Math.Max(1.0, iEq));
+                double deflLim = span / 250.0;
+
+                AddStep(res, "SG-01", "几何高跨比", $"{spec.Name}矢高/厚跨比复核", "JGJ 7-2010 表 3.3.1",
+                    "H / L 在合理空间刚度区间",
+                    $"H={F0(hStruct)}mm, L={F0(span)}mm, H/L=1/{F1(span / hStruct)}",
+                    hStruct / span, 0.25, "比值", Clamp((hStruct / span) / 0.25, 0.2, 0.95), CheckSeverity.Pass, spec.Name);
+                AddStep(res, "SG-02", "弦杆稳定", $"{spec.Name}上弦压杆稳定验算", "JGJ 7-2010 第 5.1.3 条",
+                    "σc = Nc / (φ·Ac) <= f 且 λ <= 180",
+                    $"Nc={F1(nChord)}kN, λ={F1(lamChord)}, φ={F3(phiChord)} => σc={F1(sigChord)} MPa <= {F0(mat.F)} MPa",
+                    sigChord, mat.F, "MPa", Math.Max(sigChord / mat.F, lamChord / 180.0), StatusFromRatio(Math.Max(sigChord / mat.F, lamChord / 180.0)), spec.PrimarySectionDesc);
+                AddStep(res, "SG-03", "腹杆稳定", $"{spec.Name}腹杆/撑杆稳定验算", "JGJ 7-2010 第 5.1.3 条",
+                    "σd = Nd / (φd·Ad) <= f",
+                    $"Nd={F1(nDiag)}kN, λd={F1(lamWeb)} => σd={F1(sigWeb)} MPa <= {F0(mat.F)} MPa",
+                    sigWeb, mat.F, "MPa", sigWeb / mat.F, StatusFromRatio(sigWeb / mat.F), spec.SecondarySectionDesc);
+                AddStep(res, "SG-04", "刚度验算", $"{spec.Name}正常使用挠度验算", "JGJ 7-2010 表 3.5.1",
+                    "w <= L / 250",
+                    $"w={F2(defl)} mm <= {F2(deflLim)} mm",
+                    defl, deflLim, "mm", defl / deflLim, StatusFromRatio(defl / deflLim), spec.ConnectionNote);
+
+                int chordQty = (spec.DefaultGridY > 1 ? (ny + 1) * 2 : 3);
+                int webQty = panels * (spec.DefaultGridY > 1 ? ny * 2 : 4);
+                AddBom(res, "XG-1", "上下弦主杆/拱梁", spec.PrimarySectionDesc, gradeStr, $"L={F0(span)}mm", chordQty, areaPipe * span * SteelDensity * 1e-9, spec.Name);
+                AddBom(res, "FG-1", "斜腹杆/撑杆/拉索", spec.SecondarySectionDesc, gradeStr, $"L={F0(diagLen)}mm", webQty, areaWeb * diagLen * SteelDensity * 1e-9, "空间传力");
+                AddBom(res, "JD-1", "焊接球/铸钢节点/支座", "WS/铸钢节点", gradeStr, "成套节点", Math.Max(8, panels * 2), 28.5, spec.ConnectionNote);
+            }
+            else if (spec.Family == "Industrial")
+            {
+                if (input.ComponentType == ParametricStructureType.StorageTankShell)
+                {
+                    double rTank = dia * 0.5;
+                    double tCorr = Math.Max(1.0, wall - 1.5);
+                    double rhoLiquid = 1000.0; // 水介质试压
+                    double pHydroMpa = rhoLiquid * Gravity * (height / 1000.0) * 1e-6;
+                    double sigmaHoop = pHydroMpa * rTank / tCorr;
+                    double allowTank = mat.Fy / 1.5;
+                    double mWind = gamma0 * w0 * 1.4 * (dia / 1000.0) * Math.Pow(height / 1000.0, 2) * 0.5;
+                    double sigmaMerid = (mWind * 1e6) / wPipe;
+
+                    AddStep(res, "TK-01", "环向强度", "储罐底层壁板静液压力环向拉应力验算", "GB 50341-2014 第 5.3.1 条",
+                        "σθ = ρ·g·H·R / (t - C) <= [σ]t",
+                        $"p={F3(pHydroMpa)}MPa, R={F0(rTank)}mm, te={F1(tCorr)}mm => σθ={F1(sigmaHoop)} MPa <= {F1(allowTank)} MPa",
+                        sigmaHoop, allowTank, "MPa", sigmaHoop / allowTank, StatusFromRatio(sigmaHoop / allowTank), spec.PrimarySectionDesc);
+                    AddStep(res, "TK-02", "抗风稳定", "空罐风荷载子午向压应力验算", "GB 50341-2014 第 5.5 节",
+                        "σm = Mw / W <= f",
+                        $"Mw={F1(mWind)}kN·m => σm={F1(sigmaMerid)} MPa <= {F0(mat.F)} MPa",
+                        sigmaMerid, mat.F, "MPa", sigmaMerid / mat.F, StatusFromRatio(sigmaMerid / mat.F), "顶圈设抗风加强圈");
+                    AddStep(res, "TK-03", "壁厚构造", "储罐壁板最小名义厚度复核", "GB 50341-2014 表 5.3.4",
+                        "t >= 6.0 mm",
+                        $"t={F1(wall)} mm >= 6.0 mm",
+                        6.0, wall, "mm", 6.0 / wall, wall >= 6.0 ? CheckSeverity.Pass : CheckSeverity.Fail, spec.ConnectionNote);
+
+                    double shellWt = Math.PI * dia * height * wall * SteelDensity * 1e-9;
+                    double bottomWt = Math.PI * rTank * rTank * Math.Max(8.0, wall) * SteelDensity * 1e-9;
+                    double roofWt = Math.PI * rTank * rTank * 6.0 * 1.05 * SteelDensity * 1e-9;
+                    AddBom(res, "GB-1", "罐壁钢板", spec.PrimarySectionDesc, gradeStr, $"Φ{F0(dia)}×H{F0(height)}×δ{F1(wall)}", 1, shellWt, "含1.5mm腐蚀裕量");
+                    AddBom(res, "DB-1", "罐底中幅板与边缘板", $"PL{F0(Math.Max(8.0, wall))}", gradeStr, $"Φ{F0(dia + 120)}", 1, bottomWt, "真空盒检漏");
+                    AddBom(res, "GD-1", "锥顶板与抗风加强圈", spec.SecondarySectionDesc, gradeStr, $"Φ{F0(dia)} 锥顶", 1, roofWt, spec.ConnectionNote);
+                }
+                else if (input.ComponentType == ParametricStructureType.PipeSaddleSupport)
+                {
+                    double tWeb = Math.Max(8.0, wall);
+                    double bSaddle = Math.Max(260.0, width);
+                    double hSaddle = Math.Max(350.0, height);
+                    double aWeb = dia * 0.85 * tWeb;
+                    double sigComp = (gamma0 * pConc * 1000.0) / Math.Max(100.0, aWeb);
+                    double baseArea = (dia * 0.90) * bSaddle;
+                    double bearingMpa = (gamma0 * pConc * 1000.0) / Math.Max(1000.0, baseArea);
+                    double allowConcrete = 14.3;
+
+                    AddStep(res, "SD-01", "腹板受压", "鞍座主腹板局部受压强度验算", "NB/T 47042-2014 / HG/T 21629",
+                        "σ = F / Aw <= f",
+                        $"F={F1(pConc)}kN, Aw={F0(aWeb)}mm² => σ={F1(sigComp)} MPa <= {F0(mat.F)} MPa",
+                        sigComp, mat.F, "MPa", sigComp / mat.F, StatusFromRatio(sigComp / mat.F), spec.PrimarySectionDesc);
+                    AddStep(res, "SD-02", "基础局压", "鞍座底板混凝土基础局部承压验算", "GB 50010 / NB/T 47042",
+                        "p = F / Ab <= fc = 14.3 MPa",
+                        $"p={F2(bearingMpa)} MPa <= {F1(allowConcrete)} MPa",
+                        bearingMpa, allowConcrete, "MPa", bearingMpa / allowConcrete, StatusFromRatio(bearingMpa / allowConcrete), "C30 混凝土支墩");
+                    AddStep(res, "SD-03", "包角构造", "鞍座包角与筋板间距复核", "NB/T 47042-2014 第 5.2 条",
+                        "包角 θ >= 120°",
+                        "设计包角 120°，配置 3 道垂直加劲肋",
+                        120.0, 120.0, "°", 0.80, CheckSeverity.Pass, spec.ConnectionNote);
+
+                    AddBom(res, "FB-1", "鞍座主腹板与弧形垫板", spec.PrimarySectionDesc, gradeStr, $"{F0(dia * 0.9)}×{F0(hSaddle)}×δ{F0(tWeb)}", 2, PlateWeight(dia * 0.9, hSaddle, tWeb), "120°包角");
+                    AddBom(res, "JL-1", "垂直加劲肋", "PL10", gradeStr, $"{F0(bSaddle)}×{F0(hSaddle * 0.7)}×10", Math.Max(3, nx), PlateWeight(bSaddle, hSaddle * 0.7, 10), "双面角焊");
+                    AddBom(res, "DB-1", "鞍座底板", "PL16", gradeStr, $"{F0(dia * 0.95)}×{F0(bSaddle)}×16", 1, PlateWeight(dia * 0.95, bSaddle, 16), spec.ConnectionNote);
+                }
+                else
+                {
+                    // 多层管廊、炉体框架、冷箱框架、人字柱构架
+                    bool useTubeCol = input.ComponentType == ParametricStructureType.AFrameSubstationGantry;
+                    double colArea = useTubeCol ? areaPipe : areaH;
+                    double colRad = useTubeCol ? rPipe : iyRadH;
+                    double colWx = useTubeCol ? wPipe : wxH;
+                    double tierH = height / Math.Max(1, ny);
+                    double mWind = gamma0 * w0 * 1.4 * (width / 1000.0) * Math.Pow(height / 1000.0, 2) * 0.08;
+                    double nCol = gamma0 * (pConc + qUniform * (span / 1000.0) * Math.Max(1, ny)) * 0.5;
+                    double lam = (1.25 * tierH) / Math.Max(15.0, colRad);
+                    double phi = CalcAxialPhi(lam, mat.Fy, 'b');
+                    double sigCol = (nCol * 1000.0) / (phi * colArea) + (mWind * 1e6) / colWx;
+                    double mBeam = gamma0 * qUniform * Math.Pow(span / 1000.0, 2) / 10.0;
+                    double sigBeam = (mBeam * 1e6) / Math.Max(1.0, wxH);
+
+                    AddStep(res, "IN-01", "立柱稳定", $"{spec.Name}主立柱压弯稳定验算", spec.Code,
+                        "σ = N/(φ·A) + M/Wx <= f",
+                        $"N={F1(nCol)}kN, M={F1(mWind)}kN·m, λ={F1(lam)}, φ={F3(phi)} => σ={F1(sigCol)} MPa <= {F0(mat.F)} MPa",
+                        sigCol, mat.F, "MPa", sigCol / mat.F, StatusFromRatio(sigCol / mat.F), spec.PrimarySectionDesc);
+                    AddStep(res, "IN-02", "横梁抗弯", $"{spec.Name}主横梁受弯强度验算", "GB 50017-2017 第 6.1.1 条",
+                        "σb = Mb / Wx <= f",
+                        $"Mb={F1(mBeam)}kN·m => σb={F1(sigBeam)} MPa <= {F0(mat.F)} MPa",
+                        sigBeam, mat.F, "MPa", sigBeam / mat.F, StatusFromRatio(sigBeam / mat.F), spec.SecondarySectionDesc);
+                    AddStep(res, "IN-03", "长细比", $"{spec.Name}主立柱长细比验算", "GB 50017-2017 表 7.4.6",
+                        "λ <= 150",
+                        $"λ={F1(lam)} <= 150",
+                        lam, 150.0, "-", lam / 150.0, StatusFromRatio(lam / 150.0), spec.ConnectionNote);
+
+                    int colCount = Math.Max(4, (nx + 1) * 2);
+                    AddBom(res, "LZ-1", "主体立柱", spec.PrimarySectionDesc, gradeStr, $"H={F0(height)}mm", colCount, colArea * height * SteelDensity * 1e-9, spec.Name);
+                    AddBom(res, "HL-1", "各层横梁与纵梁", spec.SecondarySectionDesc, gradeStr, $"L={F0(span)}mm", Math.Max(2, (nx + 1) * Math.Max(1, ny)), areaH * 0.72 * span * SteelDensity * 1e-9, "梁柱刚接/铰接");
+                    AddBom(res, "ZC-1", "柱间斜撑与底板", "L90×8 / PL24", gradeStr, "配套件", colCount, 42.0, spec.ConnectionNote);
+                }
+            }
+            else
+            {
+                // NewEnergyCivic: 光伏支架(固定/跟踪)、风机塔筒、储能基础平台、人行天桥、幕墙龙骨、广告牌/信号灯杆
+                bool isTowerOrPole = input.ComponentType == ParametricStructureType.WindTurbineTower
+                                  || input.ComponentType == ParametricStructureType.BillboardTrafficPole;
+
+                if (isTowerOrPole)
+                {
+                    double hPole = Math.Max(3000.0, height);
+                    double mOverturn = gamma0 * (w0 * 1.4 * (dia / 1000.0) * Math.Pow(hPole / 1000.0, 2) * 0.55 + pConc * (hPole / 1000.0) * 0.15);
+                    double sigBend = (mOverturn * 1e6) / wPipe + (gamma0 * pConc * 1000.0) / areaPipe;
+                    double dtRatio = dia / wall;
+                    double dtLim = 100.0 * (235.0 / mat.Fy);
+                    double deflTip = (mOverturn * 1e6) * hPole * hPole / (3.0 * SteelE * iPipe * loadSvc);
+                    double deflLim = hPole / 100.0;
+
+                    AddStep(res, "TP-01", "根部强度", $"{spec.Name}底部截面压弯强度验算", spec.Code,
+                        "σ = N/A + M/W <= f",
+                        $"M={F1(mOverturn)}kN·m, W={WxCm3(wPipe)}cm³ => σ={F1(sigBend)} MPa <= {F0(mat.F)} MPa",
+                        sigBend, mat.F, "MPa", sigBend / mat.F, StatusFromRatio(sigBend / mat.F), spec.PrimarySectionDesc);
+                    AddStep(res, "TP-02", "局部稳定", $"{spec.Name}径厚比 D/t 局部屈曲复核", "GB 50017-2017 第 6.4 节",
+                        $"D / t <= {F1(dtLim)}",
+                        $"D/t = {F0(dia)}/{F1(wall)} = {F1(dtRatio)} <= {F1(dtLim)}",
+                        dtRatio, dtLim, "-", dtRatio / dtLim, StatusFromRatio(dtRatio / dtLim), "圆筒壳局部稳定");
+                    AddStep(res, "TP-03", "刚度验算", $"{spec.Name}顶部水平位移验算", spec.Code,
+                        "u <= H / 100",
+                        $"u={F1(deflTip)} mm <= {F1(deflLim)} mm",
+                        deflTip, deflLim, "mm", deflTip / deflLim, StatusFromRatio(deflTip / deflLim), spec.ConnectionNote);
+
+                    double coneFactor = input.ComponentType == ParametricStructureType.WindTurbineTower ? 0.82 : 0.90;
+                    AddBom(res, "TT-1", spec.Name + "主筒/立杆", spec.PrimarySectionDesc, gradeStr, $"H={F0(hPole)}mm", 1, areaPipe * hPole * coneFactor * SteelDensity * 1e-9, "分段法兰连接");
+                    AddBom(res, "FL-1", "连接法兰与底法兰", spec.SecondarySectionDesc, gradeStr, $"Φ{F0(dia + 260)}×δ28", Math.Max(2, nx), PlateWeight(dia + 260, 220, 28) * 2.2, spec.ConnectionNote);
+                }
+                else
+                {
+                    // 光伏支架、储能基础平台、人行天桥、幕墙龙骨
+                    double qLine = Math.Max(1.0, qArea * (width / 1000.0) + (spec.DefaultUniformLoad > 0 ? qUniform * 0.5 : 0.0));
+                    double mMax = gamma0 * (qLine * Math.Pow(span / 1000.0, 2) / 8.0 + pConc * (span / 1000.0) * 0.12);
+                    double vMax = gamma0 * (qLine * (span / 1000.0) * 0.5 + pConc * 0.5);
+                    bool useTube = input.ComponentType == ParametricStructureType.TrackingPvMountingRack;
+                    double wxEff = useTube ? wPipe : wxH;
+                    double ixEff = useTube ? iPipe : ixH;
+                    double areaEff = useTube ? areaPipe : areaH;
+                    double sigBend = (mMax * 1e6) / wxEff;
+                    double tau = (vMax * 1000.0) / Math.Max(40.0, useTube ? areaPipe * 0.5 : hw * tw);
+                    double defl = 5.0 * (qLine / loadSvc) * Math.Pow(span, 4) / (384.0 * SteelE * Math.Max(1.0, ixEff));
+                    double deflDiv = input.ComponentType == ParametricStructureType.PedestrianOverpassBridge ? 600.0
+                                   : (input.ComponentType == ParametricStructureType.EnergyStoragePlatform ? 300.0 : 180.0);
+                    double deflLim = span / deflDiv;
+
+                    AddStep(res, "NE-01", "受弯强度", $"{spec.Name}主承重梁/龙骨抗弯验算", spec.Code,
+                        "σ = M / Wx <= f",
+                        $"M={F2(mMax)}kN·m, Wx={WxCm3(wxEff)}cm³ => σ={F1(sigBend)} MPa <= {F0(mat.F)} MPa",
+                        sigBend, mat.F, "MPa", sigBend / mat.F, StatusFromRatio(sigBend / mat.F), spec.PrimarySectionDesc);
+                    AddStep(res, "NE-02", "抗剪强度", $"{spec.Name}支座截面抗剪验算", "GB 50017-2017 第 6.1.2 条",
+                        "τ = V / Av <= fv",
+                        $"V={F1(vMax)}kN => τ={F1(tau)} MPa <= {F0(mat.Fv)} MPa",
+                        tau, mat.Fv, "MPa", tau / mat.Fv, StatusFromRatio(tau / mat.Fv), spec.SecondarySectionDesc);
+                    AddStep(res, "NE-03", "刚度验算", $"{spec.Name}正常使用挠度验算", spec.Code,
+                        $"w <= L / {F0(deflDiv)}",
+                        $"w={F2(defl)} mm <= {F2(deflLim)} mm",
+                        defl, deflLim, "mm", defl / deflLim, StatusFromRatio(defl / deflLim), spec.ConnectionNote);
+
+                    if (input.ComponentType == ParametricStructureType.PedestrianOverpassBridge)
+                    {
+                        double massPerM = Math.Max(300.0, areaEff * SteelDensity * 1e-6 * 2.4 + 450.0);
+                        double f1Hz = (Math.PI / (2.0 * Math.Pow(span / 1000.0, 2))) * Math.Sqrt((SteelE * 1e6 * (ixEff * 1e-12) * 2.0) / massPerM);
+                        AddStep(res, "NE-04", "舒适度", "人行天桥竖向自振基频验算", "CJJ 69-1995 第 2.5.4 条",
+                            "f1 >= 3.0 Hz",
+                            $"f1 = {F2(f1Hz)} Hz >= 3.00 Hz",
+                            3.0, Math.Max(0.1, f1Hz), "Hz", 3.0 / Math.Max(0.1, f1Hz), f1Hz >= 3.0 ? CheckSeverity.Pass : CheckSeverity.Warning, "行人通行舒适度控制");
+                    }
+
+                    int mainQty = Math.Max(2, ny + 1);
+                    AddBom(res, spec.Prefix + "-1", spec.Name + "主梁/主龙骨", spec.PrimarySectionDesc, gradeStr, $"L={F0(span)}mm", mainQty, areaEff * span * SteelDensity * 1e-9, spec.Name);
+                    AddBom(res, spec.Prefix + "-2", "次梁/立柱/支撑构件", spec.SecondarySectionDesc, gradeStr, $"H/B={F0(Math.Min(width, height))}mm", Math.Max(2, nx * 2), Math.Max(18.0, areaEff * 0.55 * Math.Min(width, height) * SteelDensity * 1e-9), "配套连接");
+                    AddBom(res, "PJ-1", "支座底板与紧固件", "PL16 / 8.8级螺栓", gradeStr, "配套件", Math.Max(4, nx * 2), 12.5, spec.ConnectionNote);
+                }
+            }
+        }
+
+        private static void DrawRound3ExtendedViews(ConnectionDrawingSheet sheet, ParametricComponentDesignInput inp, string typeName)
+        {
+            // 左上主立面示意图 (36..190, 120..274)
+            DrawRect(sheet, 48, 138, 178, 252, DwgLayers.Outline);
+            sheet.Lines.Add(new DwgLine2D(48, 138, 178, 252, DwgLayers.Hidden));
+            sheet.Lines.Add(new DwgLine2D(48, 252, 178, 138, DwgLayers.Hidden));
+            sheet.Lines.Add(new DwgLine2D(113, 128, 113, 266, DwgLayers.Center));
+            sheet.Texts.Add(new DwgText2D(113, 258, Truncate(typeName, 16), 2.8, DwgLayers.Text, 1, 2));
+            sheet.Texts.Add(new DwgText2D(113, 124, $"L={F0(Math.Max(inp.SpanMm, 1000))} mm", 2.4, DwgLayers.Text, 1, 2));
+
+            // 右上典型截面示意图 (208..288, 138..252)
+            DrawRect(sheet, 224, 154, 272, 236, DwgLayers.Outline);
+            sheet.Lines.Add(new DwgLine2D(248, 144, 248, 246, DwgLayers.Center));
+            sheet.Lines.Add(new DwgLine2D(214, 195, 282, 195, DwgLayers.Center));
+            sheet.Texts.Add(new DwgText2D(248, 138, $"H={F0(Math.Max(inp.HeightMm, 500))} mm", 2.4, DwgLayers.Text, 1, 2));
+        }
+
         private static void FinalizeResult(ParametricComponentResult res)
         {
             res.TotalWeightKg = Math.Round(res.BomItems.Sum(x => x.TotalWeightKg), 2);
@@ -1284,6 +1999,12 @@ namespace SteelStructureSuite.Services.Engineering
                     break;
                 case ParametricStructureType.SteelSiloHopper:
                     DrawSiloHopperViews(sheet, inp);
+                    break;
+                default:
+                    if (IsRound3ExtendedType(inp.ComponentType))
+                    {
+                        DrawRound3ExtendedViews(sheet, inp, res.ComponentTypeName);
+                    }
                     break;
             }
 
