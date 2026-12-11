@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <!--
@@ -29,9 +29,9 @@
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <AssemblyName>SteelStructureSuite</AssemblyName>
     <RootNamespace>SteelStructureSuite</RootNamespace>
-    <Version>2.0.0</Version>
-    <AssemblyVersion>2.0.0.0</AssemblyVersion>
-    <FileVersion>2.0.0.0</FileVersion>
+    <Version>2.1.0</Version>
+    <AssemblyVersion>2.1.0.0</AssemblyVersion>
+    <FileVersion>2.1.0.0</FileVersion>
     <Product>SteelStructureSuite</Product>
     <Description>ZWCAD 参数化钢结构套件</Description>
     <Company>zhangly1403</Company>
@@ -54,8 +54,11 @@
     <Compile Include="Domain\Enums\ParametricStructureType.cs" />
     <Compile Include="Domain\Enums\ColumnBaseType.cs" />
     <Compile Include="Domain\Enums\SectionAlignment.cs" />
+    <Compile Include="Domain\Enums\SectionPlacementOrientation.cs" />
+    <Compile Include="Domain\Enums\PlanBaselineAlignment.cs" />
     <Compile Include="Domain\Enums\SupportRootType.cs" />
     <Compile Include="Domain\Enums\PipeClampType.cs" />
+    <Compile Include="Domain\Enums\CornerJointMode.cs" />
     <Compile Include="Domain\Models\SectionProfile.cs" />
     <Compile Include="Domain\Models\SteelStructureParams.cs" />
     <Compile Include="Domain\Models\MemberPartBillItem.cs" />
@@ -112,6 +115,7 @@
     <Compile Include="Services\Drawing\BatchDrawingService.cs" />
     <Compile Include="Services\Drawing\JointDetailDrawingService.cs" />
     <Compile Include="Services\Catalog\BoltCatalogService.cs" />
+    <Compile Include="Services\Catalog\MaterialCatalogService.cs" />
     <None Include="Data\DefaultBoltCatalog.csv">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -258,6 +262,14 @@
     </Page>
     <Compile Include="Views\LineToSteelWindow.xaml.cs">
       <DependentUpon>LineToSteelWindow.xaml</DependentUpon>
+    </Compile>
+
+    <Page Include="Views\LineToPlateWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\LineToPlateWindow.xaml.cs">
+      <DependentUpon>LineToPlateWindow.xaml</DependentUpon>
     </Compile>
 
     <Page Include="Views\JointTrimWindow.xaml">

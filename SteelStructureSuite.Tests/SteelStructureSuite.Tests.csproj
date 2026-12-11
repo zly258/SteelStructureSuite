@@ -26,6 +26,8 @@
     <Compile Include="..\SteelStructureSuite\Domain\Connection\ConnectionEnums.cs" Link="Linked\Connection\ConnectionEnums.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Connection\ConnectionModels.cs" Link="Linked\Connection\ConnectionModels.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Catalog\BoltCatalogService.cs" Link="Linked\Connection\BoltCatalogService.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Catalog\MaterialCatalogService.cs" Link="Linked\Catalog\MaterialCatalogService.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Enums\CornerJointMode.cs" Link="Linked\CornerJointMode.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Connection\SteelMaterialTable.cs" Link="Linked\Connection\SteelMaterialTable.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Connection\ConnectionCalculationService.cs" Link="Linked\Connection\ConnectionCalculationService.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Connection\ConnectionReviewService.cs" Link="Linked\Connection\ConnectionReviewService.cs" />

@@ -70,6 +70,10 @@ namespace SteelStructureSuite.Domain.Models
         public bool LockBaseElevation { get; set; }
         /// <summary>截面相对目标标高的对齐基准。</summary>
         public SectionAlignment SectionAlign { get; set; } = SectionAlignment.Center;
+        /// <summary>型钢绕纵轴的放置方向（侧立/平放）。</summary>
+        public SectionPlacementOrientation SectionOrientation { get; set; } = SectionPlacementOrientation.Vertical;
+        /// <summary>平面基线横向对齐方式（中心/左侧/右侧）。</summary>
+        public PlanBaselineAlignment PlanAlign { get; set; } = PlanBaselineAlignment.Center;
 
         // ---- 单根型钢底部基础/柱脚 ----
         public ColumnBaseType BaseType { get; set; } = ColumnBaseType.None;
@@ -95,6 +99,8 @@ namespace SteelStructureSuite.Domain.Models
         public int PipeCount { get; set; } = 1;
         /// <summary>并排管道中心距 (mm)；为 0 时按横梁净长自动均布。</summary>
         public double PipeSpacing { get; set; } = 0.0;
+        /// <summary>各管卡沿横杆的自定义局部 X 坐标序列化串（逗号分隔，空串表示自动均布）。</summary>
+        public string PipeClampPositionsSerialized { get; set; } = string.Empty;
 
         // ---- 自由组合体逻辑编组信息 ----
         /// <summary>所属组合体唯一标识（空字符串表示未编组）。</summary>
@@ -111,6 +117,20 @@ namespace SteelStructureSuite.Domain.Models
         public SteelPlateSurfaceType PlateSurfaceType { get; set; } = SteelPlateSurfaceType.Plain;
         /// <summary>钢板厚度 (mm)。</summary>
         public double PlateThickness { get; set; } = 12.0;
+        /// <summary>瓦楞/折板波高 (mm)，0 表示平直钢板。</summary>
+        public double PlateWaveHeight { get; set; } = 0.0;
+        /// <summary>瓦楞/折板波长 (mm)，0 表示平直钢板。</summary>
+        public double PlateWaveLength { get; set; } = 0.0;
+        /// <summary>三角堰单个 V 型缺口顶宽 (mm)。</summary>
+        public double PlateWeirNotchWidth { get; set; } = 120.0;
+        /// <summary>三角堰单个 V 型缺口深度 (mm)。</summary>
+        public double PlateWeirNotchDepth { get; set; } = 60.0;
+        /// <summary>三角堰 V 型缺口数量（均布于堰板顶边）。</summary>
+        public int PlateWeirNotchCount { get; set; } = 4;
+        /// <summary>锥形泥斗底口长 (mm)。</summary>
+        public double PlateBottomWidth { get; set; } = 300.0;
+        /// <summary>锥形泥斗底口宽 (mm)。</summary>
+        public double PlateBottomLength { get; set; } = 300.0;
         /// <summary>异形多边形钢板相对 Origin 局部二维轮廓点序列化字符串（格式: x1,y1;x2,y2;...）。</summary>
         public string PlateContourSerialized { get; set; } = string.Empty;
 
@@ -441,7 +461,10 @@ namespace SteelStructureSuite.Domain.Models
                        StructureType == ParametricStructureType.SubstationCableBridge ||
                        StructureType == ParametricStructureType.GableEndWindColumnFrame ||
                        StructureType == ParametricStructureType.ConveyorGalleryTruss ||
-                       (StructureType == ParametricStructureType.SteelPlate && PlateShapeMode == SteelPlateShapeMode.Rectangle);
+                       (StructureType == ParametricStructureType.SteelPlate &&
+                        (PlateShapeMode == SteelPlateShapeMode.Rectangle ||
+                         PlateShapeMode == SteelPlateShapeMode.TriangularWeir ||
+                         PlateShapeMode == SteelPlateShapeMode.RectangularTrough));
             }
         }
 
@@ -480,6 +503,8 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.LinearSteelMember:
                     case ParametricStructureType.SpiralSteelMember: return "两点绘轴线";
                     case ParametricStructureType.SteelPlate:
+                        if (PlateShapeMode == SteelPlateShapeMode.TriangularWeir) return "两点定堰长";
+                        if (PlateShapeMode == SteelPlateShapeMode.RectangularTrough) return "两点定槽长";
                         return PlateOrientation == SteelPlateOrientation.Vertical ? "两点定板长" : "两点定长宽";
                     case ParametricStructureType.StraightStair: return "两点绘梯段";
                     default: return PrefersLinearTwoPointDraw ? "两点绘制" : "两点定跨向";
@@ -554,6 +579,22 @@ namespace SteelStructureSuite.Domain.Models
             }
         }
 
+        /// <summary>
+        /// 用于模型管理器、模板列表与预览角标的主规格标识：参数化钢板统一为 PL{厚度}，其余构件返回主截面名。
+        /// </summary>
+        public string PrimarySectionDisplayName
+        {
+            get
+            {
+                if (StructureType == ParametricStructureType.SteelPlate)
+                {
+                    double t = Math.Max(2.0, PlateThickness);
+                    return $"PL{t:0.#}";
+                }
+                return ColumnSection ?? string.Empty;
+            }
+        }
+
         public string BuildSpecSummary()
         {
             switch (StructureType)
@@ -585,6 +626,19 @@ namespace SteelStructureSuite.Domain.Models
                     {
                         double areaM2 = ComputePolygonPlateAreaMm2() / 1e6;
                         return $"{prefix}{t:0.#} 异形板 (A={areaM2:0.###}m²){boltText}";
+                    }
+                    if (PlateShapeMode == SteelPlateShapeMode.TriangularWeir)
+                    {
+                        int nc = Math.Max(1, PlateWeirNotchCount);
+                        return $"{prefix}{t:0.#} 三角堰 L{Span:0.#}xH{Height:0.#} ({nc}缺口){boltText}";
+                    }
+                    if (PlateShapeMode == SteelPlateShapeMode.RectangularTrough)
+                    {
+                        return $"{prefix}{t:0.#} 矩形水槽 {Span:0.#}x{Length:0.#}x{Height:0.#}{boltText}";
+                    }
+                    if (PlateShapeMode == SteelPlateShapeMode.ConicalSludgeHopper)
+                    {
+                        return $"{prefix}{t:0.#} 锥形泥斗 上{Span:0.#}x{Length:0.#}/下{PlateBottomWidth:0.#}x{PlateBottomLength:0.#} H{Height:0.#}{boltText}";
                     }
                     double w = PlateOrientation == SteelPlateOrientation.Vertical ? Height : Length;
                     return $"{prefix}{t:0.#}x{w:0.#}x{Span:0.#}{boltText}";
@@ -837,6 +891,8 @@ namespace SteelStructureSuite.Domain.Models
             TopRadius = source.TopRadius;
             LockBaseElevation = source.LockBaseElevation;
             SectionAlign = source.SectionAlign;
+            SectionOrientation = source.SectionOrientation;
+            PlanAlign = source.PlanAlign;
             BaseType = source.BaseType;
             BasePlateThickness = source.BasePlateThickness;
             BasePlateMargin = source.BasePlateMargin;
@@ -852,12 +908,20 @@ namespace SteelStructureSuite.Domain.Models
             PipeNominalDia = source.PipeNominalDia;
             PipeCount = source.PipeCount;
             PipeSpacing = source.PipeSpacing;
+            PipeClampPositionsSerialized = source.PipeClampPositionsSerialized ?? string.Empty;
             AssemblyGroupId = source.AssemblyGroupId ?? string.Empty;
             AssemblyGroupName = source.AssemblyGroupName ?? string.Empty;
             PlateShapeMode = source.PlateShapeMode;
             PlateOrientation = source.PlateOrientation;
             PlateSurfaceType = source.PlateSurfaceType;
             PlateThickness = source.PlateThickness;
+            PlateWaveHeight = source.PlateWaveHeight;
+            PlateWaveLength = source.PlateWaveLength;
+            PlateWeirNotchWidth = source.PlateWeirNotchWidth;
+            PlateWeirNotchDepth = source.PlateWeirNotchDepth;
+            PlateWeirNotchCount = source.PlateWeirNotchCount;
+            PlateBottomWidth = source.PlateBottomWidth;
+            PlateBottomLength = source.PlateBottomLength;
             PlateContourSerialized = source.PlateContourSerialized ?? string.Empty;
             PlateBoltEnabled = source.PlateBoltEnabled;
             PlateBoltDiameter = source.PlateBoltDiameter;
@@ -904,6 +968,8 @@ namespace SteelStructureSuite.Domain.Models
                 TopRadius = TopRadius,
                 LockBaseElevation = LockBaseElevation,
                 SectionAlign = SectionAlign,
+                SectionOrientation = SectionOrientation,
+                PlanAlign = PlanAlign,
                 BaseType = BaseType,
                 BasePlateThickness = BasePlateThickness,
                 BasePlateMargin = BasePlateMargin,
@@ -919,12 +985,20 @@ namespace SteelStructureSuite.Domain.Models
                 PipeNominalDia = PipeNominalDia,
                 PipeCount = PipeCount,
                 PipeSpacing = PipeSpacing,
+                PipeClampPositionsSerialized = PipeClampPositionsSerialized ?? string.Empty,
                 AssemblyGroupId = AssemblyGroupId ?? string.Empty,
                 AssemblyGroupName = AssemblyGroupName ?? string.Empty,
                 PlateShapeMode = PlateShapeMode,
                 PlateOrientation = PlateOrientation,
                 PlateSurfaceType = PlateSurfaceType,
                 PlateThickness = PlateThickness,
+                PlateWaveHeight = PlateWaveHeight,
+                PlateWaveLength = PlateWaveLength,
+                PlateWeirNotchWidth = PlateWeirNotchWidth,
+                PlateWeirNotchDepth = PlateWeirNotchDepth,
+                PlateWeirNotchCount = PlateWeirNotchCount,
+                PlateBottomWidth = PlateBottomWidth,
+                PlateBottomLength = PlateBottomLength,
                 PlateContourSerialized = PlateContourSerialized ?? string.Empty,
                 PlateBoltEnabled = PlateBoltEnabled,
                 PlateBoltDiameter = PlateBoltDiameter,

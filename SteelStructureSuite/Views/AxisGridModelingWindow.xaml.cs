@@ -5,7 +5,9 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using SteelStructureSuite.Domain.Models;
+using SteelStructureSuite.Services.Catalog;
 using SteelStructureSuite.Services.Settings;
+using SteelStructureSuite.Views.Controls;
 
 namespace SteelStructureSuite.Views
 {
@@ -39,10 +41,11 @@ namespace SteelStructureSuite.Views
             InitializeComponent();
             _gridParams = gridParams ?? new AxisGridParams();
 
-            if (CmbBeamDirection != null && CmbBeamDirection.Items.Count > 0) CmbBeamDirection.SelectedIndex = 0;
-            if (CmbBeamSubdivisions != null && CmbBeamSubdivisions.Items.Count > 0) CmbBeamSubdivisions.SelectedIndex = 0;
-            if (CmbBeamSecDir != null && CmbBeamSecDir.Items.Count > 0) CmbBeamSecDir.SelectedIndex = 0;
-            if (CmbBraceDir != null && CmbBraceDir.Items.Count > 0) CmbBraceDir.SelectedIndex = 0;
+            List<string> materials = MaterialCatalogService.GetMaterialNames();
+            BindMaterialCombo(CmbColMaterial, materials, "Q355B");
+            BindMaterialCombo(CmbBeamMaterial, materials, "Q355B");
+            BindMaterialCombo(CmbPlatMaterial, materials, "Q235B");
+            BindMaterialCombo(CmbBraceMaterial, materials, "Q235B");
 
             // 三维轴网生梁默认标高偏移为 0（直接采用楼层标高）；二维轴网默认 4000mm
             TxtBeamElevOffset.Text = _gridParams.Mode == AxisGridMode.ThreeDimensional ? "0" : "4000";
@@ -184,7 +187,7 @@ namespace SteelStructureSuite.Views
                     ? "HW250x250x9x14" : PicColSection.SelectedSectionName.Trim(),
                 CornerSectionName = (PicColCornerSection.SelectedSectionName ?? string.Empty).Trim(),
                 EdgeSectionName = (PicColEdgeSection.SelectedSectionName ?? string.Empty).Trim(),
-                Material = GetSelectedText(CmbColMaterial, "Q355B"),
+                Material = GetSelectedMaterial(CmbColMaterial, "Q355B"),
                 DefaultHeightMm = ParseDouble(TxtColHeight.Text, 4000.0, 200.0),
                 BaseElevationOffsetMm = ParseDouble(TxtColBaseOffset.Text, 0.0, -100000.0),
                 SegmentedByStory = ChkColSegmented.IsChecked == true,
@@ -197,17 +200,17 @@ namespace SteelStructureSuite.Views
         {
             return new AxisGridBeamOptions
             {
-                Direction = ParseEnumTag(CmbBeamDirection, AxisGridBeamDirection.Both),
+                Direction = ParsePanelEnumTag(PanelBeamDirection, AxisGridBeamDirection.Both),
                 PrimarySectionName = string.IsNullOrWhiteSpace(PicBeamPrimary.SelectedSectionName)
                     ? "HN350x175x7x11" : PicBeamPrimary.SelectedSectionName.Trim(),
                 SecondarySectionName = string.IsNullOrWhiteSpace(PicBeamSecondary.SelectedSectionName)
                     ? "HN250x125x6x9" : PicBeamSecondary.SelectedSectionName.Trim(),
-                Material = GetSelectedText(CmbBeamMaterial, "Q355B"),
+                Material = GetSelectedMaterial(CmbBeamMaterial, "Q355B"),
                 ElevationOffsetMm = ParseDouble(TxtBeamElevOffset.Text, 0.0, -100000.0),
                 AutoFlushTrimToColumns = ChkBeamAutoTrim.IsChecked == true,
                 IncludeSecondaryBeams = ChkBeamSecondary.IsChecked == true,
-                SecondarySubdivisions = ParseIntTag(CmbBeamSubdivisions, 2),
-                SecondaryBeamDirection = ParseEnumTag(CmbBeamSecDir, AxisGridBeamDirection.XOnly)
+                SecondarySubdivisions = ParsePanelIntTag(PanelBeamSubdivisions, 2),
+                SecondaryBeamDirection = ParsePanelEnumTag(PanelBeamSecDir, AxisGridBeamDirection.XOnly)
             };
         }
 
@@ -215,12 +218,12 @@ namespace SteelStructureSuite.Views
         {
             return new AxisGridPlatformOptions
             {
-                ElevationRef = ParseEnumTag(CmbPlatElevRef, AxisGridPlatformElevationRef.ColumnTop),
+                ElevationRef = ParsePanelEnumTag(PanelPlatElevRef, AxisGridPlatformElevationRef.ColumnTop),
                 ElevationOffsetMm = ParseDouble(TxtPlatElevOffset.Text, 0.0, -100000.0),
                 OverhangMarginMm = ParseDouble(TxtPlatOverhang.Text, 150.0, 0.0),
                 ThicknessMm = ParseDouble(TxtPlatThickness.Text, 8.0, 2.0),
-                SurfaceType = ParseEnumTag(CmbPlatSurface, AxisGridPlatformSurface.Checkered),
-                Material = GetSelectedText(CmbPlatMaterial, "Q235B"),
+                SurfaceType = ParsePanelEnumTag(PanelPlatSurface, AxisGridPlatformSurface.Checkered),
+                Material = GetSelectedMaterial(CmbPlatMaterial, "Q235B"),
                 XStartIndex = ParseInt(TxtPlatXStart.Text, 0),
                 XEndIndex = ParseInt(TxtPlatXEnd.Text, -1),
                 YStartIndex = ParseInt(TxtPlatYStart.Text, 0),
@@ -236,11 +239,11 @@ namespace SteelStructureSuite.Views
         {
             return new AxisGridBraceOptions
             {
-                Direction = ParseEnumTag(CmbBraceDir, AxisGridBraceDirection.AlongX),
-                Pattern = ParseIntTag(CmbBracePattern, 4),
+                Direction = ParsePanelEnumTag(PanelBraceDir, AxisGridBraceDirection.AlongX),
+                Pattern = ParsePanelIntTag(PanelBracePattern, 4),
                 SectionName = string.IsNullOrWhiteSpace(PicBraceSection.SelectedSectionName)
                     ? "L75x75x6" : PicBraceSection.SelectedSectionName.Trim(),
-                Material = GetSelectedText(CmbBraceMaterial, "Q235B"),
+                Material = GetSelectedMaterial(CmbBraceMaterial, "Q235B"),
                 BottomOffsetMm = ParseDouble(TxtBraceBotOffset.Text, 150.0, 0.0),
                 TopOffsetMm = ParseDouble(TxtBraceTopOffset.Text, 150.0, 0.0),
                 AutoTrimToColumns = ChkBraceAutoTrim.IsChecked == true,
@@ -264,26 +267,44 @@ namespace SteelStructureSuite.Views
             Close();
         }
 
-        private static string GetSelectedText(ComboBox combo, string fallback)
+        private static void BindMaterialCombo(SearchableComboBox combo, List<string> materials, string defaultMaterial)
         {
-            if (combo?.SelectedItem is ComboBoxItem item && item.Content is string text && !string.IsNullOrWhiteSpace(text))
-                return text.Trim();
-            return fallback;
+            if (combo == null) return;
+            combo.ItemsSource = materials;
+            combo.SelectedItem = materials.FirstOrDefault(m => string.Equals(m, defaultMaterial, StringComparison.OrdinalIgnoreCase))
+                                 ?? materials.FirstOrDefault()
+                                 ?? defaultMaterial;
         }
 
-        private static TEnum ParseEnumTag<TEnum>(ComboBox combo, TEnum fallback) where TEnum : struct
+        private static string GetSelectedMaterial(SearchableComboBox combo, string fallback)
         {
-            if (combo?.SelectedItem is ComboBoxItem item && item.Tag is string tag &&
-                Enum.TryParse(tag, true, out TEnum parsed))
+            string text = combo?.SelectedItem as string;
+            return !string.IsNullOrWhiteSpace(text) ? text.Trim() : fallback;
+        }
+
+        private static string GetCheckedRadioTag(Panel panel)
+        {
+            if (panel == null) return null;
+            foreach (UIElement child in panel.Children)
             {
-                return parsed;
+                if (child is RadioButton rb && rb.IsChecked == true)
+                    return rb.Tag as string;
             }
+            return null;
+        }
+
+        private static TEnum ParsePanelEnumTag<TEnum>(Panel panel, TEnum fallback) where TEnum : struct
+        {
+            string tag = GetCheckedRadioTag(panel);
+            if (!string.IsNullOrWhiteSpace(tag) && Enum.TryParse(tag, true, out TEnum parsed))
+                return parsed;
             return fallback;
         }
 
-        private static int ParseIntTag(ComboBox combo, int fallback)
+        private static int ParsePanelIntTag(Panel panel, int fallback)
         {
-            if (combo?.SelectedItem is ComboBoxItem item && item.Tag is string tag &&
+            string tag = GetCheckedRadioTag(panel);
+            if (!string.IsNullOrWhiteSpace(tag) &&
                 int.TryParse(tag, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed))
             {
                 return parsed;

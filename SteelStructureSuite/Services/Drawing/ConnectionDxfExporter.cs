@@ -59,6 +59,7 @@ namespace SteelStructureSuite.Services.Drawing
             new LayerDefinition(DwgLayers.Plate, 4, "CONTINUOUS", 35),
             new LayerDefinition(DwgLayers.Bolt, 2, "CONTINUOUS", 25),
             new LayerDefinition(DwgLayers.Center, 1, "CENTER", 18),
+            new LayerDefinition(DwgLayers.Axis, 1, "CENTER", 18),
             new LayerDefinition(DwgLayers.Hidden, 8, "DASHED", 18),
             new LayerDefinition(DwgLayers.Dim, 3, "CONTINUOUS", 18),
             new LayerDefinition(DwgLayers.Text, 7, "CONTINUOUS", 25),

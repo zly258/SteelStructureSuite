@@ -122,7 +122,8 @@ namespace SteelStructureSuite.Services.Drawing
                     // 将 420x297 节点详图内容按比例缩放到当前选定图框内
                     double contentScale = Math.Min(rawW / 420.0, rawH / 297.0) * scale;
                     Vector3d offset = new Vector3d(sheetOrigin.X, sheetOrigin.Y, sheetOrigin.Z);
-                    RenderSingleSheet(tr, ms, sheets[i], offset, contentScale, cnStyleId, db.Dimstyle);
+                    RenderSingleSheet(tr, ms, sheets[i], offset, contentScale, cnStyleId,
+                        db.Dimstyle, options.IncludeAxisLines);
                 }
 
                 tr.Commit();
@@ -148,7 +149,8 @@ namespace SteelStructureSuite.Services.Drawing
             Vector3d offset,
             double s,
             ObjectId cnStyleId,
-            ObjectId dimStyleId)
+            ObjectId dimStyleId,
+            bool includeAxisLines)
         {
             if (sheet == null) return;
 
@@ -156,6 +158,9 @@ namespace SteelStructureSuite.Services.Drawing
             {
                 foreach (var l in sheet.Lines)
                 {
+                    if (!includeAxisLines &&
+                        string.Equals(l.Layer, DwgLayers.Axis, StringComparison.OrdinalIgnoreCase))
+                        continue;
                     if (string.Equals(l.Layer, DwgLayers.Frame, StringComparison.OrdinalIgnoreCase)) continue;
                     var line = new Line(
                         new Point3d(l.X1 * s + offset.X, l.Y1 * s + offset.Y, offset.Z),
@@ -173,6 +178,9 @@ namespace SteelStructureSuite.Services.Drawing
             {
                 foreach (var c in sheet.Circles)
                 {
+                    if (!includeAxisLines &&
+                        string.Equals(c.Layer, DwgLayers.Axis, StringComparison.OrdinalIgnoreCase))
+                        continue;
                     if (c.Radius <= 1e-4) continue;
                     var circle = new Circle(
                         new Point3d(c.CenterX * s + offset.X, c.CenterY * s + offset.Y, offset.Z),
@@ -191,6 +199,9 @@ namespace SteelStructureSuite.Services.Drawing
             {
                 foreach (var p in sheet.Polylines)
                 {
+                    if (!includeAxisLines &&
+                        string.Equals(p.Layer, DwgLayers.Axis, StringComparison.OrdinalIgnoreCase))
+                        continue;
                     if (string.Equals(p.Layer, DwgLayers.Frame, StringComparison.OrdinalIgnoreCase)) continue;
                     if (p.Points == null || p.Points.Count < 2) continue;
                     var pl = new Polyline(p.Points.Count)
@@ -212,6 +223,9 @@ namespace SteelStructureSuite.Services.Drawing
             {
                 foreach (var t in sheet.Texts)
                 {
+                    if (!includeAxisLines &&
+                        string.Equals(t.Layer, DwgLayers.Axis, StringComparison.OrdinalIgnoreCase))
+                        continue;
                     if (string.IsNullOrEmpty(t.Text)) continue;
                     if (string.Equals(t.Layer, DwgLayers.Frame, StringComparison.OrdinalIgnoreCase)) continue;
                     var pt = new Point3d(t.X * s + offset.X, t.Y * s + offset.Y, offset.Z);
@@ -253,6 +267,9 @@ namespace SteelStructureSuite.Services.Drawing
             {
                 foreach (var d in sheet.Dimensions)
                 {
+                    if (!includeAxisLines &&
+                        string.Equals(d.Layer, DwgLayers.Axis, StringComparison.OrdinalIgnoreCase))
+                        continue;
                     var p1 = new Point3d(d.X1 * s + offset.X, d.Y1 * s + offset.Y, offset.Z);
                     var p2 = new Point3d(d.X2 * s + offset.X, d.Y2 * s + offset.Y, offset.Z);
                     var dimPt = new Point3d(d.DimLineX * s + offset.X, d.DimLineY * s + offset.Y, offset.Z);
@@ -339,6 +356,7 @@ namespace SteelStructureSuite.Services.Drawing
             EnsureLayer(db, tr, DwgLayers.Plate, 4);
             EnsureLayer(db, tr, DwgLayers.Bolt, 2);
             EnsureLayer(db, tr, DwgLayers.Center, 1);
+            EnsureLayer(db, tr, DwgLayers.Axis, 1);
             EnsureLayer(db, tr, DwgLayers.Hidden, 8);
             EnsureLayer(db, tr, DwgLayers.Dim, 3);
             EnsureLayer(db, tr, DwgLayers.Text, 7);

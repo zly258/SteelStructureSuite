@@ -164,7 +164,18 @@ namespace SteelStructureSuite.Services.Drawing
                 public bool Hidden;
             }
 
+            private struct ArcItem
+            {
+                public Point2d Center;
+                public double Radius;
+                public double StartAngle;
+                public double EndAngle;
+                public bool IsFullCircle;
+                public bool Hidden;
+            }
+
             private readonly List<Seg> _segments = new List<Seg>();
+            private readonly List<ArcItem> _arcs = new List<ArcItem>();
 
             /// <summary>当前构件的遮挡轮廓（由近到远，只包含严格位于其前方的构件）。</summary>
             public List<List<Point2d>> Occluders { get; } = new List<List<Point2d>>();
@@ -188,6 +199,39 @@ namespace SteelStructureSuite.Services.Drawing
                     Add(pts[pts.Count - 1], pts[0]);
             }
 
+            public void AddArc(Point2d center, double radius, double startAngle, double endAngle, bool isFullCircle)
+            {
+                if (radius < 1e-4) return;
+                bool hidden = Occluders.Count > 0 && IsArcMostlyOccluded(center, radius, startAngle, endAngle, isFullCircle);
+                _arcs.Add(new ArcItem
+                {
+                    Center = center,
+                    Radius = radius,
+                    StartAngle = startAngle,
+                    EndAngle = endAngle,
+                    IsFullCircle = isFullCircle,
+                    Hidden = hidden
+                });
+            }
+
+            private bool IsArcMostlyOccluded(Point2d center, double radius, double startAngle, double endAngle, bool isFullCircle)
+            {
+                double sweep = isFullCircle ? Math.PI * 2.0 : NormalizePosAngle(endAngle - startAngle);
+                if (sweep < 1e-4) return false;
+                int samples = 12;
+                int hits = 0;
+                for (int i = 0; i < samples; i++)
+                {
+                    double a = startAngle + sweep * (i + 0.5) / samples;
+                    var pt = new Point2d(center.X + radius * Math.Cos(a), center.Y + radius * Math.Sin(a));
+                    foreach (List<Point2d> hull in Occluders)
+                    {
+                        if (PointInPolygon(pt, hull)) { hits++; break; }
+                    }
+                }
+                return hits >= samples * 0.6;
+            }
+
             private bool IsMostlyOccluded(Point2d a, Point2d b, double len)
             {
                 int samples = Math.Max(4, Math.Min(24, (int)(len / 40.0) + 1));
@@ -204,10 +248,10 @@ namespace SteelStructureSuite.Services.Drawing
                 return hits >= samples * 0.6;
             }
 
-            /// <summary>合并共线重叠线段后落笔（高精度容差，避免圆弧/斜线产生锯齿与断口）。</summary>
-            public void Emit(Transaction tr, BlockTableRecord ms, Point3d basePt, double textH)
+            /// <summary>合并共线重叠线段并输出原生圆弧/整圆后落笔（高精度容差，避免圆弧/斜线产生锯齿与断口）。</summary>
+            public void Emit(Transaction tr, BlockTableRecord ms, Point3d basePt, double textH, List<ObjectId> createdIds = null)
             {
-                if (_segments.Count == 0) return;
+                if (_segments.Count == 0 && _arcs.Count == 0) return;
 
                 double tol = 0.15;
                 List<Seg> visible = Merge(_segments.Where(s => !s.Hidden), tol);
@@ -215,9 +259,12 @@ namespace SteelStructureSuite.Services.Drawing
                 hidden = RemoveCovered(hidden, visible, tol);
 
                 foreach (Seg seg in visible)
-                    EmitSegment(tr, ms, basePt, seg, LayerVisible);
+                    EmitSegment(tr, ms, basePt, seg, LayerVisible, createdIds);
                 foreach (Seg seg in hidden)
-                    EmitSegment(tr, ms, basePt, seg, LayerHidden);
+                    EmitSegment(tr, ms, basePt, seg, LayerHidden, createdIds);
+
+                foreach (ArcItem arc in _arcs)
+                    EmitArcItem(tr, ms, basePt, arc, arc.Hidden ? LayerHidden : LayerVisible, createdIds);
             }
 
             private static List<Seg> Merge(IEnumerable<Seg> src, double tol)
@@ -380,11 +427,12 @@ namespace SteelStructureSuite.Services.Drawing
                 BlockTableRecord ms,
                 Point3d basePt,
                 Seg seg,
-                string layer)
+                string layer,
+                List<ObjectId> createdIds = null)
             {
                 Line ln = new Line(
-                    new Point3d(basePt.X + seg.A.X, basePt.Y + seg.A.Y, 0),
-                    new Point3d(basePt.X + seg.B.X, basePt.Y + seg.B.Y, 0));
+                    new Point3d(basePt.X + seg.A.X, basePt.Y + seg.A.Y, basePt.Z),
+                    new Point3d(basePt.X + seg.B.X, basePt.Y + seg.B.Y, basePt.Z));
                 ln.SetDatabaseDefaults(ms.Database);
                 ln.Layer = layer;
                 ln.Color = Color.FromColorIndex(ColorMethod.ByLayer, 256);
@@ -393,8 +441,43 @@ namespace SteelStructureSuite.Services.Drawing
                     double len = Math.Max(ln.Length, 80.0);
                     ln.LinetypeScale = Math.Max(20.0, len / 14.0);
                 }
-                ms.AppendEntity(ln);
+                ObjectId id = ms.AppendEntity(ln);
                 tr.AddNewlyCreatedDBObject(ln, true);
+                createdIds?.Add(id);
+            }
+
+            private static void EmitArcItem(
+                Transaction tr,
+                BlockTableRecord ms,
+                Point3d basePt,
+                ArcItem item,
+                string layer,
+                List<ObjectId> createdIds = null)
+            {
+                Point3d center = new Point3d(basePt.X + item.Center.X, basePt.Y + item.Center.Y, basePt.Z);
+                Entity ent;
+                double arcLen;
+                if (item.IsFullCircle)
+                {
+                    ent = new Circle(center, Vector3d.ZAxis, item.Radius);
+                    arcLen = Math.PI * 2.0 * item.Radius;
+                }
+                else
+                {
+                    ent = new Arc(center, Vector3d.ZAxis, item.Radius, item.StartAngle, item.EndAngle);
+                    arcLen = NormalizePosAngle(item.EndAngle - item.StartAngle) * item.Radius;
+                }
+                ent.SetDatabaseDefaults(ms.Database);
+                ent.Layer = layer;
+                ent.Color = Color.FromColorIndex(ColorMethod.ByLayer, 256);
+                if (layer == LayerHidden)
+                {
+                    double len = Math.Max(arcLen, 80.0);
+                    ent.LinetypeScale = Math.Max(20.0, len / 14.0);
+                }
+                ObjectId id = ms.AppendEntity(ent);
+                tr.AddNewlyCreatedDBObject(ent, true);
+                createdIds?.Add(id);
             }
         }
 
@@ -1151,6 +1234,12 @@ namespace SteelStructureSuite.Services.Drawing
 
         private static List<Point3d> GetPartCornerPoints(SteelStructureBuilder.SolidMemberPart part)
         {
+            if (part.ArcMeta != null)
+            {
+                var arcPts = SampleArcMeta3dBoundaryPoints(part.ArcMeta, 24);
+                if (arcPts.Count >= 4) return arcPts;
+            }
+
             if (part.Section != null && !part.IsPlate &&
                 part.PathPoints != null && part.PathPoints.Count >= 2)
             {
@@ -1172,7 +1261,7 @@ namespace SteelStructureSuite.Services.Drawing
             Vector3d axis = part.EndPt - part.StartPt;
             if (part.Section != null && !part.IsPlate && axis.Length > 1.0)
             {
-                SectionSolidBuilder.GetMemberAxes(axis, out Vector3d xDir, out Vector3d yDir, out _);
+                SectionSolidBuilder.GetMemberAxes(axis, part.PreferredXDir, out Vector3d xDir, out Vector3d yDir, out _);
 
                 List<Point2d> outline = GetDrawingOutlinePoints(part.Section);
                 var pts = new List<Point3d>(outline.Count * 2);
@@ -1283,10 +1372,18 @@ namespace SteelStructureSuite.Services.Drawing
                 part.Solid?.TransformBy(xf);
                 part.StartPt = part.StartPt.TransformBy(xf);
                 part.EndPt = part.EndPt.TransformBy(xf);
+                if (part.PreferredXDir.HasValue && part.PreferredXDir.Value.Length > 1e-6)
+                    part.PreferredXDir = part.PreferredXDir.Value.TransformBy(xf).GetNormal();
                 if (part.PathPoints != null)
                 {
                     for (int i = 0; i < part.PathPoints.Count; i++)
                         part.PathPoints[i] = part.PathPoints[i].TransformBy(xf);
+                }
+                if (part.ArcMeta != null)
+                {
+                    part.ArcMeta.Center = part.ArcMeta.Center.TransformBy(xf);
+                    part.ArcMeta.AxisNormal = part.ArcMeta.AxisNormal.TransformBy(xf).GetNormal();
+                    part.ArcMeta.ZeroAngleDir = part.ArcMeta.ZeroAngleDir.TransformBy(xf).GetNormal();
                 }
             }
             return parts;
@@ -1511,7 +1608,7 @@ namespace SteelStructureSuite.Services.Drawing
                         MaxY = maxY,
                         MinDepth = Math.Min(d1, d2),
                         MaxDepth = Math.Max(d1, d2),
-                        ThinPlate = part.IsPlate && thinPlate,
+                        ThinPlate = part.IsPlate && part.ArcMeta == null && thinPlate,
                         Hull = hull
                     });
                 }
@@ -1575,10 +1672,13 @@ namespace SteelStructureSuite.Services.Drawing
                 out List<double> xTicks, out List<double> yTicks);
 
             // 结构中心轴线（红点划线，伸出构件边缘 1.6 * textH，不再画左下角 L 型包框）
-            DrawStructuralAxisLines(
-                tr, ms, viewBase,
-                minViewX, maxViewX, minViewY, maxViewY,
-                xTicks, yTicks, isPlanView, textH);
+            if (options.IncludeAxisLines)
+            {
+                DrawStructuralAxisLines(
+                    tr, ms, viewBase,
+                    minViewX, maxViewX, minViewY, maxViewY,
+                    xTicks, yTicks, isPlanView, textH);
+            }
 
             // 标准工程尺寸标注（详细分跨/分层轴线尺寸 + 总轴距 + 总外包尺寸，排列整齐）
             if (options.IncludeAutoDimensions)
@@ -1610,6 +1710,13 @@ namespace SteelStructureSuite.Services.Drawing
             if (part == null)
             {
                 batch.AddPolyline(projPart.Hull, true);
+                return;
+            }
+
+            // 0. 旋转弧形卡箍/抱箍/弧形托板：正投影生成原生圆弧/整圆，侧视/斜视按真实三维弧面投影
+            if (part.ArcMeta != null)
+            {
+                DrawArcMetaOrthographic(batch, part.ArcMeta, proj2d, towardCamera);
                 return;
             }
 
@@ -1652,7 +1759,7 @@ namespace SteelStructureSuite.Services.Drawing
                 if (axis3d.Length > 1.0 && axis2d.Length < 4.0)
                 {
                     // 端视截面（例如平面图中的立柱、立面图中的垂直横梁）：直接绘制真实型钢外轮廓（H型钢工字形、槽钢C形等）
-                    SectionSolidBuilder.GetMemberAxes(axis3d, out Vector3d xDir, out Vector3d yDir, out _);
+                    SectionSolidBuilder.GetMemberAxes(axis3d, part.PreferredXDir, out Vector3d xDir, out Vector3d yDir, out _);
                     List<Point2d> outline = GetDrawingOutlinePoints(part.Section);
                     var endProfile2d = new List<Point2d>(outline.Count);
                     foreach (Point2d p2 in outline)
@@ -1671,7 +1778,7 @@ namespace SteelStructureSuite.Services.Drawing
                     (part.Section.ShapeType == SectionShapeType.HBeam ||
                      part.Section.ShapeType == SectionShapeType.Channel))
                 {
-                    SectionSolidBuilder.GetMemberAxes(axis3d, out Vector3d xDir, out Vector3d yDir, out _);
+                    SectionSolidBuilder.GetMemberAxes(axis3d, part.PreferredXDir, out Vector3d xDir, out Vector3d yDir, out _);
                     Vector2d yDir2d = proj2d(Point3d.Origin + yDir) - proj2d(Point3d.Origin);
                     if (yDir2d.Length > 0.65)
                     {
@@ -1689,6 +1796,220 @@ namespace SteelStructureSuite.Services.Drawing
 
             // 3. 钢板与其它实心件
             batch.AddPolyline(projPart.Hull, true);
+        }
+
+        private static double NormalizePosAngle(double rad)
+        {
+            double twoPi = Math.PI * 2.0;
+            double v = rad % twoPi;
+            return v < 0.0 ? v + twoPi : v;
+        }
+
+        private static void GetArcMetaFrame(
+            SteelStructureBuilder.ArcCurveMeta meta,
+            out Vector3d x, out Vector3d y, out Vector3d z)
+        {
+            z = meta.AxisNormal.Length > 1e-6 ? meta.AxisNormal.GetNormal() : -Vector3d.YAxis;
+            Vector3d rawX = meta.ZeroAngleDir.Length > 1e-6 ? meta.ZeroAngleDir : Vector3d.XAxis;
+            Vector3d orthoX = rawX - z * rawX.DotProduct(z);
+            if (orthoX.Length < 1e-6)
+                orthoX = Math.Abs(z.Z) < 0.9 ? z.CrossProduct(Vector3d.ZAxis) : z.CrossProduct(Vector3d.XAxis);
+            x = orthoX.GetNormal();
+            y = z.CrossProduct(x).GetNormal();
+        }
+
+        private static List<Point3d> SampleArcMeta3dBoundaryPoints(SteelStructureBuilder.ArcCurveMeta meta, int steps)
+        {
+            GetArcMetaFrame(meta, out Vector3d x, out Vector3d y, out Vector3d z);
+            double halfW = Math.Max(1.0, meta.WidthAlongAxis * 0.5);
+            int n = Math.Max(8, steps);
+            var pts = new List<Point3d>((n + 1) * 4);
+            for (int i = 0; i <= n; i++)
+            {
+                double a = meta.StartAngleRad + meta.SweepAngleRad * i / n;
+                Vector3d dir = x * Math.Cos(a) + y * Math.Sin(a);
+                Point3d pOut = meta.Center + dir * meta.OuterRadius;
+                Point3d pIn = meta.Center + dir * meta.InnerRadius;
+                pts.Add(pOut + z * halfW);
+                pts.Add(pOut - z * halfW);
+                pts.Add(pIn + z * halfW);
+                pts.Add(pIn - z * halfW);
+            }
+            return pts;
+        }
+
+        private static void DrawArcMetaOrthographic(
+            LineBatch batch,
+            SteelStructureBuilder.ArcCurveMeta meta,
+            Func<Point3d, Point2d> proj2d,
+            Vector3d towardCamera)
+        {
+            GetArcMetaFrame(meta, out Vector3d x, out Vector3d y, out Vector3d z);
+            Vector3d cam = towardCamera.Length > 1e-6 ? towardCamera.GetNormal() : Vector3d.ZAxis;
+            double align = Math.Abs(z.DotProduct(cam));
+
+            // 1. 正对弧面（如门式/悬臂/单杆支架正立面）：按建模半径直接输出原生 AutoCAD Arc/Circle
+            if (align > 0.96)
+            {
+                Point2d c2 = proj2d(meta.Center);
+                if (meta.IsFullCircle)
+                {
+                    batch.AddArc(c2, meta.OuterRadius, 0.0, Math.PI * 2.0, true);
+                    batch.AddArc(c2, meta.InnerRadius, 0.0, Math.PI * 2.0, true);
+                    return;
+                }
+
+                double aStart = meta.StartAngleRad;
+                double aMid = meta.StartAngleRad + meta.SweepAngleRad * 0.5;
+                double aEnd = meta.StartAngleRad + meta.SweepAngleRad;
+
+                Point2d p0 = proj2d(meta.Center + (x * Math.Cos(aStart) + y * Math.Sin(aStart)) * meta.OuterRadius);
+                Point2d pMid = proj2d(meta.Center + (x * Math.Cos(aMid) + y * Math.Sin(aMid)) * meta.OuterRadius);
+                Point2d p1 = proj2d(meta.Center + (x * Math.Cos(aEnd) + y * Math.Sin(aEnd)) * meta.OuterRadius);
+
+                double ang0 = Math.Atan2(p0.Y - c2.Y, p0.X - c2.X);
+                double angMid = Math.Atan2(pMid.Y - c2.Y, pMid.X - c2.X);
+                double ang1 = Math.Atan2(p1.Y - c2.Y, p1.X - c2.X);
+
+                double ccwMid = NormalizePosAngle(angMid - ang0);
+                double ccwEnd = NormalizePosAngle(ang1 - ang0);
+                double sa = ccwMid <= ccwEnd ? ang0 : ang1;
+                double ea = ccwMid <= ccwEnd ? ang1 : ang0;
+
+                batch.AddArc(c2, meta.OuterRadius, sa, ea, false);
+                batch.AddArc(c2, meta.InnerRadius, sa, ea, false);
+
+                Point2d p0In = proj2d(meta.Center + (x * Math.Cos(aStart) + y * Math.Sin(aStart)) * meta.InnerRadius);
+                Point2d p1In = proj2d(meta.Center + (x * Math.Cos(aEnd) + y * Math.Sin(aEnd)) * meta.InnerRadius);
+                batch.Add(p0In, p0);
+                batch.Add(p1In, p1);
+                return;
+            }
+
+            // 2. 侧面/俯视垂直于弧面（如侧立面/平面图）：沿实际宽度与弧径包络绘制干净的带状投影
+            if (align < 0.05)
+            {
+                double halfW = Math.Max(1.0, meta.WidthAlongAxis * 0.5);
+                Point2d c0 = proj2d(meta.Center);
+                Point2d cz = proj2d(meta.Center + z * halfW);
+                Vector2d z2 = cz - c0;
+                if (z2.Length > 1e-4)
+                {
+                    Vector2d zDir = z2 / z2.Length;
+                    Vector2d uDir = new Vector2d(-zDir.Y, zDir.X);
+                    double minU = double.MaxValue, maxU = double.MinValue;
+                    const int samples = 36;
+                    for (int i = 0; i <= samples; i++)
+                    {
+                        double a = meta.StartAngleRad + meta.SweepAngleRad * i / samples;
+                        Vector3d dir = x * Math.Cos(a) + y * Math.Sin(a);
+                        foreach (double rr in new[] { meta.OuterRadius, meta.InnerRadius })
+                        {
+                            Point2d q = proj2d(meta.Center + dir * rr);
+                            double u = (q - c0).DotProduct(uDir);
+                            if (u < minU) minU = u;
+                            if (u > maxU) maxU = u;
+                        }
+                    }
+                    if (maxU > minU + 1e-3)
+                    {
+                        Point2d pA = c0 + uDir * minU - z2;
+                        Point2d pB = c0 + uDir * maxU - z2;
+                        Point2d pC = c0 + uDir * maxU + z2;
+                        Point2d pD = c0 + uDir * minU + z2;
+                        batch.AddPolyline(new[] { pA, pB, pC, pD }, true);
+                        return;
+                    }
+                }
+            }
+
+            // 3. 斜交正投影：按三维双面弧线平滑投影
+            DrawArcMetaIsometric(batch, meta, proj2d);
+        }
+
+        private static void DrawArcMetaIsometric(
+            LineBatch batch,
+            SteelStructureBuilder.ArcCurveMeta meta,
+            Func<Point3d, Point2d> proj2d)
+        {
+            GetArcMetaFrame(meta, out Vector3d x, out Vector3d y, out Vector3d z);
+            int segs = meta.IsFullCircle ? 48 : 32;
+
+            if (meta.IsCircularTube)
+            {
+                double midR = (meta.InnerRadius + meta.OuterRadius) * 0.5;
+                double tubeR = Math.Max(1.0, (meta.OuterRadius - meta.InnerRadius) * 0.5);
+                var center2d = new List<Point2d>(segs + 1);
+                for (int i = 0; i <= segs; i++)
+                {
+                    double a = meta.StartAngleRad + meta.SweepAngleRad * i / segs;
+                    Point3d p3 = meta.Center + (x * Math.Cos(a) + y * Math.Sin(a)) * midR;
+                    center2d.Add(proj2d(p3));
+                }
+
+                var leftEdge = new List<Point2d>(center2d.Count);
+                var rightEdge = new List<Point2d>(center2d.Count);
+                for (int i = 0; i < center2d.Count; i++)
+                {
+                    Vector2d dir;
+                    if (i == 0) dir = center2d[1] - center2d[0];
+                    else if (i == center2d.Count - 1) dir = center2d[i] - center2d[i - 1];
+                    else dir = center2d[i + 1] - center2d[i - 1];
+
+                    Vector2d n = dir.Length > 1e-4
+                        ? new Vector2d(-dir.Y / dir.Length, dir.X / dir.Length)
+                        : new Vector2d(0, 1);
+                    leftEdge.Add(center2d[i] + n * tubeR);
+                    rightEdge.Add(center2d[i] - n * tubeR);
+                }
+
+                batch.AddPolyline(leftEdge, meta.IsFullCircle);
+                batch.AddPolyline(rightEdge, meta.IsFullCircle);
+                if (!meta.IsFullCircle && leftEdge.Count >= 2)
+                {
+                    batch.Add(leftEdge[0], rightEdge[0]);
+                    int last = leftEdge.Count - 1;
+                    batch.Add(leftEdge[last], rightEdge[last]);
+                }
+                return;
+            }
+
+            double halfW = Math.Max(1.0, meta.WidthAlongAxis * 0.5);
+            var frontOut = new List<Point2d>(segs + 1);
+            var backOut = new List<Point2d>(segs + 1);
+            var frontIn = new List<Point2d>(segs + 1);
+            var backIn = new List<Point2d>(segs + 1);
+
+            for (int i = 0; i <= segs; i++)
+            {
+                double a = meta.StartAngleRad + meta.SweepAngleRad * i / segs;
+                Vector3d dir = x * Math.Cos(a) + y * Math.Sin(a);
+                Point3d pOut = meta.Center + dir * meta.OuterRadius;
+                Point3d pIn = meta.Center + dir * meta.InnerRadius;
+                frontOut.Add(proj2d(pOut + z * halfW));
+                backOut.Add(proj2d(pOut - z * halfW));
+                frontIn.Add(proj2d(pIn + z * halfW));
+                backIn.Add(proj2d(pIn - z * halfW));
+            }
+
+            batch.AddPolyline(frontOut, meta.IsFullCircle);
+            batch.AddPolyline(backOut, meta.IsFullCircle);
+            batch.AddPolyline(frontIn, meta.IsFullCircle);
+            batch.AddPolyline(backIn, meta.IsFullCircle);
+
+            if (!meta.IsFullCircle && frontOut.Count >= 2)
+            {
+                int last = frontOut.Count - 1;
+                batch.Add(frontIn[0], frontOut[0]);
+                batch.Add(backIn[0], backOut[0]);
+                batch.Add(frontOut[0], backOut[0]);
+                batch.Add(frontIn[0], backIn[0]);
+
+                batch.Add(frontIn[last], frontOut[last]);
+                batch.Add(backIn[last], backOut[last]);
+                batch.Add(frontOut[last], backOut[last]);
+                batch.Add(frontIn[last], backIn[last]);
+            }
         }
 
         private static void DrawSweptPathMember2D(
@@ -2549,6 +2870,12 @@ namespace SteelStructureSuite.Services.Drawing
                 return;
             }
 
+            if (part.ArcMeta != null)
+            {
+                DrawArcMetaIsometric(batch, part.ArcMeta, isoProj);
+                return;
+            }
+
             bool isPipe = part.Section != null && part.Section.Shape == SectionShapeType.PipeTube;
             if (isPipe && part.PathPoints != null && part.PathPoints.Count >= 2)
             {
@@ -2578,7 +2905,7 @@ namespace SteelStructureSuite.Services.Drawing
                 // 端部埋进其他构件（焊接接头）时不画端面，避免接头处堆叠出不存在的截面线。
                 if (!isoPart.NearEndExposed) return;
 
-                SectionSolidBuilder.GetMemberAxes(axis, out Vector3d xDir, out Vector3d yDir, out _);
+                SectionSolidBuilder.GetMemberAxes(axis, part.PreferredXDir, out Vector3d xDir, out Vector3d yDir, out _);
 
                 // 只画靠近观察者的那个端面，并且用真实型钢截面（H 形 / C 形 / 角钢 / 方矩管）而不是包围盒四边形
                 Point3d nearEnd = TowardCameraDepth(part.StartPt) >= TowardCameraDepth(part.EndPt)
@@ -3240,10 +3567,15 @@ namespace SteelStructureSuite.Services.Drawing
             AppendLine2D(tr, ms, tbMin, 0, tbH * 0.5, tbW, tbH * 0.5, LayerFrame);
             AppendLine2D(tr, ms, tbMin, tbW * 0.64, 0, tbW * 0.64, tbH, LayerFrame);
 
+            double leftPad = Math.Min(1.2 * textH, tbW * 0.03);
+            double leftMaxW = Math.Max(20.0 * scale, tbW * 0.64 - leftPad * 2.0);
+            double rightPad = Math.Min(1.0 * textH, tbW * 0.025);
+            double rightMaxW = Math.Max(16.0 * scale, tbW * 0.36 - rightPad * 2.0);
+
             string projPrefix = !string.IsNullOrWhiteSpace(options?.ProjectName) ? $"[{options.ProjectName.Trim()}] " : string.Empty;
             string captionLine = projPrefix + (sheetCaption ?? $"图名: {p.StructureTypeDisplayName} 详图 ({p.Tag})");
-            AppendSimSunText(tr, ms, tbMin + new Vector3d(1.5 * textH, tbH * 0.62, 0),
-                captionLine, textStyleId, textH * 1.00, LayerFrame);
+            AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(leftPad, tbH * 0.62, 0),
+                captionLine, textStyleId, textH * 0.96, LayerFrame, leftMaxW);
 
             var signParts = new List<string>();
             if (!string.IsNullOrWhiteSpace(options?.Designer)) signParts.Add($"设计:{options.Designer.Trim()}");
@@ -3251,19 +3583,22 @@ namespace SteelStructureSuite.Services.Drawing
             if (!string.IsNullOrWhiteSpace(options?.Approver)) signParts.Add($"审核:{options.Approver.Trim()}");
             string signSuffix = signParts.Count > 0 ? ("  " + string.Join(" ", signParts)) : string.Empty;
 
+            string defaultMat = p.StructureType == ParametricStructureType.SteelPlate
+                ? $"{p.PrimarySectionDisplayName} ({p.Material})"
+                : $"{p.ColumnSection} / {p.BeamSection} ({p.Material})";
             string matLine = string.IsNullOrWhiteSpace(materialSummary)
-                ? $"主材: {p.ColumnSection} / {p.BeamSection} ({p.Material})"
+                ? $"主材: {defaultMat}"
                 : $"主材: {materialSummary}";
-            AppendSimSunText(tr, ms, tbMin + new Vector3d(1.5 * textH, tbH * 0.14, 0),
-                matLine + signSuffix, textStyleId, textH * 0.88, LayerFrame);
+            AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(leftPad, tbH * 0.16, 0),
+                matLine + signSuffix, textStyleId, textH * 0.84, LayerFrame, leftMaxW);
 
             string drawNo = !string.IsNullOrWhiteSpace(options?.DrawingNoPrefix)
                 ? $"{options.DrawingNoPrefix.Trim()}{p.Tag}  "
                 : string.Empty;
-            AppendSimSunText(tr, ms, tbMin + new Vector3d(tbW * 0.66, tbH * 0.62, 0),
-                $"{drawNo}图幅: {sheetSizeName} 1:{scale:0.#}", textStyleId, textH * 0.92, LayerFrame);
-            AppendSimSunText(tr, ms, tbMin + new Vector3d(tbW * 0.66, tbH * 0.14, 0),
-                $"日期: {DateTime.Now:yyyy-MM-dd}", textStyleId, textH * 0.94, LayerFrame);
+            AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(tbW * 0.64 + rightPad, tbH * 0.62, 0),
+                $"{drawNo}图幅: {sheetSizeName} 1:{scale:0.#}", textStyleId, textH * 0.88, LayerFrame, rightMaxW);
+            AppendFittedSimSunText(tr, ms, tbMin + new Vector3d(tbW * 0.64 + rightPad, tbH * 0.16, 0),
+                $"日期: {DateTime.Now:yyyy-MM-dd}", textStyleId, textH * 0.88, LayerFrame, rightMaxW);
         }
 
         private static string ResolveCommonAssemblyGroupName(IList<SteelStructureParams> structures)
@@ -3441,6 +3776,37 @@ namespace SteelStructureSuite.Services.Drawing
             tr.AddNewlyCreatedDBObject(dim, true);
         }
 
+        private static ObjectId AppendLinearDimWithId(
+            Transaction tr,
+            BlockTableRecord ms,
+            Point3d pt1,
+            Point3d pt2,
+            Point3d dimLinePt,
+            double rotRad,
+            ObjectId dimStyleId,
+            double textH)
+        {
+            if (pt1.DistanceTo(pt2) < 1.0) return ObjectId.Null;
+
+            RotatedDimension dim = new RotatedDimension(
+                rotRad, pt1, pt2, dimLinePt, string.Empty, dimStyleId);
+            dim.SetDatabaseDefaults();
+            dim.Layer = LayerDim;
+            dim.Dimtxt = textH;
+            dim.Dimasz = textH * 0.65;
+            dim.Dimgap = textH * 0.28;
+            dim.Dimexe = textH * 0.42;
+            dim.Dimexo = textH * 0.35;
+            dim.Dimdec = 0;
+            dim.Dimtad = 1;
+            dim.Dimtih = false;
+            dim.Dimtoh = false;
+            dim.Dimtmove = 2;
+            ObjectId id = ms.AppendEntity(dim);
+            tr.AddNewlyCreatedDBObject(dim, true);
+            return id;
+        }
+
         internal static void AppendSimSunText(
             Transaction tr,
             BlockTableRecord ms,
@@ -3458,6 +3824,45 @@ namespace SteelStructureSuite.Services.Drawing
             txt.Height = height;
             txt.WidthFactor = 0.8;
             txt.TextString = content ?? string.Empty;
+            ms.AppendEntity(txt);
+            tr.AddNewlyCreatedDBObject(txt, true);
+        }
+
+        private static void AppendFittedSimSunText(
+            Transaction tr,
+            BlockTableRecord ms,
+            Point3d pos,
+            string content,
+            ObjectId textStyleId,
+            double height,
+            string layer,
+            double maxWidth)
+        {
+            string text = content ?? string.Empty;
+            double estW = EstimateSimSunTextWidth(text, height);
+            double wf = 0.80;
+            double fitH = height;
+            if (maxWidth > 1.0 && estW > maxWidth)
+            {
+                double ratio = maxWidth / estW;
+                if (ratio >= 0.62)
+                {
+                    wf = Math.Max(0.50, 0.80 * ratio);
+                }
+                else
+                {
+                    wf = 0.55;
+                    fitH = Math.Max(height * 0.60, height * (maxWidth / Math.Max(1.0, estW * (wf / 0.80))));
+                }
+            }
+            DBText txt = new DBText();
+            txt.SetDatabaseDefaults();
+            txt.Layer = layer;
+            txt.TextStyleId = textStyleId;
+            txt.Position = pos;
+            txt.Height = fitH;
+            txt.WidthFactor = wf;
+            txt.TextString = text;
             ms.AppendEntity(txt);
             tr.AddNewlyCreatedDBObject(txt, true);
         }
@@ -3641,6 +4046,715 @@ namespace SteelStructureSuite.Services.Drawing
             lt.Add(ltr);
             tr.AddNewlyCreatedDBObject(ltr, true);
         }
+        /// <summary>
+        /// 切面出图：沿两点剖切线构建竖直剖切面，对所选三维钢板/参数化钢结构执行真实 ACIS 截面剖切，
+        /// 叠加剖切面后方背景投影轮廓，并输出带 A-A 剖切符号、总尺寸标注与国标图框的二维图纸。
+        /// </summary>
+        public static int GenerateSectionCutDrawing(
+            Database db,
+            IList<ObjectId> entityIds,
+            Point3d cutP1,
+            Point3d cutP2,
+            Point3d insertPt,
+            string sectionLabel = "A")
+        {
+            if (db == null || entityIds == null || entityIds.Count == 0) return 0;
+
+            Vector3d cutDir = new Vector3d(cutP2.X - cutP1.X, cutP2.Y - cutP1.Y, 0.0);
+            if (cutDir.Length < 1.0)
+                cutDir = cutP2 - cutP1;
+            if (cutDir.Length < 1.0) return 0;
+
+            Vector3d cutX = cutDir.GetNormal();
+            Vector3d cutY = Vector3d.ZAxis;
+            Vector3d cutNormal = cutX.CrossProduct(cutY);
+            if (cutNormal.Length < 1e-6)
+                cutNormal = Vector3d.YAxis;
+            else
+                cutNormal = cutNormal.GetNormal();
+
+            Plane cutPlane = new Plane(cutP1, cutNormal);
+            Func<Point3d, Point2d> toCut2d = pt =>
+            {
+                Vector3d v = pt - cutP1;
+                return new Point2d(v.DotProduct(cutX), v.DotProduct(cutY));
+            };
+            Func<Point3d, double> toDepth = pt => (pt - cutP1).DotProduct(cutNormal);
+
+            var cutLoops = new List<List<Point2d>>();
+            var cutOpenSegments = new List<Tuple<Point2d, Point2d>>();
+            var bgPolys = new List<List<Point2d>>();
+            var matTags = new List<string>();
+            SteelStructureParams firstParams = null;
+            int cutEntityCount = 0;
+            double maxBgDepth = Math.Max(1200.0, cutP1.DistanceTo(cutP2) * 0.55);
+
+            EnsureDrawingLayers(db);
+            ObjectId textStyleId = EnsureSimSunTextStyle(db);
+
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                foreach (ObjectId id in entityIds)
+                {
+                    if (id.IsNull || id.IsErased) continue;
+                    Entity ent = tr.GetObject(id, OpenMode.ForRead, false) as Entity;
+                    if (ent == null) continue;
+
+                    bool hasParam = SteelDataStorage.TryReadParams(ent, out SteelStructureParams prm) && prm != null;
+                    if (hasParam)
+                    {
+                        if (firstParams == null) firstParams = prm;
+                        string spec = $"{prm.PrimarySectionDisplayName} ({prm.Material})";
+                        if (!matTags.Contains(spec)) matTags.Add(spec);
+                    }
+
+                    int beforeLoops = cutLoops.Count;
+                    int beforeSegs = cutOpenSegments.Count;
+                    if (ent is Solid3d solid)
+                    {
+                        ExtractSolidSectionLoops(solid, cutPlane, toCut2d, cutLoops, cutOpenSegments);
+                    }
+                    else if (hasParam)
+                    {
+                        using (Solid3d temp = SteelStructureBuilder.BuildCombinedSolid(prm))
+                        {
+                            if (temp != null)
+                                ExtractSolidSectionLoops(temp, cutPlane, toCut2d, cutLoops, cutOpenSegments);
+                        }
+                    }
+
+                    bool entityWasSliced = (cutLoops.Count > beforeLoops) || (cutOpenSegments.Count > beforeSegs);
+                    if (entityWasSliced)
+                        cutEntityCount++;
+
+                    // 仅投影严格位于剖切面后方且邻近视深范围内的次要构件轮廓，避免用粗大包围盒覆盖已剖切实体
+                    if (hasParam)
+                    {
+                        var worldParts = PlaceStructureInWorld(prm);
+                        foreach (var part in worldParts)
+                        {
+                            if (part.Solid == null) continue;
+                            try
+                            {
+                                Extents3d ext = part.Solid.GeometricExtents;
+                                double dMin = double.MaxValue, dMax = double.MinValue;
+                                Point3d[] corners =
+                                {
+                                    new Point3d(ext.MinPoint.X, ext.MinPoint.Y, ext.MinPoint.Z),
+                                    new Point3d(ext.MaxPoint.X, ext.MinPoint.Y, ext.MinPoint.Z),
+                                    new Point3d(ext.MinPoint.X, ext.MaxPoint.Y, ext.MinPoint.Z),
+                                    new Point3d(ext.MaxPoint.X, ext.MaxPoint.Y, ext.MinPoint.Z),
+                                    new Point3d(ext.MinPoint.X, ext.MinPoint.Y, ext.MaxPoint.Z),
+                                    new Point3d(ext.MaxPoint.X, ext.MinPoint.Y, ext.MaxPoint.Z),
+                                    new Point3d(ext.MinPoint.X, ext.MaxPoint.Y, ext.MaxPoint.Z),
+                                    new Point3d(ext.MaxPoint.X, ext.MaxPoint.Y, ext.MaxPoint.Z)
+                                };
+                                foreach (Point3d c in corners)
+                                {
+                                    double d = toDepth(c);
+                                    if (d < dMin) dMin = d;
+                                    if (d > dMax) dMax = d;
+                                }
+
+                                // 若构件本身已被剖切面切中且已有闭合切口，不再叠加粗包围盒遮挡真实剖面
+                                bool straddlesCut = (dMin <= 5.0 && dMax >= -5.0);
+                                if (straddlesCut && entityWasSliced) continue;
+                                if (dMax < -5.0 || dMin > maxBgDepth) continue;
+
+                                List<Point2d> samples = GetPartProjectedSamplePoints(part, toCut2d);
+                                if (samples.Count >= 3)
+                                {
+                                    List<Point2d> hull = ConvexHull(samples);
+                                    if (hull.Count >= 3) bgPolys.Add(hull);
+                                }
+                            }
+                            catch { }
+                            finally
+                            {
+                                try { part.Solid.Dispose(); } catch { }
+                            }
+                        }
+                    }
+                }
+                tr.Commit();
+            }
+
+            if (cutLoops.Count == 0 && cutOpenSegments.Count == 0 && bgPolys.Count == 0)
+                return 0;
+
+            double minU = double.MaxValue, maxU = double.MinValue;
+            double minV = double.MaxValue, maxV = double.MinValue;
+            foreach (var loop in cutLoops)
+            {
+                foreach (Point2d pt in loop)
+                {
+                    if (pt.X < minU) minU = pt.X;
+                    if (pt.X > maxU) maxU = pt.X;
+                    if (pt.Y < minV) minV = pt.Y;
+                    if (pt.Y > maxV) maxV = pt.Y;
+                }
+            }
+            foreach (var seg in cutOpenSegments)
+            {
+                minU = Math.Min(minU, Math.Min(seg.Item1.X, seg.Item2.X));
+                maxU = Math.Max(maxU, Math.Max(seg.Item1.X, seg.Item2.X));
+                minV = Math.Min(minV, Math.Min(seg.Item1.Y, seg.Item2.Y));
+                maxV = Math.Max(maxV, Math.Max(seg.Item1.Y, seg.Item2.Y));
+            }
+            foreach (var poly in bgPolys)
+            {
+                foreach (Point2d pt in poly)
+                {
+                    if (pt.X < minU) minU = pt.X;
+                    if (pt.X > maxU) maxU = pt.X;
+                    if (pt.Y < minV) minV = pt.Y;
+                    if (pt.Y > maxV) maxV = pt.Y;
+                }
+            }
+
+            double viewW = Math.Max(100.0, maxU - minU);
+            double viewH = Math.Max(100.0, maxV - minV);
+            double scale = Math.Max(1.0, Math.Max(viewW / 320.0, viewH / 190.0));
+            double textH = Math.Max(3.5 * scale, 18.0);
+            ObjectId dimStyleId = EnsureSimSunDimStyle(db, textStyleId, textH);
+
+            double borderLeft = 25.0 * scale;
+            double borderOther = 10.0 * scale;
+            double pad = Math.Max(textH * 5.0, Math.Max(viewW, viewH) * 0.16);
+            double frameW = Math.Max(420.0 * scale, viewW + pad * 2.0 + borderLeft + borderOther);
+            double frameH = Math.Max(297.0 * scale, viewH + pad * 2.6 + borderOther * 2.0 + 38.0 * scale);
+
+            Point3d viewBase = new Point3d(
+                insertPt.X + borderLeft + pad - minU,
+                insertPt.Y + borderOther + 38.0 * scale + pad - minV,
+                0.0);
+
+            string tag = string.IsNullOrWhiteSpace(sectionLabel) ? "A" : sectionLabel.Trim().ToUpperInvariant();
+            SteelStructureParams sheetParams = firstParams ?? new SteelStructureParams
+            {
+                StructureType = ParametricStructureType.SteelPlate,
+                Tag = $"{tag}-{tag}"
+            };
+            string matSummary = matTags.Count > 0
+                ? string.Join(" / ", matTags.Take(2))
+                : $"{sheetParams.PrimarySectionDisplayName} ({sheetParams.Material})";
+
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+
+                bool showAxisLines = UserSettings.GetBool("Drawing.AxisLines", true);
+                double symLen = Math.Max(120.0, Math.Min(400.0, cutP1.DistanceTo(cutP2) * 0.08));
+                if (showAxisLines)
+                {
+                    Line cutLn = new Line(cutP1, cutP2);
+                    cutLn.SetDatabaseDefaults(db);
+                    cutLn.Layer = LayerAxis;
+                    ms.AppendEntity(cutLn);
+                    tr.AddNewlyCreatedDBObject(cutLn, true);
+                }
+
+                foreach (Point3d ep in new[] { cutP1, cutP2 })
+                {
+                    Line arrowLn = new Line(ep, ep + cutNormal * symLen);
+                    arrowLn.SetDatabaseDefaults(db);
+                    arrowLn.Layer = LayerVisible;
+                    ms.AppendEntity(arrowLn);
+                    tr.AddNewlyCreatedDBObject(arrowLn, true);
+
+                    AppendSimSunText(tr, ms, ep + cutNormal * (symLen * 1.15), tag, textStyleId, Math.Max(textH, 40.0), LayerVisible);
+                }
+
+                DrawStandardSheetFrameAndTitleBlock(
+                    tr, ms, sheetParams, insertPt, "A3", frameW, frameH, borderLeft, borderOther,
+                    textStyleId, textH, scale, $"剖面 {tag}-{tag}（{cutEntityCount} 项）", matSummary);
+
+                // 1. 邻近背景构件轮廓（虚线/细线）
+                foreach (var poly in bgPolys)
+                    DrawClosedPolyline2D(tr, ms, viewBase, poly, LayerHidden);
+
+                // 2. 真实剖切闭合轮廓 + ANSI31 金属剖面填充
+                double hatchScale = Math.Max(1.0, Math.Min(50.0, Math.Max(viewW, viewH) / 260.0));
+                foreach (var loop in cutLoops)
+                {
+                    ObjectId loopId = AppendClosedSectionPolyline(tr, ms, viewBase, loop, LayerVisible);
+                    if (!loopId.IsNull)
+                    {
+                        TryAppendSectionHatch(tr, ms, loopId, LayerFrame, hatchScale);
+                    }
+                }
+
+                // 3. 残留非闭合切线（兜底保证无几何缺失）
+                foreach (var seg in cutOpenSegments)
+                    AppendLine2D(tr, ms, viewBase, seg.Item1.X, seg.Item1.Y, seg.Item2.X, seg.Item2.Y, LayerVisible);
+
+                double dimOff = textH * 2.4;
+                AppendLinearDim(tr, ms,
+                    new Point3d(viewBase.X + minU, viewBase.Y + minV, 0),
+                    new Point3d(viewBase.X + maxU, viewBase.Y + minV, 0),
+                    new Point3d(viewBase.X + (minU + maxU) * 0.5, viewBase.Y + minV - dimOff, 0),
+                    0.0, dimStyleId, textH);
+
+                AppendLinearDim(tr, ms,
+                    new Point3d(viewBase.X + minU, viewBase.Y + minV, 0),
+                    new Point3d(viewBase.X + minU, viewBase.Y + maxV, 0),
+                    new Point3d(viewBase.X + minU - dimOff, viewBase.Y + (minV + maxV) * 0.5, 0),
+                    Math.PI * 0.5, dimStyleId, textH);
+
+                AppendCenteredSimSunText(tr, ms,
+                    new Point3d(viewBase.X + (minU + maxU) * 0.5, viewBase.Y + minV - dimOff - textH * 2.2, 0),
+                    $"{tag}-{tag} 剖面图", textStyleId, textH * 1.10, LayerFrame);
+
+                tr.Commit();
+            }
+
+            return cutLoops.Count + cutOpenSegments.Count;
+        }
+
+        private static void ExtractSolidSectionLoops(
+            Solid3d solid,
+            Plane cutPlane,
+            Func<Point3d, Point2d> toCut2d,
+            List<List<Point2d>> closedLoops,
+            List<Tuple<Point2d, Point2d>> openSegments)
+        {
+            var rawSegs = new List<Tuple<Point2d, Point2d>>();
+            ExtractSolidSectionSegments(solid, cutPlane, toCut2d, rawSegs);
+            if (rawSegs.Count == 0) return;
+            ChainSegmentsIntoClosedLoops(rawSegs, closedLoops, openSegments);
+        }
+
+        private static void ChainSegmentsIntoClosedLoops(
+            List<Tuple<Point2d, Point2d>> segs,
+            List<List<Point2d>> closedLoops,
+            List<Tuple<Point2d, Point2d>> openSegments)
+        {
+            const double snapTol = 1.5;
+            bool[] used = new bool[segs.Count];
+
+            for (int i = 0; i < segs.Count; i++)
+            {
+                if (used[i]) continue;
+                used[i] = true;
+                var chain = new List<Point2d> { segs[i].Item1, segs[i].Item2 };
+                var usedIndices = new List<int> { i };
+
+                bool extended = true;
+                while (extended)
+                {
+                    extended = false;
+                    Point2d tail = chain[chain.Count - 1];
+                    Point2d head = chain[0];
+                    if (chain.Count >= 4 && tail.GetDistanceTo(head) <= snapTol)
+                        break;
+
+                    int bestIdx = -1;
+                    bool flip = false;
+                    double bestDist = snapTol;
+                    for (int j = 0; j < segs.Count; j++)
+                    {
+                        if (used[j]) continue;
+                        double d1 = tail.GetDistanceTo(segs[j].Item1);
+                        if (d1 < bestDist)
+                        {
+                            bestDist = d1;
+                            bestIdx = j;
+                            flip = false;
+                        }
+                        double d2 = tail.GetDistanceTo(segs[j].Item2);
+                        if (d2 < bestDist)
+                        {
+                            bestDist = d2;
+                            bestIdx = j;
+                            flip = true;
+                        }
+                    }
+
+                    if (bestIdx >= 0)
+                    {
+                        used[bestIdx] = true;
+                        usedIndices.Add(bestIdx);
+                        Point2d nextPt = flip ? segs[bestIdx].Item1 : segs[bestIdx].Item2;
+                        if (nextPt.GetDistanceTo(tail) > 0.2)
+                            chain.Add(nextPt);
+                        extended = true;
+                    }
+                }
+
+                if (chain.Count >= 4 && chain[chain.Count - 1].GetDistanceTo(chain[0]) <= snapTol)
+                {
+                    chain.RemoveAt(chain.Count - 1);
+                    if (ComputeLoopSignedArea2D(chain) > 1.0)
+                    {
+                        closedLoops.Add(chain);
+                        continue;
+                    }
+                }
+
+                foreach (int idx in usedIndices)
+                    openSegments.Add(segs[idx]);
+            }
+        }
+
+        private static double ComputeLoopSignedArea2D(List<Point2d> pts)
+        {
+            if (pts == null || pts.Count < 3) return 0.0;
+            double area2 = 0.0;
+            for (int i = 0; i < pts.Count; i++)
+            {
+                Point2d a = pts[i];
+                Point2d b = pts[(i + 1) % pts.Count];
+                area2 += (a.X * b.Y - b.X * a.Y);
+            }
+            return Math.Abs(area2) * 0.5;
+        }
+
+        private static ObjectId AppendClosedSectionPolyline(
+            Transaction tr,
+            BlockTableRecord ms,
+            Point3d viewBase,
+            List<Point2d> loop,
+            string layer)
+        {
+            if (loop == null || loop.Count < 3) return ObjectId.Null;
+            ZwSoft.ZwCAD.DatabaseServices.Polyline pl =
+                new ZwSoft.ZwCAD.DatabaseServices.Polyline(loop.Count);
+            pl.SetDatabaseDefaults();
+            pl.Layer = layer;
+            for (int i = 0; i < loop.Count; i++)
+            {
+                pl.AddVertexAt(i, new Point2d(viewBase.X + loop[i].X, viewBase.Y + loop[i].Y), 0.0, 0.0, 0.0);
+            }
+            pl.Closed = true;
+            ObjectId id = ms.AppendEntity(pl);
+            tr.AddNewlyCreatedDBObject(pl, true);
+            return id;
+        }
+
+        private static void TryAppendSectionHatch(
+            Transaction tr,
+            BlockTableRecord ms,
+            ObjectId boundaryLoopId,
+            string layer,
+            double patternScale)
+        {
+            if (boundaryLoopId.IsNull) return;
+            try
+            {
+                Hatch hatch = new Hatch();
+                hatch.SetDatabaseDefaults();
+                hatch.Layer = layer;
+                hatch.ColorIndex = 8;
+                hatch.PatternScale = Math.Max(0.5, patternScale);
+                try
+                {
+                    hatch.SetHatchPattern(HatchPatternType.PreDefined, "ANSI31");
+                }
+                catch
+                {
+                    hatch.SetHatchPattern(HatchPatternType.PreDefined, "SOLID");
+                }
+                ms.AppendEntity(hatch);
+                tr.AddNewlyCreatedDBObject(hatch, true);
+                hatch.Associative = false;
+                hatch.AppendLoop(HatchLoopTypes.Outermost, new ObjectIdCollection { boundaryLoopId });
+                hatch.EvaluateHatch(true);
+            }
+            catch { }
+        }
+
+        private static void ExtractSolidSectionSegments(
+            Solid3d solid,
+            Plane cutPlane,
+            Func<Point3d, Point2d> toCut2d,
+            List<Tuple<Point2d, Point2d>> output)
+        {
+            if (solid == null || cutPlane == null) return;
+            Region sectionRegion = null;
+            try
+            {
+                sectionRegion = solid.GetSection(cutPlane);
+                if (sectionRegion == null) return;
+                CollectEntitySegmentsRecursive(sectionRegion, toCut2d, output, 0);
+            }
+            catch { }
+            finally
+            {
+                try { sectionRegion?.Dispose(); } catch { }
+            }
+        }
+
+        private static void CollectEntitySegmentsRecursive(
+            Entity ent,
+            Func<Point3d, Point2d> toCut2d,
+            List<Tuple<Point2d, Point2d>> output,
+            int depth)
+        {
+            if (ent == null || depth > 4) return;
+            if (ent is Line ln)
+            {
+                Point2d a = toCut2d(ln.StartPoint);
+                Point2d b = toCut2d(ln.EndPoint);
+                if (a.GetDistanceTo(b) > 0.2)
+                    output.Add(Tuple.Create(a, b));
+                return;
+            }
+            if (ent is Curve cv)
+            {
+                try
+                {
+                    double sp = cv.StartParam;
+                    double ep = cv.EndParam;
+                    int segs = (cv is Arc || cv is Circle || cv is Ellipse || cv is Spline) ? 24 : 8;
+                    Point2d prev = toCut2d(cv.GetPointAtParameter(sp));
+                    for (int i = 1; i <= segs; i++)
+                    {
+                        double pr = sp + (ep - sp) * i / segs;
+                        Point2d cur = toCut2d(cv.GetPointAtParameter(pr));
+                        if (prev.GetDistanceTo(cur) > 0.2)
+                        {
+                            output.Add(Tuple.Create(prev, cur));
+                            prev = cur;
+                        }
+                    }
+                }
+                catch { }
+                return;
+            }
+            if (ent is Region reg)
+            {
+                var objs = new DBObjectCollection();
+                try
+                {
+                    reg.Explode(objs);
+                    foreach (DBObject obj in objs)
+                    {
+                        if (obj is Entity sub)
+                            CollectEntitySegmentsRecursive(sub, toCut2d, output, depth + 1);
+                        try { obj.Dispose(); } catch { }
+                    }
+                }
+                catch { }
+            }
+        }
+
+        /// <summary>
+        /// 三维管道支吊架原位转俯视二维图（SS_SUPPORT_TO_2D）：
+        /// 在支吊架原世界坐标 XY 与底标高处生成消隐俯视二维线、圆弧/圆管卡投影、对齐尺寸标注及编号文字，并编入命名 AutoCAD 组。
+        /// </summary>
+        public static List<ObjectId> GenerateSupportInPlacePlan2D(
+            Database db,
+            SteelStructureParams p,
+            out ObjectId primaryAnchorId)
+        {
+            primaryAnchorId = ObjectId.Null;
+            var createdIds = new List<ObjectId>();
+            if (db == null || p == null) return createdIds;
+
+            EnsureDrawingLayers(db);
+
+            List<SteelStructureBuilder.SolidMemberPart> parts3d = PlaceStructureInWorld(p);
+            if (parts3d == null || parts3d.Count == 0) return createdIds;
+
+            Func<Point3d, Point2d> planProj = pt => new Point2d(pt.X, pt.Y);
+            double rotRad = p.RotationDeg * Math.PI / 180.0;
+            Vector3d localX = new Vector3d(Math.Cos(rotRad), Math.Sin(rotRad), 0.0);
+            Vector3d localY = new Vector3d(-Math.Sin(rotRad), Math.Cos(rotRad), 0.0);
+            Point3d originWorld = new Point3d(p.OriginX, p.OriginY, p.OriginZ);
+
+            double minU = double.MaxValue, maxU = double.MinValue;
+            double minV = double.MaxValue, maxV = double.MinValue;
+            var boxes = new List<ProjectedPart2D>();
+
+            foreach (var part in parts3d)
+            {
+                if (part.Solid == null) continue;
+                try
+                {
+                    List<Point2d> samplePts = GetPartProjectedSamplePoints(part, planProj);
+                    if (samplePts.Count < 3) continue;
+                    List<Point2d> hull = ConvexHull(samplePts);
+                    if (hull.Count < 3) continue;
+
+                    double minX = samplePts.Min(pt => pt.X);
+                    double maxX = samplePts.Max(pt => pt.X);
+                    double minY = samplePts.Min(pt => pt.Y);
+                    double maxY = samplePts.Max(pt => pt.Y);
+                    Extents3d ext = part.Solid.GeometricExtents;
+
+                    foreach (Point2d sp in samplePts)
+                    {
+                        Vector3d rel = new Vector3d(sp.X - originWorld.X, sp.Y - originWorld.Y, 0.0);
+                        double u = rel.DotProduct(localX);
+                        double v = rel.DotProduct(localY);
+                        if (u < minU) minU = u;
+                        if (u > maxU) maxU = u;
+                        if (v < minV) minV = v;
+                        if (v > maxV) maxV = v;
+                    }
+
+                    boxes.Add(new ProjectedPart2D
+                    {
+                        SourcePart = part,
+                        RoleName = part.RoleName,
+                        SectionName = part.SectionName,
+                        PartNo = 0,
+                        IsPlate = part.IsPlate,
+                        Hull = hull,
+                        MinX = minX,
+                        MaxX = maxX,
+                        MinY = minY,
+                        MaxY = maxY,
+                        MinDepth = ext.MinPoint.Z,
+                        MaxDepth = ext.MaxPoint.Z,
+                        ThinPlate = part.IsPlate && part.ArcMeta == null && (maxX - minX < 35.0 || maxY - minY < 35.0)
+                    });
+                }
+                catch { }
+            }
+
+            if (boxes.Count == 0 || minU >= maxU || minV >= maxV)
+            {
+                foreach (var pt in parts3d) { try { pt.Solid?.Dispose(); } catch { } }
+                return createdIds;
+            }
+
+            boxes.Sort((a, b) => a.MaxDepth.CompareTo(b.MaxDepth));
+            double spanU = Math.Max(50.0, maxU - minU);
+            double spanV = Math.Max(50.0, maxV - minV);
+            double refDim = Math.Max(spanU, spanV);
+            double textH = Math.Max(22.0, Math.Min(65.0, refDim * 0.045));
+            double dimOffset = Math.Max(90.0, textH * 2.8);
+
+            var batch = new LineBatch();
+            for (int i = 0; i < boxes.Count; i++)
+            {
+                ProjectedPart2D cur = boxes[i];
+                batch.Occluders.Clear();
+                for (int j = 0; j < i; j++)
+                {
+                    ProjectedPart2D front = boxes[j];
+                    if (front.MaxDepth < cur.MinDepth - 8.0 && front.Hull != null && front.Hull.Count >= 3)
+                    {
+                        batch.Occluders.Add(front.Hull);
+                    }
+                }
+                DrawOrthographicPart2D(batch, cur, planProj, Vector3d.ZAxis);
+            }
+
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+                ObjectId textStyleId = EnsureSimSunTextStyle(db);
+                ObjectId dimStyleId = EnsureSimSunDimStyle(db, textStyleId, textH);
+
+                // 1. 输出原位俯视消隐线与圆弧/圆（位于支吊架原标高 Z = p.OriginZ）
+                Point3d basePt = new Point3d(0.0, 0.0, p.OriginZ);
+                batch.Emit(tr, ms, basePt, textH, createdIds);
+
+                // 2. 补充管道卡箍平面定位圆弧/中心十字线（保证管位在俯视图一目了然）
+                List<Point3d> clampMids = PipeSupportBuilder.GetPipeClampLocalMidpoints(p, out _, out _);
+                if (clampMids.Count > 0)
+                {
+                    double pipeR = Math.Max(15.0, PipeSupportBuilder.ResolvePipeOuterDiameter(p.PipeNominalDia) * 0.5);
+                    double crossHalf = pipeR + 20.0;
+                    foreach (Point3d localMid in clampMids)
+                    {
+                        Point3d worldMid = originWorld + localX * localMid.X + localY * localMid.Y;
+                        Point3d cPt = new Point3d(worldMid.X, worldMid.Y, p.OriginZ);
+                        // 沿局部 Y 向绘制两段对称卡箍示意圆弧
+                        Arc arc1 = new Arc(cPt, Vector3d.ZAxis, pipeR, rotRad - Math.PI * 0.28, rotRad + Math.PI * 0.28);
+                        arc1.SetDatabaseDefaults(db);
+                        arc1.Layer = LayerVisible;
+                        createdIds.Add(ms.AppendEntity(arc1));
+                        tr.AddNewlyCreatedDBObject(arc1, true);
+
+                        Arc arc2 = new Arc(cPt, Vector3d.ZAxis, pipeR, rotRad + Math.PI * 0.72, rotRad + Math.PI * 1.28);
+                        arc2.SetDatabaseDefaults(db);
+                        arc2.Layer = LayerVisible;
+                        createdIds.Add(ms.AppendEntity(arc2));
+                        tr.AddNewlyCreatedDBObject(arc2, true);
+
+                        Line cx = new Line(cPt - localX * crossHalf, cPt + localX * crossHalf);
+                        cx.SetDatabaseDefaults(db);
+                        cx.Layer = LayerDim;
+                        createdIds.Add(ms.AppendEntity(cx));
+                        tr.AddNewlyCreatedDBObject(cx, true);
+
+                        Line cy = new Line(cPt - localY * crossHalf, cPt + localY * crossHalf);
+                        cy.SetDatabaseDefaults(db);
+                        cy.Layer = LayerDim;
+                        createdIds.Add(ms.AppendEntity(cy));
+                        tr.AddNewlyCreatedDBObject(cy, true);
+                    }
+                }
+
+                // 3. 沿支吊架局部 X/Y 方向输出原位总尺寸标注
+                Point3d p00 = originWorld + localX * minU + localY * minV;
+                Point3d p10 = originWorld + localX * maxU + localY * minV;
+                Point3d p11 = originWorld + localX * maxU + localY * maxV;
+
+                if (spanU >= 20.0)
+                {
+                    Point3d dimPtX = originWorld + localX * ((minU + maxU) * 0.5) + localY * (minV - dimOffset);
+                    ObjectId d1 = AppendLinearDimWithId(tr, ms, p00, p10, dimPtX, rotRad, dimStyleId, textH);
+                    if (!d1.IsNull) createdIds.Add(d1);
+                }
+                if (spanV >= 20.0)
+                {
+                    Point3d dimPtY = originWorld + localX * (maxU + dimOffset) + localY * ((minV + maxV) * 0.5);
+                    ObjectId d2 = AppendLinearDimWithId(tr, ms, p10, p11, dimPtY, rotRad + Math.PI * 0.5, dimStyleId, textH);
+                    if (!d2.IsNull) createdIds.Add(d2);
+                }
+
+                // 4. 支吊架编号与规格说明文字
+                Point3d labelPt = originWorld + localX * minU + localY * (maxV + textH * 0.9);
+                string labelText = $"{p.Tag} {p.BuildSpecSummary()}";
+                DBText txt = new DBText();
+                txt.SetDatabaseDefaults(db);
+                txt.TextStyleId = textStyleId;
+                txt.Height = textH;
+                txt.Layer = LayerDim;
+                txt.Position = labelPt;
+                txt.Rotation = rotRad;
+                txt.TextString = labelText;
+                createdIds.Add(ms.AppendEntity(txt));
+                tr.AddNewlyCreatedDBObject(txt, true);
+
+                // 5. 将所有二维图元编入命名 Group，便于整体选择与移动
+                if (createdIds.Count > 0)
+                {
+                    primaryAnchorId = createdIds[0];
+                    try
+                    {
+                        DBDictionary groupDict = (DBDictionary)tr.GetObject(db.GroupDictionaryId, OpenMode.ForWrite);
+                        string safeTag = string.IsNullOrWhiteSpace(p.Tag) ? "SUP" : p.Tag.Replace(" ", "_");
+                        string grpName = $"SS_SUP2D_{safeTag}_{DateTime.Now.Ticks % 1000000}";
+                        if (!groupDict.Contains(grpName))
+                        {
+                            var grp = new Group($"管道支吊架原位平面图 {p.Tag}", true);
+                            groupDict.SetAt(grpName, grp);
+                            tr.AddNewlyCreatedDBObject(grp, true);
+                            var idCol = new ObjectIdCollection();
+                            foreach (ObjectId cid in createdIds)
+                            {
+                                if (!cid.IsNull) idCol.Add(cid);
+                            }
+                            grp.Append(idCol);
+                        }
+                    }
+                    catch { }
+                }
+
+                tr.Commit();
+            }
+
+            foreach (var pt in parts3d) { try { pt.Solid?.Dispose(); } catch { } }
+            return createdIds;
+        }
+
     }
 
     /// <summary>

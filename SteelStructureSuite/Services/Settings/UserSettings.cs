@@ -678,6 +678,41 @@ namespace SteelStructureSuite.Services.Settings
             Save();
         }
 
+        /// <summary>获取连续绘制与 SS_CORNER_JOINT 共用的自动连接设置（默认圆弧连接，兼容旧行为）。</summary>
+        public static CornerJointSettings GetCornerJointSettings()
+        {
+            string modeStr = GetString("CornerJoint.Mode", nameof(CornerJointMode.Arc));
+            if (!Enum.TryParse(modeStr, true, out CornerJointMode mode))
+                mode = CornerJointMode.Arc;
+
+            string splitStr = GetString("CornerJoint.SplitMethod", nameof(CornerSplitMethod.EqualSegments));
+            if (!Enum.TryParse(splitStr, true, out CornerSplitMethod splitMethod))
+                splitMethod = CornerSplitMethod.EqualSegments;
+
+            return new CornerJointSettings
+            {
+                Mode = mode,
+                ArcRadiusMm = ClampDouble(GetDouble("CornerJoint.ArcRadiusMm", 0.0), 0.0, 50000.0),
+                SplitMethod = splitMethod,
+                SplitSegments = Clamp(GetInt("CornerJoint.SplitSegments", 4), 2, 32),
+                MaxChordLengthMm = ClampDouble(GetDouble("CornerJoint.MaxChordLengthMm", 150.0), 20.0, 2000.0),
+                TurnAngleDeg = ClampDouble(GetDouble("CornerJoint.TurnAngleDeg", 15.0), 2.0, 60.0)
+            };
+        }
+
+        /// <summary>保存连续绘制与 SS_CORNER_JOINT 共用的自动连接设置。</summary>
+        public static void SaveCornerJointSettings(CornerJointSettings cfg)
+        {
+            if (cfg == null) return;
+            SetString("CornerJoint.Mode", cfg.Mode.ToString());
+            SetDouble("CornerJoint.ArcRadiusMm", ClampDouble(cfg.ArcRadiusMm, 0.0, 50000.0));
+            SetString("CornerJoint.SplitMethod", cfg.SplitMethod.ToString());
+            SetInt("CornerJoint.SplitSegments", Clamp(cfg.SplitSegments, 2, 32));
+            SetDouble("CornerJoint.MaxChordLengthMm", ClampDouble(cfg.MaxChordLengthMm, 20.0, 2000.0));
+            SetDouble("CornerJoint.TurnAngleDeg", ClampDouble(cfg.TurnAngleDeg, 2.0, 60.0));
+            Save();
+        }
+
         public static void SaveCadDisplaySettings(CadDisplaySettings cfg)
         {
             if (cfg == null) return;

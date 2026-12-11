@@ -172,13 +172,18 @@ namespace SteelStructureSuite.Views.Controls
                 return BuildSectionEditor(spec);
             }
 
-            // 2. 材质或带标准值列表的枚举（<= 10 项直接用 RadioButton 组）
-            if (spec.IsMaterial || spec.ConverterType != null)
+            // 2. 材质（动态来源 = 材质库）：统一渲染为可搜索下拉框（SearchableComboBox）
+            if (spec.IsMaterial)
             {
-                TypeConverter conv = spec.IsMaterial
-                    ? new MaterialConverter()
-                    : (TypeConverter)Activator.CreateInstance(spec.ConverterType);
+                var matNames = MaterialCatalogService.GetMaterialNames();
+                var options = matNames.Select(m => ((object)m, m)).ToList();
+                return BuildSearchableComboEditor(spec, options, null);
+            }
 
+            // 3. 固定枚举（<= 6 项直接用横向 RadioButton 组，单击即选；> 6 项用可搜索下拉框）
+            if (spec.ConverterType != null)
+            {
+                TypeConverter conv = (TypeConverter)Activator.CreateInstance(spec.ConverterType);
                 if (conv != null && conv.GetStandardValuesSupported(null))
                 {
                     var std = conv.GetStandardValues(null);
@@ -193,13 +198,13 @@ namespace SteelStructureSuite.Views.Controls
                             options.Add((item, disp));
                         }
 
-                        if (options.Count > 0 && options.Count <= 10)
+                        if (options.Count > 0 && options.Count <= 6)
                         {
                             return BuildRadioGroupEditor(spec, options, conv);
                         }
-                        if (options.Count > 10)
+                        if (options.Count > 6)
                         {
-                            return BuildComboEditor(spec, options, conv);
+                            return BuildSearchableComboEditor(spec, options, conv);
                         }
                     }
                 }
@@ -385,35 +390,49 @@ namespace SteelStructureSuite.Views.Controls
             return stack;
         }
 
-        private UIElement BuildComboEditor(
+        private sealed class OptionDisplayItem
+        {
+            public object Value { get; set; }
+            public string Display { get; set; }
+            public override string ToString() => Display ?? string.Empty;
+        }
+
+        private UIElement BuildSearchableComboEditor(
             StructureParameterModel.FieldSpec spec,
             List<(object Val, string Display)> options,
             TypeConverter conv)
         {
-            var cmb = new ComboBox
+            var items = options.Select(o => new OptionDisplayItem { Value = o.Val, Display = o.Display }).ToList();
+            var cmb = new SearchableComboBox
             {
                 MinHeight = 24,
-                Padding = new Thickness(5, 1, 5, 1),
-                VerticalContentAlignment = VerticalAlignment.Center,
-                IsEnabled = !spec.ReadOnly
+                IsEnabled = !spec.ReadOnly,
+                DisplayMemberPath = nameof(OptionDisplayItem.Display),
+                ItemsSource = items
             };
-            foreach (var opt in options)
-                cmb.Items.Add(opt.Display);
 
             object currentVal = spec.Get();
             string currentStr = conv?.ConvertToString(null, CultureInfo.CurrentCulture, currentVal)
                                 ?? currentVal?.ToString()
                                 ?? string.Empty;
-            cmb.SelectedItem = currentStr;
+            if (spec.IsMaterial)
+            {
+                currentStr = MaterialCatalogService.ResolveOrDefault(currentStr).Name;
+            }
+
+            OptionDisplayItem matched = items.FirstOrDefault(x =>
+                Equals(x.Value, currentVal) ||
+                string.Equals(x.Display, currentStr, StringComparison.OrdinalIgnoreCase));
+            if (matched != null)
+                cmb.SelectedItem = matched;
 
             cmb.GotFocus += (_, __) => ShowHelp(spec);
             cmb.SelectionChanged += (_, __) =>
             {
                 if (_isBinding || spec.ReadOnly) return;
-                int idx = cmb.SelectedIndex;
-                if (idx >= 0 && idx < options.Count)
+                if (cmb.SelectedItem is OptionDisplayItem chosen)
                 {
-                    spec.Set(options[idx].Val);
+                    spec.Set(chosen.Value);
                     NotifyChanged(spec);
                 }
             };

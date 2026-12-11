@@ -20,7 +20,7 @@ namespace SteelStructureSuite.Domain.Models
         public string Tag => CustomTag ?? Params?.Tag ?? string.Empty;
         public string TypeName => CustomTypeName ?? Params?.StructureTypeDisplayName ?? string.Empty;
         public string SizeSummary => CustomSizeSummary ?? (Params != null ? $"{Params.Span:0}×{Params.Length:0}×{Params.Height:0}" : string.Empty);
-        public string MainSection => CustomMainSection ?? Params?.ColumnSection ?? string.Empty;
+        public string MainSection => CustomMainSection ?? Params?.PrimarySectionDisplayName ?? string.Empty;
         public string Material => CustomMaterial ?? Params?.Material ?? string.Empty;
         public double WeightKg { get; set; }
         public string PositionStr => CustomPositionStr ?? (Params != null ? $"({Params.Origin.X:0}, {Params.Origin.Y:0}, {Params.Origin.Z:0})" : string.Empty);

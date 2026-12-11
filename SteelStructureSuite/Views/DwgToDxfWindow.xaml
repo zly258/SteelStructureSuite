@@ -1,6 +1,7 @@
 <Window x:Class="SteelStructureSuite.Views.DwgToDxfWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:SteelStructureSuite.Views.Controls"
         Title="批量 DWG 转 DXF"
         Width="780"
         Height="680"
@@ -88,13 +89,7 @@
                 <Button Grid.Row="0" Grid.Column="3" Content="浏览" Margin="8,0,0,0" Click="OnBrowseOutputClick" />
 
                 <TextBlock Grid.Row="1" Grid.Column="0" Text="DXF 版本" VerticalAlignment="Center" />
-                <ComboBox x:Name="CmbVersion" Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate>
-                            <TextBlock Text="{Binding Label}" ToolTip="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
+                <controls:SearchableComboBox x:Name="CmbVersion" Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" DisplayMemberPath="Label" />
 
                 <CheckBox x:Name="ChkOverwrite" Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="2" Content="覆盖已有 DXF" />
             </Grid>

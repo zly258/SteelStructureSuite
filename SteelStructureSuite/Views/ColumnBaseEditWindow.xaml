@@ -45,13 +45,12 @@
                     <GroupBox Header="基础形式">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" MinWidth="96" />
-                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="Auto" MinWidth="82" />
+                                <ColumnDefinition Width="10" />
                                 <ColumnDefinition Width="*" MinWidth="220" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="柱脚类型" />
-                            <ComboBox x:Name="CmbBaseType" Grid.Column="2"
-                                      SelectionChanged="OnBaseTypeChanged" />
+                            <TextBlock Grid.Column="0" Text="柱脚类型" VerticalAlignment="Top" Margin="0,3,0,0" />
+                            <WrapPanel x:Name="PanelBaseType" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" />
                         </Grid>
                     </GroupBox>
 

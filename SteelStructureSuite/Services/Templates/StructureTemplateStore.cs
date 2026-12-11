@@ -241,6 +241,110 @@ namespace SteelStructureSuite.Services.Templates
         // 导入导出
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// 统一导出单构件模板与自由组合体模板到单个向后兼容 JSON 包（旧版仅含 templates 字段的导入器仍可读单构件模板）。
+        /// </summary>
+        public static void ExportBundleTo(string filePath, out int singleCount, out int assemblyCount)
+        {
+            if (string.IsNullOrWhiteSpace(filePath))
+                throw new ArgumentException("导出路径不能为空。");
+
+            List<AssemblyTemplate> assemblies = AssemblyTemplateStore.GetAll();
+            lock (Sync)
+            {
+                EnsureLoaded();
+                singleCount = _cache.Count;
+                assemblyCount = assemblies.Count;
+                var dto = new TemplateFileDto
+                {
+                    Version = 2,
+                    SavedAt = DateTime.Now,
+                    Templates = _cache.Select(ToDto).ToList(),
+                    AssemblyTemplates = assemblies
+                };
+                WriteJson(filePath, dto);
+            }
+        }
+
+        /// <summary>
+        /// 统一导入单构件模板与自由组合体模板（兼容新版合包、旧版 Templates.json 与独立 AssemblyTemplates.json）。
+        /// 按 Id / 名称去重，不覆盖已有模板。
+        /// </summary>
+        public static void ImportBundleFrom(
+            string filePath,
+            out int addedSingle,
+            out int addedAssembly,
+            out int skippedSingle,
+            out int skippedAssembly)
+        {
+            addedSingle = 0;
+            addedAssembly = 0;
+            skippedSingle = 0;
+            skippedAssembly = 0;
+
+            if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+                throw new FileNotFoundException("模板文件不存在。", filePath);
+
+            string rawJson = File.ReadAllText(filePath, Encoding.UTF8);
+            bool looksLikeStandaloneAssembly =
+                rawJson.IndexOf("\"members\"", StringComparison.OrdinalIgnoreCase) >= 0 &&
+                rawJson.IndexOf("\"assemblyTemplates\"", StringComparison.OrdinalIgnoreCase) < 0 &&
+                rawJson.IndexOf("\"structureType\"", StringComparison.OrdinalIgnoreCase) < 0;
+            if (looksLikeStandaloneAssembly)
+            {
+                addedAssembly = AssemblyTemplateStore.ImportFrom(filePath, out skippedAssembly);
+                return;
+            }
+
+            TemplateFileDto dto = ReadJson<TemplateFileDto>(filePath);
+            if (dto != null)
+            {
+                if (dto.Templates != null && dto.Templates.Count > 0)
+                {
+                    lock (Sync)
+                    {
+                        EnsureLoaded();
+                        foreach (TemplateDto d in dto.Templates)
+                        {
+                            StructureTemplate t = FromDto(d);
+                            if (t == null || string.IsNullOrWhiteSpace(t.Name)) continue;
+
+                            bool exists = _cache.Any(x =>
+                                (!string.IsNullOrWhiteSpace(t.Id) && string.Equals(x.Id, t.Id, StringComparison.OrdinalIgnoreCase)) ||
+                                (x.StructureType == t.StructureType &&
+                                 string.Equals(x.Name?.Trim(), t.Name.Trim(), StringComparison.CurrentCultureIgnoreCase)));
+                            if (exists)
+                            {
+                                skippedSingle++;
+                                continue;
+                            }
+
+                            t.Id = Guid.NewGuid().ToString("N");
+                            t.IsBuiltIn = false;
+                            _cache.Add(t);
+                            addedSingle++;
+                        }
+                        if (addedSingle > 0) Persist();
+                    }
+                }
+
+                if (dto.AssemblyTemplates != null && dto.AssemblyTemplates.Count > 0)
+                {
+                    addedAssembly = AssemblyTemplateStore.ImportRange(dto.AssemblyTemplates, out skippedAssembly);
+                }
+            }
+
+            // 兼容直接导入旧版独立 AssemblyTemplates.json（根键为 Templates 且包含 Members）
+            if (addedSingle == 0 && addedAssembly == 0 && skippedSingle == 0 && skippedAssembly == 0)
+            {
+                try
+                {
+                    addedAssembly = AssemblyTemplateStore.ImportFrom(filePath, out skippedAssembly);
+                }
+                catch { }
+            }
+        }
+
         /// <summary>把全部模板导出到指定 JSON 文件（用于备份或同事间共享）。</summary>
         public static void ExportTo(string filePath)
         {
@@ -423,6 +527,9 @@ namespace SteelStructureSuite.Services.Templates
 
             [DataMember(Name = "templates", Order = 2)]
             public List<TemplateDto> Templates { get; set; }
+
+            [DataMember(Name = "assemblyTemplates", Order = 3, EmitDefaultValue = false)]
+            public List<AssemblyTemplate> AssemblyTemplates { get; set; }
         }
 
         [DataContract]

@@ -1,16 +1,16 @@
 # Gallery & Scripts
 
-> Generated from the source registry and image folders by `tools/Update-ModelCatalog.ps1`. Do not edit by hand. Last generated: 2026-12-10
+> Generated from the source registry and image folders by `tools/Update-ModelCatalog.ps1`. Do not edit by hand. Last generated: 2026-12-11
 
-Every image is captured directly in AutoCAD right after the plugin builds the geometry (SW isometric, Realistic visual style, light background): **156 images** total - 116 structures, 32 detailing connections, and 8 UI/drawing samples.
+Every image is captured directly in AutoCAD right after the plugin builds the geometry (SW isometric, Realistic visual style, light background): **160 images** total - 120 structures, 32 detailing connections, and 8 UI/drawing samples.
 
 | Metric | Count |
 |---|---:|
-| Structure images | 116 |
+| Structure images | 120 |
 | Connection images | 32 |
 | UI screenshots | 6 |
 | Drawing and BOM samples | 2 |
-| **Total** | **156** |
+| **Total** | **160** |
 
 ## Scripts
 
@@ -35,7 +35,7 @@ pwsh tools\Update-ModelCatalog.ps1
 pwsh tools\Update-DocImages.ps1 -SkipConnections
 ```
 
-## Structure Images (116)
+## Structure Images (120)
 
 ### Steel Members (5)
 

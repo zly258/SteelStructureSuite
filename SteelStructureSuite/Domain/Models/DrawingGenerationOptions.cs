@@ -22,6 +22,8 @@ namespace SteelStructureSuite.Domain.Models
         public bool IncludeIsoView { get; set; } = true;   // 轴测图默认开启
         /// <summary>平面图是否绘制构件附近的结构轴网（附近无轴网时自动不画）。</summary>
         public bool IncludeAxisGridInPlan { get; set; } = true;
+        /// <summary>正立面/侧立面/平面图是否显示自动生成的结构中心轴线（默认开启）。</summary>
+        public bool IncludeAxisLines { get; set; } = true;
         public bool IncludeAutoDimensions { get; set; } = true;
         public bool IncludeLeaderAnnotations { get; set; } = true;
         public LeaderPlacementMode LeaderPlacement { get; set; } = LeaderPlacementMode.Auto;
@@ -69,6 +71,7 @@ namespace SteelStructureSuite.Domain.Models
                 IncludePlanView = IncludePlanView,
                 IncludeIsoView = IncludeIsoView,
                 IncludeAxisGridInPlan = IncludeAxisGridInPlan,
+                IncludeAxisLines = IncludeAxisLines,
                 IncludeAutoDimensions = IncludeAutoDimensions,
                 IncludeLeaderAnnotations = IncludeLeaderAnnotations,
                 LeaderPlacement = LeaderPlacement,

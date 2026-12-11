@@ -240,7 +240,14 @@ namespace SteelStructureSuite.Views.Controls
 
             double w = _canvas.ActualWidth > 80 ? _canvas.ActualWidth : 440;
             double h = _canvas.ActualHeight > 80 ? _canvas.ActualHeight : 360;
-            string renderKey = $"{(int)p.StructureType}|{p.Span:F1}|{p.Length:F1}|{p.Height:F1}|{p.SubHeight:F1}|{p.BayCount}|{(int)p.BaseType}|{p.ColumnSection}|{p.Material}|{w:F0}x{h:F0}|{FocusOnColumnBase}|{ShowBadge}";
+            string plateKey = p.StructureType == ParametricStructureType.SteelPlate
+                ? $"|{(int)p.PlateShapeMode}|{(int)p.PlateOrientation}|{(int)p.PlateSurfaceType}|{p.PlateThickness:F1}|{p.PlateBoltEnabled}|{p.PlateBoltRows}x{p.PlateBoltColumns}|{p.PlateBoltDiameter:F1}|{p.PlateWaveHeight:F1}|{p.PlateWaveLength:F1}|{p.PlateWeirNotchWidth:F1}|{p.PlateWeirNotchDepth:F1}|{p.PlateWeirNotchCount}|{p.PlateBottomWidth:F1}|{p.PlateBottomLength:F1}|{(p.PlateContourSerialized ?? string.Empty).GetHashCode()}"
+                : string.Empty;
+            string mainSpec = p.PrimarySectionDisplayName;
+            string linearKey = p.StructureType == ParametricStructureType.LinearSteelMember
+                ? $"|{(int)p.SectionAlign}|{(int)p.SectionOrientation}|{(int)p.PlanAlign}"
+                : "";
+            string renderKey = $"{(int)p.StructureType}|{p.Span:F1}|{p.Length:F1}|{p.Height:F1}|{p.SubHeight:F1}|{p.BayCount}|{(int)p.BaseType}|{mainSpec}|{p.Material}{plateKey}{linearKey}|{w:F0}x{h:F0}|{FocusOnColumnBase}|{ShowBadge}";
             if (string.Equals(_lastRenderKey, renderKey, StringComparison.Ordinal))
                 return;
             _lastRenderKey = renderKey;
@@ -334,9 +341,9 @@ namespace SteelStructureSuite.Views.Controls
             DrawIsoTriad(24, h - 22);
 
             // 右下角截面/材质摘要
-            string summary = string.IsNullOrWhiteSpace(p.ColumnSection)
+            string summary = string.IsNullOrWhiteSpace(mainSpec)
                 ? (p.Material ?? "Q355B")
-                : $"{p.ColumnSection} · {p.Material ?? "Q355B"}";
+                : $"{mainSpec} · {p.Material ?? "Q355B"}";
             if (ShowBadge)
                 DrawBottomRightBadge(w - 10, h - 10, summary);
         }
@@ -716,24 +723,44 @@ namespace SteelStructureSuite.Views.Controls
                         : 0.0;
                     double secMax = FocusOnColumnBase ? 0.56 : 0.48;
 
-                    // 起点与终点真实截面轮廓（垂直于杆件轴线，截面高度朝 +Z、宽度沿 +Y）
+                    // 起点与终点真实截面轮廓（与三维建模一致：x0=(-tz,0,tx), y0=(0,-1,0)，再按 SectionOrientation 旋转）
                     double axLen = Math.Sqrt(len * len + dz * dz);
                     double tx = len / Math.Max(axLen, 1e-6);
                     double tz = dz / Math.Max(axLen, 1e-6);
-                    // 截面高度方向 U 垂直于切向 (tx,0,tz) 且位于 XZ 平面，尽量朝 +Z
-                    double ux = -tz, uy = 0.0, uz = tx;
-                    DrawRealSectionLoop(s, sec, 0, 0, 0, ux, uy, uz, 0, 1, 0, secMax, 0.0, out double secScale);
-                    DrawRealSectionLoop(s, sec, len, 0, dz, ux, uy, uz, 0, 1, 0, secMax, 0.0, out _);
+                    double u0x = -tz, u0y = 0.0, u0z = tx;
+                    double v0x = 0.0, v0y = -1.0, v0z = 0.0;
+                    double roll = SectionSolidBuilder.GetOrientationRollRad(p.SectionOrientation);
+                    double cosR = Math.Cos(roll), sinR = Math.Sin(roll);
+                    double ux = u0x * cosR + v0x * sinR, uy = u0y * cosR + v0y * sinR, uz = u0z * cosR + v0z * sinR;
+                    double vx = -u0x * sinR + v0x * cosR, vy = -u0y * sinR + v0y * cosR, vz = -u0z * sinR + v0z * cosR;
 
-                    // 中心轴线（虚线参考）+ 4 条完整纵向包络棱线
+                    // 计算基线偏移（平面左/右对齐 + 标高顶/底对齐）
+                    double maxCoord = Math.Max(10.0, Math.Max(sec.H, sec.B));
+                    double preScale = secMax / maxCoord;
+                    bool isFlat = SectionSolidBuilder.IsFlatOrientation(p.SectionOrientation);
+                    double effH = (isFlat ? sec.B : sec.H) * preScale;
+                    double effB = (isFlat ? sec.H : sec.B) * preScale;
+                    double offY = p.PlanAlign == PlanBaselineAlignment.Left ? -effB * 0.5
+                        : p.PlanAlign == PlanBaselineAlignment.Right ? effB * 0.5 : 0.0;
+                    double offZ = p.SectionAlign == SectionAlignment.Top ? -effH * 0.5
+                        : p.SectionAlign == SectionAlignment.Bottom ? effH * 0.5 : 0.0;
+
+                    DrawRealSectionLoop(s, sec, 0, offY, offZ, ux, uy, uz, vx, vy, vz, secMax, 0.0, out double secScale);
+                    DrawRealSectionLoop(s, sec, len, offY, dz + offZ, ux, uy, uz, vx, vy, vz, secMax, 0.0, out _);
+
+                    // 绘制基线参考（偏心时高亮原始基线）+ 中心轴线 + 4 条纵向包络棱线
                     s.Ref(0, 0, 0, len, 0, dz);
+                    if (Math.Abs(offY) > 1e-4 || Math.Abs(offZ) > 1e-4)
+                        s.Ref(0, offY, offZ, len, offY, dz + offZ);
                     double halfH = Math.Max(0.04, sec.H * 0.5 * secScale);
                     double halfB = Math.Max(0.03, sec.B * 0.5 * secScale);
                     foreach (double su in new[] { -halfH, halfH })
                     {
                         foreach (double sv in new[] { -halfB, halfB })
                         {
-                            double ox = ux * su, oy = sv, oz = uz * su;
+                            double ox = ux * su + vx * sv;
+                            double oy = offY + uy * su + vy * sv;
+                            double oz = offZ + uz * su + vz * sv;
                             s.Primary(ox, oy, oz, len + ox, oy, dz + oz, 2.2);
                         }
                     }
@@ -755,8 +782,13 @@ namespace SteelStructureSuite.Views.Controls
 
                     string alignTag = p.SectionAlign == SectionAlignment.Top ? " [顶对齐]"
                         : p.SectionAlign == SectionAlignment.Bottom ? " [底对齐]" : "";
+                    string oriTag = p.SectionOrientation == SectionPlacementOrientation.Flat90 ? " [平放90°]"
+                        : p.SectionOrientation == SectionPlacementOrientation.Vertical180 ? " [侧立180°]"
+                        : p.SectionOrientation == SectionPlacementOrientation.Flat270 ? " [平放270°]" : "";
+                    string planTag = p.PlanAlign == PlanBaselineAlignment.Left ? " [左对齐]"
+                        : p.PlanAlign == PlanBaselineAlignment.Right ? " [右对齐]" : "";
                     string elTag = Math.Abs(p.OriginZ) > 1.0 ? $" EL={p.OriginZ:0}" : "";
-                    s.Dim(0, 0, 0, len, 0, 0, 0, -0.42, 0, $"L={p.Span:0}{elTag}{alignTag}");
+                    s.Dim(0, 0, 0, len, 0, 0, 0, -0.42, 0, $"L={p.Span:0}{elTag}{alignTag}{oriTag}{planTag}");
                     if (Math.Abs(p.EndPointOffsetZ) > 10)
                         s.Dim(len, 0, 0, len, 0, dz, 0.30, 0, 0, $"ΔZ={p.EndPointOffsetZ:0}");
                     break;
@@ -820,9 +852,177 @@ namespace SteelStructureSuite.Views.Controls
                 // ==================== 15.2 参数化钢板 ====================
                 case ParametricStructureType.SteelPlate:
                 {
-                    double tIso = Math.Max(0.06, Math.Min(0.18, p.PlateThickness * 0.004));
+                    double tIso = Math.Max(0.05, Math.Min(0.14, p.PlateThickness * 0.004));
                     bool isCheckered = p.PlateSurfaceType == SteelPlateSurfaceType.Checkered;
-                    if (p.PlateOrientation == SteelPlateOrientation.Vertical)
+                    bool allowBoltOverlay = true;
+
+                    if (p.PlateShapeMode == SteelPlateShapeMode.TriangularWeir)
+                    {
+                        double lIso = 1.80;
+                        double hIso = Math.Max(0.55, Math.Min(1.25, lIso * Math.Max(80.0, p.Height) / Math.Max(100.0, p.Span)));
+                        double ht = tIso * 0.5;
+                        int nc = Math.Max(1, Math.Min(12, p.PlateWeirNotchCount));
+                        double realSpan = Math.Max(100.0, p.Span);
+                        double realH = Math.Max(80.0, p.Height);
+                        double nw = Math.Min(lIso / (nc + 0.4), lIso * Math.Max(40.0, p.PlateWeirNotchWidth) / realSpan);
+                        double nd = Math.Min(hIso * 0.68, hIso * Math.Max(20.0, p.PlateWeirNotchDepth) / realH);
+                        double pitch = lIso / nc;
+
+                        var topPts = new List<Pt3>();
+                        topPts.Add(new Pt3(0, -ht, hIso));
+                        for (int i = 0; i < nc; i++)
+                        {
+                            double cx = (i + 0.5) * pitch;
+                            double xL = Math.Max(0.02, cx - nw * 0.5);
+                            double xR = Math.Min(lIso - 0.02, cx + nw * 0.5);
+                            topPts.Add(new Pt3(xL, -ht, hIso));
+                            topPts.Add(new Pt3(cx, -ht, hIso - nd));
+                            topPts.Add(new Pt3(xR, -ht, hIso));
+                        }
+                        topPts.Add(new Pt3(lIso, -ht, hIso));
+
+                        // 前后轮廓与底边、侧边
+                        foreach (double yFace in new[] { -ht, ht })
+                        {
+                            double sw = yFace < 0 ? 2.2 : 1.5;
+                            s.Primary(0, yFace, 0, lIso, yFace, 0, sw);
+                            s.Primary(0, yFace, 0, 0, yFace, hIso, sw);
+                            s.Primary(lIso, yFace, 0, lIso, yFace, hIso, sw);
+                            for (int i = 0; i < topPts.Count - 1; i++)
+                            {
+                                s.Primary(topPts[i].X, yFace, topPts[i].Z, topPts[i + 1].X, yFace, topPts[i + 1].Z, sw);
+                            }
+                        }
+                        // 厚度连线（底角 + 缺口折点）
+                        s.Primary(0, -ht, 0, 0, ht, 0, 1.5);
+                        s.Primary(lIso, -ht, 0, lIso, ht, 0, 1.5);
+                        for (int i = 0; i < topPts.Count; i++)
+                        {
+                            s.Primary(topPts[i].X, -ht, topPts[i].Z, topPts[i].X, ht, topPts[i].Z, 1.3);
+                        }
+                        s.Dim(0, 0, 0, lIso, 0, 0, 0, -0.35, 0, $"L={p.Span:0}");
+                        s.Dim(lIso, 0, 0, lIso, 0, hIso, 0.30, 0, 0, $"H={p.Height:0}");
+                        s.Dim(0, 0, hIso, lIso, 0, hIso, 0, 0, 0.26, $"V缺口×{nc} ({p.PlateWeirNotchWidth:0}×{p.PlateWeirNotchDepth:0})");
+                    }
+                    else if (p.PlateShapeMode == SteelPlateShapeMode.RectangularTrough)
+                    {
+                        allowBoltOverlay = false;
+                        double realL = Math.Max(100.0, p.Span);
+                        double realB = Math.Max(100.0, p.Length);
+                        double realH = Math.Max(80.0, p.Height);
+                        double lIso = 1.75;
+                        double bIso = Math.Max(0.48, Math.Min(1.15, lIso * realB / realL));
+                        double hIso = Math.Max(0.42, Math.Min(1.00, lIso * realH / realL));
+                        double wt = Math.Min(tIso, Math.Min(bIso, hIso) * 0.14);
+                        double hy = bIso * 0.5;
+
+                        // 底板 + 前后侧壁 + 左右端板（真实开口水槽形态）
+                        s.Box(0, -hy, 0, lIso, bIso, wt, PlateBrush, 1.9);
+                        s.Box(0, -hy, wt, lIso, wt, hIso - wt, PlateBrush, 2.2);
+                        s.Box(0, hy - wt, wt, lIso, wt, hIso - wt, PlateBrush, 2.0);
+                        s.Box(0, -hy + wt, wt, wt, bIso - 2.0 * wt, hIso - wt, PlateBrush, 2.0);
+                        s.Box(lIso - wt, -hy + wt, wt, wt, bIso - 2.0 * wt, hIso - wt, PlateBrush, 2.0);
+
+                        s.Dim(0, -hy, 0, lIso, -hy, 0, 0, -0.34, 0, $"L={p.Span:0}");
+                        s.Dim(lIso, -hy, 0, lIso, hy, 0, 0.32, 0, 0, $"B={p.Length:0}");
+                        s.Dim(lIso, hy, 0, lIso, hy, hIso, 0.32, 0, 0, $"H={p.Height:0}");
+                    }
+                    else if (p.PlateShapeMode == SteelPlateShapeMode.ConicalSludgeHopper)
+                    {
+                        allowBoltOverlay = false;
+                        double tw = Math.Max(200.0, p.Span);
+                        double tl = Math.Max(200.0, p.Length);
+                        double hh = Math.Max(150.0, p.Height);
+                        double bw = Math.Max(60.0, Math.Min(tw - 20.0, p.PlateBottomWidth));
+                        double bl = Math.Max(60.0, Math.Min(tl - 20.0, p.PlateBottomLength));
+
+                        double scaleIso = 1.65 / Math.Max(tw, tl);
+                        double twIso = tw * scaleIso;
+                        double tlIso = tl * scaleIso;
+                        double bwIso = Math.Max(0.24, bw * scaleIso);
+                        double blIso = Math.Max(0.24, bl * scaleIso);
+                        double hIso = Math.Max(0.55, Math.Min(1.25, hh * scaleIso));
+                        double rim = Math.Min(tIso, Math.Min(bwIso, blIso) * 0.22);
+
+                        Pt3[] topOut =
+                        {
+                            new Pt3(-twIso * 0.5, -tlIso * 0.5, hIso),
+                            new Pt3(twIso * 0.5, -tlIso * 0.5, hIso),
+                            new Pt3(twIso * 0.5, tlIso * 0.5, hIso),
+                            new Pt3(-twIso * 0.5, tlIso * 0.5, hIso)
+                        };
+                        Pt3[] topIn =
+                        {
+                            new Pt3(-twIso * 0.5 + rim, -tlIso * 0.5 + rim, hIso),
+                            new Pt3(twIso * 0.5 - rim, -tlIso * 0.5 + rim, hIso),
+                            new Pt3(twIso * 0.5 - rim, tlIso * 0.5 - rim, hIso),
+                            new Pt3(-twIso * 0.5 + rim, tlIso * 0.5 - rim, hIso)
+                        };
+                        Pt3[] botOut =
+                        {
+                            new Pt3(-bwIso * 0.5, -blIso * 0.5, 0),
+                            new Pt3(bwIso * 0.5, -blIso * 0.5, 0),
+                            new Pt3(bwIso * 0.5, blIso * 0.5, 0),
+                            new Pt3(-bwIso * 0.5, blIso * 0.5, 0)
+                        };
+                        for (int i = 0; i < 4; i++)
+                        {
+                            int j = (i + 1) % 4;
+                            s.Primary(topOut[i].X, topOut[i].Y, topOut[i].Z, topOut[j].X, topOut[j].Y, topOut[j].Z, 2.3);
+                            s.Sub(topIn[i].X, topIn[i].Y, topIn[i].Z, topIn[j].X, topIn[j].Y, topIn[j].Z, 1.3);
+                            s.Primary(botOut[i].X, botOut[i].Y, botOut[i].Z, botOut[j].X, botOut[j].Y, botOut[j].Z, 2.0);
+                            s.Primary(botOut[i].X, botOut[i].Y, botOut[i].Z, topOut[i].X, topOut[i].Y, topOut[i].Z, 2.1);
+                            s.Sub(topOut[i].X, topOut[i].Y, topOut[i].Z, topIn[i].X, topIn[i].Y, topIn[i].Z, 1.1);
+                        }
+                        s.Dim(-twIso * 0.5, -tlIso * 0.5, hIso, twIso * 0.5, -tlIso * 0.5, hIso, 0, -0.34, 0, $"L={p.Span:0}");
+                        s.Dim(twIso * 0.5, -tlIso * 0.5, hIso, twIso * 0.5, tlIso * 0.5, hIso, 0.34, 0, 0, $"B={p.Length:0}");
+                        s.Dim(twIso * 0.5, tlIso * 0.5, 0, twIso * 0.5, tlIso * 0.5, hIso, 0.34, 0, 0, $"H={p.Height:0}");
+                        s.Dim(-bwIso * 0.5, -blIso * 0.5, 0, bwIso * 0.5, -blIso * 0.5, 0, 0, -0.32, 0, $"底口={bw:0}×{bl:0}");
+                    }
+                    else if (p.PlateShapeMode == SteelPlateShapeMode.PathExtruded)
+                    {
+                        allowBoltOverlay = false;
+                        double lIso = 1.75;
+                        double hIso = Math.Max(0.55, Math.Min(1.18, lIso * Math.Max(100.0, p.Height) / Math.Max(200.0, p.Span)));
+                        double wh = Math.Max(0.0, p.PlateWaveHeight);
+                        double wl = Math.Max(20.0, p.PlateWaveLength);
+                        bool hasWave = wh > 1.0 && wl > 5.0;
+                        int waves = hasWave ? Math.Max(3, Math.Min(10, (int)Math.Round(Math.Max(200.0, p.Span) / wl))) : 1;
+                        double ampIso = hasWave ? Math.Max(0.08, Math.Min(0.24, lIso * wh / Math.Max(200.0, p.Span) * 1.4)) : 0.0;
+                        double ht = tIso * 0.5;
+
+                        int samples = hasWave ? waves * 4 : 1;
+                        var pts = new List<Pt3>(samples + 1);
+                        for (int i = 0; i <= samples; i++)
+                        {
+                            double u = (double)i / samples;
+                            double x = u * lIso;
+                            double y = hasWave ? Math.Sin(u * waves * 2.0 * Math.PI) * ampIso : 0.0;
+                            pts.Add(new Pt3(x, y, 0.0));
+                        }
+                        for (int i = 0; i < pts.Count - 1; i++)
+                        {
+                            s.Primary(pts[i].X, pts[i].Y - ht, 0, pts[i + 1].X, pts[i + 1].Y - ht, 0, 2.0);
+                            s.Primary(pts[i].X, pts[i].Y - ht, hIso, pts[i + 1].X, pts[i + 1].Y - ht, hIso, 2.3);
+                            s.Sub(pts[i].X, pts[i].Y + ht, hIso, pts[i + 1].X, pts[i + 1].Y + ht, hIso, 1.3);
+                        }
+                        for (int i = 0; i < pts.Count; i++)
+                        {
+                            if (i == 0 || i == pts.Count - 1 || (hasWave && i % 2 == 1))
+                            {
+                                double sw = (i == 0 || i == pts.Count - 1) ? 2.1 : 1.25;
+                                s.Primary(pts[i].X, pts[i].Y - ht, 0, pts[i].X, pts[i].Y - ht, hIso, sw);
+                            }
+                        }
+                        s.Primary(pts[0].X, pts[0].Y - ht, hIso, pts[0].X, pts[0].Y + ht, hIso, 1.4);
+                        s.Primary(pts[pts.Count - 1].X, pts[pts.Count - 1].Y - ht, hIso, pts[pts.Count - 1].X, pts[pts.Count - 1].Y + ht, hIso, 1.4);
+
+                        s.Dim(0, -ampIso, 0, lIso, -ampIso, 0, 0, -0.36, 0, $"L={p.Span:0}");
+                        s.Dim(lIso, 0, 0, lIso, 0, hIso, 0.30, 0, 0, $"H={p.Height:0}");
+                        if (hasWave)
+                            s.Dim(0, 0, hIso, lIso, 0, hIso, 0, 0, 0.24, $"瓦楞 H={wh:0}/λ={wl:0}");
+                    }
+                    else if (p.PlateOrientation == SteelPlateOrientation.Vertical)
                     {
                         double lIso = 1.65;
                         double hIso = 1.15;
@@ -863,7 +1063,7 @@ namespace SteelStructureSuite.Views.Controls
                         s.Dim(hx, -hy, 0, hx, hy, 0, 0.32, 0, 0, $"B={p.Length:0}");
                     }
 
-                    if (p.PlateBoltEnabled)
+                    if (p.PlateBoltEnabled && allowBoltOverlay)
                     {
                         int rows = Math.Max(1, Math.Min(20, p.PlateBoltRows));
                         int cols = Math.Max(1, Math.Min(20, p.PlateBoltColumns));

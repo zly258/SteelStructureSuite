@@ -15,11 +15,17 @@ namespace SteelStructureSuite.Views
 
         public ConnectionLinkageSyncWindow(
             ConnectionLinkageManager manager,
-            IDictionary<string, MemberSnapshot> currentMembers)
+            IDictionary<string, MemberSnapshot> currentMembers,
+            int initialTabIndex = 0)
         {
             InitializeComponent();
             _manager = manager ?? new ConnectionLinkageManager();
             _currentMembers = currentMembers ?? new Dictionary<string, MemberSnapshot>();
+
+            if (MainTabs != null && initialTabIndex >= 0 && initialTabIndex < MainTabs.Items.Count)
+            {
+                MainTabs.SelectedIndex = initialTabIndex;
+            }
 
             RefreshView();
             UserSettings.AlignWindowToAutoCadScreen(this);

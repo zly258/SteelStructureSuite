@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="./docs/MODEL-CATALOG.md"><img src="https://img.shields.io/badge/模型库-116%20类构件%20%2B%2032%20类节点-F59E0B?style=for-the-badge" alt="模型库清单"></a>
-  <a href="./docs/MODEL-CATALOG.md"><img src="https://img.shields.io/badge/图库图片-148%20张真实三维图-3776AB?style=for-the-badge" alt="图库图片"></a>
+  <a href="./docs/MODEL-CATALOG.md"><img src="https://img.shields.io/badge/图库图片-152%20张真实三维图-3776AB?style=for-the-badge" alt="图库图片"></a>
 </p>
 
 ## 模型库概览
@@ -78,7 +78,7 @@
 | 5 大类 24 种型钢截面库 | 内置 `DefaultSectionCatalog.csv` 共 176 条预置规格，成对保存「类型 + 截面」并校验全局名称唯一，支持 2D 实时轮廓预览、手册单重修正及 CSV/Excel 导入导出。 |
 | 真实参数与自由组合体模板库 | 每种构件内置 3 种常用预设，并接入本地 JSON 模板库（`Templates.json`）与自由组合体模板库（`AssemblyTemplates.json`）；模板管理支持分类树、模糊检索、JSON 导入导出及组合体 `DrawJig` 旋转预览放置。 |
 | 材料统计与高精度施工详图 | 按截面规格、材质、单长及组合体分项统计累重并导出 `.xlsx`（`SS_BOM`）；`SS_DRAWING`（单个出图）与 `SS_BATCHDRAW`（批量出图）输出国标 A1–A4 施工详图。 |
-| 自由组合、节点切平与立面斜撑 | 支持 `SS_GROUP`/`SS_UNGROUP` 逻辑编组、`SS_BRACE` 选柱一键布置标准立面斜撑、`SS_TRIM_MEMBER` 多类型规范节点切平，以及 `SS_LINE2STEEL`（含圆弧/整圆）与 `SS_ARRAY` 三维阵列。 |
+| 自由组合、节点切平与立面斜撑 | 支持 `SS_GROUP`/`SS_UNGROUP` 逻辑编组、`SS_BRACE` 选柱一键布置标准立面斜撑、`SS_TRIM_MEMBER` 多类型规范节点切平，以及 `SS_LINE2STEEL`（直线/LWPOLYLINE，自动补转角圆弧）与 `SS_ARRAY` 三维阵列。 |
 | 统一 HTML 帮助与规范速查 | 帮助手册与规范速查合并为单一入口（`SS_HELP` / `SS_STANDARDS`），内置目录跳转、全部 116 类构件真实三维实景图与规范条文索引，支持窗口内阅读、默认浏览器打开与导出：[完整速查手册](./docs/SteelStructureSuite_帮助与规范速查.html)。 |
 
 ## 系统架构
@@ -153,7 +153,7 @@
 ### 方式一：Windows 安装包（推荐）
 
 1. 先关闭所有正在运行的 AutoCAD（`acad.exe`）进程，避免 DLL 被占用。
-2. 前往 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载最新版本的 `SteelStructureSuite-2.0.0-setup.exe`。
+2. 前往 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载最新版本的 `SteelStructureSuite-2.1.0-setup.exe`。
 3. 运行安装向导，插件将自动安装到受 `SECURELOAD=1` 默认信任的系统插件目录：
 
 ```text
@@ -164,7 +164,7 @@ C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle\
 
 ### 方式二：绿色免安装 Bundle
 
-从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-bundle-2.0.0.zip`，解压至 `C:\Program Files\Autodesk\ApplicationPlugins\`，保持如下目录结构：
+从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-bundle-2.1.0.zip`，解压至 `C:\Program Files\Autodesk\ApplicationPlugins\`，保持如下目录结构：
 
 ```text
 C:\Program Files\Autodesk\ApplicationPlugins\
@@ -187,7 +187,7 @@ ZWCAD 版在 `feature/zwcad` 分支单独维护，主分支 AutoCAD 版 DLL **�
 
 **安装步骤**
 
-1. 从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-ZWCAD-2.0.0-setup.exe` 并运行；  
+1. 从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-ZWCAD-2.1.0-setup.exe` 并运行；  
    或手动将 ZWCAD 版 DLL 放置到任意目录。
 2. 启动 ZWCAD 2026，在命令行执行 `NETLOAD`，选择 `SteelStructureSuite.dll`（ZWCAD 版）。
 3. 若顶部「参数化钢结构」选项卡未出现，执行 `SS_RIBBON` 激活。
@@ -223,7 +223,7 @@ SS_DRAWING    # 生成国标 A1-A4 消隐施工详图
 | `SS_RIBBON` | 重新生成并激活顶部「参数化钢结构」功能区选项卡 |
 | `SS_MANAGER` | 打开全图模型管理器，支持分类树/自由组合体分组过滤、关键字搜索、居中高亮、编组/重命名/解组、出图与删除 |
 | `SS_RENUMBER` | 按构件类型前缀与编号位数批量顺号重排，支持统一前缀与前后对比预览 |
-| `SS_SECTIONS` | 打开 5 大类 24 种型钢截面库，成对保存类型+截面且禁止重名，支持 2D 轮廓预览与 Excel/CSV 导入导出 |
+| `SS_SECTIONS` | 打开**截面管理**（截面 / 螺栓 / 材质三页签）：维护 5 大类 24 种型钢截面库、高强/普通螺栓库与钢材材质库（碳钢 7850 / 不锈钢 7930 kg/m³，旧图缺失自动回退 `Q355B`） |
 | `SS_BOM` | 框选或全图提取构件材料明细（含「组合体分项」统计），导出 3 页 `.xlsx` 报表或插入 CAD 原生表格 |
 | `SS_DRAWING` | 单个出图：点选单件或组内任意成员（自动整组出单张图）生成国标 A1–A4 施工详图，支持无轴测三视图 L 形绕排与件号自动避让 |
 | `SS_BATCHDRAW` | 批量出图：框选多个构件或组合体批量出详图，同规格单件与组合体自动归并复用，附图纸目录与汇总材料表 |
@@ -232,16 +232,31 @@ SS_DRAWING    # 生成国标 A1-A4 消隐施工详图
 | `SS_HELP` | 打开插件内置使用说明窗口 |
 | `SS_ABOUT` | 查看版本、版权与 GNU GPL v3.0 许可证信息 |
 
-### 参数模板
+### 参数模板与自由组合体模板
 
-每种构件保留 3 种内置预设，同时接入真实用户模板库：任意构件配好参数后可就地存为具名模板并随时套用。
-模板库保存为单个可读 JSON 文件 `%LocalAppData%\SteelStructureSuite\Templates.json`（含截面类型与截面代号，原子写入并保留 `.bak` 备份），支持在模板管理窗口按左侧分类树筛选、模糊检索、在线重命名、删除确认及 JSON 导入导出。
+插件同时维护两套本地 JSON 模板库（向后兼容，均位于 `%LocalAppData%\SteelStructureSuite\`）：
 
-| 命令 | 作用 |
+1. **单构件参数模板**（`%LocalAppData%\SteelStructureSuite\Templates.json`，带 `.bak` 备份）：保存单个参数化构件的截面、材质、尺寸与姿态参数，在任意同类型构件编辑窗顶部下拉栏一键套用，或通过 `SS_APPLYTEMPLATE` 套用到已放置构件。
+2. **自由组合体模板**（`%LocalAppData%\SteelStructureSuite\AssemblyTemplates.json`）：保存由 `SS_GROUP` 编组的多根构件（含各自相对三维坐标、旋转角、截面、材质、放置方向、平面基线对齐、钢板形态/板厚及管卡位置），支持跨图纸整组 `DrawJig` 动态预览并按 `R` 旋转 90° 一键放置。
+
+**自由组合体模板完整使用步骤：**
+1. 使用 `SS_GROUP` 将多根已布置构件编为同一组合体（例如 `ZH-001`）。
+2. 保存模板（两种等价入口）：
+   - 运行 `SS_SAVETEMPLATE` 并单击组合体任一成员，默认选「整组存为组合体模板(G)」并输入名称；
+   - 或双击组合体成员打开编辑窗口点击「存为模板」，弹窗选择「是」直接整组存为自由组合体模板（选「否」则仅存当前单根）。
+3. 跨图放置：运行 `SS_TEMPLATES` 打开「参数模板管理」，在左侧选择「自由组合体模板」，选中模板后点击「放置组合体」，移动鼠标预览并可按 `R` 旋转 90° 落位。
+4. 备份与共享：在「参数模板管理」点击「导出 / 导入」会同时导出/恢复单构件与自由组合体两类模板，导入按 Id 与名称自动去重、不覆盖已有模板。
+
+| 命令 | 说明 |
 |---|---|
-| `SS_TEMPLATES` | 模板管理窗口：左侧分类树（含「自由组合体模板」）+ 检索、重命名、删除、导入导出，支持组合体 `DrawJig` 旋转放置 |
-| `SS_SAVETEMPLATE` | 把选中单构件或整组自由组合体保存为具名可复用模板 |
-| `SS_APPLYTEMPLATE` | 把模板参数套用到选中构件 |
+| `SS_TEMPLATES` | 模板管理窗口：左侧分类树（区分单构件与自由组合体计数）、模糊检索、在线重命名、删除、合包导入导出及组合体动态放置 |
+| `SS_SAVETEMPLATE` | 选中单构件存为参数模板；若属于组合体，提示「整组存为组合体模板(G) / 仅存当前单根(S)」 |
+| `SS_APPLYTEMPLATE` | 把单构件模板参数套用到选中构件 |
+| `SS_CORNER_JOINT` | 将两根转角处直线型钢用真实圆弧扫掠实体无缝连接（连续绘制 `SS_LINEAR_CHAIN` 确认时自动调用） |
+| `SS_LINE_TO_PLATE` | 选平面直线/多段线/圆弧，按材质、板厚、高度、底标高与基线对齐生成参数化三维钢板（支持瓦楞/折板） |
+| `SS_PLATE_WEIR` / `SS_PLATE_TROUGH` / `SS_PLATE_HOPPER` / `SS_PLATE_WAVE` | 分别直达三角堰板、矩形水槽、锥形泥斗、折板/瓦楞钢板参数化建模 |
+| `SS_SECTION_DRAW` | 指定两点剖切线，对选中三维钢板/构件生成带闭合切口轮廓、`ANSI31` 金属填充与自适应标题栏的剖面图 |
+| `SS_SUPPORT_TO_2D` | 将已布置三维管道支吊架原位转为二维俯视图（可选保留/删除三维，删除时无损迁移 XData） |
 
 ### 图纸批处理工具
 
@@ -256,7 +271,7 @@ SS_DRAWING    # 生成国标 A1-A4 消隐施工详图
 | `SS_GROUP` | 将自由搭建的立柱、横杆、斜撑编为逻辑组合体（独立编号 `ZH-xxx`，仍支持单根参数编辑） |
 | `SS_UNGROUP` | 解散组合体或仅将选中构件移出当前编组 |
 | `SS_TRIM_MEMBER` | 节点切平：支持自动判定、贴面平切（GB 50017）、对角斜切（45°/角平分）、单杆定角斜切（15°~75°）与水平切平 |
-| `SS_LINE2STEEL` | 框选 CAD 直线/多段线/圆弧/整圆，自动识别立柱/横杆/斜撑/弧形型钢批量生成参数化构件并可选自动编组 |
+| `SS_LINE2STEEL` | 框选 CAD 直线/LWPOLYLINE，自动识别立柱/横杆/斜撑并批量生成参数化构件；相邻杆件自动补转角圆弧，可选自动编组 |
 | `SS_LINEAR_CHAIN` | 连续折线绘制栏杆、走道或直线型钢（支持 F8 正交/F10 极轴吸附、倾角 `A`、水平锁 `L`、回退上段 `U`、闭合 `C`） |
 | `SS_EDIT` | 修改选中构件的参数与截面（也可直接双击实体唤起） |
 | `SS_ALIGN` | 选中构件后明确单击基准构件或按 `P` 拾取空间基准点快速对齐 |
@@ -312,7 +327,7 @@ msbuild SteelStructureSuite.sln /t:Rebuild /p:Configuration=Release /p:Platform=
         /p:AutoCADDir="C:\Program Files\Autodesk\AutoCAD 2026" /p:TargetFramework=net8.0-windows
 ```
 
-使用发布脚本一键编译本机已安装的各版本目标、组装统一 Bundle 并生成 `dist\SteelStructureSuite-bundle-2.0.0.zip`（检测到 Inno Setup 6 时同步生成 `dist\SteelStructureSuite-2.0.0-setup.exe`）：
+使用发布脚本一键编译本机已安装的各版本目标、组装统一 Bundle 并生成 `dist\SteelStructureSuite-bundle-2.1.0.zip`（检测到 Inno Setup 6 时同步生成 `dist\SteelStructureSuite-2.1.0-setup.exe`）：
 
 ```powershell
 # 仅编译并在 dist\ 目录生成发布产物
@@ -325,7 +340,7 @@ pwsh tools\Publish.ps1 -Install
 单独调用 Inno Setup 6 构建安装包：
 
 ```powershell
-"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=2.0.0 installer\SteelStructureSuite.iss
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=2.1.0 installer\SteelStructureSuite.iss
 ```
 
 **ZWCAD 版**（`feature/zwcad` 分支）使用独立发布脚本，编译目标为 ZWCAD 2026 托管程序集（`-p:ZwCADDir`，仅 `net48`），产物输出到 `bin\x64\Release_ZWCAD`：
@@ -346,10 +361,11 @@ pwsh tools\Publish-Zwcad.ps1 -Uninstall
 | 主题 | 内容说明 | 文档链接 |
 |---|---|---|
 | 模型库清单 | 116 类构件 + 32 类深化节点完整图库，含分类、预览图、命令与规范来源 | [docs/MODEL-CATALOG.md](./docs/MODEL-CATALOG.md) |
-| 图库与脚本清单 | 全部 99 张文档图片清单（构件/节点/界面/出图样例）与 `tools/` 脚本用途、重绘命令 | [docs/SCRIPT-CATALOG.md](./docs/SCRIPT-CATALOG.md) |
+| 图库与脚本清单 | 全部 160 张文档图片清单（构件/节点/界面/出图样例）与 `tools/` 脚本用途、重绘命令 | [docs/SCRIPT-CATALOG.md](./docs/SCRIPT-CATALOG.md) |
 | 详细使用说明 | 功能区面板说明、模型管理、位号顺号、截面库与出图操作指引 | [docs/UserManual.md](./docs/UserManual.md) |
 | 版本更新日志 | 各版本新增功能与缺陷修复记录 | [CHANGELOG.md](./CHANGELOG.md) |
-| 用户反馈与迭代 | 社区用户反馈建议与版本上线进度 | [docs/FEEDBACK.md](./docs/FEEDBACK.md) |
+| 2.1.0 反馈清单 | 1210 反馈 17 条 + 2.1.0 UI/交互改造 9 条逐项处理记录 | [docs/FEEDBACK-2.1.0.md](./docs/FEEDBACK-2.1.0.md) |
+| 历史反馈与迭代 | 社区早期反馈建议与版本上线进度 | [docs/FEEDBACK.md](./docs/FEEDBACK.md) |
 | 打赏与赞助名单 | 开源赞助支持者鸣谢名单 | [docs/SPONSORS.md](./docs/SPONSORS.md) |
 | Bundle 加载清单 | AutoCAD R23/R24/R25 运行时自适应配置与命令注册表 | [installer/PackageContents.xml](./installer/PackageContents.xml) |
 | 开源贡献指南 | 开发环境、分支策略、Conventional Commits 提交规范与构建要求 | [CONTRIBUTING.md](./CONTRIBUTING.md) |
@@ -364,9 +380,16 @@ pwsh tools\Publish-Zwcad.ps1 -Uninstall
 - **版本下载**：[GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases)
 - **赞助作者**：[爱发电创作者主页](https://ifdian.net/a/zhangly1403) | [直达支持页](https://ifdian.net/order/create?user_id=3db8e630e6dc11f1b37452540025c377)
 
+### 2.1.0 交互与命令选项更新摘要
+
+- **控件规范统一**：全仓库固定枚举（≤ 6 项）改为水平单选按钮组一点即选；截面、材质、模板、比例、DXF 版本等大列表统一采用可搜索下拉框（`SearchableComboBox`）。
+- **截面管理与材质库**（`SS_SECTIONS`）：由「截面与螺栓管理」更名为「截面管理」，提供「截面 / 螺栓 / 材质」三页签；参数窗材质绑定材质库，旧图缺失材质平滑回退 `Q355B`。
+- **连续绘制记忆与自动连接**：`SS_LINEAR_CHAIN` 与 `SS_LINE2STEEL` 自动记忆上次构件类型、截面、材质、方向与对齐；新增自动连接模式（默认圆弧 `R=0` 自动 / 自动切分 / 直角），可在 `SS_SETTINGS` 统一配置并在 `SS_CORNER_JOINT` 中通过 `[模式(M)/半径(R)/切分(S)]` 实时切换。
+- **节点五分组与柱脚节点修正**：Ribbon 节点面板拆分为「梁柱连接节点 / 柱脚节点 / 支撑与斜撑节点 / 管桁架与网架节点 / 预埋与附属节点」5 个下拉组，并统一修复 6 类柱脚节点 `+Z` 朝向与工作点基准（构件「柱脚基础」保持独立不变）。
+
 ### 用户反馈与迭代记录
 
-感谢在实际工程中使用并提出改进建议的同行，完整反馈与上线进度请查看：[用户反馈与迭代记录](./docs/FEEDBACK.md)。
+感谢在实际工程中使用并提出改进建议的同行，2.1.0 完整反馈与处理清单请查看：[2.1.0 用户反馈与处理清单](./docs/FEEDBACK-2.1.0.md)（历史记录见 [FEEDBACK.md](./docs/FEEDBACK.md)）。
 
 ### 鸣谢与赞助者
 

@@ -62,7 +62,7 @@ namespace SteelStructureSuite.Services.Modeling
             return null;
         }
 
-        public static Solid3d SweepProfileAlongCurve(SectionProfile sec, Curve path)
+        public static Solid3d SweepProfileAlongCurve(SectionProfile sec, Curve path, double rollRad = 0.0)
         {
             LastSweepError = null;
             if (sec == null || path == null) return null;
@@ -79,7 +79,7 @@ namespace SteelStructureSuite.Services.Modeling
                 if (db == null) return null;
                 pathClone.SetDatabaseDefaults();
                 profile.SetDatabaseDefaults();
-                AlignProfileToPathStart(profile, pathClone);
+                AlignProfileToPathStart(profile, pathClone, rollRad);
 
                 using (Transaction tr = db.TransactionManager.StartTransaction())
                 {
@@ -395,7 +395,7 @@ namespace SteelStructureSuite.Services.Modeling
             target.FrameZ = z;
         }
 
-        private static void AlignProfileToPathStart(Region profile, Curve path)
+        private static void AlignProfileToPathStart(Region profile, Curve path, double rollRad = 0.0)
         {
             try
             {
@@ -410,6 +410,15 @@ namespace SteelStructureSuite.Services.Modeling
                 if (height.Length < 1e-6) return;
                 height = height.GetNormal();
                 Vector3d width = tangent.CrossProduct(height).GetNormal();
+                if (Math.Abs(rollRad) > 1e-6)
+                {
+                    double cosR = Math.Cos(rollRad);
+                    double sinR = Math.Sin(rollRad);
+                    Vector3d rH = (height * cosR + width * sinR).GetNormal();
+                    Vector3d rW = (-height * sinR + width * cosR).GetNormal();
+                    height = rH;
+                    width = rW;
+                }
                 Matrix3d frame = Matrix3d.AlignCoordinateSystem(
                     Point3d.Origin, Vector3d.XAxis, Vector3d.YAxis, Vector3d.ZAxis,
                     Point3d.Origin, height, width, tangent);

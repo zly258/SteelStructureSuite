@@ -11,13 +11,6 @@ namespace SteelStructureSuite.Views
 {
     public partial class ColumnBaseEditWindow : Window
     {
-        private sealed class BaseOption
-        {
-            public ColumnBaseType Value;
-            public string Text;
-            public override string ToString() => Text;
-        }
-
         public SteelStructureParams Data { get; }
         private readonly SectionProfile _profile;
         private bool _initializing;
@@ -31,9 +24,22 @@ namespace SteelStructureSuite.Views
                 ApplyRememberedBase();
 
             _initializing = true;
+            ColumnBaseType initialBase = ClampBase(Data.BaseType);
+            PanelBaseType.Children.Clear();
             foreach (ColumnBaseType t in Enum.GetValues(typeof(ColumnBaseType)))
-                CmbBaseType.Items.Add(new BaseOption { Value = t, Text = BaseTypeName(t) });
-            CmbBaseType.SelectedIndex = (int)ClampBase(Data.BaseType);
+            {
+                var rb = new System.Windows.Controls.RadioButton
+                {
+                    Content = BaseTypeName(t),
+                    Tag = t,
+                    GroupName = "ColBaseTypeEdit",
+                    IsChecked = (t == initialBase),
+                    Margin = new Thickness(0, 2, 12, 4),
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                rb.Checked += OnBaseTypeRadioChecked;
+                PanelBaseType.Children.Add(rb);
+            }
 
             TxtPlateThickness.Text = Data.BasePlateThickness.ToString("0.#", CultureInfo.InvariantCulture);
             TxtPlateMargin.Text = Data.BasePlateMargin.ToString("0.#", CultureInfo.InvariantCulture);
@@ -96,10 +102,40 @@ namespace SteelStructureSuite.Views
             }
         }
 
-        private ColumnBaseType SelectedType =>
-            CmbBaseType.SelectedItem is BaseOption o ? o.Value : ColumnBaseType.None;
+        private ColumnBaseType SelectedType
+        {
+            get
+            {
+                if (PanelBaseType != null)
+                {
+                    foreach (object child in PanelBaseType.Children)
+                    {
+                        if (child is System.Windows.Controls.RadioButton rb &&
+                            rb.IsChecked == true &&
+                            rb.Tag is ColumnBaseType bt)
+                        {
+                            return bt;
+                        }
+                    }
+                }
+                return ColumnBaseType.None;
+            }
+        }
 
-        private void OnBaseTypeChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        private void SelectBaseTypeRadio(ColumnBaseType target)
+        {
+            if (PanelBaseType == null) return;
+            foreach (object child in PanelBaseType.Children)
+            {
+                if (child is System.Windows.Controls.RadioButton rb &&
+                    rb.Tag is ColumnBaseType bt)
+                {
+                    rb.IsChecked = (bt == target);
+                }
+            }
+        }
+
+        private void OnBaseTypeRadioChecked(object sender, RoutedEventArgs e)
         {
             if (_initializing) return;
             UpdateState();
@@ -195,7 +231,7 @@ namespace SteelStructureSuite.Views
             TxtPedestalDepth.Text = Data.PedestalDepth.ToString("0.#", CultureInfo.InvariantCulture);
             _initializing = false;
 
-            if (t == ColumnBaseType.None) CmbBaseType.SelectedIndex = (int)ColumnBaseType.RigidStiffenedBase;
+            if (t == ColumnBaseType.None) SelectBaseTypeRadio(ColumnBaseType.RigidStiffenedBase);
             UpdateState();
             TxtHint.Text = "已按当前截面推荐常用尺寸，可继续手动调整。";
         }

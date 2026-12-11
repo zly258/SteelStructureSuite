@@ -149,7 +149,15 @@ namespace SteelStructureSuite.Domain.Enums
         /// <summary>矩形钢板</summary>
         Rectangle = 0,
         /// <summary>异形多边形钢板</summary>
-        Polygon = 1
+        Polygon = 1,
+        /// <summary>沿平面路径（直线/多段线/圆弧/瓦楞折板）带板厚拉伸竖向钢板</summary>
+        PathExtruded = 2,
+        /// <summary>三角堰板（顶部带 V 型溢流三角缺口的竖向异形钢板）</summary>
+        TriangularWeir = 3,
+        /// <summary>矩形水槽（底板+前后侧壁+左右封板组成的 U 型开口钢板水槽）</summary>
+        RectangularTrough = 4,
+        /// <summary>锥形泥斗（上大下小四棱台排泥斗钢板壳体）</summary>
+        ConicalSludgeHopper = 5
     }
 
     /// <summary>钢板空间放置姿态</summary>

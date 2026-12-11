@@ -45,6 +45,98 @@ namespace SteelStructureSuite.Commands
 
         private static string IndexPath => Path.Combine(OutputDirectory, "gallery_index.txt");
 
+        private static string PlatePresetIndexPath => Path.Combine(OutputDirectory, "plate_preset_index.txt");
+
+        /// <summary>
+        /// 依次生成 4 类异形钢板预设三维实体（三角堰、矩形水槽、锥形泥斗、折板/瓦楞钢板），
+        /// 供 tools/Update-DocImages.ps1 自动截取真实三维图库图片。
+        /// </summary>
+        [CommandMethod("SS_GALLERY_PLATE_PRESET_STEP", CommandFlags.Modal | CommandFlags.Session)]
+        public static void BuildPlatePresetStep()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+
+            Directory.CreateDirectory(OutputDirectory);
+            int idx = 0;
+            try
+            {
+                if (File.Exists(PlatePresetIndexPath))
+                    int.TryParse(File.ReadAllText(PlatePresetIndexPath).Trim(), out idx);
+            }
+            catch { idx = 0; }
+
+            string[] presetNames =
+            {
+                "Plate_TriangularWeir",
+                "Plate_RectangularTrough",
+                "Plate_ConicalSludgeHopper",
+                "Plate_PathExtruded"
+            };
+            var presets = new[]
+            {
+                new SteelStructureParams
+                {
+                    StructureType = ParametricStructureType.SteelPlate,
+                    PlateShapeMode = SteelPlateShapeMode.TriangularWeir,
+                    Span = 1200.0, Height = 400.0, PlateThickness = 10.0,
+                    PlateWeirNotchWidth = 120.0, PlateWeirNotchDepth = 60.0, PlateWeirNotchCount = 5
+                },
+                new SteelStructureParams
+                {
+                    StructureType = ParametricStructureType.SteelPlate,
+                    PlateShapeMode = SteelPlateShapeMode.RectangularTrough,
+                    Span = 2000.0, Length = 600.0, Height = 450.0, PlateThickness = 10.0
+                },
+                new SteelStructureParams
+                {
+                    StructureType = ParametricStructureType.SteelPlate,
+                    PlateShapeMode = SteelPlateShapeMode.ConicalSludgeHopper,
+                    Span = 1600.0, Length = 1600.0, Height = 1200.0, PlateThickness = 12.0,
+                    PlateBottomWidth = 400.0, PlateBottomLength = 400.0
+                },
+                new SteelStructureParams
+                {
+                    StructureType = ParametricStructureType.SteelPlate,
+                    PlateShapeMode = SteelPlateShapeMode.PathExtruded,
+                    Span = 2000.0, Height = 800.0, PlateThickness = 8.0,
+                    PlateWaveHeight = 45.0, PlateWaveLength = 180.0,
+                    PlateContourSerialized = "0,0;2000,0"
+                }
+            };
+
+            if (idx < 0 || idx >= presets.Length) return;
+            LastBuiltTypeName = presetNames[idx];
+            SteelStructureParams prm = presets[idx];
+            File.WriteAllText(PlatePresetIndexPath, (idx + 1).ToString(CultureInfo.InvariantCulture));
+
+            using (DocumentLock dl = doc.LockDocument())
+            using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
+            {
+                BlockTable bt = (BlockTable)tr.GetObject(doc.Database.BlockTableId, OpenMode.ForRead);
+                BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+                foreach (ObjectId id in ms)
+                {
+                    if (id.IsValid && !id.IsErased)
+                        tr.GetObject(id, OpenMode.ForWrite, false, true)?.Erase();
+                }
+                EnsureGalleryLayer(doc.Database, tr);
+                using (Solid3d solid = SteelStructureBuilder.BuildCombinedSolid(prm))
+                {
+                    if (solid != null)
+                    {
+                        Solid3d clone = (Solid3d)solid.Clone();
+                        clone.SetDatabaseDefaults(doc.Database);
+                        clone.Layer = GalleryLayerName;
+                        clone.ColorIndex = 4;
+                        ms.AppendEntity(clone);
+                        tr.AddNewlyCreatedDBObject(clone, true);
+                    }
+                }
+                tr.Commit();
+            }
+        }
+
         private static string ConnIndexPath => Path.Combine(OutputDirectory, "conn_index.txt");
 
         private static string ManifestPath => Path.Combine(OutputDirectory, "gallery_manifest.tsv");
@@ -612,6 +704,56 @@ namespace SteelStructureSuite.Commands
                     g.ReleaseHdc(hdc);
                 }
             }
+            if (!HasViewportContent(bmp))
+            {
+                bmp.Dispose();
+                return CaptureFromScreen(width, height);
+            }
+            return bmp;
+        }
+
+        /// <summary>
+        /// 判断抓取结果是否只含空白视口。PrintWindow 对 AutoCAD 的 Direct3D 视口
+        /// 常返回纯白画面（Ribbon 文字可能仍在），此时需回退为屏幕抓取。
+        /// </summary>
+        private static bool HasViewportContent(Bitmap bmp)
+        {
+            int top = Math.Min(bmp.Height / 6, 90);
+            int bottom = Math.Max(top + 20, bmp.Height - 40);
+            int stepX = Math.Max(1, bmp.Width / 160);
+            int stepY = Math.Max(1, (bottom - top) / 120);
+            Color first = bmp.GetPixel(Math.Min(bmp.Width - 1, stepX), Math.Min(bmp.Height - 1, top + stepY));
+            int total = 0;
+            int diff = 0;
+            for (int y = top; y < bottom; y += stepY)
+            {
+                for (int x = 0; x < bmp.Width; x += stepX)
+                {
+                    total++;
+                    Color c = bmp.GetPixel(x, y);
+                    if (Math.Abs(c.R - first.R) + Math.Abs(c.G - first.G) + Math.Abs(c.B - first.B) > 18)
+                        diff++;
+                }
+            }
+            return total > 0 && diff > total / 200;
+        }
+
+        private static Bitmap CaptureFromScreen(int width, int height)
+        {
+            IntPtr main = Application.MainWindow.Handle;
+            SetForegroundWindow(main);
+            System.Windows.Forms.Application.DoEvents();
+            System.Threading.Thread.Sleep(600);
+
+            var bmp = new Bitmap(width, height, PixelFormat.Format32bppArgb);
+            if (GetWindowRect(Application.DocumentManager.MdiActiveDocument.Window.Handle, out RECT rect))
+            {
+                using (var g = Graphics.FromImage(bmp))
+                {
+                    g.CopyFromScreen(rect.Left, rect.Top, 0, 0,
+                        new System.Drawing.Size(width, height), CopyPixelOperation.SourceCopy);
+                }
+            }
             return bmp;
         }
 
@@ -629,6 +771,9 @@ namespace SteelStructureSuite.Commands
 
         [DllImport("user32.dll")]
         private static extern bool PrintWindow(IntPtr hwnd, IntPtr hdcBlt, uint nFlags);
+
+        [DllImport("user32.dll")]
+        private static extern bool SetForegroundWindow(IntPtr hWnd);
 
         private static int ReadIndex()
         {

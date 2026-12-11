@@ -224,7 +224,7 @@ namespace SteelStructureSuite.Domain.Standards
                     RibbonSmallCommands = new List<string>
                     {
                         "SS_COLUMN", "SS_MEMBER", "SS_PLATE",
-                        "SS_BRACE", "SS_LINE2STEEL", "SS_LINEAR_CHAIN"
+                        "SS_BRACE", "SS_LINE2STEEL", "SS_LINE_TO_PLATE", "SS_LINEAR_CHAIN"
                     },
                     RibbonDropdownGroupIds = new List<string> { "GRP_AXIS_GRID_MODELING" },
                     Groups = new List<RibbonMenuGroupSpec>
@@ -260,6 +260,11 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireCmd("SS_BRACE"),
                                 RequireCmd("SS_LINEAR_CHAIN"),
                                 RequireCmd("SS_LINE2STEEL"),
+                                RequireCmd("SS_LINE_TO_PLATE"),
+                                RequireCmd("SS_PLATE_WEIR"),
+                                RequireCmd("SS_PLATE_TROUGH"),
+                                RequireCmd("SS_PLATE_HOPPER"),
+                                RequireCmd("SS_PLATE_WAVE"),
                                 RequireStruct(ParametricStructureType.ArcSteelMember),
                                 RequireStruct(ParametricStructureType.SpiralSteelMember)
                             }
@@ -344,7 +349,8 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireStruct(ParametricStructureType.PipeSlidingPtfeShoe),
                                 RequireStruct(ParametricStructureType.PipeCryogenicInsulatedSupport),
                                 RequireStruct(ParametricStructureType.PipeRiserClampSupport),
-                                RequireStruct(ParametricStructureType.PipeSwayBraceSnubber)
+                                RequireStruct(ParametricStructureType.PipeSwayBraceSnubber),
+                                RequireCmd("SS_SUPPORT_TO_2D")
                             }
                         },
                         new RibbonMenuGroupSpec
@@ -513,61 +519,91 @@ namespace SteelStructureSuite.Domain.Standards
                     RibbonLargeCommands = new List<string> { "SS_CONN_DETAIL" },
                     RibbonSmallCommands = new List<string>
                     {
-                        "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER",
+                        "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_CORNER_JOINT",
                         "SS_CONN_SYNC", "SS_CONN_RENUMBER", "SS_CONN_REPORT", "SS_CONN_DXF"
                     },
                     Groups = new List<RibbonMenuGroupSpec>
                     {
                         new RibbonMenuGroupSpec
                         {
-                            GroupId = "GRP_CONN_RIGID_SPLICE",
-                            Title = "刚接与拼接",
+                            GroupId = "GRP_CONN_BEAM_COL",
+                            Title = "梁柱连接节点",
                             Glyph = "edit",
                             DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
                             Items = new List<StandardCatalogEntry>
                             {
                                 RequireConn(ConnectionType.BeamColumnEndPlateMoment),
-                                RequireConn(ConnectionType.BeamColumnWeldedBoltedMoment),
-                                RequireConn(ConnectionType.BeamSpliceBolted),
-                                RequireConn(ConnectionType.ColumnSpliceBolted),
-                                RequireConn(ConnectionType.PortalFrameRidgeEndPlate),
-                                RequireConn(ConnectionType.CantileverCorbelBracket),
                                 RequireConn(ConnectionType.BeamColumnFlushEndPlate),
+                                RequireConn(ConnectionType.BeamColumnWeldedBoltedMoment),
                                 RequireConn(ConnectionType.BeamColumnFlangePlateMoment),
                                 RequireConn(ConnectionType.BeamColumnRbsDogbone),
+                                RequireConn(ConnectionType.BeamColumnDoubleAngleShear),
+                                RequireConn(ConnectionType.BeamToBeamShearPlate),
+                                RequireConn(ConnectionType.BeamSpliceBolted),
                                 RequireConn(ConnectionType.BeamSpliceEndPlate),
                                 RequireConn(ConnectionType.BeamCantileverSplice),
-                                RequireConn(ConnectionType.WebStiffenerRibDetail)
+                                RequireConn(ConnectionType.ColumnSpliceBolted),
+                                RequireConn(ConnectionType.PortalFrameRidgeEndPlate)
                             }
                         },
                         new RibbonMenuGroupSpec
                         {
-                            GroupId = "GRP_CONN_SHEAR_BASE",
-                            Title = "铰接支撑柱脚",
+                            GroupId = "GRP_CONN_COLUMN_BASE",
+                            Title = "柱脚节点",
                             Glyph = "base",
                             DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
                             Items = new List<StandardCatalogEntry>
                             {
-                                RequireConn(ConnectionType.BeamToBeamShearPlate),
-                                RequireConn(ConnectionType.BeamColumnDoubleAngleShear),
-                                RequireConn(ConnectionType.BraceGussetPlate),
-                                RequireConn(ConnectionType.TubularKTJointWelded),
                                 RequireConn(ConnectionType.ColumnBasePlate),
                                 RequireConn(ConnectionType.ColumnBaseEmbedded),
                                 RequireConn(ConnectionType.ColumnBasePinned),
                                 RequireConn(ConnectionType.ColumnBaseEncased),
                                 RequireConn(ConnectionType.ColumnBaseSocket),
-                                RequireConn(ConnectionType.ColumnBaseShearKey),
+                                RequireConn(ConnectionType.ColumnBaseShearKey)
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_CONN_BRACE",
+                            Title = "支撑与斜撑节点",
+                            Glyph = "xbrace",
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireConn(ConnectionType.BraceGussetPlate),
                                 RequireConn(ConnectionType.BracePinConnection),
                                 RequireConn(ConnectionType.BraceBrbConnection),
-                                RequireConn(ConnectionType.PurlinCzLapConnection),
-                                RequireConn(ConnectionType.PurlinKneeBraceConnection),
-                                RequireConn(ConnectionType.CraneBrakePlateConnection),
-                                RequireConn(ConnectionType.CraneRailClampStop),
+                                RequireConn(ConnectionType.PurlinKneeBraceConnection)
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_CONN_TUBE_GRID",
+                            Title = "管桁架与网架节点",
+                            Glyph = "truss",
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireConn(ConnectionType.TubularKTJointWelded),
                                 RequireConn(ConnectionType.TubularYXJointWelded),
                                 RequireConn(ConnectionType.SpaceGridSphereNode),
-                                RequireConn(ConnectionType.PipeFlangeBolted),
-                                RequireConn(ConnectionType.EmbeddedAnchorPlate)
+                                RequireConn(ConnectionType.PipeFlangeBolted)
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_CONN_EMBED_AUX",
+                            Title = "预埋与附属节点",
+                            Glyph = "bracket",
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireConn(ConnectionType.EmbeddedAnchorPlate),
+                                RequireConn(ConnectionType.CantileverCorbelBracket),
+                                RequireConn(ConnectionType.WebStiffenerRibDetail),
+                                RequireConn(ConnectionType.PurlinCzLapConnection),
+                                RequireConn(ConnectionType.CraneBrakePlateConnection),
+                                RequireConn(ConnectionType.CraneRailClampStop)
                             }
                         },
                         new RibbonMenuGroupSpec
@@ -582,6 +618,7 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireCmd("SS_CONN_EDIT"),
                                 RequireCmd("SS_ADDBASE"),
                                 RequireCmd("SS_TRIM_MEMBER"),
+                                RequireCmd("SS_CORNER_JOINT"),
                                 RequireCmd("SS_CONN_SYNC"),
                                 RequireCmd("SS_CONN_RENUMBER"),
                                 RequireCmd("SS_CONN_REPORT"),
@@ -620,6 +657,7 @@ namespace SteelStructureSuite.Domain.Standards
                             Items = new List<StandardCatalogEntry>
                             {
                                 RequireCmd("SS_BATCHDRAW"),
+                                RequireCmd("SS_SECTION_DRAW"),
                                 RequireCmd("SS_BOM"),
                                 RequireCmd("SS_DWGMERGE"),
                                 RequireCmd("SS_DRAWCFG"),
@@ -634,7 +672,7 @@ namespace SteelStructureSuite.Domain.Standards
                 {
                     PanelId = "PANEL_MODEL_MGR",
                     Title = "库与管理",
-                    Description = "全图构件检索管理、国标截面与螺栓库、企业模板复用与图层样式配置",
+                    Description = "全图构件检索管理、国标截面/螺栓/材质库、企业模板复用与图层样式配置",
                     Groups = new List<RibbonMenuGroupSpec>
                     {
                         new RibbonMenuGroupSpec
@@ -907,10 +945,23 @@ namespace SteelStructureSuite.Domain.Standards
         public static string BuildUserUsageHint(StandardCatalogEntry item)
         {
             if (item == null) return string.Empty;
+            string cmd = (item.CommandName ?? string.Empty).Trim();
+            if (string.Equals(cmd, "SS_CORNER_JOINT", StringComparison.OrdinalIgnoreCase))
+                return "在命令行输入 SS_CORNER_JOINT，依次拾取两根相交直线型钢；命令行支持 [模式(M)/半径(R)/切分(S)] 切换圆弧（R=0 自动）、自动切分（等分/最大弦长/转角）或直角过渡，设置与连续绘制自动共享。";
+            if (string.Equals(cmd, "SS_LINEAR_CHAIN", StringComparison.OrdinalIgnoreCase))
+                return "输入 SS_LINEAR_CHAIN 自动恢复上次构件类型、截面、材质、方向与基线对齐；沿路径连续拾取点位（支持 [回退(U)/闭合完成(C)]），回车后一次性生成直段并按当前自动连接设置处理转角。";
+            if (string.Equals(cmd, "SS_SECTIONS", StringComparison.OrdinalIgnoreCase))
+                return "点击「库与管理 → 截面管理」或输入 SS_SECTIONS，在「截面 / 螺栓 / 材质」三页签中搜索、维护国标型钢截面、高强/普通螺栓与钢材材质（含密度与力学参数）。";
+            if (string.Equals(cmd, "SS_SETTINGS", StringComparison.OrdinalIgnoreCase))
+                return "点击「库与管理 → 图层样式」或输入 SS_SETTINGS，可从当前图已有图层/文字/标注样式下拉选用，并配置连续绘制与转角连接共用的「自动连接设置」。";
+            if (string.Equals(cmd, "SS_CONN_SYNC", StringComparison.OrdinalIgnoreCase))
+                return "输入 SS_CONN_SYNC 打开「主次构件联动监测」页签，查看已同步/待更新/孤立节点状态并点击「一键联动刷新全部待更新节点」；同窗可切换至「同规格钢板归并顺号」。";
+            if (string.Equals(cmd, "SS_CONN_RENUMBER", StringComparison.OrdinalIgnoreCase))
+                return "输入 SS_CONN_RENUMBER 直接定位「同规格钢板归并顺号」页签，基于同一会话联动状态执行同几何钢板归并顺号（T/CSCS 015-2021）。";
             if (item.StructureType.HasValue)
-                return $"在功能区「轴网与建模」点击【构件库】或对应快捷按钮（也可直接输入 {item.CommandName}），选定「{item.DisplayName}」后配置参数并在图中放置。";
+                return $"在功能区「轴网与建模」点击【构件库】或对应快捷按钮（也可直接输入 {item.CommandName}），选定「{item.DisplayName}」后配置参数并在图中放置（单点放置支持命令行 R 旋转 90°）。";
             if (item.ConnectionType.HasValue)
-                return $"点击「节点深化 → 节点深化向导」(SS_CONN_DETAIL) 在节点类型中搜索选择「{item.DisplayName}」，核对内力与螺栓参数后生成三维节点或导出 DXF 详图。";
+                return $"在「节点深化」对应分类下拉或向导 (SS_CONN_DETAIL) 中选择「{item.DisplayName}」，拾取主次构件（或输入 B 批量框选）确认参数后生成三维节点。";
             return $"在顶部功能区直接点击「{item.DisplayName}」按钮，或在命令行输入 {item.CommandName} 按界面提示完成操作。";
         }
 
@@ -1000,7 +1051,7 @@ namespace SteelStructureSuite.Domain.Standards
 
                 Entry("STRUCT_STEEL_PLATE", "钢板", "参数化构件", "型钢绘制", "SS_PLATE", "plate",
                     "GB/T 709-2019", "第5~6章 / GB/T 3277-2023",
-                    "绘制矩形或异形多边形三维钢板（支持水平/竖向放置及普通/花纹钢板分项算量）。",
+                    "绘制矩形、异形多边形、折板/瓦楞钢板及三角堰板、矩形水槽、锥形泥斗三维实体，支持普通/花纹钢板与参数化螺栓分项算量。",
                     false, true, ParametricStructureType.SteelPlate, null, "GB/T 3277-2023", "GB 50017-2017"),
 
                 Entry("CMD_BRACE", "立面斜撑", "参数化构件", "型钢绘制", "SS_BRACE", "braced",
@@ -1010,13 +1061,38 @@ namespace SteelStructureSuite.Domain.Standards
 
                 Entry("CMD_LINEAR_CHAIN", "连续绘制", "参数化构件", "型钢绘制", "SS_LINEAR_CHAIN", "chain",
                     "GB 50017-2017", "第6章 / GB 4053.3-2009",
-                    "按连续折线路径批量绘制钢梁、安全栏杆、走道或电缆支架，支持正交锁定与回退。",
+                    "按连续折线路径延迟建模绘制钢梁或型钢框架，自动记忆上次构件类型/截面/材质/方向/对齐，并共用自动连接设置（圆弧/自动切分/直角）。",
                     false, false, null, null, "GB 4053.3-2009"),
 
                 Entry("CMD_LINE2STEEL", "线转型钢", "参数化构件", "型钢绘制", "SS_LINE2STEEL", "chain",
                     "GB/T 11263-2017", "表1~表4 / GB/T 706-2016",
-                    "框选 AutoCAD 直线、多段线、圆弧或整圆一键批量生成对应截面的参数化型钢。",
+                    "框选 AutoCAD 直线、多段线、圆弧或整圆一键批量生成参数化型钢，自动记忆上次截面/材质/方向/对齐并按自动连接设置处理转角。",
                     false, false, null, null, "GB/T 706-2016", "GB/T 6728-2017"),
+
+                Entry("CMD_LINE_TO_PLATE", "线转钢板", "参数化构件", "型钢绘制", "SS_LINE_TO_PLATE", "chain",
+                    "GB/T 709-2019", "第5章",
+                    "选择平面直线、多段线或圆弧，按材质、板厚、高度、底标高与基线对齐生成参数化钢板（支持瓦楞/折板轮廓）。",
+                    false, false, null, null, "GB/T 709-2019"),
+
+                Entry("CMD_PLATE_WEIR", "三角堰板", "参数化构件", "型钢绘制", "SS_PLATE_WEIR", "plate",
+                    "GB/T 709-2019", "水处理非标钢板构件",
+                    "一键打开三角堰板参数化建模，支持缺口顶宽、缺口深度、缺口数量与净面积精准算量。",
+                    false, false, null, null, "GB/T 709-2019"),
+
+                Entry("CMD_PLATE_TROUGH", "矩形水槽", "参数化构件", "型钢绘制", "SS_PLATE_TROUGH", "plate",
+                    "GB/T 709-2019", "水处理非标钢板构件",
+                    "一键打开矩形钢制水槽参数化建模，自动生成底板、前后侧壁与两端封板并分项计重。",
+                    false, false, null, null, "GB/T 709-2019"),
+
+                Entry("CMD_PLATE_HOPPER", "锥形泥斗", "参数化构件", "型钢绘制", "SS_PLATE_HOPPER", "plate",
+                    "GB/T 709-2019", "水处理非标钢板构件",
+                    "一键打开锥形泥斗参数化建模，采用外/内四棱台放样布尔差集生成四角无缝斜接空心壳体。",
+                    false, false, null, null, "GB/T 709-2019"),
+
+                Entry("CMD_PLATE_WAVE", "折板/瓦楞钢板", "参数化构件", "型钢绘制", "SS_PLATE_WAVE", "plate",
+                    "GB/T 709-2019", "非标折板/瓦楞池壁",
+                    "一键打开折板/瓦楞钢板参数化建模，支持波高、波长参数配置及展开面积精确算量。",
+                    false, false, null, null, "GB/T 709-2019"),
 
                 Entry("STRUCT_ARC_MEMBER", "弧形型钢", "参数化构件", "型钢绘制", "SS_ARC", "arc",
                     "GB 50017-2017", "第6章 / GB 50205-2020 第7.4节",
@@ -1584,162 +1660,162 @@ namespace SteelStructureSuite.Domain.Standards
                     true, true, ParametricStructureType.BillboardTrafficPole, null, "GB 50135-2019"),
 
                 // ==================== 九、节点深化（12 类国标深化节点 + 5 项节点辅助命令） ====================
-                Entry("CONN_ENDPLATE_MOMENT", "端板刚接", "节点深化", "刚接与拼接", "SS_CONN_ENDPLATE", "edit",
+                Entry("CONN_ENDPLATE_MOMENT", "端板刚接", "节点深化", "梁柱连接节点", "SS_CONN_ENDPLATE", "edit",
                     "GB 51022-2015", "第10.2节 / 16G519 第22~28页",
                     "梁-柱外伸/平齐端板高强螺栓刚接，校核螺栓拉剪、端板抗弯、撬力及柱腹板抗剪。",
                     true, true, null, ConnectionType.BeamColumnEndPlateMoment, "16G519", "GB 50017-2017"),
 
-                Entry("CONN_WELDBOLT_MOMENT", "栓焊刚接", "节点深化", "刚接与拼接", "SS_CONN_WELDBOLT", "edit",
+                Entry("CONN_WELDBOLT_MOMENT", "栓焊刚接", "节点深化", "梁柱连接节点", "SS_CONN_WELDBOLT", "edit",
                     "GB 50017-2017", "第12.3节 / 16G519 第11~18页",
                     "梁-柱栓焊混合刚接（翼缘坡口全熔透焊 + 腹板高强螺栓剪力板），校核节点域抗剪。",
                     true, true, null, ConnectionType.BeamColumnWeldedBoltedMoment, "16G519", "GB 50661-2011"),
 
-                Entry("CONN_BEAM_SPLICE", "钢梁拼接", "节点深化", "刚接与拼接", "SS_CONN_BEAMSPLICE", "edit",
+                Entry("CONN_BEAM_SPLICE", "钢梁拼接", "节点深化", "梁柱连接节点", "SS_CONN_BEAMSPLICE", "edit",
                     "GB 50017-2017", "第11.4节 / 16G519 第44~49页",
                     "钢梁现场高强螺栓等强拼接节点（翼缘与腹板双面拼接板），校核净截面与滑移承载力。",
                     true, true, null, ConnectionType.BeamSpliceBolted, "16G519", "JGJ 82-2011"),
 
-                Entry("CONN_COL_SPLICE", "钢柱拼接", "节点深化", "刚接与拼接", "SS_CONN_COLSPLICE", "column",
+                Entry("CONN_COL_SPLICE", "钢柱拼接", "节点深化", "梁柱连接节点", "SS_CONN_COLSPLICE", "column",
                     "GB 50017-2017", "第12.2节 / 16G519 第50~55页",
                     "钢柱现场高强螺栓拼接节点，支持上下柱变截面填板折减校核与翼缘/腹板螺栓群验算。",
                     true, true, null, ConnectionType.ColumnSpliceBolted, "16G519", "JGJ 99-2015"),
 
-                Entry("CONN_PORTAL_RIDGE", "门架屋脊端板", "节点深化", "刚接与拼接", "SS_CONN_RIDGE", "portal",
+                Entry("CONN_PORTAL_RIDGE", "门架屋脊端板", "节点深化", "梁柱连接节点", "SS_CONN_RIDGE", "portal",
                     "GB 51022-2015", "第10.2.1~10.2.8条 / 02SG518-1",
                     "门式刚架屋脊双坡外伸端板高强螺栓拼接节点，校核斜梁弯剪轴力组合与端板厚度。",
                     true, true, null, ConnectionType.PortalFrameRidgeEndPlate, "02SG518-1", "GB 50017-2017"),
 
-                Entry("CONN_CORBEL_BRACKET", "钢柱牛腿托座", "节点深化", "刚接与拼接", "SS_CONN_CORBEL", "bracket",
+                Entry("CONN_CORBEL_BRACKET", "钢柱牛腿托座", "节点深化", "预埋与附属节点", "SS_CONN_CORBEL", "bracket",
                     "GB 50017-2017", "第12.2节 / 16G519 第56~60页",
                     "钢柱悬臂焊接牛腿/吊车梁托座深化节点，校核根部弯剪焊缝、加劲肋承压与局部稳定。",
                     true, true, null, ConnectionType.CantileverCorbelBracket, "16G519", "GB 50661-2011"),
 
-                Entry("CONN_SHEAR_PLATE", "主次梁剪力板", "节点深化", "铰接支撑柱脚", "SS_CONN_SHEARPLATE", "member",
+                Entry("CONN_SHEAR_PLATE", "主次梁剪力板", "节点深化", "梁柱连接节点", "SS_CONN_SHEARPLATE", "member",
                     "16G519", "第33~38页 / GB 50017-2017 第11.4节",
                     "主次梁单侧剪力板高强螺栓铰接（含次梁翼缘切角），校核螺栓抗剪、块剪撕裂与角焊缝。",
                     true, true, null, ConnectionType.BeamToBeamShearPlate, "GB 50017-2017"),
 
-                Entry("CONN_DOUBLE_ANGLE", "双角钢铰接", "节点深化", "铰接支撑柱脚", "SS_CONN_DBLANGLE", "braced",
+                Entry("CONN_DOUBLE_ANGLE", "双角钢铰接", "节点深化", "梁柱连接节点", "SS_CONN_DBLANGLE", "braced",
                     "GB 50017-2017", "第11.4节 / 16G519 第39~42页",
                     "梁-柱双角钢双剪高强螺栓铰接节点，校核双剪螺栓群、角钢肢净截面及承压承载力。",
                     true, true, null, ConnectionType.BeamColumnDoubleAngleShear, "16G519"),
 
-                Entry("CONN_BRACE_GUSSET", "支撑节点板", "节点深化", "铰接支撑柱脚", "SS_CONN_GUSSET", "xbrace",
+                Entry("CONN_BRACE_GUSSET", "支撑节点板", "节点深化", "支撑与斜撑节点", "SS_CONN_GUSSET", "xbrace",
                     "GB 50017-2017", "第11.4节 / 第12.4节 / 16G519",
                     "支撑节点板高强螺栓/焊接连接，执行 Whitmore 有效宽度、块剪撕裂与节点板受压稳定校核。",
                     true, true, null, ConnectionType.BraceGussetPlate, "16G519", "19G518"),
 
-                Entry("CONN_TUBULAR_KT", "管相贯K/T/Y节点", "节点深化", "铰接支撑柱脚", "SS_CONN_KTJOINT", "truss",
+                Entry("CONN_TUBULAR_KT", "管相贯K/T/Y节点", "节点深化", "管桁架与网架节点", "SS_CONN_KTJOINT", "truss",
                     "GB 50017-2017", "第13章 / 表13.1.2 / 式(13.2.1)",
                     "圆管/方管直接相贯焊接 K/T/Y 型管节点，校验几何适用范围参数比与主管塑性承载力。",
                     true, true, null, ConnectionType.TubularKTJointWelded, "JGJ 7-2010", "GB 50661-2011"),
 
-                Entry("CONN_BASE_PLATE", "外露式柱脚", "节点深化", "铰接支撑柱脚", "SS_CONN_BASEPLATE", "base",
+                Entry("CONN_BASE_PLATE", "外露式柱脚节点", "节点深化", "柱脚节点", "SS_CONN_BASEPLATE", "base",
                     "GB 50017-2017", "第12.7节 / GB 51022-2015 第10.2.12条",
                     "外露式钢柱脚深化节点，校核混凝土局压、底板抗弯、加劲肋、抗剪键与锚栓抗拔。",
                     true, true, null, ConnectionType.ColumnBasePlate, "GB 51022-2015", "16G519"),
 
-                Entry("CONN_BASE_EMBEDDED", "埋入/插入式柱脚", "节点深化", "铰接支撑柱脚", "SS_CONN_EMBEDBASE", "base",
+                Entry("CONN_BASE_EMBEDDED", "埋入/插入式柱脚节点", "节点深化", "柱脚节点", "SS_CONN_EMBEDBASE", "base",
                     "GB 50017-2017", "第12.7.5条 / JGJ 99-2015 第8.6节",
                     "埋入式/插入式刚接钢柱脚，校核最小埋置深度、柱翼缘侧向混凝土承压与栓钉抗剪。",
                     true, true, null, ConnectionType.ColumnBaseEmbedded, "JGJ 99-2015", "GB 50010-2010"),
 
-                Entry("CONN_FLUSH_EP", "平齐端板刚接", "节点深化", "刚接与拼接", "SS_CONN_FLUSH_EP", "edit",
+                Entry("CONN_FLUSH_EP", "平齐端板刚接", "节点深化", "梁柱连接节点", "SS_CONN_FLUSH_EP", "edit",
                     "GB 51022-2015", "第10.2节 / 16G519",
                     "梁-柱平齐式高强螺栓端板半刚/刚接节点，校核螺栓拉剪、端板抗弯与撬力。",
                     true, true, null, ConnectionType.BeamColumnFlushEndPlate, "16G519", "GB 50017-2017"),
 
-                Entry("CONN_FLANGE_PL", "翼缘盖板刚接", "节点深化", "刚接与拼接", "SS_CONN_FLANGE_PL", "edit",
+                Entry("CONN_FLANGE_PL", "翼缘盖板刚接", "节点深化", "梁柱连接节点", "SS_CONN_FLANGE_PL", "edit",
                     "GB 50017-2017", "第12.3节 / JGJ 82-2011",
                     "梁-柱上下翼缘焊接/高强螺栓盖板加强型刚接节点，校核盖板净截面与角焊缝。",
                     true, true, null, ConnectionType.BeamColumnFlangePlateMoment, "JGJ 82-2011", "16G519"),
 
-                Entry("CONN_RBS_DOGBONE", "狗骨式削弱节点", "节点深化", "刚接与拼接", "SS_CONN_RBS_DOGBONE", "edit",
+                Entry("CONN_RBS_DOGBONE", "狗骨式削弱节点", "节点深化", "梁柱连接节点", "SS_CONN_RBS_DOGBONE", "edit",
                     "GB 50011-2010(2016年版)", "第8.3节 / GB 50017-2017 第17章",
                     "梁端翼缘圆弧削弱型（RBS/狗骨式）抗震刚接节点，引导塑性铰外移保护梁柱焊缝。",
                     true, true, null, ConnectionType.BeamColumnRbsDogbone, "GB 50017-2017", "JGJ 99-2015"),
 
-                Entry("CONN_BASE_PIN", "铰接平板柱脚", "节点深化", "铰接支撑柱脚", "SS_CONN_BASE_PIN", "base",
+                Entry("CONN_BASE_PIN", "铰接平板柱脚节点", "节点深化", "柱脚节点", "SS_CONN_BASE_PIN", "base",
                     "GB 50017-2017", "第12.7节 / GB 51022-2015",
                     "单排/双排中心锚栓铰接平板柱脚，校核底板局压抗弯、柱脚剪力与锚栓构造。",
                     true, true, null, ConnectionType.ColumnBasePinned, "GB 51022-2015", "16G519"),
 
-                Entry("CONN_BASE_ENCASED", "外包式钢柱脚", "节点深化", "铰接支撑柱脚", "SS_CONN_BASE_ENCASED", "base",
+                Entry("CONN_BASE_ENCASED", "外包式钢柱脚节点", "节点深化", "柱脚节点", "SS_CONN_BASE_ENCASED", "base",
                     "GB 50017-2017", "第12.7.5条 / JGJ 99-2015 第8.6节",
                     "钢筋混凝土外包式刚接钢柱脚，校核外包高度、栓钉抗剪及混凝土顶面局压。",
                     true, true, null, ConnectionType.ColumnBaseEncased, "JGJ 99-2015", "GB 50010-2010"),
 
-                Entry("CONN_BASE_SOCKET", "杯口式钢柱脚", "节点深化", "铰接支撑柱脚", "SS_CONN_BASE_SOCKET", "base",
+                Entry("CONN_BASE_SOCKET", "杯口式钢柱脚节点", "节点深化", "柱脚节点", "SS_CONN_BASE_SOCKET", "base",
                     "GB 50017-2017", "第12.7.5条 / GB 50007-2011",
                     "钢柱插入基础杯口二次灌浆刚接柱脚，校核插入深度、杯壁承压与底部定位底板。",
                     true, true, null, ConnectionType.ColumnBaseSocket, "GB 50007-2011"),
 
-                Entry("CONN_BASE_SKEY", "抗剪键柱脚", "节点深化", "铰接支撑柱脚", "SS_CONN_BASE_SKEY", "base",
+                Entry("CONN_BASE_SKEY", "抗剪键柱脚节点", "节点深化", "柱脚节点", "SS_CONN_BASE_SKEY", "base",
                     "GB 50017-2017", "第12.7.4条 / 16G519",
                     "带底板下方型钢/十字板抗剪键的外露式柱脚，专项承担大水平剪力与混凝土侧压。",
                     true, true, null, ConnectionType.ColumnBaseShearKey, "16G519"),
 
-                Entry("CONN_BEAM_EP_SPL", "钢梁端板拼接", "节点深化", "刚接与拼接", "SS_CONN_BEAM_EP_SPL", "edit",
+                Entry("CONN_BEAM_EP_SPL", "钢梁端板拼接", "节点深化", "梁柱连接节点", "SS_CONN_BEAM_EP_SPL", "edit",
                     "GB 50017-2017", "第11.4节 / GB 51022-2015",
                     "钢梁高强螺栓外伸端板等强对接拼接节点，校核端板抗弯、螺栓拉剪与翼缘焊缝。",
                     true, true, null, ConnectionType.BeamSpliceEndPlate, "GB 51022-2015"),
 
-                Entry("CONN_CANTILEVER", "悬挑梁刚接", "节点深化", "刚接与拼接", "SS_CONN_CANTILEVER", "bracket",
+                Entry("CONN_CANTILEVER", "悬挑梁刚接", "节点深化", "梁柱连接节点", "SS_CONN_CANTILEVER", "bracket",
                     "GB 50017-2017", "第12.3节 / 16G519",
                     "悬挑钢梁穿柱/外接刚接及拼接节点，校核悬挑根部弯矩、上下翼缘拉压与腹板抗剪。",
                     true, true, null, ConnectionType.BeamCantileverSplice, "16G519"),
 
-                Entry("CONN_BRACE_PIN", "支撑销轴连接", "节点深化", "铰接支撑柱脚", "SS_CONN_BRACE_PIN", "xbrace",
+                Entry("CONN_BRACE_PIN", "支撑销轴连接", "节点深化", "支撑与斜撑节点", "SS_CONN_BRACE_PIN", "xbrace",
                     "GB 50017-2017", "第11.4节 / 第12.4节",
                     "拉杆/重型支撑双耳板高强销轴铰接节点，校核销轴抗剪抗弯与耳板孔壁承压撕裂。",
                     true, true, null, ConnectionType.BracePinConnection, "JGJ 7-2010"),
 
-                Entry("CONN_BRACE_BRB", "BRB支撑节点", "节点深化", "铰接支撑柱脚", "SS_CONN_BRACE_BRB", "xbrace",
+                Entry("CONN_BRACE_BRB", "BRB支撑节点", "节点深化", "支撑与斜撑节点", "SS_CONN_BRACE_BRB", "xbrace",
                     "JGJ 99-2015", "第8.4节 / GB 50011-2010(2016年版)",
                     "屈曲约束支撑（BRB）十字/一字耳板节点板连接，按超强系数校核弹性节点板承载。",
                     true, true, null, ConnectionType.BraceBrbConnection, "GB 50011-2010(2016年版)"),
 
-                Entry("CONN_PURLIN_LAP", "檩条搭接节点", "节点深化", "铰接支撑柱脚", "SS_CONN_PURLIN_LAP", "member",
+                Entry("CONN_PURLIN_LAP", "檩条搭接节点", "节点深化", "预埋与附属节点", "SS_CONN_PURLIN_LAP", "member",
                     "GB 51022-2015", "第9.1节 / 02SG518-1",
                     "连续 C/Z 型冷弯薄壁檩条支座处套筒/搭接连接及檩托板螺栓详图节点。",
                     true, true, null, ConnectionType.PurlinCzLapConnection, "GB 50018-2002"),
 
-                Entry("CONN_KNEE_BRACE", "隅撑连接节点", "节点深化", "铰接支撑柱脚", "SS_CONN_KNEE_BRACE", "xbrace",
+                Entry("CONN_KNEE_BRACE", "隅撑连接节点", "节点深化", "支撑与斜撑节点", "SS_CONN_KNEE_BRACE", "xbrace",
                     "GB 51022-2015", "第8.2.6条 / 02SG518-1",
                     "檩条/墙梁与刚架梁柱翼缘间的角钢隅撑耳板螺栓连接深化节点。",
                     true, true, null, ConnectionType.PurlinKneeBraceConnection, "02SG518-1"),
 
-                Entry("CONN_CRANE_BRAKE", "吊车制动板节点", "节点深化", "铰接支撑柱脚", "SS_CONN_CRANE_BRAKE", "crane",
+                Entry("CONN_CRANE_BRAKE", "吊车制动板节点", "节点深化", "预埋与附属节点", "SS_CONN_CRANE_BRAKE", "crane",
                     "GB 50017-2017", "第8.2节 / 05G514",
                     "重级/中级工作制吊车梁上翼缘水平制动钢板与辅桁架连接节点，校核水平刹车力。",
                     true, true, null, ConnectionType.CraneBrakePlateConnection, "05G514"),
 
-                Entry("CONN_CRANE_CLAMP", "轨道压板车挡", "节点深化", "铰接支撑柱脚", "SS_CONN_CRANE_CLAMP", "crane",
+                Entry("CONN_CRANE_CLAMP", "轨道压板车挡", "节点深化", "预埋与附属节点", "SS_CONN_CRANE_CLAMP", "crane",
                     "GB 50017-2017", "第8.5节 / 05G525",
                     "吊车轨道弹性复合压板固定与梁端缓冲车挡深化节点，校核撞击水平力与焊缝。",
                     true, true, null, ConnectionType.CraneRailClampStop, "05G525"),
 
-                Entry("CONN_TUBE_YX", "管桁架Y/X相贯", "节点深化", "铰接支撑柱脚", "SS_CONN_TUBE_YX", "truss",
+                Entry("CONN_TUBE_YX", "管桁架Y/X相贯", "节点深化", "管桁架与网架节点", "SS_CONN_TUBE_YX", "truss",
                     "GB 50017-2017", "第13.2~13.3节 / JGJ 7-2010",
                     "圆管/方管 Y 型斜交与 X 型平面交叉相贯焊接节点，校核主管壁厚冲剪与径厚比。",
                     true, true, null, ConnectionType.TubularYXJointWelded, "JGJ 7-2010"),
 
-                Entry("CONN_SPHERE_NODE", "网架球节点", "节点深化", "铰接支撑柱脚", "SS_CONN_SPHERE_NODE", "space",
+                Entry("CONN_SPHERE_NODE", "网架球节点", "节点深化", "管桁架与网架节点", "SS_CONN_SPHERE_NODE", "space",
                     "JGJ 7-2010", "第5.1~5.2节 / JG/T 10-2009",
                     "空间网架螺栓球与焊接空心球节点，校核球体壁厚受压承载、套筒与高强螺栓拉剪。",
                     true, true, null, ConnectionType.SpaceGridSphereNode, "JG/T 10-2009"),
 
-                Entry("CONN_PIPE_FLANGE", "圆管法兰螺栓", "节点深化", "铰接支撑柱脚", "SS_CONN_PIPE_FLANGE", "column",
+                Entry("CONN_PIPE_FLANGE", "圆管法兰螺栓", "节点深化", "管桁架与网架节点", "SS_CONN_PIPE_FLANGE", "column",
                     "GB 50017-2017", "第11.4节 / GB 50135-2019",
                     "高耸管塔/格构圆管带加劲肋刚性法兰盘环向高强螺栓对接节点。",
                     true, true, null, ConnectionType.PipeFlangeBolted, "GB 50135-2019"),
 
-                Entry("CONN_STIFFENER", "腹板加劲肋深化", "节点深化", "刚接与拼接", "SS_CONN_STIFFENER", "edit",
+                Entry("CONN_STIFFENER", "腹板加劲肋深化", "节点深化", "预埋与附属节点", "SS_CONN_STIFFENER", "edit",
                     "GB 50017-2017", "第6.3节 / 第12.3节",
                     "H型钢梁柱集中力支承加劲肋、横向加劲肋及柱节点域加厚腹板切角详图。",
                     true, true, null, ConnectionType.WebStiffenerRibDetail, "16G519"),
 
-                Entry("CONN_EMBED_ANCHOR", "预埋件锚栓节点", "节点深化", "铰接支撑柱脚", "SS_CONN_EMBED_ANCHOR", "base",
+                Entry("CONN_EMBED_ANCHOR", "预埋件锚栓节点", "节点深化", "预埋与附属节点", "SS_CONN_EMBED_ANCHOR", "base",
                     "JGJ 145-2013", "第5~6章 / GB 50010-2010 第9.7节",
                     "混凝土结构预埋钢板与化学/后扩底机械锚栓群锚固节点，校核拉剪破坏与边距。",
                     true, true, null, ConnectionType.EmbeddedAnchorPlate, "GB 50010-2010"),
@@ -1747,6 +1823,11 @@ namespace SteelStructureSuite.Domain.Standards
                 Entry("CMD_TRIM_MEMBER", "节点切平", "节点深化", "节点切平与向导", "SS_TRIM_MEMBER", "edit",
                     "GB 50205-2020", "第7.2节 / 16G519",
                     "按工程构造对相交型钢执行贴面平切、对角斜切、单杆斜切或水平切平。",
+                    false, false, null, null, "16G519"),
+
+                Entry("CMD_CORNER_JOINT", "转角圆弧", "节点深化", "节点切平与向导", "SS_CORNER_JOINT", "edit",
+                    "GB 50205-2020", "第7.2节",
+                    "对两根转角相交直线型钢执行圆弧（默认，R=0 自动）、自动切分（等分/最大弦长/转角步长）或直角过渡连接，支持命令行 [模式(M)/半径(R)/切分(S)] 并与连续绘制共用设置。",
                     false, false, null, null, "16G519"),
 
                 Entry("CMD_CONN_DETAIL", "节点深化", "节点深化", "节点切平与向导", "SS_CONN_DETAIL", "drawing",
@@ -1771,12 +1852,12 @@ namespace SteelStructureSuite.Domain.Standards
 
                 Entry("CMD_CONN_SYNC", "联动刷新", "节点深化", "节点联动维护", "SS_CONN_SYNC", "regen",
                     "GB 50017-2017", "第11~13章 / GB/T 50105-2010",
-                    "当关联梁柱截面或内力调整后，一键重新驱动节点计算复核并刷新三维节点与详图。",
+                    "监测当前会话已跟踪节点的主次构件变化并一键联动刷新待更新节点，与同规格钢板归并顺号共用同一窗口与会话状态。",
                     true, true, null, null, "GB/T 50105-2010"),
 
                 Entry("CMD_CONN_RENUMBER", "节点编号", "节点深化", "节点联动维护", "SS_CONN_RENUMBER", "renumber",
                     "GB/T 50105-2010", "第3.2节 / 第4章",
-                    "按节点类型与特征归并同类深化节点，统一生成规范化的 JD-XX 节点详图索引编号。",
+                    "在联动与归并编号窗口的「同规格钢板归并顺号」页签中，按几何特征归并同类节点钢板并统一生成 JD-XX / PL-XX 编号。",
                     false, false, null, null, "GB/T 50001-2017"),
 
                 Entry("CMD_ADDBASE", "快速柱脚", "节点深化", "节点联动维护", "SS_ADDBASE", "base",
@@ -1790,9 +1871,9 @@ namespace SteelStructureSuite.Domain.Standards
                     "集中检索、定位、编辑、批量修改截面材质、编组与删除全图全部参数化钢结构构件。",
                     false, false, null, null, "GB 50205-2020"),
 
-                Entry("CMD_SECTIONS", "截面与螺栓库", "模型管理", "核心管理", "SS_SECTIONS", "section",
+                Entry("CMD_SECTIONS", "截面管理", "模型管理", "核心管理", "SS_SECTIONS", "section",
                     "GB/T 11263-2017", "表1~表4 / GB/T 706-2016 / GB/T 6728-2017",
-                    "浏览与维护国标 H 型钢、工字钢、槽钢、角钢、方矩管与圆管截面库及力学特性参数。",
+                    "统一浏览与维护国标型钢截面库、高强/普通螺栓库与钢材材质库（含密度、弹性模量与许用应力）。",
                     false, false, null, null, "GB/T 706-2016", "GB/T 6728-2017"),
 
                 Entry("CMD_TEMPLATES", "模板管理", "模型管理", "模板与编辑", "SS_TEMPLATES", "templ",
@@ -1832,7 +1913,7 @@ namespace SteelStructureSuite.Domain.Standards
 
                 Entry("CMD_SETTINGS", "图层样式", "模型管理", "模板与编辑", "SS_SETTINGS", "settings",
                     "GB/T 50001-2017", "第4~8章 / 图层线宽字高",
-                    "统一配置建模与出图图层名、颜色、线型、标注样式与工程字高标准。",
+                    "统一配置图层名、颜色、文字与标注样式（支持读取当前图已有样式下拉选用），以及连续绘制与转角连接共用的自动连接设置。",
                     false, false, null, null, "GB/T 50105-2010"),
 
                 // ==================== 十一、建模辅助命令（6 项） ====================
@@ -1921,6 +2002,16 @@ namespace SteelStructureSuite.Domain.Standards
                     "GB/T 50105-2010", "第4~5章 / 相同构件归并",
                     "框选多个构件或组合体批量生成施工详图，自动归并同规格构件并统计件数。",
                     false, true, null, null, "GB/T 50001-2017"),
+
+                Entry("CMD_SECTION_DRAW", "切面出图", "算量出图报告", "出图与统计", "SS_SECTION_DRAW", "drawing",
+                    "GB/T 50105-2010", "第4~5章",
+                    "指定两点剖切线，对所选三维钢板或钢结构构件执行真实截面剖切并生成二维剖面图。",
+                    false, false, null, null, "GB/T 50001-2017"),
+
+                Entry("CMD_SUPPORT_TO_2D", "支吊架转平面", "参数化构件", "管道支吊架", "SS_SUPPORT_TO_2D", "drawing",
+                    "HG/T 21629-2021", "管架平面布置图表达",
+                    "选中已布置的三维管道支吊架，在原位生成俯视二维线/圆弧/尺寸标注，可选保留或删除三维对象并保持 XData 关联。",
+                    false, false, null, null, "GB/T 50105-2010"),
 
                 Entry("CMD_BOM", "材料统计", "算量出图报告", "出图与统计", "SS_BOM", "bom",
                     "GB 50205-2020", "附录A / GB/T 11263-2017 理论重量",

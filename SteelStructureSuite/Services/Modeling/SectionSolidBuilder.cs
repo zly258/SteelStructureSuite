@@ -147,8 +147,14 @@ namespace SteelStructureSuite.Services.Modeling
         public static Solid3d CreateMemberSolid(SectionProfile sec, Point3d p1, Point3d p2, Vector3d? preferredXDir)
             => BuildMemberBetweenPoints(sec, p1, p2, preferredXDir);
 
+        public static Solid3d CreateMemberSolid(SectionProfile sec, Point3d p1, Point3d p2, SectionPlacementOrientation orientation)
+            => BuildMemberBetweenPoints(sec, p1, p2, GetPreferredXDirForOrientation(p2 - p1, orientation));
+
         public static Solid3d BuildMemberBetweenPoints(SectionProfile sec, Point3d p1, Point3d p2)
             => BuildMemberBetweenPoints(sec, p1, p2, null);
+
+        public static Solid3d BuildMemberBetweenPoints(SectionProfile sec, Point3d p1, Point3d p2, SectionPlacementOrientation orientation)
+            => BuildMemberBetweenPoints(sec, p1, p2, GetPreferredXDirForOrientation(p2 - p1, orientation));
 
         public static Solid3d BuildMemberBetweenPoints(SectionProfile sec, Point3d p1, Point3d p2, Vector3d? preferredXDir)
         {
@@ -172,8 +178,37 @@ namespace SteelStructureSuite.Services.Modeling
         /// 计算杆件局部坐标系：截面高度方向 (X) 尽量保持竖直，截面宽度方向 (Y) 保持水平。
         /// 避免水平梁的 H/B 方向被旋转 90°。
         /// </summary>
+        /// <summary>返回型钢放置方向对应的绕纵轴旋转角（弧度）。</summary>
+        public static double GetOrientationRollRad(SectionPlacementOrientation orientation)
+        {
+            switch (orientation)
+            {
+                case SectionPlacementOrientation.Flat90: return Math.PI * 0.5;
+                case SectionPlacementOrientation.Vertical180: return Math.PI;
+                case SectionPlacementOrientation.Flat270: return Math.PI * 1.5;
+                default: return 0.0;
+            }
+        }
+
+        /// <summary>判断是否为平放姿态（90° 或 270°，此时高度与宽度互换）。</summary>
+        public static bool IsFlatOrientation(SectionPlacementOrientation orientation)
+            => orientation == SectionPlacementOrientation.Flat90 || orientation == SectionPlacementOrientation.Flat270;
+
+        /// <summary>根据型钢放置姿态计算截面高度方向参考向量 preferredXDir；默认侧立 0° 返回 null。</summary>
+        public static Vector3d? GetPreferredXDirForOrientation(Vector3d axis, SectionPlacementOrientation orientation)
+        {
+            if (orientation == SectionPlacementOrientation.Vertical) return null;
+            if (axis.Length < 1e-6) axis = Vector3d.XAxis;
+            GetMemberAxes(axis, (Vector3d?)null, out Vector3d x0, out Vector3d y0, out _);
+            double roll = GetOrientationRollRad(orientation);
+            return (x0 * Math.Cos(roll) + y0 * Math.Sin(roll)).GetNormal();
+        }
+
         public static void GetMemberAxes(Vector3d axis, out Vector3d xDir, out Vector3d yDir, out Vector3d zDir)
-            => GetMemberAxes(axis, null, out xDir, out yDir, out zDir);
+            => GetMemberAxes(axis, (Vector3d?)null, out xDir, out yDir, out zDir);
+
+        public static void GetMemberAxes(Vector3d axis, SectionPlacementOrientation orientation, out Vector3d xDir, out Vector3d yDir, out Vector3d zDir)
+            => GetMemberAxes(axis, GetPreferredXDirForOrientation(axis, orientation), out xDir, out yDir, out zDir);
 
         /// <summary>
         /// 计算杆件局部坐标系，支持指定截面高度方向参考向量 <paramref name="preferredXDir"/>（例如屋面坡面法向、柱强轴朝向、对称槽钢朝向）。

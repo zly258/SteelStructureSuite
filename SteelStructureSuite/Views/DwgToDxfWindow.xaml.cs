@@ -41,18 +41,20 @@ namespace SteelStructureSuite.Views
         {
             InitializeComponent();
             _alive.Add(new WeakReference(this));
-            foreach (DxfVersionChoice choice in DwgExchangeService.GetSupportedDxfVersions())
-                CmbVersion.Items.Add(choice);
+            var versions = new List<DxfVersionChoice>(DwgExchangeService.GetSupportedDxfVersions());
+            CmbVersion.ItemsSource = versions;
 
             string savedKey = UserSettings.GetString("Dxf.Version", "AC1032");
-            int index = 0;
-            for (int i = 0; i < CmbVersion.Items.Count; i++)
+            DxfVersionChoice selected = versions.Count > 0 ? versions[0] : null;
+            foreach (var choice in versions)
             {
-                var choice = (DxfVersionChoice)CmbVersion.Items[i];
                 if (string.Equals(choice.Key, savedKey, StringComparison.OrdinalIgnoreCase))
-                    index = i;
+                {
+                    selected = choice;
+                    break;
+                }
             }
-            if (CmbVersion.Items.Count > 0) CmbVersion.SelectedIndex = index;
+            if (selected != null) CmbVersion.SelectedItem = selected;
 
             TxtOutput.Text = UserSettings.GetString("Dxf.OutputDir", "");
             ChkOverwrite.IsChecked = UserSettings.GetBool("Dxf.Overwrite", false);

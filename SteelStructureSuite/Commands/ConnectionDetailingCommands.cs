@@ -60,10 +60,139 @@ namespace SteelStructureSuite.Commands
         // 一、12 类深化节点命令（总入口 + 12 类直达命令，兼容简写与 Ribbon 菜单名）
         // =====================================================================
 
+        private static readonly Tuple<string, string>[] CoreConnectionTypes =
+        {
+            Tuple.Create("EP", "梁柱端板连接"),
+            Tuple.Create("WB", "梁柱栓焊混合连接"),
+            Tuple.Create("SP", "单剪板铰接连接"),
+            Tuple.Create("GP", "支撑节点板连接"),
+            Tuple.Create("BS", "主梁等强拼接"),
+            Tuple.Create("CB", "外露式柱脚节点"),
+            Tuple.Create("DA", "双角钢连接"),
+            Tuple.Create("CS", "柱身对接拼接"),
+            Tuple.Create("RG", "门刚屋脊节点"),
+            Tuple.Create("CR", "柱牛腿节点"),
+            Tuple.Create("KT", "管桁架KT相贯节点"),
+            Tuple.Create("EB", "埋入式柱脚节点")
+        };
+
+        private static string GetConnectionTypeLabel(string key)
+        {
+            foreach (var item in CoreConnectionTypes)
+            {
+                if (string.Equals(item.Item1, key, StringComparison.OrdinalIgnoreCase))
+                    return item.Item2;
+            }
+            return key;
+        }
+
+        private static string InferConnectionKeyFromMembers(PickedMemberInfo mainInfo, PickedMemberInfo secInfo)
+        {
+            if (mainInfo == null) return "EP";
+            bool mainVertical = Math.Abs(mainInfo.Axis.Z) >= 0.70;
+            bool mainTubular = mainInfo.Section != null &&
+                               (mainInfo.Section.Name.StartsWith("P", StringComparison.OrdinalIgnoreCase) ||
+                                mainInfo.Section.Name.StartsWith("CHS", StringComparison.OrdinalIgnoreCase) ||
+                                mainInfo.Section.Name.StartsWith("D", StringComparison.OrdinalIgnoreCase));
+
+            if (secInfo == null)
+                return mainVertical ? "CB" : "BS";
+
+            bool secVertical = Math.Abs(secInfo.Axis.Z) >= 0.70;
+            bool secHorizontal = Math.Abs(secInfo.Axis.Z) <= 0.25;
+            bool secInclined = !secVertical && !secHorizontal;
+            bool secTubular = secInfo.Section != null &&
+                              (secInfo.Section.Name.StartsWith("P", StringComparison.OrdinalIgnoreCase) ||
+                               secInfo.Section.Name.StartsWith("CHS", StringComparison.OrdinalIgnoreCase) ||
+                               secInfo.Section.Name.StartsWith("D", StringComparison.OrdinalIgnoreCase));
+
+            if (mainTubular && secTubular) return "KT";
+            if (mainVertical && secVertical) return "CS";
+            if (mainVertical && secInclined) return "GP";
+            if (mainVertical && secHorizontal) return "EP";
+
+            if (!mainVertical && secHorizontal)
+            {
+                double dot = Math.Abs(mainInfo.Axis.GetNormal().DotProduct(secInfo.Axis.GetNormal()));
+                return dot >= 0.85 ? "BS" : "SP";
+            }
+            if (secInclined) return "GP";
+            return "EP";
+        }
+
         [CommandMethod("SS_CONN_DETAIL", CommandFlags.Modal)]
         public void RunConnectionDetailing()
         {
-            ExecuteConnectionCommand("EP");
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+            Database db = doc.Database;
+
+            var pko = new PromptKeywordOptions(
+                "\n请选择节点类型或自动推断 [自动推断(Auto)/端板(EP)/栓焊(WB)/单剪板(SP)/节点板(GP)/梁拼接(BS)/柱脚(CB)/双角钢(DA)/柱拼接(CS)/屋脊(RG)/牛腿(CR)/管桁架(KT)/埋入柱脚(EB)] <Auto>: ");
+            pko.Keywords.Add("Auto", "A", "自动推断(Auto)");
+            foreach (var item in CoreConnectionTypes)
+                pko.Keywords.Add(item.Item1, item.Item1, $"{item.Item2}({item.Item1})");
+            pko.Keywords.Default = "Auto";
+            pko.AllowNone = true;
+
+            PromptResult pkr = ed.GetKeywords(pko);
+            if (pkr.Status == PromptStatus.Cancel)
+            {
+                ed.WriteMessage("\n[SteelStructureSuite 节点深化] 已取消操作。\n");
+                return;
+            }
+
+            string selectedKey = (pkr.Status == PromptStatus.OK && !string.IsNullOrWhiteSpace(pkr.StringResult))
+                ? pkr.StringResult.Trim().ToUpperInvariant()
+                : "AUTO";
+
+            if (!string.Equals(selectedKey, "AUTO", StringComparison.OrdinalIgnoreCase))
+            {
+                ed.WriteMessage($"\n[SteelStructureSuite 节点深化] 已选择节点类型: {selectedKey}（{GetConnectionTypeLabel(selectedKey)}）。\n");
+                ExecuteConnectionCommand(selectedKey);
+                return;
+            }
+
+            // 自动推断模式：先拾取主构件与可选次构件，自动推断节点类型并允许二次确认或切换
+            PickedMemberInfo preMain = null;
+            PickedMemberInfo preSec = null;
+            if (TryPickMemberWithGeometry(db, ed, "\n请选择主构件（立柱/主梁，回车跳过直接选择类型）: ", out PickedMemberInfo pickedMain))
+            {
+                preMain = pickedMain;
+                if (TryPickMemberWithGeometry(db, ed, "\n请选择次构件（横梁/斜撑，回车按单构件自动推断）: ", out PickedMemberInfo pickedSec))
+                {
+                    preSec = pickedSec;
+                }
+            }
+
+            string inferredKey = InferConnectionKeyFromMembers(preMain, preSec);
+            string inferredLabel = GetConnectionTypeLabel(inferredKey);
+            ed.WriteMessage($"\n[SteelStructureSuite 节点深化] 自动推断节点类型: {inferredKey}（{inferredLabel}）。\n");
+
+            var confirmPko = new PromptKeywordOptions(
+                $"\n确认节点类型 {inferredKey}({inferredLabel}) 或改选 [确认(Y)/EP/WB/SP/GP/BS/CB/DA/CS/RG/CR/KT/EB] <Y>: ");
+            confirmPko.Keywords.Add("Y", "Y", "确认(Y)");
+            foreach (var item in CoreConnectionTypes)
+                confirmPko.Keywords.Add(item.Item1, item.Item1, $"{item.Item2}({item.Item1})");
+            confirmPko.Keywords.Default = "Y";
+            confirmPko.AllowNone = true;
+
+            PromptResult confirmRes = ed.GetKeywords(confirmPko);
+            if (confirmRes.Status == PromptStatus.Cancel)
+            {
+                ed.WriteMessage("\n[SteelStructureSuite 节点深化] 已取消节点深化操作。\n");
+                return;
+            }
+
+            string finalKey = (confirmRes.Status == PromptStatus.OK &&
+                               !string.IsNullOrWhiteSpace(confirmRes.StringResult) &&
+                               !string.Equals(confirmRes.StringResult, "Y", StringComparison.OrdinalIgnoreCase))
+                ? confirmRes.StringResult.Trim().ToUpperInvariant()
+                : inferredKey;
+
+            ed.WriteMessage($"\n[SteelStructureSuite 节点深化] 执行节点类型: {finalKey}（{GetConnectionTypeLabel(finalKey)}）。\n");
+            ExecuteConnectionCommand(finalKey, preMain, preSec);
         }
 
         [CommandMethod("SS_CONN_EDIT", CommandFlags.Modal | CommandFlags.UsePickSet)]
@@ -263,7 +392,7 @@ namespace SteelStructureSuite.Commands
         [CommandMethod("SS_CONN_EMBED_ANCHOR", CommandFlags.Modal)]
         public void RunConnEmbeddedAnchorPlate() => ExecuteConnectionCommand("EMBED_ANCHOR");
 
-        private void ExecuteConnectionCommand(string key)
+        private void ExecuteConnectionCommand(string key, PickedMemberInfo prePickedMain = null, PickedMemberInfo prePickedSec = null)
         {
             Document doc = Application.DocumentManager.MdiActiveDocument;
             if (doc == null) return;
@@ -293,7 +422,10 @@ namespace SteelStructureSuite.Commands
                     ? "\n请选择柱脚所在的立柱构件，或输入 B 批量框选 [批量框选(B)] <单点放置>: "
                     : "\n请选择主构件（立柱/主梁），或输入 B 批量框选 [批量框选(B)] <单点放置>: ";
 
-                if (TryPickMemberOrBatchKeyword(db, ed, firstPrompt, out PickedMemberInfo firstInfo, out bool isBatchMode))
+                PickedMemberInfo firstInfo = prePickedMain;
+                bool isBatchMode = false;
+                bool hasFirstInfo = firstInfo != null || TryPickMemberOrBatchKeyword(db, ed, firstPrompt, out firstInfo, out isBatchMode);
+                if (hasFirstInfo)
                 {
                     if (isBatchMode)
                     {
@@ -307,6 +439,12 @@ namespace SteelStructureSuite.Commands
                         if (firstInfo.Section != null) defaultInput.MainSection = firstInfo.Section;
                         defaultInput.MainSteelGrade = firstInfo.Grade;
                         mainAxis = Vector3d.ZAxis;
+                        if (Connection3DSolidBuilder.IsColumnBaseConnection(defaultInput.ConnectionType))
+                        {
+                            // 柱脚节点严格对齐所选立柱的截面腹板/翼缘朝向，且主轴恒定 +Z 向上
+                            Vector3d webHoriz = new Vector3d(firstInfo.WebAxis.X, firstInfo.WebAxis.Y, 0.0);
+                            secAxis = webHoriz.Length > 1e-6 ? webHoriz.GetNormal() : Vector3d.XAxis;
+                        }
                         origin = firstInfo.StartPoint.Z <= firstInfo.EndPoint.Z ? firstInfo.StartPoint : firstInfo.EndPoint;
                         hasOrigin = true;
                         AutoTuneInputForSections(defaultInput);
@@ -318,7 +456,8 @@ namespace SteelStructureSuite.Commands
                         defaultInput.MainSteelGrade = firstInfo.Grade;
                         mainAxis = firstInfo.Axis;
 
-                        if (TryPickMemberWithGeometry(db, ed, "\n请选择次构件（如横梁/斜撑，回车跳过）: ", out PickedMemberInfo secInfo))
+                        PickedMemberInfo secInfo = prePickedSec;
+                        if (secInfo != null || TryPickMemberWithGeometry(db, ed, "\n请选择次构件（如横梁/斜撑，回车跳过）: ", out secInfo))
                         {
                             secHandle = secInfo.Handle;
                             if (secInfo.Section != null) defaultInput.SecondarySection = secInfo.Section;
@@ -589,7 +728,7 @@ namespace SteelStructureSuite.Commands
             {
                 EnsureSessionConnectionsInitialized();
 
-                var win = new ConnectionLinkageSyncWindow(LinkageManager, SessionMemberSnapshots);
+                var win = new ConnectionLinkageSyncWindow(LinkageManager, SessionMemberSnapshots, initialTabIndex: 1);
                 Application.ShowModalWindow(win);
 
                 SyncSessionPackagesFromLinkageManager();
@@ -868,6 +1007,8 @@ namespace SteelStructureSuite.Commands
             public SteelGrade Grade { get; set; } = SteelGrade.Q355;
             public Point3d StartPoint { get; set; }
             public Point3d EndPoint { get; set; }
+            /// <summary>立柱/构件截面强轴（H 腹板平面）水平方向，供柱脚节点底板与加劲肋对齐翼缘朝向。</summary>
+            public Vector3d WebAxis { get; set; } = Vector3d.XAxis;
             public Point3d MidPoint => new Point3d(
                 (StartPoint.X + EndPoint.X) * 0.5,
                 (StartPoint.Y + EndPoint.Y) * 0.5,
@@ -950,10 +1091,13 @@ namespace SteelStructureSuite.Commands
             var candidates = new List<(PickedMemberInfo Main, PickedMemberInfo Sec, Point3d Origin, Vector3d MainAxis, Vector3d SecAxis)>();
             if (isBasePlate)
             {
+                bool isColBase = Connection3DSolidBuilder.IsColumnBaseConnection(templateInput.ConnectionType);
                 foreach (var m in members.Where(m => m.IsColumn))
                 {
                     Point3d basePt = m.StartPoint.Z <= m.EndPoint.Z ? m.StartPoint : m.EndPoint;
-                    candidates.Add((m, null, basePt, Vector3d.ZAxis, Vector3d.XAxis));
+                    Vector3d webHoriz = new Vector3d(m.WebAxis.X, m.WebAxis.Y, 0.0);
+                    Vector3d baseSecAxis = isColBase && webHoriz.Length > 1e-6 ? webHoriz.GetNormal() : Vector3d.XAxis;
+                    candidates.Add((m, null, basePt, Vector3d.ZAxis, baseSecAxis));
                 }
             }
             else
@@ -1152,6 +1296,8 @@ namespace SteelStructureSuite.Commands
                     info.IsColumn = true;
                     info.StartPoint = new Point3d(p.OriginX, p.OriginY, p.OriginZ);
                     info.EndPoint = new Point3d(p.OriginX, p.OriginY, p.OriginZ + Math.Max(100.0, p.Height));
+                    double totalRot = p.RotationRad + SectionSolidBuilder.GetOrientationRollRad(p.SectionOrientation);
+                    info.WebAxis = new Vector3d(Math.Cos(totalRot), Math.Sin(totalRot), 0.0).GetNormal();
                 }
                 else
                 {
@@ -1163,6 +1309,8 @@ namespace SteelStructureSuite.Commands
                         p.OriginY + span * Math.Sin(rad),
                         p.OriginZ + p.EndPointOffsetZ);
                     info.IsColumn = Math.Abs(info.Axis.Z) > 0.85;
+                    double totalRot = rad + SectionSolidBuilder.GetOrientationRollRad(p.SectionOrientation);
+                    info.WebAxis = new Vector3d(Math.Cos(totalRot), Math.Sin(totalRot), 0.0).GetNormal();
                 }
                 return info;
             }

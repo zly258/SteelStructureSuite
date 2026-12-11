@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using ZwSoft.ZwCAD.DatabaseServices;
 using ZwSoft.ZwCAD.Geometry;
 using SteelStructureSuite.Domain.Engineering;
 using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
+using SteelStructureSuite.Services.Catalog;
 
 namespace SteelStructureSuite.Services.Modeling
 {
@@ -14,6 +16,22 @@ namespace SteelStructureSuite.Services.Modeling
     /// </summary>
     public static class PipeSupportBuilder
     {
+        /// <summary>
+        /// 判断指定构件类型是否属于管道支吊架/管托/鞍座家族（供原位转二维图与支吊架批处理识别）。
+        /// </summary>
+        public static bool IsPipeSupportType(ParametricStructureType type)
+        {
+            int code = (int)type;
+            if (code >= (int)ParametricStructureType.PipeCantileverSupport &&
+                code <= (int)ParametricStructureType.PipeSwayBraceSnubber)
+            {
+                return true;
+            }
+            return type == ParametricStructureType.PipeShoeSupport ||
+                   type == ParametricStructureType.PipeSaddleSupport ||
+                   type == ParametricStructureType.VesselSupport;
+        }
+
         /// <summary>
         /// 判断指定类型是否属于扩展 8 类工业管道支吊架（ParametricStructureType ID 44–51）。
         /// </summary>
@@ -111,6 +129,138 @@ namespace SteelStructureSuite.Services.Modeling
                 xs.Add(xStart + margin + usable * t);
             }
             return xs;
+        }
+
+        /// <summary>解析自定义管卡横杆 X 坐标序列化串。</summary>
+        public static List<double> ParsePipeClampPositions(string serialized)
+        {
+            var result = new List<double>();
+            if (string.IsNullOrWhiteSpace(serialized)) return result;
+            string[] tokens = serialized.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (string token in tokens)
+            {
+                if (double.TryParse(token.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double v) && !double.IsNaN(v) && !double.IsInfinity(v))
+                    result.Add(v);
+            }
+            return result;
+        }
+
+        /// <summary>格式化自定义管卡横杆 X 坐标为 XData 文本。</summary>
+        public static string FormatPipeClampPositions(IList<double> positions)
+        {
+            if (positions == null || positions.Count == 0) return string.Empty;
+            var parts = new List<string>(positions.Count);
+            foreach (double v in positions)
+                parts.Add(Math.Round(v, 1).ToString("0.#", CultureInfo.InvariantCulture));
+            return string.Join(",", parts);
+        }
+
+        /// <summary>结合自定义夹点位置与默认均布逻辑，返回各管卡沿横杆的最终局部 X 坐标。</summary>
+        public static List<double> ResolvePipePositionsX(SteelStructureParams p, double xStart, double xEnd)
+        {
+            if (xEnd < xStart)
+            {
+                double mid = (xStart + xEnd) * 0.5;
+                xStart = mid;
+                xEnd = mid;
+            }
+            List<double> xs = ComputePipePositionsX(xStart, xEnd, p != null ? p.PipeCount : 1, p != null ? p.PipeSpacing : 0.0);
+            if (p != null && !string.IsNullOrWhiteSpace(p.PipeClampPositionsSerialized))
+            {
+                List<double> custom = ParsePipeClampPositions(p.PipeClampPositionsSerialized);
+                int n = Math.Min(xs.Count, custom.Count);
+                for (int i = 0; i < n; i++)
+                    xs[i] = Math.Max(xStart, Math.Min(xEnd, custom[i]));
+            }
+            return xs;
+        }
+
+        /// <summary>获取含横杆管卡的管道支吊架在局部坐标系中的横杆有效区间 [xMin, xMax] 与横杆顶面标高 beamTopZ。</summary>
+        public static bool TryGetClampBeamRange(
+            SteelStructureParams p,
+            SectionProfile colProf,
+            SectionProfile beamProf,
+            out double xMin,
+            out double xMax,
+            out double beamTopZ)
+        {
+            xMin = 0.0;
+            xMax = 0.0;
+            beamTopZ = 0.0;
+            if (p == null || p.PipeClamp == PipeClampType.None) return false;
+
+            SectionProfile beam = beamProf ?? colProf ?? SectionCatalogService.GetByName(p.BeamSection) ?? SectionCatalogService.GetByName(p.ColumnSection);
+            SectionProfile col = colProf ?? beamProf ?? SectionCatalogService.GetByName(p.ColumnSection) ?? beam;
+            if (beam == null || col == null) return false;
+
+            double span = Math.Max(p.Span, 250.0);
+            double h = Math.Max(p.Height, 250.0);
+            double plateT = GetRootPlateThickness(p.SupportRoot, Math.Max(col.H, beam.H));
+
+            switch (p.StructureType)
+            {
+                case ParametricStructureType.PipeCantileverSupport:
+                    xMin = plateT + 60.0;
+                    xMax = span - 60.0;
+                    beamTopZ = beam.H * 0.5;
+                    break;
+                case ParametricStructureType.PipeTriangularSupport:
+                    xMin = plateT + 60.0;
+                    xMax = span - 60.0;
+                    beamTopZ = (p.SupportInverted ? 0.0 : h) + beam.H * 0.5;
+                    break;
+                case ParametricStructureType.PipeLFrameSupport:
+                    xMin = col.H * 0.5 + 40.0;
+                    xMax = span - 50.0;
+                    beamTopZ = (p.SupportInverted ? 0.0 : h) + beam.H * 0.5;
+                    break;
+                case ParametricStructureType.PipeTFrameSupport:
+                    xMin = -span * 0.5 + 50.0;
+                    xMax = span * 0.5 - 50.0;
+                    beamTopZ = (p.SupportInverted ? 0.0 : h) + beam.H * 0.5;
+                    break;
+                case ParametricStructureType.PipePortalSupport:
+                    xMin = col.H * 0.5 + 40.0;
+                    xMax = span - col.H * 0.5 - 40.0;
+                    beamTopZ = (p.SupportInverted ? 0.0 : h) + beam.H * 0.5;
+                    break;
+                case ParametricStructureType.PipeDoubleRodHanger:
+                {
+                    double rodInset = Math.Min(80.0, span * 0.12);
+                    xMin = rodInset + 40.0;
+                    xMax = span - rodInset - 40.0;
+                    beamTopZ = beam.H * 0.5;
+                    break;
+                }
+                default:
+                    return false;
+            }
+
+            if (xMax < xMin)
+            {
+                double mid = (xMin + xMax) * 0.5;
+                xMin = mid;
+                xMax = mid;
+            }
+            return true;
+        }
+
+        /// <summary>获取各管卡中点在构件局部坐标系中的夹点位置及横杆允许移动区间。</summary>
+        public static List<Point3d> GetPipeClampLocalMidpoints(SteelStructureParams p, out double xMin, out double xMax)
+        {
+            var pts = new List<Point3d>();
+            xMin = 0.0;
+            xMax = 0.0;
+            if (p == null || p.PipeClamp == PipeClampType.None) return pts;
+            SectionProfile col = SectionCatalogService.GetByName(p.ColumnSection);
+            SectionProfile beam = SectionCatalogService.GetByName(p.BeamSection) ?? col;
+            if (!TryGetClampBeamRange(p, col, beam, out xMin, out xMax, out double beamTopZ))
+                return pts;
+            double r = ResolvePipeOuterDiameter(p.PipeNominalDia) * 0.5;
+            double zCenter = beamTopZ + r;
+            foreach (double cx in ResolvePipePositionsX(p, xMin, xMax))
+                pts.Add(new Point3d(cx, 0.0, zCenter));
+            return pts;
         }
 
         private static double GetRootPlateThickness(SupportRootType root, double refSecH)
@@ -325,7 +475,19 @@ namespace SteelStructureSuite.Services.Modeling
                             SectionName = $"管夹 DN{dn:0}",
                             IsPlate = true,
                             StartPt = new Point3d(-rPipe, 0, 0),
-                            EndPt = new Point3d(rPipe, 0, 0)
+                            EndPt = new Point3d(rPipe, 0, 0),
+                            ArcMeta = new SteelStructureBuilder.ArcCurveMeta
+                            {
+                                Center = Point3d.Origin,
+                                AxisNormal = -Vector3d.YAxis,
+                                ZeroAngleDir = Vector3d.XAxis,
+                                InnerRadius = rPipe + 1.0,
+                                OuterRadius = rPipe + 1.0 + bandT,
+                                WidthAlongAxis = bandW,
+                                StartAngleRad = 0.0,
+                                SweepAngleRad = Math.PI * 2.0,
+                                IsCircularTube = false
+                            }
                         });
                     }
                     // 顶部吊耳连接块
@@ -458,7 +620,19 @@ namespace SteelStructureSuite.Services.Modeling
                             SectionName = $"PL{saddleT:0}x{saddleLen:0} (DN{dn:0})",
                             IsPlate = true,
                             StartPt = new Point3d(0, -saddleLen * 0.5, totalH),
-                            EndPt = new Point3d(0, saddleLen * 0.5, totalH)
+                            EndPt = new Point3d(0, saddleLen * 0.5, totalH),
+                            ArcMeta = new SteelStructureBuilder.ArcCurveMeta
+                            {
+                                Center = new Point3d(0, 0, pipeCenterZ),
+                                AxisNormal = -Vector3d.YAxis,
+                                ZeroAngleDir = Vector3d.XAxis,
+                                InnerRadius = mainR,
+                                OuterRadius = mainR + saddleT,
+                                WidthAlongAxis = saddleLen,
+                                StartAngleRad = -Math.PI * 0.5 - halfWrap,
+                                SweepAngleRad = halfWrap * 2.0,
+                                IsCircularTube = false
+                            }
                         });
                     }
 
@@ -603,7 +777,7 @@ namespace SteelStructureSuite.Services.Modeling
             double rodR = rodDia * 0.5;
             double beamH = Math.Max(beam.H, 40.0);
 
-            List<double> xs = ComputePipePositionsX(xMin, xMax, p.PipeCount, p.PipeSpacing);
+            List<double> xs = ResolvePipePositionsX(p, xMin, xMax);
             foreach (double cx in xs)
             {
                 double pipeCenterZ = beamTopZ + r;
@@ -641,7 +815,19 @@ namespace SteelStructureSuite.Services.Modeling
                             SectionName = spec,
                             IsPlate = false,
                             StartPt = new Point3d(cx - legX, 0, pipeCenterZ),
-                            EndPt = new Point3d(cx + legX, 0, pipeCenterZ)
+                            EndPt = new Point3d(cx + legX, 0, pipeCenterZ),
+                            ArcMeta = new SteelStructureBuilder.ArcCurveMeta
+                            {
+                                Center = new Point3d(cx, 0, pipeCenterZ),
+                                AxisNormal = -Vector3d.YAxis,
+                                ZeroAngleDir = Vector3d.XAxis,
+                                InnerRadius = Math.Max(1.0, legX - rodR),
+                                OuterRadius = legX + rodR,
+                                WidthAlongAxis = rodR * 2.0,
+                                StartAngleRad = 0.0,
+                                SweepAngleRad = Math.PI,
+                                IsCircularTube = true
+                            }
                         });
                     }
                 }
@@ -664,7 +850,19 @@ namespace SteelStructureSuite.Services.Modeling
                             SectionName = spec,
                             IsPlate = true,
                             StartPt = new Point3d(cx - r, 0, pipeCenterZ),
-                            EndPt = new Point3d(cx + r, 0, pipeCenterZ)
+                            EndPt = new Point3d(cx + r, 0, pipeCenterZ),
+                            ArcMeta = new SteelStructureBuilder.ArcCurveMeta
+                            {
+                                Center = new Point3d(cx, 0, pipeCenterZ),
+                                AxisNormal = -Vector3d.YAxis,
+                                ZeroAngleDir = Vector3d.XAxis,
+                                InnerRadius = r + 1.0,
+                                OuterRadius = r + 1.0 + bandT,
+                                WidthAlongAxis = bandW,
+                                StartAngleRad = 0.0,
+                                SweepAngleRad = Math.PI * 2.0,
+                                IsCircularTube = false
+                            }
                         });
                     }
 
@@ -927,7 +1125,7 @@ namespace SteelStructureSuite.Services.Modeling
             {
                 if (p.PipeClamp == PipeClampType.None) return;
                 double r = ResolvePipeOuterDiameter(p.PipeNominalDia) * 0.5;
-                foreach (double cx in ComputePipePositionsX(xMin, xMax, p.PipeCount, p.PipeSpacing))
+                foreach (double cx in ResolvePipePositionsX(p, xMin, xMax))
                 {
                     double cz = topZ + r;
                     const int n = 12;

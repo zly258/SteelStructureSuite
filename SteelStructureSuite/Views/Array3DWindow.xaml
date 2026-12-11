@@ -36,96 +36,96 @@
         <!-- X 方向设置 -->
         <GroupBox Grid.Row="1" Header="X 轴方向阵列" Margin="0,0,0,8">
             <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="8" />
-                    <ColumnDefinition Width="95" />
-                    <ColumnDefinition Width="12" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="8" />
                     <ColumnDefinition Width="70" />
-                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="14" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="8" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <ComboBox x:Name="CmbXMode" Grid.Column="0" Width="105" SelectionChanged="OnAxisParamChanged">
-                    <ComboBoxItem Content="不阵列" />
-                    <ComboBoxItem Content="等距复制" />
-                    <ComboBoxItem Content="离散间距" />
-                </ComboBox>
-                <ComboBox x:Name="CmbXDir" Grid.Column="2" SelectionChanged="OnAxisParamChanged">
-                    <ComboBoxItem Content="+X 正向" IsSelected="True" />
-                    <ComboBoxItem Content="-X 负向" />
-                </ComboBox>
-                <TextBlock Grid.Column="4" Text="数量" VerticalAlignment="Center" />
-                <TextBox x:Name="TxtXCount" Grid.Column="6" Text="2" TextChanged="OnAxisParamChanged" ToolTip="新增复制数量（不含原构件）" />
-                <TextBlock x:Name="LblXSpacing" Grid.Column="8" Text="间距(mm)" VerticalAlignment="Center" />
-                <TextBox x:Name="TxtXSpacing" Grid.Column="10" Text="6000" TextChanged="OnAxisParamChanged" ToolTip="等距填单值如 200；离散填逗号分隔序列如 200,300,400" />
+                <WrapPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="7" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,6">
+                    <RadioButton x:Name="RbXModeNone" Content="不阵列" GroupName="ArrXMode" IsChecked="True" Margin="0,0,12,0" Checked="OnAxisRadioChanged" />
+                    <RadioButton x:Name="RbXModeEqual" Content="等距复制" GroupName="ArrXMode" Margin="0,0,12,0" Checked="OnAxisRadioChanged" />
+                    <RadioButton x:Name="RbXModeCustom" Content="离散间距" GroupName="ArrXMode" Margin="0,0,20,0" Checked="OnAxisRadioChanged" />
+                    <StackPanel x:Name="PanelXDir" Orientation="Horizontal" VerticalAlignment="Center">
+                        <RadioButton x:Name="RbXDirPos" Content="+X 正向" GroupName="ArrXDir" IsChecked="True" Margin="0,0,12,0" Checked="OnAxisRadioChanged" />
+                        <RadioButton x:Name="RbXDirNeg" Content="-X 负向" GroupName="ArrXDir" Checked="OnAxisRadioChanged" />
+                    </StackPanel>
+                </WrapPanel>
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="数量" VerticalAlignment="Center" />
+                <TextBox x:Name="TxtXCount" Grid.Row="1" Grid.Column="2" Text="2" TextChanged="OnAxisParamChanged" ToolTip="新增复制数量（不含原构件）" />
+                <TextBlock x:Name="LblXSpacing" Grid.Row="1" Grid.Column="4" Text="间距(mm)" VerticalAlignment="Center" />
+                <TextBox x:Name="TxtXSpacing" Grid.Row="1" Grid.Column="6" Text="6000" TextChanged="OnAxisParamChanged" ToolTip="等距填单值如 200；离散填逗号分隔序列如 200,300,400" />
             </Grid>
         </GroupBox>
 
         <!-- Y 方向设置 -->
         <GroupBox Grid.Row="2" Header="Y 轴方向阵列" Margin="0,0,0,8">
             <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="8" />
-                    <ColumnDefinition Width="95" />
-                    <ColumnDefinition Width="12" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="8" />
                     <ColumnDefinition Width="70" />
-                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="14" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="8" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <ComboBox x:Name="CmbYMode" Grid.Column="0" Width="105" SelectionChanged="OnAxisParamChanged">
-                    <ComboBoxItem Content="不阵列" />
-                    <ComboBoxItem Content="等距复制" IsSelected="True" />
-                    <ComboBoxItem Content="离散间距" />
-                </ComboBox>
-                <ComboBox x:Name="CmbYDir" Grid.Column="2" SelectionChanged="OnAxisParamChanged">
-                    <ComboBoxItem Content="+Y 正向" IsSelected="True" />
-                    <ComboBoxItem Content="-Y 负向" />
-                </ComboBox>
-                <TextBlock Grid.Column="4" Text="数量" VerticalAlignment="Center" />
-                <TextBox x:Name="TxtYCount" Grid.Column="6" Text="2" TextChanged="OnAxisParamChanged" ToolTip="新增复制数量（不含原构件）" />
-                <TextBlock x:Name="LblYSpacing" Grid.Column="8" Text="间距(mm)" VerticalAlignment="Center" />
-                <TextBox x:Name="TxtYSpacing" Grid.Column="10" Text="6000" TextChanged="OnAxisParamChanged" ToolTip="等距填单值如 6000；离散填逗号分隔序列如 200,300,400" />
+                <WrapPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="7" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,6">
+                    <RadioButton x:Name="RbYModeNone" Content="不阵列" GroupName="ArrYMode" Margin="0,0,12,0" Checked="OnAxisRadioChanged" />
+                    <RadioButton x:Name="RbYModeEqual" Content="等距复制" GroupName="ArrYMode" IsChecked="True" Margin="0,0,12,0" Checked="OnAxisRadioChanged" />
+                    <RadioButton x:Name="RbYModeCustom" Content="离散间距" GroupName="ArrYMode" Margin="0,0,20,0" Checked="OnAxisRadioChanged" />
+                    <StackPanel x:Name="PanelYDir" Orientation="Horizontal" VerticalAlignment="Center">
+                        <RadioButton x:Name="RbYDirPos" Content="+Y 正向" GroupName="ArrYDir" IsChecked="True" Margin="0,0,12,0" Checked="OnAxisRadioChanged" />
+                        <RadioButton x:Name="RbYDirNeg" Content="-Y 负向" GroupName="ArrYDir" Checked="OnAxisRadioChanged" />
+                    </StackPanel>
+                </WrapPanel>
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="数量" VerticalAlignment="Center" />
+                <TextBox x:Name="TxtYCount" Grid.Row="1" Grid.Column="2" Text="2" TextChanged="OnAxisParamChanged" ToolTip="新增复制数量（不含原构件）" />
+                <TextBlock x:Name="LblYSpacing" Grid.Row="1" Grid.Column="4" Text="间距(mm)" VerticalAlignment="Center" />
+                <TextBox x:Name="TxtYSpacing" Grid.Row="1" Grid.Column="6" Text="6000" TextChanged="OnAxisParamChanged" ToolTip="等距填单值如 6000；离散填逗号分隔序列如 200,300,400" />
             </Grid>
         </GroupBox>
 
         <!-- Z 方向设置 -->
         <GroupBox Grid.Row="3" Header="Z 轴方向阵列（楼层/标高）" Margin="0,0,0,8">
             <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="8" />
-                    <ColumnDefinition Width="95" />
-                    <ColumnDefinition Width="12" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="8" />
                     <ColumnDefinition Width="70" />
-                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="14" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="8" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <ComboBox x:Name="CmbZMode" Grid.Column="0" Width="105" SelectionChanged="OnAxisParamChanged">
-                    <ComboBoxItem Content="不阵列" IsSelected="True" />
-                    <ComboBoxItem Content="等距复制" />
-                    <ComboBoxItem Content="离散间距" />
-                </ComboBox>
-                <ComboBox x:Name="CmbZDir" Grid.Column="2" SelectionChanged="OnAxisParamChanged">
-                    <ComboBoxItem Content="+Z 向上" IsSelected="True" />
-                    <ComboBoxItem Content="-Z 向下" />
-                </ComboBox>
-                <TextBlock Grid.Column="4" Text="数量" VerticalAlignment="Center" />
-                <TextBox x:Name="TxtZCount" Grid.Column="6" Text="1" TextChanged="OnAxisParamChanged" ToolTip="新增复制数量（不含原构件）" />
-                <TextBlock x:Name="LblZSpacing" Grid.Column="8" Text="间距(mm)" VerticalAlignment="Center" />
-                <TextBox x:Name="TxtZSpacing" Grid.Column="10" Text="3600" TextChanged="OnAxisParamChanged" ToolTip="等距填单值如 3600；离散填逗号分隔序列如 3600,3200" />
+                <WrapPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="7" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,6">
+                    <RadioButton x:Name="RbZModeNone" Content="不阵列" GroupName="ArrZMode" IsChecked="True" Margin="0,0,12,0" Checked="OnAxisRadioChanged" />
+                    <RadioButton x:Name="RbZModeEqual" Content="等距复制" GroupName="ArrZMode" Margin="0,0,12,0" Checked="OnAxisRadioChanged" />
+                    <RadioButton x:Name="RbZModeCustom" Content="离散间距" GroupName="ArrZMode" Margin="0,0,20,0" Checked="OnAxisRadioChanged" />
+                    <StackPanel x:Name="PanelZDir" Orientation="Horizontal" VerticalAlignment="Center">
+                        <RadioButton x:Name="RbZDirPos" Content="+Z 向上" GroupName="ArrZDir" IsChecked="True" Margin="0,0,12,0" Checked="OnAxisRadioChanged" />
+                        <RadioButton x:Name="RbZDirNeg" Content="-Z 向下" GroupName="ArrZDir" Checked="OnAxisRadioChanged" />
+                    </StackPanel>
+                </WrapPanel>
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="数量" VerticalAlignment="Center" />
+                <TextBox x:Name="TxtZCount" Grid.Row="1" Grid.Column="2" Text="1" TextChanged="OnAxisParamChanged" ToolTip="新增复制数量（不含原构件）" />
+                <TextBlock x:Name="LblZSpacing" Grid.Row="1" Grid.Column="4" Text="间距(mm)" VerticalAlignment="Center" />
+                <TextBox x:Name="TxtZSpacing" Grid.Row="1" Grid.Column="6" Text="3600" TextChanged="OnAxisParamChanged" ToolTip="等距填单值如 3600；离散填逗号分隔序列如 3600,3200" />
             </Grid>
         </GroupBox>
 

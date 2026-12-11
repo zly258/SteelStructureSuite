@@ -33,6 +33,22 @@ namespace SteelStructureSuite.Commands
     {
         private static int _tagSeq = 101;
 
+        private sealed class ConvertedLinearSegment
+        {
+            public SteelStructureParams Params { get; set; }
+            public Point3d Start { get; set; }
+            public Point3d End { get; set; }
+            public int SourceId { get; set; }
+            public bool FromPolyline { get; set; }
+            public bool SourceClosed { get; set; }
+        }
+
+        private sealed class ConvertedLinearChain
+        {
+            public List<SteelStructureParams> Segments { get; } = new List<SteelStructureParams>();
+            public bool IsClosed { get; set; }
+        }
+
         private static void RunCommandSafely(string commandName, Action action)
         {
             try
@@ -332,7 +348,7 @@ namespace SteelStructureSuite.Commands
                         if (pprStart.Status != PromptStatus.OK) break;
 
                         var linearJig = new SteelTwoPointLinearJig(templateData, pprStart.Value);
-                        PromptResult jigRes = ed.Drag(linearJig);
+                        PromptResult jigRes = DragWithKeywords(ed, linearJig);
                         if (jigRes.Status != PromptStatus.OK) break;
 
                         placed = linearJig.UpdatedParams.Clone();
@@ -340,7 +356,7 @@ namespace SteelStructureSuite.Commands
                     else
                     {
                         var singleJig = new SteelSinglePointPlacementJig(templateData);
-                        PromptResult jigRes = ed.Drag(singleJig);
+                        PromptResult jigRes = DragWithKeywords(ed, singleJig);
                         if (jigRes.Status != PromptStatus.OK) break;
 
                         placed = singleJig.UpdatedParams.Clone();
@@ -369,8 +385,22 @@ namespace SteelStructureSuite.Commands
             }
         }
 
+        [CommandMethod("SS_PLATE_WEIR", CommandFlags.Modal)]
+        public void CreateTriangularWeirPlate() => CreateSteelPlateWithPreset(SteelPlateShapeMode.TriangularWeir);
+
+        [CommandMethod("SS_PLATE_TROUGH", CommandFlags.Modal)]
+        public void CreateRectangularTroughPlate() => CreateSteelPlateWithPreset(SteelPlateShapeMode.RectangularTrough);
+
+        [CommandMethod("SS_PLATE_HOPPER", CommandFlags.Modal)]
+        public void CreateConicalSludgeHopperPlate() => CreateSteelPlateWithPreset(SteelPlateShapeMode.ConicalSludgeHopper);
+
+        [CommandMethod("SS_PLATE_WAVE", CommandFlags.Modal)]
+        public void CreateWaveCorrugatedPlate() => CreateSteelPlateWithPreset(SteelPlateShapeMode.PathExtruded);
+
         [CommandMethod("SS_PLATE", CommandFlags.Modal)]
-        public void CreateSteelPlate()
+        public void CreateSteelPlate() => CreateSteelPlateWithPreset(null);
+
+        private void CreateSteelPlateWithPreset(SteelPlateShapeMode? presetMode)
         {
             try
             {
@@ -380,6 +410,41 @@ namespace SteelStructureSuite.Commands
                 Database db = doc.Database;
 
                 SteelStructureParams init = CreateDefaultParamsForType(ParametricStructureType.SteelPlate);
+                if (presetMode.HasValue)
+                {
+                    init.PlateShapeMode = presetMode.Value;
+                    if (presetMode.Value == SteelPlateShapeMode.TriangularWeir)
+                    {
+                        init.Span = 1200.0;
+                        init.Height = 400.0;
+                    }
+                    else if (presetMode.Value == SteelPlateShapeMode.RectangularTrough)
+                    {
+                        init.Span = 2000.0;
+                        init.Length = 600.0;
+                        init.Height = 450.0;
+                    }
+                    else if (presetMode.Value == SteelPlateShapeMode.ConicalSludgeHopper)
+                    {
+                        init.Span = 1600.0;
+                        init.Length = 1600.0;
+                        init.Height = 1200.0;
+                        init.PlateBottomWidth = 400.0;
+                        init.PlateBottomLength = 400.0;
+                    }
+                    else if (presetMode.Value == SteelPlateShapeMode.PathExtruded)
+                    {
+                        init.Span = 2000.0;
+                        init.Height = 800.0;
+                        init.PlateWaveHeight = 40.0;
+                        init.PlateWaveLength = 160.0;
+                        init.SetPlateContourPoints(new[]
+                        {
+                            new Point2d(0.0, 0.0),
+                            new Point2d(2000.0, 0.0)
+                        });
+                    }
+                }
                 var win = new StructureEditWindow(init, isEditMode: false, lockStructureType: true);
                 if (UserSettings.ShowModalWindowOnAutoCad(win) != true) return;
 
@@ -432,7 +497,7 @@ namespace SteelStructureSuite.Commands
                     var polyJig = new SteelPlatePolygonJig(pprFirst.Value, isVertical);
                     while (true)
                     {
-                        PromptResult jr = ed.Drag(polyJig);
+                        PromptResult jr = DragWithKeywords(ed, polyJig);
                         if (jr.Status == PromptStatus.OK)
                         {
                             polyJig.CommitCurrentPoint();
@@ -469,7 +534,7 @@ namespace SteelStructureSuite.Commands
                         if (pprStart.Status != PromptStatus.OK) break;
 
                         var linearJig = new SteelTwoPointLinearJig(templateData, pprStart.Value);
-                        PromptResult jigRes = ed.Drag(linearJig);
+                        PromptResult jigRes = DragWithKeywords(ed, linearJig);
                         if (jigRes.Status != PromptStatus.OK) break;
 
                         placed = linearJig.UpdatedParams.Clone();
@@ -477,7 +542,7 @@ namespace SteelStructureSuite.Commands
                     else
                     {
                         var singleJig = new SteelSinglePointPlacementJig(templateData);
-                        PromptResult jigRes = ed.Drag(singleJig);
+                        PromptResult jigRes = DragWithKeywords(ed, singleJig);
                         if (jigRes.Status != PromptStatus.OK) break;
 
                         placed = singleJig.UpdatedParams.Clone();
@@ -604,7 +669,7 @@ namespace SteelStructureSuite.Commands
                 while (true)
                 {
                     var jig = new SteelSinglePointPlacementJig(data);
-                    PromptResult jr = ed.Drag(jig);
+                    PromptResult jr = DragWithKeywords(ed, jig);
                     if (jr.Status != PromptStatus.OK) break;
 
                     SteelStructureParams placed = jig.UpdatedParams.Clone();
@@ -749,7 +814,7 @@ namespace SteelStructureSuite.Commands
                         if (pprStart.Status != PromptStatus.OK) break;
 
                         var jig = new SteelTwoPointLinearJig(tmpl, pprStart.Value);
-                        PromptResult jr = ed.Drag(jig);
+                        PromptResult jr = DragWithKeywords(ed, jig);
                         if (jr.Status != PromptStatus.OK) break;
 
                         SteelStructureParams placed = jig.UpdatedParams.Clone();
@@ -1237,9 +1302,9 @@ namespace SteelStructureSuite.Commands
                 }
 
                 PromptKeywordOptions pko = new PromptKeywordOptions("\n选择要批量修改的截面部位 [柱主截面(C)/梁截面(B)/斜撑截面(R)] <C>: ");
-                pko.Keywords.Add("C");
-                pko.Keywords.Add("B");
-                pko.Keywords.Add("R");
+                pko.Keywords.Add("C", "C", "柱主截面(C)");
+                pko.Keywords.Add("B", "B", "梁截面(B)");
+                pko.Keywords.Add("R", "R", "斜撑截面(R)");
                 pko.Keywords.Default = "C";
                 pko.AllowNone = true;
                 PromptResult pkr = ed.GetKeywords(pko);
@@ -1472,7 +1537,37 @@ namespace SteelStructureSuite.Commands
                 Editor ed = doc.Editor;
                 Database db = doc.Database;
 
-                var initParams = CreateDefaultParamsForType(ParametricStructureType.HandrailGuardrail);
+                ParametricStructureType lastChainType = ParametricStructureType.HandrailGuardrail;
+                string savedChainType = UserSettings.GetString("ChainDraw.StructureType", string.Empty);
+                if (!string.IsNullOrWhiteSpace(savedChainType) &&
+                    Enum.TryParse(savedChainType, true, out ParametricStructureType parsedChainType))
+                {
+                    var probe = CreateDefaultParamsForType(parsedChainType);
+                    if (probe.SupportsChainDraw)
+                        lastChainType = parsedChainType;
+                }
+
+                var initParams = CreateDefaultParamsForType(lastChainType);
+                string savedCol = UserSettings.GetString("ChainDraw.ColumnSection", string.Empty);
+                string savedBeam = UserSettings.GetString("ChainDraw.BeamSection", string.Empty);
+                string savedBrace = UserSettings.GetString("ChainDraw.BraceSection", string.Empty);
+                string savedMat = UserSettings.GetString("ChainDraw.Material", string.Empty);
+                if (!string.IsNullOrWhiteSpace(savedCol)) initParams.ColumnSection = savedCol;
+                if (!string.IsNullOrWhiteSpace(savedBeam)) initParams.BeamSection = savedBeam;
+                if (!string.IsNullOrWhiteSpace(savedBrace)) initParams.BraceSection = savedBrace;
+                if (!string.IsNullOrWhiteSpace(savedMat))
+                    initParams.Material = MaterialCatalogService.ResolveOrDefault(savedMat).Name;
+
+                string savedOrient = UserSettings.GetString("ChainDraw.SectionOrientation", string.Empty);
+                if (Enum.TryParse(savedOrient, true, out SectionPlacementOrientation parsedOrient))
+                    initParams.SectionOrientation = parsedOrient;
+                string savedSecAlign = UserSettings.GetString("ChainDraw.SectionAlign", string.Empty);
+                if (Enum.TryParse(savedSecAlign, true, out SectionAlignment parsedSecAlign))
+                    initParams.SectionAlign = parsedSecAlign;
+                string savedPlanAlign = UserSettings.GetString("ChainDraw.PlanAlign", string.Empty);
+                if (Enum.TryParse(savedPlanAlign, true, out PlanBaselineAlignment parsedPlanAlign))
+                    initParams.PlanAlign = parsedPlanAlign;
+
                 var win = new StructureEditWindow(initParams, isEditMode: false, lockStructureType: false, chainPlacementMode: true);
                 if (UserSettings.ShowModalWindowOnAutoCad(win) != true) return;
                 if (!win.Data.SupportsChainDraw)
@@ -1481,38 +1576,50 @@ namespace SteelStructureSuite.Commands
                     return;
                 }
 
+                // 记忆本次连续绘制的构件类型、截面、材质与朝向/对齐设置
+                UserSettings.SetString("ChainDraw.StructureType", win.Data.StructureType.ToString());
+                UserSettings.SetString("ChainDraw.ColumnSection", win.Data.ColumnSection ?? string.Empty);
+                UserSettings.SetString("ChainDraw.BeamSection", win.Data.BeamSection ?? string.Empty);
+                UserSettings.SetString("ChainDraw.BraceSection", win.Data.BraceSection ?? string.Empty);
+                UserSettings.SetString("ChainDraw.Material", win.Data.Material ?? MaterialCatalogService.DefaultMaterialName);
+                UserSettings.SetString("ChainDraw.SectionOrientation", win.Data.SectionOrientation.ToString());
+                UserSettings.SetString("ChainDraw.SectionAlign", win.Data.SectionAlign.ToString());
+                UserSettings.SetString("ChainDraw.PlanAlign", win.Data.PlanAlign.ToString());
+
                 PromptPointResult pprStart = ed.GetPoint($"\n请拾取连续绘制 [{win.Data.StructureTypeDisplayName}] 的起点: ");
                 if (pprStart.Status != PromptStatus.OK) return;
 
                 Point3d initialStart = pprStart.Value;
                 Point3d currentStart = initialStart;
-                var history = new Stack<(ObjectId Id, Point3d StartPt)>();
+                var pendingSegments = new List<SteelStructureParams>();
+                var pendingStarts = new List<Point3d>();
+                var pendingPathLines = new List<Tuple<Point3d, Point3d>>();
+                var pendingWireframes = new List<List<Tuple<Point3d, Point3d>>>();
+                bool isClosedLoop = false;
+                bool confirmed = false;
 
                 while (true)
                 {
                     SteelTwoPointLinearJig jig = new SteelTwoPointLinearJig(win.Data, currentStart)
                     {
-                        AllowUndoKeyword = history.Count > 0,
-                        AllowCloseKeyword = history.Count >= 2 && currentStart.DistanceTo(initialStart) > 50.0
+                        AllowUndoKeyword = pendingSegments.Count > 0,
+                        AllowCloseKeyword = pendingSegments.Count >= 2 && currentStart.DistanceTo(initialStart) > 50.0,
+                        AcceptNullToFinish = pendingSegments.Count > 0,
+                        PrecedingPathLines = pendingPathLines,
+                        PrecedingWireframes = pendingWireframes
                     };
-                    PromptResult jr = ed.Drag(jig);
+                    PromptResult jr = DragWithKeywords(ed, jig);
 
                     if (jig.RequestedUndo)
                     {
-                        if (history.Count > 0)
+                        if (pendingSegments.Count > 0)
                         {
-                            var last = history.Pop();
-                            using (DocumentLock dl = doc.LockDocument())
-                            using (Transaction tr = db.TransactionManager.StartTransaction())
-                            {
-                                if (!last.Id.IsNull && tr.GetObject(last.Id, OpenMode.ForWrite, false) is Entity ent && !ent.IsErased)
-                                {
-                                    ent.Erase(true);
-                                }
-                                tr.Commit();
-                            }
-                            currentStart = last.StartPt;
-                            ed.Regen();
+                            int lastIdx = pendingSegments.Count - 1;
+                            currentStart = pendingStarts[lastIdx];
+                            pendingSegments.RemoveAt(lastIdx);
+                            pendingStarts.RemoveAt(lastIdx);
+                            pendingPathLines.RemoveAt(lastIdx);
+                            pendingWireframes.RemoveAt(lastIdx);
                         }
                         continue;
                     }
@@ -1528,38 +1635,72 @@ namespace SteelStructureSuite.Commands
                             closeParams.Span = Math.Round(closeHoriz, 1);
                             closeParams.RotationRad = Math.Atan2(closeVec.Y, closeVec.X);
                             closeParams.EndPointOffsetZ = closeParams.LockBaseElevation ? 0.0 : Math.Round(closeVec.Z, 1);
-                            closeParams.Tag = GetNextAutoTag(closeParams.StructureType);
-                            using (DocumentLock dl = doc.LockDocument())
-                            {
-                                ObjectId closeId = SteelStructureBuilder.AppendToCurrentDatabase(db, closeParams);
-                                history.Push((closeId, currentStart));
-                            }
-                            ReportBuildWarnings(ed);
+                            pendingSegments.Add(closeParams);
+                            pendingStarts.Add(currentStart);
+                            pendingPathLines.Add(Tuple.Create(currentStart, initialStart));
+                            pendingWireframes.Add(SteelStructureBuilder.BuildFastPreviewWireframeLines(closeParams));
+                            isClosedLoop = true;
                         }
+                        confirmed = pendingSegments.Count > 0;
                         break;
                     }
 
-                    if (jr.Status != PromptStatus.OK) break;
+                    if (jig.RequestedFinish)
+                    {
+                        confirmed = pendingSegments.Count > 0;
+                        break;
+                    }
+
+                    if (jr.Status != PromptStatus.OK)
+                    {
+                        confirmed = false;
+                        break;
+                    }
 
                     SteelStructureParams segParams = jig.UpdatedParams.Clone();
-                    segParams.Tag = GetNextAutoTag(segParams.StructureType);
+                    Vector3d dir = new Vector3d(Math.Cos(segParams.RotationRad), Math.Sin(segParams.RotationRad), 0);
+                    Point3d segEnd = segParams.Origin + dir * segParams.Span + new Vector3d(0, 0, segParams.EndPointOffsetZ);
 
-                    ObjectId createdId;
+                    pendingSegments.Add(segParams);
+                    pendingStarts.Add(currentStart);
+                    pendingPathLines.Add(Tuple.Create(currentStart, segEnd));
+                    pendingWireframes.Add(SteelStructureBuilder.BuildFastPreviewWireframeLines(segParams));
+                    currentStart = segEnd;
+                }
+
+                if (confirmed && pendingSegments.Count > 0)
+                {
+                    CornerJointSettings cornerCfg = UserSettings.GetCornerJointSettings();
+                    List<SteelStructureParams> cornerJoints = win.Data.StructureType == ParametricStructureType.LinearSteelMember
+                        ? SteelJointService.ApplyChainCornerJoints(pendingSegments, isClosedLoop, cornerCfg)
+                        : new List<SteelStructureParams>();
+
                     using (DocumentLock dl = doc.LockDocument())
                     {
-                        createdId = SteelStructureBuilder.AppendToCurrentDatabase(db, segParams);
+                        foreach (SteelStructureParams seg in pendingSegments)
+                        {
+                            seg.Tag = GetNextAutoTag(seg.StructureType);
+                            SteelStructureBuilder.AppendToCurrentDatabase(db, seg);
+                        }
+                        foreach (SteelStructureParams jointSeg in cornerJoints)
+                        {
+                            jointSeg.Tag = GetNextAutoTag(jointSeg.StructureType);
+                            SteelStructureBuilder.AppendToCurrentDatabase(db, jointSeg);
+                        }
                     }
 
                     ReportBuildWarnings(ed);
-                    history.Push((createdId, currentStart));
-
-                    Vector3d dir = new Vector3d(Math.Cos(segParams.RotationRad), Math.Sin(segParams.RotationRad), 0);
-                    currentStart = segParams.Origin + dir * segParams.Span + new Vector3d(0, 0, segParams.EndPointOffsetZ);
-                }
-
-                if (history.Count > 0)
-                {
-                    ed.WriteMessage($"\n[SteelStructureSuite] 已连续动态绘制 {history.Count} 段 [{win.Data.StructureTypeDisplayName}]。\n");
+                    string cornerMsg = string.Empty;
+                    if (win.Data.StructureType == ParametricStructureType.LinearSteelMember && pendingSegments.Count >= 2)
+                    {
+                        if (cornerCfg.Mode == CornerJointMode.RightAngle)
+                            cornerMsg = "（转角模式：直角对接）";
+                        else if (cornerCfg.Mode == CornerJointMode.AutoSplit && cornerJoints.Count > 0)
+                            cornerMsg = $"，转角自动切分生成 {cornerJoints.Count} 段折线连接实体";
+                        else if (cornerJoints.Count > 0)
+                            cornerMsg = $"，自动生成 {cornerJoints.Count} 处转角圆弧连接实体";
+                    }
+                    ed.WriteMessage($"\n[SteelStructureSuite] 已一次性生成 {pendingSegments.Count} 段 [{win.Data.StructureTypeDisplayName}]{cornerMsg}。\n");
                 }
             }
             catch (System.Exception ex)
@@ -1567,6 +1708,199 @@ namespace SteelStructureSuite.Commands
                 PluginDiagnosticsLog.LogException("ModelingCommands.SS_LINEAR_CHAIN", ex);
                 Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[SteelStructureSuite] 命令 SS_LINEAR_CHAIN 执行异常：{ex.Message}\n");
             }
+        }
+
+        [CommandMethod("SS_CORNER_JOINT", CommandFlags.Modal)]
+        public void CreateCornerArcJoint()
+        {
+            try
+            {
+                Document doc = Application.DocumentManager.MdiActiveDocument;
+                if (doc == null) return;
+                Editor ed = doc.Editor;
+                Database db = doc.Database;
+
+                CornerJointSettings cornerCfg = UserSettings.GetCornerJointSettings();
+                ObjectId id1 = ObjectId.Null;
+
+                while (id1.IsNull)
+                {
+                    string modeLabel = cornerCfg.Mode == CornerJointMode.Arc ? "圆弧"
+                        : (cornerCfg.Mode == CornerJointMode.AutoSplit ? "自动切分" : "直角");
+                    var peo1 = new PromptEntityOptions($"\n选择转角第 1 根直线型钢（当前：{modeLabel}，R={(cornerCfg.ArcRadiusMm <= 0 ? "自动" : cornerCfg.ArcRadiusMm.ToString("0.#"))}）[模式(M)/半径(R)/切分(S)]: ");
+                    peo1.SetRejectMessage("\n请选择参数化直线型钢实体。");
+                    peo1.AddAllowedClass(typeof(Solid3d), false);
+                    peo1.AddAllowedClass(typeof(BlockReference), false);
+                    peo1.Keywords.Add("M", "M", "模式(M)");
+                    peo1.Keywords.Add("R", "R", "半径(R)");
+                    peo1.Keywords.Add("S", "S", "切分(S)");
+                    PromptEntityResult per1 = ed.GetEntity(peo1);
+                    if (per1.Status == PromptStatus.Keyword)
+                    {
+                        if (string.Equals(per1.StringResult, "M", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var pko = new PromptKeywordOptions("\n选择转角连接模式 [圆弧(A)/自动切分(S)/直角(R)]: ");
+                            pko.Keywords.Add("A", "A", "圆弧(A)");
+                            pko.Keywords.Add("S", "S", "自动切分(S)");
+                            pko.Keywords.Add("R", "R", "直角(R)");
+                            pko.Keywords.Default = cornerCfg.Mode == CornerJointMode.Arc ? "A"
+                                : (cornerCfg.Mode == CornerJointMode.AutoSplit ? "S" : "R");
+                            PromptResult pkr = ed.GetKeywords(pko);
+                            if (pkr.Status == PromptStatus.OK)
+                            {
+                                if (pkr.StringResult == "A") cornerCfg.Mode = CornerJointMode.Arc;
+                                else if (pkr.StringResult == "S") cornerCfg.Mode = CornerJointMode.AutoSplit;
+                                else if (pkr.StringResult == "R") cornerCfg.Mode = CornerJointMode.RightAngle;
+                                UserSettings.SaveCornerJointSettings(cornerCfg);
+                            }
+                        }
+                        else if (string.Equals(per1.StringResult, "R", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var pdo = new PromptDoubleOptions("\n输入转角圆弧中心线半径 R (mm，0 表示自动按 1.5 倍截面尺寸): ")
+                            {
+                                AllowZero = true,
+                                AllowNegative = false,
+                                DefaultValue = cornerCfg.ArcRadiusMm
+                            };
+                            PromptDoubleResult pdr = ed.GetDouble(pdo);
+                            if (pdr.Status == PromptStatus.OK)
+                            {
+                                cornerCfg.ArcRadiusMm = pdr.Value;
+                                UserSettings.SaveCornerJointSettings(cornerCfg);
+                            }
+                        }
+                        else if (string.Equals(per1.StringResult, "S", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var pko = new PromptKeywordOptions("\n选择自动切分方式 [等分(E)/按最大弦长(C)/按转角角度(A)]: ");
+                            pko.Keywords.Add("E", "E", "等分(E)");
+                            pko.Keywords.Add("C", "C", "按最大弦长(C)");
+                            pko.Keywords.Add("A", "A", "按转角角度(A)");
+                            pko.Keywords.Default = cornerCfg.SplitMethod == CornerSplitMethod.EqualSegments ? "E"
+                                : (cornerCfg.SplitMethod == CornerSplitMethod.MaxChordLength ? "C" : "A");
+                            PromptResult pkr = ed.GetKeywords(pko);
+                            if (pkr.Status == PromptStatus.OK)
+                            {
+                                if (pkr.StringResult == "E")
+                                {
+                                    cornerCfg.SplitMethod = CornerSplitMethod.EqualSegments;
+                                    var pio = new PromptIntegerOptions("\n输入等分段数 (2~32): ") { LowerLimit = 2, UpperLimit = 32, DefaultValue = cornerCfg.SplitSegments };
+                                    var pir = ed.GetInteger(pio);
+                                    if (pir.Status == PromptStatus.OK) cornerCfg.SplitSegments = pir.Value;
+                                }
+                                else if (pkr.StringResult == "C")
+                                {
+                                    cornerCfg.SplitMethod = CornerSplitMethod.MaxChordLength;
+                                    var pdo = new PromptDoubleOptions("\n输入最大弦长 (mm): ") { AllowZero = false, AllowNegative = false, DefaultValue = cornerCfg.MaxChordLengthMm };
+                                    var pdr = ed.GetDouble(pdo);
+                                    if (pdr.Status == PromptStatus.OK) cornerCfg.MaxChordLengthMm = pdr.Value;
+                                }
+                                else if (pkr.StringResult == "A")
+                                {
+                                    cornerCfg.SplitMethod = CornerSplitMethod.TurnAngle;
+                                    var pdo = new PromptDoubleOptions("\n输入单段最大转角 (°): ") { AllowZero = false, AllowNegative = false, DefaultValue = cornerCfg.TurnAngleDeg };
+                                    var pdr = ed.GetDouble(pdo);
+                                    if (pdr.Status == PromptStatus.OK) cornerCfg.TurnAngleDeg = pdr.Value;
+                                }
+                                UserSettings.SaveCornerJointSettings(cornerCfg);
+                            }
+                        }
+                        continue;
+                    }
+                    if (per1.Status != PromptStatus.OK) return;
+                    id1 = per1.ObjectId;
+                }
+
+                var peo2 = new PromptEntityOptions("\n选择转角第 2 根直线型钢: ");
+                peo2.SetRejectMessage("\n请选择参数化直线型钢实体。");
+                peo2.AddAllowedClass(typeof(Solid3d), false);
+                peo2.AddAllowedClass(typeof(BlockReference), false);
+                PromptEntityResult per2 = ed.GetEntity(peo2);
+                if (per2.Status != PromptStatus.OK) return;
+                ObjectId id2 = per2.ObjectId;
+
+                if (id1 == id2)
+                {
+                    ed.WriteMessage("\n[SteelStructureSuite] 请选择两根不同的直线型钢构件。\n");
+                    return;
+                }
+
+                SteelStructureParams p1 = null;
+                SteelStructureParams p2 = null;
+                using (Transaction tr = db.TransactionManager.StartTransaction())
+                {
+                    Entity e1 = tr.GetObject(id1, OpenMode.ForRead) as Entity;
+                    Entity e2 = tr.GetObject(id2, OpenMode.ForRead) as Entity;
+                    if (e1 == null || e2 == null ||
+                        !SteelDataStorage.TryReadParams(e1, out p1) ||
+                        !SteelDataStorage.TryReadParams(e2, out p2))
+                    {
+                        ed.WriteMessage("\n[SteelStructureSuite] 所选对象不是有效的参数化型钢构件。\n");
+                        return;
+                    }
+                    tr.Commit();
+                }
+
+                if (!SteelJointService.TryComputeCornerJoint(p1, p2, cornerCfg, out SteelJointService.CornerArcJointResult corner, out string reason))
+                {
+                    ed.WriteMessage($"\n[SteelStructureSuite] 无法生成转角连接：{reason}\n");
+                    return;
+                }
+
+                using (DocumentLock dl = doc.LockDocument())
+                {
+                    using (Transaction tr = db.TransactionManager.StartTransaction())
+                    {
+                        RebuildMemberEntityInPlace(tr, id1, corner.UpdatedFirst);
+                        RebuildMemberEntityInPlace(tr, id2, corner.UpdatedSecond);
+                        tr.Commit();
+                    }
+
+                    if (corner.InsertedSegments != null)
+                    {
+                        foreach (SteelStructureParams ins in corner.InsertedSegments)
+                        {
+                            ins.Tag = GetNextAutoTag(ins.StructureType);
+                            SteelStructureBuilder.AppendToCurrentDatabase(db, ins);
+                        }
+                    }
+                }
+
+                ReportBuildWarnings(ed);
+                ed.Regen();
+                if (corner.Mode == CornerJointMode.RightAngle)
+                    ed.WriteMessage("\n[SteelStructureSuite] 已按直角模式将两根直线型钢中心线精确对接至转角交点。\n");
+                else if (corner.Mode == CornerJointMode.AutoSplit)
+                    ed.WriteMessage($"\n[SteelStructureSuite] 已按自动切分模式生成 {corner.SplitSegmentCount} 段转角过渡型钢（R={corner.Radius:0.#} mm，包角 {corner.SweepDegrees:0.#}°）。\n");
+                else
+                    ed.WriteMessage($"\n[SteelStructureSuite] 已生成转角圆弧连接实体（R={corner.Radius:0.#} mm，包角 {corner.SweepDegrees:0.#}°，直段退让 {corner.SetbackLength:0.#} mm）。\n");
+            }
+            catch (System.Exception ex)
+            {
+                PluginDiagnosticsLog.LogException("ModelingCommands.SS_CORNER_JOINT", ex);
+                Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[SteelStructureSuite] 命令 SS_CORNER_JOINT 执行异常：{ex.Message}\n");
+            }
+        }
+
+        private static void RebuildMemberEntityInPlace(Transaction tr, ObjectId id, SteelStructureParams updated)
+        {
+            if (tr == null || id.IsNull || updated == null) return;
+            Entity ent = tr.GetObject(id, OpenMode.ForWrite, false) as Entity;
+            if (ent == null || ent.IsErased) return;
+
+            if (ent is Solid3d solid)
+            {
+                using (Solid3d rebuilt = SteelStructureBuilder.BuildCombinedSolid(updated))
+                {
+                    if (rebuilt != null)
+                        SteelStructureBuilder.CopySolidKeepingLook(solid, rebuilt);
+                }
+            }
+            else if (ent is BlockReference br)
+            {
+                SteelStructureBuilder.RewriteWireframe(br, updated);
+            }
+            SteelDataStorage.WriteParams(tr, ent, updated);
+            SteelDataStorage.CacheParamsByHandle(ent, updated);
         }
 
         [CommandMethod("SS_MATCH", CommandFlags.Modal | CommandFlags.UsePickSet)]
@@ -1609,6 +1943,7 @@ namespace SteelStructureSuite.Commands
                 modeOpts.Keywords.Add("S", "S", "仅截面(S)");
                 modeOpts.Keywords.Add("M", "M", "仅材质(M)");
                 modeOpts.Keywords.Add("A", "A", "截面材质和图层(A)");
+                modeOpts.Keywords.Default = "B";
                 modeOpts.AllowNone = true;
 
                 PromptResult modeRes = ed.GetKeywords(modeOpts);
@@ -2069,6 +2404,256 @@ namespace SteelStructureSuite.Commands
             }
         }
 
+
+        [CommandMethod("SS_LINE_TO_PLATE", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void ConvertLinesToSteelPlates()
+        {
+            try
+            {
+                Document doc = Application.DocumentManager.MdiActiveDocument;
+                if (doc == null) return;
+                Editor ed = doc.Editor;
+                Database db = doc.Database;
+
+                PromptSelectionResult selRes = ed.SelectImplied();
+                if (selRes.Status != PromptStatus.OK || selRes.Value.Count == 0)
+                {
+                    TypedValue[] filter =
+                    {
+                        new TypedValue((int)DxfCode.Operator, "<or"),
+                        new TypedValue((int)DxfCode.Start, "LINE"),
+                        new TypedValue((int)DxfCode.Start, "LWPOLYLINE"),
+                        new TypedValue((int)DxfCode.Start, "POLYLINE"),
+                        new TypedValue((int)DxfCode.Start, "ARC"),
+                        new TypedValue((int)DxfCode.Operator, "or>")
+                    };
+                    var pso = new PromptSelectionOptions
+                    {
+                        MessageForAdding = "\n选择平面直线、多段线或圆弧以生成参数化钢板: "
+                    };
+                    selRes = ed.GetSelection(pso, new SelectionFilter(filter));
+                    if (selRes.Status != PromptStatus.OK || selRes.Value.Count == 0) return;
+                }
+
+                var extractedPaths = new List<(List<Point2d> LocalPts, Point3d OriginXY, double SourceZ)>();
+                var sourceIds = new List<ObjectId>();
+                int lineCount = 0, polyCount = 0, arcCount = 0;
+                double detectedZ = 0.0;
+                bool hasDetectedZ = false;
+
+                using (Transaction tr = db.TransactionManager.StartTransaction())
+                {
+                    foreach (SelectedObject so in selRes.Value)
+                    {
+                        if (so == null || so.ObjectId.IsNull) continue;
+                        Entity ent = tr.GetObject(so.ObjectId, OpenMode.ForRead, false) as Entity;
+                        if (ent == null) continue;
+
+                        var worldPts = new List<Point3d>();
+                        if (ent is Line ln)
+                        {
+                            worldPts.Add(ln.StartPoint);
+                            worldPts.Add(ln.EndPoint);
+                            lineCount++;
+                        }
+                        else if (ent is Polyline pl && pl.NumberOfVertices >= 2)
+                        {
+                            for (int i = 0; i < pl.NumberOfVertices; i++)
+                            {
+                                Point3d pCur = pl.GetPoint3dAt(i);
+                                if (worldPts.Count == 0 || pCur.DistanceTo(worldPts[worldPts.Count - 1]) > 0.5)
+                                    worldPts.Add(pCur);
+
+                                bool hasNext = i < pl.NumberOfVertices - 1 || pl.Closed;
+                                if (hasNext && Math.Abs(pl.GetBulgeAt(i)) > 1e-4)
+                                {
+                                    CircularArc2d arc2d = pl.GetArcSegment2dAt(i);
+                                    if (arc2d != null)
+                                    {
+                                        double angSpan = Math.Abs(arc2d.EndAngle - arc2d.StartAngle);
+                                        int steps = Math.Max(6, (int)Math.Ceiling(angSpan / (Math.PI / 12.0)));
+                                        Point2d[] arcPts = arc2d.GetSamplePoints(steps);
+                                        for (int k = 1; k < arcPts.Length; k++)
+                                            worldPts.Add(new Point3d(arcPts[k].X, arcPts[k].Y, pCur.Z));
+                                    }
+                                }
+                            }
+                            if (pl.Closed && worldPts.Count >= 3 && worldPts[0].DistanceTo(worldPts[worldPts.Count - 1]) > 0.5)
+                                worldPts.Add(worldPts[0]);
+                            polyCount++;
+                        }
+                        else if (ent is Arc arc)
+                        {
+                            double sp = arc.StartParam;
+                            double ep = arc.EndParam;
+                            double spanAng = Math.Abs(ep - sp);
+                            int steps = Math.Max(8, (int)Math.Ceiling(spanAng / (Math.PI / 18.0)));
+                            for (int i = 0; i <= steps; i++)
+                                worldPts.Add(arc.GetPointAtParameter(sp + (ep - sp) * i / steps));
+                            arcCount++;
+                        }
+                        else if (ent is Curve cv && (ent is Polyline2d || ent is Polyline3d))
+                        {
+                            double sp = cv.StartParam;
+                            double ep = cv.EndParam;
+                            int steps = 24;
+                            for (int i = 0; i <= steps; i++)
+                                worldPts.Add(cv.GetPointAtParameter(sp + (ep - sp) * i / steps));
+                            polyCount++;
+                        }
+
+                        if (worldPts.Count >= 2)
+                        {
+                            Point3d p0 = worldPts[0];
+                            if (!hasDetectedZ) { detectedZ = p0.Z; hasDetectedZ = true; }
+                            var localPts = new List<Point2d>(worldPts.Count);
+                            foreach (Point3d wp in worldPts)
+                                localPts.Add(new Point2d(wp.X - p0.X, wp.Y - p0.Y));
+                            extractedPaths.Add((localPts, new Point3d(p0.X, p0.Y, 0.0), p0.Z));
+                            sourceIds.Add(so.ObjectId);
+                        }
+                    }
+                    tr.Commit();
+                }
+
+                if (extractedPaths.Count == 0)
+                {
+                    ed.WriteMessage("\n[SteelStructureSuite] 未识别到有效的直线、多段线或圆弧路径。\n");
+                    return;
+                }
+
+                var win = new LineToPlateWindow(extractedPaths.Count, lineCount, polyCount, arcCount, detectedZ);
+                if (UserSettings.ShowModalWindowOnAutoCad(win) != true) return;
+
+                string groupId = (win.AutoGroupAsAssembly && extractedPaths.Count > 1) ? Guid.NewGuid().ToString("N") : string.Empty;
+                string groupName = !string.IsNullOrEmpty(groupId) ? AssemblyGroupService.SuggestNextGroupName(db) : string.Empty;
+                int createdCount = 0;
+
+                using (DocumentLock dl = doc.LockDocument())
+                {
+                    foreach (var item in extractedPaths)
+                    {
+                        SteelStructureParams p = CreateDefaultParamsForType(ParametricStructureType.SteelPlate);
+                        p.Tag = GetNextAutoTag(ParametricStructureType.SteelPlate);
+                        p.PlateShapeMode = SteelPlateShapeMode.PathExtruded;
+                        p.PlateOrientation = SteelPlateOrientation.Vertical;
+                        p.Material = win.Material;
+                        p.PlateThickness = win.PlateThickness;
+                        p.Height = win.PlateHeight;
+                        p.Origin = new Point3d(item.OriginXY.X, item.OriginXY.Y, win.BaseElevation);
+                        p.RotationRad = 0.0;
+                        p.PlanAlign = win.PlanAlign;
+                        p.PlateWaveHeight = win.WaveHeight;
+                        p.PlateWaveLength = win.WaveLength;
+                        p.SetPlateContourPoints(item.LocalPts);
+                        p.AssemblyGroupId = groupId;
+                        p.AssemblyGroupName = groupName;
+
+                        ObjectId id = SteelStructureBuilder.AppendToCurrentDatabase(db, p);
+                        if (!id.IsNull) createdCount++;
+                    }
+
+                    if (win.DeleteSourceLines && createdCount > 0)
+                    {
+                        using (Transaction tr = db.TransactionManager.StartTransaction())
+                        {
+                            foreach (ObjectId sid in sourceIds)
+                            {
+                                if (tr.GetObject(sid, OpenMode.ForWrite, false) is Entity src && !src.IsErased)
+                                    src.Erase(true);
+                            }
+                            tr.Commit();
+                        }
+                    }
+                }
+
+                ReportBuildWarnings(ed);
+                ed.Regen();
+                string waveDesc = win.EnableCorrugation ? $"（瓦楞波高 {win.WaveHeight:0.#} / 波长 {win.WaveLength:0.#} mm）" : "";
+                ed.WriteMessage($"\n[SteelStructureSuite] 已生成 {createdCount} 块参数化钢板 PL{win.PlateThickness:0.#}（高 {win.PlateHeight:0.#} mm，底标高 {win.BaseElevation:0.#} mm）{waveDesc}。\n");
+            }
+            catch (System.Exception ex)
+            {
+                PluginDiagnosticsLog.LogException("ModelingCommands.SS_LINE_TO_PLATE", ex);
+                Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[SteelStructureSuite] 命令 SS_LINE_TO_PLATE 执行异常：{ex.Message}\n");
+            }
+        }
+
+        [CommandMethod("SS_SECTION_DRAW", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void GenerateSectionCutDrawingCommand()
+        {
+            try
+            {
+                Document doc = Application.DocumentManager.MdiActiveDocument;
+                if (doc == null) return;
+                Editor ed = doc.Editor;
+                Database db = doc.Database;
+
+                PromptSelectionResult selRes = ed.SelectImplied();
+                if (selRes.Status != PromptStatus.OK || selRes.Value.Count == 0)
+                {
+                    TypedValue[] filter =
+                    {
+                        new TypedValue((int)DxfCode.Operator, "<or"),
+                        new TypedValue((int)DxfCode.Start, "3DSOLID"),
+                        new TypedValue((int)DxfCode.Start, "INSERT"),
+                        new TypedValue((int)DxfCode.Operator, "or>")
+                    };
+                    var pso = new PromptSelectionOptions
+                    {
+                        MessageForAdding = "\n选择要参与切面出图的三维钢板或参数化钢结构构件: "
+                    };
+                    selRes = ed.GetSelection(pso, new SelectionFilter(filter));
+                    if (selRes.Status != PromptStatus.OK || selRes.Value.Count == 0) return;
+                }
+
+                var ids = new List<ObjectId>();
+                foreach (SelectedObject so in selRes.Value)
+                {
+                    if (so != null && !so.ObjectId.IsNull)
+                        ids.Add(so.ObjectId);
+                }
+                if (ids.Count == 0) return;
+
+                PromptPointResult p1Res = ed.GetPoint("\n指定剖切线起点: ");
+                if (p1Res.Status != PromptStatus.OK) return;
+
+                PromptPointResult p2Res = ed.GetPoint(new PromptPointOptions("\n指定剖切线终点: ")
+                {
+                    UseBasePoint = true,
+                    BasePoint = p1Res.Value
+                });
+                if (p2Res.Status != PromptStatus.OK) return;
+
+                if (p1Res.Value.DistanceTo(p2Res.Value) < 10.0)
+                {
+                    ed.WriteMessage("\n[SteelStructureSuite] 剖切线过短，请重新指定两点。\n");
+                    return;
+                }
+
+                PromptPointResult insRes = ed.GetPoint("\n指定切面二维图纸放置点: ");
+                if (insRes.Status != PromptStatus.OK) return;
+
+                int segCount;
+                using (DocumentLock dl = doc.LockDocument())
+                {
+                    segCount = SteelHlrDrawingService.GenerateSectionCutDrawing(
+                        db, ids, p1Res.Value, p2Res.Value, insRes.Value, "A");
+                }
+
+                ed.Regen();
+                if (segCount > 0)
+                    ed.WriteMessage($"\n[SteelStructureSuite] 已生成 A-A 切面二维图纸（共提取 {segCount} 条真实剖切轮廓线段）。\n");
+                else
+                    ed.WriteMessage("\n[SteelStructureSuite] 所选剖切线未与选定三维实体相交，未生成剖面轮廓。\n");
+            }
+            catch (System.Exception ex)
+            {
+                PluginDiagnosticsLog.LogException("ModelingCommands.SS_SECTION_DRAW", ex);
+                Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[SteelStructureSuite] 命令 SS_SECTION_DRAW 执行异常：{ex.Message}\n");
+            }
+        }
+
         [CommandMethod("SS_LINE2STEEL", CommandFlags.Modal | CommandFlags.UsePickSet)]
         public void ConvertLinesToSteelMembers()
         {
@@ -2089,20 +2674,24 @@ namespace SteelStructureSuite.Commands
                 {
                     PromptSelectionOptions pso = new PromptSelectionOptions
                     {
-                        MessageForAdding = "\n请框选要转换为参数化型钢的 CAD 直线（仅执行直线，其余图元自动过滤）: "
+                        MessageForAdding = "\n请框选要转换为参数化型钢的 CAD 直线/多段线（其余图元自动过滤）: "
                     };
                     TypedValue[] filterVals =
                     {
-                        new TypedValue((int)DxfCode.Start, "LINE")
+                        new TypedValue((int)DxfCode.Operator, "<OR"),
+                        new TypedValue((int)DxfCode.Start, "LINE"),
+                        new TypedValue((int)DxfCode.Start, "LWPOLYLINE"),
+                        new TypedValue((int)DxfCode.Operator, "OR>")
                     };
                     PromptSelectionResult psr = ed.GetSelection(pso, new SelectionFilter(filterVals));
                     if (psr.Status != PromptStatus.OK || psr.Value == null) return;
                     candidateIds.AddRange(psr.Value.GetObjectIds());
                 }
 
-                var segments = new List<Tuple<Point3d, Point3d>>();
+                var segments = new List<ConvertedLinearSegment>();
                 var sourceLineIds = new List<ObjectId>();
                 int skippedCount = 0;
+                int sourceId = 0;
 
                 using (Transaction tr = db.TransactionManager.StartTransaction())
                 {
@@ -2113,10 +2702,75 @@ namespace SteelStructureSuite.Commands
                         if (ent == null) continue;
 
                         int beforeCount = segments.Count;
+                        int currentSourceId = sourceId++;
                         if (ent is Line line)
                         {
                             if (line.StartPoint.DistanceTo(line.EndPoint) >= 10.0)
-                                segments.Add(Tuple.Create(line.StartPoint, line.EndPoint));
+                            {
+                                segments.Add(new ConvertedLinearSegment
+                                {
+                                    Start = line.StartPoint,
+                                    End = line.EndPoint,
+                                    SourceId = currentSourceId
+                                });
+                            }
+                        }
+                        else if (ent is Polyline polyline && polyline.NumberOfVertices >= 2)
+                        {
+                            int vertexCount = polyline.NumberOfVertices;
+                            int segmentCount = polyline.Closed ? vertexCount : vertexCount - 1;
+                            bool hasGapOrArc = false;
+                            var polyRuns = new List<List<ConvertedLinearSegment>>();
+                            List<ConvertedLinearSegment> currentRun = null;
+
+                            for (int i = 0; i < segmentCount; i++)
+                            {
+                                if (Math.Abs(polyline.GetBulgeAt(i)) > 1e-4)
+                                {
+                                    // 含圆弧 bulge 的子段不强行拉直为弦，并在此处断开子链避免跨弧误补转角
+                                    hasGapOrArc = true;
+                                    skippedCount++;
+                                    currentRun = null;
+                                    continue;
+                                }
+
+                                Point2d a = polyline.GetPoint2dAt(i);
+                                Point2d b = polyline.GetPoint2dAt((i + 1) % vertexCount);
+                                Point3d pa = new Point3d(a.X, a.Y, polyline.Elevation);
+                                Point3d pb = new Point3d(b.X, b.Y, polyline.Elevation);
+                                if (pa.DistanceTo(pb) < 10.0)
+                                {
+                                    hasGapOrArc = true;
+                                    currentRun = null;
+                                    continue;
+                                }
+
+                                if (currentRun == null)
+                                {
+                                    currentRun = new List<ConvertedLinearSegment>();
+                                    polyRuns.Add(currentRun);
+                                }
+                                currentRun.Add(new ConvertedLinearSegment
+                                {
+                                    Start = pa,
+                                    End = pb,
+                                    SourceId = currentSourceId,
+                                    FromPolyline = true,
+                                    SourceClosed = false
+                                });
+                            }
+
+                            for (int r = 0; r < polyRuns.Count; r++)
+                            {
+                                int runSourceId = r == 0 ? currentSourceId : sourceId++;
+                                bool runClosed = polyline.Closed && !hasGapOrArc && polyRuns.Count == 1 && polyRuns[r].Count >= 3;
+                                foreach (ConvertedLinearSegment sItem in polyRuns[r])
+                                {
+                                    sItem.SourceId = runSourceId;
+                                    sItem.SourceClosed = runClosed;
+                                    segments.Add(sItem);
+                                }
+                            }
                         }
                         else
                         {
@@ -2131,16 +2785,16 @@ namespace SteelStructureSuite.Commands
 
                 if (segments.Count == 0)
                 {
-                    ed.WriteMessage("\n[SteelStructureSuite] 未识别到有效直线（长度需 >= 10mm）；本命令只处理直线，圆弧/圆/多段线已过滤。\n");
+                    ed.WriteMessage("\n[SteelStructureSuite] 未识别到有效直线/多段线（单段长度需 >= 10mm）；圆弧与圆已过滤。\n");
                     return;
                 }
 
                 int colCount = 0, beamCount = 0, braceCount = 0;
                 foreach (var seg in segments)
                 {
-                    double dx = seg.Item2.X - seg.Item1.X;
-                    double dy = seg.Item2.Y - seg.Item1.Y;
-                    double dz = seg.Item2.Z - seg.Item1.Z;
+                    double dx = seg.End.X - seg.Start.X;
+                    double dy = seg.End.Y - seg.Start.Y;
+                    double dz = seg.End.Z - seg.Start.Z;
                     double horiz = Math.Sqrt(dx * dx + dy * dy);
                     if (horiz < 20.0 && Math.Abs(dz) >= 50.0) colCount++;
                     else if (Math.Abs(dz) <= 20.0) beamCount++;
@@ -2156,10 +2810,14 @@ namespace SteelStructureSuite.Commands
                 int createdCount = 0;
                 using (DocumentLock dl = doc.LockDocument())
                 {
+                    var createdColumns = new List<SteelStructureParams>();
+                    var polylineChains = new SortedDictionary<int, ConvertedLinearChain>();
+                    var freeLinearSegments = new List<ConvertedLinearSegment>();
+
                     foreach (var seg in segments)
                     {
-                        Point3d p0 = seg.Item1;
-                        Point3d p1 = seg.Item2;
+                        Point3d p0 = seg.Start;
+                        Point3d p1 = seg.End;
                         double dx = p1.X - p0.X;
                         double dy = p1.Y - p0.Y;
                         double dz = p1.Z - p0.Z;
@@ -2171,12 +2829,15 @@ namespace SteelStructureSuite.Commands
                             // 竖向直线 -> 型钢立柱（从较低端向上）
                             Point3d bottomPt = p0.Z <= p1.Z ? p0 : p1;
                             item = CreateDefaultParamsForType(ParametricStructureType.SteelColumn);
-                            item.Tag = GetNextAutoTag(ParametricStructureType.SteelColumn);
                             item.Origin = bottomPt;
                             item.Height = Math.Round(Math.Max(200.0, Math.Abs(dz)), 1);
                             item.ColumnSection = win.ColumnSection;
                             item.BeamSection = win.ColumnSection;
                             item.Material = win.Material;
+                            item.SectionOrientation = win.SectionOrientation;
+                            // 竖向立柱不适用水平梁的左/右基线偏置，统一保持中心对齐以防写入误导性 XData
+                            item.PlanAlign = PlanBaselineAlignment.Center;
+                            createdColumns.Add(item);
                         }
                         else
                         {
@@ -2184,7 +2845,6 @@ namespace SteelStructureSuite.Commands
                             bool isBeam = Math.Abs(dz) <= 20.0;
                             string sec = isBeam ? win.BeamSection : win.BraceSection;
                             item = CreateDefaultParamsForType(ParametricStructureType.LinearSteelMember);
-                            item.Tag = GetNextAutoTag(ParametricStructureType.LinearSteelMember);
                             item.Origin = p0;
                             item.Span = Math.Round(Math.Max(50.0, horiz), 1);
                             item.RotationRad = Math.Atan2(dy, dx);
@@ -2193,6 +2853,24 @@ namespace SteelStructureSuite.Commands
                             item.BeamSection = sec;
                             item.Material = win.Material;
                             item.SectionAlign = win.SectionAlign;
+                            item.SectionOrientation = win.SectionOrientation;
+                            item.PlanAlign = win.PlanAlign;
+
+                            if (seg.FromPolyline)
+                            {
+                                if (!polylineChains.TryGetValue(seg.SourceId, out ConvertedLinearChain chain))
+                                {
+                                    chain = new ConvertedLinearChain();
+                                    polylineChains[seg.SourceId] = chain;
+                                }
+                                chain.Segments.Add(item);
+                                chain.IsClosed = seg.SourceClosed;
+                            }
+                            else
+                            {
+                                seg.Params = item;
+                                freeLinearSegments.Add(seg);
+                            }
                         }
 
                         if (win.AutoGroupAsAssembly)
@@ -2200,10 +2878,38 @@ namespace SteelStructureSuite.Commands
                             item.AssemblyGroupId = groupId;
                             item.AssemblyGroupName = groupName;
                         }
-
-                        SteelStructureBuilder.AppendToCurrentDatabase(db, item);
-                        createdCount++;
                     }
+
+                    var columnEndpoints = new List<Point3d>(createdColumns.Count * 2);
+                    foreach (SteelStructureParams col in createdColumns)
+                    {
+                        columnEndpoints.Add(col.Origin);
+                        columnEndpoints.Add(new Point3d(col.Origin.X, col.Origin.Y, col.Origin.Z + col.Height));
+                    }
+
+                    var linearChains = new List<ConvertedLinearChain>(polylineChains.Values);
+                    linearChains.AddRange(BuildConnectedLinearChains(freeLinearSegments, columnEndpoints));
+
+                    CornerJointSettings cornerCfg = UserSettings.GetCornerJointSettings();
+                    var cornerArcs = new List<SteelStructureParams>();
+                    foreach (ConvertedLinearChain chain in linearChains)
+                    {
+                        cornerArcs.AddRange(SteelJointService.ApplyChainCornerJoints(
+                            chain.Segments, chain.IsClosed, cornerCfg, blockedVertices: columnEndpoints));
+                    }
+
+                    var finalItems = new List<SteelStructureParams>();
+                    finalItems.AddRange(createdColumns);
+                    foreach (ConvertedLinearChain chain in linearChains)
+                        finalItems.AddRange(chain.Segments);
+                    finalItems.AddRange(cornerArcs);
+
+                    foreach (SteelStructureParams item in finalItems)
+                    {
+                        item.Tag = GetNextAutoTag(item.StructureType);
+                        SteelStructureBuilder.AppendToCurrentDatabase(db, item);
+                    }
+                    createdCount = finalItems.Count;
 
                     if (win.DeleteSourceLines && sourceLineIds.Count > 0)
                     {
@@ -2225,13 +2931,122 @@ namespace SteelStructureSuite.Commands
                 ed.Regen();
                 string grpNote = win.AutoGroupAsAssembly ? $"，并已自动编组为 [{groupName}]" : string.Empty;
                 string skipNote = skippedCount > 0 ? $"；已过滤 {skippedCount} 个非直线图元" : string.Empty;
-                ed.WriteMessage($"\n[SteelStructureSuite] 已将 {createdCount} 条直线转换为参数化型钢（立柱 {colCount} / 横杆 {beamCount} / 斜撑 {braceCount}）{grpNote}{skipNote}。\n");
+                int arcCount = Math.Max(0, createdCount - segments.Count);
+                string arcNote = arcCount > 0 ? $"，自动生成 {arcCount} 处转角圆弧连接实体" : string.Empty;
+                ed.WriteMessage($"\n[SteelStructureSuite] 已将 {segments.Count} 段直线/多段线转换为参数化型钢（立柱 {colCount} / 横杆 {beamCount} / 斜撑 {braceCount}）{arcNote}{grpNote}{skipNote}。\n");
             }
             catch (System.Exception ex)
             {
                 PluginDiagnosticsLog.LogException("ModelingCommands.SS_LINE2STEEL", ex);
                 Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[SteelStructureSuite] 命令 SS_LINE2STEEL 执行异常：{ex.Message}\n");
             }
+        }
+
+        private static List<ConvertedLinearChain> BuildConnectedLinearChains(
+            List<ConvertedLinearSegment> segments,
+            IReadOnlyList<Point3d> blockedVertices = null)
+        {
+            var result = new List<ConvertedLinearChain>();
+            if (segments == null || segments.Count == 0) return result;
+
+            const double joinTolerance = 12.0;
+
+            bool IsCleanCornerVertex(Point3d pt)
+            {
+                if (blockedVertices != null)
+                {
+                    for (int b = 0; b < blockedVertices.Count; b++)
+                    {
+                        if (pt.DistanceTo(blockedVertices[b]) <= joinTolerance)
+                            return false;
+                    }
+                }
+
+                int degree = 0;
+                for (int s = 0; s < segments.Count; s++)
+                {
+                    if (pt.DistanceTo(segments[s].Start) <= joinTolerance) degree++;
+                    if (pt.DistanceTo(segments[s].End) <= joinTolerance) degree++;
+                    if (degree > 2) return false;
+                }
+                return degree == 2;
+            }
+
+            var pending = new List<ConvertedLinearSegment>(segments);
+            while (pending.Count > 0)
+            {
+                var ordered = new List<ConvertedLinearSegment> { pending[0] };
+                pending.RemoveAt(0);
+                Point3d head = ordered[0].Start;
+                Point3d tail = ordered[0].End;
+
+                bool extended = true;
+                while (extended && IsCleanCornerVertex(tail))
+                {
+                    extended = false;
+                    for (int i = 0; i < pending.Count; i++)
+                    {
+                        ConvertedLinearSegment candidate = pending[i];
+                        if (tail.DistanceTo(candidate.Start) <= joinTolerance)
+                        {
+                            ordered.Add(candidate);
+                            tail = candidate.End;
+                        }
+                        else if (tail.DistanceTo(candidate.End) <= joinTolerance)
+                        {
+                            ordered.Add(candidate);
+                            tail = candidate.Start;
+                        }
+                        else
+                        {
+                            continue;
+                        }
+                        pending.RemoveAt(i);
+                        extended = true;
+                        break;
+                    }
+                }
+
+                extended = true;
+                while (extended && IsCleanCornerVertex(head))
+                {
+                    extended = false;
+                    for (int i = 0; i < pending.Count; i++)
+                    {
+                        ConvertedLinearSegment candidate = pending[i];
+                        if (head.DistanceTo(candidate.End) <= joinTolerance)
+                        {
+                            ordered.Insert(0, candidate);
+                            head = candidate.Start;
+                        }
+                        else if (head.DistanceTo(candidate.Start) <= joinTolerance)
+                        {
+                            ordered.Insert(0, candidate);
+                            head = candidate.End;
+                        }
+                        else
+                        {
+                            continue;
+                        }
+                        pending.RemoveAt(i);
+                        extended = true;
+                        break;
+                    }
+                }
+
+                var chain = new ConvertedLinearChain
+                {
+                    IsClosed = ordered.Count >= 3 && head.DistanceTo(tail) <= joinTolerance && IsCleanCornerVertex(head)
+                };
+                foreach (ConvertedLinearSegment item in ordered)
+                {
+                    if (item.Params != null)
+                        chain.Segments.Add(item.Params);
+                }
+                if (chain.Segments.Count > 0)
+                    result.Add(chain);
+            }
+            return result;
         }
 
         [CommandMethod("SS_TRIM_MEMBER", CommandFlags.Modal | CommandFlags.UsePickSet)]
@@ -2688,6 +3503,20 @@ namespace SteelStructureSuite.Commands
             }
         }
 
+        /// <summary>
+        /// 执行 Jig 拖拽并持续响应关键字输入（如 R 旋转 90°、E/H/Z/A/L/U 等），
+        /// 避免 AutoCAD 在收到 PromptStatus.Keyword 后直接结束拖拽。
+        /// </summary>
+        private static PromptResult DragWithKeywords(Editor ed, Jig jig)
+        {
+            while (true)
+            {
+                PromptResult res = ed.Drag(jig);
+                if (res.Status != PromptStatus.Keyword)
+                    return res;
+            }
+        }
+
         private static void PlaceAssemblyTemplateInteractive(Document doc, AssemblyTemplate tpl)
         {
             if (doc == null || tpl == null || tpl.Members == null || tpl.Members.Count == 0) return;
@@ -2695,7 +3524,7 @@ namespace SteelStructureSuite.Commands
             Database db = doc.Database;
 
             var jig = new AssemblyPlacementJig(tpl);
-            PromptResult jr = ed.Drag(jig);
+            PromptResult jr = DragWithKeywords(ed, jig);
             if (jr.Status != PromptStatus.OK) return;
 
             List<SteelStructureParams> placedList = jig.BuildPlacedMembers();
@@ -3098,7 +3927,7 @@ namespace SteelStructureSuite.Commands
                 if (pprStart.Status != PromptStatus.OK) return;
 
                 SteelTwoPointLinearJig linearJig = new SteelTwoPointLinearJig(finalParams, pprStart.Value);
-                PromptResult jigRes = ed.Drag(linearJig);
+                PromptResult jigRes = DragWithKeywords(ed, linearJig);
                 if (jigRes.Status != PromptStatus.OK) return;
 
                 finalParams = linearJig.UpdatedParams;
@@ -3106,9 +3935,10 @@ namespace SteelStructureSuite.Commands
             else
             {
                 SteelSinglePointPlacementJig singleJig = new SteelSinglePointPlacementJig(finalParams);
-                PromptResult jigRes = ed.Drag(singleJig);
+                PromptResult jigRes = DragWithKeywords(ed, singleJig);
                 if (jigRes.Status != PromptStatus.OK) return;
 
+                finalParams = singleJig.UpdatedParams.Clone();
                 finalParams.Origin = singleJig.PickedPoint;
             }
 
@@ -3741,6 +4571,115 @@ namespace SteelStructureSuite.Commands
                 return per.ObjectId;
             }
             return ObjectId.Null;
+        }
+
+        [CommandMethod("SS_SUPPORT_TO_2D", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void ConvertPipeSupportTo2DPlan()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+            Database db = doc.Database;
+
+            try
+            {
+                var supportItems = new List<Tuple<ObjectId, SteelStructureParams>>();
+
+                // 优先读取预选集，否则交互框选三维管道支吊架
+                PromptSelectionResult psr = ed.SelectImplied();
+                if (psr.Status != PromptStatus.OK || psr.Value == null || psr.Value.Count == 0)
+                {
+                    var pso = new PromptSelectionOptions
+                    {
+                        MessageForAdding = "\n请选择需要原位转俯视二维图的三维管道支吊架: "
+                    };
+                    var filter = new SelectionFilter(new[]
+                    {
+                        new TypedValue((int)DxfCode.Operator, "<or"),
+                        new TypedValue((int)DxfCode.Start, "3DSOLID"),
+                        new TypedValue((int)DxfCode.Start, "INSERT"),
+                        new TypedValue((int)DxfCode.Operator, "or>")
+                    });
+                    psr = ed.GetSelection(pso, filter);
+                }
+
+                if (psr.Status != PromptStatus.OK || psr.Value == null || psr.Value.Count == 0)
+                    return;
+
+                using (Transaction tr = db.TransactionManager.StartTransaction())
+                {
+                    foreach (ObjectId id in psr.Value.GetObjectIds())
+                    {
+                        if (tr.GetObject(id, OpenMode.ForRead) is Entity ent &&
+                            SteelDataStorage.TryReadParams(ent, out SteelStructureParams prm) &&
+                            PipeSupportBuilder.IsPipeSupportType(prm.StructureType))
+                        {
+                            supportItems.Add(Tuple.Create(id, prm));
+                        }
+                    }
+                    tr.Commit();
+                }
+
+                if (supportItems.Count == 0)
+                {
+                    ed.WriteMessage("\n[SteelStructureSuite] 未识别到有效的参数化三维管道支吊架对象。\n");
+                    return;
+                }
+
+                var pko = new PromptKeywordOptions("\n是否保留原三维管道支吊架? [保留(K)/删除(D)] <保留>: ");
+                pko.Keywords.Add("Keep", "K", "保留(K)");
+                pko.Keywords.Add("Delete", "D", "删除(D)");
+                pko.Keywords.Default = "Keep";
+                pko.AllowNone = true;
+                PromptResult pkr = ed.GetKeywords(pko);
+                if (pkr.Status == PromptStatus.Cancel) return;
+                bool delete3d = pkr.Status == PromptStatus.OK &&
+                                string.Equals(pkr.StringResult, "Delete", StringComparison.OrdinalIgnoreCase);
+
+                int convertedCount = 0;
+                int total2dEntities = 0;
+                using (DocumentLock dl = doc.LockDocument())
+                {
+                    foreach (var item in supportItems)
+                    {
+                        ObjectId solidId = item.Item1;
+                        SteelStructureParams prm = item.Item2;
+                        List<ObjectId> created = SteelHlrDrawingService.GenerateSupportInPlacePlan2D(
+                            db, prm, out ObjectId primaryAnchorId);
+                        if (created.Count == 0) continue;
+
+                        convertedCount++;
+                        total2dEntities += created.Count;
+
+                        if (delete3d)
+                        {
+                            // 删除原三维实体时，将完整参数 XData 无损迁移到俯视二维主图元，保持 XData 关联不断裂
+                            using (Transaction tr = db.TransactionManager.StartTransaction())
+                            {
+                                if (!primaryAnchorId.IsNull &&
+                                    tr.GetObject(primaryAnchorId, OpenMode.ForWrite) is Entity anchorEnt)
+                                {
+                                    SteelDataStorage.WriteParams(tr, anchorEnt, prm);
+                                }
+                                if (tr.GetObject(solidId, OpenMode.ForWrite) is Entity srcEnt && !srcEnt.IsErased)
+                                {
+                                    srcEnt.Erase();
+                                }
+                                tr.Commit();
+                            }
+                        }
+                    }
+                }
+
+                ed.Regen();
+                string modeDesc = delete3d ? "已删除原三维对象并将 XData 迁移至二维主图元" : "已保留原三维对象及 XData 关联";
+                ed.WriteMessage($"\n[SteelStructureSuite] 已为 {convertedCount} 个管道支吊架原位生成俯视二维图（共 {total2dEntities} 个图元，{modeDesc}）。\n");
+            }
+            catch (System.Exception ex)
+            {
+                PluginDiagnosticsLog.LogException("ModelingCommands.SS_SUPPORT_TO_2D", ex);
+                ed.WriteMessage($"\n[SteelStructureSuite] 命令 SS_SUPPORT_TO_2D 执行异常：{ex.Message}\n");
+            }
         }
 
         private static bool IsParametricSolid(Database db, ObjectId id)
