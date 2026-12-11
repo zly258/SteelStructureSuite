@@ -13,18 +13,15 @@ using SteelStructureSuite.Services.Templates;
 namespace SteelStructureSuite.Views
 {
     /// <summary>
-    /// 参数模板管理窗口（左侧构件分类树 + 右侧模板列表与模糊检索）。
-    /// 名称与备注可在表格内直接双击编辑，删除走 MessageBox 确认，支持 JSON 导入导出。
+    /// 单构件参数模板管理窗口（左侧构件分类树 + 右侧单构件模板列表与模糊检索）。
+    /// 自由组合体模板已独立迁移至「组合库」（SS_ASSEMBLY_LIBRARY）。
     /// </summary>
     public partial class TemplateManagerWindow : Window
     {
-        public AssemblyTemplate SelectedAssemblyTemplateToPlace { get; private set; }
-
         private enum TreeFilterKind
         {
             All,
             Generic,
-            AssemblyTemplates,
             Category,
             StructureType
         }
@@ -41,78 +38,48 @@ namespace SteelStructureSuite.Views
         private sealed class TemplateRow
         {
             public StructureTemplate Template { get; set; }
-            public AssemblyTemplate Assembly { get; set; }
-            public bool IsAssembly => Assembly != null;
 
             public string Name
             {
-                get => IsAssembly ? Assembly.Name : Template.Name;
+                get => Template.Name;
                 set
                 {
                     string v = (value ?? string.Empty).Trim();
-                    if (IsAssembly)
-                    {
-                        if (string.Equals(Assembly.Name, v, StringComparison.Ordinal)) return;
-                        Assembly.Name = v;
-                    }
-                    else
-                    {
-                        if (string.Equals(Template.Name, v, StringComparison.Ordinal)) return;
-                        Template.Name = v;
-                    }
+                    if (string.Equals(Template.Name, v, StringComparison.Ordinal)) return;
+                    Template.Name = v;
                 }
             }
 
             public string Note
             {
-                get => IsAssembly ? Assembly.Note : Template.Note;
+                get => Template.Note;
                 set
                 {
                     string v = (value ?? string.Empty).Trim();
-                    if (IsAssembly)
-                    {
-                        if (string.Equals(Assembly.Note, v, StringComparison.Ordinal)) return;
-                        Assembly.Note = v;
-                    }
-                    else
-                    {
-                        if (string.Equals(Template.Note, v, StringComparison.Ordinal)) return;
-                        Template.Note = v;
-                    }
+                    if (string.Equals(Template.Note, v, StringComparison.Ordinal)) return;
+                    Template.Note = v;
                 }
             }
 
-            public string CategoryName => IsAssembly
-                ? "自由组合体模板"
-                : (Template.IsGeneric
-                    ? "通用"
-                    : (Template.StructureType.HasValue
-                        ? new SteelStructureParams { StructureType = Template.StructureType.Value }.CategoryName
-                        : "其他结构"));
+            public string CategoryName => Template.IsGeneric
+                ? "通用"
+                : (Template.StructureType.HasValue
+                    ? new SteelStructureParams { StructureType = Template.StructureType.Value }.CategoryName
+                    : "其他结构");
 
-            public string TypeDisplay => IsAssembly
-                ? $"自由组合体 ({Assembly.Members?.Count ?? 0}件)"
-                : (Template.IsGeneric
-                    ? "通用"
-                    : (Template.StructureType.HasValue
-                        ? new SteelStructureParams { StructureType = Template.StructureType.Value }.StructureTypeDisplayName
-                        : "-"));
+            public string TypeDisplay => Template.IsGeneric
+                ? "通用"
+                : (Template.StructureType.HasValue
+                    ? new SteelStructureParams { StructureType = Template.StructureType.Value }.StructureTypeDisplayName
+                    : "-");
 
-            public string SpanText => IsAssembly
-                ? Assembly.ApproxSpan.ToString("0.#")
-                : (Template.Parameters?.Span.ToString("0.#") ?? "-");
+            public string SpanText => Template.Parameters?.Span.ToString("0.#") ?? "-";
 
-            public string HeightText => IsAssembly
-                ? Assembly.ApproxHeight.ToString("0.#")
-                : (Template.Parameters?.Height.ToString("0.#") ?? "-");
+            public string HeightText => Template.Parameters?.Height.ToString("0.#") ?? "-";
 
-            public string ColumnSection => IsAssembly
-                ? (Assembly.MainSectionSummary ?? "-")
-                : (Template.Parameters?.PrimarySectionDisplayName ?? "-");
+            public string ColumnSection => Template.Parameters?.PrimarySectionDisplayName ?? "-";
 
-            public string Material => IsAssembly
-                ? (Assembly.Members?.FirstOrDefault()?.Material ?? string.Empty)
-                : (Template.Parameters?.Material ?? string.Empty);
+            public string Material => Template.Parameters?.Material ?? string.Empty;
         }
 
         private static readonly string[] OrderedCategoryNames =
@@ -129,17 +96,10 @@ namespace SteelStructureSuite.Views
         private List<TemplateRow> _allRows = new List<TemplateRow>();
         private TreeNodeTag _currentFilter = new TreeNodeTag { Kind = TreeFilterKind.All, DisplayTitle = "全部模板", Key = "ALL" };
         private bool _suppressTreeEvent;
-        private readonly bool _allowPlaceAssembly;
 
-        public TemplateManagerWindow(bool allowPlaceAssembly = true)
+        public TemplateManagerWindow(bool allowPlaceAssembly = false)
         {
-            _allowPlaceAssembly = allowPlaceAssembly;
             InitializeComponent();
-            if (!_allowPlaceAssembly && BtnPlaceAssembly != null)
-            {
-                BtnPlaceAssembly.IsEnabled = false;
-                BtnPlaceAssembly.ToolTip = "请通过 Ribbon「模板管理」或命令 SS_TEMPLATES 放置自由组合体模板";
-            }
 
             UserSettings.RestoreWindowState(this, "TemplateManagerWindow");
             Closed += (s, e) =>
@@ -149,10 +109,10 @@ namespace SteelStructureSuite.Views
             };
 
             string lastKey = UserSettings.GetString("TemplateMgr.LastTreeNode", "ALL");
+            if (string.Equals(lastKey, "ASM_TPL", StringComparison.OrdinalIgnoreCase))
+                lastKey = "ALL";
             ReloadAll(lastKey);
-            int initSingle = _allRows.Count(r => !r.IsAssembly);
-            int initAsm = _allRows.Count(r => r.IsAssembly);
-            SetStatus($"共 {_allRows.Count} 个自定义模板（单构件 {initSingle} 个，自由组合体 {initAsm} 个）");
+            SetStatus($"共 {_allRows.Count} 个单构件自定义模板（组合体请前往「组合库」SS_ASSEMBLY_LIBRARY）");
         }
 
         private void SetStatus(string text)
@@ -164,7 +124,6 @@ namespace SteelStructureSuite.Views
         {
             _allRows = StructureTemplateStore.GetAll()
                 .Select(t => new TemplateRow { Template = t })
-                .Concat(AssemblyTemplateStore.GetAll().Select(a => new TemplateRow { Assembly = a }))
                 .ToList();
             RebuildCategoryTree(selectKey ?? _currentFilter?.Key ?? "ALL");
             ApplyFilter();
@@ -183,7 +142,7 @@ namespace SteelStructureSuite.Views
             };
             TreeViewItem itemToSelect = rootItem;
 
-            int genericCount = _allRows.Count(r => !r.IsAssembly && r.Template.IsGeneric);
+            int genericCount = _allRows.Count(r => r.Template.IsGeneric);
             var genericItem = new TreeViewItem
             {
                 Header = $"通用模板 ({genericCount})",
@@ -193,16 +152,6 @@ namespace SteelStructureSuite.Views
                 itemToSelect = genericItem;
             rootItem.Items.Add(genericItem);
 
-            int asmCount = _allRows.Count(r => r.IsAssembly);
-            var asmItem = new TreeViewItem
-            {
-                Header = $"自由组合体模板 ({asmCount})",
-                Tag = new TreeNodeTag { Kind = TreeFilterKind.AssemblyTemplates, DisplayTitle = "自由组合体模板", Key = "ASM_TPL" }
-            };
-            if (string.Equals(selectKey, "ASM_TPL", StringComparison.OrdinalIgnoreCase))
-                itemToSelect = asmItem;
-            rootItem.Items.Add(asmItem);
-
             var allTypes = Enum.GetValues(typeof(ParametricStructureType))
                 .Cast<ParametricStructureType>()
                 .Select(t => new SteelStructureParams { StructureType = t })
@@ -210,7 +159,7 @@ namespace SteelStructureSuite.Views
 
             foreach (string catName in OrderedCategoryNames)
             {
-                int catCount = _allRows.Count(r => !r.IsAssembly && !r.Template.IsGeneric && r.CategoryName == catName);
+                int catCount = _allRows.Count(r => !r.Template.IsGeneric && r.CategoryName == catName);
                 string catKey = "CAT_" + catName;
                 var catItem = new TreeViewItem
                 {
@@ -230,7 +179,7 @@ namespace SteelStructureSuite.Views
                 foreach (var probe in allTypes.Where(x => x.CategoryName == catName))
                 {
                     ParametricStructureType st = probe.StructureType;
-                    int typeCount = _allRows.Count(r => !r.IsAssembly && r.Template.StructureType == st);
+                    int typeCount = _allRows.Count(r => r.Template.StructureType == st);
                     string typeKey = $"TYPE_{(int)st}";
                     var typeItem = new TreeViewItem
                     {
@@ -281,16 +230,13 @@ namespace SteelStructureSuite.Views
             switch (_currentFilter?.Kind ?? TreeFilterKind.All)
             {
                 case TreeFilterKind.Generic:
-                    rows = rows.Where(r => !r.IsAssembly && r.Template.IsGeneric);
-                    break;
-                case TreeFilterKind.AssemblyTemplates:
-                    rows = rows.Where(r => r.IsAssembly);
+                    rows = rows.Where(r => r.Template.IsGeneric);
                     break;
                 case TreeFilterKind.Category:
-                    rows = rows.Where(r => !r.IsAssembly && !r.Template.IsGeneric && r.CategoryName == _currentFilter.CategoryName);
+                    rows = rows.Where(r => !r.Template.IsGeneric && r.CategoryName == _currentFilter.CategoryName);
                     break;
                 case TreeFilterKind.StructureType:
-                    rows = rows.Where(r => !r.IsAssembly && r.Template.StructureType == _currentFilter.StructureType);
+                    rows = rows.Where(r => r.Template.StructureType == _currentFilter.StructureType);
                     break;
             }
 
@@ -309,16 +255,7 @@ namespace SteelStructureSuite.Views
             var list = rows.ToList();
             DgTemplates.ItemsSource = list;
             TxtCurrentCategory.Text = _currentFilter?.DisplayTitle ?? "全部模板";
-            if ((_currentFilter?.Kind ?? TreeFilterKind.All) == TreeFilterKind.All)
-            {
-                int sc = list.Count(r => !r.IsAssembly);
-                int ac = list.Count(r => r.IsAssembly);
-                TxtCount.Text = $"单构件 {sc} / 组合体 {ac}";
-            }
-            else
-            {
-                TxtCount.Text = $"{list.Count} 个模板";
-            }
+            TxtCount.Text = $"{list.Count} 个模板";
 
             if (list.Count > 0 && DgTemplates.SelectedItem == null)
                 DgTemplates.SelectedIndex = 0;
@@ -345,18 +282,7 @@ namespace SteelStructureSuite.Views
         private void OnTemplateSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (!(DgTemplates.SelectedItem is TemplateRow row))
-            {
-                if (BtnPlaceAssembly != null) BtnPlaceAssembly.IsEnabled = false;
                 return;
-            }
-
-            if (BtnPlaceAssembly != null) BtnPlaceAssembly.IsEnabled = _allowPlaceAssembly && row.IsAssembly;
-
-            if (row.IsAssembly)
-            {
-                SetStatus($"组合体模板「{row.Name}」｜共 {row.Assembly.Members?.Count ?? 0} 件｜约 {row.SpanText}×{row.HeightText} mm｜{row.ColumnSection}");
-                return;
-            }
 
             SteelStructureParams p = row.Template.Parameters;
             if (p == null) return;
@@ -365,19 +291,6 @@ namespace SteelStructureSuite.Views
                       (p.StructureType == ParametricStructureType.SteelPlate
                           ? $"{p.PrimarySectionDisplayName}　{p.Material}"
                           : $"柱 {p.ColumnSection}　梁 {p.BeamSection}　{p.Material}"));
-        }
-
-        private void OnPlaceAssemblyClick(object sender, RoutedEventArgs e)
-        {
-            if (!(DgTemplates.SelectedItem is TemplateRow row) || !row.IsAssembly)
-            {
-                SetStatus("请先选择一个自由组合体模板");
-                return;
-            }
-            SelectedAssemblyTemplateToPlace = row.Assembly;
-            UserSettings.Save();
-            DialogResult = true;
-            Close();
         }
 
         /// <summary>表格内编辑结束：写回存储。</summary>
@@ -398,10 +311,7 @@ namespace SteelStructureSuite.Views
 
                 try
                 {
-                    if (row.IsAssembly)
-                        AssemblyTemplateStore.SaveOrUpdate(row.Assembly);
-                    else
-                        StructureTemplateStore.Save(row.Template);
+                    StructureTemplateStore.Save(row.Template);
                     SetStatus($"已保存「{row.Name}」");
                 }
                 catch (Exception ex)
@@ -422,7 +332,7 @@ namespace SteelStructureSuite.Views
 
             if (MessageBox.Show(
                     this,
-                    $"确定删除模板「{row.Name}」吗？删除后无法恢复。",
+                    $"确定删除单构件模板「{row.Name}」吗？删除后无法恢复。",
                     "确认删除",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Question) != MessageBoxResult.Yes)
@@ -430,10 +340,7 @@ namespace SteelStructureSuite.Views
                 return;
             }
 
-            if (row.IsAssembly)
-                AssemblyTemplateStore.Delete(row.Assembly.Id);
-            else
-                StructureTemplateStore.Delete(row.Template.Id);
+            StructureTemplateStore.Delete(row.Template.Id);
             SetStatus($"已删除「{row.Name}」");
             ReloadAll();
         }
@@ -442,7 +349,7 @@ namespace SteelStructureSuite.Views
         {
             var dlg = new OpenFileDialog
             {
-                Title = "导入参数模板（支持单构件与自由组合体模板）",
+                Title = "导入单构件参数模板",
                 Filter = "模板文件 (*.json)|*.json",
                 DefaultExt = ".json"
             };
@@ -450,17 +357,11 @@ namespace SteelStructureSuite.Views
 
             try
             {
-                StructureTemplateStore.ImportBundleFrom(
-                    dlg.FileName,
-                    out int addedSingle,
-                    out int addedAsm,
-                    out int skippedSingle,
-                    out int skippedAsm);
+                int added = StructureTemplateStore.ImportFrom(dlg.FileName, out int skipped);
                 ReloadAll();
-                int totalSkipped = skippedSingle + skippedAsm;
-                SetStatus(totalSkipped > 0
-                    ? $"导入完成：新增单构件 {addedSingle} 个、组合体 {addedAsm} 个，跳过重复 {totalSkipped} 个"
-                    : $"导入完成：新增单构件 {addedSingle} 个、组合体 {addedAsm} 个");
+                SetStatus(skipped > 0
+                    ? $"导入完成：新增 {added} 个单构件模板，跳过重复 {skipped} 个"
+                    : $"导入完成：新增 {added} 个单构件模板");
             }
             catch (Exception ex)
             {
@@ -472,23 +373,23 @@ namespace SteelStructureSuite.Views
         {
             if (_allRows.Count == 0)
             {
-                SetStatus("当前没有可导出的自定义模板，请先在建模窗口点击「存为模板」或运行 SS_SAVETEMPLATE");
+                SetStatus("当前没有可导出的单构件模板，请先在建模窗口点击「存为模板」或运行 SS_SAVETEMPLATE");
                 return;
             }
 
             var dlg = new SaveFileDialog
             {
-                Title = "导出全部参数模板（含单构件与自由组合体）",
+                Title = "导出全部单构件参数模板",
                 Filter = "模板文件 (*.json)|*.json",
                 DefaultExt = ".json",
-                FileName = $"钢结构参数模板_{DateTime.Now:yyyyMMdd}.json"
+                FileName = $"钢结构单构件模板_{DateTime.Now:yyyyMMdd}.json"
             };
             if (dlg.ShowDialog(this) != true) return;
 
             try
             {
-                StructureTemplateStore.ExportBundleTo(dlg.FileName, out int singleCount, out int asmCount);
-                SetStatus($"已导出单构件 {singleCount} 个、自由组合体 {asmCount} 个模板到 " + Path.GetFileName(dlg.FileName));
+                StructureTemplateStore.ExportTo(dlg.FileName);
+                SetStatus($"已导出 {_allRows.Count} 个单构件模板到 " + Path.GetFileName(dlg.FileName));
             }
             catch (Exception ex)
             {

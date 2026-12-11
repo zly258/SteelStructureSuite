@@ -1,0 +1,103 @@
+<Window x:Class="SteelStructureSuite.Views.SectionCutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="标准剖面出图设置"
+        Width="540"
+        MinWidth="480"
+        SizeToContent="Height"
+        MaxHeight="520"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResize"
+        ShowInTaskbar="False"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/SteelStructureSuite;component/Views/Styles/DefaultMetrics.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource Panel.InfoBar}" Margin="0,0,0,10">
+            <TextBlock x:Name="TxtSelectionSummary"
+                       Text="已选实体包围盒中心：(0, 0, 0)"
+                       TextWrapping="Wrap"
+                       Foreground="{x:Static SystemColors.ControlTextBrush}" />
+        </Border>
+
+        <!-- 1. 剖切平面与投影方向 -->
+        <GroupBox Grid.Row="1" Header="剖切平面与投影方向">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" MinWidth="96" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="剖切平面" VerticalAlignment="Center" />
+                <StackPanel Grid.Row="0" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <RadioButton x:Name="RbPlaneXoy" Content="XOY（水平剖）" GroupName="SectionPlane" Margin="0,0,14,0" VerticalAlignment="Center" Checked="OnPlaneOrDirChanged" />
+                    <RadioButton x:Name="RbPlaneYoz" Content="YOZ（法向 X）" GroupName="SectionPlane" Margin="0,0,14,0" VerticalAlignment="Center" Checked="OnPlaneOrDirChanged" />
+                    <RadioButton x:Name="RbPlaneXoz" Content="XOZ（法向 Y）" GroupName="SectionPlane" IsChecked="True" VerticalAlignment="Center" Checked="OnPlaneOrDirChanged" />
+                </StackPanel>
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="投影方向" VerticalAlignment="Center" Margin="0,8,0,0" />
+                <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,8,0,0">
+                    <RadioButton x:Name="RbDirPositive" Content="正向 (+Y)" GroupName="SectionDir" IsChecked="True" Margin="0,0,18,0" VerticalAlignment="Center" Checked="OnPlaneOrDirChanged" />
+                    <RadioButton x:Name="RbDirNegative" Content="反向 (-Y)" GroupName="SectionDir" VerticalAlignment="Center" Checked="OnPlaneOrDirChanged" />
+                </StackPanel>
+            </Grid>
+        </GroupBox>
+
+        <!-- 2. 剖切位置与代号 -->
+        <GroupBox Grid.Row="2" Header="剖切位置与图名代号" Margin="0,8,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" MinWidth="96" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="相对中心偏移" VerticalAlignment="Center" />
+                <TextBox x:Name="TxtOffsetMm" Grid.Row="0" Grid.Column="2" Text="0" TextChanged="OnOffsetTextChanged" ToolTip="相对选区包围盒中心沿剖切法向的偏移量（mm），0 表示正中剖切" />
+                <Button x:Name="BtnPickPosition" Grid.Row="0" Grid.Column="4" Content="拾取位置..." MinWidth="86" Click="BtnPickPosition_Click" ToolTip="临时隐藏窗口，在图上点选剖切面经过的参考点" />
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="当前剖切位置" VerticalAlignment="Center" Margin="0,8,0,0" />
+                <TextBlock x:Name="TxtActualCoord" Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="3" VerticalAlignment="Center" Margin="0,8,0,0" Foreground="{x:Static SystemColors.GrayTextBrush}" Text="Y = 0 mm" />
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="剖切代号" VerticalAlignment="Center" Margin="0,8,0,0" />
+                <TextBox x:Name="TxtSectionLabel" Grid.Row="2" Grid.Column="2" Text="A" MaxLength="4" ToolTip="剖切符号与图名代号，例如 A 生成 A-A 剖面图" Margin="0,8,0,0" />
+                <TextBlock Grid.Row="2" Grid.Column="4" Text="生成块 SS_SECTION_MARK" VerticalAlignment="Center" Margin="4,8,0,0" Foreground="{x:Static SystemColors.GrayTextBrush}" />
+            </Grid>
+        </GroupBox>
+
+        <!-- 3. 底部按钮 -->
+        <Grid Grid.Row="3" Margin="0,12,0,0">
+            <Button x:Name="BtnLegacyLine" Content="两点剖切线模式(旧)" HorizontalAlignment="Left" Click="BtnLegacyLine_Click" ToolTip="切换到旧版自由两点剖切线模式（SS_SECTION_DRAW_LINE）" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="BtnOk" Content="确定并放置图纸" Style="{StaticResource Button.Primary}" IsDefault="True" MinWidth="112" Margin="0,0,8,0" Click="BtnOk_Click" />
+                <Button Content="取消" IsCancel="True" Width="76" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

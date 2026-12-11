@@ -2589,69 +2589,250 @@ namespace SteelStructureSuite.Commands
                 Editor ed = doc.Editor;
                 Database db = doc.Database;
 
-                PromptSelectionResult selRes = ed.SelectImplied();
-                if (selRes.Status != PromptStatus.OK || selRes.Value.Count == 0)
-                {
-                    TypedValue[] filter =
-                    {
-                        new TypedValue((int)DxfCode.Operator, "<or"),
-                        new TypedValue((int)DxfCode.Start, "3DSOLID"),
-                        new TypedValue((int)DxfCode.Start, "INSERT"),
-                        new TypedValue((int)DxfCode.Operator, "or>")
-                    };
-                    var pso = new PromptSelectionOptions
-                    {
-                        MessageForAdding = "\n选择要参与切面出图的三维钢板或参数化钢结构构件: "
-                    };
-                    selRes = ed.GetSelection(pso, new SelectionFilter(filter));
-                    if (selRes.Status != PromptStatus.OK || selRes.Value.Count == 0) return;
-                }
-
-                var ids = new List<ObjectId>();
-                foreach (SelectedObject so in selRes.Value)
-                {
-                    if (so != null && !so.ObjectId.IsNull)
-                        ids.Add(so.ObjectId);
-                }
+                List<ObjectId> ids = SelectSectionCutEntities(ed);
                 if (ids.Count == 0) return;
 
-                PromptPointResult p1Res = ed.GetPoint("\n指定剖切线起点: ");
-                if (p1Res.Status != PromptStatus.OK) return;
-
-                PromptPointResult p2Res = ed.GetPoint(new PromptPointOptions("\n指定剖切线终点: ")
+                if (!SteelHlrDrawingService.ComputeSelectionBounds(db, ids, out _, out _, out Point3d bboxCenter))
                 {
-                    UseBasePoint = true,
-                    BasePoint = p1Res.Value
-                });
-                if (p2Res.Status != PromptStatus.OK) return;
-
-                if (p1Res.Value.DistanceTo(p2Res.Value) < 10.0)
-                {
-                    ed.WriteMessage("\n[SteelStructureSuite] 剖切线过短，请重新指定两点。\n");
+                    ed.WriteMessage("\n[SteelStructureSuite] 无法计算所选实体的三维包围盒，已取消。\n");
                     return;
                 }
 
-                PromptPointResult insRes = ed.GetPoint("\n指定切面二维图纸放置点: ");
-                if (insRes.Status != PromptStatus.OK) return;
+                SectionCutPlaneKind planeKind = (SectionCutPlaneKind)Math.Max(0, Math.Min(2, UserSettings.GetInt("SectionCut.LastPlane", (int)SectionCutPlaneKind.XOZ)));
+                bool positiveDir = UserSettings.GetBool("SectionCut.LastPositive", true);
+                double offsetMm = 0.0;
+                string sectionLabel = "A";
+                Point3d? directInsertPt = null;
+
+                // 命令行快速路径 + 弹窗设置（默认直接回车进入设置弹窗，或直接输入 XOY/YOZ/XOZ/D/P/L 或点选放置点）
+                while (true)
+                {
+                    string dirText = SectionCutPlaneHelper.GetDirectionDisplayName(planeKind, positiveDir);
+                    var ppo = new PromptPointOptions(
+                        $"\n[标准剖面: {planeKind} {dirText}, 偏移 {offsetMm:0.#}mm] 指定图纸放置点或 [弹窗设置(W)/XOY水平剖(XOY)/YOZ法向X(YOZ)/XOZ法向Y(XOZ)/方向(D)/位置(P)/两点模式(L)] <弹窗设置>: ")
+                    {
+                        AllowNone = true
+                    };
+                    ppo.Keywords.Add("W", "W", "弹窗设置(W)");
+                    ppo.Keywords.Add("XOY", "XOY", "XOY水平剖(XOY)");
+                    ppo.Keywords.Add("YOZ", "YOZ", "YOZ法向X(YOZ)");
+                    ppo.Keywords.Add("XOZ", "XOZ", "XOZ法向Y(XOZ)");
+                    ppo.Keywords.Add("D", "D", "方向(D)");
+                    ppo.Keywords.Add("P", "P", "位置(P)");
+                    ppo.Keywords.Add("L", "L", "两点模式(L)");
+
+                    PromptPointResult pr = ed.GetPoint(ppo);
+                    if (pr.Status == PromptStatus.Cancel) return;
+
+                    if (pr.Status == PromptStatus.OK)
+                    {
+                        directInsertPt = pr.Value;
+                        break;
+                    }
+
+                    if (pr.Status == PromptStatus.None ||
+                        (pr.Status == PromptStatus.Keyword && string.Equals(pr.StringResult, "W", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        bool dialogConfirmed = false;
+                        while (true)
+                        {
+                            var win = new SectionCutWindow(ids.Count, bboxCenter, planeKind, positiveDir, offsetMm, sectionLabel);
+                            if (UserSettings.ShowModalWindowOnAutoCad(win) != true)
+                                return;
+
+                            planeKind = win.SelectedPlane;
+                            positiveDir = win.PositiveDirection;
+                            offsetMm = win.OffsetMm;
+                            sectionLabel = win.SectionLabel;
+
+                            if (win.UseLegacyLineMode)
+                            {
+                                ExecuteLegacyTwoPointSectionCut(doc, ids, sectionLabel);
+                                return;
+                            }
+
+                            if (win.RequestPickPosition)
+                            {
+                                PromptPointResult pickRes = ed.GetPoint("\n在图上拾取剖切面经过的参考点: ");
+                                if (pickRes.Status == PromptStatus.OK)
+                                {
+                                    offsetMm = ComputeOffsetFromPickedPoint(planeKind, bboxCenter, pickRes.Value);
+                                }
+                                continue;
+                            }
+
+                            dialogConfirmed = true;
+                            break;
+                        }
+
+                        if (dialogConfirmed) break;
+                    }
+
+                    if (pr.Status == PromptStatus.Keyword)
+                    {
+                        string kw = pr.StringResult.ToUpperInvariant();
+                        if (kw == "XOY") planeKind = SectionCutPlaneKind.XOY;
+                        else if (kw == "YOZ") planeKind = SectionCutPlaneKind.YOZ;
+                        else if (kw == "XOZ") planeKind = SectionCutPlaneKind.XOZ;
+                        else if (kw == "D") positiveDir = !positiveDir;
+                        else if (kw == "L")
+                        {
+                            ExecuteLegacyTwoPointSectionCut(doc, ids, sectionLabel);
+                            return;
+                        }
+                        else if (kw == "P")
+                        {
+                            var pPos = new PromptDoubleOptions($"\n输入相对选区中心的法向偏移 mm，或 [拾取点(K)] <{offsetMm:0.#}>: ")
+                            {
+                                AllowNone = true,
+                                DefaultValue = offsetMm,
+                                UseDefaultValue = true
+                            };
+                            pPos.Keywords.Add("K", "K", "拾取点(K)");
+                            PromptDoubleResult pPosRes = ed.GetDouble(pPos);
+                            if (pPosRes.Status == PromptStatus.OK)
+                            {
+                                offsetMm = pPosRes.Value;
+                            }
+                            else if (pPosRes.Status == PromptStatus.Keyword)
+                            {
+                                PromptPointResult pickRes = ed.GetPoint("\n在图上拾取剖切面经过的参考点: ");
+                                if (pickRes.Status == PromptStatus.OK)
+                                    offsetMm = ComputeOffsetFromPickedPoint(planeKind, bboxCenter, pickRes.Value);
+                            }
+                        }
+                    }
+                }
+
+                Point3d insertPt;
+                if (directInsertPt.HasValue)
+                {
+                    insertPt = directInsertPt.Value;
+                }
+                else
+                {
+                    PromptPointResult insRes = ed.GetPoint("\n指定剖面二维图纸放置点: ");
+                    if (insRes.Status != PromptStatus.OK) return;
+                    insertPt = insRes.Value;
+                }
+
+                UserSettings.SetInt("SectionCut.LastPlane", (int)planeKind);
+                UserSettings.SetBool("SectionCut.LastPositive", positiveDir);
 
                 int segCount;
                 using (DocumentLock dl = doc.LockDocument())
                 {
-                    segCount = SteelHlrDrawingService.GenerateSectionCutDrawing(
-                        db, ids, p1Res.Value, p2Res.Value, insRes.Value, "A");
+                    segCount = SteelHlrDrawingService.GenerateStandardSectionCutDrawing(
+                        db, ids, planeKind, positiveDir, offsetMm, insertPt, sectionLabel);
                 }
 
                 ed.Regen();
                 if (segCount > 0)
-                    ed.WriteMessage($"\n[SteelStructureSuite] 已生成 A-A 切面二维图纸（共提取 {segCount} 条真实剖切轮廓线段）。\n");
+                    ed.WriteMessage($"\n[SteelStructureSuite] 已生成 {sectionLabel}-{sectionLabel} 剖面图（{planeKind} {SectionCutPlaneHelper.GetDirectionDisplayName(planeKind, positiveDir)}，剖切符号块 SS_SECTION_MARK，提取 {segCount} 组真实轮廓）。\n");
                 else
-                    ed.WriteMessage("\n[SteelStructureSuite] 所选剖切线未与选定三维实体相交，未生成剖面轮廓。\n");
+                    ed.WriteMessage("\n[SteelStructureSuite] 当前剖切平面未与所选三维实体相交，请调整偏移位置或剖切平面。\n");
             }
             catch (System.Exception ex)
             {
                 PluginDiagnosticsLog.LogException("ModelingCommands.SS_SECTION_DRAW", ex);
                 Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[SteelStructureSuite] 命令 SS_SECTION_DRAW 执行异常：{ex.Message}\n");
             }
+        }
+
+        [CommandMethod("SS_SECTION_DRAW_LINE", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void GenerateSectionCutLineDrawingCommand()
+        {
+            try
+            {
+                Document doc = Application.DocumentManager.MdiActiveDocument;
+                if (doc == null) return;
+                List<ObjectId> ids = SelectSectionCutEntities(doc.Editor);
+                if (ids.Count == 0) return;
+                ExecuteLegacyTwoPointSectionCut(doc, ids, "A");
+            }
+            catch (System.Exception ex)
+            {
+                PluginDiagnosticsLog.LogException("ModelingCommands.SS_SECTION_DRAW_LINE", ex);
+                Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[SteelStructureSuite] 命令 SS_SECTION_DRAW_LINE 执行异常：{ex.Message}\n");
+            }
+        }
+
+        private static List<ObjectId> SelectSectionCutEntities(Editor ed)
+        {
+            var ids = new List<ObjectId>();
+            PromptSelectionResult selRes = ed.SelectImplied();
+            if (selRes.Status != PromptStatus.OK || selRes.Value.Count == 0)
+            {
+                TypedValue[] filter =
+                {
+                    new TypedValue((int)DxfCode.Operator, "<or"),
+                    new TypedValue((int)DxfCode.Start, "3DSOLID"),
+                    new TypedValue((int)DxfCode.Start, "INSERT"),
+                    new TypedValue((int)DxfCode.Operator, "or>")
+                };
+                var pso = new PromptSelectionOptions
+                {
+                    MessageForAdding = "\n选择要参与剖面出图的三维钢板或参数化钢结构构件: "
+                };
+                selRes = ed.GetSelection(pso, new SelectionFilter(filter));
+                if (selRes.Status != PromptStatus.OK || selRes.Value.Count == 0) return ids;
+            }
+
+            foreach (SelectedObject so in selRes.Value)
+            {
+                if (so != null && !so.ObjectId.IsNull)
+                    ids.Add(so.ObjectId);
+            }
+            return ids;
+        }
+
+        private static double ComputeOffsetFromPickedPoint(SectionCutPlaneKind planeKind, Point3d bboxCenter, Point3d picked)
+        {
+            switch (planeKind)
+            {
+                case SectionCutPlaneKind.XOY: return picked.Z - bboxCenter.Z;
+                case SectionCutPlaneKind.YOZ: return picked.X - bboxCenter.X;
+                case SectionCutPlaneKind.XOZ:
+                default: return picked.Y - bboxCenter.Y;
+            }
+        }
+
+        private static void ExecuteLegacyTwoPointSectionCut(Document doc, List<ObjectId> ids, string sectionLabel)
+        {
+            Editor ed = doc.Editor;
+            Database db = doc.Database;
+
+            PromptPointResult p1Res = ed.GetPoint("\n指定剖切线起点: ");
+            if (p1Res.Status != PromptStatus.OK) return;
+
+            PromptPointResult p2Res = ed.GetPoint(new PromptPointOptions("\n指定剖切线终点: ")
+            {
+                UseBasePoint = true,
+                BasePoint = p1Res.Value
+            });
+            if (p2Res.Status != PromptStatus.OK) return;
+
+            if (p1Res.Value.DistanceTo(p2Res.Value) < 10.0)
+            {
+                ed.WriteMessage("\n[SteelStructureSuite] 剖切线过短，请重新指定两点。\n");
+                return;
+            }
+
+            PromptPointResult insRes = ed.GetPoint("\n指定切面二维图纸放置点: ");
+            if (insRes.Status != PromptStatus.OK) return;
+
+            int segCount;
+            using (DocumentLock dl = doc.LockDocument())
+            {
+                segCount = SteelHlrDrawingService.GenerateSectionCutDrawing(
+                    db, ids, p1Res.Value, p2Res.Value, insRes.Value, sectionLabel);
+            }
+
+            ed.Regen();
+            if (segCount > 0)
+                ed.WriteMessage($"\n[SteelStructureSuite] 已生成 {sectionLabel}-{sectionLabel} 两点切面二维图纸（剖切符号块 SS_SECTION_MARK，提取 {segCount} 组真实剖切轮廓）。\n");
+            else
+                ed.WriteMessage("\n[SteelStructureSuite] 所选剖切线未与选定三维实体相交，未生成剖面轮廓。\n");
         }
 
         [CommandMethod("SS_LINE2STEEL", CommandFlags.Modal | CommandFlags.UsePickSet)]
@@ -3454,6 +3635,25 @@ namespace SteelStructureSuite.Commands
             }
         }
 
+        [CommandMethod("SS_CONNECT_SETTINGS", CommandFlags.Modal)]
+        public void OpenConnectionSettings()
+        {
+            try
+            {
+                var win = new ConnectionSettingsWindow();
+                if (UserSettings.ShowModalWindowOnAutoCad(win) == true)
+                {
+                    Document doc = Application.DocumentManager.MdiActiveDocument;
+                    doc?.Editor.WriteMessage("\n[SteelStructureSuite] 自动连接设置已保存，连续绘制与转角连接时立即生效。\n");
+                }
+            }
+            catch (System.Exception ex)
+            {
+                PluginDiagnosticsLog.LogException("ModelingCommands.SS_CONNECT_SETTINGS", ex);
+                Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[SteelStructureSuite] 命令 SS_CONNECT_SETTINGS 执行异常：{ex.Message}\n");
+            }
+        }
+
         // ==================== 区域组合构件 ====================
 
         [CommandMethod("SS_ZONE_PLATFORM", CommandFlags.Modal)]
@@ -3491,6 +3691,24 @@ namespace SteelStructureSuite.Commands
                 if (doc == null) return;
 
                 var win = new TemplateManagerWindow();
+                UserSettings.ShowModalWindowOnAutoCad(win);
+            }
+            catch (System.Exception ex)
+            {
+                PluginDiagnosticsLog.LogException("ModelingCommands.SS_TEMPLATES", ex);
+                Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[SteelStructureSuite] 命令 SS_TEMPLATES 执行异常：{ex.Message}\n");
+            }
+        }
+
+        [CommandMethod("SS_ASSEMBLY_LIBRARY", CommandFlags.Modal)]
+        public void OpenAssemblyLibrary()
+        {
+            try
+            {
+                Document doc = Application.DocumentManager.MdiActiveDocument;
+                if (doc == null) return;
+
+                var win = new AssemblyLibraryWindow();
                 if (UserSettings.ShowModalWindowOnAutoCad(win) == true && win.SelectedAssemblyTemplateToPlace != null)
                 {
                     PlaceAssemblyTemplateInteractive(doc, win.SelectedAssemblyTemplateToPlace);
@@ -3498,8 +3716,8 @@ namespace SteelStructureSuite.Commands
             }
             catch (System.Exception ex)
             {
-                PluginDiagnosticsLog.LogException("ModelingCommands.SS_TEMPLATES", ex);
-                Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[SteelStructureSuite] 命令 SS_TEMPLATES 执行异常：{ex.Message}\n");
+                PluginDiagnosticsLog.LogException("ModelingCommands.SS_ASSEMBLY_LIBRARY", ex);
+                Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[SteelStructureSuite] 命令 SS_ASSEMBLY_LIBRARY 执行异常：{ex.Message}\n");
             }
         }
 
@@ -3568,40 +3786,26 @@ namespace SteelStructureSuite.Commands
 
                 if (picked.HasAssemblyGroup)
                 {
-                    PromptKeywordOptions pko = new PromptKeywordOptions(
-                        $"\n检测到该构件属于组合体 [{picked.AssemblyGroupName}]，保存方式 [整组存为组合体模板(G)/仅存当前单根(S)] <整组存为组合体模板>: ")
+                    List<SteelStructureParams> members = AssemblyGroupService.CollectGroupMembers(db, picked.AssemblyGroupId);
+                    if (members.Count > 0)
                     {
-                        AllowNone = true
-                    };
-                    pko.Keywords.Add("G", "G", "整组存为组合体模板(G)");
-                    pko.Keywords.Add("S", "S", "仅存当前单根(S)");
-                    pko.Keywords.Default = "G";
-                    PromptResult pkr = ed.GetKeywords(pko);
-                    if (pkr.Status == PromptStatus.Cancel) return;
-
-                    if (!string.Equals(pkr.StringResult, "S", StringComparison.OrdinalIgnoreCase))
-                    {
-                        List<SteelStructureParams> members = AssemblyGroupService.CollectGroupMembers(db, picked.AssemblyGroupId);
-                        if (members.Count > 0)
+                        PromptStringOptions pso = new PromptStringOptions($"\n检测到组合体 [{picked.AssemblyGroupName}]（{members.Count}件），请输入组合名称 <{picked.AssemblyGroupName}>: ")
                         {
-                            PromptStringOptions pso = new PromptStringOptions($"\n请输入组合体模板名称 <{picked.AssemblyGroupName}>: ")
-                            {
-                                AllowSpaces = true,
-                                DefaultValue = picked.AssemblyGroupName,
-                                UseDefaultValue = true
-                            };
-                            PromptResult pr = ed.GetString(pso);
-                            if (pr.Status != PromptStatus.OK) return;
+                            AllowSpaces = true,
+                            DefaultValue = picked.AssemblyGroupName,
+                            UseDefaultValue = true
+                        };
+                        PromptResult pr = ed.GetString(pso);
+                        if (pr.Status != PromptStatus.OK) return;
 
-                            string tplName = string.IsNullOrWhiteSpace(pr.StringResult) ? picked.AssemblyGroupName : pr.StringResult.Trim();
-                            AssemblyTemplate tpl = AssemblyTemplate.CreateFromStructures(tplName, $"源自组合体 {picked.AssemblyGroupName}", members);
-                            if (tpl != null)
-                            {
-                                AssemblyTemplateStore.SaveOrUpdate(tpl);
-                                ed.WriteMessage($"\n[SteelStructureSuite] 已将组合体 [{picked.AssemblyGroupName}]（{members.Count}件）保存为模板 [{tpl.Name}]，可在「模板管理」中跨图放置。\n");
-                            }
-                            return;
+                        string tplName = string.IsNullOrWhiteSpace(pr.StringResult) ? picked.AssemblyGroupName : pr.StringResult.Trim();
+                        AssemblyTemplate tpl = AssemblyTemplate.CreateFromStructures(tplName, $"源自组合体 {picked.AssemblyGroupName}", members);
+                        if (tpl != null)
+                        {
+                            AssemblyTemplateStore.SaveOrUpdate(tpl);
+                            ed.WriteMessage($"\n[SteelStructureSuite] 已存入组合库：[{tpl.Name}]（共 {members.Count} 件），可在「组合库」（SS_ASSEMBLY_LIBRARY）中查看与跨图放置。\n");
                         }
+                        return;
                     }
                 }
 

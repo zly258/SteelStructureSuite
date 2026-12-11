@@ -13,7 +13,9 @@
 
   <ItemGroup>
     <Compile Include="..\SteelStructureSuite\Domain\Enums\SectionShapeType.cs" Link="Linked\SectionShapeType.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Enums\SectionCutPlaneKind.cs" Link="Linked\SectionCutPlaneKind.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\SectionProfile.cs" Link="Linked\SectionProfile.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\AssemblyBoundingCalculator.cs" Link="Linked\AssemblyBoundingCalculator.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\MemberPartBillItem.cs" Link="Linked\MemberPartBillItem.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\DrawingGenerationOptions.cs" Link="Linked\DrawingGenerationOptions.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\AxisGridParams.cs" Link="Linked\AxisGridParams.cs" />

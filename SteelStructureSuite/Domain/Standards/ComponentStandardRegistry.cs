@@ -224,7 +224,7 @@ namespace SteelStructureSuite.Domain.Standards
                     RibbonSmallCommands = new List<string>
                     {
                         "SS_COLUMN", "SS_MEMBER", "SS_PLATE",
-                        "SS_BRACE", "SS_LINE2STEEL", "SS_LINE_TO_PLATE", "SS_LINEAR_CHAIN"
+                        "SS_BRACE", "SS_LINE2STEEL", "SS_LINE_TO_PLATE", "SS_LINEAR_CHAIN", "SS_CONNECT_SETTINGS"
                     },
                     RibbonDropdownGroupIds = new List<string> { "GRP_AXIS_GRID_MODELING" },
                     Groups = new List<RibbonMenuGroupSpec>
@@ -259,6 +259,7 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireStruct(ParametricStructureType.SteelPlate),
                                 RequireCmd("SS_BRACE"),
                                 RequireCmd("SS_LINEAR_CHAIN"),
+                                RequireCmd("SS_CONNECT_SETTINGS"),
                                 RequireCmd("SS_LINE2STEEL"),
                                 RequireCmd("SS_LINE_TO_PLATE"),
                                 RequireCmd("SS_PLATE_WEIR"),
@@ -697,6 +698,7 @@ namespace SteelStructureSuite.Domain.Standards
                             {
                                 RequireCmd("SS_SECTIONS"),
                                 RequireCmd("SS_TEMPLATES"),
+                                RequireCmd("SS_ASSEMBLY_LIBRARY"),
                                 RequireCmd("SS_SAVETEMPLATE"),
                                 RequireCmd("SS_SETTINGS")
                             }
@@ -953,7 +955,15 @@ namespace SteelStructureSuite.Domain.Standards
             if (string.Equals(cmd, "SS_SECTIONS", StringComparison.OrdinalIgnoreCase))
                 return "点击「库与管理 → 截面管理」或输入 SS_SECTIONS，在「截面 / 螺栓 / 材质」三页签中搜索、维护国标型钢截面、高强/普通螺栓与钢材材质（含密度与力学参数）。";
             if (string.Equals(cmd, "SS_SETTINGS", StringComparison.OrdinalIgnoreCase))
-                return "点击「库与管理 → 图层样式」或输入 SS_SETTINGS，可从当前图已有图层/文字/标注样式下拉选用，并配置连续绘制与转角连接共用的「自动连接设置」。";
+                return "点击「库与管理 → 图层样式」或输入 SS_SETTINGS，可从当前图已有图层/文字/标注样式下拉选用并配置出图字高与颜色。";
+            if (string.Equals(cmd, "SS_CONNECT_SETTINGS", StringComparison.OrdinalIgnoreCase))
+                return "点击「轴网与建模 → 自动连接」或输入 SS_CONNECT_SETTINGS，独立配置连续绘制与转角连接共用的转角模式（圆弧 / 自动切分 / 直角对接）、圆弧半径与切分参数。";
+            if (string.Equals(cmd, "SS_ASSEMBLY_LIBRARY", StringComparison.OrdinalIgnoreCase))
+                return "点击「库与管理 → 组合库」或输入 SS_ASSEMBLY_LIBRARY，浏览已保存的自由组合体（含成员数、外形尺寸、主截面与材质），点击「放置」或双击行即可点选动态放置到当前图纸。";
+            if (string.Equals(cmd, "SS_SECTION_DRAW", StringComparison.OrdinalIgnoreCase))
+                return "输入 SS_SECTION_DRAW 框选三维实体后，选择标准正交剖切面（XOY 水平剖 / YOZ 法向 X / XOZ 法向 Y）、正反向与位置偏移（支持命令行 XOY/YOZ/XOZ/D/P/L 快速路径），生成命名块 SS_SECTION_MARK 与带完整标注的 A3 剖面图。";
+            if (string.Equals(cmd, "SS_SECTION_DRAW_LINE", StringComparison.OrdinalIgnoreCase))
+                return "输入 SS_SECTION_DRAW_LINE 保留旧版两点自由剖切线模式，依次指定剖切线起终点与图纸放置点即可生成剖面图与命名块 SS_SECTION_MARK。";
             if (string.Equals(cmd, "SS_CONN_SYNC", StringComparison.OrdinalIgnoreCase))
                 return "输入 SS_CONN_SYNC 打开「主次构件联动监测」页签，查看已同步/待更新/孤立节点状态并点击「一键联动刷新全部待更新节点」；同窗可切换至「同规格钢板归并顺号」。";
             if (string.Equals(cmd, "SS_CONN_RENUMBER", StringComparison.OrdinalIgnoreCase))
@@ -1063,6 +1073,11 @@ namespace SteelStructureSuite.Domain.Standards
                     "GB 50017-2017", "第6章 / GB 4053.3-2009",
                     "按连续折线路径延迟建模绘制钢梁或型钢框架，自动记忆上次构件类型/截面/材质/方向/对齐，并共用自动连接设置（圆弧/自动切分/直角）。",
                     false, false, null, null, "GB 4053.3-2009"),
+
+                Entry("CMD_CONNECT_SETTINGS", "自动连接", "参数化构件", "型钢绘制", "SS_CONNECT_SETTINGS", "chain",
+                    "GB 50017-2017", "第11章 / 连续绘制与转角连接构造",
+                    "独立配置连续绘制与转角连接共用的转角模式（圆弧 / 自动切分 / 直角对接）、圆弧半径与切分方式参数。",
+                    false, false, null, null, "GB/T 50105-2010"),
 
                 Entry("CMD_LINE2STEEL", "线转型钢", "参数化构件", "型钢绘制", "SS_LINE2STEEL", "chain",
                     "GB/T 11263-2017", "表1~表4 / GB/T 706-2016",
@@ -1877,13 +1892,18 @@ namespace SteelStructureSuite.Domain.Standards
                     false, false, null, null, "GB/T 706-2016", "GB/T 6728-2017"),
 
                 Entry("CMD_TEMPLATES", "模板管理", "模型管理", "模板与编辑", "SS_TEMPLATES", "templ",
-                    "GB/T 50001-2017", "第3章 / 标准化复用",
-                    "管理单构件与自由组合体标准模板库，支持参数预览与交互式三维定位放置。",
+                    "GB/T 50001-2017", "第3章 / 单构件模板复用",
+                    "管理单构件参数化标准模板库（分类树检索、名称备注编辑、删除与 JSON 导入导出）；自由组合体请前往「组合库」。",
+                    false, false, null, null, "GB 50205-2020"),
+
+                Entry("CMD_ASSEMBLY_LIBRARY", "组合库", "模型管理", "模板与编辑", "SS_ASSEMBLY_LIBRARY", "templ",
+                    "GB/T 50001-2017", "第3章 / 组合体复用",
+                    "独立管理自由组合体库，展示成员数、外形尺寸（长×宽×高）、主截面与材质，支持点选放置、重命名、删除、导入导出与刷新。",
                     false, false, null, null, "GB 50205-2020"),
 
                 Entry("CMD_SAVETEMPLATE", "存为模板", "模型管理", "模板与编辑", "SS_SAVETEMPLATE", "tplsave",
                     "GB/T 50001-2017", "第3章 / 标准化复用",
-                    "将图面选中的单个参数化构件或自由搭建组合体保存为可跨项目复用的企业模板。",
+                    "选中单构件打开模板保存窗口；选中已编组组合体时直接整组存入「组合库」（SS_ASSEMBLY_LIBRARY）。",
                     false, false, null, null),
 
                 Entry("CMD_EDIT", "编辑参数", "模型管理", "模板与编辑", "SS_EDIT", "edit",
@@ -1913,7 +1933,7 @@ namespace SteelStructureSuite.Domain.Standards
 
                 Entry("CMD_SETTINGS", "图层样式", "模型管理", "模板与编辑", "SS_SETTINGS", "settings",
                     "GB/T 50001-2017", "第4~8章 / 图层线宽字高",
-                    "统一配置图层名、颜色、文字与标注样式（支持读取当前图已有样式下拉选用），以及连续绘制与转角连接共用的自动连接设置。",
+                    "统一配置三维建模与施工详图的图层名、颜色、文字样式与标注样式（支持读取当前图已有样式下拉选用）。",
                     false, false, null, null, "GB/T 50105-2010"),
 
                 // ==================== 十一、建模辅助命令（6 项） ====================
@@ -2004,8 +2024,13 @@ namespace SteelStructureSuite.Domain.Standards
                     false, true, null, null, "GB/T 50001-2017"),
 
                 Entry("CMD_SECTION_DRAW", "切面出图", "算量出图报告", "出图与统计", "SS_SECTION_DRAW", "drawing",
-                    "GB/T 50105-2010", "第4~5章",
-                    "指定两点剖切线，对所选三维钢板或钢结构构件执行真实截面剖切并生成二维剖面图。",
+                    "GB/T 50105-2010", "第4~5章 / 标准正交剖切",
+                    "支持 XOY 水平剖、YOZ 法向 X、XOZ 法向 Y 标准正交剖切面与正反向/偏移设置，生成命名块 SS_SECTION_MARK 与完整标注的 A3 剖面图（保留 L 两点模式）。",
+                    false, false, null, null, "GB/T 50001-2017"),
+
+                Entry("CMD_SECTION_DRAW_LINE", "两点剖切出图", "算量出图报告", "出图与统计", "SS_SECTION_DRAW_LINE", "drawing",
+                    "GB/T 50105-2010", "第4~5章 / 自由两点剖切线",
+                    "保留旧版两点自由剖切线模式，指定起终点对三维实体执行截面剖切并生成带 SS_SECTION_MARK 块的二维剖面图。",
                     false, false, null, null, "GB/T 50001-2017"),
 
                 Entry("CMD_SUPPORT_TO_2D", "支吊架转平面", "参数化构件", "管道支吊架", "SS_SUPPORT_TO_2D", "drawing",

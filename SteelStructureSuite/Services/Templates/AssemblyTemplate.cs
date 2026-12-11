@@ -278,5 +278,48 @@ namespace SteelStructureSuite.Services.Templates
             }
             return tpl;
         }
+
+        /// <summary>
+        /// 按成员相对坐标与几何尺寸动态计算组合体外形尺寸（长×宽×高，单位 mm），
+        /// 不修改 AssemblyTemplates.json 持久化字段结构，确保旧模板无损兼容。
+        /// </summary>
+        public static void ComputeBoundingDimensionsMm(
+            AssemblyTemplate tpl,
+            out double lengthX,
+            out double widthY,
+            out double heightZ)
+        {
+            lengthX = 0.0;
+            widthY = 0.0;
+            heightZ = 0.0;
+            if (tpl == null) return;
+
+            if (tpl.Members == null || tpl.Members.Count == 0)
+            {
+                lengthX = Math.Max(0.0, tpl.ApproxSpan);
+                heightZ = Math.Max(0.0, tpl.ApproxHeight);
+                return;
+            }
+
+            var members = new List<AssemblyBoundingMember>(tpl.Members.Count);
+            foreach (AssemblyTemplateMember m in tpl.Members)
+            {
+                if (m == null) continue;
+                members.Add(new AssemblyBoundingMember
+                {
+                    RelX = m.RelX,
+                    RelY = m.RelY,
+                    RelZ = m.RelZ,
+                    RotationRad = m.RotationRad,
+                    Span = m.Span,
+                    Length = m.Length,
+                    Height = m.Height,
+                    EndPointOffsetZ = m.EndPointOffsetZ,
+                });
+            }
+
+            AssemblyBoundingCalculator.Compute(
+                members, tpl.ApproxSpan, tpl.ApproxHeight, out lengthX, out widthY, out heightZ);
+        }
     }
 }
