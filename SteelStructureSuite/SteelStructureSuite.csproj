@@ -56,7 +56,9 @@
     <Compile Include="Domain\Enums\SupportRootType.cs" />
     <Compile Include="Domain\Enums\PipeClampType.cs" />
     <Compile Include="Domain\Enums\CornerJointMode.cs" />
+    <Compile Include="Domain\Enums\SectionCutPlaneKind.cs" />
     <Compile Include="Domain\Models\SectionProfile.cs" />
+    <Compile Include="Domain\Models\AssemblyBoundingCalculator.cs" />
     <Compile Include="Domain\Models\SteelStructureParams.cs" />
     <Compile Include="Domain\Models\MemberPartBillItem.cs" />
     <Compile Include="Domain\Models\SectionSummaryRow.cs" />
@@ -292,6 +294,20 @@
     <Compile Include="Views\CadSettingsWindow.xaml.cs">
       <DependentUpon>CadSettingsWindow.xaml</DependentUpon>
     </Compile>
+    <Page Include="Views\ConnectionSettingsWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\ConnectionSettingsWindow.xaml.cs">
+      <DependentUpon>ConnectionSettingsWindow.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\SectionCutWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\SectionCutWindow.xaml.cs">
+      <DependentUpon>SectionCutWindow.xaml</DependentUpon>
+    </Compile>
 
     <Page Include="Views\BatchDrawingWindow.xaml">
       <SubType>Designer</SubType>
@@ -307,6 +323,13 @@
     </Page>
     <Compile Include="Views\TemplateManagerWindow.xaml.cs">
       <DependentUpon>TemplateManagerWindow.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\AssemblyLibraryWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\AssemblyLibraryWindow.xaml.cs">
+      <DependentUpon>AssemblyLibraryWindow.xaml</DependentUpon>
     </Compile>
 
     <Page Include="Views\DwgToDxfWindow.xaml">

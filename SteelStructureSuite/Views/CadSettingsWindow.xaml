@@ -1,12 +1,12 @@
-﻿<Window x:Class="SteelStructureSuite.Views.CadSettingsWindow"
+<Window x:Class="SteelStructureSuite.Views.CadSettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="图层、文字与标注样式设置"
         Width="600"
         MinWidth="540"
-        MinHeight="460"
+        MinHeight="420"
         SizeToContent="Height"
-        MaxHeight="780"
+        MaxHeight="740"
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanResize"
         UseLayoutRounding="True"
@@ -154,46 +154,6 @@
 
                         <TextBlock Grid.Row="2" Grid.Column="4" Text="标注文字颜色" VerticalAlignment="Center" />
                         <ComboBox x:Name="CmbDimTextColor" Grid.Row="2" Grid.Column="6" IsEditable="True" />
-                    </Grid>
-                </GroupBox>
-
-                <!-- 4. 自动连接设置（连续绘制 / 转角连接） -->
-                <GroupBox Header="自动连接设置（连续绘制 / 转角连接）">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" MinWidth="112" />
-                            <ColumnDefinition Width="10" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="16" />
-                            <ColumnDefinition Width="Auto" MinWidth="106" />
-                            <ColumnDefinition Width="10" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="转角连接模式" VerticalAlignment="Center" />
-                        <StackPanel Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="5" Orientation="Horizontal" VerticalAlignment="Center">
-                            <RadioButton x:Name="RbCornerArc" Content="圆弧（默认）" GroupName="CornerJointMode" IsChecked="True" Margin="0,0,16,0" VerticalAlignment="Center" Checked="OnCornerModeChanged" />
-                            <RadioButton x:Name="RbCornerAutoSplit" Content="自动切分" GroupName="CornerJointMode" Margin="0,0,16,0" VerticalAlignment="Center" Checked="OnCornerModeChanged" />
-                            <RadioButton x:Name="RbCornerRightAngle" Content="直角对接" GroupName="CornerJointMode" VerticalAlignment="Center" Checked="OnCornerModeChanged" />
-                        </StackPanel>
-
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="圆弧半径 (mm)" VerticalAlignment="Center" Margin="0,6,0,0" />
-                        <TextBox x:Name="TxtCornerArcRadius" Grid.Row="1" Grid.Column="2" Margin="0,6,0,0" ToolTip="0 表示自动按 1.5 倍截面尺寸计算圆弧半径；圆弧与自动切分模式共用此半径" />
-
-                        <TextBlock x:Name="LblCornerSplitParam" Grid.Row="1" Grid.Column="4" Text="等分段数" VerticalAlignment="Center" Margin="0,6,0,0" />
-                        <TextBox x:Name="TxtCornerSplitParam" Grid.Row="1" Grid.Column="6" Margin="0,6,0,0" ToolTip="自动切分模式对应的段数 / 最大弦长(mm) / 单段转角(°)" />
-
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="自动切分方式" VerticalAlignment="Center" Margin="0,6,0,0" />
-                        <StackPanel x:Name="PanelCornerSplitMethod" Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="5" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,6,0,0">
-                            <RadioButton x:Name="RbSplitEqual" Content="等分" GroupName="CornerSplitMethod" IsChecked="True" Margin="0,0,16,0" VerticalAlignment="Center" Checked="OnCornerSplitMethodChanged" />
-                            <RadioButton x:Name="RbSplitChord" Content="按最大弦长" GroupName="CornerSplitMethod" Margin="0,0,16,0" VerticalAlignment="Center" Checked="OnCornerSplitMethodChanged" />
-                            <RadioButton x:Name="RbSplitAngle" Content="按转角角度" GroupName="CornerSplitMethod" VerticalAlignment="Center" Checked="OnCornerSplitMethodChanged" />
-                        </StackPanel>
                     </Grid>
                 </GroupBox>
             </StackPanel>

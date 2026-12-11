@@ -44,7 +44,7 @@ namespace SteelStructureSuite.Tests
             Assert.Equal("SS_PARAM_CATALOG", modelingPanel.UnifiedCatalogCommand);
             Assert.Equal(new[] { "SS_PARAM_CATALOG" }, modelingPanel.RibbonLargeCommands);
             Assert.Equal(
-                new[] { "SS_COLUMN", "SS_MEMBER", "SS_PLATE", "SS_BRACE", "SS_LINE2STEEL", "SS_LINE_TO_PLATE", "SS_LINEAR_CHAIN" },
+                new[] { "SS_COLUMN", "SS_MEMBER", "SS_PLATE", "SS_BRACE", "SS_LINE2STEEL", "SS_LINE_TO_PLATE", "SS_LINEAR_CHAIN", "SS_CONNECT_SETTINGS" },
                 modelingPanel.RibbonSmallCommands);
             Assert.Equal(new[] { "GRP_AXIS_GRID_MODELING" }, modelingPanel.RibbonDropdownGroupIds);
 
@@ -113,7 +113,7 @@ namespace SteelStructureSuite.Tests
             var mgrPanel = panels[4];
             Assert.Equal("PANEL_MODEL_MGR", mgrPanel.PanelId);
             var mgrCommands = mgrPanel.Groups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
-            Assert.Equal(new[] { "SS_MANAGER", "SS_SECTIONS", "SS_TEMPLATES", "SS_SAVETEMPLATE", "SS_SETTINGS" }, mgrCommands);
+            Assert.Equal(new[] { "SS_MANAGER", "SS_SECTIONS", "SS_TEMPLATES", "SS_ASSEMBLY_LIBRARY", "SS_SAVETEMPLATE", "SS_SETTINGS" }, mgrCommands);
 
             // 面板 6：帮助与系统（保留 SS_HELP，不再单独出现 SS_STANDARDS）
             var helpPanel = panels[5];

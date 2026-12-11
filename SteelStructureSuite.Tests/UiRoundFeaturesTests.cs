@@ -3,7 +3,9 @@ using System.IO;
 using System.Linq;
 using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Standards;
+using System.Collections.Generic;
 using SteelStructureSuite.Services.Catalog;
+using SteelStructureSuite.Domain.Models;
 using Xunit;
 
 namespace SteelStructureSuite.Tests
@@ -152,7 +154,60 @@ namespace SteelStructureSuite.Tests
             Assert.Contains("模式(M)", ComponentStandardRegistry.BuildUserUsageHint(cornerEntry));
             Assert.Contains("自动恢复上次", ComponentStandardRegistry.BuildUserUsageHint(chainEntry));
             Assert.Contains("材质", ComponentStandardRegistry.BuildUserUsageHint(sectionsEntry));
-            Assert.Contains("自动连接设置", ComponentStandardRegistry.BuildUserUsageHint(settingsEntry));
+            Assert.DoesNotContain("自动连接设置", ComponentStandardRegistry.BuildUserUsageHint(settingsEntry));
+            var connectSettingsEntry = ComponentStandardRegistry.GetByCommand("SS_CONNECT_SETTINGS");
+            Assert.NotNull(connectSettingsEntry);
+            Assert.Contains("自动连接", ComponentStandardRegistry.BuildUserUsageHint(connectSettingsEntry));
+            Assert.NotNull(ComponentStandardRegistry.GetByCommand("SS_ASSEMBLY_LIBRARY"));
+            Assert.NotNull(ComponentStandardRegistry.GetByCommand("SS_SECTION_DRAW_LINE"));
+        }
+
+        [Fact]
+        public void StandardSectionCutPlaneHelper_BasisIsOrthonormalAndVerticalAxisIsZ()
+        {
+            foreach (SectionCutPlaneKind plane in Enum.GetValues(typeof(SectionCutPlaneKind)))
+            {
+                foreach (bool pos in new[] { true, false })
+                {
+                    SectionCutPlaneHelper.GetOrthonormalBasis(
+                        plane, pos,
+                        out double ux, out double uy, out double uz,
+                        out double vx, out double vy, out double vz,
+                        out double nx, out double ny, out double nz);
+
+                    Assert.Equal(1.0, Math.Sqrt(ux * ux + uy * uy + uz * uz), 6);
+                    Assert.Equal(1.0, Math.Sqrt(vx * vx + vy * vy + vz * vz), 6);
+                    Assert.Equal(1.0, Math.Sqrt(nx * nx + ny * ny + nz * nz), 6);
+                    Assert.Equal(0.0, ux * vx + uy * vy + uz * vz, 6);
+                    Assert.Equal(0.0, ux * nx + uy * ny + uz * nz, 6);
+                    Assert.Equal(0.0, vx * nx + vy * ny + vz * nz, 6);
+
+                    if (plane == SectionCutPlaneKind.YOZ || plane == SectionCutPlaneKind.XOZ)
+                    {
+                        Assert.Equal(0.0, vx, 6);
+                        Assert.Equal(0.0, vy, 6);
+                        Assert.Equal(1.0, vz, 6);
+                    }
+                }
+            }
+
+            Assert.Equal(10.0, SectionCutPlaneHelper.NormalizeEngineeringScale(8.2));
+            Assert.Equal(20.0, SectionCutPlaneHelper.NormalizeEngineeringScale(18.5));
+        }
+
+        [Fact]
+        public void AssemblyBoundingCalculator_ComputesLWHWithoutSchemaChange()
+        {
+            var members = new List<AssemblyBoundingMember>
+            {
+                new AssemblyBoundingMember { RelX = 0, RelY = 0, RelZ = 0, Height = 3600 },
+                new AssemblyBoundingMember { RelX = 4500, RelY = 1200, RelZ = 0, Height = 3600 }
+            };
+
+            AssemblyBoundingCalculator.Compute(members, 0, 0, out double lenX, out double widY, out double hgtZ);
+            Assert.Equal(4500.0, lenX, 3);
+            Assert.Equal(1200.0, widY, 3);
+            Assert.Equal(3600.0, hgtZ, 3);
         }
 
     }

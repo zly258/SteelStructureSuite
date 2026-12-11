@@ -1,0 +1,144 @@
+<Window x:Class="SteelStructureSuite.Views.AssemblyLibraryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="组合库"
+        Width="1040"
+        Height="600"
+        MinWidth="820"
+        MinHeight="440"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResize"
+        ShowInTaskbar="False"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/SteelStructureSuite;component/Views/Styles/DefaultMetrics.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 顶部工具条：检索 + 计数 -->
+        <Border Grid.Row="0" Style="{StaticResource Panel.ToolStrip}" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="*" MinWidth="200" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="检索" VerticalAlignment="Center" />
+                <TextBox x:Name="TxtFilter"
+                         Grid.Column="2"
+                         ToolTip="按组合名称、主截面、材质或备注模糊检索"
+                         TextChanged="OnFilterChanged" />
+                <Button Grid.Column="4" Content="清除" Click="OnClearFilterClick" />
+                <Border Grid.Column="6" Style="{StaticResource Panel.Badge}">
+                    <TextBlock x:Name="TxtCount" Text="0 个组合" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- 主区：组合体列表 -->
+        <Border Grid.Row="1" Style="{StaticResource Panel.Card}" Padding="0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0" Style="{StaticResource Panel.Header}">
+                    <TextBlock Text="已保存组合体（选中后点击「放置」或双击行即可点选放置到图纸；备注可直接编辑）" FontWeight="SemiBold" />
+                </Border>
+                <DataGrid x:Name="DgAssemblies"
+                          Grid.Row="1"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          SelectionMode="Single"
+                          RowHeaderWidth="0"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Auto"
+                          SelectionChanged="OnSelectionChanged"
+                          CellEditEnding="OnCellEditEnding"
+                          MouseDoubleClick="OnGridMouseDoubleClick">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="名称"
+                                            Binding="{Binding Name}"
+                                            Width="1.4*" MinWidth="130"
+                                            IsReadOnly="True"
+                                            ElementStyle="{StaticResource DataGridText.Cell}" />
+                        <DataGridTextColumn Header="成员数"
+                                            Binding="{Binding MemberCountText}"
+                                            Width="0.6*" MinWidth="68"
+                                            IsReadOnly="True"
+                                            ElementStyle="{StaticResource DataGridText.Cell}" />
+                        <DataGridTextColumn Header="外形尺寸（长×宽×高）"
+                                            Binding="{Binding DimensionsText}"
+                                            Width="1.45*" MinWidth="150"
+                                            IsReadOnly="True"
+                                            ElementStyle="{StaticResource DataGridText.Cell}" />
+                        <DataGridTextColumn Header="主截面"
+                                            Binding="{Binding MainSection}"
+                                            Width="1.35*" MinWidth="120"
+                                            IsReadOnly="True"
+                                            ElementStyle="{StaticResource DataGridText.Cell}" />
+                        <DataGridTextColumn Header="材质"
+                                            Binding="{Binding MaterialSummary}"
+                                            Width="0.8*" MinWidth="78"
+                                            IsReadOnly="True"
+                                            ElementStyle="{StaticResource DataGridText.Cell}" />
+                        <DataGridTextColumn Header="备注"
+                                            Binding="{Binding Note, UpdateSourceTrigger=LostFocus}"
+                                            Width="1.3*" MinWidth="110"
+                                            ElementStyle="{StaticResource DataGridText.Cell}"
+                                            EditingElementStyle="{StaticResource DataGridText.EditingCell}" />
+                        <DataGridTextColumn Header="更新时间"
+                                            Binding="{Binding UpdatedAtText}"
+                                            Width="1.0*" MinWidth="116"
+                                            IsReadOnly="True"
+                                            ElementStyle="{StaticResource DataGridText.Cell}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+
+        <!-- 底部操作栏 -->
+        <Grid Grid.Row="2" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" MinWidth="60" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                <Button x:Name="BtnPlace" Content="放置" Style="{StaticResource Button.Primary}" MinWidth="76" Margin="0,0,8,0" IsEnabled="False" Click="OnPlaceClick" ToolTip="将选中的组合体动态预览并点选放置到当前图纸" />
+                <Button x:Name="BtnRename" Content="重命名" Margin="0,0,8,0" IsEnabled="False" Click="OnRenameClick" />
+                <Button x:Name="BtnDelete" Content="删除" Margin="0,0,8,0" IsEnabled="False" Click="OnDeleteClick" />
+                <Button Content="导出" Margin="0,0,8,0" Click="OnExportClick" />
+                <Button Content="导入" Margin="0,0,8,0" Click="OnImportClick" />
+                <Button Content="刷新" Click="OnRefreshClick" />
+            </StackPanel>
+
+            <TextBlock x:Name="TxtStatus"
+                       Grid.Column="1"
+                       Margin="12,0"
+                       Foreground="{x:Static SystemColors.GrayTextBrush}"
+                       VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis"
+                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+
+            <Button Grid.Column="2" Content="关闭" MinWidth="84" IsCancel="True" Click="OnCloseClick" />
+        </Grid>
+    </Grid>
+</Window>

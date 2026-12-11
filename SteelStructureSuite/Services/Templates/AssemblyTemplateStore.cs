@@ -168,6 +168,100 @@ namespace SteelStructureSuite.Services.Templates
             return 0;
         }
 
+        public static int CountImportConflicts(string filePath)
+        {
+            if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath)) return 0;
+            string json = File.ReadAllText(filePath, Encoding.UTF8);
+            if (string.IsNullOrWhiteSpace(json)) return 0;
+
+            var ser = new DataContractJsonSerializer(typeof(AssemblyFileDto));
+            AssemblyFileDto dto;
+            using (var ms = new MemoryStream(Encoding.UTF8.GetBytes(json)))
+            {
+                dto = ser.ReadObject(ms) as AssemblyFileDto;
+            }
+            if (dto?.Templates == null) return 0;
+
+            lock (Sync)
+            {
+                EnsureLoaded();
+                int count = 0;
+                foreach (AssemblyTemplate src in dto.Templates)
+                {
+                    if (src == null || string.IsNullOrWhiteSpace(src.Name) || src.Members == null || src.Members.Count == 0)
+                        continue;
+                    bool exists = _cache.Any(t =>
+                        (!string.IsNullOrWhiteSpace(src.Id) && string.Equals(t.Id, src.Id, StringComparison.OrdinalIgnoreCase)) ||
+                        string.Equals((t.Name ?? string.Empty).Trim(), src.Name.Trim(), StringComparison.CurrentCultureIgnoreCase));
+                    if (exists) count++;
+                }
+                return count;
+            }
+        }
+
+        public static int ImportFrom(
+            string filePath,
+            bool overwriteExisting,
+            out int overwrittenCount,
+            out int skippedCount)
+        {
+            overwrittenCount = 0;
+            skippedCount = 0;
+            if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+                throw new FileNotFoundException("组合体模板文件不存在。", filePath);
+
+            string json = File.ReadAllText(filePath, Encoding.UTF8);
+            if (string.IsNullOrWhiteSpace(json)) return 0;
+
+            var ser = new DataContractJsonSerializer(typeof(AssemblyFileDto));
+            AssemblyFileDto dto;
+            using (var ms = new MemoryStream(Encoding.UTF8.GetBytes(json)))
+            {
+                dto = ser.ReadObject(ms) as AssemblyFileDto;
+            }
+            if (dto?.Templates == null) return 0;
+
+            int added = 0;
+            lock (Sync)
+            {
+                EnsureLoaded();
+                foreach (AssemblyTemplate src in dto.Templates)
+                {
+                    if (src == null || string.IsNullOrWhiteSpace(src.Name) || src.Members == null || src.Members.Count == 0)
+                        continue;
+
+                    int idx = _cache.FindIndex(t =>
+                        (!string.IsNullOrWhiteSpace(src.Id) && string.Equals(t.Id, src.Id, StringComparison.OrdinalIgnoreCase)) ||
+                        string.Equals((t.Name ?? string.Empty).Trim(), src.Name.Trim(), StringComparison.CurrentCultureIgnoreCase));
+
+                    if (idx >= 0)
+                    {
+                        if (!overwriteExisting)
+                        {
+                            skippedCount++;
+                            continue;
+                        }
+                        src.Id = _cache[idx].Id;
+                        src.CreatedAt = _cache[idx].CreatedAt;
+                        src.Name = src.Name.Trim();
+                        src.UpdatedAt = DateTime.Now;
+                        _cache[idx] = src;
+                        overwrittenCount++;
+                    }
+                    else
+                    {
+                        src.Id = string.IsNullOrWhiteSpace(src.Id) ? Guid.NewGuid().ToString("N") : src.Id;
+                        src.Name = src.Name.Trim();
+                        src.UpdatedAt = DateTime.Now;
+                        _cache.Add(src);
+                        added++;
+                    }
+                }
+                if (added > 0 || overwrittenCount > 0) Persist();
+            }
+            return added;
+        }
+
         private static void EnsureLoaded()
         {
             if (_cache != null) return;
