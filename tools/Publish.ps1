@@ -166,8 +166,8 @@ Copy-Item (Join-Path $root 'installer\PackageContents.xml') (Join-Path $bundleDi
 Copy-Item (Join-Path $root 'docs\UserManual.md') $helpDir -Force
 $htmlManual = Join-Path $root 'docs\SteelStructureSuite_帮助与规范速查.html'
 if (Test-Path $htmlManual) { Copy-Item $htmlManual $helpDir -Force }
-$imagesSrc = Join-Path $root 'docs\images'
-if (Test-Path $imagesSrc) { Copy-Item $imagesSrc (Join-Path $contents 'images') -Recurse -Force }
+# 说明文档图片（docs\images）只用于 README / 视频 / 网页手册，运行时目录不匹配
+# （插件按程序集所在目录查找 images\components），因此不再打入 bundle，避免包体无谓膨胀。
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $helpDir 'UserManual-license.txt') -Force
 Write-Host "已生成统一架构插件包 dist\$bundleName" -ForegroundColor Green
 
