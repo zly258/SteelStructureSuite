@@ -5,6 +5,7 @@ using System.Runtime.Serialization;
 using Autodesk.AutoCAD.Geometry;
 using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
+using SteelStructureSuite.Services.Modeling;
 
 namespace SteelStructureSuite.Services.Templates
 {
@@ -47,6 +48,26 @@ namespace SteelStructureSuite.Services.Templates
         [DataMember(Order = 31)] public double PipeNominalDia { get; set; } = 100.0;
         [DataMember(Order = 32)] public int PipeCount { get; set; } = 1;
         [DataMember(Order = 33)] public double PipeSpacing { get; set; }
+        [DataMember(Order = 34)] public SectionPlacementOrientation SectionOrientation { get; set; }
+        [DataMember(Order = 35)] public PlanBaselineAlignment PlanAlign { get; set; }
+        [DataMember(Order = 36, EmitDefaultValue = false)] public SteelPlateShapeMode PlateShapeMode { get; set; }
+        [DataMember(Order = 37, EmitDefaultValue = false)] public SteelPlateOrientation PlateOrientation { get; set; }
+        [DataMember(Order = 38, EmitDefaultValue = false)] public SteelPlateSurfaceType PlateSurfaceType { get; set; }
+        [DataMember(Order = 39, EmitDefaultValue = false)] public double PlateThickness { get; set; }
+        [DataMember(Order = 40, EmitDefaultValue = false)] public string PlateContourSerialized { get; set; }
+        [DataMember(Order = 41, EmitDefaultValue = false)] public bool PlateBoltEnabled { get; set; }
+        [DataMember(Order = 42, EmitDefaultValue = false)] public int PlateBoltRows { get; set; }
+        [DataMember(Order = 43, EmitDefaultValue = false)] public int PlateBoltColumns { get; set; }
+        [DataMember(Order = 44, EmitDefaultValue = false)] public double PlateBoltDiameter { get; set; }
+        [DataMember(Order = 45, EmitDefaultValue = false)] public double PlateBoltLength { get; set; }
+        [DataMember(Order = 46, EmitDefaultValue = false)] public double PlateWaveHeight { get; set; }
+        [DataMember(Order = 47, EmitDefaultValue = false)] public double PlateWaveLength { get; set; }
+        [DataMember(Order = 48, EmitDefaultValue = false)] public double PlateWeirNotchWidth { get; set; }
+        [DataMember(Order = 49, EmitDefaultValue = false)] public double PlateWeirNotchDepth { get; set; }
+        [DataMember(Order = 50, EmitDefaultValue = false)] public int PlateWeirNotchCount { get; set; }
+        [DataMember(Order = 51, EmitDefaultValue = false)] public double PlateBottomWidth { get; set; }
+        [DataMember(Order = 52, EmitDefaultValue = false)] public double PlateBottomLength { get; set; }
+        [DataMember(Order = 53, EmitDefaultValue = false)] public string PipeClampPositionsSerialized { get; set; }
 
         public static AssemblyTemplateMember FromParams(SteelStructureParams p, Point3d baseOrigin)
         {
@@ -84,7 +105,27 @@ namespace SteelStructureSuite.Services.Templates
                 PipeClamp = p.PipeClamp,
                 PipeNominalDia = p.PipeNominalDia,
                 PipeCount = p.PipeCount,
-                PipeSpacing = p.PipeSpacing
+                PipeSpacing = p.PipeSpacing,
+                SectionOrientation = p.SectionOrientation,
+                PlanAlign = p.PlanAlign,
+                PlateShapeMode = p.PlateShapeMode,
+                PlateOrientation = p.PlateOrientation,
+                PlateSurfaceType = p.PlateSurfaceType,
+                PlateThickness = p.PlateThickness,
+                PlateContourSerialized = p.PlateContourSerialized,
+                PlateBoltEnabled = p.PlateBoltEnabled,
+                PlateBoltRows = p.PlateBoltRows,
+                PlateBoltColumns = p.PlateBoltColumns,
+                PlateBoltDiameter = p.PlateBoltDiameter,
+                PlateBoltLength = p.PlateBoltLength,
+                PlateWaveHeight = p.PlateWaveHeight,
+                PlateWaveLength = p.PlateWaveLength,
+                PlateWeirNotchWidth = p.PlateWeirNotchWidth,
+                PlateWeirNotchDepth = p.PlateWeirNotchDepth,
+                PlateWeirNotchCount = p.PlateWeirNotchCount,
+                PlateBottomWidth = p.PlateBottomWidth,
+                PlateBottomLength = p.PlateBottomLength,
+                PipeClampPositionsSerialized = p.PipeClampPositionsSerialized
             };
         }
 
@@ -127,7 +168,27 @@ namespace SteelStructureSuite.Services.Templates
                 PipeClamp = PipeClamp,
                 PipeNominalDia = PipeNominalDia,
                 PipeCount = PipeCount,
-                PipeSpacing = PipeSpacing
+                PipeSpacing = PipeSpacing,
+                SectionOrientation = SectionOrientation,
+                PlanAlign = PlanAlign,
+                PlateShapeMode = PlateShapeMode,
+                PlateOrientation = PlateOrientation,
+                PlateSurfaceType = PlateSurfaceType,
+                PlateThickness = PlateThickness > 0.5 ? PlateThickness : 12.0,
+                PlateContourSerialized = PlateContourSerialized ?? string.Empty,
+                PlateBoltEnabled = PlateBoltEnabled,
+                PlateBoltRows = PlateBoltRows > 0 ? PlateBoltRows : 2,
+                PlateBoltColumns = PlateBoltColumns > 0 ? PlateBoltColumns : 2,
+                PlateBoltDiameter = PlateBoltDiameter > 0.5 ? PlateBoltDiameter : 20.0,
+                PlateBoltLength = PlateBoltLength,
+                PlateWaveHeight = PlateWaveHeight,
+                PlateWaveLength = PlateWaveLength > 5.0 ? PlateWaveLength : 160.0,
+                PlateWeirNotchWidth = PlateWeirNotchWidth > 10.0 ? PlateWeirNotchWidth : 120.0,
+                PlateWeirNotchDepth = PlateWeirNotchDepth > 10.0 ? PlateWeirNotchDepth : 60.0,
+                PlateWeirNotchCount = PlateWeirNotchCount > 0 ? PlateWeirNotchCount : 4,
+                PlateBottomWidth = PlateBottomWidth > 10.0 ? PlateBottomWidth : 300.0,
+                PlateBottomLength = PlateBottomLength > 10.0 ? PlateBottomLength : 300.0,
+                PipeClampPositionsSerialized = PipeClampPositionsSerialized ?? string.Empty
             };
         }
     }
@@ -153,26 +214,60 @@ namespace SteelStructureSuite.Services.Templates
             var valid = (structures ?? Array.Empty<SteelStructureParams>()).Where(s => s != null).ToList();
             if (valid.Count == 0) return null;
 
-            // 以整体最小 X / 最小 Y / 最小 Z 作为组合体插入基点（左下角底中心基准）
-            double minX = valid.Min(s => s.Origin.X);
-            double minY = valid.Min(s => s.Origin.Y);
-            double minZ = valid.Min(s => s.Origin.Z);
+            // 通过各成员真实三维线框包围盒计算组合体整体范围与插入基点
+            double minX = double.MaxValue, maxX = double.MinValue;
+            double minY = double.MaxValue, maxY = double.MinValue;
+            double minZ = double.MaxValue, maxZ = double.MinValue;
+
+            void IncludePt(Point3d pt)
+            {
+                if (pt.X < minX) minX = pt.X;
+                if (pt.X > maxX) maxX = pt.X;
+                if (pt.Y < minY) minY = pt.Y;
+                if (pt.Y > maxY) maxY = pt.Y;
+                if (pt.Z < minZ) minZ = pt.Z;
+                if (pt.Z > maxZ) maxZ = pt.Z;
+            }
+
+            foreach (SteelStructureParams s in valid)
+            {
+                IncludePt(s.Origin);
+                List<Tuple<Point3d, Point3d>> segs = null;
+                try { segs = SteelStructureBuilder.BuildFastPreviewWireframeLines(s); } catch { }
+                if (segs != null && segs.Count > 0)
+                {
+                    foreach (var seg in segs)
+                    {
+                        IncludePt(seg.Item1);
+                        IncludePt(seg.Item2);
+                    }
+                }
+                else
+                {
+                    double cos = Math.Cos(s.RotationRad);
+                    double sin = Math.Sin(s.RotationRad);
+                    double sx = Math.Max(0.0, s.Span);
+                    double sy = Math.Max(0.0, s.Length);
+                    double sz = Math.Max(Math.Max(0.0, s.Height), Math.Abs(s.EndPointOffsetZ));
+                    IncludePt(new Point3d(s.Origin.X + sx * cos - sy * sin, s.Origin.Y + sx * sin + sy * cos, s.Origin.Z + sz));
+                }
+            }
+
+            if (minX > maxX) { minX = maxX = 0.0; minY = maxY = 0.0; minZ = maxZ = 0.0; }
             Point3d baseOrigin = new Point3d(minX, minY, minZ);
 
-            double maxX = valid.Max(s => s.Origin.X + (s.StructureType == ParametricStructureType.LinearSteelMember ? Math.Max(0, s.Span * Math.Cos(s.RotationRad)) : 0));
-            double maxZ = valid.Max(s => s.Origin.Z + (s.StructureType == ParametricStructureType.SteelColumn ? s.Height : Math.Max(0, s.EndPointOffsetZ)));
-
             var secs = valid
-                .Select(s => s.ColumnSection)
+                .Select(s => s.PrimarySectionDisplayName)
                 .Where(x => !string.IsNullOrWhiteSpace(x))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
+            double spanXY = Math.Max(Math.Max(0.0, maxX - minX), Math.Max(0.0, maxY - minY));
             var tpl = new AssemblyTemplate
             {
                 Name = (name ?? "组合体模板").Trim(),
                 Note = (note ?? string.Empty).Trim(),
-                ApproxSpan = Math.Round(Math.Max(0.0, maxX - minX), 0),
+                ApproxSpan = Math.Round(spanXY, 0),
                 ApproxHeight = Math.Round(Math.Max(0.0, maxZ - minZ), 0),
                 MainSectionSummary = secs.Count <= 2 ? string.Join(" / ", secs) : string.Join(" / ", secs.Take(2)) + " 等"
             };

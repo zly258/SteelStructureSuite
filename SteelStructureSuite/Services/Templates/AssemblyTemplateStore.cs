@@ -90,6 +90,84 @@ namespace SteelStructureSuite.Services.Templates
             }
         }
 
+        public static void Reload()
+        {
+            lock (Sync)
+            {
+                _cache = null;
+                EnsureLoaded();
+            }
+        }
+
+        public static int ImportRange(IEnumerable<AssemblyTemplate> items, out int skippedCount)
+        {
+            skippedCount = 0;
+            if (items == null) return 0;
+
+            int added = 0;
+            lock (Sync)
+            {
+                EnsureLoaded();
+                foreach (AssemblyTemplate src in items)
+                {
+                    if (src == null || string.IsNullOrWhiteSpace(src.Name) || src.Members == null || src.Members.Count == 0)
+                        continue;
+
+                    bool exists = _cache.Any(t =>
+                        (!string.IsNullOrWhiteSpace(src.Id) && string.Equals(t.Id, src.Id, StringComparison.OrdinalIgnoreCase)) ||
+                        string.Equals((t.Name ?? string.Empty).Trim(), src.Name.Trim(), StringComparison.CurrentCultureIgnoreCase));
+                    if (exists)
+                    {
+                        skippedCount++;
+                        continue;
+                    }
+
+                    src.Id = string.IsNullOrWhiteSpace(src.Id) ? Guid.NewGuid().ToString("N") : src.Id;
+                    src.Name = src.Name.Trim();
+                    src.UpdatedAt = DateTime.Now;
+                    _cache.Add(src);
+                    added++;
+                }
+                if (added > 0) Persist();
+            }
+            return added;
+        }
+
+        public static void ExportTo(string filePath)
+        {
+            if (string.IsNullOrWhiteSpace(filePath))
+                throw new ArgumentException("导出路径不能为空。");
+            lock (Sync)
+            {
+                EnsureLoaded();
+                var dto = new AssemblyFileDto { Version = 1, Templates = _cache };
+                var ser = new DataContractJsonSerializer(typeof(AssemblyFileDto));
+                using (var ms = new MemoryStream())
+                {
+                    ser.WriteObject(ms, dto);
+                    File.WriteAllText(filePath, Encoding.UTF8.GetString(ms.ToArray()), Encoding.UTF8);
+                }
+            }
+        }
+
+        public static int ImportFrom(string filePath, out int skippedCount)
+        {
+            skippedCount = 0;
+            if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+                throw new FileNotFoundException("组合体模板文件不存在。", filePath);
+
+            string json = File.ReadAllText(filePath, Encoding.UTF8);
+            if (string.IsNullOrWhiteSpace(json)) return 0;
+
+            var ser = new DataContractJsonSerializer(typeof(AssemblyFileDto));
+            using (var ms = new MemoryStream(Encoding.UTF8.GetBytes(json)))
+            {
+                if (ser.ReadObject(ms) is AssemblyFileDto dto && dto.Templates != null)
+                    return ImportRange(dto.Templates, out skippedCount);
+            }
+            return 0;
+        }
+
         private static void EnsureLoaded()
         {
             if (_cache != null) return;

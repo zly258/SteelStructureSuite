@@ -224,7 +224,7 @@ namespace SteelStructureSuite.Domain.Standards
                     RibbonSmallCommands = new List<string>
                     {
                         "SS_COLUMN", "SS_MEMBER", "SS_PLATE",
-                        "SS_BRACE", "SS_LINE2STEEL", "SS_LINEAR_CHAIN"
+                        "SS_BRACE", "SS_LINE2STEEL", "SS_LINE_TO_PLATE", "SS_LINEAR_CHAIN"
                     },
                     RibbonDropdownGroupIds = new List<string> { "GRP_AXIS_GRID_MODELING" },
                     Groups = new List<RibbonMenuGroupSpec>
@@ -260,6 +260,11 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireCmd("SS_BRACE"),
                                 RequireCmd("SS_LINEAR_CHAIN"),
                                 RequireCmd("SS_LINE2STEEL"),
+                                RequireCmd("SS_LINE_TO_PLATE"),
+                                RequireCmd("SS_PLATE_WEIR"),
+                                RequireCmd("SS_PLATE_TROUGH"),
+                                RequireCmd("SS_PLATE_HOPPER"),
+                                RequireCmd("SS_PLATE_WAVE"),
                                 RequireStruct(ParametricStructureType.ArcSteelMember),
                                 RequireStruct(ParametricStructureType.SpiralSteelMember)
                             }
@@ -344,7 +349,8 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireStruct(ParametricStructureType.PipeSlidingPtfeShoe),
                                 RequireStruct(ParametricStructureType.PipeCryogenicInsulatedSupport),
                                 RequireStruct(ParametricStructureType.PipeRiserClampSupport),
-                                RequireStruct(ParametricStructureType.PipeSwayBraceSnubber)
+                                RequireStruct(ParametricStructureType.PipeSwayBraceSnubber),
+                                RequireCmd("SS_SUPPORT_TO_2D")
                             }
                         },
                         new RibbonMenuGroupSpec
@@ -513,7 +519,7 @@ namespace SteelStructureSuite.Domain.Standards
                     RibbonLargeCommands = new List<string> { "SS_CONN_DETAIL" },
                     RibbonSmallCommands = new List<string>
                     {
-                        "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER",
+                        "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_CORNER_JOINT",
                         "SS_CONN_SYNC", "SS_CONN_RENUMBER", "SS_CONN_REPORT", "SS_CONN_DXF"
                     },
                     Groups = new List<RibbonMenuGroupSpec>
@@ -582,6 +588,7 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireCmd("SS_CONN_EDIT"),
                                 RequireCmd("SS_ADDBASE"),
                                 RequireCmd("SS_TRIM_MEMBER"),
+                                RequireCmd("SS_CORNER_JOINT"),
                                 RequireCmd("SS_CONN_SYNC"),
                                 RequireCmd("SS_CONN_RENUMBER"),
                                 RequireCmd("SS_CONN_REPORT"),
@@ -620,6 +627,7 @@ namespace SteelStructureSuite.Domain.Standards
                             Items = new List<StandardCatalogEntry>
                             {
                                 RequireCmd("SS_BATCHDRAW"),
+                                RequireCmd("SS_SECTION_DRAW"),
                                 RequireCmd("SS_BOM"),
                                 RequireCmd("SS_DWGMERGE"),
                                 RequireCmd("SS_DRAWCFG"),
@@ -1000,7 +1008,7 @@ namespace SteelStructureSuite.Domain.Standards
 
                 Entry("STRUCT_STEEL_PLATE", "钢板", "参数化构件", "型钢绘制", "SS_PLATE", "plate",
                     "GB/T 709-2019", "第5~6章 / GB/T 3277-2023",
-                    "绘制矩形或异形多边形三维钢板（支持水平/竖向放置及普通/花纹钢板分项算量）。",
+                    "绘制矩形、异形多边形、折板/瓦楞钢板及三角堰板、矩形水槽、锥形泥斗三维实体，支持普通/花纹钢板与参数化螺栓分项算量。",
                     false, true, ParametricStructureType.SteelPlate, null, "GB/T 3277-2023", "GB 50017-2017"),
 
                 Entry("CMD_BRACE", "立面斜撑", "参数化构件", "型钢绘制", "SS_BRACE", "braced",
@@ -1017,6 +1025,31 @@ namespace SteelStructureSuite.Domain.Standards
                     "GB/T 11263-2017", "表1~表4 / GB/T 706-2016",
                     "框选 AutoCAD 直线、多段线、圆弧或整圆一键批量生成对应截面的参数化型钢。",
                     false, false, null, null, "GB/T 706-2016", "GB/T 6728-2017"),
+
+                Entry("CMD_LINE_TO_PLATE", "线转钢板", "参数化构件", "型钢绘制", "SS_LINE_TO_PLATE", "chain",
+                    "GB/T 709-2019", "第5章",
+                    "选择平面直线、多段线或圆弧，按材质、板厚、高度、底标高与基线对齐生成参数化钢板（支持瓦楞/折板轮廓）。",
+                    false, false, null, null, "GB/T 709-2019"),
+
+                Entry("CMD_PLATE_WEIR", "三角堰板", "参数化构件", "型钢绘制", "SS_PLATE_WEIR", "plate",
+                    "GB/T 709-2019", "水处理非标钢板构件",
+                    "一键打开三角堰板参数化建模，支持缺口顶宽、缺口深度、缺口数量与净面积精准算量。",
+                    false, false, null, null, "GB/T 709-2019"),
+
+                Entry("CMD_PLATE_TROUGH", "矩形水槽", "参数化构件", "型钢绘制", "SS_PLATE_TROUGH", "plate",
+                    "GB/T 709-2019", "水处理非标钢板构件",
+                    "一键打开矩形钢制水槽参数化建模，自动生成底板、前后侧壁与两端封板并分项计重。",
+                    false, false, null, null, "GB/T 709-2019"),
+
+                Entry("CMD_PLATE_HOPPER", "锥形泥斗", "参数化构件", "型钢绘制", "SS_PLATE_HOPPER", "plate",
+                    "GB/T 709-2019", "水处理非标钢板构件",
+                    "一键打开锥形泥斗参数化建模，采用外/内四棱台放样布尔差集生成四角无缝斜接空心壳体。",
+                    false, false, null, null, "GB/T 709-2019"),
+
+                Entry("CMD_PLATE_WAVE", "折板/瓦楞钢板", "参数化构件", "型钢绘制", "SS_PLATE_WAVE", "plate",
+                    "GB/T 709-2019", "非标折板/瓦楞池壁",
+                    "一键打开折板/瓦楞钢板参数化建模，支持波高、波长参数配置及展开面积精确算量。",
+                    false, false, null, null, "GB/T 709-2019"),
 
                 Entry("STRUCT_ARC_MEMBER", "弧形型钢", "参数化构件", "型钢绘制", "SS_ARC", "arc",
                     "GB 50017-2017", "第6章 / GB 50205-2020 第7.4节",
@@ -1749,6 +1782,11 @@ namespace SteelStructureSuite.Domain.Standards
                     "按工程构造对相交型钢执行贴面平切、对角斜切、单杆斜切或水平切平。",
                     false, false, null, null, "16G519"),
 
+                Entry("CMD_CORNER_JOINT", "转角圆弧", "节点深化", "节点切平与向导", "SS_CORNER_JOINT", "edit",
+                    "GB 50205-2020", "第7.2节",
+                    "自动退让两根转角相交直线型钢端头，并以真实三维圆弧扫掠型钢实体平滑连接。",
+                    false, false, null, null, "16G519"),
+
                 Entry("CMD_CONN_DETAIL", "节点深化", "节点深化", "节点切平与向导", "SS_CONN_DETAIL", "drawing",
                     "GB 50017-2017", "第11~13章 / 16G519",
                     "先拾取主次构件自动识别截面与方向，确认构造参数后生成整体三维节点（支持整体选中与修改）。",
@@ -1921,6 +1959,16 @@ namespace SteelStructureSuite.Domain.Standards
                     "GB/T 50105-2010", "第4~5章 / 相同构件归并",
                     "框选多个构件或组合体批量生成施工详图，自动归并同规格构件并统计件数。",
                     false, true, null, null, "GB/T 50001-2017"),
+
+                Entry("CMD_SECTION_DRAW", "切面出图", "算量出图报告", "出图与统计", "SS_SECTION_DRAW", "drawing",
+                    "GB/T 50105-2010", "第4~5章",
+                    "指定两点剖切线，对所选三维钢板或钢结构构件执行真实截面剖切并生成二维剖面图。",
+                    false, false, null, null, "GB/T 50001-2017"),
+
+                Entry("CMD_SUPPORT_TO_2D", "支吊架转平面", "参数化构件", "管道支吊架", "SS_SUPPORT_TO_2D", "drawing",
+                    "HG/T 21629-2021", "管架平面布置图表达",
+                    "选中已布置的三维管道支吊架，在原位生成俯视二维线/圆弧/尺寸标注，可选保留或删除三维对象并保持 XData 关联。",
+                    false, false, null, null, "GB/T 50105-2010"),
 
                 Entry("CMD_BOM", "材料统计", "算量出图报告", "出图与统计", "SS_BOM", "bom",
                     "GB 50205-2020", "附录A / GB/T 11263-2017 理论重量",

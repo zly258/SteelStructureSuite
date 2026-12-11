@@ -503,7 +503,7 @@ namespace SteelStructureSuite.Services.Drawing
             AddModelRect(sheet, tf, colLeft, -colLenHalf, colH, colLenHalf * 2.0, DwgLayers.Outline);
             AddModelLine(sheet, tf, colLeft + colTf, -colLenHalf, colLeft + colTf, colLenHalf, DwgLayers.Outline);
             AddModelLine(sheet, tf, colRight - colTf, -colLenHalf, colRight - colTf, colLenHalf, DwgLayers.Outline);
-            AddModelLine(sheet, tf, -colH * 0.5, -colLenHalf - 25.0, -colH * 0.5, colLenHalf + 25.0, DwgLayers.Center);
+            AddModelLine(sheet, tf, -colH * 0.5, -colLenHalf - 25.0, -colH * 0.5, colLenHalf + 25.0, DwgLayers.Axis);
             DrawModelBreakLineHorizontal(sheet, tf, colLeft - 15.0, colRight + 15.0, colLenHalf);
             DrawModelBreakLineHorizontal(sheet, tf, colLeft - 15.0, colRight + 15.0, -colLenHalf);
 
@@ -542,7 +542,7 @@ namespace SteelStructureSuite.Services.Drawing
 
             AddModelLine(sheet, tf, beamStart + topCopeL, beamH * 0.5 - beamTf, beamEnd, beamH * 0.5 - beamTf, DwgLayers.Outline);
             AddModelLine(sheet, tf, beamStart + botCopeL, -beamH * 0.5 + beamTf, beamEnd, -beamH * 0.5 + beamTf, DwgLayers.Outline);
-            AddModelLine(sheet, tf, -colH * 0.5 - 20.0, 0.0, beamEnd + 30.0, 0.0, DwgLayers.Center);
+            AddModelLine(sheet, tf, -colH * 0.5 - 20.0, 0.0, beamEnd + 30.0, 0.0, DwgLayers.Axis);
             DrawModelBreakLineVertical(sheet, tf, beamEnd, -beamH * 0.5 - 20.0, beamH * 0.5 + 20.0);
 
             // --- 双角钢 2L（立面图：左肢紧贴柱翼缘厚度 angT，伸出肢宽 leg 夹持梁腹板） ---
@@ -678,9 +678,9 @@ namespace SteelStructureSuite.Services.Drawing
             DrawModelBreakLineHorizontal(sheet, tf, -hTop * 0.5 - 20.0, hTop * 0.5 + 20.0, colHalfLen);
 
             // 柱中心线与拼接缝中心线
-            AddModelLine(sheet, tf, 0.0, -colHalfLen - 25.0, 0.0, colHalfLen + 25.0, DwgLayers.Center);
+            AddModelLine(sheet, tf, 0.0, -colHalfLen - 25.0, 0.0, colHalfLen + 25.0, DwgLayers.Axis);
             AddModelLine(sheet, tf, -Math.Max(hBot, hTop) * 0.5 - flgPlateT - 45.0, 0.0,
-                Math.Max(hBot, hTop) * 0.5 + flgPlateT + 45.0, 0.0, DwgLayers.Center);
+                Math.Max(hBot, hTop) * 0.5 + flgPlateT + 45.0, 0.0, DwgLayers.Axis);
 
             // --- 变截面翼缘填板（当上下柱截面高度不同或显式指定填板厚时） ---
             double outerFaceX = Math.Max(hBot, hTop) * 0.5;
@@ -851,7 +851,7 @@ namespace SteelStructureSuite.Services.Drawing
             AddModelPolygon(sheet, tf, leftRafter, true, DwgLayers.Outline);
             AddModelLine(sheet, tf, lx0, vH * 0.5 - vTf, lx1, vH * 0.5 - vTf - drop, DwgLayers.Outline);
             AddModelLine(sheet, tf, lx0, -vH * 0.5 + vTf, lx1, -vH * 0.5 + vTf - drop, DwgLayers.Outline);
-            AddModelLine(sheet, tf, lx0, 0.0, lx1 - 25.0, -drop - 25.0 * slope, DwgLayers.Center);
+            AddModelLine(sheet, tf, lx0, 0.0, lx1 - 25.0, -drop - 25.0 * slope, DwgLayers.Axis);
             DrawModelBreakLineVertical(sheet, tf, lx1, -vH * 0.5 - drop - 18.0, vH * 0.5 - drop + 18.0);
 
             // --- 右侧斜梁（向右侧下坡，对称） ---
@@ -867,13 +867,13 @@ namespace SteelStructureSuite.Services.Drawing
             AddModelPolygon(sheet, tf, rightRafter, true, DwgLayers.Outline);
             AddModelLine(sheet, tf, rx0, vH * 0.5 - vTf, rx1, vH * 0.5 - vTf - drop, DwgLayers.Outline);
             AddModelLine(sheet, tf, rx0, -vH * 0.5 + vTf, rx1, -vH * 0.5 + vTf - drop, DwgLayers.Outline);
-            AddModelLine(sheet, tf, rx0, 0.0, rx1 + 25.0, -drop - 25.0 * slope, DwgLayers.Center);
+            AddModelLine(sheet, tf, rx0, 0.0, rx1 + 25.0, -drop - 25.0 * slope, DwgLayers.Axis);
             DrawModelBreakLineVertical(sheet, tf, rx1, -vH * 0.5 - drop - 18.0, vH * 0.5 - drop + 18.0);
 
             // --- 屋脊双对称端板与中线 ---
             AddModelRect(sheet, tf, -epT, epBot, epT, epH, DwgLayers.Plate);
             AddModelRect(sheet, tf, 0.0, epBot, epT, epH, DwgLayers.Plate);
-            AddModelLine(sheet, tf, 0.0, epBot - 35.0, 0.0, epTop + 45.0, DwgLayers.Center);
+            AddModelLine(sheet, tf, 0.0, epBot - 35.0, 0.0, epTop + 45.0, DwgLayers.Axis);
 
             // --- 外伸端板三角形加劲肋 ---
             if (input.HasEndPlateStiffener && input.IsExtendedEndPlate)
@@ -1009,7 +1009,7 @@ namespace SteelStructureSuite.Services.Drawing
             AddModelRect(sheet, tf, colLeft, -colLenHalf, colH, colLenHalf * 2.0, DwgLayers.Outline);
             AddModelLine(sheet, tf, colLeft + colTf, -colLenHalf, colLeft + colTf, colLenHalf, DwgLayers.Outline);
             AddModelLine(sheet, tf, colRight - colTf, -colLenHalf, colRight - colTf, colLenHalf, DwgLayers.Outline);
-            AddModelLine(sheet, tf, -colH * 0.5, -colLenHalf - 25.0, -colH * 0.5, colLenHalf + 25.0, DwgLayers.Center);
+            AddModelLine(sheet, tf, -colH * 0.5, -colLenHalf - 25.0, -colH * 0.5, colLenHalf + 25.0, DwgLayers.Axis);
             DrawModelBreakLineHorizontal(sheet, tf, colLeft - 15.0, colRight + 15.0, colLenHalf);
             DrawModelBreakLineHorizontal(sheet, tf, colLeft - 15.0, colRight + 15.0, -colLenHalf);
 
@@ -1052,7 +1052,7 @@ namespace SteelStructureSuite.Services.Drawing
                 AddModelRect(sheet, tf, loadX - endT * 0.5, botAtLoad + vOff, endT, (topY - cTf) - (botAtLoad + vOff), DwgLayers.Plate);
             }
             // 支承荷载中心线
-            AddModelLine(sheet, tf, loadX, botAtLoad - 30.0, loadX, topY + 65.0, DwgLayers.Center);
+            AddModelLine(sheet, tf, loadX, botAtLoad - 30.0, loadX, topY + 65.0, DwgLayers.Axis);
 
             // 牛腿顶面支座垫板与安装螺栓（竖向螺栓侧视）
             double padW = Math.Min(corbelL * 0.45, 220.0);
@@ -1152,7 +1152,7 @@ namespace SteelStructureSuite.Services.Drawing
             AddModelRect(sheet, tf, -chordHalfLen, chordBot, chordHalfLen * 2.0, chordD, DwgLayers.Outline);
             AddModelLine(sheet, tf, -chordHalfLen, chordTop - chordT, chordHalfLen, chordTop - chordT, DwgLayers.Hidden);
             AddModelLine(sheet, tf, -chordHalfLen, chordBot + chordT, chordHalfLen, chordBot + chordT, DwgLayers.Hidden);
-            AddModelLine(sheet, tf, -chordHalfLen - 30.0, yShift, chordHalfLen + 30.0, yShift, DwgLayers.Center);
+            AddModelLine(sheet, tf, -chordHalfLen - 30.0, yShift, chordHalfLen + 30.0, yShift, DwgLayers.Axis);
             DrawModelBreakLineVertical(sheet, tf, -chordHalfLen, chordBot - 18.0, chordTop + 18.0);
             DrawModelBreakLineVertical(sheet, tf, chordHalfLen, chordBot - 18.0, chordTop + 18.0);
 
@@ -1166,7 +1166,7 @@ namespace SteelStructureSuite.Services.Drawing
                 AddModelLine(sheet, tf, bxR, chordTop, bxR, bTop, DwgLayers.Outline);
                 AddModelLine(sheet, tf, bxL + braceT, chordTop, bxL + braceT, bTop, DwgLayers.Hidden);
                 AddModelLine(sheet, tf, bxR - braceT, chordTop, bxR - braceT, bTop, DwgLayers.Hidden);
-                AddModelLine(sheet, tf, 0.0, yShift - 20.0, 0.0, bTop + 30.0, DwgLayers.Center);
+                AddModelLine(sheet, tf, 0.0, yShift - 20.0, 0.0, bTop + 30.0, DwgLayers.Axis);
                 DrawModelBreakLineHorizontal(sheet, tf, bxL - 15.0, bxR + 15.0, bTop);
 
                 // 相贯鞍形焊缝曲线（圆管用微弯弧线，方管用水平交线）
@@ -1192,7 +1192,7 @@ namespace SteelStructureSuite.Services.Drawing
                 DrawInclinedBraceTube(sheet, tf, rightCenterX, chordTop, cosA, sinA, braceD, braceT, braceLen, chordD, input.IsRectangularTubularJoint);
 
                 // 节点对称轴线
-                AddModelLine(sheet, tf, 0.0, chordBot - 25.0, 0.0, chordTop + braceLen * sinA * 0.75, DwgLayers.Center);
+                AddModelLine(sheet, tf, 0.0, chordBot - 25.0, 0.0, chordTop + braceLen * sinA * 0.75, DwgLayers.Axis);
 
                 // 间隙 g 标注
                 AddLinearDim(sheet, tf.ToX(-gap * 0.5), tf.ToY(chordTop), tf.ToX(gap * 0.5), tf.ToY(chordTop),
@@ -1294,7 +1294,7 @@ namespace SteelStructureSuite.Services.Drawing
             // 支管中心线（延伸至主管轴线附近以体现节点偏心）
             double extDown = (chordD * 0.5) / sinA;
             AddModelLine(sheet, tf, centerXOnChord - dirX * extDown, chordTopY - dirY * extDown,
-                xTopMid + dirX * 25.0, yTopMid + dirY * 25.0, DwgLayers.Center);
+                xTopMid + dirX * 25.0, yTopMid + dirY * 25.0, DwgLayers.Axis);
 
             // 相贯线
             DrawTubularIntersectionCurve(sheet, tf, xFoot1, xFoot2, chordTopY, chordD, braceD, isRhs);
@@ -1370,7 +1370,7 @@ namespace SteelStructureSuite.Services.Drawing
             AddModelRect(sheet, tf, -colH * 0.5, yBasePlateTop, colH, colAbove + he, DwgLayers.Outline);
             AddModelLine(sheet, tf, -colH * 0.5 + colTf, yBasePlateTop, -colH * 0.5 + colTf, yColTop, DwgLayers.Outline);
             AddModelLine(sheet, tf, colH * 0.5 - colTf, yBasePlateTop, colH * 0.5 - colTf, yColTop, DwgLayers.Outline);
-            AddModelLine(sheet, tf, 0.0, yConcBot - 35.0, 0.0, yColTop + 30.0, DwgLayers.Center);
+            AddModelLine(sheet, tf, 0.0, yConcBot - 35.0, 0.0, yColTop + 30.0, DwgLayers.Axis);
             DrawModelBreakLineHorizontal(sheet, tf, -colH * 0.5 - 20.0, colH * 0.5 + 20.0, yColTop);
 
             // --- 埋入段顶部水平加劲肋（基础顶面下约 100mm，传递柱顶水平剪力） ---
@@ -1614,8 +1614,8 @@ namespace SteelStructureSuite.Services.Drawing
             AddModelLine(sheet, tf, beamTw * 0.5 + angT, -angH * 0.5, beamTw * 0.5 + angT, angH * 0.5, DwgLayers.Plate);
 
             // 中心线
-            AddModelLine(sheet, tf, 0.0, -bgHalfH - 18.0, 0.0, bgHalfH + 18.0, DwgLayers.Center);
-            AddModelLine(sheet, tf, -Math.Max(colB, beamB) * 0.5 - 20.0, 0.0, Math.Max(colB, beamB) * 0.5 + 20.0, 0.0, DwgLayers.Center);
+            AddModelLine(sheet, tf, 0.0, -bgHalfH - 18.0, 0.0, bgHalfH + 18.0, DwgLayers.Axis);
+            AddModelLine(sheet, tf, -Math.Max(colB, beamB) * 0.5 - 20.0, 0.0, Math.Max(colB, beamB) * 0.5 + 20.0, 0.0, DwgLayers.Axis);
 
             // 螺栓：柱翼缘侧正视螺栓 + 梁腹板侧水平对穿螺栓
             var boltCatalog = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, false);
@@ -1659,8 +1659,8 @@ namespace SteelStructureSuite.Services.Drawing
             AddModelRect(sheet, tf, -fpW * 0.5, -fpL * 0.5, fpW, fpL, DwgLayers.Plate);
 
             // 中心线
-            AddModelLine(sheet, tf, 0.0, -colHalfH - 18.0, 0.0, colHalfH + 18.0, DwgLayers.Center);
-            AddModelLine(sheet, tf, -colB * 0.5 - 20.0, 0.0, colB * 0.5 + 20.0, 0.0, DwgLayers.Center);
+            AddModelLine(sheet, tf, 0.0, -colHalfH - 18.0, 0.0, colHalfH + 18.0, DwgLayers.Axis);
+            AddModelLine(sheet, tf, -colB * 0.5 - 20.0, 0.0, colB * 0.5 + 20.0, 0.0, DwgLayers.Axis);
 
             // 翼缘螺栓正面矩阵
             var boltCatalog = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, false);
@@ -1725,8 +1725,8 @@ namespace SteelStructureSuite.Services.Drawing
             }
 
             // 中心线
-            AddModelLine(sheet, tf, 0.0, epBot - 20.0, 0.0, epBot + epH + 20.0, DwgLayers.Center);
-            AddModelLine(sheet, tf, -epW * 0.5 - 20.0, 0.0, epW * 0.5 + 20.0, 0.0, DwgLayers.Center);
+            AddModelLine(sheet, tf, 0.0, epBot - 20.0, 0.0, epBot + epH + 20.0, DwgLayers.Axis);
+            AddModelLine(sheet, tf, -epW * 0.5 - 20.0, 0.0, epW * 0.5 + 20.0, 0.0, DwgLayers.Axis);
 
             // 端板螺栓孔矩阵
             var boltCatalog = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, false);
@@ -1787,7 +1787,7 @@ namespace SteelStructureSuite.Services.Drawing
             DrawModelVerticalBoltSideView(sheet, tf, bOff, rootH * 0.5 - cTf, rootH * 0.5 + padT, boltCatalog);
 
             // 中心线
-            AddModelLine(sheet, tf, 0.0, -bgHalfH - 18.0, 0.0, bgHalfH + 18.0, DwgLayers.Center);
+            AddModelLine(sheet, tf, 0.0, -bgHalfH - 18.0, 0.0, bgHalfH + 18.0, DwgLayers.Axis);
 
             // 尺寸标注
             AddLinearDim(sheet, tf.ToX(-colB * 0.5), tf.ToY(bgHalfH), tf.ToX(colB * 0.5), tf.ToY(bgHalfH),
@@ -1834,8 +1834,8 @@ namespace SteelStructureSuite.Services.Drawing
             DrawModelBreakLineHorizontal(sheet, tf, -braceB * 0.5 - 12.0, braceB * 0.5 + 12.0, braceTop);
 
             // 中心线
-            AddModelLine(sheet, tf, 0.0, yShift - chordH * 0.5 - 22.0, 0.0, braceTop + 22.0, DwgLayers.Center);
-            AddModelLine(sheet, tf, -chordB * 0.5 - 22.0, yShift, chordB * 0.5 + 22.0, yShift, DwgLayers.Center);
+            AddModelLine(sheet, tf, 0.0, yShift - chordH * 0.5 - 22.0, 0.0, braceTop + 22.0, DwgLayers.Axis);
+            AddModelLine(sheet, tf, -chordB * 0.5 - 22.0, yShift, chordB * 0.5 + 22.0, yShift, DwgLayers.Axis);
 
             // 尺寸标注
             AddLinearDim(sheet, tf.ToX(-chordB * 0.5), tf.ToY(yShift - chordH * 0.5), tf.ToX(chordB * 0.5), tf.ToY(yShift - chordH * 0.5),
@@ -1891,8 +1891,8 @@ namespace SteelStructureSuite.Services.Drawing
             }
 
             // 十字中心线
-            AddModelLine(sheet, tf, -fdW * 0.5 - 25.0, 0.0, fdW * 0.5 + 25.0, 0.0, DwgLayers.Center);
-            AddModelLine(sheet, tf, 0.0, -fdL * 0.5 - 25.0, 0.0, fdL * 0.5 + 25.0, DwgLayers.Center);
+            AddModelLine(sheet, tf, -fdW * 0.5 - 25.0, 0.0, fdW * 0.5 + 25.0, 0.0, DwgLayers.Axis);
+            AddModelLine(sheet, tf, 0.0, -fdL * 0.5 - 25.0, 0.0, fdL * 0.5 + 25.0, DwgLayers.Axis);
 
             // 尺寸标注
             AddLinearDim(sheet, tf.ToX(-fdW * 0.5), tf.ToY(fdL * 0.5), tf.ToX(fdW * 0.5), tf.ToY(fdL * 0.5),
@@ -1938,7 +1938,7 @@ namespace SteelStructureSuite.Services.Drawing
             AddModelRect(sheet, tf, beamStart, -beamH * 0.5, beamLen, beamH, DwgLayers.Outline);
             AddModelLine(sheet, tf, beamStart, beamH * 0.5 - beamTf, beamStart + beamLen, beamH * 0.5 - beamTf, DwgLayers.Outline);
             AddModelLine(sheet, tf, beamStart, -beamH * 0.5 + beamTf, beamStart + beamLen, -beamH * 0.5 + beamTf, DwgLayers.Outline);
-            AddModelLine(sheet, tf, -colH - 35.0, 0.0, beamStart + beamLen + 35.0, 0.0, DwgLayers.Center);
+            AddModelLine(sheet, tf, -colH - 35.0, 0.0, beamStart + beamLen + 35.0, 0.0, DwgLayers.Axis);
             DrawModelBreakLineVertical(sheet, tf, beamStart + beamLen, -beamH * 0.5 - 16.0, beamH * 0.5 + 16.0);
 
             int rows = Math.Max(2, input.BoltRows);
@@ -1983,7 +1983,7 @@ namespace SteelStructureSuite.Services.Drawing
                 double rbsB = Math.Max(220.0, beamH * 0.75);
                 AddModelRect(sheet, tf, beamStart + rbsA, beamH * 0.5 - beamTf, rbsB, beamTf, DwgLayers.Hidden);
                 AddModelRect(sheet, tf, beamStart + rbsA, -beamH * 0.5, rbsB, beamTf, DwgLayers.Hidden);
-                AddModelLine(sheet, tf, beamStart + rbsA + rbsB * 0.5, -beamH * 0.5 - 35.0, beamStart + rbsA + rbsB * 0.5, beamH * 0.5 + 35.0, DwgLayers.Center);
+                AddModelLine(sheet, tf, beamStart + rbsA + rbsB * 0.5, -beamH * 0.5 - 35.0, beamStart + rbsA + rbsB * 0.5, beamH * 0.5 + 35.0, DwgLayers.Axis);
                 sheet.Texts.Add(new DwgText2D(tf.ToX(beamStart + rbsA + rbsB * 0.5), tf.ToY(beamH * 0.5 + 48.0), "RBS削弱区", 2.2, DwgLayers.Text, 1, 0));
                 double spH = Math.Max(140.0, beamH - 2.0 * beamTf - 30.0);
                 AddModelRect(sheet, tf, 0.0, -spH * 0.5, 100.0, spH, DwgLayers.Plate);
@@ -2040,7 +2040,7 @@ namespace SteelStructureSuite.Services.Drawing
 
             // 混凝土基础
             AddModelRect(sheet, tf, -fdW * 0.5, -fdH, fdW, fdH, DwgLayers.Hidden);
-            AddModelLine(sheet, tf, -fdW * 0.5 - 30.0, 0.0, fdW * 0.5 + 30.0, 0.0, DwgLayers.Center);
+            AddModelLine(sheet, tf, -fdW * 0.5 - 30.0, 0.0, fdW * 0.5 + 30.0, 0.0, DwgLayers.Axis);
 
             // 底板与钢柱
             double plateY = input.ConnectionType == ConnectionType.ColumnBaseSocket ? -240.0 : 20.0;
@@ -2121,7 +2121,7 @@ namespace SteelStructureSuite.Services.Drawing
             AddModelRect(sheet, tf, plateT, -beamH * 0.5, halfLen - plateT, beamH, DwgLayers.Outline);
             AddModelLine(sheet, tf, -halfLen, beamH * 0.5 - beamTf, halfLen, beamH * 0.5 - beamTf, DwgLayers.Outline);
             AddModelLine(sheet, tf, -halfLen, -beamH * 0.5 + beamTf, halfLen, -beamH * 0.5 + beamTf, DwgLayers.Outline);
-            AddModelLine(sheet, tf, -halfLen - 25.0, 0.0, halfLen + 25.0, 0.0, DwgLayers.Center);
+            AddModelLine(sheet, tf, -halfLen - 25.0, 0.0, halfLen + 25.0, 0.0, DwgLayers.Axis);
             DrawModelBreakLineVertical(sheet, tf, -halfLen, -beamH * 0.5 - 15.0, beamH * 0.5 + 15.0);
             DrawModelBreakLineVertical(sheet, tf, halfLen, -beamH * 0.5 - 15.0, beamH * 0.5 + 15.0);
 
@@ -2193,7 +2193,7 @@ namespace SteelStructureSuite.Services.Drawing
             double ny = dx;
             double halfB = 70.0;
             double len = 460.0;
-            AddModelLine(sheet, tf, cx - dx * 60.0, cy - dy * 60.0, cx + dx * (len + 40.0), cy + dy * (len + 40.0), DwgLayers.Center);
+            AddModelLine(sheet, tf, cx - dx * 60.0, cy - dy * 60.0, cx + dx * (len + 40.0), cy + dy * (len + 40.0), DwgLayers.Axis);
 
             var bracePts = new[]
             {
@@ -2345,7 +2345,7 @@ namespace SteelStructureSuite.Services.Drawing
             {
                 double chordL = Math.Max(700.0, mainD * 3.2);
                 AddModelRect(sheet, tf, -chordL * 0.5, -mainD * 0.5, chordL, mainD, DwgLayers.Outline);
-                AddModelLine(sheet, tf, -chordL * 0.5 - 25.0, 0.0, chordL * 0.5 + 25.0, 0.0, DwgLayers.Center);
+                AddModelLine(sheet, tf, -chordL * 0.5 - 25.0, 0.0, chordL * 0.5 + 25.0, 0.0, DwgLayers.Axis);
                 double rad = Clamp(SafeVal(input.IntersectionAngleDeg, 50.0), 30.0, 85.0) * Math.PI / 180.0;
                 double dx = Math.Cos(rad);
                 double dy = Math.Sin(rad);
@@ -2369,8 +2369,8 @@ namespace SteelStructureSuite.Services.Drawing
             {
                 double sphereD = Math.Max(160.0, SafePos(input.PlateWidthMm, 260.0, 120.0));
                 sheet.Circles.Add(new DwgCircle2D(tf.ToX(0.0), tf.ToY(0.0), tf.ToLen(sphereD * 0.5), DwgLayers.Plate));
-                AddModelLine(sheet, tf, -sphereD * 1.4, 0.0, sphereD * 1.4, 0.0, DwgLayers.Center);
-                AddModelLine(sheet, tf, 0.0, -sphereD * 1.1, 0.0, sphereD * 1.1, DwgLayers.Center);
+                AddModelLine(sheet, tf, -sphereD * 1.4, 0.0, sphereD * 1.4, 0.0, DwgLayers.Axis);
+                AddModelLine(sheet, tf, 0.0, -sphereD * 1.1, 0.0, sphereD * 1.1, DwgLayers.Axis);
                 foreach (double deg in new[] { 0.0, 45.0, 135.0, 180.0, 225.0, 315.0 })
                 {
                     double r = deg * Math.PI / 180.0;
@@ -2392,7 +2392,7 @@ namespace SteelStructureSuite.Services.Drawing
                 AddModelRect(sheet, tf, flgT, -mainD * 0.5, pLen, mainD, DwgLayers.Outline);
                 AddModelRect(sheet, tf, -flgT, -flgD * 0.5, flgT, flgD, DwgLayers.Plate);
                 AddModelRect(sheet, tf, 0.0, -flgD * 0.5, flgT, flgD, DwgLayers.Plate);
-                AddModelLine(sheet, tf, -pLen - flgT - 25.0, 0.0, pLen + flgT + 25.0, 0.0, DwgLayers.Center);
+                AddModelLine(sheet, tf, -pLen - flgT - 25.0, 0.0, pLen + flgT + 25.0, 0.0, DwgLayers.Axis);
                 double bY = (mainD * 0.5 + flgD * 0.5) * 0.5;
                 DrawModelHorizontalBoltSideView(sheet, tf, -flgT, flgT, bY, bolt);
                 DrawModelHorizontalBoltSideView(sheet, tf, -flgT, flgT, -bY, bolt);
@@ -2423,8 +2423,8 @@ namespace SteelStructureSuite.Services.Drawing
             {
                 double d = input.ConnectionType == ConnectionType.SpaceGridSphereNode ? Math.Max(160.0, SafePos(input.PlateWidthMm, 260.0, 120.0)) : mainD;
                 sheet.Circles.Add(new DwgCircle2D(tf.ToX(0.0), tf.ToY(0.0), tf.ToLen(d * 0.5), DwgLayers.Outline));
-                AddModelLine(sheet, tf, -d * 0.65, 0.0, d * 0.65, 0.0, DwgLayers.Center);
-                AddModelLine(sheet, tf, 0.0, -d * 0.65, 0.0, d * 0.65, DwgLayers.Center);
+                AddModelLine(sheet, tf, -d * 0.65, 0.0, d * 0.65, 0.0, DwgLayers.Axis);
+                AddModelLine(sheet, tf, 0.0, -d * 0.65, 0.0, d * 0.65, DwgLayers.Axis);
                 AddLinearDim(sheet, tf.ToX(-d * 0.5), tf.ToY(0.0), tf.ToX(d * 0.5), tf.ToY(0.0), tf.ToY(-d * 0.5) - 6.5, false, d, "Ø" + FormatNum(d));
             }
         }

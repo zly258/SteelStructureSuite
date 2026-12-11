@@ -44,6 +44,8 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <CheckBox x:Name="ChkUniformSection"
@@ -68,6 +70,12 @@
 
                 <TextBlock Grid.Row="5" Grid.Column="0" Text="横杆/斜撑对齐" VerticalAlignment="Center" />
                 <ComboBox x:Name="CmbAlign" Grid.Row="5" Grid.Column="2" />
+
+                <TextBlock Grid.Row="6" Grid.Column="0" Text="型钢放置方向" VerticalAlignment="Center" Margin="0,6,0,0" />
+                <ComboBox x:Name="CmbOrientation" Grid.Row="6" Grid.Column="2" Margin="0,6,0,0" />
+
+                <TextBlock Grid.Row="7" Grid.Column="0" Text="横杆平面基线" VerticalAlignment="Center" Margin="0,6,0,0" />
+                <ComboBox x:Name="CmbPlanAlign" Grid.Row="7" Grid.Column="2" Margin="0,6,0,0" />
             </Grid>
         </GroupBox>
 

@@ -22,9 +22,10 @@ namespace SteelStructureSuite.Services.Interaction
 
         public override bool IsApplicable(RXObject overruledSubject)
         {
-            if (overruledSubject is Entity ent)
+            // 廉价类型早退 + 短生命周期正负缓存，避免对非参数化实体或重复悬停反复开启事务
+            if (overruledSubject is Solid3d || overruledSubject is BlockReference)
             {
-                return SteelDataStorage.TryReadParamsFast(ent, out _);
+                return SteelDataStorage.IsParametricEntityFast((DBObject)overruledSubject);
             }
             return false;
         }
@@ -39,7 +40,7 @@ namespace SteelStructureSuite.Services.Interaction
             Point3dCollection snapPoints,
             IntegerCollection geometryIds)
         {
-            // 先保留原有实体捕捉点（翼缘角点、边线等）
+            // 先保留原有实体捕捉点（翼缘角点、边线等），确保原有捕捉优先级与结果完全一致
             try
             {
                 base.GetObjectSnapPoints(
@@ -50,28 +51,28 @@ namespace SteelStructureSuite.Services.Interaction
             }
 
             if (entity == null || snapPoints == null) return;
+            if (!(entity is Solid3d || entity is BlockReference)) return;
 
             bool wantEnd = (snapMode & (ObjectSnapModes.ModeEnd | ObjectSnapModes.ModeCenter | ObjectSnapModes.ModeNode)) != 0;
             bool wantMid = (snapMode & (ObjectSnapModes.ModeMid | ObjectSnapModes.ModeCenter | ObjectSnapModes.ModeNode)) != 0;
             if (!wantEnd && !wantMid) return;
 
-            if (!SteelDataStorage.TryReadParamsFast(entity, out SteelStructureParams p) || p == null)
+            // 同命令/同事务内复用缓存的截面中心捕捉点数组，零 XData 重复反序列化与零每帧 List 分配
+            if (!SteelDataStorage.TryGetOrComputeSnapPoints(entity, out Point3d[] endCenters, out Point3d[] midCenters))
                 return;
-
-            SteelStructureBuilder.GetCenterSnapPoints(p, out List<Point3d> endCenters, out List<Point3d> midCenters);
 
             if (wantEnd && endCenters != null)
             {
-                foreach (Point3d pt in endCenters)
+                for (int i = 0; i < endCenters.Length; i++)
                 {
-                    snapPoints.Add(pt);
+                    snapPoints.Add(endCenters[i]);
                 }
             }
             if (wantMid && midCenters != null)
             {
-                foreach (Point3d pt in midCenters)
+                for (int i = 0; i < midCenters.Length; i++)
                 {
-                    snapPoints.Add(pt);
+                    snapPoints.Add(midCenters[i]);
                 }
             }
         }

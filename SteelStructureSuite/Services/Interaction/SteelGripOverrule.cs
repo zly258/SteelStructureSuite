@@ -31,6 +31,7 @@ namespace SteelStructureSuite.Services.Interaction
         private static readonly HashSet<long> ClearedDragClonePtrs =
             new HashSet<long>();
         private static readonly HashSet<Document> HookedDocs = new HashSet<Document>();
+        private const int PipeClampGripKindBase = 100;
 
         private sealed class ParamGrip : GripData
         {
@@ -38,6 +39,50 @@ namespace SteelStructureSuite.Services.Interaction
             public Vector3d Axis;
             public long SourceHandle;
             public SteelStructureParams BaselineSnapshot;
+
+            // 复用夹点多边形绘制缓冲与拖拽线框缓存，避免每帧 ViewportDraw 重复分配
+            private readonly Point3dCollection _glyphPolyBuf = new Point3dCollection();
+            private SteelStructureParams _cachedDragParamsRef;
+            private List<Tuple<Point3d, Point3d>> _cachedDragWireframe;
+
+            private static readonly Point2d[] ShapePipeClamp =
+            {
+                new Point2d(-1.15, 0),
+                new Point2d(-0.35, -0.78),
+                new Point2d(0.35, -0.78),
+                new Point2d(1.15, 0),
+                new Point2d(0.35, 0.78),
+                new Point2d(-0.35, 0.78)
+            };
+
+            private static readonly Point2d[] ShapeArrow =
+            {
+                new Point2d(-1.05, -0.72),
+                new Point2d(0.05, -0.72),
+                new Point2d(0.05, -0.28),
+                new Point2d(1.15, 0),
+                new Point2d(0.05, 0.28),
+                new Point2d(0.05, 0.72),
+                new Point2d(-1.05, 0.72)
+            };
+
+            private static readonly Point2d[] ShapeDiamond =
+            {
+                new Point2d(0, -1.2),
+                new Point2d(0.85, 0),
+                new Point2d(0, 1.2),
+                new Point2d(-0.85, 0)
+            };
+
+            private static readonly Point2d[] ShapeCircle10 = Circle(10);
+
+            private static readonly Point2d[] ShapeSquare =
+            {
+                new Point2d(-1, -1),
+                new Point2d(1, -1),
+                new Point2d(1, 1),
+                new Point2d(-1, 1)
+            };
 
             public ParamGrip()
             {
@@ -53,17 +98,22 @@ namespace SteelStructureSuite.Services.Interaction
             {
                 try
                 {
-                    // 在夹点拉伸拖拽过程中（DragImageGrip），直接用亮绿色二维/三维线框快速预览新外形，不重生成三维实体（0卡顿！）
+                    // 在夹点拉伸拖拽过程中（DragImageGrip），复用未变更参数的线框缓存，零重复计算与零每帧分配
                     if (type == DrawType.DragImageGrip)
                     {
                         SteelStructureParams dragParams = SteelDataStorage.GetActiveTransientDragParams();
                         if (dragParams != null)
                         {
-                            var segs = SteelStructureBuilder.BuildFastPreviewWireframeLines(dragParams);
+                            if (!ReferenceEquals(dragParams, _cachedDragParamsRef) || _cachedDragWireframe == null)
+                            {
+                                _cachedDragParamsRef = dragParams;
+                                _cachedDragWireframe = SteelStructureBuilder.BuildFastPreviewWireframeLines(dragParams);
+                            }
                             short prevColor = worldDraw.SubEntityTraits.Color;
                             worldDraw.SubEntityTraits.Color = 3; // 亮绿色快速预览线
-                            foreach (var seg in segs)
+                            for (int i = 0; i < _cachedDragWireframe.Count; i++)
                             {
+                                var seg = _cachedDragWireframe[i];
                                 worldDraw.Geometry.WorldLine(seg.Item1, seg.Item2);
                             }
                             worldDraw.SubEntityTraits.Color = prevColor;
@@ -134,7 +184,8 @@ namespace SteelStructureSuite.Services.Interaction
                 int px = Math.Max(gripSizeInPixels, 6);
                 double half = px * (active ? 0.65 : 0.50) / pixelsPerUnit;
 
-                short fill = Kind == 0 ? (short)2 : Kind == 1 ? (short)1 : Kind == 2 ? (short)3 : (short)6;
+                short fill = Kind >= PipeClampGripKindBase ? (short)4
+                    : Kind == 0 ? (short)2 : Kind == 1 ? (short)1 : Kind == 2 ? (short)3 : (short)6;
                 if (type == DrawType.HotGrip || type == DrawType.DragImageGrip) fill = 30;
                 else if (type == DrawType.HoverGrip) fill = 2;
 
@@ -151,46 +202,27 @@ namespace SteelStructureSuite.Services.Interaction
             {
                 draw.SubEntityTraits.Color = color;
                 draw.SubEntityTraits.FillType = FillType.FillAlways;
-                Point3dCollection pts = new Point3dCollection();
-                foreach (Point2d local in Shape(Kind))
-                    pts.Add(center + xAxis * (local.X * half) + yAxis * (local.Y * half));
-                if (pts.Count >= 3)
-                    draw.Geometry.Polygon(pts);
+                _glyphPolyBuf.Clear();
+                Point2d[] shape = Shape(Kind);
+                for (int i = 0; i < shape.Length; i++)
+                {
+                    Point2d local = shape[i];
+                    _glyphPolyBuf.Add(center + xAxis * (local.X * half) + yAxis * (local.Y * half));
+                }
+                if (_glyphPolyBuf.Count >= 3)
+                    draw.Geometry.Polygon(_glyphPolyBuf);
             }
 
             private static Point2d[] Shape(int kind)
             {
+                if (kind >= PipeClampGripKindBase)
+                    return ShapePipeClamp;
                 switch (kind)
                 {
-                    case 1:
-                        return new[]
-                        {
-                            new Point2d(-1.05, -0.72),
-                            new Point2d(0.05, -0.72),
-                            new Point2d(0.05, -0.28),
-                            new Point2d(1.15, 0),
-                            new Point2d(0.05, 0.28),
-                            new Point2d(0.05, 0.72),
-                            new Point2d(-1.05, 0.72)
-                        };
-                    case 2:
-                        return new[]
-                        {
-                            new Point2d(0, -1.2),
-                            new Point2d(0.85, 0),
-                            new Point2d(0, 1.2),
-                            new Point2d(-0.85, 0)
-                        };
-                    case 3:
-                        return Circle(10);
-                    default:
-                        return new[]
-                        {
-                            new Point2d(-1, -1),
-                            new Point2d(1, -1),
-                            new Point2d(1, 1),
-                            new Point2d(-1, 1)
-                        };
+                    case 1: return ShapeArrow;
+                    case 2: return ShapeDiamond;
+                    case 3: return ShapeCircle10;
+                    default: return ShapeSquare;
                 }
             }
 
@@ -209,7 +241,7 @@ namespace SteelStructureSuite.Services.Interaction
         public override bool IsApplicable(RXObject overruledSubject)
         {
             if (overruledSubject is Solid3d || overruledSubject is BlockReference)
-                return SteelDataStorage.TryReadParams((DBObject)overruledSubject, out _);
+                return SteelDataStorage.IsParametricEntityFast((DBObject)overruledSubject);
             return false;
         }
 
@@ -251,6 +283,13 @@ namespace SteelStructureSuite.Services.Interaction
                 grips.Add(MakeGrip(1, spanPt, spanDir, handle, p));
             if (hasHeight) grips.Add(MakeGrip(2, heightPt, Vector3d.ZAxis, handle, p));
             if (hasWidth) grips.Add(MakeGrip(3, widthPt, widthDir, handle, p));
+
+            List<Point3d> clampMidPts = PipeSupportBuilder.GetPipeClampLocalMidpoints(p, out _, out _);
+            for (int ci = 0; ci < clampMidPts.Count; ci++)
+            {
+                Point3d lp = clampMidPts[ci];
+                grips.Add(MakeGrip(PipeClampGripKindBase + ci, ToWorld(p, lp.X, lp.Y, lp.Z), dirX, handle, p));
+            }
         }
 
         public override void GetGripPoints(
@@ -269,6 +308,9 @@ namespace SteelStructureSuite.Services.Interaction
             if (p.StructureType != ParametricStructureType.SteelColumn) gripPoints.Add(spanPt);
             if (hasHeight) gripPoints.Add(heightPt);
             if (hasWidth) gripPoints.Add(widthPt);
+            List<Point3d> clampMidPts = PipeSupportBuilder.GetPipeClampLocalMidpoints(p, out _, out _);
+            foreach (Point3d lp in clampMidPts)
+                gripPoints.Add(ToWorld(p, lp.X, lp.Y, lp.Z));
         }
 
         public override void MoveGripPointsAt(
@@ -309,6 +351,7 @@ namespace SteelStructureSuite.Services.Interaction
             if (updatedParams != null)
             {
                 ComputeGripPositionsForParams(updatedParams, out Point3d newOrigin, out Point3d newSpanPt, out _, out Point3d newHeightPt, out _, out Point3d newWidthPt);
+                List<Point3d> newClampPts = PipeSupportBuilder.GetPipeClampLocalMidpoints(updatedParams, out _, out _);
                 foreach (GripData grip in grips)
                 {
                     if (grip is ParamGrip pg)
@@ -317,6 +360,15 @@ namespace SteelStructureSuite.Services.Interaction
                         else if (pg.Kind == 1) pg.GripPoint = newSpanPt;
                         else if (pg.Kind == 2) pg.GripPoint = newHeightPt;
                         else if (pg.Kind == 3) pg.GripPoint = newWidthPt;
+                        else if (pg.Kind >= PipeClampGripKindBase)
+                        {
+                            int ci = pg.Kind - PipeClampGripKindBase;
+                            if (ci >= 0 && ci < newClampPts.Count)
+                            {
+                                Point3d lp = newClampPts[ci];
+                                pg.GripPoint = ToWorld(updatedParams, lp.X, lp.Y, lp.Z);
+                            }
+                        }
                     }
                 }
             }
@@ -342,8 +394,14 @@ namespace SteelStructureSuite.Services.Interaction
             }
             else
             {
+                int baseGripCount = 2 + (hasHeight ? 1 : 0) + (hasWidth ? 1 : 0);
                 foreach (int idx in indices)
                 {
+                    if (idx >= baseGripCount)
+                    {
+                        kinds.Add(PipeClampGripKindBase + (idx - baseGripCount));
+                        continue;
+                    }
                     int kind = idx;
                     if (!hasHeight && idx >= 2) kind++;
                     if (!hasWidth && kind >= 3) continue;
@@ -371,12 +429,25 @@ namespace SteelStructureSuite.Services.Interaction
             doc.CommandEnded += OnGripCommandFinished;
             doc.CommandCancelled += OnGripCommandCancelled;
             doc.CommandFailed += OnGripCommandCancelled;
+            doc.BeginDocumentClose += OnDocumentClosing;
+        }
+
+        private static void OnDocumentClosing(object sender, DocumentBeginCloseEventArgs e)
+        {
+            if (sender is Document doc)
+            {
+                HookedDocs.Remove(doc);
+                SteelDataStorage.ClearShortLivedCache(doc.Database);
+            }
         }
 
         private static void OnGripCommandFinished(object sender, CommandEventArgs e)
         {
             if (sender is Document doc)
+            {
                 SteelDataStorage.FlushPendingEdits(doc.Database);
+                SteelDataStorage.ClearShortLivedCache(doc.Database);
+            }
             GripBaseline.Clear();
             LastEntityOrigin.Clear();
             ClearedDragClonePtrs.Clear();
@@ -385,6 +456,8 @@ namespace SteelStructureSuite.Services.Interaction
         private static void OnGripCommandCancelled(object sender, CommandEventArgs e)
         {
             SteelDataStorage.DiscardPendingEdits();
+            if (sender is Document doc)
+                SteelDataStorage.ClearShortLivedCache(doc.Database);
             GripBaseline.Clear();
             LastEntityOrigin.Clear();
             ClearedDragClonePtrs.Clear();
@@ -669,6 +742,20 @@ namespace SteelStructureSuite.Services.Interaction
                     p.Length = Math.Max(minLen, Math.Round(p.Length + dLen, 0));
                     if (p.StructureType == ParametricStructureType.SpiralSteelMember && p.TopRadius > 1.0)
                         p.TopRadius = p.Length;
+                }
+                else if (kind >= PipeClampGripKindBase)
+                {
+                    originMovedOnly = false;
+                    int clampIdx = kind - PipeClampGripKindBase;
+                    List<Point3d> localClamps = PipeSupportBuilder.GetPipeClampLocalMidpoints(p, out double xMin, out double xMax);
+                    if (clampIdx >= 0 && clampIdx < localClamps.Count)
+                    {
+                        double dx = offset.DotProduct(dirX);
+                        var xs = new List<double>(localClamps.Count);
+                        for (int ci = 0; ci < localClamps.Count; ci++) xs.Add(localClamps[ci].X);
+                        xs[clampIdx] = Math.Round(Math.Max(xMin, Math.Min(xMax, xs[clampIdx] + dx)), 1);
+                        p.PipeClampPositionsSerialized = PipeSupportBuilder.FormatPipeClampPositions(xs);
+                    }
                 }
             }
 

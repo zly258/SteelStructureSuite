@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Autodesk.AutoCAD.ApplicationServices;
@@ -19,6 +19,9 @@ namespace SteelStructureSuite.Services.Interaction
     {
         private readonly SteelStructureParams _params;
         private Point3d _currentPt;
+        private JigPromptPointOptions _cachedPromptOpts;
+        private List<Tuple<Point3d, Point3d>> _cachedWireframe;
+        private bool _wireframeDirty = true;
 
         public Point3d PickedPoint => _currentPt;
         public SteelStructureParams UpdatedParams => _params;
@@ -29,29 +32,44 @@ namespace SteelStructureSuite.Services.Interaction
             _currentPt = p.Origin;
         }
 
+        private JigPromptPointOptions GetPromptOptions()
+        {
+            if (_cachedPromptOpts == null)
+            {
+                _cachedPromptOpts = new JigPromptPointOptions(
+                    $"\n请移动鼠标动态预览并拾取 [{_params.Tag}] {_params.StructureTypeDisplayName} 插入点: ")
+                {
+                    UserInputControls = UserInputControls.Accept3dCoordinates
+                                      | UserInputControls.GovernedByOrthoMode
+                                      | UserInputControls.GovernedByUCSDetect
+                };
+                _cachedPromptOpts.Keywords.Add("R", "R", "旋转90°(R)");
+                if (_params.StructureType == ParametricStructureType.SteelColumn)
+                {
+                    _cachedPromptOpts.Keywords.Add("E", "E", "修改标高(E)");
+                    _cachedPromptOpts.Keywords.Add("H", "H", "修改柱高(H)");
+                }
+            }
+            return _cachedPromptOpts;
+        }
+
+        private static double NormalizeAngleRad(double rad)
+        {
+            double twoPi = Math.PI * 2.0;
+            double v = rad % twoPi;
+            return v < 0.0 ? v + twoPi : v;
+        }
+
         protected override SamplerStatus Sampler(JigPrompts prompts)
         {
-            JigPromptPointOptions opts = new JigPromptPointOptions(
-                $"\n请移动鼠标动态预览并拾取 [{_params.Tag}] {_params.StructureTypeDisplayName} 插入点: ")
-            {
-                UserInputControls = UserInputControls.Accept3dCoordinates
-                                  | UserInputControls.GovernedByOrthoMode
-                                  | UserInputControls.GovernedByUCSDetect
-            };
-            opts.Keywords.Add("R", "R", "旋转90°(R)");
-            if (_params.StructureType == ParametricStructureType.SteelColumn)
-            {
-                opts.Keywords.Add("E", "E", "修改标高(E)");
-                opts.Keywords.Add("H", "H", "修改柱高(H)");
-            }
-
-            PromptPointResult res = prompts.AcquirePoint(opts);
+            PromptPointResult res = prompts.AcquirePoint(GetPromptOptions());
             if (res.Status == PromptStatus.Keyword)
             {
                 switch ((res.StringResult ?? string.Empty).ToUpperInvariant())
                 {
                     case "R":
-                        _params.RotationRad += Math.PI * 0.5;
+                        _params.RotationRad = NormalizeAngleRad(_params.RotationRad + Math.PI * 0.5);
+                        _wireframeDirty = true;
                         return SamplerStatus.OK;
                     case "E":
                     {
@@ -63,8 +81,10 @@ namespace SteelStructureSuite.Services.Interaction
                         PromptDoubleResult zr = prompts.AcquireDistance(zOpts);
                         if (zr.Status != PromptStatus.OK) return SamplerStatus.NoChange;
                         _params.OriginZ = zr.Value;
+                        _params.LockBaseElevation = true;
                         _currentPt = new Point3d(_currentPt.X, _currentPt.Y, _params.OriginZ);
                         _params.Origin = _currentPt;
+                        _wireframeDirty = true;
                         return SamplerStatus.OK;
                     }
                     case "H":
@@ -77,6 +97,7 @@ namespace SteelStructureSuite.Services.Interaction
                         PromptDoubleResult hr = prompts.AcquireDistance(hOpts);
                         if (hr.Status != PromptStatus.OK) return SamplerStatus.NoChange;
                         _params.Height = Math.Max(200.0, hr.Value);
+                        _wireframeDirty = true;
                         return SamplerStatus.OK;
                     }
                 }
@@ -93,12 +114,18 @@ namespace SteelStructureSuite.Services.Interaction
 
             _currentPt = picked;
             _params.Origin = _currentPt;
+            _wireframeDirty = true;
             return SamplerStatus.OK;
         }
 
         protected override bool WorldDraw(WorldDraw draw)
         {
-            var segs = SteelStructureBuilder.BuildFastPreviewWireframeLines(_params);
+            if (_wireframeDirty || _cachedWireframe == null)
+            {
+                _cachedWireframe = SteelStructureBuilder.BuildFastPreviewWireframeLines(_params);
+                _wireframeDirty = false;
+            }
+            var segs = _cachedWireframe;
             short oldColor = draw.SubEntityTraits.Color;
 
             // 非零标高时绘制从 Z=0 地面到构件插入点的竖向标高投影参考线
@@ -114,8 +141,9 @@ namespace SteelStructureSuite.Services.Interaction
 
             draw.SubEntityTraits.Color = 3; // 亮绿色动态预览线，清晰且 0 卡顿
 
-            foreach (var seg in segs)
+            for (int i = 0; i < segs.Count; i++)
             {
+                var seg = segs[i];
                 draw.Geometry.WorldLine(seg.Item1, seg.Item2);
             }
 
@@ -132,12 +160,27 @@ namespace SteelStructureSuite.Services.Interaction
         private readonly SteelStructureParams _params;
         private Point3d _startPt;
         private Point3d _endPt;
+        private JigPromptPointOptions _cachedTwoPtOpts;
+        private bool _cachedOptsLockState;
+        private bool _cachedOptsAllowUndo;
+        private bool _cachedOptsAllowClose;
+        private bool _cachedOptsAcceptNull;
+        private Point3d _cachedOptsBasePt;
+        private double? _lockedSlopeAngleRad;
+        private List<Tuple<Point3d, Point3d>> _cachedTwoPtWireframe;
+        private bool _twoPtWireframeDirty = true;
 
         public SteelStructureParams UpdatedParams => _params;
         public bool AllowUndoKeyword { get; set; }
         public bool AllowCloseKeyword { get; set; }
+        public bool AcceptNullToFinish { get; set; }
         public bool RequestedUndo { get; private set; }
         public bool RequestedClose { get; private set; }
+        public bool RequestedFinish { get; private set; }
+        /// <summary>连续绘制延迟建模模式下，已拾取历史段的路径线预览。</summary>
+        public IReadOnlyList<Tuple<Point3d, Point3d>> PrecedingPathLines { get; set; }
+        /// <summary>连续绘制延迟建模模式下，已拾取历史段的轻量截面线框预览。</summary>
+        public IReadOnlyList<List<Tuple<Point3d, Point3d>>> PrecedingWireframes { get; set; }
 
         public SteelTwoPointLinearJig(SteelStructureParams baseParams, Point3d startPt)
         {
@@ -153,26 +196,49 @@ namespace SteelStructureSuite.Services.Interaction
         {
             RequestedUndo = false;
             RequestedClose = false;
+            RequestedFinish = false;
 
-            JigPromptPointOptions opts = new JigPromptPointOptions(_params.TwoPointEndPrompt)
+            if (_cachedTwoPtOpts == null ||
+                _cachedOptsLockState != _params.LockBaseElevation ||
+                _cachedOptsAllowUndo != AllowUndoKeyword ||
+                _cachedOptsAllowClose != AllowCloseKeyword ||
+                _cachedOptsAcceptNull != AcceptNullToFinish ||
+                _cachedOptsBasePt.DistanceTo(_startPt) > 1e-6)
             {
-                UseBasePoint = true,
-                BasePoint = _startPt,
-                Cursor = CursorType.RubberBand,
-                UserInputControls = UserInputControls.Accept3dCoordinates
-                                  | UserInputControls.GovernedByOrthoMode
-                                  | UserInputControls.GovernedByUCSDetect
-            };
-            opts.Keywords.Add("E", "E", "修改标高(E)");
-            opts.Keywords.Add("Z", "Z", "修改高差(Z)");
-            opts.Keywords.Add("A", "A", "倾角(A)");
-            opts.Keywords.Add("L", "L", _params.LockBaseElevation ? "解锁高差(L)" : "锁定水平(L)");
-            if (AllowUndoKeyword)
-                opts.Keywords.Add("U", "U", "回退上段(U)");
-            if (AllowCloseKeyword)
-                opts.Keywords.Add("C", "C", "闭合(C)");
+                UserInputControls controls = UserInputControls.Accept3dCoordinates
+                                           | UserInputControls.GovernedByOrthoMode
+                                           | UserInputControls.GovernedByUCSDetect;
+                if (AcceptNullToFinish)
+                    controls |= UserInputControls.NullResponseAccepted;
 
-            PromptPointResult res = prompts.AcquirePoint(opts);
+                string promptText = AcceptNullToFinish
+                    ? "\n拾取下一点（回车/右键确认生成实体）: "
+                    : _params.TwoPointEndPrompt;
+
+                _cachedTwoPtOpts = new JigPromptPointOptions(promptText)
+                {
+                    UseBasePoint = true,
+                    BasePoint = _startPt,
+                    Cursor = CursorType.RubberBand,
+                    UserInputControls = controls
+                };
+                _cachedTwoPtOpts.Keywords.Add("E", "E", "修改标高(E)");
+                _cachedTwoPtOpts.Keywords.Add("Z", "Z", "修改高差(Z)");
+                _cachedTwoPtOpts.Keywords.Add("A", "A", "倾角(A)");
+                _cachedTwoPtOpts.Keywords.Add("L", "L", _params.LockBaseElevation ? "解锁高差(L)" : "锁定水平(L)");
+                if (AllowUndoKeyword)
+                    _cachedTwoPtOpts.Keywords.Add("U", "U", "回退上段(U)");
+                if (AllowCloseKeyword)
+                    _cachedTwoPtOpts.Keywords.Add("C", "C", "闭合(C)");
+
+                _cachedOptsLockState = _params.LockBaseElevation;
+                _cachedOptsAllowUndo = AllowUndoKeyword;
+                _cachedOptsAllowClose = AllowCloseKeyword;
+                _cachedOptsAcceptNull = AcceptNullToFinish;
+                _cachedOptsBasePt = _startPt;
+            }
+
+            PromptPointResult res = prompts.AcquirePoint(_cachedTwoPtOpts);
             if (res.Status == PromptStatus.Keyword)
             {
                 switch ((res.StringResult ?? string.Empty).ToUpperInvariant())
@@ -189,6 +255,7 @@ namespace SteelStructureSuite.Services.Interaction
                         _params.OriginZ = zr.Value;
                         _startPt = new Point3d(_startPt.X, _startPt.Y, zr.Value);
                         _params.Origin = _startPt;
+                        _twoPtWireframeDirty = true;
                         return SamplerStatus.OK;
                     }
                     case "Z":
@@ -200,30 +267,37 @@ namespace SteelStructureSuite.Services.Interaction
                         };
                         PromptDoubleResult dr = prompts.AcquireDistance(dOpts);
                         if (dr.Status != PromptStatus.OK) return SamplerStatus.NoChange;
+                        _lockedSlopeAngleRad = null;
+                        _params.LockBaseElevation = true;
                         _params.EndPointOffsetZ = dr.Value;
                         _endPt = new Point3d(_endPt.X, _endPt.Y, _startPt.Z + dr.Value);
+                        _twoPtWireframeDirty = true;
                         return SamplerStatus.OK;
                     }
                     case "A":
                     {
                         JigPromptAngleOptions aOpts = new JigPromptAngleOptions("\n输入仰角/俯角度数 (°，正值向上、负值向下，如 45 或 -45): ")
                         {
-                            DefaultValue = 45.0
+                            DefaultValue = Math.PI * 0.25
                         };
                         PromptDoubleResult ar = prompts.AcquireAngle(aOpts);
                         if (ar.Status != PromptStatus.OK) return SamplerStatus.NoChange;
                         double deg = ar.Value * 180.0 / Math.PI;
                         if (Math.Abs(deg) > 85.0) deg = Math.Sign(deg) * 85.0;
                         double horiz = Math.Max(50.0, _params.Span);
+                        _lockedSlopeAngleRad = deg * Math.PI / 180.0;
                         _params.LockBaseElevation = false;
-                        _params.EndPointOffsetZ = Math.Round(horiz * Math.Tan(deg * Math.PI / 180.0), 1);
+                        _params.EndPointOffsetZ = Math.Round(horiz * Math.Tan(_lockedSlopeAngleRad.Value), 1);
                         _endPt = new Point3d(_endPt.X, _endPt.Y, _startPt.Z + _params.EndPointOffsetZ);
+                        _twoPtWireframeDirty = true;
                         return SamplerStatus.OK;
                     }
                     case "L":
+                        _lockedSlopeAngleRad = null;
                         _params.LockBaseElevation = !_params.LockBaseElevation;
                         if (_params.LockBaseElevation)
                             _params.EndPointOffsetZ = 0.0;
+                        _twoPtWireframeDirty = true;
                         return SamplerStatus.OK;
                     case "U":
                         RequestedUndo = true;
@@ -234,10 +308,21 @@ namespace SteelStructureSuite.Services.Interaction
                 }
                 return SamplerStatus.NoChange;
             }
+            if (res.Status == PromptStatus.None && AcceptNullToFinish)
+            {
+                RequestedFinish = true;
+                return SamplerStatus.Cancel;
+            }
             if (res.Status != PromptStatus.OK) return SamplerStatus.Cancel;
 
             Point3d picked = res.Value;
-            if (_params.LockBaseElevation)
+            if (_lockedSlopeAngleRad.HasValue)
+            {
+                double hTmp = Math.Sqrt(Math.Pow(picked.X - _startPt.X, 2.0) + Math.Pow(picked.Y - _startPt.Y, 2.0));
+                double slopeDz = Math.Round(hTmp * Math.Tan(_lockedSlopeAngleRad.Value), 1);
+                picked = new Point3d(picked.X, picked.Y, _startPt.Z + slopeDz);
+            }
+            else if (_params.LockBaseElevation)
                 picked = new Point3d(picked.X, picked.Y, _startPt.Z + _params.EndPointOffsetZ);
 
             if (picked.DistanceTo(_endPt) < 1e-2)
@@ -259,6 +344,7 @@ namespace SteelStructureSuite.Services.Interaction
                 _params.Span = Math.Max(10.0, Math.Round(Math.Abs(dx), 1));
                 _params.Length = Math.Max(10.0, Math.Round(Math.Abs(dy), 1));
                 _params.RotationRad = 0.0;
+                _twoPtWireframeDirty = true;
                 return SamplerStatus.OK;
             }
 
@@ -291,19 +377,42 @@ namespace SteelStructureSuite.Services.Interaction
                 _params.Height = Math.Round(Math.Abs(dz), 0);
             }
 
+            _twoPtWireframeDirty = true;
             return SamplerStatus.OK;
         }
 
         protected override bool WorldDraw(WorldDraw draw)
         {
             short oldColor = draw.SubEntityTraits.Color;
+            if (PrecedingPathLines != null && PrecedingPathLines.Count > 0)
+            {
+                draw.SubEntityTraits.Color = 4; // 青色历史路径线
+                foreach (var pl in PrecedingPathLines)
+                    draw.Geometry.WorldLine(pl.Item1, pl.Item2);
+            }
+            if (PrecedingWireframes != null && PrecedingWireframes.Count > 0)
+            {
+                draw.SubEntityTraits.Color = 3; // 绿色历史截面示意线框
+                foreach (var wf in PrecedingWireframes)
+                {
+                    if (wf == null) continue;
+                    foreach (var seg in wf)
+                        draw.Geometry.WorldLine(seg.Item1, seg.Item2);
+                }
+            }
             draw.SubEntityTraits.Color = 2; // 黄色基线
             draw.Geometry.WorldLine(_startPt, _endPt);
 
             draw.SubEntityTraits.Color = 3; // 绿色实时三维结构分格预览
-            var segs = SteelStructureBuilder.BuildFastPreviewWireframeLines(_params);
-            foreach (var seg in segs)
+            if (_twoPtWireframeDirty || _cachedTwoPtWireframe == null)
             {
+                _cachedTwoPtWireframe = SteelStructureBuilder.BuildFastPreviewWireframeLines(_params);
+                _twoPtWireframeDirty = false;
+            }
+            var segs = _cachedTwoPtWireframe;
+            for (int i = 0; i < segs.Count; i++)
+            {
+                var seg = segs[i];
                 draw.Geometry.WorldLine(seg.Item1, seg.Item2);
             }
 
@@ -328,6 +437,8 @@ namespace SteelStructureSuite.Services.Interaction
         private Point3d _currentPt;
         private readonly bool _isVertical;
         private readonly double _planeZ;
+        private JigPromptPointOptions _cachedPolyOpts;
+        private int _cachedPolyPointCount = -1;
 
         public bool CompletedByClose { get; private set; }
         public IReadOnlyList<Point3d> Points => _points;
@@ -342,17 +453,24 @@ namespace SteelStructureSuite.Services.Interaction
 
         protected override SamplerStatus Sampler(JigPrompts prompts)
         {
-            var opts = new JigPromptPointOptions("\n指定下一点 [回退(U)/闭合完成(C)]: ")
+            if (_cachedPolyOpts == null || _cachedPolyPointCount != _points.Count)
             {
-                UseBasePoint = _points.Count > 0,
-                BasePoint = _points[_points.Count - 1],
-                UserInputControls = UserInputControls.Accept3dCoordinates | UserInputControls.NullResponseAccepted
-            };
-            opts.Keywords.Add("U", "U", "回退(U)");
-            if (_points.Count >= 3)
-                opts.Keywords.Add("C", "C", "闭合(C)");
+                string polyPrompt = _points.Count >= 3
+                    ? "\n指定下一点 [回退(U)/闭合完成(C)]: "
+                    : "\n指定下一点 [回退(U)]: ";
+                _cachedPolyOpts = new JigPromptPointOptions(polyPrompt)
+                {
+                    UseBasePoint = _points.Count > 0,
+                    BasePoint = _points[_points.Count - 1],
+                    UserInputControls = UserInputControls.Accept3dCoordinates | UserInputControls.NullResponseAccepted
+                };
+                _cachedPolyOpts.Keywords.Add("U", "U", "回退(U)");
+                if (_points.Count >= 3)
+                    _cachedPolyOpts.Keywords.Add("C", "C", "闭合(C)");
+                _cachedPolyPointCount = _points.Count;
+            }
 
-            PromptPointResult res = prompts.AcquirePoint(opts);
+            PromptPointResult res = prompts.AcquirePoint(_cachedPolyOpts);
             if (res.Status == PromptStatus.Keyword)
             {
                 string kw = (res.StringResult ?? string.Empty).ToUpperInvariant();

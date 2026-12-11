@@ -17,11 +17,18 @@ namespace SteelStructureSuite.Core
 {
     public class PluginApplication : IExtensionApplication
     {
+        private static readonly object OverruleSyncRoot = new object();
         private static SteelGripOverrule _gripOverrule;
         private static SteelOsnapOverrule _osnapOverrule;
+        private static bool _gripSolidRegistered;
+        private static bool _gripBlockRegistered;
+        private static bool _osnapSolidRegistered;
+        private static bool _osnapBlockRegistered;
         private static bool _overrulesRegistered;
         private static bool _doubleClickBound;
         private static bool _ribbonAutoLoaded;
+        private static readonly System.Collections.Generic.HashSet<Document> CacheHookedDocs =
+            new System.Collections.Generic.HashSet<Document>();
 
         public static bool IsOverruleEnabled => _overrulesRegistered;
 
@@ -40,6 +47,9 @@ namespace SteelStructureSuite.Core
                 {
                     Application.DocumentManager.DocumentCreated += OnDocumentRibbonCheck;
                     Application.DocumentManager.DocumentActivated += OnDocumentRibbonCheck;
+                    Application.DocumentManager.DocumentToBeDestroyed += OnDocumentToBeDestroyed;
+                    foreach (Document existingDoc in Application.DocumentManager)
+                        HookDocumentCacheCleanup(existingDoc);
                 }
                 TryLoadRibbonImmediately();
                 GitHubUpdateService.StartBackgroundCheckOnLoad();
@@ -72,7 +82,10 @@ namespace SteelStructureSuite.Core
             {
                 Application.DocumentManager.DocumentCreated -= OnDocumentRibbonCheck;
                 Application.DocumentManager.DocumentActivated -= OnDocumentRibbonCheck;
+                Application.DocumentManager.DocumentToBeDestroyed -= OnDocumentToBeDestroyed;
             }
+            UnhookAllDocumentCacheCleanups();
+            SteelDataStorage.ClearShortLivedCache();
             DisableOverrules();
             SteelContextMenu.UnregisterContextMenu();
         }
@@ -126,14 +139,85 @@ namespace SteelStructureSuite.Core
             }
         }
 
-        /// <summary>文档新建/激活或工作空间切换导致功能区重建时，自动补挂插件选项卡。</summary>
+        /// <summary>文档新建/激活或工作空间切换导致功能区重建时，自动补挂插件选项卡并同步绑定短生命周期缓存清理。</summary>
         private static void OnDocumentRibbonCheck(object sender, DocumentCollectionEventArgs e)
         {
+            if (e?.Document != null)
+            {
+                HookDocumentCacheCleanup(e.Document);
+                SteelDataStorage.ClearShortLivedCache(e.Document.Database);
+            }
             if (ComponentManager.Ribbon == null || !SteelRibbonBuilder.HasRibbonTab())
             {
                 Application.Idle -= OnApplicationIdleAutoLoadRibbon;
                 Application.Idle += OnApplicationIdleAutoLoadRibbon;
             }
+        }
+
+        private static void OnDocumentToBeDestroyed(object sender, DocumentCollectionEventArgs e)
+        {
+            if (e?.Document != null)
+            {
+                UnhookDocumentCacheCleanup(e.Document);
+                SteelDataStorage.ClearShortLivedCache(e.Document.Database);
+            }
+        }
+
+        private static void HookDocumentCacheCleanup(Document doc)
+        {
+            if (doc == null) return;
+            lock (CacheHookedDocs)
+            {
+                if (!CacheHookedDocs.Add(doc)) return;
+            }
+            doc.CommandEnded += OnDocumentCommandClearCache;
+            doc.CommandCancelled += OnDocumentCommandClearCache;
+            doc.CommandFailed += OnDocumentCommandClearCache;
+        }
+
+        private static void UnhookDocumentCacheCleanup(Document doc)
+        {
+            if (doc == null) return;
+            bool removed;
+            lock (CacheHookedDocs)
+            {
+                removed = CacheHookedDocs.Remove(doc);
+            }
+            if (!removed) return;
+            try
+            {
+                doc.CommandEnded -= OnDocumentCommandClearCache;
+                doc.CommandCancelled -= OnDocumentCommandClearCache;
+                doc.CommandFailed -= OnDocumentCommandClearCache;
+            }
+            catch { }
+        }
+
+        private static void UnhookAllDocumentCacheCleanups()
+        {
+            Document[] docs;
+            lock (CacheHookedDocs)
+            {
+                docs = new Document[CacheHookedDocs.Count];
+                CacheHookedDocs.CopyTo(docs);
+                CacheHookedDocs.Clear();
+            }
+            for (int i = 0; i < docs.Length; i++)
+            {
+                try
+                {
+                    docs[i].CommandEnded -= OnDocumentCommandClearCache;
+                    docs[i].CommandCancelled -= OnDocumentCommandClearCache;
+                    docs[i].CommandFailed -= OnDocumentCommandClearCache;
+                }
+                catch { }
+            }
+        }
+
+        private static void OnDocumentCommandClearCache(object sender, CommandEventArgs e)
+        {
+            if (sender is Document doc)
+                SteelDataStorage.ClearShortLivedCache(doc.Database);
         }
 
         private static void OnSystemVariableChanged(object sender, Autodesk.AutoCAD.ApplicationServices.SystemVariableChangedEventArgs e)
@@ -147,37 +231,87 @@ namespace SteelStructureSuite.Core
 
         public static void EnableOverrules()
         {
-            if (_overrulesRegistered) return;
+            lock (OverruleSyncRoot)
+            {
+                if (_overrulesRegistered && _gripSolidRegistered && _gripBlockRegistered &&
+                    _osnapSolidRegistered && _osnapBlockRegistered)
+                {
+                    Overrule.Overruling = true;
+                    return;
+                }
 
-            _gripOverrule = new SteelGripOverrule();
-            Overrule.AddOverrule(RXObject.GetClass(typeof(Solid3d)), _gripOverrule, true);
-            Overrule.AddOverrule(RXObject.GetClass(typeof(BlockReference)), _gripOverrule, true);
+                RXClass solidClass = RXObject.GetClass(typeof(Solid3d));
+                RXClass blockClass = RXObject.GetClass(typeof(BlockReference));
 
-            _osnapOverrule = new SteelOsnapOverrule();
-            Overrule.AddOverrule(RXObject.GetClass(typeof(Solid3d)), _osnapOverrule, true);
-            Overrule.AddOverrule(RXObject.GetClass(typeof(BlockReference)), _osnapOverrule, true);
+                if (_gripOverrule == null)
+                    _gripOverrule = new SteelGripOverrule();
+                if (!_gripSolidRegistered)
+                {
+                    Overrule.AddOverrule(solidClass, _gripOverrule, true);
+                    _gripSolidRegistered = true;
+                }
+                if (!_gripBlockRegistered)
+                {
+                    Overrule.AddOverrule(blockClass, _gripOverrule, true);
+                    _gripBlockRegistered = true;
+                }
 
-            Overrule.Overruling = true;
-            _overrulesRegistered = true;
+                if (_osnapOverrule == null)
+                    _osnapOverrule = new SteelOsnapOverrule();
+                if (!_osnapSolidRegistered)
+                {
+                    Overrule.AddOverrule(solidClass, _osnapOverrule, true);
+                    _osnapSolidRegistered = true;
+                }
+                if (!_osnapBlockRegistered)
+                {
+                    Overrule.AddOverrule(blockClass, _osnapOverrule, true);
+                    _osnapBlockRegistered = true;
+                }
+
+                Overrule.Overruling = true;
+                _overrulesRegistered = true;
+            }
         }
 
         public static void DisableOverrules()
         {
-            if (!_overrulesRegistered) return;
+            lock (OverruleSyncRoot)
+            {
+                RXClass solidClass = RXObject.GetClass(typeof(Solid3d));
+                RXClass blockClass = RXObject.GetClass(typeof(BlockReference));
 
-            if (_gripOverrule != null)
-            {
-                try { Overrule.RemoveOverrule(RXObject.GetClass(typeof(Solid3d)), _gripOverrule); } catch { }
-                try { Overrule.RemoveOverrule(RXObject.GetClass(typeof(BlockReference)), _gripOverrule); } catch { }
-                _gripOverrule = null;
+                if (_gripOverrule != null)
+                {
+                    if (_gripSolidRegistered)
+                    {
+                        try { Overrule.RemoveOverrule(solidClass, _gripOverrule); } catch { }
+                        _gripSolidRegistered = false;
+                    }
+                    if (_gripBlockRegistered)
+                    {
+                        try { Overrule.RemoveOverrule(blockClass, _gripOverrule); } catch { }
+                        _gripBlockRegistered = false;
+                    }
+                    _gripOverrule = null;
+                }
+                if (_osnapOverrule != null)
+                {
+                    if (_osnapSolidRegistered)
+                    {
+                        try { Overrule.RemoveOverrule(solidClass, _osnapOverrule); } catch { }
+                        _osnapSolidRegistered = false;
+                    }
+                    if (_osnapBlockRegistered)
+                    {
+                        try { Overrule.RemoveOverrule(blockClass, _osnapOverrule); } catch { }
+                        _osnapBlockRegistered = false;
+                    }
+                    _osnapOverrule = null;
+                }
+                _overrulesRegistered = false;
+                SteelDataStorage.ClearShortLivedCache();
             }
-            if (_osnapOverrule != null)
-            {
-                try { Overrule.RemoveOverrule(RXObject.GetClass(typeof(Solid3d)), _osnapOverrule); } catch { }
-                try { Overrule.RemoveOverrule(RXObject.GetClass(typeof(BlockReference)), _osnapOverrule); } catch { }
-                _osnapOverrule = null;
-            }
-            _overrulesRegistered = false;
         }
 
         private static void BindDoubleClickEditHandler()

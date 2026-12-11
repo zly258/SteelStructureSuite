@@ -44,7 +44,7 @@ namespace SteelStructureSuite.Tests
             Assert.Equal("SS_PARAM_CATALOG", modelingPanel.UnifiedCatalogCommand);
             Assert.Equal(new[] { "SS_PARAM_CATALOG" }, modelingPanel.RibbonLargeCommands);
             Assert.Equal(
-                new[] { "SS_COLUMN", "SS_MEMBER", "SS_PLATE", "SS_BRACE", "SS_LINE2STEEL", "SS_LINEAR_CHAIN" },
+                new[] { "SS_COLUMN", "SS_MEMBER", "SS_PLATE", "SS_BRACE", "SS_LINE2STEEL", "SS_LINE_TO_PLATE", "SS_LINEAR_CHAIN" },
                 modelingPanel.RibbonSmallCommands);
             Assert.Equal(new[] { "GRP_AXIS_GRID_MODELING" }, modelingPanel.RibbonDropdownGroupIds);
 
@@ -88,7 +88,7 @@ namespace SteelStructureSuite.Tests
             Assert.True(connPanel.CompactDropdowns, "节点深化面板应启用紧凑多列下拉，避免功能区横向溢出。");
             Assert.Equal(new[] { "SS_CONN_DETAIL" }, connPanel.RibbonLargeCommands);
             Assert.Equal(
-                new[] { "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_CONN_SYNC", "SS_CONN_RENUMBER", "SS_CONN_REPORT", "SS_CONN_DXF" },
+                new[] { "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_CORNER_JOINT", "SS_CONN_SYNC", "SS_CONN_RENUMBER", "SS_CONN_REPORT", "SS_CONN_DXF" },
                 connPanel.RibbonSmallCommands);
             var connGroupCommands = connPanel.Groups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
             Assert.Contains("SS_CONN_SYNC", connGroupCommands);
@@ -100,7 +100,7 @@ namespace SteelStructureSuite.Tests
             var drawingPanel = panels[3];
             Assert.Equal("PANEL_TAKEOFF_DRAWING", drawingPanel.PanelId);
             var drawingCommands = drawingPanel.Groups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
-            Assert.Equal(new[] { "SS_DRAWING", "SS_BATCHDRAW", "SS_BOM", "SS_DWGMERGE", "SS_DRAWCFG", "SS_BATCH_TAKEOFF" }, drawingCommands);
+            Assert.Equal(new[] { "SS_DRAWING", "SS_BATCHDRAW", "SS_SECTION_DRAW", "SS_BOM", "SS_DWGMERGE", "SS_DRAWCFG", "SS_BATCH_TAKEOFF" }, drawingCommands);
 
             // 面板 5：库与管理
             var mgrPanel = panels[4];

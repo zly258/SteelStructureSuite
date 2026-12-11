@@ -30,8 +30,29 @@ namespace SteelStructureSuite.Services.Modeling
             public bool IsConcrete { get; set; }
             public Point3d StartPt { get; set; }
             public Point3d EndPt { get; set; }
+            /// <summary>可选截面高度参考方向（用于平放/翻转等非默认姿态的三维与二维出图同步）。</summary>
+            public Vector3d? PreferredXDir { get; set; }
             /// <summary>弯曲或折线杆件的扫略中心线。出图按整条路径取轮廓，而不是只取首尾。</summary>
             public List<Point3d> PathPoints { get; set; }
+            /// <summary>旋转弧形构件（如 U 型管卡半圆弧、抱箍圆环、弧形管托板）的精确圆弧几何元数据。</summary>
+            public ArcCurveMeta ArcMeta { get; set; }
+        }
+
+        /// <summary>
+        /// 旋转弧形构件的精确圆弧几何描述，供详图消隐输出原生 Arc/Circle 与平滑三维弧线轮廓。
+        /// </summary>
+        public class ArcCurveMeta
+        {
+            public Point3d Center { get; set; }
+            public Vector3d AxisNormal { get; set; }
+            public Vector3d ZeroAngleDir { get; set; }
+            public double InnerRadius { get; set; }
+            public double OuterRadius { get; set; }
+            public double WidthAlongAxis { get; set; }
+            public double StartAngleRad { get; set; }
+            public double SweepAngleRad { get; set; }
+            public bool IsCircularTube { get; set; }
+            public bool IsFullCircle => Math.Abs(SweepAngleRad) >= Math.PI * 2.0 - 1e-4;
         }
 
         /// <summary>
@@ -530,25 +551,19 @@ namespace SteelStructureSuite.Services.Modeling
                 }
                 case ParametricStructureType.LinearSteelMember:
                 {
-                    Point3d p0 = new Point3d(0, 0, GetSectionAlignOffset(p, colSec));
-                    Point3d p1 = new Point3d(span, 0, p.EndPointOffsetZ + p0.Z);
+                    double alignY = GetPlanBaselineOffset(p, colSec);
+                    double alignZ = GetSectionAlignOffset(p, colSec);
+                    Point3d p0 = new Point3d(0, alignY, alignZ);
+                    Point3d p1 = new Point3d(span, alignY, p.EndPointOffsetZ + alignZ);
+                    // 若存在基线偏移，绘制原始定位基线
+                    if (Math.Abs(alignY) > 1e-3 || Math.Abs(alignZ) > 1e-3)
+                        addSeg(Point3d.Origin, new Point3d(span, 0, p.EndPointOffsetZ));
                     // 中心轴线
                     addSeg(p0, p1);
-                    // 起点与终点真实截面轮廓（垂直于杆件轴线，截面高度方向尽量朝 +Z，宽度沿 +Y）
-                    Vector3d axisDir = (p1 - p0);
-                    axisDir = axisDir.Length > 1e-6 ? axisDir.GetNormal() : Vector3d.XAxis;
-                    Vector3d secY = Vector3d.YAxis;
-                    Vector3d secX = axisDir.CrossProduct(secY);
-                    if (secX.Length < 1e-6)
-                    {
-                        secX = Vector3d.XAxis;
-                        secY = Vector3d.YAxis;
-                    }
-                    else
-                    {
-                        secX = secX.GetNormal();
-                        if (secX.Z < 0) secX = -secX;
-                    }
+                    // 起点与终点真实截面轮廓（与三维实体局部轴系完全一致，含侧立/平放旋转）
+                    Vector3d axisDir = p1 - p0;
+                    if (axisDir.Length < 1e-6) axisDir = Vector3d.XAxis;
+                    SectionSolidBuilder.GetMemberAxes(axisDir, p.SectionOrientation, out Vector3d secX, out Vector3d secY, out _);
                     AddProfileLoopWireframe(addSeg, colSec, p0, secX, secY);
                     AddProfileLoopWireframe(addSeg, colSec, p1, secX, secY);
                     // 4 条纵向包络棱线，完整呈现型钢外形
@@ -565,13 +580,102 @@ namespace SteelStructureSuite.Services.Modeling
 
                     if (p.BaseType != ColumnBaseType.None)
                     {
-                        AddColumnBaseWireframe(addSeg, Point3d.Origin, colSec, p);
+                        AddColumnBaseWireframe(addSeg, new Point3d(0, alignY, 0), colSec, p);
                     }
                     break;
                 }
                 case ParametricStructureType.SteelPlate:
                 {
                     double th = Math.Max(2.0, p.PlateThickness);
+                    if (p.PlateShapeMode == SteelPlateShapeMode.PathExtruded)
+                    {
+                        double vh = Math.Max(10.0, p.Height);
+                        List<Point2d> foot = BuildPathExtrudedPlateFootprint(ResolvePathExtrudedBasePath(p), th, p.PlanAlign, p.PlateWaveHeight, p.PlateWaveLength, out _);
+                        if (foot.Count >= 4)
+                        {
+                            for (int i = 0; i < foot.Count; i++)
+                            {
+                                Point2d a = foot[i];
+                                Point2d b = foot[(i + 1) % foot.Count];
+                                addSeg(new Point3d(a.X, a.Y, 0.0), new Point3d(b.X, b.Y, 0.0));
+                                addSeg(new Point3d(a.X, a.Y, vh), new Point3d(b.X, b.Y, vh));
+                                if (i == 0 || i == foot.Count / 2 - 1 || i == foot.Count / 2 || i == foot.Count - 1 || foot.Count <= 24)
+                                    addSeg(new Point3d(a.X, a.Y, 0.0), new Point3d(a.X, a.Y, vh));
+                            }
+                            break;
+                        }
+                    }
+                    if (p.PlateShapeMode == SteelPlateShapeMode.TriangularWeir)
+                    {
+                        double wLen = Math.Max(100.0, p.Span);
+                        double wH = Math.Max(80.0, p.Height);
+                        List<Point2d> weirPts = BuildTriangularWeirContour(
+                            wLen, wH, p.PlateWeirNotchWidth, p.PlateWeirNotchDepth, p.PlateWeirNotchCount);
+                        double halfT = th * 0.5;
+                        for (int i = 0; i < weirPts.Count; i++)
+                        {
+                            Point2d a = weirPts[i];
+                            Point2d b = weirPts[(i + 1) % weirPts.Count];
+                            addSeg(new Point3d(a.X, -halfT, a.Y), new Point3d(b.X, -halfT, b.Y));
+                            addSeg(new Point3d(a.X, halfT, a.Y), new Point3d(b.X, halfT, b.Y));
+                            addSeg(new Point3d(a.X, -halfT, a.Y), new Point3d(a.X, halfT, a.Y));
+                        }
+                        break;
+                    }
+                    if (p.PlateShapeMode == SteelPlateShapeMode.RectangularTrough)
+                    {
+                        double tLen = Math.Max(100.0, p.Span);
+                        double tWid = Math.Max(th * 3.0, p.Length);
+                        double tH = Math.Max(th * 2.0, p.Height);
+                        double hy = tWid * 0.5;
+                        double iy = Math.Max(1.0, hy - th);
+                        addSeg(new Point3d(0, -hy, 0), new Point3d(tLen, -hy, 0));
+                        addSeg(new Point3d(tLen, -hy, 0), new Point3d(tLen, hy, 0));
+                        addSeg(new Point3d(tLen, hy, 0), new Point3d(0, hy, 0));
+                        addSeg(new Point3d(0, hy, 0), new Point3d(0, -hy, 0));
+                        addSeg(new Point3d(0, -hy, tH), new Point3d(tLen, -hy, tH));
+                        addSeg(new Point3d(tLen, -hy, tH), new Point3d(tLen, hy, tH));
+                        addSeg(new Point3d(tLen, hy, tH), new Point3d(0, hy, tH));
+                        addSeg(new Point3d(0, hy, tH), new Point3d(0, -hy, tH));
+                        addSeg(new Point3d(0, -hy, 0), new Point3d(0, -hy, tH));
+                        addSeg(new Point3d(tLen, -hy, 0), new Point3d(tLen, -hy, tH));
+                        addSeg(new Point3d(tLen, hy, 0), new Point3d(tLen, hy, tH));
+                        addSeg(new Point3d(0, hy, 0), new Point3d(0, hy, tH));
+                        addSeg(new Point3d(th, -iy, tH), new Point3d(tLen - th, -iy, tH));
+                        addSeg(new Point3d(tLen - th, -iy, tH), new Point3d(tLen - th, iy, tH));
+                        addSeg(new Point3d(tLen - th, iy, tH), new Point3d(th, iy, tH));
+                        addSeg(new Point3d(th, iy, tH), new Point3d(th, -iy, tH));
+                        break;
+                    }
+                    if (p.PlateShapeMode == SteelPlateShapeMode.ConicalSludgeHopper)
+                    {
+                        double tw = Math.Max(200.0, p.Span);
+                        double tl = Math.Max(200.0, p.Length);
+                        double hh = Math.Max(150.0, p.Height);
+                        double bw = Math.Max(60.0, Math.Min(tw - th * 2.0, p.PlateBottomWidth));
+                        double bl = Math.Max(60.0, Math.Min(tl - th * 2.0, p.PlateBottomLength));
+                        Point3d[] top =
+                        {
+                            new Point3d(-tw * 0.5, -tl * 0.5, hh),
+                            new Point3d(tw * 0.5, -tl * 0.5, hh),
+                            new Point3d(tw * 0.5, tl * 0.5, hh),
+                            new Point3d(-tw * 0.5, tl * 0.5, hh)
+                        };
+                        Point3d[] bot =
+                        {
+                            new Point3d(-bw * 0.5, -bl * 0.5, 0.0),
+                            new Point3d(bw * 0.5, -bl * 0.5, 0.0),
+                            new Point3d(bw * 0.5, bl * 0.5, 0.0),
+                            new Point3d(-bw * 0.5, bl * 0.5, 0.0)
+                        };
+                        for (int i = 0; i < 4; i++)
+                        {
+                            addSeg(top[i], top[(i + 1) % 4]);
+                            addSeg(bot[i], bot[(i + 1) % 4]);
+                            addSeg(bot[i], top[i]);
+                        }
+                        break;
+                    }
                     if (p.PlateShapeMode == SteelPlateShapeMode.Polygon)
                     {
                         List<Point2d> pts = p.GetPlateContourPoints();
@@ -967,16 +1071,26 @@ namespace SteelStructureSuite.Services.Modeling
                 }
                 case ParametricStructureType.GableEndWindColumnFrame:
                 {
-                    int cols = Math.Max(2, p.BayCount + 1);
-                    for (int i = 0; i < cols; i++)
+                    int bays = Math.Max(2, p.BayCount);
+                    double eaveH = Math.Max(2400.0, h);
+                    double roofRise = Math.Max(200.0, subH);
+                    double ridgeZ = eaveH + roofRise;
+                    // 两侧坡山墙屋面梁
+                    addThickMemberXZ(new Point3d(0, 0, eaveH), new Point3d(span * 0.5, 0, ridgeZ), beamSec.H * 0.45);
+                    addThickMemberXZ(new Point3d(span * 0.5, 0, ridgeZ), new Point3d(span, 0, eaveH), beamSec.H * 0.45);
+                    // 边柱与中间抗风柱均延伸至坡屋面梁下
+                    for (int i = 0; i <= bays; i++)
                     {
-                        double x = span * i / (cols - 1);
-                        addThickMemberXZ(new Point3d(x, 0, 0), new Point3d(x, 0, h), colSec.H * 0.45);
+                        double x = span * i / bays;
+                        double frac = 1.0 - Math.Abs(2.0 * i / bays - 1.0);
+                        double colH = eaveH + roofRise * frac;
+                        addThickMemberXZ(new Point3d(x, 0, 0), new Point3d(x, 0, colH), colSec.H * 0.45);
                     }
-                    int tiers = Math.Max(2, (int)Math.Floor(h / Math.Max(subH, 1400.0)));
+                    // 水平抗风墙梁（檐口高度以下均匀布置）
+                    int tiers = Math.Max(2, Math.Min(4, (int)Math.Floor(eaveH / 2200.0)));
                     for (int t = 1; t <= tiers; t++)
                     {
-                        double z = h * t / tiers;
+                        double z = eaveH * t / (tiers + 1);
                         addSeg(new Point3d(0, 0, z), new Point3d(span, 0, z));
                     }
                     break;
@@ -1549,7 +1663,7 @@ namespace SteelStructureSuite.Services.Modeling
                     PipeSupportBuilder.BuildParts(parts, colProf, beamProf, braceProf, p);
                     break;
                 case ParametricStructureType.ArcSteelMember:
-                    BuildArcSteelMemberParts(parts, colProf, Math.Max(p.Span, 20.0), p.SubHeight, p.EndPointOffsetZ);
+                    BuildArcSteelMemberParts(parts, colProf, Math.Max(p.Span, 20.0), p.SubHeight, p.EndPointOffsetZ, SectionSolidBuilder.GetOrientationRollRad(p.SectionOrientation));
                     break;
                 case ParametricStructureType.SpiralSteelMember:
                     BuildSpiralSteelMemberParts(parts, colProf, Math.Max(p.Span, 1.0), Math.Max(p.Length, 1.0), p.SubHeight, p.TopRadius, p.HelixCounterClockwise);
@@ -2494,14 +2608,16 @@ namespace SteelStructureSuite.Services.Modeling
             double deltaZ,
             SteelStructureParams p)
         {
+            double alignY = GetPlanBaselineOffset(p, mainProf);
             double alignZ = GetSectionAlignOffset(p, mainProf);
-            Point3d pStart = new Point3d(0, 0, alignZ);
-            Point3d pEnd = new Point3d(Math.Max(horizontalProjLen, 50.0), 0, deltaZ + alignZ);
-            AddMember(parts, "主型钢杆件", mainProf, pStart, pEnd);
+            Point3d pStart = new Point3d(0, alignY, alignZ);
+            Point3d pEnd = new Point3d(Math.Max(horizontalProjLen, 50.0), alignY, deltaZ + alignZ);
+            Vector3d? preferredXDir = SectionSolidBuilder.GetPreferredXDirForOrientation(pEnd - pStart, p.SectionOrientation);
+            AddMember(parts, "主型钢杆件", mainProf, pStart, pEnd, preferredXDir);
 
             if (p.BaseType != ColumnBaseType.None)
             {
-                ColumnBaseBuilder.AddColumnBase(parts, Point3d.Origin, mainProf, p);
+                ColumnBaseBuilder.AddColumnBase(parts, new Point3d(0, alignY, 0), mainProf, p);
             }
         }
 
@@ -2524,11 +2640,492 @@ namespace SteelStructureSuite.Services.Modeling
         }
 
         // ==================== 15.2 参数化钢板（矩形/异形多边形，水平/竖向，普通/花纹钢板） ====================
+
+        /// <summary>
+        /// 将平面基准路径展开为瓦楞/折板中心线（当波高与波长均大于 0 时按梯形折板波纹生成）。
+        /// </summary>
+        public static List<Point2d> BuildCorrugatedCenterline(IList<Point2d> basePath, double waveHeight, double waveLength)
+        {
+            var result = new List<Point2d>();
+            if (basePath == null || basePath.Count < 2) return result;
+            if (waveHeight <= 1.0 || waveLength <= 5.0)
+            {
+                result.AddRange(basePath);
+                return result;
+            }
+
+            double halfAmp = waveHeight * 0.5;
+            for (int seg = 0; seg < basePath.Count - 1; seg++)
+            {
+                Point2d a = basePath[seg];
+                Point2d b = basePath[seg + 1];
+                double dx = b.X - a.X;
+                double dy = b.Y - a.Y;
+                double len = Math.Sqrt(dx * dx + dy * dy);
+                if (len < 1.0) continue;
+
+                double tx = dx / len;
+                double ty = dy / len;
+                double nx = -ty;
+                double ny = tx;
+
+                int waves = Math.Max(1, (int)Math.Round(len / waveLength));
+                double actualWl = len / waves;
+                if (result.Count == 0) result.Add(a);
+
+                for (int w = 0; w < waves; w++)
+                {
+                    double s0 = w * actualWl;
+                    double s1 = s0 + actualWl * 0.15;
+                    double s2 = s0 + actualWl * 0.35;
+                    double s3 = s0 + actualWl * 0.65;
+                    double s4 = s0 + actualWl * 0.85;
+                    double s5 = (w + 1) * actualWl;
+
+                    result.Add(new Point2d(a.X + tx * s1 + nx * halfAmp, a.Y + ty * s1 + ny * halfAmp));
+                    result.Add(new Point2d(a.X + tx * s2 + nx * halfAmp, a.Y + ty * s2 + ny * halfAmp));
+                    result.Add(new Point2d(a.X + tx * s3 - nx * halfAmp, a.Y + ty * s3 - ny * halfAmp));
+                    result.Add(new Point2d(a.X + tx * s4 - nx * halfAmp, a.Y + ty * s4 - ny * halfAmp));
+                    result.Add(new Point2d(a.X + tx * s5, a.Y + ty * s5));
+                }
+            }
+            return result.Count >= 2 ? result : new List<Point2d>(basePath);
+        }
+
+        /// <summary>
+        /// 按板厚与平面基线对齐方式（中心/左侧/右侧）将二维折线中心线偏置生成闭合带状轮廓多边形。
+        /// </summary>
+        /// <summary>生成三角堰板在 (X=堰长, Y=堰高) 局部平面的带 V 型缺口闭合轮廓点。</summary>
+        private static List<Point2d> BuildTriangularWeirContour(
+            double len, double height, double notchWidth, double notchDepth, int notchCount)
+        {
+            double l = Math.Max(100.0, len);
+            double h = Math.Max(80.0, height);
+            int n = Math.Max(1, Math.Min(20, notchCount));
+            double nw = Math.Max(30.0, Math.Min(notchWidth, (l * 0.85) / n));
+            double nd = Math.Max(15.0, Math.Min(notchDepth, h - 20.0));
+            double pitch = l / n;
+
+            var pts = new List<Point2d>(4 + n * 3)
+            {
+                new Point2d(0.0, 0.0),
+                new Point2d(l, 0.0),
+                new Point2d(l, h)
+            };
+
+            for (int i = n - 1; i >= 0; i--)
+            {
+                double cx = (i + 0.5) * pitch;
+                double xRight = Math.Min(l - 2.0, cx + nw * 0.5);
+                double xLeft = Math.Max(2.0, cx - nw * 0.5);
+                if (xRight - xLeft < 10.0) continue;
+                pts.Add(new Point2d(xRight, h));
+                pts.Add(new Point2d(cx, h - nd));
+                pts.Add(new Point2d(xLeft, h));
+            }
+
+            pts.Add(new Point2d(0.0, h));
+            return pts;
+        }
+
+        private static Solid3d TryCreateRectFrustumLoft(
+            double bottomW,
+            double bottomL,
+            double zBot,
+            double topW,
+            double topL,
+            double zTop)
+        {
+            if (bottomW < 5.0 || bottomL < 5.0 || topW < 5.0 || topL < 5.0 || zTop - zBot < 5.0)
+                return null;
+
+            Region botReg = null;
+            Region topReg = null;
+            try
+            {
+                using (Polyline plBot = new Polyline(4))
+                using (Polyline plTop = new Polyline(4))
+                {
+                    plBot.AddVertexAt(0, new Point2d(-bottomW * 0.5, -bottomL * 0.5), 0, 0, 0);
+                    plBot.AddVertexAt(1, new Point2d(bottomW * 0.5, -bottomL * 0.5), 0, 0, 0);
+                    plBot.AddVertexAt(2, new Point2d(bottomW * 0.5, bottomL * 0.5), 0, 0, 0);
+                    plBot.AddVertexAt(3, new Point2d(-bottomW * 0.5, bottomL * 0.5), 0, 0, 0);
+                    plBot.Closed = true;
+                    plBot.Elevation = zBot;
+
+                    plTop.AddVertexAt(0, new Point2d(-topW * 0.5, -topL * 0.5), 0, 0, 0);
+                    plTop.AddVertexAt(1, new Point2d(topW * 0.5, -topL * 0.5), 0, 0, 0);
+                    plTop.AddVertexAt(2, new Point2d(topW * 0.5, topL * 0.5), 0, 0, 0);
+                    plTop.AddVertexAt(3, new Point2d(-topW * 0.5, topL * 0.5), 0, 0, 0);
+                    plTop.Closed = true;
+                    plTop.Elevation = zTop;
+
+                    var botCurves = new DBObjectCollection { plBot };
+                    var topCurves = new DBObjectCollection { plTop };
+                    DBObjectCollection botRegs = Region.CreateFromCurves(botCurves);
+                    DBObjectCollection topRegs = Region.CreateFromCurves(topCurves);
+                    if (botRegs == null || botRegs.Count == 0 || topRegs == null || topRegs.Count == 0)
+                        return null;
+
+                    botReg = botRegs[0] as Region;
+                    topReg = topRegs[0] as Region;
+                    for (int i = 1; i < botRegs.Count; i++) try { botRegs[i].Dispose(); } catch { }
+                    for (int i = 1; i < topRegs.Count; i++) try { topRegs[i].Dispose(); } catch { }
+                    if (botReg == null || topReg == null) return null;
+
+                    Solid3d solid = new Solid3d();
+                    solid.SetDatabaseDefaults();
+                    solid.CreateLoftedSolid(new Entity[] { botReg, topReg }, new Entity[0], null, new LoftOptions());
+                    return solid;
+                }
+            }
+            catch
+            {
+                return null;
+            }
+            finally
+            {
+                try { botReg?.Dispose(); } catch { }
+                try { topReg?.Dispose(); } catch { }
+            }
+        }
+
+        private static Solid3d TryCreateHollowRectFrustumShell(
+            double tw,
+            double tl,
+            double bw,
+            double bl,
+            double hh,
+            double th)
+        {
+            double dxSlope = Math.Max(0.0, (tw - bw) * 0.5);
+            double dySlope = Math.Max(0.0, (tl - bl) * 0.5);
+            double sinAlphaX = hh / Math.Sqrt(dxSlope * dxSlope + hh * hh);
+            double sinAlphaY = hh / Math.Sqrt(dySlope * dySlope + hh * hh);
+            double tHorizX = th / Math.Max(0.15, sinAlphaX);
+            double tHorizY = th / Math.Max(0.15, sinAlphaY);
+
+            // 外四棱台（精确沿法向加厚，四角自然斜接共棱）
+            Solid3d outer = TryCreateRectFrustumLoft(
+                bw + 2.0 * tHorizX, bl + 2.0 * tHorizY, 0.0,
+                tw + 2.0 * tHorizX, tl + 2.0 * tHorizY, hh);
+            if (outer == null) return null;
+
+            // 内腔四棱台上下略延伸 5mm，确保布尔差集干净贯通上下口且无共面伪影
+            double ext = 5.0;
+            double bwIn = Math.Max(20.0, bw - (tw - bw) * (ext / hh));
+            double blIn = Math.Max(20.0, bl - (tl - bl) * (ext / hh));
+            double twIn = tw + (tw - bw) * (ext / hh);
+            double tlIn = tl + (tl - bl) * (ext / hh);
+
+            Solid3d inner = TryCreateRectFrustumLoft(bwIn, blIn, -ext, twIn, tlIn, hh + ext);
+            if (inner == null)
+            {
+                try { outer.Dispose(); } catch { }
+                return null;
+            }
+
+            try
+            {
+                outer.BooleanOperation(BooleanOperationType.BoolSubtract, inner);
+                inner.Dispose();
+                return outer;
+            }
+            catch
+            {
+                try { inner.Dispose(); } catch { }
+                try { outer.Dispose(); } catch { }
+                return null;
+            }
+        }
+
+        public static List<Point2d> ResolvePathExtrudedBasePath(SteelStructureParams p)
+        {
+            List<Point2d> pts = p?.GetPlateContourPoints();
+            if (pts != null && pts.Count >= 2) return pts;
+            double span = Math.Max(100.0, p?.Span ?? 2000.0);
+            return new List<Point2d> { new Point2d(0.0, 0.0), new Point2d(span, 0.0) };
+        }
+
+        public static List<Point2d> BuildPathExtrudedPlateFootprint(
+            IList<Point2d> basePath,
+            double thickness,
+            PlanBaselineAlignment planAlign,
+            double waveHeight,
+            double waveLength,
+            out double expandedLength)
+        {
+            expandedLength = 0.0;
+            var footprint = new List<Point2d>();
+            if (basePath == null || basePath.Count < 2) return footprint;
+
+            double th = Math.Max(2.0, thickness);
+            double safeWl = waveHeight > 1.0 ? Math.Max(waveLength, th * 4.0) : waveLength;
+            List<Point2d> center = BuildCorrugatedCenterline(basePath, waveHeight, safeWl);
+            if (center.Count < 2) return footprint;
+
+            var pts = new List<Point2d>(center.Count) { center[0] };
+            for (int i = 1; i < center.Count; i++)
+            {
+                if (center[i].GetDistanceTo(pts[pts.Count - 1]) > 0.5)
+                {
+                    expandedLength += center[i].GetDistanceTo(pts[pts.Count - 1]);
+                    pts.Add(center[i]);
+                }
+            }
+            if (pts.Count < 2) return footprint;
+
+            double leftOff = planAlign == PlanBaselineAlignment.Left ? 0.0
+                : planAlign == PlanBaselineAlignment.Right ? th : th * 0.5;
+            double rightOff = leftOff - th;
+
+            int n = pts.Count;
+            var leftEdge = new List<Point2d>(n);
+            var rightEdge = new List<Point2d>(n);
+
+            for (int i = 0; i < n; i++)
+            {
+                Vector2d nVec;
+                double miterScale = 1.0;
+                if (i == 0)
+                {
+                    Vector2d t = (pts[1] - pts[0]).GetNormal();
+                    nVec = new Vector2d(-t.Y, t.X);
+                }
+                else if (i == n - 1)
+                {
+                    Vector2d t = (pts[n - 1] - pts[n - 2]).GetNormal();
+                    nVec = new Vector2d(-t.Y, t.X);
+                }
+                else
+                {
+                    Vector2d tPrev = (pts[i] - pts[i - 1]).GetNormal();
+                    Vector2d tNext = (pts[i + 1] - pts[i]).GetNormal();
+                    Vector2d nPrev = new Vector2d(-tPrev.Y, tPrev.X);
+                    Vector2d nNext = new Vector2d(-tNext.Y, tNext.X);
+                    Vector2d sum = nPrev + nNext;
+                    if (sum.Length < 1e-4)
+                    {
+                        nVec = nPrev;
+                    }
+                    else
+                    {
+                        nVec = sum.GetNormal();
+                        double denom = nVec.DotProduct(nPrev);
+                        miterScale = Math.Abs(denom) > 0.35 ? Math.Min(2.0, 1.0 / denom) : 1.0;
+                    }
+                }
+
+                leftEdge.Add(pts[i] + nVec * (leftOff * miterScale));
+                rightEdge.Add(pts[i] + nVec * (rightOff * miterScale));
+            }
+
+            footprint.AddRange(leftEdge);
+            for (int i = n - 1; i >= 0; i--)
+                footprint.Add(rightEdge[i]);
+            return footprint;
+        }
+
         private static void BuildSteelPlateParts(List<SolidMemberPart> parts, SteelStructureParams p)
         {
             double th = Math.Max(2.0, p.PlateThickness);
             string roleName = p.PlateSurfaceType == SteelPlateSurfaceType.Checkered ? "花纹钢板" : "钢板";
             string prefix = p.PlateSurfaceType == SteelPlateSurfaceType.Checkered ? "花纹钢板" : "PL";
+
+            if (p.PlateShapeMode == SteelPlateShapeMode.PathExtruded)
+            {
+                double plateH = Math.Max(10.0, p.Height);
+                List<Point2d> foot = BuildPathExtrudedPlateFootprint(
+                    ResolvePathExtrudedBasePath(p), th, p.PlanAlign, p.PlateWaveHeight, p.PlateWaveLength, out double expLen);
+                if (foot.Count >= 4)
+                {
+                    Solid3d pathSolid = SectionSolidBuilder.CreateExtrudedPolygonPlate(
+                        foot, plateH, new Point3d(0, 0, plateH * 0.5), Vector3d.XAxis, Vector3d.YAxis);
+                    if (pathSolid != null)
+                    {
+                        bool isWave = p.PlateWaveHeight > 1.0 && p.PlateWaveLength > 5.0;
+                        string waveTag = isWave ? $" 瓦楞(H{p.PlateWaveHeight:0.#}/L{p.PlateWaveLength:0.#})" : "";
+                        parts.Add(new SolidMemberPart
+                        {
+                            Solid = pathSolid,
+                            RoleName = isWave ? "瓦楞/折板钢板" : roleName,
+                            SectionName = $"{prefix}{th:0.#}x{plateH:0.#}x{expLen:0}{waveTag}",
+                            IsPlate = true,
+                            StartPt = Point3d.Origin,
+                            EndPt = new Point3d(Math.Max(10.0, expLen), 0, 0)
+                        });
+                        return;
+                    }
+                }
+            }
+
+            if (p.PlateShapeMode == SteelPlateShapeMode.TriangularWeir)
+            {
+                double weirLen = Math.Max(100.0, p.Span);
+                double weirH = Math.Max(80.0, p.Height);
+                int nc = Math.Max(1, p.PlateWeirNotchCount);
+                List<Point2d> weirContour = BuildTriangularWeirContour(
+                    weirLen, weirH, p.PlateWeirNotchWidth, p.PlateWeirNotchDepth, nc);
+                Solid3d weirSolid = SectionSolidBuilder.CreateExtrudedPolygonPlate(
+                    weirContour, th, Point3d.Origin, Vector3d.XAxis, Vector3d.ZAxis);
+                if (weirSolid != null)
+                {
+                    parts.Add(new SolidMemberPart
+                    {
+                        Solid = weirSolid,
+                        RoleName = "三角堰板",
+                        SectionName = $"{prefix}{th:0.#}x{weirH:0.#}x{weirLen:0.#} 三角堰({nc}缺口)",
+                        IsPlate = true,
+                        StartPt = Point3d.Origin,
+                        EndPt = new Point3d(weirLen, 0, 0)
+                    });
+                    AppendPlateBoltParts(parts, p, 0.0, weirLen, 0.0, Math.Max(30.0, weirH - p.PlateWeirNotchDepth), true, th);
+                    return;
+                }
+            }
+
+            if (p.PlateShapeMode == SteelPlateShapeMode.RectangularTrough)
+            {
+                double tLen = Math.Max(100.0, p.Span);
+                double tWid = Math.Max(th * 3.0, p.Length);
+                double tH = Math.Max(th * 2.0, p.Height);
+                double wallH = Math.Max(10.0, tH - th);
+                double innerW = Math.Max(10.0, tWid - th * 2.0);
+
+                // 1. 槽底板
+                Solid3d bottom = new Solid3d();
+                bottom.SetDatabaseDefaults();
+                bottom.CreateBox(tLen, tWid, th);
+                bottom.TransformBy(Matrix3d.Displacement(new Vector3d(tLen * 0.5, 0.0, th * 0.5)));
+                parts.Add(new SolidMemberPart
+                {
+                    Solid = bottom,
+                    RoleName = "水槽底板",
+                    SectionName = $"{prefix}{th:0.#}x{tWid:0.#}x{tLen:0.#}",
+                    IsPlate = true,
+                    StartPt = Point3d.Origin,
+                    EndPt = new Point3d(tLen, 0, 0)
+                });
+
+                // 2. 前后两侧壁板
+                double sideY = tWid * 0.5 - th * 0.5;
+                foreach (double sySign in new[] { -1.0, 1.0 })
+                {
+                    Solid3d side = new Solid3d();
+                    side.SetDatabaseDefaults();
+                    side.CreateBox(tLen, th, wallH);
+                    side.TransformBy(Matrix3d.Displacement(new Vector3d(tLen * 0.5, sySign * sideY, th + wallH * 0.5)));
+                    parts.Add(new SolidMemberPart
+                    {
+                        Solid = side,
+                        RoleName = "水槽侧壁",
+                        SectionName = $"{prefix}{th:0.#}x{wallH:0.#}x{tLen:0.#}",
+                        IsPlate = true,
+                        StartPt = new Point3d(0, sySign * sideY, th),
+                        EndPt = new Point3d(tLen, sySign * sideY, th)
+                    });
+                }
+
+                // 3. 左右两端封板
+                foreach (double ex in new[] { th * 0.5, tLen - th * 0.5 })
+                {
+                    Solid3d endPlate = new Solid3d();
+                    endPlate.SetDatabaseDefaults();
+                    endPlate.CreateBox(th, innerW, wallH);
+                    endPlate.TransformBy(Matrix3d.Displacement(new Vector3d(ex, 0.0, th + wallH * 0.5)));
+                    parts.Add(new SolidMemberPart
+                    {
+                        Solid = endPlate,
+                        RoleName = "水槽端板",
+                        SectionName = $"{prefix}{th:0.#}x{wallH:0.#}x{innerW:0.#}",
+                        IsPlate = true,
+                        StartPt = new Point3d(ex, -innerW * 0.5, th),
+                        EndPt = new Point3d(ex, innerW * 0.5, th)
+                    });
+                }
+                return;
+            }
+
+            if (p.PlateShapeMode == SteelPlateShapeMode.ConicalSludgeHopper)
+            {
+                double tw = Math.Max(200.0, p.Span);
+                double tl = Math.Max(200.0, p.Length);
+                double hh = Math.Max(150.0, p.Height);
+                double bw = Math.Max(60.0, Math.Min(tw - th * 2.0, p.PlateBottomWidth));
+                double bl = Math.Max(60.0, Math.Min(tl - th * 2.0, p.PlateBottomLength));
+
+                // 精确四棱台空心壳体（外四棱台放样减去内四棱台放样），四角自然斜接无交叉重线
+                Solid3d hopperShell = TryCreateHollowRectFrustumShell(tw, tl, bw, bl, hh, th);
+                if (hopperShell != null)
+                {
+                    parts.Add(new SolidMemberPart
+                    {
+                        Solid = hopperShell,
+                        RoleName = "锥形泥斗壳体",
+                        SectionName = $"{prefix}{th:0.#} 泥斗({tw:0}x{tl:0}/{bw:0}x{bl:0} H={hh:0})",
+                        IsPlate = true,
+                        StartPt = new Point3d(-tw * 0.5, -tl * 0.5, 0.0),
+                        EndPt = new Point3d(tw * 0.5, tl * 0.5, hh)
+                    });
+                    return;
+                }
+
+                // 兜底：若极端参数导致放样异常，回退至四面斜板拼接
+                Point3d[] top =
+                {
+                    new Point3d(-tw * 0.5, -tl * 0.5, hh),
+                    new Point3d(tw * 0.5, -tl * 0.5, hh),
+                    new Point3d(tw * 0.5, tl * 0.5, hh),
+                    new Point3d(-tw * 0.5, tl * 0.5, hh)
+                };
+                Point3d[] bot =
+                {
+                    new Point3d(-bw * 0.5, -bl * 0.5, 0.0),
+                    new Point3d(bw * 0.5, -bl * 0.5, 0.0),
+                    new Point3d(bw * 0.5, bl * 0.5, 0.0),
+                    new Point3d(-bw * 0.5, bl * 0.5, 0.0)
+                };
+                string[] sideNames = { "泥斗前斜板", "泥斗右斜板", "泥斗后斜板", "泥斗左斜板" };
+                for (int i = 0; i < 4; i++)
+                {
+                    int next = (i + 1) % 4;
+                    Point3d b0 = bot[i], b1 = bot[next], t1 = top[next], t0 = top[i];
+                    Vector3d xAxis = (b1 - b0).GetNormal();
+                    Vector3d upRaw = t0 - b0;
+                    Vector3d yAxis = (upRaw - xAxis * upRaw.DotProduct(xAxis)).GetNormal();
+                    Vector3d normal = xAxis.CrossProduct(yAxis).GetNormal();
+                    Point3d faceMid = new Point3d((b0.X + b1.X + t1.X + t0.X) * 0.25, (b0.Y + b1.Y + t1.Y + t0.Y) * 0.25, (b0.Z + b1.Z + t1.Z + t0.Z) * 0.25);
+                    Vector3d radial = new Vector3d(faceMid.X, faceMid.Y, 0.0);
+                    if (radial.Length > 1e-6 && normal.DotProduct(radial) < 0.0)
+                    {
+                        yAxis = -yAxis;
+                        normal = xAxis.CrossProduct(yAxis).GetNormal();
+                    }
+                    Point3d planeOrigin = b0 + normal * (th * 0.5);
+                    var trap2d = new List<Point2d>(4);
+                    foreach (Point3d c in new[] { b0, b1, t1, t0 })
+                    {
+                        Vector3d rel = c - b0;
+                        trap2d.Add(new Point2d(rel.DotProduct(xAxis), rel.DotProduct(yAxis)));
+                    }
+                    Solid3d wallSolid = SectionSolidBuilder.CreateExtrudedPolygonPlate(trap2d, th, planeOrigin, xAxis, yAxis);
+                    if (wallSolid != null)
+                    {
+                        double topEdge = t0.DistanceTo(t1);
+                        double slopeH = Math.Abs((t0 - b0).DotProduct(yAxis));
+                        parts.Add(new SolidMemberPart
+                        {
+                            Solid = wallSolid,
+                            RoleName = sideNames[i],
+                            SectionName = $"{prefix}{th:0.#}x{slopeH:0.#}x{topEdge:0.#}",
+                            IsPlate = true,
+                            StartPt = b0,
+                            EndPt = t1
+                        });
+                    }
+                }
+                return;
+            }
 
             if (p.PlateShapeMode == SteelPlateShapeMode.Polygon)
             {
@@ -2690,15 +3287,30 @@ namespace SteelStructureSuite.Services.Modeling
             return result;
         }
 
-        /// <summary>截面基准对齐：Top 时构件整体下移半高，使顶面贴合目标标高；Bottom 反之。</summary>
+        /// <summary>截面基准对齐：Top 时构件整体下移半高，使顶面贴合目标标高；Bottom 反之（平放时按旋转后有效高度 B 计算）。</summary>
         public static double GetSectionAlignOffset(SteelStructureParams p, SectionProfile prof)
         {
             if (p == null || prof == null) return 0.0;
             if (p.StructureType != ParametricStructureType.LinearSteelMember) return 0.0;
+            double effH = SectionSolidBuilder.IsFlatOrientation(p.SectionOrientation) ? prof.B : prof.H;
             switch (p.SectionAlign)
             {
-                case SectionAlignment.Top: return -prof.H * 0.5;
-                case SectionAlignment.Bottom: return prof.H * 0.5;
+                case SectionAlignment.Top: return -effH * 0.5;
+                case SectionAlignment.Bottom: return effH * 0.5;
+                default: return 0.0;
+            }
+        }
+
+        /// <summary>平面基线横向对齐偏移（沿构件局部 +Y 左法向）：Left 时基线贴左边缘，Right 时基线贴右边缘。</summary>
+        public static double GetPlanBaselineOffset(SteelStructureParams p, SectionProfile prof)
+        {
+            if (p == null || prof == null) return 0.0;
+            if (p.StructureType != ParametricStructureType.LinearSteelMember) return 0.0;
+            double effB = SectionSolidBuilder.IsFlatOrientation(p.SectionOrientation) ? prof.H : prof.B;
+            switch (p.PlanAlign)
+            {
+                case PlanBaselineAlignment.Left: return -effB * 0.5;
+                case PlanBaselineAlignment.Right: return effB * 0.5;
                 default: return 0.0;
             }
         }
@@ -3669,34 +4281,48 @@ namespace SteelStructureSuite.Services.Modeling
         private static void BuildGableEndWindColumnFrameParts(
             List<SolidMemberPart> parts,
             SectionProfile colProf,
+            SectionProfile rafterProf,
             SectionProfile girtProf,
-            SectionProfile braceProf,
             double wallSpan,
-            double ridgeHeight,
-            double girtSpacing,
+            double eaveHeight,
+            double roofRise,
             int bayCount)
         {
             int bays = Math.Max(2, bayCount);
             double pitch = wallSpan / bays;
+            double eaveH = Math.Max(2400.0, eaveHeight);
+            double rise = Math.Max(200.0, roofRise);
+            double ridgeZ = eaveH + rise;
             double basePlateT = 20.0;
+
+            // 1. 山墙双坡屋面梁（左坡 + 右坡，与示意图标注 H / f 严格一致）
+            Point3d leftEave = new Point3d(0.0, 0.0, eaveH);
+            Point3d ridgePt = new Point3d(wallSpan * 0.5, 0.0, ridgeZ);
+            Point3d rightEave = new Point3d(wallSpan, 0.0, eaveH);
+            AddMember(parts, "山墙屋面梁", rafterProf, leftEave, ridgePt);
+            AddMember(parts, "山墙屋面梁", rafterProf, ridgePt, rightEave);
+
+            // 2. 山墙边柱与中间抗风柱（全部顶抵双坡屋面梁底面）
             for (int i = 0; i <= bays; i++)
             {
                 double x = i * pitch;
                 double frac = 1.0 - Math.Abs(2.0 * i / bays - 1.0);
-                double colH = Math.Max(3000.0, ridgeHeight * (0.78 + 0.22 * frac));
-                AddMember(parts, "山墙抗风柱", colProf, new Point3d(x, 0, basePlateT), new Point3d(x, 0, colH));
+                double roofZ = eaveH + rise * frac;
+                double colTop = Math.Max(basePlateT + 500.0, roofZ - rafterProf.H * 0.5);
+                bool isEdge = (i == 0 || i == bays);
+                string colRole = isEdge ? "山墙边柱" : "山墙抗风柱";
+                AddMember(parts, colRole, colProf, new Point3d(x, 0, basePlateT), new Point3d(x, 0, colTop));
                 AddBasePlate(parts, "抗风柱铰接底板", new Point3d(x, 0, 0), colProf.H + 120.0, colProf.B + 120.0, basePlateT);
-                AddBasePlate(parts, "柱顶弹簧滑移托板", new Point3d(x, 0, colH), colProf.H + 140.0, colProf.B + 140.0, 14.0);
+                AddBasePlate(parts, "柱顶连接托板", new Point3d(x, 0, colTop - 14.0), colProf.H + 100.0, colProf.B + 100.0, 14.0);
             }
-            double spacing = Math.Max(1200.0, girtSpacing);
-            int tiers = Math.Max(2, (int)Math.Floor((ridgeHeight * 0.78 - 600.0) / spacing));
+
+            // 3. 水平抗风墙梁（沿檐口高度内均布，无多余跨接斜撑）
+            int tiers = Math.Max(2, Math.Min(4, (int)Math.Floor(eaveH / 2200.0)));
             for (int t = 1; t <= tiers; t++)
             {
-                double z = ridgeHeight * 0.78 * t / (tiers + 0.5);
-                AddMember(parts, "抗风墙梁", girtProf, new Point3d(0, 0, z), new Point3d(wallSpan, 0, z));
+                double z = eaveH * t / (tiers + 1);
+                AddMember(parts, "抗风墙梁", girtProf, new Point3d(0.0, 0.0, z), new Point3d(wallSpan, 0.0, z));
             }
-            AddMemberExtended(parts, "山墙柱间斜撑", braceProf, new Point3d(0, 0, basePlateT + 80), new Point3d(pitch, 0, ridgeHeight * 0.75), 14.0);
-            AddMemberExtended(parts, "山墙柱间斜撑", braceProf, new Point3d(pitch, 0, basePlateT + 80), new Point3d(0, 0, ridgeHeight * 0.75), 14.0);
         }
 
         // ==================== 70. 工业厂房钢结构夹层楼盖框架 (GB 50017) ====================
@@ -4158,7 +4784,8 @@ namespace SteelStructureSuite.Services.Modeling
                     Section = prof,
                     IsPlate = false,
                     StartPt = p0,
-                    EndPt = p1
+                    EndPt = p1,
+                    PreferredXDir = preferredXDir
                 });
             }
         }
@@ -4189,7 +4816,8 @@ namespace SteelStructureSuite.Services.Modeling
                     Section = prof,
                     IsPlate = false,
                     StartPt = p0,
-                    EndPt = p1
+                    EndPt = p1,
+                    PreferredXDir = preferredXDir
                 });
             }
         }
@@ -4577,26 +5205,101 @@ namespace SteelStructureSuite.Services.Modeling
                     // 花纹钢板按 GB/T 3277 考虑花纹附加重量（约 +1.7 kg/m²）
                     double patternExtraKgPerM2 = isCheckered ? 1.7 : 0.0;
 
-                    if (p.PlateShapeMode == SteelPlateShapeMode.Polygon && p.GetPlateContourPoints().Count >= 3)
+                    void addPlateRow(string partRole, string secName, int count, double singleLenMm, double singleAreaM2)
                     {
-                        double areaMm2 = p.ComputePolygonPlateAreaMm2();
-                        double areaM2 = areaMm2 / 1e6;
-                        double weightKg = areaM2 * (t * 7.85 + patternExtraKgPerM2);
+                        double totalAreaM2 = Math.Max(0.0, singleAreaM2) * Math.Max(1, count);
+                        double weightKg = totalAreaM2 * (t * 7.85 + patternExtraKgPerM2);
                         list.Add(new MemberPartBillItem
                         {
                             ParentTag = p.Tag,
                             PartNo = seq++,
-                            PartRole = roleName,
-                            SectionName = $"{prefix}{t:0.#} 异形({areaM2:0.###}m2)",
+                            PartRole = partRole,
+                            SectionName = secName,
                             ShapeTypeName = shapeName,
                             Material = p.Material,
-                            Count = 1,
-                            SingleLengthMm = Math.Round(Math.Max(10.0, p.Span), 0),
+                            Count = Math.Max(1, count),
+                            SingleLengthMm = Math.Round(Math.Max(1.0, singleLenMm), 0),
                             UnitWeightKgPerM = 0.0,
                             TotalWeightKg = Math.Round(weightKg, 2),
-                            TotalSurfaceAreaM2 = Math.Round(2.0 * areaM2, 2),
-                            TotalVolumeM3 = Math.Round(areaM2 * t * 0.001, 4)
+                            TotalSurfaceAreaM2 = Math.Round(2.0 * totalAreaM2, 2),
+                            TotalVolumeM3 = Math.Round(totalAreaM2 * t * 0.001, 4)
                         });
+                    }
+
+                    if (p.PlateShapeMode == SteelPlateShapeMode.TriangularWeir)
+                    {
+                        double weirLen = Math.Max(100.0, p.Span);
+                        double weirH = Math.Max(80.0, p.Height);
+                        int nc = Math.Max(1, p.PlateWeirNotchCount);
+                        List<Point2d> weirContour = BuildTriangularWeirContour(
+                            weirLen, weirH, p.PlateWeirNotchWidth, p.PlateWeirNotchDepth, nc);
+                        double areaMm2 = 0.0;
+                        for (int i = 0; i < weirContour.Count; i++)
+                        {
+                            Point2d a = weirContour[i];
+                            Point2d b = weirContour[(i + 1) % weirContour.Count];
+                            areaMm2 += (a.X * b.Y - b.X * a.Y);
+                        }
+                        double areaM2 = Math.Abs(areaMm2) * 0.5 / 1e6;
+                        addPlateRow(
+                            "三角堰板",
+                            $"{prefix}{t:0.#}x{weirH:0.#}x{weirLen:0.#} 三角堰({nc}缺口)",
+                            1, weirLen, areaM2);
+                    }
+                    else if (p.PlateShapeMode == SteelPlateShapeMode.RectangularTrough)
+                    {
+                        double tLen = Math.Max(100.0, p.Span);
+                        double tWid = Math.Max(t * 3.0, p.Length);
+                        double tH = Math.Max(t * 2.0, p.Height);
+                        double wallH = Math.Max(10.0, tH - t);
+                        double innerW = Math.Max(10.0, tWid - t * 2.0);
+                        addPlateRow("水槽底板", $"{prefix}{t:0.#}x{tWid:0.#}x{tLen:0.#}", 1, tLen, (tLen * tWid) / 1e6);
+                        addPlateRow("水槽侧壁", $"{prefix}{t:0.#}x{wallH:0.#}x{tLen:0.#}", 2, tLen, (tLen * wallH) / 1e6);
+                        addPlateRow("水槽端板", $"{prefix}{t:0.#}x{wallH:0.#}x{innerW:0.#}", 2, innerW, (innerW * wallH) / 1e6);
+                    }
+                    else if (p.PlateShapeMode == SteelPlateShapeMode.ConicalSludgeHopper)
+                    {
+                        double tw = Math.Max(200.0, p.Span);
+                        double tl = Math.Max(200.0, p.Length);
+                        double hh = Math.Max(150.0, p.Height);
+                        double bw = Math.Max(60.0, Math.Min(tw - t * 2.0, p.PlateBottomWidth));
+                        double bl = Math.Max(60.0, Math.Min(tl - t * 2.0, p.PlateBottomLength));
+                        double slopeH_FB = Math.Sqrt(Math.Pow((tl - bl) * 0.5, 2.0) + hh * hh);
+                        double slopeH_LR = Math.Sqrt(Math.Pow((tw - bw) * 0.5, 2.0) + hh * hh);
+                        double areaFB = ((tw + bw) * 0.5 * slopeH_FB) / 1e6;
+                        double areaLR = ((tl + bl) * 0.5 * slopeH_LR) / 1e6;
+                        addPlateRow("泥斗前后斜板", $"{prefix}{t:0.#}x{slopeH_FB:0.#}x{tw:0.#}/{bw:0.#}", 2, tw, areaFB);
+                        addPlateRow("泥斗左右斜板", $"{prefix}{t:0.#}x{slopeH_LR:0.#}x{tl:0.#}/{bl:0.#}", 2, tl, areaLR);
+                    }
+                    else if (p.PlateShapeMode == SteelPlateShapeMode.PathExtruded)
+                    {
+                        double plateH = Math.Max(50.0, p.Height);
+                        double wh = Math.Max(0.0, p.PlateWaveHeight);
+                        double wl = Math.Max(20.0, p.PlateWaveLength);
+                        bool isWave = wh > 1.0 && wl > 5.0;
+                        double expLen = 0.0;
+                        List<Point2d> pathPts = ResolvePathExtrudedBasePath(p);
+                        if (pathPts.Count >= 2)
+                        {
+                            BuildPathExtrudedPlateFootprint(pathPts, t, p.PlanAlign, wh, wl, out expLen);
+                        }
+                        if (expLen < 10.0)
+                        {
+                            double baseLen = Math.Max(10.0, p.Span);
+                            double waveFactor = isWave ? Math.Sqrt(1.0 + Math.Pow(4.0 * wh / wl, 2.0)) : 1.0;
+                            expLen = baseLen * waveFactor;
+                        }
+                        string waveTag = isWave ? $" 瓦楞(H{wh:0.#}/L{wl:0.#})" : string.Empty;
+                        addPlateRow(
+                            isWave ? "瓦楞/折板钢板" : roleName,
+                            $"{prefix}{t:0.#}x{plateH:0.#}x{expLen:0}{waveTag}",
+                            1, expLen, (expLen * plateH) / 1e6);
+                    }
+                    else if (p.PlateShapeMode == SteelPlateShapeMode.Polygon && p.GetPlateContourPoints().Count >= 3)
+                    {
+                        double areaMm2 = p.ComputePolygonPlateAreaMm2();
+                        double areaM2 = areaMm2 / 1e6;
+                        addPlateRow(roleName, $"{prefix}{t:0.#} 异形({areaM2:0.###}m2)", 1, Math.Max(10.0, p.Span), areaM2);
                     }
                     else
                     {
@@ -4604,23 +5307,7 @@ namespace SteelStructureSuite.Services.Modeling
                             ? Math.Max(10.0, p.Height)
                             : Math.Max(10.0, p.Length);
                         double l2 = Math.Max(10.0, p.Span);
-                        double areaM2 = (w2 * l2) / 1e6;
-                        double weightKg = areaM2 * (t * 7.85 + patternExtraKgPerM2);
-                        list.Add(new MemberPartBillItem
-                        {
-                            ParentTag = p.Tag,
-                            PartNo = seq++,
-                            PartRole = roleName,
-                            SectionName = $"{prefix}{t:0.#}x{w2:0.#}x{l2:0.#}",
-                            ShapeTypeName = shapeName,
-                            Material = p.Material,
-                            Count = 1,
-                            SingleLengthMm = Math.Round(l2, 0),
-                            UnitWeightKgPerM = 0.0,
-                            TotalWeightKg = Math.Round(weightKg, 2),
-                            TotalSurfaceAreaM2 = Math.Round(2.0 * areaM2, 2),
-                            TotalVolumeM3 = Math.Round(areaM2 * t * 0.001, 4)
-                        });
+                        addPlateRow(roleName, $"{prefix}{t:0.#}x{w2:0.#}x{l2:0.#}", 1, l2, (w2 * l2) / 1e6);
                     }
 
                     if (p.PlateBoltEnabled)
@@ -6289,13 +6976,14 @@ namespace SteelStructureSuite.Services.Modeling
             SectionProfile sec,
             double radius,
             double sweepDeg,
-            double endRise)
+            double endRise,
+            double rollRad = 0.0)
         {
             Curve path = CurveSweepService.CreateArcMemberPath(radius, sweepDeg, endRise);
             if (path == null) return;
             int samples = Math.Max(12, (int)Math.Ceiling(Math.Min(360.0, Math.Max(1.0, sweepDeg)) / 6.0));
             List<Point3d> pts = CurveSweepService.SampleCurve(path, samples);
-            AddSweptCurve(parts, "弧形型钢", sec, path, pts, Math.Abs(sweepDeg) >= 359.0 && Math.Abs(endRise) < 1.0);
+            AddSweptCurve(parts, "弧形型钢", sec, path, pts, Math.Abs(sweepDeg) >= 359.0 && Math.Abs(endRise) < 1.0, rollRad);
         }
 
         private static void BuildSpiralSteelMemberParts(
@@ -6347,12 +7035,13 @@ namespace SteelStructureSuite.Services.Modeling
             SectionProfile prof,
             Curve path,
             List<Point3d> samples,
-            bool closed)
+            bool closed,
+            double rollRad = 0.0)
         {
             Solid3d solid = null;
             try
             {
-                solid = CurveSweepService.SweepProfileAlongCurve(prof, path);
+                solid = CurveSweepService.SweepProfileAlongCurve(prof, path, rollRad);
             }
             catch (System.Exception ex)
             {

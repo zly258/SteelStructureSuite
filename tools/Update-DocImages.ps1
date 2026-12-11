@@ -83,6 +83,17 @@ if (-not $SkipComponents) {
         $lines.Add("_PNGOUT `"$compDir\$name.png`"")
         $lines.Add('')
     }
+
+    # 额外截取 4 类异形钢板预设真实三维图（三角堰 / 矩形水槽 / 锥形泥斗 / 折板瓦楞）
+    Set-Content -Path (Join-Path $galleryDir 'plate_preset_index.txt') -Value '0' -NoNewline
+    foreach ($presetName in @('Plate_TriangularWeir', 'Plate_RectangularTrough', 'Plate_ConicalSludgeHopper', 'Plate_PathExtruded')) {
+        $lines.Add('SS_GALLERY_PLATE_PRESET_STEP')
+        $lines.Add('_ZOOM _E')
+        $lines.Add('_ZOOM 0.85x')
+        $lines.Add('_REGEN')
+        $lines.Add("_PNGOUT `"$compDir\$presetName.png`"")
+        $lines.Add('')
+    }
 }
 
 if (-not $SkipConnections) {

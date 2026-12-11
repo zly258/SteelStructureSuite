@@ -220,6 +220,81 @@ namespace SteelStructureSuite.Views.Controls
         }
     }
 
+    /// <summary>型钢放置方向中文转换器。</summary>
+    public sealed class SectionPlacementOrientationConverter : EnumConverter
+    {
+        public SectionPlacementOrientationConverter() : base(typeof(SectionPlacementOrientation)) { }
+
+        public static string ToDisplayName(SectionPlacementOrientation o)
+        {
+            switch (o)
+            {
+                case SectionPlacementOrientation.Flat90: return "平放 90°";
+                case SectionPlacementOrientation.Vertical180: return "侧立翻转 180°";
+                case SectionPlacementOrientation.Flat270: return "平放翻转 270°";
+                default: return "侧立 0°";
+            }
+        }
+
+        public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
+        {
+            if (destinationType == typeof(string) && value is SectionPlacementOrientation o)
+                return ToDisplayName(o);
+            return base.ConvertTo(context, culture, value, destinationType);
+        }
+
+        public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
+        {
+            if (value is string s)
+            {
+                foreach (SectionPlacementOrientation o in Enum.GetValues(typeof(SectionPlacementOrientation)))
+                {
+                    if (string.Equals(ToDisplayName(o), s, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(o.ToString(), s, StringComparison.OrdinalIgnoreCase))
+                        return o;
+                }
+            }
+            return base.ConvertFrom(context, culture, value);
+        }
+    }
+
+    /// <summary>平面基线横向对齐中文转换器。</summary>
+    public sealed class PlanBaselineAlignmentConverter : EnumConverter
+    {
+        public PlanBaselineAlignmentConverter() : base(typeof(PlanBaselineAlignment)) { }
+
+        public static string ToDisplayName(PlanBaselineAlignment a)
+        {
+            switch (a)
+            {
+                case PlanBaselineAlignment.Left: return "左侧对齐";
+                case PlanBaselineAlignment.Right: return "右侧对齐";
+                default: return "中心对齐";
+            }
+        }
+
+        public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
+        {
+            if (destinationType == typeof(string) && value is PlanBaselineAlignment a)
+                return ToDisplayName(a);
+            return base.ConvertTo(context, culture, value, destinationType);
+        }
+
+        public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
+        {
+            if (value is string s)
+            {
+                foreach (PlanBaselineAlignment a in Enum.GetValues(typeof(PlanBaselineAlignment)))
+                {
+                    if (string.Equals(ToDisplayName(a), s, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(a.ToString(), s, StringComparison.OrdinalIgnoreCase))
+                        return a;
+                }
+            }
+            return base.ConvertFrom(context, culture, value);
+        }
+    }
+
     /// <summary>管道支吊架生根形式中文下拉转换器。</summary>
     public sealed class SupportRootTypeConverter : EnumConverter
     {
@@ -305,6 +380,10 @@ namespace SteelStructureSuite.Views.Controls
         public SteelPlateShapeModeConverter() : base(typeof(SteelPlateShapeMode)) { }
 
         public static string ToDisplayName(SteelPlateShapeMode m) =>
+            m == SteelPlateShapeMode.ConicalSludgeHopper ? "锥形泥斗" :
+            m == SteelPlateShapeMode.RectangularTrough ? "矩形水槽" :
+            m == SteelPlateShapeMode.TriangularWeir ? "三角堰板" :
+            m == SteelPlateShapeMode.PathExtruded ? "折板/瓦楞钢板" :
             m == SteelPlateShapeMode.Polygon ? "异形多边形钢板" : "矩形钢板";
 
         public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType) =>

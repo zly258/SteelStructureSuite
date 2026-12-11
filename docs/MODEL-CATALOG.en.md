@@ -1,6 +1,6 @@
 # Model Catalog
 
-> Generated from the source registry by `tools/Update-ModelCatalog.ps1`. Do not edit by hand. Last generated: 2026-12-10
+> Generated from the source registry by `tools/Update-ModelCatalog.ps1`. Do not edit by hand. Last generated: 2026-12-11
 
 SteelStructureSuite ships **116 parametric structure types** and **32 detailing connections**, every one built as a real AutoCAD 3D solid and browsable from the tree catalog (`SS_PARAM_CATALOG`).
 
@@ -24,7 +24,7 @@ SteelStructureSuite ships **116 parametric structure types** and **32 detailing 
 |---|---:|
 | Parametric structure types | 116 |
 | Detailing connections | 32 |
-| Catalog images | 148 |
+| Catalog images | 152 |
 | Referenced standards | 12 families |
 
 ## Standards Distribution
@@ -251,7 +251,7 @@ Each name links to its real AutoCAD 3D catalog image.
 
 ## Gallery and Scripts
 
-**156 images** in total: 116 structures, 32 detailing connections, and 8 UI/drawing samples. Full image inventory and 	ools/ script descriptions: **[Gallery & Scripts](./SCRIPT-CATALOG.en.md)**.
+**160 images** in total: 120 structures, 32 detailing connections, and 8 UI/drawing samples. Full image inventory and 	ools/ script descriptions: **[Gallery & Scripts](./SCRIPT-CATALOG.en.md)**.
 
 ```powershell
 pwsh tools\Update-DocImages.ps1      # re-render every image

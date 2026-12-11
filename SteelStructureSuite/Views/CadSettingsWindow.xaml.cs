@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using Autodesk.AutoCAD.DatabaseServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -62,6 +64,28 @@ namespace SteelStructureSuite.Views
 
         private void InitCombos()
         {
+            LoadCurrentDrawingTables(
+                out List<string> drawingLayers,
+                out List<string> drawingTextStyles,
+                out List<string> drawingDimStyles);
+
+            ComboBox[] layerNameCombos =
+            {
+                TxtLayerModel3D, TxtLayerModelWire, TxtLayerVisible,
+                TxtLayerHidden, TxtLayerAxis, TxtLayerDim, TxtLayerFrame
+            };
+            foreach (ComboBox cmb in layerNameCombos)
+            {
+                foreach (string name in drawingLayers)
+                    cmb.Items.Add(name);
+            }
+
+            foreach (string name in drawingTextStyles)
+                TxtTextStyleName.Items.Add(name);
+
+            foreach (string name in drawingDimStyles)
+                TxtDimStyleName.Items.Add(name);
+
             ComboBox[] layerColorCombos =
             {
                 CmbColorModel3D, CmbColorModelWire, CmbColorVisible,
@@ -94,32 +118,127 @@ namespace SteelStructureSuite.Views
                 CmbTextFont.Items.Add(f);
         }
 
+        private static void LoadCurrentDrawingTables(
+            out List<string> layers,
+            out List<string> textStyles,
+            out List<string> dimStyles)
+        {
+            layers = new List<string>();
+            textStyles = new List<string>();
+            dimStyles = new List<string>();
+
+            try
+            {
+                Database db = Autodesk.AutoCAD.ApplicationServices.Application
+                    .DocumentManager?.MdiActiveDocument?.Database;
+                if (db == null) return;
+
+                var layerSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var textSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var dimSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                using (Transaction tr = db.TransactionManager.StartOpenCloseTransaction())
+                {
+                    if (tr.GetObject(db.LayerTableId, OpenMode.ForRead) is LayerTable lt)
+                    {
+                        foreach (ObjectId id in lt)
+                        {
+                            if (tr.GetObject(id, OpenMode.ForRead, false) is LayerTableRecord rec &&
+                                !rec.IsErased &&
+                                !string.IsNullOrWhiteSpace(rec.Name) &&
+                                rec.Name.IndexOf('|') < 0 &&
+                                layerSet.Add(rec.Name))
+                            {
+                                layers.Add(rec.Name);
+                            }
+                        }
+                    }
+
+                    if (tr.GetObject(db.TextStyleTableId, OpenMode.ForRead) is TextStyleTable tst)
+                    {
+                        foreach (ObjectId id in tst)
+                        {
+                            if (tr.GetObject(id, OpenMode.ForRead, false) is TextStyleTableRecord rec &&
+                                !rec.IsErased &&
+                                !rec.IsShapeFile &&
+                                !string.IsNullOrWhiteSpace(rec.Name) &&
+                                rec.Name.IndexOf('|') < 0 &&
+                                textSet.Add(rec.Name))
+                            {
+                                textStyles.Add(rec.Name);
+                            }
+                        }
+                    }
+
+                    if (tr.GetObject(db.DimStyleTableId, OpenMode.ForRead) is DimStyleTable dst)
+                    {
+                        foreach (ObjectId id in dst)
+                        {
+                            if (tr.GetObject(id, OpenMode.ForRead, false) is DimStyleTableRecord rec &&
+                                !rec.IsErased &&
+                                !string.IsNullOrWhiteSpace(rec.Name) &&
+                                rec.Name.IndexOf('|') < 0 &&
+                                dimSet.Add(rec.Name))
+                            {
+                                dimStyles.Add(rec.Name);
+                            }
+                        }
+                    }
+
+                    tr.Commit();
+                }
+
+                layers.Sort(StringComparer.OrdinalIgnoreCase);
+                textStyles.Sort(StringComparer.OrdinalIgnoreCase);
+                dimStyles.Sort(StringComparer.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                // 非 AutoCAD 运行上下文或无活动文档时保持可手动输入
+            }
+        }
+
+        private static void SetEditableComboText(ComboBox cmb, string value)
+        {
+            string target = value ?? string.Empty;
+            foreach (object item in cmb.Items)
+            {
+                if (item is string s && string.Equals(s, target, StringComparison.OrdinalIgnoreCase))
+                {
+                    cmb.SelectedItem = item;
+                    return;
+                }
+            }
+            cmb.SelectedItem = null;
+            cmb.Text = target;
+        }
+
         private void LoadFromSettings(CadDisplaySettings cfg)
         {
             if (cfg == null) cfg = CadDisplaySettings.CreateDefault();
 
-            TxtLayerModel3D.Text = cfg.LayerModel3D;
+            SetEditableComboText(TxtLayerModel3D, cfg.LayerModel3D);
             SetAciCombo(CmbColorModel3D, cfg.ColorModel3D);
-            TxtLayerModelWire.Text = cfg.LayerModelWire;
+            SetEditableComboText(TxtLayerModelWire, cfg.LayerModelWire);
             SetAciCombo(CmbColorModelWire, cfg.ColorModelWire);
 
-            TxtLayerVisible.Text = cfg.LayerVisible;
+            SetEditableComboText(TxtLayerVisible, cfg.LayerVisible);
             SetAciCombo(CmbColorVisible, cfg.ColorVisible);
-            TxtLayerHidden.Text = cfg.LayerHidden;
+            SetEditableComboText(TxtLayerHidden, cfg.LayerHidden);
             SetAciCombo(CmbColorHidden, cfg.ColorHidden);
-            TxtLayerAxis.Text = cfg.LayerAxis;
+            SetEditableComboText(TxtLayerAxis, cfg.LayerAxis);
             SetAciCombo(CmbColorAxis, cfg.ColorAxis);
-            TxtLayerDim.Text = cfg.LayerDim;
+            SetEditableComboText(TxtLayerDim, cfg.LayerDim);
             SetAciCombo(CmbColorDim, cfg.ColorDim);
-            TxtLayerFrame.Text = cfg.LayerFrame;
+            SetEditableComboText(TxtLayerFrame, cfg.LayerFrame);
             SetAciCombo(CmbColorFrame, cfg.ColorFrame);
 
-            TxtTextStyleName.Text = cfg.TextStyleName;
+            SetEditableComboText(TxtTextStyleName, cfg.TextStyleName);
             CmbTextFont.Text = cfg.TextFontName;
             TxtBaseTextHeight.Text = cfg.BaseTextHeightMm.ToString("0.##", CultureInfo.InvariantCulture);
             TxtTextWidthFactor.Text = cfg.TextWidthFactor.ToString("0.##", CultureInfo.InvariantCulture);
 
-            TxtDimStyleName.Text = cfg.DimStyleName;
+            SetEditableComboText(TxtDimStyleName, cfg.DimStyleName);
             TxtDimArrowSize.Text = cfg.DimArrowSizeMm.ToString("0.##", CultureInfo.InvariantCulture);
             TxtDimExtExceed.Text = cfg.DimExtExceedMm.ToString("0.##", CultureInfo.InvariantCulture);
             SetAciCombo(CmbDimLineColor, cfg.DimLineColor);

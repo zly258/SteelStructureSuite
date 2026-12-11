@@ -15,6 +15,8 @@ namespace SteelStructureSuite.Views
         public string BraceSection { get; private set; } = "L100x100x8";
         public string Material { get; private set; } = "Q355B";
         public SectionAlignment SectionAlign { get; private set; } = SectionAlignment.Center;
+        public SectionPlacementOrientation SectionOrientation { get; private set; } = SectionPlacementOrientation.Vertical;
+        public PlanBaselineAlignment PlanAlign { get; private set; } = PlanBaselineAlignment.Center;
         public bool AutoGroupAsAssembly { get; private set; } = true;
         public bool DeleteSourceLines { get; private set; }
 
@@ -40,8 +42,24 @@ namespace SteelStructureSuite.Views
             CmbAlign.Items.Add("顶面对齐（梁顶与辅助线重合）");
             CmbAlign.Items.Add("底面对齐（梁底与辅助线重合）");
 
+            CmbOrientation.Items.Add("侧立（默认，腹板竖直）");
+            CmbOrientation.Items.Add("平放 90°");
+            CmbOrientation.Items.Add("侧立翻转 180°");
+            CmbOrientation.Items.Add("平放 270°");
+
+            CmbPlanAlign.Items.Add("中心对齐（型钢中心线与基线重合）");
+            CmbPlanAlign.Items.Add("左侧对齐（基线贴合型钢左侧面）");
+            CmbPlanAlign.Items.Add("右侧对齐（基线贴合型钢右侧面）");
+
             RestoreSettings();
             UpdateUniformState();
+            if (beamCount + braceCount == 0)
+            {
+                CmbAlign.IsEnabled = false;
+                CmbPlanAlign.IsEnabled = false;
+                CmbAlign.ToolTip = "当前仅选中竖向立柱，标高对齐仅适用于横杆/斜撑";
+                CmbPlanAlign.ToolTip = "当前仅选中竖向立柱，平面基线对齐仅适用于横杆/斜撑";
+            }
 
             UserSettings.RestoreWindowState(this, "LineToSteelWindow");
             Closed += (s, e) => UserSettings.SaveWindowState(this, "LineToSteelWindow");
@@ -56,6 +74,10 @@ namespace SteelStructureSuite.Views
             CmbMaterial.Text = UserSettings.GetString("Line2Steel.Material", "Q355B");
             int alignIdx = UserSettings.GetInt("Line2Steel.Align", 0);
             CmbAlign.SelectedIndex = Math.Max(0, Math.Min(2, alignIdx));
+            int orientIdx = UserSettings.GetInt("Line2Steel.Orientation", 0);
+            CmbOrientation.SelectedIndex = Math.Max(0, Math.Min(3, orientIdx));
+            int planAlignIdx = UserSettings.GetInt("Line2Steel.PlanAlign", 0);
+            CmbPlanAlign.SelectedIndex = Math.Max(0, Math.Min(2, planAlignIdx));
             ChkAutoGroup.IsChecked = UserSettings.GetBool("Line2Steel.AutoGroup", true);
             ChkDeleteSourceLines.IsChecked = UserSettings.GetBool("Line2Steel.DeleteSource", false);
         }
@@ -68,6 +90,8 @@ namespace SteelStructureSuite.Views
             UserSettings.SetString("Line2Steel.BraceSection", BraceSection);
             UserSettings.SetString("Line2Steel.Material", Material);
             UserSettings.SetInt("Line2Steel.Align", CmbAlign.SelectedIndex);
+            UserSettings.SetInt("Line2Steel.Orientation", CmbOrientation.SelectedIndex);
+            UserSettings.SetInt("Line2Steel.PlanAlign", CmbPlanAlign.SelectedIndex);
             UserSettings.SetBool("Line2Steel.AutoGroup", AutoGroupAsAssembly);
             UserSettings.SetBool("Line2Steel.DeleteSource", DeleteSourceLines);
             UserSettings.Save();
@@ -121,6 +145,13 @@ namespace SteelStructureSuite.Views
                 case 1: SectionAlign = SectionAlignment.Top; break;
                 case 2: SectionAlign = SectionAlignment.Bottom; break;
                 default: SectionAlign = SectionAlignment.Center; break;
+            }
+            SectionOrientation = (SectionPlacementOrientation)Math.Max(0, Math.Min(3, CmbOrientation.SelectedIndex));
+            switch (CmbPlanAlign.SelectedIndex)
+            {
+                case 1: PlanAlign = PlanBaselineAlignment.Left; break;
+                case 2: PlanAlign = PlanBaselineAlignment.Right; break;
+                default: PlanAlign = PlanBaselineAlignment.Center; break;
             }
             AutoGroupAsAssembly = ChkAutoGroup.IsChecked == true;
             DeleteSourceLines = ChkDeleteSourceLines.IsChecked == true;

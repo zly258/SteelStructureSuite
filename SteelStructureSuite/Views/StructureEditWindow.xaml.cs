@@ -42,6 +42,7 @@ namespace SteelStructureSuite.Views
         private List<StructureTemplate> _currentTemplates = new List<StructureTemplate>();
 
         private bool _suppressParamSync;
+        private bool _pendingSaveAsAssembly;
 
         public StructureEditWindow(
             SteelStructureParams initialParams,
@@ -281,6 +282,7 @@ namespace SteelStructureSuite.Views
             else if (changedLabel == "轮廓形态" || changedLabel == "放置姿态" || changedLabel == "表面板型")
             {
                 UpdatePerComponentFieldVisibilityAndLabels();
+                RefreshParamGrid();
             }
 
             RefreshLivePreview();
@@ -335,7 +337,27 @@ namespace SteelStructureSuite.Views
                 new StructureParameterModel.FieldSpec
                 {
                     Label = StripLabel(LblSpan.Text), Category = catGeo, ValueType = typeof(double),
-                    Visible = IsShown(LblSpan), Get = () => Data.Span, Set = v => Data.Span = Convert.ToDouble(v)
+                    Visible = IsShown(LblSpan), Get = () => Data.Span, Set = v =>
+                    {
+                        Data.Span = Convert.ToDouble(v);
+                        if (Data.StructureType == ParametricStructureType.SteelPlate &&
+                            Data.PlateShapeMode == SteelPlateShapeMode.PathExtruded)
+                        {
+                            var pts = Data.GetPlateContourPoints();
+                            bool isSimpleHoriz = pts.Count < 2 ||
+                                (pts.Count == 2 &&
+                                 Math.Abs(pts[0].X) < 1e-3 && Math.Abs(pts[0].Y) < 1e-3 &&
+                                 Math.Abs(pts[1].Y) < 1e-3);
+                            if (isSimpleHoriz)
+                            {
+                                Data.SetPlateContourPoints(new[]
+                                {
+                                    new Autodesk.AutoCAD.Geometry.Point2d(0.0, 0.0),
+                                    new Autodesk.AutoCAD.Geometry.Point2d(Math.Max(100.0, Data.Span), 0.0)
+                                });
+                            }
+                        }
+                    }
                 },
                 new StructureParameterModel.FieldSpec
                 {
@@ -389,6 +411,22 @@ namespace SteelStructureSuite.Views
                 },
                 new StructureParameterModel.FieldSpec
                 {
+                    Label = "型钢放置方向", Category = catGeo, ValueType = typeof(SectionPlacementOrientation),
+                    ConverterType = typeof(SectionPlacementOrientationConverter),
+                    Description = "控制型钢绕纵轴的放置姿态：侧立 0°、平放 90° 及 180°/270° 翻转。",
+                    Visible = Data.StructureType == ParametricStructureType.LinearSteelMember,
+                    Get = () => Data.SectionOrientation, Set = v => Data.SectionOrientation = v is SectionPlacementOrientation o ? o : SectionPlacementOrientation.Vertical
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Label = "平面基线对齐", Category = catGeo, ValueType = typeof(PlanBaselineAlignment),
+                    ConverterType = typeof(PlanBaselineAlignmentConverter),
+                    Description = "控制型钢在平面内相对绘制基线的横向对齐：中心/左侧/右侧对齐。",
+                    Visible = Data.StructureType == ParametricStructureType.LinearSteelMember,
+                    Get = () => Data.PlanAlign, Set = v => Data.PlanAlign = v is PlanBaselineAlignment pa ? pa : PlanBaselineAlignment.Center
+                },
+                new StructureParameterModel.FieldSpec
+                {
                     Label = StripLabel(LblColSec.Text), Category = catSec, ValueType = typeof(string), IsSection = true,
                     Visible = IsShown(ColTypePicker), Get = () => Data.ColumnSection, Set = v => Data.ColumnSection = (v as string) ?? Data.ColumnSection
                 },
@@ -407,23 +445,120 @@ namespace SteelStructureSuite.Views
             if (Data.StructureType == ParametricStructureType.SteelPlate)
             {
                 const string catPlate = "钢板参数";
+                bool is3dPresetPlate = Data.PlateShapeMode == SteelPlateShapeMode.TriangularWeir ||
+                                       Data.PlateShapeMode == SteelPlateShapeMode.RectangularTrough ||
+                                       Data.PlateShapeMode == SteelPlateShapeMode.ConicalSludgeHopper ||
+                                       Data.PlateShapeMode == SteelPlateShapeMode.PathExtruded;
                 list.Add(new StructureParameterModel.FieldSpec
                 {
                     Label = "轮廓形态", Category = catPlate, ValueType = typeof(SteelPlateShapeMode),
                     ConverterType = typeof(SteelPlateShapeModeConverter),
-                    Description = "矩形钢板支持单点/两点绘制；异形多边形支持拾取多段线或逐点绘制。",
+                    Description = "支持矩形钢板、异形多边形、折板/瓦楞钢板及三角堰板、矩形水槽、锥形泥斗预设。",
                     Visible = true,
                     Get = () => Data.PlateShapeMode,
-                    Set = v => Data.PlateShapeMode = v is SteelPlateShapeMode m ? m : SteelPlateShapeMode.Rectangle
+                    Set = v =>
+                    {
+                        Data.PlateShapeMode = v is SteelPlateShapeMode m ? m : SteelPlateShapeMode.Rectangle;
+                        if (Data.PlateShapeMode == SteelPlateShapeMode.TriangularWeir)
+                        {
+                            if (Data.Span < 400.0) Data.Span = 1200.0;
+                            if (Data.Height < 150.0) Data.Height = 350.0;
+                        }
+                        else if (Data.PlateShapeMode == SteelPlateShapeMode.RectangularTrough)
+                        {
+                            if (Data.Span < 400.0) Data.Span = 2000.0;
+                            if (Data.Length < 150.0) Data.Length = 500.0;
+                            if (Data.Height < 150.0) Data.Height = 400.0;
+                        }
+                        else if (Data.PlateShapeMode == SteelPlateShapeMode.ConicalSludgeHopper)
+                        {
+                            if (Data.Span < 400.0) Data.Span = 1600.0;
+                            if (Data.Length < 400.0) Data.Length = 1600.0;
+                            if (Data.Height < 300.0) Data.Height = 1200.0;
+                        }
+                        else if (Data.PlateShapeMode == SteelPlateShapeMode.PathExtruded)
+                        {
+                            if (Data.Height < 150.0) Data.Height = 600.0;
+                            if (Data.PlateWaveHeight <= 1.0) Data.PlateWaveHeight = 40.0;
+                            if (Data.PlateWaveLength < 20.0) Data.PlateWaveLength = 160.0;
+                            if (Data.GetPlateContourPoints().Count < 2)
+                            {
+                                Data.SetPlateContourPoints(new[]
+                                {
+                                    new Autodesk.AutoCAD.Geometry.Point2d(0.0, 0.0),
+                                    new Autodesk.AutoCAD.Geometry.Point2d(Math.Max(100.0, Data.Span), 0.0)
+                                });
+                            }
+                        }
+                    }
                 });
                 list.Add(new StructureParameterModel.FieldSpec
                 {
                     Label = "放置姿态", Category = catPlate, ValueType = typeof(SteelPlateOrientation),
                     ConverterType = typeof(SteelPlateOrientationConverter),
                     Description = "水平板沿 Z 向挤出板厚；竖向板沿两点方向延伸，Z 向为板高。",
-                    Visible = true,
+                    Visible = !is3dPresetPlate,
                     Get = () => Data.PlateOrientation,
                     Set = v => Data.PlateOrientation = v is SteelPlateOrientation o ? o : SteelPlateOrientation.Horizontal
+                });
+                bool isPathWave = Data.PlateShapeMode == SteelPlateShapeMode.PathExtruded;
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "波高 (mm)", Category = catPlate, ValueType = typeof(double),
+                    Description = "瓦楞/折板波峰单侧高度（0 表示直壁板，建议 20~150 mm）。",
+                    Visible = isPathWave,
+                    Get = () => Data.PlateWaveHeight,
+                    Set = v => Data.PlateWaveHeight = Math.Max(0.0, Math.Min(300.0, Convert.ToDouble(v)))
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "波长 (mm)", Category = catPlate, ValueType = typeof(double),
+                    Description = "瓦楞/折板完整周期长度（20~1000 mm）。",
+                    Visible = isPathWave,
+                    Get = () => Data.PlateWaveLength,
+                    Set = v => Data.PlateWaveLength = Math.Max(20.0, Math.Min(1000.0, Convert.ToDouble(v)))
+                });
+                bool isWeir = Data.PlateShapeMode == SteelPlateShapeMode.TriangularWeir;
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "缺口顶宽 (mm)", Category = catPlate, ValueType = typeof(double),
+                    Description = "三角堰单个 V 型缺口顶部开口宽度（40~600 mm）。",
+                    Visible = isWeir,
+                    Get = () => Data.PlateWeirNotchWidth,
+                    Set = v => Data.PlateWeirNotchWidth = Math.Max(40.0, Math.Min(600.0, Convert.ToDouble(v)))
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "缺口深度 (mm)", Category = catPlate, ValueType = typeof(double),
+                    Description = "三角堰单个 V 型缺口竖向深度（20~400 mm）。",
+                    Visible = isWeir,
+                    Get = () => Data.PlateWeirNotchDepth,
+                    Set = v => Data.PlateWeirNotchDepth = Math.Max(20.0, Math.Min(400.0, Convert.ToDouble(v)))
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "缺口数量", Category = catPlate, ValueType = typeof(int),
+                    Description = "沿堰板顶边均布的 V 型缺口个数（1~20）。",
+                    Visible = isWeir,
+                    Get = () => Data.PlateWeirNotchCount,
+                    Set = v => Data.PlateWeirNotchCount = Math.Max(1, Math.Min(20, Convert.ToInt32(v)))
+                });
+                bool isHopper = Data.PlateShapeMode == SteelPlateShapeMode.ConicalSludgeHopper;
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "底口长 (mm)", Category = catPlate, ValueType = typeof(double),
+                    Description = "锥形泥斗底部排泥口 X 向长度（60~4000 mm）。",
+                    Visible = isHopper,
+                    Get = () => Data.PlateBottomWidth,
+                    Set = v => Data.PlateBottomWidth = Math.Max(60.0, Math.Min(4000.0, Convert.ToDouble(v)))
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "底口宽 (mm)", Category = catPlate, ValueType = typeof(double),
+                    Description = "锥形泥斗底部排泥口 Y 向宽度（60~4000 mm）。",
+                    Visible = isHopper,
+                    Get = () => Data.PlateBottomLength,
+                    Set = v => Data.PlateBottomLength = Math.Max(60.0, Math.Min(4000.0, Convert.ToDouble(v)))
                 });
                 list.Add(new StructureParameterModel.FieldSpec
                 {
@@ -750,12 +885,42 @@ namespace SteelStructureSuite.Views
                 return;
             }
 
-            TxtTemplateName.Text = string.Format(
-                CultureInfo.CurrentCulture,
-                "{0} {1:MMdd-HHmm}",
-                Data.StructureTypeDisplayName,
-                DateTime.Now);
-            TxtTemplateNote.Text = string.Empty;
+            // 若当前构件隶属自由组合体，先明确询问“整组存为组合体模板”或“仅存当前单根”，避免用户误存
+            if (Data != null && Data.HasAssemblyGroup)
+            {
+                MessageBoxResult choice = MessageBox.Show(
+                    this,
+                    $"当前构件属于自由组合体「{Data.AssemblyGroupName}」。\n\n" +
+                    "· 选择「是」：将整组构件保存为「自由组合体模板」（可在「管理 → 自由组合体模板」一键跨图放置）。\n" +
+                    "· 选择「否」：仅将当前单根构件的参数保存为单构件模板。\n" +
+                    "· 选择「取消」：取消保存。",
+                    "存为模板 — 检测到自由组合体",
+                    MessageBoxButton.YesNoCancel,
+                    MessageBoxImage.Question);
+
+                if (choice == MessageBoxResult.Cancel) return;
+                _pendingSaveAsAssembly = (choice == MessageBoxResult.Yes);
+            }
+            else
+            {
+                _pendingSaveAsAssembly = false;
+            }
+
+            if (_pendingSaveAsAssembly)
+            {
+                string grpName = string.IsNullOrWhiteSpace(Data.AssemblyGroupName) ? "组合体" : Data.AssemblyGroupName;
+                TxtTemplateName.Text = string.Format(CultureInfo.CurrentCulture, "{0} {1:MMdd-HHmm}", grpName, DateTime.Now);
+                TxtTemplateNote.Text = $"源自组合体 {grpName}";
+            }
+            else
+            {
+                TxtTemplateName.Text = string.Format(
+                    CultureInfo.CurrentCulture,
+                    "{0} {1:MMdd-HHmm}",
+                    Data.StructureTypeDisplayName,
+                    DateTime.Now);
+                TxtTemplateNote.Text = Data != null && Data.HasAssemblyGroup ? $"单根参数（原属 {Data.AssemblyGroupName}）" : string.Empty;
+            }
 
             GridTemplateSave.Visibility = Visibility.Visible;
             TxtTemplateName.Focus();
@@ -780,12 +945,44 @@ namespace SteelStructureSuite.Views
 
             try
             {
+                if (_pendingSaveAsAssembly && Data != null && Data.HasAssemblyGroup)
+                {
+                    var doc = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument;
+                    if (doc != null)
+                    {
+                        var members = AssemblyGroupService.CollectGroupMembers(doc.Database, Data.AssemblyGroupId);
+                        if (members.Count > 0)
+                        {
+                            int currentIndex = members.FindIndex(m =>
+                                string.Equals(m.Tag, Data.Tag, StringComparison.OrdinalIgnoreCase));
+                            if (currentIndex >= 0)
+                                members[currentIndex] = Data.Clone();
+                            else
+                                members.Add(Data.Clone());
+
+                            AssemblyTemplate asmTpl = AssemblyTemplate.CreateFromStructures(
+                                name, (TxtTemplateNote.Text ?? string.Empty).Trim(), members);
+                            if (asmTpl != null)
+                            {
+                                AssemblyTemplateStore.SaveOrUpdate(asmTpl);
+                                _pendingSaveAsAssembly = false;
+                                GridTemplateSave.Visibility = Visibility.Collapsed;
+                                SetInlineHint($"已将整组「{Data.AssemblyGroupName}」（{members.Count}件）存为自由组合体模板「{asmTpl.Name}」，请在「模板管理」(SS_TEMPLATES) 中跨图放置");
+                                return;
+                            }
+                        }
+                    }
+                    _pendingSaveAsAssembly = false;
+                    SetInlineHint("未能读取组合体成员，已改为保存当前单根构件模板");
+                }
+
                 StructureTemplate tpl = StructureTemplate.FromParams(
                     Data, name, TxtTemplateNote.Text);
 
                 StructureTemplateStore.Save(tpl);
                 ReloadPresetsForCurrentType();
 
+                _pendingSaveAsAssembly = false;
                 GridTemplateSave.Visibility = Visibility.Collapsed;
                 SetInlineHint($"已存为模板「{tpl.Name}」");
             }
@@ -797,6 +994,7 @@ namespace SteelStructureSuite.Views
 
         private void OnCancelSaveTemplateClick(object sender, RoutedEventArgs e)
         {
+            _pendingSaveAsAssembly = false;
             GridTemplateSave.Visibility = Visibility.Collapsed;
         }
 
@@ -810,10 +1008,11 @@ namespace SteelStructureSuite.Views
         /// <summary>打开模板管理窗口（管理窗口内部不弹提示，全部走状态栏）。</summary>
         private void OnManageTemplatesClick(object sender, RoutedEventArgs e)
         {
-            var win = new TemplateManagerWindow { Owner = this };
+            var win = new TemplateManagerWindow(allowPlaceAssembly: false) { Owner = this };
             win.ShowDialog();
 
             StructureTemplateStore.Reload();
+            AssemblyTemplateStore.Reload();
             ReloadPresetsForCurrentType();
             SetInlineHint("模板列表已刷新");
         }
@@ -1269,6 +1468,32 @@ namespace SteelStructureSuite.Views
                         SetRowVisible(LblSpan, TxtSpan, false);
                         SetRowVisible(LblLength, TxtLength, false);
                         SetRowVisible(LblHeight, TxtHeight, false);
+                    }
+                    else if (Data.PlateShapeMode == SteelPlateShapeMode.TriangularWeir)
+                    {
+                        LblSpan.Text = "堰板长 L (mm):";
+                        LblHeight.Text = "堰板高 H (mm):";
+                        SetRowVisible(LblSpan, TxtSpan, true);
+                        SetRowVisible(LblLength, TxtLength, false);
+                        SetRowVisible(LblHeight, TxtHeight, true);
+                    }
+                    else if (Data.PlateShapeMode == SteelPlateShapeMode.RectangularTrough)
+                    {
+                        LblSpan.Text = "水槽长 L (mm):";
+                        LblLength.Text = "水槽宽 B (mm):";
+                        LblHeight.Text = "水槽深 H (mm):";
+                        SetRowVisible(LblSpan, TxtSpan, true);
+                        SetRowVisible(LblLength, TxtLength, true);
+                        SetRowVisible(LblHeight, TxtHeight, true);
+                    }
+                    else if (Data.PlateShapeMode == SteelPlateShapeMode.ConicalSludgeHopper)
+                    {
+                        LblSpan.Text = "上口长 L (mm):";
+                        LblLength.Text = "上口宽 B (mm):";
+                        LblHeight.Text = "泥斗高 H (mm):";
+                        SetRowVisible(LblSpan, TxtSpan, true);
+                        SetRowVisible(LblLength, TxtLength, true);
+                        SetRowVisible(LblHeight, TxtHeight, true);
                     }
                     else if (Data.PlateOrientation == SteelPlateOrientation.Vertical)
                     {

@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SteelStructureSuite 2.1.0 用户操作手册</title>
+<style>
+:root {
+  --accent: #2F6F9F;
+  --accent-dark: #23557A;
+  --accent-soft: #EEF5FA;
+  --bg: #FFFFFF;
+  --surface: #F8FAFC;
+  --border: #E2E8F0;
+  --text: #1E293B;
+  --muted: #64748B;
+  --ok-bg: #ECFDF5;
+  --ok-text: #065F46;
+  --warn-bg: #FFFBEB;
+  --warn-text: #92400E;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body {
+  margin: 0;
+  font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text);
+  background: var(--bg);
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Sticky Top Nav */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--border);
+  padding: 10px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+.brand {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--accent);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ver-pill {
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid #CFE2F0;
+}
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 13px;
+  flex: 1;
+}
+.nav-links a {
+  color: var(--text);
+  padding: 4px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.nav-links a:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  text-decoration: none;
+}
+.search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.search-wrap input {
+  width: 240px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 13px;
+  outline: none;
+  background: var(--surface);
+}
+.search-wrap input:focus {
+  border-color: var(--accent);
+  background: #FFFFFF;
+}
+.btn {
+  padding: 6px 11px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn-primary {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent);
+}
+.btn-primary:hover { background: var(--accent-dark); color: #FFFFFF; }
+
+/* Main Layout (1366px friendly) */
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 28px 64px;
+}
+.hero {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+}
+.hero h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  color: var(--text);
+}
+.hero p { margin: 0 0 12px; color: var(--muted); }
+.kpi-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.kpi {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px 14px;
+  font-size: 12px;
+}
+.kpi strong { color: var(--accent); font-size: 15px; margin-right: 4px; }
+
+section {
+  margin-top: 32px;
+  padding-top: 8px;
+}
+h2 {
+  font-size: 19px;
+  color: var(--accent);
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 6px;
+  margin: 0 0 14px;
+}
+h3 {
+  font-size: 15px;
+  color: var(--text);
+  margin: 18px 0 8px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.grid-5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 1024px) {
+  .grid-3, .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-2 { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+}
+.card h3 { margin-top: 0; color: var(--accent); }
+.callout {
+  background: var(--accent-soft);
+  border: 1px solid #CFE2F0;
+  border-left: 4px solid var(--accent);
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-size: 13px;
+}
+.warn-box {
+  background: var(--warn-bg);
+  border: 1px solid #FDE68A;
+  border-left: 4px solid #D97706;
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-size: 13px;
+  color: var(--warn-text);
+}
+
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12.5px;
+  background: #F1F5F9;
+  color: #0F172A;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid #E2E8F0;
+}
+kbd {
+  display: inline-block;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  background: #FFFFFF;
+  color: var(--accent);
+  border: 1px solid #CBD5E1;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+pre {
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 10px 14px;
+  overflow-x: auto;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* Filter bar */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+.pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #FFFFFF;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--text);
+}
+.pill.active, .pill:hover {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent);
+}
+.match-count {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 16px;
+  font-size: 13px;
+  background: #FFFFFF;
+}
+th, td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  white-space: nowrap;
+}
+tbody tr:nth-child(even) { background: #FCFDFF; }
+tbody tr:hover { background: var(--accent-soft); }
+.tag {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0 5px;
+}
+.badge-ok {
+  display: inline-block;
+  background: var(--ok-bg);
+  color: var(--ok-text);
+  border: 1px solid #A7F3D0;
+  border-radius: 4px;
+  padding: 1px 7px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge-warn {
+  display: inline-block;
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  border: 1px solid #FDE68A;
+  border-radius: 4px;
+  padding: 1px 7px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Figures */
+.fig {
+  margin: 0;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  text-align: center;
+}
+.fig img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+  display: block;
+  margin: 0 auto;
+}
+.fig figcaption {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+details {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  padding: 10px 14px;
+  margin-top: 12px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.footer {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Print Styles */
+@media print {
+  .topbar, .filter-bar, .search-wrap, .no-print { display: none !important; }
+  body { font-size: 11.5px; color: #000; }
+  .container { max-width: 100%; padding: 0; }
+  section { page-break-inside: avoid; }
+  table { page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  details { border: none; padding: 0; }
+  a { color: #000; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+      SteelStructureSuite <span class="ver-pill">v2.1.0 用户操作手册</span>
+  </div>
+  <nav class="nav-links" aria-label="章节导航">
+    <a href="#sec-install">A. 安装加载</a>
+    <a href="#sec-quickstart">B. 快速开始</a>
+    <a href="#sec-commands">C. 命令总表</a>
+    <a href="#sec-shortcuts">D. 快捷键速查</a>
+    <a href="#sec-params">E. 参数说明</a>
+    <a href="#sec-drawing">F. 出图与算量</a>
+    <a href="#sec-templates">G. 组合体模板</a>
+    <a href="#sec-troubleshoot">H. 故障排查</a>
+    <a href="#sec-feedback">I. 1210 反馈表</a>
+  </nav>
+  <div class="search-wrap">
+    <input id="globalSearch" type="search" placeholder="搜索命令、关键字或功能..." aria-label="搜索命令">
+    <button id="btnClearSearch" class="btn" type="button">清空</button>
+    <button class="btn btn-primary no-print" type="button" onclick="window.print()">打印 / 存PDF</button>
+  </div>
+</header>
+
+<main class="container">
+  <div class="hero">
+    <h1>SteelStructureSuite 2.1.0 参数化钢结构插件操作手册</h1>
+    <p>面向 AutoCAD / AutoCAD Plant 3D 2019 ~ 2026（x64）的一站式参数化钢结构三维建模、国标节点深化、标准图框消隐出图、切面出图与材料统计套件。本手册为单文件离线版，双击即可在浏览器查阅与检索。</p>
+    <div class="kpi-row">
+      <div class="kpi"><strong>2019–2026</strong>自适应 R23 / R24 / R25</div>
+      <div class="kpi"><strong>251</strong>已注册 AutoCAD 命令</div>
+      <div class="kpi"><strong>116</strong>参数化钢结构类型</div>
+      <div class="kpi"><strong>6 种</strong>参数化钢板与异形预设</div>
+      <div class="kpi"><strong>17/17</strong>1210 工程反馈落地</div>
+    </div>
+  </div>
+
+  <!-- A. 安装与加载 -->
+  <section id="sec-install">
+    <h2>A. 安装与加载</h2>
+    <div class="grid-3">
+      <div class="card">
+        <h3>方式一：一键安装包（推荐）</h3>
+        <ol>
+          <li>退出所有正在运行的 AutoCAD 进程。</li>
+        <li>双击运行 <code>SteelStructureSuite-2.1.0-setup.exe</code>，按向导完成安装。</li>
+          <li>程序自动部署至受信任目录：<br><code>C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle</code></li>
+          <li>重新启动 AutoCAD 2019~2026，顶部自动加载<strong>「参数化钢结构」</strong>选项卡。</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>方式二：绿色 Bundle 免安装</h3>
+        <ol>
+        <li>解压 <code>SteelStructureSuite-bundle-2.1.0.zip</code>。</li>
+          <li>将整个 <code>SteelStructureSuite.bundle</code> 文件夹复制到：<br><code>C:\Program Files\Autodesk\ApplicationPlugins\</code>（全用户）或 <code>%AppData%\Autodesk\ApplicationPlugins\</code>（当前用户）。</li>
+          <li>重启 AutoCAD，按宿主版本自动匹配 R23(2019–2020) / R24(2021–2024) / R25(2025–2026) 模块。</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>方式三：NETLOAD 手动加载</h3>
+        <ol>
+          <li>在 AutoCAD 命令行输入 <code>NETLOAD</code> 回车。</li>
+          <li>按版本选择对应目录的 <code>SteelStructureSuite.dll</code>：
+            <ul>
+              <li>2019–2020 (R23 / net48)：<code>Contents9\</code></li>
+              <li>2021–2024 (R24 / net48)：<code>Contents1\</code></li>
+              <li>2025–2026 (R25 / net8.0)：<code>Contents5\</code></li>
+            </ul>
+          </li>
+          <li>若提示安全警告，选择「始终加载」。</li>
+        </ol>
+      </div>
+    </div>
+    <div class="callout">
+      <strong>Ribbon 选项卡未显示排查：</strong>① 先在命令行输入 <code>SS_RIBBON</code> 强制重建功能区；② 确认文件未被 Windows 锁定（右键 DLL → 属性 → 勾选「解除锁定」）；③ 检查 AutoCAD 变量 <code>SECURELOAD</code> 或将安装路径加入 <code>TRUSTEDPATHS</code>；④ 若界面布局/记忆配置异常，运行 <code>SS_RESETSETTINGS</code> 重置偏好设置（不会删除您的截面库与自定义模板）。
+    </div>
+  </section>
+
+  <!-- B. 五分钟快速开始 -->
+  <section id="sec-quickstart">
+    <h2>B. 五分钟快速开始</h2>
+    <div class="grid-3">
+      <div class="card">
+        <h3>路径 1：单构件参数化放置</h3>
+        <ol>
+          <li>点击 Ribbon 或输入 <code>SS_COLUMN</code>（立柱）/ <code>SS_MEMBER</code>（直线型钢）/ <code>SS_PLATE</code>（钢板）。</li>
+          <li>在两列窗口右侧选择<strong>截面、材质、放置方向与对齐方式</strong>，左侧实时核对轴测图与「材料清单」重量。</li>
+          <li>点「单点放置」或「两点绘轴线」，预览中按 <kbd>R</kbd> 旋转 90°、<kbd>E</kbd> 改标高，单击落位。</li>
+          <li>放置后双击构件可随时改参数，或拖正交夹点调整单一尺寸。</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>路径 2：连续绘制 + 自动转角圆弧</h3>
+        <ol>
+          <li>输入 <code>SS_LINEAR_CHAIN</code>，设置槽钢/工字钢截面、放置方向（侧立/平放）与平面基线对齐（中心/左/右）。</li>
+          <li>像画多段线一样依次拾取折点（绘制全程仅显示轻量路径与线框，无卡顿）。</li>
+          <li>过程中可按 <kbd>U</kbd> 回退上段、<kbd>L</kbd> 锁定水平。</li>
+          <li>输入 <kbd>C</kbd> 闭合或按回车/右键确认，系统一次性生成全部直段实体与转角真实圆弧连接体。</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>路径 3：编组 → 存模板 → 跨图放置</h3>
+        <ol>
+          <li>用 <code>SS_GROUP</code> 框选多根已搭建的立柱/横杆/钢板/支吊架，编组为 <code>ZH-001</code>。</li>
+          <li>运行 <code>SS_SAVETEMPLATE</code> 单击组内任意构件，选 <kbd>G</kbd> 输入名称存为<strong>自由组合体模板</strong>。</li>
+          <li>切换到另一张新图纸，运行 <code>SS_TEMPLATES</code>（模板管理），在「自由组合体模板」下选中该模板。</li>
+          <li>点「放置组合体」，动态预览中按 <kbd>R</kbd> 旋转 90° 单击落位，自动分配新组号。</li>
+        </ol>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:14px;">
+      <figure class="fig"><img src="images/ui-structure-edit.png" alt="单构件两列参数化编辑界面" loading="lazy"><figcaption>图 B-1：单构件两列建模与编辑界面（左侧实时轴测图 + 右侧 PropertyGrid 参数 + 顶部模板栏）</figcaption></figure>
+      <figure class="fig"><img src="images/ui-catalog.png" alt="参数化构件目录与快速检索" loading="lazy"><figcaption>图 B-2：参数化构件目录（支持模糊检索与 116 类构件一键调用）</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- C. 命令总表 -->
+  <section id="sec-commands">
+    <h2>C. 命令总表（源码核对 251 条 [CommandMethod]）</h2>
+    <p style="margin:0 0 8px;color:var(--muted);">下方核心表覆盖全部高频与 1210 反馈相关命令；顶部搜索框与分类标签支持实时过滤（按命令名、作用、关键字或注意事项检索）。</p>
+    <div class="filter-bar" id="catFilters">
+      <button class="pill active" data-filter="ALL" type="button">全部核心命令</button>
+      <button class="pill" data-filter="型钢与钢板" type="button">型钢与钢板</button>
+      <button class="pill" data-filter="轴网与辅助" type="button">轴网与辅助</button>
+      <button class="pill" data-filter="模板与管理" type="button">模板与管理</button>
+      <button class="pill" data-filter="节点深化" type="button">节点深化</button>
+      <button class="pill" data-filter="出图与算量" type="button">出图与算量</button>
+      <span class="match-count" id="cmdCount">显示 32 / 32 条核心命令</span>
+    </div>
+    <table id="cmdTable">
+      <thead>
+        <tr>
+          <th style="width:15%;">命令</th>
+          <th style="width:19%;">作用</th>
+          <th style="width:20%;">关键选项 / 关键字</th>
+          <th style="width:25%;">操作步骤</th>
+          <th style="width:21%;">注意事项</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-cat="型钢与钢板"><td><code>SS_MEMBER</code><div class="tag">型钢与钢板</div></td><td>绘制单根直线型钢（梁/柱/撑）</td><td>单点放置: R(旋转90°)<br>两点绘制: E(标高) / Z(高差) / A(倾角) / L(锁定水平/解锁高差)</td><td>1. 输入 SS_MEMBER 打开参数窗，选截面/材质/放置方向/标高与平面基线对齐；<br>2. 点「单点放置」或「两点绘轴线」在模型空间拾取落位。</td><td>支持侧立 0°/平放 90°/翻转 180°/平放 270° 与中心/左/右平面基线对齐；输入 Z/A 后移动鼠标自动保持高差或倾角。</td></tr><tr data-cat="型钢与钢板"><td><code>SS_COLUMN</code><div class="tag">型钢与钢板</div></td><td>单点放置竖向型钢立柱（可选柱脚底板）</td><td>R(旋转90°) / E(修改标高) / H(修改柱高)</td><td>1. 输入 SS_COLUMN 设置柱截面、高度、材质与柱脚形式；<br>2. 点「单点放置」动态预览，按 R/E/H 微调后单击落位。</td><td>按 E 输入标高后自动锁定当前标高平面，避免鼠标移动归零；竖向立柱不适用水平左/右基线偏置。</td></tr><tr data-cat="型钢与钢板"><td><code>SS_BRACE</code><div class="tag">型钢与钢板</div></td><td>布置立面斜撑（两点或框架间斜撑）</td><td>窗体参数选择（单斜/人字/交叉）后两点拾取</td><td>1. 输入 SS_BRACE 打开立面斜撑设置窗，选支撑形式与截面；<br>2. 在图中依次拾取起终点或柱间控制点生成斜撑实体。</td><td>支持与已布置立柱/节点联动刷新。</td></tr><tr data-cat="型钢与钢板"><td><code>SS_LINEAR_CHAIN</code><div class="tag">型钢与钢板</div></td><td>连续绘制多段型钢（延迟建模 + 转角自动圆弧）</td><td>E(标高) / Z(高差) / A(倾角) / L(锁定水平) / U(回退上段) / C(闭合) / 回车或右键确认</td><td>1. 输入 SS_LINEAR_CHAIN 配置截面、放置方向与平面基线对齐；<br>2. 依次拾取折点（绘制过程仅显示轻量路径与线框，无卡顿）；<br>3. 按 C 闭合或回车/右键确认，一次性生成全部直段与转角真实圆弧实体。</td><td>闭合或折点转角自动调用转角圆弧连接并退让相邻直段端头；按 U 可逐段回退。</td></tr><tr data-cat="型钢与钢板"><td><code>SS_LINE2STEEL</code><div class="tag">型钢与钢板</div></td><td>将已有 CAD 直线/多段线批量转为参数化型钢</td><td>支持预选（UsePickSet）；窗体可设统一截面、方向、横杆/斜撑对齐、横杆平面基线、自动编组、删除原线</td><td>1. 框选 LINE / LWPOLYLINE（圆弧与短于 10mm 线段自动过滤）；<br>2. 在弹窗分别设置立柱/横杆/斜撑截面、放置方向及横杆对齐；<br>3. 确认后自动识别竖柱/横杆/斜撑，并在纯转角处自动补圆弧连接。</td><td>T 型/十字分支节点、立柱交汇节点及 LWPOLYLINE 圆弧 bulge 处自动跳过转角圆弧，防止误切；仅选竖向立柱时自动禁用横杆对齐下拉框。</td></tr><tr data-cat="节点深化"><td><code>SS_CORNER_JOINT</code><div class="tag">节点深化</div></td><td>将两根相交直线型钢以真实圆弧转角实体连接</td><td>选第一根时支持 R(指定圆弧半径)</td><td>1. 输入 SS_CORNER_JOINT，按需输入 R 指定转角半径（默认按截面尺寸 1.5 倍且 ≥200mm）；<br>2. 依次单击两根共面相交的直线型钢，自动退让端头并生成 ArcSteelMember 圆弧连接体。</td><td>适用转角夹角 12°~168°；内建最小剩余直段保护（≥max(40mm, 0.25×截面)），防止短杆被过度削短。</td></tr><tr data-cat="型钢与钢板"><td><code>SS_LINE_TO_PLATE</code><div class="tag">型钢与钢板</div></td><td>选择平面直线/多段线/圆弧生成带厚度三维钢板或瓦楞池壁</td><td>窗体参数：材质、板厚、高度、底标高、平面基线对齐（中心/左/右）、波高与波长（瓦楞/折板）</td><td>1. 框选平面 LINE / LWPOLYLINE / ARC；<br>2. 在「线转钢板」窗体填写板厚、高度、底标高及基线对齐（波高>0 即生成对称梯形瓦楞折板）；<br>3. 确认后沿路径拉伸生成真实三维钢板实体。</td><td>支持展开长度精确算量与后续 SS_SECTION_DRAW 切面出图；自动防护厚板配极小波长导致的自交。</td></tr><tr data-cat="型钢与钢板"><td><code>SS_PLATE</code><div class="tag">型钢与钢板</div></td><td>创建参数化钢板（支持 6 种轮廓形态与螺栓阵列）</td><td>多边形模式 Jig: U(回退) / C(闭合完成)<br>单点放置: R(旋转90°)</td><td>1. 输入 SS_PLATE，在「轮廓形态」任选矩形/异形多边形/折板瓦楞/三角堰/矩形水槽/锥形泥斗；<br>2. 实时核对左侧轴测示意与「材料清单」重量；<br>3. 点「单点放置」「两点定长宽」或「拾取多段线」落位。</td><td>模型管理器、明细表与图框标题栏统一按板厚标识（PL12 / 花纹钢板12）。</td></tr><tr data-cat="型钢与钢板"><td><code>SS_PLATE_WEIR</code><div class="tag">型钢与钢板</div></td><td>快速创建三角堰板预设（带连续 V 型溢流缺口）</td><td>单点放置: R(旋转90°)</td><td>1. 输入 SS_PLATE_WEIR 直接进入三角堰板参数窗（默认 L=1200, H=400）；<br>2. 设置缺口顶宽、缺口深度、缺口数量与板厚，单点放置。</td><td>可在属性表随时修改缺口参数，左侧轴测图与重量实时刷新。</td></tr><tr data-cat="型钢与钢板"><td><code>SS_PLATE_TROUGH</code><div class="tag">型钢与钢板</div></td><td>快速创建矩形水槽预设（底板+双侧壁+两端封板）</td><td>单点放置: R(旋转90°)</td><td>1. 输入 SS_PLATE_TROUGH 进入矩形水槽预设（默认 L=2000, B=600, H=450）；<br>2. 设置板厚与材质后单点放置。</td><td>顶部敞口三维实体，BOM 自动分项统计底板、侧板与端板。</td></tr><tr data-cat="型钢与钢板"><td><code>SS_PLATE_HOPPER</code><div class="tag">型钢与钢板</div></td><td>快速创建锥形泥斗预设（空心四棱台壳体）</td><td>单点放置: R(旋转90°)</td><td>1. 输入 SS_PLATE_HOPPER 进入锥形泥斗预设（默认上口 1600×1600、底口 400×400、高 1200）；<br>2. 设置板厚与材质后单点放置。</td><td>采用外/内四棱台放样布尔差集生成无缝空心壳体，上下口贯通、无交叉重线。</td></tr><tr data-cat="型钢与钢板"><td><code>SS_PLATE_WAVE</code><div class="tag">型钢与钢板</div></td><td>快速创建竖向折板/瓦楞钢板预设</td><td>单点放置: R(旋转90°)</td><td>1. 输入 SS_PLATE_WAVE 进入瓦楞钢板预设（默认 L=2000, H=800, 波高 40, 波长 160）；<br>2. 修改板长 L 自动联动更新路径长度，单点放置。</td><td>采用对称梯形波（0.15/0.35/0.65/0.85），BOM 按实际展开长度计重。</td></tr><tr data-cat="出图与算量"><td><code>SS_SECTION_DRAW</code><div class="tag">出图与算量</div></td><td>指定两点剖切线，生成三维钢板/构件切面二维详图</td><td>支持预选（UsePickSet）；依次拾取剖切起点、终点与图纸插入点</td><td>1. 运行 SS_SECTION_DRAW，框选目标三维构件或钢板；<br>2. 在平面上拾取两点确定剖切线；<br>3. 拾取二维图纸插入点，自动生成带闭合切口轮廓、ANSI31 金属剖面填充与标题栏的剖面图。</td><td>响应 SS_DRAWCFG 中的「显示轴线」开关；标题栏自适应排版无文字重叠。</td></tr><tr data-cat="出图与算量"><td><code>SS_SUPPORT_TO_2D</code><div class="tag">出图与算量</div></td><td>将已布置的三维管道支吊架原位转换为俯视二维图</td><td>保留原三维对象选项: Keep(K) 保留 / Delete(D) 删除（默认保留）</td><td>1. 运行 SS_SUPPORT_TO_2D，选择场景中的三维管道支吊架；<br>2. 在命令行选择保留(K)或删除(D)原三维对象；<br>3. 原位生成俯视二维轮廓、圆弧管卡与标注。</td><td>选择删除三维对象时自动无损迁移 XData 至二维主图元，不破坏参数关联；支吊架管卡中点支持夹点沿横杆拖动。</td></tr><tr data-cat="模板与管理"><td><code>SS_TEMPLATES</code><div class="tag">模板与管理</div></td><td>打开模板管理窗口（管理单构件模板与自由组合体模板并跨图放置）</td><td>放置组合体 Jig: R(旋转90°)</td><td>1. 输入 SS_TEMPLATES 打开模板管理窗；<br>2. 左侧按分类树筛选（支持搜索、双击改名/备注、删除）；<br>3. 选中「自由组合体模板」后点「放置组合体」，动态预览并按 R 旋转落位；<br>4. 点「导入/导出」可一键打包备份全部单构件与组合体模板 JSON。</td><td>注：单构件模板在各建模/编辑窗顶部「参数模板」下拉框直接套用（源码无独立 SS_APPLYTEMPLATE 命令）；自由组合体模板须由此命令放置。</td></tr><tr data-cat="模板与管理"><td><code>SS_SAVETEMPLATE</code><div class="tag">模板与管理</div></td><td>将选中构件或所属组合体保存为参数模板</td><td>选中组合体成员时: G(整组存为组合体模板，默认) / S(仅存当前单根)</td><td>1. 输入 SS_SAVETEMPLATE 并单击一个参数化构件；<br>2. 若该构件已编组，选 G 输入模板名直接保存整组至 AssemblyTemplates.json，或选 S 打开编辑窗保存单根至 Templates.json。</td><td>组合体模板完整保留所有成员相对坐标、钢板异形轮廓/波纹/堰口/底口及管卡位置。</td></tr><tr data-cat="轴网与辅助"><td><code>SS_GROUP</code><div class="tag">轴网与辅助</div></td><td>将多个参数化构件编组为自由组合体（ZH-xxx）</td><td>支持预选（UsePickSet）；命令行输入组合体名称</td><td>1. 输入 SS_GROUP，框选多个参数化钢结构构件；<br>2. 输入组合体名称（默认自动递增 ZH-001/ZH-002），回车完成编组。</td><td>编组后可在模型管理器整组定位、整体出施工详图或整组存为跨图复用的组合体模板。</td></tr><tr data-cat="轴网与辅助"><td><code>SS_UNGROUP</code><div class="tag">轴网与辅助</div></td><td>解散组合体或将所选构件移出当前组合体</td><td>A(解散整组，默认) / R(仅移出所选)</td><td>1. 输入 SS_UNGROUP 并选择组合体内的构件；<br>2. 输入 A 解散整个组合体，或输入 R 仅将当前选中构件移出编组。</td><td>解散后各单构件参数与几何实体均完好保留。</td></tr><tr data-cat="轴网与辅助"><td><code>SS_GRID</code><div class="tag">轴网与辅助</div></td><td>创建参数化结构轴网（支持切换 2D/3D 轴网）</td><td>放置拾取点支持 P(拾取点)</td><td>1. 输入 SS_GRID 打开轴网参数窗，配置 X/Y 轴距、层高与轴号；<br>2. 拾取插入点生成结构轴网。</td><td>配合 SS_GRID_COLUMNS / SS_GRID_BEAMS / SS_GRID_BRACES / SS_GRID_PLATFORM 可基于轴网一键生柱、生梁、布撑与生成平台板，修改轴网后用 SS_GRID_SYNC 联动刷新。</td></tr><tr data-cat="轴网与辅助"><td><code>SS_GRID2D</code><div class="tag">轴网与辅助</div></td><td>快速创建二维平面结构轴网</td><td>放置拾取点支持 P(拾取点)</td><td>1. 输入 SS_GRID2D 直接以二维平面模式打开轴网设置窗；<br>2. 配置轴距与轴号后拾取插入点生成。</td><td>适用于平面柱网定位与二维出图基准。</td></tr><tr data-cat="轴网与辅助"><td><code>SS_GRID3D</code><div class="tag">轴网与辅助</div></td><td>快速创建三维多层空间结构轴网</td><td>放置拾取点支持 P(拾取点)</td><td>1. 输入 SS_GRID3D 直接以三维空间模式打开轴网设置窗；<br>2. 配置 X/Y 轴距与多层标高后拾取插入点生成。</td><td>适用于多层工业厂房与设备框架的快速三维定位建模。</td></tr><tr data-cat="出图与算量"><td><code>SS_DRAWING</code><div class="tag">出图与算量</div></td><td>为单个构件或组合体生成 A1~A4 标准图框消隐施工详图</td><td>支持预选（UsePickSet）；弹窗配置图幅/比例/视图/轴线开关/输出目标</td><td>1. 运行 SS_DRAWING 并单击一个构件（若已编组可整体出图）；<br>2. 在出图设置窗选图幅与是否显示轴线，选择插入当前图或新建 DWG。</td><td>管卡按真实弧形输出；钢板标题栏与明细表按板厚标识（PL12 / 花纹钢板12）。</td></tr><tr data-cat="出图与算量"><td><code>SS_BATCHDRAW</code><div class="tag">出图与算量</div></td><td>框选多个构件批量生成施工详图、图纸目录与汇总材料表</td><td>支持同类构件图纸自动复用、实时进度条与安全取消</td><td>1. 运行 SS_BATCHDRAW 框选多个构件；<br>2. 配置复用策略、图幅与输出目标，点击开始批量出图。</td><td>几何/截面/材质完全一致的构件自动复用同一张详图并注明件数。</td></tr><tr data-cat="出图与算量"><td><code>SS_DRAWCFG</code><div class="tag">出图与算量</div></td><td>打开施工详图与节点详图出图全局配置窗口</td><td>含「显示轴线」开关（IncludeAxisLines）、图幅/比例/标题栏记忆</td><td>1. 输入 SS_DRAWCFG 打开出图配置窗；<br>2. 勾选或取消「显示轴线」等选项并保存，自动应用于详图、切面图与节点详图。</td><td>关闭「显示轴线」时，节点详图仅隐藏 SS_AXIS 结构轴线，完整保留 SS_CENTER 螺栓孔十字与分度圆。</td></tr><tr data-cat="节点深化"><td><code>SS_CONN_DETAIL</code><div class="tag">节点深化</div></td><td>智能识别或指定国标钢结构节点并生成三维节点实体与详图</td><td>Auto(A 自动推断) / 具体节点代号 / Y(确认) / B(批量框选)</td><td>1. 运行 SS_CONN_DETAIL 选择相交柱/梁/撑（或按 B 批量框选）；<br>2. 按提示确认自动推断的节点类型或切换其他类型；<br>3. 生成三维 BlockReference 节点，可双击编辑或用 SS_CONN_DXF 出节点详图、SS_CONN_REPORT 出验算报告。</td><td>涵盖 30+ 类国标节点；与 SS_CONN_SYNC 联动更新、SS_CONN_RENUMBER 统一编号。</td></tr><tr data-cat="出图与算量"><td><code>SS_BOM</code><div class="tag">出图与算量</div></td><td>打开全图/选区材料统计与下料优化窗口（支持导出 Excel）</td><td>支持按构件/组合体/截面分类汇总及一维下料套材优化</td><td>1. 输入 SS_BOM 打开材料统计窗，可框选范围或统计全图；<br>2. 查看分项明细与总重，一键导出标准 .xlsx 工程量表。</td><td>钢板自动按板厚规格（PL12 / 花纹钢板12）及实际展开面积计重；另有 SS_BATCH_TAKEOFF 一键快速算量。</td></tr><tr data-cat="模板与管理"><td><code>SS_SETTINGS</code><div class="tag">模板与管理</div></td><td>打开图层、文字样式与标注样式设置窗口</td><td>下拉列表直接选取当前 DWG 已有图层/文字样式/标注样式，兼容手输</td><td>1. 输入 SS_SETTINGS 打开样式设置窗；<br>2. 在图层名、文字样式名、标注样式名下拉框直接选用当前图纸样式或手动输入；<br>3. 点击保存设置。</td><td>支持一键恢复默认国标配色与仿宋/宋体字高配置。</td></tr><tr data-cat="模板与管理"><td><code>SS_MANAGER</code><div class="tag">模板与管理</div></td><td>打开全图钢结构模型管理器（左树右表 + 模糊检索）</td><td>双击行平滑缩放高亮定位、编辑、出图、删除</td><td>1. 输入 SS_MANAGER 打开模型管理器；<br>2. 按分类树或顶部搜索框筛选构件/组合体，双击定位高亮或右键操作。</td><td>钢板位号在树节点与表格中均直接显示板厚规格（如 PL12），不再显示 H 型钢代号。</td></tr><tr data-cat="模板与管理"><td><code>SS_MATCH</code><div class="tag">模板与管理</div></td><td>参数刷（将源构件的截面/材质/图层同步至目标构件）</td><td>B(截面和材质，默认) / S(仅截面) / M(仅材质) / A(截面材质和图层)</td><td>1. 输入 SS_MATCH，先选同步范围（B/S/M/A）；<br>2. 单击源构件，再框选目标构件批量同步。</td><td>同步后自动重建目标构件三维实体并更新 XData。</td></tr><tr data-cat="模板与管理"><td><code>SS_BATCH_SECTION</code><div class="tag">模板与管理</div></td><td>批量修改多个构件的柱/梁/斜撑截面规格</td><td>C(柱主截面，默认) / B(梁截面) / R(斜撑截面)</td><td>1. 输入 SS_BATCH_SECTION，框选目标构件；<br>2. 选要修改的部位（C/B/R）并选新截面规格即可批量更新。</td><td>支持跨类型批量替换截面。</td></tr><tr data-cat="模板与管理"><td><code>SS_RESETSETTINGS</code><div class="tag">模板与管理</div></td><td>重置插件全部用户偏好设置（窗口位置、截面记忆、出图配置等）</td><td>弹窗二次确认后执行</td><td>1. 输入 SS_RESETSETTINGS 并确认；<br>2. 清空 UserSettings 配置并恢复默认值。</td><td>不会删除您的自定义截面库 CSV、单构件模板 Templates.json 与组合体模板 AssemblyTemplates.json。</td></tr><tr data-cat="模板与管理"><td><code>SS_RIBBON</code><div class="tag">模板与管理</div></td><td>重新加载并激活顶部「参数化钢结构」Ribbon 功能区选项卡</td><td>无额外参数</td><td>在 AutoCAD 命令行输入 SS_RIBBON 回车，强制重建并显示插件功能区。</td><td>当 Ribbon 因工作空间切换或异常未显示时首选此命令排查。</td></tr>
+      </tbody>
+    </table>
+
+    <details id="extraCmdsBox">
+      <summary>展开查看其余全部已注册用户命令（共 206 条：行业标准构件、区域组合、国标节点深化与图纸工具）</summary>
+      <table id="extraCmdTable" style="margin-top:10px;">
+        <thead>
+          <tr>
+            <th style="width:22%;">命令</th>
+            <th style="width:16%;">所属分类</th>
+            <th style="width:22%;">名称</th>
+            <th style="width:40%;">说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-cat="行业与扩展"><td><code>SS_ABOUT</code></td><td>帮助与规范</td><td>关于</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_ADDBASE</code></td><td>节点深化</td><td>快速柱脚</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_AFRAME_GANTRY</code></td><td>参数化构件</td><td>变电人字柱构架</td><td>DL/T 5218-2012</td></tr><tr data-cat="行业与扩展"><td><code>SS_ALIGN</code></td><td>建模辅助</td><td>三维对齐</td><td>GB 50205-2020</td></tr><tr data-cat="行业与扩展"><td><code>SS_ARC</code></td><td>参数化构件</td><td>弧形型钢</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_ARRAY</code></td><td>建模辅助</td><td>阵列复制</td><td>GB/T 50105-2010</td></tr><tr data-cat="行业与扩展"><td><code>SS_BARREL_VAULT</code></td><td>参数化构件</td><td>柱面网壳屋盖</td><td>JGJ 7-2010</td></tr><tr data-cat="行业与扩展"><td><code>SS_BATCH_MATERIAL</code></td><td>模型管理</td><td>批量改材质</td><td>GB/T 1591-2018</td></tr><tr data-cat="行业与扩展"><td><code>SS_BATCH_TAKEOFF</code></td><td>算量出图报告</td><td>快速批量算量</td><td>GB 50205-2020</td></tr><tr data-cat="行业与扩展"><td><code>SS_BEAM_STRING</code></td><td>参数化构件</td><td>张弦梁</td><td>JGJ 257-2012</td></tr><tr data-cat="行业与扩展"><td><code>SS_BELT_TRUSS</code></td><td>参数化构件</td><td>腰桁架</td><td>JGJ 99-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_BOXGIRDER</code></td><td>参数化构件</td><td>箱形主梁</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_BRACED</code></td><td>参数化构件</td><td>人字撑架</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_BRACKET</code></td><td>参数化构件</td><td>悬臂托架</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_BRB_FRAME</code></td><td>参数化构件</td><td>屈曲约束支撑框架</td><td>JGJ 99-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_BUSBAR_SUPPORT</code></td><td>参数化构件</td><td>管母线支撑架</td><td>DL/T 5218-2012</td></tr><tr data-cat="行业与扩展"><td><code>SS_CABLE_BRIDGE</code></td><td>参数化构件</td><td>架空电缆桥架柱</td><td>DL/T 5221-2016</td></tr><tr data-cat="行业与扩展"><td><code>SS_CABLE_RACK</code></td><td>参数化构件</td><td>电缆支架</td><td>DL/T 5221-2016</td></tr><tr data-cat="行业与扩展"><td><code>SS_CANTILEVER_PLAT</code></td><td>参数化构件</td><td>高空悬挑平台</td><td>GB 4053.3-2009</td></tr><tr data-cat="行业与扩展"><td><code>SS_CAPACITOR_RACK</code></td><td>参数化构件</td><td>电容器钢构架</td><td>DL/T 5218-2012</td></tr><tr data-cat="行业与扩展"><td><code>SS_CATALOG_MODAL</code></td><td>行业与辅助命令</td><td>OpenParametricCatalogModal</td><td>源码方法：OpenParametricCatalogModal</td></tr><tr data-cat="行业与扩展"><td><code>SS_CAT_CHEM</code></td><td>参数化构件</td><td>化工设备</td><td>HG/T 20582-2020</td></tr><tr data-cat="行业与扩展"><td><code>SS_CAT_FRAME</code></td><td>参数化构件</td><td>厂房框架</td><td>GB 51022-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_CAT_PIPE</code></td><td>参数化构件</td><td>管道支吊架</td><td>HG/T 21629-2021</td></tr><tr data-cat="行业与扩展"><td><code>SS_CAT_PLATFORM</code></td><td>参数化构件</td><td>平台梯道</td><td>GB 4053-2009</td></tr><tr data-cat="行业与扩展"><td><code>SS_CAT_POWER</code></td><td>参数化构件</td><td>电力冶金</td><td>DL/T 5218-2012</td></tr><tr data-cat="行业与扩展"><td><code>SS_CAT_SPECIAL</code></td><td>参数化构件</td><td>特种构件</td><td>JGJ 7-2010</td></tr><tr data-cat="行业与扩展"><td><code>SS_CAT_STEEL</code></td><td>参数化构件</td><td>型钢绘制</td><td>GB/T 11263-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CAT_ZONE</code></td><td>参数化构件</td><td>区域组合</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CHIMNEY</code></td><td>参数化构件</td><td>工业烟囱</td><td>GB 50051-2021</td></tr><tr data-cat="行业与扩展"><td><code>SS_COLDBOX_FRAME</code></td><td>参数化构件</td><td>空分冷箱框架</td><td>HG/T 20679-2014</td></tr><tr data-cat="行业与扩展"><td><code>SS_COMPOSITE_BEAM</code></td><td>参数化构件</td><td>组合楼板钢梁</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_COMP_BOXBEAM</code></td><td>行业与辅助命令</td><td>RunCompBoxBeam</td><td>源码方法：RunCompBoxBeam</td></tr><tr data-cat="行业与扩展"><td><code>SS_COMP_CHIMNEY</code></td><td>行业与辅助命令</td><td>RunCompChimneyStack</td><td>源码方法：RunCompChimneyStack</td></tr><tr data-cat="行业与扩展"><td><code>SS_COMP_GRID</code></td><td>行业与辅助命令</td><td>RunCompSpaceGrid</td><td>源码方法：RunCompSpaceGrid</td></tr><tr data-cat="行业与扩展"><td><code>SS_COMP_LATTICE</code></td><td>行业与辅助命令</td><td>RunCompLatticeColumn</td><td>源码方法：RunCompLatticeColumn</td></tr><tr data-cat="行业与扩展"><td><code>SS_COMP_MONORAIL</code></td><td>行业与辅助命令</td><td>RunCompMonorailHoist</td><td>源码方法：RunCompMonorailHoist</td></tr><tr data-cat="行业与扩展"><td><code>SS_COMP_PURLIN</code></td><td>行业与辅助命令</td><td>RunCompPurlinGirt</td><td>源码方法：RunCompPurlinGirt</td></tr><tr data-cat="行业与扩展"><td><code>SS_COMP_SILO</code></td><td>行业与辅助命令</td><td>RunCompSteelSilo</td><td>源码方法：RunCompSteelSilo</td></tr><tr data-cat="行业与扩展"><td><code>SS_COMP_SKID</code></td><td>行业与辅助命令</td><td>RunCompEquipmentSkid</td><td>源码方法：RunCompEquipmentSkid</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_BASEPLATE</code></td><td>节点深化</td><td>外露式柱脚</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_BASE_ENCASED</code></td><td>节点深化</td><td>外包式钢柱脚</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_BASE_PIN</code></td><td>节点深化</td><td>铰接平板柱脚</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_BASE_SKEY</code></td><td>节点深化</td><td>抗剪键柱脚</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_BASE_SOCKET</code></td><td>节点深化</td><td>杯口式钢柱脚</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_BEAMSPLICE</code></td><td>节点深化</td><td>钢梁拼接</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_BEAM_EP_SPL</code></td><td>节点深化</td><td>钢梁端板拼接</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_BRACE_BRB</code></td><td>节点深化</td><td>BRB支撑节点</td><td>JGJ 99-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_BRACE_PIN</code></td><td>节点深化</td><td>支撑销轴连接</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_BS</code></td><td>节点深化</td><td>RunConnBeamSplice</td><td>源码方法：RunConnBeamSplice</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_CANTILEVER</code></td><td>节点深化</td><td>悬挑梁刚接</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_CB</code></td><td>节点深化</td><td>RunConnColumnBase</td><td>源码方法：RunConnColumnBase</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_COLSPLICE</code></td><td>节点深化</td><td>钢柱拼接</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_CORBEL</code></td><td>节点深化</td><td>钢柱牛腿托座</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_CR</code></td><td>节点深化</td><td>RunConnCorbel</td><td>源码方法：RunConnCorbel</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_CRANE_BRAKE</code></td><td>节点深化</td><td>吊车制动板节点</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_CRANE_CLAMP</code></td><td>节点深化</td><td>轨道压板车挡</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_CS</code></td><td>节点深化</td><td>RunConnColumnSplice</td><td>源码方法：RunConnColumnSplice</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_DA</code></td><td>节点深化</td><td>RunConnDoubleAngle</td><td>源码方法：RunConnDoubleAngle</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_DBLANGLE</code></td><td>节点深化</td><td>双角钢铰接</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_DXF</code></td><td>节点深化</td><td>节点出图</td><td>GB/T 50105-2010</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_EB</code></td><td>节点深化</td><td>RunConnEmbeddedBase</td><td>源码方法：RunConnEmbeddedBase</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_EDIT</code></td><td>节点深化</td><td>修改节点</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_EMBEDBASE</code></td><td>节点深化</td><td>埋入/插入式柱脚</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_EMBED_ANCHOR</code></td><td>节点深化</td><td>预埋件锚栓节点</td><td>JGJ 145-2013</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_ENDPLATE</code></td><td>节点深化</td><td>端板刚接</td><td>GB 51022-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_EP</code></td><td>节点深化</td><td>RunConnEndPlate</td><td>源码方法：RunConnEndPlate</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_FLANGE_PL</code></td><td>节点深化</td><td>翼缘盖板刚接</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_FLUSH_EP</code></td><td>节点深化</td><td>平齐端板刚接</td><td>GB 51022-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_GP</code></td><td>节点深化</td><td>RunConnGussetPlate</td><td>源码方法：RunConnGussetPlate</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_GUSSET</code></td><td>节点深化</td><td>支撑节点板</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_KNEE_BRACE</code></td><td>节点深化</td><td>隅撑连接节点</td><td>GB 51022-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_KT</code></td><td>节点深化</td><td>RunConnTubularKT</td><td>源码方法：RunConnTubularKT</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_KTJOINT</code></td><td>节点深化</td><td>管相贯K/T/Y节点</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_PIPE_FLANGE</code></td><td>节点深化</td><td>圆管法兰螺栓</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_PURLIN_LAP</code></td><td>节点深化</td><td>檩条搭接节点</td><td>GB 51022-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_RBS_DOGBONE</code></td><td>节点深化</td><td>狗骨式削弱节点</td><td>GB 50011-2010(2016年版)</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_RENUMBER</code></td><td>节点深化</td><td>节点编号</td><td>GB/T 50105-2010</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_REPORT</code></td><td>节点深化</td><td>节点报告</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_RG</code></td><td>节点深化</td><td>RunConnPortalRidge</td><td>源码方法：RunConnPortalRidge</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_RIDGE</code></td><td>节点深化</td><td>门架屋脊端板</td><td>GB 51022-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_SHEARPLATE</code></td><td>节点深化</td><td>主次梁剪力板</td><td>16G519</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_SP</code></td><td>节点深化</td><td>RunConnShearPlate</td><td>源码方法：RunConnShearPlate</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_SPHERE_NODE</code></td><td>节点深化</td><td>网架球节点</td><td>JGJ 7-2010</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_STIFFENER</code></td><td>节点深化</td><td>腹板加劲肋深化</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_SYNC</code></td><td>节点深化</td><td>联动刷新</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_TUBE_YX</code></td><td>节点深化</td><td>管桁架Y/X相贯</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_WB</code></td><td>节点深化</td><td>RunConnWeldedBolted</td><td>源码方法：RunConnWeldedBolted</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONN_WELDBOLT</code></td><td>节点深化</td><td>栓焊刚接</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CONVEYOR_TRUSS</code></td><td>参数化构件</td><td>皮带机通廊桁架</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_CRANE_BEAM</code></td><td>参数化构件</td><td>重型吊车梁</td><td>16G519</td></tr><tr data-cat="行业与扩展"><td><code>SS_CRANE_PORTAL</code></td><td>参数化构件</td><td>带吊车门式刚架</td><td>GB 51022-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_CROSSOVER_BRIDGE</code></td><td>参数化构件</td><td>跨线过桥梯</td><td>GB 4053.2-2009</td></tr><tr data-cat="行业与扩展"><td><code>SS_CURTAIN_WALL</code></td><td>参数化构件</td><td>幕墙钢龙骨</td><td>JGJ 102-2003</td></tr><tr data-cat="行业与扩展"><td><code>SS_DIAG_GRID</code></td><td>参数化构件</td><td>斜放四角锥网架</td><td>JGJ 7-2010</td></tr><tr data-cat="行业与扩展"><td><code>SS_DOUBLE</code></td><td>参数化构件</td><td>双层管廊</td><td>SH/T 3055-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_DROPZ0</code></td><td>建模辅助</td><td>标高归零</td><td>GB/T 50001-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_DWGMERGE</code></td><td>算量出图报告</td><td>合并图纸</td><td>GB/T 50001-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_EBF_FRAME</code></td><td>参数化构件</td><td>偏心支撑钢框架</td><td>GB 50011-2010(2016年版)</td></tr><tr data-cat="行业与扩展"><td><code>SS_EDIT</code></td><td>模型管理</td><td>编辑参数</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_EQUIP_SUPPORT</code></td><td>参数化构件</td><td>一次设备支架</td><td>DL/T 5218-2012</td></tr><tr data-cat="行业与扩展"><td><code>SS_ESS_PLATFORM</code></td><td>参数化构件</td><td>储能舱/箱变基础平台</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_EXCHANGER_RACK</code></td><td>参数化构件</td><td>换热器抽芯架</td><td>SH/T 3070-2016</td></tr><tr data-cat="行业与扩展"><td><code>SS_EXPLODE_ZONE</code></td><td>建模辅助</td><td>拆分为单件</td><td>GB/T 50105-2010</td></tr><tr data-cat="行业与扩展"><td><code>SS_FIREWALL_FRAME</code></td><td>参数化构件</td><td>主变防火墙骨架</td><td>DL/T 5218-2012</td></tr><tr data-cat="行业与扩展"><td><code>SS_FLARE_TOWER</code></td><td>参数化构件</td><td>火炬支撑塔架</td><td>SH/T 3070-2016</td></tr><tr data-cat="行业与扩展"><td><code>SS_FOOTBRIDGE</code></td><td>参数化构件</td><td>市政人行天桥</td><td>CJJ 69-1995</td></tr><tr data-cat="行业与扩展"><td><code>SS_FURNACE_FRAME</code></td><td>参数化构件</td><td>工业炉体框架</td><td>SH/T 3070-2016</td></tr><tr data-cat="行业与扩展"><td><code>SS_GABLE_COLUMN</code></td><td>参数化构件</td><td>山墙柱</td><td>GB 51022-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_GANTRY</code></td><td>参数化构件</td><td>变电构架</td><td>DL/T 5218-2012</td></tr><tr data-cat="行业与扩展"><td><code>SS_GIS_PLATFORM</code></td><td>参数化构件</td><td>GIS检修钢平台</td><td>DL/T 5218-2012</td></tr><tr data-cat="行业与扩展"><td><code>SS_GRID_BEAMS</code></td><td>轴网与建模</td><td>轴网生梁</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_GRID_BRACES</code></td><td>轴网与建模</td><td>轴网布撑</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_GRID_COLUMNS</code></td><td>轴网与建模</td><td>轴网生柱</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_GRID_DETACH</code></td><td>轴网与建模</td><td>脱离轴网</td><td>GB/T 50001-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_GRID_EDIT</code></td><td>行业与辅助命令</td><td>EditExistingAxisGrid</td><td>源码方法：EditExistingAxisGrid</td></tr><tr data-cat="行业与扩展"><td><code>SS_GRID_PLATFORM</code></td><td>轴网与建模</td><td>柱生平台板</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_GRID_SYNC</code></td><td>轴网与建模</td><td>轴网刷新</td><td>GB/T 50001-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_HANDRAIL</code></td><td>参数化构件</td><td>安全栏杆</td><td>GB 4053.3-2009</td></tr><tr data-cat="行业与扩展"><td><code>SS_HELP</code></td><td>帮助与规范</td><td>帮助与规范</td><td>GB/T 50001-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_HIGHLOW_PORTAL</code></td><td>参数化构件</td><td>高低跨门式刚架</td><td>GB 51022-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_HONEYCOMB_GRID</code></td><td>参数化构件</td><td>蜂窝形网架</td><td>JGJ 7-2010</td></tr><tr data-cat="行业与扩展"><td><code>SS_KNEE_BRACE</code></td><td>参数化构件</td><td>隅撑</td><td>GB 51022-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_LADDER</code></td><td>参数化构件</td><td>护笼直梯</td><td>GB 4053.1-2009</td></tr><tr data-cat="行业与扩展"><td><code>SS_LATTICECOL</code></td><td>参数化构件</td><td>格构式柱</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_LIGHTNING_MAST</code></td><td>参数化构件</td><td>独立避雷针</td><td>DL/T 5218-2012</td></tr><tr data-cat="行业与扩展"><td><code>SS_MEZZANINE</code></td><td>参数化构件</td><td>钢夹层框架</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_MONORAIL</code></td><td>参数化构件</td><td>单轨吊梁</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_MULTIPORTAL</code></td><td>参数化构件</td><td>多跨门架</td><td>GB 51022-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_MULTI_PIPERACK</code></td><td>参数化构件</td><td>多层综合管廊</td><td>SH/T 3055-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_OUTRIGGER_TRUSS</code></td><td>参数化构件</td><td>伸臂桁架</td><td>JGJ 99-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_OVERRULE_OFF</code></td><td>行业与辅助命令</td><td>TurnOverruleOff</td><td>源码方法：TurnOverruleOff</td></tr><tr data-cat="行业与扩展"><td><code>SS_OVERRULE_ON</code></td><td>行业与辅助命令</td><td>TurnOverruleOn</td><td>源码方法：TurnOverruleOn</td></tr><tr data-cat="行业与扩展"><td><code>SS_PANEL</code></td><td>行业与辅助命令</td><td>OpenParametricWorkbench</td><td>源码方法：OpenParametricWorkbench</td></tr><tr data-cat="行业与扩展"><td><code>SS_PARAM_CATALOG</code></td><td>参数化构件</td><td>构件库</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_PIPEBRIDGE</code></td><td>参数化构件</td><td>管廊桁桥</td><td>SH/T 3055-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_PIPESHOE</code></td><td>参数化构件</td><td>加劲管托</td><td>HG/T 21629-2021</td></tr><tr data-cat="行业与扩展"><td><code>SS_PIPE_SADDLE</code></td><td>参数化构件</td><td>卧式管道鞍座</td><td>NB/T 47042-2014</td></tr><tr data-cat="行业与扩展"><td><code>SS_PLATFORM</code></td><td>参数化构件</td><td>四柱平台</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_PORTAL</code></td><td>参数化构件</td><td>单跨门架</td><td>GB 51022-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_PS_ADJUSTABLE</code></td><td>参数化构件</td><td>可调支架</td><td>HG/T 21629-2021</td></tr><tr data-cat="行业与扩展"><td><code>SS_PS_ANCHOR</code></td><td>参数化构件</td><td>固定管架</td><td>HG/T 21629-2021</td></tr><tr data-cat="行业与扩展"><td><code>SS_PS_CANTILEVER</code></td><td>参数化构件</td><td>悬臂管架</td><td>HG/T 21629-2021</td></tr><tr data-cat="行业与扩展"><td><code>SS_PS_CONSTSPRING</code></td><td>参数化构件</td><td>恒力弹簧</td><td>GB/T 17116.2-2018</td></tr><tr data-cat="行业与扩展"><td><code>SS_PS_CRYO</code></td><td>参数化构件</td><td>保冷管托</td><td>SH/T 3073-2016</td></tr><tr data-cat="行业与扩展"><td><code>SS_PS_DOUBLEROD</code></td><td>参数化构件</td><td>双杆吊架</td><td>25S402</td></tr><tr data-cat="行业与扩展"><td><code>SS_PS_GUIDE</code></td><td>参数化构件</td><td>导向限位</td><td>HG/T 21629-2021</td></tr><tr data-cat="行业与扩展"><td><code>SS_PS_LFRAME</code></td><td>参数化构件</td><td>L形/倒L架</td><td>HG/T 21629-2021</td></tr><tr data-cat="行业与扩展"><td><code>SS_PS_PORTAL</code></td><td>参数化构件</td><td>门形/倒门架</td><td>HG/T 21629-2021</td></tr><tr data-cat="行业与扩展"><td><code>SS_PS_PTFE</code></td><td>参数化构件</td><td>PTFE滑托</td><td>HG/T 21629-2021</td></tr><tr data-cat="行业与扩展"><td><code>SS_PS_RISER</code></td><td>参数化构件</td><td>立管管夹</td><td>HG/T 21629-2021</td></tr><tr data-cat="行业与扩展"><td><code>SS_PS_RODHANGER</code></td><td>参数化构件</td><td>单杆吊架</td><td>25S402</td></tr><tr data-cat="行业与扩展"><td><code>SS_PS_SPRING</code></td><td>参数化构件</td><td>可变弹簧</td><td>GB/T 17116.2-2018</td></tr><tr data-cat="行业与扩展"><td><code>SS_PS_SWAY</code></td><td>行业与辅助命令</td><td>RunPipeSupportSway</td><td>源码方法：RunPipeSupportSway</td></tr><tr data-cat="行业与扩展"><td><code>SS_PS_SWAYBRACE</code></td><td>参数化构件</td><td>刚性拉撑</td><td>GB/T 17116.1-2018</td></tr><tr data-cat="行业与扩展"><td><code>SS_PS_TFRAME</code></td><td>参数化构件</td><td>T形/倒T架</td><td>HG/T 21629-2021</td></tr><tr data-cat="行业与扩展"><td><code>SS_PS_TRIANGLE</code></td><td>参数化构件</td><td>三角管架</td><td>HG/T 21629-2021</td></tr><tr data-cat="行业与扩展"><td><code>SS_PS_TRUNNION</code></td><td>参数化构件</td><td>耳轴支腿</td><td>HG/T 21629-2021</td></tr><tr data-cat="行业与扩展"><td><code>SS_PURLIN</code></td><td>参数化构件</td><td>檩条拉条</td><td>GB 50018-2002</td></tr><tr data-cat="行业与扩展"><td><code>SS_PV_FIXED</code></td><td>参数化构件</td><td>固定式光伏支架</td><td>NB/T 10115-2018</td></tr><tr data-cat="行业与扩展"><td><code>SS_PV_TRACKER</code></td><td>参数化构件</td><td>可调/跟踪光伏支架</td><td>NB/T 10115-2018</td></tr><tr data-cat="行业与扩展"><td><code>SS_RENUMBER</code></td><td>模型管理</td><td>位号顺号</td><td>GB/T 50105-2010</td></tr><tr data-cat="行业与扩展"><td><code>SS_ROOF_BRACING</code></td><td>参数化构件</td><td>屋面水平支撑</td><td>GB 51022-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_SADDLE</code></td><td>参数化构件</td><td>容器鞍座</td><td>NB/T 47042-2014</td></tr><tr data-cat="行业与扩展"><td><code>SS_SAG_ROD</code></td><td>参数化构件</td><td>檩条拉条</td><td>GB 51022-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_SECTIONS</code></td><td>模型管理</td><td>截面与螺栓库</td><td>GB/T 11263-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_SIGN_GANTRY</code></td><td>参数化构件</td><td>广告牌/信号灯杆</td><td>CECS 148:2003</td></tr><tr data-cat="行业与扩展"><td><code>SS_SILO</code></td><td>参数化构件</td><td>钢制筒仓</td><td>GB 50077-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_SINGLE_SLOPE_PORTAL</code></td><td>参数化构件</td><td>单坡门式刚架</td><td>GB 51022-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_SKID</code></td><td>参数化构件</td><td>撬装底座</td><td>SH/T 3070-2016</td></tr><tr data-cat="行业与扩展"><td><code>SS_SKIRT</code></td><td>参数化构件</td><td>塔器裙座</td><td>NB/T 47041-2014</td></tr><tr data-cat="行业与扩展"><td><code>SS_SKYLIGHT_PORTAL</code></td><td>参数化构件</td><td>带天窗门式刚架</td><td>GB 51022-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_SPACEFRAME</code></td><td>参数化构件</td><td>装置框架</td><td>SH/T 3070-2016</td></tr><tr data-cat="行业与扩展"><td><code>SS_SPACEGRID</code></td><td>参数化构件</td><td>空间网架</td><td>JGJ 7-2010</td></tr><tr data-cat="行业与扩展"><td><code>SS_SPHERICAL_DOME</code></td><td>参数化构件</td><td>球面网壳</td><td>JGJ 7-2010</td></tr><tr data-cat="行业与扩展"><td><code>SS_SPIRAL</code></td><td>参数化构件</td><td>螺旋型钢</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_STAIR</code></td><td>参数化构件</td><td>螺旋盘梯</td><td>SH/T 3070-2016</td></tr><tr data-cat="行业与扩展"><td><code>SS_STAIR_STRAIGHT</code></td><td>参数化构件</td><td>直跑斜梯</td><td>GB 4053.2-2009</td></tr><tr data-cat="行业与扩展"><td><code>SS_STANDARDS</code></td><td>行业与辅助命令</td><td>RunOpenStandardsHandbook</td><td>源码方法：RunOpenStandardsHandbook</td></tr><tr data-cat="行业与扩展"><td><code>SS_STEEL_GUTTER</code></td><td>参数化构件</td><td>钢天沟</td><td>GB 51022-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_STORAGE_TANK</code></td><td>参数化构件</td><td>钢制立式储罐</td><td>GB 50341-2014</td></tr><tr data-cat="行业与扩展"><td><code>SS_TANK_RAIL</code></td><td>参数化构件</td><td>罐顶栏杆</td><td>SH/T 3070-2016</td></tr><tr data-cat="行业与扩展"><td><code>SS_TIE_STRUT</code></td><td>参数化构件</td><td>纵向系杆</td><td>GB 51022-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_TOWER_PLAT</code></td><td>参数化构件</td><td>塔器平台</td><td>HG/T 21574-2018</td></tr><tr data-cat="行业与扩展"><td><code>SS_TRANSFER_TRUSS</code></td><td>参数化构件</td><td>转换桁架</td><td>JGJ 99-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_TRAP_PIPE_TRUSS</code></td><td>参数化构件</td><td>梯形管桁架</td><td>JGJ 7-2010</td></tr><tr data-cat="行业与扩展"><td><code>SS_TRIM_MEMBER</code></td><td>节点深化</td><td>节点切平</td><td>GB 50205-2020</td></tr><tr data-cat="行业与扩展"><td><code>SS_TRI_GRID</code></td><td>参数化构件</td><td>三角锥网架</td><td>JGJ 7-2010</td></tr><tr data-cat="行业与扩展"><td><code>SS_TRI_PIPE_TRUSS</code></td><td>参数化构件</td><td>三角形管桁架</td><td>JGJ 7-2010</td></tr><tr data-cat="行业与扩展"><td><code>SS_TRUSS</code></td><td>参数化构件</td><td>屋面桁架</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_WALKWAY</code></td><td>参数化构件</td><td>悬挑走道</td><td>GB 4053.3-2009</td></tr><tr data-cat="行业与扩展"><td><code>SS_WALL_GIRT</code></td><td>参数化构件</td><td>墙梁</td><td>GB 51022-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_WIND_COLUMN</code></td><td>参数化构件</td><td>山墙抗风柱</td><td>GB 51022-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_WIND_TOWER</code></td><td>参数化构件</td><td>风机钢塔筒</td><td>NB/T 10907-2021</td></tr><tr data-cat="行业与扩展"><td><code>SS_XBRACE</code></td><td>参数化构件</td><td>柱间支撑</td><td>19G518</td></tr><tr data-cat="行业与扩展"><td><code>SS_XFMR_GANTRY</code></td><td>参数化构件</td><td>主变门型构架</td><td>DL/T 5218-2012</td></tr><tr data-cat="行业与扩展"><td><code>SS_ZONE_CANOPY</code></td><td>参数化构件</td><td>钢雨棚成套</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_ZONE_COLROW</code></td><td>参数化构件</td><td>厂房柱列成套</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_ZONE_CORRIDOR</code></td><td>参数化构件</td><td>管廊走道梯道成套</td><td>SH/T 3055-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_ZONE_EQFRAME</code></td><td>参数化构件</td><td>设备框架成套</td><td>SH/T 3070-2016</td></tr><tr data-cat="行业与扩展"><td><code>SS_ZONE_HALL</code></td><td>参数化构件</td><td>轻钢厂房成套</td><td>GB 51022-2015</td></tr><tr data-cat="行业与扩展"><td><code>SS_ZONE_PIPERACK</code></td><td>参数化构件</td><td>管廊成套</td><td>SH/T 3055-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_ZONE_PLATFORM</code></td><td>参数化构件</td><td>钢平台成套</td><td>GB 50017-2017</td></tr><tr data-cat="行业与扩展"><td><code>SS_ZONE_STAIR</code></td><td>参数化构件</td><td>楼梯成套</td><td>GB 4053.2-2009</td></tr><tr data-cat="行业与扩展"><td><code>SS_ZONE_SWITCHYARD</code></td><td>参数化构件</td><td>变电配电区成套</td><td>DL/T 5218-2012</td></tr><tr data-cat="行业与扩展"><td><code>SS_ZONE_WALKWAY</code></td><td>参数化构件</td><td>连廊通廊成套</td><td>GB 50017-2017</td></tr>
+        </tbody>
+      </table>
+    </details>
+  </section>
+
+  <!-- D. 快捷键与选项速查表 -->
+  <section id="sec-shortcuts">
+    <h2>D. 快捷键与命令行选项速查表</h2>
+    <p style="margin:0 0 8px;color:var(--muted);">以下 16 组快捷键/关键字均逐条核对自源码 32 处 <code>Keywords.Add</code> 注册，交互预览期间直接在 AutoCAD 命令行键入字母回车即可生效。</p>
+    <table id="kwTable">
+      <thead>
+        <tr>
+          <th style="width:14%;">按键 / 关键字</th>
+          <th style="width:20%;">功能</th>
+          <th style="width:32%;">出现命令</th>
+          <th style="width:34%;">操作说明与行为细节</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><kbd>R</kbd></td><td><strong>旋转 90°</strong></td><td>SS_COLUMN、SS_MEMBER（单点）、SS_PLATE 及全部单点放置命令、SS_TEMPLATES（放置组合体）</td><td>动态预览期间每按一次顺时针旋转 90°，可连续按 4 次回到原角度。</td></tr><tr><td><kbd>R</kbd></td><td><strong>指定圆弧半径</strong></td><td>SS_CORNER_JOINT</td><td>拾取第一根直线型钢前按 R 输入自定义转角圆弧半径（mm）。</td></tr><tr><td><kbd>E</kbd></td><td><strong>修改起点/插入点标高 Z</strong></td><td>SS_COLUMN、SS_MEMBER（两点）、SS_LINEAR_CHAIN</td><td>输入新标高 Z（mm）；单点立柱输入后自动锁定该标高平面，移动鼠标不再归零。</td></tr><tr><td><kbd>H</kbd></td><td><strong>修改柱高</strong></td><td>SS_COLUMN</td><td>动态预览立柱时输入新的柱高 H（mm，≥200mm），实时刷新预览高度。</td></tr><tr><td><kbd>Z</kbd></td><td><strong>修改终点相对高差 ΔZ</strong></td><td>SS_MEMBER（两点）、SS_LINEAR_CHAIN</td><td>输入终点相对起点高差（mm，可负），输入后自动锁定该高差，移动鼠标保持生效。</td></tr><tr><td><kbd>A</kbd></td><td><strong>按仰角/俯角（°）控制斜度</strong></td><td>SS_MEMBER（两点）、SS_LINEAR_CHAIN</td><td>输入倾角（-85°~+85°，默认 45°），锁定倾角并随鼠标水平距离实时计算高差。</td></tr><tr><td><kbd>L</kbd></td><td><strong>锁定水平 / 解锁高差</strong></td><td>SS_MEMBER（两点）、SS_LINEAR_CHAIN</td><td>切换水平锁定状态（锁定时高差清零，同时解除 A 倾角锁定）。</td></tr><tr><td><kbd>U</kbd></td><td><strong>回退上一段 / 上一点</strong></td><td>SS_LINEAR_CHAIN、SS_PLATE（异形多边形模式）</td><td>撤销刚拾取的上一折点或线段，继续绘制。</td></tr><tr><td><kbd>C</kbd></td><td><strong>闭合完成</strong></td><td>SS_LINEAR_CHAIN（≥3 段）、SS_PLATE（多边形 ≥3 点）</td><td>首尾闭合形成封闭环并一次性生成全部实体（连续型钢自动在各转角生成圆弧）。</td></tr><tr><td><kbd>G / S</kbd></td><td><strong>整组存为组合体模板 / 仅存单根</strong></td><td>SS_SAVETEMPLATE（选中已编组构件时）</td><td>G（默认）保存同组全部构件至 AssemblyTemplates.json；S 仅保存当前单根。</td></tr><tr><td><kbd>Keep(K) / Delete(D)</kbd></td><td><strong>保留或删除原三维支吊架</strong></td><td>SS_SUPPORT_TO_2D</td><td>Keep(K)（默认）在原位叠加生成二维俯视图并保留三维；Delete(D) 删除三维并无损迁移 XData。</td></tr><tr><td><kbd>A / R</kbd></td><td><strong>解散整组 / 仅移出所选</strong></td><td>SS_UNGROUP</td><td>A（默认）解散整个组合体；R 仅将当前选中构件移出该组。</td></tr><tr><td><kbd>B / S / M / A</kbd></td><td><strong>参数刷同步范围</strong></td><td>SS_MATCH</td><td>B（默认）截面和材质；S 仅截面；M 仅材质；A 截面材质和图层。</td></tr><tr><td><kbd>C / B / R</kbd></td><td><strong>批量改截面部位</strong></td><td>SS_BATCH_SECTION</td><td>C（默认）柱主截面；B 梁截面；R 斜撑截面。</td></tr><tr><td><kbd>P</kbd></td><td><strong>拾取插入点</strong></td><td>SS_GRID / SS_GRID2D / SS_GRID3D 等轴网布置命令</td><td>命令行切换为手动拾取轴网基准点。</td></tr><tr><td><kbd>Auto(A) / Y / B</kbd></td><td><strong>节点类型自动推断 / 确认 / 批量框选</strong></td><td>SS_CONN_DETAIL</td><td>Auto 自动推断节点类型；Y 确认采用推荐类型；B 切换至批量框选生成节点。</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- E. 参数说明 -->
+  <section id="sec-params">
+    <h2>E. 核心参数说明</h2>
+    <h3>E.1 参数化钢板 6 种轮廓形态与专属参数</h3>
+    <div class="grid-5" style="margin-bottom:14px;">
+      <figure class="fig"><img src="images/components/SteelPlate.png" alt="矩形/多边形钢板" loading="lazy"><figcaption>矩形 / 异形多边形钢板</figcaption></figure>
+      <figure class="fig"><img src="images/components/Plate_PathExtruded.png" alt="折板/瓦楞钢板" loading="lazy"><figcaption>折板 / 瓦楞钢板 (SS_PLATE_WAVE)</figcaption></figure>
+      <figure class="fig"><img src="images/components/Plate_TriangularWeir.png" alt="三角堰板" loading="lazy"><figcaption>三角堰板 (SS_PLATE_WEIR)</figcaption></figure>
+      <figure class="fig"><img src="images/components/Plate_RectangularTrough.png" alt="矩形水槽" loading="lazy"><figcaption>矩形水槽 (SS_PLATE_TROUGH)</figcaption></figure>
+      <figure class="fig"><img src="images/components/Plate_ConicalSludgeHopper.png" alt="锥形泥斗" loading="lazy"><figcaption>锥形泥斗 (SS_PLATE_HOPPER)</figcaption></figure>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>轮廓形态</th>
+          <th>快捷命令</th>
+          <th>关键几何参数</th>
+          <th>建模与算量说明</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>矩形钢板</strong></td><td><code>SS_PLATE</code></td><td>板长 L、板宽 B（水平）或板高 H（竖向）、板厚 t、表面板型（普通光面 PL / 花纹钢板 GB/T 3277）、可选螺栓阵列</td><td>支持水平/竖向放置姿态；切换姿态左侧示意图与重量实时刷新。</td></tr>
+        <tr><td><strong>异形多边形钢板</strong></td><td><code>SS_PLATE</code></td><td>逐点轮廓（支持 U 回退 / C 闭合）或拾取闭合 Polyline、板厚 t、放置姿态</td><td>按真实多边形面积精确计算重量，明细表标注面积（m²）与板厚。</td></tr>
+        <tr><td><strong>折板 / 瓦楞钢板</strong></td><td><code>SS_PLATE_WAVE</code> / <code>SS_LINE_TO_PLATE</code></td><td>板长 L（或平面路径）、板高 H、板厚 t、<strong>波高（20~150mm）</strong>、<strong>波长（20~1000mm）</strong>、平面基线对齐</td><td>采用对称梯形波（0.15/0.35/0.65/0.85），沿 Z 向 <code>[0, H]</code> 拉伸；修改板长 L 自动同步默认路径，BOM 按实际展开长度计重。</td></tr>
+        <tr><td><strong>三角堰板</strong></td><td><code>SS_PLATE_WEIR</code></td><td>堰板长 L、堰板高 H、板厚 t、<strong>缺口顶宽（40~600mm）</strong>、<strong>缺口深度（20~400mm）</strong>、<strong>缺口数量（1~20）</strong></td><td>沿顶边均布 V 型溢流缺口，自动扣除缺口面积计重；支持附带安装螺栓孔/螺栓。</td></tr>
+        <tr><td><strong>矩形水槽</strong></td><td><code>SS_PLATE_TROUGH</code></td><td>水槽长 L、水槽宽 B、水槽深 H、板厚 t</td><td>顶部敞口三维水槽，由底板、双侧壁与两端封板组成，BOM 分项统计。</td></tr>
+        <tr><td><strong>锥形泥斗</strong></td><td><code>SS_PLATE_HOPPER</code></td><td>上口长 L、上口宽 B、泥斗高 H、<strong>底口长</strong>、<strong>底口宽</strong>、板厚 t</td><td>外/内四棱台放样布尔差集生成无缝空心壳体，上下口贯通；BOM 按前后/左右斜板斜面面积分项算量。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>E.2 型钢放置方向与平面基线对齐</h3>
+        <ul>
+          <li><strong>型钢放置方向（4 态）</strong>：侧立 0°（默认，腹板竖直）、平放 90°、侧立翻转 180°、平放 270°；同时支持 <code>SS_MEMBER</code>、<code>SS_LINEAR_CHAIN</code>、<code>SS_LINE2STEEL</code>。</li>
+          <li><strong>截面标高对齐（Z 向）</strong>：中心对齐、顶对齐（TOS）、底对齐（BOS），平放时自动按旋转后有效高度 B 计算。</li>
+          <li><strong>平面基线对齐（水平横向）</strong>：中心对齐（中心线与基线重合）、左侧对齐（基线贴合左侧面）、右侧对齐（基线贴合右侧面）。</li>
+          <li><strong>立柱特殊说明</strong>：平面基线对齐与标高对齐<strong>仅对横杆与斜撑生效</strong>；竖向立柱固定按中心对齐，在 <code>SS_LINE2STEEL</code> 仅框选立柱时界面会自动禁用这两项下拉框。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>E.3 截面库与材质（<code>SS_SECTIONS</code>）</h3>
+        <p style="margin-top:0;">内置热轧型钢（H 型钢/工字钢/槽钢/角钢）、焊接组合型钢、冷弯薄壁型钢、圆管/方管/矩管等 5 大类国标截面；材质支持 <code>Q235B / Q355B / Q355D / Q420B / S30408 / 15CrMoR</code> 等并兼容手动输入。本地截面库存储于 <code>%LocalAppData%\SteelStructureSuite\SectionCatalog_MultiTable.csv</code>。</p>
+        <figure class="fig"><img src="images/ui-sections.png" alt="型钢截面与螺栓库管理窗口" loading="lazy"><figcaption>图 E-1：截面与螺栓库（支持 Excel/CSV 导入导出与 2D 实时轮廓预览）</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- F. 出图与算量 -->
+  <section id="sec-drawing">
+    <h2>F. 出图与算量</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>F.1 切面出图（<code>SS_SECTION_DRAW</code>）</h3>
+        <ul>
+          <li>适用于三维钢板（含瓦楞池壁、水槽、泥斗）及任意参数化钢结构。</li>
+          <li>拾取两点剖切线后，自动求解剖切面交线并输出<strong>闭合切口轮廓</strong>与标准 <code>ANSI31</code> 金属剖面填充。</li>
+          <li>标题栏采用自适应防重叠排版，钢板直接显示板厚规格（如 <code>PL12</code> / <code>花纹钢板12</code>）。</li>
+          <li>同步响应 <code>SS_DRAWCFG</code> 中的「显示轴线」开关。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>F.2 节点详图与轴线图层分离（<code>SS_CONN_DETAIL</code> / <code>SS_DRAWCFG</code>）</h3>
+        <ul>
+          <li>支持 30+ 类国标节点自动深化、原生 DWG 详图（<code>SS_CONN_DXF</code>）与 HTML 验算报告（<code>SS_CONN_REPORT</code>）。</li>
+          <li><strong>图层严格分离</strong>：结构柱/梁/撑/底板轴线位于 <code>SS_AXIS</code>；螺栓孔十字中心线、螺栓杆/锚栓中心线、法兰螺栓分度圆（PCD）与零件板对称线位于 <code>SS_CENTER</code>。</li>
+          <li>在 <code>SS_DRAWCFG</code> 关闭「显示轴线」时，<strong>仅隐藏 <code>SS_AXIS</code></strong>，完整保留螺栓十字与分度圆加工标记。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:14px;">
+      <div class="card">
+        <h3>F.3 管道支吊架转二维与管卡交互</h3>
+        <ul>
+          <li><strong>原位转平面俯视图（<code>SS_SUPPORT_TO_2D</code>）</strong>：选中三维支吊架后可选 <kbd>K</kbd> 保留或 <kbd>D</kbd> 删除原三维对象，原位生成俯视二维轮廓与弧形管卡；选删除时自动迁移 XData 不丢参数。</li>
+          <li><strong>施工详图弧形管卡</strong>：<code>SS_DRAWING</code> 出图时管卡按真实三维弧形投影输出。</li>
+          <li><strong>管卡中点移动锚点</strong>：选中已布置支吊架，拖动管卡中点夹点即可沿横杆约束滑动并实时刷新三维实体与 XData。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>F.4 材料统计 BOM（<code>SS_BOM</code>）与板厚标识</h3>
+        <ul>
+          <li>全图/选区自动分类汇总型钢、钢板、螺栓与节点附件，支持导出标准 <code>.xlsx</code> 与下料套材优化。</li>
+          <li>参数化钢板在 BOM、模型管理器与图框标题栏统一按板厚标识：普通光面钢板显示 <code>PL12</code>，花纹钢板显示 <code>花纹钢板12</code>（含规格尺寸与展开长）。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid-3" style="margin-top:14px;">
+      <figure class="fig"><img src="images/detail-drawing.png" alt="标准图框施工详图样例" loading="lazy"><figcaption>图 F-1：A1~A4 标准图框消隐施工详图（三视图 + 轴测件号引线 + 合并明细表）</figcaption></figure>
+      <figure class="fig"><img src="images/ui-connection-detail.png" alt="国标节点深化配置界面" loading="lazy"><figcaption>图 F-2：国标节点深化与验算界面（SS_CONN_DETAIL）</figcaption></figure>
+      <figure class="fig"><img src="images/takeoff-sample.png" alt="材料统计与工程量表样例" loading="lazy"><figcaption>图 F-3：材料统计明细与工程量汇总（SS_BOM）</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- G. 组合体模板 -->
+  <section id="sec-templates">
+    <h2>G. 组合体模板完整工作流</h2>
+    <div class="callout">
+      <strong>单构件模板 vs 自由组合体模板的区别：</strong>
+      单构件模板保存单个构件参数至 <code>%LocalAppData%\SteelStructureSuite\Templates.json</code>，在各建模/编辑窗顶部「参数模板」下拉框直接套用；
+      自由组合体模板保存整组多构件（含相对坐标、钢板异形参数与管卡位置）至 <code>%LocalAppData%\SteelStructureSuite\AssemblyTemplates.json</code>，通过 <code>SS_TEMPLATES</code> 跨图整组放置。
+    </div>
+    <ol>
+      <li><strong>编组</strong>：运行 <code>SS_GROUP</code> 框选需要复用的立柱、横杆、斜撑、异形钢板或支吊架，命名为如 <code>ZH-001</code>。</li>
+      <li><strong>保存（两种入口）</strong>：
+        <ul>
+          <li><em>命令行入口</em>：运行 <code>SS_SAVETEMPLATE</code> 单击组内任意构件 → 选 <kbd>G</kbd>（整组存为组合体模板）或 <kbd>S</kbd>（仅存当前单根）→ 输入模板名称回车。</li>
+          <li><em>编辑窗入口</em>：双击组内任意构件 → 点顶部「存为模板」→ 弹窗选「是（整组存为组合体模板）」→ 在窗口行内输入区自定义名称与备注 → 点「确认保存」。</li>
+        </ul>
+      </li>
+      <li><strong>管理与编辑</strong>：运行 <code>SS_TEMPLATES</code> 打开模板管理窗，在左侧树选择「自由组合体模板」，可模糊搜索、双击表格原地修改名称/备注或删除。</li>
+      <li><strong>跨图放置</strong>：在 <code>SS_TEMPLATES</code> 中选中目标组合体模板 → 点击底部<strong>「放置组合体」</strong> → 在当前图或新图中动态预览，按 <kbd>R</kbd> 每次旋转 90°，单击落位（系统自动分配全新 <code>AssemblyGroupId</code> 与 <code>ZH-xxx</code> 组名）。</li>
+      <li><strong>统一导出 / 导入 JSON</strong>：在模板管理窗点「导出」可将单构件与自由组合体模板打包为单个 <code>.json</code> 文件分享给团队；点「导入」兼容新版组合包、旧版 <code>Templates.json</code> 与独立 <code>AssemblyTemplates.json</code>，自动按 ID/名称去重。</li>
+    </ol>
+    <div class="warn-box">
+      <strong>注意：</strong>从单构件编辑窗内点击「管理」打开的子模板窗口仅用于查看/改名/导入导出，「放置组合体」按钮在该子窗中处于禁用状态；如需跨图放置组合体，请关闭编辑窗后直接执行 Ribbon「模板管理」或命令 <code>SS_TEMPLATES</code>。
+    </div>
+  </section>
+
+  <!-- H. 故障排查 -->
+  <section id="sec-troubleshoot">
+    <h2>H. 常见故障排查</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%;">故障现象</th>
+          <th style="width:30%;">常见原因</th>
+          <th style="width:48%;">排查与解决步骤</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>输入 SS_ 命令提示「未知命令」</strong></td><td>DLL 未随 Bundle 自动加载，或加载了不匹配的 .NET 版本</td><td>运行 <code>NETLOAD</code> 手动加载对应版本目录（2019 / 2021 / 2025）的 <code>SteelStructureSuite.dll</code>；确认安装目录位于 <code>C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle</code>。</td></tr>
+<tr><td><strong>DLL 加载被阻止 / 报错</strong></td><td>从网络下载的压缩包文件被 Windows 标记为「来自其他计算机」</td><td>右键 <code>SteelStructureSuite-bundle-2.1.0.zip</code> 或解出的 DLL →「属性」→ 勾选「解除锁定」→ 确定后重启 AutoCAD。</td></tr>
+        <tr><td><strong>顶部 Ribbon 选项卡不显示</strong></td><td>工作空间切换或加载顺序导致菜单未挂载</td><td>命令行执行 <code>SS_RIBBON</code> 强制重建；若仍异常，执行 <code>SS_RESETSETTINGS</code> 后重启 AutoCAD。</td></tr>
+        <tr><td><strong>详图文字乱码或标注样式缺失</strong></td><td>当前图纸缺少默认字体或未匹配企业标准样式</td><td>运行 <code>SS_SETTINGS</code>，在图层名、文字样式名、标注样式名下拉列表中直接选用当前 DWG 已有样式并保存。</td></tr>
+        <tr><td><strong>出图不显示轴线 / 轴线多余</strong></td><td><code>SS_DRAWCFG</code> 中「显示轴线」开关状态与预期不符</td><td>运行 <code>SS_DRAWCFG</code> 检查「显示轴线」勾选项；节点详图关闭轴线后仅隐藏 <code>SS_AXIS</code>，螺栓十字与分度圆（<code>SS_CENTER</code>）会保留。</td></tr>
+        <tr><td><strong>点「放置组合体」灰显或无反应</strong></td><td>从单构件编辑窗内的「管理」子窗打开，或选中的是单构件模板</td><td>关闭编辑窗，直接从 Ribbon 点「模板管理」或输入 <code>SS_TEMPLATES</code>，选中「自由组合体模板」节点下的条目再点「放置组合体」。</td></tr>
+        <tr><td><strong>夹点无法拉伸或拖动无反应</strong></td><td>夹点复写（Overrule）被临时关闭</td><td>命令行输入 <code>SS_OVERRULE_ON</code> 重新开启参数化夹点与捕捉复写。</td></tr>
+        <tr><td><strong>窗口位置跑出屏幕或参数记忆错乱</strong></td><td>多显示器切换或旧版本配置残留</td><td>命令行执行 <code>SS_RESETSETTINGS</code> 重置窗口位置与参数记忆（不影响截面库与模板文件）。</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- I. 1210 反馈 17 条状态表 -->
+  <section id="sec-feedback">
+    <h2>I. 1210 工程反馈 17 条落地状态表</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:7%;">编号</th>
+          <th style="width:35%;">反馈需求内容</th>
+          <th style="width:16%;">状态</th>
+          <th style="width:42%;">实现说明</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>#1</strong></td><td>图层名、文字样式名、标注样式名设置窗体增加下拉列表，直接选当前图已有样式</td><td><span class="badge-ok">✅ 已实现</span></td><td>SS_SETTINGS 窗口已改为可编辑下拉框，自动读取当前 DWG 图层/文字/标注样式并兼容手输。</td></tr><tr><td><strong>#2</strong></td><td>直线型钢、连续绘制与线转型钢支持直接选择型钢放置方向（侧立/平放等）</td><td><span class="badge-ok">✅ 已实现</span></td><td>支持侧立 0°、平放 90°、侧立翻转 180°、平放 270° 四态直绘与编辑。</td></tr><tr><td><strong>#3</strong></td><td>连续绘制与线转型钢自动转角圆弧拼接，并提供独立转角连接命令</td><td><span class="badge-ok">✅ 已实现</span></td><td>SS_LINEAR_CHAIN、SS_LINE2STEEL 自动调用转角圆弧（自动避让分支与柱节点），并新增独立命令 SS_CORNER_JOINT。</td></tr><tr><td><strong>#4</strong></td><td>绘制型钢增加平面基线对齐（中心/左侧/右侧）</td><td><span class="badge-ok">✅ 已实现</span></td><td>单点、两点、连续绘制与线转型钢全面支持中心/左/右对齐；仅选立柱时界面自动禁用避免误解。</td></tr><tr><td><strong>#5</strong></td><td>参数化钢板、模型管理器、BOM 与标题栏改按板厚标识</td><td><span class="badge-ok">✅ 已实现</span></td><td>统一显示为 PL12 / 花纹钢板12 等板厚规格，不再沿用 H 型钢代号。</td></tr><tr><td><strong>#6</strong></td><td>参数化钢板切换放置姿态与轮廓形态时左侧预览与材料清单实时刷新</td><td><span class="badge-ok">✅ 已实现</span></td><td>6 种轮廓形态与水平/竖向姿态切换后左侧轴测示意与顶部重量即时联动刷新。</td></tr><tr><td><strong>#7</strong></td><td>连续绘制改为延迟建模（过程仅显示路径与线框，确认后一次性生成实体）</td><td><span class="badge-ok">✅ 已实现</span></td><td>SS_LINEAR_CHAIN 全程零卡顿轻量预览，回车/右键/C 闭合后一次性生成全部直段与转角圆弧。</td></tr><tr><td><strong>#8</strong></td><td>绘图捕捉与拖动卡顿性能优化</td><td><span class="badge-ok">✅ 已实现</span></td><td>引入命令/事务级短生命周期 XData 缓存、非参数化实体早退、Jig 缓冲区复用与 Overrule 幂等注册。</td></tr><tr><td><strong>#9</strong></td><td>新增线转钢板功能（选平面线条设材质/板厚/高度/底标高/基线对齐）</td><td><span class="badge-ok">✅ 已实现</span></td><td>新增 SS_LINE_TO_PLATE 命令，支持直线/多段线/圆弧拉伸生成带真实厚度三维钢板。</td></tr><tr><td><strong>#10</strong></td><td>三维钢板/构件增加切面出图功能（指定两点剖切线自动出切面图）</td><td><span class="badge-ok">✅ 已实现</span></td><td>新增 SS_SECTION_DRAW 命令，输出闭合切口轮廓、ANSI31 金属剖面填充、防重叠标题栏并响应轴线开关。</td></tr><tr><td><strong>#11</strong></td><td>支持异形折板/瓦楞线条池壁建模与展开算量</td><td><span class="badge-ok">✅ 已实现</span></td><td>SS_LINE_TO_PLATE 与独立命令 SS_PLATE_WAVE 支持对称梯形波高/波长参数与展开长度算量。</td></tr><tr><td><strong>#12</strong></td><td>新增异形钢板预设：三角堰、矩形水槽、锥形泥斗</td><td><span class="badge-ok">✅ 已实现（方形泥斗）</span></td><td>新增 SS_PLATE_WEIR、SS_PLATE_TROUGH、SS_PLATE_HOPPER（空心四棱台方形泥斗，实测验证通过；圆形泥斗作为后续扩展）。</td></tr><tr><td><strong>#13</strong></td><td>新增三维管道支吊架原位转平面俯视图功能</td><td><span class="badge-ok">✅ 已实现</span></td><td>新增 SS_SUPPORT_TO_2D 命令，支持保留(K)或删除(D)原三维对象并无损迁移 XData。</td></tr><tr><td><strong>#14</strong></td><td>修复放置支吊架及其他 Jig 命令输入 R 旋转 90° 无效问题</td><td><span class="badge-ok">✅ 已实现</span></td><td>全仓库 Jig 统一接入 DragWithKeywords 循环，并同步修复 E/Z/A 标高/高差/倾角锁定。</td></tr><tr><td><strong>#15</strong></td><td>支吊架出施工详图时管卡按真实建模弧形输出</td><td><span class="badge-ok">✅ 已实现</span></td><td>消隐出图管线接入 ArcMeta 真实圆弧投影，详图管卡与三维弧形完全一致。</td></tr><tr><td><strong>#16</strong></td><td>支吊架放置后在每个管卡中点增加移动锚点（Grip）沿横杆拖动</td><td><span class="badge-ok">✅ 已实现</span></td><td>SteelGripOverrule 新增管卡中点约束夹点，拖动时实时更新 XData 与三维实体。</td></tr><tr><td><strong>#17</strong></td><td>施工详图、切面出图与节点详图增加「是否显示轴线」开关</td><td><span class="badge-ok">✅ 已实现</span></td><td>SS_DRAWCFG 新增「显示轴线」开关；节点详图独立划分 SS_AXIS 与 SS_CENTER，关轴线不误删螺栓十字与分度圆。</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer class="footer">
+        <div>SteelStructureSuite v2.1.0 用户操作手册（离线单文件版）</div>
+    <div>适用环境：AutoCAD / Plant 3D 2019 ~ 2026 (x64) ｜ 源码核对基线：251 条命令 / 32 处关键字注册</div>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var searchInput = document.getElementById('globalSearch');
+  var clearBtn = document.getElementById('btnClearSearch');
+  var filterBar = document.getElementById('catFilters');
+  var cmdRows = Array.prototype.slice.call(document.querySelectorAll('#cmdTable tbody tr'));
+  var extraRows = Array.prototype.slice.call(document.querySelectorAll('#extraCmdTable tbody tr'));
+  var kwRows = Array.prototype.slice.call(document.querySelectorAll('#kwTable tbody tr'));
+  var extraBox = document.getElementById('extraCmdsBox');
+  var countEl = document.getElementById('cmdCount');
+  var activeCat = 'ALL';
+
+  function applyFilter() {
+    var q = (searchInput.value || '').trim().toLowerCase();
+    var visibleCore = 0;
+
+    cmdRows.forEach(function (tr) {
+      var cat = tr.getAttribute('data-cat') || '';
+      var matchCat = (activeCat === 'ALL' || cat === activeCat);
+      var matchText = !q || tr.textContent.toLowerCase().indexOf(q) !== -1;
+      var show = matchCat && matchText;
+      tr.style.display = show ? '' : 'none';
+      if (show) visibleCore++;
+    });
+
+    var visibleExtra = 0;
+    extraRows.forEach(function (tr) {
+      var matchText = !q || tr.textContent.toLowerCase().indexOf(q) !== -1;
+      tr.style.display = matchText ? '' : 'none';
+      if (matchText) visibleExtra++;
+    });
+    if (q && visibleExtra > 0 && extraBox) {
+      extraBox.open = true;
+    }
+
+    kwRows.forEach(function (tr) {
+      var matchText = !q || tr.textContent.toLowerCase().indexOf(q) !== -1;
+      tr.style.display = matchText ? '' : 'none';
+    });
+
+    countEl.textContent = '显示 ' + visibleCore + ' / ' + cmdRows.length + ' 条核心命令' +
+      (q ? ('（扩展命令匹配 ' + visibleExtra + ' 条）') : '');
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', applyFilter);
+  }
+  if (clearBtn) {
+    clearBtn.addEventListener('click', function () {
+      searchInput.value = '';
+      activeCat = 'ALL';
+      var pills = filterBar.querySelectorAll('.pill');
+      for (var i = 0; i < pills.length; i++) {
+        pills[i].classList.toggle('active', pills[i].getAttribute('data-filter') === 'ALL');
+      }
+      applyFilter();
+      searchInput.focus();
+    });
+  }
+  if (filterBar) {
+    filterBar.addEventListener('click', function (e) {
+      var btn = e.target.closest('.pill');
+      if (!btn) return;
+      activeCat = btn.getAttribute('data-filter') || 'ALL';
+      var pills = filterBar.querySelectorAll('.pill');
+      for (var i = 0; i < pills.length; i++) {
+        pills[i].classList.toggle('active', pills[i] === btn);
+      }
+      applyFilter();
+    });
+  }
+})();
+</script>
+</body>
+</html>

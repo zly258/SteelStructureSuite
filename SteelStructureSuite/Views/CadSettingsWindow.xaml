@@ -55,37 +55,37 @@
                         <TextBlock Grid.Row="0" Grid.Column="4" Text="颜色 (ACI)" FontWeight="SemiBold" Margin="0,0,0,6" />
 
                         <TextBlock Grid.Row="1" Grid.Column="0" Text="三维实体模型" VerticalAlignment="Center" />
-                        <TextBox x:Name="TxtLayerModel3D" Grid.Row="1" Grid.Column="2" />
+                        <ComboBox x:Name="TxtLayerModel3D" Grid.Row="1" Grid.Column="2" IsEditable="True" />
                         <ComboBox x:Name="CmbColorModel3D" Grid.Row="1" Grid.Column="4" IsEditable="True" />
                         <Border x:Name="SwatchModel3D" Grid.Row="1" Grid.Column="6" Width="18" Height="18" CornerRadius="2" BorderBrush="{x:Static SystemColors.ControlDarkBrush}" BorderThickness="1" VerticalAlignment="Center" />
 
                         <TextBlock Grid.Row="2" Grid.Column="0" Text="三维线框预览" VerticalAlignment="Center" />
-                        <TextBox x:Name="TxtLayerModelWire" Grid.Row="2" Grid.Column="2" />
+                        <ComboBox x:Name="TxtLayerModelWire" Grid.Row="2" Grid.Column="2" IsEditable="True" />
                         <ComboBox x:Name="CmbColorModelWire" Grid.Row="2" Grid.Column="4" IsEditable="True" />
                         <Border x:Name="SwatchModelWire" Grid.Row="2" Grid.Column="6" Width="18" Height="18" CornerRadius="2" BorderBrush="{x:Static SystemColors.ControlDarkBrush}" BorderThickness="1" VerticalAlignment="Center" />
 
                         <TextBlock Grid.Row="3" Grid.Column="0" Text="详图可见轮廓" VerticalAlignment="Center" />
-                        <TextBox x:Name="TxtLayerVisible" Grid.Row="3" Grid.Column="2" />
+                        <ComboBox x:Name="TxtLayerVisible" Grid.Row="3" Grid.Column="2" IsEditable="True" />
                         <ComboBox x:Name="CmbColorVisible" Grid.Row="3" Grid.Column="4" IsEditable="True" />
                         <Border x:Name="SwatchVisible" Grid.Row="3" Grid.Column="6" Width="18" Height="18" CornerRadius="2" BorderBrush="{x:Static SystemColors.ControlDarkBrush}" BorderThickness="1" VerticalAlignment="Center" />
 
                         <TextBlock Grid.Row="4" Grid.Column="0" Text="详图隐藏虚线" VerticalAlignment="Center" />
-                        <TextBox x:Name="TxtLayerHidden" Grid.Row="4" Grid.Column="2" />
+                        <ComboBox x:Name="TxtLayerHidden" Grid.Row="4" Grid.Column="2" IsEditable="True" />
                         <ComboBox x:Name="CmbColorHidden" Grid.Row="4" Grid.Column="4" IsEditable="True" />
                         <Border x:Name="SwatchHidden" Grid.Row="4" Grid.Column="6" Width="18" Height="18" CornerRadius="2" BorderBrush="{x:Static SystemColors.ControlDarkBrush}" BorderThickness="1" VerticalAlignment="Center" />
 
                         <TextBlock Grid.Row="5" Grid.Column="0" Text="详图轴线中心线" VerticalAlignment="Center" />
-                        <TextBox x:Name="TxtLayerAxis" Grid.Row="5" Grid.Column="2" />
+                        <ComboBox x:Name="TxtLayerAxis" Grid.Row="5" Grid.Column="2" IsEditable="True" />
                         <ComboBox x:Name="CmbColorAxis" Grid.Row="5" Grid.Column="4" IsEditable="True" />
                         <Border x:Name="SwatchAxis" Grid.Row="5" Grid.Column="6" Width="18" Height="18" CornerRadius="2" BorderBrush="{x:Static SystemColors.ControlDarkBrush}" BorderThickness="1" VerticalAlignment="Center" />
 
                         <TextBlock Grid.Row="6" Grid.Column="0" Text="详图尺寸标注" VerticalAlignment="Center" />
-                        <TextBox x:Name="TxtLayerDim" Grid.Row="6" Grid.Column="2" />
+                        <ComboBox x:Name="TxtLayerDim" Grid.Row="6" Grid.Column="2" IsEditable="True" />
                         <ComboBox x:Name="CmbColorDim" Grid.Row="6" Grid.Column="4" IsEditable="True" />
                         <Border x:Name="SwatchDim" Grid.Row="6" Grid.Column="6" Width="18" Height="18" CornerRadius="2" BorderBrush="{x:Static SystemColors.ControlDarkBrush}" BorderThickness="1" VerticalAlignment="Center" />
 
                         <TextBlock Grid.Row="7" Grid.Column="0" Text="详图图框与表格" VerticalAlignment="Center" />
-                        <TextBox x:Name="TxtLayerFrame" Grid.Row="7" Grid.Column="2" />
+                        <ComboBox x:Name="TxtLayerFrame" Grid.Row="7" Grid.Column="2" IsEditable="True" />
                         <ComboBox x:Name="CmbColorFrame" Grid.Row="7" Grid.Column="4" IsEditable="True" />
                         <Border x:Name="SwatchFrame" Grid.Row="7" Grid.Column="6" Width="18" Height="18" CornerRadius="2" BorderBrush="{x:Static SystemColors.ControlDarkBrush}" BorderThickness="1" VerticalAlignment="Center" />
                     </Grid>
@@ -109,7 +109,7 @@
                         </Grid.RowDefinitions>
 
                         <TextBlock Grid.Row="0" Grid.Column="0" Text="文字样式名" VerticalAlignment="Center" />
-                        <TextBox x:Name="TxtTextStyleName" Grid.Row="0" Grid.Column="2" />
+                        <ComboBox x:Name="TxtTextStyleName" Grid.Row="0" Grid.Column="2" IsEditable="True" />
 
                         <TextBlock Grid.Row="0" Grid.Column="4" Text="字体名称" VerticalAlignment="Center" />
                         <ComboBox x:Name="CmbTextFont" Grid.Row="0" Grid.Column="6" IsEditable="True" />
@@ -141,7 +141,7 @@
                         </Grid.RowDefinitions>
 
                         <TextBlock Grid.Row="0" Grid.Column="0" Text="标注样式名" VerticalAlignment="Center" />
-                        <TextBox x:Name="TxtDimStyleName" Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="5" />
+                        <ComboBox x:Name="TxtDimStyleName" Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="5" IsEditable="True" />
 
                         <TextBlock Grid.Row="1" Grid.Column="0" Text="箭头大小 (mm)" VerticalAlignment="Center" />
                         <TextBox x:Name="TxtDimArrowSize" Grid.Row="1" Grid.Column="2" ToolTip="1:1 纸面箭头大小（默认 2.5 mm）" />

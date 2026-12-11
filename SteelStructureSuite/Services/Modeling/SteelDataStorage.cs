@@ -28,6 +28,297 @@ namespace SteelStructureSuite.Services.Modeling
         // 当前活跃拖拽会话中的参数备份（供夹点拖拽过程中实时绘制二维/三维快速预览线使用）
         private static volatile SteelStructureParams _activeTransientDragParams;
 
+        /// <summary>
+        /// 同命令/同事务内的短生命周期只读缓存条目（按 Database -> ObjectId 隔离，命令或事务结束即清理，不跨图纸常驻）。
+        /// 同时缓存负结果（非参数化实体）与预计算的中心捕捉点，避免 OSNAP/夹点高频事件反复开启事务与反序列化。
+        /// </summary>
+        private sealed class ShortLivedEntityCacheEntry
+        {
+            public bool IsParametric;
+            public SteelStructureParams ReadOnlyParams;
+            public Point3d[] EndSnapPoints;
+            public Point3d[] MidSnapPoints;
+            public bool HasSnapPoints;
+            public long TimestampTick;
+        }
+
+        private static readonly object ShortLivedCacheLock = new object();
+        private static readonly Dictionary<IntPtr, Dictionary<ObjectId, ShortLivedEntityCacheEntry>> ShortLivedCacheByDb =
+            new Dictionary<IntPtr, Dictionary<ObjectId, ShortLivedEntityCacheEntry>>();
+        private const int ShortLivedCacheMaxEntriesPerDb = 4096;
+        private const long ShortLivedCacheTtlMs = 1500L;
+
+        private static IntPtr GetDbKey(Database db)
+        {
+            if (db == null) return IntPtr.Zero;
+            try { return db.UnmanagedObject; }
+            catch { return IntPtr.Zero; }
+        }
+
+        /// <summary>
+        /// 清理短生命周期 ObjectId 缓存（命令结束、事务结束、切换图纸或关闭图纸时调用）。
+        /// </summary>
+        public static void ClearShortLivedCache(Database db = null)
+        {
+            lock (ShortLivedCacheLock)
+            {
+                if (db == null)
+                {
+                    ShortLivedCacheByDb.Clear();
+                    return;
+                }
+                IntPtr key = GetDbKey(db);
+                if (key != IntPtr.Zero)
+                    ShortLivedCacheByDb.Remove(key);
+            }
+        }
+
+        /// <summary>使单个实体的短生命周期缓存失效（在参数写入或夹点修改后调用）。</summary>
+        public static void InvalidateShortLivedEntity(DBObject obj)
+        {
+            if (obj == null) return;
+            try
+            {
+                Database db = obj.Database;
+                ObjectId id = obj.ObjectId;
+                if (db == null || id.IsNull) return;
+                IntPtr key = GetDbKey(db);
+                if (key == IntPtr.Zero) return;
+                lock (ShortLivedCacheLock)
+                {
+                    if (ShortLivedCacheByDb.TryGetValue(key, out Dictionary<ObjectId, ShortLivedEntityCacheEntry> map))
+                        map.Remove(id);
+                }
+            }
+            catch { }
+        }
+
+        private static bool TryGetShortLivedEntry(Database db, ObjectId id, out ShortLivedEntityCacheEntry entry)
+        {
+            entry = null;
+            if (db == null || id.IsNull) return false;
+            IntPtr key = GetDbKey(db);
+            if (key == IntPtr.Zero) return false;
+
+            long now = Environment.TickCount;
+            lock (ShortLivedCacheLock)
+            {
+                if (ShortLivedCacheByDb.TryGetValue(key, out Dictionary<ObjectId, ShortLivedEntityCacheEntry> map) &&
+                    map.TryGetValue(id, out ShortLivedEntityCacheEntry cached) &&
+                    cached != null)
+                {
+                    long elapsed = unchecked(now - cached.TimestampTick);
+                    if (elapsed >= 0 && elapsed <= ShortLivedCacheTtlMs)
+                    {
+                        entry = cached;
+                        return true;
+                    }
+                    map.Remove(id);
+                }
+            }
+            return false;
+        }
+
+        private static void StoreShortLivedEntry(Database db, ObjectId id, ShortLivedEntityCacheEntry entry)
+        {
+            if (db == null || id.IsNull || entry == null) return;
+            IntPtr key = GetDbKey(db);
+            if (key == IntPtr.Zero) return;
+
+            entry.TimestampTick = Environment.TickCount;
+            lock (ShortLivedCacheLock)
+            {
+                if (!ShortLivedCacheByDb.TryGetValue(key, out Dictionary<ObjectId, ShortLivedEntityCacheEntry> map))
+                {
+                    map = new Dictionary<ObjectId, ShortLivedEntityCacheEntry>(256);
+                    ShortLivedCacheByDb[key] = map;
+                }
+                else if (map.Count >= ShortLivedCacheMaxEntriesPerDb)
+                {
+                    map.Clear();
+                }
+                map[id] = entry;
+            }
+        }
+
+        /// <summary>
+        /// 极速只读判定实体是否为本插件参数化构件（专供 OsnapOverrule / GripOverrule.IsApplicable 高频调用）：
+        /// 1) 非 Solid3d/BlockReference 立即早退；
+        /// 2) 优先命中同命令/同事务短生命周期 ObjectId 缓存（含负缓存，避免非参数化实体反复开启事务）；
+        /// 3) 扩展字典为空且非活跃拖拽/待提交句柄时立即返回 false，零事务开销。
+        /// </summary>
+        public static bool IsParametricEntityFast(DBObject obj)
+        {
+            if (obj == null) return false;
+            if (!(obj is Solid3d || obj is BlockReference)) return false;
+
+            long h = 0;
+            try { h = obj.Handle.Value; } catch { }
+
+            if (h != 0 && PendingEdits.ContainsKey(h)) return true;
+            if (h == 0 && _activeTransientDragParams != null) return true;
+
+            Database db = obj.Database;
+            ObjectId id = obj.ObjectId;
+            if (db != null && !id.IsNull && TryGetShortLivedEntry(db, id, out ShortLivedEntityCacheEntry cached))
+            {
+                return cached.IsParametric;
+            }
+
+            if (obj.ExtensionDictionary.IsNull)
+            {
+                bool inHandleCache = h != 0 && HandleCache.ContainsKey(h);
+                if (!inHandleCache && db != null && !id.IsNull)
+                {
+                    StoreShortLivedEntry(db, id, new ShortLivedEntityCacheEntry { IsParametric = false });
+                }
+                return inHandleCache;
+            }
+
+            // 仅在首次缓存未命中时读取并写入短生命周期缓存（正/负结果均缓存）
+            bool ok = TryReadParamsReadOnlyCached(obj, out _);
+            return ok;
+        }
+
+        /// <summary>
+        /// 只读缓存版参数读取（不产生 Clone 分配，专供 OSNAP 等只读高频路径使用；调用方不得修改返回值）。
+        /// </summary>
+        public static bool TryReadParamsReadOnlyCached(DBObject obj, out SteelStructureParams p)
+        {
+            p = null;
+            if (obj == null) return false;
+            if (!(obj is Solid3d || obj is BlockReference)) return false;
+
+            long h = 0;
+            try { h = obj.Handle.Value; } catch { }
+
+            if (h != 0 && PendingEdits.TryGetValue(h, out SteelStructureParams pending) && pending != null)
+            {
+                p = pending;
+                return true;
+            }
+            if (h == 0 && _activeTransientDragParams != null)
+            {
+                p = _activeTransientDragParams;
+                return true;
+            }
+
+            Database db = obj.Database;
+            ObjectId id = obj.ObjectId;
+            if (db != null && !id.IsNull && TryGetShortLivedEntry(db, id, out ShortLivedEntityCacheEntry cached))
+            {
+                if (!cached.IsParametric) return false;
+                p = cached.ReadOnlyParams;
+                return p != null;
+            }
+
+            if (obj.ExtensionDictionary.IsNull)
+            {
+                if (h != 0 && HandleCache.TryGetValue(h, out SteelStructureParams hc) && hc != null)
+                {
+                    p = hc;
+                    return true;
+                }
+                if (db != null && !id.IsNull)
+                {
+                    StoreShortLivedEntry(db, id, new ShortLivedEntityCacheEntry { IsParametric = false });
+                }
+                return false;
+            }
+
+            // 缓存未命中：回退到完整读取（含位置漂移校准），并将结果存入短生命周期缓存
+            if (TryReadParams(obj, out SteelStructureParams loaded) && loaded != null)
+            {
+                if (db != null && !id.IsNull)
+                {
+                    StoreShortLivedEntry(db, id, new ShortLivedEntityCacheEntry
+                    {
+                        IsParametric = true,
+                        ReadOnlyParams = loaded
+                    });
+                }
+                p = loaded;
+                return true;
+            }
+
+            if (db != null && !id.IsNull)
+            {
+                StoreShortLivedEntry(db, id, new ShortLivedEntityCacheEntry { IsParametric = false });
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 获取或计算并缓存实体的截面中心捕捉点（同命令/同事务内复用缓存数组，零重复计算与零每帧列表分配）。
+        /// </summary>
+        public static bool TryGetOrComputeSnapPoints(
+            Entity entity,
+            out Point3d[] endCenters,
+            out Point3d[] midCenters)
+        {
+            endCenters = null;
+            midCenters = null;
+            if (entity == null) return false;
+            if (!(entity is Solid3d || entity is BlockReference)) return false;
+
+            long h = 0;
+            try { h = entity.Handle.Value; } catch { }
+
+            // 正在夹点拖拽编辑的实体直接基于 PendingEdits/瞬态参数实时计算，不读旧快照
+            if ((h != 0 && PendingEdits.ContainsKey(h)) || (h == 0 && _activeTransientDragParams != null))
+            {
+                if (!TryReadParamsReadOnlyCached(entity, out SteelStructureParams activeP) || activeP == null)
+                    return false;
+                SteelStructureBuilder.GetCenterSnapPoints(activeP, out List<Point3d> ec, out List<Point3d> mc);
+                endCenters = ec != null && ec.Count > 0 ? ec.ToArray() : Array.Empty<Point3d>();
+                midCenters = mc != null && mc.Count > 0 ? mc.ToArray() : Array.Empty<Point3d>();
+                return true;
+            }
+
+            Database db = entity.Database;
+            ObjectId id = entity.ObjectId;
+            if (db != null && !id.IsNull && TryGetShortLivedEntry(db, id, out ShortLivedEntityCacheEntry cached))
+            {
+                if (!cached.IsParametric) return false;
+                if (cached.HasSnapPoints)
+                {
+                    endCenters = cached.EndSnapPoints;
+                    midCenters = cached.MidSnapPoints;
+                    return true;
+                }
+                if (cached.ReadOnlyParams != null)
+                {
+                    SteelStructureBuilder.GetCenterSnapPoints(cached.ReadOnlyParams, out List<Point3d> ec, out List<Point3d> mc);
+                    cached.EndSnapPoints = ec != null && ec.Count > 0 ? ec.ToArray() : Array.Empty<Point3d>();
+                    cached.MidSnapPoints = mc != null && mc.Count > 0 ? mc.ToArray() : Array.Empty<Point3d>();
+                    cached.HasSnapPoints = true;
+                    endCenters = cached.EndSnapPoints;
+                    midCenters = cached.MidSnapPoints;
+                    return true;
+                }
+            }
+
+            if (!TryReadParamsReadOnlyCached(entity, out SteelStructureParams p) || p == null)
+                return false;
+
+            SteelStructureBuilder.GetCenterSnapPoints(p, out List<Point3d> endList, out List<Point3d> midList);
+            endCenters = endList != null && endList.Count > 0 ? endList.ToArray() : Array.Empty<Point3d>();
+            midCenters = midList != null && midList.Count > 0 ? midList.ToArray() : Array.Empty<Point3d>();
+
+            if (db != null && !id.IsNull)
+            {
+                StoreShortLivedEntry(db, id, new ShortLivedEntityCacheEntry
+                {
+                    IsParametric = true,
+                    ReadOnlyParams = p,
+                    EndSnapPoints = endCenters,
+                    MidSnapPoints = midCenters,
+                    HasSnapPoints = true
+                });
+            }
+            return true;
+        }
+
         public static void SetActiveTransientDragParams(SteelStructureParams p)
         {
             _activeTransientDragParams = p?.Clone();
@@ -91,6 +382,7 @@ namespace SteelStructureSuite.Services.Modeling
 
             Point3d? extCenter = TryGetEntityExtentsCenter(obj);
             CacheParamsByHandle(obj, p, extCenter);
+            InvalidateShortLivedEntity(obj);
 
             if (obj.ExtensionDictionary.IsNull)
             {
@@ -174,7 +466,17 @@ namespace SteelStructureSuite.Services.Modeling
                 new TypedValue((int)DxfCode.Real, p.PlateBoltEdgeMargin),
                 new TypedValue((int)DxfCode.Real, p.PlateBoltLength),
                 new TypedValue((int)DxfCode.Text, p.PlateBoltDesignation ?? "M20"),
-                new TypedValue((int)DxfCode.Text, p.PlateBoltGrade ?? "10.9S")
+                new TypedValue((int)DxfCode.Text, p.PlateBoltGrade ?? "10.9S"),
+                new TypedValue((int)DxfCode.Int32, (int)p.SectionOrientation),
+                new TypedValue((int)DxfCode.Int32, (int)p.PlanAlign),
+                new TypedValue((int)DxfCode.Text, p.PipeClampPositionsSerialized ?? string.Empty),
+                new TypedValue((int)DxfCode.Real, p.PlateWaveHeight),
+                new TypedValue((int)DxfCode.Real, p.PlateWaveLength),
+                new TypedValue((int)DxfCode.Real, p.PlateWeirNotchWidth),
+                new TypedValue((int)DxfCode.Real, p.PlateWeirNotchDepth),
+                new TypedValue((int)DxfCode.Int32, p.PlateWeirNotchCount),
+                new TypedValue((int)DxfCode.Real, p.PlateBottomWidth),
+                new TypedValue((int)DxfCode.Real, p.PlateBottomLength)
             );
 
             xrec.Data = rb;
@@ -184,6 +486,7 @@ namespace SteelStructureSuite.Services.Modeling
         {
             SetActiveTransientDragParams(p);
             CacheParamsByHandle(obj, p);
+            InvalidateShortLivedEntity(obj);
             try
             {
                 long h = obj != null ? obj.Handle.Value : 0;
@@ -210,6 +513,7 @@ namespace SteelStructureSuite.Services.Modeling
         public static void FlushPendingEdits(Database db)
         {
             ClearActiveTransientDragParams();
+            ClearShortLivedCache(db);
             if (db == null || PendingEdits.IsEmpty)
             {
                 PendingGeometryRebuilt.Clear();
@@ -276,6 +580,12 @@ namespace SteelStructureSuite.Services.Modeling
         {
             p = null;
             if (obj == null) return false;
+
+            if (TryReadParamsReadOnlyCached(obj, out SteelStructureParams cachedRo) && cachedRo != null)
+            {
+                p = cachedRo.Clone();
+                return true;
+            }
 
             long h = 0;
             try { h = obj.Handle.Value; } catch { }
@@ -573,6 +883,26 @@ namespace SteelStructureSuite.Services.Modeling
                 p.PlateBoltDesignation = boltDesig;
             if (vals.Length >= 57 && vals[56].Value is string boltGrade && !string.IsNullOrWhiteSpace(boltGrade))
                 p.PlateBoltGrade = boltGrade;
+            if (vals.Length >= 58)
+                p.SectionOrientation = (SectionPlacementOrientation)Convert.ToInt32(vals[57].Value);
+            if (vals.Length >= 59)
+                p.PlanAlign = (PlanBaselineAlignment)Convert.ToInt32(vals[58].Value);
+            if (vals.Length >= 60)
+                p.PipeClampPositionsSerialized = vals[59].Value as string ?? string.Empty;
+            if (vals.Length >= 61)
+                p.PlateWaveHeight = Convert.ToDouble(vals[60].Value);
+            if (vals.Length >= 62)
+                p.PlateWaveLength = Convert.ToDouble(vals[61].Value);
+            if (vals.Length >= 63)
+                p.PlateWeirNotchWidth = Convert.ToDouble(vals[62].Value);
+            if (vals.Length >= 64)
+                p.PlateWeirNotchDepth = Convert.ToDouble(vals[63].Value);
+            if (vals.Length >= 65)
+                p.PlateWeirNotchCount = Convert.ToInt32(vals[64].Value);
+            if (vals.Length >= 66)
+                p.PlateBottomWidth = Convert.ToDouble(vals[65].Value);
+            if (vals.Length >= 67)
+                p.PlateBottomLength = Convert.ToDouble(vals[66].Value);
             return true;
         }
     }

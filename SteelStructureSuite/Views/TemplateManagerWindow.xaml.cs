@@ -108,7 +108,7 @@ namespace SteelStructureSuite.Views
 
             public string ColumnSection => IsAssembly
                 ? (Assembly.MainSectionSummary ?? "-")
-                : (Template.Parameters?.ColumnSection ?? "-");
+                : (Template.Parameters?.PrimarySectionDisplayName ?? "-");
 
             public string Material => IsAssembly
                 ? (Assembly.Members?.FirstOrDefault()?.Material ?? string.Empty)
@@ -129,10 +129,17 @@ namespace SteelStructureSuite.Views
         private List<TemplateRow> _allRows = new List<TemplateRow>();
         private TreeNodeTag _currentFilter = new TreeNodeTag { Kind = TreeFilterKind.All, DisplayTitle = "全部模板", Key = "ALL" };
         private bool _suppressTreeEvent;
+        private readonly bool _allowPlaceAssembly;
 
-        public TemplateManagerWindow()
+        public TemplateManagerWindow(bool allowPlaceAssembly = true)
         {
+            _allowPlaceAssembly = allowPlaceAssembly;
             InitializeComponent();
+            if (!_allowPlaceAssembly && BtnPlaceAssembly != null)
+            {
+                BtnPlaceAssembly.IsEnabled = false;
+                BtnPlaceAssembly.ToolTip = "请通过 Ribbon「模板管理」或命令 SS_TEMPLATES 放置自由组合体模板";
+            }
 
             UserSettings.RestoreWindowState(this, "TemplateManagerWindow");
             Closed += (s, e) =>
@@ -143,7 +150,9 @@ namespace SteelStructureSuite.Views
 
             string lastKey = UserSettings.GetString("TemplateMgr.LastTreeNode", "ALL");
             ReloadAll(lastKey);
-            SetStatus($"共 {_allRows.Count} 个自定义模板");
+            int initSingle = _allRows.Count(r => !r.IsAssembly);
+            int initAsm = _allRows.Count(r => r.IsAssembly);
+            SetStatus($"共 {_allRows.Count} 个自定义模板（单构件 {initSingle} 个，自由组合体 {initAsm} 个）");
         }
 
         private void SetStatus(string text)
@@ -300,7 +309,16 @@ namespace SteelStructureSuite.Views
             var list = rows.ToList();
             DgTemplates.ItemsSource = list;
             TxtCurrentCategory.Text = _currentFilter?.DisplayTitle ?? "全部模板";
-            TxtCount.Text = $"{list.Count} 个模板";
+            if ((_currentFilter?.Kind ?? TreeFilterKind.All) == TreeFilterKind.All)
+            {
+                int sc = list.Count(r => !r.IsAssembly);
+                int ac = list.Count(r => r.IsAssembly);
+                TxtCount.Text = $"单构件 {sc} / 组合体 {ac}";
+            }
+            else
+            {
+                TxtCount.Text = $"{list.Count} 个模板";
+            }
 
             if (list.Count > 0 && DgTemplates.SelectedItem == null)
                 DgTemplates.SelectedIndex = 0;
@@ -332,7 +350,7 @@ namespace SteelStructureSuite.Views
                 return;
             }
 
-            if (BtnPlaceAssembly != null) BtnPlaceAssembly.IsEnabled = row.IsAssembly;
+            if (BtnPlaceAssembly != null) BtnPlaceAssembly.IsEnabled = _allowPlaceAssembly && row.IsAssembly;
 
             if (row.IsAssembly)
             {
@@ -344,7 +362,9 @@ namespace SteelStructureSuite.Views
             if (p == null) return;
 
             SetStatus($"{row.TypeDisplay}｜跨度 {p.Span:0.#}　高 {p.Height:0.#}　" +
-                      $"柱 {p.ColumnSection}　梁 {p.BeamSection}　{p.Material}");
+                      (p.StructureType == ParametricStructureType.SteelPlate
+                          ? $"{p.PrimarySectionDisplayName}　{p.Material}"
+                          : $"柱 {p.ColumnSection}　梁 {p.BeamSection}　{p.Material}"));
         }
 
         private void OnPlaceAssemblyClick(object sender, RoutedEventArgs e)
@@ -422,7 +442,7 @@ namespace SteelStructureSuite.Views
         {
             var dlg = new OpenFileDialog
             {
-                Title = "导入参数模板",
+                Title = "导入参数模板（支持单构件与自由组合体模板）",
                 Filter = "模板文件 (*.json)|*.json",
                 DefaultExt = ".json"
             };
@@ -430,11 +450,17 @@ namespace SteelStructureSuite.Views
 
             try
             {
-                int added = StructureTemplateStore.ImportFrom(dlg.FileName, out int skipped);
+                StructureTemplateStore.ImportBundleFrom(
+                    dlg.FileName,
+                    out int addedSingle,
+                    out int addedAsm,
+                    out int skippedSingle,
+                    out int skippedAsm);
                 ReloadAll();
-                SetStatus(skipped > 0
-                    ? $"导入完成：新增 {added} 个，跳过重复 {skipped} 个"
-                    : $"导入完成：新增 {added} 个模板");
+                int totalSkipped = skippedSingle + skippedAsm;
+                SetStatus(totalSkipped > 0
+                    ? $"导入完成：新增单构件 {addedSingle} 个、组合体 {addedAsm} 个，跳过重复 {totalSkipped} 个"
+                    : $"导入完成：新增单构件 {addedSingle} 个、组合体 {addedAsm} 个");
             }
             catch (Exception ex)
             {
@@ -446,13 +472,13 @@ namespace SteelStructureSuite.Views
         {
             if (_allRows.Count == 0)
             {
-                SetStatus("当前没有可导出的自定义模板，请先在建模窗口点击「存为模板」");
+                SetStatus("当前没有可导出的自定义模板，请先在建模窗口点击「存为模板」或运行 SS_SAVETEMPLATE");
                 return;
             }
 
             var dlg = new SaveFileDialog
             {
-                Title = "导出参数模板",
+                Title = "导出全部参数模板（含单构件与自由组合体）",
                 Filter = "模板文件 (*.json)|*.json",
                 DefaultExt = ".json",
                 FileName = $"钢结构参数模板_{DateTime.Now:yyyyMMdd}.json"
@@ -461,8 +487,8 @@ namespace SteelStructureSuite.Views
 
             try
             {
-                StructureTemplateStore.ExportTo(dlg.FileName);
-                SetStatus($"已导出 {_allRows.Count} 个模板到 " + Path.GetFileName(dlg.FileName));
+                StructureTemplateStore.ExportBundleTo(dlg.FileName, out int singleCount, out int asmCount);
+                SetStatus($"已导出单构件 {singleCount} 个、自由组合体 {asmCount} 个模板到 " + Path.GetFileName(dlg.FileName));
             }
             catch (Exception ex)
             {
