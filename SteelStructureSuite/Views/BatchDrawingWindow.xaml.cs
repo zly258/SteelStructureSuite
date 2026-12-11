@@ -23,6 +23,11 @@ namespace SteelStructureSuite.Views
     {
         private static readonly double[] ScaleValues =
         { 1.0, 2.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 75.0, 100.0, 150.0, 200.0 };
+        private static readonly string[] ScaleLabels =
+        {
+            "自动匹配标准比例 (推荐)", "1:1", "1:2", "1:5", "1:10", "1:15", "1:20",
+            "1:25", "1:30", "1:40", "1:50", "1:75", "1:100", "1:150", "1:200"
+        };
 
         private readonly List<SteelStructureParams> _structures;
         private BatchDrawingPlan _plan;
@@ -38,47 +43,36 @@ namespace SteelStructureSuite.Views
 
             _structures = structures?.Where(s => s != null).ToList() ?? new List<SteelStructureParams>();
 
-            CmbSheetSize.Items.Add("A1 标准图框 (841×594)");
-            CmbSheetSize.Items.Add("A2 标准图框 (594×420)");
-            CmbSheetSize.Items.Add("A3 标准图框 (420×297)");
-            CmbSheetSize.Items.Add("A4 标准图框 (297×210)");
-
-            CmbScale.Items.Add("自动匹配标准比例 (推荐)");
-            CmbScale.Items.Add("1:1");
-            CmbScale.Items.Add("1:2");
-            CmbScale.Items.Add("1:5");
-            CmbScale.Items.Add("1:10");
-            CmbScale.Items.Add("1:15");
-            CmbScale.Items.Add("1:20");
-            CmbScale.Items.Add("1:25");
-            CmbScale.Items.Add("1:30");
-            CmbScale.Items.Add("1:40");
-            CmbScale.Items.Add("1:50");
-            CmbScale.Items.Add("1:75");
-            CmbScale.Items.Add("1:100");
-            CmbScale.Items.Add("1:150");
-            CmbScale.Items.Add("1:200");
-
-            CmbOutput.Items.Add("当前 DWG（在空白处按网格排布）");
-            CmbOutput.Items.Add("新建 DWG 文件");
+            CmbScale.ItemsSource = ScaleLabels;
+            CmbScale.SelectedItem = ScaleLabels[0];
 
             RestoreSettings();
             RebuildPlan();
         }
 
+        private int GetSheetIndex() => RbSheetA1.IsChecked == true ? 0 : (RbSheetA3.IsChecked == true ? 2 : (RbSheetA4.IsChecked == true ? 3 : 1));
+        private int GetScaleIndex()
+        {
+            string sel = CmbScale?.SelectedItem as string;
+            int idx = Array.IndexOf(ScaleLabels, sel);
+            return idx >= 0 ? idx : 0;
+        }
+        private int GetOutputIndex() => RbOutNewDwg.IsChecked == true ? 1 : 0;
+
         private void RestoreSettings()
         {
             int sheetIdx = UserSettings.GetInt("BatchDrawing.SheetIndex", 1);
-            if (sheetIdx >= 0 && sheetIdx < CmbSheetSize.Items.Count) CmbSheetSize.SelectedIndex = sheetIdx;
-            else CmbSheetSize.SelectedIndex = 1;
+            if (sheetIdx == 0) RbSheetA1.IsChecked = true;
+            else if (sheetIdx == 2) RbSheetA3.IsChecked = true;
+            else if (sheetIdx == 3) RbSheetA4.IsChecked = true;
+            else RbSheetA2.IsChecked = true;
 
             int scaleIdx = UserSettings.GetInt("BatchDrawing.ScaleIndex", 0);
-            if (scaleIdx >= 0 && scaleIdx < CmbScale.Items.Count) CmbScale.SelectedIndex = scaleIdx;
-            else CmbScale.SelectedIndex = 0;
+            CmbScale.SelectedItem = (scaleIdx >= 0 && scaleIdx < ScaleLabels.Length) ? ScaleLabels[scaleIdx] : ScaleLabels[0];
 
             int outIdx = UserSettings.GetInt("BatchDrawing.OutputIndex", 0);
-            if (outIdx >= 0 && outIdx < CmbOutput.Items.Count) CmbOutput.SelectedIndex = outIdx;
-            else CmbOutput.SelectedIndex = 0;
+            if (outIdx == 1) RbOutNewDwg.IsChecked = true;
+            else RbOutCurrent.IsChecked = true;
 
             ChkReuse.IsChecked = UserSettings.GetBool("BatchDrawing.Reuse", true);
             ChkIndex.IsChecked = UserSettings.GetBool("BatchDrawing.Index", true);
@@ -92,9 +86,9 @@ namespace SteelStructureSuite.Views
 
         private void SaveSettings()
         {
-            UserSettings.SetInt("BatchDrawing.SheetIndex", CmbSheetSize.SelectedIndex);
-            UserSettings.SetInt("BatchDrawing.ScaleIndex", CmbScale.SelectedIndex);
-            UserSettings.SetInt("BatchDrawing.OutputIndex", CmbOutput.SelectedIndex);
+            UserSettings.SetInt("BatchDrawing.SheetIndex", GetSheetIndex());
+            UserSettings.SetInt("BatchDrawing.ScaleIndex", GetScaleIndex());
+            UserSettings.SetInt("BatchDrawing.OutputIndex", GetOutputIndex());
             UserSettings.SetBool("BatchDrawing.Reuse", ChkReuse.IsChecked == true);
             UserSettings.SetBool("BatchDrawing.Index", ChkIndex.IsChecked == true);
             UserSettings.SetBool("BatchDrawing.SummaryBom", ChkSummaryBom.IsChecked == true);
@@ -126,14 +120,14 @@ namespace SteelStructureSuite.Views
             RebuildPlan();
         }
 
-        private void OnOutputChanged(object sender, SelectionChangedEventArgs e)
+        private void OnOutputRadioChanged(object sender, RoutedEventArgs e)
         {
             UpdateOutputState();
         }
 
         private void UpdateOutputState()
         {
-            bool toFile = CmbOutput.SelectedIndex == 1;
+            bool toFile = RbOutNewDwg?.IsChecked == true;
             if (TxtOutputPath != null) TxtOutputPath.IsEnabled = toFile;
             if (BtnBrowse != null) BtnBrowse.IsEnabled = toFile;
 
@@ -181,21 +175,20 @@ namespace SteelStructureSuite.Views
         {
             var options = new DrawingGenerationOptions
             {
-                SheetSizeName = new[] { "A1", "A2", "A3", "A4" }[
-                    Math.Max(0, Math.Min(3, CmbSheetSize.SelectedIndex))],
+                SheetSizeName = new[] { "A1", "A2", "A3", "A4" }[GetSheetIndex()],
                 IncludeJointDetailViews = false,
                 ReuseIdenticalStructures = ChkReuse.IsChecked == true,
                 IncludeDrawingIndex = ChkIndex.IsChecked == true,
                 IncludeSummaryBom = ChkSummaryBom.IsChecked == true
             };
 
-            int scaleIdx = CmbScale.SelectedIndex;
+            int scaleIdx = GetScaleIndex();
             options.AutoScale = scaleIdx <= 0;
             options.DrawingScale = (scaleIdx >= 1 && scaleIdx - 1 < ScaleValues.Length)
                 ? ScaleValues[scaleIdx - 1]
                 : 20.0;
 
-            options.OutputToNewDwgFile = CmbOutput.SelectedIndex == 1;
+            options.OutputToNewDwgFile = RbOutNewDwg.IsChecked == true;
             options.NewDwgFilePath = TxtOutputPath.Text?.Trim() ?? string.Empty;
             return options;
         }

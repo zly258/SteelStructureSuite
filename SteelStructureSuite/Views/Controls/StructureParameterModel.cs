@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Linq;
 using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
+using SteelStructureSuite.Services.Catalog;
 
 namespace SteelStructureSuite.Views.Controls
 {
@@ -133,13 +134,10 @@ namespace SteelStructureSuite.Views.Controls
     /// <summary>材质标准值下拉（PropertyGrid 自动渲染为下拉框）。</summary>
     public sealed class MaterialConverter : StringConverter
     {
-        private static readonly string[] Materials =
-            { "Q235B", "Q355B", "Q355D", "Q420B", "S30408", "15CrMoR" };
-
         public override bool GetStandardValuesSupported(ITypeDescriptorContext context) => true;
         public override bool GetStandardValuesExclusive(ITypeDescriptorContext context) => false;
         public override StandardValuesCollection GetStandardValues(ITypeDescriptorContext context)
-            => new StandardValuesCollection(Materials);
+            => new StandardValuesCollection(MaterialCatalogService.GetMaterialNames());
     }
 
     /// <summary>柱脚类型中文下拉转换器。</summary>

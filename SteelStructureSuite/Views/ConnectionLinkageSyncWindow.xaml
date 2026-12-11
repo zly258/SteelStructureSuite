@@ -36,7 +36,7 @@
             </DockPanel>
         </Border>
 
-        <TabControl Grid.Row="1">
+        <TabControl x:Name="MainTabs" Grid.Row="1">
             <TabItem Header="主次构件联动监测 (SS_CONN_SYNC)">
                 <DataGrid x:Name="DgLinks" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column">
                     <DataGrid.Columns>

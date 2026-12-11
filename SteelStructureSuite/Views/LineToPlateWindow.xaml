@@ -1,6 +1,7 @@
-<Window x:Class="SteelStructureSuite.Views.LineToPlateWindow"
+﻿<Window x:Class="SteelStructureSuite.Views.LineToPlateWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:SteelStructureSuite.Views.Controls"
         Title="线转参数化钢板"
         Width="520"
         MinWidth="460"
@@ -47,7 +48,7 @@
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0" Grid.Column="0" Text="钢材材质" VerticalAlignment="Center" Margin="0,0,0,6" />
-                <ComboBox x:Name="CmbMaterial" Grid.Row="0" Grid.Column="2" IsEditable="True" Margin="0,0,0,6" />
+                <controls:SearchableComboBox x:Name="CmbMaterial" Grid.Row="0" Grid.Column="2" Margin="0,0,0,6" />
 
                 <TextBlock Grid.Row="1" Grid.Column="0" Text="钢板厚度 (mm)" VerticalAlignment="Center" Margin="0,0,0,6" />
                 <TextBox x:Name="TxtThickness" Grid.Row="1" Grid.Column="2" Text="10" Margin="0,0,0,6" />
@@ -59,7 +60,11 @@
                 <TextBox x:Name="TxtBaseElevation" Grid.Row="3" Grid.Column="2" Text="0" Margin="0,0,0,6" />
 
                 <TextBlock Grid.Row="4" Grid.Column="0" Text="平面基线对齐" VerticalAlignment="Center" />
-                <ComboBox x:Name="CmbPlanAlign" Grid.Row="4" Grid.Column="2" />
+                <WrapPanel Grid.Row="4" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <RadioButton x:Name="RbPlanCenter" Content="中心对齐" GroupName="L2PPlanAlign" IsChecked="True" Margin="0,0,14,0" VerticalAlignment="Center" />
+                    <RadioButton x:Name="RbPlanLeft" Content="左侧对齐" GroupName="L2PPlanAlign" Margin="0,0,14,0" VerticalAlignment="Center" />
+                    <RadioButton x:Name="RbPlanRight" Content="右侧对齐" GroupName="L2PPlanAlign" VerticalAlignment="Center" />
+                </WrapPanel>
             </Grid>
         </GroupBox>
 

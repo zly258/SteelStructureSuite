@@ -1,14 +1,17 @@
-using System;
+﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Windows;
 using SteelStructureSuite.Domain.Enums;
+using SteelStructureSuite.Services.Catalog;
 using SteelStructureSuite.Services.Settings;
 
 namespace SteelStructureSuite.Views
 {
     public partial class LineToPlateWindow : Window
     {
-        public string Material { get; private set; } = "Q355B";
+        public string Material { get; private set; } = MaterialCatalogService.DefaultMaterialName;
         public double PlateThickness { get; private set; } = 10.0;
         public double PlateHeight { get; private set; } = 1000.0;
         public double BaseElevation { get; private set; } = 0.0;
@@ -19,18 +22,16 @@ namespace SteelStructureSuite.Views
         public bool AutoGroupAsAssembly { get; private set; } = true;
         public bool DeleteSourceLines { get; private set; }
 
+        private readonly List<string> _materials;
+
         public LineToPlateWindow(int totalCount, int lineCount, int polyCount, int arcCount, double detectedElevation)
         {
             InitializeComponent();
             TxtSummary.Text =
                 $"共识别 {totalCount} 条有效平面路径：直线 {lineCount} 条，多段线 {polyCount} 条，圆弧 {arcCount} 条。";
 
-            foreach (string mat in new[] { "Q355B", "Q235B", "Q345B", "Q390B", "304", "316L" })
-                CmbMaterial.Items.Add(mat);
-
-            CmbPlanAlign.Items.Add("中心对齐（钢板中心线与基线重合）");
-            CmbPlanAlign.Items.Add("左侧对齐（基线贴合钢板左侧面）");
-            CmbPlanAlign.Items.Add("右侧对齐（基线贴合钢板右侧面）");
+            _materials = MaterialCatalogService.GetMaterialNames();
+            CmbMaterial.ItemsSource = _materials;
 
             RestoreSettings(detectedElevation);
             UpdateCorrugatedState();
@@ -41,7 +42,9 @@ namespace SteelStructureSuite.Views
 
         private void RestoreSettings(double detectedElevation)
         {
-            CmbMaterial.Text = UserSettings.GetString("Line2Plate.Material", "Q355B");
+            string savedMat = MaterialCatalogService.ResolveOrDefault(UserSettings.GetString("Line2Plate.Material", MaterialCatalogService.DefaultMaterialName)).Name;
+            CmbMaterial.SelectedItem = _materials.FirstOrDefault(x => string.Equals(x, savedMat, StringComparison.OrdinalIgnoreCase)) ?? _materials.FirstOrDefault();
+
             TxtThickness.Text = UserSettings.GetString("Line2Plate.Thickness", "10");
             TxtHeight.Text = UserSettings.GetString("Line2Plate.Height", "1000");
             string defaultEl = Math.Abs(detectedElevation) > 1e-3
@@ -49,7 +52,10 @@ namespace SteelStructureSuite.Views
                 : UserSettings.GetString("Line2Plate.BaseElevation", "0");
             TxtBaseElevation.Text = defaultEl;
             int alignIdx = UserSettings.GetInt("Line2Plate.PlanAlign", 0);
-            CmbPlanAlign.SelectedIndex = Math.Max(0, Math.Min(2, alignIdx));
+            if (alignIdx == 1) RbPlanLeft.IsChecked = true;
+            else if (alignIdx == 2) RbPlanRight.IsChecked = true;
+            else RbPlanCenter.IsChecked = true;
+
             ChkCorrugated.IsChecked = UserSettings.GetBool("Line2Plate.Corrugated", false);
             TxtWaveHeight.Text = UserSettings.GetString("Line2Plate.WaveHeight", "50");
             TxtWaveLength.Text = UserSettings.GetString("Line2Plate.WaveLength", "200");
@@ -57,13 +63,15 @@ namespace SteelStructureSuite.Views
             ChkDeleteSourceLines.IsChecked = UserSettings.GetBool("Line2Plate.DeleteSource", false);
         }
 
+        private int GetPlanAlignIndex() => RbPlanLeft.IsChecked == true ? 1 : (RbPlanRight.IsChecked == true ? 2 : 0);
+
         private void SaveSettings()
         {
             UserSettings.SetString("Line2Plate.Material", Material);
             UserSettings.SetString("Line2Plate.Thickness", PlateThickness.ToString("0.#", CultureInfo.InvariantCulture));
             UserSettings.SetString("Line2Plate.Height", PlateHeight.ToString("0.#", CultureInfo.InvariantCulture));
             UserSettings.SetString("Line2Plate.BaseElevation", BaseElevation.ToString("0.#", CultureInfo.InvariantCulture));
-            UserSettings.SetInt("Line2Plate.PlanAlign", CmbPlanAlign.SelectedIndex);
+            UserSettings.SetInt("Line2Plate.PlanAlign", GetPlanAlignIndex());
             UserSettings.SetBool("Line2Plate.Corrugated", EnableCorrugation);
             UserSettings.SetString("Line2Plate.WaveHeight", (TxtWaveHeight.Text ?? "50").Trim());
             UserSettings.SetString("Line2Plate.WaveLength", (TxtWaveLength.Text ?? "200").Trim());
@@ -125,11 +133,12 @@ namespace SteelStructureSuite.Views
                 }
             }
 
-            Material = string.IsNullOrWhiteSpace(CmbMaterial.Text) ? "Q355B" : CmbMaterial.Text.Trim();
+            string matSel = CmbMaterial.SelectedItem as string;
+            Material = MaterialCatalogService.ResolveOrDefault(matSel).Name;
             PlateThickness = Math.Round(th, 2);
             PlateHeight = Math.Round(h, 1);
             BaseElevation = Math.Round(el, 1);
-            switch (CmbPlanAlign.SelectedIndex)
+            switch (GetPlanAlignIndex())
             {
                 case 1: PlanAlign = PlanBaselineAlignment.Left; break;
                 case 2: PlanAlign = PlanBaselineAlignment.Right; break;

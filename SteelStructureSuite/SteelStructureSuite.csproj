@@ -55,6 +55,7 @@
     <Compile Include="Domain\Enums\PlanBaselineAlignment.cs" />
     <Compile Include="Domain\Enums\SupportRootType.cs" />
     <Compile Include="Domain\Enums\PipeClampType.cs" />
+    <Compile Include="Domain\Enums\CornerJointMode.cs" />
     <Compile Include="Domain\Models\SectionProfile.cs" />
     <Compile Include="Domain\Models\SteelStructureParams.cs" />
     <Compile Include="Domain\Models\MemberPartBillItem.cs" />
@@ -111,6 +112,7 @@
     <Compile Include="Services\Drawing\BatchDrawingService.cs" />
     <Compile Include="Services\Drawing\JointDetailDrawingService.cs" />
     <Compile Include="Services\Catalog\BoltCatalogService.cs" />
+    <Compile Include="Services\Catalog\MaterialCatalogService.cs" />
     <None Include="Data\DefaultBoltCatalog.csv">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

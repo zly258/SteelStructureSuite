@@ -439,6 +439,12 @@ namespace SteelStructureSuite.Commands
                         if (firstInfo.Section != null) defaultInput.MainSection = firstInfo.Section;
                         defaultInput.MainSteelGrade = firstInfo.Grade;
                         mainAxis = Vector3d.ZAxis;
+                        if (Connection3DSolidBuilder.IsColumnBaseConnection(defaultInput.ConnectionType))
+                        {
+                            // 柱脚节点严格对齐所选立柱的截面腹板/翼缘朝向，且主轴恒定 +Z 向上
+                            Vector3d webHoriz = new Vector3d(firstInfo.WebAxis.X, firstInfo.WebAxis.Y, 0.0);
+                            secAxis = webHoriz.Length > 1e-6 ? webHoriz.GetNormal() : Vector3d.XAxis;
+                        }
                         origin = firstInfo.StartPoint.Z <= firstInfo.EndPoint.Z ? firstInfo.StartPoint : firstInfo.EndPoint;
                         hasOrigin = true;
                         AutoTuneInputForSections(defaultInput);
@@ -722,7 +728,7 @@ namespace SteelStructureSuite.Commands
             {
                 EnsureSessionConnectionsInitialized();
 
-                var win = new ConnectionLinkageSyncWindow(LinkageManager, SessionMemberSnapshots);
+                var win = new ConnectionLinkageSyncWindow(LinkageManager, SessionMemberSnapshots, initialTabIndex: 1);
                 Application.ShowModalWindow(win);
 
                 SyncSessionPackagesFromLinkageManager();
@@ -1001,6 +1007,8 @@ namespace SteelStructureSuite.Commands
             public SteelGrade Grade { get; set; } = SteelGrade.Q355;
             public Point3d StartPoint { get; set; }
             public Point3d EndPoint { get; set; }
+            /// <summary>立柱/构件截面强轴（H 腹板平面）水平方向，供柱脚节点底板与加劲肋对齐翼缘朝向。</summary>
+            public Vector3d WebAxis { get; set; } = Vector3d.XAxis;
             public Point3d MidPoint => new Point3d(
                 (StartPoint.X + EndPoint.X) * 0.5,
                 (StartPoint.Y + EndPoint.Y) * 0.5,
@@ -1083,10 +1091,13 @@ namespace SteelStructureSuite.Commands
             var candidates = new List<(PickedMemberInfo Main, PickedMemberInfo Sec, Point3d Origin, Vector3d MainAxis, Vector3d SecAxis)>();
             if (isBasePlate)
             {
+                bool isColBase = Connection3DSolidBuilder.IsColumnBaseConnection(templateInput.ConnectionType);
                 foreach (var m in members.Where(m => m.IsColumn))
                 {
                     Point3d basePt = m.StartPoint.Z <= m.EndPoint.Z ? m.StartPoint : m.EndPoint;
-                    candidates.Add((m, null, basePt, Vector3d.ZAxis, Vector3d.XAxis));
+                    Vector3d webHoriz = new Vector3d(m.WebAxis.X, m.WebAxis.Y, 0.0);
+                    Vector3d baseSecAxis = isColBase && webHoriz.Length > 1e-6 ? webHoriz.GetNormal() : Vector3d.XAxis;
+                    candidates.Add((m, null, basePt, Vector3d.ZAxis, baseSecAxis));
                 }
             }
             else
@@ -1285,6 +1296,8 @@ namespace SteelStructureSuite.Commands
                     info.IsColumn = true;
                     info.StartPoint = new Point3d(p.OriginX, p.OriginY, p.OriginZ);
                     info.EndPoint = new Point3d(p.OriginX, p.OriginY, p.OriginZ + Math.Max(100.0, p.Height));
+                    double totalRot = p.RotationRad + SectionSolidBuilder.GetOrientationRollRad(p.SectionOrientation);
+                    info.WebAxis = new Vector3d(Math.Cos(totalRot), Math.Sin(totalRot), 0.0).GetNormal();
                 }
                 else
                 {
@@ -1296,6 +1309,8 @@ namespace SteelStructureSuite.Commands
                         p.OriginY + span * Math.Sin(rad),
                         p.OriginZ + p.EndPointOffsetZ);
                     info.IsColumn = Math.Abs(info.Axis.Z) > 0.85;
+                    double totalRot = rad + SectionSolidBuilder.GetOrientationRollRad(p.SectionOrientation);
+                    info.WebAxis = new Vector3d(Math.Cos(totalRot), Math.Sin(totalRot), 0.0).GetNormal();
                 }
                 return info;
             }

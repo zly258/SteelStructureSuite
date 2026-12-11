@@ -74,13 +74,7 @@
                             <controls:SectionPickerControl Grid.Row="2" Grid.Column="1" x:Name="PicColEdgeSection" Placeholder="留空则沿用默认截面" Margin="0,2" />
 
                             <TextBlock Grid.Row="3" Grid.Column="0" Text="钢材材质：" />
-                            <ComboBox Grid.Row="3" Grid.Column="1" x:Name="CmbColMaterial" SelectedIndex="0">
-                                <ComboBoxItem Content="Q355B" />
-                                <ComboBoxItem Content="Q235B" />
-                                <ComboBoxItem Content="Q345B" />
-                                <ComboBoxItem Content="Q390B" />
-                                <ComboBoxItem Content="Q420B" />
-                            </ComboBox>
+                            <controls:SearchableComboBox Grid.Row="3" Grid.Column="1" x:Name="CmbColMaterial" Margin="0,2" />
                         </Grid>
 
                         <TextBlock Text="标高与范围设置" Style="{StaticResource Text.GroupHeader}" />
@@ -134,22 +128,17 @@
                             </Grid.RowDefinitions>
 
                             <TextBlock Grid.Row="0" Grid.Column="0" Text="主梁布置方向：" />
-                            <ComboBox Grid.Row="0" Grid.Column="1" x:Name="CmbBeamDirection" SelectionChanged="OnSelectionChanged">
-                                <ComboBoxItem Content="双向主梁 (X + Y)" Tag="Both" />
-                                <ComboBoxItem Content="仅 X 向主梁" Tag="XOnly" />
-                                <ComboBoxItem Content="仅 Y 向主梁" Tag="YOnly" />
-                            </ComboBox>
+                            <WrapPanel Grid.Row="0" Grid.Column="1" x:Name="PanelBeamDirection" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2">
+                                <RadioButton GroupName="AxisBeamDir" Content="双向主梁 (X + Y)" Tag="Both" IsChecked="True" Margin="0,2,12,2" Checked="OnInputChanged" />
+                                <RadioButton GroupName="AxisBeamDir" Content="仅 X 向主梁" Tag="XOnly" Margin="0,2,12,2" Checked="OnInputChanged" />
+                                <RadioButton GroupName="AxisBeamDir" Content="仅 Y 向主梁" Tag="YOnly" Margin="0,2,0,2" Checked="OnInputChanged" />
+                            </WrapPanel>
 
                             <TextBlock Grid.Row="1" Grid.Column="0" Text="主梁截面规格：" />
                             <controls:SectionPickerControl Grid.Row="1" Grid.Column="1" x:Name="PicBeamPrimary" SelectedSectionName="HN350x175x7x11" Margin="0,2" />
 
                             <TextBlock Grid.Row="2" Grid.Column="0" Text="钢材材质：" />
-                            <ComboBox Grid.Row="2" Grid.Column="1" x:Name="CmbBeamMaterial" SelectedIndex="0">
-                                <ComboBoxItem Content="Q355B" />
-                                <ComboBoxItem Content="Q235B" />
-                                <ComboBoxItem Content="Q345B" />
-                                <ComboBoxItem Content="Q390B" />
-                            </ComboBox>
+                            <controls:SearchableComboBox Grid.Row="2" Grid.Column="1" x:Name="CmbBeamMaterial" Margin="0,2" />
 
                             <TextBlock Grid.Row="3" Grid.Column="0" Text="标高偏移(mm)：" />
                             <TextBox Grid.Row="3" Grid.Column="1" x:Name="TxtBeamElevOffset" Text="4000"
@@ -180,18 +169,18 @@
                             <controls:SectionPickerControl Grid.Row="1" Grid.Column="1" x:Name="PicBeamSecondary" SelectedSectionName="HN250x125x6x9" Margin="0,2" />
 
                             <TextBlock Grid.Row="2" Grid.Column="0" Text="单开间等分数：" />
-                            <ComboBox Grid.Row="2" Grid.Column="1" x:Name="CmbBeamSubdivisions" SelectionChanged="OnSelectionChanged">
-                                <ComboBoxItem Content="2 等分（每跨 1 根次梁）" Tag="2" />
-                                <ComboBoxItem Content="3 等分（每跨 2 根次梁）" Tag="3" />
-                                <ComboBoxItem Content="4 等分（每跨 3 根次梁）" Tag="4" />
-                            </ComboBox>
+                            <WrapPanel Grid.Row="2" Grid.Column="1" x:Name="PanelBeamSubdivisions" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2">
+                                <RadioButton GroupName="AxisBeamSub" Content="2 等分（1 根）" Tag="2" IsChecked="True" Margin="0,2,12,2" Checked="OnInputChanged" />
+                                <RadioButton GroupName="AxisBeamSub" Content="3 等分（2 根）" Tag="3" Margin="0,2,12,2" Checked="OnInputChanged" />
+                                <RadioButton GroupName="AxisBeamSub" Content="4 等分（3 根）" Tag="4" Margin="0,2,0,2" Checked="OnInputChanged" />
+                            </WrapPanel>
 
                             <TextBlock Grid.Row="3" Grid.Column="0" Text="次梁走向：" />
-                            <ComboBox Grid.Row="3" Grid.Column="1" x:Name="CmbBeamSecDir" SelectionChanged="OnSelectionChanged">
-                                <ComboBoxItem Content="沿 X 向（等分 Y 跨）" Tag="XOnly" />
-                                <ComboBoxItem Content="沿 Y 向（等分 X 跨）" Tag="YOnly" />
-                                <ComboBoxItem Content="双向网格次梁" Tag="Both" />
-                            </ComboBox>
+                            <WrapPanel Grid.Row="3" Grid.Column="1" x:Name="PanelBeamSecDir" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2">
+                                <RadioButton GroupName="AxisBeamSecDir" Content="沿 X 向" Tag="XOnly" IsChecked="True" Margin="0,2,12,2" Checked="OnInputChanged" />
+                                <RadioButton GroupName="AxisBeamSecDir" Content="沿 Y 向" Tag="YOnly" Margin="0,2,12,2" Checked="OnInputChanged" />
+                                <RadioButton GroupName="AxisBeamSecDir" Content="双向网格" Tag="Both" Margin="0,2,0,2" Checked="OnInputChanged" />
+                            </WrapPanel>
                         </Grid>
                     </StackPanel>
 
@@ -214,11 +203,11 @@
                             </Grid.RowDefinitions>
 
                             <TextBlock Grid.Row="0" Grid.Column="0" Text="标高参考基准：" />
-                            <ComboBox Grid.Row="0" Grid.Column="1" x:Name="CmbPlatElevRef" SelectedIndex="0" Margin="0,2,12,2">
-                                <ComboBoxItem Content="柱顶标高" Tag="ColumnTop" />
-                                <ComboBoxItem Content="梁顶标高" Tag="BeamTop" />
-                                <ComboBoxItem Content="轴网标高" Tag="GridLevel" />
-                            </ComboBox>
+                            <WrapPanel Grid.Row="0" Grid.Column="1" x:Name="PanelPlatElevRef" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,12,2">
+                                <RadioButton GroupName="AxisPlatElev" Content="柱顶标高" Tag="ColumnTop" IsChecked="True" Margin="0,2,10,2" />
+                                <RadioButton GroupName="AxisPlatElev" Content="梁顶标高" Tag="BeamTop" Margin="0,2,10,2" />
+                                <RadioButton GroupName="AxisPlatElev" Content="轴网标高" Tag="GridLevel" Margin="0,2,0,2" />
+                            </WrapPanel>
 
                             <TextBlock Grid.Row="0" Grid.Column="2" Text="标高偏移(mm)：" />
                             <TextBox Grid.Row="0" Grid.Column="3" x:Name="TxtPlatElevOffset" Text="0" TextChanged="OnInputChanged" />
@@ -230,16 +219,13 @@
                             <TextBox Grid.Row="1" Grid.Column="3" x:Name="TxtPlatThickness" Text="8" TextChanged="OnInputChanged" />
 
                             <TextBlock Grid.Row="2" Grid.Column="0" Text="钢板表面型式：" />
-                            <ComboBox Grid.Row="2" Grid.Column="1" x:Name="CmbPlatSurface" SelectedIndex="0" Margin="0,2,12,2">
-                                <ComboBoxItem Content="花纹钢板 (GB/T 3277)" Tag="Checkered" />
-                                <ComboBoxItem Content="普通光面钢板 (GB/T 709)" Tag="Plain" />
-                            </ComboBox>
+                            <WrapPanel Grid.Row="2" Grid.Column="1" x:Name="PanelPlatSurface" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,12,2">
+                                <RadioButton GroupName="AxisPlatSurf" Content="花纹钢板" Tag="Checkered" IsChecked="True" Margin="0,2,10,2" />
+                                <RadioButton GroupName="AxisPlatSurf" Content="普通光面" Tag="Plain" Margin="0,2,0,2" />
+                            </WrapPanel>
 
                             <TextBlock Grid.Row="2" Grid.Column="2" Text="钢材材质：" />
-                            <ComboBox Grid.Row="2" Grid.Column="3" x:Name="CmbPlatMaterial" SelectedIndex="0">
-                                <ComboBoxItem Content="Q235B" />
-                                <ComboBoxItem Content="Q355B" />
-                            </ComboBox>
+                            <controls:SearchableComboBox Grid.Row="2" Grid.Column="3" x:Name="CmbPlatMaterial" Margin="0,2" />
 
                             <TextBlock Grid.Row="3" Grid.Column="0" Text="X 轴起止索引：" />
                             <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Margin="0,2,12,2">
@@ -300,31 +286,28 @@
                             </Grid.RowDefinitions>
 
                             <TextBlock Grid.Row="0" Grid.Column="0" Text="布置方向：" />
-                            <ComboBox Grid.Row="0" Grid.Column="1" x:Name="CmbBraceDir" Margin="0,2,12,2" SelectionChanged="OnSelectionChanged">
-                                <ComboBoxItem Content="沿 X 向柱列" Tag="AlongX" />
-                                <ComboBoxItem Content="沿 Y 向柱列" Tag="AlongY" />
-                                <ComboBoxItem Content="双向外周柱列" Tag="Both" />
-                            </ComboBox>
+                            <WrapPanel Grid.Row="0" Grid.Column="1" x:Name="PanelBraceDir" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,12,2">
+                                <RadioButton GroupName="AxisBraceDir" Content="沿 X 向" Tag="AlongX" IsChecked="True" Margin="0,2,10,2" Checked="OnInputChanged" />
+                                <RadioButton GroupName="AxisBraceDir" Content="沿 Y 向" Tag="AlongY" Margin="0,2,10,2" Checked="OnInputChanged" />
+                                <RadioButton GroupName="AxisBraceDir" Content="双向外周" Tag="Both" Margin="0,2,0,2" Checked="OnInputChanged" />
+                            </WrapPanel>
 
                             <TextBlock Grid.Row="0" Grid.Column="2" Text="斜撑形式：" />
-                            <ComboBox Grid.Row="0" Grid.Column="3" x:Name="CmbBracePattern" SelectedIndex="0">
-                                <ComboBoxItem Content="交叉 X 撑" Tag="4" />
-                                <ComboBoxItem Content="人字撑 (Chevron)" Tag="2" />
-                                <ComboBoxItem Content="倒 V 撑" Tag="3" />
-                                <ComboBoxItem Content="单斜撑 (正向)" Tag="0" />
-                                <ComboBoxItem Content="单斜撑 (反向)" Tag="1" />
-                                <ComboBoxItem Content="隅撑 (Knee)" Tag="5" />
-                            </ComboBox>
+                            <WrapPanel Grid.Row="0" Grid.Column="3" x:Name="PanelBracePattern" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2">
+                                <RadioButton GroupName="AxisBracePat" Content="交叉 X 撑" Tag="4" IsChecked="True" Margin="0,2,10,2" />
+                                <RadioButton GroupName="AxisBracePat" Content="人字撑" Tag="2" Margin="0,2,10,2" />
+                                <RadioButton GroupName="AxisBracePat" Content="倒 V 撑" Tag="3" Margin="0,2,10,2" />
+                                <RadioButton GroupName="AxisBracePat" Content="单斜(正)" Tag="0" Margin="0,2,10,2" />
+                                <RadioButton GroupName="AxisBracePat" Content="单斜(反)" Tag="1" Margin="0,2,10,2" />
+                                <RadioButton GroupName="AxisBracePat" Content="隅撑" Tag="5" Margin="0,2,0,2" />
+                            </WrapPanel>
 
                             <TextBlock Grid.Row="1" Grid.Column="0" Text="斜撑截面规格：" />
                             <controls:SectionPickerControl Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3"
                                                            x:Name="PicBraceSection" SelectedSectionName="L75x75x6" Margin="0,2" />
 
                             <TextBlock Grid.Row="2" Grid.Column="0" Text="钢材材质：" />
-                            <ComboBox Grid.Row="2" Grid.Column="1" x:Name="CmbBraceMaterial" SelectedIndex="0" Margin="0,2,12,2">
-                                <ComboBoxItem Content="Q235B" />
-                                <ComboBoxItem Content="Q355B" />
-                            </ComboBox>
+                            <controls:SearchableComboBox Grid.Row="2" Grid.Column="1" x:Name="CmbBraceMaterial" Margin="0,2,12,2" />
 
                             <TextBlock Grid.Row="3" Grid.Column="0" Text="底部留空(mm)：" />
                             <TextBox Grid.Row="3" Grid.Column="1" x:Name="TxtBraceBotOffset" Text="150" Margin="0,2,12,2" />

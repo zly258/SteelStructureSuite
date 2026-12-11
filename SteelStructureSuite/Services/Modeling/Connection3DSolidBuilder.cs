@@ -173,7 +173,11 @@ namespace SteelStructureSuite.Services.Modeling
             EnsureLayerExists(db, tr, BoltLayerName, BoltLayerColorIndex);
             EnsureRegAppExists(db, tr, XDataAppName);
 
-            BuildOrthonormalFrame(mainAxis, secondaryAxis, out Vector3d mainDir, out Vector3d secDir, out Vector3d outDir);
+            Vector3d mainDir, secDir, outDir;
+            if (IsColumnBaseConnection(input.ConnectionType))
+                NormalizeColumnBaseFrame(secondaryAxis, out mainDir, out secDir, out outDir);
+            else
+                BuildOrthonormalFrame(mainAxis, secondaryAxis, out mainDir, out secDir, out outDir);
             ResolveBoltGeometry(input, calcResult, out double defaultBoltDia, out double defaultBoltLen);
 
             var ctx = new AssemblyContext
@@ -675,8 +679,11 @@ namespace SteelStructureSuite.Services.Modeling
             double triW = (bpW - ctx.MainH) * 0.45;
             foreach (double xs in new[] { -1.0, 1.0 })
             {
+                // uAxis 指向外侧 (SecDir * xs)，vAxis 指向 +Z (MainDir)，法向按右手系 u × v = -OutDir * xs
+                Vector3d uTri = ctx.SecDir * xs;
+                Vector3d nTri = uTri.CrossProduct(ctx.MainDir).GetNormal();
                 AddRightTrianglePlate(ctx, colBase + ctx.SecDir * (xs * ctx.MainH * 0.5),
-                    ctx.SecDir * xs, ctx.MainDir, ctx.OutDir * xs, triW, ribH * 0.85, ribT);
+                    uTri, ctx.MainDir, nTri, triW, ribH * 0.85, ribT);
             }
 
             // 4. 四角 4~8 颗外露锚栓（带螺帽与底板下方锚固杆）
@@ -737,33 +744,34 @@ namespace SteelStructureSuite.Services.Modeling
 
         private static void BuildColumnBaseEmbedded(AssemblyContext ctx)
         {
+            // 统一基准：Origin 为基础顶面/柱底工作点 (Z=0)，+Z 向上为地上柱段，-Z 向下为混凝土埋入段
             double embedD = Clamp(ctx.Input.EmbeddedDepthMm > 0 ? ctx.Input.EmbeddedDepthMm : ctx.MainH * 2.2, 480.0, 1200.0);
             double aboveH = Math.Max(480.0, ctx.MainH * 1.4);
             double bpT = Math.Max(20.0, ctx.PlateT);
             double bpW = ctx.MainH + 160.0;
             double bpL = ctx.MainB + 160.0;
+            Point3d embedBottom = ctx.Origin - ctx.MainDir * embedD;
 
-            // 1. 贯穿埋入段与地上段的 H 型钢柱
-            AddHSection(ctx, ctx.Origin + ctx.MainDir * bpT, ctx.Origin + ctx.MainDir * (embedD + aboveH),
+            // 1. 贯穿埋入段（-embedD+bpT ~ 0）与地上段（0 ~ +aboveH）的 H 型钢柱
+            AddHSection(ctx, embedBottom + ctx.MainDir * bpT, ctx.Origin + ctx.MainDir * aboveH,
                 ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
 
-            // 2. 埋入底部定位底板 + 4 颗定位锚栓
-            AddBox(ctx, ctx.Origin + ctx.MainDir * (bpT * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir, bpW, bpL, bpT);
-            AddBoltGrid(ctx, ctx.Origin - ctx.MainDir * 60.0, ctx.SecDir, ctx.OutDir, ctx.MainDir,
+            // 2. 埋入底部定位底板 + 4 颗定位锚栓（位于基础埋深底部）
+            AddBox(ctx, embedBottom + ctx.MainDir * (bpT * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir, bpW, bpL, bpT);
+            AddBoltGrid(ctx, embedBottom - ctx.MainDir * 60.0, ctx.SecDir, ctx.OutDir, ctx.MainDir,
                 new[] { -bpW * 0.36, bpW * 0.36 }, new[] { -bpL * 0.36, bpL * 0.36 },
                 Math.Max(20.0, ctx.BoltDia), 220.0, bpT + 25.0);
 
-            // 3. 混凝土顶面标高处的水平防裂加劲环板（双侧水平加劲肋）
-            double ringZ = embedD;
-            AddBox(ctx, ctx.Origin + ctx.MainDir * ringZ + ctx.SecDir * (ctx.MainH * 0.5 + 35.0),
+            // 3. 混凝土顶面工作点标高（Z=0）处的水平防裂加劲环板（双侧水平加劲肋）
+            AddBox(ctx, ctx.Origin + ctx.SecDir * (ctx.MainH * 0.5 + 35.0),
                 ctx.SecDir, ctx.OutDir, ctx.MainDir, 70.0, ctx.MainB + 80.0, 14.0);
-            AddBox(ctx, ctx.Origin + ctx.MainDir * ringZ - ctx.SecDir * (ctx.MainH * 0.5 + 35.0),
+            AddBox(ctx, ctx.Origin - ctx.SecDir * (ctx.MainH * 0.5 + 35.0),
                 ctx.SecDir, ctx.OutDir, ctx.MainDir, 70.0, ctx.MainB + 80.0, 14.0);
 
-            // 4. 埋入段两侧翼缘抗剪栓钉（3 层 × 2 列）
+            // 4. 埋入段（-embedD ~ 0）两侧翼缘抗剪栓钉（3 层 × 2 列）
             for (int r = 1; r <= 3; r++)
             {
-                double z = embedD * (r / 4.0);
+                double z = -embedD * (1.0 - r / 4.0);
                 foreach (double xs in new[] { -1.0, 1.0 })
                 {
                     foreach (double ys in new[] { -ctx.MainB * 0.25, ctx.MainB * 0.25 })
@@ -819,8 +827,9 @@ namespace SteelStructureSuite.Services.Modeling
 
         private static void BuildColumnBaseSocket(AssemblyContext ctx)
         {
+            // 统一基准：Origin 为杯口基础顶面/柱底工作点 (Z=0)，杯口深槽向下 (-Z)，地上柱段向上 (+Z)
             double cupDepth = Math.Max(460.0, ctx.MainH * 1.45);
-            double colLen = cupDepth + Math.Max(480.0, ctx.MainH * 1.4);
+            double aboveH = Math.Max(480.0, ctx.MainH * 1.4);
             double cupWall = 95.0;
             double gap = 45.0;
             double innerW = ctx.MainH + 2.0 * gap;
@@ -828,22 +837,23 @@ namespace SteelStructureSuite.Services.Modeling
             double outerW = innerW + 2.0 * cupWall;
             double outerL = innerL + 2.0 * cupWall;
             double baseSlabT = 90.0;
+            Point3d cupBottom = ctx.Origin - ctx.MainDir * cupDepth;
 
-            // 1. 杯口基础底板 + 扩大底座
-            AddBox(ctx, ctx.Origin + ctx.MainDir * (baseSlabT * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir,
+            // 1. 杯口基础底板 + 扩大底座（位于杯口底面之下 -cupDepth - baseSlabT ~ -cupDepth）
+            AddBox(ctx, cupBottom - ctx.MainDir * (baseSlabT * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir,
                 outerW + 120.0, outerL + 120.0, baseSlabT);
 
-            // 2. 四壁杯口（中空杯槽）
-            Point3d wallMid = ctx.Origin + ctx.MainDir * (baseSlabT + cupDepth * 0.5);
+            // 2. 四壁杯口（中空杯槽，位于 -cupDepth ~ 0，顶沿平齐工作点 Z=0）
+            Point3d wallMid = ctx.Origin - ctx.MainDir * (cupDepth * 0.5);
             AddBox(ctx, wallMid + ctx.SecDir * ((outerW - cupWall) * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir, cupWall, outerL, cupDepth);
             AddBox(ctx, wallMid - ctx.SecDir * ((outerW - cupWall) * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir, cupWall, outerL, cupDepth);
             AddBox(ctx, wallMid + ctx.OutDir * ((outerL - cupWall) * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir, innerW, cupWall, cupDepth);
             AddBox(ctx, wallMid - ctx.OutDir * ((outerL - cupWall) * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir, innerW, cupWall, cupDepth);
 
-            // 3. 插入杯口内的 H 型钢柱 + 柱底垫板
-            AddBox(ctx, ctx.Origin + ctx.MainDir * (baseSlabT + 12.0), ctx.SecDir, ctx.OutDir, ctx.MainDir,
+            // 3. 插入杯口内的柱底定位垫板 + 向上伸出的 H 型钢柱
+            AddBox(ctx, cupBottom + ctx.MainDir * 12.0, ctx.SecDir, ctx.OutDir, ctx.MainDir,
                 ctx.MainH + 50.0, ctx.MainB + 50.0, 24.0);
-            AddHSection(ctx, ctx.Origin + ctx.MainDir * (baseSlabT + 24.0), ctx.Origin + ctx.MainDir * (baseSlabT + colLen),
+            AddHSection(ctx, cupBottom + ctx.MainDir * 24.0, ctx.Origin + ctx.MainDir * aboveH,
                 ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
         }
 
@@ -2169,6 +2179,34 @@ namespace SteelStructureSuite.Services.Modeling
             if (val < min) return min;
             if (val > max) return max;
             return val;
+        }
+
+        /// <summary>判断是否为 6 类柱脚节点（不含竖向预埋件锚栓节点）。</summary>
+        public static bool IsColumnBaseConnection(ConnectionType type)
+        {
+            return type == ConnectionType.ColumnBasePlate
+                || type == ConnectionType.ColumnBaseEmbedded
+                || type == ConnectionType.ColumnBasePinned
+                || type == ConnectionType.ColumnBaseEncased
+                || type == ConnectionType.ColumnBaseSocket
+                || type == ConnectionType.ColumnBaseShearKey;
+        }
+
+        /// <summary>
+        /// 统一 6 类柱脚节点的局部右手坐标系：
+        /// MainDir 恒定世界 +Z 向上；SecDir 为构件强轴/翼缘法向在 XY 水平面的归一化投影（退化时取 +X）；
+        /// OutDir = MainDir × SecDir（翼缘宽度方向）。
+        /// </summary>
+        public static void NormalizeColumnBaseFrame(
+            Vector3d secondaryAxis,
+            out Vector3d mainDir,
+            out Vector3d secDir,
+            out Vector3d outDir)
+        {
+            mainDir = Vector3d.ZAxis;
+            Vector3d horiz = new Vector3d(secondaryAxis.X, secondaryAxis.Y, 0.0);
+            secDir = horiz.Length > 1e-6 ? horiz.GetNormal() : Vector3d.XAxis;
+            outDir = mainDir.CrossProduct(secDir).GetNormal();
         }
 
         private static void BuildOrthonormalFrame(

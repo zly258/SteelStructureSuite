@@ -91,27 +91,23 @@
                         <Run Text="  ·  " />
                         <Hyperlink NavigateUri="https://github.com/zly258/SteelStructureSuite/blob/main/docs/SPONSORS.md" RequestNavigate="OnRequestNavigate">查看完整打赏名单</Hyperlink>
                         <Run Text="  ·  " />
-                        <Hyperlink NavigateUri="https://github.com/zly258/SteelStructureSuite/blob/main/docs/FEEDBACK.md" RequestNavigate="OnRequestNavigate">用户反馈记录</Hyperlink>
+                        <Hyperlink NavigateUri="https://github.com/zly258/SteelStructureSuite/blob/main/docs/FEEDBACK-2.1.0.md" RequestNavigate="OnRequestNavigate">2.1.0 反馈记录</Hyperlink>
                     </TextBlock>
                 </Grid>
 
                 <GroupBox Header="用户反馈与打赏鸣谢" Margin="0,12,0,0">
                     <StackPanel>
                         <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                            <Run Text="· 打赏名单：" FontWeight="SemiBold" />
-                            <Run Text="爱发电用户_0bbb0、爱发电用户_6bc3e、E站环境工程" />
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                            <Run Text="· 反馈采纳（v1.4.1 / B站用户）：" FontWeight="SemiBold" />
-                            <Run Text="自由组合体编组整体出详图、CAD 直线批量转型钢、三维阵列 GUI 与中心点捕捉。" />
-                        </TextBlock>
-                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                            <Run Text="· 反馈采纳（v1.4.0 / E站环境工程）：" FontWeight="SemiBold" />
-                            <Run Text="新增 9 类参数化管道支吊架模块（含生根锚板与管卡算量）。" />
+                            <Run Text="问题反馈与需求追踪：" FontWeight="SemiBold" />
+                            <Hyperlink NavigateUri="https://github.com/zly258/SteelStructureSuite/issues" RequestNavigate="OnRequestNavigate">GitHub Issues</Hyperlink>
+                            <Run Text="  ·  " />
+                            <Hyperlink NavigateUri="https://github.com/zly258/SteelStructureSuite/blob/main/docs/FEEDBACK-2.1.0.md" RequestNavigate="OnRequestNavigate">2.1.0 反馈清单</Hyperlink>
                         </TextBlock>
                         <TextBlock TextWrapping="Wrap">
-                            <Run Text="· 反馈采纳（v1.3.0 / E站环境工程）：" FontWeight="SemiBold" />
-                            <Run Text="新增型钢立柱、基础垫板与横杆标高控制，实现积木式自由组合。" />
+                            <Run Text="打赏鸣谢：" FontWeight="SemiBold" />
+                            <Run Text="爱发电用户_0bbb0、爱发电用户_6bc3e、E站环境工程（" />
+                            <Hyperlink NavigateUri="https://github.com/zly258/SteelStructureSuite/blob/main/docs/SPONSORS.md" RequestNavigate="OnRequestNavigate">完整名单</Hyperlink>
+                            <Run Text="）" />
                         </TextBlock>
                     </StackPanel>
                 </GroupBox>

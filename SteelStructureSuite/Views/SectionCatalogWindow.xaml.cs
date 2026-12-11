@@ -55,6 +55,8 @@ namespace SteelStructureSuite.Views
         }
 
         private bool _isSuppressingBoltEvents;
+        private bool _isSuppressingMaterialEvents;
+        private readonly List<ShapeTypeComboItem> _shapeTypeItems = new List<ShapeTypeComboItem>();
 
         private TreeNodeTag _currentFilter = new TreeNodeTag { Kind = TreeFilterKind.All, Key = "ALL" };
         private bool _isSuppressingEvents;
@@ -73,6 +75,7 @@ namespace SteelStructureSuite.Views
             TxtStorageInfo.Text = "本地截面库（UTF-8 CSV，可用 Excel 编辑）";
 
             InitBoltTab();
+            InitMaterialTab();
 
             UserSettings.RestoreWindowState(this, "SectionCatalogWindow");
             Closed += (s, e) =>
@@ -86,18 +89,19 @@ namespace SteelStructureSuite.Views
         private void InitEditTypeCombo()
         {
             _isSuppressingEvents = true;
-            CmbType.Items.Clear();
+            _shapeTypeItems.Clear();
             foreach (SectionShapeType st in SectionCatalogService.OrderedShapeTypes)
             {
-                CmbType.Items.Add(new ShapeTypeComboItem
+                _shapeTypeItems.Add(new ShapeTypeComboItem
                 {
                     ShapeType = st,
                     DisplayText = SectionProfile.GetShapeDisplayName(st)
                 });
             }
-            if (CmbType.Items.Count > 0)
+            CmbType.ItemsSource = _shapeTypeItems;
+            if (_shapeTypeItems.Count > 0)
             {
-                CmbType.SelectedIndex = 0;
+                CmbType.SelectedItem = _shapeTypeItems[0];
             }
             _isSuppressingEvents = false;
         }
@@ -282,13 +286,10 @@ namespace SteelStructureSuite.Views
 
         private void SelectEditComboShape(SectionShapeType shapeType)
         {
-            for (int i = 0; i < CmbType.Items.Count; i++)
+            var found = _shapeTypeItems.FirstOrDefault(x => x.ShapeType == shapeType);
+            if (found != null)
             {
-                if (CmbType.Items[i] is ShapeTypeComboItem item && item.ShapeType == shapeType)
-                {
-                    CmbType.SelectedIndex = i;
-                    return;
-                }
+                CmbType.SelectedItem = found;
             }
         }
 
@@ -731,26 +732,8 @@ namespace SteelStructureSuite.Views
             _isSuppressingBoltEvents = true;
             try
             {
-                if (CmbBoltKindFilter != null)
-                {
-                    CmbBoltKindFilter.Items.Clear();
-                    CmbBoltKindFilter.Items.Add(new BoltKindOption { Code = "ALL", DisplayText = "全部" });
-                    CmbBoltKindFilter.Items.Add(new BoltKindOption { Code = "HighStrengthHex", DisplayText = "高强六角" });
-                    CmbBoltKindFilter.Items.Add(new BoltKindOption { Code = "Torshear", DisplayText = "扭剪型" });
-                    CmbBoltKindFilter.Items.Add(new BoltKindOption { Code = "OrdinaryHex", DisplayText = "普通螺栓" });
-                    CmbBoltKindFilter.Items.Add(new BoltKindOption { Code = "Anchor", DisplayText = "地脚锚栓" });
-                    CmbBoltKindFilter.SelectedIndex = 0;
-                }
-
-                if (CmbBoltKind != null)
-                {
-                    CmbBoltKind.Items.Clear();
-                    CmbBoltKind.Items.Add(new BoltKindOption { Code = "HighStrengthHex", DisplayText = "高强六角螺栓" });
-                    CmbBoltKind.Items.Add(new BoltKindOption { Code = "Torshear", DisplayText = "扭剪型高强螺栓" });
-                    CmbBoltKind.Items.Add(new BoltKindOption { Code = "OrdinaryHex", DisplayText = "普通六角螺栓" });
-                    CmbBoltKind.Items.Add(new BoltKindOption { Code = "Anchor", DisplayText = "地脚锚栓" });
-                    CmbBoltKind.SelectedIndex = 0;
-                }
+                if (RbBoltFilterAll != null) RbBoltFilterAll.IsChecked = true;
+                if (RbBoltKindHighHex != null) RbBoltKindHighHex.IsChecked = true;
             }
             finally
             {
@@ -761,6 +744,23 @@ namespace SteelStructureSuite.Views
             SetBoltStatus($"本地螺栓库（UTF-8 CSV）：{BoltCatalogService.GetUserCatalogPath()}");
         }
 
+        private string GetSelectedBoltFilterCode()
+        {
+            if (RbBoltFilterHighHex?.IsChecked == true) return "HighStrengthHex";
+            if (RbBoltFilterTorshear?.IsChecked == true) return "Torshear";
+            if (RbBoltFilterOrdinary?.IsChecked == true) return "OrdinaryHex";
+            if (RbBoltFilterAnchor?.IsChecked == true) return "Anchor";
+            return "ALL";
+        }
+
+        private string GetSelectedBoltKindCode()
+        {
+            if (RbBoltKindTorshear?.IsChecked == true) return "Torshear";
+            if (RbBoltKindOrdinary?.IsChecked == true) return "OrdinaryHex";
+            if (RbBoltKindAnchor?.IsChecked == true) return "Anchor";
+            return "HighStrengthHex";
+        }
+
         private void RefreshBoltTable(string selectDesignation = null)
         {
             if (GridBolts == null) return;
@@ -769,7 +769,7 @@ namespace SteelStructureSuite.Views
             if (TxtBoltSummary != null)
                 TxtBoltSummary.Text = $"共 {all.Count} 条标准螺栓规格";
 
-            string kindCode = (CmbBoltKindFilter?.SelectedItem as BoltKindOption)?.Code ?? "ALL";
+            string kindCode = GetSelectedBoltFilterCode();
             IEnumerable<BoltCatalogItem> filtered = all;
             if (!string.Equals(kindCode, "ALL", StringComparison.OrdinalIgnoreCase))
             {
@@ -812,7 +812,7 @@ namespace SteelStructureSuite.Views
                 BtnDeleteBolt.IsEnabled = GridBolts.SelectedItem is BoltCatalogItem;
         }
 
-        private void OnBoltFilterChanged(object sender, SelectionChangedEventArgs e)
+        private void OnBoltFilterRadioChecked(object sender, RoutedEventArgs e)
         {
             if (_isSuppressingBoltEvents) return;
             RefreshBoltTable();
@@ -867,18 +867,22 @@ namespace SteelStructureSuite.Views
 
         private void SelectBoltKindCombo(string boltKind)
         {
-            if (CmbBoltKind == null) return;
-            for (int i = 0; i < CmbBoltKind.Items.Count; i++)
+            if (string.Equals(boltKind, "Torshear", StringComparison.OrdinalIgnoreCase))
             {
-                if (CmbBoltKind.Items[i] is BoltKindOption opt &&
-                    string.Equals(opt.Code, boltKind, StringComparison.OrdinalIgnoreCase))
-                {
-                    CmbBoltKind.SelectedIndex = i;
-                    return;
-                }
+                if (RbBoltKindTorshear != null) RbBoltKindTorshear.IsChecked = true;
             }
-            if (CmbBoltKind.Items.Count > 0)
-                CmbBoltKind.SelectedIndex = 0;
+            else if (string.Equals(boltKind, "OrdinaryHex", StringComparison.OrdinalIgnoreCase))
+            {
+                if (RbBoltKindOrdinary != null) RbBoltKindOrdinary.IsChecked = true;
+            }
+            else if (string.Equals(boltKind, "Anchor", StringComparison.OrdinalIgnoreCase))
+            {
+                if (RbBoltKindAnchor != null) RbBoltKindAnchor.IsChecked = true;
+            }
+            else
+            {
+                if (RbBoltKindHighHex != null) RbBoltKindHighHex.IsChecked = true;
+            }
         }
 
         private bool TryBuildBoltFromForm(out BoltCatalogItem bolt, out string errorMsg)
@@ -908,7 +912,7 @@ namespace SteelStructureSuite.Views
             double ParseNonNeg(string s, double defVal = 0.0) =>
                 TryParseVal(s, out double v) && v >= 0 ? v : defVal;
 
-            string kindCode = (CmbBoltKind.SelectedItem as BoltKindOption)?.Code ?? "HighStrengthHex";
+            string kindCode = GetSelectedBoltKindCode();
             string standard = TxtBoltStandard.Text?.Trim();
             if (string.IsNullOrEmpty(standard))
             {
@@ -1024,6 +1028,243 @@ namespace SteelStructureSuite.Views
             catch (Exception ex)
             {
                 SetBoltStatus("无法打开目录：" + ex.Message);
+            }
+        }
+        // ==================== Tab 3: 材质库管理 ====================
+
+        private void SetMaterialStatus(string text)
+        {
+            if (TxtMatStorageInfo != null) TxtMatStorageInfo.Text = text ?? string.Empty;
+        }
+
+        private void InitMaterialTab()
+        {
+            RefreshMaterialTable();
+            SetMaterialStatus($"本地材质库（UTF-8 CSV）：{MaterialCatalogService.GetUserCatalogPath()}");
+        }
+
+        private void RefreshMaterialTable(string selectName = null)
+        {
+            if (GridMaterials == null) return;
+
+            var all = MaterialCatalogService.GetAll();
+            if (TxtMatSummary != null)
+                TxtMatSummary.Text = $"共 {all.Count} 种钢材材质（碳钢 7850 / 不锈钢 7930 kg/m³）";
+
+            IEnumerable<MaterialCatalogItem> filtered = all;
+            string keyword = TxtMatSearch?.Text?.Trim();
+            if (!string.IsNullOrEmpty(keyword))
+            {
+                filtered = filtered.Where(m =>
+                    (m.Name != null && m.Name.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                    (m.Category != null && m.Category.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                    (m.Standard != null && m.Standard.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                    (m.Remark != null && m.Remark.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0));
+            }
+
+            var list = filtered.ToList();
+            GridMaterials.ItemsSource = null;
+            GridMaterials.ItemsSource = list;
+
+            if (TxtMatFilteredCount != null)
+                TxtMatFilteredCount.Text = $"{list.Count} 项";
+
+            if (!string.IsNullOrWhiteSpace(selectName))
+            {
+                var target = list.FirstOrDefault(m =>
+                    string.Equals(m.Name, selectName, StringComparison.OrdinalIgnoreCase));
+                if (target != null)
+                {
+                    GridMaterials.SelectedItem = target;
+                    GridMaterials.ScrollIntoView(target);
+                }
+            }
+            else if (list.Count > 0 && string.IsNullOrWhiteSpace(TxtMatName?.Text))
+            {
+                FillMaterialForm(list[0]);
+            }
+
+            if (BtnDeleteMaterial != null)
+                BtnDeleteMaterial.IsEnabled = GridMaterials.SelectedItem is MaterialCatalogItem;
+        }
+
+        private void OnMaterialSearchTextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_isSuppressingMaterialEvents) return;
+            RefreshMaterialTable();
+        }
+
+        private void OnClearMaterialSearchClick(object sender, RoutedEventArgs e)
+        {
+            if (TxtMatSearch != null)
+            {
+                TxtMatSearch.Text = string.Empty;
+                TxtMatSearch.Focus();
+            }
+        }
+
+        private void OnMaterialGridSelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (BtnDeleteMaterial != null)
+                BtnDeleteMaterial.IsEnabled = GridMaterials.SelectedItem is MaterialCatalogItem;
+
+            if (GridMaterials.SelectedItem is MaterialCatalogItem sel)
+                FillMaterialForm(sel);
+        }
+
+        private void FillMaterialForm(MaterialCatalogItem mat)
+        {
+            if (mat == null) return;
+            var inv = CultureInfo.InvariantCulture;
+            _isSuppressingMaterialEvents = true;
+            try
+            {
+                TxtMatName.Text = mat.Name ?? string.Empty;
+                TxtMatCategory.Text = mat.Category ?? string.Empty;
+                TxtMatStandard.Text = mat.Standard ?? string.Empty;
+                TxtMatDensity.Text = mat.DensityKgPerM3.ToString("0.##", inv);
+                TxtMatModulus.Text = mat.ElasticModulusMpa.ToString("0.##", inv);
+                TxtMatPoisson.Text = mat.PoissonRatio.ToString("0.###", inv);
+                TxtMatStress.Text = mat.AllowableStressMpa.ToString("0.##", inv);
+                TxtMatRemark.Text = mat.Remark ?? string.Empty;
+            }
+            finally
+            {
+                _isSuppressingMaterialEvents = false;
+            }
+        }
+
+        private bool TryBuildMaterialFromForm(out MaterialCatalogItem mat, out string errorMsg)
+        {
+            mat = null;
+            errorMsg = null;
+
+            string name = TxtMatName.Text?.Trim();
+            if (string.IsNullOrEmpty(name))
+            {
+                errorMsg = "请输入材质名称（如 Q355B、S30408）。";
+                return false;
+            }
+
+            if (!TryParseVal(TxtMatDensity.Text, out double density) || density <= 0)
+            {
+                errorMsg = "密度必须为正数（kg/m³，如 7850 或 7930）。";
+                return false;
+            }
+
+            if (!TryParseVal(TxtMatModulus.Text, out double modulus) || modulus <= 0)
+            {
+                errorMsg = "弹性模量必须为正数（MPa，如 206000）。";
+                return false;
+            }
+
+            if (!TryParseVal(TxtMatPoisson.Text, out double poisson) || poisson <= 0 || poisson >= 0.5)
+            {
+                errorMsg = "泊松比必须在 (0, 0.5) 范围内（如 0.30）。";
+                return false;
+            }
+
+            if (!TryParseVal(TxtMatStress.Text, out double stress) || stress <= 0)
+            {
+                errorMsg = "许用应力必须为正数（MPa）。";
+                return false;
+            }
+
+            mat = new MaterialCatalogItem
+            {
+                Name = name,
+                Category = string.IsNullOrWhiteSpace(TxtMatCategory.Text) ? "自定义钢材" : TxtMatCategory.Text.Trim(),
+                DensityKgPerM3 = density,
+                ElasticModulusMpa = modulus,
+                PoissonRatio = poisson,
+                AllowableStressMpa = stress,
+                Standard = (TxtMatStandard.Text ?? string.Empty).Trim(),
+                Remark = (TxtMatRemark.Text ?? string.Empty).Trim()
+            };
+            return true;
+        }
+
+        private void OnAddOrUpdateMaterialClick(object sender, RoutedEventArgs e)
+        {
+            if (!TryBuildMaterialFromForm(out MaterialCatalogItem mat, out string err))
+            {
+                SetMaterialStatus(err);
+                MessageBox.Show(this, err, "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            bool existed = MaterialCatalogService.GetByName(mat.Name) != null;
+            MaterialCatalogService.AddOrUpdate(mat);
+            RefreshMaterialTable(mat.Name);
+            SetMaterialStatus(existed
+                ? $"已更新材质「{mat.Name}」（密度 {mat.DensityKgPerM3:0.#} kg/m³）"
+                : $"已新增材质「{mat.Name}」（密度 {mat.DensityKgPerM3:0.#} kg/m³）");
+        }
+
+        private void OnDeleteMaterialClick(object sender, RoutedEventArgs e)
+        {
+            if (GridMaterials.SelectedItem is MaterialCatalogItem sel)
+            {
+                if (MessageBox.Show(
+                        this,
+                        $"确定删除材质「{sel.Name}」吗？旧图若引用此材质，读取时将自动回退至 {MaterialCatalogService.DefaultMaterialName}。",
+                        "确认删除",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Question) != MessageBoxResult.Yes)
+                {
+                    return;
+                }
+
+                if (!MaterialCatalogService.Delete(sel.Name))
+                {
+                    MessageBox.Show(this, "材质库至少需保留 1 条记录，无法删除最后一条。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
+
+                RefreshMaterialTable();
+                SetMaterialStatus($"已删除材质「{sel.Name}」");
+            }
+            else
+            {
+                MessageBox.Show(this, "请先在表格中选中要删除的材质行。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+
+        private void OnResetDefaultMaterialsClick(object sender, RoutedEventArgs e)
+        {
+            if (MessageBox.Show(
+                    this,
+                    "确定恢复默认钢材材质库吗？当前自定义修改将被覆盖。",
+                    "确认恢复默认",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question) == MessageBoxResult.Yes)
+            {
+                MaterialCatalogService.ResetToDefault();
+                RefreshMaterialTable();
+                SetMaterialStatus("已恢复默认钢材材质库");
+            }
+        }
+
+        private void OnOpenMaterialStorageFolderClick(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                string filePath = MaterialCatalogService.GetUserCatalogPath();
+                string dir = Path.GetDirectoryName(filePath);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+
+                if (File.Exists(filePath))
+                {
+                    Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{filePath}\"") { UseShellExecute = true });
+                }
+                else if (!string.IsNullOrEmpty(dir))
+                {
+                    Process.Start(new ProcessStartInfo("explorer.exe", $"\"{dir}\"") { UseShellExecute = true });
+                }
+            }
+            catch (Exception ex)
+            {
+                SetMaterialStatus("无法打开目录：" + ex.Message);
             }
         }
     }

@@ -40,20 +40,30 @@ namespace SteelStructureSuite.Views
             Closed += (s, e) => UserSettings.SaveWindowState(this, "Array3DWindow");
         }
 
+        private static void SetModeRadios(int mode, RadioButton rbNone, RadioButton rbEqual, RadioButton rbCustom)
+        {
+            if (mode == 1) rbEqual.IsChecked = true;
+            else if (mode == 2) rbCustom.IsChecked = true;
+            else rbNone.IsChecked = true;
+        }
+
+        private static int GetModeIndex(RadioButton rbEqual, RadioButton rbCustom)
+            => rbEqual?.IsChecked == true ? 1 : (rbCustom?.IsChecked == true ? 2 : 0);
+
         private void RestoreLastSettings()
         {
-            CmbXMode.SelectedIndex = ClampIdx(UserSettings.GetInt("Array3D.XMode", 0), 2);
-            CmbXDir.SelectedIndex = ClampIdx(UserSettings.GetInt("Array3D.XDir", 0), 1);
+            SetModeRadios(ClampIdx(UserSettings.GetInt("Array3D.XMode", 0), 2), RbXModeNone, RbXModeEqual, RbXModeCustom);
+            if (ClampIdx(UserSettings.GetInt("Array3D.XDir", 0), 1) == 1) RbXDirNeg.IsChecked = true; else RbXDirPos.IsChecked = true;
             TxtXCount.Text = UserSettings.GetString("Array3D.XCount", "2");
             TxtXSpacing.Text = UserSettings.GetString("Array3D.XSpacing", "6000");
 
-            CmbYMode.SelectedIndex = ClampIdx(UserSettings.GetInt("Array3D.YMode", 1), 2);
-            CmbYDir.SelectedIndex = ClampIdx(UserSettings.GetInt("Array3D.YDir", 0), 1);
+            SetModeRadios(ClampIdx(UserSettings.GetInt("Array3D.YMode", 1), 2), RbYModeNone, RbYModeEqual, RbYModeCustom);
+            if (ClampIdx(UserSettings.GetInt("Array3D.YDir", 0), 1) == 1) RbYDirNeg.IsChecked = true; else RbYDirPos.IsChecked = true;
             TxtYCount.Text = UserSettings.GetString("Array3D.YCount", "2");
             TxtYSpacing.Text = UserSettings.GetString("Array3D.YSpacing", "6000");
 
-            CmbZMode.SelectedIndex = ClampIdx(UserSettings.GetInt("Array3D.ZMode", 0), 2);
-            CmbZDir.SelectedIndex = ClampIdx(UserSettings.GetInt("Array3D.ZDir", 0), 1);
+            SetModeRadios(ClampIdx(UserSettings.GetInt("Array3D.ZMode", 0), 2), RbZModeNone, RbZModeEqual, RbZModeCustom);
+            if (ClampIdx(UserSettings.GetInt("Array3D.ZDir", 0), 1) == 1) RbZDirNeg.IsChecked = true; else RbZDirPos.IsChecked = true;
             TxtZCount.Text = UserSettings.GetString("Array3D.ZCount", "1");
             TxtZSpacing.Text = UserSettings.GetString("Array3D.ZSpacing", "3600");
 
@@ -63,18 +73,18 @@ namespace SteelStructureSuite.Views
 
         private void SaveLastSettings()
         {
-            UserSettings.SetInt("Array3D.XMode", CmbXMode.SelectedIndex);
-            UserSettings.SetInt("Array3D.XDir", CmbXDir.SelectedIndex);
+            UserSettings.SetInt("Array3D.XMode", GetModeIndex(RbXModeEqual, RbXModeCustom));
+            UserSettings.SetInt("Array3D.XDir", RbXDirNeg.IsChecked == true ? 1 : 0);
             UserSettings.SetString("Array3D.XCount", TxtXCount.Text ?? "2");
             UserSettings.SetString("Array3D.XSpacing", TxtXSpacing.Text ?? "6000");
 
-            UserSettings.SetInt("Array3D.YMode", CmbYMode.SelectedIndex);
-            UserSettings.SetInt("Array3D.YDir", CmbYDir.SelectedIndex);
+            UserSettings.SetInt("Array3D.YMode", GetModeIndex(RbYModeEqual, RbYModeCustom));
+            UserSettings.SetInt("Array3D.YDir", RbYDirNeg.IsChecked == true ? 1 : 0);
             UserSettings.SetString("Array3D.YCount", TxtYCount.Text ?? "2");
             UserSettings.SetString("Array3D.YSpacing", TxtYSpacing.Text ?? "6000");
 
-            UserSettings.SetInt("Array3D.ZMode", CmbZMode.SelectedIndex);
-            UserSettings.SetInt("Array3D.ZDir", CmbZDir.SelectedIndex);
+            UserSettings.SetInt("Array3D.ZMode", GetModeIndex(RbZModeEqual, RbZModeCustom));
+            UserSettings.SetInt("Array3D.ZDir", RbZDirNeg.IsChecked == true ? 1 : 0);
             UserSettings.SetString("Array3D.ZCount", TxtZCount.Text ?? "1");
             UserSettings.SetString("Array3D.ZSpacing", TxtZSpacing.Text ?? "3600");
 
@@ -91,17 +101,27 @@ namespace SteelStructureSuite.Views
             UpdateAxisControlsAndPreview();
         }
 
+        private void OnAxisRadioChanged(object sender, RoutedEventArgs e)
+        {
+            if (_isInitializing) return;
+            UpdateAxisControlsAndPreview();
+        }
+
         private void UpdateAxisControlsAndPreview()
         {
-            if (CmbXMode == null || TxtPreview == null) return;
+            if (RbXModeNone == null || TxtPreview == null) return;
 
-            UpdateAxisRowState(CmbXMode, CmbXDir, TxtXCount, LblXSpacing, TxtXSpacing);
-            UpdateAxisRowState(CmbYMode, CmbYDir, TxtYCount, LblYSpacing, TxtYSpacing);
-            UpdateAxisRowState(CmbZMode, CmbZDir, TxtZCount, LblZSpacing, TxtZSpacing);
+            int xMode = GetModeIndex(RbXModeEqual, RbXModeCustom);
+            int yMode = GetModeIndex(RbYModeEqual, RbYModeCustom);
+            int zMode = GetModeIndex(RbZModeEqual, RbZModeCustom);
 
-            XOffsets = ComputeAxisOffsets(CmbXMode.SelectedIndex, CmbXDir.SelectedIndex == 0 ? 1.0 : -1.0, TxtXCount.Text, TxtXSpacing.Text, out string xErr);
-            YOffsets = ComputeAxisOffsets(CmbYMode.SelectedIndex, CmbYDir.SelectedIndex == 0 ? 1.0 : -1.0, TxtYCount.Text, TxtYSpacing.Text, out string yErr);
-            ZOffsets = ComputeAxisOffsets(CmbZMode.SelectedIndex, CmbZDir.SelectedIndex == 0 ? 1.0 : -1.0, TxtZCount.Text, TxtZSpacing.Text, out string zErr);
+            UpdateAxisRowState(xMode, PanelXDir, TxtXCount, LblXSpacing, TxtXSpacing);
+            UpdateAxisRowState(yMode, PanelYDir, TxtYCount, LblYSpacing, TxtYSpacing);
+            UpdateAxisRowState(zMode, PanelZDir, TxtZCount, LblZSpacing, TxtZSpacing);
+
+            XOffsets = ComputeAxisOffsets(xMode, RbXDirNeg.IsChecked == true ? -1.0 : 1.0, TxtXCount.Text, TxtXSpacing.Text, out string xErr);
+            YOffsets = ComputeAxisOffsets(yMode, RbYDirNeg.IsChecked == true ? -1.0 : 1.0, TxtYCount.Text, TxtYSpacing.Text, out string yErr);
+            ZOffsets = ComputeAxisOffsets(zMode, RbZDirNeg.IsChecked == true ? -1.0 : 1.0, TxtZCount.Text, TxtZSpacing.Text, out string zErr);
 
             int totalNodes = XOffsets.Count * YOffsets.Count * ZOffsets.Count;
             int copyPositions = Math.Max(0, totalNodes - 1);
@@ -121,11 +141,10 @@ namespace SteelStructureSuite.Views
                 $"X 偏移: {FormatOffsets(XOffsets)}   |   Y 偏移: {FormatOffsets(YOffsets)}   |   Z 偏移: {FormatOffsets(ZOffsets)}";
         }
 
-        private static void UpdateAxisRowState(ComboBox cmbMode, ComboBox cmbDir, TextBox txtCount, TextBlock lblSpacing, TextBox txtSpacing)
+        private static void UpdateAxisRowState(int mode, UIElement panelDir, TextBox txtCount, TextBlock lblSpacing, TextBox txtSpacing)
         {
-            int mode = cmbMode.SelectedIndex;
             bool enabled = mode != 0;
-            cmbDir.IsEnabled = enabled;
+            if (panelDir != null) panelDir.IsEnabled = enabled;
             txtSpacing.IsEnabled = enabled;
             txtCount.IsEnabled = mode == 1;
             lblSpacing.Text = mode == 2 ? "离散序列" : "间距(mm)";

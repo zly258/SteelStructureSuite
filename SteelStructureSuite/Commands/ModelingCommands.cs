@@ -1537,7 +1537,37 @@ namespace SteelStructureSuite.Commands
                 Editor ed = doc.Editor;
                 Database db = doc.Database;
 
-                var initParams = CreateDefaultParamsForType(ParametricStructureType.HandrailGuardrail);
+                ParametricStructureType lastChainType = ParametricStructureType.HandrailGuardrail;
+                string savedChainType = UserSettings.GetString("ChainDraw.StructureType", string.Empty);
+                if (!string.IsNullOrWhiteSpace(savedChainType) &&
+                    Enum.TryParse(savedChainType, true, out ParametricStructureType parsedChainType))
+                {
+                    var probe = CreateDefaultParamsForType(parsedChainType);
+                    if (probe.SupportsChainDraw)
+                        lastChainType = parsedChainType;
+                }
+
+                var initParams = CreateDefaultParamsForType(lastChainType);
+                string savedCol = UserSettings.GetString("ChainDraw.ColumnSection", string.Empty);
+                string savedBeam = UserSettings.GetString("ChainDraw.BeamSection", string.Empty);
+                string savedBrace = UserSettings.GetString("ChainDraw.BraceSection", string.Empty);
+                string savedMat = UserSettings.GetString("ChainDraw.Material", string.Empty);
+                if (!string.IsNullOrWhiteSpace(savedCol)) initParams.ColumnSection = savedCol;
+                if (!string.IsNullOrWhiteSpace(savedBeam)) initParams.BeamSection = savedBeam;
+                if (!string.IsNullOrWhiteSpace(savedBrace)) initParams.BraceSection = savedBrace;
+                if (!string.IsNullOrWhiteSpace(savedMat))
+                    initParams.Material = MaterialCatalogService.ResolveOrDefault(savedMat).Name;
+
+                string savedOrient = UserSettings.GetString("ChainDraw.SectionOrientation", string.Empty);
+                if (Enum.TryParse(savedOrient, true, out SectionPlacementOrientation parsedOrient))
+                    initParams.SectionOrientation = parsedOrient;
+                string savedSecAlign = UserSettings.GetString("ChainDraw.SectionAlign", string.Empty);
+                if (Enum.TryParse(savedSecAlign, true, out SectionAlignment parsedSecAlign))
+                    initParams.SectionAlign = parsedSecAlign;
+                string savedPlanAlign = UserSettings.GetString("ChainDraw.PlanAlign", string.Empty);
+                if (Enum.TryParse(savedPlanAlign, true, out PlanBaselineAlignment parsedPlanAlign))
+                    initParams.PlanAlign = parsedPlanAlign;
+
                 var win = new StructureEditWindow(initParams, isEditMode: false, lockStructureType: false, chainPlacementMode: true);
                 if (UserSettings.ShowModalWindowOnAutoCad(win) != true) return;
                 if (!win.Data.SupportsChainDraw)
@@ -1545,6 +1575,16 @@ namespace SteelStructureSuite.Commands
                     ed.WriteMessage("\n当前构件类型不支持连续折线绘制，请改用两点线性绘制或单点放置。\n");
                     return;
                 }
+
+                // 记忆本次连续绘制的构件类型、截面、材质与朝向/对齐设置
+                UserSettings.SetString("ChainDraw.StructureType", win.Data.StructureType.ToString());
+                UserSettings.SetString("ChainDraw.ColumnSection", win.Data.ColumnSection ?? string.Empty);
+                UserSettings.SetString("ChainDraw.BeamSection", win.Data.BeamSection ?? string.Empty);
+                UserSettings.SetString("ChainDraw.BraceSection", win.Data.BraceSection ?? string.Empty);
+                UserSettings.SetString("ChainDraw.Material", win.Data.Material ?? MaterialCatalogService.DefaultMaterialName);
+                UserSettings.SetString("ChainDraw.SectionOrientation", win.Data.SectionOrientation.ToString());
+                UserSettings.SetString("ChainDraw.SectionAlign", win.Data.SectionAlign.ToString());
+                UserSettings.SetString("ChainDraw.PlanAlign", win.Data.PlanAlign.ToString());
 
                 PromptPointResult pprStart = ed.GetPoint($"\n请拾取连续绘制 [{win.Data.StructureTypeDisplayName}] 的起点: ");
                 if (pprStart.Status != PromptStatus.OK) return;
@@ -1630,8 +1670,9 @@ namespace SteelStructureSuite.Commands
 
                 if (confirmed && pendingSegments.Count > 0)
                 {
-                    List<SteelStructureParams> cornerArcs = win.Data.StructureType == ParametricStructureType.LinearSteelMember
-                        ? SteelJointService.ApplyChainCornerArcJoints(pendingSegments, isClosedLoop)
+                    CornerJointSettings cornerCfg = UserSettings.GetCornerJointSettings();
+                    List<SteelStructureParams> cornerJoints = win.Data.StructureType == ParametricStructureType.LinearSteelMember
+                        ? SteelJointService.ApplyChainCornerJoints(pendingSegments, isClosedLoop, cornerCfg)
                         : new List<SteelStructureParams>();
 
                     using (DocumentLock dl = doc.LockDocument())
@@ -1641,15 +1682,24 @@ namespace SteelStructureSuite.Commands
                             seg.Tag = GetNextAutoTag(seg.StructureType);
                             SteelStructureBuilder.AppendToCurrentDatabase(db, seg);
                         }
-                        foreach (SteelStructureParams arc in cornerArcs)
+                        foreach (SteelStructureParams jointSeg in cornerJoints)
                         {
-                            arc.Tag = GetNextAutoTag(arc.StructureType);
-                            SteelStructureBuilder.AppendToCurrentDatabase(db, arc);
+                            jointSeg.Tag = GetNextAutoTag(jointSeg.StructureType);
+                            SteelStructureBuilder.AppendToCurrentDatabase(db, jointSeg);
                         }
                     }
 
                     ReportBuildWarnings(ed);
-                    string cornerMsg = cornerArcs.Count > 0 ? $"，自动生成 {cornerArcs.Count} 处转角圆弧连接实体" : "";
+                    string cornerMsg = string.Empty;
+                    if (win.Data.StructureType == ParametricStructureType.LinearSteelMember && pendingSegments.Count >= 2)
+                    {
+                        if (cornerCfg.Mode == CornerJointMode.RightAngle)
+                            cornerMsg = "（转角模式：直角对接）";
+                        else if (cornerCfg.Mode == CornerJointMode.AutoSplit && cornerJoints.Count > 0)
+                            cornerMsg = $"，转角自动切分生成 {cornerJoints.Count} 段折线连接实体";
+                        else if (cornerJoints.Count > 0)
+                            cornerMsg = $"，自动生成 {cornerJoints.Count} 处转角圆弧连接实体";
+                    }
                     ed.WriteMessage($"\n[SteelStructureSuite] 已一次性生成 {pendingSegments.Count} 段 [{win.Data.StructureTypeDisplayName}]{cornerMsg}。\n");
                 }
             }
@@ -1670,28 +1720,90 @@ namespace SteelStructureSuite.Commands
                 Editor ed = doc.Editor;
                 Database db = doc.Database;
 
-                double requestedRadius = 0.0;
+                CornerJointSettings cornerCfg = UserSettings.GetCornerJointSettings();
                 ObjectId id1 = ObjectId.Null;
 
                 while (id1.IsNull)
                 {
-                    var peo1 = new PromptEntityOptions("\n选择转角第 1 根直线型钢 [指定半径(R)]: ");
+                    string modeLabel = cornerCfg.Mode == CornerJointMode.Arc ? "圆弧"
+                        : (cornerCfg.Mode == CornerJointMode.AutoSplit ? "自动切分" : "直角");
+                    var peo1 = new PromptEntityOptions($"\n选择转角第 1 根直线型钢（当前：{modeLabel}，R={(cornerCfg.ArcRadiusMm <= 0 ? "自动" : cornerCfg.ArcRadiusMm.ToString("0.#"))}）[模式(M)/半径(R)/切分(S)]: ");
                     peo1.SetRejectMessage("\n请选择参数化直线型钢实体。");
                     peo1.AddAllowedClass(typeof(Solid3d), false);
                     peo1.AddAllowedClass(typeof(BlockReference), false);
-                    peo1.Keywords.Add("R", "R", "指定半径(R)");
+                    peo1.Keywords.Add("M", "M", "模式(M)");
+                    peo1.Keywords.Add("R", "R", "半径(R)");
+                    peo1.Keywords.Add("S", "S", "切分(S)");
                     PromptEntityResult per1 = ed.GetEntity(peo1);
                     if (per1.Status == PromptStatus.Keyword)
                     {
-                        var pdo = new PromptDoubleOptions("\n输入转角圆弧中心线半径 R (mm，0 表示自动按 1.5 倍截面尺寸): ")
+                        if (string.Equals(per1.StringResult, "M", StringComparison.OrdinalIgnoreCase))
                         {
-                            AllowZero = true,
-                            AllowNegative = false,
-                            DefaultValue = requestedRadius
-                        };
-                        PromptDoubleResult pdr = ed.GetDouble(pdo);
-                        if (pdr.Status == PromptStatus.OK)
-                            requestedRadius = pdr.Value;
+                            var pko = new PromptKeywordOptions("\n选择转角连接模式 [圆弧(A)/自动切分(S)/直角(R)]: ");
+                            pko.Keywords.Add("A", "A", "圆弧(A)");
+                            pko.Keywords.Add("S", "S", "自动切分(S)");
+                            pko.Keywords.Add("R", "R", "直角(R)");
+                            pko.Keywords.Default = cornerCfg.Mode == CornerJointMode.Arc ? "A"
+                                : (cornerCfg.Mode == CornerJointMode.AutoSplit ? "S" : "R");
+                            PromptResult pkr = ed.GetKeywords(pko);
+                            if (pkr.Status == PromptStatus.OK)
+                            {
+                                if (pkr.StringResult == "A") cornerCfg.Mode = CornerJointMode.Arc;
+                                else if (pkr.StringResult == "S") cornerCfg.Mode = CornerJointMode.AutoSplit;
+                                else if (pkr.StringResult == "R") cornerCfg.Mode = CornerJointMode.RightAngle;
+                                UserSettings.SaveCornerJointSettings(cornerCfg);
+                            }
+                        }
+                        else if (string.Equals(per1.StringResult, "R", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var pdo = new PromptDoubleOptions("\n输入转角圆弧中心线半径 R (mm，0 表示自动按 1.5 倍截面尺寸): ")
+                            {
+                                AllowZero = true,
+                                AllowNegative = false,
+                                DefaultValue = cornerCfg.ArcRadiusMm
+                            };
+                            PromptDoubleResult pdr = ed.GetDouble(pdo);
+                            if (pdr.Status == PromptStatus.OK)
+                            {
+                                cornerCfg.ArcRadiusMm = pdr.Value;
+                                UserSettings.SaveCornerJointSettings(cornerCfg);
+                            }
+                        }
+                        else if (string.Equals(per1.StringResult, "S", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var pko = new PromptKeywordOptions("\n选择自动切分方式 [等分(E)/按最大弦长(C)/按转角角度(A)]: ");
+                            pko.Keywords.Add("E", "E", "等分(E)");
+                            pko.Keywords.Add("C", "C", "按最大弦长(C)");
+                            pko.Keywords.Add("A", "A", "按转角角度(A)");
+                            pko.Keywords.Default = cornerCfg.SplitMethod == CornerSplitMethod.EqualSegments ? "E"
+                                : (cornerCfg.SplitMethod == CornerSplitMethod.MaxChordLength ? "C" : "A");
+                            PromptResult pkr = ed.GetKeywords(pko);
+                            if (pkr.Status == PromptStatus.OK)
+                            {
+                                if (pkr.StringResult == "E")
+                                {
+                                    cornerCfg.SplitMethod = CornerSplitMethod.EqualSegments;
+                                    var pio = new PromptIntegerOptions("\n输入等分段数 (2~32): ") { LowerLimit = 2, UpperLimit = 32, DefaultValue = cornerCfg.SplitSegments };
+                                    var pir = ed.GetInteger(pio);
+                                    if (pir.Status == PromptStatus.OK) cornerCfg.SplitSegments = pir.Value;
+                                }
+                                else if (pkr.StringResult == "C")
+                                {
+                                    cornerCfg.SplitMethod = CornerSplitMethod.MaxChordLength;
+                                    var pdo = new PromptDoubleOptions("\n输入最大弦长 (mm): ") { AllowZero = false, AllowNegative = false, DefaultValue = cornerCfg.MaxChordLengthMm };
+                                    var pdr = ed.GetDouble(pdo);
+                                    if (pdr.Status == PromptStatus.OK) cornerCfg.MaxChordLengthMm = pdr.Value;
+                                }
+                                else if (pkr.StringResult == "A")
+                                {
+                                    cornerCfg.SplitMethod = CornerSplitMethod.TurnAngle;
+                                    var pdo = new PromptDoubleOptions("\n输入单段最大转角 (°): ") { AllowZero = false, AllowNegative = false, DefaultValue = cornerCfg.TurnAngleDeg };
+                                    var pdr = ed.GetDouble(pdo);
+                                    if (pdr.Status == PromptStatus.OK) cornerCfg.TurnAngleDeg = pdr.Value;
+                                }
+                                UserSettings.SaveCornerJointSettings(cornerCfg);
+                            }
+                        }
                         continue;
                     }
                     if (per1.Status != PromptStatus.OK) return;
@@ -1728,9 +1840,9 @@ namespace SteelStructureSuite.Commands
                     tr.Commit();
                 }
 
-                if (!SteelJointService.TryComputeCornerArcJoint(p1, p2, requestedRadius, out SteelJointService.CornerArcJointResult corner, out string reason))
+                if (!SteelJointService.TryComputeCornerJoint(p1, p2, cornerCfg, out SteelJointService.CornerArcJointResult corner, out string reason))
                 {
-                    ed.WriteMessage($"\n[SteelStructureSuite] 无法生成转角圆弧连接：{reason}\n");
+                    ed.WriteMessage($"\n[SteelStructureSuite] 无法生成转角连接：{reason}\n");
                     return;
                 }
 
@@ -1743,13 +1855,24 @@ namespace SteelStructureSuite.Commands
                         tr.Commit();
                     }
 
-                    corner.ArcJointParams.Tag = GetNextAutoTag(corner.ArcJointParams.StructureType);
-                    SteelStructureBuilder.AppendToCurrentDatabase(db, corner.ArcJointParams);
+                    if (corner.InsertedSegments != null)
+                    {
+                        foreach (SteelStructureParams ins in corner.InsertedSegments)
+                        {
+                            ins.Tag = GetNextAutoTag(ins.StructureType);
+                            SteelStructureBuilder.AppendToCurrentDatabase(db, ins);
+                        }
+                    }
                 }
 
                 ReportBuildWarnings(ed);
                 ed.Regen();
-                ed.WriteMessage($"\n[SteelStructureSuite] 已生成转角圆弧连接实体（R={corner.Radius:0.#} mm，包角 {corner.SweepDegrees:0.#}°，直段退让 {corner.SetbackLength:0.#} mm）。\n");
+                if (corner.Mode == CornerJointMode.RightAngle)
+                    ed.WriteMessage("\n[SteelStructureSuite] 已按直角模式将两根直线型钢中心线精确对接至转角交点。\n");
+                else if (corner.Mode == CornerJointMode.AutoSplit)
+                    ed.WriteMessage($"\n[SteelStructureSuite] 已按自动切分模式生成 {corner.SplitSegmentCount} 段转角过渡型钢（R={corner.Radius:0.#} mm，包角 {corner.SweepDegrees:0.#}°）。\n");
+                else
+                    ed.WriteMessage($"\n[SteelStructureSuite] 已生成转角圆弧连接实体（R={corner.Radius:0.#} mm，包角 {corner.SweepDegrees:0.#}°，直段退让 {corner.SetbackLength:0.#} mm）。\n");
             }
             catch (System.Exception ex)
             {
@@ -2767,11 +2890,12 @@ namespace SteelStructureSuite.Commands
                     var linearChains = new List<ConvertedLinearChain>(polylineChains.Values);
                     linearChains.AddRange(BuildConnectedLinearChains(freeLinearSegments, columnEndpoints));
 
+                    CornerJointSettings cornerCfg = UserSettings.GetCornerJointSettings();
                     var cornerArcs = new List<SteelStructureParams>();
                     foreach (ConvertedLinearChain chain in linearChains)
                     {
-                        cornerArcs.AddRange(SteelJointService.ApplyChainCornerArcJoints(
-                            chain.Segments, chain.IsClosed, blockedVertices: columnEndpoints));
+                        cornerArcs.AddRange(SteelJointService.ApplyChainCornerJoints(
+                            chain.Segments, chain.IsClosed, cornerCfg, blockedVertices: columnEndpoints));
                     }
 
                     var finalItems = new List<SteelStructureParams>();

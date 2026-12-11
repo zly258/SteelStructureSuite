@@ -55,7 +55,7 @@
                             <ComboBox x:Name="CmbStructureType" Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="3" SelectionChanged="OnStructureTypeChanged" Visibility="Collapsed" />
 
                             <TextBlock Grid.Row="1" Grid.Column="0" Text="参数模板" VerticalAlignment="Center" Margin="0,6,0,0" />
-                            <ComboBox x:Name="CmbPreset" Grid.Row="1" Grid.Column="2" Margin="0,6,0,0" ToolTip="选择模板快速套用" SelectionChanged="OnPresetSelectionChanged" />
+                            <controls:SearchableComboBox x:Name="CmbPreset" Grid.Row="1" Grid.Column="2" Margin="0,6,0,0" ToolTip="选择或搜索模板快速套用" SelectionChanged="OnPresetSelectionChanged" />
                             <Button x:Name="BtnSaveTemplate" Grid.Row="1" Grid.Column="3" Content="存为模板" Margin="8,6,0,0" ToolTip="把当前参数存成模板" Click="OnSaveAsTemplateClick" />
                             <Button x:Name="BtnManageTemplate" Grid.Row="1" Grid.Column="4" Content="管理" Margin="8,6,0,0" ToolTip="重命名、删除、导入导出模板" Click="OnManageTemplatesClick" />
                         </Grid>
@@ -217,13 +217,11 @@
                        ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
 
             <StackPanel Grid.Column="1" Orientation="Horizontal">
-                <StackPanel x:Name="ZonePlacementPanel" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0" Visibility="Collapsed">
+                <StackPanel x:Name="ZonePlacementPanel" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0" Visibility="Collapsed"
+                            ToolTip="整体组合实体：单实体联动改参；多个独立参数化构件：按立柱/梁/撑/扶手拆分放置，可逐件编辑、切分和连接。">
                     <TextBlock Text="放置模式:" VerticalAlignment="Center" Margin="0,0,6,0" />
-                    <ComboBox x:Name="CmbZonePlacementMode" Width="138" SelectedIndex="0"
-                              ToolTip="整体组合实体：单实体联动改参；多个独立参数化构件：按立柱/梁/撑/扶手拆分放置，可逐件编辑、切分和连接。">
-                        <ComboBoxItem Content="整体组合实体" />
-                        <ComboBoxItem Content="多个独立参数化构件" />
-                    </ComboBox>
+                    <RadioButton x:Name="RbZoneWhole" GroupName="ZonePlacementMode" Content="整体组合" IsChecked="True" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <RadioButton x:Name="RbZoneSplit" GroupName="ZonePlacementMode" Content="独立构件" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button x:Name="BtnUpdate" Content="更新模型" Style="{StaticResource Button.Primary}" Margin="0,0,8,0" Click="OnSinglePointConfirmClick" />
                 <Button x:Name="BtnSinglePt" Content="单点放置" Style="{StaticResource Button.Primary}" Margin="0,0,8,0" Click="OnSinglePointConfirmClick" />

@@ -95,6 +95,13 @@ namespace SteelStructureSuite.Tests
             Assert.Contains("SS_CONN_RENUMBER", connGroupCommands);
             Assert.Contains("SS_ADDBASE", connGroupCommands);
             Assert.Contains("SS_TRIM_MEMBER", connGroupCommands);
+            var connDropdownTitles = connPanel.Groups
+                .Where(g => g.DisplayStyle == RibbonGroupDisplayStyle.DropdownMenu)
+                .Select(g => g.Title)
+                .ToArray();
+            Assert.Equal(
+                new[] { "梁柱连接节点", "柱脚节点", "支撑与斜撑节点", "管桁架与网架节点", "预埋与附属节点" },
+                connDropdownTitles);
 
             // 面板 4：算量出图（恢复 SS_DRAWCFG）
             var drawingPanel = panels[3];
@@ -124,7 +131,7 @@ namespace SteelStructureSuite.Tests
             Assert.Equal("参数刷", ComponentStandardRegistry.GetByCommand("SS_MATCH")?.DisplayName);
             Assert.Equal("解散编组", ComponentStandardRegistry.GetByCommand("SS_UNGROUP")?.DisplayName);
             Assert.Equal("拆分为单件", ComponentStandardRegistry.GetByCommand("SS_EXPLODE_ZONE")?.DisplayName);
-            Assert.Equal("截面与螺栓库", ComponentStandardRegistry.GetByCommand("SS_SECTIONS")?.DisplayName);
+            Assert.Equal("截面管理", ComponentStandardRegistry.GetByCommand("SS_SECTIONS")?.DisplayName);
             Assert.Equal("厂房柱列成套", ComponentStandardRegistry.GetByCommand("SS_ZONE_COLROW")?.DisplayName);
             Assert.Equal("管廊走道梯道成套", ComponentStandardRegistry.GetByCommand("SS_ZONE_CORRIDOR")?.DisplayName);
 

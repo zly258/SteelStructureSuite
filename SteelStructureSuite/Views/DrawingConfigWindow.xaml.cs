@@ -15,6 +15,11 @@ namespace SteelStructureSuite.Views
 
         private static readonly string[] SheetNames = { "A1", "A2", "A3", "A4" };
         private static readonly double[] ScaleValues = { 1.0, 2.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 75.0, 100.0, 150.0, 200.0 };
+        private static readonly string[] ScaleLabels =
+        {
+            "自动匹配标准比例 (推荐)", "1:1", "1:2", "1:5", "1:10", "1:15", "1:20",
+            "1:25", "1:30", "1:40", "1:50", "1:75", "1:100", "1:150", "1:200"
+        };
 
         public DrawingConfigWindow(SteelStructureParams targetParams)
             : this(targetParams != null ? new[] { targetParams } : Array.Empty<SteelStructureParams>(), null)
@@ -43,37 +48,8 @@ namespace SteelStructureSuite.Views
                     : $"施工详图出图设置 - [组合体: {effectiveGroupName} (共 {validList.Count} 件)]")
                 : $"施工详图出图设置 - [{primary.Tag}]";
 
-            CmbSheetSize.Items.Add("A1 标准图框 (841×594 mm)");
-            CmbSheetSize.Items.Add("A2 标准图框 (594×420 mm) [默认]");
-            CmbSheetSize.Items.Add("A3 标准图框 (420×297 mm)");
-            CmbSheetSize.Items.Add("A4 标准图框 (297×210 mm)");
-            CmbSheetSize.SelectedIndex = 1;
-
-            CmbScale.Items.Add("自动匹配标准比例 (推荐)");
-            CmbScale.Items.Add("1:1");
-            CmbScale.Items.Add("1:2");
-            CmbScale.Items.Add("1:5");
-            CmbScale.Items.Add("1:10");
-            CmbScale.Items.Add("1:15");
-            CmbScale.Items.Add("1:20");
-            CmbScale.Items.Add("1:25");
-            CmbScale.Items.Add("1:30");
-            CmbScale.Items.Add("1:40");
-            CmbScale.Items.Add("1:50");
-            CmbScale.Items.Add("1:75");
-            CmbScale.Items.Add("1:100");
-            CmbScale.Items.Add("1:150");
-            CmbScale.Items.Add("1:200");
-            CmbScale.SelectedIndex = 0;
-
-            if (CmbLeaderTarget != null)
-            {
-                CmbLeaderTarget.Items.Add("自动 (优先轴测，无轴测标平面)");
-                CmbLeaderTarget.Items.Add("轴测图");
-                CmbLeaderTarget.Items.Add("平面图 (右侧避让尺寸)");
-                CmbLeaderTarget.Items.Add("正立面图 (右侧避让尺寸)");
-                CmbLeaderTarget.SelectedIndex = 0;
-            }
+            CmbScale.ItemsSource = ScaleLabels;
+            CmbScale.SelectedItem = ScaleLabels[0];
 
             RestoreLastSettings(primary, isGroup, effectiveGroupName);
 
@@ -86,13 +62,25 @@ namespace SteelStructureSuite.Views
         /// <summary>
         /// 恢复上一次使用的出图设置（图幅、比例、各视图勾选、输出目标等）。
         /// </summary>
+        private int GetSheetIndex() => RbSheetA1.IsChecked == true ? 0 : (RbSheetA3.IsChecked == true ? 2 : (RbSheetA4.IsChecked == true ? 3 : 1));
+        private int GetScaleIndex()
+        {
+            string sel = CmbScale?.SelectedItem as string;
+            int idx = Array.IndexOf(ScaleLabels, sel);
+            return idx >= 0 ? idx : 0;
+        }
+        private int GetLeaderTargetIndex() => RbLeaderIso.IsChecked == true ? 1 : (RbLeaderPlan.IsChecked == true ? 2 : (RbLeaderFront.IsChecked == true ? 3 : 0));
+
         private void RestoreLastSettings(SteelStructureParams targetParams, bool isGroup = false, string groupName = null)
         {
             int sheetIdx = UserSettings.GetInt("Drawing.SheetSizeIndex", 1);
-            if (sheetIdx >= 0 && sheetIdx < SheetNames.Length) CmbSheetSize.SelectedIndex = sheetIdx;
+            if (sheetIdx == 0) RbSheetA1.IsChecked = true;
+            else if (sheetIdx == 2) RbSheetA3.IsChecked = true;
+            else if (sheetIdx == 3) RbSheetA4.IsChecked = true;
+            else RbSheetA2.IsChecked = true;
 
             int scaleIdx = UserSettings.GetInt("Drawing.ScaleIndex", 0);
-            if (scaleIdx >= 0 && scaleIdx <= ScaleValues.Length) CmbScale.SelectedIndex = scaleIdx;
+            CmbScale.SelectedItem = (scaleIdx >= 0 && scaleIdx < ScaleLabels.Length) ? ScaleLabels[scaleIdx] : ScaleLabels[0];
 
             ChkFront.IsChecked = UserSettings.GetBool("Drawing.FrontView", true);
             ChkSide.IsChecked = UserSettings.GetBool("Drawing.SideView", true);
@@ -102,12 +90,11 @@ namespace SteelStructureSuite.Views
             ChkAxisLines.IsChecked = UserSettings.GetBool("Drawing.AxisLines", true);
             ChkGridPlan.IsChecked = UserSettings.GetBool("Drawing.AxisGridInPlan", true);
             ChkLeader.IsChecked = UserSettings.GetBool("Drawing.Leaders", true);
-            if (CmbLeaderTarget != null)
-            {
-                int leaderModeIdx = UserSettings.GetInt("Drawing.LeaderPlacement", 0);
-                if (leaderModeIdx >= 0 && leaderModeIdx < CmbLeaderTarget.Items.Count)
-                    CmbLeaderTarget.SelectedIndex = leaderModeIdx;
-            }
+            int leaderModeIdx = UserSettings.GetInt("Drawing.LeaderPlacement", 0);
+            if (leaderModeIdx == 1) RbLeaderIso.IsChecked = true;
+            else if (leaderModeIdx == 2) RbLeaderPlan.IsChecked = true;
+            else if (leaderModeIdx == 3) RbLeaderFront.IsChecked = true;
+            else RbLeaderAuto.IsChecked = true;
             ChkBom.IsChecked = UserSettings.GetBool("Drawing.Bom", true);
             UpdateLeaderTargetState();
 
@@ -163,8 +150,8 @@ namespace SteelStructureSuite.Views
         /// </summary>
         private void SaveLastSettings()
         {
-            UserSettings.SetInt("Drawing.SheetSizeIndex", CmbSheetSize.SelectedIndex);
-            UserSettings.SetInt("Drawing.ScaleIndex", CmbScale.SelectedIndex);
+            UserSettings.SetInt("Drawing.SheetSizeIndex", GetSheetIndex());
+            UserSettings.SetInt("Drawing.ScaleIndex", GetScaleIndex());
             UserSettings.SetBool("Drawing.FrontView", ChkFront.IsChecked == true);
             UserSettings.SetBool("Drawing.SideView", ChkSide.IsChecked == true);
             UserSettings.SetBool("Drawing.PlanView", ChkPlan.IsChecked == true);
@@ -173,8 +160,7 @@ namespace SteelStructureSuite.Views
             UserSettings.SetBool("Drawing.AxisLines", ChkAxisLines.IsChecked == true);
             UserSettings.SetBool("Drawing.AxisGridInPlan", ChkGridPlan.IsChecked == true);
             UserSettings.SetBool("Drawing.Leaders", ChkLeader.IsChecked == true);
-            if (CmbLeaderTarget != null)
-                UserSettings.SetInt("Drawing.LeaderPlacement", CmbLeaderTarget.SelectedIndex);
+            UserSettings.SetInt("Drawing.LeaderPlacement", GetLeaderTargetIndex());
             UserSettings.SetBool("Drawing.Bom", ChkBom.IsChecked == true);
             UserSettings.SetBool("Drawing.OutputToNewDwg", RadNewDwg.IsChecked == true);
             UserSettings.SetBool("Drawing.OpenAfterSave", ChkOpenAfterSave.IsChecked == true);
@@ -214,12 +200,12 @@ namespace SteelStructureSuite.Views
 
         private void UpdateLeaderTargetState()
         {
-            if (CmbLeaderTarget == null || ChkLeader == null) return;
-            CmbLeaderTarget.IsEnabled = ChkLeader.IsChecked == true;
+            if (PanelLeaderTarget == null || ChkLeader == null) return;
+            PanelLeaderTarget.IsEnabled = ChkLeader.IsChecked == true;
             // 若用户取消勾选轴测图且当前选的是「仅轴测图」，自动切换为「自动」以免漏标件号
-            if (ChkIso != null && ChkIso.IsChecked != true && CmbLeaderTarget.SelectedIndex == 1)
+            if (ChkIso != null && ChkIso.IsChecked != true && RbLeaderIso.IsChecked == true)
             {
-                CmbLeaderTarget.SelectedIndex = 0;
+                RbLeaderAuto.IsChecked = true;
             }
         }
 
@@ -251,7 +237,7 @@ namespace SteelStructureSuite.Views
 
         private void OnConfirmClick(object sender, RoutedEventArgs e)
         {
-            int sIdx = CmbSheetSize.SelectedIndex;
+            int sIdx = GetSheetIndex();
             Options.SheetSizeName = (sIdx >= 0 && sIdx < SheetNames.Length) ? SheetNames[sIdx] : "A2";
             Options.IncludeFrontView = ChkFront.IsChecked == true;
             Options.IncludeSideView = ChkSide.IsChecked == true;
@@ -261,13 +247,11 @@ namespace SteelStructureSuite.Views
             Options.IncludeAxisGridInPlan = ChkGridPlan.IsChecked == true;
             Options.IncludeAutoDimensions = ChkDim.IsChecked == true;
             Options.IncludeLeaderAnnotations = ChkLeader.IsChecked == true;
-            Options.LeaderPlacement = (CmbLeaderTarget != null && CmbLeaderTarget.SelectedIndex >= 0 && CmbLeaderTarget.SelectedIndex <= 3)
-                ? (LeaderPlacementMode)CmbLeaderTarget.SelectedIndex
-                : LeaderPlacementMode.Auto;
+            Options.LeaderPlacement = (LeaderPlacementMode)GetLeaderTargetIndex();
             Options.IncludeEmbeddedBomTable = ChkBom.IsChecked == true;
             Options.IncludeJointDetailViews = false;
 
-            int scaleIdx = CmbScale.SelectedIndex;
+            int scaleIdx = GetScaleIndex();
             Options.AutoScale = scaleIdx <= 0;
             Options.DrawingScale = (scaleIdx >= 1 && scaleIdx - 1 < ScaleValues.Length)
                 ? ScaleValues[scaleIdx - 1]

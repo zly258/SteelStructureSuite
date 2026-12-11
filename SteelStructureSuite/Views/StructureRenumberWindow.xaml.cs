@@ -106,37 +106,38 @@ namespace SteelStructureSuite.Views
         private void LoadSavedRuleSettings()
         {
             string actionMode = UserSettings.GetString("Renumber.ActionMode", "ForcePrefixAndRenumber");
-            SelectComboByTag(CmbActionMode, actionMode, fallbackIndex: 0);
+            SelectRadioByTag(PanelActionMode, actionMode, fallbackIndex: 0);
 
             int digits = UserSettings.GetInt("Renumber.Digits", 3);
-            SelectComboByTag(CmbDigits, digits.ToString(CultureInfo.InvariantCulture), fallbackIndex: 1);
+            SelectRadioByTag(PanelDigits, digits.ToString(CultureInfo.InvariantCulture), fallbackIndex: 1);
 
             int startNum = UserSettings.GetInt("Renumber.Start", 1);
             TxtStartNumber.Text = Math.Max(1, startNum).ToString(CultureInfo.InvariantCulture);
 
             string sep = UserSettings.GetString("Renumber.Separator", "-");
-            SelectComboByTag(CmbSeparator, sep, fallbackIndex: 0);
+            SelectRadioByTag(PanelSeparator, sep, fallbackIndex: 0);
 
             string mode = UserSettings.GetString("Renumber.Mode", "ByType");
-            SelectComboByTag(CmbNumberingMode, mode, fallbackIndex: 0);
+            SelectRadioByTag(PanelNumberingMode, mode, fallbackIndex: 0);
 
             string sort = UserSettings.GetString("Renumber.Sort", "XYZ");
-            SelectComboByTag(CmbSortOrder, sort, fallbackIndex: 0);
+            SelectRadioByTag(PanelSortOrder, sort, fallbackIndex: 0);
         }
 
-        private static void SelectComboByTag(ComboBox cmb, string tagVal, int fallbackIndex)
+        private static void SelectRadioByTag(Panel panel, string tagVal, int fallbackIndex)
         {
-            for (int i = 0; i < cmb.Items.Count; i++)
+            if (panel == null) return;
+            var radios = panel.Children.OfType<RadioButton>().ToList();
+            for (int i = 0; i < radios.Count; i++)
             {
-                if (cmb.Items[i] is ComboBoxItem item &&
-                    string.Equals(item.Tag as string ?? string.Empty, tagVal ?? string.Empty, StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(radios[i].Tag as string ?? string.Empty, tagVal ?? string.Empty, StringComparison.OrdinalIgnoreCase))
                 {
-                    cmb.SelectedIndex = i;
+                    radios[i].IsChecked = true;
                     return;
                 }
             }
-            if (fallbackIndex >= 0 && fallbackIndex < cmb.Items.Count)
-                cmb.SelectedIndex = fallbackIndex;
+            if (fallbackIndex >= 0 && fallbackIndex < radios.Count)
+                radios[fallbackIndex].IsChecked = true;
         }
 
         private void BuildTypePrefixRows()
@@ -205,12 +206,12 @@ namespace SteelStructureSuite.Views
         {
             if (_isInitializing) return;
 
-            string actionMode = GetSelectedTag(CmbActionMode, "ForcePrefixAndRenumber");
+            string actionMode = GetSelectedRadioTag(PanelActionMode, "ForcePrefixAndRenumber");
             int digits = GetSelectedDigits();
             int startNum = GetStartNumber();
-            string sep = GetSelectedTag(CmbSeparator, "-");
-            bool byType = string.Equals(GetSelectedTag(CmbNumberingMode, "ByType"), "ByType", StringComparison.OrdinalIgnoreCase);
-            string sortMode = GetSelectedTag(CmbSortOrder, "XYZ");
+            string sep = GetSelectedRadioTag(PanelSeparator, "-");
+            bool byType = string.Equals(GetSelectedRadioTag(PanelNumberingMode, "ByType"), "ByType", StringComparison.OrdinalIgnoreCase);
+            string sortMode = GetSelectedRadioTag(PanelSortOrder, "XYZ");
 
             var prefixMap = _prefixRows.ToDictionary(r => r.StructureType, r => r.Prefix ?? string.Empty);
             string numFmt = new string('0', digits);
@@ -379,7 +380,7 @@ namespace SteelStructureSuite.Views
 
         private int GetSelectedDigits()
         {
-            string tag = GetSelectedTag(CmbDigits, "3");
+            string tag = GetSelectedRadioTag(PanelDigits, "3");
             if (int.TryParse(tag, NumberStyles.Integer, CultureInfo.InvariantCulture, out int d) && d >= 1 && d <= 6)
                 return d;
             return 3;
@@ -392,10 +393,14 @@ namespace SteelStructureSuite.Views
             return 1;
         }
 
-        private static string GetSelectedTag(ComboBox cmb, string fallback)
+        private static string GetSelectedRadioTag(Panel panel, string fallback)
         {
-            if (cmb?.SelectedItem is ComboBoxItem item && item.Tag != null)
-                return item.Tag.ToString();
+            if (panel != null)
+            {
+                var checkedRb = panel.Children.OfType<RadioButton>().FirstOrDefault(r => r.IsChecked == true);
+                if (checkedRb != null && checkedRb.Tag != null)
+                    return checkedRb.Tag.ToString();
+            }
             return fallback;
         }
 
@@ -408,7 +413,7 @@ namespace SteelStructureSuite.Views
             TxtPreviewSummary.Text = $"共 {total} 项 | 前缀不符 {prefixMismatch} 项 | 将应用 {selectedChanged} 项";
         }
 
-        private void OnRuleOptionChanged(object sender, SelectionChangedEventArgs e)
+        private void OnRuleRadioChanged(object sender, RoutedEventArgs e)
         {
             if (_isInitializing) return;
             RebuildPreview();
@@ -469,12 +474,12 @@ namespace SteelStructureSuite.Views
 
         private void SaveCurrentRuleSettings()
         {
-            UserSettings.SetString("Renumber.ActionMode", GetSelectedTag(CmbActionMode, "ForcePrefixAndRenumber"));
+            UserSettings.SetString("Renumber.ActionMode", GetSelectedRadioTag(PanelActionMode, "ForcePrefixAndRenumber"));
             UserSettings.SetInt("Renumber.Digits", GetSelectedDigits());
             UserSettings.SetInt("Renumber.Start", GetStartNumber());
-            UserSettings.SetString("Renumber.Separator", GetSelectedTag(CmbSeparator, "-"));
-            UserSettings.SetString("Renumber.Mode", GetSelectedTag(CmbNumberingMode, "ByType"));
-            UserSettings.SetString("Renumber.Sort", GetSelectedTag(CmbSortOrder, "XYZ"));
+            UserSettings.SetString("Renumber.Separator", GetSelectedRadioTag(PanelSeparator, "-"));
+            UserSettings.SetString("Renumber.Mode", GetSelectedRadioTag(PanelNumberingMode, "ByType"));
+            UserSettings.SetString("Renumber.Sort", GetSelectedRadioTag(PanelSortOrder, "XYZ"));
             foreach (var row in _prefixRows)
             {
                 UserSettings.SetTagPrefix(row.StructureType, row.Prefix);

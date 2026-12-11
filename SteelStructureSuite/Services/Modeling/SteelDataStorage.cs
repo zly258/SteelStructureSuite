@@ -5,6 +5,7 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
+using SteelStructureSuite.Services.Catalog;
 
 namespace SteelStructureSuite.Services.Modeling
 {
@@ -783,7 +784,7 @@ namespace SteelStructureSuite.Services.Modeling
                 ColumnSection = vals[7].Value as string ?? "HW200x200x8x12",
                 BeamSection = vals[8].Value as string ?? "HW200x200x8x12",
                 BraceSection = vals[9].Value as string ?? "L100x100x8",
-                Material = vals[10].Value as string ?? "Q355B",
+                Material = MaterialCatalogService.ResolveOrDefault(vals[10].Value as string, MaterialCatalogService.DefaultMaterialName).Name,
                 RotationRad = vals.Length >= 12 ? Convert.ToDouble(vals[11].Value) : 0.0,
                 EndPointOffsetZ = vals.Length >= 13 ? Convert.ToDouble(vals[12].Value) : 0.0,
                 BayCount = vals.Length >= 14 ? Convert.ToInt32(vals[13].Value) : 2

@@ -1222,12 +1222,15 @@ namespace SteelStructureSuite.Services.Modeling
             return false;
         }
 
-        /// <summary>两根相交直线型钢转角圆弧连接计算结果。</summary>
+        /// <summary>两根相交直线型钢转角连接计算结果（支持圆弧 / 自动切分 / 直角）。</summary>
         public sealed class CornerArcJointResult
         {
+            public CornerJointMode Mode { get; set; } = CornerJointMode.Arc;
             public SteelStructureParams UpdatedFirst { get; set; }
             public SteelStructureParams UpdatedSecond { get; set; }
             public SteelStructureParams ArcJointParams { get; set; }
+            public List<SteelStructureParams> InsertedSegments { get; set; } = new List<SteelStructureParams>();
+            public int SplitSegmentCount { get; set; }
             public double Radius { get; set; }
             public double SweepDegrees { get; set; }
             public double SetbackLength { get; set; }
@@ -1462,9 +1465,11 @@ namespace SteelStructureSuite.Services.Modeling
 
             result = new CornerArcJointResult
             {
+                Mode = CornerJointMode.Arc,
                 UpdatedFirst = updA,
                 UpdatedSecond = updB,
                 ArcJointParams = arcParams,
+                InsertedSegments = new List<SteelStructureParams> { arcParams },
                 Radius = Math.Round(radius, 1),
                 SweepDegrees = sweepDeg,
                 SetbackLength = Math.Round(setback, 1),
@@ -1476,17 +1481,188 @@ namespace SteelStructureSuite.Services.Modeling
         }
 
         /// <summary>
-        /// 连续绘制批量确认时自动在各转角处生成真实圆弧转角连接实体，并同步退让相邻直段端头。
+        /// 按指定的自动连接设置（圆弧 / 自动切分 / 直角）计算两根直线型钢的转角连接结果。
         /// </summary>
-        public static List<SteelStructureParams> ApplyChainCornerArcJoints(
+        public static bool TryComputeCornerJoint(
+            SteelStructureParams first,
+            SteelStructureParams second,
+            CornerJointSettings settings,
+            out CornerArcJointResult result,
+            out string failReason)
+        {
+            CornerJointSettings cfg = settings ?? new CornerJointSettings();
+            if (cfg.Mode == CornerJointMode.RightAngle)
+                return TryComputeCornerRightAngleJoint(first, second, out result, out failReason);
+
+            if (!TryComputeCornerArcJoint(first, second, cfg.ArcRadiusMm, out result, out failReason))
+                return false;
+
+            if (cfg.Mode == CornerJointMode.Arc)
+                return true;
+
+            // 自动切分模式：将圆弧按设置切分为多段直线型钢折线
+            int segCount = cfg.ComputeSplitSegmentCount(result.SweepDegrees, result.Radius);
+            if (!TryComputeLinearCenterlineEndpoints(first, out SectionProfile secA, out _, out _))
+            {
+                failReason = "无法解析截面尺寸，无法执行自动切分。";
+                return false;
+            }
+
+            Point3d center = result.ArcJointParams.Origin;
+            Vector3d r1 = result.ArcJointParams.FrameX.GetNormal();
+            Vector3d normal = result.ArcJointParams.FrameZ.GetNormal();
+            Vector3d rPerp = normal.CrossProduct(r1);
+            if (rPerp.Length < 1e-6)
+            {
+                failReason = "转角平面坐标系退化，无法自动切分。";
+                return false;
+            }
+            rPerp = rPerp.GetNormal();
+
+            double sweepRad = result.SweepDegrees * Math.PI / 180.0;
+            double radius = result.Radius;
+            var pts = new Point3d[segCount + 1];
+            pts[0] = result.TangentPoint1;
+            pts[segCount] = result.TangentPoint2;
+            for (int k = 1; k < segCount; k++)
+            {
+                double ang = sweepRad * k / segCount;
+                pts[k] = center + (r1 * Math.Cos(ang) + rPerp * Math.Sin(ang)) * radius;
+            }
+
+            var splitSegs = new List<SteelStructureParams>(segCount);
+            for (int k = 0; k < segCount; k++)
+            {
+                if (pts[k].DistanceTo(pts[k + 1]) < 10.0) continue;
+                SteelStructureParams seg = first.Clone();
+                seg.StructureType = ParametricStructureType.LinearSteelMember;
+                seg.UseCurveFrame = false;
+                ApplyLinearCenterlineEndpoints(seg, secA, pts[k], pts[k + 1]);
+                splitSegs.Add(seg);
+            }
+
+            result.Mode = CornerJointMode.AutoSplit;
+            result.ArcJointParams = null;
+            result.SplitSegmentCount = splitSegs.Count;
+            result.InsertedSegments = splitSegs;
+            return true;
+        }
+
+        /// <summary>
+        /// 直角/折角直接对接模式：将两根直线型钢中心线延长或裁剪至交点，不插入圆弧段。
+        /// </summary>
+        private static bool TryComputeCornerRightAngleJoint(
+            SteelStructureParams first,
+            SteelStructureParams second,
+            out CornerArcJointResult result,
+            out string failReason)
+        {
+            result = null;
+            failReason = null;
+
+            if (!TryComputeLinearCenterlineEndpoints(first, out SectionProfile secA, out Point3d a0, out Point3d a1) ||
+                !TryComputeLinearCenterlineEndpoints(second, out SectionProfile secB, out Point3d b0, out Point3d b1))
+            {
+                failReason = "仅支持两根直线型钢构件（LinearSteelMember）之间的转角连接。";
+                return false;
+            }
+
+            Vector3d dA = a1 - a0;
+            Vector3d dB = b1 - b0;
+            if (dA.Length < 30.0 || dB.Length < 30.0)
+            {
+                failReason = "杆件过短，无法生成转角连接。";
+                return false;
+            }
+
+            Vector3d uA = dA.GetNormal();
+            Vector3d uB = dB.GetNormal();
+            if (Math.Abs(uA.DotProduct(uB)) > 0.985)
+            {
+                failReason = "两根型钢近似平行或共线，无需转角连接。";
+                return false;
+            }
+
+            Vector3d w0 = a0 - b0;
+            double bDot = uA.DotProduct(uB);
+            double d = uA.DotProduct(w0);
+            double e = uB.DotProduct(w0);
+            double denom = 1.0 - bDot * bDot;
+            if (Math.Abs(denom) < 1e-8)
+            {
+                failReason = "无法求解两杆件中心线交点。";
+                return false;
+            }
+
+            double sClosest = (bDot * e - d) / denom;
+            double tClosest = (e - bDot * d) / denom;
+            Point3d pOnA = a0 + uA * sClosest;
+            Point3d pOnB = b0 + uB * tClosest;
+            double skewDist = pOnA.DistanceTo(pOnB);
+            double maxSecDim = Math.Max(Math.Max(secA.H, secA.B), Math.Max(secB.H, secB.B));
+            if (skewDist > Math.Max(maxSecDim * 0.75 + 25.0, 80.0))
+            {
+                failReason = $"两根型钢中心线空间错距过大（{skewDist:0.#} mm），请先调整至共面相交。";
+                return false;
+            }
+
+            Point3d vertex = new Point3d(
+                (pOnA.X + pOnB.X) * 0.5,
+                (pOnA.Y + pOnB.Y) * 0.5,
+                (pOnA.Z + pOnB.Z) * 0.5);
+
+            bool aNearEnd = vertex.DistanceTo(a1) <= vertex.DistanceTo(a0);
+            bool bNearStart = vertex.DistanceTo(b0) <= vertex.DistanceTo(b1);
+            Point3d aFar = aNearEnd ? a0 : a1;
+            Point3d bFar = bNearStart ? b1 : b0;
+            if (aFar.DistanceTo(vertex) < 30.0 || bFar.DistanceTo(vertex) < 30.0)
+            {
+                failReason = "交点距杆件远端过近，无法直角对接。";
+                return false;
+            }
+
+            SteelStructureParams updA = first.Clone();
+            if (aNearEnd)
+                ApplyLinearCenterlineEndpoints(updA, secA, aFar, vertex);
+            else
+                ApplyLinearCenterlineEndpoints(updA, secA, vertex, aFar);
+
+            SteelStructureParams updB = second.Clone();
+            if (bNearStart)
+                ApplyLinearCenterlineEndpoints(updB, secB, vertex, bFar);
+            else
+                ApplyLinearCenterlineEndpoints(updB, secB, bFar, vertex);
+
+            result = new CornerArcJointResult
+            {
+                Mode = CornerJointMode.RightAngle,
+                UpdatedFirst = updA,
+                UpdatedSecond = updB,
+                ArcJointParams = null,
+                InsertedSegments = new List<SteelStructureParams>(),
+                Radius = 0.0,
+                SweepDegrees = 0.0,
+                SetbackLength = 0.0,
+                Vertex = vertex,
+                TangentPoint1 = vertex,
+                TangentPoint2 = vertex
+            };
+            return true;
+        }
+
+        /// <summary>
+        /// 连续绘制批量确认时按自动连接设置（圆弧 / 自动切分 / 直角）处理各转角，返回新插入的过渡段列表。
+        /// </summary>
+        public static List<SteelStructureParams> ApplyChainCornerJoints(
             List<SteelStructureParams> chainSegments,
             bool isClosedLoop,
-            double requestedRadius = 0.0,
+            CornerJointSettings settings = null,
             IReadOnlyList<Point3d> blockedVertices = null)
         {
-            var arcs = new List<SteelStructureParams>();
-            if (chainSegments == null || chainSegments.Count < 2) return arcs;
+            var inserted = new List<SteelStructureParams>();
+            if (chainSegments == null || chainSegments.Count < 2) return inserted;
 
+            CornerJointSettings cfg = settings ?? new CornerJointSettings();
             bool effectiveClosed = isClosedLoop && chainSegments.Count >= 3;
             int cornerCount = effectiveClosed ? chainSegments.Count : chainSegments.Count - 1;
             for (int i = 0; i < cornerCount; i++)
@@ -1499,7 +1675,7 @@ namespace SteelStructureSuite.Services.Modeling
                     segB.StructureType != ParametricStructureType.LinearSteelMember)
                     continue;
 
-                if (TryComputeCornerArcJoint(segA, segB, requestedRadius, out CornerArcJointResult corner, out _))
+                if (TryComputeCornerJoint(segA, segB, cfg, out CornerArcJointResult corner, out _))
                 {
                     if (blockedVertices != null && blockedVertices.Count > 0)
                     {
@@ -1516,10 +1692,27 @@ namespace SteelStructureSuite.Services.Modeling
                     }
                     chainSegments[i] = corner.UpdatedFirst;
                     chainSegments[nextIdx] = corner.UpdatedSecond;
-                    arcs.Add(corner.ArcJointParams);
+                    if (corner.InsertedSegments != null && corner.InsertedSegments.Count > 0)
+                        inserted.AddRange(corner.InsertedSegments);
                 }
             }
-            return arcs;
+            return inserted;
+        }
+
+        /// <summary>
+        /// 连续绘制批量确认时自动在各转角处生成真实圆弧转角连接实体，并同步退让相邻直段端头（向后兼容入口）。
+        /// </summary>
+        public static List<SteelStructureParams> ApplyChainCornerArcJoints(
+            List<SteelStructureParams> chainSegments,
+            bool isClosedLoop,
+            double requestedRadius = 0.0,
+            IReadOnlyList<Point3d> blockedVertices = null)
+        {
+            return ApplyChainCornerJoints(
+                chainSegments,
+                isClosedLoop,
+                new CornerJointSettings { Mode = CornerJointMode.Arc, ArcRadiusMm = requestedRadius },
+                blockedVertices);
         }
     }
 }

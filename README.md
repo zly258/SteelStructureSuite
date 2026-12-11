@@ -223,7 +223,7 @@ SS_DRAWING    # 生成国标 A1-A4 消隐施工详图
 | `SS_RIBBON` | 重新生成并激活顶部「参数化钢结构」功能区选项卡 |
 | `SS_MANAGER` | 打开全图模型管理器，支持分类树/自由组合体分组过滤、关键字搜索、居中高亮、编组/重命名/解组、出图与删除 |
 | `SS_RENUMBER` | 按构件类型前缀与编号位数批量顺号重排，支持统一前缀与前后对比预览 |
-| `SS_SECTIONS` | 打开 5 大类 24 种型钢截面库，成对保存类型+截面且禁止重名，支持 2D 轮廓预览与 Excel/CSV 导入导出 |
+| `SS_SECTIONS` | 打开**截面管理**（截面 / 螺栓 / 材质三页签）：维护 5 大类 24 种型钢截面库、高强/普通螺栓库与钢材材质库（碳钢 7850 / 不锈钢 7930 kg/m³，旧图缺失自动回退 `Q355B`） |
 | `SS_BOM` | 框选或全图提取构件材料明细（含「组合体分项」统计），导出 3 页 `.xlsx` 报表或插入 CAD 原生表格 |
 | `SS_DRAWING` | 单个出图：点选单件或组内任意成员（自动整组出单张图）生成国标 A1–A4 施工详图，支持无轴测三视图 L 形绕排与件号自动避让 |
 | `SS_BATCHDRAW` | 批量出图：框选多个构件或组合体批量出详图，同规格单件与组合体自动归并复用，附图纸目录与汇总材料表 |
@@ -351,7 +351,8 @@ pwsh tools\Publish.ps1 -Install
 | 图库与脚本清单 | 全部 160 张文档图片清单（构件/节点/界面/出图样例）与 `tools/` 脚本用途、重绘命令 | [docs/SCRIPT-CATALOG.md](./docs/SCRIPT-CATALOG.md) |
 | 详细使用说明 | 功能区面板说明、模型管理、位号顺号、截面库与出图操作指引 | [docs/UserManual.md](./docs/UserManual.md) |
 | 版本更新日志 | 各版本新增功能与缺陷修复记录 | [CHANGELOG.md](./CHANGELOG.md) |
-| 用户反馈与迭代 | 社区用户反馈建议与版本上线进度 | [docs/FEEDBACK.md](./docs/FEEDBACK.md) |
+| 2.1.0 反馈清单 | 1210 反馈 17 条 + 2.1.0 UI/交互改造 9 条逐项处理记录 | [docs/FEEDBACK-2.1.0.md](./docs/FEEDBACK-2.1.0.md) |
+| 历史反馈与迭代 | 社区早期反馈建议与版本上线进度 | [docs/FEEDBACK.md](./docs/FEEDBACK.md) |
 | 打赏与赞助名单 | 开源赞助支持者鸣谢名单 | [docs/SPONSORS.md](./docs/SPONSORS.md) |
 | Bundle 加载清单 | AutoCAD R23/R24/R25 运行时自适应配置与命令注册表 | [installer/PackageContents.xml](./installer/PackageContents.xml) |
 | 开源贡献指南 | 开发环境、分支策略、Conventional Commits 提交规范与构建要求 | [CONTRIBUTING.md](./CONTRIBUTING.md) |
@@ -366,9 +367,16 @@ pwsh tools\Publish.ps1 -Install
 - **版本下载**：[GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases)
 - **赞助作者**：[爱发电创作者主页](https://ifdian.net/a/zhangly1403) | [直达支持页](https://ifdian.net/order/create?user_id=3db8e630e6dc11f1b37452540025c377)
 
+### 2.1.0 交互与命令选项更新摘要
+
+- **控件规范统一**：全仓库固定枚举（≤ 6 项）改为水平单选按钮组一点即选；截面、材质、模板、比例、DXF 版本等大列表统一采用可搜索下拉框（`SearchableComboBox`）。
+- **截面管理与材质库**（`SS_SECTIONS`）：由「截面与螺栓管理」更名为「截面管理」，提供「截面 / 螺栓 / 材质」三页签；参数窗材质绑定材质库，旧图缺失材质平滑回退 `Q355B`。
+- **连续绘制记忆与自动连接**：`SS_LINEAR_CHAIN` 与 `SS_LINE2STEEL` 自动记忆上次构件类型、截面、材质、方向与对齐；新增自动连接模式（默认圆弧 `R=0` 自动 / 自动切分 / 直角），可在 `SS_SETTINGS` 统一配置并在 `SS_CORNER_JOINT` 中通过 `[模式(M)/半径(R)/切分(S)]` 实时切换。
+- **节点五分组与柱脚节点修正**：Ribbon 节点面板拆分为「梁柱连接节点 / 柱脚节点 / 支撑与斜撑节点 / 管桁架与网架节点 / 预埋与附属节点」5 个下拉组，并统一修复 6 类柱脚节点 `+Z` 朝向与工作点基准（构件「柱脚基础」保持独立不变）。
+
 ### 用户反馈与迭代记录
 
-感谢在实际工程中使用并提出改进建议的同行，完整反馈与上线进度请查看：[用户反馈与迭代记录](./docs/FEEDBACK.md)。
+感谢在实际工程中使用并提出改进建议的同行，2.1.0 完整反馈与处理清单请查看：[2.1.0 用户反馈与处理清单](./docs/FEEDBACK-2.1.0.md)（历史记录见 [FEEDBACK.md](./docs/FEEDBACK.md)）。
 
 ### 鸣谢与赞助者
 

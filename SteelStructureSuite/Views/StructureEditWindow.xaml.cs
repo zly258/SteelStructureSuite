@@ -840,27 +840,33 @@ namespace SteelStructureSuite.Views
             ApplySectionToPickers(BraceTypePicker, BraceSpecPicker, Data.BraceSection);
         }
 
+        private const string PresetPlaceholder = "-- 选择参数模板快速套用 --";
+        private readonly List<string> _currentPresetLabels = new List<string>();
+
         /// <summary>重新加载当前构件类型可用的参数模板（自带 3 种内置预设 + 真实用户模板）。</summary>
         private void ReloadPresetsForCurrentType()
         {
             _currentTemplates = StructureTemplateStore.GetForTypeWithBuiltIn(Data.StructureType);
-
-            _isInitializing = true;
-            CmbPreset.Items.Clear();
-            CmbPreset.Items.Add("-- 选择参数模板快速套用 --");
+            _currentPresetLabels.Clear();
+            _currentPresetLabels.Add(PresetPlaceholder);
             foreach (StructureTemplate tpl in _currentTemplates)
             {
                 string prefix = tpl.IsBuiltIn ? "[内置] " : (tpl.IsGeneric ? "[通用] " : "[模板] ");
-                CmbPreset.Items.Add(prefix + tpl.Name);
+                _currentPresetLabels.Add(prefix + tpl.Name);
             }
-            CmbPreset.SelectedIndex = 0;
+
+            _isInitializing = true;
+            CmbPreset.ItemsSource = new List<string>(_currentPresetLabels);
+            CmbPreset.SelectedItem = PresetPlaceholder;
             _isInitializing = false;
         }
 
         private void OnPresetSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (_isInitializing) return;
-            int idx = CmbPreset.SelectedIndex - 1;
+            string selectedLabel = CmbPreset.SelectedItem as string;
+            int labelIdx = string.IsNullOrEmpty(selectedLabel) ? -1 : _currentPresetLabels.IndexOf(selectedLabel);
+            int idx = labelIdx - 1;
             if (idx < 0 || idx >= _currentTemplates.Count) return;
 
             StructureTemplate tpl = _currentTemplates[idx];
@@ -2361,7 +2367,7 @@ namespace SteelStructureSuite.Views
             UseCurvePick = Data.RequiresPickedCurve;
             UseTwoPointLinearDraw = !isPolyPlate && useLinearDraw && !UseCurvePick;
             PlaceZoneAsIndependentMembers = !IsEditMode && !ChainPlacementMode && Data != null && Data.IsZoneAssembly
-                && CmbZonePlacementMode != null && CmbZonePlacementMode.SelectedIndex == 1;
+                && RbZoneSplit != null && RbZoneSplit.IsChecked == true;
             DialogResult = true;
             Close();
         }
