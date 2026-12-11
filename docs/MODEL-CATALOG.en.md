@@ -251,7 +251,7 @@ Each name links to its real AutoCAD 3D catalog image.
 
 ## Gallery and Scripts
 
-**160 images** in total: 120 structures, 32 detailing connections, and 8 UI/drawing samples. Full image inventory and 	ools/ script descriptions: **[Gallery & Scripts](./SCRIPT-CATALOG.en.md)**.
+**165 images** in total: 120 structures, 32 detailing connections, 8 UI/drawing samples and 5 v2.1.0 showcase images. Full image inventory and 	ools/ script descriptions: **[Gallery & Scripts](./SCRIPT-CATALOG.en.md)**.
 
 ```powershell
 pwsh tools\Update-DocImages.ps1      # re-render every image

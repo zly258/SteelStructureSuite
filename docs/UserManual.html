@@ -434,7 +434,7 @@ summary {
         <h3>方式一：一键安装包（推荐）</h3>
         <ol>
           <li>退出所有正在运行的 AutoCAD 进程。</li>
-          <li>双击运行 <code>SteelStructureSuite-2.0.0-setup.exe</code>，按向导完成安装。</li>
+          <li>双击运行 <code>SteelStructureSuite-2.1.0-setup.exe</code>，按向导完成安装。</li>
           <li>程序自动部署至受信任目录：<br><code>C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle</code></li>
           <li>重新启动 AutoCAD 2019~2026，顶部自动加载<strong>「参数化钢结构」</strong>选项卡。</li>
         </ol>
@@ -442,7 +442,7 @@ summary {
       <div class="card">
         <h3>方式二：绿色 Bundle 免安装</h3>
         <ol>
-          <li>解压 <code>SteelStructureSuite-bundle-2.0.0.zip</code>。</li>
+          <li>解压 <code>SteelStructureSuite-bundle-2.1.0.zip</code>。</li>
           <li>将整个 <code>SteelStructureSuite.bundle</code> 文件夹复制到：<br><code>C:\Program Files\Autodesk\ApplicationPlugins\</code>（全用户）或 <code>%AppData%\Autodesk\ApplicationPlugins\</code>（当前用户）。</li>
           <li>重启 AutoCAD，按宿主版本自动匹配 R23(2019–2020) / R24(2021–2024) / R25(2025–2026) 模块。</li>
         </ol>
@@ -702,7 +702,7 @@ summary {
       </thead>
       <tbody>
         <tr><td><strong>输入 SS_ 命令提示「未知命令」</strong></td><td>DLL 未随 Bundle 自动加载，或加载了不匹配的 .NET 版本</td><td>运行 <code>NETLOAD</code> 手动加载对应版本目录（2019 / 2021 / 2025）的 <code>SteelStructureSuite.dll</code>；确认安装目录位于 <code>C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle</code>。</td></tr>
-        <tr><td><strong>DLL 加载被阻止 / 报错</strong></td><td>从网络下载的压缩包文件被 Windows 标记为「来自其他计算机」</td><td>右键 <code>SteelStructureSuite-bundle-2.0.0.zip</code> 或解出的 DLL →「属性」→ 勾选「解除锁定」→ 确定后重启 AutoCAD。</td></tr>
+        <tr><td><strong>DLL 加载被阻止 / 报错</strong></td><td>从网络下载的压缩包文件被 Windows 标记为「来自其他计算机」</td><td>右键 <code>SteelStructureSuite-bundle-2.1.0.zip</code> 或解出的 DLL →「属性」→ 勾选「解除锁定」→ 确定后重启 AutoCAD。</td></tr>
         <tr><td><strong>顶部 Ribbon 选项卡不显示</strong></td><td>工作空间切换或加载顺序导致菜单未挂载</td><td>命令行执行 <code>SS_RIBBON</code> 强制重建；若仍异常，执行 <code>SS_RESETSETTINGS</code> 后重启 AutoCAD。</td></tr>
         <tr><td><strong>详图文字乱码或标注样式缺失</strong></td><td>当前图纸缺少默认字体或未匹配企业标准样式</td><td>运行 <code>SS_SETTINGS</code>，在图层名、文字样式名、标注样式名下拉列表中直接选用当前 DWG 已有样式并保存。</td></tr>
         <tr><td><strong>出图不显示轴线 / 轴线多余</strong></td><td><code>SS_DRAWCFG</code> 中「显示轴线」开关状态与预期不符</td><td>运行 <code>SS_DRAWCFG</code> 检查「显示轴线」勾选项；节点详图关闭轴线后仅隐藏 <code>SS_AXIS</code>，螺栓十字与分度圆（<code>SS_CENTER</code>）会保留。</td></tr>
