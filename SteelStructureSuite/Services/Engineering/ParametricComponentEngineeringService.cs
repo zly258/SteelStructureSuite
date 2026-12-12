@@ -2511,7 +2511,7 @@ namespace SteelStructureSuite.Services.Engineering
             sb.AppendLine(".summary-box{background:#eff6ff;border:1px solid #bfdbfe;padding:10px 14px;border-radius:4px;font-weight:500;}");
             sb.AppendLine(".review-warning{background:#fff7ed;border:1px solid #fdba74;border-left:5px solid #ea580c;color:#9a3412;padding:12px 14px;border-radius:4px;margin-top:12px;font-weight:600;}");
             sb.AppendLine(".sign{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px;padding-top:12px;border-top:1px dashed #94a3b8;font-size:12px;}");
-            sb.AppendLine("@media print{body{background:#fff;padding:0;}.sheet{box-shadow:none;border:none;max-width:none;padding:8mm;}}");
+            sb.AppendLine("@media print{body{background:#fff;padding:0;}.sheet{box-shadow:none;border:none;max-width:none;padding:8mm;}h1,h2,h3{page-break-after:avoid;break-after:avoid;}thead{display:table-header-group;}tr,.sign{page-break-inside:avoid;break-inside:avoid;}}");
             sb.AppendLine("</style></head><body><div class=\"sheet\">");
 
             sb.AppendLine($"<h1>{Enc(res.Input.ComponentId)} {Enc(res.ComponentTypeName)} — 工程计算与规范复核报告 <span class=\"badge {badgeClass}\">{badgeText}</span></h1>");
@@ -2653,7 +2653,7 @@ namespace SteelStructureSuite.Services.Engineering
             sb.AppendLine(".badge{padding:2px 8px;border-radius:10px;font-weight:600;font-size:11px;}");
             sb.AppendLine(".pass{background:#dcfce7;color:#166534;}.fail{background:#fee2e2;color:#991b1b;}");
             sb.AppendLine(".review-warning{background:#fff7ed;border:1px solid #fdba74;border-left:5px solid #ea580c;color:#9a3412;padding:12px 14px;border-radius:4px;margin-top:14px;font-weight:600;}");
-            sb.AppendLine("@media print{body{background:#fff;padding:0;}.sheet{border:none;max-width:none;}}");
+            sb.AppendLine("@media print{body{background:#fff;padding:0;}.sheet{border:none;max-width:none;}h1,h2,h3{page-break-after:avoid;break-after:avoid;}thead{display:table-header-group;}tr{page-break-inside:avoid;break-inside:avoid;}}");
             sb.AppendLine("</style></head><body><div class=\"sheet\">");
             sb.AppendLine($"<h1>{Enc(projectName)}</h1>");
             sb.AppendLine("<div class=\"kpi\">");

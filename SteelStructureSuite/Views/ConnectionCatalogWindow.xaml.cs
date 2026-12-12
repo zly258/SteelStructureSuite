@@ -33,6 +33,7 @@ namespace SteelStructureSuite.Views
         private static readonly ConcurrentDictionary<string, ImageSource> ThumbnailCache =
             new ConcurrentDictionary<string, ImageSource>(StringComparer.OrdinalIgnoreCase);
 
+        private readonly HashSet<string> _favorites;
         private readonly List<RibbonMenuGroupSpec> _catalogGroups;
         private StandardCatalogEntry _selectedEntry;
         private string _activeGroupId = "ALL";
@@ -43,6 +44,7 @@ namespace SteelStructureSuite.Views
         public ConnectionCatalogWindow()
         {
             InitializeComponent();
+            _favorites = UserSettings.GetFavoriteConnectionTypes();
 
             List<RibbonMenuPanelSpec> panels = ComponentStandardRegistry.BuildOptimizedMenuPanels();
             RibbonMenuPanelSpec connectionPanel = panels.FirstOrDefault(p => p.PanelId == "PANEL_CONNECTION");
@@ -66,6 +68,7 @@ namespace SteelStructureSuite.Views
         private void RebuildTreeAndCards()
         {
             string query = (TxtSearch.Text ?? string.Empty).Trim();
+            bool favoritesOnly = ChkFavoritesOnly.IsChecked == true;
             TreeCatalog.Items.Clear();
 
             List<StandardCatalogEntry> allEntries = _catalogGroups
@@ -75,7 +78,7 @@ namespace SteelStructureSuite.Views
                 .ToList();
 
             List<StandardCatalogEntry> allMatched = allEntries
-                .Where(e => MatchesQuery(e, query))
+                .Where(e => (!favoritesOnly || IsFavorite(e)) && MatchesQuery(e, query))
                 .ToList();
 
             TreeViewItem nodeToSelect = null;
@@ -87,27 +90,43 @@ namespace SteelStructureSuite.Views
                 FontWeight = FontWeights.SemiBold
             };
             TreeCatalog.Items.Add(allNode);
-            if (_activeGroupId == "ALL") nodeToSelect = allNode;
+            if (_activeGroupId == "ALL" && !favoritesOnly) nodeToSelect = allNode;
 
-            foreach (RibbonMenuGroupSpec group in _catalogGroups)
+            List<StandardCatalogEntry> favMatched = allEntries
+                .Where(e => IsFavorite(e) && MatchesQuery(e, query))
+                .ToList();
+            var favNode = new TreeViewItem
             {
-                List<StandardCatalogEntry> matched = group.Items
-                    .Where(e => MatchesQuery(e, query))
-                    .ToList();
-                if (matched.Count == 0) continue;
+                Header = $"常用收藏（{favMatched.Count}）",
+                Tag = "FAV",
+                FontWeight = FontWeights.SemiBold
+            };
+            TreeCatalog.Items.Add(favNode);
+            if (favoritesOnly || string.Equals(_activeGroupId, "FAV", StringComparison.OrdinalIgnoreCase))
+                nodeToSelect = favNode;
 
-                var groupNode = new TreeViewItem
+            if (!favoritesOnly)
+            {
+                foreach (RibbonMenuGroupSpec group in _catalogGroups)
                 {
-                    Header = $"{group.Title}（{matched.Count}）",
-                    Tag = group.GroupId,
-                    FontWeight = FontWeights.SemiBold
-                };
-                allNode.Items.Add(groupNode);
-                if (string.Equals(_activeGroupId, group.GroupId, StringComparison.OrdinalIgnoreCase))
-                    nodeToSelect = groupNode;
+                    List<StandardCatalogEntry> matched = group.Items
+                        .Where(e => MatchesQuery(e, query))
+                        .ToList();
+                    if (matched.Count == 0) continue;
+
+                    var groupNode = new TreeViewItem
+                    {
+                        Header = $"{group.Title}（{matched.Count}）",
+                        Tag = group.GroupId,
+                        FontWeight = FontWeights.SemiBold
+                    };
+                    allNode.Items.Add(groupNode);
+                    if (string.Equals(_activeGroupId, group.GroupId, StringComparison.OrdinalIgnoreCase))
+                        nodeToSelect = groupNode;
+                }
             }
 
-            TxtCatalogStats.Text = $"共 {allMatched.Count} 类节点";
+            TxtCatalogStats.Text = $"共 {allMatched.Count} 类节点 · 收藏 {_favorites.Count} 类";
 
             if (nodeToSelect == null) nodeToSelect = allNode;
             nodeToSelect.IsSelected = true;
@@ -118,9 +137,18 @@ namespace SteelStructureSuite.Views
         private void RefreshCardsForActiveGroup()
         {
             string query = (TxtSearch.Text ?? string.Empty).Trim();
+            bool favoritesOnly = ChkFavoritesOnly.IsChecked == true;
 
             IEnumerable<StandardCatalogEntry> source;
-            if (string.IsNullOrEmpty(_activeGroupId) || _activeGroupId == "ALL")
+            if (favoritesOnly || string.Equals(_activeGroupId, "FAV", StringComparison.OrdinalIgnoreCase))
+            {
+                source = _catalogGroups
+                    .SelectMany(g => g.Items)
+                    .Where(IsFavorite)
+                    .GroupBy(e => e.CommandName, StringComparer.OrdinalIgnoreCase)
+                    .Select(g => g.First());
+            }
+            else if (string.IsNullOrEmpty(_activeGroupId) || _activeGroupId == "ALL")
             {
                 source = _catalogGroups
                     .SelectMany(g => g.Items)
@@ -157,6 +185,12 @@ namespace SteelStructureSuite.Views
             }
         }
 
+        private bool IsFavorite(StandardCatalogEntry entry) =>
+            entry != null && _favorites.Contains(GetFavoriteKey(entry));
+
+        private static string GetFavoriteKey(StandardCatalogEntry entry) =>
+            entry.ConnectionType.HasValue ? entry.ConnectionType.Value.ToString() : entry.CommandName;
+
         private static bool MatchesQuery(StandardCatalogEntry entry, string query)
         {
             if (entry == null) return false;
@@ -179,10 +213,14 @@ namespace SteelStructureSuite.Views
                 TxtStandardLine.Text = string.Empty;
                 TxtSummary.Text = string.Empty;
                 BtnExecute.IsEnabled = false;
+                BtnToggleFavorite.IsEnabled = false;
+                BtnToggleFavorite.Content = "收藏";
                 return;
             }
 
             BtnExecute.IsEnabled = true;
+            BtnToggleFavorite.IsEnabled = true;
+            BtnToggleFavorite.Content = IsFavorite(entry) ? "取消收藏" : "收藏";
             TxtSelectedTitle.Text = entry.DisplayName;
             string secondary = (entry.SecondaryStandardCodes != null && entry.SecondaryStandardCodes.Count > 0)
                 ? " | " + string.Join(" / ", entry.SecondaryStandardCodes)
@@ -236,6 +274,23 @@ namespace SteelStructureSuite.Views
         }
 
         private void OnSearchTextChanged(object sender, TextChangedEventArgs e) => RebuildTreeAndCards();
+
+        private void OnFavoritesFilterChanged(object sender, RoutedEventArgs e)
+        {
+            if (!IsLoaded) return;
+            RebuildTreeAndCards();
+        }
+
+        private void OnToggleFavoriteClick(object sender, RoutedEventArgs e)
+        {
+            if (_selectedEntry == null) return;
+            string key = GetFavoriteKey(_selectedEntry);
+            if (_favorites.Contains(key)) _favorites.Remove(key);
+            else _favorites.Add(key);
+
+            UserSettings.SetFavoriteConnectionTypes(_favorites);
+            RebuildTreeAndCards();
+        }
 
         private void OnTreeSelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
         {

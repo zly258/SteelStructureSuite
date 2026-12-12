@@ -2339,7 +2339,7 @@ th { background: #f1f5f9; color: #1e293b; font-weight: 600; }
 .total-row td { background: #f8fafc; font-weight: 700; }
 .summary-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 10px 14px; margin-top: 14px; color: #1e3a8a; }
 .review-warning { background: #fff7ed; border: 1px solid #fdba74; border-left: 5px solid #ea580c; color: #9a3412; padding: 12px 14px; border-radius: 4px; margin-top: 14px; font-weight: 600; }
-@media print { body { background: #fff; padding: 0; } .sheet { box-shadow: none; padding: 0; max-width: none; } }
+@media print { body { background: #fff; padding: 0; } .sheet { box-shadow: none; padding: 0; max-width: none; } h1, h2 { page-break-after: avoid; break-after: avoid; } thead { display: table-header-group; } tr { page-break-inside: avoid; break-inside: avoid; } }
 </style>";
         }
     }

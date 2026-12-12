@@ -678,6 +678,30 @@ namespace SteelStructureSuite.Services.Settings
             Save();
         }
 
+        private const string FavoriteConnectionsKey = "Catalog.FavoriteConnections";
+
+        /// <summary>获取用户收藏的常用深化节点枚举名集合。</summary>
+        public static HashSet<string> GetFavoriteConnectionTypes()
+        {
+            string raw = GetString(FavoriteConnectionsKey, string.Empty);
+            var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (string.IsNullOrWhiteSpace(raw)) return set;
+            foreach (string part in raw.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string trimmed = part.Trim();
+                if (!string.IsNullOrEmpty(trimmed)) set.Add(trimmed);
+            }
+            return set;
+        }
+
+        /// <summary>保存用户收藏的常用深化节点枚举名集合。</summary>
+        public static void SetFavoriteConnectionTypes(IEnumerable<string> typeNames)
+        {
+            string joined = typeNames == null ? string.Empty : string.Join(",", typeNames);
+            SetString(FavoriteConnectionsKey, joined);
+            Save();
+        }
+
         /// <summary>获取连续绘制与 SS_CORNER_JOINT 共用的自动连接设置（默认圆弧连接，兼容旧行为）。</summary>
         public static CornerJointSettings GetCornerJointSettings()
         {
