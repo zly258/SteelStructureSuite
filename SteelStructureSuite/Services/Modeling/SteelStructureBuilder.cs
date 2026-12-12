@@ -64,14 +64,14 @@ namespace SteelStructureSuite.Services.Modeling
             return (code >= (int)ParametricStructureType.SpaceGridTruss
                     && code <= (int)ParametricStructureType.SteelSiloHopper)
                 || (code >= (int)ParametricStructureType.SingleSlopePortalFrame
-                    && code <= (int)ParametricStructureType.SteelTrussGirderBridge);
+                    && code <= (int)ParametricStructureType.SteelBoxGirderBridgeStreamlined);
         }
 
         private static bool IsRound3ExtendedComponent(ParametricStructureType type)
         {
             int code = (int)type;
             return code >= (int)ParametricStructureType.SingleSlopePortalFrame
-                && code <= (int)ParametricStructureType.SteelTrussGirderBridge;
+                && code <= (int)ParametricStructureType.SteelBoxGirderBridgeStreamlined;
         }
 
         /// <summary>
@@ -6108,6 +6108,9 @@ namespace SteelStructureSuite.Services.Modeling
                     addSeg(new Point3d(0, 0, ht * 0.85), new Point3d(sp, 0, ht * 0.85));
                     break;
                 case ParametricStructureType.SteelBoxGirderBridge:
+                case ParametricStructureType.SteelBoxGirderBridgeSingleCell:
+                case ParametricStructureType.SteelBoxGirderBridgeMultiCell:
+                case ParametricStructureType.SteelBoxGirderBridgeStreamlined:
                 case ParametricStructureType.SteelTiedArchBridge:
                 case ParametricStructureType.SteelTrussGirderBridge:
                 {
@@ -6369,6 +6372,9 @@ namespace SteelStructureSuite.Services.Modeling
                     break;
                 }
                 case ParametricStructureType.SteelBoxGirderBridge:
+                case ParametricStructureType.SteelBoxGirderBridgeSingleCell:
+                case ParametricStructureType.SteelBoxGirderBridgeMultiCell:
+                case ParametricStructureType.SteelBoxGirderBridgeStreamlined:
                 case ParametricStructureType.SteelTiedArchBridge:
                 case ParametricStructureType.SteelTrussGirderBridge:
                 {
@@ -6508,11 +6514,17 @@ namespace SteelStructureSuite.Services.Modeling
                     addPlate("柱脚法兰底板", 28, col.H + 220, col.B + 220, 1);
                     break;
                 case ParametricStructureType.SteelBoxGirderBridge:
-                    addPlate("桥面顶板与箱底板", 20, wd, sp, 2);
-                    addPlate("主箱纵腹板", 14, ht, sp, 3);
-                    addPlate("箱内横隔板", 14, wd * 0.72, ht, Math.Max(4, bays + 1));
-                    addPlate("支座垫板", 40, 600, 600, 4);
+                case ParametricStructureType.SteelBoxGirderBridgeSingleCell:
+                case ParametricStructureType.SteelBoxGirderBridgeMultiCell:
+                case ParametricStructureType.SteelBoxGirderBridgeStreamlined:
+                {
+                    SteelBridgeGeometryHelper.ResolveBoxGirderCellAndWebCount(p.StructureType, p.BayCount > 0 ? p.BayCount : 4, out _, out int webCount);
+                    addPlate("桥面顶板与箱底板", 18, wd, sp, 2);
+                    addPlate($"主箱纵腹板({webCount}道)", 14, ht, sp, webCount);
+                    addPlate("箱内横隔板", 14, wd * 0.72, ht, Math.Max(4, bays));
+                    addPlate("支座垫板", 40, 650, 650, webCount >= 5 ? 6 : 4);
                     break;
+                }
                 case ParametricStructureType.SteelTiedArchBridge:
                     addRow("钢管拱肋", beam, 2, sp * 1.12);
                     addRow("纵向系杆", beam, 2, sp);

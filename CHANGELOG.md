@@ -2,6 +2,18 @@
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.5.0] - 2026-12-11
+
+### 新增
+- **钢箱梁桥扩充至 4 类（总构件 119 → 122 类，钢桥工程 6 类）**：新增「单箱单室钢箱梁桥」（`SS_BRIDGE_BOXGIRDER_SINGLE`，枚举 119）、「单箱多室钢箱梁桥」（`SS_BRIDGE_BOXGIRDER_MULTI`，枚举 120，3~6 室随 `GridCountY` 联动）、「扁平流线型钢箱梁桥」（`SS_BRIDGE_BOXGIRDER_STREAM`，枚举 121）；既有 `SteelBoxGirderBridge` 显示名调整为「单箱双室钢箱梁桥」（命令 `SS_BRIDGE_BOXGIRDER` 不变）。
+- **准确截面与敞口端部三维实体**：4 类钢箱梁均严格按 `JTG D64-2015` / `JTG/T D64-01-2015` / `GB/T 714-2015` 构造腹板道数、斜外腹板/流线型风嘴、顶底板厚度差、顶底板 U 肋与内部横隔板，起点端保留敞口，并更新 `tools/Update-DocImages.ps1` 采用端部等轴测视角（`_-VPOINT -1.6,-0.9,0.55`）截取清晰箱室截面图。
+- **计算加载提示（防卡死感）**：`SS_CALC_CENTER`、`SS_COMP_BATCH_REPORT`、`SS_CONN_REPORT` 全部接入 AutoCAD 原生 `ProgressMeter` 进度条与命令行逐件进度输出；`ConnectionReportWindow` 增加 `Cursors.Wait`、禁用确认按钮与不定长进度提示条（`finally` 保证异常恢复）。
+
+### 变更与清理
+- **计算书不再重复出图**：`SS_CALC_CENTER` 的「全部构件 / 选择构件」仅输出单构件 HTML 计算书与批量汇总 HTML，不再调用 `ExportComponentPackage` / `ExportDetailDwg` 生成重复 DWG/DXF；明确「计算书 = 纯 HTML 计算与复核报告；施工详图 = `SS_DRAWING` 单独出图」。
+- **图框与标题栏统一复用**：删除 `ParametricComponentEngineeringService` 中残留的重复 `DrawTitleBlock` 代码，详图统一走 `SheetSizeResolver` + `CalculationSheetLayout` + `ConnectionDwgDrawingService.ExportComposedSheetToDwgFile`。
+- **文档与版本**：版本号统一升级至 `2.5.0`，同步更新 `README`、`MODEL-CATALOG`、`SCRIPT-CATALOG`、`UserManual.md` 与离线帮助 `docs/SteelStructureSuite_帮助与规范速查.html`（122 类构件、126 张构件图、192 张总图）。
+
 ## [2.4.0] - 2026-12-12
 
 ### 新增

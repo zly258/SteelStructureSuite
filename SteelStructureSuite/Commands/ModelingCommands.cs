@@ -1278,10 +1278,19 @@ namespace SteelStructureSuite.Commands
         [CommandMethod("SS_SIGN_GANTRY", CommandFlags.Modal)]
         public void CreateBillboardTrafficPole() => RunCommandSafely("SS_SIGN_GANTRY", () => CreateStructureInteractive(ParametricStructureType.BillboardTrafficPole));
 
-        // ---- 2.4.0 新增 3 类钢桥工程命令 (SS_BRIDGE_BOXGIRDER / SS_BRIDGE_TIEDARCH / SS_BRIDGE_TRUSSGIRDER) ----
+        // ---- 2.4.0~2.5.0 钢桥工程命令 (6 类钢桥) ----
+
+        [CommandMethod("SS_BRIDGE_BOXGIRDER_SINGLE", CommandFlags.Modal)]
+        public void CreateSteelBoxGirderBridgeSingleCell() => RunCommandSafely("SS_BRIDGE_BOXGIRDER_SINGLE", () => CreateStructureInteractive(ParametricStructureType.SteelBoxGirderBridgeSingleCell));
 
         [CommandMethod("SS_BRIDGE_BOXGIRDER", CommandFlags.Modal)]
         public void CreateSteelBoxGirderBridge() => RunCommandSafely("SS_BRIDGE_BOXGIRDER", () => CreateStructureInteractive(ParametricStructureType.SteelBoxGirderBridge));
+
+        [CommandMethod("SS_BRIDGE_BOXGIRDER_MULTI", CommandFlags.Modal)]
+        public void CreateSteelBoxGirderBridgeMultiCell() => RunCommandSafely("SS_BRIDGE_BOXGIRDER_MULTI", () => CreateStructureInteractive(ParametricStructureType.SteelBoxGirderBridgeMultiCell));
+
+        [CommandMethod("SS_BRIDGE_BOXGIRDER_STREAM", CommandFlags.Modal)]
+        public void CreateSteelBoxGirderBridgeStreamlined() => RunCommandSafely("SS_BRIDGE_BOXGIRDER_STREAM", () => CreateStructureInteractive(ParametricStructureType.SteelBoxGirderBridgeStreamlined));
 
         [CommandMethod("SS_BRIDGE_TIEDARCH", CommandFlags.Modal)]
         public void CreateSteelTiedArchBridge() => RunCommandSafely("SS_BRIDGE_TIEDARCH", () => CreateStructureInteractive(ParametricStructureType.SteelTiedArchBridge));
@@ -4826,10 +4835,25 @@ namespace SteelStructureSuite.Commands
                     p.ColumnSection = "P273x8"; p.BeamSection = "P219x8"; p.BraceSection = "P114x6";
                     if (!queryExistingTags) p.Tag = "XHDG-101";
                     break;
+                case ParametricStructureType.SteelBoxGirderBridgeSingleCell:
+                    p.Span = 30000; p.Length = 10000; p.Height = 1400; p.SubHeight = 2000; p.BayCount = 15;
+                    p.ColumnSection = "HN350x175x7x11"; p.BeamSection = "HN600x250x12x20"; p.BraceSection = "HN250x125x6x9";
+                    if (!queryExistingTags) p.Tag = "GXLS-101";
+                    break;
                 case ParametricStructureType.SteelBoxGirderBridge:
                     p.Span = 30000; p.Length = 12000; p.Height = 1800; p.SubHeight = 2500; p.BayCount = 12;
                     p.ColumnSection = "HN400x200x8x13"; p.BeamSection = "HN700x300x13x24"; p.BraceSection = "HN300x150x6.5x9";
                     if (!queryExistingTags) p.Tag = "GXL-101";
+                    break;
+                case ParametricStructureType.SteelBoxGirderBridgeMultiCell:
+                    p.Span = 45000; p.Length = 22000; p.Height = 2000; p.SubHeight = 2500; p.BayCount = 18;
+                    p.ColumnSection = "HN450x200x9x14"; p.BeamSection = "HN800x300x14x26"; p.BraceSection = "HN350x175x7x11";
+                    if (!queryExistingTags) p.Tag = "GXLM-101";
+                    break;
+                case ParametricStructureType.SteelBoxGirderBridgeStreamlined:
+                    p.Span = 90000; p.Length = 28000; p.Height = 3000; p.SubHeight = 2500; p.BayCount = 36;
+                    p.ColumnSection = "HN500x200x10x16"; p.BeamSection = "HN900x300x16x28"; p.BraceSection = "HN400x200x8x13";
+                    if (!queryExistingTags) p.Tag = "GXLX-101";
                     break;
                 case ParametricStructureType.SteelTiedArchBridge:
                     p.Span = 80000; p.Length = 12000; p.Height = 16000; p.SubHeight = 1200; p.BayCount = 17;

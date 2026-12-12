@@ -1782,7 +1782,7 @@ namespace SteelStructureSuite.Services.Engineering
             sb.AppendLine("<tr><th style=\"width:22%\">计算逻辑</th><td>先按管道荷载、热位移与支吊架型式确定设计工况，再逐项完成强度、稳定、刚度及构造复核；每个验算项给出需求值、承载力/限值、利用率与判定状态。</td></tr>");
             sb.AppendLine("<tr><th>公式与计算过程</th><td>见第二节“规范力学分步计算书”的“公式与代入”列；计算过程保留符号公式、参数代入值、需求值与承载力，便于逐项复核。</td></tr>");
             sb.AppendLine($"<tr><th>依据规范 / 条款</th><td>{H(res.ApplicableStandardsSummary)}{(string.IsNullOrWhiteSpace(stepClauses) ? string.Empty : "；" + H(stepClauses))}</td></tr>");
-            sb.AppendLine("<tr><th>计算来源</th><td>SteelStructureSuite 2.2.0 内置工业管道支吊架工程计算引擎（本机离线计算，不调用外部服务）。</td></tr>");
+            sb.AppendLine("<tr><th>计算来源</th><td>SteelStructureSuite 2.5.0 内置工业管道支吊架工程计算引擎（本机离线计算，不调用外部服务）。</td></tr>");
             sb.AppendLine("<tr><th>适用范围</th><td>方案设计、初步选型与施工图深化复核参考；不替代项目级管道应力分析、荷载组合与审图。</td></tr>");
             sb.AppendLine("</tbody></table>");
 

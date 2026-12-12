@@ -13,6 +13,9 @@ namespace SteelStructureSuite.Tests
     {
         [Theory]
         [InlineData(ParametricStructureType.SteelBoxGirderBridge, "JTG D64-2015", "GB/T 714-2015", "JTG/T 3650-2020")]
+        [InlineData(ParametricStructureType.SteelBoxGirderBridgeSingleCell, "JTG D64-2015", "JTG/T D64-01-2015", "GB/T 714-2015")]
+        [InlineData(ParametricStructureType.SteelBoxGirderBridgeMultiCell, "JTG D64-2015", "JTG/T D64-01-2015", "GB/T 714-2015")]
+        [InlineData(ParametricStructureType.SteelBoxGirderBridgeStreamlined, "JTG D64-2015", "JTG/T D64-01-2015", "GB/T 714-2015")]
         [InlineData(ParametricStructureType.SteelTiedArchBridge, "JTG D64-2015", "GB 50923-2013", "JTG/T 3650-2020")]
         [InlineData(ParametricStructureType.SteelTrussGirderBridge, "JTG D64-2015", "GB/T 714-2015", "GB 50017-2017")]
         public void SteelBridges_Execute_ProducesCompleteStepsBomWeightCodeDrawingAndReport(
@@ -90,6 +93,9 @@ namespace SteelStructureSuite.Tests
 
         [Theory]
         [InlineData(ParametricStructureType.SteelBoxGirderBridge, 30000.0, 12000.0, 1800.0, 12)]
+        [InlineData(ParametricStructureType.SteelBoxGirderBridgeSingleCell, 30000.0, 10000.0, 1400.0, 15)]
+        [InlineData(ParametricStructureType.SteelBoxGirderBridgeMultiCell, 45000.0, 22000.0, 2000.0, 18)]
+        [InlineData(ParametricStructureType.SteelBoxGirderBridgeStreamlined, 90000.0, 28000.0, 3000.0, 36)]
         [InlineData(ParametricStructureType.SteelTiedArchBridge, 80000.0, 12000.0, 16000.0, 17)]
         [InlineData(ParametricStructureType.SteelTrussGirderBridge, 60000.0, 10000.0, 8000.0, 8)]
         public void SteelBridges_DecomposeBridgeMembers_ProducesMultipleValidSegments(
@@ -150,11 +156,93 @@ namespace SteelStructureSuite.Tests
             Assert.Equal("钢桥工程", bridgeGroup.Title);
 
             var cmds = bridgeGroup.Items.Select(i => i.CommandName).ToArray();
-            Assert.Equal(new[] { "SS_BRIDGE_BOXGIRDER", "SS_BRIDGE_TIEDARCH", "SS_BRIDGE_TRUSSGIRDER" }, cmds);
+            Assert.Equal(new[]
+            {
+                "SS_BRIDGE_BOXGIRDER_SINGLE",
+                "SS_BRIDGE_BOXGIRDER",
+                "SS_BRIDGE_BOXGIRDER_MULTI",
+                "SS_BRIDGE_BOXGIRDER_STREAM",
+                "SS_BRIDGE_TIEDARCH",
+                "SS_BRIDGE_TRUSSGIRDER"
+            }, cmds);
+
+            Assert.Equal("单箱双室钢箱梁桥", ComponentStandardRegistry.GetByCommand("SS_BRIDGE_BOXGIRDER").DisplayName);
 
             var explodeEntry = ComponentStandardRegistry.GetByCommand("SS_EXPLODE_ZONE");
             Assert.NotNull(explodeEntry);
             Assert.Equal("拆为单件", explodeEntry.DisplayName);
+        }
+
+        [Fact]
+        public void SteelBoxGirderVariants_DefaultDimensionsCellWebCountsAndOutOfRangeWarning_WorkAsExpected()
+        {
+            var single = ParametricComponentDesignInput.CreateDefaultFor(ParametricStructureType.SteelBoxGirderBridgeSingleCell);
+            Assert.Equal(30000.0, single.SpanMm);
+            Assert.Equal(10000.0, single.WidthMm);
+            Assert.Equal(1400.0, single.SectionHeightMm);
+            SteelBridgeGeometryHelper.ResolveBoxGirderCellAndWebCount(single.ComponentType, single.GridCountY, out int c1, out int w1);
+            Assert.Equal(1, c1);
+            Assert.Equal(2, w1);
+
+            var dbl = ParametricComponentDesignInput.CreateDefaultFor(ParametricStructureType.SteelBoxGirderBridge);
+            SteelBridgeGeometryHelper.ResolveBoxGirderCellAndWebCount(dbl.ComponentType, dbl.GridCountY, out int c2, out int w2);
+            Assert.Equal(2, c2);
+            Assert.Equal(3, w2);
+
+            var multi = ParametricComponentDesignInput.CreateDefaultFor(ParametricStructureType.SteelBoxGirderBridgeMultiCell);
+            Assert.Equal(45000.0, multi.SpanMm);
+            Assert.Equal(22000.0, multi.WidthMm);
+            Assert.Equal(2000.0, multi.SectionHeightMm);
+            SteelBridgeGeometryHelper.ResolveBoxGirderCellAndWebCount(multi.ComponentType, 5, out int cM, out int wM);
+            Assert.Equal(5, cM);
+            Assert.Equal(6, wM);
+
+            var stream = ParametricComponentDesignInput.CreateDefaultFor(ParametricStructureType.SteelBoxGirderBridgeStreamlined);
+            Assert.Equal(90000.0, stream.SpanMm);
+            Assert.Equal(28000.0, stream.WidthMm);
+            Assert.Equal(3000.0, stream.SectionHeightMm);
+            SteelBridgeGeometryHelper.ResolveBoxGirderCellAndWebCount(stream.ComponentType, stream.GridCountY, out int cS, out int wS);
+            Assert.Equal(3, cS);
+            Assert.Equal(4, wS);
+
+            // 超出常用比例范围时，计算书应输出“超出常用范围，需专项复核”警告
+            var extreme = ParametricComponentDesignInput.CreateDefaultFor(ParametricStructureType.SteelBoxGirderBridgeSingleCell);
+            extreme.SectionHeightMm = 800.0; // h/L = 1/37.5 超出 1/30~1/20
+            var resExtreme = ParametricComponentEngineeringService.Execute(extreme);
+            Assert.Contains("超出常用范围，需专项复核", resExtreme.HtmlReport);
+        }
+
+        [Fact]
+        public void CalcCenter_DoesNotExportDwgOrCallExportComponentPackage()
+        {
+            string repoRoot = FindRepoRoot();
+            string cmdPath = System.IO.Path.Combine(repoRoot, "SteelStructureSuite", "Commands", "ConnectionDetailingCommands.cs");
+            Assert.True(System.IO.File.Exists(cmdPath));
+            string src = System.IO.File.ReadAllText(cmdPath);
+
+            int start = src.IndexOf("private void GenerateComponentCalcReport(", StringComparison.Ordinal);
+            Assert.True(start >= 0);
+            int end = src.IndexOf("private static IEnumerable<ObjectId> GetModelSpaceIds(", start, StringComparison.Ordinal);
+            Assert.True(end > start);
+            string body = src.Substring(start, end - start);
+
+            Assert.DoesNotContain("ExportComponentPackage(", body);
+            Assert.DoesNotContain("ExportDetailDwg(", body);
+            Assert.Contains("ExportComponentCalcHtmlOnly(", body);
+            Assert.Contains("ProgressMeter", body);
+            Assert.Contains("不含图纸", body);
+        }
+
+        private static string FindRepoRoot()
+        {
+            var dir = new System.IO.DirectoryInfo(AppContext.BaseDirectory);
+            while (dir != null)
+            {
+                if (System.IO.Directory.Exists(System.IO.Path.Combine(dir.FullName, "SteelStructureSuite")))
+                    return dir.FullName;
+                dir = dir.Parent;
+            }
+            throw new InvalidOperationException("Cannot locate repository root.");
         }
     }
 }

@@ -816,11 +816,28 @@ namespace SteelStructureSuite.Commands
                 if (win.ExportHtml)
                 {
                     List<ConnectionDesignInput> connInputs = selectedConnections.Select(c => c.Input).ToList();
-                    string htmlPath = ConnectionDetailingPipeline.ExportBatchHtmlToFile(
-                        "SteelStructureSuite 钢结构节点计算与规范复核报告",
-                        connInputs,
-                        win.HtmlFilePath);
-                    ed.WriteMessage($"\n[SteelStructureSuite 节点报告] 已基于 {connInputs.Count} 个节点生成 HTML 报告: {htmlPath}\n");
+                    ed.WriteMessage($"\n[SteelStructureSuite 节点报告] 正在计算 {connInputs.Count} 个节点，请稍候…\n");
+                    var pm = new ProgressMeter();
+                    pm.SetLimit(Math.Max(1, connInputs.Count));
+                    pm.Start($"正在计算 {connInputs.Count} 个节点...");
+                    string htmlPath;
+                    try
+                    {
+                        htmlPath = ConnectionDetailingPipeline.ExportBatchHtmlToFile(
+                            "SteelStructureSuite 钢结构节点计算与规范复核报告",
+                            connInputs,
+                            win.HtmlFilePath);
+                        for (int i = 0; i < connInputs.Count; i++)
+                        {
+                            pm.MeterProgress();
+                            ed.WriteMessage($"\n  [{i + 1}/{connInputs.Count}] {connInputs[i].ConnectionId} 完成");
+                        }
+                    }
+                    finally
+                    {
+                        pm.Stop();
+                    }
+                    ed.WriteMessage($"\n[SteelStructureSuite 节点报告] 已基于 {connInputs.Count} 个节点生成纯 HTML 报告（不含图纸；节点详图请用 SS_CONN_DXF 生成）: {htmlPath}\n");
                     if (win.OpenHtmlAfterExport)
                     {
                         try
@@ -905,11 +922,25 @@ namespace SteelStructureSuite.Commands
                     return;
                 }
 
+                ed.WriteMessage($"\n[SteelStructureSuite 构件批量计算书] 正在计算 {paramList.Count} 个构件，请稍候…\n");
                 var results = new List<ParametricComponentResult>(paramList.Count);
-                foreach (SteelStructureParams p in paramList)
+                var pm = new ProgressMeter();
+                pm.SetLimit(Math.Max(1, paramList.Count));
+                pm.Start($"正在计算 {paramList.Count} 个构件...");
+                try
                 {
-                    ParametricComponentDesignInput inp = StructureEditWindow.BuildDesignInputFromParams(p);
-                    results.Add(ParametricComponentEngineeringService.Execute(inp));
+                    for (int i = 0; i < paramList.Count; i++)
+                    {
+                        ParametricComponentDesignInput inp = StructureEditWindow.BuildDesignInputFromParams(paramList[i]);
+                        ParametricComponentResult r = ParametricComponentEngineeringService.Execute(inp);
+                        results.Add(r);
+                        pm.MeterProgress();
+                        ed.WriteMessage($"\n  [{i + 1}/{paramList.Count}] {inp.ComponentId ?? ("GJ-" + (i + 1))} 完成");
+                    }
+                }
+                finally
+                {
+                    pm.Stop();
                 }
 
                 string projectName = string.IsNullOrWhiteSpace(doc.Name)
@@ -1047,11 +1078,25 @@ namespace SteelStructureSuite.Commands
                 return;
             }
 
+            ed.WriteMessage($"\n[计算中心] 正在计算 {paramList.Count} 个构件，请稍候…\n");
             var results = new List<ParametricComponentResult>(paramList.Count);
-            foreach (SteelStructureParams p in paramList)
+            var pm = new ProgressMeter();
+            pm.SetLimit(Math.Max(1, paramList.Count));
+            pm.Start($"正在计算 {paramList.Count} 个构件...");
+            try
             {
-                ParametricComponentDesignInput inp = StructureEditWindow.BuildDesignInputFromParams(p);
-                results.Add(ParametricComponentEngineeringService.Execute(inp));
+                for (int i = 0; i < paramList.Count; i++)
+                {
+                    ParametricComponentDesignInput inp = StructureEditWindow.BuildDesignInputFromParams(paramList[i]);
+                    ParametricComponentResult r = ParametricComponentEngineeringService.Execute(inp);
+                    results.Add(r);
+                    pm.MeterProgress();
+                    ed.WriteMessage($"\n  [{i + 1}/{paramList.Count}] {inp.ComponentId ?? ("GJ-" + (i + 1))} 完成");
+                }
+            }
+            finally
+            {
+                pm.Stop();
             }
 
             string stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss", System.Globalization.CultureInfo.InvariantCulture);
@@ -1061,8 +1106,8 @@ namespace SteelStructureSuite.Commands
             string outDir = Path.Combine(outRoot, stamp);
             Directory.CreateDirectory(outDir);
 
+            // 计算中心仅输出单构件 HTML 计算书与批量汇总 HTML（不再重复导出 DWG/DXF 图纸）
             int written = 0;
-            int dwgCount = 0;
             var idCounters = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             foreach (ParametricComponentResult r in results)
             {
@@ -1073,10 +1118,7 @@ namespace SteelStructureSuite.Commands
                     idCounters[rawId] = ++seq;
                     string uniquePrefix = seq == 1 ? rawId : $"{rawId}_{seq:D2}";
 
-                    var (detailPath, _) = ExportComponentPackage(r, outDir, uniquePrefix);
-                    if (!string.IsNullOrWhiteSpace(detailPath) &&
-                        detailPath.EndsWith(".dwg", StringComparison.OrdinalIgnoreCase))
-                        dwgCount++;
+                    ExportComponentCalcHtmlOnly(r, outDir, uniquePrefix);
                     written++;
                 }
                 catch (System.Exception ex) { PluginDiagnosticsLog.LogException("SS_CALC_CENTER.Export", ex); }
@@ -1090,9 +1132,7 @@ namespace SteelStructureSuite.Commands
             File.WriteAllText(batchPath, batchHtml ?? string.Empty, new UTF8Encoding(true));
 
             int pass = results.Count(x => x.IsSafe);
-            ed.WriteMessage($"\n[计算中心] 共 {results.Count} 个构件：通过 {pass}，不通过 {results.Count - pass}；已输出 {written} 套计算书（DWG 详图 {dwgCount} 份，HTML {written} 份）。");
-            if (dwgCount < written)
-                ed.WriteMessage($"\n  注意：有 {written - dwgCount} 份 DWG 详图写入失败，详见插件日志；HTML 报告不受影响，可稍后用 SS_DRAWING 补出详图。");
+            ed.WriteMessage($"\n[计算中心] 共 {results.Count} 个构件：通过 {pass}，不通过 {results.Count - pass}；已输出 {written} 份 HTML 计算书（不含图纸；详图请用 SS_DRAWING / 构件详图命令生成）。");
             ed.WriteMessage($"\n  汇总报告: {batchPath}");
             ed.WriteMessage($"\n  输出目录: {outDir}\n");
             try { Process.Start(new ProcessStartInfo(batchPath) { UseShellExecute = true }); } catch { }
@@ -1842,6 +1882,23 @@ namespace SteelStructureSuite.Commands
             string detailPath = ExportDetailDwg(dwgPath, result.DrawingSheet);
             File.WriteAllText(htmlPath, result.HtmlReport, new UTF8Encoding(true));
             return (detailPath, htmlPath);
+        }
+
+        /// <summary>
+        /// 仅输出单构件 HTML 计算书与复核报告（供工程计算中心 SS_CALC_CENTER 调用，不读取 DrawingSheet，不生成 DWG/DXF）。
+        /// </summary>
+        internal static string ExportComponentCalcHtmlOnly(
+            ParametricComponentResult result,
+            string outputDirectory,
+            string filePrefixOverride = null)
+        {
+            Directory.CreateDirectory(outputDirectory);
+            string safeId = string.IsNullOrWhiteSpace(filePrefixOverride)
+                ? SanitizeFileName(result?.Input?.ComponentId ?? "GJ-01")
+                : filePrefixOverride;
+            string htmlPath = Path.Combine(outputDirectory, $"{safeId}_计算书与复核报告.html");
+            File.WriteAllText(htmlPath, result?.HtmlReport ?? string.Empty, new UTF8Encoding(true));
+            return htmlPath;
         }
 
         private static (string DetailPath, string HtmlPath) ExportComponentPackage(

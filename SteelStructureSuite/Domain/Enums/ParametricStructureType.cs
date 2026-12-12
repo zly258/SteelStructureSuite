@@ -142,10 +142,13 @@ namespace SteelStructureSuite.Domain.Enums
         CurtainWallMullionFrame = 114,          // 115. 幕墙钢龙骨 (JGJ 102 / GB 50017)
         BillboardTrafficPole = 115,             // 116. 广告牌/信号灯杆 (CECS 148 / GB 50017)
 
-        // 十二、2.4.0 钢桥工程构件 (IDs 116..118，共 3 类，总计 119 类)
-        SteelBoxGirderBridge = 116,             // 117. 钢箱梁桥 (JTG D64-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017)
+        // 十二、2.4.0~2.5.0 钢桥工程构件 (IDs 116..121，共 6 类，总计 122 类)
+        SteelBoxGirderBridge = 116,             // 117. 单箱双室钢箱梁桥 (JTG D64-2015 / JTG/T D64-01-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017)
         SteelTiedArchBridge = 117,              // 118. 系杆拱桥（钢管拱） (JTG D64-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50923-2013)
-        SteelTrussGirderBridge = 118            // 119. 钢桁梁桥 (JTG D64-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017)
+        SteelTrussGirderBridge = 118,           // 119. 钢桁梁桥 (JTG D64-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017)
+        SteelBoxGirderBridgeSingleCell = 119,   // 120. 单箱单室钢箱梁桥 (JTG D64-2015 / JTG/T D64-01-2015 / GB/T 714-2015 / JTG/T 3650-2020)
+        SteelBoxGirderBridgeMultiCell = 120,    // 121. 单箱多室钢箱梁桥 (JTG D64-2015 / JTG/T D64-01-2015 / GB/T 714-2015 / JTG/T 3650-2020)
+        SteelBoxGirderBridgeStreamlined = 121   // 122. 扁平流线型钢箱梁桥 (JTG D64-2015 / JTG/T D64-01-2015 / GB/T 714-2015 / JTG/T 3650-2020)
     }
 
     /// <summary>钢板轮廓形态</summary>

@@ -2,7 +2,7 @@
 
 > Generated from the source registry by `tools/Update-ModelCatalog.ps1`. Do not edit by hand. Last generated: 2026-12-11
 
-SteelStructureSuite ships **119 parametric structure types** and **32 detailing connections**, every one built as a real AutoCAD 3D solid and browsable from the tree catalog (`SS_PARAM_CATALOG`).
+SteelStructureSuite ships **122 parametric structure types** and **32 detailing connections**, every one built as a real AutoCAD 3D solid and browsable from the tree catalog (`SS_PARAM_CATALOG`).
 
 <img src="images/ui-catalog.png" width="820" alt="Parametric catalog window">
 
@@ -18,14 +18,14 @@ SteelStructureSuite ships **119 parametric structure types** and **32 detailing 
 | Special Structures | 20 | 17.2% |
 | Zone Assemblies | 10 | 8.6% |
 | Pipe Supports & Hangers | 18 | 15.5% |
-| Steel Bridges | 3 | 2.5% |
+| Steel Bridges | 6 | 4.9% |
 | **Total** | **119** | **100.0%** |
 
 | Metric | Count |
 |---|---:|
-| Parametric structure types | 119 |
+| Parametric structure types | 122 |
 | Detailing connections | 32 |
-| Catalog images | 189 |
+| Catalog images | 192 |
 | Referenced standards | 12 families |
 
 ## Standards Distribution
@@ -205,13 +205,16 @@ Each name links to its real AutoCAD 3D catalog image.
 | 115 | 立管管夹 | [<img src="images/components/PipeRiserClampSupport.png" width="132" alt="立管管夹">](images/components/PipeRiserClampSupport.png) | `SS_PS_RISER` | HG/T 21629-2021 |
 | 116 | 刚性拉撑 | [<img src="images/components/PipeSwayBraceSnubber.png" width="132" alt="刚性拉撑">](images/components/PipeSwayBraceSnubber.png) | `SS_PS_SWAYBRACE` | GB/T 17116.1-2018 |
 
-### Steel Bridges (3)
+### Steel Bridges (6)
 
 | # | Structure | Preview | Command | Primary Standard |
 |---:|---|---|---|---|
-| 117 | 钢箱梁桥 (Steel Box Girder Bridge) | [<img src="images/components/SteelBoxGirderBridge.png" width="132" alt="钢箱梁桥">](images/components/SteelBoxGirderBridge.png) | `SS_BRIDGE_BOXGIRDER` | JTG D64-2015 |
+| 117 | 单箱双室钢箱梁桥 (Twin-Cell Steel Box Girder Bridge) | [<img src="images/components/SteelBoxGirderBridge.png" width="132" alt="单箱双室钢箱梁桥">](images/components/SteelBoxGirderBridge.png) | `SS_BRIDGE_BOXGIRDER` | JTG D64-2015 |
 | 118 | 系杆拱桥（钢管拱） (Steel Tied-Arch Bridge) | [<img src="images/components/SteelTiedArchBridge.png" width="132" alt="系杆拱桥（钢管拱）">](images/components/SteelTiedArchBridge.png) | `SS_BRIDGE_TIEDARCH` | JTG D64-2015 |
 | 119 | 钢桁梁桥 (Steel Truss Girder Bridge) | [<img src="images/components/SteelTrussGirderBridge.png" width="132" alt="钢桁梁桥">](images/components/SteelTrussGirderBridge.png) | `SS_BRIDGE_TRUSSGIRDER` | JTG D64-2015 |
+| 120 | 单箱单室钢箱梁桥 (Single-Cell Steel Box Girder Bridge) | [<img src="images/components/SteelBoxGirderBridgeSingleCell.png" width="132" alt="单箱单室钢箱梁桥">](images/components/SteelBoxGirderBridgeSingleCell.png) | `SS_BRIDGE_BOXGIRDER_SINGLE` | JTG D64-2015 |
+| 121 | 单箱多室钢箱梁桥 (Multi-Cell Steel Box Girder Bridge) | [<img src="images/components/SteelBoxGirderBridgeMultiCell.png" width="132" alt="单箱多室钢箱梁桥">](images/components/SteelBoxGirderBridgeMultiCell.png) | `SS_BRIDGE_BOXGIRDER_MULTI` | JTG D64-2015 |
+| 122 | 扁平流线型钢箱梁桥 (Streamlined Flat Steel Box Girder Bridge) | [<img src="images/components/SteelBoxGirderBridgeStreamlined.png" width="132" alt="扁平流线型钢箱梁桥">](images/components/SteelBoxGirderBridgeStreamlined.png) | `SS_BRIDGE_BOXGIRDER_STREAM` | JTG D64-2015 |
 
 ## Detailing Connections (32)
 
@@ -260,7 +263,7 @@ Each name links to its real AutoCAD 3D catalog image.
 
 ## Gallery and Scripts
 
-**189 images** in total: 123 structures, 32 detailing connections, and 34 UI/drawing samples. Full image inventory and tools/ script descriptions: **[Gallery & Scripts](./SCRIPT-CATALOG.en.md)**.
+**192 images** in total: 126 structures, 32 detailing connections, and 34 UI/drawing samples. Full image inventory and tools/ script descriptions: **[Gallery & Scripts](./SCRIPT-CATALOG.en.md)**.
 
 ```powershell
 pwsh tools\Update-DocImages.ps1      # re-render every image

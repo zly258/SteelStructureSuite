@@ -37,11 +37,50 @@ namespace SteelStructureSuite.Domain.Engineering
     /// </summary>
     public static class SteelBridgeGeometryHelper
     {
-        public static bool IsSteelBridge(ParametricStructureType type)
+        public static bool IsSteelBoxGirderBridge(ParametricStructureType type)
         {
             return type == ParametricStructureType.SteelBoxGirderBridge
+                || type == ParametricStructureType.SteelBoxGirderBridgeSingleCell
+                || type == ParametricStructureType.SteelBoxGirderBridgeMultiCell
+                || type == ParametricStructureType.SteelBoxGirderBridgeStreamlined;
+        }
+
+        public static bool IsSteelBridge(ParametricStructureType type)
+        {
+            return IsSteelBoxGirderBridge(type)
                 || type == ParametricStructureType.SteelTiedArchBridge
                 || type == ParametricStructureType.SteelTrussGirderBridge;
+        }
+
+        /// <summary>
+        /// 按钢箱梁桥类型与横向格数（GridCountY）解析标准箱室数与腹板道数：
+        /// 单室=1室/2腹板；双室=2室/3腹板；多室=3~6室/(n+1)腹板；流线型=3~5室/(n+1)腹板。
+        /// </summary>
+        public static void ResolveBoxGirderCellAndWebCount(
+            ParametricStructureType type,
+            int gridCountY,
+            out int cellCount,
+            out int webCount)
+        {
+            switch (type)
+            {
+                case ParametricStructureType.SteelBoxGirderBridgeSingleCell:
+                    cellCount = 1;
+                    webCount = 2;
+                    break;
+                case ParametricStructureType.SteelBoxGirderBridgeMultiCell:
+                    cellCount = (int)Clamp(gridCountY >= 3 ? gridCountY : 4, 3, 6);
+                    webCount = cellCount + 1;
+                    break;
+                case ParametricStructureType.SteelBoxGirderBridgeStreamlined:
+                    cellCount = (int)Clamp(gridCountY >= 3 ? gridCountY : 3, 3, 5);
+                    webCount = cellCount + 1;
+                    break;
+                default: // SteelBoxGirderBridge (单箱双室)
+                    cellCount = 2;
+                    webCount = 3;
+                    break;
+            }
         }
 
         /// <summary>
@@ -79,35 +118,54 @@ namespace SteelStructureSuite.Domain.Engineering
             switch (type)
             {
                 case ParametricStructureType.SteelBoxGirderBridge:
+                case ParametricStructureType.SteelBoxGirderBridgeSingleCell:
+                case ParametricStructureType.SteelBoxGirderBridgeMultiCell:
+                case ParametricStructureType.SteelBoxGirderBridgeStreamlined:
                 {
-                    double L = Clamp(spanMm > 1000 ? spanMm : 30000.0, 6000.0, 150000.0);
-                    double W = Clamp(widthMm > 1000 ? widthMm : 12000.0, 4000.0, 40000.0);
-                    double H = Clamp(heightMm > 400 ? heightMm : 1800.0, 600.0, 6000.0);
+                    bool isSingle = type == ParametricStructureType.SteelBoxGirderBridgeSingleCell;
+                    bool isMulti = type == ParametricStructureType.SteelBoxGirderBridgeMultiCell;
+                    bool isStream = type == ParametricStructureType.SteelBoxGirderBridgeStreamlined;
+                    double L = Clamp(spanMm > 1000 ? spanMm : (isStream ? 90000.0 : (isMulti ? 45000.0 : 30000.0)), 6000.0, 200000.0);
+                    double W = Clamp(widthMm > 1000 ? widthMm : (isStream ? 28000.0 : (isMulti ? 22000.0 : (isSingle ? 10000.0 : 12000.0))), 4000.0, 45000.0);
+                    double H = Clamp(heightMm > 400 ? heightMm : (isStream ? 3000.0 : (isMulti ? 2000.0 : (isSingle ? 1400.0 : 1800.0))), 600.0, 6000.0);
                     int bays = (int)Clamp(bayCount > 2 ? bayCount : Math.Round(L / 2500.0), 4, 24);
-                    double boxW = W * 0.68;
-                    double yL = (W - boxW) * 0.5;
-                    double yR = W - yL;
-                    double yC = W * 0.5;
-                    double zBot = 250.0;
+                    ResolveBoxGirderCellAndWebCount(type, isMulti ? 4 : (isStream ? 3 : 2), out int cellCount, out int webCount);
+
+                    double boxTopRatio = isStream ? 0.78 : (isMulti ? 0.74 : (isSingle ? 0.56 : 0.68));
+                    double boxW = W * boxTopRatio;
+                    double slopeInset = isStream ? Math.Min(boxW * 0.14, H * 0.85) : Math.Min(boxW * 0.08, H / 5.0);
+                    double yLTop = (W - boxW) * 0.5;
+                    double yRTop = W - yLTop;
+                    double yLBot = yLTop + slopeInset;
+                    double yRBot = yRTop - slopeInset;
+                    double zBot = 260.0;
                     double zTop = zBot + H;
 
-                    // 两侧腹板上下纵梁与中腹板纵梁
-                    Add("左主箱下缘纵梁", 1, 0, yL, zBot, L, yL, zBot);
-                    Add("右主箱下缘纵梁", 1, 0, yR, zBot, L, yR, zBot);
-                    Add("中腹板下缘纵梁", 1, 0, yC, zBot, L, yC, zBot);
-                    Add("左主箱上缘纵梁", 1, 0, yL, zTop, L, yL, zTop);
-                    Add("右主箱上缘纵梁", 1, 0, yR, zTop, L, yR, zTop);
+                    // 各道腹板上下缘纵梁 + 双侧挑檐纵梁
                     Add("桥面左挑檐纵梁", 1, 0, 0, zTop, L, 0, zTop);
                     Add("桥面右挑檐纵梁", 1, 0, W, zTop, L, W, zTop);
+                    for (int w = 0; w < webCount; w++)
+                    {
+                        double frac = (double)w / (webCount - 1);
+                        double yt = yLTop + (yRTop - yLTop) * frac;
+                        double yb = yLBot + (yRBot - yLBot) * frac;
+                        Add($"第{w + 1}道腹板上缘纵梁", 1, 0, yt, zTop, L, yt, zTop);
+                        Add($"第{w + 1}道腹板下缘纵梁", 1, 0, yb, zBot, L, yb, zBot);
+                    }
 
-                    // 横隔板及悬臂横肋
-                    for (int i = 0; i <= bays; i++)
+                    // 横隔板及悬臂横肋（起点 x=0 保持敞口，从第 1 道内部横隔板开始布置）
+                    for (int i = 1; i <= bays; i++)
                     {
                         double x = L * i / bays;
                         Add("横隔板顶横梁", 2, x, 0, zTop, x, W, zTop);
-                        Add("横隔板底横梁", 2, x, yL, zBot, x, yR, zBot);
-                        Add("横隔板左竖肋", 0, x, yL, zBot, x, yL, zTop);
-                        Add("横隔板右竖肋", 0, x, yR, zBot, x, yR, zTop);
+                        Add("横隔板底横梁", 2, x, yLBot, zBot, x, yRBot, zBot);
+                        for (int w = 0; w < webCount; w++)
+                        {
+                            double frac = (double)w / (webCount - 1);
+                            double yt = yLTop + (yRTop - yLTop) * frac;
+                            double yb = yLBot + (yRBot - yLBot) * frac;
+                            Add($"横隔板腹板竖肋{w + 1}", 0, x, yb, zBot, x, yt, zTop);
+                        }
                     }
                     break;
                 }

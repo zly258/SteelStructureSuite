@@ -264,7 +264,7 @@ namespace SteelStructureSuite.Commands
                         }
                         else if (SteelStructureBuilder.IsExtendedComponent(type))
                         {
-                            var input = new ParametricComponentDesignInput { ComponentType = type };
+                            var input = ParametricComponentDesignInput.CreateDefaultFor(type);
                             List<ObjectId> ids = SteelStructureBuilder.BuildExtendedComponent3D(
                                 doc.Database, tr, ms, Point3d.Origin, input);
                             if (ids == null || ids.Count == 0)

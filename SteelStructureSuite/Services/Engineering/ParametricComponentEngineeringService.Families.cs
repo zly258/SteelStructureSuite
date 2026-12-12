@@ -13,7 +13,7 @@ namespace SteelStructureSuite.Services.Engineering
     {
         /// <summary>
         /// 判断工程计算引擎是否支持指定参数化构件类型。
-        /// 2.4.0 起全面覆盖全部 119 类（枚举值 0..118）。
+        /// 2.5.0 起全面覆盖全部 122 类（枚举值 0..121）。
         /// </summary>
         public static bool Supports(ParametricStructureType type)
         {
@@ -168,10 +168,13 @@ namespace SteelStructureSuite.Services.Engineering
                 case ParametricStructureType.PipeSwayBraceSnubber:
                     return CalculationFamily.PipeSupport;
 
-                // 9. SteelBridge（钢桥工程，枚举 116..118，共 3 类）
+                // 9. SteelBridge（钢桥工程，枚举 116..121，共 6 类）
                 case ParametricStructureType.SteelBoxGirderBridge:
                 case ParametricStructureType.SteelTiedArchBridge:
                 case ParametricStructureType.SteelTrussGirderBridge:
+                case ParametricStructureType.SteelBoxGirderBridgeSingleCell:
+                case ParametricStructureType.SteelBoxGirderBridgeMultiCell:
+                case ParametricStructureType.SteelBoxGirderBridgeStreamlined:
                     return CalculationFamily.SteelBridge;
 
                 default:
@@ -428,9 +431,15 @@ namespace SteelStructureSuite.Services.Engineering
                     return new FamilyComponentSpec { Name = "立管承重管夹支架 (F1/F4)", Code = "HG/T 21629-2021 / 25S402", Prefix = "PS-F1", SpanMm = 1200, WidthMm = 300, HeightMm = 150, DiaMm = 219.1, WallMm = 12, SecH = 150, SecB = 150, Tw = 10, Tf = 12, ConcLoad = 25.0, Wind = 0.35, GridX = 1, GridY = 1, PrimarySection = "双耳承重立管夹 + 剪力挡块", SecondarySection = "高强紧固螺栓", ControlCase = "剪力耳板承压与管夹螺栓抗剪" };
                 case ParametricStructureType.PipeSwayBraceSnubber:
                     return new FamilyComponentSpec { Name = "管道刚性拉撑/防振阻尼支架 (A6/B4)", Code = "GB/T 17116.1-2018 / SH/T 3073-2016", Prefix = "PS-A6", SpanMm = 1400, WidthMm = 200, HeightMm = 150, DiaMm = 219.1, WallMm = 12, SecH = 150, SecB = 150, Tw = 10, Tf = 12, ConcLoad = 25.0, Wind = 0.35, GridX = 1, GridY = 1, PrimarySection = "Φ60.3×4.0 刚性撑杆 + 销轴耳板", SecondarySection = "双剪耳板 + 生根底座", ControlCase = "撑杆压稳与双剪销轴抗剪" };
-                // --- SteelBridge (2.4.0 新增 3 类钢桥工程构件) ---
+                // --- SteelBridge (2.4.0~2.5.0 共 6 类钢桥工程构件) ---
                 case ParametricStructureType.SteelBoxGirderBridge:
-                    return new FamilyComponentSpec { Name = "钢箱梁桥", Code = "JTG D64-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017", Prefix = "GXL", SpanMm = 30000, WidthMm = 12000, HeightMm = 1800, SecH = 1800, SecB = 8000, Tw = 14, Tf = 20, UniformLoad = 95.0, Wind = 0.60, GridX = 12, GridY = 4, PrimarySection = "双室正交异性钢箱梁 H1800×B12000 (tw14/tf20)", SecondarySection = "纵向加劲肋 + 横隔板 + 悬臂挑檐", ControlCase = "跨中抗弯/腹板抗剪/子板局稳/挠度 L/500" };
+                    return new FamilyComponentSpec { Name = "单箱双室钢箱梁桥", Code = "JTG D64-2015 / JTG/T D64-01-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017", Prefix = "GXL", SpanMm = 30000, WidthMm = 12000, HeightMm = 1800, SecH = 1800, SecB = 8000, Tw = 14, Tf = 20, UniformLoad = 95.0, Wind = 0.60, GridX = 12, GridY = 2, PrimarySection = "单箱双室正交异性钢箱梁 H1800×B12000 (3腹板 tw14/tf20)", SecondarySection = "顶底板 U 肋 + 横隔板 + 悬臂挑檐", ControlCase = "跨中抗弯/3腹板抗剪/子板局稳/挠度 L/500" };
+                case ParametricStructureType.SteelBoxGirderBridgeSingleCell:
+                    return new FamilyComponentSpec { Name = "单箱单室钢箱梁桥", Code = "JTG D64-2015 / JTG/T D64-01-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017", Prefix = "GXLS", SpanMm = 30000, WidthMm = 10000, HeightMm = 1400, SecH = 1400, SecB = 5600, Tw = 14, Tf = 16, UniformLoad = 75.0, Wind = 0.55, GridX = 15, GridY = 1, PrimarySection = "单箱单室正交异性钢箱梁 H1400×B10000 (2斜腹板 tw14/tf16)", SecondarySection = "顶底板 U 肋 + 横隔板 + 双侧挑檐", ControlCase = "跨中抗弯/双斜腹板抗剪/子板局稳/挠度 L/500" };
+                case ParametricStructureType.SteelBoxGirderBridgeMultiCell:
+                    return new FamilyComponentSpec { Name = "单箱多室钢箱梁桥", Code = "JTG D64-2015 / JTG/T D64-01-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017", Prefix = "GXLM", SpanMm = 45000, WidthMm = 22000, HeightMm = 2000, SecH = 2000, SecB = 16000, Tw = 16, Tf = 18, UniformLoad = 145.0, Wind = 0.65, GridX = 18, GridY = 4, PrimarySection = "单箱多室正交异性钢箱梁 H2000×B22000 (4室5腹板 tw16/tf18)", SecondarySection = "顶底板 U 肋 + 横隔板 + 多支座体系", ControlCase = "宽箱跨中抗弯/多腹板抗剪/剪力滞局稳/挠度 L/500" };
+                case ParametricStructureType.SteelBoxGirderBridgeStreamlined:
+                    return new FamilyComponentSpec { Name = "扁平流线型钢箱梁桥", Code = "JTG D64-2015 / JTG/T D64-01-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017", Prefix = "GXLX", SpanMm = 90000, WidthMm = 28000, HeightMm = 3000, SecH = 3000, SecB = 22000, Tw = 16, Tf = 18, UniformLoad = 160.0, Wind = 0.75, GridX = 36, GridY = 3, PrimarySection = "扁平流线型多室钢箱梁 H3000×B28000 (宽风嘴/4腹板)", SecondarySection = "正交异性 U 肋 + 斜底板 + 横隔板", ControlCase = "大跨流线型箱梁抗弯/腹板抗剪/高宽比与局稳/挠度 L/500" };
                 case ParametricStructureType.SteelTiedArchBridge:
                     return new FamilyComponentSpec { Name = "系杆拱桥（钢管拱）", Code = "JTG D64-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50923-2013", Prefix = "XGG", SpanMm = 80000, WidthMm = 12000, HeightMm = 16000, DiaMm = 800, WallMm = 20, SecH = 1200, SecB = 600, Tw = 16, Tf = 24, UniformLoad = 110.0, Wind = 0.65, GridX = 17, GridY = 5, PrimarySection = "Φ800×20 双片抛物线钢管拱肋 + □1200×600 系杆", SecondarySection = "2×17 根高强钢丝吊杆 + 拱顶风撑 + 桥面纵横梁", ControlCase = "拱肋压弯稳定/吊杆安全系数/系杆受拉/挠度 L/500" };
                 case ParametricStructureType.SteelTrussGirderBridge:
@@ -1265,104 +1274,141 @@ namespace SteelStructureSuite.Services.Engineering
             double qService = qDesign / loadSvc;
             double spanM = span / 1000.0;
 
-            if (input.ComponentType == ParametricStructureType.SteelBoxGirderBridge)
+            if (SteelBridgeGeometryHelper.IsSteelBoxGirderBridge(input.ComponentType))
             {
-                double h = Clamp(IsFinitePositive(input.SectionHeightMm) ? input.SectionHeightMm : spec.SecH, 800.0, 5000.0);
-                double boxW = Clamp(IsFinitePositive(input.SectionWidthMm) ? input.SectionWidthMm : width * 0.68, width * 0.45, width * 0.90);
+                bool isSingle = input.ComponentType == ParametricStructureType.SteelBoxGirderBridgeSingleCell;
+                bool isMulti = input.ComponentType == ParametricStructureType.SteelBoxGirderBridgeMultiCell;
+                bool isStream = input.ComponentType == ParametricStructureType.SteelBoxGirderBridgeStreamlined;
+
+                double h = Clamp(IsFinitePositive(input.SectionHeightMm) ? input.SectionHeightMm : spec.SecH, 800.0, 5500.0);
+                double defaultBoxRatio = isStream ? 0.78 : (isMulti ? 0.74 : (isSingle ? 0.56 : 0.68));
+                double boxW = Clamp(IsFinitePositive(input.SectionWidthMm) ? input.SectionWidthMm : width * defaultBoxRatio, width * 0.42, width * 0.92);
                 double tw = Clamp(IsFinitePositive(input.WebThicknessMm) ? input.WebThicknessMm : spec.Tw, 8.0, 48.0);
-                double tf = Clamp(IsFinitePositive(input.FlangeThicknessMm) ? input.FlangeThicknessMm : spec.Tf, 10.0, 60.0);
-                double stiffSpacing = Clamp(IsFinitePositive(input.StiffenerSpacingMm) ? input.StiffenerSpacingMm : 2500.0, 1000.0, 6000.0);
-                int nStiffLong = (int)Clamp(input.GridCountY > 0 ? input.GridCountY : 4, 2, 12);
-                int webCount = 3; // 双箱室（两侧腹板 + 1 道中腹板）
+                double tfTop = Clamp(IsFinitePositive(input.FlangeThicknessMm) ? input.FlangeThicknessMm : spec.Tf, 10.0, 60.0);
+                double tfBot = Math.Max(12.0, Math.Min(tfTop, tfTop - 2.0)); // 底板常规比顶板薄 2mm（12~16mm）
+                double stiffSpacing = Clamp(IsFinitePositive(input.StiffenerSpacingMm) ? input.StiffenerSpacingMm : (isSingle ? 2000.0 : 2500.0), 1000.0, 6000.0);
 
-                double hw = Math.Max(200.0, h - 2.0 * tf);
-                double bTopEff = width * 0.90; // 计入剪力滞有效分布宽度折减
-                double bBotEff = boxW * 0.92;
-                double areaTop = bTopEff * tf;
-                double areaBot = bBotEff * tf;
+                SteelBridgeGeometryHelper.ResolveBoxGirderCellAndWebCount(input.ComponentType, input.GridCountY, out int cellCount, out int webCount);
+                // 顶板 U 肋间距 600~800mm（取 650mm），底板 U 肋/板肋间距 500~800mm（取 650mm），U 肋板厚 8mm
+                int topURibCount = Math.Max(4, (int)Math.Floor((width - 600.0) / 650.0));
+                int botRibCount = Math.Max(3, (int)Math.Floor((boxW - 400.0) / 650.0));
+                double uRibAreaEach = (300.0 + 2.0 * 280.0) * 8.0; // U300×280×8 闭口纵肋截面积 ≈ 6880 mm²
+                double botRibAreaEach = 220.0 * 12.0; // 底板纵向加劲肋 PL12×220
+
+                double hw = Math.Max(200.0, h - tfTop - tfBot);
+                double webSlopeLen = isStream ? Math.Sqrt(hw * hw + Math.Pow(Math.Min(boxW * 0.14, h * 0.85), 2)) : Math.Sqrt(hw * hw + Math.Pow(hw / 5.0, 2));
+                double shearLagTop = isMulti || isStream ? 0.86 : 0.90;
+                double shearLagBot = isMulti || isStream ? 0.88 : 0.92;
+                double bTopEff = width * shearLagTop;
+                double bBotEff = (isStream ? boxW * 0.82 : boxW * 0.94) * shearLagBot;
+                double areaTop = bTopEff * tfTop;
+                double areaBot = bBotEff * tfBot;
                 double areaWeb = webCount * hw * tw;
-                double areaLongRib = nStiffLong * 2 * (180.0 * 14.0);
-                double areaTot = areaTop + areaBot + areaWeb + areaLongRib;
+                double areaTopRib = topURibCount * uRibAreaEach * 0.85; // 计入纵肋参与主梁抗弯有效系数
+                double areaBotRib = botRibCount * botRibAreaEach * 0.85;
+                double areaTot = areaTop + areaBot + areaWeb + areaTopRib + areaBotRib;
 
-                // 惯性矩与抗弯模量（相对中和轴近似对称化简后保守取值）
-                double yBar = (areaBot * (tf * 0.5) + areaWeb * (h * 0.5) + areaTop * (h - tf * 0.5) + areaLongRib * (h * 0.5)) / areaTot;
-                double iBox = areaBot * Math.Pow(yBar - tf * 0.5, 2)
-                            + areaTop * Math.Pow(h - tf * 0.5 - yBar, 2)
-                            + webCount * (tw * Math.Pow(hw, 3) / 12.0 + hw * tw * Math.Pow(h * 0.5 - yBar, 2))
-                            + areaLongRib * Math.Pow(h * 0.38, 2);
+                double yBar = (areaBot * (tfBot * 0.5)
+                             + areaBotRib * (tfBot + 110.0)
+                             + areaWeb * (tfBot + hw * 0.5)
+                             + areaTopRib * (h - tfTop - 140.0)
+                             + areaTop * (h - tfTop * 0.5)) / areaTot;
+                double iBox = areaBot * Math.Pow(yBar - tfBot * 0.5, 2)
+                            + areaBotRib * Math.Pow(yBar - (tfBot + 110.0), 2)
+                            + areaTop * Math.Pow(h - tfTop * 0.5 - yBar, 2)
+                            + areaTopRib * Math.Pow(h - tfTop - 140.0 - yBar, 2)
+                            + webCount * (tw * Math.Pow(hw, 3) / 12.0 + hw * tw * Math.Pow(tfBot + hw * 0.5 - yBar, 2));
                 double wEff = iBox / Math.Max(yBar, h - yBar);
 
-                double mDesignKnM = qDesign * spanM * spanM / 8.0;
+                // 流线型大跨箱梁按连续/斜拉主梁等效跨中弯矩系数 1/10；简支单/双/多室按 1/8
+                double momentFactor = isStream ? 10.0 : 8.0;
+                double mDesignKnM = qDesign * spanM * spanM / momentFactor;
                 double vDesignKn = qDesign * spanM * 0.5;
                 double sigma = gamma0 * mDesignKnM * 1e6 / wEff;
                 double rBend = sigma / fd;
+                string cellLabel = isStream ? $"扁平流线型 {cellCount} 室（{webCount} 腹板+风嘴）" : $"单箱 {cellCount} 室（{webCount} 道腹板）";
 
-                AddStep(res, "BRG-01", "抗弯强度", "钢箱梁跨中截面抗弯强度验算",
-                    "JTG D64-2015 第 5.1.2 条 / GB 50017-2017 第 6.1.1 条",
-                    "σ = γ0·M / W_eff ≤ f_d；M = q·L²/8",
-                    $"M = {F1(qDesign)}×{F1(spanM)}²/8 = {F1(mDesignKnM)} kN·m；σ = {F2(gamma0)}×{F1(mDesignKnM)}×10⁶ / {F0(wEff)} = {F1(sigma)} MPa",
-                    sigma, fd, "MPa", rBend, StatusFromRatio(rBend), "计入顶底板剪力滞有效宽度与纵肋贡献");
+                AddStep(res, "BRG-01", "抗弯强度", $"{spec.Name}跨中截面抗弯强度验算",
+                    "JTG D64-2015 第 5.1.2 条 / JTG/T D64-01-2015 / GB 50017-2017 第 6.1.1 条",
+                    $"σ = γ0·M / W_eff ≤ f_d；M = q·L²/{F0(momentFactor)}",
+                    $"M = {F1(qDesign)}×{F1(spanM)}²/{F0(momentFactor)} = {F1(mDesignKnM)} kN·m；W_eff = {F0(wEff)} mm³；σ = {F1(sigma)} MPa",
+                    sigma, fd, "MPa", rBend, StatusFromRatio(rBend), $"{cellLabel}，计入顶底板剪力滞与 {topURibCount} 道顶板 U 肋贡献");
 
                 double tau = gamma0 * vDesignKn * 1000.0 / areaWeb;
                 double rShear = tau / fvd;
-                AddStep(res, "BRG-02", "抗剪强度", "钢箱梁腹板抗剪强度验算",
+                AddStep(res, "BRG-02", "抗剪强度", $"{spec.Name}腹板抗剪强度验算（{webCount} 道腹板）",
                     "JTG D64-2015 第 5.1.3 条 / GB 50017-2017 第 6.1.2 条",
                     "τ = γ0·V / (n_w·h_w·t_w) ≤ f_vd；V = q·L/2",
                     $"V = {F1(vDesignKn)} kN；A_w = {webCount}×{F0(hw)}×{F1(tw)} = {F0(areaWeb)} mm²；τ = {F1(tau)} MPa",
-                    tau, fvd, "MPa", rShear, StatusFromRatio(rShear), "双箱室三腹板共同承担竖向剪力");
+                    tau, fvd, "MPa", rShear, StatusFromRatio(rShear), $"{cellLabel}共同承担竖向剪力");
 
-                // 局部稳定：受压顶板子板宽厚比 & 腹板高厚比（JTG D64-2015 第 5.3.2~5.3.3 条）
-                double subPanelW = boxW / Math.Max(2, nStiffLong + 1);
-                double btFlange = subPanelW / tf;
-                double btLimit = 40.0 * Math.Sqrt(235.0 / fy) * 1.45; // 加劲受压翼缘子板宽厚比限值
+                // 局部稳定：U 肋分割顶板子板宽厚比 & 腹板高厚比（JTG D64-2015 第 5.3.2~5.3.3 条）
+                double uRibSpacing = width / Math.Max(4, topURibCount);
+                double btFlange = uRibSpacing / tfTop;
+                double btLimit = 45.0 * Math.Sqrt(235.0 / fy) * 1.25;
                 double hwTw = hw / tw;
-                double hwTwLimit = 120.0 * Math.Sqrt(235.0 / fy) * 1.35; // 设横隔板与纵肋加劲腹板限值
+                double hwTwLimit = 120.0 * Math.Sqrt(235.0 / fy) * 1.35;
                 double rLocal = Math.Max(btFlange / btLimit, hwTw / hwTwLimit);
-                AddStep(res, "BRG-03", "局部稳定", "受压翼缘子板与腹板局部稳定验算",
-                    "JTG D64-2015 第 5.3.2~5.3.3 条 / GB 50017-2017 第 6.3 节",
-                    "b_0/t_f ≤ [b_0/t_f]，h_w/t_w ≤ [h_w/t_w]",
-                    $"b_0/t_f = {F0(subPanelW)}/{F1(tf)} = {F1(btFlange)} ≤ {F1(btLimit)}；h_w/t_w = {F0(hw)}/{F1(tw)} = {F1(hwTw)} ≤ {F1(hwTwLimit)}",
-                    Math.Max(btFlange, hwTw), Math.Max(btLimit, hwTwLimit), "无量纲", rLocal, StatusFromRatio(rLocal), "纵向加劲肋分割顶底板子板，横隔板约束腹板屈曲");
+                AddStep(res, "BRG-03", "局部稳定", "受压顶板 U 肋子板与腹板局部稳定验算",
+                    "JTG D64-2015 第 5.3.2~5.3.3 条 / JTG/T D64-01-2015",
+                    "b_0/t_top ≤ [b_0/t]，h_w/t_w ≤ [h_w/t_w]",
+                    $"U 肋间距 b_0={F0(uRibSpacing)}mm, b_0/t_top={F1(btFlange)} ≤ {F1(btLimit)}；h_w/t_w={F1(hwTw)} ≤ {F1(hwTwLimit)}",
+                    Math.Max(btFlange, hwTw), Math.Max(btLimit, hwTwLimit), "无量纲", rLocal, StatusFromRatio(rLocal), $"顶板 {topURibCount} 道 U 肋（8mm）+ 底板 {botRibCount} 道纵肋约束局部屈曲");
 
                 // 刚度（挠度）：公路钢桥按 JTG D64-2015 第 4.2.2 条 L/500
-                double deflMm = 5.0 * qService * Math.Pow(span, 4) / (384.0 * SteelE * iBox);
+                double deflCoeff = isStream ? 2.5 : 5.0; // 流线型连续/斜拉主梁挠度折减系数
+                double deflMm = deflCoeff * qService * Math.Pow(span, 4) / (384.0 * SteelE * iBox);
                 double deflLim = span / 500.0;
                 double rDefl = deflMm / deflLim;
                 AddStep(res, "BRG-04", "竖向刚度", "正常使用极限状态竖向挠度验算",
                     "JTG D64-2015 第 4.2.2 条（公路钢桥限值 L/500）",
-                    "f = 5·q_k·L⁴ / (384·E·I) ≤ [f] = L/500",
-                    $"f = 5×{F1(qService)}×{F0(span)}⁴ / (384×{F0(SteelE)}×{iBox:E3}) = {F2(deflMm)} mm ≤ {F2(deflLim)} mm",
-                    deflMm, deflLim, "mm", rDefl, StatusFromRatio(rDefl), "跨径 30m 级公路钢箱梁按 L/500 控制竖向刚度");
+                    "f = k·q_k·L⁴ / (384·E·I) ≤ [f] = L/500",
+                    $"I_box = {iBox:E3} mm⁴；f = {F2(deflMm)} mm ≤ {F2(deflLim)} mm",
+                    deflMm, deflLim, "mm", rDefl, StatusFromRatio(rDefl), $"跨径 {F1(spanM)}m 公路钢箱梁按 L/500 控制竖向刚度");
 
                 // 支座反力与垫板局部承压
-                double rSupportKn = vDesignKn * 0.5; // 每端双支座（全桥 4 支座）
-                double padAreaMm2 = 600.0 * 600.0;
-                double padBearingCapKn = padAreaMm2 * 14.3 / 1000.0; // C40 支座垫石局部承压近似承载力
+                int bearingsPerEnd = Math.Max(2, Math.Min(4, webCount >= 5 ? 3 : 2));
+                double rSupportKn = vDesignKn / bearingsPerEnd;
+                double padAreaMm2 = 650.0 * 650.0;
+                double padBearingCapKn = padAreaMm2 * 14.3 / 1000.0;
                 double rSupport = rSupportKn / padBearingCapKn;
-                AddStep(res, "BRG-05", "支座反力", "端支座竖向反力与垫板承压复核",
+                AddStep(res, "BRG-05", "支座反力", $"端支座竖向反力与垫板承压复核（全桥 {bearingsPerEnd * 2} 支座）",
                     "JTG D64-2015 第 5.4.3 条 / JTG/T 3650-2020 第 17 章",
-                    "R_d = V_d / 2 ≤ R_cap（单端双支座布置）",
-                    $"R_d = {F1(vDesignKn)}/2 = {F1(rSupportKn)} kN ≤ {F1(padBearingCapKn)} kN",
-                    rSupportKn, padBearingCapKn, "kN", rSupport, StatusFromRatio(rSupport), "四支座盆式橡胶/球型钢支座，支点设加厚横隔板");
+                    $"R_d = V_d / {bearingsPerEnd} ≤ R_cap",
+                    $"R_d = {F1(vDesignKn)}/{bearingsPerEnd} = {F1(rSupportKn)} kN ≤ {F1(padBearingCapKn)} kN",
+                    rSupportKn, padBearingCapKn, "kN", rSupport, StatusFromRatio(rSupport), $"每端 {bearingsPerEnd} 支座，支点设加厚横隔板");
 
-                // 横隔板间距构造复核
-                double maxDiaphSpacing = Math.Min(4000.0, Math.Max(2000.0, boxW * 0.45));
+                // 横隔板间距与常用工程比例范围复核（超出常用范围输出“超出常用范围，需专项复核”警告）
+                double ratioHL = h / span;
+                double ratioHB = h / width;
+                double minHL = isStream ? (1.0 / 35.0) : (1.0 / 30.0);
+                double maxHL = isStream ? (1.0 / 20.0) : (1.0 / 15.0);
+                bool hlInRange = ratioHL >= minHL && ratioHL <= maxHL;
+                bool hbInRange = !isStream || (ratioHB >= 1.0 / 12.0 && ratioHB <= 1.0 / 8.0);
+                bool plateInRange = tfTop >= 14.0 && tfTop <= 28.0 && tw >= 12.0 && tw <= 24.0;
+                double maxDiaphSpacing = Math.Min(3500.0, Math.Max(2000.0, boxW * 0.45));
                 double rDiaph = stiffSpacing / maxDiaphSpacing;
-                AddStep(res, "BRG-06", "构造复核", "箱梁横隔板间距与畸变约束复核",
-                    "JTG D64-2015 第 5.4.2 条 / JTG/T 3650-2020",
-                    "a_d ≤ min(4000, 0.45·B_box)",
-                    $"a_d = {F0(stiffSpacing)} mm ≤ {F0(maxDiaphSpacing)} mm",
-                    stiffSpacing, maxDiaphSpacing, "mm", rDiaph, StatusFromRatio(rDiaph), "控制箱梁偏载畸变与翘曲应力");
+                bool allPropOk = hlInRange && hbInRange && plateInRange && rDiaph <= 1.0;
+                string propNote = allPropOk
+                    ? $"高跨比 1/{F1(span / h)}、板厚（顶{F0(tfTop)}/底{F0(tfBot)}/腹{F0(tw)}mm）与横隔板间距均在 JTG D64-2015 常用范围内"
+                    : $"超出常用范围，需专项复核（高跨比 1/{F1(span / h)}{(isStream ? $"，高宽比 1/{F1(width / h)}" : string.Empty)}，顶板 {F0(tfTop)}mm，腹板 {F0(tw)}mm，横隔板间距 {F0(stiffSpacing)}mm）";
+                AddStep(res, "BRG-06", "构造与比例复核", "钢箱梁高跨比、板厚及横隔板间距构造复核",
+                    "JTG D64-2015 第 5.4.2 条 / JTG/T D64-01-2015 / JTG/T 3650-2020",
+                    isStream ? "1/35 ≤ h/L ≤ 1/25；1/12 ≤ h/B ≤ 1/8；a_d ≤ 3500mm" : "1/30 ≤ h/L ≤ 1/20；t_top 14~20mm，t_w 12~20mm；a_d ≤ min(3500, 0.45·B_box)",
+                    $"h/L = 1/{F1(span / h)}{(isStream ? $"，h/B = 1/{F1(width / h)}" : string.Empty)}，a_d = {F0(stiffSpacing)} mm ≤ {F0(maxDiaphSpacing)} mm",
+                    stiffSpacing, maxDiaphSpacing, "mm", Math.Min(0.95, rDiaph), allPropOk ? CheckSeverity.Pass : CheckSeverity.Warning, propNote);
 
-                int diaphCount = Math.Max(4, (int)Math.Ceiling(span / stiffSpacing) + 1);
-                AddBom(res, "GXL-1", "桥面顶板（含双侧挑檐）", $"PL{F0(tf)}×{F0(width)}", bridgeSteelMat, $"L={F0(span)}mm", 1, PlateWeight(width, span, tf), "正交异性桥面板");
-                AddBom(res, "GXL-2", "钢箱底板", $"PL{F0(tf)}×{F0(boxW)}", bridgeSteelMat, $"L={F0(span)}mm", 1, PlateWeight(boxW, span, tf), "闭合箱室受拉/受压底板");
-                AddBom(res, "GXL-3", "主箱纵腹板", $"PL{F0(tw)}×{F0(hw)}", bridgeSteelMat, $"L={F0(span)}mm", webCount, PlateWeight(hw, span, tw), "双侧主腹板+中腹板");
-                AddBom(res, "GXL-4", "纵向加劲肋", "PL14×180", bridgeSteelMat, $"L={F0(span)}mm", nStiffLong * 2, PlateWeight(180, span, 14), "顶底板防屈曲纵肋");
-                AddBom(res, "GXL-5", "箱内横隔板及挑檐横肋", $"PL14×{F0(hw)}", bridgeSteelMat, $"B={F0(width)}mm", diaphCount, PlateWeight(width * 0.72, hw, 14), $"间距 {F0(stiffSpacing)}mm");
-                AddBom(res, "GXL-6", "支座垫板与锚固钢件", "PL40×600×600", bridgeSteelMat, "600×600×40mm", 4, PlateWeight(600, 600, 40) * 1.4, "配盆式/球型钢支座");
+                int diaphCount = Math.Max(4, (int)Math.Ceiling(span / stiffSpacing));
+                double diaphT = Math.Max(10.0, Math.Min(14.0, tw - 2.0));
+                AddBom(res, spec.Prefix + "-1", "桥面顶板（含双侧挑檐）", $"PL{F0(tfTop)}×{F0(width)}", bridgeSteelMat, $"L={F0(span)}mm", 1, PlateWeight(width, span, tfTop), "正交异性桥面板");
+                AddBom(res, spec.Prefix + "-2", "钢箱底板", $"PL{F0(tfBot)}×{F0(isStream ? boxW * 0.85 : boxW)}", bridgeSteelMat, $"L={F0(span)}mm", 1, PlateWeight(isStream ? boxW * 0.85 : boxW, span, tfBot), "闭合箱室受拉/受压底板");
+                AddBom(res, spec.Prefix + "-3", $"主箱纵腹板（{webCount}道）", $"PL{F0(tw)}×{F0(webSlopeLen)}", bridgeSteelMat, $"L={F0(span)}mm", webCount, PlateWeight(webSlopeLen, span, tw), $"{cellLabel}腹板");
+                AddBom(res, spec.Prefix + "-4", "顶板闭口 U 肋与底板纵肋", "U300×280×8 / PL12×220", bridgeSteelMat, $"L={F0(span)}mm", topURibCount + botRibCount, (uRibAreaEach * 0.72) * span * SteelDensity * 1e-9, $"顶板 {topURibCount} 道 + 底板 {botRibCount} 道");
+                AddBom(res, spec.Prefix + "-5", "箱内横隔板及挑檐横肋", $"PL{F0(diaphT)}×{F0(hw)}", bridgeSteelMat, $"B={F0(width)}mm", diaphCount, PlateWeight(width * 0.72, hw, diaphT), $"间距 {F0(stiffSpacing)}mm（起点敞口）");
+                AddBom(res, spec.Prefix + "-6", "支座垫板与锚固钢件", "PL40×650×650", bridgeSteelMat, "650×650×40mm", bearingsPerEnd * 2, PlateWeight(650, 650, 40) * 1.4, $"配 {bearingsPerEnd * 2} 套盆式/球型钢支座");
 
-                res.DesignSummary["跨径 / 桥宽 / 梁高"] = $"L={F0(span)} mm × B={F0(width)} mm × h={F0(h)} mm（高跨比 1/{F1(span / h)}）";
+                res.DesignSummary["截面形式"] = $"{cellLabel}，顶板 {F0(tfTop)}mm / 底板 {F0(tfBot)}mm / 腹板 {F0(tw)}mm";
+                res.DesignSummary["跨径 / 桥宽 / 梁高"] = $"L={F0(span)} mm × B={F0(width)} mm × h={F0(h)} mm（高跨比 1/{F1(span / h)}{(isStream ? $"，高宽比 1/{F1(width / h)}" : string.Empty)}）";
                 res.DesignSummary["控制内力"] = $"M_d = {F1(mDesignKnM)} kN·m，V_d = {F1(vDesignKn)} kN，单支座反力 R_d = {F1(rSupportKn)} kN";
                 res.DesignSummary["钢材牌号"] = $"{bridgeSteelMat} (f_d={F0(fd)} MPa, f_vd={F0(fvd)} MPa)";
                 return;

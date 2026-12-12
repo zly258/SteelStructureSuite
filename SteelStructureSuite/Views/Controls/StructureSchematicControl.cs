@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using SteelStructureSuite.Domain.Engineering;
 using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Services.Catalog;
@@ -2470,14 +2471,27 @@ namespace SteelStructureSuite.Views.Controls
                     break;
                 }
 
-                // ---- 钢桥工程（钢箱梁桥 / 系杆拱桥 / 钢桁梁桥，IDs 116..118） ----
+                // ---- 钢桥工程（4 类钢箱梁桥 / 系杆拱桥 / 钢桁梁桥，IDs 116..121） ----
                 case ParametricStructureType.SteelBoxGirderBridge:
+                case ParametricStructureType.SteelBoxGirderBridgeSingleCell:
+                case ParametricStructureType.SteelBoxGirderBridgeMultiCell:
+                case ParametricStructureType.SteelBoxGirderBridgeStreamlined:
                 {
-                    double gh = Math.Max(0.28, Math.Min(0.65, H * 0.45));
-                    s.Box(0, L * 0.15, 0.12, B, L * 0.70, gh, SteelMemberBrush, 2.2, false, 3);
-                    s.Box(0, 0, 0.12 + gh * 0.85, B, L, gh * 0.18, SteelMemberBrush, 1.8, false, 3);
-                    s.Base(0.06, L * 0.25, 0, 0.10);
-                    s.Base(B - 0.06, L * 0.25, 0, 0.10);
+                    bool isStream = p.StructureType == ParametricStructureType.SteelBoxGirderBridgeStreamlined;
+                    SteelBridgeGeometryHelper.ResolveBoxGirderCellAndWebCount(p.StructureType, 4, out _, out int webCount);
+                    double gh = isStream ? Math.Max(0.22, Math.Min(0.42, H * 0.32)) : Math.Max(0.28, Math.Min(0.62, H * 0.45));
+                    double boxY0 = isStream ? L * 0.12 : L * 0.16;
+                    double boxW = L - 2.0 * boxY0;
+                    s.Box(0, 0, 0.12 + gh * 0.84, B, L, gh * 0.16, SteelMemberBrush, 1.8, false, 3);
+                    s.Box(0, boxY0, 0.12, B, boxW, gh * 0.12, SteelMemberBrush, 1.8, false, 3);
+                    for (int w = 0; w < webCount; w++)
+                    {
+                        double wy = boxY0 + boxW * w / Math.Max(1, webCount - 1);
+                        s.Primary(0, wy, 0.12, 0, wy, 0.12 + gh * 0.84, 2.0);
+                        s.Primary(0, wy, 0.12 + gh * 0.42, B, wy, 0.12 + gh * 0.42, 1.4);
+                    }
+                    s.Base(0.06, boxY0 + boxW * 0.2, 0, 0.10);
+                    s.Base(B - 0.06, boxY0 + boxW * 0.2, 0, 0.10);
                     s.Dim(0, 0, 0, B, 0, 0, 0, -0.34, 0, $"L={p.Span:0}");
                     s.Dim(0, 0, 0, 0, L, 0, -0.32, 0, 0, $"B={p.Length:0}");
                     break;

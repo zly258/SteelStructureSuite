@@ -217,7 +217,7 @@ namespace SteelStructureSuite.Domain.Standards
                 {
                     PanelId = "PANEL_PARAMETRIC",
                     Title = "轴网与建模",
-                    Description = "结构轴网与联动建模、常用型钢直绘及 119 类全行业参数化构件库",
+                    Description = "结构轴网与联动建模、常用型钢直绘及 122 类全行业参数化构件库",
                     CompactDropdowns = false,
                     UnifiedCatalogCommand = "SS_PARAM_CATALOG",
                     RibbonLargeCommands = new List<string> { "SS_PARAM_CATALOG" },
@@ -460,7 +460,10 @@ namespace SteelStructureSuite.Domain.Standards
                             DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
                             Items = new List<StandardCatalogEntry>
                             {
+                                RequireStruct(ParametricStructureType.SteelBoxGirderBridgeSingleCell),
                                 RequireStruct(ParametricStructureType.SteelBoxGirderBridge),
+                                RequireStruct(ParametricStructureType.SteelBoxGirderBridgeMultiCell),
+                                RequireStruct(ParametricStructureType.SteelBoxGirderBridgeStreamlined),
                                 RequireStruct(ParametricStructureType.SteelTiedArchBridge),
                                 RequireStruct(ParametricStructureType.SteelTrussGirderBridge)
                             }
@@ -1723,11 +1726,26 @@ namespace SteelStructureSuite.Domain.Standards
                     "市政道路悬臂/门架式交通标志杆与钢结构广告牌立柱横梁支架。",
                     true, true, ParametricStructureType.BillboardTrafficPole, null, "GB 50135-2019"),
 
-                // ==================== 钢桥工程（2.4.0 新增 3 类钢桥构件） ====================
-                Entry("STRUCT_BRIDGE_BOXGIRDER", "钢箱梁桥", "参数化构件", "钢桥工程", "SS_BRIDGE_BOXGIRDER", "truss",
-                    "JTG D64-2015", "第5章 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017",
-                    "公路与市政正交异性钢箱梁桥，含顶底板、两侧及中腹板、纵向加劲肋、横隔板、双侧悬臂挑檐与支座垫板。",
-                    true, true, ParametricStructureType.SteelBoxGirderBridge, null, "GB/T 714-2015", "JTG/T 3650-2020", "GB 50017-2017"),
+                // ==================== 钢桥工程（2.4.0~2.5.0 共 6 类钢桥构件） ====================
+                Entry("STRUCT_BRIDGE_BOXGIRDER_SINGLE", "单箱单室钢箱梁桥", "参数化构件", "钢桥工程", "SS_BRIDGE_BOXGIRDER_SINGLE", "truss",
+                    "JTG D64-2015", "第5章 / JTG/T D64-01-2015 / GB/T 714-2015 / JTG/T 3650-2020",
+                    "中小跨径单箱单室正交异性钢箱梁桥（2 道斜腹板、1 个箱室），含顶底板 U 肋、横隔板、悬臂挑檐与支座垫板。",
+                    true, true, ParametricStructureType.SteelBoxGirderBridgeSingleCell, null, "JTG/T D64-01-2015", "GB/T 714-2015", "JTG/T 3650-2020", "GB 50017-2017"),
+
+                Entry("STRUCT_BRIDGE_BOXGIRDER", "单箱双室钢箱梁桥", "参数化构件", "钢桥工程", "SS_BRIDGE_BOXGIRDER", "truss",
+                    "JTG D64-2015", "第5章 / JTG/T D64-01-2015 / GB/T 714-2015 / JTG/T 3650-2020",
+                    "公路与市政单箱双室正交异性钢箱梁桥（3 道腹板、2 个箱室），含顶底板 U 肋、横隔板、双侧悬臂挑檐与支座垫板。",
+                    true, true, ParametricStructureType.SteelBoxGirderBridge, null, "JTG/T D64-01-2015", "GB/T 714-2015", "JTG/T 3650-2020", "GB 50017-2017"),
+
+                Entry("STRUCT_BRIDGE_BOXGIRDER_MULTI", "单箱多室钢箱梁桥", "参数化构件", "钢桥工程", "SS_BRIDGE_BOXGIRDER_MULTI", "truss",
+                    "JTG D64-2015", "第5章 / JTG/T D64-01-2015 / GB/T 714-2015 / JTG/T 3650-2020",
+                    "宽桥面单箱多室钢箱梁桥（3~6 个箱室，腹板数随横向格数联动），含顶底板 U 肋、横隔板、悬臂挑檐与多支座。",
+                    true, true, ParametricStructureType.SteelBoxGirderBridgeMultiCell, null, "JTG/T D64-01-2015", "GB/T 714-2015", "JTG/T 3650-2020", "GB 50017-2017"),
+
+                Entry("STRUCT_BRIDGE_BOXGIRDER_STREAM", "扁平流线型钢箱梁桥", "参数化构件", "钢桥工程", "SS_BRIDGE_BOXGIRDER_STREAM", "truss",
+                    "JTG D64-2015", "第5章 / JTG/T D64-01-2015 / GB/T 714-2015 / JTG/T 3650-2020",
+                    "大跨度/斜拉桥用扁平流线型钢箱梁（宽悬臂风嘴、斜底板多室截面），含正交异性顶底板 U 肋、横隔板与支座。",
+                    true, true, ParametricStructureType.SteelBoxGirderBridgeStreamlined, null, "JTG/T D64-01-2015", "GB/T 714-2015", "JTG/T 3650-2020", "GB 50017-2017"),
 
                 Entry("STRUCT_BRIDGE_TIEDARCH", "系杆拱桥（钢管拱）", "参数化构件", "钢桥工程", "SS_BRIDGE_TIEDARCH", "space",
                     "JTG D64-2015", "第8章 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50923-2013",
@@ -1958,7 +1976,7 @@ namespace SteelStructureSuite.Domain.Standards
 
                 Entry("CMD_CALC_CENTER", "工程计算中心", "工程计算", "计算与复核", "SS_CALC_CENTER", "bom",
                     "GB 50017-2017", "第6~7章 / 全构件统一验算",
-                    "统一计算入口：全部构件 / 选择构件生成计算书（HTML+DWG），节点计算生成汇总 HTML；节点详图请使用「节点库 → 节点出图」。默认建模后不自动生成，按需触发。",
+                    "统一计算入口：全部构件 / 选择构件输出纯 HTML 计算书与汇总报告（不含图纸，不与详图重复），节点计算输出汇总 HTML；施工详图请统一使用「构件详图」(SS_DRAWING) 或「节点出图」。",
                     true, true, null, null, "GB 50205-2020", "16G519"),
 
                 Entry("CMD_SECTIONS", "截面管理", "模型管理", "核心管理", "SS_SECTIONS", "section",
@@ -2135,7 +2153,7 @@ namespace SteelStructureSuite.Domain.Standards
 
                 // ==================== 十三、构件库与分类入口命令 ====================
                 Entry("CMD_PARAM_CATALOG", "构件库", "参数化构件", "构件库", "SS_PARAM_CATALOG", "catalog",
-                    "GB 50017-2017", "119 类构件树形分类图库",
+                    "GB 50017-2017", "122 类构件树形分类图库",
                     "打开树形分类构件库：支持行业分类筛选、常用收藏、真实三维预览与搜索，选定后进入参数建模。",
                     false, false, null, null),
 

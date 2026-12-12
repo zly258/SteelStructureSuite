@@ -2256,6 +2256,9 @@ namespace SteelStructureSuite.Views
                     break;
 
                 case ParametricStructureType.SteelBoxGirderBridge:
+                case ParametricStructureType.SteelBoxGirderBridgeSingleCell:
+                case ParametricStructureType.SteelBoxGirderBridgeMultiCell:
+                case ParametricStructureType.SteelBoxGirderBridgeStreamlined:
                     LblSpan.Text = "桥梁跨径 L:";
                     LblLength.Text = "桥面宽度 B:";
                     LblHeight.Text = "箱梁高度 h:";

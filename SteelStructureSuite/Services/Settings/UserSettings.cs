@@ -738,7 +738,7 @@ namespace SteelStructureSuite.Services.Settings
         }
 
         /// <summary>
-        /// 建模完成后是否自动导出计算书（HTML + DWG）。默认关闭：统一由「工程计算中心」(SS_CALC_CENTER) 触发，
+        /// 建模完成后是否自动导出配套文件（详图 DWG + HTML 计算书）。默认关闭：计算书统一由「工程计算中心」(SS_CALC_CENTER，纯 HTML 不出图) 触发，详图由 SS_DRAWING 触发，
         /// 避免每个参数面板各自插入计算书入口造成重复与噪声。
         /// </summary>
         public static bool GetAutoExportCalcAfterModeling()
