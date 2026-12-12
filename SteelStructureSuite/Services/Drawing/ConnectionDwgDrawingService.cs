@@ -63,6 +63,67 @@ namespace SteelStructureSuite.Services.Drawing
             return normalized;
         }
 
+        /// <summary>
+        /// 将一套已完成排布（含自身图框/标题栏/BOM 边框，坐标为图纸毫米）的
+        /// <see cref="ConnectionDrawingSheet"/> 原样写为原生 DWG（1:1，不再二次缩放、不重绘图框）。
+        /// 供计算书详图输出使用：DWG 以 Unicode 存储中文，彻底规避代码页乱码。
+        /// </summary>
+        public static string ExportComposedSheetToDwgFile(string filePath, ConnectionDrawingSheet sheet)
+        {
+            if (string.IsNullOrWhiteSpace(filePath))
+                throw new ArgumentException("DWG 输出路径不能为空。", nameof(filePath));
+            if (sheet == null)
+                throw new ArgumentNullException(nameof(sheet));
+
+            string normalized = filePath.EndsWith(".dwg", StringComparison.OrdinalIgnoreCase)
+                ? filePath
+                : filePath + ".dwg";
+
+            string dir = Path.GetDirectoryName(normalized);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                Directory.CreateDirectory(dir);
+
+            using (var newDb = new Database(true, true))
+            {
+                Database prevDb = HostApplicationServices.WorkingDatabase;
+                HostApplicationServices.WorkingDatabase = newDb;
+                try
+                {
+                    // 侧数据库默认英制/英寸，且默认标注样式不含中文字体；统一为公制并复用 SS_CN 文字样式
+                    newDb.Measurement = MeasurementValue.Metric;
+                    newDb.Insunits = UnitsValue.Millimeters;
+                    newDb.Limmin = new Point2d(0, 0);
+                    newDb.Limmax = new Point2d(
+                        sheet.WidthMm > 0 ? sheet.WidthMm : 420.0,
+                        sheet.HeightMm > 0 ? sheet.HeightMm : 297.0);
+
+                    using (Transaction tr = newDb.TransactionManager.StartTransaction())
+                    {
+                        EnsureStandardLayers(newDb, tr);
+                        ObjectId cnStyleId = EnsureChineseTextStyle(newDb, tr);
+                        newDb.Dimtxsty = cnStyleId;
+
+                        BlockTable bt = (BlockTable)tr.GetObject(newDb.BlockTableId, OpenMode.ForRead);
+                        BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+
+                        RenderSingleSheet(tr, ms, sheet, new Vector3d(0, 0, 0), 1.0, cnStyleId,
+                            newDb.Dimstyle, includeAxisLines: true, skipFrameLayer: false);
+
+                        tr.Commit();
+                    }
+
+                    newDb.UpdateExt(true);
+                    newDb.SaveAs(normalized, DwgVersion.Current);
+                }
+                finally
+                {
+                    HostApplicationServices.WorkingDatabase = prevDb;
+                }
+            }
+
+            return normalized;
+        }
+
         private static void RenderSheetsIntoDatabase(
             Database db,
             Point3d basePoint,
@@ -162,7 +223,8 @@ namespace SteelStructureSuite.Services.Drawing
             double s,
             ObjectId cnStyleId,
             ObjectId dimStyleId,
-            bool includeAxisLines)
+            bool includeAxisLines,
+            bool skipFrameLayer = true)
         {
             if (sheet == null) return;
 
@@ -173,7 +235,7 @@ namespace SteelStructureSuite.Services.Drawing
                     if (!includeAxisLines &&
                         string.Equals(l.Layer, DwgLayers.Axis, StringComparison.OrdinalIgnoreCase))
                         continue;
-                    if (string.Equals(l.Layer, DwgLayers.Frame, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (skipFrameLayer && string.Equals(l.Layer, DwgLayers.Frame, StringComparison.OrdinalIgnoreCase)) continue;
                     var line = new Line(
                         new Point3d(l.X1 * s + offset.X, l.Y1 * s + offset.Y, offset.Z),
                         new Point3d(l.X2 * s + offset.X, l.Y2 * s + offset.Y, offset.Z))
@@ -214,7 +276,7 @@ namespace SteelStructureSuite.Services.Drawing
                     if (!includeAxisLines &&
                         string.Equals(p.Layer, DwgLayers.Axis, StringComparison.OrdinalIgnoreCase))
                         continue;
-                    if (string.Equals(p.Layer, DwgLayers.Frame, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (skipFrameLayer && string.Equals(p.Layer, DwgLayers.Frame, StringComparison.OrdinalIgnoreCase)) continue;
                     if (p.Points == null || p.Points.Count < 2) continue;
                     var pl = new Polyline(p.Points.Count)
                     {
@@ -239,7 +301,7 @@ namespace SteelStructureSuite.Services.Drawing
                         string.Equals(t.Layer, DwgLayers.Axis, StringComparison.OrdinalIgnoreCase))
                         continue;
                     if (string.IsNullOrEmpty(t.Text)) continue;
-                    if (string.Equals(t.Layer, DwgLayers.Frame, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (skipFrameLayer && string.Equals(t.Layer, DwgLayers.Frame, StringComparison.OrdinalIgnoreCase)) continue;
                     var pt = new Point3d(t.X * s + offset.X, t.Y * s + offset.Y, offset.Z);
                     var dbText = new DBText
                     {

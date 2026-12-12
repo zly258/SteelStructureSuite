@@ -86,10 +86,10 @@ namespace SteelStructureSuite.Tests
         }
 
         [Fact]
-        public void CornerJointSettings_DefaultIsArc_AndSplitComputationClampsProperly()
+        public void CornerJointSettings_DefaultIsAutoSplit_AndSplitComputationClampsProperly()
         {
             var settings = CornerJointSettings.CreateDefault();
-            Assert.Equal(CornerJointMode.Arc, settings.Mode);
+            Assert.Equal(CornerJointMode.AutoSplit, settings.Mode);
             Assert.Equal(0.0, settings.ArcRadiusMm);
 
             // 1. 等分段数
@@ -113,6 +113,23 @@ namespace SteelStructureSuite.Tests
             settings.SplitMethod = CornerSplitMethod.TurnAngle;
             settings.TurnAngleDeg = 15.0;
             Assert.Equal(6, settings.ComputeSplitSegmentCount(90.0, 300.0));
+        }
+
+        [Fact]
+        public void ConnectionPanel_DropdownsMergeIntoOneNodeCategoryCascade_WithoutLosingCommands()
+        {
+            var panels = ComponentStandardRegistry.BuildOptimizedMenuPanels();
+            var connPanel = panels.First(p => p.PanelId == "PANEL_CONNECTION");
+
+            var dropdownGroups = connPanel.Groups
+                .Where(g => g.DisplayStyle == RibbonGroupDisplayStyle.DropdownMenu)
+                .ToList();
+            Assert.Equal(5, dropdownGroups.Count);
+
+            // 5 个分类合并为 1 个级联下拉后，32 个节点命令必须全部保留且无重复。
+            var nodeCommands = dropdownGroups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
+            Assert.Equal(32, nodeCommands.Count);
+            Assert.Equal(nodeCommands.Count, nodeCommands.Distinct(StringComparer.OrdinalIgnoreCase).Count());
         }
 
         [Fact]

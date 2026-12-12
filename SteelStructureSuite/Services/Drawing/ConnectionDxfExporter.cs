@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Reflection;
 using System.Text;
 using SteelStructureSuite.Domain.Connection;
 
@@ -123,13 +124,61 @@ namespace SteelStructureSuite.Services.Drawing
             return full.ToString();
         }
 
+        private static Encoding _dxfWriteEncoding;
+
         /// <summary>
-        /// 将二维详图导出为标准 AC1015 DXF 文件（UTF-8 无 BOM 编码）
+        /// DXF 文本写出编码：必须与 HEADER 中的 $DWGCODEPAGE (ANSI_936 / GBK) 一致，
+        /// 否则 AutoCAD 会按 GBK 解读 UTF-8 字节，导致中文“乱码”。
+        /// - net48（AutoCAD 2019/2021）：.NET Framework 原生支持 936 代码页。
+        /// - net8（AutoCAD 2026）：在 Windows 上通过注册 CodePagesEncodingProvider
+        ///   （System.Text.Encoding.CodePages，随 .NET 运行时提供）启用 936。
+        /// 若均不可用则退回 UTF-8，保证仍能写出文件。
         /// </summary>
-        public static void ExportToDxfFile(ConnectionDrawingSheet sheet, string filePath)
+        public static Encoding GetDxfWriteEncoding()
         {
-            if (sheet == null) throw new ArgumentNullException(nameof(sheet));
-            if (string.IsNullOrWhiteSpace(filePath)) throw new ArgumentException("DXF 输出路径不能为空。", nameof(filePath));
+            if (_dxfWriteEncoding != null) return _dxfWriteEncoding;
+
+            try
+            {
+                Type providerType = Type.GetType(
+                    "System.Text.CodePagesEncodingProvider, System.Text.Encoding.CodePages", throwOnError: false);
+                if (providerType == null)
+                {
+                    // 某些托管环境不会在默认上下文直接解析到该程序集，显式按名称加载一次
+                    providerType = Assembly.Load("System.Text.Encoding.CodePages")?
+                        .GetType("System.Text.CodePagesEncodingProvider");
+                }
+                object instance = providerType?
+                    .GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?
+                    .GetValue(null);
+                if (instance is EncodingProvider provider)
+                {
+                    Encoding.RegisterProvider(provider);
+                }
+            }
+            catch
+            {
+                // 忽略：部分宿主不允许注册提供程序，退回原生 936 / UTF-8。
+            }
+
+            try
+            {
+                _dxfWriteEncoding = Encoding.GetEncoding(936);
+            }
+            catch
+            {
+                _dxfWriteEncoding = new UTF8Encoding(false);
+            }
+            return _dxfWriteEncoding;
+        }
+
+        /// <summary>
+        /// 将已生成的 DXF 字符串按 GBK(936) 写入文件（与 $DWGCODEPAGE 一致，消除中文乱码）。
+        /// </summary>
+        public static void WriteDxfFile(string dxfContent, string filePath)
+        {
+            if (string.IsNullOrWhiteSpace(filePath))
+                throw new ArgumentException("DXF 输出路径不能为空。", nameof(filePath));
 
             string dir = Path.GetDirectoryName(filePath);
             if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
@@ -137,8 +186,19 @@ namespace SteelStructureSuite.Services.Drawing
                 Directory.CreateDirectory(dir);
             }
 
+            File.WriteAllText(filePath, dxfContent ?? string.Empty, GetDxfWriteEncoding());
+        }
+
+        /// <summary>
+        /// 将二维详图导出为标准 AC1015 DXF 文件（GBK / ANSI_936 编码，中文不乱码）
+        /// </summary>
+        public static void ExportToDxfFile(ConnectionDrawingSheet sheet, string filePath)
+        {
+            if (sheet == null) throw new ArgumentNullException(nameof(sheet));
+            if (string.IsNullOrWhiteSpace(filePath)) throw new ArgumentException("DXF 输出路径不能为空。", nameof(filePath));
+
             string dxfContent = ExportToDxfString(sheet);
-            File.WriteAllText(filePath, dxfContent, new UTF8Encoding(false));
+            WriteDxfFile(dxfContent, filePath);
         }
 
         // =========================================================================

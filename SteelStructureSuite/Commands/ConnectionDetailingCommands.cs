@@ -31,9 +31,9 @@ namespace SteelStructureSuite.Commands
 {
     /// <summary>
     /// 节点深化、工业管道支吊架、特种参数化构件与工程协同命令入口（兼容 AutoCAD / ZWCAD）：
-    /// 1. 12 类深化节点：SS_CONN_DETAIL 总入口 + 12 类直达命令（WPF 实时调参 → 三维 Solid3d 建模 → 联动登记 → DXF/计算书导出）
-    /// 2. 8 类新增工业管道支吊架：SS_PS_SPRING/CONSTSPRING/GUIDE/ANCHOR/PTFE/CRYO/RISER/SWAY(SS_PS_SWAYBRACE)（三维 Solid3d + DXF + 计算书）
-    /// 3. 8 类新增特种参数化构件：SS_COMP_GRID/BOXBEAM/LATTICE/PURLIN/MONORAIL/CHIMNEY/SKID/SILO（三维 Solid3d + DXF + 计算书）
+    /// 1. 12 类深化节点：SS_CONN_DETAIL 总入口 + 12 类直达命令（WPF 实时调参 → 三维 Solid3d 建模 → 联动登记 → DWG 详图/计算书导出）
+    /// 2. 8 类新增工业管道支吊架：SS_PS_SPRING/CONSTSPRING/GUIDE/ANCHOR/PTFE/CRYO/RISER/SWAY(SS_PS_SWAYBRACE)（三维 Solid3d + DWG + 计算书）
+    /// 3. 8 类新增特种参数化构件：SS_COMP_GRID/BOXBEAM/LATTICE/PURLIN/MONORAIL/CHIMNEY/SKID/SILO（三维 Solid3d + DWG + 计算书）
     /// 4. 联动、编号、批量报告/出图与规范速查：SS_CONN_SYNC / SS_CONN_RENUMBER / SS_CONN_REPORT / SS_CONN_DXF / SS_STANDARDS
     /// </summary>
     public class ConnectionDetailingCommands
@@ -41,6 +41,7 @@ namespace SteelStructureSuite.Commands
         private static int _nodeSeq = 1;
         private static int _pipeSupportSeq = 1;
         private static int _componentSeq = 1;
+        private static bool _calcExportHintShown;
 
         private static readonly ConnectionLinkageManager LinkageManager = new ConnectionLinkageManager();
         private static readonly Dictionary<string, MemberSnapshot> SessionMemberSnapshots =
@@ -595,8 +596,17 @@ namespace SteelStructureSuite.Commands
                     tr.Commit();
                 }
 
-                string outDir = Path.Combine(RootExportDir, "PipeSupports");
-                var (dxfPath, htmlPath) = ExportPipeSupportPackage(result, outDir);
+                bool autoExport = UserSettings.GetAutoExportCalcAfterModeling();
+                if (autoExport)
+                {
+                    string outDir = Path.Combine(RootExportDir, "PipeSupports");
+                    var (detailPath, htmlPath) = ExportPipeSupportPackage(result, outDir);
+                    if (string.IsNullOrWhiteSpace(detailPath))
+                        ed.WriteMessage("\n  DWG 详图写入失败（请检查同名文件是否被占用），HTML 报告已正常输出；详见插件日志。");
+                    else
+                        ed.WriteMessage($"\n  已输出详图（DWG）: {detailPath}");
+                    ed.WriteMessage($"\n  已输出 HTML 报告: {htmlPath}");
+                }
 
                 SessionPipeSupports.Add(result);
 
@@ -606,8 +616,12 @@ namespace SteelStructureSuite.Commands
                 ed.WriteMessage($"\n  规范复核: 通过 {result.Review.PassCount} 项 / 警告 {result.Review.WarningCount} 项 / 不通过 {result.Review.FailCount} 项 ({result.Review.OverallStatus})");
                 ed.WriteMessage($"\n  适用规范: {result.ApplicableStandardsSummary}");
                 ed.WriteMessage($"\n  BOM 项数: {result.Parts.Count} 项 | 组件总重: {result.TotalWeightKg:F2} kg");
-                ed.WriteMessage($"\n  已输出 DXF 详图: {dxfPath}");
-                ed.WriteMessage($"\n  已输出 HTML 报告: {htmlPath}\n");
+                if (!autoExport && !_calcExportHintShown)
+                {
+                    _calcExportHintShown = true;
+                    ed.WriteMessage("\n  如需计算书，请点击「算量出图 → 工程计算中心」(SS_CALC_CENTER)。");
+                }
+                ed.WriteMessage("\n");
             }
             catch (System.Exception ex)
             {
@@ -678,8 +692,17 @@ namespace SteelStructureSuite.Commands
                     tr.Commit();
                 }
 
-                string outDir = Path.Combine(RootExportDir, "ParametricComponents");
-                var (dxfPath, htmlPath) = ExportComponentPackage(result, outDir);
+                bool autoExport = UserSettings.GetAutoExportCalcAfterModeling();
+                if (autoExport)
+                {
+                    string outDir = Path.Combine(RootExportDir, "ParametricComponents");
+                    var (detailPath, htmlPath) = ExportComponentPackage(result, outDir);
+                    if (string.IsNullOrWhiteSpace(detailPath))
+                        ed.WriteMessage("\n  DWG 详图写入失败（请检查同名文件是否被占用），HTML 报告已正常输出；详见插件日志。");
+                    else
+                        ed.WriteMessage($"\n  已输出详图（DWG）: {detailPath}");
+                    ed.WriteMessage($"\n  已输出 HTML 报告: {htmlPath}");
+                }
 
                 SessionComponents.Add(result);
 
@@ -689,8 +712,12 @@ namespace SteelStructureSuite.Commands
                 ed.WriteMessage($"\n  规范复核: 通过 {result.Review.PassCount} 项 / 警告 {result.Review.WarningCount} 项 / 不通过 {result.Review.FailCount} 项 ({result.Review.OverallStatus})");
                 ed.WriteMessage($"\n  执行规范: {result.GoverningCode}");
                 ed.WriteMessage($"\n  BOM 项数: {result.BomItems.Count} 项 | 钢材总重: {result.TotalWeightKg:F2} kg");
-                ed.WriteMessage($"\n  已输出 DXF 详图: {dxfPath}");
-                ed.WriteMessage($"\n  已输出 HTML 报告: {htmlPath}\n");
+                if (!autoExport && !_calcExportHintShown)
+                {
+                    _calcExportHintShown = true;
+                    ed.WriteMessage("\n  如需计算书，请点击「算量出图 → 工程计算中心」(SS_CALC_CENTER)。");
+                }
+                ed.WriteMessage("\n");
             }
             catch (System.Exception ex)
             {
@@ -700,7 +727,7 @@ namespace SteelStructureSuite.Commands
         }
 
         // =====================================================================
-        // 四、联动刷新、统一归并编号、批量报告、批量 DXF 与规范速查命令
+        // 四、联动刷新、统一归并编号、批量报告、节点出图与规范速查命令
         // =====================================================================
 
         /// <summary>节点主次构件联动检测与一键刷新（暂不入库）</summary>
@@ -913,7 +940,191 @@ namespace SteelStructureSuite.Commands
             }
         }
 
-        /// <summary>放置完成后导出图面节点 DXF 施工详图</summary>
+        /// <summary>
+        /// 工程计算中心（统一计算入口）：全部构件 / 选择构件 / 节点计算 / 自动导出开关 / 打开报告目录。
+        /// 统一收敛各类计算书入口，默认不在建模后自动生成，由本中心按需触发；不改动 XData 与旧图。
+        /// </summary>
+        [CommandMethod("SS_CALC_CENTER", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void RunEngineeringCalculationCenter()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+
+            // 关键字提示会消费先选集，先捕获 PickFirst 供首次「选择构件」使用
+            ObjectId[] initialPickSet = null;
+            PromptSelectionResult implied = ed.SelectImplied();
+            if (implied.Status == PromptStatus.OK && implied.Value != null && implied.Value.Count > 0)
+                initialPickSet = implied.Value.GetObjectIds();
+
+            while (true)
+            {
+                bool autoExport = UserSettings.GetAutoExportCalcAfterModeling();
+                var pko = new PromptKeywordOptions("\n[SteelStructureSuite 工程计算中心] 请选择操作");
+                // localName 必须是可键入的 ASCII 单字母；displayName 保留中文说明
+                pko.Keywords.Add("All", "A", "全部构件(A)");
+                pko.Keywords.Add("Select", "S", "选择构件(S)");
+                pko.Keywords.Add("Node", "N", "节点计算与汇总 HTML(N)");
+                pko.Keywords.Add("Toggle", "T", autoExport ? "自动导出:开(T)" : "自动导出:关(T)");
+                pko.Keywords.Add("Open", "O", "打开报告目录(O)");
+                pko.Keywords.Add("Exit", "X", "退出(X)");
+                pko.AllowNone = false;
+
+                PromptResult pr = ed.GetKeywords(pko);
+                if (pr.Status != PromptStatus.OK) return;
+
+                switch (pr.StringResult)
+                {
+                    case "All":
+                        GenerateComponentCalcReport(ed, doc, useSelection: false, preselectedIds: null);
+                        break;
+                    case "Select":
+                        GenerateComponentCalcReport(ed, doc, useSelection: true, preselectedIds: initialPickSet);
+                        initialPickSet = null;
+                        break;
+                    case "Node":
+                        RunBatchEngineeringReports();
+                        break;
+                    case "Toggle":
+                    {
+                        UserSettings.SetAutoExportCalcAfterModeling(!autoExport);
+                        ed.WriteMessage($"\n[计算中心] 建模后自动导出计算书：{(!autoExport ? "已开启" : "已关闭")}（默认关闭）\n");
+                        break;
+                    }
+                    case "Open":
+                        OpenCalcReportsRoot(ed);
+                        break;
+                    default:
+                        return;
+                }
+            }
+        }
+
+        private void GenerateComponentCalcReport(Editor ed, Document doc, bool useSelection, ObjectId[] preselectedIds = null)
+        {
+            Database db = doc.Database;
+            var ids = new List<ObjectId>();
+
+            if (useSelection)
+            {
+                if (preselectedIds != null && preselectedIds.Length > 0)
+                {
+                    ids.AddRange(preselectedIds);
+                }
+                else
+                {
+                    PromptSelectionResult sel = ed.GetSelection();
+                    if (sel.Status != PromptStatus.OK || sel.Value == null || sel.Value.Count == 0)
+                    {
+                        ed.WriteMessage("\n[计算中心] 未选择任何对象。\n");
+                        return;
+                    }
+                    ids.AddRange(sel.Value.GetObjectIds());
+                }
+            }
+
+            var paramList = new List<SteelStructureParams>();
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                IEnumerable<ObjectId> scan = ids.Count > 0 ? (IEnumerable<ObjectId>)ids : GetModelSpaceIds(tr, db);
+                var seen = new HashSet<ObjectId>();
+                foreach (ObjectId id in scan)
+                {
+                    if (id.IsNull || id.IsErased) continue;
+                    if (!seen.Add(id)) continue;
+                    DBObject obj;
+                    try { obj = tr.GetObject(id, OpenMode.ForRead, false); }
+                    catch { continue; }
+                    if (obj != null && SteelDataStorage.TryReadParams(obj, out SteelStructureParams p) && p != null)
+                        paramList.Add(p);
+                }
+                tr.Commit();
+            }
+
+            if (paramList.Count == 0)
+            {
+                ed.WriteMessage("\n[计算中心] 未在所选对象或当前图面中找到参数化构件。\n");
+                return;
+            }
+
+            var results = new List<ParametricComponentResult>(paramList.Count);
+            foreach (SteelStructureParams p in paramList)
+            {
+                ParametricComponentDesignInput inp = StructureEditWindow.BuildDesignInputFromParams(p);
+                results.Add(ParametricComponentEngineeringService.Execute(inp));
+            }
+
+            string stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss", System.Globalization.CultureInfo.InvariantCulture);
+            string outRoot = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                "SteelStructureSuite_Engineering", "CalcReports");
+            string outDir = Path.Combine(outRoot, stamp);
+            Directory.CreateDirectory(outDir);
+
+            int written = 0;
+            int dwgCount = 0;
+            var idCounters = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (ParametricComponentResult r in results)
+            {
+                try
+                {
+                    string rawId = SanitizeFileName(r.Input?.ComponentId ?? "GJ-01");
+                    idCounters.TryGetValue(rawId, out int seq);
+                    idCounters[rawId] = ++seq;
+                    string uniquePrefix = seq == 1 ? rawId : $"{rawId}_{seq:D2}";
+
+                    var (detailPath, _) = ExportComponentPackage(r, outDir, uniquePrefix);
+                    if (!string.IsNullOrWhiteSpace(detailPath) &&
+                        detailPath.EndsWith(".dwg", StringComparison.OrdinalIgnoreCase))
+                        dwgCount++;
+                    written++;
+                }
+                catch (System.Exception ex) { PluginDiagnosticsLog.LogException("SS_CALC_CENTER.Export", ex); }
+            }
+
+            string projectName = string.IsNullOrWhiteSpace(doc.Name)
+                ? "工程计算中心"
+                : Path.GetFileNameWithoutExtension(doc.Name);
+            string batchHtml = ParametricComponentEngineeringService.GenerateBatchHtmlReport(results, projectName);
+            string batchPath = Path.Combine(outDir, "计算汇总_" + stamp + ".html");
+            File.WriteAllText(batchPath, batchHtml ?? string.Empty, new UTF8Encoding(true));
+
+            int pass = results.Count(x => x.IsSafe);
+            ed.WriteMessage($"\n[计算中心] 共 {results.Count} 个构件：通过 {pass}，不通过 {results.Count - pass}；已输出 {written} 套计算书（DWG 详图 {dwgCount} 份，HTML {written} 份）。");
+            if (dwgCount < written)
+                ed.WriteMessage($"\n  注意：有 {written - dwgCount} 份 DWG 详图写入失败，详见插件日志；HTML 报告不受影响，可稍后用 SS_DRAWING 补出详图。");
+            ed.WriteMessage($"\n  汇总报告: {batchPath}");
+            ed.WriteMessage($"\n  输出目录: {outDir}\n");
+            try { Process.Start(new ProcessStartInfo(batchPath) { UseShellExecute = true }); } catch { }
+        }
+
+        private static IEnumerable<ObjectId> GetModelSpaceIds(Transaction tr, Database db)
+        {
+            var list = new List<ObjectId>();
+            BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+            BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead);
+            foreach (ObjectId id in ms) list.Add(id);
+            return list;
+        }
+
+        private void OpenCalcReportsRoot(Editor ed)
+        {
+            string outRoot = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                "SteelStructureSuite_Engineering", "CalcReports");
+            Directory.CreateDirectory(outRoot);
+            try
+            {
+                Process.Start(new ProcessStartInfo(outRoot) { UseShellExecute = true });
+                ed.WriteMessage($"\n[计算中心] 报告根目录: {outRoot}\n");
+            }
+            catch (System.Exception ex)
+            {
+                ed.WriteMessage("\n[计算中心] 打开报告目录失败: " + ex.Message + "\n");
+            }
+        }
+
+        /// <summary>放置完成后导出图面节点 DWG 施工详图（命令名保留旧入口 SS_CONN_DXF）</summary>
         [CommandMethod("SS_CONN_DXF", CommandFlags.Modal)]
         public void RunBatchExportDxf()
         {
@@ -1619,32 +1830,54 @@ namespace SteelStructureSuite.Commands
             }
         }
 
-        private static (string DxfPath, string HtmlPath) ExportPipeSupportPackage(
+        private static (string DetailPath, string HtmlPath) ExportPipeSupportPackage(
             PipeSupportEngineeringResult result,
             string outputDirectory)
         {
             Directory.CreateDirectory(outputDirectory);
             string safeId = SanitizeFileName(result.Input?.SupportId ?? "PS-01");
-            string dxfPath = Path.Combine(outputDirectory, $"{safeId}_支吊架施工详图.dxf");
+            string dwgPath = Path.Combine(outputDirectory, $"{safeId}_支吊架施工详图.dwg");
             string htmlPath = Path.Combine(outputDirectory, $"{safeId}_计算书与复核报告.html");
 
-            File.WriteAllText(dxfPath, result.DxfContent, new UTF8Encoding(false));
+            string detailPath = ExportDetailDwg(dwgPath, result.DrawingSheet);
             File.WriteAllText(htmlPath, result.HtmlReport, new UTF8Encoding(true));
-            return (dxfPath, htmlPath);
+            return (detailPath, htmlPath);
         }
 
-        private static (string DxfPath, string HtmlPath) ExportComponentPackage(
+        private static (string DetailPath, string HtmlPath) ExportComponentPackage(
             ParametricComponentResult result,
-            string outputDirectory)
+            string outputDirectory,
+            string filePrefixOverride = null)
         {
             Directory.CreateDirectory(outputDirectory);
-            string safeId = SanitizeFileName(result.Input?.ComponentId ?? "GJ-01");
-            string dxfPath = Path.Combine(outputDirectory, $"{safeId}_构件施工详图.dxf");
+            string safeId = string.IsNullOrWhiteSpace(filePrefixOverride)
+                ? SanitizeFileName(result.Input?.ComponentId ?? "GJ-01")
+                : filePrefixOverride;
+            string dwgPath = Path.Combine(outputDirectory, $"{safeId}_构件施工详图.dwg");
             string htmlPath = Path.Combine(outputDirectory, $"{safeId}_计算书与复核报告.html");
 
-            File.WriteAllText(dxfPath, result.DxfContent, new UTF8Encoding(false));
+            string detailPath = ExportDetailDwg(dwgPath, result.DrawingSheet);
             File.WriteAllText(htmlPath, result.HtmlReport, new UTF8Encoding(true));
-            return (dxfPath, htmlPath);
+            return (detailPath, htmlPath);
+        }
+
+        /// <summary>
+        /// 输出原生 DWG 详图（Unicode 文本，无代码页乱码）。写入失败时记录日志并返回 null，
+        /// 不生成 DXF 替代文件；HTML 计算书仍照常输出。
+        /// </summary>
+        private static string ExportDetailDwg(string dwgPath, ConnectionDrawingSheet sheet)
+        {
+            try
+            {
+                if (sheet != null)
+                    return ConnectionDwgDrawingService.ExportComposedSheetToDwgFile(dwgPath, sheet);
+            }
+            catch (System.Exception ex)
+            {
+                PluginDiagnosticsLog.LogException("ExportDetailDwg", ex);
+            }
+
+            return null;
         }
 
         private static string SummarizeClauseReferences(IEnumerable<CalculationStep> steps)

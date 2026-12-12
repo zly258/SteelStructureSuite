@@ -74,7 +74,7 @@ namespace SteelStructureSuite.Domain.Standards
                 {
                     var caps = new List<string>();
                     if (HasCalculationEngine) caps.Add("国标计算复核");
-                    if (HasDxfDetailEngine) caps.Add("DXF 详图引擎");
+                    if (HasDxfDetailEngine) caps.Add("详图引擎");
                     sb.Append("\n【内置能力】");
                     sb.Append(string.Join(" + ", caps));
                 }
@@ -514,13 +514,14 @@ namespace SteelStructureSuite.Domain.Standards
                 new RibbonMenuPanelSpec
                 {
                     PanelId = "PANEL_CONNECTION",
-                    Title = "节点深化",
-                    Description = "选构件生成整体三维节点，支持原位修改、联动刷新、节点编号及一键输出报告与详图",
+                    Title = "节点库",
+                    Description = "节点库（图片分类浏览）+ 节点编辑、联动刷新、编号、报告与详图",
                     CompactDropdowns = true,
-                    RibbonLargeCommands = new List<string> { "SS_CONN_DETAIL" },
+                    // 大按钮改为「节点库」（SS_CONN_CATALOG）：节点深化（SS_CONN_DETAIL）与节点库功能重复，去掉其 Ribbon 入口（命令保留，可命令行调用）
+                    RibbonLargeCommands = new List<string> { "SS_CONN_CATALOG" },
                     RibbonSmallCommands = new List<string>
                     {
-                        "SS_CONN_CATALOG", "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_CORNER_JOINT",
+                        "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_CORNER_JOINT",
                         "SS_CONN_SYNC", "SS_CONN_RENUMBER", "SS_CONN_REPORT", "SS_CONN_DXF"
                     },
                     Groups = new List<RibbonMenuGroupSpec>
@@ -636,8 +637,26 @@ namespace SteelStructureSuite.Domain.Standards
                     PanelId = "PANEL_TAKEOFF_DRAWING",
                     Title = "算量出图",
                     Description = "A1~A4 构件施工详图生成与批处理、材料表算量套裁、多图纸合并与出图配置",
+                    // 工程计算中心作为本区大按钮（统一计算入口：全部构件/选择构件/节点），其余出图与算量命令保持原样
+                    CompactDropdowns = true,
+                    RibbonLargeCommands = new List<string> { "SS_CALC_CENTER" },
+                    RibbonSmallCommands = new List<string>
+                    {
+                        "SS_DRAWING", "SS_BATCHDRAW", "SS_SECTION_DRAW", "SS_DWGMERGE", "SS_DRAWCFG"
+                    },
                     Groups = new List<RibbonMenuGroupSpec>
                     {
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_OUT_CALC",
+                            Title = "计算与复核",
+                            Glyph = "bom",
+                            DisplayStyle = RibbonGroupDisplayStyle.LargeButtons,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireCmd("SS_CALC_CENTER")
+                            }
+                        },
                         new RibbonMenuGroupSpec
                         {
                             GroupId = "GRP_OUT_LARGE",
@@ -685,6 +704,12 @@ namespace SteelStructureSuite.Domain.Standards
                     PanelId = "PANEL_MODEL_MGR",
                     Title = "库与管理",
                     Description = "全图构件检索管理、国标截面/螺栓/材质库、企业模板复用与图层样式配置",
+                    // 模型管理恢复为大图标并置于面板最左（首位大按钮），其余库/配置项为紧凑小按钮
+                    RibbonLargeCommands = new List<string> { "SS_MANAGER" },
+                    RibbonSmallCommands = new List<string>
+                    {
+                        "SS_SECTIONS", "SS_TEMPLATES", "SS_ASSEMBLY_LIBRARY", "SS_SAVETEMPLATE", "SS_SETTINGS"
+                    },
                     Groups = new List<RibbonMenuGroupSpec>
                     {
                         new RibbonMenuGroupSpec
@@ -982,7 +1007,7 @@ namespace SteelStructureSuite.Domain.Standards
             if (item.StructureType.HasValue)
                 return $"在功能区「轴网与建模」点击【构件库】或对应快捷按钮（也可直接输入 {item.CommandName}），选定「{item.DisplayName}」后配置参数并在图中放置（单点放置支持命令行 R 旋转 90°）。";
             if (item.ConnectionType.HasValue)
-                return $"在「节点深化」对应分类下拉或向导 (SS_CONN_DETAIL) 中选择「{item.DisplayName}」，拾取主次构件（或输入 B 批量框选）确认参数后生成三维节点。";
+                return $"在「节点库」(SS_CONN_CATALOG) 中选择「{item.DisplayName}」，拾取主次构件（或输入 B 批量框选）确认参数后生成三维节点。";
             return $"在顶部功能区直接点击「{item.DisplayName}」按钮，或在命令行输入 {item.CommandName} 按界面提示完成操作。";
         }
 
@@ -1397,7 +1422,7 @@ namespace SteelStructureSuite.Domain.Standards
                     "变电站户外/室内架空电缆桥架门型/T型钢支架与多层托臂横担，支持按走向线性连续绘制。",
                     false, true, ParametricStructureType.SubstationCableBridge, null, "DL/T 5218-2012"),
 
-                // ==================== 七、特种与工业扩展构件（8 类，含完整计算与 DXF 详图引擎） ====================
+                // ==================== 七、特种与工业扩展构件（8 类，含完整计算与详图引擎） ====================
                 Entry("STRUCT_SPACE_GRID", "空间网架", "参数化构件", "特种构件", "SS_SPACEGRID", "space",
                     "JGJ 7-2010", "第3~5章 / 第6.2节",
                     "正放四角锥螺栓球/焊接球空间网架单元，校核上下弦与腹杆内力、挠度及球节点承载。",
@@ -1901,6 +1926,11 @@ namespace SteelStructureSuite.Domain.Standards
                     "GB/T 50105-2010", "第3章 / 全模型索引",
                     "集中检索、定位、编辑、批量修改截面材质、编组与删除全图全部参数化钢结构构件。",
                     false, false, null, null, "GB 50205-2020"),
+
+                Entry("CMD_CALC_CENTER", "工程计算中心", "工程计算", "计算与复核", "SS_CALC_CENTER", "bom",
+                    "GB 50017-2017", "第6~7章 / 全构件统一验算",
+                    "统一计算入口：全部构件 / 选择构件生成计算书（HTML+DWG），节点计算生成汇总 HTML；节点详图请使用「节点库 → 节点出图」。默认建模后不自动生成，按需触发。",
+                    true, true, null, null, "GB 50205-2020", "16G519"),
 
                 Entry("CMD_SECTIONS", "截面管理", "模型管理", "核心管理", "SS_SECTIONS", "section",
                     "GB/T 11263-2017", "表1~表4 / GB/T 706-2016 / GB/T 6728-2017",

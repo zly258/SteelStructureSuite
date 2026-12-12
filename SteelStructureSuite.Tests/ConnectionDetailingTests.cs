@@ -468,20 +468,20 @@ namespace SteelStructureSuite.Tests
         public void EndToEnd_ExportAllSixNodes_DeliverablesToArtifacts()
         {
             string outDir = Path.Combine(Path.GetTempPath(), "SteelStructureSuite_Tests", "connection_detailing_demo");
+            Directory.CreateDirectory(outDir);
+            foreach (string old in Directory.GetFiles(outDir))
+                File.Delete(old);
+
             var cases = BuildStandardSixNodeCases();
-            var (batchHtmlPath, dxfPaths) = ConnectionDetailingPipeline.ExecuteBatchAndExport(
+            string batchHtmlPath = ConnectionDetailingPipeline.ExportBatchHtmlToFile(
                 "某工业厂房钢结构节点深化工程（6类典型节点）",
                 cases,
-                outDir);
+                Path.Combine(outDir, "节点深化汇总计算书与复核报告.html"));
 
             Assert.True(File.Exists(batchHtmlPath));
             Assert.False(File.Exists(Path.Combine(outDir, "节点深化汇总计算书与复核报告.md")));
-            Assert.Equal(6, dxfPaths.Count);
-            foreach (var dxf in dxfPaths)
-            {
-                Assert.True(File.Exists(dxf));
-                Assert.True(new FileInfo(dxf).Length > 2000);
-            }
+            Assert.Empty(Directory.GetFiles(outDir, "*.dxf"));
+            Assert.Empty(Directory.GetFiles(outDir, "*.md"));
         }
     }
 }

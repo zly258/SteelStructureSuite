@@ -2,10 +2,35 @@
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.3.0] - 2026-12-12
+
+### 新增
+- **工程计算中心 `SS_CALC_CENTER`**：统一计算入口，命令行提供「全部构件 / 选择构件 / 节点计算 / 自动导出开关 / 打开报告目录」。全部与选择计算会按构件逐件输出计算书（HTML + 原生 DWG）并生成汇总 HTML，统一落在 `文档\SteelStructureSuite_Engineering\CalcReports\<时间戳>\`。
+- **计算书详图只输出原生 DWG**：作为 CAD 插件直接写 DWG（Unicode 文本，无代码页乱码），复用 `ConnectionDwgDrawingService.ExportComposedSheetToDwgFile` 将已排布图纸 1:1 落为 `.dwg`；不再生成 `.dxf` 备份文件。构件与管道支吊架计算书导出均适用。
+- **Ribbon「工程计算中心」大按钮**：置于「算量出图」面板首位，作为计算书/复核报告的唯一主动入口。
+- **模型管理恢复为大图标**：`SS_MANAGER` 在「库与管理」面板以 32px 大按钮置首（面板最左）。
+- **节点库大图标**：「节点库」面板（原「节点深化」）以 `SS_CONN_CATALOG` 大按钮置首，保留节点编辑、联动、编号、报告、出图等小按钮与 5 类节点下拉。
+- **节点分类菜单收敛**：5 个节点分类下拉合并为 1 个「节点分类」级联菜单，32 类节点命令全部保留；「节点报告」「节点出图」仍为独立小按钮，减少功能区横向分散。
+
+### 修复
+- **计算书详图中文乱码**：旧 DXF 备份声明 `$DWGCODEPAGE ANSI_936`(GBK)，但此前按 UTF-8 写出，AutoCAD 按 GBK 解码即乱码；同时修复内部 DXF 测试字符串的 GBK(936) 编码（net48 原生、net8 通过 CodePages 提供程序注册）。用户侧计算书已改为只输出原生 DWG，不再产生 DXF 文件。
+- **计算书图框与详图不一致**：计算书图框改为跟随 `Drawing.SheetSizeIndex`（与 `SS_DRAWCFG`/详图同源），内框改为装订边 25 / 其余 10，右下角改用与 `SS_DRAWING` 详图一致的 180×32 紧凑标题栏；A3 逻辑内容按目标图幅等比缩放，不再固定 420×297 大图框。
+- **管道支吊架计算书图幅统一**：支吊架详图不再固定 A3，改为与构件计算书共用 `CalculationSheetLayout`，图幅、图框与标题栏均跟随 `SS_DRAWCFG`（A1~A4）。
+- **计算书版面与交互修复**：① 计算书内容缩放到标题栏上方安全区（`dstBottom=44mm`），消除 A3/A4 标题栏遮挡与竖线穿框，并设 1.8mm 最小可读字高、水平居中；② `SS_CALC_CENTER` 关键字改为 `A/S/N/T/O/X`（`AutoExport→Toggle`）并补 `UsePickSet`；③ 批量导出同名构件自动加序号，DWG 写入失败仅记录日志并保留 HTML 报告；④ DWG 侧数据库切换 `WorkingDatabase`、公制单位、`Dimtxsty`、`UpdateExt`。
+
+### 变更
+- **自动连接默认「自动切分」**：`CornerJointSettings` 默认与 `CornerJoint.Mode` 缺省改为 `AutoSplit`；设置窗口文案与默认选中同步。用户已保存的上次设置仍优先读取，不会被覆盖。
+- **建模后默认不自动生成计算书**：新增 `Calc.AutoExportAfterModeling`（默认关闭），参数化构件与管道支吊架放置后不再自动写 DWG/HTML，统一改由 `SS_CALC_CENTER` 触发；可在计算中心内一键开关。
+- **彻底移除计算书 DXF 产物**：构件、支吊架、节点汇总的导出链路不再写入 `.dxf` 文件，文件名中也不再出现 `dxf`；内部 `DxfContent` 仅保留给单元测试与兼容调用，不落盘。
+- **清理外部 UI 检查依赖说明**：移除文档中对旧外部样式检查脚本的引用，本轮不再依赖外部检查。
+- **收敛计算书入口**：移除参数编辑窗（`StructureEditWindow`）底部「计算书」按钮，避免每个参数面板各自插入入口造成交叉重复。
+- **去除重复的「节点深化」Ribbon 入口**：`SS_CONN_DETAIL` 与节点库功能重叠，已从 Ribbon 撤下（命令保留，可命令行调用）。
+- 版本号统一升级至 2.3.0（`SteelStructureSuite.csproj`、`installer/SteelStructureSuite.iss`、`installer/PackageContents.xml`、`tools/Publish.ps1`）。
+
 ## [2.2.0] - 2026-12-12
 
 ### 新增
-- **116 类参数化构件全量工程计算引擎**：新增 `CalculationFamily` 8 大计算族（Frame、PlatformStair、MemberPlate、Chemical、PowerMetallurgy、Zone、Special、PipeSupport），补齐其余 63 类构件计算与默认参数工厂，并适配 8 类管道支吊架独立引擎，实现全部 116 类构件 100% 支持计算书（HTML + A3 DXF 详图）。
+- **116 类参数化构件全量工程计算引擎**：新增 `CalculationFamily` 8 大计算族（Frame、PlatformStair、MemberPlate、Chemical、PowerMetallurgy、Zone、Special、PipeSupport），补齐其余 63 类构件计算与默认参数工厂，并适配 8 类管道支吊架独立引擎，实现全部 116 类构件 100% 支持计算书（HTML + A3 详图；2.3.0 起详图改为原生 DWG）。
 - **新增公开 API**：`ParametricComponentEngineeringService.Supports`、`GetFamily`，以及 `SteelHlrDrawingService.ResolvePreferredSheetSizeName`、`NormalizeSheetSizeName`。
 - **编辑窗「计算书」入口与批量计算书命令**：`StructureEditWindow` 底部操作区新增只读「计算书」按钮；新增 `SS_COMP_BATCH_REPORT` 命令，支持按选择集或全图批量生成构件计算书。
 - **材料统计入口合并**：`SS_BOM` 与 `SS_BATCH_TAKEOFF` 合并到 Ribbon「材料统计」下拉，分别对应「完整材料统计」和「快速算量」；完整窗口支持 CAD 预选对象，两者共用同一算量快照。
@@ -21,7 +46,7 @@
 - **文档图片计数统一**：统一 README、MODEL-CATALOG、SCRIPT-CATALOG 中英文文档的图片总数为实际值 186 张（构件 120、深化节点 32、界面与出图样例 34）。
 
 ### 变更
-- **计算书统一为 HTML + DXF**：单构件、批量构件、管道支吊架、特种构件、节点深化与节点汇总的用户入口不再生成 Markdown 文件；内部 legacy 生成器仅保留兼容，不再由界面或命令调用。
+- **计算书统一为 HTML + 详图**：单构件、批量构件、管道支吊架、特种构件、节点深化与节点汇总的用户入口不再生成 Markdown 文件；内部 legacy 生成器仅保留兼容，不再由界面或命令调用（2.3.0 起详图只输出 DWG）。
 - 版本号统一升级至 2.2.0（`SteelStructureSuite.csproj`、`installer/SteelStructureSuite.iss`、`installer/PackageContents.xml`、`tools/Publish.ps1`）。
 
 ## [2.1.0] - 2026-12-11
@@ -368,7 +393,7 @@
 - 修复螺旋盘梯、直跑斜梯的踏步板误用斜撑型材建模的问题，改为按真实花纹钢板（带板厚）沿踏步角度旋转铺设。
 - 修复整体实体布尔合并失败被 `catch { }` 静默吞掉、导致构件在模型中无故缺失的问题：现在会重试并在命令行回显明确的建模告警。
 - 修复材料明细表与模型实际构件数量不一致的问题（螺旋盘梯踏步板、扶手栏杆柱数量），料单现按模型实际几何统计。
-- 修复 WPF 界面中截断文本缺少 `ToolTip`（内容无法完整查看）、界面存在硬编码色值的问题；`ContrastCheck` 与 `LayoutCheck` 均通过（0 Error）。
+- 修复 WPF 界面中截断文本缺少 `ToolTip`（内容无法完整查看）与界面硬编码色值的问题。
 - 修复出图服务中将 `Vector2d` 误用为 `Point2d` 导致的编译错误。
 - 修复增量构建下 MSBuild 依据时间戳跳过编译、导致部署旧二进制而无感知的问题（文档中改用 `/t:Rebuild` 并补充校验方法）。
 

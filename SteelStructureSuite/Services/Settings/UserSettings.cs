@@ -702,12 +702,12 @@ namespace SteelStructureSuite.Services.Settings
             Save();
         }
 
-        /// <summary>获取连续绘制与 SS_CORNER_JOINT 共用的自动连接设置（默认圆弧连接，兼容旧行为）。</summary>
+        /// <summary>获取连续绘制与 SS_CORNER_JOINT 共用的自动连接设置（默认自动切分，兼容旧设置回显）。</summary>
         public static CornerJointSettings GetCornerJointSettings()
         {
-            string modeStr = GetString("CornerJoint.Mode", nameof(CornerJointMode.Arc));
+            string modeStr = GetString("CornerJoint.Mode", nameof(CornerJointMode.AutoSplit));
             if (!Enum.TryParse(modeStr, true, out CornerJointMode mode))
-                mode = CornerJointMode.Arc;
+                mode = CornerJointMode.AutoSplit;
 
             string splitStr = GetString("CornerJoint.SplitMethod", nameof(CornerSplitMethod.EqualSegments));
             if (!Enum.TryParse(splitStr, true, out CornerSplitMethod splitMethod))
@@ -734,6 +734,21 @@ namespace SteelStructureSuite.Services.Settings
             SetInt("CornerJoint.SplitSegments", Clamp(cfg.SplitSegments, 2, 32));
             SetDouble("CornerJoint.MaxChordLengthMm", ClampDouble(cfg.MaxChordLengthMm, 20.0, 2000.0));
             SetDouble("CornerJoint.TurnAngleDeg", ClampDouble(cfg.TurnAngleDeg, 2.0, 60.0));
+            Save();
+        }
+
+        /// <summary>
+        /// 建模完成后是否自动导出计算书（HTML + DWG）。默认关闭：统一由「工程计算中心」(SS_CALC_CENTER) 触发，
+        /// 避免每个参数面板各自插入计算书入口造成重复与噪声。
+        /// </summary>
+        public static bool GetAutoExportCalcAfterModeling()
+        {
+            return GetBool("Calc.AutoExportAfterModeling", false);
+        }
+
+        public static void SetAutoExportCalcAfterModeling(bool value)
+        {
+            SetBool("Calc.AutoExportAfterModeling", value);
             Save();
         }
 

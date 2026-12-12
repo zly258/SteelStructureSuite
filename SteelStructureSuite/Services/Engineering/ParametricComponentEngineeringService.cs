@@ -14,7 +14,7 @@ namespace SteelStructureSuite.Services.Engineering
 {
     /// <summary>
     /// 8 类工业高频与特种参数化钢结构构件完整工程计算、规范复核、BOM 统计、
-    /// 国标 A3 二维详图 / DXF 导出及 Markdown / HTML 计算书生成引擎。
+    /// 国标 A3 二维详图 / 原生 DWG 输出及 Markdown / HTML 计算书生成引擎。
     /// 纯 C# 实现，不依赖 AutoCAD / WPF，兼容 net48 与 net8.0-windows。
     /// </summary>
     public static partial class ParametricComponentEngineeringService
@@ -24,7 +24,7 @@ namespace SteelStructureSuite.Services.Engineering
         private const double Gravity = 9.81;
 
         /// <summary>
-        /// 执行指定参数化构件的完整工程计算、构造复核、BOM、A3 二维详图、DXF 与计算书生成
+        /// 执行指定参数化构件的完整工程计算、构造复核、BOM、A3 二维详图与计算书生成
         /// </summary>
         public static ParametricComponentResult Execute(ParametricComponentDesignInput input)
         {
@@ -1991,25 +1991,27 @@ namespace SteelStructureSuite.Services.Engineering
         }
 
         // =====================================================================
-        // 国标 A3 二维施工详图自动生成 (420×297 mm) -> 可直接导出标准 DXF
+        // 国标 A3 二维施工详图自动生成 (420×297 mm) -> 可写原生 DWG
         // =====================================================================
         private static ConnectionDrawingSheet BuildDrawingSheet(ParametricComponentResult res)
         {
             var inp = res.Input;
+            string sheetSizeName = SheetSizeResolver.ResolvePreferredSheetSizeName();
+            SheetSizeResolver.GetStandardSheetPaperMm(sheetSizeName, out double paperW, out double paperH);
             var sheet = new ConnectionDrawingSheet
             {
                 SheetTitle = $"{inp.ComponentId} {res.ComponentTypeName}施工详图",
                 SheetNumber = $"S-{inp.ComponentId}",
                 ScaleText = "1:20",
-                WidthMm = 420.0,
-                HeightMm = 297.0
+                WidthMm = paperW,
+                HeightMm = paperH
             };
 
-            // 1. 外图框 (420×297) 与内图框 (装订边 25mm, 其余三边 5mm)
-            DrawRect(sheet, 0, 0, 420, 297, DwgLayers.Frame);
-            DrawRect(sheet, 25, 5, 415, 292, DwgLayers.Frame);
+            // 内容先按 A3 (420×297, 装订边 25 / 其余 5) 逻辑坐标排布；随后统一缩放到目标图幅，
+            // 图框与标题栏由 DrawStandardFrameAndTitleBlock 以真实图幅绘制，与 SS_DRAWING 详图保持一致
+            // （图幅来源同 DrawingGenerationOptions.SheetSizeName / SS_DRAWCFG）。
 
-            // 分区分隔线
+            // 分区分隔线（内容区，按 A3 逻辑坐标，稍后统一缩放）
             sheet.Lines.Add(new DwgLine2D(296, 5, 296, 292, DwgLayers.Frame));
             sheet.Lines.Add(new DwgLine2D(25, 108, 296, 108, DwgLayers.Frame));
             sheet.Lines.Add(new DwgLine2D(198, 108, 198, 292, DwgLayers.Frame));
@@ -2077,10 +2079,48 @@ namespace SteelStructureSuite.Services.Engineering
             // 4. 右上：材料明细表 (BOM) [X: 298..413, Y: 109..289]
             DrawBomTable(sheet, res);
 
-            // 5. 右下：国标工程标题栏 [X: 296..415, Y: 5..106]
-            DrawTitleBlock(sheet, res);
+            // 5. 内容整体缩放到目标图幅内框，并绘制与 SS_DRAWING 详图同源的标准图框 + 紧凑标题栏
+            ScaleSheetContentToPaper(sheet, paperW, paperH);
+            DrawStandardFrameAndTitleBlock(sheet, res, sheetSizeName, paperW, paperH);
 
             return sheet;
+        }
+
+        /// <summary>
+        /// 将按 A3 (内框 25/5 → 415/292) 逻辑坐标排布的内容，等比缩放到目标图幅内框
+        /// 标题栏上方安全区 (25 / 44 → paperW-10 / paperH-10)，彻底避免与右下角 180×32 标题栏重叠。
+        /// </summary>
+        private static void ScaleSheetContentToPaper(ConnectionDrawingSheet s, double paperW, double paperH)
+        {
+            CalculationSheetLayout.ScaleSheetContentToPaper(s, paperW, paperH);
+        }
+
+        /// <summary>
+        /// 绘制与 <see cref="SteelHlrDrawingService"/> SS_DRAWING 详图同源的标准图框及右下角紧凑标题栏
+        /// （外图框 + 内图框装订边 25/其余 10 + 180×32 标题栏），以真实图幅尺寸绘制。
+        /// </summary>
+        private static void DrawStandardFrameAndTitleBlock(
+            ConnectionDrawingSheet s, ParametricComponentResult res, string sheetSizeName, double w, double h)
+        {
+            var inp = res.Input;
+            string projPrefix = string.IsNullOrWhiteSpace(inp.ProjectName) ? string.Empty : "[" + inp.ProjectName.Trim() + "] ";
+            string caption = projPrefix + $"图名: {res.ComponentTypeName} 详图 ({inp.ComponentId})";
+
+            var signParts = new List<string>();
+            if (!string.IsNullOrWhiteSpace(inp.Designer)) signParts.Add($"设计:{inp.Designer.Trim()}");
+            if (!string.IsNullOrWhiteSpace(inp.Reviewer)) signParts.Add($"校对:{inp.Reviewer.Trim()}");
+            string signSuffix = signParts.Count > 0 ? "  " + string.Join(" ", signParts) : string.Empty;
+            string matLine = $"主材: {FormatGrade(inp.SteelGrade)}";
+
+            string scaleLabel = string.IsNullOrWhiteSpace(s.ScaleText) ? "1:20" : s.ScaleText.Trim();
+            CalculationSheetLayout.DrawStandardFrameAndTitleBlock(
+                s,
+                Truncate(caption, 32),
+                Truncate(matLine + signSuffix, 34),
+                $"图幅: {sheetSizeName} {scaleLabel}",
+                $"日期: {DateTime.Now:yyyy-MM-dd}",
+                w,
+                h);
         }
 
         private static void DrawSpaceGridViews(ConnectionDrawingSheet s, ParametricComponentDesignInput inp)

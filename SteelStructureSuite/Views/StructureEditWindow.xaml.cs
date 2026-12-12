@@ -2352,58 +2352,6 @@ namespace SteelStructureSuite.Views
         {
             // 主题样式已移除，统一使用 WPF 默认按钮外观。
         }
-        private void OnCalcReportClick(object sender, RoutedEventArgs e)
-        {
-            if (!TryReadFormToData(out string err))
-            {
-                SetInlineHint(err);
-                return;
-            }
-
-            try
-            {
-                ParametricComponentDesignInput input = BuildDesignInputFromParams(Data);
-                ParametricComponentResult res = ParametricComponentEngineeringService.Execute(input);
-
-                string outDir = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                    "SteelStructureSuite_Engineering",
-                    "CalcReports");
-                Directory.CreateDirectory(outDir);
-
-                string safeId = SanitizeFileNameToken(string.IsNullOrWhiteSpace(input.ComponentId) ? "GJ-01" : input.ComponentId);
-                string stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture);
-                string baseName = string.Format(CultureInfo.InvariantCulture, "{0}_{1}_{2}", safeId, input.ComponentType, stamp);
-
-                string htmlPath = Path.Combine(outDir, baseName + ".html");
-                string dxfPath = Path.Combine(outDir, baseName + ".dxf");
-
-                File.WriteAllText(htmlPath, res.HtmlReport ?? string.Empty, new UTF8Encoding(false));
-                File.WriteAllText(dxfPath, res.DxfContent ?? string.Empty, new UTF8Encoding(false));
-
-                SetInlineHint(string.Format("已生成计算书（最大利用比 {0:P1}，总重 {1:F1} kg）：{2}", res.MaxUtilizationRatio, res.TotalWeightKg, htmlPath));
-                System.Windows.MessageBox.Show(
-                    this,
-                    string.Format("计算书已生成：\nHTML：{0}\nDXF：{1}\n\n{2}", htmlPath, dxfPath, res.SummaryConclusion),
-                    "SteelStructureSuite 计算书",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-
-                try
-                {
-                    Process.Start(new ProcessStartInfo(htmlPath) { UseShellExecute = true });
-                }
-                catch
-                {
-                    // 忽略默认浏览器打开失败，避免影响 AutoCAD 宿主。
-                }
-            }
-            catch (Exception ex)
-            {
-                SetInlineHint("生成计算书失败：" + ex.Message);
-            }
-        }
-
         internal static ParametricComponentDesignInput BuildDesignInputFromParams(SteelStructureParams p)
         {
             if (p == null)

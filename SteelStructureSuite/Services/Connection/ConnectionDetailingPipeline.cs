@@ -7,7 +7,7 @@ using SteelStructureSuite.Services.Drawing;
 
 namespace SteelStructureSuite.Services.Connection
 {
-    /// <summary>单节点深化全流程输出结果（计算 + 复核 + 详图 + DXF + 报告）</summary>
+    /// <summary>单节点深化全流程输出结果（计算 + 复核 + 详图数据 + 报告）</summary>
     public sealed class ConnectionDetailingPackage
     {
         public ConnectionDesignInput Input { get; set; }
@@ -15,13 +15,13 @@ namespace SteelStructureSuite.Services.Connection
         public ConnectionReviewResult Review { get; set; }
         public ConnectionDrawingSheet DrawingSheet { get; set; }
         public string DxfContent { get; set; } = string.Empty;
-        /// <summary>Legacy 内部 Markdown 文本，仅用于兼容旧调用；用户入口已统一输出 HTML + DXF。</summary>
+        /// <summary>Legacy 内部 Markdown 文本，仅用于兼容旧调用；用户入口统一输出 HTML 与原生 DWG 详图。</summary>
         public string MarkdownReport { get; set; } = string.Empty;
         public string HtmlReport { get; set; } = string.Empty;
     }
 
     /// <summary>
-    /// 节点深化一体化流水线：一键串联力学计算、规范复核、二维详图生成、DXF 导出与计算书报告生成。
+    /// 节点深化一体化流水线：一键串联力学计算、规范复核、二维详图与计算书报告生成。
     /// </summary>
     public static class ConnectionDetailingPipeline
     {
@@ -46,54 +46,6 @@ namespace SteelStructureSuite.Services.Connection
                 MarkdownReport = md,
                 HtmlReport = html
             };
-        }
-
-        /// <summary>将单节点深化全套成果落盘到指定输出目录（仅导出详图与 HTML，不生成 MD）</summary>
-        public static (string DxfPath, string HtmlPath) ExportPackageToDirectory(
-            ConnectionDetailingPackage package,
-            string outputDirectory)
-        {
-            if (package == null) throw new ArgumentNullException(nameof(package));
-            Directory.CreateDirectory(outputDirectory);
-
-            string safeId = SanitizeFileName(package.Input?.ConnectionId ?? "JD-01");
-            string dxfPath = Path.Combine(outputDirectory, $"{safeId}_节点深化详图.dxf");
-            string htmlPath = Path.Combine(outputDirectory, $"{safeId}_计算书与复核报告.html");
-
-            File.WriteAllText(dxfPath, package.DxfContent, new UTF8Encoding(false));
-            File.WriteAllText(htmlPath, package.HtmlReport, new UTF8Encoding(true));
-
-            return (dxfPath, htmlPath);
-        }
-
-        /// <summary>批量执行多个节点并导出汇总 HTML 报告与节点 DXF（不生成 MD）</summary>
-        public static (string BatchHtmlPath, List<string> DxfPaths) ExecuteBatchAndExport(
-            string projectTitle,
-            IList<ConnectionDesignInput> inputs,
-            string outputDirectory)
-        {
-            if (inputs == null || inputs.Count == 0)
-                throw new ArgumentException("节点输入列表不能为空。", nameof(inputs));
-
-            Directory.CreateDirectory(outputDirectory);
-            var batchItems = new List<(ConnectionDesignInput Input, ConnectionCalculationResult Calc, ConnectionReviewResult Review)>();
-            var dxfPaths = new List<string>();
-
-            foreach (var input in inputs)
-            {
-                var pkg = Execute(input);
-                batchItems.Add((pkg.Input, pkg.Calculation, pkg.Review));
-                string safeId = string.IsNullOrWhiteSpace(pkg.Input.ConnectionId) ? $"JD-{dxfPaths.Count + 1:00}" : pkg.Input.ConnectionId.Trim();
-                string dxfPath = Path.Combine(outputDirectory, $"{safeId}_节点深化详图.dxf");
-                File.WriteAllText(dxfPath, pkg.DxfContent ?? string.Empty, new UTF8Encoding(false));
-                dxfPaths.Add(dxfPath);
-            }
-
-            string batchHtml = ConnectionReportService.GenerateBatchHtmlReport(projectTitle, batchItems);
-            string batchHtmlPath = Path.Combine(outputDirectory, "节点深化汇总计算书与复核报告.html");
-            File.WriteAllText(batchHtmlPath, batchHtml, new UTF8Encoding(true));
-
-            return (batchHtmlPath, dxfPaths);
         }
 
         /// <summary>按用户指定完整文件路径导出单个汇总 HTML 计算书（不生成 MD）。</summary>
@@ -124,11 +76,5 @@ namespace SteelStructureSuite.Services.Connection
             return htmlFilePath;
         }
 
-        private static string SanitizeFileName(string name)
-        {
-            foreach (char c in Path.GetInvalidFileNameChars())
-                name = name.Replace(c, '_');
-            return string.IsNullOrWhiteSpace(name) ? "JD-01" : name.Trim();
-        }
     }
 }

@@ -351,7 +351,7 @@ pwsh tools\Publish.ps1 -Install
 | 图库与脚本清单 | 全部 186 张文档图片清单（构件 120、节点 32、界面与出图样例 34）与 `tools/` 脚本用途、重绘命令 | [docs/SCRIPT-CATALOG.md](./docs/SCRIPT-CATALOG.md) |
 | 详细使用说明 | 功能区面板说明、模型管理、位号顺号、截面库与出图操作指引 | [docs/UserManual.md](./docs/UserManual.md) |
 | 版本更新日志 | 各版本新增功能与缺陷修复记录 | [CHANGELOG.md](./CHANGELOG.md) |
-| 2.2.0 反馈清单 | 116 类全量计算引擎、图幅统一、计算书 HTML + DXF、材料统计合并入口逐项处理记录 | [docs/FEEDBACK-2.2.0.md](./docs/FEEDBACK-2.2.0.md) |
+| 2.2.0 反馈清单 | 116 类全量计算引擎、图幅统一、计算书 HTML + 详图、材料统计合并入口逐项处理记录 | [docs/FEEDBACK-2.2.0.md](./docs/FEEDBACK-2.2.0.md) |
 | 2.1.0 反馈清单 | 1210 反馈 17 条 + 2.1.0 UI/交互改造 9 条逐项处理记录 | [docs/FEEDBACK-2.1.0.md](./docs/FEEDBACK-2.1.0.md) |
 | 历史反馈与迭代 | 社区早期反馈建议与版本上线进度 | [docs/FEEDBACK.md](./docs/FEEDBACK.md) |
 | 打赏与赞助名单 | 开源赞助支持者鸣谢名单 | [docs/SPONSORS.md](./docs/SPONSORS.md) |

@@ -34,7 +34,7 @@ namespace SteelStructureSuite.Tests
             // 验证按工程工作流排序的 6 大面板标题与顺序
             var panels = ComponentStandardRegistry.BuildOptimizedMenuPanels();
             Assert.Equal(
-                new[] { "轴网与建模", "编辑与辅助", "节点深化", "算量出图", "库与管理", "帮助与系统" },
+                new[] { "轴网与建模", "编辑与辅助", "节点库", "算量出图", "库与管理", "帮助与系统" },
                 panels.Select(p => p.Title).ToArray());
 
             // 面板 1：轴网与建模（保留 PANEL_PARAMETRIC 兼容构件库窗口，仅在 Ribbon 暴露结构轴网拆分下拉）
@@ -82,13 +82,13 @@ namespace SteelStructureSuite.Tests
                 new[] { "SS_ALIGN", "SS_ARRAY", "SS_DROPZ0", "SS_GROUP", "SS_UNGROUP", "SS_EXPLODE_ZONE", "SS_EDIT", "SS_MATCH", "SS_RENUMBER", "SS_BATCH_SECTION", "SS_BATCH_MATERIAL" },
                 assistCommands);
 
-            // 面板 3：节点深化（恢复 SS_CONN_SYNC / SS_CONN_RENUMBER，并归位 SS_ADDBASE / SS_TRIM_MEMBER）
+            // 面板 3：节点库（大按钮改为节点库 SS_CONN_CATALOG；节点深化 SS_CONN_DETAIL 与节点库重复已从 Ribbon 去除）
             var connPanel = panels[2];
             Assert.Equal("PANEL_CONNECTION", connPanel.PanelId);
             Assert.True(connPanel.CompactDropdowns, "节点深化面板应启用紧凑多列下拉，避免功能区横向溢出。");
-            Assert.Equal(new[] { "SS_CONN_DETAIL" }, connPanel.RibbonLargeCommands);
+            Assert.Equal(new[] { "SS_CONN_CATALOG" }, connPanel.RibbonLargeCommands);
             Assert.Equal(
-                new[] { "SS_CONN_CATALOG", "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_CORNER_JOINT", "SS_CONN_SYNC", "SS_CONN_RENUMBER", "SS_CONN_REPORT", "SS_CONN_DXF" },
+                new[] { "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_CORNER_JOINT", "SS_CONN_SYNC", "SS_CONN_RENUMBER", "SS_CONN_REPORT", "SS_CONN_DXF" },
                 connPanel.RibbonSmallCommands);
             var connGroupCommands = connPanel.Groups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
             Assert.Contains("SS_CONN_CATALOG", connGroupCommands);
@@ -107,8 +107,14 @@ namespace SteelStructureSuite.Tests
             // 面板 4：算量出图（恢复 SS_DRAWCFG）
             var drawingPanel = panels[3];
             Assert.Equal("PANEL_TAKEOFF_DRAWING", drawingPanel.PanelId);
+            Assert.Equal(new[] { "SS_CALC_CENTER" }, drawingPanel.RibbonLargeCommands);
             var drawingCommands = drawingPanel.Groups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
-            Assert.Equal(new[] { "SS_DRAWING", "SS_BATCHDRAW", "SS_SECTION_DRAW", "SS_DWGMERGE", "SS_DRAWCFG", "SS_BOM", "SS_BATCH_TAKEOFF" }, drawingCommands);
+            Assert.Equal(new[] { "SS_CALC_CENTER", "SS_DRAWING", "SS_BATCHDRAW", "SS_SECTION_DRAW", "SS_DWGMERGE", "SS_DRAWCFG", "SS_BOM", "SS_BATCH_TAKEOFF" }, drawingCommands);
+
+            var calcGroup = drawingPanel.Groups.First(g => g.GroupId == "GRP_OUT_CALC");
+            Assert.Equal("计算与复核", calcGroup.Title);
+            Assert.Equal(new[] { "SS_CALC_CENTER" }, calcGroup.Items.Select(i => i.CommandName).ToArray());
+            Assert.Single(drawingPanel.Groups.SelectMany(g => g.Items), i => i.CommandName == "SS_CALC_CENTER");
 
             var takeoffGroup = drawingPanel.Groups.First(g => g.GroupId == "GRP_OUT_TAKEOFF");
             Assert.Equal("材料统计", takeoffGroup.Title);
@@ -120,6 +126,8 @@ namespace SteelStructureSuite.Tests
             // 面板 5：库与管理
             var mgrPanel = panels[4];
             Assert.Equal("PANEL_MODEL_MGR", mgrPanel.PanelId);
+            Assert.Equal(new[] { "SS_MANAGER" }, mgrPanel.RibbonLargeCommands);
+            Assert.Equal(new[] { "SS_SECTIONS", "SS_TEMPLATES", "SS_ASSEMBLY_LIBRARY", "SS_SAVETEMPLATE", "SS_SETTINGS" }, mgrPanel.RibbonSmallCommands);
             var mgrCommands = mgrPanel.Groups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
             Assert.Equal(new[] { "SS_MANAGER", "SS_SECTIONS", "SS_TEMPLATES", "SS_ASSEMBLY_LIBRARY", "SS_SAVETEMPLATE", "SS_SETTINGS" }, mgrCommands);
 

@@ -342,7 +342,7 @@ To invoke Inno Setup 6 directly:
 | Gallery & Scripts | Full inventory of all 99 documentation images (structures, connections, UI, drawing samples) plus `tools/` scripts and regeneration commands | [docs/SCRIPT-CATALOG.en.md](./docs/SCRIPT-CATALOG.en.md) |
 | User Manual | Ribbon panel overview, model manager, renumbering, section catalog, BOM, and detailing workflows (Chinese) | [docs/UserManual.md](./docs/UserManual.md) |
 | Release History | Versioned changes and feature additions | [CHANGELOG.md](./CHANGELOG.md) |
-| 2.2.0 Feedback | Full 116-type calculation engine, unified sheet size, HTML + DXF reports, merged material-takeoff entry | [docs/FEEDBACK-2.2.0.md](./docs/FEEDBACK-2.2.0.md) |
+| 2.2.0 Feedback | Full 116-type calculation engine, unified sheet size, HTML + detail drawings, merged material-takeoff entry | [docs/FEEDBACK-2.2.0.md](./docs/FEEDBACK-2.2.0.md) |
 | User Feedback & Log | Community feature requests and shipped status | [docs/FEEDBACK.md](./docs/FEEDBACK.md) |
 | Sponsors | Supporters and acknowledgments list | [docs/SPONSORS.md](./docs/SPONSORS.md) |
 | Bundle Manifest | AutoCAD R23/R24/R25 runtime loading and command registration | [installer/PackageContents.xml](./installer/PackageContents.xml) |
