@@ -256,7 +256,7 @@ SteelStructureSuite 内置 **122 类参数化构件** 与 **32 类深化节点**
 ## 相关文档
 
 - [项目主页](../README.md)
-- [使用指南与功能速查（HTML）](./SteelStructureSuite_帮助与规范速查.html)
+- [用户操作手册（HTML）](./UserManual.html)
 - [用户手册](./UserManual.md)
 - [图库与脚本清单](./SCRIPT-CATALOG.md)
 - [English Catalog](./MODEL-CATALOG.en.md)

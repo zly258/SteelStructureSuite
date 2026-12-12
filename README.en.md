@@ -79,7 +79,7 @@ All 24 images below were captured from AutoCAD immediately after the plugin buil
 | 5-category, 24-shape section catalog | Ships with 176 preset specifications in `DefaultSectionCatalog.csv`, stores section type + name pairs with global name uniqueness validation, 2D preview, manual weight overrides, and CSV/Excel import-export. |
 | Parameter templates with tree manager | Keeps 3 built-in presets per structure type alongside a persistent JSON user template library; `SS_TEMPLATES` provides a left category tree, searchable right list, inline rename/notes, and JSON import/export. |
 | BOM takeoff and clean engineering detailing | Aggregates member weights into `.xlsx` (built-in OpenXML) or native AutoCAD tables (`SS_BOM`); `SS_DRAWING` and `SS_BATCHDRAW` generate A1–A4 drawings with 3-view layout and BOM tables. |
-| Unified HTML User & Reference Guide | `SS_HELP` / `SS_STANDARDS` opens a single TOC-navigable HTML handbook with real 3D previews and usage instructions: [HTML Reference Guide](./docs/SteelStructureSuite_帮助与规范速查.html). |
+| Unified HTML User Manual | `SS_HELP` opens the packaged offline 2.1 user manual (single-file HTML with TOC, search and print/PDF); the catalog windows keep the full command & standards index: [User Manual](./docs/UserManual.html). |
 | Multi-version adaptive bundle | Bundles R23 (`2019–2020`, .NET 4.8), R24 (`2021–2024`, .NET 4.8), and R25 (`2025–2026`, .NET 8.0) runtimes in one `SteelStructureSuite.bundle` that matches the host AutoCAD version automatically. |
 
 ## Architecture

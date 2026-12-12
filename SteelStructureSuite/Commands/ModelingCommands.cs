@@ -229,6 +229,19 @@ namespace SteelStructureSuite.Commands
         {
             try
             {
+                string manualPath = ResolveUserManualHtmlPath();
+                if (!string.IsNullOrWhiteSpace(manualPath) && File.Exists(manualPath))
+                {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(manualPath)
+                    {
+                        UseShellExecute = true
+                    });
+                    Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage(
+                        $"\n[SteelStructureSuite] 已在浏览器打开用户手册：{manualPath}\n");
+                    return;
+                }
+
+                // 找不到离线手册时退回内置命令速查窗口，避免帮助入口失效。
                 var win = new HelpManualWindow();
                 UserSettings.ShowModalWindowOnAutoCad(win);
             }
@@ -237,6 +250,41 @@ namespace SteelStructureSuite.Commands
                 PluginDiagnosticsLog.LogException("ModelingCommands.SS_HELP", ex);
                 Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[SteelStructureSuite] 命令 SS_HELP 执行异常：{ex.Message}\n");
             }
+        }
+
+        /// <summary>
+        /// 查找随包发布的 2.1 版离线用户手册（单文件 HTML）。
+        /// Bundle 布局：Contents\Help\UserManual.html；开发目录：docs\UserManual.html。
+        /// </summary>
+        private static string ResolveUserManualHtmlPath()
+        {
+            string asmDir = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location) ?? string.Empty;
+            var candidates = new List<string>
+            {
+                Path.Combine(asmDir, "Help", "UserManual.html"),
+                Path.GetFullPath(Path.Combine(asmDir, "..", "Help", "UserManual.html")),
+                Path.GetFullPath(Path.Combine(asmDir, "..", "..", "Help", "UserManual.html")),
+                Path.Combine(asmDir, "docs", "UserManual.html")
+            };
+
+            string probe = asmDir;
+            for (int i = 0; i < 6 && !string.IsNullOrWhiteSpace(probe); i++)
+            {
+                candidates.Add(Path.Combine(probe, "docs", "UserManual.html"));
+                DirectoryInfo parent = Directory.GetParent(probe);
+                probe = parent?.FullName;
+            }
+
+            foreach (string candidate in candidates)
+            {
+                try
+                {
+                    if (!string.IsNullOrWhiteSpace(candidate) && File.Exists(candidate))
+                        return Path.GetFullPath(candidate);
+                }
+                catch { }
+            }
+            return null;
         }
 
         [CommandMethod("SS_ABOUT", CommandFlags.Modal)]

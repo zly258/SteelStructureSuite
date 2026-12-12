@@ -80,7 +80,7 @@
 | 真实参数与自由组合体模板库 | 每种构件内置 3 种常用预设，并接入本地 JSON 模板库（`Templates.json`）与自由组合体模板库（`AssemblyTemplates.json`）；模板管理支持分类树、模糊检索、JSON 导入导出及组合体 `DrawJig` 旋转预览放置。 |
 | 材料统计与高精度施工详图 | 按截面规格、材质、单长及组合体分项统计累重并导出 `.xlsx`（`SS_BOM`）；`SS_DRAWING`（单个出图）与 `SS_BATCHDRAW`（批量出图）输出国标 A1–A4 施工详图。 |
 | 自由组合、节点切平与立面斜撑 | 支持 `SS_GROUP`/`SS_UNGROUP` 逻辑编组、`SS_BRACE` 选柱一键布置标准立面斜撑、`SS_TRIM_MEMBER` 多类型规范节点切平，以及 `SS_LINE2STEEL`（直线/LWPOLYLINE，自动补转角圆弧）与 `SS_ARRAY` 三维阵列。 |
-| 统一 HTML 帮助与规范速查 | 帮助手册与规范速查合并为单一入口（`SS_HELP` / `SS_STANDARDS`），内置目录跳转、全部 122 类构件真实三维实景图与规范条文索引，支持窗口内阅读、默认浏览器打开与导出：[完整速查手册](./docs/SteelStructureSuite_帮助与规范速查.html)。 |
+| 统一 HTML 用户手册 | `SS_HELP` 直接打开随包发布的 2.1 版离线用户手册（单文件 HTML，支持目录跳转、搜索、打印/存 PDF）；构件库/节点库内的“帮助与规范速查”仍保留完整命令与规范索引：[用户操作手册](./docs/UserManual.html)。 |
 
 ## 系统架构
 

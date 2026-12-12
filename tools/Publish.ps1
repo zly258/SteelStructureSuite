@@ -164,6 +164,8 @@ $boltCsv = Join-Path $root 'SteelStructureSuite\Data\DefaultBoltCatalog.csv'
 if (Test-Path $boltCsv) { Copy-Item $boltCsv $dataDir -Force }
 Copy-Item (Join-Path $root 'installer\PackageContents.xml') (Join-Path $bundleDir 'PackageContents.xml') -Force
 Copy-Item (Join-Path $root 'docs\UserManual.md') $helpDir -Force
+$offlineManual = Join-Path $root 'docs\UserManual.html'
+if (Test-Path $offlineManual) { Copy-Item $offlineManual $helpDir -Force }
 $htmlManual = Join-Path $root 'docs\SteelStructureSuite_帮助与规范速查.html'
 if (Test-Path $htmlManual) { Copy-Item $htmlManual $helpDir -Force }
 $connectionImagesDir = Join-Path $contents 'images\connections'

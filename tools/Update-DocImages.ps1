@@ -291,8 +291,4 @@ if (Test-Path $bundle21) {
     Copy-Item "$connDir\*.png" (Join-Path $bundle21 'images\connections\') -Force -ErrorAction SilentlyContinue
 }
 
-Add-Type -Path (Join-Path $repoRoot 'SteelStructureSuite.Tests\bin\Release\net8.0\SteelStructureSuite.Tests.dll')
-$html = [SteelStructureSuite.Domain.Standards.ComponentStandardRegistry]::GenerateStandardsReferenceHtml('images/components/')
-[System.IO.File]::WriteAllText((Join-Path $docsDir 'SteelStructureSuite_帮助与规范速查.html'), $html, (New-Object System.Text.UTF8Encoding($true)))
-
 Write-Host "完成！构件图数量: $((Get-ChildItem "$compDir\*.png").Count)，顶层文档图数量: $((Get-ChildItem "$imagesDir\*.png").Count)" -ForegroundColor Green

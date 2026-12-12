@@ -17,7 +17,7 @@
     ProductCode="{07A15AD4-44A2-4BF5-8F62-41DDF8E03F13}"
     UpgradeCode="{B7585238-DAB8-4F59-8C22-14F4ED107BE6}"
     Author="zhangly1403"
-    HelpFile="./Contents/Help/UserManual.md">
+    HelpFile="./Contents/Help/UserManual.html">
 
   <CompanyDetails Name="zhangly1403" Url="https://github.com/zly258" Email="zhangly1403@qq.com" Phone=" " />
   <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R23.0" />

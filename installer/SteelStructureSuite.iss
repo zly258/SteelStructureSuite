@@ -86,8 +86,10 @@ Source: "..\docs\images\connections\*.png"; DestDir: "{#BundleDir}\Contents\imag
 
 ; 使用说明与许可证
 Source: "..\docs\UserManual.md"; DestDir: "{#BundleDir}\Contents\Help"; Flags: ignoreversion
+Source: "..\docs\UserManual.html"; DestDir: "{#BundleDir}\Contents\Help"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{#BundleDir}\Contents\Help"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "..\docs\UserManual.md"; DestDir: "{app}"; DestName: "使用说明.md"; Flags: ignoreversion
+Source: "..\docs\UserManual.html"; DestDir: "{app}"; DestName: "使用说明.html"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 

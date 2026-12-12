@@ -2199,7 +2199,7 @@ namespace SteelStructureSuite.Domain.Standards
 
                 Entry("CMD_HELP", "帮助与规范", "帮助与规范", "帮助与规范", "SS_HELP", "help",
                     "GB/T 50001-2017", "软件操作与制图工作流",
-                    "查看 SteelStructureSuite 完整命令清单、快捷键与建模/节点/出图操作指南。",
+                    "打开随包发布的离线用户手册（2.1 版单文件 HTML）；构件库/节点库内的“帮助与规范速查”仍可查看完整命令清单与规范索引。",
                     false, false, null, null),
 
                 Entry("CMD_RESETSETTINGS", "重置设置", "帮助与规范", "帮助支持", "SS_RESETSETTINGS", "regen",

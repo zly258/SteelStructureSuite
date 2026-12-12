@@ -15,7 +15,7 @@
 
 | 脚本 | 作用 | 输入 / 输出 |
 |---|---|---|
-| `tools/Update-DocImages.ps1` | 编译插件并驱动 AutoCAD 2021 批量重绘全部文档图片，随后裁剪白边、同步 HTML 速查手册 | 源码 → `docs/images/**`、`docs/SteelStructureSuite_帮助与规范速查.html` |
+| `tools/Update-DocImages.ps1` | 编译插件并驱动 AutoCAD 2021 批量重绘全部文档图片，随后裁剪白边并同步到发布目录 | 源码 → `docs/images/**` |
 | `tools/Update-ModelCatalog.ps1` | 解析源码注册表，生成模型清单与本草图库/脚本清单，并校验图片完整性 | `ComponentStandardRegistry.cs`、`ParametricStructureType.cs` → `docs/MODEL-CATALOG*.md`、`docs/SCRIPT-CATALOG*.md` |
 | `tools/Publish.ps1` | 多版本编译、组装统一 Bundle、生成 zip 与 Inno Setup 安装包 | `SteelStructureSuite.sln` → `dist/**` |
 | `tools/Check-XamlResources.ps1` | 静态检查 XAML 中未定义的 StaticResource/DynamicResource 键 | `Views/**/*.xaml` → 控制台报告 |

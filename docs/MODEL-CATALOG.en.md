@@ -256,7 +256,7 @@ Each name links to its real AutoCAD 3D catalog image.
 ## Related Documents
 
 - [Project Home](../README.en.md)
-- [HTML User & Reference Guide](./SteelStructureSuite_帮助与规范速查.html)
+- [HTML User Manual](./UserManual.html)
 - [User Manual](./UserManual.md)
 - [Gallery & Scripts](./SCRIPT-CATALOG.en.md)
 - [中文模型库清单](./MODEL-CATALOG.md)
