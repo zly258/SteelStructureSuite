@@ -287,7 +287,7 @@ namespace SteelStructureSuite.Domain.Engineering
                     };
 
                 default:
-                    return new ParametricComponentDesignInput { ComponentType = type };
+                    return SteelStructureSuite.Services.Engineering.ParametricComponentEngineeringService.CreateDefaultInputForRemainingType(type);
             }
         }
     }
@@ -340,6 +340,7 @@ namespace SteelStructureSuite.Domain.Engineering
         public string SummaryConclusion { get; set; } = string.Empty;
         public ConnectionDrawingSheet DrawingSheet { get; set; } = new ConnectionDrawingSheet();
         public string DxfContent { get; set; } = string.Empty;
+        /// <summary>Legacy 内部 Markdown 文本，仅用于兼容旧调用；用户入口已统一输出 HTML + DXF。</summary>
         public string MarkdownReport { get; set; } = string.Empty;
         public string HtmlReport { get; set; } = string.Empty;
     }

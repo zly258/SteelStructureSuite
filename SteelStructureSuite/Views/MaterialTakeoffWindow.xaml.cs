@@ -28,6 +28,14 @@ namespace SteelStructureSuite.Views
         public List<MemberPartBillItem> ResultDetailedItems => _detailedItems;
 
         public MaterialTakeoffWindow(Database db)
+            : this(db, null)
+        {
+        }
+
+        /// <summary>
+        /// 打开完整材料统计窗口；initialFilterIds 非空时按预选对象统计，否则统计全图。
+        /// </summary>
+        public MaterialTakeoffWindow(Database db, IEnumerable<ObjectId> initialFilterIds)
         {
             InitializeComponent();
             Width = Math.Max(Width, 1040);
@@ -45,7 +53,7 @@ namespace SteelStructureSuite.Views
                 }
             }
             _db = db;
-            ReloadData(null);
+            ReloadData(initialFilterIds);
 
             UserSettings.RestoreWindowState(this, "MaterialTakeoffWindow");
             Closed += (s, e) => UserSettings.SaveWindowState(this, "MaterialTakeoffWindow");
@@ -59,11 +67,10 @@ namespace SteelStructureSuite.Views
 
         private void ReloadData(IEnumerable<ObjectId> filterIds)
         {
-            var structures = MaterialTakeoffService.CollectStructures(_db, filterIds);
-            var connectionHardwareItems = MaterialTakeoffService.CollectConnectionHardwareItems(_db, filterIds);
-            _detailedItems = MaterialTakeoffService.BuildDetailedPartList(structures, connectionHardwareItems);
-            _summaryRows = MaterialTakeoffService.BuildSectionSummary(_detailedItems);
-            _assemblyRows = MaterialTakeoffService.BuildAssemblySummary(structures);
+            var snapshot = MaterialTakeoffService.BuildTakeoffSnapshot(_db, filterIds);
+            _detailedItems = snapshot.DetailedItems;
+            _summaryRows = snapshot.SummaryRows;
+            _assemblyRows = snapshot.AssemblyRows;
 
             DgSummary.ItemsSource = null;
             DgSummary.ItemsSource = _summaryRows;
@@ -83,7 +90,7 @@ namespace SteelStructureSuite.Views
             double totalM2 = _summaryRows.Sum(r => r.TotalSurfaceAreaM2);
             double totalM3 = _summaryRows.Sum(r => r.TotalVolumeM3);
             TxtBanner.Text =
-                $"共 {structures.Count} 座构件，{_summaryRows.Count} 种规格  |  总重: {totalKg:0.00} kg ({totalKg / 1000.0:0.000} t)  |  面积: {totalM2:0.00} m²" +
+                $"共 {snapshot.Structures.Count} 座构件，{_summaryRows.Count} 种规格  |  总重: {totalKg:0.00} kg ({totalKg / 1000.0:0.000} t)  |  面积: {totalM2:0.00} m²" +
                 (totalM3 > 0.0005 ? $"  |  混凝土: {totalM3:0.000} m³" : string.Empty);
         }
 

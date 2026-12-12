@@ -16,12 +16,12 @@
 
 <p align="center">
   <a href="./docs/MODEL-CATALOG.md"><img src="https://img.shields.io/badge/模型库-116%20类构件%20%2B%2032%20类节点-F59E0B?style=for-the-badge" alt="模型库清单"></a>
-  <a href="./docs/MODEL-CATALOG.md"><img src="https://img.shields.io/badge/图库图片-152%20张真实三维图-3776AB?style=for-the-badge" alt="图库图片"></a>
+  <a href="./docs/MODEL-CATALOG.md"><img src="https://img.shields.io/badge/图库图片-186%20张真实三维图-3776AB?style=for-the-badge" alt="图库图片"></a>
 </p>
 
 ## 模型库概览
 
-**8 大行业分类 · 116 类参数化构件 · 32 类深化节点 · 148 张 AutoCAD 实拍三维图**
+**8 大行业分类 · 116 类参数化构件 · 32 类深化节点 · 186 张 AutoCAD 实拍三维图**
 
 以下 24 张图全部由插件在 AutoCAD 中实时建模后直接截图（西南等轴测 · 真实视觉样式），未使用任何示意贴图。
 
@@ -348,9 +348,10 @@ pwsh tools\Publish.ps1 -Install
 | 主题 | 内容说明 | 文档链接 |
 |---|---|---|
 | 模型库清单 | 116 类构件 + 32 类深化节点完整图库，含分类、预览图、命令与规范来源 | [docs/MODEL-CATALOG.md](./docs/MODEL-CATALOG.md) |
-| 图库与脚本清单 | 全部 165 张文档图片清单（构件/节点/界面/出图样例）与 `tools/` 脚本用途、重绘命令 | [docs/SCRIPT-CATALOG.md](./docs/SCRIPT-CATALOG.md) |
+| 图库与脚本清单 | 全部 186 张文档图片清单（构件 120、节点 32、界面与出图样例 34）与 `tools/` 脚本用途、重绘命令 | [docs/SCRIPT-CATALOG.md](./docs/SCRIPT-CATALOG.md) |
 | 详细使用说明 | 功能区面板说明、模型管理、位号顺号、截面库与出图操作指引 | [docs/UserManual.md](./docs/UserManual.md) |
 | 版本更新日志 | 各版本新增功能与缺陷修复记录 | [CHANGELOG.md](./CHANGELOG.md) |
+| 2.2.0 反馈清单 | 116 类全量计算引擎、图幅统一、计算书 HTML + DXF、材料统计合并入口逐项处理记录 | [docs/FEEDBACK-2.2.0.md](./docs/FEEDBACK-2.2.0.md) |
 | 2.1.0 反馈清单 | 1210 反馈 17 条 + 2.1.0 UI/交互改造 9 条逐项处理记录 | [docs/FEEDBACK-2.1.0.md](./docs/FEEDBACK-2.1.0.md) |
 | 历史反馈与迭代 | 社区早期反馈建议与版本上线进度 | [docs/FEEDBACK.md](./docs/FEEDBACK.md) |
 | 打赏与赞助名单 | 开源赞助支持者鸣谢名单 | [docs/SPONSORS.md](./docs/SPONSORS.md) |

@@ -520,7 +520,7 @@ namespace SteelStructureSuite.Domain.Standards
                     RibbonLargeCommands = new List<string> { "SS_CONN_DETAIL" },
                     RibbonSmallCommands = new List<string>
                     {
-                        "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_CORNER_JOINT",
+                        "SS_CONN_CATALOG", "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_CORNER_JOINT",
                         "SS_CONN_SYNC", "SS_CONN_RENUMBER", "SS_CONN_REPORT", "SS_CONN_DXF"
                     },
                     Groups = new List<RibbonMenuGroupSpec>
@@ -616,6 +616,7 @@ namespace SteelStructureSuite.Domain.Standards
                             MaxRows = 3,
                             Items = new List<StandardCatalogEntry>
                             {
+                                RequireCmd("SS_CONN_CATALOG"),
                                 RequireCmd("SS_CONN_EDIT"),
                                 RequireCmd("SS_ADDBASE"),
                                 RequireCmd("SS_TRIM_MEMBER"),
@@ -659,9 +660,19 @@ namespace SteelStructureSuite.Domain.Standards
                             {
                                 RequireCmd("SS_BATCHDRAW"),
                                 RequireCmd("SS_SECTION_DRAW"),
-                                RequireCmd("SS_BOM"),
                                 RequireCmd("SS_DWGMERGE"),
-                                RequireCmd("SS_DRAWCFG"),
+                                RequireCmd("SS_DRAWCFG")
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_OUT_TAKEOFF",
+                            Title = "材料统计",
+                            Glyph = "bom",
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireCmd("SS_BOM"),
                                 RequireCmd("SS_BATCH_TAKEOFF")
                             }
                         }
@@ -1675,6 +1686,11 @@ namespace SteelStructureSuite.Domain.Standards
                     true, true, ParametricStructureType.BillboardTrafficPole, null, "GB 50135-2019"),
 
                 // ==================== 九、节点深化（12 类国标深化节点 + 5 项节点辅助命令） ====================
+                Entry("CMD_CONN_CATALOG", "节点库", "节点深化", "节点库", "SS_CONN_CATALOG", "catalog",
+                    "GB 50017-2017", "全节点分类索引 / 施工详图选型",
+                    "以 5 大节点分类和真实图片卡片浏览 32 类深化节点，选定后执行对应节点命令并继续拾取主/次构件。",
+                    false, false, null, null, "GB 50017-2017"),
+
                 Entry("CONN_ENDPLATE_MOMENT", "端板刚接", "节点深化", "梁柱连接节点", "SS_CONN_ENDPLATE", "edit",
                     "GB 51022-2015", "第10.2节 / 16G519 第22~28页",
                     "梁-柱外伸/平齐端板高强螺栓刚接，校核螺栓拉剪、端板抗弯、撬力及柱腹板抗剪。",
@@ -2038,9 +2054,9 @@ namespace SteelStructureSuite.Domain.Standards
                     "选中已布置的三维管道支吊架，在原位生成俯视二维线/圆弧/尺寸标注，可选保留或删除三维对象并保持 XData 关联。",
                     false, false, null, null, "GB/T 50105-2010"),
 
-                Entry("CMD_BOM", "材料统计", "算量出图报告", "出图与统计", "SS_BOM", "bom",
+                Entry("CMD_BOM", "完整材料统计", "算量出图报告", "出图与统计", "SS_BOM", "bom",
                     "GB 50205-2020", "附录A / GB/T 11263-2017 理论重量",
-                    "汇总全图或框选区域型钢、钢板与螺栓重量，执行一维定尺下料套裁并导出 Excel。",
+                    "打开完整材料统计窗口，支持全图、预选或框选构件，汇总型钢、钢板与螺栓重量，执行定尺下料套裁并导出 Excel。",
                     true, false, null, null, "GB/T 11263-2017"),
 
                 Entry("CMD_DWGMERGE", "合并图纸", "算量出图报告", "出图与统计", "SS_DWGMERGE", "merge",
@@ -2048,7 +2064,7 @@ namespace SteelStructureSuite.Domain.Standards
                     "将多张独立导出的 DWG/DXF 施工详图按行列网格自动拼合至单张总图文件。",
                     false, true, null, null),
 
-                Entry("CMD_BATCH_TAKEOFF", "快速批量算量", "算量出图报告", "出图与统计", "SS_BATCH_TAKEOFF", "bom",
+                Entry("CMD_BATCH_TAKEOFF", "快速算量", "算量出图报告", "出图与统计", "SS_BATCH_TAKEOFF", "bom",
                     "GB 50205-2020", "附录A / 批量工程量汇总",
                     "支持框选指定构件或直接回车统计全图，快速输出总重、按截面分类汇总及图面 BOM 表。",
                     true, false, null, null, "GB/T 11263-2017"),

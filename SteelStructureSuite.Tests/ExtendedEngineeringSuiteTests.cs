@@ -332,6 +332,8 @@ namespace SteelStructureSuite.Tests
                 Assert.Contains("EOF", res.DxfContent);
                 Assert.DoesNotContain("NaN", res.DxfContent);
                 Assert.Contains("<html", res.HtmlReport, StringComparison.OrdinalIgnoreCase);
+                Assert.Contains("计算依据、公式过程与来源", res.HtmlReport);
+                Assert.Contains("人工复核", res.HtmlReport);
             }
         }
 
@@ -391,6 +393,8 @@ namespace SteelStructureSuite.Tests
                 Assert.Contains("EOF", res.DxfContent);
                 Assert.DoesNotContain("NaN", res.DxfContent);
                 Assert.Contains("<html", res.HtmlReport, StringComparison.OrdinalIgnoreCase);
+                Assert.Contains("计算依据、公式过程与来源", res.HtmlReport);
+                Assert.Contains("人工复核", res.HtmlReport);
             }
         }
 
@@ -425,11 +429,12 @@ namespace SteelStructureSuite.Tests
             var all12Nodes = new List<ConnectionDesignInput>();
             all12Nodes.AddRange(ConnectionDetailingTests.BuildStandardSixNodeCases());
             all12Nodes.AddRange(BuildExtendedSixNodeCases());
-            var (connHtml, connMd, connDxfs) = ConnectionDetailingPipeline.ExecuteBatchAndExport(
+            var (connHtml, connDxfs) = ConnectionDetailingPipeline.ExecuteBatchAndExport(
                 "SteelStructureSuite 12类钢结构深化节点汇总工程", all12Nodes, connDir);
             Assert.Equal(12, connDxfs.Count);
             Assert.True(File.Exists(connHtml));
-            Assert.True(File.Exists(connMd));
+            Assert.False(File.Exists(Path.Combine(connDir, "节点深化汇总计算书与复核报告.md")));
+            Assert.Contains("人工复核警告", File.ReadAllText(connHtml));
 
             // 2. 8 类新增工业管道支吊架
             var pipeResults = new List<PipeSupportEngineeringResult>();
@@ -441,9 +446,9 @@ namespace SteelStructureSuite.Tests
                 File.WriteAllText(Path.Combine(pipeDir, $"{p.SupportId}_计算与复核报告.html"), r.HtmlReport, new UTF8Encoding(true));
             }
             string pipeBatchHtml = PipeSupportEngineeringService.GenerateBatchHtmlReport(pipeResults, "SteelStructureSuite 8类扩展管道支吊架汇总报告");
-            string pipeBatchMd = PipeSupportEngineeringService.GenerateBatchMarkdownReport(pipeResults, "SteelStructureSuite 8类扩展管道支吊架汇总报告");
             File.WriteAllText(Path.Combine(pipeDir, "管道支吊架汇总计算书与复核报告.html"), pipeBatchHtml, new UTF8Encoding(true));
-            File.WriteAllText(Path.Combine(pipeDir, "管道支吊架汇总计算书与复核报告.md"), pipeBatchMd, new UTF8Encoding(true));
+            Assert.Contains("人工复核", pipeBatchHtml);
+            Assert.False(Directory.Exists(pipeDir) && Directory.GetFiles(pipeDir, "*.md").Length > 0);
 
             // 3. 8 类新增特种与工业参数化构件
             var compResults = new List<ParametricComponentResult>();
@@ -455,9 +460,9 @@ namespace SteelStructureSuite.Tests
                 File.WriteAllText(Path.Combine(compDir, $"{c.ComponentId}_计算与复核报告.html"), r.HtmlReport, new UTF8Encoding(true));
             }
             string compBatchHtml = ParametricComponentEngineeringService.GenerateBatchHtmlReport(compResults, "SteelStructureSuite 8类扩展参数化构件汇总报告");
-            string compBatchMd = ParametricComponentEngineeringService.GenerateBatchMarkdownReport(compResults, "SteelStructureSuite 8类扩展参数化构件汇总报告");
             File.WriteAllText(Path.Combine(compDir, "参数化构件汇总计算书与复核报告.html"), compBatchHtml, new UTF8Encoding(true));
-            File.WriteAllText(Path.Combine(compDir, "参数化构件汇总计算书与复核报告.md"), compBatchMd, new UTF8Encoding(true));
+            Assert.Contains("人工复核", compBatchHtml);
+            Assert.False(Directory.Exists(compDir) && Directory.GetFiles(compDir, "*.md").Length > 0);
         }
     }
 }

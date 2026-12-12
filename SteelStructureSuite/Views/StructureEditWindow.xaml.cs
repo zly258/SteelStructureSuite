@@ -1,9 +1,15 @@
 using System;
 using System.ComponentModel;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Windows;
+using SteelStructureSuite.Domain.Connection;
+using SteelStructureSuite.Domain.Engineering;
+using SteelStructureSuite.Services.Engineering;
 using System.Windows.Controls;
 using System.Windows.Data;
 using SteelStructureSuite.Commands;
@@ -2346,6 +2352,123 @@ namespace SteelStructureSuite.Views
         {
             // 主题样式已移除，统一使用 WPF 默认按钮外观。
         }
+        private void OnCalcReportClick(object sender, RoutedEventArgs e)
+        {
+            if (!TryReadFormToData(out string err))
+            {
+                SetInlineHint(err);
+                return;
+            }
+
+            try
+            {
+                ParametricComponentDesignInput input = BuildDesignInputFromParams(Data);
+                ParametricComponentResult res = ParametricComponentEngineeringService.Execute(input);
+
+                string outDir = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                    "SteelStructureSuite_Engineering",
+                    "CalcReports");
+                Directory.CreateDirectory(outDir);
+
+                string safeId = SanitizeFileNameToken(string.IsNullOrWhiteSpace(input.ComponentId) ? "GJ-01" : input.ComponentId);
+                string stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture);
+                string baseName = string.Format(CultureInfo.InvariantCulture, "{0}_{1}_{2}", safeId, input.ComponentType, stamp);
+
+                string htmlPath = Path.Combine(outDir, baseName + ".html");
+                string dxfPath = Path.Combine(outDir, baseName + ".dxf");
+
+                File.WriteAllText(htmlPath, res.HtmlReport ?? string.Empty, new UTF8Encoding(false));
+                File.WriteAllText(dxfPath, res.DxfContent ?? string.Empty, new UTF8Encoding(false));
+
+                SetInlineHint(string.Format("已生成计算书（最大利用比 {0:P1}，总重 {1:F1} kg）：{2}", res.MaxUtilizationRatio, res.TotalWeightKg, htmlPath));
+                System.Windows.MessageBox.Show(
+                    this,
+                    string.Format("计算书已生成：\nHTML：{0}\nDXF：{1}\n\n{2}", htmlPath, dxfPath, res.SummaryConclusion),
+                    "SteelStructureSuite 计算书",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                try
+                {
+                    Process.Start(new ProcessStartInfo(htmlPath) { UseShellExecute = true });
+                }
+                catch
+                {
+                    // 忽略默认浏览器打开失败，避免影响 AutoCAD 宿主。
+                }
+            }
+            catch (Exception ex)
+            {
+                SetInlineHint("生成计算书失败：" + ex.Message);
+            }
+        }
+
+        internal static ParametricComponentDesignInput BuildDesignInputFromParams(SteelStructureParams p)
+        {
+            if (p == null)
+                return ParametricComponentDesignInput.CreateDefaultFor(ParametricStructureType.PortalFrame);
+
+            ParametricComponentDesignInput input = ParametricComponentDesignInput.CreateDefaultFor(p.StructureType);
+            input.ComponentId = string.IsNullOrWhiteSpace(p.Tag) ? input.ComponentId : p.Tag.Trim();
+            input.ComponentType = p.StructureType;
+            input.SteelGrade = ParseSteelGradeFromMaterial(p.Material);
+
+            if (p.Span > 10.0) input.SpanMm = p.Span;
+            if (p.Length > 10.0) input.WidthMm = p.Length;
+            if (p.Height > 10.0) input.HeightMm = p.Height;
+            if (p.BayCount > 0) input.GridCountX = p.BayCount;
+            if (p.PipeNominalDia > 10.0) input.DiameterMm = p.PipeNominalDia;
+            if (p.PlateThickness > 1.0 && p.StructureType == ParametricStructureType.SteelPlate)
+                input.WallThicknessMm = p.PlateThickness;
+
+            string secName = !string.IsNullOrWhiteSpace(p.BeamSection) ? p.BeamSection : p.ColumnSection;
+            if (!string.IsNullOrWhiteSpace(secName))
+            {
+                SectionProfile prof = SectionCatalogService.GetByName(secName);
+                if (prof != null)
+                {
+                    if (prof.H > 10.0) input.SectionHeightMm = prof.H;
+                    if (prof.B > 10.0) input.SectionWidthMm = prof.B;
+                    if (prof.Tw > 1.0) input.WebThicknessMm = prof.Tw;
+                    if (prof.Tf > 1.0) input.FlangeThicknessMm = prof.Tf;
+                    if (prof.Shape == SectionShapeType.PipeTube && prof.H > 10.0)
+                    {
+                        input.DiameterMm = prof.H;
+                        if (prof.Tw > 1.0) input.WallThicknessMm = prof.Tw;
+                    }
+                }
+            }
+
+            return input;
+        }
+
+        private static SteelGrade ParseSteelGradeFromMaterial(string material)
+        {
+            if (string.IsNullOrWhiteSpace(material))
+                return SteelGrade.Q355;
+
+            string upper = material.Trim().ToUpperInvariant();
+            if (upper.Contains("460")) return SteelGrade.Q460;
+            if (upper.Contains("420")) return SteelGrade.Q420;
+            if (upper.Contains("390")) return SteelGrade.Q390;
+            if (upper.Contains("235")) return SteelGrade.Q235;
+            return SteelGrade.Q355;
+        }
+
+        private static string SanitizeFileNameToken(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return "GJ-01";
+            char[] invalid = Path.GetInvalidFileNameChars();
+            var sb = new StringBuilder(raw.Length);
+            for (int i = 0; i < raw.Length; i++)
+            {
+                char c = raw[i];
+                sb.Append(Array.IndexOf(invalid, c) >= 0 || char.IsWhiteSpace(c) ? '_' : c);
+            }
+            return sb.Length > 0 ? sb.ToString() : "GJ-01";
+        }
+
         private void OnCancelClick(object sender, RoutedEventArgs e)
         {
             DialogResult = false;

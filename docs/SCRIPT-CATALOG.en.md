@@ -2,15 +2,14 @@
 
 > Generated from the source registry and image folders by `tools/Update-ModelCatalog.ps1`. Do not edit by hand. Last generated: 2026-12-11
 
-Every image is captured directly in AutoCAD right after the plugin builds the geometry (SW isometric, Realistic visual style, light background): **165 images** total - 120 structures, 32 detailing connections, 8 UI/drawing samples and 5 v2.1.0 showcase images (gallery overview, plate quad, 3 manual screenshots).
+Every image is captured directly in AutoCAD right after the plugin builds the geometry (SW isometric, Realistic visual style, light background): **186 images** total - 120 structures, 32 detailing connections, and 34 UI/drawing samples (including v2.1.0 showcase and UI screenshots).
 
 | Metric | Count |
 |---|---:|
 | Structure images | 120 |
 | Connection images | 32 |
-| UI screenshots | 6 |
-| Drawing and BOM samples | 2 |
-| **Total** | **160** |
+| UI and drawing samples | 34 |
+| **Total** | **186** |
 
 ## Scripts
 

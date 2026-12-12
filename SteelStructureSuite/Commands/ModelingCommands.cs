@@ -1456,8 +1456,8 @@ namespace SteelStructureSuite.Commands
                     scopeLabel = $"框选 {psr.Value.Count} 个对象";
                 }
 
-                var partItems = MaterialTakeoffService.BuildDetailedPartList(db, filterIds);
-                var summaryRows = MaterialTakeoffService.BuildSectionSummary(partItems);
+                var snapshot = MaterialTakeoffService.BuildTakeoffSnapshot(db, filterIds);
+                var summaryRows = snapshot.SummaryRows;
 
                 if (summaryRows == null || summaryRows.Count == 0)
                 {
@@ -2122,7 +2122,7 @@ namespace SteelStructureSuite.Commands
             return true;
         }
 
-        [CommandMethod("SS_BOM", CommandFlags.Modal)]
+        [CommandMethod("SS_BOM", CommandFlags.Modal | CommandFlags.UsePickSet)]
         public void OpenMaterialTakeoffWindow()
         {
             try
@@ -2132,7 +2132,14 @@ namespace SteelStructureSuite.Commands
                 Editor ed = doc.Editor;
                 Database db = doc.Database;
 
-                var win = new MaterialTakeoffWindow(db);
+                IEnumerable<ObjectId> preselectedIds = null;
+                PromptSelectionResult implied = ed.SelectImplied();
+                if (implied.Status == PromptStatus.OK && implied.Value != null && implied.Value.Count > 0)
+                {
+                    preselectedIds = implied.Value.GetObjectIds();
+                }
+
+                var win = new MaterialTakeoffWindow(db, preselectedIds);
                 bool? res = UserSettings.ShowModalWindowOnAutoCad(win);
 
                 if (res == true && win.RequestInsertCadTable &&

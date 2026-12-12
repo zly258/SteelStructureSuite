@@ -275,6 +275,26 @@ namespace SteelStructureSuite.Services.Takeoff
             return rows;
         }
 
+        /// <summary>
+        /// 一次收集材料统计所需的构件、零件明细、规格汇总与组合体汇总。
+        /// 完整材料统计窗口和快速算量命令共用此快照，避免两套入口的统计口径漂移。
+        /// </summary>
+        public static (
+            List<SteelStructureParams> Structures,
+            List<MemberPartBillItem> DetailedItems,
+            List<SectionSummaryRow> SummaryRows,
+            List<AssemblySummaryRow> AssemblyRows) BuildTakeoffSnapshot(
+            Database db,
+            IEnumerable<ObjectId> filterIds = null)
+        {
+            var structures = CollectStructures(db, filterIds);
+            var connectionHardwareItems = CollectConnectionHardwareItems(db, filterIds);
+            var detailedItems = BuildDetailedPartList(structures, connectionHardwareItems);
+            var summaryRows = BuildSectionSummary(detailedItems);
+            var assemblyRows = BuildAssemblySummary(structures);
+            return (structures, detailedItems, summaryRows, assemblyRows);
+        }
+
         public static List<MemberPartBillItem> BuildDetailedPartList(IEnumerable<SteelStructureParams> structures)
         {
             return BuildDetailedPartList(structures, null);

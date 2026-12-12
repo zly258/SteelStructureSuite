@@ -223,6 +223,7 @@
                     <RadioButton x:Name="RbZoneWhole" GroupName="ZonePlacementMode" Content="整体组合" IsChecked="True" VerticalAlignment="Center" Margin="0,0,8,0" />
                     <RadioButton x:Name="RbZoneSplit" GroupName="ZonePlacementMode" Content="独立构件" VerticalAlignment="Center" />
                 </StackPanel>
+                <Button x:Name="BtnCalcReport" Content="计算书" Margin="0,0,8,0" ToolTip="按当前参数生成计算书（HTML + DXF）" Click="OnCalcReportClick" />
                 <Button x:Name="BtnUpdate" Content="更新模型" Style="{StaticResource Button.Primary}" Margin="0,0,8,0" Click="OnSinglePointConfirmClick" />
                 <Button x:Name="BtnSinglePt" Content="单点放置" Style="{StaticResource Button.Primary}" Margin="0,0,8,0" Click="OnSinglePointConfirmClick" />
                 <Button x:Name="BtnLinearTwoPt" Content="两点线性绘制" Margin="0,0,8,0" Click="OnLinearDrawConfirmClick" />

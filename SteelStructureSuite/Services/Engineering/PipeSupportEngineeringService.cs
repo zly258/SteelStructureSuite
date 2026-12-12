@@ -1780,7 +1780,21 @@ namespace SteelStructureSuite.Services.Engineering
             sb.AppendLine($"<tr class=\"total-row\"><td colspan=\"4\">合计</td><td class=\"num\">{res.Parts.Sum(x => x.Quantity)}</td><td></td><td class=\"num\">{Fmt(res.TotalWeightKg, "F2")}</td><td>单位：kg</td></tr>");
             sb.AppendLine("</tbody></table>");
 
+            string stepClauses = string.Join("；", res.Steps
+                .Select(x => x.ClauseReference)
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Distinct(StringComparer.OrdinalIgnoreCase));
+            sb.AppendLine("<h2>五、计算依据、公式过程与来源</h2>");
+            sb.AppendLine("<table><tbody>");
+            sb.AppendLine("<tr><th style=\"width:22%\">计算逻辑</th><td>先按管道荷载、热位移与支吊架型式确定设计工况，再逐项完成强度、稳定、刚度及构造复核；每个验算项给出需求值、承载力/限值、利用率与判定状态。</td></tr>");
+            sb.AppendLine("<tr><th>公式与计算过程</th><td>见第二节“规范力学分步计算书”的“公式与代入”列；计算过程保留符号公式、参数代入值、需求值与承载力，便于逐项复核。</td></tr>");
+            sb.AppendLine($"<tr><th>依据规范 / 条款</th><td>{H(res.ApplicableStandardsSummary)}{(string.IsNullOrWhiteSpace(stepClauses) ? string.Empty : "；" + H(stepClauses))}</td></tr>");
+            sb.AppendLine("<tr><th>计算来源</th><td>SteelStructureSuite 2.2.0 内置工业管道支吊架工程计算引擎（本机离线计算，不调用外部服务）。</td></tr>");
+            sb.AppendLine("<tr><th>适用范围</th><td>方案设计、初步选型与施工图深化复核参考；不替代项目级管道应力分析、荷载组合与审图。</td></tr>");
+            sb.AppendLine("</tbody></table>");
+
             sb.AppendLine($"<div class=\"summary-box\"><strong>综合结论：</strong>{H(res.Review.ExecutiveSummary)}</div>");
+            sb.AppendLine("<div class=\"review-warning\">警告：本计算书由软件自动生成，所有公式、参数、荷载取值、支吊架选型、连接构造与规范适用性均需由注册结构工程师及专业负责人结合管道应力分析、现场条件和项目审图要求进行人工复核。未经人工复核签署，不得直接作为施工制造或工程验收依据。</div>");
             sb.AppendLine("</div></body></html>");
             return sb.ToString();
         }
@@ -1927,6 +1941,7 @@ namespace SteelStructureSuite.Services.Engineering
             sb.AppendLine($"<tr class=\"total-row\"><td>合计</td><td class=\"num\">{list.Sum(r => r.Parts.Count)}</td><td class=\"num\">{list.Sum(r => r.Parts.Sum(p => p.Quantity))}</td><td class=\"num\">{Fmt(totalWt, "F2")}</td></tr>");
             sb.AppendLine("</tbody></table>");
 
+            sb.AppendLine("<div class=\"review-warning\">警告：批量汇总结果由软件自动计算，需逐套核对支吊架编号、型式、管径、荷载、材质、热位移与规范条款，并由注册结构工程师及专业负责人人工复核后方可用于施工图或制造。</div>");
             sb.AppendLine("</div></body></html>");
             return sb.ToString();
         }
@@ -2323,6 +2338,7 @@ th { background: #f1f5f9; color: #1e293b; font-weight: 600; }
 .bar.fail { background: #dc2626; }
 .total-row td { background: #f8fafc; font-weight: 700; }
 .summary-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 10px 14px; margin-top: 14px; color: #1e3a8a; }
+.review-warning { background: #fff7ed; border: 1px solid #fdba74; border-left: 5px solid #ea580c; color: #9a3412; padding: 12px 14px; border-radius: 4px; margin-top: 14px; font-weight: 600; }
 @media print { body { background: #fff; padding: 0; } .sheet { box-shadow: none; padding: 0; max-width: none; } }
 </style>";
         }

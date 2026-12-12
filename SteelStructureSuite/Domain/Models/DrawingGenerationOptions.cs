@@ -1,3 +1,5 @@
+using SteelStructureSuite.Services.Drawing;
+
 namespace SteelStructureSuite.Domain.Models
 {
     /// <summary>详图件号引线标注的目标视图。</summary>
@@ -15,7 +17,8 @@ namespace SteelStructureSuite.Domain.Models
 
     public class DrawingGenerationOptions
     {
-        public string SheetSizeName { get; set; } = "A2"; // A1, A2, A3, A4
+        /// <summary>图幅名称，缺省跟随 SS_DRAWCFG 保存的 Drawing.SheetSizeIndex（A1/A2/A3/A4）。</summary>
+        public string SheetSizeName { get; set; } = SheetSizeResolver.ResolvePreferredSheetSizeName();
         public bool IncludeFrontView { get; set; } = true;
         public bool IncludeSideView { get; set; } = true;
         public bool IncludePlanView { get; set; } = true;

@@ -95,8 +95,7 @@ namespace SteelStructureSuite.Tests
             Assert.False(string.IsNullOrWhiteSpace(pkg.DxfContent), $"{type}: DxfContent is empty.");
             Assert.Contains("EOF", pkg.DxfContent);
 
-            // 4. Reports & Embedded Engineering SVG
-            Assert.False(string.IsNullOrWhiteSpace(pkg.MarkdownReport), $"{type}: MarkdownReport is empty.");
+            // 4. Reports & Embedded Engineering SVG（用户侧只输出 HTML）
             Assert.False(string.IsNullOrWhiteSpace(pkg.HtmlReport), $"{type}: HtmlReport is empty.");
             Assert.Contains("<svg", pkg.HtmlReport);
             Assert.Contains("#FFFFFF", pkg.HtmlReport);

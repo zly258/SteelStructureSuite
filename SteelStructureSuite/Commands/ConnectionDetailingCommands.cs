@@ -56,6 +56,27 @@ namespace SteelStructureSuite.Commands
             Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
             "SteelStructureSuite_Engineering");
 
+        /// <summary>节点库：按 5 大分类浏览 32 类节点的真实图片，选定后执行对应节点命令。</summary>
+        [CommandMethod("SS_CONN_CATALOG", CommandFlags.Modal)]
+        public void OpenConnectionCatalog()
+        {
+            try
+            {
+                var catalog = new ConnectionCatalogWindow();
+                if (UserSettings.ShowModalWindowOnAutoCad(catalog) != true) return;
+                if (string.IsNullOrWhiteSpace(catalog.SelectedCommandName)) return;
+
+                Application.DocumentManager.MdiActiveDocument?.SendStringToExecute(
+                    catalog.SelectedCommandName.Trim() + " ", true, false, true);
+            }
+            catch (System.Exception ex)
+            {
+                PluginDiagnosticsLog.LogException("SS_CONN_CATALOG", ex);
+                Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage(
+                    $"\n[SteelStructureSuite] 命令 SS_CONN_CATALOG 执行异常：{ex.Message}\n");
+            }
+        }
+
         // =====================================================================
         // 一、12 类深化节点命令（总入口 + 12 类直达命令，兼容简写与 Ribbon 菜单名）
         // =====================================================================
@@ -575,7 +596,7 @@ namespace SteelStructureSuite.Commands
                 }
 
                 string outDir = Path.Combine(RootExportDir, "PipeSupports");
-                var (dxfPath, htmlPath, mdPath) = ExportPipeSupportPackage(result, outDir);
+                var (dxfPath, htmlPath) = ExportPipeSupportPackage(result, outDir);
 
                 SessionPipeSupports.Add(result);
 
@@ -586,8 +607,7 @@ namespace SteelStructureSuite.Commands
                 ed.WriteMessage($"\n  适用规范: {result.ApplicableStandardsSummary}");
                 ed.WriteMessage($"\n  BOM 项数: {result.Parts.Count} 项 | 组件总重: {result.TotalWeightKg:F2} kg");
                 ed.WriteMessage($"\n  已输出 DXF 详图: {dxfPath}");
-                ed.WriteMessage($"\n  已输出 HTML 报告: {htmlPath}");
-                ed.WriteMessage($"\n  已输出 Markdown 计算书: {mdPath}\n");
+                ed.WriteMessage($"\n  已输出 HTML 报告: {htmlPath}\n");
             }
             catch (System.Exception ex)
             {
@@ -659,7 +679,7 @@ namespace SteelStructureSuite.Commands
                 }
 
                 string outDir = Path.Combine(RootExportDir, "ParametricComponents");
-                var (dxfPath, htmlPath, mdPath) = ExportComponentPackage(result, outDir);
+                var (dxfPath, htmlPath) = ExportComponentPackage(result, outDir);
 
                 SessionComponents.Add(result);
 
@@ -670,8 +690,7 @@ namespace SteelStructureSuite.Commands
                 ed.WriteMessage($"\n  执行规范: {result.GoverningCode}");
                 ed.WriteMessage($"\n  BOM 项数: {result.BomItems.Count} 项 | 钢材总重: {result.TotalWeightKg:F2} kg");
                 ed.WriteMessage($"\n  已输出 DXF 详图: {dxfPath}");
-                ed.WriteMessage($"\n  已输出 HTML 报告: {htmlPath}");
-                ed.WriteMessage($"\n  已输出 Markdown 计算书: {mdPath}\n");
+                ed.WriteMessage($"\n  已输出 HTML 报告: {htmlPath}\n");
             }
             catch (System.Exception ex)
             {
@@ -800,6 +819,97 @@ namespace SteelStructureSuite.Commands
             {
                 PluginDiagnosticsLog.LogException("SS_CONN_REPORT", ex);
                 ed.WriteMessage($"\n[SteelStructureSuite 节点报告] 执行失败: {ex.Message}\n");
+            }
+        }
+
+        /// <summary>批量生成图面参数化构件工程计算书（支持先选构件，空选则扫描全图）</summary>
+        [CommandMethod("SS_COMP_BATCH_REPORT", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void RunBatchComponentEngineeringReports()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+            Database db = doc.Database;
+
+            try
+            {
+                var targetIds = new List<ObjectId>();
+                var seen = new HashSet<ObjectId>();
+
+                PromptSelectionResult implied = ed.SelectImplied();
+                if (implied.Status == PromptStatus.OK && implied.Value != null && implied.Value.Count > 0)
+                {
+                    foreach (ObjectId id in implied.Value.GetObjectIds())
+                    {
+                        if (seen.Add(id))
+                            targetIds.Add(id);
+                    }
+                }
+
+                var paramList = new List<SteelStructureParams>();
+                using (Transaction tr = db.TransactionManager.StartTransaction())
+                {
+                    if (targetIds.Count == 0)
+                    {
+                        BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                        BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead);
+                        foreach (ObjectId id in ms)
+                        {
+                            if (seen.Add(id))
+                                targetIds.Add(id);
+                        }
+                    }
+
+                    foreach (ObjectId id in targetIds)
+                    {
+                        if (id.IsNull || id.IsErased) continue;
+                        DBObject obj = tr.GetObject(id, OpenMode.ForRead, false);
+                        if (obj != null && SteelDataStorage.TryReadParams(obj, out SteelStructureParams p) && p != null)
+                        {
+                            paramList.Add(p);
+                        }
+                    }
+                    tr.Commit();
+                }
+
+                if (paramList.Count == 0)
+                {
+                    ed.WriteMessage("\n[SteelStructureSuite 构件批量计算书] 未在所选对象或当前图面中找到可读的参数化构件。\n");
+                    return;
+                }
+
+                var results = new List<ParametricComponentResult>(paramList.Count);
+                foreach (SteelStructureParams p in paramList)
+                {
+                    ParametricComponentDesignInput inp = StructureEditWindow.BuildDesignInputFromParams(p);
+                    results.Add(ParametricComponentEngineeringService.Execute(inp));
+                }
+
+                string projectName = string.IsNullOrWhiteSpace(doc.Name)
+                    ? "SteelStructureSuite 参数化构件批量计算汇总"
+                    : Path.GetFileNameWithoutExtension(doc.Name);
+                string html = ParametricComponentEngineeringService.GenerateBatchHtmlReport(results, projectName);
+
+                string outDir = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                    "SteelStructureSuite_Engineering",
+                    "CalcReports");
+                Directory.CreateDirectory(outDir);
+
+                string stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss_fff", System.Globalization.CultureInfo.InvariantCulture);
+                string htmlPath = Path.Combine(outDir, "BatchCalcReport_" + stamp + ".html");
+                File.WriteAllText(htmlPath, html ?? string.Empty, new UTF8Encoding(false));
+
+                int passCount = results.Count(r => r.IsSafe);
+                int failCount = results.Count - passCount;
+                ed.WriteMessage(string.Format(
+                    "\n[SteelStructureSuite 构件批量计算书] 共计算 {0} 件：通过 {1} 件，不通过 {2} 件。\n  HTML: {3}\n",
+                    results.Count, passCount, failCount, htmlPath));
+            }
+            catch (System.Exception ex)
+            {
+                PluginDiagnosticsLog.LogException("SS_COMP_BATCH_REPORT", ex);
+                ed.WriteMessage("\n[SteelStructureSuite 构件批量计算书] 执行失败: " + ex.Message + "\n");
             }
         }
 
@@ -1509,7 +1619,7 @@ namespace SteelStructureSuite.Commands
             }
         }
 
-        private static (string DxfPath, string HtmlPath, string MarkdownPath) ExportPipeSupportPackage(
+        private static (string DxfPath, string HtmlPath) ExportPipeSupportPackage(
             PipeSupportEngineeringResult result,
             string outputDirectory)
         {
@@ -1517,15 +1627,13 @@ namespace SteelStructureSuite.Commands
             string safeId = SanitizeFileName(result.Input?.SupportId ?? "PS-01");
             string dxfPath = Path.Combine(outputDirectory, $"{safeId}_支吊架施工详图.dxf");
             string htmlPath = Path.Combine(outputDirectory, $"{safeId}_计算书与复核报告.html");
-            string mdPath = Path.Combine(outputDirectory, $"{safeId}_计算书与复核报告.md");
 
             File.WriteAllText(dxfPath, result.DxfContent, new UTF8Encoding(false));
             File.WriteAllText(htmlPath, result.HtmlReport, new UTF8Encoding(true));
-            File.WriteAllText(mdPath, result.MarkdownReport, new UTF8Encoding(true));
-            return (dxfPath, htmlPath, mdPath);
+            return (dxfPath, htmlPath);
         }
 
-        private static (string DxfPath, string HtmlPath, string MarkdownPath) ExportComponentPackage(
+        private static (string DxfPath, string HtmlPath) ExportComponentPackage(
             ParametricComponentResult result,
             string outputDirectory)
         {
@@ -1533,12 +1641,10 @@ namespace SteelStructureSuite.Commands
             string safeId = SanitizeFileName(result.Input?.ComponentId ?? "GJ-01");
             string dxfPath = Path.Combine(outputDirectory, $"{safeId}_构件施工详图.dxf");
             string htmlPath = Path.Combine(outputDirectory, $"{safeId}_计算书与复核报告.html");
-            string mdPath = Path.Combine(outputDirectory, $"{safeId}_计算书与复核报告.md");
 
             File.WriteAllText(dxfPath, result.DxfContent, new UTF8Encoding(false));
             File.WriteAllText(htmlPath, result.HtmlReport, new UTF8Encoding(true));
-            File.WriteAllText(mdPath, result.MarkdownReport, new UTF8Encoding(true));
-            return (dxfPath, htmlPath, mdPath);
+            return (dxfPath, htmlPath);
         }
 
         private static string SummarizeClauseReferences(IEnumerable<CalculationStep> steps)

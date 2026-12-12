@@ -544,16 +544,33 @@ namespace SteelStructureSuite.Services.Drawing
             }
         }
 
-        internal static void GetStandardSheetPaperMm(string sheetName, out double paperW, out double paperH)
+        public static void GetStandardSheetPaperMm(string sheetName, out double paperW, out double paperH)
         {
-            switch ((sheetName ?? "A2").ToUpperInvariant())
-            {
-                case "A1": paperW = 841.0; paperH = 594.0; break;
-                case "A2": paperW = 594.0; paperH = 420.0; break;
-                case "A3": paperW = 420.0; paperH = 297.0; break;
-                case "A4": paperW = 297.0; paperH = 210.0; break;
-                default: paperW = 594.0; paperH = 420.0; break;
-            }
+            SheetSizeResolver.GetStandardSheetPaperMm(sheetName, out paperW, out paperH);
+        }
+
+        /// <summary>
+        /// 规范化图幅名称（大小写/空白容错，非法值回退至 fallback，默认 A2）。
+        /// </summary>
+        public static string NormalizeSheetSizeName(string name, string fallback = "A2")
+        {
+            return SheetSizeResolver.NormalizeSheetSizeName(name, fallback);
+        }
+
+        /// <summary>
+        /// 读取出图配置（SS_DRAWCFG）里保存的默认图幅，全项目唯一默认图幅入口。
+        /// </summary>
+        public static string ResolvePreferredSheetSizeName()
+        {
+            return SheetSizeResolver.ResolvePreferredSheetSizeName((key, def) => UserSettings.GetInt(key, def));
+        }
+
+        /// <summary>
+        /// 兼容旧内部入口，转发至 <see cref="ResolvePreferredSheetSizeName"/>。
+        /// </summary>
+        internal static string GetPreferredSheetSizeName()
+        {
+            return ResolvePreferredSheetSizeName();
         }
 
         public static void GenerateDetailDrawingSheet(
@@ -4097,7 +4114,7 @@ namespace SteelStructureSuite.Services.Drawing
         /// <summary>
         /// 标准正交剖面出图（XOY 水平剖 / YOZ 法向 X / XOZ 法向 Y）。
         /// 在模型空间插入单个命名块 SS_SECTION_MARK，并输出带完整标注（总长、总高、关键分段尺寸、
-        /// 板厚 t=xx、标高、材质、比例、图名、构件位号及剖切符号对应关系）的 A3 二维图纸。
+        /// 板厚 t=xx、标高、材质、比例、图名、构件位号及剖切符号对应关系）的标准图幅二维图纸（图幅跟随 SS_DRAWCFG）。
         /// </summary>
         public static int GenerateStandardSectionCutDrawing(
             Database db,
@@ -4304,11 +4321,14 @@ namespace SteelStructureSuite.Services.Drawing
             double textH = Math.Max(3.5 * scale, 18.0);
             ObjectId dimStyleId = EnsureSimSunDimStyle(db, textStyleId, textH);
 
+            // 图幅名只影响标题栏文字，框体尺寸仍按内容自适应；读取用户在 SS_DRAWCFG 中选择的图幅。
+            string sheetSizeName = ResolvePreferredSheetSizeName();
             double borderLeft = 25.0 * scale;
             double borderOther = 10.0 * scale;
             double pad = Math.Max(textH * 6.5, Math.Max(viewW, viewH) * 0.22);
-            double frameW = Math.Max(420.0 * scale, viewW + pad * 2.4 + borderLeft + borderOther);
-            double frameH = Math.Max(297.0 * scale, viewH + pad * 2.8 + borderOther * 2.0 + 42.0 * scale);
+            GetStandardSheetPaperMm(sheetSizeName, out double paperW, out double paperH);
+            double frameW = Math.Max(paperW * scale, viewW + pad * 2.4 + borderLeft + borderOther);
+            double frameH = Math.Max(paperH * scale, viewH + pad * 2.8 + borderOther * 2.0 + 42.0 * scale);
 
             Point3d viewBase = new Point3d(
                 insertPt.X + borderLeft + pad - minU,
@@ -4345,9 +4365,9 @@ namespace SteelStructureSuite.Services.Drawing
                     tr, db, bt, ms, cutOrigin, cutX, viewNormal,
                     cutLineHalfSpan, tag, textStyleId, Math.Max(textH, 40.0));
 
-                // 2. 标准 A3 图框与标题栏
+                // 2. 标准图框与标题栏（图幅跟随出图配置）
                 DrawStandardSheetFrameAndTitleBlock(
-                    tr, ms, sheetParams, insertPt, "A3", frameW, frameH, borderLeft, borderOther,
+                    tr, ms, sheetParams, insertPt, sheetSizeName, frameW, frameH, borderLeft, borderOther,
                     textStyleId, textH, scale, $"{tag}-{tag} 剖面图（{planeShort} {dirDisplay}）", matSummary);
 
                 // 3. 邻近背景轮廓
@@ -4878,11 +4898,13 @@ namespace SteelStructureSuite.Services.Drawing
             double textH = Math.Max(3.5 * scale, 18.0);
             ObjectId dimStyleId = EnsureSimSunDimStyle(db, textStyleId, textH);
 
+            string sheetSizeName = ResolvePreferredSheetSizeName();
+            GetStandardSheetPaperMm(sheetSizeName, out double paperW, out double paperH);
             double borderLeft = 25.0 * scale;
             double borderOther = 10.0 * scale;
             double pad = Math.Max(textH * 5.0, Math.Max(viewW, viewH) * 0.16);
-            double frameW = Math.Max(420.0 * scale, viewW + pad * 2.0 + borderLeft + borderOther);
-            double frameH = Math.Max(297.0 * scale, viewH + pad * 2.6 + borderOther * 2.0 + 38.0 * scale);
+            double frameW = Math.Max(paperW * scale, viewW + pad * 2.0 + borderLeft + borderOther);
+            double frameH = Math.Max(paperH * scale, viewH + pad * 2.6 + borderOther * 2.0 + 38.0 * scale);
 
             Point3d viewBase = new Point3d(
                 insertPt.X + borderLeft + pad - minU,
@@ -4913,7 +4935,7 @@ namespace SteelStructureSuite.Services.Drawing
                     cutP1.DistanceTo(cutP2) * 0.5, tag, textStyleId, Math.Max(textH, 40.0));
 
                 DrawStandardSheetFrameAndTitleBlock(
-                    tr, ms, sheetParams, insertPt, "A3", frameW, frameH, borderLeft, borderOther,
+                    tr, ms, sheetParams, insertPt, sheetSizeName, frameW, frameH, borderLeft, borderOther,
                     textStyleId, textH, scale, $"剖面 {tag}-{tag}（{cutEntityCount} 项）", matSummary);
 
                 // 1. 邻近背景构件轮廓（虚线/细线）

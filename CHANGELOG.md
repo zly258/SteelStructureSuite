@@ -2,6 +2,26 @@
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.2.0] - 2026-12-12
+
+### 新增
+- **116 类参数化构件全量工程计算引擎**：新增 `CalculationFamily` 8 大计算族（Frame、PlatformStair、MemberPlate、Chemical、PowerMetallurgy、Zone、Special、PipeSupport），补齐其余 63 类构件计算与默认参数工厂，并适配 8 类管道支吊架独立引擎，实现全部 116 类构件 100% 支持计算书（HTML + A3 DXF 详图）。
+- **新增公开 API**：`ParametricComponentEngineeringService.Supports`、`GetFamily`，以及 `SteelHlrDrawingService.ResolvePreferredSheetSizeName`、`NormalizeSheetSizeName`。
+- **编辑窗「计算书」入口与批量计算书命令**：`StructureEditWindow` 底部操作区新增只读「计算书」按钮；新增 `SS_COMP_BATCH_REPORT` 命令，支持按选择集或全图批量生成构件计算书。
+- **材料统计入口合并**：`SS_BOM` 与 `SS_BATCH_TAKEOFF` 合并到 Ribbon「材料统计」下拉，分别对应「完整材料统计」和「快速算量」；完整窗口支持 CAD 预选对象，两者共用同一算量快照。
+- **节点库（`SS_CONN_CATALOG`）**：节点面板新增「节点库」入口，按梁柱、柱脚、支撑、檩条与通用连接分类展示 32 类深化节点的真实预览图、适用规范与说明，双击或确认后直接进入对应节点命令，交互方式与构件库一致。
+- **计算书人工复核闭环**：单件与批量计算书统一补充计算逻辑、公式代入过程、依据规范条款、计算来源与适用范围，并在文末固定输出「需注册结构工程师及专业负责人人工复核」警告。
+- **单元测试与文档闭环**：新增 5 组单元测试（116 类全覆盖、8 族回归基准、图幅一致性、组合体标高锁定、文档图片计数一致性）及 `docs/FEEDBACK-2.2.0.md`。
+
+### 修复
+- **出图图幅单一事实来源**：`DrawingGenerationOptions.SheetSizeName` 缺省读取 `Drawing.SheetSizeIndex`，消除 `GenerateSectionCutDrawing`、`GenerateStandardSectionCutDrawing` 两条剖切路径的硬编码 `"A3"`、`ConnectionDwgDrawingService` 默认 `"A3"` 及 `BatchDrawingService` 重复尺寸 switch，四条出图路径统一跟随 `SS_DRAWCFG` 图幅配置。
+- **组合体放置标高锁定**：将 `AssemblyPlacementJig` 标高锁定坐标解析逻辑抽取为可单测纯函数，确保锁定标高后点选仅更新 XY 平面位置。
+- **文档图片计数统一**：统一 README、MODEL-CATALOG、SCRIPT-CATALOG 中英文文档的图片总数为实际值 186 张（构件 120、深化节点 32、界面与出图样例 34）。
+
+### 变更
+- **计算书统一为 HTML + DXF**：单构件、批量构件、管道支吊架、特种构件、节点深化与节点汇总的用户入口不再生成 Markdown 文件；内部 legacy 生成器仅保留兼容，不再由界面或命令调用。
+- 版本号统一升级至 2.2.0（`SteelStructureSuite.csproj`、`installer/SteelStructureSuite.iss`、`installer/PackageContents.xml`、`tools/Publish.ps1`）。
+
 ## [2.1.0] - 2026-12-11
 
 ### 新增

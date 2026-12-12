@@ -701,6 +701,7 @@ namespace SteelStructureSuite.Services.Connection
             sb.AppendLine("  </table>");
             sb.AppendLine("</section>");
 
+            sb.AppendLine("  <div class=\"callout callout-warn\"><strong>人工复核警告：</strong>本计算书由软件自动生成，节点几何、连接构造、螺栓群受力、焊缝有效长度、材料强度与规范适用性均需由注册结构工程师及专业负责人结合施工图、现场条件和项目审图要求进行人工复核。未经人工复核签署，不得直接作为施工制造或工程验收依据。</div>");
             sb.AppendLine("<footer class=\"report-footer\">");
             sb.AppendLine($"  <span>SteelStructureSuite 钢结构深化计算书与复核引擎</span>");
             sb.AppendLine($"  <span>节点编号：{H(safeInput.ConnectionId)} · 生成时间：{reportTime.ToString("yyyy-MM-dd HH:mm:ss", Inv)}</span>");
@@ -1143,6 +1144,7 @@ namespace SteelStructureSuite.Services.Connection
             sb.AppendLine("  </table>");
             sb.AppendLine("</section>");
 
+            sb.AppendLine("  <div class=\"callout callout-warn\"><strong>人工复核警告：</strong>批量汇总结果由软件自动计算，需逐节点核对编号、型式、构件截面、连接板尺寸、螺栓与焊缝参数及规范条款，并由注册结构工程师及专业负责人人工复核后方可用于施工图或制造。</div>");
             sb.AppendLine("<footer class=\"report-footer\">");
             sb.AppendLine("  <span>SteelStructureSuite 钢结构深化计算书与复核引擎 · 批量项目汇总报告</span>");
             sb.AppendLine($"  <span>项目：{H(title)} · 生成时间：{nowLocal.ToString("yyyy-MM-dd HH:mm:ss", Inv)}</span>");

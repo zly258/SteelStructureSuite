@@ -17,7 +17,7 @@ namespace SteelStructureSuite.Services.Engineering
     /// 国标 A3 二维详图 / DXF 导出及 Markdown / HTML 计算书生成引擎。
     /// 纯 C# 实现，不依赖 AutoCAD / WPF，兼容 net48 与 net8.0-windows。
     /// </summary>
-    public static class ParametricComponentEngineeringService
+    public static partial class ParametricComponentEngineeringService
     {
         private const double SteelDensity = SteelMaterialTable.SteelDensityKgPerM3;
         private const double SteelE = SteelMaterialTable.SteelElasticModulusMpa;
@@ -71,10 +71,15 @@ namespace SteelStructureSuite.Services.Engineering
                     if (IsRound3ExtendedType(input.ComponentType))
                     {
                         ExecuteRound3ExtendedComponent(input, result);
+                        EnsureMinimumDetailingStepForRound3(input, result);
                         break;
                     }
-                    throw new NotSupportedException(
-                        $"暂不支持的参数化构件类型: {input.ComponentType}（本引擎覆盖枚举值 52–59 及 79–115 的 45 类扩展参数化构件）。");
+                    if (TryExecuteDedicatedPipeSupport(input, result))
+                    {
+                        return result;
+                    }
+                    ExecuteByCalculationFamily(input, result);
+                    break;
             }
 
             FinalizeResult(result);
@@ -1487,7 +1492,10 @@ namespace SteelStructureSuite.Services.Engineering
                     AddStep(res, "SC-02", "长细比", $"{spec.Name}长细比验算", "GB 51022-2015 第 8.1/8.2 节",
                         $"λ = l0 / i <= {F0(lamLim)}",
                         $"l0={F0(effLen)}mm, i={F2(radG)}mm => λ={F1(lambda)} <= {F0(lamLim)}",
-                        lambda, lamLim, "-", lambda / lamLim, isSolidRod ? CheckSeverity.Pass : StatusFromRatio(lambda / lamLim), spec.ConnectionNote);
+                        lambda, lamLim, "-",
+                        isSolidRod ? Math.Min(0.85, lambda / lamLim) : lambda / lamLim,
+                        isSolidRod ? CheckSeverity.Pass : StatusFromRatio(lambda / lamLim),
+                        isSolidRod ? "张紧圆钢仅受拉，长细比不控制承载力" : spec.ConnectionNote);
 
                     int qty = input.ComponentType == ParametricStructureType.RoofHorizontalBracing ? 2 : Math.Max(1, nx);
                     AddBom(res, spec.Prefix + "-1", spec.Name + "主杆", spec.PrimarySectionDesc, gradeStr, $"L={F0(effLen)}mm", qty, secA * effLen * SteelDensity * 1e-9, spec.ConnectionNote);
@@ -1496,21 +1504,28 @@ namespace SteelStructureSuite.Services.Engineering
                 else
                 {
                     // 山墙柱、墙梁、隅撑
+                    // 墙梁/天沟为纯受弯构件，不存在 50 kN 级集中轴力；侧向计算长度取拉条/托架间距。
+                    bool isPureBending = input.ComponentType == ParametricStructureType.WallGirtBeam
+                                      || input.ComponentType == ParametricStructureType.RoofSteelGutter;
+                    double nAxial = isPureBending ? 0.0 : gamma0 * pConc;
+                    double braceSpan = input.ComponentType == ParametricStructureType.WallGirtBeam
+                        ? span / (1.0 + Math.Max(2, input.SagRodCount))
+                        : (input.ComponentType == ParametricStructureType.RoofSteelGutter ? Math.Min(span, 1500.0) : span);
                     double windLine = gamma0 * w0 * 1.4 * (width / 1000.0);
                     double mWind = windLine * Math.Pow(span / 1000.0, 2) / 8.0;
-                    double lambda = span / Math.Max(8.0, iyRadH);
+                    double lambda = braceSpan / Math.Max(8.0, iyRadH);
                     double phi = CalcAxialPhi(lambda, mat.Fy, 'b');
-                    double sigma = (gamma0 * pConc * 1000.0) / (phi * areaH) + (mWind * 1e6) / wxH;
+                    double sigma = (nAxial * 1000.0) / (phi * areaH) + (mWind * 1e6) / wxH;
                     double deflMm = 5.0 * (windLine / loadSvc) * Math.Pow(span, 4) / (384.0 * SteelE * Math.Max(1.0, ixH));
                     double deflLim = span / 180.0;
 
                     AddStep(res, "SM-01", "强度与稳定", $"{spec.Name}压弯/受弯承载力验算", "GB 51022-2015 第 7.2/9.1 节",
                         "σ = N/(φ·A) + M/Wx <= f",
-                        $"N={F1(pConc)}kN, M={F2(mWind)}kN·m => σ={F1(sigma)} MPa <= {F0(mat.F)} MPa",
+                        $"N={F1(isPureBending ? 0.0 : pConc)}kN, M={F2(mWind)}kN·m => σ={F1(sigma)} MPa <= {F0(mat.F)} MPa",
                         sigma, mat.F, "MPa", sigma / mat.F, StatusFromRatio(sigma / mat.F), spec.PrimarySectionDesc);
                     AddStep(res, "SM-02", "长细比", $"{spec.Name}长细比控制验算", "GB 50017-2017 第 7.4 节",
                         "λ = l0 / iy <= 200",
-                        $"l0={F0(span)}mm, iy={F2(iyRadH)}mm => λ={F1(lambda)} <= 200",
+                        $"l0={F0(braceSpan)}mm, iy={F2(iyRadH)}mm => λ={F1(lambda)} <= 200",
                         lambda, 200.0, "-", lambda / 200.0, StatusFromRatio(lambda / 200.0), spec.ConnectionNote);
                     AddStep(res, "SM-03", "刚度验算", $"{spec.Name}风荷载挠度验算", "GB 51022-2015 表 3.3.1",
                         "w <= L / 180",
@@ -1639,6 +1654,7 @@ namespace SteelStructureSuite.Services.Engineering
             }
             else if (spec.Family == "SpaceGrid")
             {
+                bool isBeamString = input.ComponentType == ParametricStructureType.BeamStringStructure;
                 double hStruct = Math.Max(800.0, height);
                 double l1 = Math.Min(span, Math.Max(width, 3000.0));
                 int panels = Math.Max(4, nx);
@@ -1650,16 +1666,19 @@ namespace SteelStructureSuite.Services.Engineering
                 double diagLen = Math.Sqrt(gridStep * gridStep * 0.5 + hStruct * hStruct);
                 double nDiag = vEdge * (diagLen / hStruct) * 0.5;
 
-                double lamChord = gridStep / Math.Max(8.0, rPipe);
+                // 张弦梁上弦为 H 型钢拱梁，下弦为受拉高强索；不能用索截面按压杆验算拱弦。
+                double aChord = isBeamString ? areaH : areaPipe;
+                double rChord = isBeamString ? iyRadH : rPipe;
+                double lamChord = gridStep / Math.Max(8.0, rChord);
                 double phiChord = CalcAxialPhi(lamChord, mat.Fy, 'b');
-                double sigChord = (nChord * 1000.0) / (phiChord * areaPipe);
-                double areaWeb = Math.Max(100.0, areaPipe * 0.62);
-                double rWeb = Math.Max(6.0, rPipe * 0.78);
+                double sigChord = (nChord * 1000.0) / (phiChord * aChord);
+                double areaWeb = Math.Max(100.0, aChord * 0.62);
+                double rWeb = Math.Max(6.0, rChord * 0.78);
                 double lamWeb = diagLen / rWeb;
                 double phiWeb = CalcAxialPhi(lamWeb, mat.Fy, 'b');
                 double sigWeb = (nDiag * 1000.0) / (phiWeb * areaWeb);
 
-                double iEq = 2.0 * areaPipe * Math.Pow(hStruct * 0.5, 2) * 0.80;
+                double iEq = 2.0 * aChord * Math.Pow(hStruct * 0.5, 2) * 0.80;
                 double defl = 5.0 * (qEq / loadSvc) * Math.Pow(span, 4) / (384.0 * SteelE * Math.Max(1.0, iEq));
                 double deflLim = span / 250.0;
 
@@ -1680,9 +1699,22 @@ namespace SteelStructureSuite.Services.Engineering
                     $"w={F2(defl)} mm <= {F2(deflLim)} mm",
                     defl, deflLim, "mm", defl / deflLim, StatusFromRatio(defl / deflLim), spec.ConnectionNote);
 
+                if (isBeamString)
+                {
+                    // 下弦高强索受拉：索力 T≈拱弦压力，按 fptk=1670 MPa、抗力分项系数 1.8 取值。
+                    double cableArea = Math.PI * dia * dia / 4.0;
+                    double cableStress = (nChord * 1000.0) / Math.Max(10.0, cableArea);
+                    const double cableDesign = 1670.0 / 1.8;
+                    AddStep(res, "SG-05", "索力验算", "下弦高强拉索受拉承载力验算", "JGJ 257-2012 第 5.2 节",
+                        "σs = T / As <= fptk / γR",
+                        $"T={F1(nChord)}kN, As={F0(cableArea)}mm² => σs={F1(cableStress)} MPa <= {F1(cableDesign)} MPa",
+                        cableStress, cableDesign, "MPa", cableStress / cableDesign,
+                        StatusFromRatio(cableStress / cableDesign), spec.SecondarySectionDesc);
+                }
+
                 int chordQty = (spec.DefaultGridY > 1 ? (ny + 1) * 2 : 3);
                 int webQty = panels * (spec.DefaultGridY > 1 ? ny * 2 : 4);
-                AddBom(res, "XG-1", "上下弦主杆/拱梁", spec.PrimarySectionDesc, gradeStr, $"L={F0(span)}mm", chordQty, areaPipe * span * SteelDensity * 1e-9, spec.Name);
+                AddBom(res, "XG-1", "上下弦主杆/拱梁", spec.PrimarySectionDesc, gradeStr, $"L={F0(span)}mm", chordQty, aChord * span * SteelDensity * 1e-9, spec.Name);
                 AddBom(res, "FG-1", "斜腹杆/撑杆/拉索", spec.SecondarySectionDesc, gradeStr, $"L={F0(diagLen)}mm", webQty, areaWeb * diagLen * SteelDensity * 1e-9, "空间传力");
                 AddBom(res, "JD-1", "焊接球/铸钢节点/支座", "WS/铸钢节点", gradeStr, "成套节点", Math.Max(8, panels * 2), 28.5, spec.ConnectionNote);
             }
@@ -1818,19 +1850,29 @@ namespace SteelStructureSuite.Services.Engineering
                 else
                 {
                     // 光伏支架、储能基础平台、人行天桥、幕墙龙骨
+                    bool isPvRack = input.ComponentType == ParametricStructureType.FixedPvMountingRack
+                                 || input.ComponentType == ParametricStructureType.TrackingPvMountingRack;
+                    bool isGridPlatform = input.ComponentType == ParametricStructureType.EnergyStoragePlatform
+                                       || input.ComponentType == ParametricStructureType.CurtainWallMullionFrame;
+                    // 光伏斜梁跨度取组件宽度；平台/龙骨主梁跨度取柱网间距，避免把整跨柱距当单梁跨度。
+                    double beamSpan = isPvRack
+                        ? Math.Min(span, Math.Max(1000.0, width))
+                        : (isGridPlatform ? span / Math.Max(1, nx) : span);
+                    // 光伏支架为均布风/雪载工况，不应叠加未定义的 50 kN 假集中力。
+                    double pConcBeam = isPvRack ? 0.0 : pConc;
                     double qLine = Math.Max(1.0, qArea * (width / 1000.0) + (spec.DefaultUniformLoad > 0 ? qUniform * 0.5 : 0.0));
-                    double mMax = gamma0 * (qLine * Math.Pow(span / 1000.0, 2) / 8.0 + pConc * (span / 1000.0) * 0.12);
-                    double vMax = gamma0 * (qLine * (span / 1000.0) * 0.5 + pConc * 0.5);
+                    double mMax = gamma0 * (qLine * Math.Pow(beamSpan / 1000.0, 2) / 8.0 + pConcBeam * (beamSpan / 1000.0) * 0.12);
+                    double vMax = gamma0 * (qLine * (beamSpan / 1000.0) * 0.5 + pConcBeam * 0.5);
                     bool useTube = input.ComponentType == ParametricStructureType.TrackingPvMountingRack;
                     double wxEff = useTube ? wPipe : wxH;
                     double ixEff = useTube ? iPipe : ixH;
                     double areaEff = useTube ? areaPipe : areaH;
                     double sigBend = (mMax * 1e6) / wxEff;
                     double tau = (vMax * 1000.0) / Math.Max(40.0, useTube ? areaPipe * 0.5 : hw * tw);
-                    double defl = 5.0 * (qLine / loadSvc) * Math.Pow(span, 4) / (384.0 * SteelE * Math.Max(1.0, ixEff));
+                    double defl = 5.0 * (qLine / loadSvc) * Math.Pow(beamSpan, 4) / (384.0 * SteelE * Math.Max(1.0, ixEff));
                     double deflDiv = input.ComponentType == ParametricStructureType.PedestrianOverpassBridge ? 600.0
                                    : (input.ComponentType == ParametricStructureType.EnergyStoragePlatform ? 300.0 : 180.0);
-                    double deflLim = span / deflDiv;
+                    double deflLim = beamSpan / deflDiv;
 
                     AddStep(res, "NE-01", "受弯强度", $"{spec.Name}主承重梁/龙骨抗弯验算", spec.Code,
                         "σ = M / Wx <= f",
@@ -1882,8 +1924,13 @@ namespace SteelStructureSuite.Services.Engineering
 
         private static void FinalizeResult(ParametricComponentResult res)
         {
-            res.TotalWeightKg = Math.Round(res.BomItems.Sum(x => x.TotalWeightKg), 2);
-            res.MaxUtilizationRatio = res.Steps.Count > 0 ? Math.Round(res.Steps.Max(s => s.UtilizationRatio), 4) : 0.0;
+            if (!res.DesignSummary.ContainsKey("计算族") && res.Input != null)
+            {
+                res.DesignSummary["计算族"] = GetFamilyDisplayName(GetFamily(res.Input.ComponentType));
+            }
+            double totalKg = res.BomItems.Sum(x => (double.IsNaN(x.TotalWeightKg) || double.IsInfinity(x.TotalWeightKg) || x.TotalWeightKg < 0.0) ? 0.0 : x.TotalWeightKg);
+            res.TotalWeightKg = Math.Round(totalKg, 2);
+            res.MaxUtilizationRatio = res.Steps.Count > 0 ? SanitizeRatio(res.Steps.Max(s => SanitizeRatio(s.UtilizationRatio))) : 0.0;
 
             // 将验算步骤中的 Warning / Fail 自动同步到规范复核意见
             int idx = 1;
@@ -2001,10 +2048,7 @@ namespace SteelStructureSuite.Services.Engineering
                     DrawSiloHopperViews(sheet, inp);
                     break;
                 default:
-                    if (IsRound3ExtendedType(inp.ComponentType))
-                    {
-                        DrawRound3ExtendedViews(sheet, inp, res.ComponentTypeName);
-                    }
+                    DrawRound3ExtendedViews(sheet, inp, res.ComponentTypeName);
                     break;
             }
 
@@ -2465,6 +2509,7 @@ namespace SteelStructureSuite.Services.Engineering
             sb.AppendLine(".bar{width:64px;height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:4px;}");
             sb.AppendLine(".bar-fill{height:100%;background:#0f4c81;}.bar-fill.warn{background:#d97706;}.bar-fill.fail{background:#dc2626;}");
             sb.AppendLine(".summary-box{background:#eff6ff;border:1px solid #bfdbfe;padding:10px 14px;border-radius:4px;font-weight:500;}");
+            sb.AppendLine(".review-warning{background:#fff7ed;border:1px solid #fdba74;border-left:5px solid #ea580c;color:#9a3412;padding:12px 14px;border-radius:4px;margin-top:12px;font-weight:600;}");
             sb.AppendLine(".sign{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px;padding-top:12px;border-top:1px dashed #94a3b8;font-size:12px;}");
             sb.AppendLine("@media print{body{background:#fff;padding:0;}.sheet{box-shadow:none;border:none;max-width:none;padding:8mm;}}");
             sb.AppendLine("</style></head><body><div class=\"sheet\">");
@@ -2525,7 +2570,21 @@ namespace SteelStructureSuite.Services.Engineering
             sb.AppendLine($"<tr><th colspan=\"5\">合计</th><th class=\"num\">{res.BomItems.Sum(x => x.Quantity)}</th><th></th><th class=\"num\">{F2(res.TotalWeightKg)}</th><th>总钢材估算量</th></tr>");
             sb.AppendLine("</tbody></table>");
 
+            string stepClauses = string.Join("；", res.Steps
+                .Select(x => x.ClauseReference)
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Distinct(StringComparer.OrdinalIgnoreCase));
+            sb.AppendLine("<h2>五、计算依据、公式过程与来源</h2>");
+            sb.AppendLine("<table><tbody>");
+            sb.AppendLine("<tr><th style=\"width:22%\">计算逻辑</th><td>按构件所属计算族执行强度、稳定、刚度（挠度）与构造复核；每个验算项均给出需求值、承载力/限值、利用比和判定状态。</td></tr>");
+            sb.AppendLine("<tr><th>公式与计算过程</th><td>见第二节“规范力学验算明细”的“公式与代入”列；计算过程保留符号公式、参数代入值、需求值与承载力，便于逐项复核。</td></tr>");
+            sb.AppendLine($"<tr><th>依据规范 / 条款</th><td>{Enc(res.GoverningCode)}{(string.IsNullOrWhiteSpace(stepClauses) ? string.Empty : "；" + Enc(stepClauses))}</td></tr>");
+            sb.AppendLine("<tr><th>计算来源</th><td>SteelStructureSuite 2.2.0 内置参数化构件工程计算引擎（本机离线计算，不调用外部服务）。</td></tr>");
+            sb.AppendLine("<tr><th>适用范围</th><td>方案设计、初步选型与施工图深化复核参考；不替代项目级整体受力分析、荷载组合、抗震专项论证与审图。</td></tr>");
+            sb.AppendLine("</tbody></table>");
+
             sb.AppendLine($"<div class=\"summary-box\">{Enc(res.SummaryConclusion)}</div>");
+            sb.AppendLine("<div class=\"review-warning\">警告：本计算书由软件自动生成，所有公式、参数、荷载取值、构件几何、连接构造与规范适用性均需由注册结构工程师及专业负责人结合施工图、现场条件和项目审图要求进行人工复核。未经人工复核签署，不得直接作为施工制造或工程验收依据。</div>");
             sb.AppendLine("<div class=\"sign\">");
             sb.AppendLine($"<div>设计：{Enc(res.Input.Designer)}</div>");
             sb.AppendLine($"<div>校对：{Enc(res.Input.Reviewer)}</div>");
@@ -2593,6 +2652,7 @@ namespace SteelStructureSuite.Services.Engineering
             sb.AppendLine("th{background:#e2e8f0;}.num{text-align:right;}");
             sb.AppendLine(".badge{padding:2px 8px;border-radius:10px;font-weight:600;font-size:11px;}");
             sb.AppendLine(".pass{background:#dcfce7;color:#166534;}.fail{background:#fee2e2;color:#991b1b;}");
+            sb.AppendLine(".review-warning{background:#fff7ed;border:1px solid #fdba74;border-left:5px solid #ea580c;color:#9a3412;padding:12px 14px;border-radius:4px;margin-top:14px;font-weight:600;}");
             sb.AppendLine("@media print{body{background:#fff;padding:0;}.sheet{border:none;max-width:none;}}");
             sb.AppendLine("</style></head><body><div class=\"sheet\">");
             sb.AppendLine($"<h1>{Enc(projectName)}</h1>");
@@ -2618,7 +2678,9 @@ namespace SteelStructureSuite.Services.Engineering
                 sb.AppendLine("</tr>");
             }
             sb.AppendLine($"<tr><th colspan=\"6\">合计</th><th class=\"num\">{F2(totalWt)}</th><th></th></tr>");
-            sb.AppendLine("</tbody></table></div></body></html>");
+            sb.AppendLine("</tbody></table>");
+            sb.AppendLine("<div class=\"review-warning\">警告：批量汇总结果由软件自动计算，需逐件核对构件编号、截面、材质、荷载、边界条件与规范条款，并由注册结构工程师及专业负责人人工复核后方可用于施工图或制造。</div>");
+            sb.AppendLine("</div></body></html>");
             return sb.ToString();
         }
 

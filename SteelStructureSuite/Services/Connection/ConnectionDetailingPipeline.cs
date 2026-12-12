@@ -15,6 +15,7 @@ namespace SteelStructureSuite.Services.Connection
         public ConnectionReviewResult Review { get; set; }
         public ConnectionDrawingSheet DrawingSheet { get; set; }
         public string DxfContent { get; set; } = string.Empty;
+        /// <summary>Legacy 内部 Markdown 文本，仅用于兼容旧调用；用户入口已统一输出 HTML + DXF。</summary>
         public string MarkdownReport { get; set; } = string.Empty;
         public string HtmlReport { get; set; } = string.Empty;
     }
@@ -48,7 +49,7 @@ namespace SteelStructureSuite.Services.Connection
         }
 
         /// <summary>将单节点深化全套成果落盘到指定输出目录（仅导出详图与 HTML，不生成 MD）</summary>
-        public static (string DxfPath, string HtmlPath, string MarkdownPath) ExportPackageToDirectory(
+        public static (string DxfPath, string HtmlPath) ExportPackageToDirectory(
             ConnectionDetailingPackage package,
             string outputDirectory)
         {
@@ -62,11 +63,11 @@ namespace SteelStructureSuite.Services.Connection
             File.WriteAllText(dxfPath, package.DxfContent, new UTF8Encoding(false));
             File.WriteAllText(htmlPath, package.HtmlReport, new UTF8Encoding(true));
 
-            return (dxfPath, htmlPath, string.Empty);
+            return (dxfPath, htmlPath);
         }
 
-        /// <summary>批量执行多个节点并导出汇总 HTML 报告（不生成 MD）</summary>
-        public static (string BatchHtmlPath, string BatchMdPath, List<string> DxfPaths) ExecuteBatchAndExport(
+        /// <summary>批量执行多个节点并导出汇总 HTML 报告与节点 DXF（不生成 MD）</summary>
+        public static (string BatchHtmlPath, List<string> DxfPaths) ExecuteBatchAndExport(
             string projectTitle,
             IList<ConnectionDesignInput> inputs,
             string outputDirectory)
@@ -92,11 +93,7 @@ namespace SteelStructureSuite.Services.Connection
             string batchHtmlPath = Path.Combine(outputDirectory, "节点深化汇总计算书与复核报告.html");
             File.WriteAllText(batchHtmlPath, batchHtml, new UTF8Encoding(true));
 
-            string batchMd = ConnectionReportService.GenerateBatchMarkdownReport(projectTitle, batchItems);
-            string batchMdPath = Path.Combine(outputDirectory, "节点深化汇总计算书与复核报告.md");
-            File.WriteAllText(batchMdPath, batchMd, new UTF8Encoding(true));
-
-            return (batchHtmlPath, batchMdPath, dxfPaths);
+            return (batchHtmlPath, dxfPaths);
         }
 
         /// <summary>按用户指定完整文件路径导出单个汇总 HTML 计算书（不生成 MD）。</summary>

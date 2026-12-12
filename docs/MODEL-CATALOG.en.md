@@ -24,7 +24,7 @@ SteelStructureSuite ships **116 parametric structure types** and **32 detailing 
 |---|---:|
 | Parametric structure types | 116 |
 | Detailing connections | 32 |
-| Catalog images | 152 |
+| Catalog images | 186 |
 | Referenced standards | 12 families |
 
 ## Standards Distribution
@@ -251,7 +251,7 @@ Each name links to its real AutoCAD 3D catalog image.
 
 ## Gallery and Scripts
 
-**165 images** in total: 120 structures, 32 detailing connections, 8 UI/drawing samples and 5 v2.1.0 showcase images. Full image inventory and 	ools/ script descriptions: **[Gallery & Scripts](./SCRIPT-CATALOG.en.md)**.
+**186 images** in total: 120 structures, 32 detailing connections, and 34 UI/drawing samples. Full image inventory and 	ools/ script descriptions: **[Gallery & Scripts](./SCRIPT-CATALOG.en.md)**.
 
 ```powershell
 pwsh tools\Update-DocImages.ps1      # re-render every image

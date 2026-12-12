@@ -88,9 +88,10 @@ namespace SteelStructureSuite.Tests
             Assert.True(connPanel.CompactDropdowns, "节点深化面板应启用紧凑多列下拉，避免功能区横向溢出。");
             Assert.Equal(new[] { "SS_CONN_DETAIL" }, connPanel.RibbonLargeCommands);
             Assert.Equal(
-                new[] { "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_CORNER_JOINT", "SS_CONN_SYNC", "SS_CONN_RENUMBER", "SS_CONN_REPORT", "SS_CONN_DXF" },
+                new[] { "SS_CONN_CATALOG", "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_CORNER_JOINT", "SS_CONN_SYNC", "SS_CONN_RENUMBER", "SS_CONN_REPORT", "SS_CONN_DXF" },
                 connPanel.RibbonSmallCommands);
             var connGroupCommands = connPanel.Groups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
+            Assert.Contains("SS_CONN_CATALOG", connGroupCommands);
             Assert.Contains("SS_CONN_SYNC", connGroupCommands);
             Assert.Contains("SS_CONN_RENUMBER", connGroupCommands);
             Assert.Contains("SS_ADDBASE", connGroupCommands);
@@ -107,7 +108,14 @@ namespace SteelStructureSuite.Tests
             var drawingPanel = panels[3];
             Assert.Equal("PANEL_TAKEOFF_DRAWING", drawingPanel.PanelId);
             var drawingCommands = drawingPanel.Groups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
-            Assert.Equal(new[] { "SS_DRAWING", "SS_BATCHDRAW", "SS_SECTION_DRAW", "SS_BOM", "SS_DWGMERGE", "SS_DRAWCFG", "SS_BATCH_TAKEOFF" }, drawingCommands);
+            Assert.Equal(new[] { "SS_DRAWING", "SS_BATCHDRAW", "SS_SECTION_DRAW", "SS_DWGMERGE", "SS_DRAWCFG", "SS_BOM", "SS_BATCH_TAKEOFF" }, drawingCommands);
+
+            var takeoffGroup = drawingPanel.Groups.First(g => g.GroupId == "GRP_OUT_TAKEOFF");
+            Assert.Equal("材料统计", takeoffGroup.Title);
+            Assert.Equal(RibbonGroupDisplayStyle.DropdownMenu, takeoffGroup.DisplayStyle);
+            Assert.Equal(new[] { "SS_BOM", "SS_BATCH_TAKEOFF" }, takeoffGroup.Items.Select(i => i.CommandName).ToArray());
+            Assert.Single(drawingPanel.Groups.SelectMany(g => g.Items), i => i.CommandName == "SS_BOM");
+            Assert.Single(drawingPanel.Groups.SelectMany(g => g.Items), i => i.CommandName == "SS_BATCH_TAKEOFF");
 
             // 面板 5：库与管理
             var mgrPanel = panels[4];
@@ -134,6 +142,8 @@ namespace SteelStructureSuite.Tests
             Assert.Equal("截面管理", ComponentStandardRegistry.GetByCommand("SS_SECTIONS")?.DisplayName);
             Assert.Equal("厂房柱列成套", ComponentStandardRegistry.GetByCommand("SS_ZONE_COLROW")?.DisplayName);
             Assert.Equal("管廊走道梯道成套", ComponentStandardRegistry.GetByCommand("SS_ZONE_CORRIDOR")?.DisplayName);
+            Assert.Equal("完整材料统计", ComponentStandardRegistry.GetByCommand("SS_BOM")?.DisplayName);
+            Assert.Equal("快速算量", ComponentStandardRegistry.GetByCommand("SS_BATCH_TAKEOFF")?.DisplayName);
 
             // 验证所有条目的 FullTooltip 均含规范依据
             Assert.All(ComponentStandardRegistry.AllEntries, e =>

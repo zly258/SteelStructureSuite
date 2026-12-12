@@ -71,7 +71,8 @@ namespace SteelStructureSuite.Services.Drawing
             DrawingGenerationOptions options)
         {
             options = options ?? new DrawingGenerationOptions();
-            GetSheetDimensions(options.SheetSizeName, out double rawW, out double rawH);
+            string resolvedSheetSize = ResolveConnectionSheetSize(options.SheetSizeName);
+            GetSheetDimensions(resolvedSheetSize, out double rawW, out double rawH);
             double scale = Math.Max(1.0, options.DrawingScale);
             double frameW = rawW * scale;
             double frameH = rawH * scale;
@@ -114,7 +115,7 @@ namespace SteelStructureSuite.Services.Drawing
                     };
                     SteelHlrDrawingService.DrawStandardSheetFrameAndTitleBlock(
                         tr, ms, dummyParam, sheetOrigin,
-                        options.SheetSizeName ?? "A3",
+                        resolvedSheetSize,
                         frameW, frameH, borderLeft, borderOther,
                         cnStyleId, textH, scale,
                         caption, matSummary, options);
@@ -130,16 +131,27 @@ namespace SteelStructureSuite.Services.Drawing
             }
         }
 
+        private static string ResolveConnectionSheetSize(string sheetSize)
+        {
+            string preferred = SteelHlrDrawingService.ResolvePreferredSheetSizeName();
+            if (string.IsNullOrWhiteSpace(sheetSize))
+                return preferred;
+            string trimmed = sheetSize.Trim().ToUpperInvariant();
+            if (trimmed == "A0")
+                return "A0";
+            return SteelHlrDrawingService.NormalizeSheetSizeName(trimmed, preferred);
+        }
+
         private static void GetSheetDimensions(string sheetSize, out double widthMm, out double heightMm)
         {
-            switch ((sheetSize ?? "A3").Trim().ToUpperInvariant())
+            string resolved = ResolveConnectionSheetSize(sheetSize);
+            if (resolved == "A0")
             {
-                case "A0": widthMm = 1189.0; heightMm = 841.0; break;
-                case "A1": widthMm = 841.0; heightMm = 594.0; break;
-                case "A2": widthMm = 594.0; heightMm = 420.0; break;
-                case "A4": widthMm = 297.0; heightMm = 210.0; break;
-                default: widthMm = 420.0; heightMm = 297.0; break;
+                widthMm = 1189.0;
+                heightMm = 841.0;
+                return;
             }
+            SteelHlrDrawingService.GetStandardSheetPaperMm(resolved, out widthMm, out heightMm);
         }
 
         private static void RenderSingleSheet(

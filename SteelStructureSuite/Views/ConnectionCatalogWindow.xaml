@@ -1,0 +1,222 @@
+<Window x:Class="SteelStructureSuite.Views.ConnectionCatalogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="节点库 — 分类图库与节点选型"
+        Width="1120"
+        Height="740"
+        MinWidth="880"
+        MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResize"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display"
+        Background="{x:Static SystemColors.ControlBrush}">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/SteelStructureSuite;component/Views/Styles/DefaultMetrics.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <Style x:Key="ConnectionCardItemStyle" TargetType="ListBoxItem">
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Margin" Value="5" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Border x:Name="CardBorder"
+                                    Width="184"
+                                    Height="176"
+                                    Background="{StaticResource Brush.SurfaceWhite}"
+                                    BorderBrush="{StaticResource Brush.BorderLight}"
+                                    BorderThickness="1"
+                                    CornerRadius="3"
+                                    Padding="6"
+                                    Cursor="Hand"
+                                    SnapsToDevicePixels="True">
+                                <ContentPresenter />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="CardBorder" Property="BorderBrush" Value="{StaticResource Brush.Accent}" />
+                                    <Setter TargetName="CardBorder" Property="Background" Value="{StaticResource Brush.SurfaceWhite}" />
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="CardBorder" Property="BorderBrush" Value="{StaticResource Brush.Accent}" />
+                                    <Setter TargetName="CardBorder" Property="BorderThickness" Value="2" />
+                                    <Setter TargetName="CardBorder" Property="Background" Value="{StaticResource Brush.SurfaceWhite}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="240" MinWidth="190" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="*" MinWidth="480" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource Panel.Card}" Padding="8">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="节点分类目录" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+                    <TextBox x:Name="TxtSearch"
+                             DockPanel.Dock="Top"
+                             ToolTip="按节点名称、规范号、命令或关键字搜索"
+                             TextChanged="OnSearchTextChanged"
+                             Margin="0,0,0,6" />
+                    <TextBlock x:Name="TxtCatalogStats"
+                               DockPanel.Dock="Bottom"
+                               FontSize="11"
+                               Foreground="{x:Static SystemColors.GrayTextBrush}"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                               Margin="2,6,2,0" />
+                    <TreeView x:Name="TreeCatalog"
+                              BorderThickness="1"
+                              BorderBrush="{StaticResource Brush.BorderLight}"
+                              SelectedItemChanged="OnTreeSelectedItemChanged" />
+                </DockPanel>
+            </Border>
+
+            <GridSplitter Grid.Column="1"
+                          Width="8"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch"
+                          Background="Transparent"
+                          ResizeBehavior="PreviousAndNext"
+                          Cursor="SizeWE" />
+
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Style="{StaticResource Panel.Card}" Padding="6">
+                    <ListBox x:Name="LstCards"
+                             BorderThickness="0"
+                             Background="Transparent"
+                             ItemContainerStyle="{StaticResource ConnectionCardItemStyle}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto"
+                             SelectionChanged="OnCardSelectionChanged"
+                             MouseDoubleClick="OnCardMouseDoubleClick">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="124" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+
+                                    <Border Grid.Row="0"
+                                            Background="{StaticResource Brush.SurfaceWhite}"
+                                            BorderBrush="{StaticResource Brush.BorderLight}"
+                                            BorderThickness="1"
+                                            CornerRadius="2"
+                                            ClipToBounds="True">
+                                        <Grid>
+                                            <Image Source="{Binding Thumbnail}"
+                                                   Stretch="Uniform"
+                                                   Margin="4"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                                   Visibility="{Binding HasImageVisibility}" />
+                                            <TextBlock Text="暂无预览图"
+                                                       Foreground="{x:Static SystemColors.GrayTextBrush}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"
+                                                       Visibility="{Binding MissingImageVisibility}" />
+                                        </Grid>
+                                    </Border>
+
+                                    <TextBlock Grid.Row="1"
+                                               Text="{Binding DisplayName}"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="{x:Static SystemColors.ControlTextBrush}"
+                                               TextAlignment="Center"
+                                               TextWrapping="NoWrap"
+                                               TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding DisplayName}"
+                                               HorizontalAlignment="Stretch"
+                                               VerticalAlignment="Center"
+                                               Margin="2,4,2,0" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+
+                <Border Grid.Row="1" Style="{StaticResource Panel.Card}" Padding="10,8" Margin="0,8,0,0">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="TxtSelectedTitle"
+                                       Grid.Column="0"
+                                       Text="请选择节点卡片"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                            <TextBlock x:Name="TxtStandardLine"
+                                       Grid.Column="1"
+                                       FontSize="12"
+                                       Foreground="{StaticResource Brush.Accent}"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                       Margin="12,0,0,0" />
+                        </Grid>
+                        <TextBlock x:Name="TxtSummary"
+                                   FontSize="12"
+                                   Foreground="{x:Static SystemColors.GrayTextBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,3,0,0" />
+                        <TextBlock Text="确认后需在图中依次选择主构件与次构件；节点类型不匹配时请改用节点深化向导。"
+                                   FontSize="11"
+                                   Foreground="{x:Static SystemColors.GrayTextBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <DockPanel Grid.Row="1" Margin="0,10,0,0">
+            <Button DockPanel.Dock="Left"
+                    Content="帮助与规范速查"
+                    Click="OnOpenHelpClick" />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="BtnExecute"
+                        Content="执行节点命令"
+                        Style="{StaticResource Button.Primary}"
+                        IsDefault="True"
+                        Margin="0,0,8,0"
+                        Click="OnConfirmClick" />
+                <Button Content="取消" IsCancel="True" Click="OnCancelClick" />
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

@@ -26,9 +26,9 @@
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <AssemblyName>SteelStructureSuite</AssemblyName>
     <RootNamespace>SteelStructureSuite</RootNamespace>
-    <Version>2.1.0</Version>
-    <AssemblyVersion>2.1.0.0</AssemblyVersion>
-    <FileVersion>2.1.0.0</FileVersion>
+    <Version>2.2.0</Version>
+    <AssemblyVersion>2.2.0.0</AssemblyVersion>
+    <FileVersion>2.2.0.0</FileVersion>
     <Product>SteelStructureSuite</Product>
     <Description>AutoCAD 参数化钢结构套件</Description>
     <Company>zhangly1403</Company>
@@ -57,8 +57,10 @@
     <Compile Include="Domain\Enums\PipeClampType.cs" />
     <Compile Include="Domain\Enums\CornerJointMode.cs" />
     <Compile Include="Domain\Enums\SectionCutPlaneKind.cs" />
+    <Compile Include="Domain\Enums\CalculationFamily.cs" />
     <Compile Include="Domain\Models\SectionProfile.cs" />
     <Compile Include="Domain\Models\AssemblyBoundingCalculator.cs" />
+    <Compile Include="Domain\Models\AssemblyPlacementMath.cs" />
     <Compile Include="Domain\Models\SteelStructureParams.cs" />
     <Compile Include="Domain\Models\MemberPartBillItem.cs" />
     <Compile Include="Domain\Models\SectionSummaryRow.cs" />
@@ -109,6 +111,7 @@
     <Compile Include="Services\Templates\StructureTemplateStore.cs" />
     <Compile Include="Services\Templates\AssemblyTemplate.cs" />
     <Compile Include="Services\Templates\AssemblyTemplateStore.cs" />
+    <Compile Include="Services\Drawing\SheetSizeResolver.cs" />
     <Compile Include="Services\Drawing\SteelHlrDrawingService.cs" />
     <Compile Include="Services\Drawing\BatchDrawingPlan.cs" />
     <Compile Include="Services\Drawing\BatchDrawingService.cs" />
@@ -134,6 +137,7 @@
     <Compile Include="Services\Drawing\ExtendedConnectionDrawingBuilder.cs" />
     <Compile Include="Services\Engineering\PipeSupportEngineeringService.cs" />
     <Compile Include="Services\Engineering\ParametricComponentEngineeringService.cs" />
+    <Compile Include="Services\Engineering\ParametricComponentEngineeringService.Families.cs" />
     <Compile Include="Domain\Standards\ComponentStandardRegistry.cs" />
     <Compile Include="Services\Drawing\DwgExchangeService.cs" />
     <Compile Include="Services\Drawing\DxfOutOfProcessConverter.cs" />
@@ -375,6 +379,13 @@
     </Page>
     <Compile Include="Views\ParametricCatalogWindow.xaml.cs">
       <DependentUpon>ParametricCatalogWindow.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\ConnectionCatalogWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\ConnectionCatalogWindow.xaml.cs">
+      <DependentUpon>ConnectionCatalogWindow.xaml</DependentUpon>
     </Compile>
     <Page Include="Views\Controls\SearchableComboBox.xaml">
       <SubType>Designer</SubType>

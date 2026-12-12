@@ -67,7 +67,7 @@ namespace SteelStructureSuite.Tests
             });
             Assert.NotNull(result.Review);
             Assert.NotEmpty(result.Review.Findings);
-            Assert.False(string.IsNullOrWhiteSpace(result.MarkdownReport));
+            Assert.False(string.IsNullOrWhiteSpace(result.HtmlReport));
             Assert.False(string.IsNullOrWhiteSpace(result.DxfContent));
         }
 

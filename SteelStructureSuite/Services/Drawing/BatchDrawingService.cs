@@ -459,14 +459,7 @@ namespace SteelStructureSuite.Services.Drawing
 
         private static void GetSheetSizeMm(string sheetName, out double w, out double h)
         {
-            switch ((sheetName ?? "A2").ToUpperInvariant())
-            {
-                case "A1": w = 841.0; h = 594.0; break;
-                case "A2": w = 594.0; h = 420.0; break;
-                case "A3": w = 420.0; h = 297.0; break;
-                case "A4": w = 297.0; h = 210.0; break;
-                default: w = 594.0; h = 420.0; break;
-            }
+            SteelHlrDrawingService.GetStandardSheetPaperMm(sheetName, out w, out h);
         }
     }
 }
