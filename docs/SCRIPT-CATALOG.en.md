@@ -2,21 +2,20 @@
 
 > Generated from the source registry and image folders by `tools/Update-ModelCatalog.ps1`. Do not edit by hand. Last generated: 2026-12-11
 
-Every image is captured directly in AutoCAD right after the plugin builds the geometry (SW isometric, Realistic visual style, light background): **165 images** total - 120 structures, 32 detailing connections, 8 UI/drawing samples and 5 v2.1.0 showcase images (gallery overview, plate quad, 3 manual screenshots).
+Every image is captured directly in AutoCAD right after the plugin builds the geometry (SW isometric, Realistic visual style, light background): **192 images** total - 126 structures, 32 detailing connections, and 34 UI/drawing samples (including v2.1.0 showcase and UI screenshots).
 
 | Metric | Count |
 |---|---:|
-| Structure images | 120 |
+| Structure images | 126 |
 | Connection images | 32 |
-| UI screenshots | 6 |
-| Drawing and BOM samples | 2 |
-| **Total** | **160** |
+| UI and drawing samples | 34 |
+| **Total** | **189** |
 
 ## Scripts
 
 | Script | Purpose | Input / Output |
 |---|---|---|
-| `tools/Update-DocImages.ps1` | Builds the plugin, drives AutoCAD 2021 to re-render all documentation images, then crops whitespace and syncs the HTML handbook | source → `docs/images/**`, `docs/SteelStructureSuite_帮助与规范速查.html` |
+| `tools/Update-DocImages.ps1` | Builds the plugin, drives AutoCAD 2021 to re-render all documentation images, then crops whitespace and syncs them for release | source → `docs/images/**` |
 | `tools/Update-ModelCatalog.ps1` | Parses the source registry to generate both catalogs and validates image completeness | `ComponentStandardRegistry.cs`, `ParametricStructureType.cs` → `docs/MODEL-CATALOG*.md`, `docs/SCRIPT-CATALOG*.md` |
 | `tools/Publish.ps1` | Multi-version build, unified bundle assembly, zip and Inno Setup installer | `SteelStructureSuite.sln` → `dist/**` |
 | `tools/Check-XamlResources.ps1` | Static check for undefined StaticResource/DynamicResource keys | `Views/**/*.xaml` → console report |
@@ -192,6 +191,12 @@ pwsh tools\Update-DocImages.ps1 -SkipConnections
 | 114 | 保冷管托 | [<img src="images/components/PipeCryogenicInsulatedSupport.png" width="120" alt="保冷管托">](images/components/PipeCryogenicInsulatedSupport.png) | `docs/images/components/PipeCryogenicInsulatedSupport.png` |
 | 115 | 立管管夹 | [<img src="images/components/PipeRiserClampSupport.png" width="120" alt="立管管夹">](images/components/PipeRiserClampSupport.png) | `docs/images/components/PipeRiserClampSupport.png` |
 | 116 | 刚性拉撑 | [<img src="images/components/PipeSwayBraceSnubber.png" width="120" alt="刚性拉撑">](images/components/PipeSwayBraceSnubber.png) | `docs/images/components/PipeSwayBraceSnubber.png` |
+| 117 | 单箱双室钢箱梁桥 | [<img src="images/components/SteelBoxGirderBridge.png" width="120" alt="单箱双室钢箱梁桥">](images/components/SteelBoxGirderBridge.png) | `docs/images/components/SteelBoxGirderBridge.png` |
+| 118 | 系杆拱桥（钢管拱） | [<img src="images/components/SteelTiedArchBridge.png" width="120" alt="系杆拱桥（钢管拱）">](images/components/SteelTiedArchBridge.png) | `docs/images/components/SteelTiedArchBridge.png` |
+| 119 | 钢桁梁桥 | [<img src="images/components/SteelTrussGirderBridge.png" width="120" alt="钢桁梁桥">](images/components/SteelTrussGirderBridge.png) | `docs/images/components/SteelTrussGirderBridge.png` |
+| 120 | 单箱单室钢箱梁桥 | [<img src="images/components/SteelBoxGirderBridgeSingleCell.png" width="120" alt="单箱单室钢箱梁桥">](images/components/SteelBoxGirderBridgeSingleCell.png) | `docs/images/components/SteelBoxGirderBridgeSingleCell.png` |
+| 121 | 单箱多室钢箱梁桥 | [<img src="images/components/SteelBoxGirderBridgeMultiCell.png" width="120" alt="单箱多室钢箱梁桥">](images/components/SteelBoxGirderBridgeMultiCell.png) | `docs/images/components/SteelBoxGirderBridgeMultiCell.png` |
+| 122 | 扁平流线型钢箱梁桥 | [<img src="images/components/SteelBoxGirderBridgeStreamlined.png" width="120" alt="扁平流线型钢箱梁桥">](images/components/SteelBoxGirderBridgeStreamlined.png) | `docs/images/components/SteelBoxGirderBridgeStreamlined.png` |
 
 ## Detailing Connection Images (32)
 

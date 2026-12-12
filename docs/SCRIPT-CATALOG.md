@@ -2,21 +2,20 @@
 
 > 本文件由 `tools/Update-ModelCatalog.ps1` 从源码与图片目录自动生成，请勿手工编辑。最后生成：2026-12-11
 
-全部图片均为插件在 AutoCAD 中实时建模后直接截图（西南等轴测 · 真实视觉样式 · 浅色背景），共 **165 张**：构件 120 张、深化节点 32 张、界面与出图样例 8 张、2.1.0 展示图 5 张（图库总览、钢板四宫格、手册截图 3 张）。
+全部图片均为插件在 AutoCAD 中实时建模后直接截图（西南等轴测 · 真实视觉样式 · 浅色背景），共 **192 张**：构件 126 张、深化节点 32 张、界面与出图样例 34 张（含 2.1.0 展示图与 UI 截图）。
 
 | 指标 | 数量 |
 |---|---:|
-| 构件三维图 | 120 张 |
+| 构件三维图 | 126 张 |
 | 深化节点三维图 | 32 张 |
-| 界面截图 | 6 张 |
-| 出图与算量样例 | 2 张 |
-| **合计** | **165 张** |
+| 界面与出图样例 | 34 张 |
+| **合计** | **192 张** |
 
 ## 脚本清单
 
 | 脚本 | 作用 | 输入 / 输出 |
 |---|---|---|
-| `tools/Update-DocImages.ps1` | 编译插件并驱动 AutoCAD 2021 批量重绘全部文档图片，随后裁剪白边、同步 HTML 速查手册 | 源码 → `docs/images/**`、`docs/SteelStructureSuite_帮助与规范速查.html` |
+| `tools/Update-DocImages.ps1` | 编译插件并驱动 AutoCAD 2021 批量重绘全部文档图片，随后裁剪白边并同步到发布目录 | 源码 → `docs/images/**` |
 | `tools/Update-ModelCatalog.ps1` | 解析源码注册表，生成模型清单与本草图库/脚本清单，并校验图片完整性 | `ComponentStandardRegistry.cs`、`ParametricStructureType.cs` → `docs/MODEL-CATALOG*.md`、`docs/SCRIPT-CATALOG*.md` |
 | `tools/Publish.ps1` | 多版本编译、组装统一 Bundle、生成 zip 与 Inno Setup 安装包 | `SteelStructureSuite.sln` → `dist/**` |
 | `tools/Check-XamlResources.ps1` | 静态检查 XAML 中未定义的 StaticResource/DynamicResource 键 | `Views/**/*.xaml` → 控制台报告 |
@@ -192,6 +191,12 @@ pwsh tools\Update-DocImages.ps1 -SkipConnections
 | 114 | 保冷管托 | [<img src="images/components/PipeCryogenicInsulatedSupport.png" width="120" alt="保冷管托">](images/components/PipeCryogenicInsulatedSupport.png) | `docs/images/components/PipeCryogenicInsulatedSupport.png` |
 | 115 | 立管管夹 | [<img src="images/components/PipeRiserClampSupport.png" width="120" alt="立管管夹">](images/components/PipeRiserClampSupport.png) | `docs/images/components/PipeRiserClampSupport.png` |
 | 116 | 刚性拉撑 | [<img src="images/components/PipeSwayBraceSnubber.png" width="120" alt="刚性拉撑">](images/components/PipeSwayBraceSnubber.png) | `docs/images/components/PipeSwayBraceSnubber.png` |
+| 117 | 单箱双室钢箱梁桥 | [<img src="images/components/SteelBoxGirderBridge.png" width="120" alt="单箱双室钢箱梁桥">](images/components/SteelBoxGirderBridge.png) | `docs/images/components/SteelBoxGirderBridge.png` |
+| 118 | 系杆拱桥（钢管拱） | [<img src="images/components/SteelTiedArchBridge.png" width="120" alt="系杆拱桥（钢管拱）">](images/components/SteelTiedArchBridge.png) | `docs/images/components/SteelTiedArchBridge.png` |
+| 119 | 钢桁梁桥 | [<img src="images/components/SteelTrussGirderBridge.png" width="120" alt="钢桁梁桥">](images/components/SteelTrussGirderBridge.png) | `docs/images/components/SteelTrussGirderBridge.png` |
+| 120 | 单箱单室钢箱梁桥 | [<img src="images/components/SteelBoxGirderBridgeSingleCell.png" width="120" alt="单箱单室钢箱梁桥">](images/components/SteelBoxGirderBridgeSingleCell.png) | `docs/images/components/SteelBoxGirderBridgeSingleCell.png` |
+| 121 | 单箱多室钢箱梁桥 | [<img src="images/components/SteelBoxGirderBridgeMultiCell.png" width="120" alt="单箱多室钢箱梁桥">](images/components/SteelBoxGirderBridgeMultiCell.png) | `docs/images/components/SteelBoxGirderBridgeMultiCell.png` |
+| 122 | 扁平流线型钢箱梁桥 | [<img src="images/components/SteelBoxGirderBridgeStreamlined.png" width="120" alt="扁平流线型钢箱梁桥">](images/components/SteelBoxGirderBridgeStreamlined.png) | `docs/images/components/SteelBoxGirderBridgeStreamlined.png` |
 
 ## 深化节点三维图（32 张）
 

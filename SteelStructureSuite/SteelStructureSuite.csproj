@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <!--
@@ -29,9 +29,9 @@
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <AssemblyName>SteelStructureSuite</AssemblyName>
     <RootNamespace>SteelStructureSuite</RootNamespace>
-    <Version>2.1.0</Version>
-    <AssemblyVersion>2.1.0.0</AssemblyVersion>
-    <FileVersion>2.1.0.0</FileVersion>
+    <Version>2.2.0</Version>
+    <AssemblyVersion>2.2.0.0</AssemblyVersion>
+    <FileVersion>2.2.0.0</FileVersion>
     <Product>SteelStructureSuite</Product>
     <Description>ZWCAD 参数化钢结构套件</Description>
     <Company>zhangly1403</Company>
@@ -60,8 +60,12 @@
     <Compile Include="Domain\Enums\PipeClampType.cs" />
     <Compile Include="Domain\Enums\CornerJointMode.cs" />
     <Compile Include="Domain\Enums\SectionCutPlaneKind.cs" />
+    <Compile Include="Domain\Enums\CalculationFamily.cs" />
     <Compile Include="Domain\Models\SectionProfile.cs" />
     <Compile Include="Domain\Models\AssemblyBoundingCalculator.cs" />
+    <Compile Include="Domain\Models\AssemblyPlacementMath.cs" />
+    <Compile Include="Domain\Models\SectionOrientationMath.cs" />
+    <Compile Include="Domain\Models\HandrailChainMath.cs" />
     <Compile Include="Domain\Models\SteelStructureParams.cs" />
     <Compile Include="Domain\Models\MemberPartBillItem.cs" />
     <Compile Include="Domain\Models\SectionSummaryRow.cs" />
@@ -72,6 +76,9 @@
     <Compile Include="Domain\Models\AxisGridLinkageModels.cs" />
     <Compile Include="Domain\Connection\ConnectionEnums.cs" />
     <Compile Include="Domain\Connection\ConnectionModels.cs" />
+    <Compile Include="Domain\Connection\ConnectionFrameMath.cs" />
+    <Compile Include="Domain\Connection\ConnectionSelectionRules.cs" />
+    <Compile Include="Domain\Connection\ConnectionSchematicGeometry.cs" />
 
     <!-- 4. Services (截面库、三维造型、动态交互、算量导出、详图生成服务) -->
     <Compile Include="Services\Catalog\SectionCatalogService.cs" />
@@ -83,6 +90,7 @@
     <Compile Include="Services\Modeling\ZoneAssemblyBuilder.cs" />
     <Compile Include="Services\Modeling\CurveSweepService.cs" />
     <Compile Include="Services\Modeling\SteelStructureBuilder.cs" />
+    <Compile Include="Services\Modeling\StructureSkeletonBuilder.cs" />
     <Compile Include="Services\Modeling\SteelDataStorage.cs" />
     <Compile Include="Services\Modeling\AssemblyGroupService.cs" />
     <Compile Include="Services\Modeling\ColumnBaseBuilder.cs" />
@@ -107,11 +115,14 @@
     <Compile Include="Services\Takeoff\ExcelOpenXmlExporter.cs" />
     <Compile Include="Services\Takeoff\CuttingStockOptimizer.cs" />
     <Compile Include="Services\Settings\UserSettings.cs" />
+    <Compile Include="Services\Settings\PlacementMemoryStore.cs" />
     <Compile Include="Services\Settings\GitHubUpdateService.cs" />
     <Compile Include="Services\Templates\StructureTemplate.cs" />
     <Compile Include="Services\Templates\StructureTemplateStore.cs" />
     <Compile Include="Services\Templates\AssemblyTemplate.cs" />
     <Compile Include="Services\Templates\AssemblyTemplateStore.cs" />
+    <Compile Include="Services\Drawing\SheetSizeResolver.cs" />
+    <Compile Include="Services\Drawing\CalculationSheetLayout.cs" />
     <Compile Include="Services\Drawing\SteelHlrDrawingService.cs" />
     <Compile Include="Services\Drawing\BatchDrawingPlan.cs" />
     <Compile Include="Services\Drawing\BatchDrawingService.cs" />
@@ -119,6 +130,14 @@
     <Compile Include="Services\Catalog\BoltCatalogService.cs" />
     <Compile Include="Services\Catalog\MaterialCatalogService.cs" />
     <None Include="Data\DefaultBoltCatalog.csv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\docs\images\connections\*.png">
+      <Link>images\connections\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\docs\images\components\*.png">
+      <Link>images\components\%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <Compile Include="Services\Connection\SteelMaterialTable.cs" />
@@ -132,11 +151,13 @@
     <Compile Include="Services\Drawing\ConnectionDxfExporter.cs" />
     <Compile Include="Domain\Engineering\PipeSupportModels.cs" />
     <Compile Include="Domain\Engineering\ParametricComponentModels.cs" />
+    <Compile Include="Domain\Engineering\SteelBridgeGeometryHelper.cs" />
     <Compile Include="Services\Connection\ExtendedConnectionCalculationService.cs" />
     <Compile Include="Services\Connection\ExtendedConnectionReviewService.cs" />
     <Compile Include="Services\Drawing\ExtendedConnectionDrawingBuilder.cs" />
     <Compile Include="Services\Engineering\PipeSupportEngineeringService.cs" />
     <Compile Include="Services\Engineering\ParametricComponentEngineeringService.cs" />
+    <Compile Include="Services\Engineering\ParametricComponentEngineeringService.Families.cs" />
     <Compile Include="Domain\Standards\ComponentStandardRegistry.cs" />
     <Compile Include="Services\Drawing\DwgExchangeService.cs" />
     <Compile Include="Services\Drawing\DxfOutConverter.cs" />
@@ -148,6 +169,7 @@
 
     <!-- 6. Views (WPF XAML 界面与自定义示意图控件) -->
     <Compile Include="Views\Controls\StructureSchematicControl.cs" />
+    <Compile Include="Views\Controls\ConnectionSchematicControl.cs" />
     <Compile Include="Views\Controls\AxisGridSchematicControl.cs" />
     <Compile Include="Views\Controls\AxisGridParameterConverters.cs" />
     <Compile Include="Views\Controls\SectionPreviewControl.cs" />
@@ -378,6 +400,13 @@
     </Page>
     <Compile Include="Views\ParametricCatalogWindow.xaml.cs">
       <DependentUpon>ParametricCatalogWindow.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\ConnectionCatalogWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\ConnectionCatalogWindow.xaml.cs">
+      <DependentUpon>ConnectionCatalogWindow.xaml</DependentUpon>
     </Compile>
     <Page Include="Views\Controls\SearchableComboBox.xaml">
       <SubType>Designer</SubType>

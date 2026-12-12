@@ -28,13 +28,13 @@ namespace SteelStructureSuite.Tests
             Assert.Empty(audit.UncoveredStructureTypes);
             Assert.Empty(audit.UncoveredConnectionTypes);
             Assert.Empty(audit.MissingStandardCitations);
-            Assert.Equal(116, ComponentStandardRegistry.StructureEntries.Count);
+            Assert.Equal(122, ComponentStandardRegistry.StructureEntries.Count);
             Assert.Equal(32, ComponentStandardRegistry.ConnectionEntries.Count);
 
             // 验证按工程工作流排序的 6 大面板标题与顺序
             var panels = ComponentStandardRegistry.BuildOptimizedMenuPanels();
             Assert.Equal(
-                new[] { "轴网与建模", "编辑与辅助", "节点深化", "算量出图", "库与管理", "帮助与系统" },
+                new[] { "轴网与建模", "编辑与辅助", "节点库", "算量出图", "库与管理", "帮助与系统" },
                 panels.Select(p => p.Title).ToArray());
 
             // 面板 1：轴网与建模（保留 PANEL_PARAMETRIC 兼容构件库窗口，仅在 Ribbon 暴露结构轴网拆分下拉）
@@ -82,15 +82,16 @@ namespace SteelStructureSuite.Tests
                 new[] { "SS_ALIGN", "SS_ARRAY", "SS_DROPZ0", "SS_GROUP", "SS_UNGROUP", "SS_EXPLODE_ZONE", "SS_EDIT", "SS_MATCH", "SS_RENUMBER", "SS_BATCH_SECTION", "SS_BATCH_MATERIAL" },
                 assistCommands);
 
-            // 面板 3：节点深化（恢复 SS_CONN_SYNC / SS_CONN_RENUMBER，并归位 SS_ADDBASE / SS_TRIM_MEMBER）
+            // 面板 3：节点库（大按钮改为节点库 SS_CONN_CATALOG；节点深化 SS_CONN_DETAIL 与节点库重复已从 Ribbon 去除）
             var connPanel = panels[2];
             Assert.Equal("PANEL_CONNECTION", connPanel.PanelId);
             Assert.True(connPanel.CompactDropdowns, "节点深化面板应启用紧凑多列下拉，避免功能区横向溢出。");
-            Assert.Equal(new[] { "SS_CONN_DETAIL" }, connPanel.RibbonLargeCommands);
+            Assert.Equal(new[] { "SS_CONN_CATALOG" }, connPanel.RibbonLargeCommands);
             Assert.Equal(
                 new[] { "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_CORNER_JOINT", "SS_CONN_SYNC", "SS_CONN_RENUMBER", "SS_CONN_REPORT", "SS_CONN_DXF" },
                 connPanel.RibbonSmallCommands);
             var connGroupCommands = connPanel.Groups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
+            Assert.Contains("SS_CONN_CATALOG", connGroupCommands);
             Assert.Contains("SS_CONN_SYNC", connGroupCommands);
             Assert.Contains("SS_CONN_RENUMBER", connGroupCommands);
             Assert.Contains("SS_ADDBASE", connGroupCommands);
@@ -106,12 +107,27 @@ namespace SteelStructureSuite.Tests
             // 面板 4：算量出图（恢复 SS_DRAWCFG）
             var drawingPanel = panels[3];
             Assert.Equal("PANEL_TAKEOFF_DRAWING", drawingPanel.PanelId);
+            Assert.Equal(new[] { "SS_CALC_CENTER" }, drawingPanel.RibbonLargeCommands);
             var drawingCommands = drawingPanel.Groups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
-            Assert.Equal(new[] { "SS_DRAWING", "SS_BATCHDRAW", "SS_SECTION_DRAW", "SS_BOM", "SS_DWGMERGE", "SS_DRAWCFG", "SS_BATCH_TAKEOFF" }, drawingCommands);
+            Assert.Equal(new[] { "SS_CALC_CENTER", "SS_DRAWING", "SS_BATCHDRAW", "SS_SECTION_DRAW", "SS_DWGMERGE", "SS_DRAWCFG", "SS_BOM", "SS_BATCH_TAKEOFF" }, drawingCommands);
+
+            var calcGroup = drawingPanel.Groups.First(g => g.GroupId == "GRP_OUT_CALC");
+            Assert.Equal("计算与复核", calcGroup.Title);
+            Assert.Equal(new[] { "SS_CALC_CENTER" }, calcGroup.Items.Select(i => i.CommandName).ToArray());
+            Assert.Single(drawingPanel.Groups.SelectMany(g => g.Items), i => i.CommandName == "SS_CALC_CENTER");
+
+            var takeoffGroup = drawingPanel.Groups.First(g => g.GroupId == "GRP_OUT_TAKEOFF");
+            Assert.Equal("材料统计", takeoffGroup.Title);
+            Assert.Equal(RibbonGroupDisplayStyle.DropdownMenu, takeoffGroup.DisplayStyle);
+            Assert.Equal(new[] { "SS_BOM", "SS_BATCH_TAKEOFF" }, takeoffGroup.Items.Select(i => i.CommandName).ToArray());
+            Assert.Single(drawingPanel.Groups.SelectMany(g => g.Items), i => i.CommandName == "SS_BOM");
+            Assert.Single(drawingPanel.Groups.SelectMany(g => g.Items), i => i.CommandName == "SS_BATCH_TAKEOFF");
 
             // 面板 5：库与管理
             var mgrPanel = panels[4];
             Assert.Equal("PANEL_MODEL_MGR", mgrPanel.PanelId);
+            Assert.Equal(new[] { "SS_MANAGER" }, mgrPanel.RibbonLargeCommands);
+            Assert.Equal(new[] { "SS_SECTIONS", "SS_TEMPLATES", "SS_ASSEMBLY_LIBRARY", "SS_SAVETEMPLATE", "SS_SETTINGS" }, mgrPanel.RibbonSmallCommands);
             var mgrCommands = mgrPanel.Groups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
             Assert.Equal(new[] { "SS_MANAGER", "SS_SECTIONS", "SS_TEMPLATES", "SS_ASSEMBLY_LIBRARY", "SS_SAVETEMPLATE", "SS_SETTINGS" }, mgrCommands);
 
@@ -130,10 +146,15 @@ namespace SteelStructureSuite.Tests
             Assert.Equal("构件详图", ComponentStandardRegistry.GetByCommand("SS_DRAWING")?.DisplayName);
             Assert.Equal("参数刷", ComponentStandardRegistry.GetByCommand("SS_MATCH")?.DisplayName);
             Assert.Equal("解散编组", ComponentStandardRegistry.GetByCommand("SS_UNGROUP")?.DisplayName);
-            Assert.Equal("拆分为单件", ComponentStandardRegistry.GetByCommand("SS_EXPLODE_ZONE")?.DisplayName);
+            Assert.Equal("拆为单件", ComponentStandardRegistry.GetByCommand("SS_EXPLODE_ZONE")?.DisplayName);
+            Assert.Equal("单箱双室钢箱梁桥", ComponentStandardRegistry.GetByCommand("SS_BRIDGE_BOXGIRDER")?.DisplayName);
+            Assert.Equal("系杆拱桥（钢管拱）", ComponentStandardRegistry.GetByCommand("SS_BRIDGE_TIEDARCH")?.DisplayName);
+            Assert.Equal("钢桁梁桥", ComponentStandardRegistry.GetByCommand("SS_BRIDGE_TRUSSGIRDER")?.DisplayName);
             Assert.Equal("截面管理", ComponentStandardRegistry.GetByCommand("SS_SECTIONS")?.DisplayName);
             Assert.Equal("厂房柱列成套", ComponentStandardRegistry.GetByCommand("SS_ZONE_COLROW")?.DisplayName);
             Assert.Equal("管廊走道梯道成套", ComponentStandardRegistry.GetByCommand("SS_ZONE_CORRIDOR")?.DisplayName);
+            Assert.Equal("完整材料统计", ComponentStandardRegistry.GetByCommand("SS_BOM")?.DisplayName);
+            Assert.Equal("快速算量", ComponentStandardRegistry.GetByCommand("SS_BATCH_TAKEOFF")?.DisplayName);
 
             // 验证所有条目的 FullTooltip 均含规范依据
             Assert.All(ComponentStandardRegistry.AllEntries, e =>

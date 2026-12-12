@@ -85,10 +85,16 @@
             </StackPanel>
         </GroupBox>
 
-        <!-- 底部按钮 -->
-        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Content="生成报告" Style="{StaticResource Button.Primary}" Width="96" Margin="0,0,8,0" Click="OnConfirmClick" />
-            <Button Content="取消" Width="80" IsCancel="True" Click="OnCancelClick" />
-        </StackPanel>
+        <!-- 底部进度提示与按钮 -->
+        <DockPanel Grid.Row="3" LastChildFill="False">
+            <StackPanel x:Name="PnlBusy" DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+                <ProgressBar Width="110" Height="12" IsIndeterminate="True" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBlock x:Name="TxtBusyStatus" Text="正在计算，请稍候…" VerticalAlignment="Center" Foreground="{StaticResource Brush.Accent}" />
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="BtnConfirm" Content="生成报告" Style="{StaticResource Button.Primary}" Width="96" Margin="0,0,8,0" Click="OnConfirmClick" />
+                <Button x:Name="BtnCancel" Content="取消" Width="80" IsCancel="True" Click="OnCancelClick" />
+            </StackPanel>
+        </DockPanel>
     </Grid>
 </Window>

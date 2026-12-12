@@ -286,8 +286,139 @@ namespace SteelStructureSuite.Domain.Engineering
                         WallFrictionCoeff = 0.40
                     };
 
+                // 依据 JTG D64-2015 第 5 章 / JTG/T D64-01-2015 / GB/T 714-2015：
+                // 单箱双室钢箱梁桥：桥宽 12~18m（取 12m）、3 道腹板（2 室）、顶板 20mm（含 U 肋加厚）/ 腹板 14mm / 横隔板间距 2.5m
+                case ParametricStructureType.SteelBoxGirderBridge:
+                    return new ParametricComponentDesignInput
+                    {
+                        ComponentId = "GXL-01",
+                        ComponentName = "单箱双室钢箱梁桥",
+                        ComponentType = ParametricStructureType.SteelBoxGirderBridge,
+                        SteelGrade = SteelGrade.Q355,
+                        SpanMm = 30000,
+                        WidthMm = 12000,
+                        HeightMm = 1800,
+                        SectionHeightMm = 1800,
+                        SectionWidthMm = 8000,
+                        WebThicknessMm = 14,
+                        FlangeThicknessMm = 20,
+                        StiffenerSpacingMm = 2500,
+                        UniformLoadKnPerM = 95.0,
+                        GridCountX = 12,
+                        GridCountY = 2
+                    };
+
+                // 依据 JTG D64-2015 第 5 章 / JTG/T D64-01-2015：
+                // 单箱单室钢箱梁桥：中小跨径（30m），高跨比 1/21.4 ∈ [1/30, 1/20]，桥宽 10m ∈ [8, 12]m，梁高 1.4m ∈ [1.2, 2.0]m，
+                // 2 道斜腹板（倾角约 1:5），顶板 16mm / 底板 14mm / 腹板 14mm / 横隔板间距 2.0m
+                case ParametricStructureType.SteelBoxGirderBridgeSingleCell:
+                    return new ParametricComponentDesignInput
+                    {
+                        ComponentId = "GXLS-01",
+                        ComponentName = "单箱单室钢箱梁桥",
+                        ComponentType = ParametricStructureType.SteelBoxGirderBridgeSingleCell,
+                        SteelGrade = SteelGrade.Q355,
+                        SpanMm = 30000,
+                        WidthMm = 10000,
+                        HeightMm = 1400,
+                        SectionHeightMm = 1400,
+                        SectionWidthMm = 5600,
+                        WebThicknessMm = 14,
+                        FlangeThicknessMm = 16,
+                        StiffenerSpacingMm = 2000,
+                        UniformLoadKnPerM = 75.0,
+                        GridCountX = 15,
+                        GridCountY = 1
+                    };
+
+                // 依据 JTG D64-2015 第 5 章 / JTG/T D64-01-2015：
+                // 单箱多室钢箱梁桥：宽桥面 22m ∈ [18, 30]m，跨径 45m，梁高 2.0m（高跨比 1/22.5 ∈ [1/30, 1/20]），
+                // GridCountY=4 室（5 道腹板，腹板间距 4.0m ∈ [3, 5]m），顶板 18mm / 腹板 16mm / 横隔板间距 2.5m
+                case ParametricStructureType.SteelBoxGirderBridgeMultiCell:
+                    return new ParametricComponentDesignInput
+                    {
+                        ComponentId = "GXLM-01",
+                        ComponentName = "单箱多室钢箱梁桥",
+                        ComponentType = ParametricStructureType.SteelBoxGirderBridgeMultiCell,
+                        SteelGrade = SteelGrade.Q355,
+                        SpanMm = 45000,
+                        WidthMm = 22000,
+                        HeightMm = 2000,
+                        SectionHeightMm = 2000,
+                        SectionWidthMm = 16000,
+                        WebThicknessMm = 16,
+                        FlangeThicknessMm = 18,
+                        StiffenerSpacingMm = 2500,
+                        UniformLoadKnPerM = 145.0,
+                        GridCountX = 18,
+                        GridCountY = 4
+                    };
+
+                // 依据 JTG D64-2015 / JTG/T D64-01-2015 / 大跨斜拉桥扁平流线型箱梁工程统计（苏通/润扬/港珠澳）：
+                // 跨径 90m，桥面宽 28m，梁高 3.0m（高宽比 1/9.33 ∈ [1/12, 1/8]，高跨比 1/30 ∈ [1/35, 1/25]），
+                // 双侧流线型风嘴悬臂各 3.0m ∈ [2, 4]m，3 主箱室（4 道腹板），顶板 18mm / 腹板 16mm / 横隔板间距 2.5m
+                case ParametricStructureType.SteelBoxGirderBridgeStreamlined:
+                    return new ParametricComponentDesignInput
+                    {
+                        ComponentId = "GXLX-01",
+                        ComponentName = "扁平流线型钢箱梁桥",
+                        ComponentType = ParametricStructureType.SteelBoxGirderBridgeStreamlined,
+                        SteelGrade = SteelGrade.Q355,
+                        SpanMm = 90000,
+                        WidthMm = 28000,
+                        HeightMm = 3000,
+                        SectionHeightMm = 3000,
+                        SectionWidthMm = 22000,
+                        WebThicknessMm = 16,
+                        FlangeThicknessMm = 18,
+                        StiffenerSpacingMm = 2500,
+                        UniformLoadKnPerM = 160.0,
+                        GridCountX = 36,
+                        GridCountY = 3
+                    };
+
+                case ParametricStructureType.SteelTiedArchBridge:
+                    return new ParametricComponentDesignInput
+                    {
+                        ComponentId = "XGG-01",
+                        ComponentName = "系杆拱桥（钢管拱）",
+                        ComponentType = ParametricStructureType.SteelTiedArchBridge,
+                        SteelGrade = SteelGrade.Q355,
+                        SpanMm = 80000,
+                        WidthMm = 12000,
+                        HeightMm = 16000,
+                        DiameterMm = 800,
+                        WallThicknessMm = 20,
+                        SectionHeightMm = 1200,
+                        SectionWidthMm = 600,
+                        WebThicknessMm = 16,
+                        FlangeThicknessMm = 24,
+                        GridCountX = 17,
+                        GridCountY = 5,
+                        UniformLoadKnPerM = 110.0
+                    };
+
+                case ParametricStructureType.SteelTrussGirderBridge:
+                    return new ParametricComponentDesignInput
+                    {
+                        ComponentId = "GHL-01",
+                        ComponentName = "钢桁梁桥",
+                        ComponentType = ParametricStructureType.SteelTrussGirderBridge,
+                        SteelGrade = SteelGrade.Q355,
+                        SpanMm = 60000,
+                        WidthMm = 10000,
+                        HeightMm = 8000,
+                        SectionHeightMm = 600,
+                        SectionWidthMm = 450,
+                        WebThicknessMm = 16,
+                        FlangeThicknessMm = 24,
+                        GridCountX = 8,
+                        GridCountY = 2,
+                        UniformLoadKnPerM = 105.0
+                    };
+
                 default:
-                    return new ParametricComponentDesignInput { ComponentType = type };
+                    return SteelStructureSuite.Services.Engineering.ParametricComponentEngineeringService.CreateDefaultInputForRemainingType(type);
             }
         }
     }
@@ -340,6 +471,7 @@ namespace SteelStructureSuite.Domain.Engineering
         public string SummaryConclusion { get; set; } = string.Empty;
         public ConnectionDrawingSheet DrawingSheet { get; set; } = new ConnectionDrawingSheet();
         public string DxfContent { get; set; } = string.Empty;
+        /// <summary>Legacy 内部 Markdown 文本，仅用于兼容旧调用；用户入口统一输出 HTML + 原生 DWG。</summary>
         public string MarkdownReport { get; set; } = string.Empty;
         public string HtmlReport { get; set; } = string.Empty;
     }

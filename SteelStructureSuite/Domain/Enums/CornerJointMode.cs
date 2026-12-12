@@ -5,9 +5,9 @@ namespace SteelStructureSuite.Domain.Enums
     /// <summary>连续绘制与转角自动连接方式。</summary>
     public enum CornerJointMode
     {
-        /// <summary>圆弧连接（默认，兼容既有行为）。</summary>
+        /// <summary>圆弧连接。</summary>
         Arc = 0,
-        /// <summary>自动切分为多段折线型钢连接。</summary>
+        /// <summary>自动切分为多段折线型钢连接（默认）。</summary>
         AutoSplit = 1,
         /// <summary>直接直角/折角相接（不插入过渡圆弧段）。</summary>
         RightAngle = 2
@@ -27,7 +27,7 @@ namespace SteelStructureSuite.Domain.Enums
     /// <summary>连续绘制与 SS_CORNER_JOINT 共用的自动连接持久化配置。</summary>
     public sealed class CornerJointSettings
     {
-        public CornerJointMode Mode { get; set; } = CornerJointMode.Arc;
+        public CornerJointMode Mode { get; set; } = CornerJointMode.AutoSplit;
 
         /// <summary>圆弧中心线半径 (mm)；0 表示自动按 max(200, 1.5×截面尺寸) 计算。</summary>
         public double ArcRadiusMm { get; set; } = 0.0;

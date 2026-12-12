@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 using System.Windows;
@@ -8,6 +9,7 @@ using ZwSoft.ZwCAD.ApplicationServices;
 using ZwSoft.ZwCAD.DatabaseServices;
 using ZwSoft.ZwCAD.EditorInput;
 using ZwSoft.ZwCAD.Geometry;
+using ZwSoft.ZwCAD.GraphicsInterface;
 using ZwSoft.ZwCAD.Runtime;
 using SteelStructureSuite.Core;
 using SteelStructureSuite.Domain.Enums;
@@ -24,6 +26,7 @@ using SteelStructureSuite.Services.Templates;
 using SteelStructureSuite.Services.Takeoff;
 using SteelStructureSuite.Views;
 using Application = ZwSoft.ZwCAD.ApplicationServices.Application;
+using Polyline = ZwSoft.ZwCAD.DatabaseServices.Polyline;
 
 [assembly: CommandClass(typeof(SteelStructureSuite.Commands.ModelingCommands))]
 
@@ -229,6 +232,19 @@ namespace SteelStructureSuite.Commands
         {
             try
             {
+                string manualPath = ResolveUserManualHtmlPath();
+                if (!string.IsNullOrWhiteSpace(manualPath) && File.Exists(manualPath))
+                {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(manualPath)
+                    {
+                        UseShellExecute = true
+                    });
+                    Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage(
+                        $"\n[SteelStructureSuite] 已在浏览器打开用户手册：{manualPath}\n");
+                    return;
+                }
+
+                // 找不到离线手册时退回内置命令速查窗口，避免帮助入口失效。
                 var win = new HelpManualWindow();
                 UserSettings.ShowModalWindowOnAutoCad(win);
             }
@@ -237,6 +253,41 @@ namespace SteelStructureSuite.Commands
                 PluginDiagnosticsLog.LogException("ModelingCommands.SS_HELP", ex);
                 Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[SteelStructureSuite] 命令 SS_HELP 执行异常：{ex.Message}\n");
             }
+        }
+
+        /// <summary>
+        /// 查找随包发布的 2.1 版离线用户手册（单文件 HTML）。
+        /// Bundle 布局：Contents\Help\UserManual.html；开发目录：docs\UserManual.html。
+        /// </summary>
+        private static string ResolveUserManualHtmlPath()
+        {
+            string asmDir = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location) ?? string.Empty;
+            var candidates = new List<string>
+            {
+                Path.Combine(asmDir, "Help", "UserManual.html"),
+                Path.GetFullPath(Path.Combine(asmDir, "..", "Help", "UserManual.html")),
+                Path.GetFullPath(Path.Combine(asmDir, "..", "..", "Help", "UserManual.html")),
+                Path.Combine(asmDir, "docs", "UserManual.html")
+            };
+
+            string probe = asmDir;
+            for (int i = 0; i < 6 && !string.IsNullOrWhiteSpace(probe); i++)
+            {
+                candidates.Add(Path.Combine(probe, "docs", "UserManual.html"));
+                DirectoryInfo parent = Directory.GetParent(probe);
+                probe = parent?.FullName;
+            }
+
+            foreach (string candidate in candidates)
+            {
+                try
+                {
+                    if (!string.IsNullOrWhiteSpace(candidate) && File.Exists(candidate))
+                        return Path.GetFullPath(candidate);
+                }
+                catch { }
+            }
+            return null;
         }
 
         [CommandMethod("SS_ABOUT", CommandFlags.Modal)]
@@ -1278,6 +1329,26 @@ namespace SteelStructureSuite.Commands
         [CommandMethod("SS_SIGN_GANTRY", CommandFlags.Modal)]
         public void CreateBillboardTrafficPole() => RunCommandSafely("SS_SIGN_GANTRY", () => CreateStructureInteractive(ParametricStructureType.BillboardTrafficPole));
 
+        // ---- 2.4.0~2.5.0 钢桥工程命令 (6 类钢桥) ----
+
+        [CommandMethod("SS_BRIDGE_BOXGIRDER_SINGLE", CommandFlags.Modal)]
+        public void CreateSteelBoxGirderBridgeSingleCell() => RunCommandSafely("SS_BRIDGE_BOXGIRDER_SINGLE", () => CreateStructureInteractive(ParametricStructureType.SteelBoxGirderBridgeSingleCell));
+
+        [CommandMethod("SS_BRIDGE_BOXGIRDER", CommandFlags.Modal)]
+        public void CreateSteelBoxGirderBridge() => RunCommandSafely("SS_BRIDGE_BOXGIRDER", () => CreateStructureInteractive(ParametricStructureType.SteelBoxGirderBridge));
+
+        [CommandMethod("SS_BRIDGE_BOXGIRDER_MULTI", CommandFlags.Modal)]
+        public void CreateSteelBoxGirderBridgeMultiCell() => RunCommandSafely("SS_BRIDGE_BOXGIRDER_MULTI", () => CreateStructureInteractive(ParametricStructureType.SteelBoxGirderBridgeMultiCell));
+
+        [CommandMethod("SS_BRIDGE_BOXGIRDER_STREAM", CommandFlags.Modal)]
+        public void CreateSteelBoxGirderBridgeStreamlined() => RunCommandSafely("SS_BRIDGE_BOXGIRDER_STREAM", () => CreateStructureInteractive(ParametricStructureType.SteelBoxGirderBridgeStreamlined));
+
+        [CommandMethod("SS_BRIDGE_TIEDARCH", CommandFlags.Modal)]
+        public void CreateSteelTiedArchBridge() => RunCommandSafely("SS_BRIDGE_TIEDARCH", () => CreateStructureInteractive(ParametricStructureType.SteelTiedArchBridge));
+
+        [CommandMethod("SS_BRIDGE_TRUSSGIRDER", CommandFlags.Modal)]
+        public void CreateSteelTrussGirderBridge() => RunCommandSafely("SS_BRIDGE_TRUSSGIRDER", () => CreateStructureInteractive(ParametricStructureType.SteelTrussGirderBridge));
+
         // ---- Round 3 第五部分：批量操作命令 (SS_BATCH_SECTION / SS_BATCH_MATERIAL / SS_BATCH_TAKEOFF) ----
 
         [CommandMethod("SS_BATCH_SECTION", CommandFlags.Modal | CommandFlags.UsePickSet)]
@@ -1456,8 +1527,8 @@ namespace SteelStructureSuite.Commands
                     scopeLabel = $"框选 {psr.Value.Count} 个对象";
                 }
 
-                var partItems = MaterialTakeoffService.BuildDetailedPartList(db, filterIds);
-                var summaryRows = MaterialTakeoffService.BuildSectionSummary(partItems);
+                var snapshot = MaterialTakeoffService.BuildTakeoffSnapshot(db, filterIds);
+                var summaryRows = snapshot.SummaryRows;
 
                 if (summaryRows == null || summaryRows.Count == 0)
                 {
@@ -1600,7 +1671,12 @@ namespace SteelStructureSuite.Commands
 
                 while (true)
                 {
-                    SteelTwoPointLinearJig jig = new SteelTwoPointLinearJig(win.Data, currentStart)
+                    bool isChainedSegment = pendingSegments.Count > 0;
+                    SteelStructureParams jigBaseParams = win.Data.Clone();
+                    jigBaseParams.SkipStartPost = isChainedSegment &&
+                        HandrailChainMath.IsHandrailChainDedupeType(jigBaseParams.StructureType);
+
+                    SteelTwoPointLinearJig jig = new SteelTwoPointLinearJig(jigBaseParams, currentStart)
                     {
                         AllowUndoKeyword = pendingSegments.Count > 0,
                         AllowCloseKeyword = pendingSegments.Count >= 2 && currentStart.DistanceTo(initialStart) > 50.0,
@@ -1635,6 +1711,13 @@ namespace SteelStructureSuite.Commands
                             closeParams.Span = Math.Round(closeHoriz, 1);
                             closeParams.RotationRad = Math.Atan2(closeVec.Y, closeVec.X);
                             closeParams.EndPointOffsetZ = closeParams.LockBaseElevation ? 0.0 : Math.Round(closeVec.Z, 1);
+                            bool dedupeCloseStart = isChainedSegment &&
+                                HandrailChainMath.IsHandrailChainDedupeType(closeParams.StructureType);
+                            closeParams.SkipStartPost = dedupeCloseStart;
+                            if (dedupeCloseStart)
+                            {
+                                ed.WriteMessage("\n[SteelStructureSuite] 本段已合并交点立柱。\n");
+                            }
                             pendingSegments.Add(closeParams);
                             pendingStarts.Add(currentStart);
                             pendingPathLines.Add(Tuple.Create(currentStart, initialStart));
@@ -1658,6 +1741,13 @@ namespace SteelStructureSuite.Commands
                     }
 
                     SteelStructureParams segParams = jig.UpdatedParams.Clone();
+                    bool dedupeSegStart = isChainedSegment &&
+                        HandrailChainMath.IsHandrailChainDedupeType(segParams.StructureType);
+                    segParams.SkipStartPost = dedupeSegStart;
+                    if (dedupeSegStart)
+                    {
+                        ed.WriteMessage("\n[SteelStructureSuite] 本段已合并交点立柱。\n");
+                    }
                     Vector3d dir = new Vector3d(Math.Cos(segParams.RotationRad), Math.Sin(segParams.RotationRad), 0);
                     Point3d segEnd = segParams.Origin + dir * segParams.Span + new Vector3d(0, 0, segParams.EndPointOffsetZ);
 
@@ -2122,7 +2212,7 @@ namespace SteelStructureSuite.Commands
             return true;
         }
 
-        [CommandMethod("SS_BOM", CommandFlags.Modal)]
+        [CommandMethod("SS_BOM", CommandFlags.Modal | CommandFlags.UsePickSet)]
         public void OpenMaterialTakeoffWindow()
         {
             try
@@ -2132,7 +2222,14 @@ namespace SteelStructureSuite.Commands
                 Editor ed = doc.Editor;
                 Database db = doc.Database;
 
-                var win = new MaterialTakeoffWindow(db);
+                IEnumerable<ObjectId> preselectedIds = null;
+                PromptSelectionResult implied = ed.SelectImplied();
+                if (implied.Status == PromptStatus.OK && implied.Value != null && implied.Value.Count > 0)
+                {
+                    preselectedIds = implied.Value.GetObjectIds();
+                }
+
+                var win = new MaterialTakeoffWindow(db, preselectedIds);
                 bool? res = UserSettings.ShowModalWindowOnAutoCad(win);
 
                 if (res == true && win.RequestInsertCadTable &&
@@ -2369,19 +2466,67 @@ namespace SteelStructureSuite.Commands
                 Editor ed = doc.Editor;
                 Database db = doc.Database;
 
-                List<ObjectId> selectedIds = CollectParametricObjectIds(
-                    ed, db, "\n请选择要分解为独立参数化构件的区域组合/复合结构: ");
+                List<ObjectId> selectedIds = CollectExplodableObjectIds(
+                    ed, db, "\n请选择要拆为单件的区域组合或参数化构件: ");
                 if (selectedIds.Count == 0)
                 {
-                    ed.WriteMessage("\n[SteelStructureSuite] 未选择到有效的参数化钢结构，操作已取消。\n");
+                    ed.WriteMessage("\n[SteelStructureSuite] 未选择到可拆为单件的参数化钢结构，操作已取消。\n");
                     return;
+                }
+
+                // 区分普通参数化构件（SteelStructureParams）与扩展三维组件（STEEL_EXT_COMP）
+                var paramIds = new List<ObjectId>();
+                var extSeedIds = new List<ObjectId>();
+                var seenExtCompIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                using (Transaction tr = db.TransactionManager.StartOpenCloseTransaction())
+                {
+                    foreach (ObjectId id in selectedIds)
+                    {
+                        if (!id.IsValid || id.IsErased) continue;
+                        if (tr.GetObject(id, OpenMode.ForRead, false) is Entity ent)
+                        {
+                            if (SteelDataStorage.TryReadParams(ent, out SteelStructureParams data) && data != null)
+                            {
+                                paramIds.Add(id);
+                            }
+                            else if (Extended3DSolidBuilders.TryReadExtendedComponentMeta(ent, out string compId, out _, out _))
+                            {
+                                string dedupKey = string.IsNullOrWhiteSpace(compId) ? id.Handle.ToString() : compId;
+                                if (seenExtCompIds.Add(dedupKey))
+                                {
+                                    extSeedIds.Add(id);
+                                }
+                            }
+                        }
+                    }
+                    tr.Commit();
+                }
+
+                bool allowIrreversibleExtExplode = true;
+                if (extSeedIds.Count > 0)
+                {
+                    var pko = new PromptKeywordOptions("\n打散后不可恢复，是否继续? [是/否] <否>: ");
+                    pko.Keywords.Add("Y", "Y", "是(Y)");
+                    pko.Keywords.Add("N", "N", "否(N)");
+                    pko.Keywords.Default = "N";
+                    pko.AllowNone = true;
+                    PromptResult pkr = ed.GetKeywords(pko);
+                    allowIrreversibleExtExplode = pkr.Status == PromptStatus.OK
+                        && string.Equals(pkr.StringResult, "Y", StringComparison.OrdinalIgnoreCase);
+
+                    if (!allowIrreversibleExtExplode)
+                    {
+                        ed.WriteMessage("\n[SteelStructureSuite] 已取消扩展参数化组件的不可逆打散操作。\n");
+                    }
                 }
 
                 int totalCreated = 0;
                 int totalExploded = 0;
+                int totalExtReleased = 0;
                 using (DocumentLock dl = doc.LockDocument())
                 {
-                    foreach (ObjectId id in selectedIds)
+                    foreach (ObjectId id in paramIds)
                     {
                         var created = SteelStructureBuilder.ExplodeZoneAssemblyEntity(db, id, out string msg);
                         if (!string.IsNullOrEmpty(msg))
@@ -2392,10 +2537,24 @@ namespace SteelStructureSuite.Commands
                             totalCreated += created.Count;
                         }
                     }
+
+                    if (allowIrreversibleExtExplode)
+                    {
+                        foreach (ObjectId seedId in extSeedIds)
+                        {
+                            var released = SteelStructureBuilder.ExplodeExtendedComponentEntities(db, seedId, out string msg);
+                            if (!string.IsNullOrEmpty(msg))
+                                ed.WriteMessage($"\n[SteelStructureSuite] {msg}\n");
+                            if (released.Count > 0)
+                            {
+                                totalExtReleased += released.Count;
+                            }
+                        }
+                    }
                 }
 
                 if (totalExploded > 0)
-                    ed.WriteMessage($"\n[SteelStructureSuite] 共分解 {totalExploded} 个组合实体，生成 {totalCreated} 个可独立编辑、切分与连接的参数化构件。\n");
+                    ed.WriteMessage($"\n[SteelStructureSuite] 共拆为单件 {totalExploded} 个组合实体，生成 {totalCreated} 个可独立编辑、切分与连接的参数化构件。\n");
             }
             catch (System.Exception ex)
             {
@@ -3931,6 +4090,50 @@ namespace SteelStructureSuite.Commands
             return Read(psr.Value.GetObjectIds());
         }
 
+
+        private static List<ObjectId> CollectExplodableObjectIds(Editor ed, Database db, string promptMessage)
+        {
+            var candidateIds = new List<ObjectId>();
+
+            PromptSelectionResult implied = ed.SelectImplied();
+            if (implied.Status == PromptStatus.OK && implied.Value != null && implied.Value.Count > 0)
+                candidateIds.AddRange(implied.Value.GetObjectIds());
+
+            List<ObjectId> FilterExplodable(IEnumerable<ObjectId> source)
+            {
+                var filtered = new List<ObjectId>();
+                var seen = new HashSet<ObjectId>();
+                using (Transaction tr = db.TransactionManager.StartTransaction())
+                {
+                    foreach (ObjectId id in source)
+                    {
+                        if (!id.IsValid || id.IsErased || !seen.Add(id)) continue;
+                        if (tr.GetObject(id, OpenMode.ForRead) is Entity ent)
+                        {
+                            if ((SteelDataStorage.TryReadParams(ent, out SteelStructureParams data) && data != null) ||
+                                Extended3DSolidBuilders.TryReadExtendedComponentMeta(ent, out _, out _, out _))
+                            {
+                                filtered.Add(id);
+                            }
+                        }
+                    }
+                    tr.Commit();
+                }
+                return filtered;
+            }
+
+            List<ObjectId> validIds = FilterExplodable(candidateIds);
+            if (validIds.Count > 0) return validIds;
+
+            PromptSelectionOptions pso = new PromptSelectionOptions
+            {
+                MessageForAdding = promptMessage
+            };
+            PromptSelectionResult psr = ed.GetSelection(pso);
+            if (psr.Status != PromptStatus.OK || psr.Value == null) return validIds;
+            return FilterExplodable(psr.Value.GetObjectIds());
+        }
+
         private static List<ObjectId> CollectParametricObjectIds(Editor ed, Database db, string promptMessage)
         {
             var validIds = new List<ObjectId>();
@@ -4107,67 +4310,1049 @@ namespace SteelStructureSuite.Commands
             }
         }
 
-        private static void CreateStructureInteractive(ParametricStructureType defaultType, bool lockType = true)
+        /// <summary>零弹窗重复上次放置的构件类型与参数，直接进入连续放置循环。</summary>
+        [CommandMethod("SS_REPEAT_LAST", CommandFlags.Modal)]
+        public void RepeatLastStructurePlacement() => RunCommandSafely("SS_REPEAT_LAST", ExecuteRepeatLastPlacement);
+
+        private static void ExecuteRepeatLastPlacement()
         {
             Document doc = Application.DocumentManager.MdiActiveDocument;
             if (doc == null) return;
             Editor ed = doc.Editor;
-            Database db = doc.Database;
 
-            var initParams = CreateDefaultParamsForType(defaultType);
+            string lastTypeName = PlacementMemoryStore.LastTypeName;
+            if (string.IsNullOrWhiteSpace(lastTypeName))
+                lastTypeName = UserSettings.GetLastPlacementType();
+
+            if (string.IsNullOrWhiteSpace(lastTypeName) ||
+                !Enum.TryParse(lastTypeName, true, out ParametricStructureType lastType) ||
+                !Enum.IsDefined(typeof(ParametricStructureType), lastType))
+            {
+                ed.WriteMessage("\n[SteelStructureSuite] 尚未放置过构件，请先使用任意建模命令。\n");
+                return;
+            }
+
+            SteelStructureParams initParams = CreateDefaultParamsForType(lastType);
+            ApplySavedPlacementMemory(initParams, out bool savedUseTwoPoint, out bool savedPlaceZoneAsIndependent);
+
+            bool useCurvePick = initParams.RequiresPickedCurve;
+            bool useLinearDraw = !useCurvePick && savedUseTwoPoint && initParams.SupportsTwoPointDraw;
+            bool placeZoneAsIndependent = savedPlaceZoneAsIndependent && initParams.IsZoneAssembly;
+
+            ed.WriteMessage($"\n[SteelStructureSuite] 重复上次构件 [{initParams.StructureTypeDisplayName}]，已加载记忆参数，直接进入连续放置（S 设置 / U 撤销 / ESC 退出）。\n");
+            RunContinuousPlacementLoop(
+                doc,
+                initParams,
+                lockType: false,
+                continuousMode: true,
+                useLinearDraw: useLinearDraw,
+                useCurvePick: useCurvePick,
+                placeZoneAsIndependent: placeZoneAsIndependent);
+        }
+
+        private static void CreateStructureInteractive(ParametricStructureType defaultType, bool lockType = true)
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+
+            ParametricStructureType effectiveType = defaultType;
+            if (!lockType)
+            {
+                string rememberedType = PlacementMemoryStore.LastTypeName;
+                if (string.IsNullOrWhiteSpace(rememberedType))
+                    rememberedType = UserSettings.GetLastPlacementType();
+
+                if (!string.IsNullOrWhiteSpace(rememberedType) &&
+                    Enum.TryParse(rememberedType, true, out ParametricStructureType parsedType) &&
+                    Enum.IsDefined(typeof(ParametricStructureType), parsedType))
+                {
+                    effectiveType = parsedType;
+                }
+            }
+
+            SteelStructureParams initParams = CreateDefaultParamsForType(effectiveType);
+            ApplySavedPlacementMemory(initParams, out _, out _);
+
             var win = new StructureEditWindow(initParams, isEditMode: false, lockStructureType: lockType);
             if (UserSettings.ShowModalWindowOnAutoCad(win) != true) return;
 
-            SteelStructureParams finalParams = win.Data;
-            bool useLinearDraw = win.UseTwoPointLinearDraw && finalParams.SupportsTwoPointDraw;
+            SteelStructureParams templateParams = win.Data.Clone();
+            bool continuousMode = win.ContinuousPlacementEnabled;
+            bool useCurvePick = win.UseCurvePick || templateParams.RequiresPickedCurve;
+            bool useLinearDraw = !useCurvePick && win.UseTwoPointLinearDraw && templateParams.SupportsTwoPointDraw;
+            bool placeZoneAsIndependent = win.PlaceZoneAsIndependentMembers && templateParams.IsZoneAssembly;
 
-            if (win.UseCurvePick || finalParams.RequiresPickedCurve)
+            SavePlacementMemorySnapshot(templateParams, useLinearDraw, placeZoneAsIndependent);
+
+            RunContinuousPlacementLoop(
+                doc,
+                templateParams,
+                lockType,
+                continuousMode,
+                useLinearDraw,
+                useCurvePick,
+                placeZoneAsIndependent);
+        }
+
+        private static void RunContinuousPlacementLoop(
+            Document doc,
+            SteelStructureParams templateParams,
+            bool lockType,
+            bool continuousMode,
+            bool useLinearDraw,
+            bool useCurvePick,
+            bool placeZoneAsIndependent)
+        {
+            Editor ed = doc.Editor;
+            Database db = doc.Database;
+
+            var placedBatches = new Stack<List<ObjectId>>();
+            var previousEndPoints = new Stack<Point3d?>();
+            int placedCount = 0;
+            Point3d? lastEndPoint = null;
+
+            while (true)
             {
-                if (!PromptAndBindCurve(ed, finalParams)) return;
+                SteelStructureParams placed = null;
+                Point3d? nextEndPoint = null;
+
+                if (useCurvePick)
+                {
+                    bool helix = templateParams.StructureType == ParametricStructureType.SpiralSteelMember;
+                    string curvePrompt = placedCount == 0
+                        ? (helix ? "\n选择作为路径的螺旋线: " : "\n选择作为路径的圆弧、圆或圆弧多段线: ")
+                        : (helix
+                            ? $"\n已放置 {placedCount} 件，选择下一条螺旋线路径: "
+                            : $"\n已放置 {placedCount} 件，选择下一条圆弧、圆或圆弧多段线路径: ");
+
+                    var peo = new PromptEntityOptions(curvePrompt)
+                    {
+                        AllowNone = true
+                    };
+                    peo.SetRejectMessage(helix ? "\n请选择螺旋线。" : "\n请选择圆弧、圆或圆弧多段线。");
+                    if (helix)
+                    {
+                        peo.AddAllowedClass(typeof(Helix), false);
+                    }
+                    else
+                    {
+                        peo.AddAllowedClass(typeof(Arc), false);
+                        peo.AddAllowedClass(typeof(Circle), false);
+                        peo.AddAllowedClass(typeof(Polyline), false);
+                    }
+
+                    if (placedBatches.Count > 0)
+                        peo.Keywords.Add("U", "U", "撤销(U)");
+                    peo.Keywords.Add("S", "S", "设置(S)");
+                    peo.Keywords.Add("R", "R", "旋转90°(R)");
+                    peo.Keywords.Add("M", "M", "镜像(M)");
+
+                    PromptEntityResult per = ed.GetEntity(peo);
+                    if (per.Status == PromptStatus.Keyword)
+                    {
+                        string kw = (per.StringResult ?? string.Empty).ToUpperInvariant();
+                        if (kw == "U")
+                        {
+                            TryUndoLastBatch(doc, placedBatches, previousEndPoints, ref placedCount, ref lastEndPoint);
+                        }
+                        else if (kw == "S")
+                        {
+                            if (OpenSettingsDuringPlacement(
+                                ref templateParams,
+                                lockType,
+                                ref continuousMode,
+                                ref useLinearDraw,
+                                ref useCurvePick,
+                                ref placeZoneAsIndependent))
+                            {
+                                lastEndPoint = null;
+                            }
+                        }
+                        else if (kw == "R")
+                        {
+                            templateParams.RotationRad = NormalizePlacementAngleRad(templateParams.RotationRad + Math.PI * 0.5);
+                            ed.WriteMessage($"\n[SteelStructureSuite] 已旋转至 {Math.Round(templateParams.RotationRad * 180.0 / Math.PI, 1)}°。\n");
+                        }
+                        else if (kw == "M")
+                        {
+                            ApplyMirrorToggle(templateParams, ed);
+                        }
+                        continue;
+                    }
+
+                    if (per.Status != PromptStatus.OK)
+                        break;
+
+                    SteelStructureParams candidate = templateParams.Clone();
+                    bool boundOk;
+                    string bindError = null;
+                    using (Transaction tr = db.TransactionManager.StartTransaction())
+                    {
+                        Curve curve = tr.GetObject(per.ObjectId, OpenMode.ForRead) as Curve;
+                        boundOk = curve != null && CurveSweepService.TryBindPickedCurve(candidate, curve, out bindError);
+                        tr.Commit();
+                    }
+
+                    if (!boundOk)
+                    {
+                        ed.WriteMessage("\n[SteelStructureSuite] " + (string.IsNullOrEmpty(bindError) ? "无法使用这条曲线。" : bindError) + "\n");
+                        if (!continuousMode) break;
+                        continue;
+                    }
+
+                    placed = candidate;
+                }
+                else if (useLinearDraw)
+                {
+                    Point3d startPt;
+                    if (!lastEndPoint.HasValue)
+                    {
+                        string startPrompt = placedCount == 0
+                            ? templateParams.TwoPointStartPrompt
+                            : $"\n已放置 {placedCount} 件，请指定 [{templateParams.Tag}] 起点: ";
+                        var ppo = new PromptPointOptions(startPrompt);
+                        if (placedBatches.Count > 0)
+                            ppo.Keywords.Add("U", "U", "撤销(U)");
+                        ppo.Keywords.Add("S", "S", "设置(S)");
+                        ppo.Keywords.Add("R", "R", "旋转90°(R)");
+                        ppo.Keywords.Add("M", "M", "镜像(M)");
+
+                        PromptPointResult pprStart = ed.GetPoint(ppo);
+                        if (pprStart.Status == PromptStatus.Keyword)
+                        {
+                            string kw = (pprStart.StringResult ?? string.Empty).ToUpperInvariant();
+                            if (kw == "U")
+                            {
+                                TryUndoLastBatch(doc, placedBatches, previousEndPoints, ref placedCount, ref lastEndPoint);
+                            }
+                            else if (kw == "S")
+                            {
+                                if (OpenSettingsDuringPlacement(
+                                    ref templateParams,
+                                    lockType,
+                                    ref continuousMode,
+                                    ref useLinearDraw,
+                                    ref useCurvePick,
+                                    ref placeZoneAsIndependent))
+                                {
+                                    lastEndPoint = null;
+                                }
+                            }
+                            else if (kw == "R")
+                            {
+                                templateParams.RotationRad = NormalizePlacementAngleRad(templateParams.RotationRad + Math.PI * 0.5);
+                                ed.WriteMessage($"\n[SteelStructureSuite] 已旋转至 {Math.Round(templateParams.RotationRad * 180.0 / Math.PI, 1)}°。\n");
+                            }
+                            else if (kw == "M")
+                            {
+                                ApplyMirrorToggle(templateParams, ed);
+                            }
+                            continue;
+                        }
+
+                        if (pprStart.Status != PromptStatus.OK)
+                            break;
+
+                        startPt = pprStart.Value;
+                    }
+                    else
+                    {
+                        startPt = lastEndPoint.Value;
+                    }
+
+                    bool isChainedSegment = lastEndPoint.HasValue;
+                    SteelStructureParams jigTemplateParams = templateParams.Clone();
+                    jigTemplateParams.SkipStartPost = isChainedSegment &&
+                        HandrailChainMath.IsHandrailChainDedupeType(jigTemplateParams.StructureType);
+
+                    var linearJig = new ContinuousTwoPointLinearJig(
+                        jigTemplateParams,
+                        startPt,
+                        placedCount,
+                        allowUndo: placedBatches.Count > 0,
+                        allowNewStart: lastEndPoint.HasValue);
+
+                    PromptResult jigRes = DragWithKeywords(ed, linearJig);
+                    if (!string.IsNullOrEmpty(linearJig.RequestedAction))
+                    {
+                        string act = linearJig.RequestedAction;
+                        if (act == "U")
+                        {
+                            TryUndoLastBatch(doc, placedBatches, previousEndPoints, ref placedCount, ref lastEndPoint);
+                        }
+                        else if (act == "N")
+                        {
+                            lastEndPoint = null;
+                            ed.WriteMessage("\n[SteelStructureSuite] 已切换为重新指定起点。\n");
+                        }
+                        else if (act == "S")
+                        {
+                            if (OpenSettingsDuringPlacement(
+                                ref templateParams,
+                                lockType,
+                                ref continuousMode,
+                                ref useLinearDraw,
+                                ref useCurvePick,
+                                ref placeZoneAsIndependent))
+                            {
+                                lastEndPoint = null;
+                            }
+                        }
+                        else if (act == "R")
+                        {
+                            templateParams.RotationRad = NormalizePlacementAngleRad(templateParams.RotationRad + Math.PI * 0.5);
+                            ed.WriteMessage($"\n[SteelStructureSuite] 已旋转至 {Math.Round(templateParams.RotationRad * 180.0 / Math.PI, 1)}°。\n");
+                        }
+                        else if (act == "M")
+                        {
+                            ApplyMirrorToggle(templateParams, ed);
+                        }
+                        continue;
+                    }
+
+                    if (jigRes.Status != PromptStatus.OK)
+                        break;
+
+                    placed = linearJig.UpdatedParams.Clone();
+                    bool dedupeChainedStart = isChainedSegment &&
+                        HandrailChainMath.IsHandrailChainDedupeType(placed.StructureType);
+                    placed.SkipStartPost = dedupeChainedStart;
+                    if (dedupeChainedStart)
+                    {
+                        ed.WriteMessage("\n[SteelStructureSuite] 本段已合并交点立柱。\n");
+                    }
+                    nextEndPoint = linearJig.PickedEndPoint;
+                }
+                else
+                {
+                    var singleJig = new ContinuousSinglePointPlacementJig(
+                        templateParams,
+                        placedCount,
+                        allowUndo: placedBatches.Count > 0);
+
+                    PromptResult jigRes = DragWithKeywords(ed, singleJig);
+                    if (!string.IsNullOrEmpty(singleJig.RequestedAction))
+                    {
+                        string act = singleJig.RequestedAction;
+                        if (act == "U")
+                        {
+                            TryUndoLastBatch(doc, placedBatches, previousEndPoints, ref placedCount, ref lastEndPoint);
+                        }
+                        else if (act == "S")
+                        {
+                            if (OpenSettingsDuringPlacement(
+                                ref templateParams,
+                                lockType,
+                                ref continuousMode,
+                                ref useLinearDraw,
+                                ref useCurvePick,
+                                ref placeZoneAsIndependent))
+                            {
+                                lastEndPoint = null;
+                            }
+                        }
+                        continue;
+                    }
+
+                    if (jigRes.Status != PromptStatus.OK)
+                        break;
+
+                    placed = singleJig.UpdatedParams.Clone();
+                    placed.Origin = singleJig.PickedPoint;
+
+                    // 将在 Jig 中通过 R/M/E/H 调整后的实时姿态同步回模板，供下一件延续
+                    templateParams.RotationRad = placed.RotationRad;
+                    templateParams.PlanAlign = placed.PlanAlign;
+                    templateParams.SupportInverted = placed.SupportInverted;
+                    templateParams.OriginZ = placed.OriginZ;
+                    templateParams.LockBaseElevation = placed.LockBaseElevation;
+                    templateParams.Height = placed.Height;
+                }
+
+                if (placed == null)
+                    break;
+
+                List<ObjectId> batchIds = CommitPlacedStructure(doc, placed, placeZoneAsIndependent);
+                if (batchIds.Count > 0)
+                {
+                    placedBatches.Push(batchIds);
+                    previousEndPoints.Push(lastEndPoint);
+                    placedCount++;
+                    _tagSeq++;
+
+                    if (useLinearDraw && nextEndPoint.HasValue)
+                        lastEndPoint = nextEndPoint;
+
+                    templateParams.Tag = GetNextAutoTag(templateParams.StructureType);
+                }
+
+                if (!continuousMode)
+                    break;
             }
-            else if (useLinearDraw)
+
+            if (continuousMode)
             {
-                PromptPointResult pprStart = ed.GetPoint(finalParams.TwoPointStartPrompt);
-                if (pprStart.Status != PromptStatus.OK) return;
-
-                SteelTwoPointLinearJig linearJig = new SteelTwoPointLinearJig(finalParams, pprStart.Value);
-                PromptResult jigRes = DragWithKeywords(ed, linearJig);
-                if (jigRes.Status != PromptStatus.OK) return;
-
-                finalParams = linearJig.UpdatedParams;
+                ed.WriteMessage($"\n[SteelStructureSuite] 本次连续放置共完成 {placedCount} 件。\n");
             }
-            else
-            {
-                SteelSinglePointPlacementJig singleJig = new SteelSinglePointPlacementJig(finalParams);
-                PromptResult jigRes = DragWithKeywords(ed, singleJig);
-                if (jigRes.Status != PromptStatus.OK) return;
+        }
 
-                finalParams = singleJig.UpdatedParams.Clone();
-                finalParams.Origin = singleJig.PickedPoint;
-            }
+        private static List<ObjectId> CommitPlacedStructure(
+            Document doc,
+            SteelStructureParams placedParams,
+            bool placeZoneAsIndependent)
+        {
+            Editor ed = doc.Editor;
+            Database db = doc.Database;
+            var batchIds = new List<ObjectId>();
 
-            if (win.PlaceZoneAsIndependentMembers && finalParams.IsZoneAssembly)
+            if (placeZoneAsIndependent && placedParams.IsZoneAssembly)
             {
                 List<ObjectId> createdIds;
                 using (DocumentLock dl = doc.LockDocument())
                 {
-                    createdIds = SteelStructureBuilder.AppendZoneAssemblyAsIndependentMembers(db, finalParams);
+                    createdIds = SteelStructureBuilder.AppendZoneAssemblyAsIndependentMembers(db, placedParams);
                     ReportBuildWarnings(ed);
                 }
 
-                _tagSeq++;
-                ed.WriteMessage($"\n[SteelStructureSuite] 已按独立参数化构件生成 [{finalParams.Tag}] ({finalParams.StructureTypeDisplayName})，共 {createdIds.Count} 个可独立编辑构件。\n");
-                return;
+                if (createdIds != null)
+                {
+                    foreach (ObjectId id in createdIds)
+                    {
+                        if (!id.IsNull) batchIds.Add(id);
+                    }
+                }
+
+                ed.WriteMessage($"\n[SteelStructureSuite] 已按独立参数化构件生成 [{placedParams.Tag}] ({placedParams.StructureTypeDisplayName})，共 {batchIds.Count} 个可独立编辑构件。\n");
+                return batchIds;
             }
 
+            ObjectId createdId;
             using (DocumentLock dl = doc.LockDocument())
             {
-                SteelStructureBuilder.AppendToCurrentDatabase(db, finalParams);
+                createdId = SteelStructureBuilder.AppendToCurrentDatabase(db, placedParams);
                 ReportBuildWarnings(ed);
             }
 
-            _tagSeq++;
-            ed.WriteMessage($"\n[SteelStructureSuite] 已生成三维钢结构 [{finalParams.Tag}] ({finalParams.BuildSpecSummary()})。\n");
+            if (!createdId.IsNull)
+                batchIds.Add(createdId);
+
+            ed.WriteMessage($"\n[SteelStructureSuite] 已生成三维钢结构 [{placedParams.Tag}] ({placedParams.BuildSpecSummary()})。\n");
+            return batchIds;
+        }
+
+        private static void TryUndoLastBatch(
+            Document doc,
+            Stack<List<ObjectId>> placedBatches,
+            Stack<Point3d?> previousEndPoints,
+            ref int placedCount,
+            ref Point3d? lastEndPoint)
+        {
+            Editor ed = doc.Editor;
+            Database db = doc.Database;
+
+            if (placedBatches.Count == 0)
+            {
+                ed.WriteMessage("\n[SteelStructureSuite] 当前没有可撤销的已放置构件。\n");
+                return;
+            }
+
+            List<ObjectId> batch = placedBatches.Pop();
+            lastEndPoint = previousEndPoints.Count > 0 ? previousEndPoints.Pop() : null;
+
+            int erasedCount = 0;
+            using (DocumentLock dl = doc.LockDocument())
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                foreach (ObjectId id in batch)
+                {
+                    if (id.IsNull || id.IsErased) continue;
+                    if (tr.GetObject(id, OpenMode.ForWrite, false) is Entity ent && !ent.IsErased)
+                    {
+                        ent.Erase();
+                        erasedCount++;
+                    }
+                }
+                tr.Commit();
+            }
+
+            placedCount = Math.Max(0, placedCount - 1);
+            ed.Regen();
+            ed.WriteMessage($"\n[SteelStructureSuite] 已撤销上一批构件（删除 {erasedCount} 个图元），当前剩余 {placedCount} 件。\n");
+        }
+
+        private static bool OpenSettingsDuringPlacement(
+            ref SteelStructureParams templateParams,
+            bool lockType,
+            ref bool continuousMode,
+            ref bool useLinearDraw,
+            ref bool useCurvePick,
+            ref bool placeZoneAsIndependent)
+        {
+            var win = new StructureEditWindow(templateParams, isEditMode: false, lockStructureType: lockType);
+            if (UserSettings.ShowModalWindowOnAutoCad(win) != true)
+                return false;
+
+            templateParams = win.Data.Clone();
+            continuousMode = win.ContinuousPlacementEnabled;
+            useCurvePick = win.UseCurvePick || templateParams.RequiresPickedCurve;
+            useLinearDraw = !useCurvePick && win.UseTwoPointLinearDraw && templateParams.SupportsTwoPointDraw;
+            placeZoneAsIndependent = win.PlaceZoneAsIndependentMembers && templateParams.IsZoneAssembly;
+
+            SavePlacementMemorySnapshot(templateParams, useLinearDraw, placeZoneAsIndependent);
+            return true;
+        }
+
+        private static void ApplyMirrorToggle(SteelStructureParams p, Editor ed = null)
+        {
+            if (p == null) return;
+
+            if (p.PlanAlign == PlanBaselineAlignment.Left)
+                p.PlanAlign = PlanBaselineAlignment.Right;
+            else if (p.PlanAlign == PlanBaselineAlignment.Right)
+                p.PlanAlign = PlanBaselineAlignment.Left;
+            else if (p.IsPipeSupport)
+                p.SupportInverted = !p.SupportInverted;
+            else
+                p.RotationRad = NormalizePlacementAngleRad(p.RotationRad + Math.PI);
+
+            if (ed != null)
+                ed.WriteMessage($"\n[SteelStructureSuite] 已切换水平镜像/对齐状态（对齐: {p.PlanAlign}，转角: {Math.Round(p.RotationRad * 180.0 / Math.PI, 1)}°）。\n");
+        }
+
+        private static double NormalizePlacementAngleRad(double rad)
+        {
+            double twoPi = Math.PI * 2.0;
+            double v = rad % twoPi;
+            return v < 0.0 ? v + twoPi : v;
+        }
+
+        private static void SavePlacementMemorySnapshot(
+            SteelStructureParams p,
+            bool useTwoPointLinearDraw,
+            bool placeZoneAsIndependentMembers)
+        {
+            if (p == null) return;
+
+            var inv = CultureInfo.InvariantCulture;
+            double rotDeg = Math.Round(NormalizePlacementAngleRad(p.RotationRad) * 180.0 / Math.PI, 4);
+            var dict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["Span"] = p.Span.ToString("R", inv),
+                ["Length"] = p.Length.ToString("R", inv),
+                ["Height"] = p.Height.ToString("R", inv),
+                ["SubHeight"] = p.SubHeight.ToString("R", inv),
+                ["BayCount"] = p.BayCount.ToString(inv),
+                ["Material"] = p.Material ?? string.Empty,
+                ["ColumnSection"] = p.ColumnSection ?? string.Empty,
+                ["BeamSection"] = p.BeamSection ?? string.Empty,
+                ["BraceSection"] = p.BraceSection ?? string.Empty,
+                ["PipeNominalDia"] = p.PipeNominalDia.ToString("R", inv),
+                ["PlateThickness"] = p.PlateThickness.ToString("R", inv),
+                ["SectionOrientation"] = p.SectionOrientation.ToString(),
+                ["SectionAlign"] = p.SectionAlign.ToString(),
+                ["PlanAlign"] = p.PlanAlign.ToString(),
+                ["RotationDeg"] = rotDeg.ToString("R", inv),
+                ["PlaceZoneAsIndependentMembers"] = placeZoneAsIndependentMembers ? "true" : "false",
+                ["UseTwoPointLinearDraw"] = useTwoPointLinearDraw ? "true" : "false",
+                ["SupportRoot"] = p.SupportRoot.ToString(),
+                ["SupportInverted"] = p.SupportInverted ? "true" : "false",
+                ["PipeClamp"] = p.PipeClamp.ToString(),
+                ["PipeCount"] = p.PipeCount.ToString(inv),
+                ["PipeSpacing"] = p.PipeSpacing.ToString("R", inv),
+                ["EndPointOffsetZ"] = p.EndPointOffsetZ.ToString("R", inv),
+                ["LockBaseElevation"] = p.LockBaseElevation ? "true" : "false",
+                ["BaseType"] = p.BaseType.ToString(),
+                ["BasePlateThickness"] = p.BasePlateThickness.ToString("R", inv),
+                ["BasePlateMargin"] = p.BasePlateMargin.ToString("R", inv),
+                ["BaseStiffenerHeight"] = p.BaseStiffenerHeight.ToString("R", inv),
+                ["AnchorBoltDia"] = p.AnchorBoltDia.ToString("R", inv),
+                ["AnchorBoltCount"] = p.AnchorBoltCount.ToString(inv),
+                ["PedestalWidth"] = p.PedestalWidth.ToString("R", inv),
+                ["PedestalLength"] = p.PedestalLength.ToString("R", inv),
+                ["PedestalDepth"] = p.PedestalDepth.ToString("R", inv),
+                ["PlateShapeMode"] = p.PlateShapeMode.ToString(),
+                ["PlateOrientation"] = p.PlateOrientation.ToString(),
+                ["PlateSurfaceType"] = p.PlateSurfaceType.ToString(),
+                ["PlateWaveHeight"] = p.PlateWaveHeight.ToString("R", inv),
+                ["PlateWaveLength"] = p.PlateWaveLength.ToString("R", inv),
+                ["PlateWeirNotchWidth"] = p.PlateWeirNotchWidth.ToString("R", inv),
+                ["PlateWeirNotchDepth"] = p.PlateWeirNotchDepth.ToString("R", inv),
+                ["PlateWeirNotchCount"] = p.PlateWeirNotchCount.ToString(inv),
+                ["PlateBottomWidth"] = p.PlateBottomWidth.ToString("R", inv),
+                ["PlateBottomLength"] = p.PlateBottomLength.ToString("R", inv),
+                ["PlateBoltEnabled"] = p.PlateBoltEnabled ? "true" : "false",
+                ["PlateBoltDiameter"] = p.PlateBoltDiameter.ToString("R", inv),
+                ["PlateBoltDesignation"] = p.PlateBoltDesignation ?? string.Empty,
+                ["PlateBoltGrade"] = p.PlateBoltGrade ?? string.Empty,
+                ["PlateBoltRows"] = p.PlateBoltRows.ToString(inv),
+                ["PlateBoltColumns"] = p.PlateBoltColumns.ToString(inv),
+                ["PlateBoltEdgeMargin"] = p.PlateBoltEdgeMargin.ToString("R", inv),
+                ["PlateBoltLength"] = p.PlateBoltLength.ToString("R", inv),
+                ["HelixCounterClockwise"] = p.HelixCounterClockwise ? "true" : "false",
+                ["TopRadius"] = p.TopRadius.ToString("R", inv)
+            };
+
+            PlacementMemoryStore.Save(p.StructureType, dict);
+            PlacementMemoryStore.SetLastType(p.StructureType);
+
+            string typeName = p.StructureType.ToString();
+            UserSettings.SetLastPlacementType(typeName);
+            UserSettings.RecordRecentPlacementType(typeName);
+        }
+
+        private static void ApplySavedPlacementMemory(
+            SteelStructureParams target,
+            out bool useTwoPointLinearDraw,
+            out bool placeZoneAsIndependentMembers)
+        {
+            useTwoPointLinearDraw = false;
+            placeZoneAsIndependentMembers = false;
+            if (target == null) return;
+
+            if (!PlacementMemoryStore.TryLoad(target.StructureType, out Dictionary<string, string> saved) || saved == null)
+                return;
+
+            // 严禁覆盖 Tag 与 Origin/OriginX/OriginY/OriginZ，仅回填经范围校验的几何与工程参数
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "Span", 10.0, 200000.0, out double span))
+                target.Span = span;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "Length", 10.0, 200000.0, out double length))
+                target.Length = length;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "Height", 10.0, 200000.0, out double height))
+                target.Height = height;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "SubHeight", 0.0, 200000.0, out double subHeight))
+                target.SubHeight = subHeight;
+            if (PlacementMemoryStore.TryParseBoundedInt(saved, "BayCount", 0, 100, out int bayCount))
+                target.BayCount = bayCount;
+
+            if (PlacementMemoryStore.TryGetNonEmptyString(saved, "Material", out string material))
+                target.Material = material;
+            if (PlacementMemoryStore.TryGetNonEmptyString(saved, "ColumnSection", out string colSec))
+                target.ColumnSection = colSec;
+            if (PlacementMemoryStore.TryGetNonEmptyString(saved, "BeamSection", out string beamSec))
+                target.BeamSection = beamSec;
+            if (PlacementMemoryStore.TryGetNonEmptyString(saved, "BraceSection", out string braceSec))
+                target.BraceSection = braceSec;
+
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "PipeNominalDia", 10.0, 4000.0, out double pipeDia))
+                target.PipeNominalDia = pipeDia;
+            if (PlacementMemoryStore.TryParseBoundedInt(saved, "PipeCount", 1, 12, out int pipeCount))
+                target.PipeCount = pipeCount;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "PipeSpacing", 0.0, 20000.0, out double pipeSpacing))
+                target.PipeSpacing = pipeSpacing;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "PlateThickness", 1.0, 500.0, out double plateThk))
+                target.PlateThickness = plateThk;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "RotationDeg", -360.0, 360.0, out double rotDeg))
+                target.RotationRad = NormalizePlacementAngleRad(rotDeg * Math.PI / 180.0);
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "EndPointOffsetZ", -50000.0, 50000.0, out double endOffsetZ))
+                target.EndPointOffsetZ = endOffsetZ;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "TopRadius", 0.0, 50000.0, out double topRadius))
+                target.TopRadius = topRadius;
+
+            if (PlacementMemoryStore.TryParseEnum(saved, "SectionOrientation", out SectionPlacementOrientation secOrient))
+                target.SectionOrientation = secOrient;
+            if (PlacementMemoryStore.TryParseEnum(saved, "SectionAlign", out SectionAlignment secAlign))
+                target.SectionAlign = secAlign;
+            if (PlacementMemoryStore.TryParseEnum(saved, "PlanAlign", out PlanBaselineAlignment planAlign))
+                target.PlanAlign = planAlign;
+            if (PlacementMemoryStore.TryParseEnum(saved, "SupportRoot", out SupportRootType supportRoot))
+                target.SupportRoot = supportRoot;
+            if (PlacementMemoryStore.TryParseBool(saved, "SupportInverted", out bool supportInverted))
+                target.SupportInverted = supportInverted;
+            if (PlacementMemoryStore.TryParseEnum(saved, "PipeClamp", out PipeClampType pipeClamp))
+                target.PipeClamp = pipeClamp;
+
+            if (PlacementMemoryStore.TryParseBool(saved, "LockBaseElevation", out bool lockBaseElev))
+                target.LockBaseElevation = lockBaseElev;
+            if (PlacementMemoryStore.TryParseBool(saved, "HelixCounterClockwise", out bool helixCcw))
+                target.HelixCounterClockwise = helixCcw;
+
+            if (PlacementMemoryStore.TryParseEnum(saved, "BaseType", out ColumnBaseType baseType))
+                target.BaseType = baseType;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "BasePlateThickness", 2.0, 200.0, out double bpThk))
+                target.BasePlateThickness = bpThk;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "BasePlateMargin", 0.0, 2000.0, out double bpMargin))
+                target.BasePlateMargin = bpMargin;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "BaseStiffenerHeight", 0.0, 2000.0, out double bpStiff))
+                target.BaseStiffenerHeight = bpStiff;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "AnchorBoltDia", 6.0, 120.0, out double abDia))
+                target.AnchorBoltDia = abDia;
+            if (PlacementMemoryStore.TryParseBoundedInt(saved, "AnchorBoltCount", 2, 24, out int abCnt))
+                target.AnchorBoltCount = abCnt;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "PedestalWidth", 50.0, 10000.0, out double pedW))
+                target.PedestalWidth = pedW;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "PedestalLength", 50.0, 10000.0, out double pedL))
+                target.PedestalLength = pedL;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "PedestalDepth", 50.0, 10000.0, out double pedD))
+                target.PedestalDepth = pedD;
+
+            if (PlacementMemoryStore.TryParseEnum(saved, "PlateShapeMode", out SteelPlateShapeMode plateShape))
+                target.PlateShapeMode = plateShape;
+            if (PlacementMemoryStore.TryParseEnum(saved, "PlateOrientation", out SteelPlateOrientation plateOrient))
+                target.PlateOrientation = plateOrient;
+            if (PlacementMemoryStore.TryParseEnum(saved, "PlateSurfaceType", out SteelPlateSurfaceType plateSurf))
+                target.PlateSurfaceType = plateSurf;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "PlateWaveHeight", 0.0, 2000.0, out double waveH))
+                target.PlateWaveHeight = waveH;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "PlateWaveLength", 0.0, 10000.0, out double waveL))
+                target.PlateWaveLength = waveL;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "PlateWeirNotchWidth", 10.0, 2000.0, out double weirW))
+                target.PlateWeirNotchWidth = weirW;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "PlateWeirNotchDepth", 10.0, 2000.0, out double weirD))
+                target.PlateWeirNotchDepth = weirD;
+            if (PlacementMemoryStore.TryParseBoundedInt(saved, "PlateWeirNotchCount", 1, 100, out int weirCnt))
+                target.PlateWeirNotchCount = weirCnt;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "PlateBottomWidth", 10.0, 50000.0, out double botW))
+                target.PlateBottomWidth = botW;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "PlateBottomLength", 10.0, 50000.0, out double botL))
+                target.PlateBottomLength = botL;
+
+            if (PlacementMemoryStore.TryParseBool(saved, "PlateBoltEnabled", out bool boltEn))
+                target.PlateBoltEnabled = boltEn;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "PlateBoltDiameter", 6.0, 100.0, out double boltDia))
+                target.PlateBoltDiameter = boltDia;
+            if (PlacementMemoryStore.TryGetNonEmptyString(saved, "PlateBoltDesignation", out string boltDesig))
+                target.PlateBoltDesignation = boltDesig;
+            if (PlacementMemoryStore.TryGetNonEmptyString(saved, "PlateBoltGrade", out string boltGrade))
+                target.PlateBoltGrade = boltGrade;
+            if (PlacementMemoryStore.TryParseBoundedInt(saved, "PlateBoltRows", 1, 50, out int boltRows))
+                target.PlateBoltRows = boltRows;
+            if (PlacementMemoryStore.TryParseBoundedInt(saved, "PlateBoltColumns", 1, 50, out int boltCols))
+                target.PlateBoltColumns = boltCols;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "PlateBoltEdgeMargin", 5.0, 1000.0, out double boltMargin))
+                target.PlateBoltEdgeMargin = boltMargin;
+            if (PlacementMemoryStore.TryParseBoundedDouble(saved, "PlateBoltLength", 0.0, 2000.0, out double boltLen))
+                target.PlateBoltLength = boltLen;
+
+            if (PlacementMemoryStore.TryParseBool(saved, "UseTwoPointLinearDraw", out bool savedLinear))
+                useTwoPointLinearDraw = savedLinear;
+            if (PlacementMemoryStore.TryParseBool(saved, "PlaceZoneAsIndependentMembers", out bool savedZoneIndep))
+                placeZoneAsIndependentMembers = savedZoneIndep;
+        }
+
+        /// <summary>
+        /// 通用连续单点放置 Jig：实时三维预览 + 支持 U(撤销)/S(设置)/R(旋转90°)/M(镜像) 关键字。
+        /// </summary>
+        private sealed class ContinuousSinglePointPlacementJig : DrawJig
+        {
+            private readonly SteelStructureParams _params;
+            private readonly int _placedCount;
+            private readonly bool _allowUndo;
+            private Point3d _currentPt;
+            private JigPromptPointOptions _cachedPromptOpts;
+            private List<Tuple<Point3d, Point3d>> _cachedWireframe;
+            private bool _wireframeDirty = true;
+
+            public Point3d PickedPoint => _currentPt;
+            public SteelStructureParams UpdatedParams => _params;
+            public string RequestedAction { get; private set; }
+
+            public ContinuousSinglePointPlacementJig(SteelStructureParams p, int placedCount, bool allowUndo)
+            {
+                _params = p.Clone();
+                _placedCount = placedCount;
+                _allowUndo = allowUndo;
+                _currentPt = p.Origin;
+            }
+
+            private JigPromptPointOptions GetPromptOptions()
+            {
+                if (_cachedPromptOpts == null)
+                {
+                    string prompt = _placedCount == 0
+                        ? $"\n请拾取 [{_params.Tag}] {_params.StructureTypeDisplayName} 插入点: "
+                        : $"\n已放置 {_placedCount} 件，请拾取下一 [{_params.Tag}] 插入点: ";
+                    _cachedPromptOpts = new JigPromptPointOptions(prompt)
+                    {
+                        UserInputControls = UserInputControls.Accept3dCoordinates
+                                          | UserInputControls.GovernedByOrthoMode
+                                          | UserInputControls.GovernedByUCSDetect
+                    };
+                    if (_allowUndo)
+                        _cachedPromptOpts.Keywords.Add("U", "U", "撤销(U)");
+                    _cachedPromptOpts.Keywords.Add("S", "S", "设置(S)");
+                    _cachedPromptOpts.Keywords.Add("R", "R", "旋转90°(R)");
+                    _cachedPromptOpts.Keywords.Add("M", "M", "镜像(M)");
+                    if (_params.StructureType == ParametricStructureType.SteelColumn)
+                    {
+                        _cachedPromptOpts.Keywords.Add("E", "E", "修改标高(E)");
+                        _cachedPromptOpts.Keywords.Add("H", "H", "修改柱高(H)");
+                    }
+                }
+                return _cachedPromptOpts;
+            }
+
+            protected override SamplerStatus Sampler(JigPrompts prompts)
+            {
+                RequestedAction = null;
+                PromptPointResult res = prompts.AcquirePoint(GetPromptOptions());
+                if (res.Status == PromptStatus.Keyword)
+                {
+                    string kw = (res.StringResult ?? string.Empty).ToUpperInvariant();
+                    switch (kw)
+                    {
+                        case "U":
+                        case "S":
+                            RequestedAction = kw;
+                            return SamplerStatus.Cancel;
+                        case "R":
+                            _params.RotationRad = NormalizePlacementAngleRad(_params.RotationRad + Math.PI * 0.5);
+                            _wireframeDirty = true;
+                            return SamplerStatus.OK;
+                        case "M":
+                            ApplyMirrorToggle(_params);
+                            _wireframeDirty = true;
+                            return SamplerStatus.OK;
+                        case "E":
+                        {
+                            var zOpts = new JigPromptDistanceOptions("\n输入新的初始标高 Z (mm): ")
+                            {
+                                UseBasePoint = false,
+                                DefaultValue = _params.OriginZ
+                            };
+                            PromptDoubleResult zr = prompts.AcquireDistance(zOpts);
+                            if (zr.Status != PromptStatus.OK) return SamplerStatus.NoChange;
+                            _params.OriginZ = zr.Value;
+                            _params.LockBaseElevation = true;
+                            _currentPt = new Point3d(_currentPt.X, _currentPt.Y, _params.OriginZ);
+                            _params.Origin = _currentPt;
+                            _wireframeDirty = true;
+                            return SamplerStatus.OK;
+                        }
+                        case "H":
+                        {
+                            var hOpts = new JigPromptDistanceOptions("\n输入新的柱高 H (mm): ")
+                            {
+                                UseBasePoint = false,
+                                DefaultValue = _params.Height
+                            };
+                            PromptDoubleResult hr = prompts.AcquireDistance(hOpts);
+                            if (hr.Status != PromptStatus.OK) return SamplerStatus.NoChange;
+                            _params.Height = Math.Max(200.0, hr.Value);
+                            _wireframeDirty = true;
+                            return SamplerStatus.OK;
+                        }
+                    }
+                    return SamplerStatus.NoChange;
+                }
+
+                if (res.Status != PromptStatus.OK)
+                    return SamplerStatus.Cancel;
+
+                Point3d picked = res.Value;
+                if (_params.LockBaseElevation)
+                    picked = new Point3d(picked.X, picked.Y, _params.OriginZ);
+
+                if (picked.DistanceTo(_currentPt) < 1e-2)
+                    return SamplerStatus.NoChange;
+
+                _currentPt = picked;
+                _params.Origin = _currentPt;
+                _wireframeDirty = true;
+                return SamplerStatus.OK;
+            }
+
+            protected override bool WorldDraw(WorldDraw draw)
+            {
+                if (_wireframeDirty || _cachedWireframe == null)
+                {
+                    _cachedWireframe = SteelStructureBuilder.BuildFastPreviewWireframeLines(_params);
+                    _wireframeDirty = false;
+                }
+
+                short oldColor = draw.SubEntityTraits.Color;
+                if (Math.Abs(_params.Origin.Z) > 1.0)
+                {
+                    draw.SubEntityTraits.Color = 2;
+                    Point3d groundPt = new Point3d(_params.Origin.X, _params.Origin.Y, 0.0);
+                    draw.Geometry.WorldLine(groundPt, _params.Origin);
+                    double mk = 80.0;
+                    draw.Geometry.WorldLine(groundPt + new Vector3d(-mk, 0, 0), groundPt + new Vector3d(mk, 0, 0));
+                    draw.Geometry.WorldLine(groundPt + new Vector3d(0, -mk, 0), groundPt + new Vector3d(0, mk, 0));
+                }
+
+                draw.SubEntityTraits.Color = 3;
+                for (int i = 0; i < _cachedWireframe.Count; i++)
+                {
+                    var seg = _cachedWireframe[i];
+                    draw.Geometry.WorldLine(seg.Item1, seg.Item2);
+                }
+
+                draw.SubEntityTraits.Color = oldColor;
+                return true;
+            }
+        }
+
+        /// <summary>
+        /// 通用连续两点线性绘制 Jig：支持首尾续接（N 重选起点）以及 U(撤销)/S(设置)/R(旋转)/M(镜像)。
+        /// </summary>
+        private sealed class ContinuousTwoPointLinearJig : DrawJig
+        {
+            private readonly SteelStructureParams _params;
+            private readonly int _placedCount;
+            private readonly bool _allowUndo;
+            private readonly bool _allowNewStart;
+            private Point3d _startPt;
+            private Point3d _endPt;
+            private JigPromptPointOptions _cachedOpts;
+            private List<Tuple<Point3d, Point3d>> _cachedWireframe;
+            private bool _wireframeDirty = true;
+
+            public SteelStructureParams UpdatedParams => _params;
+            public Point3d PickedEndPoint => _endPt;
+            public string RequestedAction { get; private set; }
+
+            public ContinuousTwoPointLinearJig(
+                SteelStructureParams baseParams,
+                Point3d startPt,
+                int placedCount,
+                bool allowUndo,
+                bool allowNewStart)
+            {
+                _params = baseParams.Clone();
+                _placedCount = placedCount;
+                _allowUndo = allowUndo;
+                _allowNewStart = allowNewStart;
+                if (_params.LockBaseElevation)
+                    startPt = new Point3d(startPt.X, startPt.Y, _params.OriginZ);
+                _startPt = startPt;
+                _endPt = startPt + new Vector3d(_params.Span, 0.0, _params.EndPointOffsetZ);
+                _params.Origin = startPt;
+            }
+
+            private JigPromptPointOptions GetPromptOptions()
+            {
+                if (_cachedOpts == null)
+                {
+                    string prompt = _allowNewStart
+                        ? $"\n已放置 {_placedCount} 件，从上次终点续接绘制 [{_params.Tag}]，请拾取终点: "
+                        : (_placedCount == 0
+                            ? _params.TwoPointEndPrompt
+                            : $"\n已放置 {_placedCount} 件，请拾取 [{_params.Tag}] 终点: ");
+
+                    _cachedOpts = new JigPromptPointOptions(prompt)
+                    {
+                        UseBasePoint = true,
+                        BasePoint = _startPt,
+                        Cursor = CursorType.RubberBand,
+                        UserInputControls = UserInputControls.Accept3dCoordinates
+                                          | UserInputControls.GovernedByOrthoMode
+                                          | UserInputControls.GovernedByUCSDetect
+                    };
+
+                    if (_allowNewStart)
+                        _cachedOpts.Keywords.Add("N", "N", "重新指定起点(N)");
+                    if (_allowUndo)
+                        _cachedOpts.Keywords.Add("U", "U", "撤销(U)");
+                    _cachedOpts.Keywords.Add("S", "S", "设置(S)");
+                    _cachedOpts.Keywords.Add("R", "R", "旋转90°(R)");
+                    _cachedOpts.Keywords.Add("M", "M", "镜像(M)");
+                }
+                return _cachedOpts;
+            }
+
+            protected override SamplerStatus Sampler(JigPrompts prompts)
+            {
+                RequestedAction = null;
+                PromptPointResult res = prompts.AcquirePoint(GetPromptOptions());
+                if (res.Status == PromptStatus.Keyword)
+                {
+                    string kw = (res.StringResult ?? string.Empty).ToUpperInvariant();
+                    switch (kw)
+                    {
+                        case "N":
+                        case "U":
+                        case "S":
+                        case "R":
+                        case "M":
+                            RequestedAction = kw;
+                            return SamplerStatus.Cancel;
+                    }
+                    return SamplerStatus.NoChange;
+                }
+
+                if (res.Status != PromptStatus.OK)
+                    return SamplerStatus.Cancel;
+
+                Point3d picked = res.Value;
+                if (_params.LockBaseElevation)
+                    picked = new Point3d(picked.X, picked.Y, _startPt.Z + _params.EndPointOffsetZ);
+
+                if (picked.DistanceTo(_endPt) < 1e-2)
+                    return SamplerStatus.NoChange;
+
+                _endPt = picked;
+                double dx = _endPt.X - _startPt.X;
+                double dy = _endPt.Y - _startPt.Y;
+                double dz = _endPt.Z - _startPt.Z;
+                double horizDist = Math.Sqrt(dx * dx + dy * dy);
+
+                if (_params.StructureType == ParametricStructureType.SteelPlate &&
+                    _params.PlateOrientation == SteelPlateOrientation.Horizontal)
+                {
+                    _params.Origin = new Point3d(
+                        (_startPt.X + _endPt.X) * 0.5,
+                        (_startPt.Y + _endPt.Y) * 0.5,
+                        _startPt.Z);
+                    _params.Span = Math.Max(10.0, Math.Round(Math.Abs(dx), 1));
+                    _params.Length = Math.Max(10.0, Math.Round(Math.Abs(dy), 1));
+                    _params.RotationRad = 0.0;
+                    _wireframeDirty = true;
+                    return SamplerStatus.OK;
+                }
+
+                if (horizDist >= 1.0)
+                {
+                    _params.Span = Math.Round(horizDist, 1);
+                    _params.RotationRad = Math.Atan2(dy, dx);
+                }
+
+                if (_params.StructureType == ParametricStructureType.ArcSteelMember)
+                {
+                    if (horizDist > 80.0)
+                    {
+                        _params.Span = Math.Round(horizDist, 0);
+                        _params.RotationRad = Math.Atan2(dy, dx);
+                    }
+                }
+                else if (_params.StructureType == ParametricStructureType.LinearSteelMember ||
+                         _params.StructureType == ParametricStructureType.SpiralSteelMember)
+                {
+                    if (!_params.LockBaseElevation)
+                        _params.EndPointOffsetZ = Math.Round(dz, 1);
+                    if (horizDist < 1.0 && Math.Abs(dz) > 10.0)
+                        _params.Span = 1.0;
+                }
+                else if (_params.StructureType == ParametricStructureType.StraightStair && Math.Abs(dz) > 300.0)
+                {
+                    _params.Height = Math.Round(Math.Abs(dz), 0);
+                }
+
+                _wireframeDirty = true;
+                return SamplerStatus.OK;
+            }
+
+            protected override bool WorldDraw(WorldDraw draw)
+            {
+                short oldColor = draw.SubEntityTraits.Color;
+                draw.SubEntityTraits.Color = 2;
+                draw.Geometry.WorldLine(_startPt, _endPt);
+
+                draw.SubEntityTraits.Color = 3;
+                if (_wireframeDirty || _cachedWireframe == null)
+                {
+                    _cachedWireframe = SteelStructureBuilder.BuildFastPreviewWireframeLines(_params);
+                    _wireframeDirty = false;
+                }
+
+                for (int i = 0; i < _cachedWireframe.Count; i++)
+                {
+                    var seg = _cachedWireframe[i];
+                    draw.Geometry.WorldLine(seg.Item1, seg.Item2);
+                }
+
+                draw.SubEntityTraits.Color = oldColor;
+                return true;
+            }
         }
 
         private static readonly Dictionary<ParametricStructureType, int> _typeTagSeqMap =
@@ -4701,6 +5886,36 @@ namespace SteelStructureSuite.Commands
                     p.Span = 6500; p.Length = 2400; p.Height = 7500; p.SubHeight = 6200; p.BayCount = 1;
                     p.ColumnSection = "P273x8"; p.BeamSection = "P219x8"; p.BraceSection = "P114x6";
                     if (!queryExistingTags) p.Tag = "XHDG-101";
+                    break;
+                case ParametricStructureType.SteelBoxGirderBridgeSingleCell:
+                    p.Span = 30000; p.Length = 10000; p.Height = 1400; p.SubHeight = 2000; p.BayCount = 15;
+                    p.ColumnSection = "HN350x175x7x11"; p.BeamSection = "HN600x250x12x20"; p.BraceSection = "HN250x125x6x9";
+                    if (!queryExistingTags) p.Tag = "GXLS-101";
+                    break;
+                case ParametricStructureType.SteelBoxGirderBridge:
+                    p.Span = 30000; p.Length = 12000; p.Height = 1800; p.SubHeight = 2500; p.BayCount = 12;
+                    p.ColumnSection = "HN400x200x8x13"; p.BeamSection = "HN700x300x13x24"; p.BraceSection = "HN300x150x6.5x9";
+                    if (!queryExistingTags) p.Tag = "GXL-101";
+                    break;
+                case ParametricStructureType.SteelBoxGirderBridgeMultiCell:
+                    p.Span = 45000; p.Length = 22000; p.Height = 2000; p.SubHeight = 2500; p.BayCount = 18;
+                    p.ColumnSection = "HN450x200x9x14"; p.BeamSection = "HN800x300x14x26"; p.BraceSection = "HN350x175x7x11";
+                    if (!queryExistingTags) p.Tag = "GXLM-101";
+                    break;
+                case ParametricStructureType.SteelBoxGirderBridgeStreamlined:
+                    p.Span = 90000; p.Length = 28000; p.Height = 3000; p.SubHeight = 2500; p.BayCount = 36;
+                    p.ColumnSection = "HN500x200x10x16"; p.BeamSection = "HN900x300x16x28"; p.BraceSection = "HN400x200x8x13";
+                    if (!queryExistingTags) p.Tag = "GXLX-101";
+                    break;
+                case ParametricStructureType.SteelTiedArchBridge:
+                    p.Span = 80000; p.Length = 12000; p.Height = 16000; p.SubHeight = 1200; p.BayCount = 17;
+                    p.ColumnSection = "P114x6"; p.BeamSection = "P273x10"; p.BraceSection = "P219x8";
+                    if (!queryExistingTags) p.Tag = "XGG-101";
+                    break;
+                case ParametricStructureType.SteelTrussGirderBridge:
+                    p.Span = 60000; p.Length = 10000; p.Height = 8000; p.SubHeight = 600; p.BayCount = 8;
+                    p.ColumnSection = "HW400x400x13x21"; p.BeamSection = "HN600x300x12x20"; p.BraceSection = "HW300x300x10x15";
+                    if (!queryExistingTags) p.Tag = "GHL-101";
                     break;
             }
 

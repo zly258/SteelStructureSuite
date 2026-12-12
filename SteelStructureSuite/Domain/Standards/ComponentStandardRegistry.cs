@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -74,7 +74,7 @@ namespace SteelStructureSuite.Domain.Standards
                 {
                     var caps = new List<string>();
                     if (HasCalculationEngine) caps.Add("国标计算复核");
-                    if (HasDxfDetailEngine) caps.Add("DXF 详图引擎");
+                    if (HasDxfDetailEngine) caps.Add("详图引擎");
                     sb.Append("\n【内置能力】");
                     sb.Append(string.Join(" + ", caps));
                 }
@@ -217,7 +217,7 @@ namespace SteelStructureSuite.Domain.Standards
                 {
                     PanelId = "PANEL_PARAMETRIC",
                     Title = "轴网与建模",
-                    Description = "结构轴网与联动建模、常用型钢直绘及 116 类全行业参数化构件库",
+                    Description = "结构轴网与联动建模、常用型钢直绘及 122 类全行业参数化构件库",
                     CompactDropdowns = false,
                     UnifiedCatalogCommand = "SS_PARAM_CATALOG",
                     RibbonLargeCommands = new List<string> { "SS_PARAM_CATALOG" },
@@ -451,6 +451,22 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireStruct(ParametricStructureType.SubstationSwitchyardAssembly),
                                 RequireStruct(ParametricStructureType.IndustrialCorridorAssembly)
                             }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_BRIDGES",
+                            Title = "钢桥工程",
+                            Glyph = "truss",
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireStruct(ParametricStructureType.SteelBoxGirderBridgeSingleCell),
+                                RequireStruct(ParametricStructureType.SteelBoxGirderBridge),
+                                RequireStruct(ParametricStructureType.SteelBoxGirderBridgeMultiCell),
+                                RequireStruct(ParametricStructureType.SteelBoxGirderBridgeStreamlined),
+                                RequireStruct(ParametricStructureType.SteelTiedArchBridge),
+                                RequireStruct(ParametricStructureType.SteelTrussGirderBridge)
+                            }
                         }
                     }
                 },
@@ -514,10 +530,11 @@ namespace SteelStructureSuite.Domain.Standards
                 new RibbonMenuPanelSpec
                 {
                     PanelId = "PANEL_CONNECTION",
-                    Title = "节点深化",
-                    Description = "选构件生成整体三维节点，支持原位修改、联动刷新、节点编号及一键输出报告与详图",
+                    Title = "节点库",
+                    Description = "节点库（图片分类浏览）+ 节点编辑、联动刷新、编号、报告与详图",
                     CompactDropdowns = true,
-                    RibbonLargeCommands = new List<string> { "SS_CONN_DETAIL" },
+                    // 大按钮改为「节点库」（SS_CONN_CATALOG）：节点深化（SS_CONN_DETAIL）与节点库功能重复，去掉其 Ribbon 入口（命令保留，可命令行调用）
+                    RibbonLargeCommands = new List<string> { "SS_CONN_CATALOG" },
                     RibbonSmallCommands = new List<string>
                     {
                         "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_CORNER_JOINT",
@@ -616,6 +633,7 @@ namespace SteelStructureSuite.Domain.Standards
                             MaxRows = 3,
                             Items = new List<StandardCatalogEntry>
                             {
+                                RequireCmd("SS_CONN_CATALOG"),
                                 RequireCmd("SS_CONN_EDIT"),
                                 RequireCmd("SS_ADDBASE"),
                                 RequireCmd("SS_TRIM_MEMBER"),
@@ -635,8 +653,26 @@ namespace SteelStructureSuite.Domain.Standards
                     PanelId = "PANEL_TAKEOFF_DRAWING",
                     Title = "算量出图",
                     Description = "A1~A4 构件施工详图生成与批处理、材料表算量套裁、多图纸合并与出图配置",
+                    // 工程计算中心作为本区大按钮（统一计算入口：全部构件/选择构件/节点），其余出图与算量命令保持原样
+                    CompactDropdowns = true,
+                    RibbonLargeCommands = new List<string> { "SS_CALC_CENTER" },
+                    RibbonSmallCommands = new List<string>
+                    {
+                        "SS_DRAWING", "SS_BATCHDRAW", "SS_SECTION_DRAW", "SS_DWGMERGE", "SS_DRAWCFG"
+                    },
                     Groups = new List<RibbonMenuGroupSpec>
                     {
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_OUT_CALC",
+                            Title = "计算与复核",
+                            Glyph = "bom",
+                            DisplayStyle = RibbonGroupDisplayStyle.LargeButtons,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireCmd("SS_CALC_CENTER")
+                            }
+                        },
                         new RibbonMenuGroupSpec
                         {
                             GroupId = "GRP_OUT_LARGE",
@@ -659,9 +695,19 @@ namespace SteelStructureSuite.Domain.Standards
                             {
                                 RequireCmd("SS_BATCHDRAW"),
                                 RequireCmd("SS_SECTION_DRAW"),
-                                RequireCmd("SS_BOM"),
                                 RequireCmd("SS_DWGMERGE"),
-                                RequireCmd("SS_DRAWCFG"),
+                                RequireCmd("SS_DRAWCFG")
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_OUT_TAKEOFF",
+                            Title = "材料统计",
+                            Glyph = "bom",
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireCmd("SS_BOM"),
                                 RequireCmd("SS_BATCH_TAKEOFF")
                             }
                         }
@@ -674,6 +720,12 @@ namespace SteelStructureSuite.Domain.Standards
                     PanelId = "PANEL_MODEL_MGR",
                     Title = "库与管理",
                     Description = "全图构件检索管理、国标截面/螺栓/材质库、企业模板复用与图层样式配置",
+                    // 模型管理恢复为大图标并置于面板最左（首位大按钮），其余库/配置项为紧凑小按钮
+                    RibbonLargeCommands = new List<string> { "SS_MANAGER" },
+                    RibbonSmallCommands = new List<string>
+                    {
+                        "SS_SECTIONS", "SS_TEMPLATES", "SS_ASSEMBLY_LIBRARY", "SS_SAVETEMPLATE", "SS_SETTINGS"
+                    },
                     Groups = new List<RibbonMenuGroupSpec>
                     {
                         new RibbonMenuGroupSpec
@@ -971,7 +1023,7 @@ namespace SteelStructureSuite.Domain.Standards
             if (item.StructureType.HasValue)
                 return $"在功能区「轴网与建模」点击【构件库】或对应快捷按钮（也可直接输入 {item.CommandName}），选定「{item.DisplayName}」后配置参数并在图中放置（单点放置支持命令行 R 旋转 90°）。";
             if (item.ConnectionType.HasValue)
-                return $"在「节点深化」对应分类下拉或向导 (SS_CONN_DETAIL) 中选择「{item.DisplayName}」，拾取主次构件（或输入 B 批量框选）确认参数后生成三维节点。";
+                return $"在「节点库」(SS_CONN_CATALOG) 中选择「{item.DisplayName}」，拾取主次构件（或输入 B 批量框选）确认参数后生成三维节点。";
             return $"在顶部功能区直接点击「{item.DisplayName}」按钮，或在命令行输入 {item.CommandName} 按界面提示完成操作。";
         }
 
@@ -1386,7 +1438,7 @@ namespace SteelStructureSuite.Domain.Standards
                     "变电站户外/室内架空电缆桥架门型/T型钢支架与多层托臂横担，支持按走向线性连续绘制。",
                     false, true, ParametricStructureType.SubstationCableBridge, null, "DL/T 5218-2012"),
 
-                // ==================== 七、特种与工业扩展构件（8 类，含完整计算与 DXF 详图引擎） ====================
+                // ==================== 七、特种与工业扩展构件（8 类，含完整计算与详图引擎） ====================
                 Entry("STRUCT_SPACE_GRID", "空间网架", "参数化构件", "特种构件", "SS_SPACEGRID", "space",
                     "JGJ 7-2010", "第3~5章 / 第6.2节",
                     "正放四角锥螺栓球/焊接球空间网架单元，校核上下弦与腹杆内力、挠度及球节点承载。",
@@ -1674,7 +1726,43 @@ namespace SteelStructureSuite.Domain.Standards
                     "市政道路悬臂/门架式交通标志杆与钢结构广告牌立柱横梁支架。",
                     true, true, ParametricStructureType.BillboardTrafficPole, null, "GB 50135-2019"),
 
+                // ==================== 钢桥工程（2.4.0~2.5.0 共 6 类钢桥构件） ====================
+                Entry("STRUCT_BRIDGE_BOXGIRDER_SINGLE", "单箱单室钢箱梁桥", "参数化构件", "钢桥工程", "SS_BRIDGE_BOXGIRDER_SINGLE", "truss",
+                    "JTG D64-2015", "第5章 / JTG/T D64-01-2015 / GB/T 714-2015 / JTG/T 3650-2020",
+                    "中小跨径单箱单室正交异性钢箱梁桥（2 道斜腹板、1 个箱室），含顶底板 U 肋、横隔板、悬臂挑檐与支座垫板。",
+                    true, true, ParametricStructureType.SteelBoxGirderBridgeSingleCell, null, "JTG/T D64-01-2015", "GB/T 714-2015", "JTG/T 3650-2020", "GB 50017-2017"),
+
+                Entry("STRUCT_BRIDGE_BOXGIRDER", "单箱双室钢箱梁桥", "参数化构件", "钢桥工程", "SS_BRIDGE_BOXGIRDER", "truss",
+                    "JTG D64-2015", "第5章 / JTG/T D64-01-2015 / GB/T 714-2015 / JTG/T 3650-2020",
+                    "公路与市政单箱双室正交异性钢箱梁桥（3 道腹板、2 个箱室），含顶底板 U 肋、横隔板、双侧悬臂挑檐与支座垫板。",
+                    true, true, ParametricStructureType.SteelBoxGirderBridge, null, "JTG/T D64-01-2015", "GB/T 714-2015", "JTG/T 3650-2020", "GB 50017-2017"),
+
+                Entry("STRUCT_BRIDGE_BOXGIRDER_MULTI", "单箱多室钢箱梁桥", "参数化构件", "钢桥工程", "SS_BRIDGE_BOXGIRDER_MULTI", "truss",
+                    "JTG D64-2015", "第5章 / JTG/T D64-01-2015 / GB/T 714-2015 / JTG/T 3650-2020",
+                    "宽桥面单箱多室钢箱梁桥（3~6 个箱室，腹板数随横向格数联动），含顶底板 U 肋、横隔板、悬臂挑檐与多支座。",
+                    true, true, ParametricStructureType.SteelBoxGirderBridgeMultiCell, null, "JTG/T D64-01-2015", "GB/T 714-2015", "JTG/T 3650-2020", "GB 50017-2017"),
+
+                Entry("STRUCT_BRIDGE_BOXGIRDER_STREAM", "扁平流线型钢箱梁桥", "参数化构件", "钢桥工程", "SS_BRIDGE_BOXGIRDER_STREAM", "truss",
+                    "JTG D64-2015", "第5章 / JTG/T D64-01-2015 / GB/T 714-2015 / JTG/T 3650-2020",
+                    "大跨度/斜拉桥用扁平流线型钢箱梁（宽悬臂风嘴、斜底板多室截面），含正交异性顶底板 U 肋、横隔板与支座。",
+                    true, true, ParametricStructureType.SteelBoxGirderBridgeStreamlined, null, "JTG/T D64-01-2015", "GB/T 714-2015", "JTG/T 3650-2020", "GB 50017-2017"),
+
+                Entry("STRUCT_BRIDGE_TIEDARCH", "系杆拱桥（钢管拱）", "参数化构件", "钢桥工程", "SS_BRIDGE_TIEDARCH", "space",
+                    "JTG D64-2015", "第8章 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50923-2013",
+                    "自平衡钢管混凝土/钢箱系杆拱桥，含两片抛物线钢管拱肋、拱脚、箱形系杆、竖向吊杆、拱顶风撑与桥面纵横梁。",
+                    true, true, ParametricStructureType.SteelTiedArchBridge, null, "GB/T 714-2015", "JTG/T 3650-2020", "GB 50923-2013"),
+
+                Entry("STRUCT_BRIDGE_TRUSSGIRDER", "钢桁梁桥", "参数化构件", "钢桥工程", "SS_BRIDGE_TRUSSGIRDER", "truss",
+                    "JTG D64-2015", "第6章 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017",
+                    "大跨度钢桁梁桥，含双片主桁上下弦杆、竖杆、斜腹杆、上平联横向联结系、桥面纵横梁与支座。",
+                    true, true, ParametricStructureType.SteelTrussGirderBridge, null, "GB/T 714-2015", "JTG/T 3650-2020", "GB 50017-2017"),
+
                 // ==================== 九、节点深化（12 类国标深化节点 + 5 项节点辅助命令） ====================
+                Entry("CMD_CONN_CATALOG", "节点库", "节点深化", "节点库", "SS_CONN_CATALOG", "catalog",
+                    "GB 50017-2017", "全节点分类索引 / 施工详图选型",
+                    "以 5 大节点分类和真实图片卡片浏览 32 类深化节点，选定后执行对应节点命令并继续拾取主/次构件。",
+                    false, false, null, null, "GB 50017-2017"),
+
                 Entry("CONN_ENDPLATE_MOMENT", "端板刚接", "节点深化", "梁柱连接节点", "SS_CONN_ENDPLATE", "edit",
                     "GB 51022-2015", "第10.2节 / 16G519 第22~28页",
                     "梁-柱外伸/平齐端板高强螺栓刚接，校核螺栓拉剪、端板抗弯、撬力及柱腹板抗剪。",
@@ -1886,6 +1974,11 @@ namespace SteelStructureSuite.Domain.Standards
                     "集中检索、定位、编辑、批量修改截面材质、编组与删除全图全部参数化钢结构构件。",
                     false, false, null, null, "GB 50205-2020"),
 
+                Entry("CMD_CALC_CENTER", "工程计算中心", "工程计算", "计算与复核", "SS_CALC_CENTER", "bom",
+                    "GB 50017-2017", "第6~7章 / 全构件统一验算",
+                    "统一计算入口：全部构件 / 选择构件输出纯 HTML 计算书与汇总报告（不含图纸，不与详图重复），节点计算输出汇总 HTML；施工详图请统一使用「构件详图」(SS_DRAWING) 或「节点出图」。",
+                    true, true, null, null, "GB 50205-2020", "16G519"),
+
                 Entry("CMD_SECTIONS", "截面管理", "模型管理", "核心管理", "SS_SECTIONS", "section",
                     "GB/T 11263-2017", "表1~表4 / GB/T 706-2016 / GB/T 6728-2017",
                     "统一浏览与维护国标型钢截面库、高强/普通螺栓库与钢材材质库（含密度、弹性模量与许用应力）。",
@@ -1957,9 +2050,14 @@ namespace SteelStructureSuite.Domain.Standards
                     "解散已有组合体或将选中构件移出组合体，恢复独立单构件编辑状态。",
                     false, false, null, null),
 
-                Entry("CMD_EXPLODE_ZONE", "拆分为单件", "建模辅助", "辅助操作", "SS_EXPLODE_ZONE", "drop",
+                Entry("CMD_EXPLODE_ZONE", "拆为单件", "建模辅助", "辅助操作", "SS_EXPLODE_ZONE", "drop",
                     "GB/T 50105-2010", "第4章 / 组合分解",
-                    "将区域组合或复合结构就地分解为多个独立参数化构件，保留各自截面与参数，支持单独改参、切分与节点连接。",
+                    "将区域组合/复合结构拆为多个独立参数化构件，或将扩展三维参数化组件不可逆解除绑定为独立实体（保留几何与图层）。",
+                    false, false, null, null),
+
+                Entry("CMD_REPEAT_LAST", "重复上次构件", "建模辅助", "辅助操作", "SS_REPEAT_LAST", "add",
+                    "GB/T 50105-2010", "第4章 / 连续建模",
+                    "零弹窗沿用上次放置的构件类型与该类型记忆参数，直接进入连续放置模式（支持 U 撤销、S 改参、R 旋转、M 镜像、ESC 退出）。",
                     false, false, null, null),
 
                 Entry("CMD_DROPZ0", "标高归零", "建模辅助", "辅助操作", "SS_DROPZ0", "drop",
@@ -2038,9 +2136,9 @@ namespace SteelStructureSuite.Domain.Standards
                     "选中已布置的三维管道支吊架，在原位生成俯视二维线/圆弧/尺寸标注，可选保留或删除三维对象并保持 XData 关联。",
                     false, false, null, null, "GB/T 50105-2010"),
 
-                Entry("CMD_BOM", "材料统计", "算量出图报告", "出图与统计", "SS_BOM", "bom",
+                Entry("CMD_BOM", "完整材料统计", "算量出图报告", "出图与统计", "SS_BOM", "bom",
                     "GB 50205-2020", "附录A / GB/T 11263-2017 理论重量",
-                    "汇总全图或框选区域型钢、钢板与螺栓重量，执行一维定尺下料套裁并导出 Excel。",
+                    "打开完整材料统计窗口，支持全图、预选或框选构件，汇总型钢、钢板与螺栓重量，执行定尺下料套裁并导出 Excel。",
                     true, false, null, null, "GB/T 11263-2017"),
 
                 Entry("CMD_DWGMERGE", "合并图纸", "算量出图报告", "出图与统计", "SS_DWGMERGE", "merge",
@@ -2048,7 +2146,7 @@ namespace SteelStructureSuite.Domain.Standards
                     "将多张独立导出的 DWG/DXF 施工详图按行列网格自动拼合至单张总图文件。",
                     false, true, null, null),
 
-                Entry("CMD_BATCH_TAKEOFF", "快速批量算量", "算量出图报告", "出图与统计", "SS_BATCH_TAKEOFF", "bom",
+                Entry("CMD_BATCH_TAKEOFF", "快速算量", "算量出图报告", "出图与统计", "SS_BATCH_TAKEOFF", "bom",
                     "GB 50205-2020", "附录A / 批量工程量汇总",
                     "支持框选指定构件或直接回车统计全图，快速输出总重、按截面分类汇总及图面 BOM 表。",
                     true, false, null, null, "GB/T 11263-2017"),
@@ -2060,7 +2158,7 @@ namespace SteelStructureSuite.Domain.Standards
 
                 // ==================== 十三、构件库与分类入口命令 ====================
                 Entry("CMD_PARAM_CATALOG", "构件库", "参数化构件", "构件库", "SS_PARAM_CATALOG", "catalog",
-                    "GB 50017-2017", "116 类构件树形分类图库",
+                    "GB 50017-2017", "122 类构件树形分类图库",
                     "打开树形分类构件库：支持行业分类筛选、常用收藏、真实三维预览与搜索，选定后进入参数建模。",
                     false, false, null, null),
 
@@ -2106,7 +2204,7 @@ namespace SteelStructureSuite.Domain.Standards
 
                 Entry("CMD_HELP", "帮助与规范", "帮助与规范", "帮助与规范", "SS_HELP", "help",
                     "GB/T 50001-2017", "软件操作与制图工作流",
-                    "查看 SteelStructureSuite 完整命令清单、快捷键与建模/节点/出图操作指南。",
+                    "打开随包发布的离线用户手册（2.1 版单文件 HTML）；构件库/节点库内的“帮助与规范速查”仍可查看完整命令清单与规范索引。",
                     false, false, null, null),
 
                 Entry("CMD_RESETSETTINGS", "重置设置", "帮助与规范", "帮助支持", "SS_RESETSETTINGS", "regen",

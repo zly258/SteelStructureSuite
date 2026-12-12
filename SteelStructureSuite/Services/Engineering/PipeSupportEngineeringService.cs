@@ -13,7 +13,7 @@ using SteelStructureSuite.Services.Drawing;
 namespace SteelStructureSuite.Services.Engineering
 {
     /// <summary>
-    /// 工业管道支吊架工程计算、规范复核、BOM 统计、国标 A3 二维详图 (DXF) 与计算书报告引擎。
+    /// 工业管道支吊架工程计算、规范复核、BOM 统计、国标 A3 二维详图与计算书报告引擎。
     /// 完整覆盖 8 类工业管道支吊架（ParametricStructureType 44~51）：
     /// 1. PipeSpringHanger（可变弹簧支吊架，GB/T 17116.2 / NB/T 47039）
     /// 2. PipeConstantSpringHanger（恒力弹簧支吊架，GB/T 17116.2）
@@ -156,8 +156,8 @@ namespace SteelStructureSuite.Services.Engineering
             // 汇总总重、最大应力比与综合安全状态
             FinalizeResultSummary(result);
 
-            // 生成国标 A3 二维详图并导出 AC1015 DXF
-            result.DrawingSheet = BuildA3DrawingSheet(normalized, result);
+            // 生成二维详图数据（图幅跟随 SS_DRAWCFG，用户侧写原生 DWG）
+            result.DrawingSheet = BuildDrawingSheet(normalized, result);
             result.DxfContent = ConnectionDxfExporter.ExportToDxfString(result.DrawingSheet);
 
             // 生成单支吊架 Markdown 与打印级 HTML 报告
@@ -1132,13 +1132,13 @@ namespace SteelStructureSuite.Services.Engineering
         }
 
         // =====================================================================
-        // 4. 国标 A3 二维深化详图构建器（420×297 mm，6 分区无重叠排布）
+        // 4. 二维深化详图构建器（内容按 A3 逻辑坐标排布，图幅跟随 SS_DRAWCFG）
         // =====================================================================
 
-        private static ConnectionDrawingSheet BuildA3DrawingSheet(PipeSupportDesignInput inp, PipeSupportEngineeringResult res)
+        private static ConnectionDrawingSheet BuildDrawingSheet(PipeSupportDesignInput inp, PipeSupportEngineeringResult res)
         {
-            const double sheetW = 420.0;
-            const double sheetH = 297.0;
+            string sheetSizeName = SheetSizeResolver.ResolvePreferredSheetSizeName();
+            SheetSizeResolver.GetStandardSheetPaperMm(sheetSizeName, out double sheetW, out double sheetH);
 
             var sheet = new ConnectionDrawingSheet
             {
@@ -1149,8 +1149,8 @@ namespace SteelStructureSuite.Services.Engineering
                 HeightMm = sheetH
             };
 
-            // 1. 绘制国标 A3 图框与 6 大功能分区引导框线
-            DrawA3FrameAndZones(sheet);
+            // 1. 绘制功能分区引导框线（按 A3 逻辑坐标，稍后统一缩放到目标图幅）
+            DrawZonesAndGuides(sheet);
 
             // 2. 主立面图（Zone 1: X[30, 195], Y[108, 286]）
             DrawMainElevationForSupport(sheet, inp, res, 112.5, 198.0);
@@ -1167,25 +1167,37 @@ namespace SteelStructureSuite.Services.Engineering
             // 6. 技术说明与规范复核摘要（Zone 5: X[299, 412], Y[54, 150]）
             DrawTechnicalNotesZone(sheet, inp, res);
 
-            // 7. 国标标题栏（Zone 6: X[299, 415], Y[5, 50]）
-            DrawTitleBlockZone(sheet, inp, res);
+            // 7. 内容整体缩放到目标图幅内框，并绘制与 SS_DRAWING 详图同源的标准图框 + 紧凑标题栏
+            CalculationSheetLayout.ScaleSheetContentToPaper(sheet, sheetW, sheetH);
+
+            string projPrefix = string.IsNullOrWhiteSpace(inp.ProjectName) ? string.Empty : "[" + inp.ProjectName.Trim() + "] ";
+            string caption = projPrefix + $"图名: {res.SupportTypeName} 详图 ({inp.SupportId})";
+
+            var signParts = new List<string>();
+            if (!string.IsNullOrWhiteSpace(inp.Designer)) signParts.Add($"设计:{inp.Designer.Trim()}");
+            if (!string.IsNullOrWhiteSpace(inp.Reviewer)) signParts.Add($"校对:{inp.Reviewer.Trim()}");
+            string signSuffix = signParts.Count > 0 ? "  " + string.Join(" ", signParts) : string.Empty;
+            string matLine = $"主材: {inp.SteelGrade}";
+
+            CalculationSheetLayout.DrawStandardFrameAndTitleBlock(
+                sheet,
+                Truncate(caption, 32),
+                Truncate(matLine + signSuffix, 34),
+                $"图幅: {sheetSizeName} {sheet.ScaleText}  图号: {sheet.SheetNumber}",
+                $"日期: {res.CalculatedAtUtc.ToLocalTime():yyyy-MM-dd}",
+                sheetW,
+                sheetH);
 
             return sheet;
         }
 
-        private static void DrawA3FrameAndZones(ConnectionDrawingSheet sheet)
+        private static void DrawZonesAndGuides(ConnectionDrawingSheet sheet)
         {
-            // 外图框 (420x297)
-            AddRect(sheet, 0, 0, 420, 297, DwgLayers.Frame);
-            // 内图框 (装订边 25mm，其余三边 5mm)
-            AddRect(sheet, 25, 5, 415, 292, DwgLayers.Frame, 0.5);
-
             // 分区细分隔线
             sheet.Lines.Add(new DwgLine2D(297, 5, 297, 292, DwgLayers.Dim));
             sheet.Lines.Add(new DwgLine2D(25, 106, 297, 106, DwgLayers.Dim));
             sheet.Lines.Add(new DwgLine2D(197, 106, 197, 292, DwgLayers.Dim));
             sheet.Lines.Add(new DwgLine2D(297, 152, 415, 152, DwgLayers.Dim));
-            sheet.Lines.Add(new DwgLine2D(297, 52, 415, 52, DwgLayers.Dim));
 
             // 分区标题
             sheet.Texts.Add(new DwgText2D(33, 284, "主立面图 (1:10)", 3.2, DwgLayers.Text));
@@ -1605,25 +1617,6 @@ namespace SteelStructureSuite.Services.Engineering
             }
         }
 
-        private static void DrawTitleBlockZone(
-            ConnectionDrawingSheet sheet,
-            PipeSupportDesignInput inp,
-            PipeSupportEngineeringResult res)
-        {
-            AddRect(sheet, 297, 5, 415, 52, DwgLayers.Frame, 0.35);
-            sheet.Lines.Add(new DwgLine2D(297, 40, 415, 40, DwgLayers.Dim));
-            sheet.Lines.Add(new DwgLine2D(297, 28, 415, 28, DwgLayers.Dim));
-            sheet.Lines.Add(new DwgLine2D(297, 16, 415, 16, DwgLayers.Dim));
-            sheet.Lines.Add(new DwgLine2D(356, 5, 356, 28, DwgLayers.Dim));
-
-            sheet.Texts.Add(new DwgText2D(300, 43.5, Truncate(inp.ProjectName, 24), 2.8, DwgLayers.Text));
-            sheet.Texts.Add(new DwgText2D(300, 31.5, $"{inp.SupportId} {res.SupportTypeName} ({res.SelectedModelCode})", 2.4, DwgLayers.Text));
-            sheet.Texts.Add(new DwgText2D(300, 19.5, $"设计: {Truncate(inp.Designer, 10)}", 2.1, DwgLayers.Text));
-            sheet.Texts.Add(new DwgText2D(359, 19.5, $"复核: {Truncate(inp.Reviewer, 10)}", 2.1, DwgLayers.Text));
-            sheet.Texts.Add(new DwgText2D(300, 8.5, $"比例: {sheet.ScaleText}  图号: {sheet.SheetNumber}", 2.0, DwgLayers.Text));
-            sheet.Texts.Add(new DwgText2D(359, 8.5, $"日期: {res.CalculatedAtUtc.ToLocalTime():yyyy-MM-dd}", 2.0, DwgLayers.Text));
-        }
-
         // =====================================================================
         // 5. 单支吊架 Markdown / HTML 计算书报告生成
         // =====================================================================
@@ -1780,7 +1773,21 @@ namespace SteelStructureSuite.Services.Engineering
             sb.AppendLine($"<tr class=\"total-row\"><td colspan=\"4\">合计</td><td class=\"num\">{res.Parts.Sum(x => x.Quantity)}</td><td></td><td class=\"num\">{Fmt(res.TotalWeightKg, "F2")}</td><td>单位：kg</td></tr>");
             sb.AppendLine("</tbody></table>");
 
+            string stepClauses = string.Join("；", res.Steps
+                .Select(x => x.ClauseReference)
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Distinct(StringComparer.OrdinalIgnoreCase));
+            sb.AppendLine("<h2>五、计算依据、公式过程与来源</h2>");
+            sb.AppendLine("<table><tbody>");
+            sb.AppendLine("<tr><th style=\"width:22%\">计算逻辑</th><td>先按管道荷载、热位移与支吊架型式确定设计工况，再逐项完成强度、稳定、刚度及构造复核；每个验算项给出需求值、承载力/限值、利用率与判定状态。</td></tr>");
+            sb.AppendLine("<tr><th>公式与计算过程</th><td>见第二节“规范力学分步计算书”的“公式与代入”列；计算过程保留符号公式、参数代入值、需求值与承载力，便于逐项复核。</td></tr>");
+            sb.AppendLine($"<tr><th>依据规范 / 条款</th><td>{H(res.ApplicableStandardsSummary)}{(string.IsNullOrWhiteSpace(stepClauses) ? string.Empty : "；" + H(stepClauses))}</td></tr>");
+            sb.AppendLine("<tr><th>计算来源</th><td>SteelStructureSuite 2.2.0 内置工业管道支吊架工程计算引擎（本机离线计算，不调用外部服务）。</td></tr>");
+            sb.AppendLine("<tr><th>适用范围</th><td>方案设计、初步选型与施工图深化复核参考；不替代项目级管道应力分析、荷载组合与审图。</td></tr>");
+            sb.AppendLine("</tbody></table>");
+
             sb.AppendLine($"<div class=\"summary-box\"><strong>综合结论：</strong>{H(res.Review.ExecutiveSummary)}</div>");
+            sb.AppendLine("<div class=\"review-warning\">警告：本计算书由软件自动生成，所有公式、参数、荷载取值、支吊架选型、连接构造与规范适用性均需由注册结构工程师及专业负责人结合管道应力分析、现场条件和项目审图要求进行人工复核。未经人工复核签署，不得直接作为施工制造或工程验收依据。</div>");
             sb.AppendLine("</div></body></html>");
             return sb.ToString();
         }
@@ -1927,6 +1934,7 @@ namespace SteelStructureSuite.Services.Engineering
             sb.AppendLine($"<tr class=\"total-row\"><td>合计</td><td class=\"num\">{list.Sum(r => r.Parts.Count)}</td><td class=\"num\">{list.Sum(r => r.Parts.Sum(p => p.Quantity))}</td><td class=\"num\">{Fmt(totalWt, "F2")}</td></tr>");
             sb.AppendLine("</tbody></table>");
 
+            sb.AppendLine("<div class=\"review-warning\">警告：批量汇总结果由软件自动计算，需逐套核对支吊架编号、型式、管径、荷载、材质、热位移与规范条款，并由注册结构工程师及专业负责人人工复核后方可用于施工图或制造。</div>");
             sb.AppendLine("</div></body></html>");
             return sb.ToString();
         }
@@ -2323,7 +2331,8 @@ th { background: #f1f5f9; color: #1e293b; font-weight: 600; }
 .bar.fail { background: #dc2626; }
 .total-row td { background: #f8fafc; font-weight: 700; }
 .summary-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 10px 14px; margin-top: 14px; color: #1e3a8a; }
-@media print { body { background: #fff; padding: 0; } .sheet { box-shadow: none; padding: 0; max-width: none; } }
+.review-warning { background: #fff7ed; border: 1px solid #fdba74; border-left: 5px solid #ea580c; color: #9a3412; padding: 12px 14px; border-radius: 4px; margin-top: 14px; font-weight: 600; }
+@media print { body { background: #fff; padding: 0; } .sheet { box-shadow: none; padding: 0; max-width: none; } h1, h2 { page-break-after: avoid; break-after: avoid; } thead { display: table-header-group; } tr { page-break-inside: avoid; break-inside: avoid; } }
 </style>";
         }
     }

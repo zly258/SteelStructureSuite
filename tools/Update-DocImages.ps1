@@ -73,15 +73,29 @@ if (-not $SkipComponents) {
     if ($enumPairs.Count -eq 0) { throw '未能从 ParametricStructureType.cs 解析出任何构件枚举' }
     $orderedNames = ($enumPairs | Sort-Object Id | Select-Object -ExpandProperty Name)
 
+    $boxGirderBridgeNames = @(
+        'SteelBoxGirderBridge',
+        'SteelBoxGirderBridgeSingleCell',
+        'SteelBoxGirderBridgeMultiCell',
+        'SteelBoxGirderBridgeStreamlined'
+    )
     $lines.Add('_-VIEW _SWISO')
     $lines.Add('_VSCURRENT _Realistic')
     foreach ($name in $orderedNames) {
+        $isBoxBridge = $boxGirderBridgeNames -contains $name
         $lines.Add('SS_GALLERY_STEP')
+        if ($isBoxBridge) {
+            # 钢箱梁桥采用敞口端部等轴测视角，确保清晰展示箱室数、腹板、U 肋与内部横隔板
+            $lines.Add('_-VPOINT -1.6,-0.9,0.55')
+        }
         $lines.Add('_ZOOM _E')
         $lines.Add('_ZOOM 0.85x')
         $lines.Add('_REGEN')
         $lines.Add("_PNGOUT `"$compDir\$name.png`"")
         $lines.Add('')
+        if ($isBoxBridge) {
+            $lines.Add('_-VIEW _SWISO')
+        }
     }
 
     # 额外截取 4 类异形钢板预设真实三维图（三角堰 / 矩形水槽 / 锥形泥斗 / 折板瓦楞）
@@ -276,9 +290,5 @@ if (Test-Path $bundle21) {
     Copy-Item "$compDir\*.png" (Join-Path $bundle21 'images\components\') -Force -ErrorAction SilentlyContinue
     Copy-Item "$connDir\*.png" (Join-Path $bundle21 'images\connections\') -Force -ErrorAction SilentlyContinue
 }
-
-Add-Type -Path (Join-Path $repoRoot 'SteelStructureSuite.Tests\bin\Release\net8.0\SteelStructureSuite.Tests.dll')
-$html = [SteelStructureSuite.Domain.Standards.ComponentStandardRegistry]::GenerateStandardsReferenceHtml('images/components/')
-[System.IO.File]::WriteAllText((Join-Path $docsDir 'SteelStructureSuite_帮助与规范速查.html'), $html, (New-Object System.Text.UTF8Encoding($true)))
 
 Write-Host "完成！构件图数量: $((Get-ChildItem "$compDir\*.png").Count)，顶层文档图数量: $((Get-ChildItem "$imagesDir\*.png").Count)" -ForegroundColor Green

@@ -75,6 +75,12 @@ namespace SteelStructureSuite.Domain.Models
         /// <summary>平面基线横向对齐方式（中心/左侧/右侧）。</summary>
         public PlanBaselineAlignment PlanAlign { get; set; } = PlanBaselineAlignment.Center;
 
+        /// <summary>
+        /// 连续绘制栏杆第 2 段及以后跳过起始立柱与起始底板（仅运行时生效，不写入 XData）。
+        /// </summary>
+        [XmlIgnore]
+        public bool SkipStartPost { get; set; }
+
         // ---- 单根型钢底部基础/柱脚 ----
         public ColumnBaseType BaseType { get; set; } = ColumnBaseType.None;
         public double BasePlateThickness { get; set; } = 20.0;
@@ -327,6 +333,12 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.WalkwayBridgeAssembly: return "连廊通廊成套(支墩+主梁+板+双侧栏杆)";
                     case ParametricStructureType.EquipmentFrameAssembly: return "设备框架成套(多层多跨+平台+护栏)";
                     case ParametricStructureType.CanopyAssembly: return "钢雨棚成套(多榀立柱+悬挑梁+檩条)";
+                    case ParametricStructureType.SteelBoxGirderBridge: return "单箱双室钢箱梁桥";
+                    case ParametricStructureType.SteelTiedArchBridge: return "系杆拱桥（钢管拱）";
+                    case ParametricStructureType.SteelTrussGirderBridge: return "钢桁梁桥";
+                    case ParametricStructureType.SteelBoxGirderBridgeSingleCell: return "单箱单室钢箱梁桥";
+                    case ParametricStructureType.SteelBoxGirderBridgeMultiCell: return "单箱多室钢箱梁桥";
+                    case ParametricStructureType.SteelBoxGirderBridgeStreamlined: return "扁平流线型钢箱梁桥";
                     default: return "参数化钢结构";
                 }
             }
@@ -418,6 +430,13 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.ConveyorGalleryTruss:
                     case ParametricStructureType.SpaceBarrelVaultTruss:
                         return "特种工业构件";
+                    case ParametricStructureType.SteelBoxGirderBridge:
+                    case ParametricStructureType.SteelTiedArchBridge:
+                    case ParametricStructureType.SteelTrussGirderBridge:
+                    case ParametricStructureType.SteelBoxGirderBridgeSingleCell:
+                    case ParametricStructureType.SteelBoxGirderBridgeMultiCell:
+                    case ParametricStructureType.SteelBoxGirderBridgeStreamlined:
+                        return "钢桥工程";
                     default:
                         return "其他结构";
                 }
@@ -893,6 +912,7 @@ namespace SteelStructureSuite.Domain.Models
             SectionAlign = source.SectionAlign;
             SectionOrientation = source.SectionOrientation;
             PlanAlign = source.PlanAlign;
+            SkipStartPost = source.SkipStartPost;
             BaseType = source.BaseType;
             BasePlateThickness = source.BasePlateThickness;
             BasePlateMargin = source.BasePlateMargin;
@@ -970,6 +990,7 @@ namespace SteelStructureSuite.Domain.Models
                 SectionAlign = SectionAlign,
                 SectionOrientation = SectionOrientation,
                 PlanAlign = PlanAlign,
+                SkipStartPost = SkipStartPost,
                 BaseType = BaseType,
                 BasePlateThickness = BasePlateThickness,
                 BasePlateMargin = BasePlateMargin,

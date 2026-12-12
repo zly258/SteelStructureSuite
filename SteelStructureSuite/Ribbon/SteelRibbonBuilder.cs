@@ -101,15 +101,9 @@ namespace SteelStructureSuite.Ribbon
                     {
                         StandardCatalogEntry entry = ComponentStandardRegistry.GetByCommand(cmd);
                         if (entry == null) continue;
-
-                        if (string.Equals(cmd, PrimaryLargeCatalogCommand, StringComparison.OrdinalIgnoreCase))
-                        {
-                            panelSource.Items.Add(CreateLargeButton(entry));
-                        }
-                        else
-                        {
-                            compactItems.Add(CreateSmallButton(entry));
-                        }
+                        // 所有显式声明为大按钮的命令（构件库 / 节点库 / 模型管理）均渲染为 32px 大按钮，
+                        // 并始终排在该面板最左侧（在紧凑小按钮列之前加入 panelSource.Items）。
+                        panelSource.Items.Add(CreateLargeButton(entry));
                     }
                 }
 
@@ -156,6 +150,28 @@ namespace SteelStructureSuite.Ribbon
                     if (industryGroups.Count > 0)
                     {
                         compactItems.Add(CreateMergedIndustryDropdown(industryGroups));
+                    }
+                }
+                // PANEL_CONNECTION：将 5 个节点分类下拉合并为 1 个「节点分类」小号级联下拉
+                else if (string.Equals(panelSpec.PanelId, "PANEL_CONNECTION", StringComparison.OrdinalIgnoreCase) &&
+                         panelSpec.Groups != null)
+                {
+                    List<RibbonMenuGroupSpec> nodeGroups = panelSpec.Groups
+                        .Where(g => g != null
+                                    && g.DisplayStyle == RibbonGroupDisplayStyle.DropdownMenu
+                                    && g.Items != null
+                                    && g.Items.Count > 0
+                                    && (string.IsNullOrWhiteSpace(g.GroupId) || !renderedDropdownIds.Contains(g.GroupId)))
+                        .ToList();
+                    if (nodeGroups.Count > 0)
+                    {
+                        int totalEntries = nodeGroups.Sum(g => g.Items.Count);
+                        compactItems.Add(CreateMergedCascadeDropdown(
+                            nodeGroups,
+                            "节点分类",
+                            "catalog",
+                            "节点分类（全部节点深化）",
+                            $"按 {nodeGroups.Count} 个分类快速调用全部 {totalEntries} 类节点深化命令。"));
                     }
                 }
                 else if (panelSpec.CompactDropdowns && panelSpec.Groups != null)
@@ -205,19 +221,38 @@ namespace SteelStructureSuite.Ribbon
         private static RibbonMenuButton CreateMergedIndustryDropdown(IList<RibbonMenuGroupSpec> groups)
         {
             int totalEntries = groups.Sum(g => g.Items?.Count ?? 0);
+            return CreateMergedCascadeDropdown(
+                groups,
+                "行业分类",
+                "catalog",
+                "行业分类（全部参数化构件）",
+                $"按 {groups.Count} 个行业分类快速调用全部 {totalEntries} 类参数化钢结构构件。");
+        }
+
+        /// <summary>
+        /// 将多个分组合并为 1 个 16px 小号级联下拉菜单（每项展开对应分组全部命令）。
+        /// 供行业分类与节点分类共用，功能项与命令入口不减少。
+        /// </summary>
+        private static RibbonMenuButton CreateMergedCascadeDropdown(
+            IList<RibbonMenuGroupSpec> groups,
+            string rootText,
+            string rootGlyph,
+            string tooltipTitle,
+            string tooltipContent)
+        {
             var rootMenu = new RibbonMenuButton
             {
-                Text = "行业分类",
+                Text = rootText,
                 ShowText = true,
                 ShowImage = true,
                 Size = RibbonItemSize.Standard,
                 Orientation = Orientation.Horizontal,
-                Image = RibbonIconFactory.Create(16, "catalog"),
+                Image = RibbonIconFactory.Create(16, rootGlyph),
                 IsSplit = false,
                 ToolTip = new RibbonToolTip
                 {
-                    Title = "行业分类（全部参数化构件）",
-                    Content = $"按 {groups.Count} 个行业分类快速调用全部 {totalEntries} 类参数化钢结构构件。"
+                    Title = tooltipTitle,
+                    Content = tooltipContent
                 }
             };
 
@@ -231,7 +266,7 @@ namespace SteelStructureSuite.Ribbon
                     ToolTip = new RibbonToolTip
                     {
                         Title = group.Title,
-                        Content = $"包含 {group.Items.Count} 项标准构件，悬停展开直接放置。"
+                        Content = $"包含 {group.Items.Count} 项，悬停展开直接调用。"
                     }
                 };
 

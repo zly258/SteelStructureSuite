@@ -3,10 +3,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:SteelStructureSuite.Views.Controls"
         Title="节点深化构造参数"
-        Width="860"
-        Height="580"
-        MinWidth="740"
-        MinHeight="480"
+        Width="1080"
+        Height="660"
+        MinWidth="900"
+        MinHeight="520"
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanResize"
         UseLayoutRounding="True"
@@ -27,7 +27,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- 顶部节点类型与规范依据 -->
+        <!-- 顶部当前节点名称与规范依据 -->
         <Border Grid.Row="0" Style="{StaticResource Panel.ToolStrip}" Margin="0,0,0,8">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -36,11 +36,14 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Orientation="Horizontal">
-                    <TextBlock Text="节点类型：" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0" />
-                    <controls:SearchableComboBox x:Name="CmbConnectionType"
-                                                 Width="240"
-                                                 DisplayMemberPath="DisplayName"
-                                                 SelectionChanged="OnConnectionTypeChanged" />
+                    <TextBlock Text="当前节点：" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,4,0" />
+                    <TextBlock x:Name="TxtSelectedNodeTitle"
+                               Text="梁柱外伸端板刚接"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Foreground="{x:Static SystemColors.ControlTextBrush}"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                 </StackPanel>
                 <TextBlock x:Name="TxtStandardRef"
                            Grid.Column="2"
@@ -54,18 +57,96 @@
             </Grid>
         </Border>
 
-        <!-- 主体左右两列：左实时构造预览 + 右 WpfPropertyGridControl -->
+        <!-- 主体三列：左节点分类列表 + 中等轴测构造示意与使用边界 + 右 WpfPropertyGridControl -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="340" MinWidth="260" />
+                <ColumnDefinition x:Name="ColTypeList" Width="232" MinWidth="185" />
+                <ColumnDefinition Width="6" />
+                <ColumnDefinition Width="1.08*" MinWidth="320" />
                 <ColumnDefinition Width="8" />
-                <ColumnDefinition Width="*" MinWidth="340" />
+                <ColumnDefinition Width="0.92*" MinWidth="300" />
             </Grid.ColumnDefinitions>
 
-            <!-- 左侧：构造孔位预览 + 构件截面与重量摘要 -->
-            <Grid Grid.Column="0">
+            <!-- 左侧固定宽 232px 节点列表区（对齐 StructureEditWindow.PanelTypeList） -->
+            <Border x:Name="PanelTypeList"
+                    Grid.Column="0"
+                    Style="{StaticResource Panel.Card}"
+                    Padding="6">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top"
+                               Text="节点类型"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Margin="2,2,2,6" />
+                    <TextBox x:Name="TxtTypeSearch"
+                             DockPanel.Dock="Top"
+                             Margin="0,0,0,6"
+                             ToolTip="按节点名称、分类或命令搜索"
+                             TextChanged="OnTypeSearchChanged" />
+                    <TextBlock x:Name="TxtTypeCount"
+                               DockPanel.Dock="Bottom"
+                               FontSize="11"
+                               Foreground="{x:Static SystemColors.GrayTextBrush}"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                               Margin="2,4,2,0"
+                               Text="共 32 类" />
+                    <ListBox x:Name="LstConnectionTypes"
+                             BorderBrush="{StaticResource Brush.BorderLight}"
+                             BorderThickness="1"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             SelectionChanged="OnConnectionTypeChanged">
+                        <ListBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.HeaderTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{StaticResource Brush.SurfaceSubtle}"
+                                                BorderBrush="{StaticResource Brush.BorderLight}"
+                                                BorderThickness="0,0,0,1"
+                                                Padding="6,3">
+                                            <TextBlock Text="{Binding Name}"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{StaticResource Brush.Accent}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </Border>
+                                    </DataTemplate>
+                                </GroupStyle.HeaderTemplate>
+                            </GroupStyle>
+                        </ListBox.GroupStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="2,1">
+                                    <TextBlock Text="{Binding DisplayName}"
+                                               FontSize="12"
+                                               TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding DisplayName}" />
+                                    <TextBlock Text="{Binding Category}"
+                                               FontSize="11"
+                                               Foreground="{x:Static SystemColors.GrayTextBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding Category}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <GridSplitter Grid.Column="1"
+                          Width="6"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch"
+                          Background="Transparent"
+                          ResizeBehavior="PreviousAndNext"
+                          Cursor="SizeWE"
+                          ToolTip="拖动调整节点类型列表宽度" />
+
+            <!-- 中间：等轴测构造示意图 + 使用边界说明 + 构件摘要与重量 KPI -->
+            <Grid Grid.Column="2">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="*" />
+                    <RowDefinition Height="*" MinHeight="220" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
@@ -76,18 +157,40 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <TextBlock Text="连接板与螺栓孔位示意" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
-                        <Border Grid.Row="1"
-                                Background="{StaticResource Brush.SurfaceWhite}"
-                                BorderBrush="{StaticResource Brush.BorderLight}"
-                                BorderThickness="1"
-                                CornerRadius="2">
-                            <Canvas x:Name="CanvasPreview" Background="{StaticResource Brush.SurfaceWhite}" ClipToBounds="True" />
-                        </Border>
+                        <TextBlock Text="等轴测构造示意图" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <controls:ConnectionSchematicControl x:Name="SchematicView" Grid.Row="1" MinHeight="200" />
                     </Grid>
                 </Border>
 
-                <Border Grid.Row="1" Style="{StaticResource Panel.Card}" Padding="8" Margin="0,8,0,0">
+                <!-- 适用构件 / 方向要求 / 规范依据 / 禁止用法 -->
+                <Border Grid.Row="1" Style="{StaticResource Panel.Card}" Padding="8,6" Margin="0,8,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="适用主/次构件：" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Brush.Accent}" VerticalAlignment="Top" Margin="0,0,4,3" />
+                        <TextBlock x:Name="TxtApplicableMembers" Grid.Row="0" Grid.Column="1" FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Top" Margin="0,0,0,3" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="方向要求：" FontSize="11.5" FontWeight="SemiBold" Foreground="{x:Static SystemColors.GrayTextBrush}" VerticalAlignment="Top" Margin="0,0,4,3" />
+                        <TextBlock x:Name="TxtOrientationRule" Grid.Row="1" Grid.Column="1" FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Top" Margin="0,0,0,3" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="规范依据：" FontSize="11.5" FontWeight="SemiBold" Foreground="{x:Static SystemColors.GrayTextBrush}" VerticalAlignment="Top" Margin="0,0,4,3" />
+                        <TextBlock x:Name="TxtCodeBasis" Grid.Row="2" Grid.Column="1" FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Top" Margin="0,0,0,3" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="禁止用法：" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Brush.Danger}" VerticalAlignment="Top" Margin="0,0,4,0" />
+                        <TextBlock x:Name="TxtForbiddenUsage" Grid.Row="3" Grid.Column="1" FontSize="11.5" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="2" Style="{StaticResource Panel.Card}" Padding="8,6" Margin="0,8,0,0">
                     <TextBlock x:Name="TxtMemberSummary"
                                TextWrapping="Wrap"
                                FontSize="12"
@@ -96,8 +199,8 @@
                                Text="主构件：HW300x300x10x15 | 次构件：HN400x200x8x13" />
                 </Border>
 
-                <UniformGrid Grid.Row="2" Columns="2" Margin="0,8,0,0">
-                    <Border Style="{StaticResource Panel.Card}" Padding="8" Margin="0,0,4,0">
+                <UniformGrid Grid.Row="3" Columns="2" Margin="0,8,0,0">
+                    <Border Style="{StaticResource Panel.Card}" Padding="8,6" Margin="0,0,4,0">
                         <StackPanel>
                             <TextBlock Text="钢板预估总重" Foreground="{x:Static SystemColors.GrayTextBrush}" FontSize="11" />
                             <TextBlock x:Name="TxtKpiPlateWt"
@@ -108,7 +211,7 @@
                                        ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource Panel.Card}" Padding="8" Margin="4,0,0,0">
+                    <Border Style="{StaticResource Panel.Card}" Padding="8,6" Margin="4,0,0,0">
                         <StackPanel>
                             <TextBlock Text="螺栓/锚栓总重" Foreground="{x:Static SystemColors.GrayTextBrush}" FontSize="11" />
                             <TextBlock x:Name="TxtKpiBoltWt"
@@ -122,10 +225,17 @@
                 </UniformGrid>
             </Grid>
 
-            <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Stretch" Background="Transparent" />
+            <GridSplitter Grid.Column="3"
+                          Width="8"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch"
+                          Background="Transparent"
+                          ResizeBehavior="PreviousAndNext"
+                          Cursor="SizeWE"
+                          ToolTip="拖动调整示意图与参数编辑区宽度" />
 
             <!-- 右侧：与参数化构件完全一致的 WpfPropertyGridControl -->
-            <Border Grid.Column="2"
+            <Border Grid.Column="4"
                     Style="{StaticResource Panel.Card}"
                     Padding="0">
                 <controls:WpfPropertyGridControl x:Name="ParamPropertyGrid" />

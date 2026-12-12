@@ -1,9 +1,15 @@
 using System;
 using System.ComponentModel;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Windows;
+using SteelStructureSuite.Domain.Connection;
+using SteelStructureSuite.Domain.Engineering;
+using SteelStructureSuite.Services.Engineering;
 using System.Windows.Controls;
 using System.Windows.Data;
 using SteelStructureSuite.Commands;
@@ -30,6 +36,7 @@ namespace SteelStructureSuite.Views
         public bool UsePolylinePick { get; private set; }
         public bool ChainPlacementMode { get; }
         public bool PlaceZoneAsIndependentMembers { get; private set; }
+        public bool ContinuousPlacementEnabled { get; private set; } = true;
 
         /// <summary>打开窗口后直接展开「存为模板」输入区（供 SS_SAVETEMPLATE 使用）。</summary>
         public bool StartInTemplateSaveMode { get; set; }
@@ -121,6 +128,12 @@ namespace SteelStructureSuite.Views
             else
             {
                 BtnUpdate.Visibility = Visibility.Collapsed;
+            }
+            ContinuousPlacementEnabled = UserSettings.GetBool("Placement.ContinuousMode", true);
+            if (ChkContinuousPlacement != null)
+            {
+                ChkContinuousPlacement.IsChecked = ContinuousPlacementEnabled;
+                ChkContinuousPlacement.Visibility = !IsEditMode ? Visibility.Visible : Visibility.Collapsed;
             }
             UpdatePlacementButtons();
 
@@ -2248,6 +2261,45 @@ namespace SteelStructureSuite.Views
                     LblBeamSec.Text = "横梁/檩条:";
                     LblBraceSec.Text = "斜撑/拉杆:";
                     break;
+
+                case ParametricStructureType.SteelBoxGirderBridge:
+                case ParametricStructureType.SteelBoxGirderBridgeSingleCell:
+                case ParametricStructureType.SteelBoxGirderBridgeMultiCell:
+                case ParametricStructureType.SteelBoxGirderBridgeStreamlined:
+                    LblSpan.Text = "桥梁跨径 L:";
+                    LblLength.Text = "桥面宽度 B:";
+                    LblHeight.Text = "箱梁高度 h:";
+                    LblSubHeight.Text = "横隔板间距 a:";
+                    LblBayCount.Text = "横隔板节间数 N:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "横隔板竖肋:";
+                    LblBeamSec.Text = "箱梁主纵梁:";
+                    LblBraceSec.Text = "加劲纵横肋:";
+                    break;
+
+                case ParametricStructureType.SteelTiedArchBridge:
+                    LblSpan.Text = "拱桥跨径 L:";
+                    LblLength.Text = "桥面宽度 B:";
+                    LblHeight.Text = "拱肋矢高 f:";
+                    LblSubHeight.Text = "系杆截面高 h1:";
+                    LblBayCount.Text = "单侧吊杆数 N:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "竖向吊杆:";
+                    LblBeamSec.Text = "钢管拱肋/系杆:";
+                    LblBraceSec.Text = "拱顶风撑/横梁:";
+                    break;
+
+                case ParametricStructureType.SteelTrussGirderBridge:
+                    LblSpan.Text = "桁梁跨径 L:";
+                    LblLength.Text = "桥面宽度 B:";
+                    LblHeight.Text = "主桁高度 H:";
+                    LblSubHeight.Text = "弦杆截面高 h1:";
+                    LblBayCount.Text = "主桁节间数 N:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "主桁竖杆:";
+                    LblBeamSec.Text = "主桁上下弦杆:";
+                    LblBraceSec.Text = "斜腹杆/联结系:";
+                    break;
             }
         
             RefreshParamGrid();
@@ -2346,6 +2398,90 @@ namespace SteelStructureSuite.Views
         {
             // 主题样式已移除，统一使用 WPF 默认按钮外观。
         }
+        internal static ParametricComponentDesignInput BuildDesignInputFromParams(SteelStructureParams p)
+        {
+            if (p == null)
+                return ParametricComponentDesignInput.CreateDefaultFor(ParametricStructureType.PortalFrame);
+
+            ParametricComponentDesignInput input = ParametricComponentDesignInput.CreateDefaultFor(p.StructureType);
+            input.ComponentId = string.IsNullOrWhiteSpace(p.Tag) ? input.ComponentId : p.Tag.Trim();
+            input.ComponentType = p.StructureType;
+            input.SteelGrade = ParseSteelGradeFromMaterial(p.Material);
+
+            if (p.Span > 10.0) input.SpanMm = p.Span;
+            if (p.Length > 10.0) input.WidthMm = p.Length;
+            if (p.Height > 10.0) input.HeightMm = p.Height;
+            if (p.BayCount > 0) input.GridCountX = p.BayCount;
+            if (p.PipeNominalDia > 10.0) input.DiameterMm = p.PipeNominalDia;
+            if (p.PlateThickness > 1.0 && p.StructureType == ParametricStructureType.SteelPlate)
+                input.WallThicknessMm = p.PlateThickness;
+
+            string secName = !string.IsNullOrWhiteSpace(p.BeamSection) ? p.BeamSection : p.ColumnSection;
+            if (!string.IsNullOrWhiteSpace(secName))
+            {
+                SectionProfile prof = SectionCatalogService.GetByName(secName);
+                ParametricComponentEngineeringService.ApplySectionProfileIfEligible(input, prof);
+            }
+
+            return input;
+        }
+
+        private static SteelGrade ParseSteelGradeFromMaterial(string material)
+        {
+            if (string.IsNullOrWhiteSpace(material))
+                return SteelGrade.Q355;
+
+            string upper = material.Trim().ToUpperInvariant();
+            if (upper.Contains("460")) return SteelGrade.Q460;
+            if (upper.Contains("420")) return SteelGrade.Q420;
+            if (upper.Contains("390")) return SteelGrade.Q390;
+            if (upper.Contains("235")) return SteelGrade.Q235;
+            return SteelGrade.Q355;
+        }
+
+        private static string SanitizeFileNameToken(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return "GJ-01";
+            char[] invalid = Path.GetInvalidFileNameChars();
+            var sb = new StringBuilder(raw.Length);
+            for (int i = 0; i < raw.Length; i++)
+            {
+                char c = raw[i];
+                sb.Append(Array.IndexOf(invalid, c) >= 0 || char.IsWhiteSpace(c) ? '_' : c);
+            }
+            return sb.Length > 0 ? sb.ToString() : "GJ-01";
+        }
+
+        private void OnResetDefaultsClick(object sender, RoutedEventArgs e)
+        {
+            ParametricStructureType currentType = LockStructureType
+                ? (Data != null ? Data.StructureType : ParametricStructureType.PortalFrame)
+                : GetSelectedType();
+
+            SteelStructureSuite.Services.Settings.PlacementMemoryStore.Reset(currentType);
+
+            string keepTag = !string.IsNullOrWhiteSpace(TxtTag?.Text)
+                ? TxtTag.Text.Trim()
+                : (Data?.Tag ?? string.Empty);
+
+            SteelStructureParams defaults = ModelingCommands.CreateDefaultParamsForType(currentType, queryExistingTags: false);
+            if (defaults == null)
+                return;
+
+            defaults.StructureType = currentType;
+            if (!string.IsNullOrWhiteSpace(keepTag))
+                defaults.Tag = keepTag;
+
+            _isInitializing = true;
+            Data = defaults;
+            SyncControlsFromData();
+            _isInitializing = false;
+
+            UpdatePerComponentFieldVisibilityAndLabels();
+            RefreshLivePreview();
+            SetInlineHint("已恢复默认参数");
+        }
+
         private void OnCancelClick(object sender, RoutedEventArgs e)
         {
             DialogResult = false;
@@ -2358,6 +2494,12 @@ namespace SteelStructureSuite.Views
             {
                 SetInlineHint(err);
                 return;
+            }
+
+            if (!IsEditMode && ChkContinuousPlacement != null)
+            {
+                ContinuousPlacementEnabled = ChkContinuousPlacement.IsChecked == true;
+                UserSettings.SetBool("Placement.ContinuousMode", ContinuousPlacementEnabled);
             }
 
             bool isPolyPlate = Data.StructureType == ParametricStructureType.SteelPlate &&

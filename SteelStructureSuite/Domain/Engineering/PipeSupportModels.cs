@@ -218,7 +218,7 @@ namespace SteelStructureSuite.Domain.Engineering
         /// <summary>标准 AutoCAD 2000 (AC1015) DXF 文本内容</summary>
         public string DxfContent { get; set; } = string.Empty;
 
-        /// <summary>完整工程计算书与复核报告（Markdown）</summary>
+        /// <summary>Legacy 内部 Markdown 文本，仅用于兼容旧调用；用户入口统一输出 HTML + 原生 DWG。</summary>
         public string MarkdownReport { get; set; } = string.Empty;
 
         /// <summary>打印级 A4 工程计算书与复核报告（HTML）</summary>

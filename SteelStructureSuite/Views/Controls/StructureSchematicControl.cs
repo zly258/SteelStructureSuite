@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using SteelStructureSuite.Domain.Engineering;
 using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Services.Catalog;
@@ -348,8 +349,183 @@ namespace SteelStructureSuite.Views.Controls
                 DrawBottomRightBadge(w - 10, h - 10, summary);
         }
 
+        private static SkeletonInput CreateSkeletonInput(SteelStructureParams p)
+        {
+            SectionProfile colSec = SectionCatalogService.GetByName(p.ColumnSection);
+            SectionProfile beamSec = SectionCatalogService.GetByName(p.BeamSection);
+            SectionProfile braceSec = SectionCatalogService.GetByName(p.BraceSection);
+
+            return new SkeletonInput
+            {
+                StructureType = p.StructureType,
+                Span = p.Span,
+                Length = p.Length,
+                Height = p.Height,
+                SubHeight = p.SubHeight,
+                BayCount = p.BayCount,
+                ColumnSection = p.ColumnSection,
+                BeamSection = p.BeamSection,
+                BraceSection = p.BraceSection,
+                ColH = colSec != null && colSec.H > 1.0 ? colSec.H : 200.0,
+                ColB = colSec != null && colSec.B > 1.0 ? colSec.B : 200.0,
+                BeamH = beamSec != null && beamSec.H > 1.0 ? beamSec.H : 250.0,
+                BeamB = beamSec != null && beamSec.B > 1.0 ? beamSec.B : 125.0,
+                BraceH = braceSec != null && braceSec.H > 1.0 ? braceSec.H : 100.0,
+                BraceB = braceSec != null && braceSec.B > 1.0 ? braceSec.B : 100.0,
+                PipeNominalDia = p.PipeNominalDia,
+                PlateThickness = p.PlateThickness
+            };
+        }
+
+        private static bool TryRenderSkeletonToScene(IsoScene s, SteelStructureParams p)
+        {
+            if (p == null || !StructureSkeletonBuilder.IsSkeletonMigratedInSchematic(p.StructureType))
+                return false;
+
+            StructureSkeleton skeleton = StructureSkeletonBuilder.BuildStructureSkeleton(CreateSkeletonInput(p));
+            if (skeleton == null || skeleton.Members == null || skeleton.Members.Count == 0)
+                return false;
+
+            SkeletonPoint3 min, max;
+            if (!skeleton.GetBounds(out min, out max))
+                return false;
+
+            double dx = max.X - min.X;
+            double dy = max.Y - min.Y;
+            double dz = max.Z - min.Z;
+            double maxExtent = Math.Max(1.0, Math.Max(dx, Math.Max(dy, dz)));
+            double norm = 2.2 / maxExtent;
+
+            for (int i = 0; i < skeleton.Members.Count; i++)
+            {
+                SkeletonMember m = skeleton.Members[i];
+                if (m == null || !m.Start.IsFinite() || !m.End.IsFinite()) continue;
+
+                double x0 = (m.Start.X - min.X) * norm;
+                double y0 = (m.Start.Y - min.Y) * norm;
+                double z0 = (m.Start.Z - min.Z) * norm;
+                double x1 = (m.End.X - min.X) * norm;
+                double y1 = (m.End.Y - min.Y) * norm;
+                double z1 = (m.End.Z - min.Z) * norm;
+
+                Brush stroke;
+                double centerThick;
+                double outlineThick;
+                int layer;
+                bool dashed = false;
+                bool drawOutline = false;
+
+                switch (m.Role)
+                {
+                    case SkeletonMemberRole.Column:
+                    case SkeletonMemberRole.MainBeam:
+                    case SkeletonMemberRole.Chord:
+                        stroke = SteelMemberBrush;
+                        centerThick = 2.2;
+                        outlineThick = 1.05;
+                        layer = 3;
+                        drawOutline = true;
+                        break;
+                    case SkeletonMemberRole.SecondaryBeam:
+                        stroke = SteelBlueSubBrush;
+                        centerThick = 1.65;
+                        outlineThick = 0.85;
+                        layer = 2;
+                        drawOutline = true;
+                        break;
+                    case SkeletonMemberRole.Web:
+                        stroke = SteelBlueSubBrush;
+                        centerThick = 1.45;
+                        outlineThick = 0.8;
+                        layer = 2;
+                        break;
+                    case SkeletonMemberRole.Brace:
+                        stroke = SteelSubBrush;
+                        centerThick = 1.5;
+                        outlineThick = 0.8;
+                        layer = 2;
+                        break;
+                    case SkeletonMemberRole.Rail:
+                        stroke = RibBrush;
+                        centerThick = 1.3;
+                        outlineThick = 0.8;
+                        layer = 2;
+                        break;
+                    case SkeletonMemberRole.Cable:
+                        stroke = DimLineBrush;
+                        centerThick = 1.25;
+                        outlineThick = 0.8;
+                        layer = 2;
+                        dashed = true;
+                        break;
+                    default:
+                        stroke = PlateBrush;
+                        centerThick = 1.4;
+                        outlineThick = 0.8;
+                        layer = 1;
+                        break;
+                }
+
+                // 中心线
+                s.Line(x0, y0, z0, x1, y1, z1, stroke, centerThick, dashed, layer);
+
+                // 截面双线轮廓
+                if (drawOutline && m.SectionHeightMm > 10.0)
+                {
+                    double halfH = m.SectionHeightMm * 0.5 * norm;
+                    if (halfH < 0.012) halfH = 0.012;
+                    if (halfH > 0.075) halfH = 0.075;
+
+                    SkeletonPoint3 hDir, wDir;
+                    SkeletonPoint3.ComputeMemberFrame(m.Start, m.End, m.UpHint, out hDir, out wDir);
+                    double ox = hDir.X * halfH;
+                    double oy = hDir.Y * halfH;
+                    double oz = hDir.Z * halfH;
+
+                    s.Line(x0 + ox, y0 + oy, z0 + oz, x1 + ox, y1 + oy, z1 + oz, stroke, outlineThick, false, layer);
+                    s.Line(x0 - ox, y0 - oy, z0 - oz, x1 - ox, y1 - oy, z1 - oz, stroke, outlineThick, false, layer);
+                }
+            }
+
+            if (skeleton.Plates != null)
+            {
+                for (int i = 0; i < skeleton.Plates.Count; i++)
+                {
+                    SkeletonPlate plate = skeleton.Plates[i];
+                    if (plate == null || plate.Vertices == null || plate.Vertices.Count < 3) continue;
+                    int cnt = plate.Vertices.Count;
+                    for (int j = 0; j < cnt; j++)
+                    {
+                        SkeletonPoint3 a = plate.Vertices[j];
+                        SkeletonPoint3 b = plate.Vertices[(j + 1) % cnt];
+                        if (!a.IsFinite() || !b.IsFinite()) continue;
+                        s.Plate(
+                            (a.X - min.X) * norm, (a.Y - min.Y) * norm, (a.Z - min.Z) * norm,
+                            (b.X - min.X) * norm, (b.Y - min.Y) * norm, (b.Z - min.Z) * norm,
+                            1.4);
+                    }
+                }
+            }
+
+            // 关键整体尺寸标注
+            double ndx = dx * norm;
+            double ndy = dy * norm;
+            double ndz = dz * norm;
+            if (ndx > 0.15)
+                s.Dim(0, 0, 0, ndx, 0, 0, 0, -0.32, 0, $"B={p.Span:0}");
+            if (ndz > 0.15)
+                s.Dim(0, 0, 0, 0, 0, ndz, -0.30, 0, 0, $"H={p.Height:0}");
+            if (ndy > 0.25)
+                s.Dim(ndx, 0, 0, ndx, ndy, 0, 0.28, 0, 0, $"L={p.Length:0}");
+
+            return true;
+        }
+
         private void BuildIsoScene(IsoScene s, SteelStructureParams p)
         {
+            if (TryRenderSkeletonToScene(s, p))
+                return;
+
             double B = 2.0;
             double H = ClampRatio(p.Height, p.Span, 0.75, 1.85) * 1.45;
             double L = ClampRatio(p.Length, p.Span, 0.45, 1.60) * 1.45;
@@ -2467,6 +2643,84 @@ namespace SteelStructureSuite.Views.Controls
                     s.Sub(0, 0, H * 0.62, B, 0, H * 0.62, 1.8);
                     s.Dim(0, 0, 0, B, 0, 0, 0, -0.34, 0, $"B={p.Span:0}");
                     s.Dim(0, 0, 0, 0, 0, H, -0.34, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
+                // ---- 钢桥工程（4 类钢箱梁桥 / 系杆拱桥 / 钢桁梁桥，IDs 116..121） ----
+                case ParametricStructureType.SteelBoxGirderBridge:
+                case ParametricStructureType.SteelBoxGirderBridgeSingleCell:
+                case ParametricStructureType.SteelBoxGirderBridgeMultiCell:
+                case ParametricStructureType.SteelBoxGirderBridgeStreamlined:
+                {
+                    bool isStream = p.StructureType == ParametricStructureType.SteelBoxGirderBridgeStreamlined;
+                    SteelBridgeGeometryHelper.ResolveBoxGirderCellAndWebCount(p.StructureType, 4, out _, out int webCount);
+                    double gh = isStream ? Math.Max(0.22, Math.Min(0.42, H * 0.32)) : Math.Max(0.28, Math.Min(0.62, H * 0.45));
+                    double boxY0 = isStream ? L * 0.12 : L * 0.16;
+                    double boxW = L - 2.0 * boxY0;
+                    s.Box(0, 0, 0.12 + gh * 0.84, B, L, gh * 0.16, SteelMemberBrush, 1.8, false, 3);
+                    s.Box(0, boxY0, 0.12, B, boxW, gh * 0.12, SteelMemberBrush, 1.8, false, 3);
+                    for (int w = 0; w < webCount; w++)
+                    {
+                        double wy = boxY0 + boxW * w / Math.Max(1, webCount - 1);
+                        s.Primary(0, wy, 0.12, 0, wy, 0.12 + gh * 0.84, 2.0);
+                        s.Primary(0, wy, 0.12 + gh * 0.42, B, wy, 0.12 + gh * 0.42, 1.4);
+                    }
+                    s.Base(0.06, boxY0 + boxW * 0.2, 0, 0.10);
+                    s.Base(B - 0.06, boxY0 + boxW * 0.2, 0, 0.10);
+                    s.Dim(0, 0, 0, B, 0, 0, 0, -0.34, 0, $"L={p.Span:0}");
+                    s.Dim(0, 0, 0, 0, L, 0, -0.32, 0, 0, $"B={p.Length:0}");
+                    break;
+                }
+                case ParametricStructureType.SteelTiedArchBridge:
+                {
+                    double zDeck = 0.20;
+                    s.Primary(0, 0, zDeck, B, 0, zDeck, 2.8);
+                    s.Primary(0, L, zDeck, B, L, zDeck, 2.8);
+                    int segs = 12;
+                    for (int i = 0; i < segs; i++)
+                    {
+                        double u0 = (double)i / segs, u1 = (double)(i + 1) / segs;
+                        double z0 = zDeck + 4.0 * H * u0 * (1.0 - u0);
+                        double z1 = zDeck + 4.0 * H * u1 * (1.0 - u1);
+                        s.Primary(B * u0, 0, z0, B * u1, 0, z1, 2.6);
+                        s.Primary(B * u0, L, z0, B * u1, L, z1, 2.6);
+                        if (i > 0)
+                        {
+                            s.Sub(B * u0, 0, zDeck, B * u0, 0, z0, 1.4);
+                            s.Sub(B * u0, L, zDeck, B * u0, L, z0, 1.4);
+                            s.Sub(B * u0, 0, zDeck, B * u0, L, zDeck, 1.2);
+                        }
+                    }
+                    s.Dim(0, 0, 0, B, 0, 0, 0, -0.34, 0, $"L={p.Span:0}");
+                    s.Dim(B * 0.5, 0, zDeck, B * 0.5, 0, zDeck + H, -0.32, 0, 0, $"f={p.Height:0}");
+                    break;
+                }
+                case ParametricStructureType.SteelTrussGirderBridge:
+                {
+                    double zBot = 0.14, zTop = zBot + H;
+                    int nb = Math.Max(4, Math.Min(10, p.BayCount > 0 ? p.BayCount : 8));
+                    s.Primary(0, 0, zBot, B, 0, zBot, 2.6);
+                    s.Primary(0, L, zBot, B, L, zBot, 2.6);
+                    s.Primary(0, 0, zTop, B, 0, zTop, 2.6);
+                    s.Primary(0, L, zTop, B, L, zTop, 2.6);
+                    for (int i = 0; i <= nb; i++)
+                    {
+                        double x = B * i / nb;
+                        s.Sub(x, 0, zBot, x, 0, zTop, 1.8);
+                        s.Sub(x, L, zBot, x, L, zTop, 1.8);
+                        s.Sub(x, 0, zBot, x, L, zBot, 1.4);
+                        s.Sub(x, 0, zTop, x, L, zTop, 1.4);
+                        if (i < nb)
+                        {
+                            double xn = B * (i + 1) / nb;
+                            double za = (i % 2 == 0) ? zBot : zTop;
+                            double zb = (i % 2 == 0) ? zTop : zBot;
+                            s.Sub(x, 0, za, xn, 0, zb, 1.6);
+                            s.Sub(x, L, za, xn, L, zb, 1.6);
+                        }
+                    }
+                    s.Dim(0, 0, 0, B, 0, 0, 0, -0.34, 0, $"L={p.Span:0}");
+                    s.Dim(0, 0, zBot, 0, 0, zTop, -0.32, 0, 0, $"H={p.Height:0}");
                     break;
                 }
 

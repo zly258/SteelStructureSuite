@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Windows;
+using System.Windows.Input;
 using ZwSoft.ZwCAD.ApplicationServices;
 using ZwSoft.ZwCAD.DatabaseServices;
 using ZwSoft.ZwCAD.EditorInput;
@@ -168,6 +169,15 @@ namespace SteelStructureSuite.Views
             }
         }
 
+        private void SetBusyState(bool busy, string message = "正在计算，请稍候…")
+        {
+            if (BtnConfirm != null) BtnConfirm.IsEnabled = !busy;
+            if (BtnCancel != null) BtnCancel.IsEnabled = !busy;
+            if (TxtBusyStatus != null) TxtBusyStatus.Text = message;
+            if (PnlBusy != null) PnlBusy.Visibility = busy ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+            Mouse.OverrideCursor = busy ? Cursors.Wait : null;
+        }
+
         private void OnConfirmClick(object sender, RoutedEventArgs e)
         {
             if (SelectedRecords.Count == 0)
@@ -182,8 +192,16 @@ namespace SteelStructureSuite.Views
                 return;
             }
 
-            DialogResult = true;
-            Close();
+            SetBusyState(true, $"正在准备 {SelectedRecords.Count} 个节点计算书，请稍候…");
+            try
+            {
+                DialogResult = true;
+                Close();
+            }
+            finally
+            {
+                SetBusyState(false);
+            }
         }
 
         private void OnCancelClick(object sender, RoutedEventArgs e)

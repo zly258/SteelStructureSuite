@@ -678,12 +678,36 @@ namespace SteelStructureSuite.Services.Settings
             Save();
         }
 
-        /// <summary>获取连续绘制与 SS_CORNER_JOINT 共用的自动连接设置（默认圆弧连接，兼容旧行为）。</summary>
+        private const string FavoriteConnectionsKey = "Catalog.FavoriteConnections";
+
+        /// <summary>获取用户收藏的常用深化节点枚举名集合。</summary>
+        public static HashSet<string> GetFavoriteConnectionTypes()
+        {
+            string raw = GetString(FavoriteConnectionsKey, string.Empty);
+            var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (string.IsNullOrWhiteSpace(raw)) return set;
+            foreach (string part in raw.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string trimmed = part.Trim();
+                if (!string.IsNullOrEmpty(trimmed)) set.Add(trimmed);
+            }
+            return set;
+        }
+
+        /// <summary>保存用户收藏的常用深化节点枚举名集合。</summary>
+        public static void SetFavoriteConnectionTypes(IEnumerable<string> typeNames)
+        {
+            string joined = typeNames == null ? string.Empty : string.Join(",", typeNames);
+            SetString(FavoriteConnectionsKey, joined);
+            Save();
+        }
+
+        /// <summary>获取连续绘制与 SS_CORNER_JOINT 共用的自动连接设置（默认自动切分，兼容旧设置回显）。</summary>
         public static CornerJointSettings GetCornerJointSettings()
         {
-            string modeStr = GetString("CornerJoint.Mode", nameof(CornerJointMode.Arc));
+            string modeStr = GetString("CornerJoint.Mode", nameof(CornerJointMode.AutoSplit));
             if (!Enum.TryParse(modeStr, true, out CornerJointMode mode))
-                mode = CornerJointMode.Arc;
+                mode = CornerJointMode.AutoSplit;
 
             string splitStr = GetString("CornerJoint.SplitMethod", nameof(CornerSplitMethod.EqualSegments));
             if (!Enum.TryParse(splitStr, true, out CornerSplitMethod splitMethod))
@@ -710,6 +734,21 @@ namespace SteelStructureSuite.Services.Settings
             SetInt("CornerJoint.SplitSegments", Clamp(cfg.SplitSegments, 2, 32));
             SetDouble("CornerJoint.MaxChordLengthMm", ClampDouble(cfg.MaxChordLengthMm, 20.0, 2000.0));
             SetDouble("CornerJoint.TurnAngleDeg", ClampDouble(cfg.TurnAngleDeg, 2.0, 60.0));
+            Save();
+        }
+
+        /// <summary>
+        /// 建模完成后是否自动导出配套文件（详图 DWG + HTML 计算书）。默认关闭：计算书统一由「工程计算中心」(SS_CALC_CENTER，纯 HTML 不出图) 触发，详图由 SS_DRAWING 触发，
+        /// 避免每个参数面板各自插入计算书入口造成重复与噪声。
+        /// </summary>
+        public static bool GetAutoExportCalcAfterModeling()
+        {
+            return GetBool("Calc.AutoExportAfterModeling", false);
+        }
+
+        public static void SetAutoExportCalcAfterModeling(bool value)
+        {
+            SetBool("Calc.AutoExportAfterModeling", value);
             Save();
         }
 
@@ -742,6 +781,80 @@ namespace SteelStructureSuite.Services.Settings
             SetDouble("Cad.DimExtExceedMm", ClampDouble(cfg.DimExtExceedMm, 0.5, 6.0));
             SetInt("Cad.DimLineColor", ClampAciOrByLayer(cfg.DimLineColor, 256));
             SetInt("Cad.DimTextColor", ClampAciOrByLayer(cfg.DimTextColor, 256));
+            Save();
+        }
+
+        // ---------- 连续放置与构件类型记忆设置 ----------
+
+        public const string PlacementLastTypeKey = "Placement.LastType";
+        public const string PlacementRecentTypesKey = "Placement.RecentTypes";
+        public const string PlacementContinuousModeKey = "Placement.ContinuousMode";
+        private const int MaxRecentPlacementTypes = 8;
+
+        /// <summary>获取最近一次放置的构件类型名称（ParametricStructureType 枚举名）。</summary>
+        public static string GetLastPlacementType()
+        {
+            string val = GetString(PlacementLastTypeKey, string.Empty);
+            return string.IsNullOrWhiteSpace(val) ? string.Empty : val.Trim();
+        }
+
+        /// <summary>保存最近一次放置的构件类型名称。</summary>
+        public static void SetLastPlacementType(string typeName)
+        {
+            string normalized = string.IsNullOrWhiteSpace(typeName) ? string.Empty : typeName.Trim();
+            SetString(PlacementLastTypeKey, normalized);
+            Save();
+        }
+
+        /// <summary>获取最近使用的构件类型名称列表（最多 8 项，去重且最新在前）。</summary>
+        public static List<string> GetRecentPlacementTypes()
+        {
+            var result = new List<string>();
+            string raw = GetString(PlacementRecentTypesKey, string.Empty);
+            if (string.IsNullOrWhiteSpace(raw))
+                return result;
+
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            string[] parts = raw.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries);
+            for (int i = 0; i < parts.Length && result.Count < MaxRecentPlacementTypes; i++)
+            {
+                string item = parts[i].Trim();
+                if (item.Length == 0) continue;
+                if (seen.Add(item))
+                    result.Add(item);
+            }
+            return result;
+        }
+
+        /// <summary>记录一个最近使用的构件类型名称（去重、置顶、最多保留 8 项并持久化）。</summary>
+        public static void RecordRecentPlacementType(string typeName)
+        {
+            if (string.IsNullOrWhiteSpace(typeName))
+                return;
+
+            string normalized = typeName.Trim();
+            List<string> list = GetRecentPlacementTypes();
+            for (int i = list.Count - 1; i >= 0; i--)
+            {
+                if (string.Equals(list[i], normalized, StringComparison.OrdinalIgnoreCase))
+                    list.RemoveAt(i);
+            }
+
+            list.Insert(0, normalized);
+            while (list.Count > MaxRecentPlacementTypes)
+                list.RemoveAt(list.Count - 1);
+
+            SetString(PlacementRecentTypesKey, string.Join(",", list.ToArray()));
+            Save();
+        }
+
+        /// <summary>获取连续放置模式开关（默认 true）。</summary>
+        public static bool GetContinuousPlacementMode() => GetBool(PlacementContinuousModeKey, true);
+
+        /// <summary>保存连续放置模式开关。</summary>
+        public static void SetContinuousPlacementMode(bool enabled)
+        {
+            SetBool(PlacementContinuousModeKey, enabled);
             Save();
         }
 

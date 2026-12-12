@@ -164,10 +164,17 @@ $boltCsv = Join-Path $root 'SteelStructureSuite\Data\DefaultBoltCatalog.csv'
 if (Test-Path $boltCsv) { Copy-Item $boltCsv $dataDir -Force }
 Copy-Item (Join-Path $root 'installer\PackageContents.xml') (Join-Path $bundleDir 'PackageContents.xml') -Force
 Copy-Item (Join-Path $root 'docs\UserManual.md') $helpDir -Force
+$offlineManual = Join-Path $root 'docs\UserManual.html'
+if (Test-Path $offlineManual) { Copy-Item $offlineManual $helpDir -Force }
 $htmlManual = Join-Path $root 'docs\SteelStructureSuite_帮助与规范速查.html'
 if (Test-Path $htmlManual) { Copy-Item $htmlManual $helpDir -Force }
-$imagesSrc = Join-Path $root 'docs\images'
-if (Test-Path $imagesSrc) { Copy-Item $imagesSrc (Join-Path $contents 'images') -Recurse -Force }
+$connectionImagesDir = Join-Path $contents 'images\connections'
+New-Item -ItemType Directory -Force -Path $connectionImagesDir | Out-Null
+Copy-Item (Join-Path $root 'docs\images\connections\*.png') $connectionImagesDir -Force
+$componentImagesDir = Join-Path $contents 'images\components'
+New-Item -ItemType Directory -Force -Path $componentImagesDir | Out-Null
+Copy-Item (Join-Path $root 'docs\images\components\*.png') $componentImagesDir -Force
+# 运行时预览图必须随包发布：构件库、帮助手册与节点库都需要 images 目录。
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $helpDir 'UserManual-license.txt') -Force
 Write-Host "已生成统一架构插件包 dist\$bundleName" -ForegroundColor Green
 
@@ -186,7 +193,7 @@ if ($Install) {
 }
 
 # 4. 打包绿色 zip 包（仅包含统一的 SteelStructureSuite.bundle）
-$zip = Join-Path $root 'dist\SteelStructureSuite-bundle-2.1.0.zip'
+$zip = Join-Path $root 'dist\SteelStructureSuite-bundle-2.2.0.zip'
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path $bundleDir -DestinationPath $zip -Force
 Write-Host "已打包绿色分发包 $zip" -ForegroundColor Green

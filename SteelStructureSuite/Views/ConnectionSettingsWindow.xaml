@@ -51,8 +51,8 @@
 
                 <TextBlock Grid.Row="0" Grid.Column="0" Text="转角连接模式" VerticalAlignment="Center" />
                 <StackPanel Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="5" Orientation="Horizontal" VerticalAlignment="Center">
-                    <RadioButton x:Name="RbCornerArc" Content="圆弧（默认）" GroupName="CornerJointMode" IsChecked="True" Margin="0,0,16,0" VerticalAlignment="Center" Checked="OnCornerModeChanged" />
-                    <RadioButton x:Name="RbCornerAutoSplit" Content="自动切分" GroupName="CornerJointMode" Margin="0,0,16,0" VerticalAlignment="Center" Checked="OnCornerModeChanged" />
+                    <RadioButton x:Name="RbCornerArc" Content="圆弧" GroupName="CornerJointMode" Margin="0,0,16,0" VerticalAlignment="Center" Checked="OnCornerModeChanged" />
+                    <RadioButton x:Name="RbCornerAutoSplit" Content="自动切分（默认）" GroupName="CornerJointMode" IsChecked="True" Margin="0,0,16,0" VerticalAlignment="Center" Checked="OnCornerModeChanged" />
                     <RadioButton x:Name="RbCornerRightAngle" Content="直角对接" GroupName="CornerJointMode" VerticalAlignment="Center" Checked="OnCornerModeChanged" />
                 </StackPanel>
 

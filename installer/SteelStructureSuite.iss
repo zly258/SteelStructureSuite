@@ -12,7 +12,7 @@
 #define AppName "参数化钢结构套件"
 #define AppShortName "SteelStructureSuite"
 #ifndef AppVersion
-  #define AppVersion "2.1.0"
+  #define AppVersion "2.2.0"
 #endif
 #define AppPublisher "zhangly1403"
 #define AppCopyright "Copyright (c) 2026 zhangly1403 | zhangly1403@qq.com"
@@ -80,10 +80,16 @@ Source: "{#RuntimeDirR25}\SteelStructureSuite.deps.json"; DestDir: "{#BundleDir}
 ; 默认截面库数据文件（首次启动时加载并生成用户本地 SectionCatalog_MultiTable.csv）
 Source: "..\SteelStructureSuite\Data\DefaultSectionCatalog.csv"; DestDir: "{#BundleDir}\Contents\Data"; Flags: ignoreversion
 
+; 构件库与节点库预览图（120 类构件 + 32 类深化节点，运行时按程序集上级 images 查找）
+Source: "..\docs\images\components\*.png"; DestDir: "{#BundleDir}\Contents\images\components"; Flags: ignoreversion
+Source: "..\docs\images\connections\*.png"; DestDir: "{#BundleDir}\Contents\images\connections"; Flags: ignoreversion
+
 ; 使用说明与许可证
 Source: "..\docs\UserManual.md"; DestDir: "{#BundleDir}\Contents\Help"; Flags: ignoreversion
+Source: "..\docs\UserManual.html"; DestDir: "{#BundleDir}\Contents\Help"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{#BundleDir}\Contents\Help"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "..\docs\UserManual.md"; DestDir: "{app}"; DestName: "使用说明.md"; Flags: ignoreversion
+Source: "..\docs\UserManual.html"; DestDir: "{app}"; DestName: "使用说明.html"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 

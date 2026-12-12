@@ -142,7 +142,6 @@ $RECYCLE.BIN/
 .vscode/
 *.swp
 *~
-.zcode/
 
 # 本地构建校验与临时探测产物
 _buildcheck/

@@ -1,0 +1,369 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using SteelStructureSuite.Domain.Connection;
+using SteelStructureSuite.Domain.Standards;
+using SteelStructureSuite.Services.Settings;
+
+namespace SteelStructureSuite.Views
+{
+    /// <summary>
+    /// 节点库选型窗口：左侧为 5 大节点分类树，右侧为 32 类节点真实图片卡片。
+    /// 选定后返回对应节点命令，由调用方在 CAD 中继续拾取主/次构件。
+    /// </summary>
+    public partial class ConnectionCatalogWindow : Window
+    {
+        private sealed class CatalogCardItem
+        {
+            public StandardCatalogEntry Entry { get; set; }
+            public string DisplayName => Entry?.DisplayName ?? string.Empty;
+            public ImageSource Thumbnail { get; set; }
+            public Visibility HasImageVisibility => Thumbnail != null ? Visibility.Visible : Visibility.Collapsed;
+            public Visibility MissingImageVisibility => Thumbnail == null ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private static readonly ConcurrentDictionary<string, ImageSource> ThumbnailCache =
+            new ConcurrentDictionary<string, ImageSource>(StringComparer.OrdinalIgnoreCase);
+
+        private readonly HashSet<string> _favorites;
+        private readonly List<RibbonMenuGroupSpec> _catalogGroups;
+        private StandardCatalogEntry _selectedEntry;
+        private string _activeGroupId = "ALL";
+
+        public ConnectionType? SelectedConnectionType { get; private set; }
+        public string SelectedCommandName { get; private set; }
+
+        public ConnectionCatalogWindow()
+        {
+            InitializeComponent();
+            _favorites = UserSettings.GetFavoriteConnectionTypes();
+
+            List<RibbonMenuPanelSpec> panels = ComponentStandardRegistry.BuildOptimizedMenuPanels();
+            RibbonMenuPanelSpec connectionPanel = panels.FirstOrDefault(p => p.PanelId == "PANEL_CONNECTION");
+            _catalogGroups = (connectionPanel?.Groups ?? new List<RibbonMenuGroupSpec>())
+                .Select(g => new RibbonMenuGroupSpec
+                {
+                    GroupId = g.GroupId,
+                    Title = g.Title,
+                    Glyph = g.Glyph,
+                    Items = (g.Items ?? new List<StandardCatalogEntry>())
+                        .Where(e => e.ConnectionType.HasValue)
+                        .ToList()
+                })
+                .Where(g => g.Items.Count > 0)
+                .ToList();
+
+            RebuildTreeAndCards();
+            UserSettings.AlignWindowToAutoCadScreen(this);
+        }
+
+        private void RebuildTreeAndCards()
+        {
+            string query = (TxtSearch.Text ?? string.Empty).Trim();
+            bool favoritesOnly = ChkFavoritesOnly.IsChecked == true;
+            TreeCatalog.Items.Clear();
+
+            List<StandardCatalogEntry> allEntries = _catalogGroups
+                .SelectMany(g => g.Items)
+                .GroupBy(e => e.CommandName, StringComparer.OrdinalIgnoreCase)
+                .Select(g => g.First())
+                .ToList();
+
+            List<StandardCatalogEntry> allMatched = allEntries
+                .Where(e => (!favoritesOnly || IsFavorite(e)) && MatchesQuery(e, query))
+                .ToList();
+
+            TreeViewItem nodeToSelect = null;
+            var allNode = new TreeViewItem
+            {
+                Header = $"全部节点（{allMatched.Count}）",
+                Tag = "ALL",
+                IsExpanded = true,
+                FontWeight = FontWeights.SemiBold
+            };
+            TreeCatalog.Items.Add(allNode);
+            if (_activeGroupId == "ALL" && !favoritesOnly) nodeToSelect = allNode;
+
+            List<StandardCatalogEntry> favMatched = allEntries
+                .Where(e => IsFavorite(e) && MatchesQuery(e, query))
+                .ToList();
+            var favNode = new TreeViewItem
+            {
+                Header = $"常用收藏（{favMatched.Count}）",
+                Tag = "FAV",
+                FontWeight = FontWeights.SemiBold
+            };
+            TreeCatalog.Items.Add(favNode);
+            if (favoritesOnly || string.Equals(_activeGroupId, "FAV", StringComparison.OrdinalIgnoreCase))
+                nodeToSelect = favNode;
+
+            if (!favoritesOnly)
+            {
+                foreach (RibbonMenuGroupSpec group in _catalogGroups)
+                {
+                    List<StandardCatalogEntry> matched = group.Items
+                        .Where(e => MatchesQuery(e, query))
+                        .ToList();
+                    if (matched.Count == 0) continue;
+
+                    var groupNode = new TreeViewItem
+                    {
+                        Header = $"{group.Title}（{matched.Count}）",
+                        Tag = group.GroupId,
+                        FontWeight = FontWeights.SemiBold
+                    };
+                    allNode.Items.Add(groupNode);
+                    if (string.Equals(_activeGroupId, group.GroupId, StringComparison.OrdinalIgnoreCase))
+                        nodeToSelect = groupNode;
+                }
+            }
+
+            TxtCatalogStats.Text = $"共 {allMatched.Count} 类节点 · 收藏 {_favorites.Count} 类";
+
+            if (nodeToSelect == null) nodeToSelect = allNode;
+            nodeToSelect.IsSelected = true;
+            nodeToSelect.BringIntoView();
+            RefreshCardsForActiveGroup();
+        }
+
+        private void RefreshCardsForActiveGroup()
+        {
+            string query = (TxtSearch.Text ?? string.Empty).Trim();
+            bool favoritesOnly = ChkFavoritesOnly.IsChecked == true;
+
+            IEnumerable<StandardCatalogEntry> source;
+            if (favoritesOnly || string.Equals(_activeGroupId, "FAV", StringComparison.OrdinalIgnoreCase))
+            {
+                source = _catalogGroups
+                    .SelectMany(g => g.Items)
+                    .Where(IsFavorite)
+                    .GroupBy(e => e.CommandName, StringComparer.OrdinalIgnoreCase)
+                    .Select(g => g.First());
+            }
+            else if (string.IsNullOrEmpty(_activeGroupId) || _activeGroupId == "ALL")
+            {
+                source = _catalogGroups
+                    .SelectMany(g => g.Items)
+                    .GroupBy(e => e.CommandName, StringComparer.OrdinalIgnoreCase)
+                    .Select(g => g.First());
+            }
+            else
+            {
+                RibbonMenuGroupSpec grp = _catalogGroups.FirstOrDefault(
+                    g => string.Equals(g.GroupId, _activeGroupId, StringComparison.OrdinalIgnoreCase));
+                source = grp?.Items ?? Enumerable.Empty<StandardCatalogEntry>();
+            }
+
+            List<CatalogCardItem> cards = source
+                .Where(e => MatchesQuery(e, query))
+                .Select(e => new CatalogCardItem
+                {
+                    Entry = e,
+                    Thumbnail = LoadCachedThumbnail(e)
+                })
+                .ToList();
+
+            LstCards.ItemsSource = cards;
+            if (cards.Count > 0)
+            {
+                CatalogCardItem keep = _selectedEntry != null
+                    ? cards.FirstOrDefault(c => string.Equals(c.Entry.CommandName, _selectedEntry.CommandName, StringComparison.OrdinalIgnoreCase))
+                    : null;
+                LstCards.SelectedItem = keep ?? cards[0];
+            }
+            else
+            {
+                UpdateSelectedDetail(null);
+            }
+        }
+
+        private bool IsFavorite(StandardCatalogEntry entry) =>
+            entry != null && _favorites.Contains(GetFavoriteKey(entry));
+
+        private static string GetFavoriteKey(StandardCatalogEntry entry) =>
+            entry.ConnectionType.HasValue ? entry.ConnectionType.Value.ToString() : entry.CommandName;
+
+        private static bool MatchesQuery(StandardCatalogEntry entry, string query)
+        {
+            if (entry == null) return false;
+            if (string.IsNullOrWhiteSpace(query)) return true;
+
+            return (entry.DisplayName?.IndexOf(query, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0 ||
+                   (entry.Category?.IndexOf(query, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0 ||
+                   (entry.SubGroup?.IndexOf(query, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0 ||
+                   (entry.PrimaryStandardCode?.IndexOf(query, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0 ||
+                   (entry.CommandName?.IndexOf(query, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0 ||
+                   (entry.EngineeringSummary?.IndexOf(query, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0;
+        }
+
+        private void UpdateSelectedDetail(StandardCatalogEntry entry)
+        {
+            _selectedEntry = entry;
+            if (entry == null)
+            {
+                TxtSelectedTitle.Text = "请选择节点卡片";
+                TxtStandardLine.Text = string.Empty;
+                TxtSummary.Text = string.Empty;
+                TxtApplicableMembers.Text = string.Empty;
+                TxtOrientationRule.Text = string.Empty;
+                TxtCodeBasis.Text = string.Empty;
+                TxtForbiddenUsage.Text = string.Empty;
+                BtnExecute.IsEnabled = false;
+                BtnToggleFavorite.IsEnabled = false;
+                BtnToggleFavorite.Content = "收藏";
+                return;
+            }
+
+            BtnExecute.IsEnabled = true;
+            BtnToggleFavorite.IsEnabled = true;
+            BtnToggleFavorite.Content = IsFavorite(entry) ? "取消收藏" : "收藏";
+            TxtSelectedTitle.Text = entry.DisplayName;
+            string secondary = (entry.SecondaryStandardCodes != null && entry.SecondaryStandardCodes.Count > 0)
+                ? " | " + string.Join(" / ", entry.SecondaryStandardCodes)
+                : string.Empty;
+            TxtStandardLine.Text = $"{entry.PrimaryStandardCode}（{entry.ClauseOrAtlasRef}）{secondary}";
+            TxtSummary.Text = entry.EngineeringSummary;
+
+            if (entry.ConnectionType.HasValue)
+            {
+                ConnectionUsageGuidance guidance = ConnectionSchematicGeometry.GetUsageGuidance(entry.ConnectionType.Value);
+                TxtApplicableMembers.Text = guidance.ApplicableMembers;
+                TxtOrientationRule.Text = guidance.OrientationRule;
+                TxtCodeBasis.Text = guidance.CodeBasis;
+                TxtForbiddenUsage.Text = guidance.ForbiddenUsage;
+            }
+            else
+            {
+                TxtApplicableMembers.Text = string.Empty;
+                TxtOrientationRule.Text = string.Empty;
+                TxtCodeBasis.Text = string.Empty;
+                TxtForbiddenUsage.Text = string.Empty;
+            }
+        }
+
+        private static ImageSource LoadCachedThumbnail(StandardCatalogEntry entry)
+        {
+            string imagePath = ResolveConnectionImagePath(entry);
+            if (string.IsNullOrEmpty(imagePath)) return null;
+
+            return ThumbnailCache.GetOrAdd(imagePath, path =>
+            {
+                try
+                {
+                    if (!File.Exists(path)) return null;
+                    var bmp = new BitmapImage();
+                    bmp.BeginInit();
+                    bmp.DecodePixelWidth = 360;
+                    bmp.CacheOption = BitmapCacheOption.OnLoad;
+                    bmp.UriSource = new Uri(path, UriKind.Absolute);
+                    bmp.EndInit();
+                    bmp.Freeze();
+                    return bmp;
+                }
+                catch
+                {
+                    return null;
+                }
+            });
+        }
+
+        internal static string ResolveConnectionImagePath(StandardCatalogEntry entry)
+        {
+            if (entry?.ConnectionType == null) return null;
+            string fileName = entry.ConnectionType.Value + ".png";
+            string asmDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? string.Empty;
+
+            string[] candidates =
+            {
+                Path.Combine(asmDir, "images", "connections", fileName),
+                Path.Combine(asmDir, "docs", "images", "connections", fileName),
+                Path.GetFullPath(Path.Combine(asmDir, "..", "images", "connections", fileName)),
+                Path.GetFullPath(Path.Combine(asmDir, "..", "..", "images", "connections", fileName)),
+                Path.GetFullPath(Path.Combine(asmDir, "..", "..", "docs", "images", "connections", fileName)),
+                Path.GetFullPath(Path.Combine(asmDir, "..", "..", "..", "docs", "images", "connections", fileName)),
+                Path.Combine(Environment.CurrentDirectory, "docs", "images", "connections", fileName)
+            };
+
+            return candidates.FirstOrDefault(File.Exists);
+        }
+
+        private void OnSearchTextChanged(object sender, TextChangedEventArgs e) => RebuildTreeAndCards();
+
+        private void OnFavoritesFilterChanged(object sender, RoutedEventArgs e)
+        {
+            if (!IsLoaded) return;
+            RebuildTreeAndCards();
+        }
+
+        private void OnToggleFavoriteClick(object sender, RoutedEventArgs e)
+        {
+            if (_selectedEntry == null) return;
+            string key = GetFavoriteKey(_selectedEntry);
+            if (_favorites.Contains(key)) _favorites.Remove(key);
+            else _favorites.Add(key);
+
+            UserSettings.SetFavoriteConnectionTypes(_favorites);
+            RebuildTreeAndCards();
+        }
+
+        private void OnTreeSelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
+        {
+            if (e.NewValue is TreeViewItem item && item.Tag is string grpId)
+            {
+                _activeGroupId = grpId;
+                RefreshCardsForActiveGroup();
+            }
+        }
+
+        private void OnCardSelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (LstCards.SelectedItem is CatalogCardItem card)
+            {
+                UpdateSelectedDetail(card.Entry);
+            }
+            else
+            {
+                UpdateSelectedDetail(null);
+            }
+        }
+
+        private void OnCardMouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (_selectedEntry != null)
+            {
+                ConfirmSelection();
+            }
+        }
+
+        private void OnOpenHelpClick(object sender, RoutedEventArgs e)
+        {
+            var help = new HelpManualWindow();
+            help.ShowDialog();
+        }
+
+        private void OnConfirmClick(object sender, RoutedEventArgs e) => ConfirmSelection();
+
+        private void ConfirmSelection()
+        {
+            if (_selectedEntry == null) return;
+            SelectedConnectionType = _selectedEntry.ConnectionType;
+            SelectedCommandName = _selectedEntry.CommandName;
+            DialogResult = true;
+            Close();
+        }
+
+        private void OnCancelClick(object sender, RoutedEventArgs e)
+        {
+            DialogResult = false;
+            Close();
+        }
+    }
+}

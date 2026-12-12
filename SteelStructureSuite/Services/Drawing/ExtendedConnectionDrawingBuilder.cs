@@ -158,11 +158,18 @@ namespace SteelStructureSuite.Services.Drawing
                 ? GetConnectionTypeName(input.ConnectionType)
                 : input.NodeLabel.Trim();
 
+            ConnectionFrameResult resolvedFrame = ConnectionFrameMath.ResolveFrame(
+                input.ConnectionType,
+                ConnectionVec3.UnitZ,
+                ConnectionVec3.UnitX);
+            string orientationSummary = ConnectionFrameMath.BuildDrawingOrientationNote(resolvedFrame.Type);
+
             var sheet = new ConnectionDrawingSheet
             {
                 SheetTitle = connId + " " + nodeLabel + "深化详图",
                 SheetNumber = "S-" + connId,
                 ScaleText = scaleText,
+                OrientationSummary = orientationSummary,
                 WidthMm = SheetWidth,
                 HeightMm = SheetHeight
             };
@@ -407,6 +414,9 @@ namespace SteelStructureSuite.Services.Drawing
 
             string title = "节点主立面大样图  " + scaleText;
             DrawViewTitle(sheet, cx, ElevZoneY1 + 3.0, title);
+            ConnectionAuditSpec orientSpec = ConnectionFrameMath.GetAuditSpec(input.ConnectionType);
+            string orientBanner = "3D/2D方向基准：" + orientSpec.MainDirDesc + " | " + orientSpec.PlateNormalDesc;
+            sheet.Texts.Add(new DwgText2D(ElevZoneX1 + 2.5, ElevZoneY2 - 4.2, TruncateText(orientBanner, 46), 1.8, DwgLayers.Text, 0, 0));
 
             switch (input.ConnectionType)
             {
@@ -1507,11 +1517,7 @@ namespace SteelStructureSuite.Services.Drawing
             double cy = 0.5 * (SecZoneY1 + 16.0 + SecZoneY2 - 8.0);
             var tf = new ViewTransform(cx, cy, scale);
 
-            bool isPlanView = input.ConnectionType == ConnectionType.ColumnBaseEmbedded
-                || input.ConnectionType == ConnectionType.ColumnBasePinned
-                || input.ConnectionType == ConnectionType.ColumnBaseEncased
-                || input.ConnectionType == ConnectionType.ColumnBaseSocket
-                || input.ConnectionType == ConnectionType.ColumnBaseShearKey;
+            bool isPlanView = ConnectionFrameMath.IsColumnBaseCategory(input.ConnectionType);
             string title = isPlanView
                 ? "A-A 柱脚平面图  " + scaleText
                 : "A-A 剖面图  " + scaleText;
@@ -2445,16 +2451,19 @@ namespace SteelStructureSuite.Services.Drawing
             }
             else
             {
-                // 预埋件/后扩底锚栓立面
-                double pH = SafePos(input.PlateHeightMm, 320.0, 160.0);
-                double pT = SafePos(input.PlateThicknessMm, 16.0, 10.0);
-                double concW = 280.0;
+                // 预埋件/后扩底锚栓立面（与三维统一：预埋底板水平+Z、短柱竖直向上+Z、锚栓竖直向下-Z）
+                double pW = SafePos(input.PlateWidthMm, 340.0, 180.0);
+                double pT = SafePos(input.PlateThicknessMm, 18.0, 10.0);
+                double concH = 220.0;
+                double stubW = Math.Min(pW * 0.55, SafePos(input.MainSection.H, 240.0, 120.0) * 0.72);
+                double stubH = 220.0;
                 var anchor = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, true);
-                AddModelRect(sheet, tf, -concW, -pH * 0.75, concW, pH * 1.5, DwgLayers.Hidden);
-                AddModelRect(sheet, tf, 0.0, -pH * 0.5, pT, pH, DwgLayers.Plate);
-                DrawModelHorizontalBoltSideView(sheet, tf, -180.0, pT, pH * 0.3, anchor);
-                DrawModelHorizontalBoltSideView(sheet, tf, -180.0, pT, -pH * 0.3, anchor);
-                AddLinearDim(sheet, tf.ToX(pT), tf.ToY(-pH * 0.5), tf.ToX(pT), tf.ToY(pH * 0.5), tf.ToX(pT) + 7.5, true, pH, FormatNum(pH));
+                AddModelRect(sheet, tf, -pW * 0.72, -concH, pW * 1.44, concH, DwgLayers.Hidden);
+                AddModelRect(sheet, tf, -pW * 0.5, 0.0, pW, pT, DwgLayers.Plate);
+                AddModelRect(sheet, tf, -stubW * 0.5, pT, stubW, stubH, DwgLayers.Outline);
+                DrawModelVerticalBoltSideView(sheet, tf, -pW * 0.32, -180.0, pT, anchor);
+                DrawModelVerticalBoltSideView(sheet, tf, pW * 0.32, -180.0, pT, anchor);
+                AddLinearDim(sheet, tf.ToX(-pW * 0.5), tf.ToY(0.0), tf.ToX(pW * 0.5), tf.ToY(0.0), tf.ToY(-concH) - 6.5, false, pW, FormatNum(pW));
             }
         }
 
@@ -2945,6 +2954,9 @@ namespace SteelStructureSuite.Services.Drawing
                     reviewResult.WarningCount,
                     reviewResult.FailCount));
             }
+
+            int orientIdx = reviewResult != null ? 8 : 7;
+            sheet.Notes.Add(orientIdx.ToString(CultureInfo.InvariantCulture) + ". " + ConnectionFrameMath.BuildDrawingOrientationNote(input.ConnectionType));
         }
 
         private static void DrawTechnicalNotesBlock(ConnectionDrawingSheet sheet)

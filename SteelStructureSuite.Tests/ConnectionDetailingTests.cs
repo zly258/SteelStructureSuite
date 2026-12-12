@@ -363,9 +363,7 @@ namespace SteelStructureSuite.Tests
                 Assert.DoesNotContain("NaN", pkg.DxfContent);
                 Assert.DoesNotContain("Infinity", pkg.DxfContent);
 
-                // 4. Markdown 与 HTML 报告完整
-                Assert.Contains(input.ConnectionId, pkg.MarkdownReport);
-                Assert.Contains("GB 50017", pkg.MarkdownReport);
+                // 4. HTML 报告完整（用户侧不再输出 Markdown）
                 Assert.Contains("<html", pkg.HtmlReport, StringComparison.OrdinalIgnoreCase);
                 Assert.Contains("<svg", pkg.HtmlReport, StringComparison.OrdinalIgnoreCase);
                 Assert.Contains(input.ConnectionId, pkg.HtmlReport);
@@ -445,7 +443,7 @@ namespace SteelStructureSuite.Tests
         }
 
         [Fact]
-        public void BatchReport_GeneratesConsolidatedHtmlAndMarkdown()
+        public void BatchReport_GeneratesConsolidatedHtml()
         {
             var cases = BuildStandardSixNodeCases();
             var items = new List<(ConnectionDesignInput, ConnectionCalculationResult, ConnectionReviewResult)>();
@@ -457,12 +455,10 @@ namespace SteelStructureSuite.Tests
             }
 
             string html = ConnectionReportService.GenerateBatchHtmlReport("工业厂房钢结构节点深化汇总报告", items);
-            string md = ConnectionReportService.GenerateBatchMarkdownReport("工业厂房钢结构节点深化汇总报告", items);
 
             foreach (var c in cases)
             {
                 Assert.Contains(c.ConnectionId, html);
-                Assert.Contains(c.ConnectionId, md);
             }
             Assert.Contains("<!DOCTYPE html>", html, StringComparison.OrdinalIgnoreCase);
             Assert.Contains("@media print", html);
@@ -472,20 +468,20 @@ namespace SteelStructureSuite.Tests
         public void EndToEnd_ExportAllSixNodes_DeliverablesToArtifacts()
         {
             string outDir = Path.Combine(Path.GetTempPath(), "SteelStructureSuite_Tests", "connection_detailing_demo");
+            Directory.CreateDirectory(outDir);
+            foreach (string old in Directory.GetFiles(outDir))
+                File.Delete(old);
+
             var cases = BuildStandardSixNodeCases();
-            var (batchHtmlPath, batchMdPath, dxfPaths) = ConnectionDetailingPipeline.ExecuteBatchAndExport(
+            string batchHtmlPath = ConnectionDetailingPipeline.ExportBatchHtmlToFile(
                 "某工业厂房钢结构节点深化工程（6类典型节点）",
                 cases,
-                outDir);
+                Path.Combine(outDir, "节点深化汇总计算书与复核报告.html"));
 
             Assert.True(File.Exists(batchHtmlPath));
-            Assert.True(File.Exists(batchMdPath));
-            Assert.Equal(6, dxfPaths.Count);
-            foreach (var dxf in dxfPaths)
-            {
-                Assert.True(File.Exists(dxf));
-                Assert.True(new FileInfo(dxf).Length > 2000);
-            }
+            Assert.False(File.Exists(Path.Combine(outDir, "节点深化汇总计算书与复核报告.md")));
+            Assert.Empty(Directory.GetFiles(outDir, "*.dxf"));
+            Assert.Empty(Directory.GetFiles(outDir, "*.md"));
         }
     }
 }

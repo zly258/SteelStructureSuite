@@ -31,9 +31,9 @@ namespace SteelStructureSuite.Commands
 {
     /// <summary>
     /// 节点深化、工业管道支吊架、特种参数化构件与工程协同命令入口（兼容 AutoCAD / ZWCAD）：
-    /// 1. 12 类深化节点：SS_CONN_DETAIL 总入口 + 12 类直达命令（WPF 实时调参 → 三维 Solid3d 建模 → 联动登记 → DXF/计算书导出）
-    /// 2. 8 类新增工业管道支吊架：SS_PS_SPRING/CONSTSPRING/GUIDE/ANCHOR/PTFE/CRYO/RISER/SWAY(SS_PS_SWAYBRACE)（三维 Solid3d + DXF + 计算书）
-    /// 3. 8 类新增特种参数化构件：SS_COMP_GRID/BOXBEAM/LATTICE/PURLIN/MONORAIL/CHIMNEY/SKID/SILO（三维 Solid3d + DXF + 计算书）
+    /// 1. 12 类深化节点：SS_CONN_DETAIL 总入口 + 12 类直达命令（WPF 实时调参 → 三维 Solid3d 建模 → 联动登记 → DWG 详图/计算书导出）
+    /// 2. 8 类新增工业管道支吊架：SS_PS_SPRING/CONSTSPRING/GUIDE/ANCHOR/PTFE/CRYO/RISER/SWAY(SS_PS_SWAYBRACE)（三维 Solid3d + DWG + 计算书）
+    /// 3. 8 类新增特种参数化构件：SS_COMP_GRID/BOXBEAM/LATTICE/PURLIN/MONORAIL/CHIMNEY/SKID/SILO（三维 Solid3d + DWG + 计算书）
     /// 4. 联动、编号、批量报告/出图与规范速查：SS_CONN_SYNC / SS_CONN_RENUMBER / SS_CONN_REPORT / SS_CONN_DXF / SS_STANDARDS
     /// </summary>
     public class ConnectionDetailingCommands
@@ -41,6 +41,7 @@ namespace SteelStructureSuite.Commands
         private static int _nodeSeq = 1;
         private static int _pipeSupportSeq = 1;
         private static int _componentSeq = 1;
+        private static bool _calcExportHintShown;
 
         private static readonly ConnectionLinkageManager LinkageManager = new ConnectionLinkageManager();
         private static readonly Dictionary<string, MemberSnapshot> SessionMemberSnapshots =
@@ -55,6 +56,27 @@ namespace SteelStructureSuite.Commands
         private static string RootExportDir => Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
             "SteelStructureSuite_Engineering");
+
+        /// <summary>节点库：按 5 大分类浏览 32 类节点的真实图片，选定后执行对应节点命令。</summary>
+        [CommandMethod("SS_CONN_CATALOG", CommandFlags.Modal)]
+        public void OpenConnectionCatalog()
+        {
+            try
+            {
+                var catalog = new ConnectionCatalogWindow();
+                if (UserSettings.ShowModalWindowOnAutoCad(catalog) != true) return;
+                if (string.IsNullOrWhiteSpace(catalog.SelectedCommandName)) return;
+
+                Application.DocumentManager.MdiActiveDocument?.SendStringToExecute(
+                    catalog.SelectedCommandName.Trim() + " ", true, false, true);
+            }
+            catch (System.Exception ex)
+            {
+                PluginDiagnosticsLog.LogException("SS_CONN_CATALOG", ex);
+                Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage(
+                    $"\n[SteelStructureSuite] 命令 SS_CONN_CATALOG 执行异常：{ex.Message}\n");
+            }
+        }
 
         // =====================================================================
         // 一、12 类深化节点命令（总入口 + 12 类直达命令，兼容简写与 Ribbon 菜单名）
@@ -89,22 +111,16 @@ namespace SteelStructureSuite.Commands
         private static string InferConnectionKeyFromMembers(PickedMemberInfo mainInfo, PickedMemberInfo secInfo)
         {
             if (mainInfo == null) return "EP";
-            bool mainVertical = Math.Abs(mainInfo.Axis.Z) >= 0.70;
-            bool mainTubular = mainInfo.Section != null &&
-                               (mainInfo.Section.Name.StartsWith("P", StringComparison.OrdinalIgnoreCase) ||
-                                mainInfo.Section.Name.StartsWith("CHS", StringComparison.OrdinalIgnoreCase) ||
-                                mainInfo.Section.Name.StartsWith("D", StringComparison.OrdinalIgnoreCase));
+            bool mainVertical = mainInfo.IsColumn;
+            bool mainTubular = mainInfo.IsTubular || ConnectionSelectionRules.IsTubularSectionName(mainInfo.Section?.Name);
 
             if (secInfo == null)
                 return mainVertical ? "CB" : "BS";
 
-            bool secVertical = Math.Abs(secInfo.Axis.Z) >= 0.70;
-            bool secHorizontal = Math.Abs(secInfo.Axis.Z) <= 0.25;
-            bool secInclined = !secVertical && !secHorizontal;
-            bool secTubular = secInfo.Section != null &&
-                              (secInfo.Section.Name.StartsWith("P", StringComparison.OrdinalIgnoreCase) ||
-                               secInfo.Section.Name.StartsWith("CHS", StringComparison.OrdinalIgnoreCase) ||
-                               secInfo.Section.Name.StartsWith("D", StringComparison.OrdinalIgnoreCase));
+            bool secVertical = secInfo.IsColumn;
+            bool secHorizontal = secInfo.IsHorizontal;
+            bool secInclined = secInfo.IsInclined;
+            bool secTubular = secInfo.IsTubular || ConnectionSelectionRules.IsTubularSectionName(secInfo.Section?.Name);
 
             if (mainTubular && secTubular) return "KT";
             if (mainVertical && secVertical) return "CS";
@@ -403,13 +419,9 @@ namespace SteelStructureSuite.Commands
             {
                 // 1. 构建默认输入并先在图面拾取主/次构件，或输入 B 框选一堆构件批量生成
                 ConnectionDesignInput defaultInput = CreateDefaultConnectionInput(key, assignSequenceId: true);
-                bool isBasePlate = defaultInput.ConnectionType == ConnectionType.ColumnBasePlate
-                                || defaultInput.ConnectionType == ConnectionType.ColumnBaseEmbedded
-                                || defaultInput.ConnectionType == ConnectionType.ColumnBasePinned
-                                || defaultInput.ConnectionType == ConnectionType.ColumnBaseEncased
-                                || defaultInput.ConnectionType == ConnectionType.ColumnBaseSocket
-                                || defaultInput.ConnectionType == ConnectionType.ColumnBaseShearKey
-                                || defaultInput.ConnectionType == ConnectionType.EmbeddedAnchorPlate;
+                ConnectionType connType = defaultInput.ConnectionType;
+                bool isBasePlate = ConnectionSelectionRules.IsColumnBaseType(connType);
+                bool isColSplice = connType == ConnectionType.ColumnSpliceBolted;
 
                 Point3d origin = Point3d.Origin;
                 Vector3d mainAxis = Vector3d.ZAxis;
@@ -419,56 +431,204 @@ namespace SteelStructureSuite.Commands
                 bool hasOrigin = false;
 
                 string firstPrompt = isBasePlate
-                    ? "\n请选择柱脚所在的立柱构件，或输入 B 批量框选 [批量框选(B)] <单点放置>: "
+                    ? "\n请选择柱脚所在的竖向立柱构件，或输入 B 批量框选 [批量框选(B)] <单点放置>: "
                     : "\n请选择主构件（立柱/主梁），或输入 B 批量框选 [批量框选(B)] <单点放置>: ";
 
-                PickedMemberInfo firstInfo = prePickedMain;
+                // 1.1 主构件拾取与交互式校验重选循环
+                PickedMemberInfo firstInfo = null;
                 bool isBatchMode = false;
-                bool hasFirstInfo = firstInfo != null || TryPickMemberOrBatchKeyword(db, ed, firstPrompt, out firstInfo, out isBatchMode);
-                if (hasFirstInfo)
+                if (prePickedMain != null)
                 {
-                    if (isBatchMode)
+                    SelectionValidationResult preVal = ConnectionSelectionRules.ValidateSingleMember(connType, prePickedMain.ToSummary());
+                    if (preVal.IsValid)
                     {
-                        ExecuteBatchConnectionCreation(doc, ed, db, key, defaultInput, isBasePlate);
-                        return;
+                        firstInfo = prePickedMain;
                     }
+                    else
+                    {
+                        ed.WriteMessage($"\n[SteelStructureSuite 节点校验] {preVal.Message}\n");
+                    }
+                }
 
+                if (firstInfo == null)
+                {
+                    while (true)
+                    {
+                        PickMemberOutcome pickOutcome = TryPickMemberOrBatchKeyword(
+                            db, ed, firstPrompt, out PickedMemberInfo candidate, out isBatchMode);
+
+                        if (pickOutcome == PickMemberOutcome.Cancelled)
+                        {
+                            ed.WriteMessage("\n[SteelStructureSuite 节点深化] 已取消节点深化操作。\n");
+                            return;
+                        }
+
+                        if (pickOutcome == PickMemberOutcome.BatchKeyword)
+                        {
+                            ExecuteBatchConnectionCreation(doc, ed, db, key, defaultInput, isBasePlate);
+                            return;
+                        }
+
+                        if (pickOutcome == PickMemberOutcome.Skipped)
+                        {
+                            break;
+                        }
+
+                        if (pickOutcome == PickMemberOutcome.InvalidEntity || candidate == null)
+                        {
+                            ed.WriteMessage("\n[SteelStructureSuite 节点校验] 所选实体不是有效的钢结构构件，请重新选择。\n");
+                            continue;
+                        }
+
+                        SelectionValidationResult singleVal = ConnectionSelectionRules.ValidateSingleMember(connType, candidate.ToSummary());
+                        if (!singleVal.IsValid)
+                        {
+                            ed.WriteMessage($"\n[SteelStructureSuite 节点校验] {singleVal.Message}\n");
+                            continue;
+                        }
+
+                        firstInfo = candidate;
+                        break;
+                    }
+                }
+
+                if (firstInfo != null)
+                {
                     if (isBasePlate)
                     {
                         mainHandle = firstInfo.Handle;
                         if (firstInfo.Section != null) defaultInput.MainSection = firstInfo.Section;
                         defaultInput.MainSteelGrade = firstInfo.Grade;
-                        mainAxis = Vector3d.ZAxis;
-                        if (Connection3DSolidBuilder.IsColumnBaseConnection(defaultInput.ConnectionType))
-                        {
-                            // 柱脚节点严格对齐所选立柱的截面腹板/翼缘朝向，且主轴恒定 +Z 向上
-                            Vector3d webHoriz = new Vector3d(firstInfo.WebAxis.X, firstInfo.WebAxis.Y, 0.0);
-                            secAxis = webHoriz.Length > 1e-6 ? webHoriz.GetNormal() : Vector3d.XAxis;
-                        }
-                        origin = firstInfo.StartPoint.Z <= firstInfo.EndPoint.Z ? firstInfo.StartPoint : firstInfo.EndPoint;
+
+                        ConnectionSelectionRules.ComputeColumnBaseOrigin(
+                            firstInfo.ToSummary(), out double ox, out double oy, out double oz);
+                        origin = new Point3d(ox, oy, oz);
+
+                        Vector3d webHoriz = new Vector3d(firstInfo.WebAxis.X, firstInfo.WebAxis.Y, 0.0);
+                        Vector3d rawSecAxis = webHoriz.Length > 1e-6 ? webHoriz.GetNormal() : Vector3d.XAxis;
+                        Connection3DSolidBuilder.ResolveConnectionFrame(
+                            connType, Vector3d.ZAxis, rawSecAxis,
+                            out mainAxis, out secAxis, out _);
+
                         hasOrigin = true;
                         AutoTuneInputForSections(defaultInput);
+
+                        double headingDeg = Math.Atan2(secAxis.Y, secAxis.X) * 180.0 / Math.PI;
+                        string colTag = !string.IsNullOrWhiteSpace(firstInfo.Tag)
+                            ? firstInfo.Tag
+                            : (!string.IsNullOrWhiteSpace(firstInfo.RoleName) ? firstInfo.RoleName : "立柱");
+                        string secLabel = firstInfo.Section?.Name ?? defaultInput.MainSection?.Name ?? "未识别";
+                        ed.WriteMessage(
+                            $"\n柱脚定位: 立柱[{colTag}/{mainHandle}] 柱底({origin.X:F1},{origin.Y:F1},{origin.Z:F1}) 截面{secLabel} 朝向{headingDeg:F1}°\n");
                     }
                     else
                     {
                         mainHandle = firstInfo.Handle;
                         if (firstInfo.Section != null) defaultInput.MainSection = firstInfo.Section;
                         defaultInput.MainSteelGrade = firstInfo.Grade;
-                        mainAxis = firstInfo.Axis;
 
-                        PickedMemberInfo secInfo = prePickedSec;
-                        if (secInfo != null || TryPickMemberWithGeometry(db, ed, "\n请选择次构件（如横梁/斜撑，回车跳过）: ", out secInfo))
+                        // 1.2 次构件拾取与交互式配对校验重选循环
+                        PickedMemberInfo secInfo = null;
+                        if (prePickedSec != null)
+                        {
+                            SelectionValidationResult prePairVal = ConnectionSelectionRules.ValidatePairMembers(
+                                connType, firstInfo.ToSummary(), prePickedSec.ToSummary());
+                            if (prePairVal.IsValid)
+                            {
+                                secInfo = prePickedSec;
+                            }
+                            else
+                            {
+                                ed.WriteMessage($"\n[SteelStructureSuite 节点校验] {prePairVal.Message}\n");
+                            }
+                        }
+
+                        if (secInfo == null)
+                        {
+                            string secPrompt = isColSplice
+                                ? "\n请选择对接的另一段竖向立柱（回车跳过按单构件放置）: "
+                                : (ConnectionSelectionRules.IsBraceType(connType)
+                                    ? "\n请选择斜撑构件（回车跳过按单构件放置）: "
+                                    : "\n请选择次构件（横梁/斜撑/管件，回车跳过）: ");
+
+                            while (true)
+                            {
+                                PickMemberOutcome secOutcome = PickMemberWithGeometry(
+                                    db, ed, secPrompt, out PickedMemberInfo secCandidate);
+
+                                if (secOutcome == PickMemberOutcome.Cancelled)
+                                {
+                                    ed.WriteMessage("\n[SteelStructureSuite 节点深化] 已取消节点深化操作。\n");
+                                    return;
+                                }
+
+                                if (secOutcome == PickMemberOutcome.Skipped)
+                                {
+                                    break;
+                                }
+
+                                if (secOutcome == PickMemberOutcome.InvalidEntity || secCandidate == null)
+                                {
+                                    ed.WriteMessage("\n[SteelStructureSuite 节点校验] 所选次构件实体无效，请重新选择。\n");
+                                    continue;
+                                }
+
+                                SelectionValidationResult pairVal = ConnectionSelectionRules.ValidatePairMembers(
+                                    connType, firstInfo.ToSummary(), secCandidate.ToSummary());
+                                if (!pairVal.IsValid)
+                                {
+                                    ed.WriteMessage($"\n[SteelStructureSuite 节点校验] {pairVal.Message}\n");
+                                    continue;
+                                }
+
+                                secInfo = secCandidate;
+                                break;
+                            }
+                        }
+
+                        if (secInfo != null)
                         {
                             secHandle = secInfo.Handle;
                             if (secInfo.Section != null) defaultInput.SecondarySection = secInfo.Section;
                             defaultInput.SecondarySteelGrade = secInfo.Grade;
-                            secAxis = OrientSecondaryAwayFromMain(firstInfo, secInfo);
-                            origin = ComputeConnectionOrigin(firstInfo, secInfo);
+
+                            if (isColSplice)
+                            {
+                                Point3d refPick = secInfo.PickedPoint ?? firstInfo.PickedPoint ?? secInfo.MidPoint;
+                                ConnectionSelectionRules.ProjectPointOntoAxis(
+                                    firstInfo.ToSummary(), refPick.X, refPick.Y, refPick.Z,
+                                    out double ox, out double oy, out double oz);
+                                origin = new Point3d(ox, oy, oz);
+
+                                Vector3d webHoriz = new Vector3d(firstInfo.WebAxis.X, firstInfo.WebAxis.Y, 0.0);
+                                Vector3d rawSecAxis = webHoriz.Length > 1e-6 ? webHoriz.GetNormal() : Vector3d.XAxis;
+                                Connection3DSolidBuilder.ResolveConnectionFrame(
+                                    connType, firstInfo.Axis, rawSecAxis,
+                                    out mainAxis, out secAxis, out _);
+                            }
+                            else
+                            {
+                                ConnectionSelectionRules.ComputeSegmentClosestPoint(
+                                    firstInfo.ToSummary(), secInfo.ToSummary(),
+                                    out double ox, out double oy, out double oz);
+                                origin = new Point3d(ox, oy, oz);
+
+                                Vector3d rawSecAxis = OrientSecondaryAwayFromMain(firstInfo, secInfo, origin);
+                                Connection3DSolidBuilder.ResolveConnectionFrame(
+                                    connType, firstInfo.Axis, rawSecAxis,
+                                    out mainAxis, out secAxis, out _);
+                            }
+
                             hasOrigin = true;
                         }
                         else
                         {
                             origin = firstInfo.MidPoint;
+                            Vector3d rawSecAxis = firstInfo.WebAxis.Length > 1e-6 ? firstInfo.WebAxis.GetNormal() : Vector3d.XAxis;
+                            Connection3DSolidBuilder.ResolveConnectionFrame(
+                                connType, firstInfo.Axis, rawSecAxis,
+                                out mainAxis, out secAxis, out _);
+                            hasOrigin = true;
                         }
 
                         AutoTuneInputForSections(defaultInput);
@@ -479,6 +639,39 @@ namespace SteelStructureSuite.Commands
                 {
                     if (!TryPickInsertionPoint(ed, "\n请拾取深化节点插入点（回车默认原点 0,0,0）: ", out origin))
                         return;
+
+                    Connection3DSolidBuilder.ResolveConnectionFrame(
+                        connType, mainAxis, secAxis,
+                        out mainAxis, out secAxis, out _);
+                }
+
+                // 1.3 重复生成保护（±5mm 检重，单点交互提示覆盖/跳过，默认跳过）
+                StoredConnectionRecord duplicateToOverwrite = null;
+                List<StoredConnectionRecord> existingRecords = ConnectionDataStorage.CollectConnections(db, null);
+                if (existingRecords.Count > 0)
+                {
+                    List<ExistingConnectionSignature> existingSigs = BuildExistingSignatures(existingRecords);
+                    ExistingConnectionSignature hit = ConnectionSelectionRules.FindDuplicateConnection(
+                        connType, mainHandle, secHandle, origin.X, origin.Y, origin.Z, existingSigs, 5.0);
+                    if (hit != null)
+                    {
+                        var dupPko = new PromptKeywordOptions("\n该位置已有同类节点，是否覆盖? [覆盖(O)/跳过(S)] <跳过>: ");
+                        dupPko.Keywords.Add("O", "O", "覆盖(O)");
+                        dupPko.Keywords.Add("S", "S", "跳过(S)");
+                        dupPko.Keywords.Default = "S";
+                        dupPko.AllowNone = true;
+
+                        PromptResult dupRes = ed.GetKeywords(dupPko);
+                        bool overwrite = dupRes.Status == PromptStatus.OK &&
+                                         string.Equals(dupRes.StringResult, "O", StringComparison.OrdinalIgnoreCase);
+                        if (!overwrite)
+                        {
+                            ed.WriteMessage("\n[SteelStructureSuite 节点深化] 已跳过重复位置节点。\n");
+                            return;
+                        }
+
+                        duplicateToOverwrite = FindMatchingStoredRecord(existingRecords, hit);
+                    }
                 }
 
                 // 2. 打开精简构造参数确认窗口（不再在参数面板内生成报告）
@@ -499,6 +692,11 @@ namespace SteelStructureSuite.Commands
                 using (DocumentLock dl = doc.LockDocument())
                 using (Transaction tr = db.TransactionManager.StartTransaction())
                 {
+                    if (duplicateToOverwrite != null)
+                    {
+                        ConnectionDataStorage.DeleteConnectionGroup(db, tr, duplicateToOverwrite);
+                    }
+
                     BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
                     BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
 
@@ -574,8 +772,17 @@ namespace SteelStructureSuite.Commands
                     tr.Commit();
                 }
 
-                string outDir = Path.Combine(RootExportDir, "PipeSupports");
-                var (dxfPath, htmlPath, mdPath) = ExportPipeSupportPackage(result, outDir);
+                bool autoExport = UserSettings.GetAutoExportCalcAfterModeling();
+                if (autoExport)
+                {
+                    string outDir = Path.Combine(RootExportDir, "PipeSupports");
+                    var (detailPath, htmlPath) = ExportPipeSupportPackage(result, outDir);
+                    if (string.IsNullOrWhiteSpace(detailPath))
+                        ed.WriteMessage("\n  DWG 详图写入失败（请检查同名文件是否被占用），HTML 报告已正常输出；详见插件日志。");
+                    else
+                        ed.WriteMessage($"\n  已输出详图（DWG）: {detailPath}");
+                    ed.WriteMessage($"\n  已输出 HTML 报告: {htmlPath}");
+                }
 
                 SessionPipeSupports.Add(result);
 
@@ -585,9 +792,12 @@ namespace SteelStructureSuite.Commands
                 ed.WriteMessage($"\n  规范复核: 通过 {result.Review.PassCount} 项 / 警告 {result.Review.WarningCount} 项 / 不通过 {result.Review.FailCount} 项 ({result.Review.OverallStatus})");
                 ed.WriteMessage($"\n  适用规范: {result.ApplicableStandardsSummary}");
                 ed.WriteMessage($"\n  BOM 项数: {result.Parts.Count} 项 | 组件总重: {result.TotalWeightKg:F2} kg");
-                ed.WriteMessage($"\n  已输出 DXF 详图: {dxfPath}");
-                ed.WriteMessage($"\n  已输出 HTML 报告: {htmlPath}");
-                ed.WriteMessage($"\n  已输出 Markdown 计算书: {mdPath}\n");
+                if (!autoExport && !_calcExportHintShown)
+                {
+                    _calcExportHintShown = true;
+                    ed.WriteMessage("\n  如需计算书，请点击「算量出图 → 工程计算中心」(SS_CALC_CENTER)。");
+                }
+                ed.WriteMessage("\n");
             }
             catch (System.Exception ex)
             {
@@ -658,8 +868,17 @@ namespace SteelStructureSuite.Commands
                     tr.Commit();
                 }
 
-                string outDir = Path.Combine(RootExportDir, "ParametricComponents");
-                var (dxfPath, htmlPath, mdPath) = ExportComponentPackage(result, outDir);
+                bool autoExport = UserSettings.GetAutoExportCalcAfterModeling();
+                if (autoExport)
+                {
+                    string outDir = Path.Combine(RootExportDir, "ParametricComponents");
+                    var (detailPath, htmlPath) = ExportComponentPackage(result, outDir);
+                    if (string.IsNullOrWhiteSpace(detailPath))
+                        ed.WriteMessage("\n  DWG 详图写入失败（请检查同名文件是否被占用），HTML 报告已正常输出；详见插件日志。");
+                    else
+                        ed.WriteMessage($"\n  已输出详图（DWG）: {detailPath}");
+                    ed.WriteMessage($"\n  已输出 HTML 报告: {htmlPath}");
+                }
 
                 SessionComponents.Add(result);
 
@@ -669,9 +888,12 @@ namespace SteelStructureSuite.Commands
                 ed.WriteMessage($"\n  规范复核: 通过 {result.Review.PassCount} 项 / 警告 {result.Review.WarningCount} 项 / 不通过 {result.Review.FailCount} 项 ({result.Review.OverallStatus})");
                 ed.WriteMessage($"\n  执行规范: {result.GoverningCode}");
                 ed.WriteMessage($"\n  BOM 项数: {result.BomItems.Count} 项 | 钢材总重: {result.TotalWeightKg:F2} kg");
-                ed.WriteMessage($"\n  已输出 DXF 详图: {dxfPath}");
-                ed.WriteMessage($"\n  已输出 HTML 报告: {htmlPath}");
-                ed.WriteMessage($"\n  已输出 Markdown 计算书: {mdPath}\n");
+                if (!autoExport && !_calcExportHintShown)
+                {
+                    _calcExportHintShown = true;
+                    ed.WriteMessage("\n  如需计算书，请点击「算量出图 → 工程计算中心」(SS_CALC_CENTER)。");
+                }
+                ed.WriteMessage("\n");
             }
             catch (System.Exception ex)
             {
@@ -681,7 +903,7 @@ namespace SteelStructureSuite.Commands
         }
 
         // =====================================================================
-        // 四、联动刷新、统一归并编号、批量报告、批量 DXF 与规范速查命令
+        // 四、联动刷新、统一归并编号、批量报告、节点出图与规范速查命令
         // =====================================================================
 
         /// <summary>节点主次构件联动检测与一键刷新（暂不入库）</summary>
@@ -770,11 +992,28 @@ namespace SteelStructureSuite.Commands
                 if (win.ExportHtml)
                 {
                     List<ConnectionDesignInput> connInputs = selectedConnections.Select(c => c.Input).ToList();
-                    string htmlPath = ConnectionDetailingPipeline.ExportBatchHtmlToFile(
-                        "SteelStructureSuite 钢结构节点计算与规范复核报告",
-                        connInputs,
-                        win.HtmlFilePath);
-                    ed.WriteMessage($"\n[SteelStructureSuite 节点报告] 已基于 {connInputs.Count} 个节点生成 HTML 报告: {htmlPath}\n");
+                    ed.WriteMessage($"\n[SteelStructureSuite 节点报告] 正在计算 {connInputs.Count} 个节点，请稍候…\n");
+                    var pm = new ProgressMeter();
+                    pm.SetLimit(Math.Max(1, connInputs.Count));
+                    pm.Start($"正在计算 {connInputs.Count} 个节点...");
+                    string htmlPath;
+                    try
+                    {
+                        htmlPath = ConnectionDetailingPipeline.ExportBatchHtmlToFile(
+                            "SteelStructureSuite 钢结构节点计算与规范复核报告",
+                            connInputs,
+                            win.HtmlFilePath);
+                        for (int i = 0; i < connInputs.Count; i++)
+                        {
+                            pm.MeterProgress();
+                            ed.WriteMessage($"\n  [{i + 1}/{connInputs.Count}] {connInputs[i].ConnectionId} 完成");
+                        }
+                    }
+                    finally
+                    {
+                        pm.Stop();
+                    }
+                    ed.WriteMessage($"\n[SteelStructureSuite 节点报告] 已基于 {connInputs.Count} 个节点生成纯 HTML 报告（不含图纸；节点详图请用 SS_CONN_DXF 生成）: {htmlPath}\n");
                     if (win.OpenHtmlAfterExport)
                     {
                         try
@@ -803,7 +1042,305 @@ namespace SteelStructureSuite.Commands
             }
         }
 
-        /// <summary>放置完成后导出图面节点 DXF 施工详图</summary>
+        /// <summary>批量生成图面参数化构件工程计算书（支持先选构件，空选则扫描全图）</summary>
+        [CommandMethod("SS_COMP_BATCH_REPORT", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void RunBatchComponentEngineeringReports()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+            Database db = doc.Database;
+
+            try
+            {
+                var targetIds = new List<ObjectId>();
+                var seen = new HashSet<ObjectId>();
+
+                PromptSelectionResult implied = ed.SelectImplied();
+                if (implied.Status == PromptStatus.OK && implied.Value != null && implied.Value.Count > 0)
+                {
+                    foreach (ObjectId id in implied.Value.GetObjectIds())
+                    {
+                        if (seen.Add(id))
+                            targetIds.Add(id);
+                    }
+                }
+
+                var paramList = new List<SteelStructureParams>();
+                using (Transaction tr = db.TransactionManager.StartTransaction())
+                {
+                    if (targetIds.Count == 0)
+                    {
+                        BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                        BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead);
+                        foreach (ObjectId id in ms)
+                        {
+                            if (seen.Add(id))
+                                targetIds.Add(id);
+                        }
+                    }
+
+                    foreach (ObjectId id in targetIds)
+                    {
+                        if (id.IsNull || id.IsErased) continue;
+                        DBObject obj = tr.GetObject(id, OpenMode.ForRead, false);
+                        if (obj != null && SteelDataStorage.TryReadParams(obj, out SteelStructureParams p) && p != null)
+                        {
+                            paramList.Add(p);
+                        }
+                    }
+                    tr.Commit();
+                }
+
+                if (paramList.Count == 0)
+                {
+                    ed.WriteMessage("\n[SteelStructureSuite 构件批量计算书] 未在所选对象或当前图面中找到可读的参数化构件。\n");
+                    return;
+                }
+
+                ed.WriteMessage($"\n[SteelStructureSuite 构件批量计算书] 正在计算 {paramList.Count} 个构件，请稍候…\n");
+                var results = new List<ParametricComponentResult>(paramList.Count);
+                var pm = new ProgressMeter();
+                pm.SetLimit(Math.Max(1, paramList.Count));
+                pm.Start($"正在计算 {paramList.Count} 个构件...");
+                try
+                {
+                    for (int i = 0; i < paramList.Count; i++)
+                    {
+                        ParametricComponentDesignInput inp = StructureEditWindow.BuildDesignInputFromParams(paramList[i]);
+                        ParametricComponentResult r = ParametricComponentEngineeringService.Execute(inp);
+                        results.Add(r);
+                        pm.MeterProgress();
+                        ed.WriteMessage($"\n  [{i + 1}/{paramList.Count}] {inp.ComponentId ?? ("GJ-" + (i + 1))} 完成");
+                    }
+                }
+                finally
+                {
+                    pm.Stop();
+                }
+
+                string projectName = string.IsNullOrWhiteSpace(doc.Name)
+                    ? "SteelStructureSuite 参数化构件批量计算汇总"
+                    : Path.GetFileNameWithoutExtension(doc.Name);
+                string html = ParametricComponentEngineeringService.GenerateBatchHtmlReport(results, projectName);
+
+                string outDir = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                    "SteelStructureSuite_Engineering",
+                    "CalcReports");
+                Directory.CreateDirectory(outDir);
+
+                string stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss_fff", System.Globalization.CultureInfo.InvariantCulture);
+                string htmlPath = Path.Combine(outDir, "BatchCalcReport_" + stamp + ".html");
+                File.WriteAllText(htmlPath, html ?? string.Empty, new UTF8Encoding(false));
+
+                int passCount = results.Count(r => r.IsSafe);
+                int failCount = results.Count - passCount;
+                ed.WriteMessage(string.Format(
+                    "\n[SteelStructureSuite 构件批量计算书] 共计算 {0} 件：通过 {1} 件，不通过 {2} 件。\n  HTML: {3}\n",
+                    results.Count, passCount, failCount, htmlPath));
+            }
+            catch (System.Exception ex)
+            {
+                PluginDiagnosticsLog.LogException("SS_COMP_BATCH_REPORT", ex);
+                ed.WriteMessage("\n[SteelStructureSuite 构件批量计算书] 执行失败: " + ex.Message + "\n");
+            }
+        }
+
+        /// <summary>
+        /// 工程计算中心（统一计算入口）：全部构件 / 选择构件 / 节点计算 / 自动导出开关 / 打开报告目录。
+        /// 统一收敛各类计算书入口，默认不在建模后自动生成，由本中心按需触发；不改动 XData 与旧图。
+        /// </summary>
+        [CommandMethod("SS_CALC_CENTER", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void RunEngineeringCalculationCenter()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+
+            // 关键字提示会消费先选集，先捕获 PickFirst 供首次「选择构件」使用
+            ObjectId[] initialPickSet = null;
+            PromptSelectionResult implied = ed.SelectImplied();
+            if (implied.Status == PromptStatus.OK && implied.Value != null && implied.Value.Count > 0)
+                initialPickSet = implied.Value.GetObjectIds();
+
+            while (true)
+            {
+                bool autoExport = UserSettings.GetAutoExportCalcAfterModeling();
+                var pko = new PromptKeywordOptions("\n[SteelStructureSuite 工程计算中心] 请选择操作");
+                // localName 必须是可键入的 ASCII 单字母；displayName 保留中文说明
+                pko.Keywords.Add("All", "A", "全部构件(A)");
+                pko.Keywords.Add("Select", "S", "选择构件(S)");
+                pko.Keywords.Add("Node", "N", "节点计算与汇总 HTML(N)");
+                pko.Keywords.Add("Toggle", "T", autoExport ? "自动导出:开(T)" : "自动导出:关(T)");
+                pko.Keywords.Add("Open", "O", "打开报告目录(O)");
+                pko.Keywords.Add("Exit", "X", "退出(X)");
+                pko.AllowNone = false;
+
+                PromptResult pr = ed.GetKeywords(pko);
+                if (pr.Status != PromptStatus.OK) return;
+
+                switch (pr.StringResult)
+                {
+                    case "All":
+                        GenerateComponentCalcReport(ed, doc, useSelection: false, preselectedIds: null);
+                        break;
+                    case "Select":
+                        GenerateComponentCalcReport(ed, doc, useSelection: true, preselectedIds: initialPickSet);
+                        initialPickSet = null;
+                        break;
+                    case "Node":
+                        RunBatchEngineeringReports();
+                        break;
+                    case "Toggle":
+                    {
+                        UserSettings.SetAutoExportCalcAfterModeling(!autoExport);
+                        ed.WriteMessage($"\n[计算中心] 建模后自动导出计算书：{(!autoExport ? "已开启" : "已关闭")}（默认关闭）\n");
+                        break;
+                    }
+                    case "Open":
+                        OpenCalcReportsRoot(ed);
+                        break;
+                    default:
+                        return;
+                }
+            }
+        }
+
+        private void GenerateComponentCalcReport(Editor ed, Document doc, bool useSelection, ObjectId[] preselectedIds = null)
+        {
+            Database db = doc.Database;
+            var ids = new List<ObjectId>();
+
+            if (useSelection)
+            {
+                if (preselectedIds != null && preselectedIds.Length > 0)
+                {
+                    ids.AddRange(preselectedIds);
+                }
+                else
+                {
+                    PromptSelectionResult sel = ed.GetSelection();
+                    if (sel.Status != PromptStatus.OK || sel.Value == null || sel.Value.Count == 0)
+                    {
+                        ed.WriteMessage("\n[计算中心] 未选择任何对象。\n");
+                        return;
+                    }
+                    ids.AddRange(sel.Value.GetObjectIds());
+                }
+            }
+
+            var paramList = new List<SteelStructureParams>();
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                IEnumerable<ObjectId> scan = ids.Count > 0 ? (IEnumerable<ObjectId>)ids : GetModelSpaceIds(tr, db);
+                var seen = new HashSet<ObjectId>();
+                foreach (ObjectId id in scan)
+                {
+                    if (id.IsNull || id.IsErased) continue;
+                    if (!seen.Add(id)) continue;
+                    DBObject obj;
+                    try { obj = tr.GetObject(id, OpenMode.ForRead, false); }
+                    catch { continue; }
+                    if (obj != null && SteelDataStorage.TryReadParams(obj, out SteelStructureParams p) && p != null)
+                        paramList.Add(p);
+                }
+                tr.Commit();
+            }
+
+            if (paramList.Count == 0)
+            {
+                ed.WriteMessage("\n[计算中心] 未在所选对象或当前图面中找到参数化构件。\n");
+                return;
+            }
+
+            ed.WriteMessage($"\n[计算中心] 正在计算 {paramList.Count} 个构件，请稍候…\n");
+            var results = new List<ParametricComponentResult>(paramList.Count);
+            var pm = new ProgressMeter();
+            pm.SetLimit(Math.Max(1, paramList.Count));
+            pm.Start($"正在计算 {paramList.Count} 个构件...");
+            try
+            {
+                for (int i = 0; i < paramList.Count; i++)
+                {
+                    ParametricComponentDesignInput inp = StructureEditWindow.BuildDesignInputFromParams(paramList[i]);
+                    ParametricComponentResult r = ParametricComponentEngineeringService.Execute(inp);
+                    results.Add(r);
+                    pm.MeterProgress();
+                    ed.WriteMessage($"\n  [{i + 1}/{paramList.Count}] {inp.ComponentId ?? ("GJ-" + (i + 1))} 完成");
+                }
+            }
+            finally
+            {
+                pm.Stop();
+            }
+
+            string stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss", System.Globalization.CultureInfo.InvariantCulture);
+            string outRoot = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                "SteelStructureSuite_Engineering", "CalcReports");
+            string outDir = Path.Combine(outRoot, stamp);
+            Directory.CreateDirectory(outDir);
+
+            // 计算中心仅输出单构件 HTML 计算书与批量汇总 HTML（不再重复导出 DWG/DXF 图纸）
+            int written = 0;
+            var idCounters = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (ParametricComponentResult r in results)
+            {
+                try
+                {
+                    string rawId = SanitizeFileName(r.Input?.ComponentId ?? "GJ-01");
+                    idCounters.TryGetValue(rawId, out int seq);
+                    idCounters[rawId] = ++seq;
+                    string uniquePrefix = seq == 1 ? rawId : $"{rawId}_{seq:D2}";
+
+                    ExportComponentCalcHtmlOnly(r, outDir, uniquePrefix);
+                    written++;
+                }
+                catch (System.Exception ex) { PluginDiagnosticsLog.LogException("SS_CALC_CENTER.Export", ex); }
+            }
+
+            string projectName = string.IsNullOrWhiteSpace(doc.Name)
+                ? "工程计算中心"
+                : Path.GetFileNameWithoutExtension(doc.Name);
+            string batchHtml = ParametricComponentEngineeringService.GenerateBatchHtmlReport(results, projectName);
+            string batchPath = Path.Combine(outDir, "计算汇总_" + stamp + ".html");
+            File.WriteAllText(batchPath, batchHtml ?? string.Empty, new UTF8Encoding(true));
+
+            int pass = results.Count(x => x.IsSafe);
+            ed.WriteMessage($"\n[计算中心] 共 {results.Count} 个构件：通过 {pass}，不通过 {results.Count - pass}；已输出 {written} 份 HTML 计算书（不含图纸；详图请用 SS_DRAWING / 构件详图命令生成）。");
+            ed.WriteMessage($"\n  汇总报告: {batchPath}");
+            ed.WriteMessage($"\n  输出目录: {outDir}\n");
+            try { Process.Start(new ProcessStartInfo(batchPath) { UseShellExecute = true }); } catch { }
+        }
+
+        private static IEnumerable<ObjectId> GetModelSpaceIds(Transaction tr, Database db)
+        {
+            var list = new List<ObjectId>();
+            BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+            BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead);
+            foreach (ObjectId id in ms) list.Add(id);
+            return list;
+        }
+
+        private void OpenCalcReportsRoot(Editor ed)
+        {
+            string outRoot = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                "SteelStructureSuite_Engineering", "CalcReports");
+            Directory.CreateDirectory(outRoot);
+            try
+            {
+                Process.Start(new ProcessStartInfo(outRoot) { UseShellExecute = true });
+                ed.WriteMessage($"\n[计算中心] 报告根目录: {outRoot}\n");
+            }
+            catch (System.Exception ex)
+            {
+                ed.WriteMessage("\n[计算中心] 打开报告目录失败: " + ex.Message + "\n");
+            }
+        }
+
+        /// <summary>放置完成后导出图面节点 DWG 施工详图（命令名保留旧入口 SS_CONN_DXF）</summary>
         [CommandMethod("SS_CONN_DXF", CommandFlags.Modal)]
         public void RunBatchExportDxf()
         {
@@ -999,15 +1536,30 @@ namespace SteelStructureSuite.Commands
         // 五、交互、台账注册与输出辅助方法
         // =====================================================================
 
+        private enum PickMemberOutcome
+        {
+            Picked = 0,
+            BatchKeyword = 1,
+            Skipped = 2,
+            Cancelled = 3,
+            InvalidEntity = 4
+        }
+
         private sealed class PickedMemberInfo
         {
             public string Handle { get; set; } = string.Empty;
             public bool IsColumn { get; set; }
+            public bool IsHorizontal { get; set; }
+            public bool IsInclined { get; set; }
+            public bool IsTubular { get; set; }
+            public string RoleName { get; set; } = string.Empty;
+            public string Tag { get; set; } = string.Empty;
             public SectionProfile Section { get; set; }
             public SteelGrade Grade { get; set; } = SteelGrade.Q355;
             public Point3d StartPoint { get; set; }
             public Point3d EndPoint { get; set; }
-            /// <summary>立柱/构件截面强轴（H 腹板平面）水平方向，供柱脚节点底板与加劲肋对齐翼缘朝向。</summary>
+            public Point3d? PickedPoint { get; set; }
+            /// <summary>立柱/构件截面强轴（H 腹板平面）方向，供柱脚节点底板与加劲肋对齐翼缘朝向。</summary>
             public Vector3d WebAxis { get; set; } = Vector3d.XAxis;
             public Point3d MidPoint => new Point3d(
                 (StartPoint.X + EndPoint.X) * 0.5,
@@ -1021,9 +1573,99 @@ namespace SteelStructureSuite.Commands
                     return v.Length > 1e-6 ? v.GetNormal() : Vector3d.ZAxis;
                 }
             }
+
+            public MemberGeometrySummary ToSummary()
+            {
+                Vector3d axis = Axis;
+                Vector3d web = WebAxis.Length > 1e-6 ? WebAxis.GetNormal() : Vector3d.XAxis;
+                return new MemberGeometrySummary
+                {
+                    StartX = StartPoint.X,
+                    StartY = StartPoint.Y,
+                    StartZ = StartPoint.Z,
+                    EndX = EndPoint.X,
+                    EndY = EndPoint.Y,
+                    EndZ = EndPoint.Z,
+                    AxisX = axis.X,
+                    AxisY = axis.Y,
+                    AxisZ = axis.Z,
+                    WebDirX = web.X,
+                    WebDirY = web.Y,
+                    WebDirZ = web.Z,
+                    SectionName = Section?.Name ?? string.Empty,
+                    RoleName = RoleName ?? string.Empty,
+                    Tag = Tag ?? string.Empty,
+                    Handle = Handle ?? string.Empty,
+                    IsColumn = IsColumn,
+                    IsHorizontal = IsHorizontal,
+                    IsInclined = IsInclined,
+                    IsTubular = IsTubular || ConnectionSelectionRules.IsTubularSectionName(Section?.Name)
+                };
+            }
         }
 
-        private static bool TryPickMemberOrBatchKeyword(
+        private static void ConfigureMemberPromptOptions(PromptEntityOptions peo)
+        {
+            peo.SetRejectMessage("\n不支持该实体类型（拒绝块参照、标注、文字、填充或面域），请重新选择钢结构三维实体或杆件曲线。");
+            peo.AddAllowedClass(typeof(Solid3d), false);
+            peo.AddAllowedClass(typeof(Curve), false);
+        }
+
+        private static bool IsRejectedNonMemberEntity(Entity ent)
+        {
+            return ent == null
+                || ent is BlockReference
+                || ent is Dimension
+                || ent is DBText
+                || ent is MText
+                || ent is Hatch
+                || ent is Region;
+        }
+
+        private static List<ExistingConnectionSignature> BuildExistingSignatures(IList<StoredConnectionRecord> records)
+        {
+            var list = new List<ExistingConnectionSignature>();
+            if (records == null) return list;
+            foreach (StoredConnectionRecord rec in records)
+            {
+                if (rec?.Input == null) continue;
+                list.Add(new ExistingConnectionSignature
+                {
+                    ConnectionType = rec.Input.ConnectionType,
+                    MainHandle = rec.MainHandle ?? string.Empty,
+                    SecondaryHandle = rec.SecondaryHandle ?? string.Empty,
+                    OriginX = rec.Origin.X,
+                    OriginY = rec.Origin.Y,
+                    OriginZ = rec.Origin.Z,
+                    GroupName = rec.GroupName ?? string.Empty
+                });
+            }
+            return list;
+        }
+
+        private static StoredConnectionRecord FindMatchingStoredRecord(
+            IList<StoredConnectionRecord> records,
+            ExistingConnectionSignature sig)
+        {
+            if (records == null || sig == null) return null;
+            foreach (StoredConnectionRecord rec in records)
+            {
+                if (rec?.Input == null) continue;
+                if (!string.IsNullOrWhiteSpace(sig.GroupName) &&
+                    string.Equals(rec.GroupName, sig.GroupName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return rec;
+                }
+                if (rec.Input.ConnectionType == sig.ConnectionType &&
+                    rec.Origin.DistanceTo(new Point3d(sig.OriginX, sig.OriginY, sig.OriginZ)) <= 5.0 + 1e-6)
+                {
+                    return rec;
+                }
+            }
+            return null;
+        }
+
+        private static PickMemberOutcome TryPickMemberOrBatchKeyword(
             Database db,
             Editor ed,
             string prompt,
@@ -1033,25 +1675,32 @@ namespace SteelStructureSuite.Commands
             info = null;
             isBatchMode = false;
             var peo = new PromptEntityOptions(prompt) { AllowNone = true };
+            ConfigureMemberPromptOptions(peo);
             peo.Keywords.Add("B", "B", "批量框选(B)");
             PromptEntityResult per = ed.GetEntity(peo);
+
+            if (per.Status == PromptStatus.Cancel)
+                return PickMemberOutcome.Cancelled;
 
             if (per.Status == PromptStatus.Keyword &&
                 string.Equals(per.StringResult, "B", StringComparison.OrdinalIgnoreCase))
             {
                 isBatchMode = true;
-                return true;
+                return PickMemberOutcome.BatchKeyword;
             }
 
+            if (per.Status == PromptStatus.None)
+                return PickMemberOutcome.Skipped;
+
             if (per.Status != PromptStatus.OK || per.ObjectId.IsNull)
-                return false;
+                return PickMemberOutcome.InvalidEntity;
 
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                info = ExtractMemberInfo(tr, per.ObjectId);
+                info = ExtractMemberInfo(tr, per.ObjectId, per.PickedPoint);
                 tr.Commit();
             }
-            return info != null;
+            return info != null ? PickMemberOutcome.Picked : PickMemberOutcome.InvalidEntity;
         }
 
         private static void ExecuteBatchConnectionCreation(
@@ -1071,33 +1720,77 @@ namespace SteelStructureSuite.Commands
             if (psr.Status != PromptStatus.OK || psr.Value == null || psr.Value.Count == 0)
                 return;
 
+            ConnectionType connType = templateInput.ConnectionType;
+            bool isColSplice = connType == ConnectionType.ColumnSpliceBolted;
+            int skippedInvalidEntity = 0;
+            int skippedInvalidType = 0;
+            int skippedDuplicate = 0;
+
             var members = new List<PickedMemberInfo>();
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 foreach (ObjectId id in psr.Value.GetObjectIds())
                 {
-                    PickedMemberInfo m = ExtractMemberInfo(tr, id);
-                    if (m != null) members.Add(m);
+                    List<PickedMemberInfo> extracted = ExtractAllMembersFromEntity(tr, id);
+                    if (extracted.Count == 0)
+                    {
+                        skippedInvalidEntity++;
+                        continue;
+                    }
+                    members.AddRange(extracted);
                 }
                 tr.Commit();
             }
 
             if (members.Count == 0)
             {
-                ed.WriteMessage("\n[SteelStructureSuite 节点深化] 框选范围内未找到有效钢结构构件。\n");
+                ed.WriteMessage(
+                    $"\n批量节点生成完成：成功 0 / 跳过 {skippedInvalidEntity}（非钢构件或无效实体 {skippedInvalidEntity}）\n");
                 return;
             }
+
+            List<StoredConnectionRecord> existingRecords = ConnectionDataStorage.CollectConnections(db, null);
+            List<ExistingConnectionSignature> existingSigs = BuildExistingSignatures(existingRecords);
 
             var candidates = new List<(PickedMemberInfo Main, PickedMemberInfo Sec, Point3d Origin, Vector3d MainAxis, Vector3d SecAxis)>();
             if (isBasePlate)
             {
-                bool isColBase = Connection3DSolidBuilder.IsColumnBaseConnection(templateInput.ConnectionType);
-                foreach (var m in members.Where(m => m.IsColumn))
+                foreach (PickedMemberInfo m in members)
                 {
-                    Point3d basePt = m.StartPoint.Z <= m.EndPoint.Z ? m.StartPoint : m.EndPoint;
+                    SelectionValidationResult val = ConnectionSelectionRules.ValidateSingleMember(connType, m.ToSummary());
+                    if (!val.IsValid)
+                    {
+                        skippedInvalidType++;
+                        continue;
+                    }
+
+                    ConnectionSelectionRules.ComputeColumnBaseOrigin(
+                        m.ToSummary(), out double ox, out double oy, out double oz);
+                    Point3d basePt = new Point3d(ox, oy, oz);
+
+                    if (ConnectionSelectionRules.IsDuplicateConnectionLocation(
+                        connType, m.Handle, string.Empty, basePt.X, basePt.Y, basePt.Z, existingSigs, 5.0))
+                    {
+                        skippedDuplicate++;
+                        continue;
+                    }
+
                     Vector3d webHoriz = new Vector3d(m.WebAxis.X, m.WebAxis.Y, 0.0);
-                    Vector3d baseSecAxis = isColBase && webHoriz.Length > 1e-6 ? webHoriz.GetNormal() : Vector3d.XAxis;
-                    candidates.Add((m, null, basePt, Vector3d.ZAxis, baseSecAxis));
+                    Vector3d rawSecAxis = webHoriz.Length > 1e-6 ? webHoriz.GetNormal() : Vector3d.XAxis;
+                    Connection3DSolidBuilder.ResolveConnectionFrame(
+                        connType, Vector3d.ZAxis, rawSecAxis,
+                        out Vector3d resolvedMain, out Vector3d resolvedSec, out _);
+
+                    candidates.Add((m, null, basePt, resolvedMain, resolvedSec));
+                    existingSigs.Add(new ExistingConnectionSignature
+                    {
+                        ConnectionType = connType,
+                        MainHandle = m.Handle,
+                        SecondaryHandle = string.Empty,
+                        OriginX = basePt.X,
+                        OriginY = basePt.Y,
+                        OriginZ = basePt.Z
+                    });
                 }
             }
             else
@@ -1106,24 +1799,91 @@ namespace SteelStructureSuite.Commands
                 {
                     for (int j = i + 1; j < members.Count; j++)
                     {
-                        var a = members[i];
-                        var b = members[j];
-                        double dist = SegmentToSegmentDistance(a.StartPoint, a.EndPoint, b.StartPoint, b.EndPoint);
+                        PickedMemberInfo a = members[i];
+                        PickedMemberInfo b = members[j];
+                        MemberGeometrySummary sumA = a.ToSummary();
+                        MemberGeometrySummary sumB = b.ToSummary();
+
+                        double dist = ConnectionSelectionRules.ComputeSegmentDistance(sumA, sumB);
                         double tol = Math.Max(a.Section?.H ?? 300.0, b.Section?.H ?? 300.0) * 0.75 + 150.0;
                         if (dist > tol) continue;
 
                         PickedMemberInfo main = a.IsColumn && !b.IsColumn ? a : (b.IsColumn && !a.IsColumn ? b : a);
                         PickedMemberInfo sec = ReferenceEquals(main, a) ? b : a;
-                        Point3d pt = ComputeConnectionOrigin(main, sec);
-                        Vector3d sDir = OrientSecondaryAwayFromMain(main, sec);
-                        candidates.Add((main, sec, pt, main.Axis, sDir));
+
+                        SelectionValidationResult pairVal = ConnectionSelectionRules.ValidatePairMembers(
+                            connType, main.ToSummary(), sec.ToSummary());
+                        if (!pairVal.IsValid)
+                        {
+                            // 若换序合法则自动交换主次（如支撑/梁柱框选顺序不定）
+                            SelectionValidationResult swappedVal = ConnectionSelectionRules.ValidatePairMembers(
+                                connType, sec.ToSummary(), main.ToSummary());
+                            if (swappedVal.IsValid)
+                            {
+                                PickedMemberInfo tmp = main;
+                                main = sec;
+                                sec = tmp;
+                            }
+                            else
+                            {
+                                skippedInvalidType++;
+                                continue;
+                            }
+                        }
+
+                        Point3d pt;
+                        Vector3d resolvedMain;
+                        Vector3d resolvedSec;
+                        if (isColSplice)
+                        {
+                            ConnectionSelectionRules.ComputeSegmentClosestPoint(
+                                main.ToSummary(), sec.ToSummary(), out double ox, out double oy, out double oz);
+                            pt = new Point3d(ox, oy, oz);
+                            Vector3d webHoriz = new Vector3d(main.WebAxis.X, main.WebAxis.Y, 0.0);
+                            Vector3d rawSecAxis = webHoriz.Length > 1e-6 ? webHoriz.GetNormal() : Vector3d.XAxis;
+                            Connection3DSolidBuilder.ResolveConnectionFrame(
+                                connType, main.Axis, rawSecAxis,
+                                out resolvedMain, out resolvedSec, out _);
+                        }
+                        else
+                        {
+                            ConnectionSelectionRules.ComputeSegmentClosestPoint(
+                                main.ToSummary(), sec.ToSummary(), out double ox, out double oy, out double oz);
+                            pt = new Point3d(ox, oy, oz);
+                            Vector3d rawSecAxis = OrientSecondaryAwayFromMain(main, sec, pt);
+                            Connection3DSolidBuilder.ResolveConnectionFrame(
+                                connType, main.Axis, rawSecAxis,
+                                out resolvedMain, out resolvedSec, out _);
+                        }
+
+                        if (ConnectionSelectionRules.IsDuplicateConnectionLocation(
+                            connType, main.Handle, sec.Handle, pt.X, pt.Y, pt.Z, existingSigs, 5.0))
+                        {
+                            skippedDuplicate++;
+                            continue;
+                        }
+
+                        candidates.Add((main, sec, pt, resolvedMain, resolvedSec));
+                        existingSigs.Add(new ExistingConnectionSignature
+                        {
+                            ConnectionType = connType,
+                            MainHandle = main.Handle,
+                            SecondaryHandle = sec.Handle,
+                            OriginX = pt.X,
+                            OriginY = pt.Y,
+                            OriginZ = pt.Z
+                        });
                     }
                 }
             }
 
+            int totalSkipped = skippedInvalidEntity + skippedInvalidType + skippedDuplicate;
+            string skipDetails = FormatBatchSkipReasons(skippedInvalidEntity, skippedInvalidType, skippedDuplicate);
+
             if (candidates.Count == 0)
             {
-                ed.WriteMessage("\n[SteelStructureSuite 节点深化] 未在框选构件中检测到相交连接节点。\n");
+                ed.WriteMessage(
+                    $"\n批量节点生成完成：成功 0 / 跳过 {totalSkipped}（{skipDetails}）\n");
                 return;
             }
 
@@ -1134,7 +1894,7 @@ namespace SteelStructureSuite.Commands
             var win = new ConnectionDetailEditWindow(
                 templateInput,
                 isEditMode: false,
-                linkageStatusNote: $"批量模式：已检测到 {candidates.Count} 处节点连接");
+                linkageStatusNote: $"批量模式：已检测到 {candidates.Count} 处有效节点，自动跳过 {totalSkipped} 处（{skipDetails}）");
             if (UserSettings.ShowModalWindowOnAutoCad(win) != true)
                 return;
 
@@ -1174,44 +1934,17 @@ namespace SteelStructureSuite.Commands
             }
 
             ed.Regen();
-            ed.WriteMessage($"\n[SteelStructureSuite 节点深化] 已批量生成 {created} 个整体节点（BlockReference）。\n");
+            ed.WriteMessage(
+                $"\n批量节点生成完成：成功 {created} / 跳过 {totalSkipped}（{skipDetails}）\n");
         }
 
-        private static double SegmentToSegmentDistance(Point3d p1, Point3d q1, Point3d p2, Point3d q2)
+        private static string FormatBatchSkipReasons(int invalidEntity, int invalidType, int duplicate)
         {
-            Vector3d d1 = q1 - p1;
-            Vector3d d2 = q2 - p2;
-            Vector3d r = p1 - p2;
-            double a = d1.DotProduct(d1);
-            double e = d2.DotProduct(d2);
-            double f = d2.DotProduct(r);
-            double s, t;
-
-            if (a <= 1e-6 && e <= 1e-6) return p1.DistanceTo(p2);
-            if (a <= 1e-6)
-            {
-                s = 0.0;
-                t = Math.Max(0.0, Math.Min(1.0, f / e));
-            }
-            else
-            {
-                double c = d1.DotProduct(r);
-                if (e <= 1e-6)
-                {
-                    t = 0.0;
-                    s = Math.Max(0.0, Math.Min(1.0, -c / a));
-                }
-                else
-                {
-                    double b = d1.DotProduct(d2);
-                    double denom = a * e - b * b;
-                    s = denom != 0.0 ? Math.Max(0.0, Math.Min(1.0, (b * f - c * e) / denom)) : 0.0;
-                    t = (b * s + f) / e;
-                    if (t < 0.0) { t = 0.0; s = Math.Max(0.0, Math.Min(1.0, -c / a)); }
-                    else if (t > 1.0) { t = 1.0; s = Math.Max(0.0, Math.Min(1.0, (b - c) / a)); }
-                }
-            }
-            return (p1 + d1 * s).DistanceTo(p2 + d2 * t);
+            var reasons = new List<string>();
+            if (duplicate > 0) reasons.Add($"重复节点 {duplicate}");
+            if (invalidType > 0) reasons.Add($"类型不匹配 {invalidType}");
+            if (invalidEntity > 0) reasons.Add($"非钢构件实体 {invalidEntity}");
+            return reasons.Count > 0 ? string.Join("，", reasons) : "无跳过项";
         }
 
         private static ConnectionDesignInput CloneInput(ConnectionDesignInput src)
@@ -1259,62 +1992,339 @@ namespace SteelStructureSuite.Commands
 
         private static bool TryPickMemberWithGeometry(Database db, Editor ed, string prompt, out PickedMemberInfo info)
         {
+            return PickMemberWithGeometry(db, ed, prompt, out info, allowLoopOnInvalid: false) == PickMemberOutcome.Picked;
+        }
+
+        private static PickMemberOutcome PickMemberWithGeometry(
+            Database db,
+            Editor ed,
+            string prompt,
+            out PickedMemberInfo info,
+            bool allowLoopOnInvalid = false)
+        {
             info = null;
-            var peo = new PromptEntityOptions(prompt) { AllowNone = true };
-            PromptEntityResult per = ed.GetEntity(peo);
-            if (per.Status != PromptStatus.OK || per.ObjectId.IsNull)
-                return false;
-
-            using (Transaction tr = db.TransactionManager.StartTransaction())
+            while (true)
             {
-                info = ExtractMemberInfo(tr, per.ObjectId);
-                tr.Commit();
-            }
+                var peo = new PromptEntityOptions(prompt) { AllowNone = true };
+                ConfigureMemberPromptOptions(peo);
+                PromptEntityResult per = ed.GetEntity(peo);
 
-            return info != null;
+                if (per.Status == PromptStatus.Cancel)
+                    return PickMemberOutcome.Cancelled;
+                if (per.Status == PromptStatus.None)
+                    return PickMemberOutcome.Skipped;
+                if (per.Status != PromptStatus.OK || per.ObjectId.IsNull)
+                {
+                    if (!allowLoopOnInvalid) return PickMemberOutcome.InvalidEntity;
+                    continue;
+                }
+
+                using (Transaction tr = db.TransactionManager.StartTransaction())
+                {
+                    info = ExtractMemberInfo(tr, per.ObjectId, per.PickedPoint);
+                    tr.Commit();
+                }
+
+                if (info != null)
+                    return PickMemberOutcome.Picked;
+
+                if (!allowLoopOnInvalid)
+                    return PickMemberOutcome.InvalidEntity;
+
+                ed.WriteMessage("\n[SteelStructureSuite 节点校验] 所选实体不是有效的钢结构构件，请重新选择。\n");
+            }
         }
 
         private static PickedMemberInfo ExtractMemberInfo(Transaction tr, ObjectId id)
         {
-            if (tr == null || id.IsNull || id.IsErased) return null;
-            Entity ent = tr.GetObject(id, OpenMode.ForRead) as Entity;
-            if (ent == null || ent is BlockReference) return null;
+            return ExtractMemberInfo(tr, id, null);
+        }
 
-            var info = new PickedMemberInfo { Handle = ent.Handle.ToString() };
+        private static PickedMemberInfo ExtractMemberInfo(Transaction tr, ObjectId id, Point3d? pickPoint)
+        {
+            List<PickedMemberInfo> allParts = ExtractAllMembersFromEntity(tr, id);
+            if (allParts.Count == 0) return null;
+
+            PickedMemberInfo chosen;
+            if (allParts.Count == 1 || !pickPoint.HasValue)
+            {
+                chosen = allParts[0];
+            }
+            else
+            {
+                var summaries = new List<MemberGeometrySummary>(allParts.Count);
+                for (int i = 0; i < allParts.Count; i++)
+                    summaries.Add(allParts[i].ToSummary());
+
+                int idx = ConnectionSelectionRules.FindNearestPartIndex(
+                    summaries, pickPoint.Value.X, pickPoint.Value.Y, pickPoint.Value.Z);
+                chosen = (idx >= 0 && idx < allParts.Count) ? allParts[idx] : allParts[0];
+            }
+
+            chosen.PickedPoint = pickPoint;
+            return chosen;
+        }
+
+        private static List<PickedMemberInfo> ExtractAllMembersFromEntity(Transaction tr, ObjectId id)
+        {
+            var results = new List<PickedMemberInfo>();
+            if (tr == null || id.IsNull || id.IsErased) return results;
+
+            Entity ent = tr.GetObject(id, OpenMode.ForRead) as Entity;
+            if (IsRejectedNonMemberEntity(ent)) return results;
+
+            string handle = ent.Handle.ToString();
+
+            // 1. 参数化钢结构实体（含多杆件门架/框架/桁架等组合体）：用 BuildDetailedParts 还原全部真实杆件 part
             if (SteelDataStorage.TryReadParams(ent, out SteelStructureParams p) && p != null)
             {
-                string secName = p.StructureType == ParametricStructureType.SteelColumn
-                    ? p.ColumnSection
-                    : (!string.IsNullOrWhiteSpace(p.BeamSection) ? p.BeamSection : p.BraceSection);
-                info.Section = SectionCatalogService.TryFindByName(secName);
-                info.Grade = (!string.IsNullOrWhiteSpace(p.Material) && p.Material.StartsWith("Q235", StringComparison.OrdinalIgnoreCase))
+                SteelGrade grade = (!string.IsNullOrWhiteSpace(p.Material) &&
+                                    p.Material.StartsWith("Q235", StringComparison.OrdinalIgnoreCase))
                     ? SteelGrade.Q235
                     : SteelGrade.Q355;
 
-                if (p.StructureType == ParametricStructureType.SteelColumn)
+                List<SteelStructureBuilder.SolidMemberPart> parts = null;
+                try
                 {
-                    info.IsColumn = true;
-                    info.StartPoint = new Point3d(p.OriginX, p.OriginY, p.OriginZ);
-                    info.EndPoint = new Point3d(p.OriginX, p.OriginY, p.OriginZ + Math.Max(100.0, p.Height));
-                    double totalRot = p.RotationRad + SectionSolidBuilder.GetOrientationRollRad(p.SectionOrientation);
-                    info.WebAxis = new Vector3d(Math.Cos(totalRot), Math.Sin(totalRot), 0.0).GetNormal();
+                    parts = SteelStructureBuilder.BuildDetailedParts(p);
+                    if (parts != null && parts.Count > 0)
+                    {
+                        Matrix3d worldMat = SteelStructureBuilder.GetPlacementMatrix(p);
+
+                        // 优先取真实杆件（非钢板、非混凝土、长度 > 1mm）
+                        var structuralParts = new List<SteelStructureBuilder.SolidMemberPart>();
+                        var fallbackParts = new List<SteelStructureBuilder.SolidMemberPart>();
+                        foreach (SteelStructureBuilder.SolidMemberPart part in parts)
+                        {
+                            if (part == null) continue;
+                            if (part.StartPt.DistanceTo(part.EndPt) <= 1.0) continue;
+                            fallbackParts.Add(part);
+                            if (!part.IsPlate && !part.IsConcrete)
+                                structuralParts.Add(part);
+                        }
+
+                        List<SteelStructureBuilder.SolidMemberPart> activeParts =
+                            structuralParts.Count > 0 ? structuralParts : fallbackParts;
+
+                        foreach (SteelStructureBuilder.SolidMemberPart part in activeParts)
+                        {
+                            Point3d worldStart = part.StartPt.TransformBy(worldMat);
+                            Point3d worldEnd = part.EndPt.TransformBy(worldMat);
+                            Vector3d worldVec = worldEnd - worldStart;
+                            if (worldVec.Length <= 1.0) continue;
+
+                            Vector3d worldAxis = worldVec.GetNormal();
+                            ConnectionSelectionRules.ClassifyAxis(
+                                worldAxis.X, worldAxis.Y, worldAxis.Z,
+                                out bool isCol, out bool isHoriz, out bool isIncl);
+
+                            SectionProfile sec = part.Section;
+                            if (sec == null && !string.IsNullOrWhiteSpace(part.SectionName))
+                                sec = SectionCatalogService.TryFindByName(part.SectionName);
+                            if (sec == null)
+                            {
+                                string fallbackSecName = isCol
+                                    ? p.ColumnSection
+                                    : (isIncl ? (!string.IsNullOrWhiteSpace(p.BraceSection) ? p.BraceSection : p.BeamSection)
+                                              : (!string.IsNullOrWhiteSpace(p.BeamSection) ? p.BeamSection : p.ColumnSection));
+                                sec = SectionCatalogService.TryFindByName(fallbackSecName);
+                            }
+
+                            Vector3d webAxis = ResolvePartWebAxis(part, p, worldMat, worldAxis, isCol);
+                            string secName = sec?.Name ?? part.SectionName ?? string.Empty;
+
+                            results.Add(new PickedMemberInfo
+                            {
+                                Handle = handle,
+                                Tag = p.Tag ?? string.Empty,
+                                RoleName = part.RoleName ?? string.Empty,
+                                Section = sec,
+                                Grade = grade,
+                                StartPoint = worldStart,
+                                EndPoint = worldEnd,
+                                WebAxis = webAxis,
+                                IsColumn = isCol,
+                                IsHorizontal = isHoriz,
+                                IsInclined = isIncl,
+                                IsTubular = ConnectionSelectionRules.IsTubularSectionName(secName)
+                            });
+                        }
+                    }
                 }
-                else
+                catch
                 {
-                    double rad = p.RotationDeg * Math.PI / 180.0;
-                    double span = Math.Max(100.0, p.Span);
-                    info.StartPoint = new Point3d(p.OriginX, p.OriginY, p.OriginZ);
-                    info.EndPoint = new Point3d(
-                        p.OriginX + span * Math.Cos(rad),
-                        p.OriginY + span * Math.Sin(rad),
-                        p.OriginZ + p.EndPointOffsetZ);
-                    info.IsColumn = Math.Abs(info.Axis.Z) > 0.85;
-                    double totalRot = rad + SectionSolidBuilder.GetOrientationRollRad(p.SectionOrientation);
-                    info.WebAxis = new Vector3d(Math.Cos(totalRot), Math.Sin(totalRot), 0.0).GetNormal();
+                    // BuildDetailedParts 失败时安全回退到参数化单杆推导
                 }
-                return info;
+                finally
+                {
+                    if (parts != null)
+                    {
+                        foreach (SteelStructureBuilder.SolidMemberPart part in parts)
+                        {
+                            try { part?.Solid?.Dispose(); } catch { }
+                        }
+                    }
+                    SectionSolidBuilder.ClearTemplateCache();
+                }
+
+                if (results.Count > 0)
+                    return results;
+
+                // 回退：基于 SteelStructureParams 的单杆轴线推导
+                results.Add(BuildFallbackMemberFromParams(handle, p, grade));
+                return results;
             }
 
+            // 2. STEEL_EXT_COMP 扩展参数化实体：读取 ComponentType / ComponentName，按 GeometricExtents 主轴长细方向判定轴线
+            if (Extended3DSolidBuilders.TryReadExtendedComponentMeta(
+                ent, out string compId, out string compType, out string compName))
+            {
+                PickedMemberInfo extMember = BuildMemberFromExtents(ent, handle);
+                if (extMember != null)
+                {
+                    extMember.Tag = compId ?? string.Empty;
+                    extMember.RoleName = !string.IsNullOrWhiteSpace(compName) ? compName : (compType ?? string.Empty);
+                    bool extTubular =
+                        (!string.IsNullOrWhiteSpace(compType) &&
+                         (compType.IndexOf("Grid", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                          compType.IndexOf("Chimney", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                          compType.IndexOf("Pipe", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                          compType.IndexOf("Tube", StringComparison.OrdinalIgnoreCase) >= 0)) ||
+                        (!string.IsNullOrWhiteSpace(compName) &&
+                         (compName.IndexOf("网架", StringComparison.Ordinal) >= 0 ||
+                          compName.IndexOf("管", StringComparison.Ordinal) >= 0 ||
+                          compName.IndexOf("烟囱", StringComparison.Ordinal) >= 0));
+                    extMember.IsTubular = extTubular;
+                    results.Add(extMember);
+                }
+                return results;
+            }
+
+            // 3. 无参数实体兜底：Curve 直接取起终点，其他实体按 GeometricExtents 最长边判定轴线（绝不把水平梁当柱）
+            if (ent is Curve curve)
+            {
+                try
+                {
+                    Point3d p0 = curve.StartPoint;
+                    Point3d p1 = curve.EndPoint;
+                    Vector3d v = p1 - p0;
+                    if (v.Length > 1e-3)
+                    {
+                        Vector3d axis = v.GetNormal();
+                        ConnectionSelectionRules.ClassifyAxis(
+                            axis.X, axis.Y, axis.Z,
+                            out bool isCol, out bool isHoriz, out bool isIncl);
+                        Vector3d web = isCol
+                            ? Vector3d.XAxis
+                            : Vector3d.ZAxis;
+                        results.Add(new PickedMemberInfo
+                        {
+                            Handle = handle,
+                            StartPoint = p0,
+                            EndPoint = p1,
+                            WebAxis = web,
+                            IsColumn = isCol,
+                            IsHorizontal = isHoriz,
+                            IsInclined = isIncl
+                        });
+                        return results;
+                    }
+                }
+                catch { }
+            }
+
+            PickedMemberInfo fallback = BuildMemberFromExtents(ent, handle);
+            if (fallback != null)
+                results.Add(fallback);
+
+            return results;
+        }
+
+        private static Vector3d ResolvePartWebAxis(
+            SteelStructureBuilder.SolidMemberPart part,
+            SteelStructureParams p,
+            Matrix3d worldMat,
+            Vector3d worldAxis,
+            bool isCol)
+        {
+            if (part?.PreferredXDir != null && part.PreferredXDir.Value.Length > 1e-6)
+            {
+                Vector3d prefWorld = part.PreferredXDir.Value.TransformBy(worldMat);
+                if (prefWorld.Length > 1e-6)
+                    return prefWorld.GetNormal();
+            }
+
+            if (isCol)
+            {
+                double totalRot = (p.RotationDeg * Math.PI / 180.0) + SectionSolidBuilder.GetOrientationRollRad(p.SectionOrientation);
+                return new Vector3d(Math.Cos(totalRot), Math.Sin(totalRot), 0.0).GetNormal();
+            }
+
+            Vector3d localVec = part != null ? (part.EndPt - part.StartPt) : Vector3d.XAxis;
+            if (localVec.Length > 1e-6)
+            {
+                SectionSolidBuilder.GetMemberAxes(
+                    localVec.GetNormal(), p.SectionOrientation,
+                    out Vector3d localX, out _, out _);
+                Vector3d worldX = localX.TransformBy(worldMat);
+                if (worldX.Length > 1e-6)
+                    return worldX.GetNormal();
+            }
+
+            SectionSolidBuilder.GetMemberAxes(worldAxis, p.SectionOrientation, out Vector3d fallbackX, out _, out _);
+            return fallbackX.Length > 1e-6 ? fallbackX.GetNormal() : Vector3d.XAxis;
+        }
+
+        private static PickedMemberInfo BuildFallbackMemberFromParams(
+            string handle,
+            SteelStructureParams p,
+            SteelGrade grade)
+        {
+            var info = new PickedMemberInfo
+            {
+                Handle = handle,
+                Tag = p.Tag ?? string.Empty,
+                Grade = grade
+            };
+
+            string secName = p.StructureType == ParametricStructureType.SteelColumn
+                ? p.ColumnSection
+                : (!string.IsNullOrWhiteSpace(p.BeamSection) ? p.BeamSection : p.BraceSection);
+            info.Section = SectionCatalogService.TryFindByName(secName);
+            info.IsTubular = ConnectionSelectionRules.IsTubularSectionName(info.Section?.Name ?? secName);
+
+            double rad = p.RotationDeg * Math.PI / 180.0;
+            double totalRot = rad + SectionSolidBuilder.GetOrientationRollRad(p.SectionOrientation);
+
+            if (p.StructureType == ParametricStructureType.SteelColumn)
+            {
+                info.StartPoint = new Point3d(p.OriginX, p.OriginY, p.OriginZ);
+                info.EndPoint = new Point3d(p.OriginX, p.OriginY, p.OriginZ + Math.Max(100.0, p.Height));
+                info.WebAxis = new Vector3d(Math.Cos(totalRot), Math.Sin(totalRot), 0.0).GetNormal();
+            }
+            else
+            {
+                double span = Math.Max(100.0, p.Span);
+                info.StartPoint = new Point3d(p.OriginX, p.OriginY, p.OriginZ);
+                info.EndPoint = new Point3d(
+                    p.OriginX + span * Math.Cos(rad),
+                    p.OriginY + span * Math.Sin(rad),
+                    p.OriginZ + p.EndPointOffsetZ);
+                info.WebAxis = new Vector3d(Math.Cos(totalRot), Math.Sin(totalRot), 0.0).GetNormal();
+            }
+
+            Vector3d axis = info.Axis;
+            ConnectionSelectionRules.ClassifyAxis(
+                axis.X, axis.Y, axis.Z,
+                out bool isCol, out bool isHoriz, out bool isIncl);
+            info.IsColumn = isCol;
+            info.IsHorizontal = isHoriz;
+            info.IsInclined = isIncl;
+            return info;
+        }
+
+        private static PickedMemberInfo BuildMemberFromExtents(Entity ent, string handle)
+        {
             try
             {
                 Extents3d ext = ent.GeometricExtents;
@@ -1322,23 +2332,47 @@ namespace SteelStructureSuite.Commands
                 double cx = (ext.MinPoint.X + ext.MaxPoint.X) * 0.5;
                 double cy = (ext.MinPoint.Y + ext.MaxPoint.Y) * 0.5;
                 double cz = (ext.MinPoint.Z + ext.MaxPoint.Z) * 0.5;
+
+                Point3d p0;
+                Point3d p1;
+                Vector3d webAxis;
                 if (diag.Z >= diag.X && diag.Z >= diag.Y)
                 {
-                    info.IsColumn = true;
-                    info.StartPoint = new Point3d(cx, cy, ext.MinPoint.Z);
-                    info.EndPoint = new Point3d(cx, cy, ext.MaxPoint.Z);
+                    p0 = new Point3d(cx, cy, ext.MinPoint.Z);
+                    p1 = new Point3d(cx, cy, ext.MaxPoint.Z);
+                    webAxis = diag.X >= diag.Y ? Vector3d.XAxis : Vector3d.YAxis;
                 }
                 else if (diag.X >= diag.Y)
                 {
-                    info.StartPoint = new Point3d(ext.MinPoint.X, cy, cz);
-                    info.EndPoint = new Point3d(ext.MaxPoint.X, cy, cz);
+                    p0 = new Point3d(ext.MinPoint.X, cy, cz);
+                    p1 = new Point3d(ext.MaxPoint.X, cy, cz);
+                    webAxis = Vector3d.ZAxis;
                 }
                 else
                 {
-                    info.StartPoint = new Point3d(cx, ext.MinPoint.Y, cz);
-                    info.EndPoint = new Point3d(cx, ext.MaxPoint.Y, cz);
+                    p0 = new Point3d(cx, ext.MinPoint.Y, cz);
+                    p1 = new Point3d(cx, ext.MaxPoint.Y, cz);
+                    webAxis = Vector3d.ZAxis;
                 }
-                return info;
+
+                Vector3d v = p1 - p0;
+                if (v.Length <= 1e-6) return null;
+
+                Vector3d axis = v.GetNormal();
+                ConnectionSelectionRules.ClassifyAxis(
+                    axis.X, axis.Y, axis.Z,
+                    out bool isCol, out bool isHoriz, out bool isIncl);
+
+                return new PickedMemberInfo
+                {
+                    Handle = handle,
+                    StartPoint = p0,
+                    EndPoint = p1,
+                    WebAxis = webAxis,
+                    IsColumn = isCol,
+                    IsHorizontal = isHoriz,
+                    IsInclined = isIncl
+                };
             }
             catch
             {
@@ -1346,9 +2380,9 @@ namespace SteelStructureSuite.Commands
             }
         }
 
-        private static Vector3d OrientSecondaryAwayFromMain(PickedMemberInfo mainInfo, PickedMemberInfo secInfo)
+        private static Vector3d OrientSecondaryAwayFromMain(PickedMemberInfo mainInfo, PickedMemberInfo secInfo, Point3d? knownOrigin = null)
         {
-            Point3d origin = ComputeConnectionOrigin(mainInfo, secInfo);
+            Point3d origin = knownOrigin ?? ComputeConnectionOrigin(mainInfo, secInfo);
             double dStart = origin.DistanceTo(secInfo.StartPoint);
             double dEnd = origin.DistanceTo(secInfo.EndPoint);
             Vector3d dir = dEnd >= dStart
@@ -1359,28 +2393,10 @@ namespace SteelStructureSuite.Commands
 
         private static Point3d ComputeConnectionOrigin(PickedMemberInfo mainInfo, PickedMemberInfo secInfo)
         {
-            Point3d p1 = mainInfo.StartPoint;
-            Vector3d u = mainInfo.EndPoint - mainInfo.StartPoint;
-            Point3d p2 = secInfo.StartPoint;
-            Vector3d v = secInfo.EndPoint - secInfo.StartPoint;
-            Vector3d w = p1 - p2;
-
-            double a = u.DotProduct(u);
-            double b = u.DotProduct(v);
-            double c = v.DotProduct(v);
-            double d = u.DotProduct(w);
-            double e = v.DotProduct(w);
-            double denom = a * c - b * b;
-
-            if (denom > 1e-6)
-            {
-                double sc = Math.Max(0.0, Math.Min(1.0, (b * e - c * d) / denom));
-                return p1 + u * sc;
-            }
-
-            return secInfo.StartPoint.DistanceTo(mainInfo.MidPoint) <= secInfo.EndPoint.DistanceTo(mainInfo.MidPoint)
-                ? secInfo.StartPoint
-                : secInfo.EndPoint;
+            ConnectionSelectionRules.ComputeSegmentClosestPoint(
+                mainInfo.ToSummary(), secInfo.ToSummary(),
+                out double ox, out double oy, out double oz);
+            return new Point3d(ox, oy, oz);
         }
 
         private static void AutoTuneInputForSections(ConnectionDesignInput input)
@@ -1509,36 +2525,71 @@ namespace SteelStructureSuite.Commands
             }
         }
 
-        private static (string DxfPath, string HtmlPath, string MarkdownPath) ExportPipeSupportPackage(
+        private static (string DetailPath, string HtmlPath) ExportPipeSupportPackage(
             PipeSupportEngineeringResult result,
             string outputDirectory)
         {
             Directory.CreateDirectory(outputDirectory);
             string safeId = SanitizeFileName(result.Input?.SupportId ?? "PS-01");
-            string dxfPath = Path.Combine(outputDirectory, $"{safeId}_支吊架施工详图.dxf");
+            string dwgPath = Path.Combine(outputDirectory, $"{safeId}_支吊架施工详图.dwg");
             string htmlPath = Path.Combine(outputDirectory, $"{safeId}_计算书与复核报告.html");
-            string mdPath = Path.Combine(outputDirectory, $"{safeId}_计算书与复核报告.md");
 
-            File.WriteAllText(dxfPath, result.DxfContent, new UTF8Encoding(false));
+            string detailPath = ExportDetailDwg(dwgPath, result.DrawingSheet);
             File.WriteAllText(htmlPath, result.HtmlReport, new UTF8Encoding(true));
-            File.WriteAllText(mdPath, result.MarkdownReport, new UTF8Encoding(true));
-            return (dxfPath, htmlPath, mdPath);
+            return (detailPath, htmlPath);
         }
 
-        private static (string DxfPath, string HtmlPath, string MarkdownPath) ExportComponentPackage(
+        /// <summary>
+        /// 仅输出单构件 HTML 计算书与复核报告（供工程计算中心 SS_CALC_CENTER 调用，不读取 DrawingSheet，不生成 DWG/DXF）。
+        /// </summary>
+        internal static string ExportComponentCalcHtmlOnly(
             ParametricComponentResult result,
-            string outputDirectory)
+            string outputDirectory,
+            string filePrefixOverride = null)
         {
             Directory.CreateDirectory(outputDirectory);
-            string safeId = SanitizeFileName(result.Input?.ComponentId ?? "GJ-01");
-            string dxfPath = Path.Combine(outputDirectory, $"{safeId}_构件施工详图.dxf");
+            string safeId = string.IsNullOrWhiteSpace(filePrefixOverride)
+                ? SanitizeFileName(result?.Input?.ComponentId ?? "GJ-01")
+                : filePrefixOverride;
             string htmlPath = Path.Combine(outputDirectory, $"{safeId}_计算书与复核报告.html");
-            string mdPath = Path.Combine(outputDirectory, $"{safeId}_计算书与复核报告.md");
+            File.WriteAllText(htmlPath, result?.HtmlReport ?? string.Empty, new UTF8Encoding(true));
+            return htmlPath;
+        }
 
-            File.WriteAllText(dxfPath, result.DxfContent, new UTF8Encoding(false));
+        private static (string DetailPath, string HtmlPath) ExportComponentPackage(
+            ParametricComponentResult result,
+            string outputDirectory,
+            string filePrefixOverride = null)
+        {
+            Directory.CreateDirectory(outputDirectory);
+            string safeId = string.IsNullOrWhiteSpace(filePrefixOverride)
+                ? SanitizeFileName(result.Input?.ComponentId ?? "GJ-01")
+                : filePrefixOverride;
+            string dwgPath = Path.Combine(outputDirectory, $"{safeId}_构件施工详图.dwg");
+            string htmlPath = Path.Combine(outputDirectory, $"{safeId}_计算书与复核报告.html");
+
+            string detailPath = ExportDetailDwg(dwgPath, result.DrawingSheet);
             File.WriteAllText(htmlPath, result.HtmlReport, new UTF8Encoding(true));
-            File.WriteAllText(mdPath, result.MarkdownReport, new UTF8Encoding(true));
-            return (dxfPath, htmlPath, mdPath);
+            return (detailPath, htmlPath);
+        }
+
+        /// <summary>
+        /// 输出原生 DWG 详图（Unicode 文本，无代码页乱码）。写入失败时记录日志并返回 null，
+        /// 不生成 DXF 替代文件；HTML 计算书仍照常输出。
+        /// </summary>
+        private static string ExportDetailDwg(string dwgPath, ConnectionDrawingSheet sheet)
+        {
+            try
+            {
+                if (sheet != null)
+                    return ConnectionDwgDrawingService.ExportComposedSheetToDwgFile(dwgPath, sheet);
+            }
+            catch (System.Exception ex)
+            {
+                PluginDiagnosticsLog.LogException("ExportDetailDwg", ex);
+            }
+
+            return null;
         }
 
         private static string SummarizeClauseReferences(IEnumerable<CalculationStep> steps)

@@ -461,7 +461,7 @@ namespace SteelStructureSuite.Services.Connection
         /// <summary>
         /// 自动检测并联动刷新所有 <see cref="ConnectionLinkStatus.Stale"/> 节点：
         /// 将最新主/次构件截面与钢号回填至 <see cref="ConnectionDesignInput"/>，
-        /// 重新执行 <see cref="ConnectionDetailingPipeline.Execute"/> 更新计算、复核、DXF 与报告，
+        /// 重新执行 <see cref="ConnectionDetailingPipeline.Execute"/> 更新计算、复核、详图数据与报告，
         /// 并输出更新前后 η_max 与复核状态变化日志。
         /// </summary>
         public LinkageSyncReport SynchronizeStaleConnections(IDictionary<string, MemberSnapshot> currentMembers)

@@ -19,15 +19,21 @@ namespace SteelStructureSuite.Tests
         }
 
         [Fact]
-        public void ParametricStructureType_Count_ShouldBe116_WithExactRound3Ids()
+        public void ParametricStructureType_Count_ShouldBe122_WithExactRound3AndBridgeIds()
         {
             var allValues = Enum.GetValues(typeof(ParametricStructureType))
                 .Cast<ParametricStructureType>()
                 .ToList();
 
-            Assert.Equal(116, allValues.Count);
+            Assert.Equal(122, allValues.Count);
             Assert.Equal(ParametricStructureType.SingleSlopePortalFrame, (ParametricStructureType)79);
             Assert.Equal(ParametricStructureType.BillboardTrafficPole, (ParametricStructureType)115);
+            Assert.Equal(ParametricStructureType.SteelBoxGirderBridge, (ParametricStructureType)116);
+            Assert.Equal(ParametricStructureType.SteelTiedArchBridge, (ParametricStructureType)117);
+            Assert.Equal(ParametricStructureType.SteelTrussGirderBridge, (ParametricStructureType)118);
+            Assert.Equal(ParametricStructureType.SteelBoxGirderBridgeSingleCell, (ParametricStructureType)119);
+            Assert.Equal(ParametricStructureType.SteelBoxGirderBridgeMultiCell, (ParametricStructureType)120);
+            Assert.Equal(ParametricStructureType.SteelBoxGirderBridgeStreamlined, (ParametricStructureType)121);
 
             for (int id = 79; id <= 115; id++)
             {
@@ -67,7 +73,7 @@ namespace SteelStructureSuite.Tests
             });
             Assert.NotNull(result.Review);
             Assert.NotEmpty(result.Review.Findings);
-            Assert.False(string.IsNullOrWhiteSpace(result.MarkdownReport));
+            Assert.False(string.IsNullOrWhiteSpace(result.HtmlReport));
             Assert.False(string.IsNullOrWhiteSpace(result.DxfContent));
         }
 

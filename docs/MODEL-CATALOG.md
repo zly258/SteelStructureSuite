@@ -2,7 +2,7 @@
 
 > 本文件由 `tools/Update-ModelCatalog.ps1` 从源码注册表自动生成，请勿手工编辑。最后生成：2026-12-11
 
-SteelStructureSuite 内置 **116 类参数化构件** 与 **32 类深化节点**，全部由 AutoCAD 真实三维实体生成，可在构件库（`SS_PARAM_CATALOG`）中按行业分类树浏览、搜索并直接插入。
+SteelStructureSuite 内置 **122 类参数化构件** 与 **32 类深化节点**，全部由 AutoCAD 真实三维实体生成，可在构件库（`SS_PARAM_CATALOG`）中按行业分类树浏览、搜索并直接插入。
 
 <img src="images/ui-catalog.png" width="820" alt="参数化构件库界面">
 
@@ -17,14 +17,15 @@ SteelStructureSuite 内置 **116 类参数化构件** 与 **32 类深化节点**
 | 电力冶金 | 17 | 14.7% |
 | 特种构件 | 20 | 17.2% |
 | 区域组合 | 10 | 8.6% |
-| 管道支吊架 | 18 | 15.5% |
-| **合计** | **116** | **100.0%** |
+| 管道支吊架 | 18 | 15.1% |
+| 钢桥工程 | 6 | 4.9% |
+| **合计** | **119** | **100.0%** |
 
 | 指标 | 数量 |
 |---|---:|
-| 参数化构件 | 116 类 |
+| 参数化构件 | 122 类 |
 | 深化节点 | 32 类 |
-| 图库图片 | 152 张 |
+| 图库图片 | 192 张 |
 | 引用标准/图集 | 12 类 |
 
 ## 规范来源分布
@@ -204,6 +205,17 @@ SteelStructureSuite 内置 **116 类参数化构件** 与 **32 类深化节点**
 | 115 | 立管管夹 | [<img src="images/components/PipeRiserClampSupport.png" width="132" alt="立管管夹">](images/components/PipeRiserClampSupport.png) | `SS_PS_RISER` | HG/T 21629-2021 |
 | 116 | 刚性拉撑 | [<img src="images/components/PipeSwayBraceSnubber.png" width="132" alt="刚性拉撑">](images/components/PipeSwayBraceSnubber.png) | `SS_PS_SWAYBRACE` | GB/T 17116.1-2018 |
 
+### 钢桥工程（6 类）
+
+| # | 构件 | 预览 | 命令 | 主要标准 |
+|---:|---|---|---|---|
+| 117 | 单箱双室钢箱梁桥 | [<img src="images/components/SteelBoxGirderBridge.png" width="132" alt="单箱双室钢箱梁桥">](images/components/SteelBoxGirderBridge.png) | `SS_BRIDGE_BOXGIRDER` | JTG D64-2015 |
+| 118 | 系杆拱桥（钢管拱） | [<img src="images/components/SteelTiedArchBridge.png" width="132" alt="系杆拱桥（钢管拱）">](images/components/SteelTiedArchBridge.png) | `SS_BRIDGE_TIEDARCH` | JTG D64-2015 |
+| 119 | 钢桁梁桥 | [<img src="images/components/SteelTrussGirderBridge.png" width="132" alt="钢桁梁桥">](images/components/SteelTrussGirderBridge.png) | `SS_BRIDGE_TRUSSGIRDER` | JTG D64-2015 |
+| 120 | 单箱单室钢箱梁桥 | [<img src="images/components/SteelBoxGirderBridgeSingleCell.png" width="132" alt="单箱单室钢箱梁桥">](images/components/SteelBoxGirderBridgeSingleCell.png) | `SS_BRIDGE_BOXGIRDER_SINGLE` | JTG D64-2015 |
+| 121 | 单箱多室钢箱梁桥 | [<img src="images/components/SteelBoxGirderBridgeMultiCell.png" width="132" alt="单箱多室钢箱梁桥">](images/components/SteelBoxGirderBridgeMultiCell.png) | `SS_BRIDGE_BOXGIRDER_MULTI` | JTG D64-2015 |
+| 122 | 扁平流线型钢箱梁桥 | [<img src="images/components/SteelBoxGirderBridgeStreamlined.png" width="132" alt="扁平流线型钢箱梁桥">](images/components/SteelBoxGirderBridgeStreamlined.png) | `SS_BRIDGE_BOXGIRDER_STREAM` | JTG D64-2015 |
+
 ## 深化节点明细（32 类）
 
 | # | 节点 | 预览 | 命令 | 主要标准 |
@@ -244,14 +256,14 @@ SteelStructureSuite 内置 **116 类参数化构件** 与 **32 类深化节点**
 ## 相关文档
 
 - [项目主页](../README.md)
-- [使用指南与功能速查（HTML）](./SteelStructureSuite_帮助与规范速查.html)
+- [用户操作手册（HTML）](./UserManual.html)
 - [用户手册](./UserManual.md)
 - [图库与脚本清单](./SCRIPT-CATALOG.md)
 - [English Catalog](./MODEL-CATALOG.en.md)
 
 ## 图库与脚本清单
 
-全部图片共 **165 张**：构件 120 张、深化节点 32 张、界面与出图样例 8 张、2.1.0 展示图 5 张；完整图片清单与 	ools/ 脚本说明见独立文档 **[图库与脚本清单](./SCRIPT-CATALOG.md)**。
+全部图片共 **192 张**：构件 126 张、深化节点 32 张、界面与出图样例 34 张；完整图片清单与 tools/ 脚本说明见独立文档 **[图库与脚本清单](./SCRIPT-CATALOG.md)**。
 
 ```powershell
 pwsh tools\Update-DocImages.ps1      # 全量重绘图片
