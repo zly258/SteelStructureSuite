@@ -2049,6 +2049,15 @@ namespace SteelStructureSuite.Services.Engineering
                 case ParametricStructureType.SteelSiloHopper:
                     DrawSiloHopperViews(sheet, inp);
                     break;
+                case ParametricStructureType.SteelBoxGirderBridge:
+                    DrawSteelBoxGirderBridgeViews(sheet, inp);
+                    break;
+                case ParametricStructureType.SteelTiedArchBridge:
+                    DrawSteelTiedArchBridgeViews(sheet, inp);
+                    break;
+                case ParametricStructureType.SteelTrussGirderBridge:
+                    DrawSteelTrussGirderBridgeViews(sheet, inp);
+                    break;
                 default:
                     DrawRound3ExtendedViews(sheet, inp, res.ComponentTypeName);
                     break;
@@ -2368,6 +2377,141 @@ namespace SteelStructureSuite.Services.Engineering
                 DrawRect(s, px - 2.2, py - 2.2, px + 2.2, py + 2.2, DwgLayers.Bolt);
             }
             s.Texts.Add(new DwgText2D(pcx, 152, $"Ø{F0(inp.DiameterMm)} 筒仓平面", 2.4, DwgLayers.Text, 1, 2));
+        }
+
+
+        private static void DrawSteelBoxGirderBridgeViews(ConnectionDrawingSheet s, ParametricComponentDesignInput inp)
+        {
+            double span = Math.Max(inp.SpanMm, 30000.0);
+            double width = Math.Max(inp.WidthMm, 12000.0);
+            double h = Math.Max(inp.SectionHeightMm, 1800.0);
+
+            // 左上：主立面图 (X: 38..188, Y: 162..224)
+            double x0 = 38, x1 = 188, y0 = 178, y1 = 208;
+            DrawRect(s, x0, y0, x1, y1, DwgLayers.Outline);
+            s.Lines.Add(new DwgLine2D(x0, y0 + 3.0, x1, y0 + 3.0, DwgLayers.Hidden));
+            s.Lines.Add(new DwgLine2D(x0, y1 - 3.0, x1, y1 - 3.0, DwgLayers.Hidden));
+            // 支座示意
+            DrawRect(s, x0 + 2, y0 - 7, x0 + 12, y0, DwgLayers.Plate);
+            DrawRect(s, x1 - 12, y0 - 7, x1 - 2, y0, DwgLayers.Plate);
+            // 横隔板虚线
+            int bays = Math.Max(4, Math.Min(12, inp.GridCountX > 0 ? inp.GridCountX : 8));
+            for (int i = 1; i < bays; i++)
+            {
+                double xs = x0 + (x1 - x0) * i / bays;
+                s.Lines.Add(new DwgLine2D(xs, y0 + 3.0, xs, y1 - 3.0, DwgLayers.Hidden));
+            }
+            s.Lines.Add(new DwgLine2D(113, y0 - 12, 113, y1 + 12, DwgLayers.Center));
+            s.Dimensions.Add(new DwgDimLinear2D(x0, y0, x1, y0, 154, false, span, $"L={F0(span)}"));
+            s.Dimensions.Add(new DwgDimLinear2D(x0, y0, x0, y1, 30, true, h, $"h={F0(h)}"));
+
+            // 右上：A-A 钢箱梁横断面 (X: 208..288, Y: 158..224)
+            double cx = 247, yBot = 174, yTop = 208, topHalf = 34, botHalf = 22;
+            s.Lines.Add(new DwgLine2D(cx - topHalf, yTop, cx + topHalf, yTop, DwgLayers.Outline));
+            s.Lines.Add(new DwgLine2D(cx - topHalf, yTop - 3, cx - botHalf, yTop - 7, DwgLayers.Outline));
+            s.Lines.Add(new DwgLine2D(cx + topHalf, yTop - 3, cx + botHalf, yTop - 7, DwgLayers.Outline));
+            s.Lines.Add(new DwgLine2D(cx - topHalf, yTop, cx - topHalf, yTop - 3, DwgLayers.Outline));
+            s.Lines.Add(new DwgLine2D(cx + topHalf, yTop, cx + topHalf, yTop - 3, DwgLayers.Outline));
+            DrawRect(s, cx - botHalf, yBot, cx + botHalf, yTop - 3, DwgLayers.Outline);
+            s.Lines.Add(new DwgLine2D(cx, yBot, cx, yTop - 3, DwgLayers.Plate)); // 中腹板
+            s.Lines.Add(new DwgLine2D(cx, yBot - 10, cx, yTop + 10, DwgLayers.Center));
+            s.Dimensions.Add(new DwgDimLinear2D(cx - topHalf, yTop, cx + topHalf, yTop, 224, false, width, $"B={F0(width)}"));
+            s.Dimensions.Add(new DwgDimLinear2D(cx + botHalf, yBot, cx + botHalf, yTop, 286, true, h, $"h={F0(h)}"));
+        }
+
+        private static void DrawSteelTiedArchBridgeViews(ConnectionDrawingSheet s, ParametricComponentDesignInput inp)
+        {
+            double span = Math.Max(inp.SpanMm, 80000.0);
+            double width = Math.Max(inp.WidthMm, 12000.0);
+            double fRise = Math.Max(inp.HeightMm, 16000.0);
+
+            // 左上：主立面图（抛物线钢管拱肋 + 系杆 + 竖向吊杆）
+            double x0 = 38, x1 = 188, yDeck = 166, archH = 58;
+            DrawRect(s, x0, yDeck - 6, x1, yDeck, DwgLayers.Outline); // 系杆纵梁
+            DrawRect(s, x0 + 2, yDeck - 12, x0 + 11, yDeck - 6, DwgLayers.Plate);
+            DrawRect(s, x1 - 11, yDeck - 12, x1 - 2, yDeck - 6, DwgLayers.Plate);
+
+            int segs = 16;
+            for (int i = 0; i < segs; i++)
+            {
+                double u0 = (double)i / segs;
+                double u1 = (double)(i + 1) / segs;
+                double ax0 = x0 + (x1 - x0) * u0;
+                double ax1 = x0 + (x1 - x0) * u1;
+                double ay0 = yDeck + 4.0 * archH * u0 * (1.0 - u0);
+                double ay1 = yDeck + 4.0 * archH * u1 * (1.0 - u1);
+                s.Lines.Add(new DwgLine2D(ax0, ay0, ax1, ay1, DwgLayers.Outline));
+                s.Lines.Add(new DwgLine2D(ax0, ay0 - 3.5, ax1, ay1 - 3.5, DwgLayers.Outline));
+            }
+
+            int hangers = Math.Max(5, Math.Min(19, inp.GridCountX > 0 ? inp.GridCountX : 13));
+            for (int i = 1; i <= hangers; i++)
+            {
+                double u = (double)i / (hangers + 1);
+                double hx = x0 + (x1 - x0) * u;
+                double hy = yDeck + 4.0 * archH * u * (1.0 - u) - 3.5;
+                s.Lines.Add(new DwgLine2D(hx, yDeck, hx, hy, DwgLayers.Plate));
+            }
+            s.Lines.Add(new DwgLine2D(113, yDeck - 14, 113, yDeck + archH + 10, DwgLayers.Center));
+            s.Dimensions.Add(new DwgDimLinear2D(x0, yDeck - 6, x1, yDeck - 6, 142, false, span, $"L={F0(span)}"));
+            s.Dimensions.Add(new DwgDimLinear2D(113, yDeck, 113, yDeck + archH, 30, true, fRise, $"f={F0(fRise)}"));
+
+            // 右上：A-A 横断面（两片拱肋 + 拱顶风撑 + 桥面横梁）
+            double cx = 247, yBot = 166, yTop = 224, halfW = 26;
+            DrawRect(s, cx - halfW - 3, yBot - 6, cx + halfW + 3, yBot, DwgLayers.Outline);
+            DrawRect(s, cx - halfW - 2, yBot, cx - halfW + 2, yTop, DwgLayers.Outline);
+            DrawRect(s, cx + halfW - 2, yBot, cx + halfW + 2, yTop, DwgLayers.Outline);
+            s.Lines.Add(new DwgLine2D(cx - halfW, yTop - 6, cx + halfW, yTop - 6, DwgLayers.Plate));
+            s.Lines.Add(new DwgLine2D(cx - halfW, yTop - 16, cx + halfW, yTop - 6, DwgLayers.Plate));
+            s.Lines.Add(new DwgLine2D(cx + halfW, yTop - 16, cx - halfW, yTop - 6, DwgLayers.Plate));
+            s.Lines.Add(new DwgLine2D(cx, yBot - 12, cx, yTop + 8, DwgLayers.Center));
+            s.Dimensions.Add(new DwgDimLinear2D(cx - halfW, yBot - 6, cx + halfW, yBot - 6, 146, false, width, $"B={F0(width)}"));
+            s.Dimensions.Add(new DwgDimLinear2D(cx + halfW, yBot, cx + halfW, yTop, 286, true, fRise, $"f={F0(fRise)}"));
+        }
+
+        private static void DrawSteelTrussGirderBridgeViews(ConnectionDrawingSheet s, ParametricComponentDesignInput inp)
+        {
+            double span = Math.Max(inp.SpanMm, 60000.0);
+            double width = Math.Max(inp.WidthMm, 10000.0);
+            double hTruss = Math.Max(inp.HeightMm, 8000.0);
+
+            // 左上：主桁立面图（上下弦杆 + 竖杆 + 斜腹杆 + 支座）
+            double x0 = 38, x1 = 188, y0 = 168, y1 = 220;
+            DrawRect(s, x0, y0 - 3, x1, y0 + 2, DwgLayers.Outline); // 下弦杆
+            DrawRect(s, x0, y1 - 2, x1, y1 + 3, DwgLayers.Outline); // 上弦杆
+            DrawRect(s, x0 + 2, y0 - 9, x0 + 11, y0 - 3, DwgLayers.Plate);
+            DrawRect(s, x1 - 11, y0 - 9, x1 - 2, y0 - 3, DwgLayers.Plate);
+
+            int bays = Math.Max(4, Math.Min(12, inp.GridCountX > 0 ? inp.GridCountX : 8));
+            double dx = (x1 - x0) / bays;
+            for (int i = 0; i <= bays; i++)
+            {
+                double x = x0 + i * dx;
+                s.Lines.Add(new DwgLine2D(x, y0 + 2, x, y1 - 2, DwgLayers.Outline));
+                if (i < bays)
+                {
+                    double xn = x + dx;
+                    if (i % 2 == 0)
+                        s.Lines.Add(new DwgLine2D(x, y0 + 2, xn, y1 - 2, DwgLayers.Plate));
+                    else
+                        s.Lines.Add(new DwgLine2D(x, y1 - 2, xn, y0 + 2, DwgLayers.Plate));
+                }
+            }
+            s.Lines.Add(new DwgLine2D(113, y0 - 12, 113, y1 + 10, DwgLayers.Center));
+            s.Dimensions.Add(new DwgDimLinear2D(x0, y0 - 3, x1, y0 - 3, 146, false, span, $"L={F0(span)}"));
+            s.Dimensions.Add(new DwgDimLinear2D(x0, y0, x0, y1, 30, true, hTruss, $"H={F0(hTruss)}"));
+
+            // 右上：A-A 钢桁梁横断面
+            double cx = 247, halfW = 24;
+            DrawRect(s, cx - halfW - 3, y0 - 3, cx - halfW + 3, y1 + 3, DwgLayers.Outline);
+            DrawRect(s, cx + halfW - 3, y0 - 3, cx + halfW + 3, y1 + 3, DwgLayers.Outline);
+            DrawRect(s, cx - halfW, y0 - 4, cx + halfW, y0 + 2, DwgLayers.Outline); // 下横梁
+            DrawRect(s, cx - halfW, y1 - 2, cx + halfW, y1 + 3, DwgLayers.Plate);   // 上平联横撑
+            s.Lines.Add(new DwgLine2D(cx - halfW, y1 - 12, cx - halfW + 10, y1 - 2, DwgLayers.Plate));
+            s.Lines.Add(new DwgLine2D(cx + halfW, y1 - 12, cx + halfW - 10, y1 - 2, DwgLayers.Plate));
+            s.Lines.Add(new DwgLine2D(cx, y0 - 10, cx, y1 + 10, DwgLayers.Center));
+            s.Dimensions.Add(new DwgDimLinear2D(cx - halfW, y0 - 4, cx + halfW, y0 - 4, 148, false, width, $"B={F0(width)}"));
+            s.Dimensions.Add(new DwgDimLinear2D(cx + halfW, y0, cx + halfW, y1, 286, true, hTruss, $"H={F0(hTruss)}"));
         }
 
         private static void DrawBomTable(ConnectionDrawingSheet s, ParametricComponentResult res)

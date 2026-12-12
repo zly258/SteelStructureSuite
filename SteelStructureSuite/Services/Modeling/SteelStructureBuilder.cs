@@ -64,14 +64,14 @@ namespace SteelStructureSuite.Services.Modeling
             return (code >= (int)ParametricStructureType.SpaceGridTruss
                     && code <= (int)ParametricStructureType.SteelSiloHopper)
                 || (code >= (int)ParametricStructureType.SingleSlopePortalFrame
-                    && code <= (int)ParametricStructureType.BillboardTrafficPole);
+                    && code <= (int)ParametricStructureType.SteelTrussGirderBridge);
         }
 
         private static bool IsRound3ExtendedComponent(ParametricStructureType type)
         {
             int code = (int)type;
             return code >= (int)ParametricStructureType.SingleSlopePortalFrame
-                && code <= (int)ParametricStructureType.BillboardTrafficPole;
+                && code <= (int)ParametricStructureType.SteelTrussGirderBridge;
         }
 
         /// <summary>
@@ -6107,6 +6107,15 @@ namespace SteelStructureSuite.Services.Modeling
                     addSeg(new Point3d(0, 0, 0), new Point3d(0, 0, ht));
                     addSeg(new Point3d(0, 0, ht * 0.85), new Point3d(sp, 0, ht * 0.85));
                     break;
+                case ParametricStructureType.SteelBoxGirderBridge:
+                case ParametricStructureType.SteelTiedArchBridge:
+                case ParametricStructureType.SteelTrussGirderBridge:
+                {
+                    var bSegs = SteelBridgeGeometryHelper.BuildBridgeMemberSegments(p.StructureType, sp, wd, ht, p.BayCount);
+                    foreach (var s in bSegs)
+                        addSeg(new Point3d(s.X0, s.Y0, s.Z0), new Point3d(s.X1, s.Y1, s.Z1));
+                    break;
+                }
                 default:
                 {
                     // MultiTierPipeRack, FurnaceSteelFrame, PipeSaddleSupport, ColdBoxSteelFrame,
@@ -6359,6 +6368,18 @@ namespace SteelStructureSuite.Services.Modeling
                     AddMember(parts, "斜撑", braceProf, new Point3d(0, 0, ht * 0.65), new Point3d(sp * 0.35, 0, ht * 0.85));
                     break;
                 }
+                case ParametricStructureType.SteelBoxGirderBridge:
+                case ParametricStructureType.SteelTiedArchBridge:
+                case ParametricStructureType.SteelTrussGirderBridge:
+                {
+                    var bSegs = SteelBridgeGeometryHelper.BuildBridgeMemberSegments(p.StructureType, sp, wd, ht, p.BayCount);
+                    foreach (var s in bSegs)
+                    {
+                        SectionProfile prof = s.ProfileRole == 0 ? colProf : (s.ProfileRole == 1 ? beamProf : braceProf);
+                        AddMember(parts, s.Name, prof, new Point3d(s.X0, s.Y0, s.Z0), new Point3d(s.X1, s.Y1, s.Z1));
+                    }
+                    break;
+                }
                 default:
                 {
                     // MultiTierPipeRack, FurnaceSteelFrame, PipeSaddleSupport, ColdBoxSteelFrame,
@@ -6485,6 +6506,24 @@ namespace SteelStructureSuite.Services.Modeling
                     addRow("主立杆", col, 1, ht);
                     addRow("悬臂横杆", beam, 1, sp);
                     addPlate("柱脚法兰底板", 28, col.H + 220, col.B + 220, 1);
+                    break;
+                case ParametricStructureType.SteelBoxGirderBridge:
+                    addPlate("桥面顶板与箱底板", 20, wd, sp, 2);
+                    addPlate("主箱纵腹板", 14, ht, sp, 3);
+                    addPlate("箱内横隔板", 14, wd * 0.72, ht, Math.Max(4, bays + 1));
+                    addPlate("支座垫板", 40, 600, 600, 4);
+                    break;
+                case ParametricStructureType.SteelTiedArchBridge:
+                    addRow("钢管拱肋", beam, 2, sp * 1.12);
+                    addRow("纵向系杆", beam, 2, sp);
+                    addRow("竖向吊杆", col, Math.Max(10, p.BayCount > 0 ? p.BayCount * 2 : 34), ht * 0.67);
+                    addRow("桥面横梁与风撑", brace, Math.Max(8, bays + 5), wd);
+                    break;
+                case ParametricStructureType.SteelTrussGirderBridge:
+                    addRow("主桁上下弦杆", beam, 4, sp);
+                    addRow("主桁竖腹杆", col, (bays + 1) * 2, ht);
+                    addRow("主桁斜腹杆", brace, bays * 2, Math.Sqrt(Math.Pow(sp / bays, 2) + ht * ht));
+                    addRow("桥面横梁与上平联", brace, bays * 2 + 2, wd);
                     break;
                 default:
                     addRow("主体立柱", col, 4, ht);
@@ -6729,14 +6768,27 @@ namespace SteelStructureSuite.Services.Modeling
 
             SteelStructureParams p = null;
             string originalLayer = null;
+            bool isExtComp = false;
             using (Transaction tr = db.TransactionManager.StartOpenCloseTransaction())
             {
-                if (tr.GetObject(entityId, OpenMode.ForRead, false) is Solid3d solid)
+                if (tr.GetObject(entityId, OpenMode.ForRead, false) is Entity ent)
                 {
-                    SteelDataStorage.TryReadParams(solid, out p);
-                    originalLayer = solid.Layer;
+                    if (ent is Solid3d solid)
+                    {
+                        SteelDataStorage.TryReadParams(solid, out p);
+                    }
+                    originalLayer = ent.Layer;
+                    if (p == null)
+                    {
+                        isExtComp = Extended3DSolidBuilders.TryReadExtendedComponentMeta(ent, out _, out _, out _);
+                    }
                 }
                 tr.Commit();
+            }
+
+            if (p == null && isExtComp)
+            {
+                return ExplodeExtendedComponentEntities(db, entityId, out message);
             }
 
             if (p == null)
@@ -6789,9 +6841,83 @@ namespace SteelStructureSuite.Services.Modeling
                 tr.Commit();
             }
 
-            message = $"已将 [{p.Tag}] ({p.StructureTypeDisplayName}) 分解为 {createdIds.Count} 个独立参数化构件。";
+            message = $"已将 [{p.Tag}] ({p.StructureTypeDisplayName}) 拆为 {createdIds.Count} 个独立参数化构件。";
             return createdIds;
         }
+
+        /// <summary>
+        /// 解除 STEEL_EXT_COMP 扩展参数化组件绑定（不可逆）：
+        /// 按 ComponentId 在模型空间查找同组全部实体，清除其 STEEL_EXT_COMP XData，保留几何与图层。
+        /// </summary>
+        public static List<ObjectId> ExplodeExtendedComponentEntities(Database db, ObjectId entityId, out string message)
+        {
+            var releasedIds = new List<ObjectId>();
+            message = string.Empty;
+            if (db == null || entityId.IsNull || entityId.IsErased)
+            {
+                message = "目标实体无效。";
+                return releasedIds;
+            }
+
+            string targetCompId = string.Empty;
+            using (Transaction tr = db.TransactionManager.StartOpenCloseTransaction())
+            {
+                if (tr.GetObject(entityId, OpenMode.ForRead, false) is Entity seedEnt &&
+                    Extended3DSolidBuilders.TryReadExtendedComponentMeta(seedEnt, out string compId, out _, out _))
+                {
+                    targetCompId = compId ?? string.Empty;
+                }
+                else
+                {
+                    tr.Commit();
+                    message = "所选实体不是有效的参数化钢结构实体。";
+                    return releasedIds;
+                }
+                tr.Commit();
+            }
+
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                if (string.IsNullOrWhiteSpace(targetCompId))
+                {
+                    if (tr.GetObject(entityId, OpenMode.ForWrite, false) is Entity singleEnt && !singleEnt.IsErased)
+                    {
+                        Extended3DSolidBuilders.StripExtendedComponentXData(singleEnt);
+                        releasedIds.Add(entityId);
+                    }
+                }
+                else
+                {
+                    BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                    BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead);
+                    foreach (ObjectId id in ms)
+                    {
+                        if (!id.IsValid || id.IsErased) continue;
+                        if (tr.GetObject(id, OpenMode.ForRead, false) is Entity ent &&
+                            !ent.IsErased &&
+                            Extended3DSolidBuilders.TryReadExtendedComponentMeta(ent, out string cid, out _, out _) &&
+                            string.Equals(cid, targetCompId, StringComparison.OrdinalIgnoreCase))
+                        {
+                            ent.UpgradeOpen();
+                            Extended3DSolidBuilders.StripExtendedComponentXData(ent);
+                            releasedIds.Add(id);
+                        }
+                    }
+                }
+                tr.Commit();
+            }
+
+            if (releasedIds.Count > 0)
+            {
+                message = $"已拆为 {releasedIds.Count} 个独立构件（不可逆，原参数化组件已解除）";
+            }
+            else
+            {
+                message = "未找到可解除绑定的扩展参数化组件实体。";
+            }
+            return releasedIds;
+        }
+
 
         public static void UpdateStructureInDatabase(Database db, ObjectId entityId, SteelStructureParams newParams)
         {

@@ -28,7 +28,7 @@ namespace SteelStructureSuite.Tests
             Assert.Empty(audit.UncoveredStructureTypes);
             Assert.Empty(audit.UncoveredConnectionTypes);
             Assert.Empty(audit.MissingStandardCitations);
-            Assert.Equal(116, ComponentStandardRegistry.StructureEntries.Count);
+            Assert.Equal(119, ComponentStandardRegistry.StructureEntries.Count);
             Assert.Equal(32, ComponentStandardRegistry.ConnectionEntries.Count);
 
             // 验证按工程工作流排序的 6 大面板标题与顺序
@@ -146,7 +146,10 @@ namespace SteelStructureSuite.Tests
             Assert.Equal("构件详图", ComponentStandardRegistry.GetByCommand("SS_DRAWING")?.DisplayName);
             Assert.Equal("参数刷", ComponentStandardRegistry.GetByCommand("SS_MATCH")?.DisplayName);
             Assert.Equal("解散编组", ComponentStandardRegistry.GetByCommand("SS_UNGROUP")?.DisplayName);
-            Assert.Equal("拆分为单件", ComponentStandardRegistry.GetByCommand("SS_EXPLODE_ZONE")?.DisplayName);
+            Assert.Equal("拆为单件", ComponentStandardRegistry.GetByCommand("SS_EXPLODE_ZONE")?.DisplayName);
+            Assert.Equal("钢箱梁桥", ComponentStandardRegistry.GetByCommand("SS_BRIDGE_BOXGIRDER")?.DisplayName);
+            Assert.Equal("系杆拱桥（钢管拱）", ComponentStandardRegistry.GetByCommand("SS_BRIDGE_TIEDARCH")?.DisplayName);
+            Assert.Equal("钢桁梁桥", ComponentStandardRegistry.GetByCommand("SS_BRIDGE_TRUSSGIRDER")?.DisplayName);
             Assert.Equal("截面管理", ComponentStandardRegistry.GetByCommand("SS_SECTIONS")?.DisplayName);
             Assert.Equal("厂房柱列成套", ComponentStandardRegistry.GetByCommand("SS_ZONE_COLROW")?.DisplayName);
             Assert.Equal("管廊走道梯道成套", ComponentStandardRegistry.GetByCommand("SS_ZONE_CORRIDOR")?.DisplayName);

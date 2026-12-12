@@ -140,7 +140,12 @@ namespace SteelStructureSuite.Domain.Enums
         EnergyStoragePlatform = 112,            // 113. 储能舱/箱变基础平台 (GB 50017 / DL/T 5218)
         PedestrianOverpassBridge = 113,         // 114. 市政人行天桥 (CJJ 69)
         CurtainWallMullionFrame = 114,          // 115. 幕墙钢龙骨 (JGJ 102 / GB 50017)
-        BillboardTrafficPole = 115              // 116. 广告牌/信号灯杆 (CECS 148 / GB 50017)
+        BillboardTrafficPole = 115,             // 116. 广告牌/信号灯杆 (CECS 148 / GB 50017)
+
+        // 十二、2.4.0 钢桥工程构件 (IDs 116..118，共 3 类，总计 119 类)
+        SteelBoxGirderBridge = 116,             // 117. 钢箱梁桥 (JTG D64-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017)
+        SteelTiedArchBridge = 117,              // 118. 系杆拱桥（钢管拱） (JTG D64-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50923-2013)
+        SteelTrussGirderBridge = 118            // 119. 钢桁梁桥 (JTG D64-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017)
     }
 
     /// <summary>钢板轮廓形态</summary>

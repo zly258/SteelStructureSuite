@@ -2,6 +2,21 @@
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.4.0] - 2026-12-12
+
+### 新增
+- **钢桥工程 3 类参数化构件（总计 119 类，新增 `GRP_BRIDGES` 行业分类与 `CalculationFamily.SteelBridge` 计算族）**：
+  - **钢箱梁桥（`SS_BRIDGE_BOXGIRDER`）**：默认 30m 跨 / 12m 宽 / 1.8m 梁高（腹板 14mm、翼缘 20mm），三维实体含顶底板、两侧及中腹板、纵向加劲肋、横隔板、双侧悬臂挑檐、防撞缘石与支座垫板；工程计算覆盖 JTG D64-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017。
+  - **系杆拱桥（钢管拱，`SS_BRIDGE_TIEDARCH`）**：默认 80m 跨 / 12m 宽 / 16m 矢高 / Φ800×20 钢管拱肋 / 单侧 17 根吊杆，三维实体含两片抛物线钢管拱肋、拱脚、箱形系杆、竖向吊杆、拱顶风撑、桥面纵横梁与四支座；工程计算覆盖 JTG D64-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50923-2013。
+  - **钢桁梁桥（`SS_BRIDGE_TRUSSGIRDER`）**：默认 60m 跨 / 10m 宽 / 8m 桁高 / 8 节间，三维实体含双片主桁上下弦杆、竖杆、斜腹杆、上平联横向联结系、桥面纵横梁与四支座；工程计算覆盖 JTG D64-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017。
+- **钢桥工程计算、详图与杆件分解**：3 类钢桥全部支持抗弯/抗剪/稳定/挠度（公路钢桥 L/500）/支座反力/专项构造复核、完整 BOM 与估算总重、独立立面/横断面施工详图（图幅跟随 `SS_DRAWCFG`）及 `DecomposeZoneAssemblyToParams` 单件分解。
+- **扩展参数化组件（`STEEL_EXT_COMP`）不可逆打散路径**：`SS_EXPLODE_ZONE` 新增对 `Extended3DSolidBuilders` 创建的 `STEEL_EXT_COMP` 实体支持，按 `ComponentId` 扫描模型空间同组全部实体并清除 `STEEL_EXT_COMP` XData（保留几何与图层），执行前强制命令行确认「打散后不可恢复，是否继续? [是/否]」（默认否）。
+
+### 变更
+- **「拆分为单件」统一改名为「拆为单件」**：同步更新 Ribbon（`CMD_EXPLODE_ZONE`）、右键菜单「拆为单件(X)」、命令提示、帮助文案与单元测试；命令名 `SS_EXPLODE_ZONE` 保持不变以兼容既有脚本与别名。
+- 文档统计同步更新为 **9 大行业分类 · 119 类参数化构件 · 32 类深化节点 · 189 张真实三维图**。
+- 版本号统一升级至 2.4.0（`SteelStructureSuite.csproj`、`installer/SteelStructureSuite.iss`、`installer/PackageContents.xml`、`tools/Publish.ps1`）。
+
 ## [2.3.0] - 2026-12-12
 
 ### 新增

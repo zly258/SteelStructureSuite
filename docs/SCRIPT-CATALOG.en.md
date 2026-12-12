@@ -2,14 +2,14 @@
 
 > Generated from the source registry and image folders by `tools/Update-ModelCatalog.ps1`. Do not edit by hand. Last generated: 2026-12-11
 
-Every image is captured directly in AutoCAD right after the plugin builds the geometry (SW isometric, Realistic visual style, light background): **186 images** total - 120 structures, 32 detailing connections, and 34 UI/drawing samples (including v2.1.0 showcase and UI screenshots).
+Every image is captured directly in AutoCAD right after the plugin builds the geometry (SW isometric, Realistic visual style, light background): **189 images** total - 123 structures, 32 detailing connections, and 34 UI/drawing samples (including v2.1.0 showcase and UI screenshots).
 
 | Metric | Count |
 |---|---:|
-| Structure images | 120 |
+| Structure images | 123 |
 | Connection images | 32 |
 | UI and drawing samples | 34 |
-| **Total** | **186** |
+| **Total** | **189** |
 
 ## Scripts
 
@@ -191,6 +191,9 @@ pwsh tools\Update-DocImages.ps1 -SkipConnections
 | 114 | 保冷管托 | [<img src="images/components/PipeCryogenicInsulatedSupport.png" width="120" alt="保冷管托">](images/components/PipeCryogenicInsulatedSupport.png) | `docs/images/components/PipeCryogenicInsulatedSupport.png` |
 | 115 | 立管管夹 | [<img src="images/components/PipeRiserClampSupport.png" width="120" alt="立管管夹">](images/components/PipeRiserClampSupport.png) | `docs/images/components/PipeRiserClampSupport.png` |
 | 116 | 刚性拉撑 | [<img src="images/components/PipeSwayBraceSnubber.png" width="120" alt="刚性拉撑">](images/components/PipeSwayBraceSnubber.png) | `docs/images/components/PipeSwayBraceSnubber.png` |
+| 117 | 钢箱梁桥 | [<img src="images/components/SteelBoxGirderBridge.png" width="120" alt="钢箱梁桥">](images/components/SteelBoxGirderBridge.png) | `docs/images/components/SteelBoxGirderBridge.png` |
+| 118 | 系杆拱桥（钢管拱） | [<img src="images/components/SteelTiedArchBridge.png" width="120" alt="系杆拱桥（钢管拱）">](images/components/SteelTiedArchBridge.png) | `docs/images/components/SteelTiedArchBridge.png` |
+| 119 | 钢桁梁桥 | [<img src="images/components/SteelTrussGirderBridge.png" width="120" alt="钢桁梁桥">](images/components/SteelTrussGirderBridge.png) | `docs/images/components/SteelTrussGirderBridge.png` |
 
 ## Detailing Connection Images (32)
 

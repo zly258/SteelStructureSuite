@@ -43,7 +43,7 @@ namespace SteelStructureSuite.Services.Interaction
             itemUngroup.Click += (s, e) => SendCommand("SS_UNGROUP ");
             _menuExt.MenuItems.Add(itemUngroup);
 
-            MenuItem itemExplodeZone = new MenuItem("拆分为单件(X)");
+            MenuItem itemExplodeZone = new MenuItem("拆为单件(X)");
             itemExplodeZone.Click += (s, e) => SendCommand("SS_EXPLODE_ZONE ");
             _menuExt.MenuItems.Add(itemExplodeZone);
 

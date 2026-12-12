@@ -327,6 +327,9 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.WalkwayBridgeAssembly: return "连廊通廊成套(支墩+主梁+板+双侧栏杆)";
                     case ParametricStructureType.EquipmentFrameAssembly: return "设备框架成套(多层多跨+平台+护栏)";
                     case ParametricStructureType.CanopyAssembly: return "钢雨棚成套(多榀立柱+悬挑梁+檩条)";
+                    case ParametricStructureType.SteelBoxGirderBridge: return "钢箱梁桥";
+                    case ParametricStructureType.SteelTiedArchBridge: return "系杆拱桥（钢管拱）";
+                    case ParametricStructureType.SteelTrussGirderBridge: return "钢桁梁桥";
                     default: return "参数化钢结构";
                 }
             }
@@ -418,6 +421,10 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.ConveyorGalleryTruss:
                     case ParametricStructureType.SpaceBarrelVaultTruss:
                         return "特种工业构件";
+                    case ParametricStructureType.SteelBoxGirderBridge:
+                    case ParametricStructureType.SteelTiedArchBridge:
+                    case ParametricStructureType.SteelTrussGirderBridge:
+                        return "钢桥工程";
                     default:
                         return "其他结构";
                 }

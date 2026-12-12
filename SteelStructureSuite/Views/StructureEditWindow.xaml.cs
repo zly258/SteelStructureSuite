@@ -2254,6 +2254,42 @@ namespace SteelStructureSuite.Views
                     LblBeamSec.Text = "横梁/檩条:";
                     LblBraceSec.Text = "斜撑/拉杆:";
                     break;
+
+                case ParametricStructureType.SteelBoxGirderBridge:
+                    LblSpan.Text = "桥梁跨径 L:";
+                    LblLength.Text = "桥面宽度 B:";
+                    LblHeight.Text = "箱梁高度 h:";
+                    LblSubHeight.Text = "横隔板间距 a:";
+                    LblBayCount.Text = "横隔板节间数 N:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "横隔板竖肋:";
+                    LblBeamSec.Text = "箱梁主纵梁:";
+                    LblBraceSec.Text = "加劲纵横肋:";
+                    break;
+
+                case ParametricStructureType.SteelTiedArchBridge:
+                    LblSpan.Text = "拱桥跨径 L:";
+                    LblLength.Text = "桥面宽度 B:";
+                    LblHeight.Text = "拱肋矢高 f:";
+                    LblSubHeight.Text = "系杆截面高 h1:";
+                    LblBayCount.Text = "单侧吊杆数 N:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "竖向吊杆:";
+                    LblBeamSec.Text = "钢管拱肋/系杆:";
+                    LblBraceSec.Text = "拱顶风撑/横梁:";
+                    break;
+
+                case ParametricStructureType.SteelTrussGirderBridge:
+                    LblSpan.Text = "桁梁跨径 L:";
+                    LblLength.Text = "桥面宽度 B:";
+                    LblHeight.Text = "主桁高度 H:";
+                    LblSubHeight.Text = "弦杆截面高 h1:";
+                    LblBayCount.Text = "主桁节间数 N:";
+                    SetRowVisible(LblBayCount, TxtBayCount, true);
+                    LblColSec.Text = "主桁竖杆:";
+                    LblBeamSec.Text = "主桁上下弦杆:";
+                    LblBraceSec.Text = "斜腹杆/联结系:";
+                    break;
             }
         
             RefreshParamGrid();

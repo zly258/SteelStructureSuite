@@ -11,10 +11,10 @@ namespace SteelStructureSuite.Tests
     public class AllStructuresCalculationCoverageTests
     {
         [Fact]
-        public void All116StructureTypes_AreSupported_MappedToAll8Families_AndExecuteCleanly()
+        public void All119StructureTypes_AreSupported_MappedToAll9Families_AndExecuteCleanly()
         {
             Array values = Enum.GetValues(typeof(ParametricStructureType));
-            Assert.Equal(116, values.Length);
+            Assert.Equal(119, values.Length);
 
             var usedFamilies = new HashSet<CalculationFamily>();
 
@@ -52,7 +52,7 @@ namespace SteelStructureSuite.Tests
                 Assert.False(string.IsNullOrWhiteSpace(res.HtmlReport), t + " HtmlReport is empty.");
             }
 
-            Assert.Equal(8, usedFamilies.Count);
+            Assert.Equal(9, usedFamilies.Count);
             Assert.False(ParametricComponentEngineeringService.Supports((ParametricStructureType)(-1)));
             Assert.Throws<ArgumentOutOfRangeException>(
                 () => ParametricComponentEngineeringService.GetFamily((ParametricStructureType)(-1)));
@@ -68,6 +68,9 @@ namespace SteelStructureSuite.Tests
         [InlineData(ParametricStructureType.ConveyorGalleryTruss)]
         [InlineData(ParametricStructureType.PipeCantileverSupport)]
         [InlineData(ParametricStructureType.PipeSpringHanger)]
+        [InlineData(ParametricStructureType.SteelBoxGirderBridge)]
+        [InlineData(ParametricStructureType.SteelTiedArchBridge)]
+        [InlineData(ParametricStructureType.SteelTrussGirderBridge)]
         public void ExtremeOrZeroInputs_NeverProduceNaNInfinityOrNegativeWeight(ParametricStructureType type)
         {
             var extremeInput = new ParametricComponentDesignInput

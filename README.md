@@ -12,16 +12,16 @@
   <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2026%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2026 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
- **SteelStructureSuite（参数化钢结构套件）** 在 AutoCAD (x64) 上基于 Autodesk ApplicationPlugins Bundle 规范集成，随宿主启动自动加载并在顶部生成专属「参数化钢结构」功能区；在 ZWCAD 2026 (x64) 上通过 `NETLOAD` 手动加载 `SteelStructureSuite.dll` 即可使用（Ribbon 随即激活）。套件内置 **116 类参数化钢结构构件 + 32 类深化节点**，覆盖 8 大行业分类，每一类都生成 AutoCAD 真实三维实体并附带完整算量。
+ **SteelStructureSuite（参数化钢结构套件）** 在 AutoCAD (x64) 上基于 Autodesk ApplicationPlugins Bundle 规范集成，随宿主启动自动加载并在顶部生成专属「参数化钢结构」功能区；在 ZWCAD 2026 (x64) 上通过 `NETLOAD` 手动加载 `SteelStructureSuite.dll` 即可使用（Ribbon 随即激活）。套件内置 **119 类参数化钢结构构件 + 32 类深化节点**，覆盖 9 大行业分类，每一类都生成 AutoCAD 真实三维实体并附带完整算量。
 
 <p align="center">
-  <a href="./docs/MODEL-CATALOG.md"><img src="https://img.shields.io/badge/模型库-116%20类构件%20%2B%2032%20类节点-F59E0B?style=for-the-badge" alt="模型库清单"></a>
-  <a href="./docs/MODEL-CATALOG.md"><img src="https://img.shields.io/badge/图库图片-186%20张真实三维图-3776AB?style=for-the-badge" alt="图库图片"></a>
+  <a href="./docs/MODEL-CATALOG.md"><img src="https://img.shields.io/badge/模型库-119%20类构件%20%2B%2032%20类节点-F59E0B?style=for-the-badge" alt="模型库清单"></a>
+  <a href="./docs/MODEL-CATALOG.md"><img src="https://img.shields.io/badge/图库图片-189%20张真实三维图-3776AB?style=for-the-badge" alt="图库图片"></a>
 </p>
 
 ## 模型库概览
 
-**8 大行业分类 · 116 类参数化构件 · 32 类深化节点 · 186 张 AutoCAD 实拍三维图**
+**9 大行业分类 · 119 类参数化构件 · 32 类深化节点 · 189 张 AutoCAD 实拍三维图**
 
 以下 24 张图全部由插件在 AutoCAD 中实时建模后直接截图（西南等轴测 · 真实视觉样式），未使用任何示意贴图。
 
@@ -49,7 +49,7 @@
 |---|---|---|---|
 | [<img src="./docs/images/components/SteelChimneyStack.png" width="260" alt="工业钢烟囱">](./docs/images/components/SteelChimneyStack.png) | [<img src="./docs/images/components/LatticeLacedColumn.png" width="260" alt="格构式柱">](./docs/images/components/LatticeLacedColumn.png) | [<img src="./docs/images/components/ConveyorGalleryTruss.png" width="260" alt="皮带机通廊桁架">](./docs/images/components/ConveyorGalleryTruss.png) | [<img src="./docs/images/components/EquipmentSkidBase.png" width="260" alt="撬装设备底座">](./docs/images/components/EquipmentSkidBase.png) |
 
-**[查看全部 116 类构件 + 32 类节点的完整图库清单（含分类、命令、规范来源）→](./docs/MODEL-CATALOG.md)**
+**[查看全部 119 类构件 + 32 类节点的完整图库清单（含分类、命令、规范来源）→](./docs/MODEL-CATALOG.md)**
 
 ## 构件库分类与数量
 
@@ -65,7 +65,8 @@
 | 平台梯道 | 9 | 四柱平台、螺旋盘梯、直跑斜梯、护笼直梯、跨线过桥梯 | GB 4053.1/.2/.3、GB 50017 |
 | 化工设备 | 11 | 容器鞍座、塔器环形平台、塔器裙座、加劲管托、罐顶栏杆、多层管廊、工业炉框架、储罐、冷箱 | NB/T 47041、NB/T 47042、HG/T 21574、SH/T 3070、GB 50341 |
 | 型钢绘制 | 5 | 直线型钢、弧形型钢、螺旋型钢、型钢立柱、参数化钢板 | GB 50017、GB/T 11263、GB/T 709 |
-| **合计** | **116** | 另含 32 类深化节点（刚接/铰接/柱脚/管相贯） | 12 个标准系列 |
+| 钢桥工程 | 3 | 钢箱梁桥、系杆拱桥（钢管拱）、钢桁梁桥 | JTG D64-2015、GB/T 714-2015、JTG/T 3650-2020、GB 50923-2013 |
+| **合计** | **119** | 另含 32 类深化节点（刚接/铰接/柱脚/管相贯） | 13 个标准系列 |
 
 > 数量与分类由 `tools/Update-ModelCatalog.ps1` 直接从源码注册表统计生成，随代码同步更新。
 
@@ -73,13 +74,13 @@
 
 | 亮点能力 | 工程价值 |
 |---|---|
-| 116 类行业参数化构件 | 8 大行业分类：管道支吊架 18、电力冶金 17、特种构件 20、区域组合 10、厂房框架 26、平台梯道 9、化工设备 11、型钢绘制 5；另含 32 类深化节点，全部生成 AutoCAD 真实三维实体并支持完整算量。 |
+| 119 类行业参数化构件 | 9 大行业分类：管道支吊架 18、电力冶金 17、特种构件 20、区域组合 10、厂房框架 26、平台梯道 9、化工设备 11、型钢绘制 5、钢桥工程 3；另含 32 类深化节点，全部生成 AutoCAD 真实三维实体并支持完整算量。 |
 | 5 大紧凑功能区 + 行业树形图库 | 顶部 Ribbon 按「模型管理 / 参数化构件 / 建模辅助 / 算量出图 / 帮助与规范」5 大面板紧凑排布；保留 `构件库`（`SS_PARAM_CATALOG`）大按钮（支持行业分类树、常用收藏、真实三维图库预览与搜索），同时在 Ribbon 直接提供常用快捷入口与 8 大专业分类下拉。 |
 | 5 大类 24 种型钢截面库 | 内置 `DefaultSectionCatalog.csv` 共 176 条预置规格，成对保存「类型 + 截面」并校验全局名称唯一，支持 2D 实时轮廓预览、手册单重修正及 CSV/Excel 导入导出。 |
 | 真实参数与自由组合体模板库 | 每种构件内置 3 种常用预设，并接入本地 JSON 模板库（`Templates.json`）与自由组合体模板库（`AssemblyTemplates.json`）；模板管理支持分类树、模糊检索、JSON 导入导出及组合体 `DrawJig` 旋转预览放置。 |
 | 材料统计与高精度施工详图 | 按截面规格、材质、单长及组合体分项统计累重并导出 `.xlsx`（`SS_BOM`）；`SS_DRAWING`（单个出图）与 `SS_BATCHDRAW`（批量出图）输出国标 A1–A4 施工详图。 |
 | 自由组合、节点切平与立面斜撑 | 支持 `SS_GROUP`/`SS_UNGROUP` 逻辑编组、`SS_BRACE` 选柱一键布置标准立面斜撑、`SS_TRIM_MEMBER` 多类型规范节点切平，以及 `SS_LINE2STEEL`（直线/LWPOLYLINE，自动补转角圆弧）与 `SS_ARRAY` 三维阵列。 |
-| 统一 HTML 帮助与规范速查 | 帮助手册与规范速查合并为单一入口（`SS_HELP` / `SS_STANDARDS`），内置目录跳转、全部 116 类构件真实三维实景图与规范条文索引，支持窗口内阅读、默认浏览器打开与导出：[完整速查手册](./docs/SteelStructureSuite_帮助与规范速查.html)。 |
+| 统一 HTML 帮助与规范速查 | 帮助手册与规范速查合并为单一入口（`SS_HELP` / `SS_STANDARDS`），内置目录跳转、全部 119 类构件真实三维实景图与规范条文索引，支持窗口内阅读、默认浏览器打开与导出：[完整速查手册](./docs/SteelStructureSuite_帮助与规范速查.html)。 |
 
 ## 系统架构
 
@@ -298,7 +299,8 @@ SS_DRAWING    # 生成国标 A1-A4 消隐施工详图
 | 平台梯道 | 9 | `SS_PLATFORM` 等 | 四柱平台、悬臂托架、悬挑走道、螺旋盘梯、直跑斜梯、护笼直梯、安全栏杆、跨线过桥梯、高空悬挑平台 |
 | 化工设备 | 6 | `SS_SADDLE` 等 | 容器鞍座、塔器环形平台、塔器裙座、加劲管托、罐顶栏杆、换热器抽芯架、火炬支撑塔架 |
 | 型钢绘制 | 5 | `SS_MEMBER` 等 | 直线/弧形/螺旋型钢、型钢立柱、参数化钢板（矩形/异形，水平/竖向，普通/花纹） |
-| **合计** | **116** | — | 另有 32 类深化节点：端板刚接、栓焊刚接、梁柱拼接、屋脊端板、牛腿托座、剪力板、双角钢、节点板、管相贯、外露/埋入柱脚 |
+| 钢桥工程 | 3 | 钢箱梁桥、系杆拱桥（钢管拱）、钢桁梁桥 | JTG D64-2015 / GB/T 714-2015 / JTG/T 3650-2020 |
+| **合计** | **119** | — | 另有 32 类深化节点：端板刚接、栓焊刚接、梁柱拼接、屋脊端板、牛腿托座、剪力板、双角钢、节点板、管相贯、外露/埋入柱脚 |
 
 > 完整构件名称、预览图、命令与规范条文索引见 [模型库清单](./docs/MODEL-CATALOG.md)；单构件建模命令、绘制模式与参数说明见 [用户手册](./docs/UserManual.md)。
 
@@ -347,8 +349,8 @@ pwsh tools\Publish.ps1 -Install
 
 | 主题 | 内容说明 | 文档链接 |
 |---|---|---|
-| 模型库清单 | 116 类构件 + 32 类深化节点完整图库，含分类、预览图、命令与规范来源 | [docs/MODEL-CATALOG.md](./docs/MODEL-CATALOG.md) |
-| 图库与脚本清单 | 全部 186 张文档图片清单（构件 120、节点 32、界面与出图样例 34）与 `tools/` 脚本用途、重绘命令 | [docs/SCRIPT-CATALOG.md](./docs/SCRIPT-CATALOG.md) |
+| 模型库清单 | 119 类构件 + 32 类深化节点完整图库，含分类、预览图、命令与规范来源 | [docs/MODEL-CATALOG.md](./docs/MODEL-CATALOG.md) |
+| 图库与脚本清单 | 全部 189 张文档图片清单（构件 123、节点 32、界面与出图样例 34）与 `tools/` 脚本用途、重绘命令 | [docs/SCRIPT-CATALOG.md](./docs/SCRIPT-CATALOG.md) |
 | 详细使用说明 | 功能区面板说明、模型管理、位号顺号、截面库与出图操作指引 | [docs/UserManual.md](./docs/UserManual.md) |
 | 版本更新日志 | 各版本新增功能与缺陷修复记录 | [CHANGELOG.md](./CHANGELOG.md) |
 | 2.2.0 反馈清单 | 116 类全量计算引擎、图幅统一、计算书 HTML + 详图、材料统计合并入口逐项处理记录 | [docs/FEEDBACK-2.2.0.md](./docs/FEEDBACK-2.2.0.md) |

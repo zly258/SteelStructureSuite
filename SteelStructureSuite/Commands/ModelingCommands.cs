@@ -1278,6 +1278,17 @@ namespace SteelStructureSuite.Commands
         [CommandMethod("SS_SIGN_GANTRY", CommandFlags.Modal)]
         public void CreateBillboardTrafficPole() => RunCommandSafely("SS_SIGN_GANTRY", () => CreateStructureInteractive(ParametricStructureType.BillboardTrafficPole));
 
+        // ---- 2.4.0 新增 3 类钢桥工程命令 (SS_BRIDGE_BOXGIRDER / SS_BRIDGE_TIEDARCH / SS_BRIDGE_TRUSSGIRDER) ----
+
+        [CommandMethod("SS_BRIDGE_BOXGIRDER", CommandFlags.Modal)]
+        public void CreateSteelBoxGirderBridge() => RunCommandSafely("SS_BRIDGE_BOXGIRDER", () => CreateStructureInteractive(ParametricStructureType.SteelBoxGirderBridge));
+
+        [CommandMethod("SS_BRIDGE_TIEDARCH", CommandFlags.Modal)]
+        public void CreateSteelTiedArchBridge() => RunCommandSafely("SS_BRIDGE_TIEDARCH", () => CreateStructureInteractive(ParametricStructureType.SteelTiedArchBridge));
+
+        [CommandMethod("SS_BRIDGE_TRUSSGIRDER", CommandFlags.Modal)]
+        public void CreateSteelTrussGirderBridge() => RunCommandSafely("SS_BRIDGE_TRUSSGIRDER", () => CreateStructureInteractive(ParametricStructureType.SteelTrussGirderBridge));
+
         // ---- Round 3 第五部分：批量操作命令 (SS_BATCH_SECTION / SS_BATCH_MATERIAL / SS_BATCH_TAKEOFF) ----
 
         [CommandMethod("SS_BATCH_SECTION", CommandFlags.Modal | CommandFlags.UsePickSet)]
@@ -2376,19 +2387,67 @@ namespace SteelStructureSuite.Commands
                 Editor ed = doc.Editor;
                 Database db = doc.Database;
 
-                List<ObjectId> selectedIds = CollectParametricObjectIds(
-                    ed, db, "\n请选择要分解为独立参数化构件的区域组合/复合结构: ");
+                List<ObjectId> selectedIds = CollectExplodableObjectIds(
+                    ed, db, "\n请选择要拆为单件的区域组合或参数化构件: ");
                 if (selectedIds.Count == 0)
                 {
-                    ed.WriteMessage("\n[SteelStructureSuite] 未选择到有效的参数化钢结构，操作已取消。\n");
+                    ed.WriteMessage("\n[SteelStructureSuite] 未选择到可拆为单件的参数化钢结构，操作已取消。\n");
                     return;
+                }
+
+                // 区分普通参数化构件（SteelStructureParams）与扩展三维组件（STEEL_EXT_COMP）
+                var paramIds = new List<ObjectId>();
+                var extSeedIds = new List<ObjectId>();
+                var seenExtCompIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                using (Transaction tr = db.TransactionManager.StartOpenCloseTransaction())
+                {
+                    foreach (ObjectId id in selectedIds)
+                    {
+                        if (!id.IsValid || id.IsErased) continue;
+                        if (tr.GetObject(id, OpenMode.ForRead, false) is Entity ent)
+                        {
+                            if (SteelDataStorage.TryReadParams(ent, out SteelStructureParams data) && data != null)
+                            {
+                                paramIds.Add(id);
+                            }
+                            else if (Extended3DSolidBuilders.TryReadExtendedComponentMeta(ent, out string compId, out _, out _))
+                            {
+                                string dedupKey = string.IsNullOrWhiteSpace(compId) ? id.Handle.ToString() : compId;
+                                if (seenExtCompIds.Add(dedupKey))
+                                {
+                                    extSeedIds.Add(id);
+                                }
+                            }
+                        }
+                    }
+                    tr.Commit();
+                }
+
+                bool allowIrreversibleExtExplode = true;
+                if (extSeedIds.Count > 0)
+                {
+                    var pko = new PromptKeywordOptions("\n打散后不可恢复，是否继续? [是/否] <否>: ");
+                    pko.Keywords.Add("Y", "Y", "是(Y)");
+                    pko.Keywords.Add("N", "N", "否(N)");
+                    pko.Keywords.Default = "N";
+                    pko.AllowNone = true;
+                    PromptResult pkr = ed.GetKeywords(pko);
+                    allowIrreversibleExtExplode = pkr.Status == PromptStatus.OK
+                        && string.Equals(pkr.StringResult, "Y", StringComparison.OrdinalIgnoreCase);
+
+                    if (!allowIrreversibleExtExplode)
+                    {
+                        ed.WriteMessage("\n[SteelStructureSuite] 已取消扩展参数化组件的不可逆打散操作。\n");
+                    }
                 }
 
                 int totalCreated = 0;
                 int totalExploded = 0;
+                int totalExtReleased = 0;
                 using (DocumentLock dl = doc.LockDocument())
                 {
-                    foreach (ObjectId id in selectedIds)
+                    foreach (ObjectId id in paramIds)
                     {
                         var created = SteelStructureBuilder.ExplodeZoneAssemblyEntity(db, id, out string msg);
                         if (!string.IsNullOrEmpty(msg))
@@ -2399,10 +2458,24 @@ namespace SteelStructureSuite.Commands
                             totalCreated += created.Count;
                         }
                     }
+
+                    if (allowIrreversibleExtExplode)
+                    {
+                        foreach (ObjectId seedId in extSeedIds)
+                        {
+                            var released = SteelStructureBuilder.ExplodeExtendedComponentEntities(db, seedId, out string msg);
+                            if (!string.IsNullOrEmpty(msg))
+                                ed.WriteMessage($"\n[SteelStructureSuite] {msg}\n");
+                            if (released.Count > 0)
+                            {
+                                totalExtReleased += released.Count;
+                            }
+                        }
+                    }
                 }
 
                 if (totalExploded > 0)
-                    ed.WriteMessage($"\n[SteelStructureSuite] 共分解 {totalExploded} 个组合实体，生成 {totalCreated} 个可独立编辑、切分与连接的参数化构件。\n");
+                    ed.WriteMessage($"\n[SteelStructureSuite] 共拆为单件 {totalExploded} 个组合实体，生成 {totalCreated} 个可独立编辑、切分与连接的参数化构件。\n");
             }
             catch (System.Exception ex)
             {
@@ -3938,6 +4011,50 @@ namespace SteelStructureSuite.Commands
             return Read(psr.Value.GetObjectIds());
         }
 
+
+        private static List<ObjectId> CollectExplodableObjectIds(Editor ed, Database db, string promptMessage)
+        {
+            var candidateIds = new List<ObjectId>();
+
+            PromptSelectionResult implied = ed.SelectImplied();
+            if (implied.Status == PromptStatus.OK && implied.Value != null && implied.Value.Count > 0)
+                candidateIds.AddRange(implied.Value.GetObjectIds());
+
+            List<ObjectId> FilterExplodable(IEnumerable<ObjectId> source)
+            {
+                var filtered = new List<ObjectId>();
+                var seen = new HashSet<ObjectId>();
+                using (Transaction tr = db.TransactionManager.StartTransaction())
+                {
+                    foreach (ObjectId id in source)
+                    {
+                        if (!id.IsValid || id.IsErased || !seen.Add(id)) continue;
+                        if (tr.GetObject(id, OpenMode.ForRead) is Entity ent)
+                        {
+                            if ((SteelDataStorage.TryReadParams(ent, out SteelStructureParams data) && data != null) ||
+                                Extended3DSolidBuilders.TryReadExtendedComponentMeta(ent, out _, out _, out _))
+                            {
+                                filtered.Add(id);
+                            }
+                        }
+                    }
+                    tr.Commit();
+                }
+                return filtered;
+            }
+
+            List<ObjectId> validIds = FilterExplodable(candidateIds);
+            if (validIds.Count > 0) return validIds;
+
+            PromptSelectionOptions pso = new PromptSelectionOptions
+            {
+                MessageForAdding = promptMessage
+            };
+            PromptSelectionResult psr = ed.GetSelection(pso);
+            if (psr.Status != PromptStatus.OK || psr.Value == null) return validIds;
+            return FilterExplodable(psr.Value.GetObjectIds());
+        }
+
         private static List<ObjectId> CollectParametricObjectIds(Editor ed, Database db, string promptMessage)
         {
             var validIds = new List<ObjectId>();
@@ -4708,6 +4825,21 @@ namespace SteelStructureSuite.Commands
                     p.Span = 6500; p.Length = 2400; p.Height = 7500; p.SubHeight = 6200; p.BayCount = 1;
                     p.ColumnSection = "P273x8"; p.BeamSection = "P219x8"; p.BraceSection = "P114x6";
                     if (!queryExistingTags) p.Tag = "XHDG-101";
+                    break;
+                case ParametricStructureType.SteelBoxGirderBridge:
+                    p.Span = 30000; p.Length = 12000; p.Height = 1800; p.SubHeight = 2500; p.BayCount = 12;
+                    p.ColumnSection = "HN400x200x8x13"; p.BeamSection = "HN700x300x13x24"; p.BraceSection = "HN300x150x6.5x9";
+                    if (!queryExistingTags) p.Tag = "GXL-101";
+                    break;
+                case ParametricStructureType.SteelTiedArchBridge:
+                    p.Span = 80000; p.Length = 12000; p.Height = 16000; p.SubHeight = 1200; p.BayCount = 17;
+                    p.ColumnSection = "P114x6"; p.BeamSection = "P273x10"; p.BraceSection = "P219x8";
+                    if (!queryExistingTags) p.Tag = "XGG-101";
+                    break;
+                case ParametricStructureType.SteelTrussGirderBridge:
+                    p.Span = 60000; p.Length = 10000; p.Height = 8000; p.SubHeight = 600; p.BayCount = 8;
+                    p.ColumnSection = "HW400x400x13x21"; p.BeamSection = "HN600x300x12x20"; p.BraceSection = "HW300x300x10x15";
+                    if (!queryExistingTags) p.Tag = "GHL-101";
                     break;
             }
 

@@ -19,15 +19,18 @@ namespace SteelStructureSuite.Tests
         }
 
         [Fact]
-        public void ParametricStructureType_Count_ShouldBe116_WithExactRound3Ids()
+        public void ParametricStructureType_Count_ShouldBe119_WithExactRound3AndBridgeIds()
         {
             var allValues = Enum.GetValues(typeof(ParametricStructureType))
                 .Cast<ParametricStructureType>()
                 .ToList();
 
-            Assert.Equal(116, allValues.Count);
+            Assert.Equal(119, allValues.Count);
             Assert.Equal(ParametricStructureType.SingleSlopePortalFrame, (ParametricStructureType)79);
             Assert.Equal(ParametricStructureType.BillboardTrafficPole, (ParametricStructureType)115);
+            Assert.Equal(ParametricStructureType.SteelBoxGirderBridge, (ParametricStructureType)116);
+            Assert.Equal(ParametricStructureType.SteelTiedArchBridge, (ParametricStructureType)117);
+            Assert.Equal(ParametricStructureType.SteelTrussGirderBridge, (ParametricStructureType)118);
 
             for (int id = 79; id <= 115; id++)
             {

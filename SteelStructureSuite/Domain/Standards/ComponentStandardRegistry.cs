@@ -217,7 +217,7 @@ namespace SteelStructureSuite.Domain.Standards
                 {
                     PanelId = "PANEL_PARAMETRIC",
                     Title = "轴网与建模",
-                    Description = "结构轴网与联动建模、常用型钢直绘及 116 类全行业参数化构件库",
+                    Description = "结构轴网与联动建模、常用型钢直绘及 119 类全行业参数化构件库",
                     CompactDropdowns = false,
                     UnifiedCatalogCommand = "SS_PARAM_CATALOG",
                     RibbonLargeCommands = new List<string> { "SS_PARAM_CATALOG" },
@@ -450,6 +450,19 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireStruct(ParametricStructureType.CanopyAssembly),
                                 RequireStruct(ParametricStructureType.SubstationSwitchyardAssembly),
                                 RequireStruct(ParametricStructureType.IndustrialCorridorAssembly)
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_BRIDGES",
+                            Title = "钢桥工程",
+                            Glyph = "truss",
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireStruct(ParametricStructureType.SteelBoxGirderBridge),
+                                RequireStruct(ParametricStructureType.SteelTiedArchBridge),
+                                RequireStruct(ParametricStructureType.SteelTrussGirderBridge)
                             }
                         }
                     }
@@ -1710,6 +1723,22 @@ namespace SteelStructureSuite.Domain.Standards
                     "市政道路悬臂/门架式交通标志杆与钢结构广告牌立柱横梁支架。",
                     true, true, ParametricStructureType.BillboardTrafficPole, null, "GB 50135-2019"),
 
+                // ==================== 钢桥工程（2.4.0 新增 3 类钢桥构件） ====================
+                Entry("STRUCT_BRIDGE_BOXGIRDER", "钢箱梁桥", "参数化构件", "钢桥工程", "SS_BRIDGE_BOXGIRDER", "truss",
+                    "JTG D64-2015", "第5章 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017",
+                    "公路与市政正交异性钢箱梁桥，含顶底板、两侧及中腹板、纵向加劲肋、横隔板、双侧悬臂挑檐与支座垫板。",
+                    true, true, ParametricStructureType.SteelBoxGirderBridge, null, "GB/T 714-2015", "JTG/T 3650-2020", "GB 50017-2017"),
+
+                Entry("STRUCT_BRIDGE_TIEDARCH", "系杆拱桥（钢管拱）", "参数化构件", "钢桥工程", "SS_BRIDGE_TIEDARCH", "space",
+                    "JTG D64-2015", "第8章 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50923-2013",
+                    "自平衡钢管混凝土/钢箱系杆拱桥，含两片抛物线钢管拱肋、拱脚、箱形系杆、竖向吊杆、拱顶风撑与桥面纵横梁。",
+                    true, true, ParametricStructureType.SteelTiedArchBridge, null, "GB/T 714-2015", "JTG/T 3650-2020", "GB 50923-2013"),
+
+                Entry("STRUCT_BRIDGE_TRUSSGIRDER", "钢桁梁桥", "参数化构件", "钢桥工程", "SS_BRIDGE_TRUSSGIRDER", "truss",
+                    "JTG D64-2015", "第6章 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017",
+                    "大跨度钢桁梁桥，含双片主桁上下弦杆、竖杆、斜腹杆、上平联横向联结系、桥面纵横梁与支座。",
+                    true, true, ParametricStructureType.SteelTrussGirderBridge, null, "GB/T 714-2015", "JTG/T 3650-2020", "GB 50017-2017"),
+
                 // ==================== 九、节点深化（12 类国标深化节点 + 5 项节点辅助命令） ====================
                 Entry("CMD_CONN_CATALOG", "节点库", "节点深化", "节点库", "SS_CONN_CATALOG", "catalog",
                     "GB 50017-2017", "全节点分类索引 / 施工详图选型",
@@ -2003,9 +2032,9 @@ namespace SteelStructureSuite.Domain.Standards
                     "解散已有组合体或将选中构件移出组合体，恢复独立单构件编辑状态。",
                     false, false, null, null),
 
-                Entry("CMD_EXPLODE_ZONE", "拆分为单件", "建模辅助", "辅助操作", "SS_EXPLODE_ZONE", "drop",
+                Entry("CMD_EXPLODE_ZONE", "拆为单件", "建模辅助", "辅助操作", "SS_EXPLODE_ZONE", "drop",
                     "GB/T 50105-2010", "第4章 / 组合分解",
-                    "将区域组合或复合结构就地分解为多个独立参数化构件，保留各自截面与参数，支持单独改参、切分与节点连接。",
+                    "将区域组合/复合结构拆为多个独立参数化构件，或将扩展三维参数化组件不可逆解除绑定为独立实体（保留几何与图层）。",
                     false, false, null, null),
 
                 Entry("CMD_DROPZ0", "标高归零", "建模辅助", "辅助操作", "SS_DROPZ0", "drop",
@@ -2106,7 +2135,7 @@ namespace SteelStructureSuite.Domain.Standards
 
                 // ==================== 十三、构件库与分类入口命令 ====================
                 Entry("CMD_PARAM_CATALOG", "构件库", "参数化构件", "构件库", "SS_PARAM_CATALOG", "catalog",
-                    "GB 50017-2017", "116 类构件树形分类图库",
+                    "GB 50017-2017", "119 类构件树形分类图库",
                     "打开树形分类构件库：支持行业分类筛选、常用收藏、真实三维预览与搜索，选定后进入参数建模。",
                     false, false, null, null),
 

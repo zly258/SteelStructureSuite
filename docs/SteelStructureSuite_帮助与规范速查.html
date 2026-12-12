@@ -32,7 +32,7 @@ code{background:#f1f5f9;padding:2px 7px;border-radius:4px;color:#0f172a;font-fam
 <h1>SteelStructureSuite 使用指南与功能速查</h1>
 <p style="color:#475569;margin-bottom:18px;">本手册汇总套件全部功能、常用命令与操作方式；点击下方目录可快速跳转。</p>
 <nav class="toc"><strong>目录</strong><ol>
-<li><a href="#p0">轴网与建模</a><ol><li><a href="#p0g0">结构轴网</a></li><li><a href="#p0g1">型钢绘制</a></li><li><a href="#p0g2">厂房框架</a></li><li><a href="#p0g3">平台梯道</a></li><li><a href="#p0g4">管道支吊架</a></li><li><a href="#p0g5">化工设备</a></li><li><a href="#p0g6">电力冶金</a></li><li><a href="#p0g7">特种构件</a></li><li><a href="#p0g8">区域组合</a></li></ol></li>
+<li><a href="#p0">轴网与建模</a><ol><li><a href="#p0g0">结构轴网</a></li><li><a href="#p0g1">型钢绘制</a></li><li><a href="#p0g2">厂房框架</a></li><li><a href="#p0g3">平台梯道</a></li><li><a href="#p0g4">管道支吊架</a></li><li><a href="#p0g5">化工设备</a></li><li><a href="#p0g6">电力冶金</a></li><li><a href="#p0g7">特种构件</a></li><li><a href="#p0g8">区域组合</a></li><li><a href="#p0g9">钢桥工程</a></li></ol></li>
 <li><a href="#p1">编辑与辅助</a><ol><li><a href="#p1g0">编组与定位</a></li><li><a href="#p1g1">编组管理</a></li><li><a href="#p1g2">属性与编号</a></li></ol></li>
 <li><a href="#p2">节点库</a><ol><li><a href="#p2g0">梁柱连接节点</a></li><li><a href="#p2g1">柱脚节点</a></li><li><a href="#p2g2">支撑与斜撑节点</a></li><li><a href="#p2g3">管桁架与网架节点</a></li><li><a href="#p2g4">预埋与附属节点</a></li><li><a href="#p2g5">节点工具</a></li></ol></li>
 <li><a href="#p3">算量出图</a><ol><li><a href="#p3g0">计算与复核</a></li><li><a href="#p3g1">出图</a></li><li><a href="#p3g2">算量与批处理</a></li><li><a href="#p3g3">材料统计</a></li></ol></li>
@@ -40,7 +40,7 @@ code{background:#f1f5f9;padding:2px 7px;border-radius:4px;color:#0f172a;font-fam
 <li><a href="#p5">帮助与系统</a><ol><li><a href="#p5g0">帮助与支持</a></li></ol></li>
 </ol></nav>
 <h2 id="p0">轴网与建模</h2>
-<p>结构轴网与联动建模、常用型钢直绘及 116 类全行业参数化构件库</p>
+<p>结构轴网与联动建模、常用型钢直绘及 119 类全行业参数化构件库</p>
 <h3 id="p0g0">结构轴网</h3>
 <div class="item">
 <div class="item-body">
@@ -1097,6 +1097,31 @@ code{background:#f1f5f9;padding:2px 7px;border-radius:4px;color:#0f172a;font-fam
 <div class="item-meta"><strong>规范：</strong>SH/T 3055-2017 / GB 4053.3-2009（第4~6章 / GB 4053.2~3-2009）</div>
 <div class="item-meta"><strong>操作：</strong>在功能区「轴网与建模」点击【构件库】或对应快捷按钮（也可直接输入 SS_ZONE_CORRIDOR），选定「管廊走道梯道成套」后配置参数并在图中放置（单点放置支持命令行 R 旋转 90&#176;）。</div>
 </div></div>
+<h3 id="p0g9">钢桥工程</h3>
+<div class="item">
+<img class="item-thumb" src="images/components/SteelBoxGirderBridge.png" alt="钢箱梁桥" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">钢箱梁桥 <code>SS_BRIDGE_BOXGIRDER</code></div>
+<div class="item-desc"><strong>功能：</strong>公路与市政正交异性钢箱梁桥，含顶底板、两侧及中腹板、纵向加劲肋、横隔板、双侧悬臂挑檐与支座垫板。</div>
+<div class="item-meta"><strong>规范：</strong>JTG D64-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017（第5章 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017）</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「轴网与建模」点击【构件库】或对应快捷按钮（也可直接输入 SS_BRIDGE_BOXGIRDER），选定「钢箱梁桥」后配置参数并在图中放置（单点放置支持命令行 R 旋转 90&#176;）。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/components/SteelTiedArchBridge.png" alt="系杆拱桥（钢管拱）" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">系杆拱桥（钢管拱） <code>SS_BRIDGE_TIEDARCH</code></div>
+<div class="item-desc"><strong>功能：</strong>自平衡钢管混凝土/钢箱系杆拱桥，含两片抛物线钢管拱肋、拱脚、箱形系杆、竖向吊杆、拱顶风撑与桥面纵横梁。</div>
+<div class="item-meta"><strong>规范：</strong>JTG D64-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50923-2013（第8章 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50923-2013）</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「轴网与建模」点击【构件库】或对应快捷按钮（也可直接输入 SS_BRIDGE_TIEDARCH），选定「系杆拱桥（钢管拱）」后配置参数并在图中放置（单点放置支持命令行 R 旋转 90&#176;）。</div>
+</div></div>
+<div class="item">
+<img class="item-thumb" src="images/components/SteelTrussGirderBridge.png" alt="钢桁梁桥" loading="lazy" onerror="this.style.display='none'" />
+<div class="item-body">
+<div class="item-title">钢桁梁桥 <code>SS_BRIDGE_TRUSSGIRDER</code></div>
+<div class="item-desc"><strong>功能：</strong>大跨度钢桁梁桥，含双片主桁上下弦杆、竖杆、斜腹杆、上平联横向联结系、桥面纵横梁与支座。</div>
+<div class="item-meta"><strong>规范：</strong>JTG D64-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017（第6章 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017）</div>
+<div class="item-meta"><strong>操作：</strong>在功能区「轴网与建模」点击【构件库】或对应快捷按钮（也可直接输入 SS_BRIDGE_TRUSSGIRDER），选定「钢桁梁桥」后配置参数并在图中放置（单点放置支持命令行 R 旋转 90&#176;）。</div>
+</div></div>
 <h2 id="p1">编辑与辅助</h2>
 <p>三维空间对齐与阵列、组合体编组拆分、参数编辑与位号顺号</p>
 <h3 id="p1g0">编组与定位</h3>
@@ -1138,10 +1163,10 @@ code{background:#f1f5f9;padding:2px 7px;border-radius:4px;color:#0f172a;font-fam
 </div></div>
 <div class="item">
 <div class="item-body">
-<div class="item-title">拆分为单件 <code>SS_EXPLODE_ZONE</code></div>
-<div class="item-desc"><strong>功能：</strong>将区域组合或复合结构就地分解为多个独立参数化构件，保留各自截面与参数，支持单独改参、切分与节点连接。</div>
+<div class="item-title">拆为单件 <code>SS_EXPLODE_ZONE</code></div>
+<div class="item-desc"><strong>功能：</strong>将区域组合/复合结构拆为多个独立参数化构件，或将扩展三维参数化组件不可逆解除绑定为独立实体（保留几何与图层）。</div>
 <div class="item-meta"><strong>规范：</strong>GB/T 50105-2010（第4章 / 组合分解）</div>
-<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「拆分为单件」按钮，或在命令行输入 SS_EXPLODE_ZONE 按界面提示完成操作。</div>
+<div class="item-meta"><strong>操作：</strong>在顶部功能区直接点击「拆为单件」按钮，或在命令行输入 SS_EXPLODE_ZONE 按界面提示完成操作。</div>
 </div></div>
 <h3 id="p1g2">属性与编号</h3>
 <div class="item">

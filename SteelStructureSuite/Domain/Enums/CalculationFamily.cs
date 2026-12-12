@@ -1,7 +1,7 @@
 namespace SteelStructureSuite.Domain.Enums
 {
     /// <summary>
-    /// 116 类参数化钢结构构件的 8 大工程计算族分类。
+    /// 119 类参数化钢结构构件的 9 大工程计算族分类。
     /// 每个 <see cref="ParametricStructureType"/> 唯一归属于一个计算族。
     /// </summary>
     public enum CalculationFamily
@@ -28,6 +28,9 @@ namespace SteelStructureSuite.Domain.Enums
         Special = 6,
 
         /// <summary>工业管道支吊架</summary>
-        PipeSupport = 7
+        PipeSupport = 7,
+
+        /// <summary>钢桥工程（钢箱梁桥 / 系杆拱桥 / 钢桁梁桥）</summary>
+        SteelBridge = 8
     }
 }

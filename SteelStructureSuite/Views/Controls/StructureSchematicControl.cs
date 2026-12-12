@@ -2470,6 +2470,71 @@ namespace SteelStructureSuite.Views.Controls
                     break;
                 }
 
+                // ---- 钢桥工程（钢箱梁桥 / 系杆拱桥 / 钢桁梁桥，IDs 116..118） ----
+                case ParametricStructureType.SteelBoxGirderBridge:
+                {
+                    double gh = Math.Max(0.28, Math.Min(0.65, H * 0.45));
+                    s.Box(0, L * 0.15, 0.12, B, L * 0.70, gh, SteelMemberBrush, 2.2, false, 3);
+                    s.Box(0, 0, 0.12 + gh * 0.85, B, L, gh * 0.18, SteelMemberBrush, 1.8, false, 3);
+                    s.Base(0.06, L * 0.25, 0, 0.10);
+                    s.Base(B - 0.06, L * 0.25, 0, 0.10);
+                    s.Dim(0, 0, 0, B, 0, 0, 0, -0.34, 0, $"L={p.Span:0}");
+                    s.Dim(0, 0, 0, 0, L, 0, -0.32, 0, 0, $"B={p.Length:0}");
+                    break;
+                }
+                case ParametricStructureType.SteelTiedArchBridge:
+                {
+                    double zDeck = 0.20;
+                    s.Primary(0, 0, zDeck, B, 0, zDeck, 2.8);
+                    s.Primary(0, L, zDeck, B, L, zDeck, 2.8);
+                    int segs = 12;
+                    for (int i = 0; i < segs; i++)
+                    {
+                        double u0 = (double)i / segs, u1 = (double)(i + 1) / segs;
+                        double z0 = zDeck + 4.0 * H * u0 * (1.0 - u0);
+                        double z1 = zDeck + 4.0 * H * u1 * (1.0 - u1);
+                        s.Primary(B * u0, 0, z0, B * u1, 0, z1, 2.6);
+                        s.Primary(B * u0, L, z0, B * u1, L, z1, 2.6);
+                        if (i > 0)
+                        {
+                            s.Sub(B * u0, 0, zDeck, B * u0, 0, z0, 1.4);
+                            s.Sub(B * u0, L, zDeck, B * u0, L, z0, 1.4);
+                            s.Sub(B * u0, 0, zDeck, B * u0, L, zDeck, 1.2);
+                        }
+                    }
+                    s.Dim(0, 0, 0, B, 0, 0, 0, -0.34, 0, $"L={p.Span:0}");
+                    s.Dim(B * 0.5, 0, zDeck, B * 0.5, 0, zDeck + H, -0.32, 0, 0, $"f={p.Height:0}");
+                    break;
+                }
+                case ParametricStructureType.SteelTrussGirderBridge:
+                {
+                    double zBot = 0.14, zTop = zBot + H;
+                    int nb = Math.Max(4, Math.Min(10, p.BayCount > 0 ? p.BayCount : 8));
+                    s.Primary(0, 0, zBot, B, 0, zBot, 2.6);
+                    s.Primary(0, L, zBot, B, L, zBot, 2.6);
+                    s.Primary(0, 0, zTop, B, 0, zTop, 2.6);
+                    s.Primary(0, L, zTop, B, L, zTop, 2.6);
+                    for (int i = 0; i <= nb; i++)
+                    {
+                        double x = B * i / nb;
+                        s.Sub(x, 0, zBot, x, 0, zTop, 1.8);
+                        s.Sub(x, L, zBot, x, L, zTop, 1.8);
+                        s.Sub(x, 0, zBot, x, L, zBot, 1.4);
+                        s.Sub(x, 0, zTop, x, L, zTop, 1.4);
+                        if (i < nb)
+                        {
+                            double xn = B * (i + 1) / nb;
+                            double za = (i % 2 == 0) ? zBot : zTop;
+                            double zb = (i % 2 == 0) ? zTop : zBot;
+                            s.Sub(x, 0, za, xn, 0, zb, 1.6);
+                            s.Sub(x, L, za, xn, L, zb, 1.6);
+                        }
+                    }
+                    s.Dim(0, 0, 0, B, 0, 0, 0, -0.34, 0, $"L={p.Span:0}");
+                    s.Dim(0, 0, zBot, 0, 0, zTop, -0.32, 0, 0, $"H={p.Height:0}");
+                    break;
+                }
+
                 default:
                 {
                     s.Box(0, 0, 0, B, L, H, SteelMemberBrush, 2.4, false, 3);

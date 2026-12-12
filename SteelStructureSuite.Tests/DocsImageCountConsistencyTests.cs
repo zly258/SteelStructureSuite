@@ -61,7 +61,7 @@ namespace SteelStructureSuite.Tests
         }
 
         [Fact]
-        public void DocsImageCounts_AreUnifiedTo186_AcrossAllSixCatalogDocs()
+        public void DocsImageCounts_AreUnifiedTo189_AcrossAllSixCatalogDocs()
         {
             string root = TryLocateRepoRoot();
             if (string.IsNullOrEmpty(root))
@@ -81,7 +81,7 @@ namespace SteelStructureSuite.Tests
             {
                 Assert.True(File.Exists(docPath), "Missing doc file: " + docPath);
                 string content = File.ReadAllText(docPath, Encoding.UTF8);
-                Assert.Contains("186", content);
+                Assert.Contains("189", content);
                 Assert.DoesNotContain("148 张", content);
                 Assert.DoesNotContain("148 real", content);
                 Assert.DoesNotContain("152 张", content);

@@ -286,6 +286,66 @@ namespace SteelStructureSuite.Domain.Engineering
                         WallFrictionCoeff = 0.40
                     };
 
+                case ParametricStructureType.SteelBoxGirderBridge:
+                    return new ParametricComponentDesignInput
+                    {
+                        ComponentId = "GXL-01",
+                        ComponentName = "钢箱梁桥",
+                        ComponentType = ParametricStructureType.SteelBoxGirderBridge,
+                        SteelGrade = SteelGrade.Q355,
+                        SpanMm = 30000,
+                        WidthMm = 12000,
+                        HeightMm = 1800,
+                        SectionHeightMm = 1800,
+                        SectionWidthMm = 8000,
+                        WebThicknessMm = 14,
+                        FlangeThicknessMm = 20,
+                        StiffenerSpacingMm = 2500,
+                        UniformLoadKnPerM = 95.0,
+                        GridCountX = 12,
+                        GridCountY = 4
+                    };
+
+                case ParametricStructureType.SteelTiedArchBridge:
+                    return new ParametricComponentDesignInput
+                    {
+                        ComponentId = "XGG-01",
+                        ComponentName = "系杆拱桥（钢管拱）",
+                        ComponentType = ParametricStructureType.SteelTiedArchBridge,
+                        SteelGrade = SteelGrade.Q355,
+                        SpanMm = 80000,
+                        WidthMm = 12000,
+                        HeightMm = 16000,
+                        DiameterMm = 800,
+                        WallThicknessMm = 20,
+                        SectionHeightMm = 1200,
+                        SectionWidthMm = 600,
+                        WebThicknessMm = 16,
+                        FlangeThicknessMm = 24,
+                        GridCountX = 17,
+                        GridCountY = 5,
+                        UniformLoadKnPerM = 110.0
+                    };
+
+                case ParametricStructureType.SteelTrussGirderBridge:
+                    return new ParametricComponentDesignInput
+                    {
+                        ComponentId = "GHL-01",
+                        ComponentName = "钢桁梁桥",
+                        ComponentType = ParametricStructureType.SteelTrussGirderBridge,
+                        SteelGrade = SteelGrade.Q355,
+                        SpanMm = 60000,
+                        WidthMm = 10000,
+                        HeightMm = 8000,
+                        SectionHeightMm = 600,
+                        SectionWidthMm = 450,
+                        WebThicknessMm = 16,
+                        FlangeThicknessMm = 24,
+                        GridCountX = 8,
+                        GridCountY = 2,
+                        UniformLoadKnPerM = 105.0
+                    };
+
                 default:
                     return SteelStructureSuite.Services.Engineering.ParametricComponentEngineeringService.CreateDefaultInputForRemainingType(type);
             }

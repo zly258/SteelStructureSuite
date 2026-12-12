@@ -2,14 +2,14 @@
 
 > 本文件由 `tools/Update-ModelCatalog.ps1` 从源码与图片目录自动生成，请勿手工编辑。最后生成：2026-12-11
 
-全部图片均为插件在 AutoCAD 中实时建模后直接截图（西南等轴测 · 真实视觉样式 · 浅色背景），共 **186 张**：构件 120 张、深化节点 32 张、界面与出图样例 34 张（含 2.1.0 展示图与 UI 截图）。
+全部图片均为插件在 AutoCAD 中实时建模后直接截图（西南等轴测 · 真实视觉样式 · 浅色背景），共 **189 张**：构件 123 张、深化节点 32 张、界面与出图样例 34 张（含 2.1.0 展示图与 UI 截图）。
 
 | 指标 | 数量 |
 |---|---:|
-| 构件三维图 | 120 张 |
+| 构件三维图 | 123 张 |
 | 深化节点三维图 | 32 张 |
 | 界面与出图样例 | 34 张 |
-| **合计** | **186 张** |
+| **合计** | **189 张** |
 
 ## 脚本清单
 
@@ -191,6 +191,9 @@ pwsh tools\Update-DocImages.ps1 -SkipConnections
 | 114 | 保冷管托 | [<img src="images/components/PipeCryogenicInsulatedSupport.png" width="120" alt="保冷管托">](images/components/PipeCryogenicInsulatedSupport.png) | `docs/images/components/PipeCryogenicInsulatedSupport.png` |
 | 115 | 立管管夹 | [<img src="images/components/PipeRiserClampSupport.png" width="120" alt="立管管夹">](images/components/PipeRiserClampSupport.png) | `docs/images/components/PipeRiserClampSupport.png` |
 | 116 | 刚性拉撑 | [<img src="images/components/PipeSwayBraceSnubber.png" width="120" alt="刚性拉撑">](images/components/PipeSwayBraceSnubber.png) | `docs/images/components/PipeSwayBraceSnubber.png` |
+| 117 | 钢箱梁桥 | [<img src="images/components/SteelBoxGirderBridge.png" width="120" alt="钢箱梁桥">](images/components/SteelBoxGirderBridge.png) | `docs/images/components/SteelBoxGirderBridge.png` |
+| 118 | 系杆拱桥（钢管拱） | [<img src="images/components/SteelTiedArchBridge.png" width="120" alt="系杆拱桥（钢管拱）">](images/components/SteelTiedArchBridge.png) | `docs/images/components/SteelTiedArchBridge.png` |
+| 119 | 钢桁梁桥 | [<img src="images/components/SteelTrussGirderBridge.png" width="120" alt="钢桁梁桥">](images/components/SteelTrussGirderBridge.png) | `docs/images/components/SteelTrussGirderBridge.png` |
 
 ## 深化节点三维图（32 张）
 
