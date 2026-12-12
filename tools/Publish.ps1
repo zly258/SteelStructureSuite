@@ -169,8 +169,10 @@ if (Test-Path $htmlManual) { Copy-Item $htmlManual $helpDir -Force }
 $connectionImagesDir = Join-Path $contents 'images\connections'
 New-Item -ItemType Directory -Force -Path $connectionImagesDir | Out-Null
 Copy-Item (Join-Path $root 'docs\images\connections\*.png') $connectionImagesDir -Force
-# 仅打包节点库运行所需的 images\connections；其余说明文档图片只用于 README / 网页手册。
-# 参数化构件库缺图时由内置示意图兜底，避免 8 MB 以上构件图全部进入安装包。
+$componentImagesDir = Join-Path $contents 'images\components'
+New-Item -ItemType Directory -Force -Path $componentImagesDir | Out-Null
+Copy-Item (Join-Path $root 'docs\images\components\*.png') $componentImagesDir -Force
+# 运行时预览图必须随包发布：构件库、帮助手册与节点库都需要 images 目录。
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $helpDir 'UserManual-license.txt') -Force
 Write-Host "已生成统一架构插件包 dist\$bundleName" -ForegroundColor Green
 

@@ -80,7 +80,8 @@ Source: "{#RuntimeDirR25}\SteelStructureSuite.deps.json"; DestDir: "{#BundleDir}
 ; 默认截面库数据文件（首次启动时加载并生成用户本地 SectionCatalog_MultiTable.csv）
 Source: "..\SteelStructureSuite\Data\DefaultSectionCatalog.csv"; DestDir: "{#BundleDir}\Contents\Data"; Flags: ignoreversion
 
-; 节点库预览图（32 类深化节点，运行时按程序集上级 images\connections 查找）
+; 构件库与节点库预览图（120 类构件 + 32 类深化节点，运行时按程序集上级 images 查找）
+Source: "..\docs\images\components\*.png"; DestDir: "{#BundleDir}\Contents\images\components"; Flags: ignoreversion
 Source: "..\docs\images\connections\*.png"; DestDir: "{#BundleDir}\Contents\images\connections"; Flags: ignoreversion
 
 ; 使用说明与许可证

@@ -125,6 +125,10 @@
       <Link>images\connections\%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Include="..\docs\images\components\*.png">
+      <Link>images\components\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <Compile Include="Services\Connection\SteelMaterialTable.cs" />
     <Compile Include="Services\Connection\ConnectionCalculationService.cs" />
     <Compile Include="Services\Connection\ConnectionReviewService.cs" />

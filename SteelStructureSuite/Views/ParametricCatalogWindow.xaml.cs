@@ -281,9 +281,10 @@ namespace SteelStructureSuite.Views
             {
                 Path.Combine(asmDir, "images", "components", fileName),
                 Path.Combine(asmDir, "docs", "images", "components", fileName),
+                Path.GetFullPath(Path.Combine(asmDir, "..", "images", "components", fileName)),
+                Path.GetFullPath(Path.Combine(asmDir, "..", "..", "images", "components", fileName)),
                 Path.GetFullPath(Path.Combine(asmDir, "..", "..", "docs", "images", "components", fileName)),
-                Path.GetFullPath(Path.Combine(asmDir, "..", "..", "..", "docs", "images", "components", fileName)),
-                Path.Combine(@"D:\workspace\inventor\SteelStructureSuite\docs\images\components", fileName)
+                Path.GetFullPath(Path.Combine(asmDir, "..", "..", "..", "docs", "images", "components", fileName))
             };
 
             return candidates.FirstOrDefault(File.Exists);
