@@ -36,6 +36,7 @@ namespace SteelStructureSuite.Views
         public bool UsePolylinePick { get; private set; }
         public bool ChainPlacementMode { get; }
         public bool PlaceZoneAsIndependentMembers { get; private set; }
+        public bool ContinuousPlacementEnabled { get; private set; } = true;
 
         /// <summary>打开窗口后直接展开「存为模板」输入区（供 SS_SAVETEMPLATE 使用）。</summary>
         public bool StartInTemplateSaveMode { get; set; }
@@ -127,6 +128,12 @@ namespace SteelStructureSuite.Views
             else
             {
                 BtnUpdate.Visibility = Visibility.Collapsed;
+            }
+            ContinuousPlacementEnabled = UserSettings.GetBool("Placement.ContinuousMode", true);
+            if (ChkContinuousPlacement != null)
+            {
+                ChkContinuousPlacement.IsChecked = ContinuousPlacementEnabled;
+                ChkContinuousPlacement.Visibility = !IsEditMode ? Visibility.Visible : Visibility.Collapsed;
             }
             UpdatePlacementButtons();
 
@@ -2413,18 +2420,7 @@ namespace SteelStructureSuite.Views
             if (!string.IsNullOrWhiteSpace(secName))
             {
                 SectionProfile prof = SectionCatalogService.GetByName(secName);
-                if (prof != null)
-                {
-                    if (prof.H > 10.0) input.SectionHeightMm = prof.H;
-                    if (prof.B > 10.0) input.SectionWidthMm = prof.B;
-                    if (prof.Tw > 1.0) input.WebThicknessMm = prof.Tw;
-                    if (prof.Tf > 1.0) input.FlangeThicknessMm = prof.Tf;
-                    if (prof.Shape == SectionShapeType.PipeTube && prof.H > 10.0)
-                    {
-                        input.DiameterMm = prof.H;
-                        if (prof.Tw > 1.0) input.WallThicknessMm = prof.Tw;
-                    }
-                }
+                ParametricComponentEngineeringService.ApplySectionProfileIfEligible(input, prof);
             }
 
             return input;
@@ -2456,6 +2452,36 @@ namespace SteelStructureSuite.Views
             return sb.Length > 0 ? sb.ToString() : "GJ-01";
         }
 
+        private void OnResetDefaultsClick(object sender, RoutedEventArgs e)
+        {
+            ParametricStructureType currentType = LockStructureType
+                ? (Data != null ? Data.StructureType : ParametricStructureType.PortalFrame)
+                : GetSelectedType();
+
+            SteelStructureSuite.Services.Settings.PlacementMemoryStore.Reset(currentType);
+
+            string keepTag = !string.IsNullOrWhiteSpace(TxtTag?.Text)
+                ? TxtTag.Text.Trim()
+                : (Data?.Tag ?? string.Empty);
+
+            SteelStructureParams defaults = ModelingCommands.CreateDefaultParamsForType(currentType, queryExistingTags: false);
+            if (defaults == null)
+                return;
+
+            defaults.StructureType = currentType;
+            if (!string.IsNullOrWhiteSpace(keepTag))
+                defaults.Tag = keepTag;
+
+            _isInitializing = true;
+            Data = defaults;
+            SyncControlsFromData();
+            _isInitializing = false;
+
+            UpdatePerComponentFieldVisibilityAndLabels();
+            RefreshLivePreview();
+            SetInlineHint("已恢复默认参数");
+        }
+
         private void OnCancelClick(object sender, RoutedEventArgs e)
         {
             DialogResult = false;
@@ -2468,6 +2494,12 @@ namespace SteelStructureSuite.Views
             {
                 SetInlineHint(err);
                 return;
+            }
+
+            if (!IsEditMode && ChkContinuousPlacement != null)
+            {
+                ContinuousPlacementEnabled = ChkContinuousPlacement.IsChecked == true;
+                UserSettings.SetBool("Placement.ContinuousMode", ContinuousPlacementEnabled);
             }
 
             bool isPolyPlate = Data.StructureType == ParametricStructureType.SteelPlate &&

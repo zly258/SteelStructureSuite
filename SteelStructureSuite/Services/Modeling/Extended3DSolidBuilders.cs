@@ -5,6 +5,7 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using SteelStructureSuite.Domain.Engineering;
 using SteelStructureSuite.Domain.Enums;
+using SteelStructureSuite.Domain.Models;
 
 namespace SteelStructureSuite.Services.Modeling
 {
@@ -1142,7 +1143,7 @@ namespace SteelStructureSuite.Services.Modeling
                     double hRight = height + Clamp(span * 0.08, 400.0, 2400.0);
                     AddVerticalHLimb(specs, new Point3d(0, 0, 0), height, secH, secB, tw, tf, ComponentLayerName);
                     AddVerticalHLimb(specs, new Point3d(span, 0, 0), hRight, secH, secB, tw, tf, ComponentLayerName);
-                    AddSpec(specs, CreateBoxBetween(new Point3d(0, 0, height), new Point3d(span, 0, hRight), secB, secH * 0.85), ComponentLayerName);
+                    AddSpec(specs, CreateBoxBetweenOriented(new Point3d(0, 0, height), new Point3d(span, 0, hRight), secB, secH * 0.85, Vector3d.ZAxis), ComponentLayerName);
                     AddSpec(specs, CreateBoxAt(new Point3d(0, 0, 12), secH + 140, secB + 140, 24), ComponentAccentLayerName);
                     AddSpec(specs, CreateBoxAt(new Point3d(span, 0, 12), secH + 140, secB + 140, 24), ComponentAccentLayerName);
                     return true;
@@ -1155,9 +1156,9 @@ namespace SteelStructureSuite.Services.Modeling
                     AddVerticalHLimb(specs, new Point3d(0, 0, 0), height, secH, secB, tw, tf, ComponentLayerName);
                     AddVerticalHLimb(specs, new Point3d(span - lowSpan, 0, 0), height, secH, secB, tw, tf, ComponentLayerName);
                     AddVerticalHLimb(specs, new Point3d(span, 0, 0), lowH, secH * 0.85, secB * 0.85, tw, tf, ComponentLayerName);
-                    AddSpec(specs, CreateBoxBetween(new Point3d(0, 0, height), new Point3d((span - lowSpan) * 0.5, 0, ridgeHigh), secB, secH * 0.85), ComponentLayerName);
-                    AddSpec(specs, CreateBoxBetween(new Point3d((span - lowSpan) * 0.5, 0, ridgeHigh), new Point3d(span - lowSpan, 0, height), secB, secH * 0.85), ComponentLayerName);
-                    AddSpec(specs, CreateBoxBetween(new Point3d(span - lowSpan, 0, lowH + 300), new Point3d(span, 0, lowH), secB * 0.85, secH * 0.75), ComponentLayerName);
+                    AddSpec(specs, CreateBoxBetweenOriented(new Point3d(0, 0, height), new Point3d((span - lowSpan) * 0.5, 0, ridgeHigh), secB, secH * 0.85, Vector3d.ZAxis), ComponentLayerName);
+                    AddSpec(specs, CreateBoxBetweenOriented(new Point3d((span - lowSpan) * 0.5, 0, ridgeHigh), new Point3d(span - lowSpan, 0, height), secB, secH * 0.85, Vector3d.ZAxis), ComponentLayerName);
+                    AddSpec(specs, CreateBoxBetweenOriented(new Point3d(span - lowSpan, 0, lowH + 300), new Point3d(span, 0, lowH), secB * 0.85, secH * 0.75, Vector3d.ZAxis), ComponentLayerName);
                     return true;
                 }
                 case ParametricStructureType.CranePortalFrame:
@@ -1166,8 +1167,8 @@ namespace SteelStructureSuite.Services.Modeling
                     double corbelZ = height * 0.68;
                     AddVerticalHLimb(specs, new Point3d(0, 0, 0), height, secH, secB, tw, tf, ComponentLayerName);
                     AddVerticalHLimb(specs, new Point3d(span, 0, 0), height, secH, secB, tw, tf, ComponentLayerName);
-                    AddSpec(specs, CreateBoxBetween(new Point3d(0, 0, height), new Point3d(span * 0.5, 0, ridge), secB, secH * 0.85), ComponentLayerName);
-                    AddSpec(specs, CreateBoxBetween(new Point3d(span * 0.5, 0, ridge), new Point3d(span, 0, height), secB, secH * 0.85), ComponentLayerName);
+                    AddSpec(specs, CreateBoxBetweenOriented(new Point3d(0, 0, height), new Point3d(span * 0.5, 0, ridge), secB, secH * 0.85, Vector3d.ZAxis), ComponentLayerName);
+                    AddSpec(specs, CreateBoxBetweenOriented(new Point3d(span * 0.5, 0, ridge), new Point3d(span, 0, height), secB, secH * 0.85, Vector3d.ZAxis), ComponentLayerName);
                     AddSpec(specs, CreateBoxAt(new Point3d(secH * 0.5 + 350, 0, corbelZ), 700, secB, 420), ComponentAccentLayerName);
                     AddSpec(specs, CreateBoxAt(new Point3d(span - secH * 0.5 - 350, 0, corbelZ), 700, secB, 420), ComponentAccentLayerName);
                     return true;
@@ -1179,8 +1180,8 @@ namespace SteelStructureSuite.Services.Modeling
                     double skyH = Math.Max(900.0, height * 0.18);
                     AddVerticalHLimb(specs, new Point3d(0, 0, 0), height, secH, secB, tw, tf, ComponentLayerName);
                     AddVerticalHLimb(specs, new Point3d(span, 0, 0), height, secH, secB, tw, tf, ComponentLayerName);
-                    AddSpec(specs, CreateBoxBetween(new Point3d(0, 0, height), new Point3d(span * 0.5, 0, ridge), secB, secH * 0.85), ComponentLayerName);
-                    AddSpec(specs, CreateBoxBetween(new Point3d(span * 0.5, 0, ridge), new Point3d(span, 0, height), secB, secH * 0.85), ComponentLayerName);
+                    AddSpec(specs, CreateBoxBetweenOriented(new Point3d(0, 0, height), new Point3d(span * 0.5, 0, ridge), secB, secH * 0.85, Vector3d.ZAxis), ComponentLayerName);
+                    AddSpec(specs, CreateBoxBetweenOriented(new Point3d(span * 0.5, 0, ridge), new Point3d(span, 0, height), secB, secH * 0.85, Vector3d.ZAxis), ComponentLayerName);
                     double xL = span * 0.5 - skyW * 0.5, xR = span * 0.5 + skyW * 0.5;
                     double zBase = ridge - (skyW * 0.5) * (ridge - height) / (span * 0.5);
                     AddSpec(specs, CreateBoxBetween(new Point3d(xL, 0, zBase), new Point3d(xL, 0, zBase + skyH), 120, 120), ComponentAccentLayerName);
@@ -1365,7 +1366,7 @@ namespace SteelStructureSuite.Services.Modeling
                         double zTop1 = sag + archRise * Math.Sin(Math.PI * (i + 1) / segs);
                         double zBot0 = sag * (1.0 - Math.Sin(Math.PI * i / segs));
                         double zBot1 = sag * (1.0 - Math.Sin(Math.PI * (i + 1) / segs));
-                        AddSpec(specs, CreateBoxBetween(new Point3d(x0, 0, zTop0), new Point3d(x1, 0, zTop1), secB, secH * 0.8), ComponentLayerName);
+                        AddSpec(specs, CreateBoxBetweenOriented(new Point3d(x0, 0, zTop0), new Point3d(x1, 0, zTop1), secB, secH * 0.8, Vector3d.ZAxis), ComponentLayerName);
                         AddSpec(specs, CreateCylinderAlongAxis(new Point3d(x0, 0, zBot0), new Point3d(x1, 0, zBot1), Clamp(dia * 0.5, 18.0, 40.0)), ComponentAccentLayerName);
                         if (i > 0)
                             AddSpec(specs, CreateCylinderAlongAxis(new Point3d(x0, 0, zBot0), new Point3d(x0, 0, zTop0), 48.0), ComponentLayerName);
@@ -1461,7 +1462,7 @@ namespace SteelStructureSuite.Services.Modeling
                         AddSpec(specs, CreateCylinderAlongAxis(new Point3d(xSide, halfSpread, 0), new Point3d(xSide, 0, height), rLeg), ComponentLayerName);
                     }
                     double beamZ = height * 0.82;
-                    AddSpec(specs, CreateBoxBetween(new Point3d(0, 0, beamZ), new Point3d(span, 0, beamZ), 450, 600), ComponentAccentLayerName);
+                    AddSpec(specs, CreateBoxBetweenOriented(new Point3d(0, 0, beamZ), new Point3d(span, 0, beamZ), 450, 600, Vector3d.ZAxis), ComponentAccentLayerName);
                     return true;
                 }
                 case ParametricStructureType.FixedPvMountingRack:
@@ -1479,7 +1480,7 @@ namespace SteelStructureSuite.Services.Modeling
                     for (int i = 0; i < posts; i++)
                     {
                         double x = i * postStep;
-                        AddSpec(specs, CreateBoxBetween(new Point3d(x, -width * 0.5, height - tiltDz * 0.5), new Point3d(x, width * 0.5, height + tiltDz * 0.5), 80, 120), ComponentLayerName);
+                        AddSpec(specs, CreateBoxBetweenOriented(new Point3d(x, -width * 0.5, height - tiltDz * 0.5), new Point3d(x, width * 0.5, height + tiltDz * 0.5), 80, 120, Vector3d.ZAxis), ComponentLayerName);
                     }
                     return true;
                 }
@@ -1521,12 +1522,12 @@ namespace SteelStructureSuite.Services.Modeling
                     for (int c = 0; c < cols; c++)
                     {
                         double x = width * c / (cols - 1);
-                        AddSpec(specs, CreateBoxBetween(new Point3d(x, 0, 0), new Point3d(x, 0, height), secB, secH), ComponentLayerName);
+                        AddSpec(specs, CreateBoxBetweenOriented(new Point3d(x, 0, 0), new Point3d(x, 0, height), secB, secH, Vector3d.YAxis), ComponentLayerName);
                     }
                     for (int r = 0; r < rows; r++)
                     {
                         double z = height * r / (rows - 1);
-                        AddSpec(specs, CreateBoxBetween(new Point3d(0, 0, z), new Point3d(width, 0, z), secB * 0.8, secH * 0.6), ComponentAccentLayerName);
+                        AddSpec(specs, CreateBoxBetweenOriented(new Point3d(0, 0, z), new Point3d(width, 0, z), secB * 0.8, secH * 0.6, Vector3d.YAxis), ComponentAccentLayerName);
                     }
                     return true;
                 }
@@ -1648,8 +1649,8 @@ namespace SteelStructureSuite.Services.Modeling
                         // 两侧悬臂挑檐横肋（非流线型时显式绘制悬臂斜撑肋）
                         if (!isStream)
                         {
-                            AddSpec(specs, CreateBoxBetween(new Point3d(x, yLTop, zBot + H * 0.42), new Point3d(x, 0.0, zTop - visTopT - 60.0), 48.0, Math.Max(160.0, H * 0.18)), ComponentAccentLayerName);
-                            AddSpec(specs, CreateBoxBetween(new Point3d(x, yRTop, zBot + H * 0.42), new Point3d(x, W, zTop - visTopT - 60.0), 48.0, Math.Max(160.0, H * 0.18)), ComponentAccentLayerName);
+                            AddSpec(specs, CreateBoxBetweenOriented(new Point3d(x, yLTop, zBot + H * 0.42), new Point3d(x, 0.0, zTop - visTopT - 60.0), 48.0, Math.Max(160.0, H * 0.18), Vector3d.ZAxis), ComponentAccentLayerName);
+                            AddSpec(specs, CreateBoxBetweenOriented(new Point3d(x, yRTop, zBot + H * 0.42), new Point3d(x, W, zTop - visTopT - 60.0), 48.0, Math.Max(160.0, H * 0.18), Vector3d.ZAxis), ComponentAccentLayerName);
                         }
                     }
 
@@ -1777,7 +1778,7 @@ namespace SteelStructureSuite.Services.Modeling
                         double x = L * i / bays;
                         foreach (double ySide in new[] { 0.0, W })
                         {
-                            AddSpec(specs, CreateBoxBetween(new Point3d(x, ySide, zBot), new Point3d(x, ySide, zTop), webB, webH), ComponentLayerName);
+                            AddSpec(specs, CreateBoxBetweenOriented(new Point3d(x, ySide, zBot), new Point3d(x, ySide, zTop), webB, webH, Vector3d.XAxis), ComponentLayerName);
                         }
                         // 下横梁 + 上平联横撑
                         AddSpec(specs, CreateBoxAt(new Point3d(x, W * 0.5, zBot), 340, W - chB, chH * 0.95), ComponentLayerName);
@@ -1791,19 +1792,19 @@ namespace SteelStructureSuite.Services.Modeling
                             double zB = rising ? zTop : zBot;
                             foreach (double ySide in new[] { 0.0, W })
                             {
-                                AddSpec(specs, CreateBoxBetween(new Point3d(x, ySide, zA), new Point3d(xNext, ySide, zB), webB * 0.9, webH * 0.9), ComponentLayerName);
+                                AddSpec(specs, CreateBoxBetweenOriented(new Point3d(x, ySide, zA), new Point3d(xNext, ySide, zB), webB * 0.9, webH * 0.9, Vector3d.ZAxis), ComponentLayerName);
                             }
                             // 上平联交叉斜撑
-                            AddSpec(specs, CreateBoxBetween(new Point3d(x, 0.0, zTop), new Point3d(xNext, W, zTop), 220, 260), ComponentAccentLayerName);
-                            AddSpec(specs, CreateBoxBetween(new Point3d(x, W, zTop), new Point3d(xNext, 0.0, zTop), 220, 260), ComponentAccentLayerName);
+                            AddSpec(specs, CreateBoxBetweenOriented(new Point3d(x, 0.0, zTop), new Point3d(xNext, W, zTop), 220, 260, Vector3d.ZAxis), ComponentAccentLayerName);
+                            AddSpec(specs, CreateBoxBetweenOriented(new Point3d(x, W, zTop), new Point3d(xNext, 0.0, zTop), 220, 260, Vector3d.ZAxis), ComponentAccentLayerName);
                         }
                     }
 
                     // 4) 端门架隅撑
                     foreach (double xEnd in new[] { 0.0, L })
                     {
-                        AddSpec(specs, CreateBoxBetween(new Point3d(xEnd, 0.0, zTop - H * 0.25), new Point3d(xEnd, W * 0.22, zTop), 220, 240), ComponentAccentLayerName);
-                        AddSpec(specs, CreateBoxBetween(new Point3d(xEnd, W, zTop - H * 0.25), new Point3d(xEnd, W * 0.78, zTop), 220, 240), ComponentAccentLayerName);
+                        AddSpec(specs, CreateBoxBetweenOriented(new Point3d(xEnd, 0.0, zTop - H * 0.25), new Point3d(xEnd, W * 0.22, zTop), 220, 240, Vector3d.ZAxis), ComponentAccentLayerName);
+                        AddSpec(specs, CreateBoxBetweenOriented(new Point3d(xEnd, W, zTop - H * 0.25), new Point3d(xEnd, W * 0.78, zTop), 220, 240, Vector3d.ZAxis), ComponentAccentLayerName);
                     }
 
                     // 5) 桥面纵梁与桥面板
@@ -2157,6 +2158,32 @@ namespace SteelStructureSuite.Services.Modeling
             return box;
         }
 
+        private static Solid3d CreateBoxBetweenOriented(Point3d p0, Point3d p1, double width, double thickness, Vector3d upVector)
+        {
+            Vector3d delta = p1 - p0;
+            double len = delta.Length;
+            if (len < 2.0) return null;
+
+            SectionOrientationMath.BuildOrientedAxes(
+                delta.X, delta.Y, delta.Z,
+                upVector.X, upVector.Y, upVector.Z,
+                out double xX, out double xY, out double xZ,
+                out double yX, out double yY, out double yZ,
+                out double zX, out double zY, out double zZ);
+
+            var xAxis = new Vector3d(xX, xY, xZ);
+            var yAxis = new Vector3d(yX, yY, yZ);
+            var zAxis = new Vector3d(zX, zY, zZ);
+            Point3d mid = p0 + delta * 0.5;
+
+            var box = new Solid3d();
+            box.CreateBox(Math.Max(2.0, width), Math.Max(2.0, thickness), len);
+            box.TransformBy(Matrix3d.AlignCoordinateSystem(
+                Point3d.Origin, Vector3d.XAxis, Vector3d.YAxis, Vector3d.ZAxis,
+                mid, xAxis, yAxis, zAxis));
+            return box;
+        }
+
         /// <summary>
         /// 沿 X 方向通长的斜腹板（箱梁外腹板/流线型风嘴）：长度固定为 lengthX，
         /// 截面在 Y-Z 平面内从 pBottom 倾斜到 pTop，厚度沿板法向。
@@ -2178,12 +2205,13 @@ namespace SteelStructureSuite.Services.Modeling
 
         private static void BuildOrthogonalAxes(Vector3d zAxis, out Vector3d xAxis, out Vector3d yAxis)
         {
-            Vector3d refVec = Math.Abs(zAxis.Z) > 0.92 ? Vector3d.XAxis : Vector3d.ZAxis;
-            xAxis = refVec.CrossProduct(zAxis);
-            if (xAxis.Length < 1e-6)
-                xAxis = Vector3d.YAxis.CrossProduct(zAxis);
-            xAxis = xAxis.GetNormal();
-            yAxis = zAxis.CrossProduct(xAxis).GetNormal();
+            SectionOrientationMath.BuildStableOrthogonalAxes(
+                zAxis.X, zAxis.Y, zAxis.Z,
+                out double xX, out double xY, out double xZ,
+                out double yX, out double yY, out double yZ,
+                out _, out _, out _);
+            xAxis = new Vector3d(xX, xY, xZ);
+            yAxis = new Vector3d(yX, yY, yZ);
         }
 
         private static void AddSpec(List<SolidSpec> specs, Solid3d solid, string layerName)

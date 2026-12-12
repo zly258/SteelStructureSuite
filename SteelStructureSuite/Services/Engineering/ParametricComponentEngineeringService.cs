@@ -2796,7 +2796,7 @@ namespace SteelStructureSuite.Services.Engineering
             sb.AppendLine("<tr><th style=\"width:22%\">计算逻辑</th><td>按构件所属计算族执行强度、稳定、刚度（挠度）与构造复核；每个验算项均给出需求值、承载力/限值、利用比和判定状态。</td></tr>");
             sb.AppendLine("<tr><th>公式与计算过程</th><td>见第二节“规范力学验算明细”的“公式与代入”列；计算过程保留符号公式、参数代入值、需求值与承载力，便于逐项复核。</td></tr>");
             sb.AppendLine($"<tr><th>依据规范 / 条款</th><td>{Enc(res.GoverningCode)}{(string.IsNullOrWhiteSpace(stepClauses) ? string.Empty : "；" + Enc(stepClauses))}</td></tr>");
-            sb.AppendLine("<tr><th>计算来源</th><td>SteelStructureSuite 2.5.0 内置参数化构件工程计算引擎（本机离线计算，不调用外部服务）。</td></tr>");
+            sb.AppendLine("<tr><th>计算来源</th><td>SteelStructureSuite 2.2.0 内置参数化构件工程计算引擎（本机离线计算，不调用外部服务）。</td></tr>");
             sb.AppendLine("<tr><th>适用范围</th><td>方案设计、初步选型与施工图深化复核参考；不替代项目级整体受力分析、荷载组合、抗震专项论证与审图。</td></tr>");
             sb.AppendLine("</tbody></table>");
 

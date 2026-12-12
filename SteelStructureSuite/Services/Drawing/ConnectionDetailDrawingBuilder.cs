@@ -213,6 +213,8 @@ namespace SteelStructureSuite.Services.Drawing
         public string SheetTitle { get; set; } = string.Empty;
         public string SheetNumber { get; set; } = "S-JD-01";
         public string ScaleText { get; set; } = "1:10";
+        /// <summary>与三维节点模型同步的统一局部坐标系方向基准摘要（由 ConnectionFrameMath 生成）。</summary>
+        public string OrientationSummary { get; set; } = string.Empty;
         public double WidthMm { get; set; } = 420.0;
         public double HeightMm { get; set; } = 297.0;
         public List<DwgLine2D> Lines { get; set; } = new List<DwgLine2D>();
@@ -320,11 +322,18 @@ namespace SteelStructureSuite.Services.Drawing
             string connId = string.IsNullOrWhiteSpace(input.ConnectionId) ? "JD-01" : input.ConnectionId.Trim();
             string nodeLabel = string.IsNullOrWhiteSpace(input.NodeLabel) ? GetConnectionTypeName(input.ConnectionType) : input.NodeLabel.Trim();
 
+            ConnectionFrameResult resolvedFrame = ConnectionFrameMath.ResolveFrame(
+                input.ConnectionType,
+                ConnectionVec3.UnitZ,
+                ConnectionVec3.UnitX);
+            string orientationSummary = ConnectionFrameMath.BuildDrawingOrientationNote(resolvedFrame.Type);
+
             var sheet = new ConnectionDrawingSheet
             {
                 SheetTitle = connId + " " + nodeLabel + "深化详图",
                 SheetNumber = "S-" + connId,
                 ScaleText = scaleText,
+                OrientationSummary = orientationSummary,
                 WidthMm = SheetWidth,
                 HeightMm = SheetHeight
             };
@@ -453,6 +462,9 @@ namespace SteelStructureSuite.Services.Drawing
 
             string title = "节点主立面大样图  " + scaleText;
             DrawViewTitle(sheet, cx, ElevZoneY1 + 3.0, title);
+            ConnectionAuditSpec orientSpec = ConnectionFrameMath.GetAuditSpec(input.ConnectionType);
+            string orientBanner = "3D/2D方向基准：" + orientSpec.MainDirDesc + " | " + orientSpec.PlateNormalDesc;
+            sheet.Texts.Add(new DwgText2D(ElevZoneX1 + 2.5, ElevZoneY2 - 4.2, TruncateText(orientBanner, 46), 1.8, DwgLayers.Text, 0, 0));
 
             switch (input.ConnectionType)
             {
@@ -1768,7 +1780,7 @@ namespace SteelStructureSuite.Services.Drawing
                 input.WebFilletLegMm));
 
             sheet.Notes.Add("5. 防腐涂装：构件抛丸除锈 Sa2.5 级，高强螺栓摩擦面严禁涂刷非允许油漆。");
-
+            sheet.Notes.Add("6. " + ConnectionFrameMath.BuildDrawingOrientationNote(input.ConnectionType));
         }
 
         private static void DrawTechnicalNotesBlock(ConnectionDrawingSheet sheet)

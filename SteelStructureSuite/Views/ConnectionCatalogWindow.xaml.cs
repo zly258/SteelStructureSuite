@@ -212,6 +212,10 @@ namespace SteelStructureSuite.Views
                 TxtSelectedTitle.Text = "请选择节点卡片";
                 TxtStandardLine.Text = string.Empty;
                 TxtSummary.Text = string.Empty;
+                TxtApplicableMembers.Text = string.Empty;
+                TxtOrientationRule.Text = string.Empty;
+                TxtCodeBasis.Text = string.Empty;
+                TxtForbiddenUsage.Text = string.Empty;
                 BtnExecute.IsEnabled = false;
                 BtnToggleFavorite.IsEnabled = false;
                 BtnToggleFavorite.Content = "收藏";
@@ -227,6 +231,22 @@ namespace SteelStructureSuite.Views
                 : string.Empty;
             TxtStandardLine.Text = $"{entry.PrimaryStandardCode}（{entry.ClauseOrAtlasRef}）{secondary}";
             TxtSummary.Text = entry.EngineeringSummary;
+
+            if (entry.ConnectionType.HasValue)
+            {
+                ConnectionUsageGuidance guidance = ConnectionSchematicGeometry.GetUsageGuidance(entry.ConnectionType.Value);
+                TxtApplicableMembers.Text = guidance.ApplicableMembers;
+                TxtOrientationRule.Text = guidance.OrientationRule;
+                TxtCodeBasis.Text = guidance.CodeBasis;
+                TxtForbiddenUsage.Text = guidance.ForbiddenUsage;
+            }
+            else
+            {
+                TxtApplicableMembers.Text = string.Empty;
+                TxtOrientationRule.Text = string.Empty;
+                TxtCodeBasis.Text = string.Empty;
+                TxtForbiddenUsage.Text = string.Empty;
+            }
         }
 
         private static ImageSource LoadCachedThumbnail(StandardCatalogEntry entry)

@@ -1,4 +1,4 @@
-<h1 align="center">SteelStructureSuite</h1>
+﻿<h1 align="center">SteelStructureSuite</h1>
 
 <p align="center">Parametric steel structure modeling, BOM takeoff, and engineering detailing suite for AutoCAD / ZWCAD (x64).</p>
 
@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="./docs/MODEL-CATALOG.en.md"><img src="https://img.shields.io/badge/Catalog-122%20structures%20%2B%2032%20connections-F59E0B?style=for-the-badge" alt="Model catalog"></a>
-  <a href="./docs/MODEL-CATALOG.en.md"><img src="https://img.shields.io/badge/Gallery-189%20real%203D%20images-3776AB?style=for-the-badge" alt="Gallery images"></a>
+  <a href="./docs/MODEL-CATALOG.en.md"><img src="https://img.shields.io/badge/Gallery-192%20real%203D%20images-3776AB?style=for-the-badge" alt="Gallery images"></a>
 </p>
 
 ## Model Gallery
@@ -154,7 +154,7 @@ All 24 images below were captured from AutoCAD immediately after the plugin buil
 ### Option 1: Windows Installer (Recommended)
 
 1. Close all running AutoCAD (`acad.exe`) instances.
-2. Download `SteelStructureSuite-2.1.0-setup.exe` from the [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) page.
+2. Download `SteelStructureSuite-2.2.0-setup.exe` from the [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) page.
 3. Run the installer. It installs the unified adaptive bundle into the trusted system plugin path (`SECURELOAD=1` compatible):
 
 ```text
@@ -165,7 +165,7 @@ C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle\
 
 ### Option 2: Portable Bundle (No Installer)
 
-Extract `SteelStructureSuite-bundle-2.1.0.zip` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) to `C:\Program Files\Autodesk\ApplicationPlugins\`, preserving this layout:
+Extract `SteelStructureSuite-bundle-2.2.0.zip` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) to `C:\Program Files\Autodesk\ApplicationPlugins\`, preserving this layout:
 
 ```text
 C:\Program Files\Autodesk\ApplicationPlugins\
@@ -188,7 +188,7 @@ The ZWCAD build is maintained on the `feature/zwcad` branch. The AutoCAD DLL is 
 
 **Steps**
 
-1. Download `SteelStructureSuite-ZWCAD-2.1.0-setup.exe` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) and run it,  
+1. Download `SteelStructureSuite-ZWCAD-2.2.0-setup.exe` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) and run it,  
    or copy the ZWCAD DLL to any directory.
 2. Open ZWCAD 2026, run NETLOAD, and select `SteelStructureSuite.dll` (ZWCAD build).
 3. If the **Parametric Steel** Ribbon tab does not appear, run `SS_RIBBON`.
@@ -320,7 +320,7 @@ msbuild SteelStructureSuite.sln /t:Rebuild /p:Configuration=Release /p:Platform=
         /p:AutoCADDir="C:\Program Files\Autodesk\AutoCAD 2026" /p:TargetFramework=net8.0-windows
 ```
 
-Build all installed targets, assemble the unified bundle, and generate `dist\SteelStructureSuite-bundle-2.1.0.zip` (and `dist\SteelStructureSuite-2.1.0-setup.exe` when Inno Setup 6 is installed):
+Build all installed targets, assemble the unified bundle, and generate `dist\SteelStructureSuite-bundle-2.2.0.zip` (and `dist\SteelStructureSuite-2.2.0-setup.exe` when Inno Setup 6 is installed):
 
 ```powershell
 # Build and package into dist\
@@ -333,7 +333,7 @@ pwsh tools\Publish.ps1 -Install
 To invoke Inno Setup 6 directly:
 
 ```powershell
-"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=2.1.0 installer\SteelStructureSuite.iss
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=2.2.0 installer\SteelStructureSuite.iss
 ```
 
 ## Documentation

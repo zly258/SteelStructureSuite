@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -756,6 +756,27 @@ summary {
         <tr><td><strong>#1</strong></td><td>图层名、文字样式名、标注样式名设置窗体增加下拉列表，直接选当前图已有样式</td><td><span class="badge-ok">✅ 已实现</span></td><td>SS_SETTINGS 窗口已改为可编辑下拉框，自动读取当前 DWG 图层/文字/标注样式并兼容手输。</td></tr><tr><td><strong>#2</strong></td><td>直线型钢、连续绘制与线转型钢支持直接选择型钢放置方向（侧立/平放等）</td><td><span class="badge-ok">✅ 已实现</span></td><td>支持侧立 0°、平放 90°、侧立翻转 180°、平放 270° 四态直绘与编辑。</td></tr><tr><td><strong>#3</strong></td><td>连续绘制与线转型钢自动转角圆弧拼接，并提供独立转角连接命令</td><td><span class="badge-ok">✅ 已实现</span></td><td>SS_LINEAR_CHAIN、SS_LINE2STEEL 自动调用转角圆弧（自动避让分支与柱节点），并新增独立命令 SS_CORNER_JOINT。</td></tr><tr><td><strong>#4</strong></td><td>绘制型钢增加平面基线对齐（中心/左侧/右侧）</td><td><span class="badge-ok">✅ 已实现</span></td><td>单点、两点、连续绘制与线转型钢全面支持中心/左/右对齐；仅选立柱时界面自动禁用避免误解。</td></tr><tr><td><strong>#5</strong></td><td>参数化钢板、模型管理器、BOM 与标题栏改按板厚标识</td><td><span class="badge-ok">✅ 已实现</span></td><td>统一显示为 PL12 / 花纹钢板12 等板厚规格，不再沿用 H 型钢代号。</td></tr><tr><td><strong>#6</strong></td><td>参数化钢板切换放置姿态与轮廓形态时左侧预览与材料清单实时刷新</td><td><span class="badge-ok">✅ 已实现</span></td><td>6 种轮廓形态与水平/竖向姿态切换后左侧轴测示意与顶部重量即时联动刷新。</td></tr><tr><td><strong>#7</strong></td><td>连续绘制改为延迟建模（过程仅显示路径与线框，确认后一次性生成实体）</td><td><span class="badge-ok">✅ 已实现</span></td><td>SS_LINEAR_CHAIN 全程零卡顿轻量预览，回车/右键/C 闭合后一次性生成全部直段与转角圆弧。</td></tr><tr><td><strong>#8</strong></td><td>绘图捕捉与拖动卡顿性能优化</td><td><span class="badge-ok">✅ 已实现</span></td><td>引入命令/事务级短生命周期 XData 缓存、非参数化实体早退、Jig 缓冲区复用与 Overrule 幂等注册。</td></tr><tr><td><strong>#9</strong></td><td>新增线转钢板功能（选平面线条设材质/板厚/高度/底标高/基线对齐）</td><td><span class="badge-ok">✅ 已实现</span></td><td>新增 SS_LINE_TO_PLATE 命令，支持直线/多段线/圆弧拉伸生成带真实厚度三维钢板。</td></tr><tr><td><strong>#10</strong></td><td>三维钢板/构件增加切面出图功能（指定两点剖切线自动出切面图）</td><td><span class="badge-ok">✅ 已实现</span></td><td>新增 SS_SECTION_DRAW 命令，输出闭合切口轮廓、ANSI31 金属剖面填充、防重叠标题栏并响应轴线开关。</td></tr><tr><td><strong>#11</strong></td><td>支持异形折板/瓦楞线条池壁建模与展开算量</td><td><span class="badge-ok">✅ 已实现</span></td><td>SS_LINE_TO_PLATE 与独立命令 SS_PLATE_WAVE 支持对称梯形波高/波长参数与展开长度算量。</td></tr><tr><td><strong>#12</strong></td><td>新增异形钢板预设：三角堰、矩形水槽、锥形泥斗</td><td><span class="badge-ok">✅ 已实现（方形泥斗）</span></td><td>新增 SS_PLATE_WEIR、SS_PLATE_TROUGH、SS_PLATE_HOPPER（空心四棱台方形泥斗，实测验证通过；圆形泥斗作为后续扩展）。</td></tr><tr><td><strong>#13</strong></td><td>新增三维管道支吊架原位转平面俯视图功能</td><td><span class="badge-ok">✅ 已实现</span></td><td>新增 SS_SUPPORT_TO_2D 命令，支持保留(K)或删除(D)原三维对象并无损迁移 XData。</td></tr><tr><td><strong>#14</strong></td><td>修复放置支吊架及其他 Jig 命令输入 R 旋转 90° 无效问题</td><td><span class="badge-ok">✅ 已实现</span></td><td>全仓库 Jig 统一接入 DragWithKeywords 循环，并同步修复 E/Z/A 标高/高差/倾角锁定。</td></tr><tr><td><strong>#15</strong></td><td>支吊架出施工详图时管卡按真实建模弧形输出</td><td><span class="badge-ok">✅ 已实现</span></td><td>消隐出图管线接入 ArcMeta 真实圆弧投影，详图管卡与三维弧形完全一致。</td></tr><tr><td><strong>#16</strong></td><td>支吊架放置后在每个管卡中点增加移动锚点（Grip）沿横杆拖动</td><td><span class="badge-ok">✅ 已实现</span></td><td>SteelGripOverrule 新增管卡中点约束夹点，拖动时实时更新 XData 与三维实体。</td></tr><tr><td><strong>#17</strong></td><td>施工详图、切面出图与节点详图增加「是否显示轴线」开关</td><td><span class="badge-ok">✅ 已实现</span></td><td>SS_DRAWCFG 新增「显示轴线」开关；节点详图独立划分 SS_AXIS 与 SS_CENTER，关轴线不误删螺栓十字与分度圆。</td></tr>
       </tbody>
     </table>
+  </section>
+
+  <section id="sec-placement-calc">
+    <h2>J. 连续放置、按类型参数记忆与计算深化（2.2.0 增量增强）</h2>
+    <ul>
+      <li><strong>通用连续放置</strong>：参数化建模命令默认开启「连续放置」（可在参数窗底部取消勾选并记忆），首次确认参数后可连续点选放多件，命令行支持 <code>U</code> 撤销（区域独立构件按整组撤销）、<code>S</code> 随时改参、<code>R</code> 旋转、<code>M</code> 镜像、<code>ESC</code>/右键退出；两点线性构件支持首尾续接，曲线绑定构件支持连续选多条曲线。</li>
+      <li><strong>快捷重复命令 <code>SS_REPEAT_LAST</code></strong>：命令行入口（不新增 Ribbon 按钮），零弹窗沿用上次放置类型与该类型记忆参数直接进入连续放置。</li>
+      <li><strong>按类型独立参数记忆</strong>：每种构件参数独立存储于 <code>%APPDATA%\SteelStructureSuite\last_params_by_type.xml</code>（仅保存白名单几何/工程参数，不保存 <code>Tag</code>/<code>Origin</code>/绑定曲线），参数窗底部提供「恢复默认参数」按钮仅重置当前类型。</li>
+      <li><strong>工程计算纠偏与深化</strong>：修复非单型钢构件的截面覆盖污染、化工多柱框架力学简图与平台栏杆硬编码；补齐门架/钢桥/化工/平台/管托/区域组合验算链与 BOM 理论重 ±15% 偏差告警；计算书维持纯 HTML 且强化注册结构工程师人工复核声明。</li>
+      <li><strong>截面朝向与统一预览骨架</strong>：修复三维斜杆/竖杆截面 90° 翻转隐患，并引入零 AutoCAD 依赖的统一中心线+截面轮廓骨架驱动示意图与 CAD Jig 预览。</li>
+    </ul>
+  </section>
+
+  <section id="sec-nodes-handrail">
+    <h2>K. 节点系统精准定位、方向审计与栏杆连续绘制去重（2.2.0 增量修复）</h2>
+    <ul>
+      <li><strong>杆件级精准定位与拾取校验</strong>：拾取门架/平台等参数化实体时自动按拾取点匹配 <code>BuildDetailedParts</code> 中的最近杆件（柱脚精准落位至柱底中心并打印核对信息）；拾取自动过滤块参照、文字、标注与填充，不匹配方向时中文提示并允许重选；同位置（±5mm）重复节点默认跳过，批量模式汇总成功/跳过原因。</li>
+      <li><strong>32 类节点三维/二维同源方向框架</strong>：通过 <code>ResolveConnectionFrame</code> 统一 32 类节点局部坐标系与板法向/螺栓轴向，彻底修复柱脚竖向端板化等方向错误，二维详图与三维保持一致。</li>
+      <li><strong>节点编辑窗左侧列表与等轴测示意</strong>：顶部下拉框改为左侧搜索+分类列表（含计数），预览区升级为 32 类等轴测构造示意并显示适用构件、方向要求、规范依据与禁止用法。</li>
+      <li><strong>栏杆连续绘制交点去重</strong>：防护栏杆与罐顶栏杆连续绘制第 2 段起自动跳过起始立柱与底板（N 段 = N+1 根立柱，材料统计同步准确），运行时标志标记 <code>[XmlIgnore]</code> 不写入 XData。</li>
+    </ul>
   </section>
 
   <footer class="footer">

@@ -784,6 +784,80 @@ namespace SteelStructureSuite.Services.Settings
             Save();
         }
 
+        // ---------- 连续放置与构件类型记忆设置 ----------
+
+        public const string PlacementLastTypeKey = "Placement.LastType";
+        public const string PlacementRecentTypesKey = "Placement.RecentTypes";
+        public const string PlacementContinuousModeKey = "Placement.ContinuousMode";
+        private const int MaxRecentPlacementTypes = 8;
+
+        /// <summary>获取最近一次放置的构件类型名称（ParametricStructureType 枚举名）。</summary>
+        public static string GetLastPlacementType()
+        {
+            string val = GetString(PlacementLastTypeKey, string.Empty);
+            return string.IsNullOrWhiteSpace(val) ? string.Empty : val.Trim();
+        }
+
+        /// <summary>保存最近一次放置的构件类型名称。</summary>
+        public static void SetLastPlacementType(string typeName)
+        {
+            string normalized = string.IsNullOrWhiteSpace(typeName) ? string.Empty : typeName.Trim();
+            SetString(PlacementLastTypeKey, normalized);
+            Save();
+        }
+
+        /// <summary>获取最近使用的构件类型名称列表（最多 8 项，去重且最新在前）。</summary>
+        public static List<string> GetRecentPlacementTypes()
+        {
+            var result = new List<string>();
+            string raw = GetString(PlacementRecentTypesKey, string.Empty);
+            if (string.IsNullOrWhiteSpace(raw))
+                return result;
+
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            string[] parts = raw.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries);
+            for (int i = 0; i < parts.Length && result.Count < MaxRecentPlacementTypes; i++)
+            {
+                string item = parts[i].Trim();
+                if (item.Length == 0) continue;
+                if (seen.Add(item))
+                    result.Add(item);
+            }
+            return result;
+        }
+
+        /// <summary>记录一个最近使用的构件类型名称（去重、置顶、最多保留 8 项并持久化）。</summary>
+        public static void RecordRecentPlacementType(string typeName)
+        {
+            if (string.IsNullOrWhiteSpace(typeName))
+                return;
+
+            string normalized = typeName.Trim();
+            List<string> list = GetRecentPlacementTypes();
+            for (int i = list.Count - 1; i >= 0; i--)
+            {
+                if (string.Equals(list[i], normalized, StringComparison.OrdinalIgnoreCase))
+                    list.RemoveAt(i);
+            }
+
+            list.Insert(0, normalized);
+            while (list.Count > MaxRecentPlacementTypes)
+                list.RemoveAt(list.Count - 1);
+
+            SetString(PlacementRecentTypesKey, string.Join(",", list.ToArray()));
+            Save();
+        }
+
+        /// <summary>获取连续放置模式开关（默认 true）。</summary>
+        public static bool GetContinuousPlacementMode() => GetBool(PlacementContinuousModeKey, true);
+
+        /// <summary>保存连续放置模式开关。</summary>
+        public static void SetContinuousPlacementMode(bool enabled)
+        {
+            SetBool(PlacementContinuousModeKey, enabled);
+            Save();
+        }
+
         private static string GetValidName(string key, string fallback)
         {
             string val = GetString(key, fallback);

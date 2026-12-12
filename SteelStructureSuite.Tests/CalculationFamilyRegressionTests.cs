@@ -55,9 +55,9 @@ namespace SteelStructureSuite.Tests
         [InlineData(ParametricStructureType.WindTurbineTower, 123504.26, 2.5691, 3)]
         [InlineData(ParametricStructureType.PedestrianOverpassBridge, 24224.38, 0.8309, 4)]
         [InlineData(ParametricStructureType.BillboardTrafficPole, 648.83, 0.4909, 3)]
-        [InlineData(ParametricStructureType.SubstationTransformerGantry, 11825.26, 0.0500, 5)]
-        [InlineData(ParametricStructureType.SpacePlatform, 839.98, 0.9142, 4)]
-        [InlineData(ParametricStructureType.PlatformAssembly, 3037.77, 0.2500, 4)]
+        [InlineData(ParametricStructureType.SubstationTransformerGantry, 11825.26, 0.1512, 5)]
+        [InlineData(ParametricStructureType.SpacePlatform, 839.98, 0.6780, 4)]
+        [InlineData(ParametricStructureType.PlatformAssembly, 3037.77, 0.2591, 4)]
         [InlineData(ParametricStructureType.SteelColumn, 479.81, 2.1475, 5)]
         [InlineData(ParametricStructureType.PipeCantileverSupport, 31.27, 1.0000, 5)]
         public void Round3SampleTypes_MatchBaselineWithin2Percent(

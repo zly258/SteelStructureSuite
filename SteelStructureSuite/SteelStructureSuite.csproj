@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <!--
@@ -26,9 +26,9 @@
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <AssemblyName>SteelStructureSuite</AssemblyName>
     <RootNamespace>SteelStructureSuite</RootNamespace>
-    <Version>2.5.0</Version>
-    <AssemblyVersion>2.5.0.0</AssemblyVersion>
-    <FileVersion>2.5.0.0</FileVersion>
+    <Version>2.2.0</Version>
+    <AssemblyVersion>2.2.0.0</AssemblyVersion>
+    <FileVersion>2.2.0.0</FileVersion>
     <Product>SteelStructureSuite</Product>
     <Description>AutoCAD 参数化钢结构套件</Description>
     <Company>zhangly1403</Company>
@@ -61,6 +61,8 @@
     <Compile Include="Domain\Models\SectionProfile.cs" />
     <Compile Include="Domain\Models\AssemblyBoundingCalculator.cs" />
     <Compile Include="Domain\Models\AssemblyPlacementMath.cs" />
+    <Compile Include="Domain\Models\SectionOrientationMath.cs" />
+    <Compile Include="Domain\Models\HandrailChainMath.cs" />
     <Compile Include="Domain\Models\SteelStructureParams.cs" />
     <Compile Include="Domain\Models\MemberPartBillItem.cs" />
     <Compile Include="Domain\Models\SectionSummaryRow.cs" />
@@ -71,6 +73,9 @@
     <Compile Include="Domain\Models\AxisGridLinkageModels.cs" />
     <Compile Include="Domain\Connection\ConnectionEnums.cs" />
     <Compile Include="Domain\Connection\ConnectionModels.cs" />
+    <Compile Include="Domain\Connection\ConnectionFrameMath.cs" />
+    <Compile Include="Domain\Connection\ConnectionSelectionRules.cs" />
+    <Compile Include="Domain\Connection\ConnectionSchematicGeometry.cs" />
 
     <!-- 4. Services (截面库、三维造型、动态交互、算量导出、详图生成服务) -->
     <Compile Include="Services\Catalog\SectionCatalogService.cs" />
@@ -82,6 +87,7 @@
     <Compile Include="Services\Modeling\ZoneAssemblyBuilder.cs" />
     <Compile Include="Services\Modeling\CurveSweepService.cs" />
     <Compile Include="Services\Modeling\SteelStructureBuilder.cs" />
+    <Compile Include="Services\Modeling\StructureSkeletonBuilder.cs" />
     <Compile Include="Services\Modeling\SteelDataStorage.cs" />
     <Compile Include="Services\Modeling\AssemblyGroupService.cs" />
     <Compile Include="Services\Modeling\ColumnBaseBuilder.cs" />
@@ -106,6 +112,7 @@
     <Compile Include="Services\Takeoff\ExcelOpenXmlExporter.cs" />
     <Compile Include="Services\Takeoff\CuttingStockOptimizer.cs" />
     <Compile Include="Services\Settings\UserSettings.cs" />
+    <Compile Include="Services\Settings\PlacementMemoryStore.cs" />
     <Compile Include="Services\Settings\GitHubUpdateService.cs" />
     <Compile Include="Services\Templates\StructureTemplate.cs" />
     <Compile Include="Services\Templates\StructureTemplateStore.cs" />
@@ -159,6 +166,7 @@
 
     <!-- 6. Views (WPF XAML 界面与自定义示意图控件) -->
     <Compile Include="Views\Controls\StructureSchematicControl.cs" />
+    <Compile Include="Views\Controls\ConnectionSchematicControl.cs" />
     <Compile Include="Views\Controls\AxisGridSchematicControl.cs" />
     <Compile Include="Views\Controls\AxisGridParameterConverters.cs" />
     <Compile Include="Views\Controls\SectionPreviewControl.cs" />

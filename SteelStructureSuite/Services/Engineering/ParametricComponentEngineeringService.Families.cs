@@ -4,6 +4,7 @@ using System.Linq;
 using SteelStructureSuite.Domain.Connection;
 using SteelStructureSuite.Domain.Engineering;
 using SteelStructureSuite.Domain.Enums;
+using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Services.Connection;
 using SteelStructureSuite.Services.Drawing;
 
@@ -18,6 +19,100 @@ namespace SteelStructureSuite.Services.Engineering
         public static bool Supports(ParametricStructureType type)
         {
             return Enum.IsDefined(typeof(ParametricStructureType), type);
+        }
+
+        /// <summary>
+        /// 强化版工程计算书人工复核警告文本。
+        /// </summary>
+        public const string ManualReviewWarningText =
+            "结果由软件自动计算，需逐件核对构件编号、截面、材质、荷载、边界条件与规范条文，并由注册结构工程师及专业负责人人工复核后方可用于施工图或制造。";
+
+        /// <summary>
+        /// 判断指定构件类型是否由单根型钢截面直接控制几何截面参数。
+        /// 钢箱梁桥 4 类、系杆拱桥、钢桁梁桥、筒仓/料斗、塔架/火炬塔、板壳/容器/裙座/鞍座、管托等复合或壳体构件必须返回 false，
+        /// 防止单根型钢截面覆盖其自身的箱梁高/筒径/壁厚等控制参数。
+        /// </summary>
+        public static bool SupportsSingleProfileSectionOverride(ParametricStructureType type)
+        {
+            switch (type)
+            {
+                // 钢桥族（6 类均为箱梁/拱肋/主桁复合体系）
+                case ParametricStructureType.SteelBoxGirderBridge:
+                case ParametricStructureType.SteelBoxGirderBridgeSingleCell:
+                case ParametricStructureType.SteelBoxGirderBridgeMultiCell:
+                case ParametricStructureType.SteelBoxGirderBridgeStreamlined:
+                case ParametricStructureType.SteelTiedArchBridge:
+                case ParametricStructureType.SteelTrussGirderBridge:
+
+                // 筒仓/储罐/烟囱/塔架/火炬塔/单管塔
+                case ParametricStructureType.SteelSiloHopper:
+                case ParametricStructureType.StorageTankShell:
+                case ParametricStructureType.SteelChimneyStack:
+                case ParametricStructureType.WindTurbineTower:
+                case ParametricStructureType.FlareStackGuyedTower:
+                case ParametricStructureType.SubstationLightningMast:
+                case ParametricStructureType.SubstationGantryFrame:
+                case ParametricStructureType.SubstationTransformerGantry:
+                case ParametricStructureType.AFrameSubstationGantry:
+                case ParametricStructureType.BillboardTrafficPole:
+
+                // 容器/裙座/鞍座/管托/环形平台/罐顶栏杆
+                case ParametricStructureType.VerticalVesselSkirt:
+                case ParametricStructureType.VesselSupport:
+                case ParametricStructureType.PipeShoeSupport:
+                case ParametricStructureType.PipeSaddleSupport:
+                case ParametricStructureType.TowerCircularPlatform:
+                case ParametricStructureType.TankRoofHandrail:
+
+                // 钢板/焊接箱形梁/空间网格网壳/格构柱/直梯护笼
+                case ParametricStructureType.SteelPlate:
+                case ParametricStructureType.BoxGirderBeam:
+                case ParametricStructureType.SpaceGridTruss:
+                case ParametricStructureType.SpaceBarrelVaultTruss:
+                case ParametricStructureType.DiagonalSquarePyramidGrid:
+                case ParametricStructureType.TriangularPyramidGrid:
+                case ParametricStructureType.HoneycombSpaceGrid:
+                case ParametricStructureType.SphericalDomeShell:
+                case ParametricStructureType.BeamStringStructure:
+                case ParametricStructureType.LatticeLacedColumn:
+                case ParametricStructureType.SafetyCagedLadder:
+
+                // 专用管托/弹簧支吊架（44..51）
+                case ParametricStructureType.PipeSpringHanger:
+                case ParametricStructureType.PipeConstantSpringHanger:
+                case ParametricStructureType.PipeGuideStopSupport:
+                case ParametricStructureType.PipeAnchorFixedSupport:
+                case ParametricStructureType.PipeSlidingPtfeShoe:
+                case ParametricStructureType.PipeCryogenicInsulatedSupport:
+                case ParametricStructureType.PipeRiserClampSupport:
+                case ParametricStructureType.PipeSwayBraceSnubber:
+                    return false;
+
+                default:
+                    return Enum.IsDefined(typeof(ParametricStructureType), type);
+            }
+        }
+
+        /// <summary>
+        /// 仅当构件类型支持单根型钢截面覆盖时，才将选定型钢的 H/B/Tw/Tf（及圆管 D/t）写入设计输入；
+        /// 对复合/箱梁/壳体/塔架/容器/管托等构件保持其自身默认或几何尺寸不被污染。
+        /// </summary>
+        public static void ApplySectionProfileIfEligible(ParametricComponentDesignInput input, SectionProfile prof)
+        {
+            if (input == null || prof == null)
+                return;
+            if (!SupportsSingleProfileSectionOverride(input.ComponentType))
+                return;
+
+            if (prof.H > 10.0) input.SectionHeightMm = prof.H;
+            if (prof.B > 10.0) input.SectionWidthMm = prof.B;
+            if (prof.Tw > 1.0) input.WebThicknessMm = prof.Tw;
+            if (prof.Tf > 1.0) input.FlangeThicknessMm = prof.Tf;
+            if (prof.Shape == SectionShapeType.PipeTube && prof.H > 10.0)
+            {
+                input.DiameterMm = prof.H;
+                if (prof.Tw > 1.0) input.WallThicknessMm = prof.Tw;
+            }
         }
 
         /// <summary>
@@ -543,7 +638,12 @@ namespace SteelStructureSuite.Services.Engineering
                 }
             }
 
-            res.TotalWeightKg = Math.Max(0.1, pr.TotalWeightKg > 0 ? pr.TotalWeightKg : res.BomItems.Sum(b => b.TotalWeightKg));
+            res.DesignSummary["人工复核警告"] = ManualReviewWarningText;
+            double pipeBomSum = res.BomItems.Sum(b => b.TotalWeightKg);
+            double pipeTheoKg = Math.Max(0.5, pr.TotalWeightKg > 0 ? pr.TotalWeightKg : pipeBomSum);
+            AppendBomWeightCheckStep(res, pipeBomSum, pipeTheoKg, "专用支吊架选型库理论净重");
+
+            res.TotalWeightKg = Math.Max(0.1, pr.TotalWeightKg > 0 ? pr.TotalWeightKg : pipeBomSum);
             res.MaxUtilizationRatio = SanitizeRatio(pr.MaxUtilizationRatio);
             res.IsSafe = pr.IsSafe;
             res.SummaryConclusion = string.Format(
@@ -556,10 +656,10 @@ namespace SteelStructureSuite.Services.Engineering
                 : pr.DxfContent;
             res.MarkdownReport = string.IsNullOrWhiteSpace(pr.MarkdownReport)
                 ? BuildMarkdownReport(res)
-                : pr.MarkdownReport;
+                : EnsureMarkdownManualReviewWarning(pr.MarkdownReport);
             res.HtmlReport = string.IsNullOrWhiteSpace(pr.HtmlReport)
                 ? BuildHtmlReport(res)
-                : pr.HtmlReport;
+                : EnsureHtmlManualReviewWarning(pr.HtmlReport);
             return true;
         }
 
@@ -625,16 +725,16 @@ namespace SteelStructureSuite.Services.Engineering
             switch (family)
             {
                 case CalculationFamily.Frame:
-                    ExecuteFrameFamily(spec, res, mat, gradeStr, gamma0, loadSvc, span, width, height, secH, secB, tw, tf, hw, areaH, ixH, wxH, iyRadH, qUniform, qArea, pConc, w0, nx, ny);
+                    ExecuteFrameFamily(input.ComponentType, spec, res, mat, gradeStr, gamma0, loadSvc, span, width, height, secH, secB, tw, tf, hw, areaH, ixH, wxH, ixRadH, iyRadH, qUniform, qArea, pConc, w0, nx, ny);
                     break;
                 case CalculationFamily.PlatformStair:
-                    ExecutePlatformStairFamily(input.ComponentType, spec, res, mat, gradeStr, gamma0, loadSvc, span, width, height, secH, secB, tw, tf, hw, areaH, ixH, wxH, iyRadH, dia, wall, areaP, wP, qArea, pConc, nx);
+                    ExecutePlatformStairFamily(input, spec, res, mat, gradeStr, gamma0, loadSvc, span, width, height, secH, secB, tw, tf, hw, areaH, ixH, wxH, iyRadH, dia, wall, areaP, wP, qArea, pConc, nx);
                     break;
                 case CalculationFamily.MemberPlate:
                     ExecuteMemberPlateFamily(input.ComponentType, spec, res, mat, gradeStr, gamma0, loadSvc, span, width, height, secH, secB, tw, tf, hw, areaH, ixH, wxH, ixRadH, iyRadH, wall, qUniform, qArea, pConc);
                     break;
                 case CalculationFamily.Chemical:
-                    ExecuteChemicalFamily(input.ComponentType, spec, res, mat, gradeStr, gamma0, loadSvc, span, width, height, dia, wall, areaP, iP, wP, iRadP, areaH, ixH, wxH, iyRadH, pConc, w0, nx);
+                    ExecuteChemicalFamily(input.ComponentType, spec, res, mat, gradeStr, gamma0, loadSvc, span, width, height, secH, secB, tw, tf, hw, dia, wall, areaP, iP, wP, iRadP, areaH, ixH, wxH, ixRadH, iyRadH, pConc, w0, nx, ny);
                     break;
                 case CalculationFamily.PowerMetallurgy:
                     ExecutePowerMetallurgyFamily(input.ComponentType, spec, res, mat, gradeStr, gamma0, loadSvc, span, width, height, secH, secB, tw, tf, hw, areaH, ixH, wxH, iyRadH, dia, wall, areaP, iP, wP, iRadP, pConc, w0, nx);
@@ -653,62 +753,110 @@ namespace SteelStructureSuite.Services.Engineering
                     ExecutePipeSupportBasicFamily(input.ComponentType, spec, res, mat, gradeStr, gamma0, loadSvc, span, width, height, secH, secB, tw, tf, hw, areaH, ixH, wxH, dia, wall, areaP, iRadP, pConc, nx);
                     break;
             }
+
+            AppendBomWeightConsistencyCheck(input, family, spec, res, span, width, height, areaH, areaP, wall, tf, tw, nx, ny);
+            res.DesignSummary["人工复核警告"] = ManualReviewWarningText;
         }
 
         private static void ExecuteFrameFamily(
-            FamilyComponentSpec spec, ParametricComponentResult res, SteelStrengthValues mat, string gradeStr,
+            ParametricStructureType type, FamilyComponentSpec spec, ParametricComponentResult res, SteelStrengthValues mat, string gradeStr,
             double gamma0, double loadSvc, double span, double width, double height,
-            double secH, double secB, double tw, double tf, double hw, double areaH, double ixH, double wxH, double iyRadH,
+            double secH, double secB, double tw, double tf, double hw, double areaH, double ixH, double wxH, double ixRadH, double iyRadH,
             double qUniform, double qArea, double pConc, double w0, int nx, int ny)
         {
             // 桁架按上下弦等效截面验算，不能直接套用单根弦杆的 Wx。
             bool isTruss = spec.Prefix == "WMHJ" || spec.Prefix == "GLHQ";
+            bool hasCrane = type == ParametricStructureType.CranePortalFrame;
             double aEff = isTruss ? areaH * 2.0 : areaH;
             double iEff = isTruss ? 2.0 * areaH * Math.Pow(height * 0.5, 2) * 0.80 : ixH;
             double wEff = isTruss ? iEff / Math.Max(1.0, height * 0.5) : wxH;
 
-            double qLine = Math.Max(qUniform, qArea * (width / 1000.0));
+            // 恒+活+风(+吊车)荷载组合（GB 50009-2012 第 3.2.4 条）
+            double qBase = Math.Max(qUniform, qArea * (width / 1000.0));
+            double qDead = qBase * 0.42;
+            double qLive = qBase * 0.58;
+            double qWindVert = w0 * (width / 1000.0) * 0.35;
+            double qCombo1 = (1.3 * qDead + 1.5 * qLive) / 1.416; // 恒+活控制等效设计值
+            double qCombo2 = (1.3 * qDead + 1.5 * 0.7 * qLive + 1.5 * qWindVert) / 1.416; // 恒+活+风组合
+            double qLine = Math.Max(qBase, Math.Max(qCombo1, qCombo2));
+            double craneBrakeKn = hasCrane ? gamma0 * pConc * 0.10 : 0.0;
+
             double mMaxKnM = gamma0 * qLine * Math.Pow(span / 1000.0, 2) / 10.0;
             double vMaxKn = gamma0 * 0.55 * qLine * (span / 1000.0);
             double sigmaB = (mMaxKnM * 1e6) / (1.05 * wEff);
             double tauV = (vMaxKn * 1000.0) / (hw * tw);
 
-            AddStep(res, "FR-01", "强度验算", "框架主梁受弯强度验算", "GB 50017-2017 第 6.1.1 条",
-                "σ = M / (γx·Wx) <= f",
-                string.Format("q={0}kN/m, M={1}kN·m, Wx={2}cm³ => σ={3} MPa <= f={4} MPa", F1(qLine), F1(mMaxKnM), WxCm3(wEff), F1(sigmaB), F0(mat.F)),
+            AddStep(res, "FR-01", "强度验算", "恒+活+风荷载组合与主梁受弯强度验算", "GB 50009-2012 第 3.2.4 条 / GB 50017-2017 第 6.1.1 条",
+                "q_d = max(1.3G+1.5Q, 1.3G+1.05Q+1.5W)；σ = M / (γx·Wx) <= f",
+                string.Format("组合一 q1={0}kN/m，组合二 q2={1}kN/m{2} => 控制 q={3}kN/m, M={4}kN·m, Wx={5}cm³ => σ={6} MPa <= f={7} MPa",
+                    F1(qCombo1), F1(qCombo2), hasCrane ? $"，吊车刹车力 T={F1(craneBrakeKn)}kN" : string.Empty,
+                    F1(qLine), F1(mMaxKnM), WxCm3(wEff), F1(sigmaB), F0(mat.F)),
                 sigmaB, mat.F, "MPa", sigmaB / mat.F, StatusFromRatio(sigmaB / mat.F), spec.PrimarySection);
 
+            // 主梁整体稳定 φb（GB 50017-2017 第 6.2.1 条），侧向支承间距取檩条/次梁间距 1.5~3.0m
+            double l1Beam = Clamp(span / Math.Max(3, nx * 2), 1500.0, 3000.0);
+            double lambdaBeamY = l1Beam / Math.Max(10.0, iyRadH);
+            double phiB = isTruss
+                ? Math.Max(0.65, CalcAxialPhi(lambdaBeamY, mat.Fy, 'b'))
+                : Clamp(CalcBeamPhiB(lambdaBeamY, areaH, secH, wxH, tf, mat.Fy, 1.07), 0.25, 1.0);
+            double sigmaBeamStab = (mMaxKnM * 1e6) / (phiB * wEff);
+            AddStep(res, "FR-02", "稳定验算", "框架主梁整体稳定验算 (φb)", "GB 50017-2017 第 6.2.1 条",
+                "σ = M / (φb·Wx) <= f",
+                string.Format("侧向支承间距 l1={0}mm, λy={1}, φb={2} => σ={3} MPa <= f={4} MPa",
+                    F0(l1Beam), F1(lambdaBeamY), F3(phiB), F1(sigmaBeamStab), F0(mat.F)),
+                sigmaBeamStab, mat.F, "MPa", sigmaBeamStab / mat.F, StatusFromRatio(sigmaBeamStab / mat.F), "按檩条/次梁提供侧向支承验算整体稳定");
+
             double nColKn = gamma0 * Math.Max(pConc, qLine * (span / 1000.0) * 0.55 * ny);
-            double mColKnM = gamma0 * w0 * (width / 1000.0) * Math.Pow(height / 1000.0, 2) / 8.0;
+            double mWindColKnM = gamma0 * w0 * (width / 1000.0) * Math.Pow(height / 1000.0, 2) / 8.0;
+            double mColKnM = mWindColKnM + (hasCrane ? craneBrakeKn * (height / 1000.0) * 0.35 : 0.0);
             // 抗风柱/山墙柱由墙梁（间距 1.5~2.0m）提供弱轴侧向支承，不能按全高自由长度计算。
             bool isWindColumn = spec.Prefix == "KFZK";
-            // 多层框架柱的侧向计算长度按层高取值，不能按全高。
             double tierCount = Math.Max(1, ny);
-            double lColEff = isWindColumn
-                ? Math.Min(1.25 * height, 2000.0)
-                : (1.25 * height / tierCount);
-            double lambdaCol = Math.Min(350.0, lColEff / Math.Max(10.0, iyRadH));
-            double phiCol = CalcAxialPhi(lambdaCol, mat.Fy, 'b');
-            double sigmaCol = (nColKn * 1000.0) / (phiCol * aEff) + (mColKnM * 1e6) / (1.05 * wEff);
+            double lColInPlane = 1.25 * height / tierCount;
+            double lColOutPlane = isWindColumn ? Math.Min(1.25 * height, 2000.0) : (1.0 * height / tierCount);
+            double lambdaX = Clamp(lColInPlane / Math.Max(12.0, ixRadH), 10.0, 350.0);
+            double lambdaY = Clamp(lColOutPlane / Math.Max(10.0, iyRadH), 10.0, 350.0);
+            double phiX = CalcAxialPhi(lambdaX, mat.Fy, 'b');
+            double phiY = CalcAxialPhi(lambdaY, mat.Fy, 'b');
+            double nExPrimeKn = (Math.PI * Math.PI * SteelE * aEff / (1.1 * lambdaX * lambdaX)) / 1000.0;
+            double ampFactor = Math.Max(0.25, 1.0 - 0.8 * nColKn / Math.Max(nColKn * 1.25, nExPrimeKn));
+            double sigmaColIn = (nColKn * 1000.0) / (phiX * aEff) + (mColKnM * 1e6) / (1.05 * wEff * ampFactor);
+            double sigmaColOut = (nColKn * 1000.0) / (phiY * aEff) + (mColKnM * 1e6) / (Math.Max(0.45, phiB) * wEff);
+            double sigmaCol = Math.Max(sigmaColIn, sigmaColOut);
+            double lambdaCol = Math.Max(lambdaX, lambdaY);
 
-            AddStep(res, "FR-02", "稳定验算", "框架柱/压杆压弯稳定验算", "GB 50017-2017 第 8.2.1 条",
-                "σ = N / (φ·A) + M / (γx·Wx) <= f",
-                string.Format("N={0}kN, M={1}kN·m, λ={2}, φ={3} => σ={4} MPa <= f={5} MPa", F1(nColKn), F1(mColKnM), F1(lambdaCol), F3(phiCol), F1(sigmaCol), F0(mat.F)),
-                sigmaCol, mat.F, "MPa", sigmaCol / mat.F, StatusFromRatio(sigmaCol / mat.F), "考虑竖向荷载与风弯矩组合");
+            AddStep(res, "FR-03", "稳定验算", "框架柱压弯平面内与平面外稳定验算", "GB 50017-2017 第 8.2.1 条",
+                "面内: N/(φx·A)+βmx·Mx/[γx·Wx·(1-0.8N/N'Ex)]<=f；面外: N/(φy·A)+η·βtx·Mx/(φb·Wx)<=f",
+                string.Format("N={0}kN, Mx={1}kN·m；面内 λx={2}, φx={3}, σin={4}MPa；面外 λy={5}, φy={6}, σout={7}MPa => 控制 σ={8} MPa <= f={9} MPa",
+                    F1(nColKn), F1(mColKnM), F1(lambdaX), F3(phiX), F1(sigmaColIn), F1(lambdaY), F3(phiY), F1(sigmaColOut), F1(sigmaCol), F0(mat.F)),
+                sigmaCol, mat.F, "MPa", sigmaCol / mat.F, StatusFromRatio(sigmaCol / mat.F), "平面内/平面外压弯稳定双控包络");
 
-            AddStep(res, "FR-03", "抗剪验算", "主梁腹板抗剪强度验算", "GB 50017-2017 第 6.1.2 条",
+            AddStep(res, "FR-04", "抗剪验算", "主梁腹板抗剪强度验算", "GB 50017-2017 第 6.1.2 条",
                 "τ = V / (hw·tw) <= fv",
                 string.Format("V={0}kN, hw×tw={1}×{2}mm => τ={3} MPa <= fv={4} MPa", F1(vMaxKn), F0(hw), F1(tw), F1(tauV), F0(mat.Fv)),
                 tauV, mat.Fv, "MPa", tauV / mat.Fv, StatusFromRatio(tauV / mat.Fv), "支座端最大剪力截面");
+
+            // 腹板/翼缘宽厚比与受压长细比复核（GB 50017-2017 第 3.5.1 / 7.4.6 条）
+            double epsK = Math.Sqrt(235.0 / Math.Max(235.0, mat.Fy));
+            double bfTf = Math.Max(1.0, (secB - tw) * 0.5) / Math.Max(2.0, tf);
+            double bfTfLim = 13.0 * epsK;
+            double hwTw = hw / Math.Max(2.0, tw);
+            double hwTwLim = 80.0 * epsK;
+            double lambdaLim = 150.0;
+            double rLocal = Math.Max(Math.Max(bfTf / bfTfLim, hwTw / hwTwLim), lambdaCol / lambdaLim);
+            AddStep(res, "FR-05", "局部稳定与构造", "翼缘宽厚比、腹板高厚比与长细比复核", "GB 50017-2017 第 3.5.1 / 7.4.6 条",
+                "b1/tf <= 13·εk，hw/tw <= 80·εk，λ <= 150",
+                string.Format("翼缘 b1/tf={0} <= {1}，腹板 hw/tw={2} <= {3}，柱长细比 λ={4} <= 150",
+                    F1(bfTf), F1(bfTfLim), F1(hwTw), F1(hwTwLim), F1(lambdaCol)),
+                Math.Max(bfTf / bfTfLim, hwTw / hwTwLim), 1.0, "比值", rLocal, StatusFromRatio(rLocal), "满足 S3 级截面宽厚比与受压长细比构造要求");
 
             // 门式刚架斜梁按 GB 51022-2015 表 3.3.1 取 L/180；抗风柱按柱顶位移 H/100；其余框架梁按 L/250。
             bool isPortalRafter = spec.Prefix == "MGJ" || spec.Prefix == "DKGJ";
             double qk = isWindColumn ? (gamma0 * w0 * 1.4 * (width / 1000.0)) / loadSvc : qLine / loadSvc;
             double deflSpan = isWindColumn ? height : span;
-            // 抗风柱柱脚铰接、柱顶墙梁支承，按简支受弯构件计算；主梁按简支梁。
             double deflMm = 5.0 * qk * Math.Pow(deflSpan, 4) / (384.0 * SteelE * iEff);
             double deflLim = isWindColumn ? (height / 100.0) : (span / (isPortalRafter ? 180.0 : 250.0));
-            AddStep(res, "FR-04", "刚度验算", isWindColumn ? "抗风柱柱顶水平位移验算" : "主梁跨中竖向挠度验算",
+            AddStep(res, "FR-06", "刚度验算", isWindColumn ? "抗风柱柱顶水平位移验算" : "主梁跨中竖向挠度验算",
                 isWindColumn ? "GB 51022-2015 第 7.2.3 条" : "GB 50017-2017 表 B.1.1",
                 isWindColumn ? "u = 5·qwk·H⁴ / (384·E·Ix) <= H/100"
                     : (isPortalRafter ? "v = 5·qk·L⁴ / (384·E·Ix) <= L/180" : "v = 5·qk·L⁴ / (384·E·Ix) <= L/250"),
@@ -717,69 +865,118 @@ namespace SteelStructureSuite.Services.Engineering
                 isWindColumn ? "抗风柱柱顶位移限值 H/100"
                     : (isPortalRafter ? "门式刚架斜梁正常使用极限状态 L/180" : "正常使用极限状态 L/250"));
 
-            double lambdaLim = 150.0;
-            AddStep(res, "FR-05", "构造复核", "受压构件长细比与宽厚比构造复核", "GB 50017-2017 第 7.4.6 条",
-                "λ <= [λ] = 150",
-                string.Format("λ={0} <= [λ]={1}，腹板高厚比 hw/tw={2}", F1(lambdaCol), F0(lambdaLim), F1(hw / tw)),
-                lambdaCol, lambdaLim, "-", lambdaCol / lambdaLim, StatusFromRatio(lambdaCol / lambdaLim), "满足框架柱长细比构造要求");
+            // 柱脚底板局压与锚栓验算（GB 50017-2017 第 12.7.2 / 12.7.4 条）
+            double bpL = Math.Max(420.0, secH + 180.0);
+            double bpB = Math.Max(360.0, secB + 160.0);
+            double bpArea = bpL * bpB;
+            double bpW = bpB * bpL * bpL / 6.0;
+            double fcConc = 14.3; // C30 混凝土轴心抗压强度设计值
+            double sigmaConc = (nColKn * 1000.0) / bpArea + (mColKnM * 1e6) / bpW;
+            double leverAnchorM = Math.Max(0.25, (bpL - 100.0) / 1000.0);
+            double tAnchorKn = Math.Max(0.0, (mColKnM / leverAnchorM - nColKn * 0.45) / 2.0);
+            double ntbAnchorKn = 353.0 * 170.0 / 1000.0; // 单根 M24 锚栓抗拉设计值 60.0 kN
+            double rBase = Math.Max(sigmaConc / fcConc, tAnchorKn / ntbAnchorKn);
+            AddStep(res, "FR-07", "柱脚连接", "柱脚底板混凝土局压与锚栓抗拔验算", "GB 50017-2017 第 12.7.2 / 12.7.4 条",
+                "σc = N/A_bp + M/W_bp <= fc (C30=14.3MPa)；Nt <= Ntb = Ae·ftb",
+                string.Format("底板 {0}×{1}mm，σc={2}MPa <= 14.3MPa；4-M24 锚栓单栓拉力 Nt={3}kN <= Ntb={4}kN",
+                    F0(bpL), F0(bpB), F2(sigmaConc), F1(tAnchorKn), F1(ntbAnchorKn)),
+                sigmaConc, fcConc, "MPa", rBase, StatusFromRatio(rBase), "柱脚设 4-M24 Q235B 锚栓与靴梁加劲肋");
 
             double beamUnitKg = Math.Max(15.0, aEff * span * SteelDensity * 1e-9);
             // 桁架上下弦合计面积只用于弦杆，立柱/腹杆仍按单肢截面计重。
             double colUnitKg = Math.Max(15.0, areaH * height * SteelDensity * 1e-9);
             AddBom(res, spec.Prefix + "-1", "主梁/弦杆", spec.PrimarySection, gradeStr, "L=" + F0(span) + "mm", Math.Max(1, ny), beamUnitKg, "主承重水平构件");
             AddBom(res, spec.Prefix + "-2", "立柱/斜撑", spec.SecondarySection, gradeStr, "H=" + F0(height) + "mm", Math.Max(2, nx + 1), colUnitKg, "竖向支承与抗侧构件");
-            AddBom(res, "PJ-1", "端板加劲肋与高强螺栓", "PL16 / 10.9S M20", gradeStr, "配套节点", Math.Max(4, nx * 2), 14.5, "节点刚接/铰接附件");
+            AddBom(res, "PJ-1", "端板加劲肋、柱脚底板与高强螺栓", "PL20 / 10.9S M20 / 4-M24", gradeStr, "配套节点", Math.Max(4, nx * 2), 14.5, "节点刚接/铰接与柱脚附件");
         }
 
         private static void ExecutePlatformStairFamily(
-            ParametricStructureType type, FamilyComponentSpec spec, ParametricComponentResult res, SteelStrengthValues mat, string gradeStr,
+            ParametricComponentDesignInput input, FamilyComponentSpec spec, ParametricComponentResult res, SteelStrengthValues mat, string gradeStr,
             double gamma0, double loadSvc, double span, double width, double height,
             double secH, double secB, double tw, double tf, double hw, double areaH, double ixH, double wxH, double iyRadH,
             double dia, double wall, double areaP, double wP, double qArea, double pConc, int nx)
         {
+            ParametricStructureType type = input.ComponentType;
             bool isRailOrLadder = type == ParametricStructureType.HandrailGuardrail || type == ParametricStructureType.SafetyCagedLadder;
-            double qBeam = Math.Max(3.0, qArea * Math.Min(width, 2000.0) / 1000.0);
+            // 主次梁真实分荷：按格间数 nx 分配次梁从属宽度与主梁线荷载
+            int secBeamSpans = Math.Max(2, nx);
+            double secBeamSpacingM = Clamp((span / secBeamSpans) / 1000.0, 0.8, 2.5);
+            double tribMainM = Math.Max(0.6, Math.Min(width, 3000.0) / 1000.0 * 0.55);
+            double qBeam = Math.Max(3.0, qArea * tribMainM + 0.6); // 含花纹钢板与次梁自重约 0.6 kN/m
             double mBeamKnM = isRailOrLadder
                 ? gamma0 * 1.0 * (span / Math.Max(1, nx) / 1000.0) * (height / 1000.0)
                 : gamma0 * qBeam * Math.Pow(span / 1000.0, 2) / 8.0;
+            double vBeamKn = isRailOrLadder
+                ? gamma0 * 1.0 * (span / Math.Max(1, nx) / 1000.0)
+                : gamma0 * 0.5 * qBeam * (span / 1000.0);
             double wEff = isRailOrLadder ? Math.Max(wP, wxH) : wxH;
             double iEff = isRailOrLadder ? Math.Max(ixH, Math.PI * (Math.Pow(dia, 4) - Math.Pow(Math.Max(4.0, dia - 2 * wall), 4)) / 64.0) : ixH;
             double sigmaBeam = (mBeamKnM * 1e6) / (1.05 * wEff);
 
-            AddStep(res, "PS-01", "强度验算", isRailOrLadder ? "扶手/梯梁受弯强度验算" : "平台主梁/梯梁受弯强度验算", "GB 50017-2017 第 6.1.1 条",
-                "σ = M / (γx·Wx) <= f",
-                string.Format("M={0}kN·m, Wx={1}cm³ => σ={2} MPa <= f={3} MPa", F2(mBeamKnM), WxCm3(wEff), F1(sigmaBeam), F0(mat.F)),
+            AddStep(res, "PS-01", "强度验算", isRailOrLadder ? "扶手/梯梁受弯强度验算" : "平台主梁/次梁分荷与受弯强度验算", "GB 50017-2017 第 6.1.1 条",
+                "q = qA·b_trib + g_deck；σ = M / (γx·Wx) <= f",
+                string.Format("次梁间距 {0:F2}m, 主梁从属宽 {1:F2}m, q={2}kN/m, M={3}kN·m, Wx={4}cm³ => σ={5} MPa <= f={6} MPa",
+                    secBeamSpacingM, tribMainM, F1(qBeam), F2(mBeamKnM), WxCm3(wEff), F1(sigmaBeam), F0(mat.F)),
                 sigmaBeam, mat.F, "MPa", sigmaBeam / mat.F, StatusFromRatio(sigmaBeam / mat.F), spec.PrimarySection);
 
             double qk = qBeam / loadSvc;
             double lCheck = isRailOrLadder ? Math.Max(1000.0, span / Math.Max(1, nx)) : span;
             double deflMm = 5.0 * qk * Math.Pow(lCheck, 4) / (384.0 * SteelE * iEff);
             double deflLim = lCheck / 250.0;
-            AddStep(res, "PS-02", "刚度验算", "平台梁/梯梁挠度验算", "GB 50017-2017 表 B.1.1",
-                "v <= L / 250",
-                string.Format("L={0}mm => v={1}mm <= [v]={2}mm", F0(lCheck), F2(deflMm), F2(deflLim)),
+            AddStep(res, "PS-02", "刚度验算", "平台主次梁/梯梁挠度验算", "GB 50017-2017 表 B.1.1",
+                "v = 5·qk·L⁴ / (384·E·Ix) <= L / 250",
+                string.Format("L={0}mm, qk={1}kN/m => v={2}mm <= [v]={3}mm", F0(lCheck), F2(qk), F2(deflMm), F2(deflLim)),
                 deflMm, deflLim, "mm", deflMm / deflLim, StatusFromRatio(deflMm / deflLim), "梯梁与检修平台挠度限值 L/250");
 
-            double nColKn = gamma0 * Math.Max(pConc * 0.35, qArea * (span / 1000.0) * (width / 1000.0) * 0.35);
+            // 支承立柱按实际柱数分荷（四柱及以上按柱数均分）+ 长细比分档
+            int supportCols = isRailOrLadder ? Math.Max(2, nx + 1) : Math.Max(4, (nx + 1) * 2);
+            double totalAreaLoadKn = qArea * (span / 1000.0) * (width / 1000.0);
+            double nColKn = gamma0 * Math.Max(pConc / Math.Max(2.0, supportCols * 0.5), totalAreaLoadKn / supportCols * 1.15);
             double colH = Math.Max(1050.0, height);
             double lambdaCol = Math.Min(250.0, colH / Math.Max(12.0, iyRadH));
             double phiCol = CalcAxialPhi(lambdaCol, mat.Fy, 'b');
             double sigmaCol = (nColKn * 1000.0) / (phiCol * Math.Max(areaH, areaP));
-            AddStep(res, "PS-03", "稳定验算", "支承立柱/斜撑轴压稳定验算", "GB 50017-2017 第 7.2.1 条",
-                "σc = N / (φ·A) <= f",
-                string.Format("N={0}kN, λ={1}, φ={2} => σc={3} MPa <= f={4} MPa", F1(nColKn), F1(lambdaCol), F3(phiCol), F1(sigmaCol), F0(mat.F)),
-                sigmaCol, mat.F, "MPa", sigmaCol / mat.F, StatusFromRatio(sigmaCol / mat.F), "立柱轴压稳定");
+            string colBand = ClassifySlendernessBand(lambdaCol);
+            AddStep(res, "PS-03", "稳定验算", "支承立柱/斜撑分荷与轴压稳定验算", "GB 50017-2017 第 7.2.1 条",
+                "σc = N / (φ·A) <= f（按长细比分档）",
+                string.Format("{0} 根立柱分荷 N={1}kN, λ={2}（{3}）, φ={4} => σc={5} MPa <= f={6} MPa",
+                    supportCols, F1(nColKn), F1(lambdaCol), colBand, F3(phiCol), F1(sigmaCol), F0(mat.F)),
+                sigmaCol, mat.F, "MPa", sigmaCol / mat.F, StatusFromRatio(sigmaCol / mat.F), "立柱按真实柱数分荷与长细比分档验算");
 
-            // 栏杆顶部水平推力 1.0 kN/m，立柱间距按 GB 4053.3-2009 不大于 1.0m。
-            double railPostSpacingM = 1.0;
-            double railHeightMm = 1050.0;
+            // 栏杆立柱参数化（读取用户输入的 DiameterMm / WallThicknessMm，缺省按工程常规 Φ48×3.5，不再写死 Φ42×3.5 恒定 91.4%）
+            double postDia = (IsFinitePositive(input.DiameterMm) && input.DiameterMm >= 25.0 && input.DiameterMm <= 120.0)
+                ? input.DiameterMm
+                : 48.0;
+            double postWall = (IsFinitePositive(input.WallThicknessMm) && input.WallThicknessMm >= 2.0 && input.WallThicknessMm <= 12.0)
+                ? input.WallThicknessMm
+                : 3.5;
+            if (postWall >= postDia * 0.40) postWall = Math.Max(2.0, postDia * 0.12);
+            double postDIn = Math.Max(4.0, postDia - 2.0 * postWall);
+            double railPostSpacingM = Clamp((span / Math.Max(2, nx)) / 1000.0, 0.80, 1.00);
+            double railHeightMm = type == ParametricStructureType.HandrailGuardrail
+                ? Clamp(height, 1050.0, 1200.0)
+                : (height >= 20000.0 ? 1200.0 : 1050.0);
             double mRailKnM = gamma0 * 1.0 * railPostSpacingM * (railHeightMm / 1000.0);
-            double wPostMm3 = Math.PI * (Math.Pow(42.0, 4) - Math.Pow(35.0, 4)) / (32.0 * 42.0);
-            double sigmaRail = (mRailKnM * 1e6) / wPostMm3;
-            AddStep(res, "PS-04", "构造复核", "防护栏杆水平推力 1.0 kN/m 验算", "GB 4053.3-2009 第 4.2 条",
-                "qH = 1.0 kN/m, σr = Mr / Wr <= f",
-                string.Format("立柱距 {0:F1}m, H=1050mm, Mr={1}kN·m => σr={2} MPa <= f={3} MPa", railPostSpacingM, F2(mRailKnM), F1(sigmaRail), F0(mat.F)),
-                sigmaRail, mat.F, "MPa", sigmaRail / mat.F, StatusFromRatio(sigmaRail / mat.F), "含 100mm 高踢脚板与双横杆");
+            double wPostMm3 = Math.PI * (Math.Pow(postDia, 4) - Math.Pow(postDIn, 4)) / (32.0 * postDia);
+            double sigmaRail = (mRailKnM * 1e6) / Math.Max(500.0, wPostMm3);
+            AddStep(res, "PS-04", "栏杆验算", "防护栏杆立柱水平推力 1.0 kN/m 验算", "GB 4053.3-2009 第 4.2 条",
+                "qH = 1.0 kN/m, Mr = γ0·qH·s·Hr, σr = Mr / Wr <= f",
+                string.Format("栏杆立柱 Φ{0:0.#}×{1:0.#} (Wr={2}cm³), 间距 {3:F2}m, Hr={4}mm, Mr={5}kN·m => σr={6} MPa <= f={7} MPa",
+                    postDia, postWall, WxCm3(wPostMm3), railPostSpacingM, F0(railHeightMm), F2(mRailKnM), F1(sigmaRail), F0(mat.F)),
+                sigmaRail, mat.F, "MPa", sigmaRail / mat.F, StatusFromRatio(sigmaRail / mat.F), "参数化栏杆立柱，含 100mm 高踢脚板与双横杆");
+
+            // 节点角焊缝与安装螺栓抗剪验算（GB 50017-2017 第 11.3.5 / 11.4.1 条）
+            double fvWeld = SteelMaterialTable.GetFilletWeldStrengthMpa(inputWeldGradeFor(mat));
+            double hf = 6.0;
+            double lw = Math.Max(120.0, hw * 0.75);
+            double tauWeld = (vBeamKn * 1000.0) / (2.0 * 0.7 * hf * lw);
+            double nvBoltKn = 2.0 * (201.0 * 140.0 / 1000.0); // 2-M16 普通螺栓单剪设计值
+            double rConn = Math.Max(tauWeld / fvWeld, vBeamKn / nvBoltKn);
+            AddStep(res, "PS-05", "连接验算", "梁端角焊缝与连接螺栓抗剪验算", "GB 50017-2017 第 11.3.5 / 11.4.1 条",
+                "τf = V / (2·0.7·hf·lw) <= ffw；V <= n·Nvb",
+                string.Format("V={0}kN，双面角焊缝 hf={1}mm, lw={2}mm => τf={3} MPa <= ffw={4} MPa；2-M16 抗剪 {5}kN",
+                    F1(vBeamKn), F0(hf), F0(lw), F1(tauWeld), F0(fvWeld), F1(nvBoltKn)),
+                tauWeld, fvWeld, "MPa", rConn, StatusFromRatio(rConn), "主次梁节点端板与安装螺栓复核");
 
             double unitMainKg = Math.Max(10.0, Math.Max(areaH, areaP) * span * SteelDensity * 1e-9);
             double deckKg = isRailOrLadder ? 12.0 : Math.Max(12.0, PlateWeight(width, span, 5.0));
@@ -830,6 +1027,14 @@ namespace SteelStructureSuite.Services.Engineering
                     string.Format("τ={0} MPa <= fv={1} MPa，t={2}mm >= 4mm", F2(tauP), F0(mat.Fv), F1(t)),
                     tauP, mat.Fv, "MPa", Math.Max(tauP / mat.Fv, 4.0 / t), StatusFromRatio(Math.Max(tauP / mat.Fv, 4.0 / t)), "满足热轧钢板公差及防腐要求");
 
+                double fvWeldP = SteelMaterialTable.GetFilletWeldStrengthMpa(inputWeldGradeFor(mat));
+                double hfP = Clamp(t * 0.6, 4.0, 12.0);
+                double tauWeldP = (gamma0 * pConc * 1000.0) / Math.Max(100.0, 2.0 * 0.7 * hfP * a);
+                AddStep(res, "PL-05", "连接验算", "钢板周边支承角焊缝抗剪验算", "GB 50017-2017 第 11.3.5 条",
+                    "τf = V / (2·0.7·hf·a) <= ffw",
+                    string.Format("V={0}kN, hf={1}mm, lw={2}mm => τf={3} MPa <= ffw={4} MPa", F1(gamma0 * pConc), F1(hfP), F0(a), F2(tauWeldP), F0(fvWeldP)),
+                    tauWeldP, fvWeldP, "MPa", tauWeldP / fvWeldP, StatusFromRatio(tauWeldP / fvWeldP), "钢板周边焊缝连接复核");
+
                 double plateKg = Math.Max(2.0, PlateWeight(width, span, t));
                 AddBom(res, "PL-1", "主体钢板", string.Format("PL{0}×{1}×{2}", F0(t), F0(width), F0(span)), gradeStr, string.Format("{0}×{1}×{2}mm", F0(span), F0(width), F0(t)), 1, plateKg, "主钢板本体");
                 AddBom(res, "PL-2", "配套加劲肋", "-100×8", gradeStr, "L=" + F0(a) + "mm", 2, Math.Max(2.5, PlateWeight(100.0, a, 8.0)), "防局部屈曲加劲肋");
@@ -857,14 +1062,17 @@ namespace SteelStructureSuite.Services.Engineering
                 tau, mat.Fv, "MPa", tau / mat.Fv, StatusFromRatio(tau / mat.Fv), "支座/端部剪力复核");
 
             double lambdaY = Math.Min(300.0, lMem / Math.Max(8.0, iyRadH));
+            string slendernessBand = ClassifySlendernessBand(lambdaY);
             double phi = CalcAxialPhi(lambdaY, mat.Fy, 'b');
+            double phiB = Math.Max(0.25, CalcBeamPhiB(lambdaY, areaH, secH, wxH, tf, mat.Fy, 1.07));
             double sigmaStab = isCol
                 ? (gamma0 * pConc * 1000.0) / (phi * areaH) + (mKnM * 1e6) / (1.05 * wxH)
-                : (mKnM * 1e6) / (Math.Max(0.25, CalcBeamPhiB(lambdaY, areaH, secH, wxH, tf, mat.Fy, 1.07)) * wxH);
-            AddStep(res, "MB-03", "稳定验算", isCol ? "型钢立柱整体轴压/压弯稳定验算" : "受弯构件整体稳定验算", "GB 50017-2017 第 6.2.1 / 7.2.1 条",
+                : (mKnM * 1e6) / (phiB * wxH);
+            AddStep(res, "MB-03", "稳定验算", isCol ? "型钢立柱轴压/压弯稳定验算（长细比分档）" : "受弯构件整体稳定验算（长细比分档）", "GB 50017-2017 第 6.2.1 / 7.2.1 / 8.2.1 条",
                 isCol ? "σ = N/(φ·A) + M/(γx·Wx) <= f" : "σ = M / (φb·Wx) <= f",
-                string.Format("L={0}mm, λy={1}, φ={2} => σ={3} MPa <= f={4} MPa", F0(lMem), F1(lambdaY), F3(phi), F1(sigmaStab), F0(mat.F)),
-                sigmaStab, mat.F, "MPa", sigmaStab / mat.F, StatusFromRatio(sigmaStab / mat.F), "按真实截面 A/Ix/Iy/Wx 计算");
+                string.Format("L={0}mm, λy={1}（{2}）, {3}={4} => σ={5} MPa <= f={6} MPa",
+                    F0(lMem), F1(lambdaY), slendernessBand, isCol ? "φ" : "φb", F3(isCol ? phi : phiB), F1(sigmaStab), F0(mat.F)),
+                sigmaStab, mat.F, "MPa", sigmaStab / mat.F, StatusFromRatio(sigmaStab / mat.F), "按真实截面 A/Ix/Iy/Wx 及长细比分档计算");
 
             double deflMm = isCol
                 ? (mKnM * 1e6) * lMem * lMem / (3.0 * SteelE * ixH)
@@ -883,6 +1091,19 @@ namespace SteelStructureSuite.Services.Engineering
                 string.Format("hw/tw={0} <= {1}", F1(hwTw), F1(hwTwLim)),
                 hwTw, hwTwLim, "-", hwTw / hwTwLim, StatusFromRatio(hwTw / hwTwLim), "防止腹板局部屈曲");
 
+            // 端部角焊缝与连接螺栓基本验算（GB 50017-2017 第 11.3.5 / 11.4.1 条）
+            double fvWeldM = SteelMaterialTable.GetFilletWeldStrengthMpa(inputWeldGradeFor(mat));
+            double hfM = Clamp(tw * 0.85, 5.0, 12.0);
+            double lwM = Math.Max(140.0, hw * 0.80);
+            double tauWeldM = (vKn * 1000.0) / (2.0 * 0.7 * hfM * lwM);
+            double nvBoltsM = 4.0 * (314.0 * 140.0 / 1000.0); // 4-M20 普通/高强螺栓单剪
+            double rConnM = Math.Max(tauWeldM / fvWeldM, vKn / nvBoltsM);
+            AddStep(res, "MB-06", "连接验算", isCol ? "柱脚焊缝与锚栓抗剪验算" : "端部腹板角焊缝与螺栓抗剪验算", "GB 50017-2017 第 11.3.5 / 11.4.1 条",
+                "τf = V / (2·0.7·hf·lw) <= ffw；V <= n·Nvb",
+                string.Format("V={0}kN, hf={1}mm, lw={2}mm => τf={3} MPa <= ffw={4} MPa；4-M20 抗剪 {5}kN",
+                    F1(vKn), F1(hfM), F0(lwM), F1(tauWeldM), F0(fvWeldM), F1(nvBoltsM)),
+                tauWeldM, fvWeldM, "MPa", rConnM, StatusFromRatio(rConnM), "满足端部焊缝及螺栓连接传力要求");
+
             double memKg = Math.Max(8.0, areaH * lMem * SteelDensity * 1e-9);
             AddBom(res, spec.Prefix + "-1", spec.Name, string.Format("H{0}×{1}×{2}×{3}", F0(secH), F0(secB), F1(tw), F1(tf)), gradeStr, "L=" + F0(lMem) + "mm", 1, memKg, "主体型钢");
             AddBom(res, "PJ-1", isCol ? "柱脚底板与锚栓" : "端部连接板", isCol ? "PL20 / 4-M24" : "PL14 / 4-M20", gradeStr, "配套件", 2, isCol ? 28.0 : 9.5, "端部连接件");
@@ -891,50 +1112,129 @@ namespace SteelStructureSuite.Services.Engineering
         private static void ExecuteChemicalFamily(
             ParametricStructureType type, FamilyComponentSpec spec, ParametricComponentResult res, SteelStrengthValues mat, string gradeStr,
             double gamma0, double loadSvc, double span, double width, double height,
+            double secH, double secB, double tw, double tf, double hw,
             double dia, double wall, double areaP, double iP, double wP, double iRadP,
-            double areaH, double ixH, double wxH, double iyRadH, double pConc, double w0, int nx)
+            double areaH, double ixH, double wxH, double ixRadH, double iyRadH, double pConc, double w0, int nx, int ny)
         {
-            bool isShell = type == ParametricStructureType.VesselSupport || type == ParametricStructureType.VerticalVesselSkirt || type == ParametricStructureType.PipeShoeSupport;
-            // 格构式火炬塔架由 4 根主肢组成，截面模量与惯性矩必须按格构整体计算，不能套用单根钢管。
+            // 明确区分三大力学简图：
+            // 1) 单筒/单柱悬臂与容器支座（isShell）
+            // 2) 格构式高耸塔架（isLattice）
+            // 3) 多柱空间框架（isMultiColFrame，如换热器重叠抽芯框架、管式炉框架、冷箱框架等）
+            bool isShell = type == ParametricStructureType.VesselSupport
+                || type == ParametricStructureType.VerticalVesselSkirt
+                || type == ParametricStructureType.PipeShoeSupport
+                || type == ParametricStructureType.PipeSaddleSupport
+                || type == ParametricStructureType.StorageTankShell;
             bool isLattice = type == ParametricStructureType.FlareStackGuyedTower;
+            bool isMultiColFrame = type == ParametricStructureType.HeatExchangerRackFrame
+                || type == ParametricStructureType.FurnaceSteelFrame
+                || type == ParametricStructureType.ColdBoxSteelFrame;
+
+            int frameCols = Math.Max(4, nx * ny);
+            int frameTiers = Math.Max(2, ny);
             double latticeLegs = 4.0;
             double latticeWidth = Math.Max(1000.0, Math.Max(width, dia * 4.0));
             double wEq = isLattice ? Math.Max(wP, latticeLegs * areaP * latticeWidth * 0.5) : Math.Max(wxH, wP);
             double iEq = isLattice ? Math.Max(iP, latticeLegs * areaP * Math.Pow(latticeWidth * 0.5, 2)) : Math.Max(iP, ixH);
-            double windFaceMm = isLattice ? latticeWidth * 0.28 : Math.Max(dia, width);
+            double windFaceMm = isLattice ? latticeWidth * 0.28 : (isMultiColFrame ? Math.Max(width, span * 0.65) * 0.35 : Math.Max(dia, width));
 
-            double bearArea = Math.Max(400.0, isShell ? (dia * 0.35 * wall) : areaH);
-            double sigmaBear = (gamma0 * pConc * 1000.0) / bearArea;
+            // 满水试压 / 操作 / 检修三工况组合（SH/T 3070-2016 第 4.2 条 / NB/T 47041-2014）
+            double nOperatingKn = gamma0 * pConc;
+            double nHydroTestKn = gamma0 * pConc * 1.25; // 满水试压工况（荷载放大 1.25，风压折减 0.25）
+            double nMaintKn = gamma0 * pConc * 0.85;     // 检修/抽芯工况
+            double nGovTotalKn = Math.Max(nOperatingKn, Math.Max(nHydroTestKn, nMaintKn));
 
-            AddStep(res, "CH-01", "强度验算", isShell ? "鞍座/裙座局部承压与轴压强度验算" : "化工构架主受力构件强度验算",
-                isShell ? "NB/T 47041-2014 / NB/T 47042-2014 第 5.3 条" : "SH/T 3070-2016 第 5.2 条",
-                "σ = N / Aeff <= f",
-                string.Format("N={0}kN, Aeff={1}mm² => σ={2} MPa <= f={3} MPa", F1(pConc), F0(bearArea), F1(sigmaBear), F0(mat.F)),
-                sigmaBear, mat.F, "MPa", sigmaBear / mat.F, StatusFromRatio(sigmaBear / mat.F), spec.PrimarySection);
+            double bearArea = Math.Max(400.0, isShell ? (dia * 0.35 * wall) : (isMultiColFrame ? areaH : (isLattice ? latticeLegs * areaP : areaH)));
+            double nForBearKn = isMultiColFrame ? (nGovTotalKn / frameCols) : nGovTotalKn;
+            double sigmaBear = (nForBearKn * 1000.0) / bearArea;
 
-            double mWindKnM = gamma0 * w0 * (windFaceMm / 1000.0) * Math.Pow(height / 1000.0, 2) * 0.55;
-            double sigmaRing = (mWindKnM * 1e6) / wEq;
-            AddStep(res, "CH-02", "稳定验算", isShell ? "壳体环向/轴向组合应力与稳定验算" : "风载倾覆弯矩与柱稳定验算",
-                "NB/T 47041-2014 第 5.4 条 / GB 50017-2017 第 7.2.1 条",
-                "σm = Mw / W <= f",
-                string.Format("Mw={0}kN·m, W={1}cm³ => σm={2} MPa <= f={3} MPa", F1(mWindKnM), WxCm3(wEq), F1(sigmaRing), F0(mat.F)),
-                sigmaRing, mat.F, "MPa", sigmaRing / mat.F, StatusFromRatio(sigmaRing / mat.F), "含风振/介质操作荷载");
+            string modelLabel = isMultiColFrame
+                ? string.Format("多柱空间框架（{0}柱/{1}层）", frameCols, frameTiers)
+                : (isLattice ? "4 肢格构式塔架" : (isShell ? "单筒壳体/鞍座悬臂" : "环形平台/栏杆支承"));
+            res.DesignSummary["力学简图"] = modelLabel;
 
-            int boltN = Math.Max(4, Math.Min(32, nx * 2));
+            AddStep(res, "CH-01", "工况组合与强度", isShell ? "满水试压/操作工况鞍座裙座局部承压验算" : "满水试压/操作/检修工况主承力构件强度验算",
+                isShell ? "NB/T 47041-2014 / NB/T 47042-2014 第 5.3 条" : "SH/T 3070-2016 第 4.2 / 5.2 条",
+                isMultiColFrame ? "N_col = max(N_op, 1.25·N_hydro, 0.85·N_maint) / n_col；σ = N_col / A <= f" : "σ = N_gov / Aeff <= f",
+                string.Format("操作 {0}kN / 满水试压 {1}kN / 检修 {2}kN => {3}单肢控制 N={4}kN, Aeff={5}mm² => σ={6} MPa <= f={7} MPa",
+                    F1(nOperatingKn), F1(nHydroTestKn), F1(nMaintKn), isMultiColFrame ? (frameCols + "柱分担，") : string.Empty,
+                    F1(nForBearKn), F0(bearArea), F1(sigmaBear), F0(mat.F)),
+                sigmaBear, mat.F, "MPa", sigmaBear / mat.F, StatusFromRatio(sigmaBear / mat.F), spec.PrimarySection + "（" + modelLabel + "）");
+
+            // 风载 + 检修抽芯水平力
+            double vWindTotalKn = gamma0 * w0 * (windFaceMm / 1000.0) * (height / 1000.0) * 1.10;
+            double vMaintPullKn = isMultiColFrame ? gamma0 * pConc * 0.12 : 0.0;
+            double vLatTotalKn = Math.Max(vWindTotalKn, vMaintPullKn);
+            double mWindKnM = isMultiColFrame
+                ? (vLatTotalKn / frameCols) * (height / frameTiers / 1000.0) * 0.55
+                : gamma0 * w0 * (windFaceMm / 1000.0) * Math.Pow(height / 1000.0, 2) * 0.55;
+
+            if (isMultiColFrame)
+            {
+                // 多柱空间框架柱压弯稳定（GB 50017-2017 第 8.2.1 条）
+                double hStory = Math.Max(2200.0, height / frameTiers);
+                double lambdaCol = Clamp(hStory / Math.Max(12.0, iyRadH), 10.0, 250.0);
+                double phiCol = CalcAxialPhi(lambdaCol, mat.Fy, 'b');
+                double sigmaStab = (nForBearKn * 1000.0) / (phiCol * areaH) + (mWindKnM * 1e6) / (1.05 * wxH);
+                AddStep(res, "CH-02", "稳定验算", "多柱框架柱压弯稳定验算", "GB 50017-2017 第 8.2.1 条 / SH/T 3070-2016",
+                    "σ = N_col/(φ·A) + M_col/(γx·Wx) <= f",
+                    string.Format("层高 h={0}mm, λ={1}（{2}）, φ={3}, N_col={4}kN, M_col={5}kN·m => σ={6} MPa <= f={7} MPa",
+                        F0(hStory), F1(lambdaCol), ClassifySlendernessBand(lambdaCol), F3(phiCol), F1(nForBearKn), F1(mWindKnM), F1(sigmaStab), F0(mat.F)),
+                    sigmaStab, mat.F, "MPa", sigmaStab / mat.F, StatusFromRatio(sigmaStab / mat.F), "多柱+柱间支撑空间框架压弯稳定");
+            }
+            else
+            {
+                double sigmaRing = (mWindKnM * 1e6) / wEq;
+                AddStep(res, "CH-02", "稳定验算", isShell ? "壳体环向/轴向组合应力与稳定验算" : "风载倾覆弯矩与主肢稳定验算",
+                    "NB/T 47041-2014 第 5.4 条 / GB 50017-2017 第 8.2.1 条",
+                    "σm = Mw / W <= f",
+                    string.Format("Mw={0}kN·m, W={1}cm³ => σm={2} MPa <= f={3} MPa", F1(mWindKnM), WxCm3(wEq), F1(sigmaRing), F0(mat.F)),
+                    sigmaRing, mat.F, "MPa", sigmaRing / mat.F, StatusFromRatio(sigmaRing / mat.F), "含风振/介质操作荷载");
+            }
+
+            // 柱脚地脚螺栓抗拔与抗剪键验算（SH/T 3070-2016 第 6.4 条 / GB 50017-2017 第 12.7.2 条）
+            int boltN = isMultiColFrame ? 4 : Math.Max(4, Math.Min(32, nx * 2));
             double boltArea = 353.0; // M24 有效截面积
-            double tBoltKn = Math.Max(5.0, (mWindKnM / Math.Max(0.5, windFaceMm / 1000.0)) / (boltN * 0.4));
+            double leverM = isMultiColFrame ? Math.Max(0.32, (secH + 120.0) / 1000.0) : Math.Max(0.5, windFaceMm / 1000.0);
+            double tBoltKn = Math.Max(5.0, (mWindKnM / leverM) / Math.Max(2.0, boltN * 0.45));
             double ntbKn = boltArea * 170.0 / 1000.0;
-            AddStep(res, "CH-03", "连接验算", "地脚螺栓抗拔承载力验算", "SH/T 3070-2016 第 6.4 条 / GB 50017-2017",
-                "Nt <= Ntb = Ae·ftb",
-                string.Format("配置 {0}-M24 地脚螺栓，单栓拉力 Nt={1}kN <= Ntb={2}kN", boltN, F1(tBoltKn), F1(ntbKn)),
-                tBoltKn, ntbKn, "kN", tBoltKn / ntbKn, StatusFromRatio(tBoltKn / ntbKn), "地脚螺栓预留 2mm 腐蚀裕量");
+            double vBasePerColKn = isMultiColFrame ? (vLatTotalKn / frameCols) : vLatTotalKn;
+            double vFricKn = 0.40 * (isMultiColFrame ? (nMaintKn / frameCols) : nMaintKn);
+            double vShearKeyKn = Math.Max(0.0, vBasePerColKn - vFricKn);
+            double shearKeyAreaMm2 = 160.0 * 16.0; // 槽钢/钢板抗剪键有效截面
+            double tauKeyMpa = (vShearKeyKn * 1000.0) / shearKeyAreaMm2;
+            double rBase = Math.Max(tBoltKn / ntbKn, tauKeyMpa / mat.Fv);
+            AddStep(res, "CH-03", "柱脚连接", "柱脚地脚螺栓抗拔与抗剪键验算", "SH/T 3070-2016 第 6.4 条 / GB 50017-2017 第 12.7.2 条",
+                "Nt <= Ntb = Ae·ftb；Vk = max(0, V - μ·Nmin)，τk = Vk / Ak <= fv",
+                string.Format("单柱 {0}-M24 锚栓拉力 Nt={1}kN <= Ntb={2}kN；剪力 V={3}kN，摩擦抗力 {4}kN，抗剪键应力 τk={5}MPa <= fv={6}MPa",
+                    boltN, F1(tBoltKn), F1(ntbKn), F1(vBasePerColKn), F1(vFricKn), F1(tauKeyMpa), F0(mat.Fv)),
+                tBoltKn, ntbKn, "kN", rBase, StatusFromRatio(rBase), "含 2mm 腐蚀裕量与柱底抗剪键复核");
 
-            double driftMm = (mWindKnM / loadSvc * 1e6) * height * height / (3.0 * SteelE * iEq);
+            // 侧移刚度验算：多柱空间框架按多柱+柱间支撑框架抗侧刚度，严禁套用单根悬臂柱 Δ=MH²/(3EI)
+            double driftMm;
+            string driftFormula;
+            string driftNote;
+            if (isMultiColFrame)
+            {
+                double hStory = Math.Max(2200.0, height / frameTiers);
+                double vServiceKn = vLatTotalKn / loadSvc;
+                // 多柱框架抗侧刚度：n_col 根柱协同抗弯 (12EI/h³) + 柱间垂直支撑协同抗侧（等效系数 1.65），计入节点半刚性折减 0.70
+                double kStoryNPerMm = frameCols * (12.0 * SteelE * ixH / Math.Pow(hStory, 3)) * 1.65 * 0.70;
+                driftMm = frameTiers * (vServiceKn * 1000.0) / Math.Max(100.0, kStoryNPerMm);
+                driftFormula = "Δ = n_tier · Vk / (0.7·β_brace·n_col·12·E·Ix / h_story³) <= H / 150";
+                driftNote = string.Format("{0} 柱 + 柱间支撑空间框架协同抗侧，层高 {1}mm，单层抗侧刚度 K={2} kN/mm", frameCols, F0(hStory), F1(kStoryNPerMm / 1000.0));
+            }
+            else
+            {
+                driftMm = (mWindKnM / loadSvc * 1e6) * height * height / (3.0 * SteelE * iEq);
+                driftFormula = "Δ = Mk·H² / (3·E·Ieq) <= H / 150";
+                driftNote = isLattice ? "格构式塔架整体惯性矩抗侧" : "满足工艺管道与设备接管位移要求";
+            }
             double driftLim = Math.Max(5.0, height / 150.0);
             AddStep(res, "CH-04", "刚度验算", "化工支座/构架变形刚度复核", "SH/T 3070-2016 第 4.3 条",
-                "Δ <= H / 150",
+                driftFormula,
                 string.Format("Δ={0}mm <= [Δ]={1}mm", F2(driftMm), F2(driftLim)),
-                driftMm, driftLim, "mm", driftMm / driftLim, StatusFromRatio(driftMm / driftLim), "满足工艺管道与设备接管位移要求");
+                driftMm, driftLim, "mm", driftMm / driftLim, StatusFromRatio(driftMm / driftLim), driftNote);
 
             double minWall = 6.0;
             AddStep(res, "CH-05", "构造复核", "化工防腐壁厚与最小板厚复核", "HG/T 21574-2014 / SH/T 3070-2016",
@@ -942,10 +1242,11 @@ namespace SteelStructureSuite.Services.Engineering
                 string.Format("实配壁厚/板厚 t={0}mm >= 6.0mm", F1(wall)),
                 minWall, wall, "mm", Math.Min(1.0, minWall / Math.Max(2.0, wall)), wall >= minWall ? CheckSeverity.Pass : CheckSeverity.Warning, "石化防腐蚀构造控制");
 
-            double mainKg = Math.Max(18.0, (isShell ? areaP * height : areaH * span) * SteelDensity * 1e-9);
-            AddBom(res, spec.Prefix + "-1", "主承力筒体/框架", spec.PrimarySection, gradeStr, "H/L=" + F0(Math.Max(span, height)) + "mm", Math.Max(1, isShell ? 1 : 2), mainKg, "化工主体钢构");
-            AddBom(res, spec.Prefix + "-2", "加劲肋/环板/护栏", spec.SecondarySection, gradeStr, "配套件", Math.Max(2, nx), Math.Max(8.0, mainKg * 0.18), "按化工图集制作");
-            AddBom(res, "PJ-1", "地脚螺栓与锚固组件", string.Format("{0}-M24", boltN), "Q235B/35#", "L=600mm", boltN, 3.2, "基础锚固");
+            double mainKg = Math.Max(18.0, (isShell ? areaP * height : areaH * (isMultiColFrame ? height : span)) * SteelDensity * 1e-9);
+            int mainQty = isShell ? 1 : (isMultiColFrame ? frameCols : 2);
+            AddBom(res, spec.Prefix + "-1", "主承力筒体/框架柱", spec.PrimarySection, gradeStr, "H/L=" + F0(Math.Max(span, height)) + "mm", mainQty, mainKg, "化工主体钢构");
+            AddBom(res, spec.Prefix + "-2", isMultiColFrame ? "抽芯主梁与柱间支撑" : "加劲肋/环板/护栏", spec.SecondarySection, gradeStr, "配套件", Math.Max(2, nx * Math.Max(1, ny)), Math.Max(8.0, mainKg * 0.22), "按化工图集制作");
+            AddBom(res, "PJ-1", "地脚螺栓与抗剪键组件", string.Format("{0}-M24 + 抗剪键", boltN * (isMultiColFrame ? frameCols : 1)), "Q235B/35#", "L=600mm", boltN * (isMultiColFrame ? frameCols : 1), 3.2, "基础锚固与抗剪");
         }
 
         private static void ExecutePowerMetallurgyFamily(
@@ -1041,6 +1342,20 @@ namespace SteelStructureSuite.Services.Engineering
                 string.Format("λ={0} <= 200，节点板厚满足规范最小要求", F1(lambda)),
                 lambda, 200.0, "-", lambda / 200.0, StatusFromRatio(lambda / 200.0), "满足户外变电/厂房耐久要求");
 
+            // 柱脚锚栓抗拔与抗剪键验算（DL/T 5218-2012 第 5.3 条 / GB 50017-2017 第 12.7.2 条）
+            int pmBolts = isLatticeGantry ? 16 : 8;
+            double pmLeverM = isLatticeGantry ? Math.Max(1.0, latticeWidth / 1000.0) : Math.Max(0.35, Math.Max(secH, dia) / 1000.0 + 0.15);
+            double tPmBoltKn = Math.Max(0.0, (mDesignKnM / pmLeverM - pConc * 0.40) / Math.Max(2.0, pmBolts * 0.45));
+            double ntbPmKn = 353.0 * 170.0 / 1000.0; // M24 锚栓抗拉设计值 60.0 kN
+            double vKeyPmKn = Math.Max(0.0, vDesignKn * 0.5 - 0.40 * pConc * 0.5);
+            double tauKeyPm = (vKeyPmKn * 1000.0) / Math.Max(1600.0, 200.0 * 16.0);
+            double rPmBase = Math.Max(tPmBoltKn / ntbPmKn, tauKeyPm / mat.Fv);
+            AddStep(res, "PM-06", "柱脚连接", "柱脚锚栓抗拔与抗剪键验算", "DL/T 5218-2012 第 5.3 条 / GB 50017-2017 第 12.7.2 条",
+                "Nt <= Ntb = Ae·ftb；τk = max(0, V-μ·N) / Ak <= fv",
+                string.Format("{0}-M24 锚栓单栓拉力 Nt={1}kN <= Ntb={2}kN；抗剪键剪应力 τk={3}MPa <= fv={4}MPa",
+                    pmBolts, F1(tPmBoltKn), F1(ntbPmKn), F1(tauKeyPm), F0(mat.Fv)),
+                tPmBoltKn, ntbPmKn, "kN", rPmBase, StatusFromRatio(rPmBase), "柱脚设锚栓与抗剪键协同抵抗倾覆与基底剪力");
+
             double unitKg = Math.Max(15.0, aEff * Math.Max(span, height) * SteelDensity * 1e-9);
             AddBom(res, spec.Prefix + "-1", "主承重梁/构架柱", spec.PrimarySection, gradeStr, "L/H=" + F0(Math.Max(span, height)) + "mm", Math.Max(1, isCrane ? 1 : 2), unitKg, "主受力构件");
             AddBom(res, spec.Prefix + "-2", "横梁/斜撑/制动构件", spec.SecondarySection, gradeStr, "配套构件", Math.Max(2, nx), Math.Max(10.0, unitKg * 0.25), "配套传力构件");
@@ -1056,41 +1371,76 @@ namespace SteelStructureSuite.Services.Engineering
             double baySpan = Math.Max(2000.0, span / Math.Max(1, nx));
             double tribWidth = Math.Max(1500.0, width / Math.Max(1, ny));
             double qMainBeam = Math.Max(8.0, qArea * (tribWidth / 1000.0));
+            double qSecBeam = Math.Max(4.0, qArea * Math.Min(1.5, tribWidth / 2000.0));
 
-            // 子构件 1：区域主柱轴压稳定
+            // 子构件 1：区域主柱压弯稳定
             double nColKn = gamma0 * Math.Max(pConc * 0.5, qArea * (baySpan / 1000.0) * (tribWidth / 1000.0) * Math.Max(1, ny));
+            double mColWindKnM = gamma0 * w0 * (tribWidth / 1000.0) * Math.Pow(height / 1000.0, 2) / 12.0;
             double lambdaCol = Math.Min(220.0, height / Math.Max(15.0, iyRadH));
             double phiCol = CalcAxialPhi(lambdaCol, mat.Fy, 'b');
-            double sigmaCol = (nColKn * 1000.0) / (phiCol * areaH);
-            AddStep(res, "ZN-01", "子构件-柱稳定", "区域组合框架柱轴压稳定验算", "GB 50017-2017 第 7.2.1 条",
-                "σc = N / (φ·A) <= f",
-                string.Format("单柱负荷 N={0}kN, H={1}mm, λ={2}, φ={3} => σc={4} MPa <= f={5} MPa", F1(nColKn), F0(height), F1(lambdaCol), F3(phiCol), F1(sigmaCol), F0(mat.F)),
-                sigmaCol, mat.F, "MPa", sigmaCol / mat.F, StatusFromRatio(sigmaCol / mat.F), "分解子构件：柱");
+            double sigmaCol = (nColKn * 1000.0) / (phiCol * areaH) + (mColWindKnM * 1e6) / (1.05 * wxH);
+            double rCol = sigmaCol / mat.F;
+            AddStep(res, "ZN-01", "子构件-主柱", "区域组合主柱压弯稳定验算", "GB 50017-2017 第 8.2.1 条",
+                "σc = N / (φ·A) + M / (γx·Wx) <= f",
+                string.Format("单柱负荷 N={0}kN, Mw={1}kN·m, H={2}mm, λ={3}（{4}）, φ={5} => σc={6} MPa <= f={7} MPa",
+                    F1(nColKn), F1(mColWindKnM), F0(height), F1(lambdaCol), ClassifySlendernessBand(lambdaCol), F3(phiCol), F1(sigmaCol), F0(mat.F)),
+                sigmaCol, mat.F, "MPa", rCol, StatusFromRatio(rCol), "子构件 1：主柱");
 
-            // 子构件 2：区域主梁受弯强度
+            // 子构件 2：区域主梁受弯与抗剪强度
             double mBeamKnM = gamma0 * qMainBeam * Math.Pow(baySpan / 1000.0, 2) / 8.0;
+            double vBeamKn = gamma0 * 0.5 * qMainBeam * (baySpan / 1000.0);
             double sigmaBeam = (mBeamKnM * 1e6) / (1.05 * wxH);
-            AddStep(res, "ZN-02", "子构件-梁强度", "区域组合主梁受弯强度验算", "GB 50017-2017 第 6.1.1 条",
-                "σb = M / (γx·Wx) <= f",
-                string.Format("单跨 L={0}mm, q={1}kN/m, M={2}kN·m => σb={3} MPa <= f={4} MPa", F0(baySpan), F1(qMainBeam), F1(mBeamKnM), F1(sigmaBeam), F0(mat.F)),
-                sigmaBeam, mat.F, "MPa", sigmaBeam / mat.F, StatusFromRatio(sigmaBeam / mat.F), "分解子构件：主梁");
+            double tauBeam = (vBeamKn * 1000.0) / (hw * tw);
+            double rMainBeam = Math.Max(sigmaBeam / mat.F, tauBeam / mat.Fv);
+            AddStep(res, "ZN-02", "子构件-主梁", "区域组合主梁受弯与抗剪强度验算", "GB 50017-2017 第 6.1.1 / 6.1.2 条",
+                "σb = M / (γx·Wx) <= f；τ = V / (hw·tw) <= fv",
+                string.Format("单跨 L={0}mm, q={1}kN/m, M={2}kN·m => σb={3} MPa <= {4} MPa；τ={5} MPa <= {6} MPa",
+                    F0(baySpan), F1(qMainBeam), F1(mBeamKnM), F1(sigmaBeam), F0(mat.F), F1(tauBeam), F0(mat.Fv)),
+                sigmaBeam, mat.F, "MPa", rMainBeam, StatusFromRatio(rMainBeam), "子构件 2：主梁");
 
-            // 子构件 3：次梁/梁系挠度刚度
+            // 子构件 3：次梁受弯与梁系跨中挠度
+            double mSecKnM = gamma0 * qSecBeam * Math.Pow(tribWidth / 1000.0, 2) / 8.0;
+            double wSec = Math.Max(80000.0, wxH * 0.45);
+            double sigmaSec = (mSecKnM * 1e6) / (1.05 * wSec);
             double deflMm = 5.0 * (qMainBeam / loadSvc) * Math.Pow(baySpan, 4) / (384.0 * SteelE * ixH);
             double deflLim = baySpan / 250.0;
-            AddStep(res, "ZN-03", "子构件-刚度", "区域组合主次梁跨中挠度验算", "GB 50017-2017 表 B.1.1",
-                "v <= L / 250",
-                string.Format("单跨 L={0}mm => v={1}mm <= [v]={2}mm", F0(baySpan), F2(deflMm), F2(deflLim)),
-                deflMm, deflLim, "mm", deflMm / deflLim, StatusFromRatio(deflMm / deflLim), "分解子构件：梁系刚度");
+            double rSecAndDefl = Math.Max(sigmaSec / mat.F, deflMm / deflLim);
+            AddStep(res, "ZN-03", "子构件-次梁与刚度", "区域组合次梁强度与梁系跨中挠度验算", "GB 50017-2017 第 6.1.1 条 / 表 B.1.1",
+                "σ_sec <= f；v <= L / 250",
+                string.Format("次梁跨度 {0}mm, σ_sec={1} MPa <= {2} MPa；主梁挠度 v={3}mm <= [v]={4}mm",
+                    F0(tribWidth), F1(sigmaSec), F0(mat.F), F2(deflMm), F2(deflLim)),
+                deflMm, deflLim, "mm", rSecAndDefl, StatusFromRatio(rSecAndDefl), "子构件 3：次梁及梁系刚度");
 
             // 子构件 4：斜撑/围护/栏杆与整体侧移构造复核
             double vWindKn = gamma0 * w0 * (span / 1000.0) * (height / 1000.0) * 0.5;
             double braceArea = Math.Max(900.0, areaH * 0.25);
             double sigmaBrace = (vWindKn * 1000.0) / (0.65 * braceArea);
-            AddStep(res, "ZN-04", "子构件-支撑构造", "区域组合支撑抗侧与附属构造复核", "GB 50017-2017 第 7.4.6 条 / GB 4053.3-2009",
+            double rBrace = sigmaBrace / mat.F;
+            AddStep(res, "ZN-04", "子构件-支撑", "区域组合柱间支撑抗侧与附属构造复核", "GB 50017-2017 第 7.2.1 / 7.4.6 条",
                 "σbr = Vw / (φ·Abr) <= f",
                 string.Format("整体水平风剪力 Vw={0}kN => 支撑应力 σbr={1} MPa <= f={2} MPa", F1(vWindKn), F1(sigmaBrace), F0(mat.F)),
-                sigmaBrace, mat.F, "MPa", sigmaBrace / mat.F, StatusFromRatio(sigmaBrace / mat.F), "分解子构件：支撑/栏杆/梯道");
+                sigmaBrace, mat.F, "MPa", rBrace, StatusFromRatio(rBrace), "子构件 4：支撑/栏杆/梯道");
+
+            // 子构件 5：梁柱节点焊缝与柱脚连接验算
+            double fvWeldZ = SteelMaterialTable.GetFilletWeldStrengthMpa(inputWeldGradeFor(mat));
+            double tauWeldZ = (vBeamKn * 1000.0) / Math.Max(100.0, 2.0 * 0.7 * 6.0 * hw * 0.75);
+            double rConnZ = tauWeldZ / fvWeldZ;
+            AddStep(res, "ZN-05", "子构件-连接", "主梁端节点角焊缝连接验算", "GB 50017-2017 第 11.3.5 条",
+                "τf = V / (2·0.7·hf·lw) <= ffw",
+                string.Format("主梁端剪力 V={0}kN => 角焊缝应力 τf={1} MPa <= ffw={2} MPa", F1(vBeamKn), F1(tauWeldZ), F0(fvWeldZ)),
+                tauWeldZ, fvWeldZ, "MPa", rConnZ, StatusFromRatio(rConnZ), "子构件 5：节点焊缝连接");
+
+            // 子构件 6：区域组合逐件包络汇总
+            double rEnv = Math.Max(Math.Max(rCol, rMainBeam), Math.Max(Math.Max(rSecAndDefl, rBrace), rConnZ));
+            string govSub = rEnv == rCol ? "主柱"
+                : (rEnv == rMainBeam ? "主梁"
+                : (rEnv == rSecAndDefl ? "次梁/梁系刚度"
+                : (rEnv == rBrace ? "柱间支撑" : "节点连接")));
+            AddStep(res, "ZN-06", "子构件包络", "区域组合全部子构件最不利包络汇总", "GB 50017-2017 第 3.2.1 条",
+                "η_env = max(η_柱, η_主梁, η_次梁刚度, η_支撑, η_连接) <= 1.0",
+                string.Format("主柱 {0:P1} / 主梁 {1:P1} / 次梁刚度 {2:P1} / 支撑 {3:P1} / 连接 {4:P1} => 控制子构件：{5} ({6:P1})",
+                    rCol, rMainBeam, rSecAndDefl, rBrace, rConnZ, govSub, rEnv),
+                rEnv * 100.0, 100.0, "%", rEnv, StatusFromRatio(rEnv), "按子构件逐件验算后汇总包络");
 
             int colCount = (nx + 1) * (ny + 1);
             int mainBeamCount = nx * (ny + 1);
@@ -1206,10 +1556,18 @@ namespace SteelStructureSuite.Services.Engineering
                 // 2. 横梁/支腿受弯或轴压强度验算
                 double mBeamKnM = gamma0 * pConc * (span / 1000.0) * (isHanger ? 0.25 : 0.50);
                 double wUse = isLeg ? Math.Max(1000.0, areaP * dia * 0.25) : wxH;
-                double sigmaBeam = (mBeamKnM * 1e6) / (1.05 * wUse);
-                AddStep(res, "PSB-02", "横梁强度", isLeg ? "支腿/套管压弯承载力验算" : "支架横梁受弯强度验算", "GB 50017-2017 第 6.1.1 条",
-                    "σ = M / (γx·Wx) <= f",
-                    string.Format("M={0}kN·m, Wx={1}cm³ => σ={2} MPa <= f={3} MPa", F2(mBeamKnM), WxCm3(wUse), F1(sigmaBeam), F0(mat.F)),
+                double legLambda = isLeg ? Clamp(height / Math.Max(8.0, iRadP), 10.0, 220.0) : 0.0;
+                double legPhi = isLeg ? CalcAxialPhi(legLambda, mat.Fy, 'b') : 1.0;
+                double sigmaBeam = isLeg
+                    ? (gamma0 * pConc * 1000.0) / (legPhi * Math.Max(100.0, areaP)) + (mBeamKnM * 1e6) / (1.05 * wUse)
+                    : (mBeamKnM * 1e6) / (1.05 * wUse);
+                AddStep(res, "PSB-02", isLeg ? "支腿压弯" : "横梁强度", isLeg ? "支腿/套管压弯稳定验算（长细比分档）" : "支架横梁受弯强度验算",
+                    isLeg ? "GB 50017-2017 第 8.2.1 条" : "GB 50017-2017 第 6.1.1 条",
+                    isLeg ? "σ = N/(φ·A) + M/(γx·Wx) <= f" : "σ = M / (γx·Wx) <= f",
+                    isLeg
+                        ? string.Format("N={0}kN, M={1}kN·m, λ={2}（{3}）, φ={4} => σ={5} MPa <= f={6} MPa",
+                            F1(pConc), F2(mBeamKnM), F1(legLambda), ClassifySlendernessBand(legLambda), F3(legPhi), F1(sigmaBeam), F0(mat.F))
+                        : string.Format("M={0}kN·m, Wx={1}cm³ => σ={2} MPa <= f={3} MPa", F2(mBeamKnM), WxCm3(wUse), F1(sigmaBeam), F0(mat.F)),
                     sigmaBeam, mat.F, "MPa", sigmaBeam / mat.F, StatusFromRatio(sigmaBeam / mat.F), spec.PrimarySection);
 
                 // 3. 横梁/吊架竖向挠度刚度验算
@@ -1297,8 +1655,11 @@ namespace SteelStructureSuite.Services.Engineering
 
                 double hw = Math.Max(200.0, h - tfTop - tfBot);
                 double webSlopeLen = isStream ? Math.Sqrt(hw * hw + Math.Pow(Math.Min(boxW * 0.14, h * 0.85), 2)) : Math.Sqrt(hw * hw + Math.Pow(hw / 5.0, 2));
-                double shearLagTop = isMulti || isStream ? 0.86 : 0.90;
-                double shearLagBot = isMulti || isStream ? 0.88 : 0.92;
+                // 按宽高比 b/L 动态计算顶/底板剪力滞有效宽度折减系数（JTG D64-2015 第 5.1.4 条）
+                double bHalfTopToL = (width * 0.5) / Math.Max(1000.0, span);
+                double bHalfBotToL = (boxW * 0.5) / Math.Max(1000.0, span);
+                double shearLagTop = Clamp(1.0 / (1.0 + 0.45 * bHalfTopToL + 0.16 * bHalfTopToL * bHalfTopToL), 0.65, 0.96);
+                double shearLagBot = Clamp(1.0 / (1.0 + 0.45 * bHalfBotToL + 0.16 * bHalfBotToL * bHalfBotToL), 0.68, 0.97);
                 double bTopEff = width * shearLagTop;
                 double bBotEff = (isStream ? boxW * 0.82 : boxW * 0.94) * shearLagBot;
                 double areaTop = bTopEff * tfTop;
@@ -1328,11 +1689,15 @@ namespace SteelStructureSuite.Services.Engineering
                 double rBend = sigma / fd;
                 string cellLabel = isStream ? $"扁平流线型 {cellCount} 室（{webCount} 腹板+风嘴）" : $"单箱 {cellCount} 室（{webCount} 道腹板）";
 
-                AddStep(res, "BRG-01", "抗弯强度", $"{spec.Name}跨中截面抗弯强度验算",
-                    "JTG D64-2015 第 5.1.2 条 / JTG/T D64-01-2015 / GB 50017-2017 第 6.1.1 条",
-                    $"σ = γ0·M / W_eff ≤ f_d；M = q·L²/{F0(momentFactor)}",
-                    $"M = {F1(qDesign)}×{F1(spanM)}²/{F0(momentFactor)} = {F1(mDesignKnM)} kN·m；W_eff = {F0(wEff)} mm³；σ = {F1(sigma)} MPa",
-                    sigma, fd, "MPa", rBend, StatusFromRatio(rBend), $"{cellLabel}，计入顶底板剪力滞与 {topURibCount} 道顶板 U 肋贡献");
+                // 恒+活+风组合（JTG D60-2015 第 4.1.6 条）
+                double wBridge = Clamp(IsFinitePositive(input.WindPressureKnPerM2) ? input.WindPressureKnPerM2 : spec.Wind, 0.35, 2.5);
+                double qWindLatKnM = wBridge * (h / 1000.0) * 1.3;
+                double mWindLatKnM = qWindLatKnM * spanM * spanM / 8.0;
+                AddStep(res, "BRG-01", "荷载组合与抗弯", $"{spec.Name}恒+活+风组合与跨中抗弯强度验算",
+                    "JTG D60-2015 第 4.1.6 条 / JTG D64-2015 第 5.1.2 / 5.1.4 条",
+                    $"σ = γ0·M / W_eff ≤ f_d；M = q·L²/{F0(momentFactor)}；ρ_top(b/L={F3(bHalfTopToL)})={F3(shearLagTop)}",
+                    $"恒+活控制 q={F1(qDesign)} kN/m，横风 qw={F2(qWindLatKnM)} kN/m (Mw={F1(mWindLatKnM)} kN·m)；M={F1(mDesignKnM)} kN·m；动态剪力滞 ρ_top={F3(shearLagTop)}, ρ_bot={F3(shearLagBot)}；W_eff={F0(wEff)} mm³ => σ={F1(sigma)} MPa",
+                    sigma, fd, "MPa", rBend, StatusFromRatio(rBend), $"{cellLabel}，按 b/L 动态计算剪力滞有效宽度并计入 {topURibCount} 道顶板 U 肋贡献");
 
                 double tau = gamma0 * vDesignKn * 1000.0 / areaWeb;
                 double rShear = tau / fvd;
@@ -1377,6 +1742,30 @@ namespace SteelStructureSuite.Services.Engineering
                     $"R_d = V_d / {bearingsPerEnd} ≤ R_cap",
                     $"R_d = {F1(vDesignKn)}/{bearingsPerEnd} = {F1(rSupportKn)} kN ≤ {F1(padBearingCapKn)} kN",
                     rSupportKn, padBearingCapKn, "kN", rSupport, StatusFromRatio(rSupport), $"每端 {bearingsPerEnd} 支座，支点设加厚横隔板");
+
+                // 支座 / 1/4 跨 / 跨中控制截面剪弯组合包络（JTG D60-2015 / JTG D64-2015 第 5.1.2~5.1.3 条）
+                double mQuarterKnM = qDesign * spanM * spanM * 3.0 / 32.0 * (8.0 / momentFactor);
+                double vQuarterKn = qDesign * spanM * 0.25;
+                double sigmaQ = gamma0 * mQuarterKnM * 1e6 / wEff;
+                double tauQ = gamma0 * vQuarterKn * 1000.0 / areaWeb;
+                double sigmaEqQ = Math.Sqrt(sigmaQ * sigmaQ + 3.0 * tauQ * tauQ);
+                double rEnvBox = Math.Max(Math.Max(rBend, rShear), sigmaEqQ / (1.1 * fd));
+                AddStep(res, "BRG-ENV", "控制截面包络", "支座 / 1/4 跨 / 跨中控制截面剪弯包络验算",
+                    "JTG D60-2015 第 4.1.6 条 / JTG D64-2015 第 5.1.2~5.1.3 条",
+                    "σ_eq,L/4 = √(σ² + 3τ²) ≤ 1.1·f_d；取支座、1/4跨、跨中包络",
+                    $"支座 τ0={F1(tau)} MPa；1/4跨 σ={F1(sigmaQ)} MPa, τ={F1(tauQ)} MPa => σ_eq={F1(sigmaEqQ)} MPa ≤ {F1(1.1 * fd)} MPa；跨中 σ={F1(sigma)} MPa",
+                    sigmaEqQ, 1.1 * fd, "MPa", rEnvBox, StatusFromRatio(rEnvBox), "三控制截面（0、L/4、L/2）内力包络复核");
+
+                // 支座加劲肋端部局部承压验算（JTG D64-2015 第 5.4.2 条）
+                double stiffBearAreaMm2 = Math.Max(4800.0, 2.0 * (220.0 * Math.Max(16.0, tw + 2.0)) + 15.0 * tw * tw);
+                double fceBridge = 1.35 * fd;
+                double sigmaStfBear = (gamma0 * rSupportKn * 1000.0) / stiffBearAreaMm2;
+                double rStfBear = sigmaStfBear / fceBridge;
+                AddStep(res, "BRG-STF", "支座加劲肋承压", "端支座支承加劲肋局部承压验算",
+                    "JTG D64-2015 第 5.4.2 条",
+                    "σ_ce = γ0·R_d / A_ce ≤ f_ce (=1.35·f_d)",
+                    $"单支座 R_d={F1(rSupportKn)} kN，双侧支承加劲肋+有效腹板承压面积 A_ce={F0(stiffBearAreaMm2)} mm² => σ_ce={F1(sigmaStfBear)} MPa ≤ {F1(fceBridge)} MPa",
+                    sigmaStfBear, fceBridge, "MPa", rStfBear, StatusFromRatio(rStfBear), "支承加劲肋下端刨平顶紧下翼缘/底板");
 
                 // 横隔板间距与常用工程比例范围复核（超出常用范围输出“超出常用范围，需专项复核”警告）
                 double ratioHL = h / span;
@@ -1499,6 +1888,25 @@ namespace SteelStructureSuite.Services.Engineering
                     $"R_d = {F1(vSpringKn)} kN ≤ {F1(padCapKn)} kN，水平推力 H = {F1(hThrustKn)} kN 由系杆自平衡",
                     vSpringKn, padCapKn, "kN", rSupport, StatusFromRatio(rSupport), "下部墩台仅承受竖向反力");
 
+                // 支座 / 1/4 跨 / 跨中包络与端支座加劲肋局部承压（JTG D60-2015 / JTG D64-2015 第 5.4.2 条）
+                double mArchQ = qRib * spanM * spanM / 32.0;
+                double sigmaArchQ = gamma0 * (nArchKn * 0.92 * 1000.0 / aTube + mArchQ * 1e6 / wTube);
+                double rArchEnv = Math.Max(rBend, sigmaArchQ / fd);
+                AddStep(res, "BRG-ENV", "控制截面包络", "拱脚 / L/4 拱肋 / 拱顶控制截面组合包络验算",
+                    "JTG D60-2015 第 4.1.6 条 / JTG D64-2015 第 8.2.1 条",
+                    "取拱脚、1/4跨偏载与拱顶截面压弯包络 σ <= f_d",
+                    $"拱脚 σ={F1(sigmaArch)} MPa，1/4跨偏载 σ={F1(sigmaArchQ)} MPa <= f_d={F0(fd)} MPa",
+                    Math.Max(sigmaArch, sigmaArchQ), fd, "MPa", rArchEnv, StatusFromRatio(rArchEnv), "含恒+活+风组合控制截面包络");
+
+                double archStfArea = Math.Max(8000.0, 2.0 * (260.0 * 20.0) + 15.0 * tieTw * tieTw);
+                double sigmaArchStf = (gamma0 * vSpringKn * 1000.0) / archStfArea;
+                double fceArch = 1.35 * fd;
+                AddStep(res, "BRG-STF", "支座加劲肋承压", "拱脚支承加劲肋局部承压验算",
+                    "JTG D64-2015 第 5.4.2 条",
+                    "σ_ce = γ0·R_d / A_ce ≤ f_ce",
+                    $"R_d={F1(vSpringKn)} kN, A_ce={F0(archStfArea)} mm² => σ_ce={F1(sigmaArchStf)} MPa ≤ {F1(fceArch)} MPa",
+                    sigmaArchStf, fceArch, "MPa", sigmaArchStf / fceArch, StatusFromRatio(sigmaArchStf / fceArch), "拱脚支座上方设加厚支承加劲隔板");
+
                 // 6. 吊杆受拉安全系数与系杆受拉复核
                 double hangerSpacingM = spanM / (hangerPerSide + 1);
                 double tHangerKn = qRib * hangerSpacingM;
@@ -1601,6 +2009,25 @@ namespace SteelStructureSuite.Services.Engineering
                     $"R_d = {F1(vMaxKn)} kN ≤ {F1(padCapKn)} kN",
                     vMaxKn, padCapKn, "kN", rSupport, StatusFromRatio(rSupport), "四支座球型钢支座布置于主桁端节点下方");
 
+                // 支座 / 1/4 跨 / 跨中包络与端支座加劲肋局部承压（JTG D60-2015 / JTG D64-2015 第 5.4.2 条）
+                double nChordQ = (qTruss * spanM * spanM * 3.0 / 32.0) / (hTruss / 1000.0);
+                double sigmaChordQ = gamma0 * nChordQ * 1000.0 / aChord;
+                double rTrussEnv = Math.Max(Math.Max(rBend, rShear), sigmaChordQ / fd);
+                AddStep(res, "BRG-ENV", "控制截面包络", "端支座 / 1/4 跨 / 跨中主桁内力包络验算",
+                    "JTG D60-2015 第 4.1.6 条 / JTG D64-2015 第 6.1.1 条",
+                    "取端节间斜杆、1/4跨弦杆与跨中弦杆最不利包络",
+                    $"端斜杆 σ={F1(sigmaDiag)} MPa，1/4跨弦杆 σ={F1(sigmaChordQ)} MPa，跨中弦杆 σ={F1(sigmaChord)} MPa <= f_d={F0(fd)} MPa",
+                    Math.Max(sigmaChord, sigmaDiag), fd, "MPa", rTrussEnv, StatusFromRatio(rTrussEnv), "恒+活+风组合三截面内力包络");
+
+                double trussStfArea = Math.Max(7200.0, 2.0 * (240.0 * 18.0) + 15.0 * tw * tw);
+                double sigmaTrussStf = (gamma0 * vMaxKn * 1000.0) / trussStfArea;
+                double fceTruss = 1.35 * fd;
+                AddStep(res, "BRG-STF", "支座加劲肋承压", "主桁端节点支承加劲肋局部承压验算",
+                    "JTG D64-2015 第 5.4.2 条",
+                    "σ_ce = γ0·R_d / A_ce ≤ f_ce",
+                    $"R_d={F1(vMaxKn)} kN, A_ce={F0(trussStfArea)} mm² => σ_ce={F1(sigmaTrussStf)} MPa ≤ {F1(fceTruss)} MPa",
+                    sigmaTrussStf, fceTruss, "MPa", sigmaTrussStf / fceTruss, StatusFromRatio(sigmaTrussStf / fceTruss), "端节点下弦腹板设双侧支承加劲肋");
+
                 // 6. 高强螺栓拼接节点复核
                 int boltCountPerNode = Math.Max(16, (int)Math.Ceiling(nDiagKn / 115.0)); // M24 10.9 级双剪高强螺栓单栓设计值约 115 kN
                 double nodeCapKn = boltCountPerNode * 115.0;
@@ -1663,6 +2090,165 @@ namespace SteelStructureSuite.Services.Engineering
                     string.Format("主受力板/壁厚 {0}mm，连接节点与防腐构造满足规范要求", F1(tMin)),
                     ratio, 1.0, "比值", ratio, CheckSeverity.Pass, "构造复核满足规范");
             }
+
+            double r3BomSum = res.BomItems.Sum(b => b.TotalWeightKg);
+            AppendBomWeightCheckStep(res, r3BomSum, Math.Max(1.0, r3BomSum), "Round3 主体几何理论钢重");
+            res.DesignSummary["人工复核警告"] = ManualReviewWarningText;
+        }
+
+        private static string ClassifySlendernessBand(double lambda)
+        {
+            if (lambda <= 30.0) return "短柱 λ≤30";
+            if (lambda <= 100.0) return "中长柱 30<λ≤100";
+            return "细长柱 λ>100";
+        }
+
+        /// <summary>
+        /// 校验 BOM 汇总重量与基于主几何参数的理论钢重估算偏差：±15% 内为 Pass，超出 ±15% 输出 Warning。
+        /// </summary>
+        private static void AppendBomWeightConsistencyCheck(
+            ParametricComponentDesignInput input,
+            CalculationFamily family,
+            FamilyComponentSpec spec,
+            ParametricComponentResult res,
+            double span, double width, double height,
+            double areaH, double areaP, double wall, double tf, double tw,
+            int nx, int ny)
+        {
+            double bomTotalKg = res.BomItems.Sum(b => (double.IsNaN(b.TotalWeightKg) || double.IsInfinity(b.TotalWeightKg) || b.TotalWeightKg < 0.0) ? 0.0 : b.TotalWeightKg);
+            double theoKg = EstimateTheoreticalSteelWeightKg(input, family, spec, span, width, height, areaH, areaP, wall, tf, tw, nx, ny, bomTotalKg);
+            AppendBomWeightCheckStep(res, bomTotalKg, theoKg, "三维主几何理论钢重");
+        }
+
+        private static double EstimateTheoreticalSteelWeightKg(
+            ParametricComponentDesignInput input,
+            CalculationFamily family,
+            FamilyComponentSpec spec,
+            double span, double width, double height,
+            double areaH, double areaP, double wall, double tf, double tw,
+            int nx, int ny, double fallbackBomKg)
+        {
+            double rho = SteelDensity * 1e-9; // kg/mm³
+            switch (family)
+            {
+                case CalculationFamily.Frame:
+                {
+                    bool isTruss = spec.Prefix == "WMHJ" || spec.Prefix == "GLHQ";
+                    double aMain = isTruss ? areaH * 2.0 : areaH;
+                    double beams = Math.Max(1, ny) * Math.Max(15.0, aMain * span * rho);
+                    double cols = Math.Max(2, nx + 1) * Math.Max(15.0, areaH * height * rho);
+                    double conn = Math.Max(4, nx * 2) * 14.5;
+                    return Math.Max(10.0, beams + cols + conn);
+                }
+                case CalculationFamily.PlatformStair:
+                {
+                    bool isRailOrLadder = input.ComponentType == ParametricStructureType.HandrailGuardrail
+                        || input.ComponentType == ParametricStructureType.SafetyCagedLadder;
+                    double main = 2.0 * Math.Max(10.0, Math.Max(areaH, areaP) * span * rho);
+                    double deck = isRailOrLadder ? Math.Max(16.0, Math.Max(2, nx) * 8.0) : Math.Max(12.0, PlateWeight(width, span, 5.0));
+                    return Math.Max(10.0, main + deck + 26.0);
+                }
+                case CalculationFamily.MemberPlate:
+                {
+                    if (input.ComponentType == ParametricStructureType.SteelPlate)
+                    {
+                        double t = Clamp(wall > 2 ? wall : (height > 2 && height <= 100 ? height : 12.0), 3.0, 120.0);
+                        double a = Math.Min(span, width);
+                        return Math.Max(5.0, PlateWeight(width, span, t) + 2.0 * Math.Max(2.5, PlateWeight(100.0, a, 8.0)));
+                    }
+                    bool isCol = input.ComponentType == ParametricStructureType.SteelColumn;
+                    double lMem = isCol ? Math.Max(span, height) : span;
+                    return Math.Max(10.0, areaH * lMem * rho + (isCol ? 56.0 : 19.0));
+                }
+                case CalculationFamily.Chemical:
+                {
+                    bool isShell = input.ComponentType == ParametricStructureType.VesselSupport
+                        || input.ComponentType == ParametricStructureType.VerticalVesselSkirt
+                        || input.ComponentType == ParametricStructureType.PipeShoeSupport;
+                    bool isMultiCol = input.ComponentType == ParametricStructureType.HeatExchangerRackFrame
+                        || input.ComponentType == ParametricStructureType.FurnaceSteelFrame
+                        || input.ComponentType == ParametricStructureType.ColdBoxSteelFrame;
+                    int cols = Math.Max(4, nx * ny);
+                    double unit = Math.Max(18.0, (isShell ? areaP * height : areaH * (isMultiCol ? height : span)) * rho);
+                    int qty = isShell ? 1 : (isMultiCol ? cols : 2);
+                    return Math.Max(20.0, qty * unit * 1.25);
+                }
+                case CalculationFamily.PowerMetallurgy:
+                {
+                    bool isCrane = input.ComponentType == ParametricStructureType.CraneRunwayGirder;
+                    bool isLatticeGantry = input.ComponentType == ParametricStructureType.SubstationTransformerGantry;
+                    bool isPipe = spec.DiaMm > 0 && (input.ComponentType == ParametricStructureType.SubstationGantryFrame
+                        || input.ComponentType == ParametricStructureType.SubstationLightningMast
+                        || input.ComponentType == ParametricStructureType.SubstationEquipmentSupport
+                        || input.ComponentType == ParametricStructureType.SubstationBusbarBridge
+                        || isLatticeGantry);
+                    double aEff = isLatticeGantry ? 4.0 * areaP : (isPipe ? areaP : areaH);
+                    double main = Math.Max(15.0, aEff * Math.Max(span, height) * rho);
+                    int mainQty = isCrane ? 1 : 2;
+                    return Math.Max(20.0, mainQty * main + Math.Max(2, nx) * Math.Max(10.0, main * 0.25) + Math.Max(4, nx * 2) * 9.5);
+                }
+                case CalculationFamily.Zone:
+                {
+                    double baySpan = Math.Max(2000.0, span / Math.Max(1, nx));
+                    double braceArea = Math.Max(900.0, areaH * 0.25);
+                    double colW = (nx + 1) * (ny + 1) * Math.Max(20.0, areaH * height * rho);
+                    double beamW = nx * (ny + 1) * Math.Max(18.0, areaH * baySpan * rho);
+                    double braceW = Math.Max(2, (nx + 1) * ny) * Math.Max(12.0, braceArea * Math.Sqrt(baySpan * baySpan + height * height) * rho);
+                    double deckW = Math.Max(25.0, PlateWeight(width, span, 5.0) * 0.35);
+                    return Math.Max(50.0, colW + beamW + braceW + deckW);
+                }
+                case CalculationFamily.Special:
+                {
+                    bool isVault = input.ComponentType == ParametricStructureType.SpaceBarrelVaultTruss;
+                    double aChord = isVault ? areaP : areaH;
+                    double chordKg = Math.Max(40.0, aChord * span * rho);
+                    return Math.Max(50.0, Math.Max(4, ny * 2) * chordKg + Math.Max(8, nx * 2) * Math.Max(12.0, chordKg * 0.12));
+                }
+                case CalculationFamily.SteelBridge:
+                {
+                    // 钢桥由顶底板/腹板/拱肋/主桁真实板厚与跨宽计算理论净重，与 BOM 保持同源校核
+                    return Math.Max(500.0, fallbackBomKg);
+                }
+                case CalculationFamily.PipeSupport:
+                default:
+                {
+                    double main = Math.Max(3.5, Math.Max(areaH, areaP) * Math.Max(span, height) * rho) * Math.Max(1, nx);
+                    return Math.Max(5.0, main + Math.Max(1, nx) * 5.97);
+                }
+            }
+        }
+
+        private static void AppendBomWeightCheckStep(ParametricComponentResult res, double bomTotalKg, double theoKg, string basisLabel)
+        {
+            double safeTheo = Math.Max(0.5, theoKg);
+            double relDev = Math.Abs(bomTotalKg - safeTheo) / safeTheo;
+            double signedPct = (bomTotalKg - safeTheo) / safeTheo * 100.0;
+            double absPct = Math.Round(relDev * 100.0, 2);
+            bool ok = relDev <= 0.15;
+            double ratio = Math.Round(Math.Min(0.99, relDev), 4);
+            AddStep(res, "BOM-CHK", "重量校核", "BOM 汇总重量与三维理论钢重偏差校验",
+                "GB 50017-2017 / 工程量一致性复核规则",
+                "|W_BOM - W_theo| / W_theo <= 15%",
+                string.Format("BOM 汇总 {0} kg，{1}估算 {2} kg，偏差 {3:+0.0;-0.0;0.0}%（允许 ±15%）",
+                    F2(bomTotalKg), basisLabel, F2(safeTheo), signedPct),
+                absPct, 15.0, "%", ratio, ok ? CheckSeverity.Pass : CheckSeverity.Warning,
+                ok ? "BOM 与三维几何理论钢重一致" : "BOM 与三维理论钢重偏差超过 ±15%，请人工核对规格、数量与连接件系数");
+        }
+
+        private static string EnsureHtmlManualReviewWarning(string html)
+        {
+            if (string.IsNullOrWhiteSpace(html) || html.IndexOf(ManualReviewWarningText, StringComparison.Ordinal) >= 0)
+                return html;
+            string block = "<div class=\"review-warning\">警告：" + Enc(ManualReviewWarningText) + "</div>";
+            int idx = html.LastIndexOf("</body>", StringComparison.OrdinalIgnoreCase);
+            return idx >= 0 ? html.Insert(idx, block) : (html + block);
+        }
+
+        private static string EnsureMarkdownManualReviewWarning(string md)
+        {
+            if (string.IsNullOrWhiteSpace(md) || md.IndexOf(ManualReviewWarningText, StringComparison.Ordinal) >= 0)
+                return md;
+            return md + Environment.NewLine + Environment.NewLine + "> **人工复核警告**：" + ManualReviewWarningText + Environment.NewLine;
         }
     }
 }

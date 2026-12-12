@@ -442,14 +442,12 @@ namespace SteelStructureSuite.Services.Modeling
                 {
                     double spacing = Math.Max(subH, 900.0);
                     if (spacing > 1500.0) spacing = 1100.0;
-                    int postCount = Math.Max(2, (int)Math.Ceiling(span / spacing) + 1);
-                    double pitch = span / (postCount - 1);
+                    List<double> postOffsets = HandrailChainMath.ComputePostOffsets(span, spacing, p.SkipStartPost);
                     addSeg(new Point3d(0, 0, h), new Point3d(span, 0, h));
                     addSeg(new Point3d(0, 0, h * 0.52), new Point3d(span, 0, h * 0.52));
                     addSeg(new Point3d(0, 0, 80), new Point3d(span, 0, 80));
-                    for (int i = 0; i < postCount; i++)
+                    foreach (double x in postOffsets)
                     {
-                        double x = i * pitch;
                         addSeg(new Point3d(x, 0, 0), new Point3d(x, 0, h));
                     }
                     break;
@@ -860,21 +858,29 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.TankRoofHandrail:
                 {
                     double r = Math.Max(span * 0.5, 600.0);
-                    double sweepRad = Math.Min(360.0, Math.Max(60.0, subH)) * Math.PI / 180.0;
-                    int posts = Math.Max(4, (int)Math.Ceiling(r * sweepRad / 1100.0) + 1);
-                    for (int i = 0; i < posts; i++)
+                    double sweepDeg = Math.Min(360.0, Math.Max(60.0, subH));
+                    double sweepRad = sweepDeg * Math.PI / 180.0;
+                    bool isClosed = sweepDeg >= 355.0;
+                    double arcLen = r * sweepRad;
+                    double effectiveMaxSpacing = Math.Min(1100.0, arcLen / (isClosed ? 4.0 : 3.0));
+                    List<double> railOffsets = HandrailChainMath.ComputePostOffsets(arcLen, effectiveMaxSpacing, false);
+                    List<double> postOffsets = HandrailChainMath.ComputePostOffsets(arcLen, effectiveMaxSpacing, p.SkipStartPost && !isClosed);
+                    int postLimit = isClosed ? Math.Max(0, postOffsets.Count - 1) : postOffsets.Count;
+                    for (int i = 0; i < postLimit; i++)
                     {
-                        double a0 = sweepRad * i / Math.Max(1, posts - 1);
+                        double a0 = arcLen > 1e-6 ? sweepRad * (postOffsets[i] / arcLen) : 0.0;
                         Point3d pBot = new Point3d(r * Math.Cos(a0), r * Math.Sin(a0), 0);
                         Point3d pTop = new Point3d(r * Math.Cos(a0), r * Math.Sin(a0), h);
                         addSeg(pBot, pTop);
-                        if (i + 1 < posts)
-                        {
-                            double a1 = sweepRad * (i + 1) / Math.Max(1, posts - 1);
-                            addSeg(pTop, new Point3d(r * Math.Cos(a1), r * Math.Sin(a1), h));
-                            addSeg(new Point3d(r * Math.Cos(a0), r * Math.Sin(a0), h * 0.52),
-                                   new Point3d(r * Math.Cos(a1), r * Math.Sin(a1), h * 0.52));
-                        }
+                    }
+                    for (int i = 0; i + 1 < railOffsets.Count; i++)
+                    {
+                        double a0 = arcLen > 1e-6 ? sweepRad * (railOffsets[i] / arcLen) : 0.0;
+                        double a1 = arcLen > 1e-6 ? sweepRad * (railOffsets[i + 1] / arcLen) : 0.0;
+                        addSeg(new Point3d(r * Math.Cos(a0), r * Math.Sin(a0), h),
+                               new Point3d(r * Math.Cos(a1), r * Math.Sin(a1), h));
+                        addSeg(new Point3d(r * Math.Cos(a0), r * Math.Sin(a0), h * 0.52),
+                               new Point3d(r * Math.Cos(a1), r * Math.Sin(a1), h * 0.52));
                     }
                     break;
                 }
@@ -1430,13 +1436,100 @@ namespace SteelStructureSuite.Services.Modeling
                 }
                 default:
                 {
-                    if (IsRound3ExtendedComponent(p.StructureType))
+                    int beforeCount = lines.Count;
+                    AddSkeletonPreviewWireframe(p, addSeg, colSec, beamSec);
+                    if (lines.Count == beforeCount && IsRound3ExtendedComponent(p.StructureType))
                         AddRound3ExtendedWireframe(p, addSeg, span, len, h, subH);
                     break;
                 }
             }
 
             return lines;
+        }
+
+        /// <summary>
+        /// 消费统一三维预览骨架（StructureSkeletonBuilder），在 Jig 拖拽/预览中输出中心线、截面双线轮廓与板边轮廓。
+        /// 仅用于 BuildFastPreviewWireframeLines 的未手写细部类型（钢桥、特种门架、网架、化工构架、扩展管托等），
+        /// 做到“弹窗所见 = Jig 所拖 = 落地三维”。
+        /// </summary>
+        private static void AddSkeletonPreviewWireframe(
+            SteelStructureParams p,
+            Action<Point3d, Point3d> addSeg,
+            SectionProfile colSec,
+            SectionProfile beamSec)
+        {
+            if (p == null || addSeg == null) return;
+
+            SectionProfile braceSec = SectionCatalogService.GetByName(p.BraceSection);
+            var input = new SkeletonInput
+            {
+                StructureType = p.StructureType,
+                Span = p.Span,
+                Length = p.Length,
+                Height = p.Height,
+                SubHeight = p.SubHeight,
+                BayCount = p.BayCount,
+                ColumnSection = p.ColumnSection,
+                BeamSection = p.BeamSection,
+                BraceSection = p.BraceSection,
+                ColH = colSec != null && colSec.H > 1.0 ? colSec.H : 200.0,
+                ColB = colSec != null && colSec.B > 1.0 ? colSec.B : 200.0,
+                BeamH = beamSec != null && beamSec.H > 1.0 ? beamSec.H : 250.0,
+                BeamB = beamSec != null && beamSec.B > 1.0 ? beamSec.B : 125.0,
+                BraceH = braceSec != null && braceSec.H > 1.0 ? braceSec.H : 100.0,
+                BraceB = braceSec != null && braceSec.B > 1.0 ? braceSec.B : 100.0,
+                PipeNominalDia = p.PipeNominalDia,
+                PlateThickness = p.PlateThickness
+            };
+
+            StructureSkeleton skeleton = StructureSkeletonBuilder.BuildStructureSkeleton(input);
+            if (skeleton == null) return;
+
+            if (skeleton.Members != null)
+            {
+                for (int i = 0; i < skeleton.Members.Count; i++)
+                {
+                    SkeletonMember m = skeleton.Members[i];
+                    if (m == null || !m.Start.IsFinite() || !m.End.IsFinite()) continue;
+
+                    Point3d p0 = new Point3d(m.Start.X, m.Start.Y, m.Start.Z);
+                    Point3d p1 = new Point3d(m.End.X, m.End.Y, m.End.Z);
+                    addSeg(p0, p1);
+
+                    bool drawDoubleOutline =
+                        m.Role == SkeletonMemberRole.Column ||
+                        m.Role == SkeletonMemberRole.MainBeam ||
+                        m.Role == SkeletonMemberRole.SecondaryBeam ||
+                        m.Role == SkeletonMemberRole.Chord;
+
+                    if (drawDoubleOutline && m.SectionHeightMm >= 60.0 && SkeletonPoint3.Distance(m.Start, m.End) >= 150.0)
+                    {
+                        SkeletonPoint3 hDir, wDir;
+                        SkeletonPoint3.ComputeMemberFrame(m.Start, m.End, m.UpHint, out hDir, out wDir);
+                        double halfH = m.SectionHeightMm * 0.5;
+                        Vector3d off = new Vector3d(hDir.X * halfH, hDir.Y * halfH, hDir.Z * halfH);
+                        addSeg(p0 + off, p1 + off);
+                        addSeg(p0 - off, p1 - off);
+                    }
+                }
+            }
+
+            if (skeleton.Plates != null)
+            {
+                for (int i = 0; i < skeleton.Plates.Count; i++)
+                {
+                    SkeletonPlate plate = skeleton.Plates[i];
+                    if (plate == null || plate.Vertices == null || plate.Vertices.Count < 3) continue;
+                    int cnt = plate.Vertices.Count;
+                    for (int j = 0; j < cnt; j++)
+                    {
+                        SkeletonPoint3 a = plate.Vertices[j];
+                        SkeletonPoint3 b = plate.Vertices[(j + 1) % cnt];
+                        if (!a.IsFinite() || !b.IsFinite()) continue;
+                        addSeg(new Point3d(a.X, a.Y, a.Z), new Point3d(b.X, b.Y, b.Z));
+                    }
+                }
+            }
         }
 
         /// <summary>
@@ -1640,7 +1733,7 @@ namespace SteelStructureSuite.Services.Modeling
                     BuildSafetyCagedLadderParts(parts, colProf, beamProf, braceProf, span, len, h, subH);
                     break;
                 case ParametricStructureType.HandrailGuardrail:
-                    BuildHandrailGuardrailParts(parts, colProf, beamProf, braceProf, span, h, subH);
+                    BuildHandrailGuardrailParts(parts, colProf, beamProf, braceProf, span, h, subH, p.SkipStartPost);
                     break;
                 case ParametricStructureType.LinearSteelMember:
                     BuildLinearSteelMemberParts(parts, colProf, span, p.EndPointOffsetZ, p);
@@ -1681,7 +1774,7 @@ namespace SteelStructureSuite.Services.Modeling
                     BuildPipeShoeSupportParts(parts, colProf, beamProf, braceProf, span, len, h, subH);
                     break;
                 case ParametricStructureType.TankRoofHandrail:
-                    BuildTankRoofHandrailParts(parts, colProf, beamProf, span, h, p.SubHeight);
+                    BuildTankRoofHandrailParts(parts, colProf, beamProf, span, h, p.SubHeight, p.SkipStartPost);
                     break;
                 case ParametricStructureType.SubstationGantryFrame:
                     BuildSubstationGantryFrameParts(parts, colProf, beamProf, braceProf, span, len, h, subH);
@@ -2572,7 +2665,8 @@ namespace SteelStructureSuite.Services.Modeling
             SectionProfile subProf,
             double totalLength,
             double handrailHeight,
-            double maxPostSpacing)
+            double maxPostSpacing,
+            bool skipStartPost = false)
         {
             double len = Math.Max(totalLength, 400.0);
             double h = Math.Max(handrailHeight, 1050.0);
@@ -2580,12 +2674,10 @@ namespace SteelStructureSuite.Services.Modeling
             if (spacing > 1500.0) spacing = 1100.0;
             double plateT = 12.0;
 
-            int postCount = Math.Max(2, (int)Math.Ceiling(len / spacing) + 1);
-            double actualPitch = len / (postCount - 1);
+            List<double> postOffsets = HandrailChainMath.ComputePostOffsets(len, spacing, skipStartPost);
 
-            for (int i = 0; i < postCount; i++)
+            foreach (double x in postOffsets)
             {
-                double x = i * actualPitch;
                 AddMember(parts, "栏杆立柱", postProf,
                     new Point3d(x, 0, plateT), new Point3d(x, 0, h));
                 AddBasePlate(parts, "立柱法兰底板", new Point3d(x, 0, 0), 120, 120, plateT);
@@ -3645,7 +3737,8 @@ namespace SteelStructureSuite.Services.Modeling
             SectionProfile railProf,
             double tankDia,
             double handrailH,
-            double sweepAngleDeg)
+            double sweepAngleDeg,
+            bool skipStartPost = false)
         {
             double r = Math.Max(tankDia * 0.5, 600.0);
             double h = Math.Max(handrailH, 1050.0);
@@ -3654,24 +3747,29 @@ namespace SteelStructureSuite.Services.Modeling
             double sweepRad = sweepDeg * Math.PI / 180.0;
             bool isClosed = sweepDeg >= 355.0;
 
-            int postCount = Math.Max(4, (int)Math.Ceiling(r * sweepRad / 1100.0) + (isClosed ? 0 : 1));
+            double arcLen = r * sweepRad;
+            double effectiveMaxSpacing = Math.Min(1100.0, arcLen / (isClosed ? 4.0 : 3.0));
+            List<double> railOffsets = HandrailChainMath.ComputePostOffsets(arcLen, effectiveMaxSpacing, false);
+            List<double> postOffsets = HandrailChainMath.ComputePostOffsets(arcLen, effectiveMaxSpacing, skipStartPost && !isClosed);
+
             var topPts = new List<Point3d>();
             var midPts = new List<Point3d>();
 
-            int steps = isClosed ? postCount : postCount - 1;
-            for (int i = 0; i <= steps; i++)
+            foreach (double offset in railOffsets)
             {
-                double t = (double)i / Math.Max(1, steps);
-                double a = t * sweepRad;
+                double a = arcLen > 1e-6 ? sweepRad * (offset / arcLen) : 0.0;
                 double x = r * Math.Cos(a), y = r * Math.Sin(a);
                 topPts.Add(new Point3d(x, y, h));
                 midPts.Add(new Point3d(x, y, plateT + (h - plateT) * 0.5));
+            }
 
-                if (!isClosed || i < steps)
-                {
-                    AddMember(parts, "罐顶栏杆立柱", postProf, new Point3d(x, y, plateT), new Point3d(x, y, h));
-                    AddBasePlate(parts, "立柱连接底板", new Point3d(x, y, 0), 120, 120, plateT);
-                }
+            int postLimit = isClosed ? Math.Max(0, postOffsets.Count - 1) : postOffsets.Count;
+            for (int i = 0; i < postLimit; i++)
+            {
+                double a = arcLen > 1e-6 ? sweepRad * (postOffsets[i] / arcLen) : 0.0;
+                double x = r * Math.Cos(a), y = r * Math.Sin(a);
+                AddMember(parts, "罐顶栏杆立柱", postProf, new Point3d(x, y, plateT), new Point3d(x, y, h));
+                AddBasePlate(parts, "立柱连接底板", new Point3d(x, y, 0), 120, 120, plateT);
             }
 
             AddContinuousMember(parts, "环形顶部扶手", railProf, topPts, 0.0, smooth: true, closed: isClosed);
@@ -5179,7 +5277,10 @@ namespace SteelStructureSuite.Services.Modeling
                 }
                 case ParametricStructureType.HandrailGuardrail:
                 {
-                    int postCount = Math.Max(2, (int)Math.Ceiling(span / Math.Max(subH, 1000.0)) + 1);
+                    double lenVal = Math.Max(span, 400.0);
+                    double spacing = Math.Max(subH, 900.0);
+                    if (spacing > 1500.0) spacing = 1100.0;
+                    int postCount = HandrailChainMath.ComputePostOffsets(lenVal, spacing, p.SkipStartPost).Count;
                     addRow("栏杆立柱", col, postCount, h);
                     addRow("顶部连续扶手管", beam, 1, span);
                     addRow("中部安全横杆", beam, 1, span);
@@ -5406,11 +5507,16 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.TankRoofHandrail:
                 {
                     double r = Math.Max(span * 0.5, 600.0);
-                    double sweepRad = Math.Min(360.0, Math.Max(60.0, subH)) * Math.PI / 180.0;
-                    int posts = Math.Max(4, (int)Math.Ceiling(r * sweepRad / 1100.0) + 1);
+                    double sweepDeg = Math.Min(360.0, Math.Max(60.0, subH));
+                    double sweepRad = sweepDeg * Math.PI / 180.0;
+                    bool isClosed = sweepDeg >= 355.0;
+                    double arcLen = r * sweepRad;
+                    double effectiveMaxSpacing = Math.Min(1100.0, arcLen / (isClosed ? 4.0 : 3.0));
+                    List<double> postOffsets = HandrailChainMath.ComputePostOffsets(arcLen, effectiveMaxSpacing, p.SkipStartPost && !isClosed);
+                    int posts = isClosed ? Math.Max(0, postOffsets.Count - 1) : postOffsets.Count;
                     addRow("罐顶栏杆立柱", col, posts, h);
-                    addRow("环形顶部扶手", beam, 1, r * sweepRad);
-                    addRow("环形中部横杆", beam, 1, r * sweepRad);
+                    addRow("环形顶部扶手", beam, 1, arcLen);
+                    addRow("环形中部横杆", beam, 1, arcLen);
                     addPlate("立柱连接底板", 12, 120, 120, posts);
                     break;
                 }

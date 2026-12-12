@@ -2,12 +2,45 @@
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.2.0] - 2026-12-12
+
+### 新增
+- **工程计算中心 `SS_CALC_CENTER`**：统一入口支持全部构件 / 选择构件 / 节点计算 / 自动导出开关；全部 122 类构件与 8 类管道支吊架均可输出计算书与复核报告，按 9 大计算族统一强度、稳定、刚度、构造与 BOM 验算口径。
+- **通用连续放置与参数记忆**：参数化构件默认连续放置，支持 `U` 撤销、`S` 改参、`R` 旋转、`M` 镜像、两点续接与多曲线连续生成；按构件类型隔离记忆参数（`last_params_by_type.xml`），新增 `SS_REPEAT_LAST` 零弹窗重复上次构件。
+- **钢桥工程 6 类**：钢箱梁桥（双室/单室/多室/流线型）、系杆拱桥（钢管拱）、钢桁梁桥，含真实三维截面、施工详图、BOM 与 JTG/GB 规范验算。
+- **节点库与 32 类节点方向体系**：节点库分类图库、节点编辑窗左侧分类列表、与三维同源的等轴测构造示意；统一 `ResolveConnectionFrame` 局部坐标系。
+- **拆为单件**：组合体可拆为独立参数化构件，`STEEL_EXT_COMP` 扩展构件可不可逆打散。
+- **离线用户手册**：`docs/UserManual.html` 单文件手册，`SS_HELP` 直接打开。
+
+### 修复
+- **计算纠偏**：修复普通型钢截面覆盖钢箱梁/筒仓/塔架/容器几何参数导致的假性 FAIL；修复化工多柱框架按单柱悬臂计算、平台栏杆立柱硬编码；新增 BOM 与三维理论重 ±15% 偏差告警与人工复核声明。
+- **节点定位与方向**：节点拾取改为按 `BuildDetailedParts` 就近匹配真实杆件，柱脚落在所选立柱柱底中心；新增实体类型过滤、主次构件方向校验、重复节点保护与批量跳过汇总。
+- **栏杆连续绘制去重**：防护栏杆/罐顶栏杆第 2 段起跳过起点立柱，N 段 = N+1 根，BOM 统计同步；`SkipStartPost` 为 `[XmlIgnore]`，不改 XData。
+- **计算书输出**：只输出 HTML，不再生成 DWG/DXF；图幅、图框与标题栏统一跟随 `SS_DRAWCFG`。
+- **三维截面朝向**：新增 `CreateBoxBetweenOriented`，消除竖杆/陡斜杆 90° 翻转。
+
+### 质量校验
+- R23（AutoCAD 2019–2020）/ R24（2021–2024）/ R25（2025–2026）编译 **0 error**。
+- 单元测试 **404 / 404** 通过。
+- 参数化构件 **122 类**、深化节点 **32 类**；同步发布 **ZWCAD 2026** 版。
+
+> 以下 2.3.0–2.5.0 为内部开发迭代记录，未单独对外发布；对外版本统一为 **2.2.0**。
+
 ## [2.5.0] - 2026-12-11
 
 ### 新增
 - **钢箱梁桥扩充至 4 类（总构件 119 → 122 类，钢桥工程 6 类）**：新增「单箱单室钢箱梁桥」（`SS_BRIDGE_BOXGIRDER_SINGLE`，枚举 119）、「单箱多室钢箱梁桥」（`SS_BRIDGE_BOXGIRDER_MULTI`，枚举 120，3~6 室随 `GridCountY` 联动）、「扁平流线型钢箱梁桥」（`SS_BRIDGE_BOXGIRDER_STREAM`，枚举 121）；既有 `SteelBoxGirderBridge` 显示名调整为「单箱双室钢箱梁桥」（命令 `SS_BRIDGE_BOXGIRDER` 不变）。
 - **准确截面与敞口端部三维实体**：4 类钢箱梁均严格按 `JTG D64-2015` / `JTG/T D64-01-2015` / `GB/T 714-2015` 构造腹板道数、斜外腹板/流线型风嘴、顶底板厚度差、顶底板 U 肋与内部横隔板，起点端保留敞口，并更新 `tools/Update-DocImages.ps1` 采用端部等轴测视角（`_-VPOINT -1.6,-0.9,0.55`）截取清晰箱室截面图。
 - **计算加载提示（防卡死感）**：`SS_CALC_CENTER`、`SS_COMP_BATCH_REPORT`、`SS_CONN_REPORT` 全部接入 AutoCAD 原生 `ProgressMeter` 进度条与命令行逐件进度输出；`ConnectionReportWindow` 增加 `Cursors.Wait`、禁用确认按钮与不定长进度提示条（`finally` 保证异常恢复）。
+
+### 质量与效率增强（2.5.0 增量迭代，版本号不变）
+- **工程计算纠偏与分族深化**：修复 `BuildDesignInputFromParams` 对钢箱梁桥/筒仓/塔架/容器等非单型钢构件的截面覆盖污染；修复化工多柱空间框架按单柱悬臂计算的失真及平台栏杆立柱硬编码；按族补齐荷载组合、控制截面包络、整体/局部稳定、连接与柱脚验算，新增 BOM 与三维理论重 ±15% 偏差校验并强化注册结构工程师人工复核声明（维持纯 HTML 输出、不出图）。
+- **通用连续放置与按类型参数记忆**：`CreateStructureInteractive` 默认启用连续放置（每件独立事务，支持 `U` 撤销/整组撤销、`S` 改参、`R` 旋转、`M` 镜像、两点续接与多曲线连续生成）；新增独立 XML 存储 `PlacementMemoryStore`（`%APPDATA%\SteelStructureSuite\last_params_by_type.xml`）按构件类型隔离记忆参数，参数窗新增「连续放置」勾选与「恢复默认参数」按钮；新增命令行快捷入口 `SS_REPEAT_LAST`（零弹窗重复上次构件）。
+- **三维截面朝向稳定与统一预览骨架**：新增 `SectionOrientationMath` 与 `CreateBoxBetweenOriented`，消除竖杆/斜杆在近竖直倾角处的 90° 截面翻转；新增零 AutoCAD 依赖的 `StructureSkeletonBuilder`（覆盖全部 122 类构件），渐进统一参数窗示意图与 CAD Jig 线框预览。
+
+- **节点系统全面梳理与 32 类方向修复**：重写 `ExtractMemberInfo` 基于 `BuildDetailedParts` 按拾取点匹配真实杆件（修复柱脚落位偏移与水平/竖向误判）；新增统一方向解析 `Connection3DSolidBuilder.ResolveConnectionFrame` 与 `ConnectionFrameMath` 审计并修复 32 类节点三维与二维详图方向；新增拾取类型/方向校验、±5mm 重复节点保护与批量跳过原因汇总。
+- **节点编辑窗左侧列表与等轴测构造示意**：`ConnectionDetailEditWindow` 移除顶部下拉框改为左侧搜索+分类列表，新增与三维同源的 `ConnectionSchematicControl` 覆盖全部 32 类构造示意；节点库与编辑窗同步展示适用构件、方向要求、规范依据与禁止用法，并提供本地缩略图重绘脚本 `tools/Update-ConnectionThumbnails.ps1`。
+- **栏杆连续绘制交点立柱去重**：防护栏杆与罐顶栏杆连续绘制第 2 段起通过 `[XmlIgnore]` 运行时标志 `SkipStartPost` 自动跳过起始立柱与底板（N 段 = N+1 根立柱，BOM 算量同步准确，不改动 XData）。
 
 ### 变更与清理
 - **计算书不再重复出图**：`SS_CALC_CENTER` 的「全部构件 / 选择构件」仅输出单构件 HTML 计算书与批量汇总 HTML，不再调用 `ExportComponentPackage` / `ExportDetailDwg` 生成重复 DWG/DXF；明确「计算书 = 纯 HTML 计算与复核报告；施工详图 = `SS_DRAWING` 单独出图」。

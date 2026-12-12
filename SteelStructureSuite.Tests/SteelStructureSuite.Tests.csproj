@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -53,6 +53,13 @@
     <Compile Include="..\SteelStructureSuite\Services\Engineering\ParametricComponentEngineeringService.cs" Link="Linked\Engineering\ParametricComponentEngineeringService.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Engineering\ParametricComponentEngineeringService.Families.cs" Link="Linked\Engineering\ParametricComponentEngineeringService.Families.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Standards\ComponentStandardRegistry.cs" Link="Linked\Standards\ComponentStandardRegistry.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Settings\PlacementMemoryStore.cs" Link="Linked\Settings\PlacementMemoryStore.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\SectionOrientationMath.cs" Link="Linked\Models\SectionOrientationMath.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Modeling\StructureSkeletonBuilder.cs" Link="Linked\Modeling\StructureSkeletonBuilder.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Connection\ConnectionFrameMath.cs" Link="Linked\Connection\ConnectionFrameMath.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Connection\ConnectionSelectionRules.cs" Link="Linked\Connection\ConnectionSelectionRules.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Connection\ConnectionSchematicGeometry.cs" Link="Linked\Connection\ConnectionSchematicGeometry.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\HandrailChainMath.cs" Link="Linked\HandrailChainMath.cs" />
   </ItemGroup>
 
 </Project>

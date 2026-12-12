@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -2053,6 +2053,11 @@ namespace SteelStructureSuite.Domain.Standards
                 Entry("CMD_EXPLODE_ZONE", "拆为单件", "建模辅助", "辅助操作", "SS_EXPLODE_ZONE", "drop",
                     "GB/T 50105-2010", "第4章 / 组合分解",
                     "将区域组合/复合结构拆为多个独立参数化构件，或将扩展三维参数化组件不可逆解除绑定为独立实体（保留几何与图层）。",
+                    false, false, null, null),
+
+                Entry("CMD_REPEAT_LAST", "重复上次构件", "建模辅助", "辅助操作", "SS_REPEAT_LAST", "add",
+                    "GB/T 50105-2010", "第4章 / 连续建模",
+                    "零弹窗沿用上次放置的构件类型与该类型记忆参数，直接进入连续放置模式（支持 U 撤销、S 改参、R 旋转、M 镜像、ESC 退出）。",
                     false, false, null, null),
 
                 Entry("CMD_DROPZ0", "标高归零", "建模辅助", "辅助操作", "SS_DROPZ0", "drop",

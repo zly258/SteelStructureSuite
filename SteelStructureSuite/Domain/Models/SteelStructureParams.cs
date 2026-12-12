@@ -75,6 +75,12 @@ namespace SteelStructureSuite.Domain.Models
         /// <summary>平面基线横向对齐方式（中心/左侧/右侧）。</summary>
         public PlanBaselineAlignment PlanAlign { get; set; } = PlanBaselineAlignment.Center;
 
+        /// <summary>
+        /// 连续绘制栏杆第 2 段及以后跳过起始立柱与起始底板（仅运行时生效，不写入 XData）。
+        /// </summary>
+        [XmlIgnore]
+        public bool SkipStartPost { get; set; }
+
         // ---- 单根型钢底部基础/柱脚 ----
         public ColumnBaseType BaseType { get; set; } = ColumnBaseType.None;
         public double BasePlateThickness { get; set; } = 20.0;
@@ -906,6 +912,7 @@ namespace SteelStructureSuite.Domain.Models
             SectionAlign = source.SectionAlign;
             SectionOrientation = source.SectionOrientation;
             PlanAlign = source.PlanAlign;
+            SkipStartPost = source.SkipStartPost;
             BaseType = source.BaseType;
             BasePlateThickness = source.BasePlateThickness;
             BasePlateMargin = source.BasePlateMargin;
@@ -983,6 +990,7 @@ namespace SteelStructureSuite.Domain.Models
                 SectionAlign = SectionAlign,
                 SectionOrientation = SectionOrientation,
                 PlanAlign = PlanAlign,
+                SkipStartPost = SkipStartPost,
                 BaseType = BaseType,
                 BasePlateThickness = BasePlateThickness,
                 BasePlateMargin = BasePlateMargin,

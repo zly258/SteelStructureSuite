@@ -199,12 +199,42 @@
                                    FontSize="12"
                                    Foreground="{x:Static SystemColors.GrayTextBrush}"
                                    TextWrapping="Wrap"
-                                   Margin="0,3,0,0" />
+                                   Margin="0,3,0,6" />
+                        <Border Background="{StaticResource Brush.SurfaceSubtle}"
+                                BorderBrush="{StaticResource Brush.BorderLight}"
+                                BorderThickness="1"
+                                CornerRadius="2"
+                                Padding="8,6">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="适用主/次构件：" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Brush.Accent}" VerticalAlignment="Top" Margin="0,0,6,3" />
+                                <TextBlock x:Name="TxtApplicableMembers" Grid.Row="0" Grid.Column="1" FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Top" Margin="0,0,0,3" />
+
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="方向要求：" FontSize="11.5" FontWeight="SemiBold" Foreground="{x:Static SystemColors.GrayTextBrush}" VerticalAlignment="Top" Margin="0,0,6,3" />
+                                <TextBlock x:Name="TxtOrientationRule" Grid.Row="1" Grid.Column="1" FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Top" Margin="0,0,0,3" />
+
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="规范依据：" FontSize="11.5" FontWeight="SemiBold" Foreground="{x:Static SystemColors.GrayTextBrush}" VerticalAlignment="Top" Margin="0,0,6,3" />
+                                <TextBlock x:Name="TxtCodeBasis" Grid.Row="2" Grid.Column="1" FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Top" Margin="0,0,0,3" />
+
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="禁止用法：" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Brush.Danger}" VerticalAlignment="Top" Margin="0,0,6,0" />
+                                <TextBlock x:Name="TxtForbiddenUsage" Grid.Row="3" Grid.Column="1" FontSize="11.5" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                            </Grid>
+                        </Border>
                         <TextBlock Text="确认后需在图中依次选择主构件与次构件；节点类型不匹配时请改用节点深化向导。"
                                    FontSize="11"
                                    Foreground="{x:Static SystemColors.GrayTextBrush}"
                                    TextWrapping="Wrap"
-                                   Margin="0,4,0,0" />
+                                   Margin="0,5,0,0" />
                     </StackPanel>
                 </Border>
             </Grid>

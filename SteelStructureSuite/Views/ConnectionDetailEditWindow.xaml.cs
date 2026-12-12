@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
-using System.Windows.Shapes;
+using System.Windows.Data;
 using SteelStructureSuite.Domain.Connection;
 using SteelStructureSuite.Domain.Standards;
 using SteelStructureSuite.Services.Connection;
@@ -14,12 +14,25 @@ using SteelStructureSuite.Views.Controls;
 
 namespace SteelStructureSuite.Views
 {
-    /// <summary>节点深化构造参数编辑窗口（与参数化构件共用 WpfPropertyGridControl，报告在放置后单独生成）</summary>
+    /// <summary>节点深化构造参数编辑窗口（左侧分类列表 + 中间三维等轴测示意与选型边界 + 右侧 WpfPropertyGridControl）</summary>
     public partial class ConnectionDetailEditWindow : Window
     {
+        private sealed class ConnectionTypeListItem
+        {
+            public StandardCatalogEntry Entry { get; set; }
+            public ConnectionType ConnectionType { get; set; }
+            public string DisplayName { get; set; } = string.Empty;
+            public string Category { get; set; } = string.Empty;
+            public string CommandName { get; set; } = string.Empty;
+            public string StandardCode { get; set; } = string.Empty;
+        }
+
         public ConnectionDesignInput DesignInput { get; private set; }
         public ConnectionCalculationResult LatestCalculation { get; private set; }
         private readonly string _linkageStatusNote;
+        private readonly List<ConnectionTypeListItem> _typeItems = new List<ConnectionTypeListItem>();
+        private ICollectionView _typeView;
+        private bool _isInitializing = true;
 
         public ConnectionDetailEditWindow(
             ConnectionDesignInput initialInput = null,
@@ -35,17 +48,114 @@ namespace SteelStructureSuite.Views
                 BtnConfirm.Content = "保存并更新节点";
             }
 
-            var connEntries = ComponentStandardRegistry.ConnectionEntries.ToList();
-            CmbConnectionType.ItemsSource = connEntries;
-            CmbConnectionType.SelectedItem = connEntries.FirstOrDefault(c => c.ConnectionType == DesignInput.ConnectionType)
-                                             ?? connEntries.FirstOrDefault();
+            InitializeConnectionTypeList();
 
             ParamPropertyGrid.PropertyValueChanged += _ => RefreshPreviewAndWeights();
 
             BindPropertyGrid();
             UpdateSummaryHeader();
+            _isInitializing = false;
             RefreshPreviewAndWeights();
             UserSettings.AlignWindowToAutoCadScreen(this);
+        }
+
+        private void InitializeConnectionTypeList()
+        {
+            _typeItems.Clear();
+
+            List<RibbonMenuPanelSpec> panels = ComponentStandardRegistry.BuildOptimizedMenuPanels();
+            RibbonMenuPanelSpec connPanel = panels.FirstOrDefault(p => p.PanelId == "PANEL_CONNECTION");
+            var seen = new HashSet<ConnectionType>();
+
+            if (connPanel != null && connPanel.Groups != null)
+            {
+                foreach (RibbonMenuGroupSpec grp in connPanel.Groups)
+                {
+                    if (grp?.Items == null) continue;
+                    foreach (StandardCatalogEntry entry in grp.Items)
+                    {
+                        if (!entry.ConnectionType.HasValue) continue;
+                        ConnectionType ct = entry.ConnectionType.Value;
+                        if (!seen.Add(ct)) continue;
+
+                        _typeItems.Add(new ConnectionTypeListItem
+                        {
+                            Entry = entry,
+                            ConnectionType = ct,
+                            DisplayName = entry.DisplayName ?? ct.ToString(),
+                            Category = !string.IsNullOrWhiteSpace(grp.Title)
+                                ? grp.Title
+                                : (entry.SubGroup ?? entry.Category ?? "钢结构节点"),
+                            CommandName = entry.CommandName ?? string.Empty,
+                            StandardCode = entry.PrimaryStandardCode ?? string.Empty
+                        });
+                    }
+                }
+            }
+
+            foreach (StandardCatalogEntry entry in ComponentStandardRegistry.ConnectionEntries)
+            {
+                if (!entry.ConnectionType.HasValue) continue;
+                ConnectionType ct = entry.ConnectionType.Value;
+                if (!seen.Add(ct)) continue;
+
+                _typeItems.Add(new ConnectionTypeListItem
+                {
+                    Entry = entry,
+                    ConnectionType = ct,
+                    DisplayName = entry.DisplayName ?? ct.ToString(),
+                    Category = entry.SubGroup ?? entry.Category ?? "钢结构节点",
+                    CommandName = entry.CommandName ?? string.Empty,
+                    StandardCode = entry.PrimaryStandardCode ?? string.Empty
+                });
+            }
+
+            _typeView = CollectionViewSource.GetDefaultView(_typeItems);
+            _typeView.GroupDescriptions.Clear();
+            _typeView.GroupDescriptions.Add(new PropertyGroupDescription(nameof(ConnectionTypeListItem.Category)));
+            _typeView.Filter = FilterConnectionTypeItem;
+
+            LstConnectionTypes.ItemsSource = _typeView;
+
+            ConnectionTypeListItem initial = _typeItems.FirstOrDefault(x => x.ConnectionType == DesignInput.ConnectionType)
+                                             ?? _typeItems.FirstOrDefault();
+            if (initial != null)
+            {
+                LstConnectionTypes.SelectedItem = initial;
+                LstConnectionTypes.ScrollIntoView(initial);
+            }
+
+            UpdateTypeCount();
+        }
+
+        private bool FilterConnectionTypeItem(object item)
+        {
+            if (!(item is ConnectionTypeListItem node)) return false;
+
+            string keyword = (TxtTypeSearch?.Text ?? string.Empty).Trim();
+            if (keyword.Length == 0) return true;
+
+            return (node.DisplayName?.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0 ||
+                   (node.Category?.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0 ||
+                   (node.CommandName?.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0 ||
+                   (node.StandardCode?.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) ?? -1) >= 0;
+        }
+
+        private void UpdateTypeCount()
+        {
+            if (TxtTypeCount == null) return;
+            int total = _typeItems.Count;
+            int visible = _typeView != null ? _typeView.Cast<object>().Count() : total;
+            TxtTypeCount.Text = visible == total
+                ? $"共 {total} 类"
+                : $"显示 {visible} / 共 {total} 类";
+        }
+
+        private void OnTypeSearchChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_typeView == null) return;
+            _typeView.Refresh();
+            UpdateTypeCount();
         }
 
         private void BindPropertyGrid()
@@ -220,76 +330,39 @@ namespace SteelStructureSuite.Views
 
         private void RefreshPreviewAndWeights()
         {
-            if (CmbConnectionType.SelectedItem is StandardCatalogEntry selectedEntry && selectedEntry.ConnectionType.HasValue)
-                DesignInput.ConnectionType = selectedEntry.ConnectionType.Value;
+            if (LstConnectionTypes.SelectedItem is ConnectionTypeListItem selectedItem)
+                DesignInput.ConnectionType = selectedItem.ConnectionType;
 
-            var std = ComponentStandardRegistry.GetByConnectionType(DesignInput.ConnectionType);
+            StandardCatalogEntry std = ComponentStandardRegistry.GetByConnectionType(DesignInput.ConnectionType);
             if (std != null)
             {
+                TxtSelectedNodeTitle.Text = std.DisplayName;
                 TxtStandardRef.Text = $"依据：{std.PrimaryStandardCode}（{std.ClauseOrAtlasRef}）";
                 DesignInput.NodeLabel = std.DisplayName;
             }
+            else
+            {
+                TxtSelectedNodeTitle.Text = DesignInput.ConnectionType.ToString();
+            }
+
+            ConnectionUsageGuidance guidance = ConnectionSchematicGeometry.GetUsageGuidance(DesignInput.ConnectionType);
+            TxtApplicableMembers.Text = guidance.ApplicableMembers;
+            TxtOrientationRule.Text = guidance.OrientationRule;
+            TxtCodeBasis.Text = guidance.CodeBasis;
+            TxtForbiddenUsage.Text = guidance.ForbiddenUsage;
 
             LatestCalculation = ConnectionCalculationService.Calculate(DesignInput);
             TxtKpiPlateWt.Text = $"{LatestCalculation.TotalPlateWeightKg:F2} kg";
             TxtKpiBoltWt.Text = $"{LatestCalculation.TotalBoltWeightKg:F2} kg";
 
-            RenderPlatePreview();
-        }
-
-        private void RenderPlatePreview()
-        {
-            CanvasPreview.Children.Clear();
-            var plate = LatestCalculation?.PlateParts?.FirstOrDefault();
-            if (plate == null || plate.WidthMm <= 0 || plate.LengthMm <= 0) return;
-
-            double cw = CanvasPreview.ActualWidth > 40 ? CanvasPreview.ActualWidth : 310;
-            double ch = CanvasPreview.ActualHeight > 40 ? CanvasPreview.ActualHeight : 280;
-            double scale = Math.Min((cw - 48) / plate.WidthMm, (ch - 48) / plate.LengthMm);
-            double ox = (cw - plate.WidthMm * scale) * 0.5;
-            double oy = (ch - plate.LengthMm * scale) * 0.5;
-
-            var rect = new Rectangle
-            {
-                Width = plate.WidthMm * scale,
-                Height = plate.LengthMm * scale,
-                Stroke = (Brush)FindResource("Brush.Accent"),
-                StrokeThickness = 1.8,
-                Fill = new SolidColorBrush(Color.FromRgb(243, 246, 250))
-            };
-            Canvas.SetLeft(rect, ox);
-            Canvas.SetTop(rect, oy);
-            CanvasPreview.Children.Add(rect);
-
-            double minX = plate.OutlinePolygon != null && plate.OutlinePolygon.Count > 0
-                ? plate.OutlinePolygon.Min(pt => pt.X)
-                : -plate.WidthMm * 0.5;
-            double minY = plate.OutlinePolygon != null && plate.OutlinePolygon.Count > 0
-                ? plate.OutlinePolygon.Min(pt => pt.Y)
-                : -plate.LengthMm * 0.5;
-
-            foreach (var h in plate.Holes)
-            {
-                double r = Math.Max(3.0, h.DiameterMm * 0.5 * scale);
-                var circle = new Ellipse
-                {
-                    Width = r * 2,
-                    Height = r * 2,
-                    Stroke = new SolidColorBrush(Color.FromRgb(51, 65, 85)),
-                    StrokeThickness = 1.5,
-                    Fill = Brushes.White
-                };
-                double localX = h.X - minX;
-                double localY = h.Y - minY;
-                Canvas.SetLeft(circle, ox + localX * scale - r);
-                Canvas.SetTop(circle, oy + (plate.LengthMm - localY) * scale - r);
-                CanvasPreview.Children.Add(circle);
-            }
+            SchematicView.UpdateSchematic(DesignInput.ConnectionType, DesignInput);
         }
 
         private void OnConnectionTypeChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (IsLoaded) RefreshPreviewAndWeights();
+            if (_isInitializing) return;
+            if (LstConnectionTypes.SelectedItem is ConnectionTypeListItem)
+                RefreshPreviewAndWeights();
         }
 
         private void OnCalculateClick(object sender, RoutedEventArgs e) => RefreshPreviewAndWeights();
