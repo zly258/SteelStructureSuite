@@ -265,6 +265,8 @@ namespace SteelStructureSuite.Views
             {
                 Path.Combine(asmDir, "images", "connections", fileName),
                 Path.Combine(asmDir, "docs", "images", "connections", fileName),
+                Path.GetFullPath(Path.Combine(asmDir, "..", "images", "connections", fileName)),
+                Path.GetFullPath(Path.Combine(asmDir, "..", "..", "images", "connections", fileName)),
                 Path.GetFullPath(Path.Combine(asmDir, "..", "..", "docs", "images", "connections", fileName)),
                 Path.GetFullPath(Path.Combine(asmDir, "..", "..", "..", "docs", "images", "connections", fileName)),
                 Path.Combine(Environment.CurrentDirectory, "docs", "images", "connections", fileName)
