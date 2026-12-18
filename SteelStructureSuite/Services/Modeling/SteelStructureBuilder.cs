@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using ZwSoft.ZwCAD.Colors;
@@ -71,7 +71,7 @@ namespace SteelStructureSuite.Services.Modeling
         {
             int code = (int)type;
             return code >= (int)ParametricStructureType.SingleSlopePortalFrame
-                && code <= (int)ParametricStructureType.OffshoreJacketFoundation;
+                && code <= (int)ParametricStructureType.GantryAccessLadder500kV;
         }
 
         /// <summary>
@@ -1304,7 +1304,7 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.PipeRackAssembly:
                 {
                     int bays = Math.Max(1, Math.Min(20, Math.Max(2, p.BayCount)));
-                    double rw = Math.Max(span, 1800.0);
+                    double rw = Math.Max(span, 400.0);
                     double pitch = Math.Max(1800.0, len > 1500.0 ? len / bays : 4000.0);
                     double topH = Math.Max(h, 2400.0);
                     double gap = subH > 800.0 && subH < topH * 0.75 ? subH : topH * 0.42;
@@ -1336,22 +1336,93 @@ namespace SteelStructureSuite.Services.Modeling
                     double w = Math.Max(len, 700.0);
                     double rH = Math.Max(h, 800.0);
                     double railH = Math.Max(subH, 1000.0);
-                    double hw = w * 0.5;
-                    double pDepth = Math.Max(w, 1000.0);
-                    addSeg(new Point3d(-hw, 0, 0), new Point3d(-hw, runL, rH));
-                    addSeg(new Point3d(hw, 0, 0), new Point3d(hw, runL, rH));
-                    addSeg(new Point3d(-hw, 0, railH), new Point3d(-hw, runL, rH + railH));
-                    addSeg(new Point3d(hw, 0, railH), new Point3d(hw, runL, rH + railH));
-                    // 顶部休息平台 + 4 根落地柱
-                    double y0 = runL, y1 = runL + pDepth;
-                    addSeg(new Point3d(-hw, y0, 0), new Point3d(-hw, y0, rH));
-                    addSeg(new Point3d(hw, y0, 0), new Point3d(hw, y0, rH));
-                    addSeg(new Point3d(-hw, y1, 0), new Point3d(-hw, y1, rH));
-                    addSeg(new Point3d(hw, y1, 0), new Point3d(hw, y1, rH));
-                    addSeg(new Point3d(-hw, y0, rH), new Point3d(hw, y0, rH));
-                    addSeg(new Point3d(-hw, y1, rH), new Point3d(hw, y1, rH));
-                    addSeg(new Point3d(-hw, y0, rH), new Point3d(-hw, y1, rH));
-                    addSeg(new Point3d(hw, y0, rH), new Point3d(hw, y1, rH));
+                    if (p.StairLayout == StairLayoutMode.SingleFlightMidLanding)
+                    {
+                        double fRun = Math.Max(runL * 0.5, 1400.0);
+                        double hw = Math.Max(w, 800.0) * 0.5;
+                        double pD = Math.Max(w, 1100.0);
+                        double midH = Math.Max(rH, 2000.0) * 0.5;
+                        double totH = midH * 2.0;
+                        double py0 = fRun, py1 = fRun + pD, y2End = py1 + fRun;
+                        addSeg(new Point3d(-hw, 0, 0), new Point3d(-hw, fRun, midH));
+                        addSeg(new Point3d(hw, 0, 0), new Point3d(hw, fRun, midH));
+                        addSeg(new Point3d(-hw, py1, midH), new Point3d(-hw, y2End, totH));
+                        addSeg(new Point3d(hw, py1, midH), new Point3d(hw, y2End, totH));
+                        addSeg(new Point3d(-hw, py0, 0), new Point3d(-hw, py0, midH));
+                        addSeg(new Point3d(hw, py0, 0), new Point3d(hw, py0, midH));
+                        addSeg(new Point3d(-hw, py1, 0), new Point3d(-hw, py1, midH));
+                        addSeg(new Point3d(hw, py1, 0), new Point3d(hw, py1, midH));
+                        addSeg(new Point3d(-hw, py0, midH), new Point3d(hw, py0, midH));
+                        addSeg(new Point3d(-hw, py1, midH), new Point3d(hw, py1, midH));
+                        addSeg(new Point3d(-hw, py0, midH), new Point3d(-hw, py1, midH));
+                        addSeg(new Point3d(hw, py0, midH), new Point3d(hw, py1, midH));
+                    }
+                    else if (p.StairLayout == StairLayoutMode.DoubleFlightParallel)
+                    {
+                        double fRun = Math.Max(runL, 1500.0);
+                        double fW = Math.Max(w, 800.0);
+                        double gap = p.StairWellGap > 10.0 ? Math.Min(1200.0, p.StairWellGap) : Math.Max(150.0, Math.Min(300.0, fW * 0.18));
+                        double totW = fW * 2.0 + gap;
+                        double midH = Math.Max(rH, 1600.0) * 0.5;
+                        double totH = midH * 2.0;
+                        double pD = Math.Max(fW + 100.0, 1200.0);
+                        double py0 = fRun, py1 = fRun + pD;
+                        double x2L = fW + gap, x2R = totW;
+                        double mx(double x) => p.StairTurnLeft ? (fW - x) : x;
+                        addSeg(new Point3d(mx(0), 0, 0), new Point3d(mx(0), fRun, midH));
+                        addSeg(new Point3d(mx(fW), 0, 0), new Point3d(mx(fW), fRun, midH));
+                        addSeg(new Point3d(mx(x2L), fRun, midH), new Point3d(mx(x2L), 0, totH));
+                        addSeg(new Point3d(mx(x2R), fRun, midH), new Point3d(mx(x2R), 0, totH));
+                        addSeg(new Point3d(mx(0), py0, 0), new Point3d(mx(0), py0, midH));
+                        addSeg(new Point3d(mx(totW), py0, 0), new Point3d(mx(totW), py0, midH));
+                        addSeg(new Point3d(mx(0), py1, 0), new Point3d(mx(0), py1, midH));
+                        addSeg(new Point3d(mx(totW), py1, 0), new Point3d(mx(totW), py1, midH));
+                        addSeg(new Point3d(mx(0), py0, midH), new Point3d(mx(totW), py0, midH));
+                        addSeg(new Point3d(mx(0), py1, midH), new Point3d(mx(totW), py1, midH));
+                        addSeg(new Point3d(mx(0), py0, midH), new Point3d(mx(0), py1, midH));
+                        addSeg(new Point3d(mx(totW), py0, midH), new Point3d(mx(totW), py1, midH));
+                    }
+                    else if (p.StairLayout == StairLayoutMode.DoubleFlightLTurn)
+                    {
+                        double fRun = Math.Max(runL, 1500.0);
+                        double fW = Math.Max(w, 800.0);
+                        double pSz = Math.Max(fW + 100.0, 1200.0);
+                        double midH = Math.Max(rH, 1600.0) * 0.5;
+                        double totH = midH * 2.0;
+                        double py0 = fRun, py1 = fRun + pSz;
+                        double mx(double x) => p.StairTurnLeft ? (fW - x) : x;
+                        addSeg(new Point3d(mx(0), 0, 0), new Point3d(mx(0), fRun, midH));
+                        addSeg(new Point3d(mx(fW), 0, 0), new Point3d(mx(fW), fRun, midH));
+                        addSeg(new Point3d(mx(pSz), py0, midH), new Point3d(mx(pSz + fRun), py0, totH));
+                        addSeg(new Point3d(mx(pSz), py0 + fW, midH), new Point3d(mx(pSz + fRun), py0 + fW, totH));
+                        addSeg(new Point3d(mx(0), py0, 0), new Point3d(mx(0), py0, midH));
+                        addSeg(new Point3d(mx(pSz), py0, 0), new Point3d(mx(pSz), py0, midH));
+                        addSeg(new Point3d(mx(0), py1, 0), new Point3d(mx(0), py1, midH));
+                        addSeg(new Point3d(mx(pSz), py1, 0), new Point3d(mx(pSz), py1, midH));
+                        addSeg(new Point3d(mx(0), py0, midH), new Point3d(mx(pSz), py0, midH));
+                        addSeg(new Point3d(mx(0), py1, midH), new Point3d(mx(pSz), py1, midH));
+                        addSeg(new Point3d(mx(0), py0, midH), new Point3d(mx(0), py1, midH));
+                        addSeg(new Point3d(mx(pSz), py0, midH), new Point3d(mx(pSz), py1, midH));
+                    }
+                    else
+                    {
+                        double hw = w * 0.5;
+                        double pDepth = Math.Max(w, 1000.0);
+                        addSeg(new Point3d(-hw, 0, 0), new Point3d(-hw, runL, rH));
+                        addSeg(new Point3d(hw, 0, 0), new Point3d(hw, runL, rH));
+                        addSeg(new Point3d(-hw, 0, railH), new Point3d(-hw, runL, rH + railH));
+                        addSeg(new Point3d(hw, 0, railH), new Point3d(hw, runL, rH + railH));
+                        // 顶部休息平台 + 4 根落地柱
+                        double y0 = runL, y1 = runL + pDepth;
+                        addSeg(new Point3d(-hw, y0, 0), new Point3d(-hw, y0, rH));
+                        addSeg(new Point3d(hw, y0, 0), new Point3d(hw, y0, rH));
+                        addSeg(new Point3d(-hw, y1, 0), new Point3d(-hw, y1, rH));
+                        addSeg(new Point3d(hw, y1, 0), new Point3d(hw, y1, rH));
+                        addSeg(new Point3d(-hw, y0, rH), new Point3d(hw, y0, rH));
+                        addSeg(new Point3d(-hw, y1, rH), new Point3d(hw, y1, rH));
+                        addSeg(new Point3d(-hw, y0, rH), new Point3d(-hw, y1, rH));
+                        addSeg(new Point3d(hw, y0, rH), new Point3d(hw, y1, rH));
+                    }
                     break;
                 }
                 case ParametricStructureType.PortalHallAssembly:
@@ -1855,7 +1926,8 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.StairAssembly:
                     ZoneAssemblyBuilder.BuildStairAssembly(parts, colProf, braceProf,
                         SectionCatalogService.GetByName("P42x3.5"),
-                        span, len, h, Math.Max(p.SubHeight, 900.0), p.BayCount);
+                        span, len, h, Math.Max(p.SubHeight, 900.0), p.BayCount,
+                        p.StairLayout, p.StairTurnLeft, p.StairWellGap);
                     break;
                 case ParametricStructureType.PortalHallAssembly:
                     ZoneAssemblyBuilder.BuildPortalHallAssembly(parts, colProf, beamProf, braceProf,
@@ -5844,7 +5916,7 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.PipeRackAssembly:
                 {
                     int bays = Math.Max(1, Math.Min(20, Math.Max(2, p.BayCount)));
-                    double rackWidth = Math.Max(span, 1800.0);
+                    double rackWidth = Math.Max(span, 400.0);
                     double bayPitch = Math.Max(1800.0, len > 1500.0 ? len / bays : 4000.0);
                     double topH = Math.Max(h, 2400.0);
                     double gap = subH > 800.0 && subH < topH * 0.75 ? subH : topH * 0.42;
@@ -5874,32 +5946,91 @@ namespace SteelStructureSuite.Services.Modeling
                     double width = Math.Max(len, 700.0);
                     double riseHeight = Math.Max(h, 800.0);
                     double railH = Math.Max(subH, 1000.0);
-                    int steps = p.BayCount > 1 ? Math.Min(40, p.BayCount) : Math.Max(4, (int)Math.Round(riseHeight / 180.0));
-                    double slopeLen = Math.Sqrt(runLength * runLength + riseHeight * riseHeight);
-
-                    addRow("左梯梁", col, 1, slopeLen);
-                    addRow("右梯梁", col, 1, slopeLen);
-                    addPlate("梯脚底板", 14, 160, 180, 2);
-                    addPlate("踏步板", 8, width, 240.0, Math.Max(1, steps - 1));
-                    addRow("梯扶手", pipe, 2, slopeLen);
-                    addRow("梯中横杆", pipe, 2, slopeLen);
-                    addRow("扶手立柱", pipe, stepCountToPosts(steps) * 2, railH);
-
-                    double platformDepth = Math.Max(width, 1000.0);
                     SectionProfile landingCol = SectionCatalogService.TryFindByName("F100x100x6")
                         ?? SectionCatalogService.TryFindByName("HW150x150x7x10")
                         ?? col;
                     double beamH = Math.Max(80.0, col.H);
-                    double landingColTop = Math.Max(200.0, riseHeight - beamH);
-                    addRow("平台支撑柱", landingCol, 4, landingColTop);
-                    addPlate("平台柱脚底板", 16, landingCol.H + 80, landingCol.B + 80, 4);
-                    addRow("平台边梁", col, 2, width);
-                    addRow("平台边梁", col, 2, platformDepth);
-                    addPlate("休息平台板", 8, width, platformDepth, 1);
-                    double platRailLen = width + platformDepth * 2.0;
-                    addRow("平台扶手", pipe, 1, platRailLen);
-                    addRow("平台中横杆", pipe, 1, platRailLen);
-                    addRow("平台护栏立柱", pipe, 2, railH);
+
+                    if (p.StairLayout == StairLayoutMode.DoubleFlightParallel ||
+                        p.StairLayout == StairLayoutMode.DoubleFlightLTurn ||
+                        p.StairLayout == StairLayoutMode.SingleFlightMidLanding)
+                    {
+                        double fW = Math.Max(width, 800.0);
+                        double fRun = p.StairLayout == StairLayoutMode.SingleFlightMidLanding
+                            ? Math.Max(runLength * 0.5, 1400.0)
+                            : Math.Max(runLength, 1500.0);
+                        double totRise = Math.Max(riseHeight, p.StairLayout == StairLayoutMode.SingleFlightMidLanding ? 2000.0 : 1600.0);
+                        double midH = totRise * 0.5;
+                        int halfSteps = p.BayCount > 2
+                            ? Math.Max(4, Math.Min(20, p.BayCount / 2))
+                            : Math.Max(4, Math.Min(18, (int)Math.Round(midH / 175.0)));
+                        double halfSlope = Math.Sqrt(fRun * fRun + midH * midH);
+                        double landingColTop = Math.Max(200.0, midH - beamH);
+
+                        addRow("双跑梯梁", col, 4, halfSlope);
+                        addPlate("梯脚底板", 14, 160, 180, 2);
+                        addPlate("踏步板", 8, fW, 240.0, Math.Max(2, (halfSteps - 1) * 2));
+                        addRow("梯扶手", pipe, 4, halfSlope);
+                        addRow("梯中横杆", pipe, 4, halfSlope);
+                        addRow("扶手立柱", pipe, stepCountToPosts(halfSteps) * 4, railH);
+                        addRow("顶层收口边梁", col, 1, fW);
+
+                        double platW, platD;
+                        if (p.StairLayout == StairLayoutMode.DoubleFlightParallel)
+                        {
+                            double gap = p.StairWellGap > 10.0 ? Math.Min(1200.0, p.StairWellGap) : Math.Max(150.0, Math.Min(300.0, fW * 0.18));
+                            platW = fW * 2.0 + gap;
+                            platD = Math.Max(fW + 100.0, 1200.0);
+                        }
+                        else if (p.StairLayout == StairLayoutMode.DoubleFlightLTurn)
+                        {
+                            platW = Math.Max(fW + 100.0, 1200.0);
+                            platD = platW;
+                        }
+                        else
+                        {
+                            platW = fW;
+                            platD = Math.Max(fW, 1100.0);
+                        }
+
+                        addRow("中间平台支撑柱", landingCol, 4, landingColTop);
+                        addPlate("平台柱脚底板", 16, landingCol.H + 80, landingCol.B + 80, 4);
+                        addRow("中间平台边梁", col, 2, platW);
+                        addRow("中间平台边梁", col, p.StairLayout == StairLayoutMode.DoubleFlightParallel ? 3 : 2, platD);
+                        addPlate("中间休息平台板", 8, platW, platD, 1);
+
+                        double platRailLen = p.StairLayout == StairLayoutMode.DoubleFlightParallel
+                            ? (platW + platD * 2.0)
+                            : (p.StairLayout == StairLayoutMode.DoubleFlightLTurn ? (platW + platD) : (platD * 2.0));
+                        addRow("平台扶手", pipe, 1, platRailLen);
+                        addRow("平台中横杆", pipe, 1, platRailLen);
+                        addRow("平台护栏立柱", pipe, p.StairLayout == StairLayoutMode.DoubleFlightParallel ? 3 : 2, railH);
+                    }
+                    else
+                    {
+                        int steps = p.BayCount > 1 ? Math.Min(40, p.BayCount) : Math.Max(4, (int)Math.Round(riseHeight / 180.0));
+                        double slopeLen = Math.Sqrt(runLength * runLength + riseHeight * riseHeight);
+
+                        addRow("左梯梁", col, 1, slopeLen);
+                        addRow("右梯梁", col, 1, slopeLen);
+                        addPlate("梯脚底板", 14, 160, 180, 2);
+                        addPlate("踏步板", 8, width, 240.0, Math.Max(1, steps - 1));
+                        addRow("梯扶手", pipe, 2, slopeLen);
+                        addRow("梯中横杆", pipe, 2, slopeLen);
+                        addRow("扶手立柱", pipe, stepCountToPosts(steps) * 2, railH);
+
+                        double platformDepth = Math.Max(width, 1000.0);
+                        double landingColTop = Math.Max(200.0, riseHeight - beamH);
+                        addRow("平台支撑柱", landingCol, 4, landingColTop);
+                        addPlate("平台柱脚底板", 16, landingCol.H + 80, landingCol.B + 80, 4);
+                        addRow("平台边梁", col, 2, width);
+                        addRow("平台边梁", col, 2, platformDepth);
+                        addPlate("休息平台板", 8, width, platformDepth, 1);
+                        double platRailLen = width + platformDepth * 2.0;
+                        addRow("平台扶手", pipe, 1, platRailLen);
+                        addRow("平台中横杆", pipe, 1, platRailLen);
+                        addRow("平台护栏立柱", pipe, 2, railH);
+                    }
                     break;
                 }
                 case ParametricStructureType.PortalHallAssembly:
@@ -6245,6 +6376,15 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.BulkTransferStationFrame:
                 case ParametricStructureType.BoilerSteelFrame:
                 case ParametricStructureType.OffshoreJacketFoundation:
+                case ParametricStructureType.TubularTransmissionTower500kV:
+                case ParametricStructureType.SubstationGantry500kV:
+                case ParametricStructureType.GantryEndColumn500kV:
+                case ParametricStructureType.GantryMidColumn500kV:
+                case ParametricStructureType.GantryLatticeBeam500kV:
+                case ParametricStructureType.GantryBeamWalkway500kV:
+                case ParametricStructureType.GantryGroundWirePost500kV:
+                case ParametricStructureType.TaperedLightningRod500kV:
+                case ParametricStructureType.GantryAccessLadder500kV:
                 {
                     var eSegs = Domain.Engineering.ExtendedComponentGeometryHelper.BuildComponentMemberSegments(p.StructureType, sp, wd, ht, p.BayCount);
                     foreach (var s in eSegs)
@@ -6533,12 +6673,116 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.BulkTransferStationFrame:
                 case ParametricStructureType.BoilerSteelFrame:
                 case ParametricStructureType.OffshoreJacketFoundation:
+                case ParametricStructureType.TubularTransmissionTower500kV:
+                case ParametricStructureType.SubstationGantry500kV:
+                case ParametricStructureType.GantryEndColumn500kV:
+                case ParametricStructureType.GantryMidColumn500kV:
+                case ParametricStructureType.GantryLatticeBeam500kV:
+                case ParametricStructureType.GantryBeamWalkway500kV:
+                case ParametricStructureType.GantryGroundWirePost500kV:
+                case ParametricStructureType.TaperedLightningRod500kV:
+                case ParametricStructureType.GantryAccessLadder500kV:
                 {
                     var eSegs = Domain.Engineering.ExtendedComponentGeometryHelper.BuildComponentMemberSegments(p.StructureType, sp, wd, ht, p.BayCount);
                     foreach (var s in eSegs)
                     {
                         SectionProfile prof = s.ProfileRole == 0 ? colProf : (s.ProfileRole == 1 ? beamProf : braceProf);
                         AddMember(parts, s.Name, prof, new Point3d(s.X0, s.Y0, s.Z0), new Point3d(s.X1, s.Y1, s.Z1));
+                    }
+
+                    // 为 500kV 电力构件补充真实柱脚法兰底板、柱顶节点板、分段法兰、走道格栅板与安全门实体
+                    if (p.StructureType == ParametricStructureType.TubularTransmissionTower500kV)
+                    {
+                        double baseW = Math.Max(4000.0, sp);
+                        double hBase = baseW * 0.5;
+                        double footW = Math.Max(780.0, colProf.H + 300.0);
+                        foreach (double sx in new[] { -1.0, 1.0 })
+                            foreach (double sy in new[] { -1.0, 1.0 })
+                                AddBasePlate(parts, "塔脚法兰底板", new Point3d(sx * hBase, sy * hBase, 0), footW, footW, 36.0);
+                    }
+                    else if (p.StructureType == ParametricStructureType.SubstationGantry500kV)
+                    {
+                        double baySpan = Math.Max(12000.0, sp);
+                        double baseHalfY = Math.Max(1600.0, wd * 0.5);
+                        double colH = Math.Max(14000.0, ht);
+                        int nBays = Math.Max(1, Math.Min(8, p.BayCount));
+                        double endOutX = Math.Max(1800.0, wd * 0.45);
+                        double footW = Math.Max(680.0, colProf.H + 240.0);
+
+                        for (int i = 0; i <= nBays; i++)
+                        {
+                            double xCol = i * baySpan;
+                            bool isEndCol = (i == 0 || i == nBays);
+                            double outDir = (i == 0) ? -1.0 : 1.0;
+
+                            AddBasePlate(parts, "构架柱脚法兰底板", new Point3d(xCol, -baseHalfY, 0), footW, footW, 32.0);
+                            AddBasePlate(parts, "构架柱脚法兰底板", new Point3d(xCol, baseHalfY, 0), footW, footW, 32.0);
+                            if (isEndCol)
+                                AddBasePlate(parts, "GZ-1端柱外肢底板", new Point3d(xCol + outDir * endOutX, 0, 0), footW, footW, 32.0);
+
+                            // 构架柱顶刚性法兰节点板
+                            AddBasePlate(parts, "构架柱顶节点板", new Point3d(xCol, 0, colH - 20.0), 1100.0, 1100.0, 40.0);
+                        }
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryEndColumn500kV)
+                    {
+                        double baseHalfY = Math.Max(1400.0, sp * 0.5);
+                        double outX = Math.Max(1600.0, wd);
+                        double colH = Math.Max(10000.0, ht);
+                        double footW = Math.Max(680.0, colProf.H + 240.0);
+                        AddBasePlate(parts, "GZ-1柱脚法兰底板", new Point3d(0, -baseHalfY, 0), footW, footW, 32.0);
+                        AddBasePlate(parts, "GZ-1柱脚法兰底板", new Point3d(0, baseHalfY, 0), footW, footW, 32.0);
+                        AddBasePlate(parts, "GZ-1外肢法兰底板", new Point3d(-outX, 0, 0), footW, footW, 32.0);
+                        AddBasePlate(parts, "GZ-1柱顶刚性节点板", new Point3d(-120.0, 0, colH - 20.0), 1150.0, 1150.0, 40.0);
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryMidColumn500kV)
+                    {
+                        double baseHalfY = Math.Max(1400.0, sp * 0.5);
+                        double colH = Math.Max(10000.0, ht);
+                        double footW = Math.Max(680.0, colProf.H + 240.0);
+                        AddBasePlate(parts, "GZ-2柱脚法兰底板", new Point3d(0, -baseHalfY, 0), footW, footW, 32.0);
+                        AddBasePlate(parts, "GZ-2柱脚法兰底板", new Point3d(0, baseHalfY, 0), footW, footW, 32.0);
+                        AddBasePlate(parts, "GZ-2柱顶连接封板", new Point3d(0, 0, colH - 20.0), 700.0, 1440.0, 36.0);
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryLatticeBeam500kV)
+                    {
+                        double beamSpan = Math.Max(8000.0, sp);
+                        double halfW = Math.Max(550.0, wd * 0.5);
+                        double beamH = Math.Max(1200.0, ht);
+                        AddBasePlate(parts, "GL-1端头法兰连接板", new Point3d(0, 0, beamH), 420.0, 420.0, 24.0);
+                        AddBasePlate(parts, "GL-1端头法兰连接板", new Point3d(beamSpan, 0, beamH), 420.0, 420.0, 24.0);
+                        AddBasePlate(parts, "GL-1下弦端板", new Point3d(0, -halfW, 0), 340.0, 340.0, 20.0);
+                        AddBasePlate(parts, "GL-1下弦端板", new Point3d(0, halfW, 0), 340.0, 340.0, 20.0);
+                        AddBasePlate(parts, "GL-1下弦端板", new Point3d(beamSpan, -halfW, 0), 340.0, 340.0, 20.0);
+                        AddBasePlate(parts, "GL-1下弦端板", new Point3d(beamSpan, halfW, 0), 340.0, 340.0, 20.0);
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryBeamWalkway500kV)
+                    {
+                        double walkLen = Math.Max(2000.0, sp);
+                        double deckW = Math.Max(340.0, wd - 22.0);
+                        AddBasePlate(parts, "GDB钢格栅走道板", new Point3d(walkLen * 0.5, 0, -10.0), walkLen, deckW, 20.0);
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryGroundWirePost500kV)
+                    {
+                        double postH = Math.Max(3000.0, ht);
+                        double flgW = Math.Max(680.0, colProf.H + 200.0);
+                        AddBasePlate(parts, "DZ-1底部加劲法兰盘", new Point3d(0, 0, 0), flgW, flgW, 28.0);
+                        AddBasePlate(parts, "DZ-1顶部封板", new Point3d(0, 0, postH), colProf.H + 60.0, colProf.H + 60.0, 20.0);
+                    }
+                    else if (p.StructureType == ParametricStructureType.TaperedLightningRod500kV)
+                    {
+                        double rodH = Math.Max(10000.0, ht);
+                        double flgBase = Math.Max(680.0, colProf.H + 200.0);
+                        AddBasePlate(parts, "BLZ-1底座法兰盘", new Point3d(0, 0, 0), flgBase, flgBase, 28.0);
+                        double[] flgRates = { 0.31, 0.56, 0.76, 0.93 };
+                        double[] flgSizes = { flgBase * 0.92, flgBase * 0.76, flgBase * 0.62, flgBase * 0.48 };
+                        for (int f = 0; f < flgRates.Length; f++)
+                            AddBasePlate(parts, "BLZ-1分段连接法兰", new Point3d(0, 0, rodH * flgRates[f]), flgSizes[f], flgSizes[f], 22.0);
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryAccessLadder500kV)
+                    {
+                        double doorW = Math.Max(420.0, wd + 20.0);
+                        AddBasePlate(parts, "GT防攀爬安全门板", new Point3d(30.0, 0, 1800.0), 16.0, doorW, 900.0);
                     }
                     break;
                 }
@@ -6708,6 +6952,15 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.BulkTransferStationFrame:
                 case ParametricStructureType.BoilerSteelFrame:
                 case ParametricStructureType.OffshoreJacketFoundation:
+                case ParametricStructureType.TubularTransmissionTower500kV:
+                case ParametricStructureType.SubstationGantry500kV:
+                case ParametricStructureType.GantryEndColumn500kV:
+                case ParametricStructureType.GantryMidColumn500kV:
+                case ParametricStructureType.GantryLatticeBeam500kV:
+                case ParametricStructureType.GantryBeamWalkway500kV:
+                case ParametricStructureType.GantryGroundWirePost500kV:
+                case ParametricStructureType.TaperedLightningRod500kV:
+                case ParametricStructureType.GantryAccessLadder500kV:
                 {
                     var eSegs = Domain.Engineering.ExtendedComponentGeometryHelper.BuildComponentMemberSegments(p.StructureType, sp, wd, ht, p.BayCount);
                     foreach (var g in eSegs.GroupBy(s => new { s.Name, s.ProfileRole }))
@@ -6715,6 +6968,44 @@ namespace SteelStructureSuite.Services.Modeling
                         SectionProfile prof = g.Key.ProfileRole == 0 ? col : (g.Key.ProfileRole == 1 ? beam : brace);
                         double avgLen = g.Average(s => Math.Sqrt(Math.Pow(s.X1 - s.X0, 2) + Math.Pow(s.Y1 - s.Y0, 2) + Math.Pow(s.Z1 - s.Z0, 2)));
                         addRow(g.Key.Name, prof, g.Count(), Math.Max(100.0, avgLen));
+                    }
+                    if (p.StructureType == ParametricStructureType.TubularTransmissionTower500kV)
+                        addPlate("塔脚法兰底板与加劲肋", 36, Math.Max(780.0, col.H + 300.0), Math.Max(780.0, col.H + 300.0), 4);
+                    else if (p.StructureType == ParametricStructureType.SubstationGantry500kV)
+                    {
+                        int nBays = Math.Max(1, Math.Min(8, bays));
+                        addPlate("构架柱脚法兰底板", 32, Math.Max(680.0, col.H + 240.0), Math.Max(680.0, col.H + 240.0), (nBays + 1) * 2 + 2);
+                        addPlate("构架柱顶节点板", 40, 1100.0, 1100.0, nBays + 1);
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryEndColumn500kV)
+                    {
+                        addPlate("GZ-1柱脚法兰底板", 32, Math.Max(680.0, col.H + 240.0), Math.Max(680.0, col.H + 240.0), 3);
+                        addPlate("GZ-1柱顶刚性节点板", 40, 1150.0, 1150.0, 1);
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryMidColumn500kV)
+                    {
+                        addPlate("GZ-2柱脚法兰底板", 32, Math.Max(680.0, col.H + 240.0), Math.Max(680.0, col.H + 240.0), 2);
+                        addPlate("GZ-2柱顶连接封板", 36, 700.0, 1440.0, 1);
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryLatticeBeam500kV)
+                    {
+                        addPlate("GL-1端部连接法兰与耳板", 24, 420.0, 420.0, 6);
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryBeamWalkway500kV)
+                    {
+                        addPlate("GDB钢格栅板(G203/40/50)", 20, Math.Max(2000.0, sp), Math.Max(340.0, wd - 22.0), 1);
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryGroundWirePost500kV)
+                    {
+                        addPlate("DZ-1底部加劲法兰与顶封板", 28, Math.Max(680.0, col.H + 200.0), Math.Max(680.0, col.H + 200.0), 2);
+                    }
+                    else if (p.StructureType == ParametricStructureType.TaperedLightningRod500kV)
+                    {
+                        addPlate("BLZ-1底座与分段连接法兰盘", 24, Math.Max(520.0, col.H + 120.0), Math.Max(520.0, col.H + 120.0), 5);
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryAccessLadder500kV)
+                    {
+                        addPlate("GT防攀爬安全门", 16, Math.Max(420.0, wd + 20.0), 900.0, 1);
                     }
                     break;
                 }
@@ -6856,6 +7147,39 @@ namespace SteelStructureSuite.Services.Modeling
                     double len3d = p0.DistanceTo(p1);
                     if (len3d < 1.0) continue;
 
+                    // 钢板类子件（柱脚底板、平台板、踢脚板、节点板等）不得误拆为型钢立柱或直梁
+                    if (part.IsPlate)
+                    {
+                        string role = part.RoleName ?? string.Empty;
+                        // 附属梯形加劲肋/三角形加腋板不单独拆为矩板，避免与柱脚底板重叠或错位
+                        if (role.Contains("加劲肋") || role.Contains("加腋板"))
+                            continue;
+
+                        if (TryParsePlateDimensions(part.SectionName, out double plateT, out double sizeX, out double sizeY))
+                        {
+                            var plateMember = new SteelStructureParams
+                            {
+                                Tag = $"{baseTag}-{seq:D2}",
+                                Material = string.IsNullOrWhiteSpace(zoneParams.Material) ? "Q355B" : zoneParams.Material,
+                                StructureType = ParametricStructureType.SteelPlate,
+                                PlateShapeMode = SteelPlateShapeMode.Rectangle,
+                                PlateOrientation = SteelPlateOrientation.Horizontal,
+                                PlateSurfaceType = role.Contains("花纹")
+                                    ? SteelPlateSurfaceType.Checkered
+                                    : SteelPlateSurfaceType.Plain,
+                                Origin = p0,
+                                Span = Math.Round(sizeX, 2),
+                                Length = Math.Round(sizeY, 2),
+                                PlateThickness = Math.Round(plateT, 2),
+                                RotationRad = zoneParams.RotationRad,
+                                BaseType = ColumnBaseType.None
+                            };
+                            result.Add(plateMember);
+                            seq++;
+                        }
+                        continue;
+                    }
+
                     double dx = p1.X - p0.X;
                     double dy = p1.Y - p0.Y;
                     double dz = p1.Z - p0.Z;
@@ -6876,10 +7200,15 @@ namespace SteelStructureSuite.Services.Modeling
 
                     if (horizDist < 5.0 && Math.Abs(dz) >= 10.0)
                     {
+                        double extraRot = 0.0;
+                        if (part.PreferredXDir.HasValue && part.PreferredXDir.Value.Length > 1e-6)
+                        {
+                            extraRot = Math.Atan2(part.PreferredXDir.Value.Y, part.PreferredXDir.Value.X);
+                        }
                         member.StructureType = ParametricStructureType.SteelColumn;
                         member.Origin = new Point3d(p0.X, p0.Y, Math.Min(p0.Z, p1.Z));
                         member.Height = Math.Round(Math.Abs(dz), 2);
-                        member.RotationRad = zoneParams.RotationRad;
+                        member.RotationRad = zoneParams.RotationRad + extraRot;
                     }
                     else
                     {
@@ -6904,6 +7233,33 @@ namespace SteelStructureSuite.Services.Modeling
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// 解析 AddBasePlate 生成的钢板规格字符串（格式如 PL22x320x320），提取板厚与平面尺寸。
+        /// </summary>
+        private static bool TryParsePlateDimensions(string sectionName, out double thicknessZ, out double sizeX, out double sizeY)
+        {
+            thicknessZ = 0;
+            sizeX = 0;
+            sizeY = 0;
+            if (string.IsNullOrWhiteSpace(sectionName)) return false;
+
+            string raw = sectionName.Trim();
+            if (raw.StartsWith("PL", StringComparison.OrdinalIgnoreCase))
+                raw = raw.Substring(2);
+            else if (raw.StartsWith("花纹钢板", StringComparison.Ordinal))
+                raw = raw.Substring(4);
+            else
+                return false;
+
+            string[] tokens = raw.Split(new[] { 'x', 'X', '×' }, StringSplitOptions.RemoveEmptyEntries);
+            if (tokens.Length != 3) return false;
+
+            return double.TryParse(tokens[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out thicknessZ)
+                && double.TryParse(tokens[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out sizeX)
+                && double.TryParse(tokens[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out sizeY)
+                && thicknessZ >= 2.0 && sizeX >= 10.0 && sizeY >= 10.0;
         }
 
         /// <summary>

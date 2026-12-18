@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Xml.Serialization;
@@ -113,6 +113,13 @@ namespace SteelStructureSuite.Domain.Models
         public string AssemblyGroupId { get; set; } = string.Empty;
         /// <summary>所属组合体独立编号/名称（如 ZH-001）。</summary>
         public string AssemblyGroupName { get; set; } = string.Empty;
+
+        /// <summary>楼梯成套布置形式（单跑 / 一字单跑带中间平台 / 双跑平行折返 / 双跑L形转角）。</summary>
+        public StairLayoutMode StairLayout { get; set; } = StairLayoutMode.SingleFlight;
+        /// <summary>双跑楼梯折返/转角方向：false=向右(顺时针)，true=向左(逆时针镜像)。</summary>
+        public bool StairTurnLeft { get; set; } = false;
+        /// <summary>双跑平行折返楼梯梯井净距 (mm)，0 表示按梯宽×0.18自动取值(150~300mm)。</summary>
+        public double StairWellGap { get; set; } = 0.0;
 
         // ---- 参数化钢板专属属性 ----
         /// <summary>钢板轮廓形态（矩形 / 异形多边形）。</summary>
@@ -354,6 +361,15 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.BulkTransferStationFrame: return "散料输送转运站钢结构框架";
                     case ParametricStructureType.BoilerSteelFrame: return "火电大型锅炉钢架";
                     case ParametricStructureType.OffshoreJacketFoundation: return "海上风电导管架基础与过渡段";
+                    case ParametricStructureType.TubularTransmissionTower500kV: return "500kV双回路直线钢管塔";
+                    case ParametricStructureType.SubstationGantry500kV: return "500kV变电站多跨联合构架";
+                    case ParametricStructureType.GantryEndColumn500kV: return "500kV构架三肢钢管端柱(GZ-1)";
+                    case ParametricStructureType.GantryMidColumn500kV: return "500kV构架双肢人字中柱(GZ-2)";
+                    case ParametricStructureType.GantryLatticeBeam500kV: return "500kV三角形格构挂线横梁(GL-1)";
+                    case ParametricStructureType.GantryBeamWalkway500kV: return "构架梁上格栅检修走道(GDB)";
+                    case ParametricStructureType.GantryGroundWirePost500kV: return "500kV构架柱顶避雷线柱(DZ-1)";
+                    case ParametricStructureType.TaperedLightningRod500kV: return "500kV多段变径法兰避雷针(BLZ-1)";
+                    case ParametricStructureType.GantryAccessLadder500kV: return "500kV构架爬梯与防坠落装置(GT)";
                     default: return "参数化钢结构";
                 }
             }
@@ -470,6 +486,15 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.BulkTransferStationFrame:
                     case ParametricStructureType.BoilerSteelFrame:
                     case ParametricStructureType.OffshoreJacketFoundation:
+                    case ParametricStructureType.TubularTransmissionTower500kV:
+                    case ParametricStructureType.SubstationGantry500kV:
+                    case ParametricStructureType.GantryEndColumn500kV:
+                    case ParametricStructureType.GantryMidColumn500kV:
+                    case ParametricStructureType.GantryLatticeBeam500kV:
+                    case ParametricStructureType.GantryBeamWalkway500kV:
+                    case ParametricStructureType.GantryGroundWirePost500kV:
+                    case ParametricStructureType.TaperedLightningRod500kV:
+                    case ParametricStructureType.GantryAccessLadder500kV:
                         return "电力冶金与新能源";
                     default:
                         return "其他结构";
@@ -947,6 +972,9 @@ namespace SteelStructureSuite.Domain.Models
             SectionOrientation = source.SectionOrientation;
             PlanAlign = source.PlanAlign;
             SkipStartPost = source.SkipStartPost;
+            StairLayout = source.StairLayout;
+            StairTurnLeft = source.StairTurnLeft;
+            StairWellGap = source.StairWellGap;
             BaseType = source.BaseType;
             BasePlateThickness = source.BasePlateThickness;
             BasePlateMargin = source.BasePlateMargin;
@@ -1025,6 +1053,9 @@ namespace SteelStructureSuite.Domain.Models
                 SectionOrientation = SectionOrientation,
                 PlanAlign = PlanAlign,
                 SkipStartPost = SkipStartPost,
+                StairLayout = StairLayout,
+                StairTurnLeft = StairTurnLeft,
+                StairWellGap = StairWellGap,
                 BaseType = BaseType,
                 BasePlateThickness = BasePlateThickness,
                 BasePlateMargin = BasePlateMargin,

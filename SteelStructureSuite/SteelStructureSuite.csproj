@@ -29,9 +29,9 @@
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <AssemblyName>SteelStructureSuite</AssemblyName>
     <RootNamespace>SteelStructureSuite</RootNamespace>
-    <Version>2.3.0</Version>
-    <AssemblyVersion>2.3.0.0</AssemblyVersion>
-    <FileVersion>2.3.0.0</FileVersion>
+    <Version>2.3.3</Version>
+    <AssemblyVersion>2.3.3.0</AssemblyVersion>
+    <FileVersion>2.3.3.0</FileVersion>
     <Product>SteelStructureSuite</Product>
     <Description>ZWCAD 参数化钢结构套件</Description>
     <Company>zhangly1403</Company>
@@ -465,6 +465,10 @@
     </Reference>
     <Reference Include="ZdWindows">
       <HintPath>$(ZwCADDir)\ZdWindows.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="ZcWindows">
+      <HintPath>$(ZwCADDir)\ZcWindows.dll</HintPath>
       <Private>False</Private>
     </Reference>
   </ItemGroup>

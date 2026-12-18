@@ -33,11 +33,60 @@ namespace SteelStructureSuite.Ribbon
             set { }
         }
 
+        /// <summary>获取 ZWCAD 当前有效的 RibbonControl（优先通过 RibbonServices.RibbonPaletteSet 获取，兼容经典/功能区切换）。</summary>
+        public static RibbonControl GetRibbonControl()
+        {
+            try
+            {
+                RibbonControl rc = ZwSoft.ZwCAD.Ribbon.RibbonServices.RibbonPaletteSet?.RibbonControl;
+                if (rc != null) return rc;
+            }
+            catch { }
+
+            try
+            {
+                return ComponentManager.Ribbon;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static RibbonTab FindExistingTab(RibbonControl ribbon)
+        {
+            if (ribbon == null) return null;
+            try
+            {
+                RibbonTab byApi = ribbon.FindTab(TabId);
+                if (byApi != null) return byApi;
+            }
+            catch { }
+
+            try
+            {
+                if (ribbon.Tabs != null)
+                {
+                    foreach (RibbonTab t in ribbon.Tabs)
+                    {
+                        if (t != null && (string.Equals(t.Id, TabId, StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(t.UID, TabId, StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(t.Title, "参数化钢结构", StringComparison.Ordinal)))
+                        {
+                            return t;
+                        }
+                    }
+                }
+            }
+            catch { }
+            return null;
+        }
+
         /// <summary>检查当前功能区中是否已存在本插件选项卡。</summary>
         public static bool HasRibbonTab()
         {
-            RibbonControl ribbon = ComponentManager.Ribbon;
-            return ribbon != null && ribbon.FindTab(TabId) != null;
+            RibbonControl ribbon = GetRibbonControl();
+            return FindExistingTab(ribbon) != null;
         }
 
         /// <summary>重建并显示功能区。</summary>
@@ -47,35 +96,65 @@ namespace SteelStructureSuite.Ribbon
         }
 
         /// <summary>
-        /// 基于 <see cref="ComponentStandardRegistry"/> 动态构建并显示 AutoCAD 顶部功能区选项卡。
+        /// 基于 <see cref="ComponentStandardRegistry"/> 动态构建并显示 ZWCAD 顶部功能区选项卡。
         /// </summary>
         public static void BuildOrShowRibbon(bool activateTab = true)
         {
-            RibbonControl ribbon = ComponentManager.Ribbon;
-            if (ribbon == null) return;
-
-            RibbonTab existingTab = ribbon.FindTab(TabId);
-            if (existingTab != null)
-                ribbon.Tabs.Remove(existingTab);
-
-            RibbonTab tab = new RibbonTab
+            try
             {
-                Title = "参数化钢结构",
-                Id = TabId,
-                IsVisible = true
-            };
+                RibbonControl ribbon = GetRibbonControl();
+                if (ribbon == null)
+                {
+                    if (activateTab)
+                    {
+                        try
+                        {
+                            Document doc = Application.DocumentManager.MdiActiveDocument;
+                            doc?.SendStringToExecute("_RIBBON ", true, false, false);
+                        }
+                        catch { }
+                    }
+                    return;
+                }
 
-            List<RibbonMenuPanelSpec> panelSpecs = ComponentStandardRegistry.BuildOptimizedMenuPanels();
-            foreach (RibbonMenuPanelSpec panelSpec in panelSpecs)
-            {
-                RibbonPanelSource panelSource = CreatePanel(tab, panelSpec.Title);
-                PopulateCompactPanel(panelSource, panelSpec);
+                RibbonTab existingTab = FindExistingTab(ribbon);
+                if (existingTab != null)
+                    ribbon.Tabs.Remove(existingTab);
+
+                RibbonTab tab = new RibbonTab
+                {
+                    Title = "参数化钢结构",
+                    Id = TabId,
+                    UID = TabId,
+                    IsVisible = true
+                };
+
+                List<RibbonMenuPanelSpec> panelSpecs = ComponentStandardRegistry.BuildOptimizedMenuPanels();
+                foreach (RibbonMenuPanelSpec panelSpec in panelSpecs)
+                {
+                    RibbonPanelSource panelSource = CreatePanel(tab, panelSpec.Title);
+                    PopulateCompactPanel(panelSource, panelSpec);
+                }
+
+                ribbon.Tabs.Add(tab);
+                if (activateTab)
+                {
+                    try
+                    {
+                        tab.IsActive = true;
+                        ribbon.ActiveTab = tab;
+                    }
+                    catch { }
+                }
             }
-
-            ribbon.Tabs.Add(tab);
-            if (activateTab)
+            catch (System.Exception ex)
             {
-                tab.IsActive = true;
+                try
+                {
+                    Application.DocumentManager.MdiActiveDocument?.Editor?.WriteMessage(
+                        $"\n[SteelStructureSuite] ZWCAD Ribbon 加载异常: {ex.Message}\n");
+                }
+                catch { }
             }
         }
 

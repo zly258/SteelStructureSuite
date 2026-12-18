@@ -27,6 +27,7 @@ namespace SteelStructureSuite.Core
         private static bool _overrulesRegistered;
         private static bool _doubleClickBound;
         private static bool _ribbonAutoLoaded;
+        private static bool _paletteSetHooked;
         private static readonly System.Collections.Generic.HashSet<Document> CacheHookedDocs =
             new System.Collections.Generic.HashSet<Document>();
 
@@ -42,6 +43,8 @@ namespace SteelStructureSuite.Core
 
                 Application.Idle += OnApplicationIdleAutoLoadRibbon;
                 ComponentManager.ItemInitialized += OnComponentManagerItemInitialized;
+                try { ZwSoft.ZwCAD.Ribbon.RibbonServices.RibbonPaletteSetCreated += OnRibbonPaletteSetCreated; } catch { }
+                HookRibbonPaletteSetEvents();
                 Application.SystemVariableChanged += OnSystemVariableChanged;
                 if (Application.DocumentManager != null)
                 {
@@ -77,6 +80,8 @@ namespace SteelStructureSuite.Core
             GitHubUpdateService.CancelPendingNotification();
             Application.Idle -= OnApplicationIdleAutoLoadRibbon;
             ComponentManager.ItemInitialized -= OnComponentManagerItemInitialized;
+            try { ZwSoft.ZwCAD.Ribbon.RibbonServices.RibbonPaletteSetCreated -= OnRibbonPaletteSetCreated; } catch { }
+            UnhookRibbonPaletteSetEvents();
             Application.SystemVariableChanged -= OnSystemVariableChanged;
             if (Application.DocumentManager != null)
             {
@@ -90,13 +95,76 @@ namespace SteelStructureSuite.Core
             SteelContextMenu.UnregisterContextMenu();
         }
 
+        private static void HookRibbonPaletteSetEvents()
+        {
+            if (_paletteSetHooked) return;
+            try
+            {
+                var rps = ZwSoft.ZwCAD.Ribbon.RibbonServices.RibbonPaletteSet;
+                if (rps == null) return;
+                rps.WorkspaceLoaded += OnRibbonWorkspaceLoaded;
+                rps.VisibleChanged += OnRibbonVisibleChanged;
+                _paletteSetHooked = true;
+            }
+            catch { }
+        }
+
+        private static void UnhookRibbonPaletteSetEvents()
+        {
+            if (!_paletteSetHooked) return;
+            try
+            {
+                var rps = ZwSoft.ZwCAD.Ribbon.RibbonServices.RibbonPaletteSet;
+                if (rps != null)
+                {
+                    rps.WorkspaceLoaded -= OnRibbonWorkspaceLoaded;
+                    rps.VisibleChanged -= OnRibbonVisibleChanged;
+                }
+            }
+            catch { }
+            _paletteSetHooked = false;
+        }
+
+        private static void OnRibbonPaletteSetCreated(object sender, EventArgs e)
+        {
+            HookRibbonPaletteSetEvents();
+            ScheduleRibbonRetryOnIdle();
+        }
+
+        private static void OnRibbonWorkspaceLoaded(object sender, EventArgs e)
+        {
+            ScheduleRibbonRetryOnIdle();
+        }
+
+        private static void OnRibbonVisibleChanged(object sender, EventArgs e)
+        {
+            if (!SteelRibbonBuilder.HasRibbonTab())
+                ScheduleRibbonRetryOnIdle();
+        }
+
+        private static void ScheduleRibbonRetryOnIdle()
+        {
+            try
+            {
+                Application.Idle -= OnApplicationIdleAutoLoadRibbon;
+                Application.Idle += OnApplicationIdleAutoLoadRibbon;
+            }
+            catch { }
+        }
+
         private static void TryLoadRibbonImmediately()
         {
-            if (ComponentManager.Ribbon != null && !SteelRibbonBuilder.HasRibbonTab())
+            try
             {
-                SteelRibbonBuilder.BuildOrShowRibbon(activateTab: !_ribbonAutoLoaded);
-                _ribbonAutoLoaded = true;
+                HookRibbonPaletteSetEvents();
+                RibbonControl ribbon = SteelRibbonBuilder.GetRibbonControl();
+                if (ribbon != null && ribbon.Tabs != null && ribbon.Tabs.Count > 0 && !SteelRibbonBuilder.HasRibbonTab())
+                {
+                    SteelRibbonBuilder.BuildOrShowRibbon(activateTab: !_ribbonAutoLoaded);
+                    _ribbonAutoLoaded = true;
+                }
             }
+            catch { }
         }
 
         private static bool _catalogPrewarmed;
@@ -108,35 +176,49 @@ namespace SteelStructureSuite.Core
                 _catalogPrewarmed = true;
                 try
                 {
-                    // 空闲时安全预热截面库与标准注册表，加速首次打开参数化窗口（异常隔离不闪退）
                     Services.Catalog.SectionCatalogService.GetByName("HW200x200x8x12");
                     _ = Domain.Standards.ComponentStandardRegistry.AllEntries;
                 }
                 catch { }
             }
 
-            if (ComponentManager.Ribbon != null)
+            try
             {
-                Application.Idle -= OnApplicationIdleAutoLoadRibbon;
-                if (!SteelRibbonBuilder.HasRibbonTab())
+                HookRibbonPaletteSetEvents();
+                RibbonControl ribbon = SteelRibbonBuilder.GetRibbonControl();
+                if (ribbon != null && ribbon.Tabs != null && ribbon.Tabs.Count > 0)
                 {
-                    SteelRibbonBuilder.BuildOrShowRibbon(activateTab: !_ribbonAutoLoaded);
-                    _ribbonAutoLoaded = true;
+                    if (!SteelRibbonBuilder.HasRibbonTab())
+                    {
+                        SteelRibbonBuilder.BuildOrShowRibbon(activateTab: !_ribbonAutoLoaded);
+                        _ribbonAutoLoaded = true;
+                    }
+                    if (SteelRibbonBuilder.HasRibbonTab())
+                    {
+                        Application.Idle -= OnApplicationIdleAutoLoadRibbon;
+                    }
                 }
             }
+            catch { }
         }
 
         private static void OnComponentManagerItemInitialized(object sender, RibbonItemEventArgs e)
         {
-            if (ComponentManager.Ribbon != null)
+            try
             {
-                ComponentManager.ItemInitialized -= OnComponentManagerItemInitialized;
-                if (!SteelRibbonBuilder.HasRibbonTab())
+                HookRibbonPaletteSetEvents();
+                RibbonControl ribbon = SteelRibbonBuilder.GetRibbonControl();
+                if (ribbon != null && ribbon.Tabs != null && ribbon.Tabs.Count > 0)
                 {
-                    SteelRibbonBuilder.BuildOrShowRibbon(activateTab: !_ribbonAutoLoaded);
-                    _ribbonAutoLoaded = true;
+                    ComponentManager.ItemInitialized -= OnComponentManagerItemInitialized;
+                    if (!SteelRibbonBuilder.HasRibbonTab())
+                    {
+                        SteelRibbonBuilder.BuildOrShowRibbon(activateTab: !_ribbonAutoLoaded);
+                        _ribbonAutoLoaded = true;
+                    }
                 }
             }
+            catch { }
         }
 
         /// <summary>文档新建/激活或工作空间切换导致功能区重建时，自动补挂插件选项卡并同步绑定短生命周期缓存清理。</summary>

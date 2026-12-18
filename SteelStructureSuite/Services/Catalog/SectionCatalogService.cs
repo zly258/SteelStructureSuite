@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -78,7 +78,13 @@ namespace SteelStructureSuite.Services.Catalog
                 string savedPath = GetLocalCatalogCsvPath();
                 if (File.Exists(savedPath))
                 {
-                    ImportFromCsvInto(tables, savedPath);
+                    int savedCount = ImportFromCsvInto(tables, savedPath);
+                    int mergedTotal = tables.Values.Sum(l => l.Count);
+                    // 若随新版本分发的默认国标规格多于老用户本地缓存，自动把合并结果增量写回本地（同时保留用户自定义项）
+                    if (mergedTotal > savedCount)
+                    {
+                        ExportTablesToCsv(tables, savedPath);
+                    }
                 }
                 else
                 {
@@ -115,10 +121,6 @@ namespace SteelStructureSuite.Services.Catalog
             string[] candidates =
             {
                 Path.Combine(asmDir, "Data", "DefaultSectionCatalog.csv"),
-                // ZWCAD 版：托管 DLL 放在 ZWCAD 安装根目录（LOADER 用裸文件名），
-                // 附属数据统一放在同级 SteelStructureSuite 子目录里。
-                Path.Combine(asmDir, "SteelStructureSuite", "Data", "DefaultSectionCatalog.csv"),
-                Path.Combine(asmDir, "SteelStructureSuite", "DefaultSectionCatalog.csv"),
                 Path.GetFullPath(Path.Combine(asmDir, "..", "Data", "DefaultSectionCatalog.csv")),
                 Path.Combine(asmDir, "DefaultSectionCatalog.csv")
             };
