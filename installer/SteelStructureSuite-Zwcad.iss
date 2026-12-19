@@ -1,4 +1,4 @@
-﻿; ===========================================================================================
+; ===========================================================================================
 ;  SteelStructureSuite（参数化钢结构套件）ZWCAD 版安装脚本（Inno Setup 6.x）
 ;
 ;  与 AutoCAD 版安装包分开：ZWCAD 的托管插件自动加载不走 Autodesk Bundle，
@@ -25,7 +25,7 @@
 #define AppName "参数化钢结构套件 (ZWCAD 版)"
 #define AppShortName "SteelStructureSuite"
 #ifndef AppVersion
-  #define AppVersion "2.3.3"
+  #define AppVersion "2.4.0"
 #endif
 #define AppPublisher "zhangly1403"
 #define AppCopyright "Copyright (c) 2026 zhangly1403 | zhangly1403@qq.com"
