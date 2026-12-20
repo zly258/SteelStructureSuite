@@ -165,6 +165,31 @@
     <Compile Include="Services\Drawing\DxfOutConverter.cs" />
     <Compile Include="Services\Drawing\AxisGridDetailService.cs" />
 
+    <!-- AI Modeling DSL Phase 1 (Headless Core Engine) -->
+    <Compile Include="Domain\Dsl\DslDocument.cs" />
+    <Compile Include="Domain\Dsl\DslDocumentParser.cs" />
+    <Compile Include="Services\Dsl\DslJsonCodec.cs" />
+    <Compile Include="Services\Dsl\DslPlacementResolver.cs" />
+    <Compile Include="Services\Dsl\DslDefaultHydrator.cs" />
+    <Compile Include="Services\Dsl\DslSemanticValidator.cs" />
+    <Compile Include="Services\Dsl\IModelingIrOp.cs" />
+    <Compile Include="Services\Dsl\ModelingExecutionPlan.cs" />
+    <Compile Include="Services\Dsl\DslIrCompiler.cs" />
+    <Compile Include="Services\Dsl\DslValidationReport.cs" />
+    <Compile Include="Services\Dsl\DslEngineeringGate.cs" />
+    <Compile Include="Services\Dsl\DslCapabilityCatalogExporter.cs" />
+    <!-- AI Modeling DSL Phase 2 (CAD Transaction Executor & Commands) -->
+    <Compile Include="Services\Dsl\DslExecutionContext.cs" />
+    <Compile Include="Services\Dsl\Cad\DslCadExecutor.cs" />
+    <Compile Include="Commands\DslCommands.cs" />
+    <!-- AI Modeling DSL Phase 3 (Incremental Update, Reverse Export & Auto-Repair Advisor) -->
+    <Compile Include="Services\Dsl\DslDocumentDiffer.cs" />
+    <Compile Include="Services\Dsl\DslRoundTripVerifier.cs" />
+    <Compile Include="Services\Dsl\DslAutoRepairAdvisor.cs" />
+    <Compile Include="Services\Dsl\Cad\DslIncrementalCadExecutor.cs" />
+    <Compile Include="Services\Dsl\Cad\DslSelectionExporter.cs" />
+    <Compile Include="Commands\DslExportCommands.cs" />
+
     <!-- 5. Ribbon (顶部功能区构建器) -->
     <Compile Include="Ribbon\SteelRibbonBuilder.cs" />
     <Compile Include="Ribbon\RibbonIconFactory.cs" />
