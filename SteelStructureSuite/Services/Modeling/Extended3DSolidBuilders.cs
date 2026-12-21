@@ -658,38 +658,8 @@ namespace SteelStructureSuite.Services.Modeling
             EnsureRegAppExists(db, tr, ExtendedComponentXDataAppName);
 
             var specs = new List<SolidSpec>();
-
-            switch (input.ComponentType)
-            {
-                case ParametricStructureType.SpaceGridTruss:
-                    BuildSpaceGridTruss(specs, input);
-                    break;
-                case ParametricStructureType.BoxGirderBeam:
-                    BuildBoxGirderBeam(specs, input);
-                    break;
-                case ParametricStructureType.LatticeLacedColumn:
-                    BuildLatticeLacedColumn(specs, input);
-                    break;
-                case ParametricStructureType.PurlinGirtSystem:
-                    BuildPurlinGirtSystem(specs, input);
-                    break;
-                case ParametricStructureType.MonorailHoistBeam:
-                    BuildMonorailHoistBeam(specs, input);
-                    break;
-                case ParametricStructureType.SteelChimneyStack:
-                    BuildSteelChimneyStack(specs, input);
-                    break;
-                case ParametricStructureType.EquipmentSkidBase:
-                    BuildEquipmentSkidBase(specs, input);
-                    break;
-                case ParametricStructureType.SteelSiloHopper:
-                    BuildSteelSiloHopper(specs, input);
-                    break;
-                default:
-                    if (BuildRound3ExtendedComponent(specs, input))
-                        break;
-                    return new List<ObjectId>();
-            }
+            if (!PopulateParametricComponentSpecs(specs, input))
+                return new List<ObjectId>();
 
             Matrix3d shift = Matrix3d.Displacement(origin - Point3d.Origin);
             string compId = string.IsNullOrWhiteSpace(input.ComponentId) ? "GJ-01" : input.ComponentId.Trim();
@@ -1175,6 +1145,57 @@ namespace SteelStructureSuite.Services.Modeling
             }
         }
 
+        /// <summary>
+        /// 供 SteelStructureBuilder 等内部调用方复用的三维实体构建入口（不写入数据库，仅返回局部坐标下的 Solid3d 列表）。
+        /// </summary>
+        internal static List<Solid3d> BuildParametricComponentSolids(ParametricComponentDesignInput input)
+        {
+            var result = new List<Solid3d>();
+            if (input == null) return result;
+            var specs = new List<SolidSpec>();
+            if (!PopulateParametricComponentSpecs(specs, input))
+                return result;
+            for (int i = 0; i < specs.Count; i++)
+            {
+                if (specs[i] != null && specs[i].Solid != null)
+                    result.Add(specs[i].Solid);
+            }
+            return result;
+        }
+
+        private static bool PopulateParametricComponentSpecs(List<SolidSpec> specs, ParametricComponentDesignInput input)
+        {
+            switch (input.ComponentType)
+            {
+                case ParametricStructureType.SpaceGridTruss:
+                    BuildSpaceGridTruss(specs, input);
+                    return true;
+                case ParametricStructureType.BoxGirderBeam:
+                    BuildBoxGirderBeam(specs, input);
+                    return true;
+                case ParametricStructureType.LatticeLacedColumn:
+                    BuildLatticeLacedColumn(specs, input);
+                    return true;
+                case ParametricStructureType.PurlinGirtSystem:
+                    BuildPurlinGirtSystem(specs, input);
+                    return true;
+                case ParametricStructureType.MonorailHoistBeam:
+                    BuildMonorailHoistBeam(specs, input);
+                    return true;
+                case ParametricStructureType.SteelChimneyStack:
+                    BuildSteelChimneyStack(specs, input);
+                    return true;
+                case ParametricStructureType.EquipmentSkidBase:
+                    BuildEquipmentSkidBase(specs, input);
+                    return true;
+                case ParametricStructureType.SteelSiloHopper:
+                    BuildSteelSiloHopper(specs, input);
+                    return true;
+                default:
+                    return BuildRound3ExtendedComponent(specs, input);
+            }
+        }
+
         // =========================================================================
         // 二(续)、Round 3 扩展 37 类参数化构件三维 Solid3d 构建 (ID 79..115)
         // =========================================================================
@@ -1183,7 +1204,7 @@ namespace SteelStructureSuite.Services.Modeling
         {
             int code = (int)input.ComponentType;
             if (code < (int)ParametricStructureType.SingleSlopePortalFrame ||
-                code > (int)ParametricStructureType.SteelBoxGirderBridgeStreamlined)
+                code > (int)ParametricStructureType.FlexibleCablePvSupport)
                 return false;
 
             double span = Clamp(input.SpanMm > 100 ? input.SpanMm : 9000.0, 500.0, 80000.0);
@@ -1335,47 +1356,100 @@ namespace SteelStructureSuite.Services.Modeling
                     return true;
                 }
                 case ParametricStructureType.OutriggerTruss:
-                case ParametricStructureType.BeltTruss:
-                case ParametricStructureType.TransferTruss:
                 {
-                    int panels = Math.Max(3, nx);
+                    // 伸臂桁架：核心筒锚固段 + 悬挑伸臂 + 端部外框巨柱
+                    double coreW = span * 0.28;
+                    int armPanels = Math.Max(2, nx);
+                    double armStep = (span - coreW) / armPanels;
+                    AddVerticalHLimb(specs, new Point3d(0, 0, -height * 0.2), height * 1.4, secH, secB, tw, tf, ComponentLayerName);
+                    AddVerticalHLimb(specs, new Point3d(coreW, 0, -height * 0.2), height * 1.4, secH, secB, tw, tf, ComponentLayerName);
                     AddHorizontalHBeamAlongX(specs, new Point3d(0, 0, 0), span, secH, secB, tw, tf, ComponentLayerName);
                     AddHorizontalHBeamAlongX(specs, new Point3d(0, 0, height - secH), span, secH, secB, tw, tf, ComponentLayerName);
-                    double step = span / panels;
-                    for (int i = 0; i <= panels; i++)
+                    AddSpec(specs, CreateBoxBetween(new Point3d(0, 0, secH), new Point3d(coreW, 0, height - secH), secB * 0.55, secB * 0.55), ComponentAccentLayerName);
+                    AddSpec(specs, CreateBoxBetween(new Point3d(0, 0, height - secH), new Point3d(coreW, 0, secH), secB * 0.55, secB * 0.55), ComponentAccentLayerName);
+                    for (int i = 0; i < armPanels; i++)
                     {
-                        double x = i * step;
-                        AddSpec(specs, CreateBoxBetween(new Point3d(x, 0, secH), new Point3d(x, 0, height - secH), secB * 0.65, secB * 0.65), ComponentLayerName);
-                        if (i < panels)
+                        double x0 = coreW + i * armStep;
+                        double x1 = x0 + armStep;
+                        if (i > 0)
+                            AddSpec(specs, CreateBoxBetween(new Point3d(x0, 0, secH), new Point3d(x0, 0, height - secH), secB * 0.6, secB * 0.6), ComponentLayerName);
+                        AddSpec(specs, CreateBoxBetween(new Point3d(x0, 0, height - secH), new Point3d(x1, 0, secH), secB * 0.65, secB * 0.65), ComponentAccentLayerName);
+                    }
+                    AddVerticalHLimb(specs, new Point3d(span, 0, -height * 0.2), height * 1.4, secH * 1.15, secB * 1.15, tw, tf, ComponentLayerName);
+                    return true;
+                }
+                case ParametricStructureType.BeltTruss:
+                {
+                    // 环向闭合腰桁架：沿外围 span×width 四面闭合桁架 + 四角框柱
+                    int nxP = Math.Max(3, nx);
+                    int nyP = Math.Max(2, ny);
+                    double dxP = span / nxP, dyP = width / nyP;
+                    foreach (double cx in new[] { 0.0, span })
+                        foreach (double cy in new[] { 0.0, width })
+                            AddVerticalHLimb(specs, new Point3d(cx, cy, -height * 0.15), height * 1.3, secH, secB, tw, tf, ComponentLayerName);
+                    foreach (double yFace in new[] { 0.0, width })
+                    {
+                        AddHorizontalHBeamAlongX(specs, new Point3d(0, yFace, 0), span, secH * 0.85, secB * 0.85, tw, tf, ComponentLayerName);
+                        AddHorizontalHBeamAlongX(specs, new Point3d(0, yFace, height - secH * 0.85), span, secH * 0.85, secB * 0.85, tw, tf, ComponentLayerName);
+                        for (int i = 0; i < nxP; i++)
                         {
-                            Point3d p0 = (i % 2 == 0) ? new Point3d(x, 0, secH) : new Point3d(x, 0, height - secH);
-                            Point3d p1 = (i % 2 == 0) ? new Point3d(x + step, 0, height - secH) : new Point3d(x + step, 0, secH);
-                            AddSpec(specs, CreateBoxBetween(p0, p1, secB * 0.6, secB * 0.6), ComponentAccentLayerName);
+                            double x0 = i * dxP, x1 = (i + 1) * dxP;
+                            if (i > 0) AddSpec(specs, CreateBoxBetween(new Point3d(x0, yFace, secH * 0.85), new Point3d(x0, yFace, height - secH * 0.85), secB * 0.55, secB * 0.55), ComponentLayerName);
+                            Point3d p0 = (i % 2 == 0) ? new Point3d(x0, yFace, secH * 0.85) : new Point3d(x0, yFace, height - secH * 0.85);
+                            Point3d p1 = (i % 2 == 0) ? new Point3d(x1, yFace, height - secH * 0.85) : new Point3d(x1, yFace, secH * 0.85);
+                            AddSpec(specs, CreateBoxBetween(p0, p1, secB * 0.5, secB * 0.5), ComponentAccentLayerName);
+                        }
+                    }
+                    foreach (double xFace in new[] { 0.0, span })
+                    {
+                        AddHorizontalHBeamAlongY(specs, new Point3d(xFace, 0, 0), width, secH * 0.85, secB * 0.85, tw, tf, ComponentLayerName);
+                        AddHorizontalHBeamAlongY(specs, new Point3d(xFace, 0, height - secH * 0.85), width, secH * 0.85, secB * 0.85, tw, tf, ComponentLayerName);
+                        for (int j = 0; j < nyP; j++)
+                        {
+                            double y0 = j * dyP, y1 = (j + 1) * dyP;
+                            if (j > 0) AddSpec(specs, CreateBoxBetween(new Point3d(xFace, y0, secH * 0.85), new Point3d(xFace, y0, height - secH * 0.85), secB * 0.55, secB * 0.55), ComponentLayerName);
+                            Point3d p0 = (j % 2 == 0) ? new Point3d(xFace, y0, secH * 0.85) : new Point3d(xFace, y0, height - secH * 0.85);
+                            Point3d p1 = (j % 2 == 0) ? new Point3d(xFace, y1, height - secH * 0.85) : new Point3d(xFace, y1, secH * 0.85);
+                            AddSpec(specs, CreateBoxBetween(p0, p1, secB * 0.5, secB * 0.5), ComponentAccentLayerName);
                         }
                     }
                     return true;
                 }
-                case ParametricStructureType.DiagonalSquarePyramidGrid:
-                case ParametricStructureType.TriangularPyramidGrid:
-                case ParametricStructureType.HoneycombSpaceGrid:
+                case ParametricStructureType.TransferTruss:
                 {
+                    // 重型转换桁架：大节间倒 V 腹杆 + 上弦托柱段 + 节点加劲肋
+                    int panels = Math.Max(3, Math.Min(6, nx));
+                    double step = span / panels;
+                    AddHorizontalHBeamAlongX(specs, new Point3d(0, 0, 0), span, secH * 1.15, secB * 1.15, tw, tf, ComponentLayerName);
+                    AddHorizontalHBeamAlongX(specs, new Point3d(0, 0, height - secH * 1.15), span, secH * 1.15, secB * 1.15, tw, tf, ComponentLayerName);
+                    AddVerticalHLimb(specs, new Point3d(0, 0, -height * 0.3), height * 1.3, secH * 1.1, secB * 1.1, tw, tf, ComponentLayerName);
+                    AddVerticalHLimb(specs, new Point3d(span, 0, -height * 0.3), height * 1.3, secH * 1.1, secB * 1.1, tw, tf, ComponentLayerName);
+                    for (int i = 0; i < panels; i++)
+                    {
+                        double x0 = i * step, x1 = (i + 1) * step, xm = 0.5 * (x0 + x1);
+                        if (i > 0)
+                        {
+                            AddSpec(specs, CreateBoxBetween(new Point3d(x0, 0, secH), new Point3d(x0, 0, height - secH), secB * 0.75, secB * 0.75), ComponentLayerName);
+                            AddSpec(specs, CreateBoxAt(new Point3d(x0, 0, height - secH * 0.5), 260, secB * 1.3, secH * 1.2), ComponentAccentLayerName);
+                        }
+                        AddSpec(specs, CreateBoxBetween(new Point3d(x0, 0, secH), new Point3d(xm, 0, height - secH), secB * 0.7, secB * 0.7), ComponentAccentLayerName);
+                        AddSpec(specs, CreateBoxBetween(new Point3d(x1, 0, secH), new Point3d(xm, 0, height - secH), secB * 0.7, secB * 0.7), ComponentAccentLayerName);
+                        AddVerticalHLimb(specs, new Point3d(xm, 0, height), height * 0.45, secH * 0.85, secB * 0.85, tw, tf, ComponentLayerName);
+                    }
+                    return true;
+                }
+                case ParametricStructureType.DiagonalSquarePyramidGrid:
+                {
+                    // 斜放四角锥网架：正交上弦 + 45° 斜交菱形下弦 + 每锥 4 根斜腹杆
                     int gx = (int)Clamp(nx, 2, 8);
                     int gy = (int)Clamp(ny, 2, 6);
                     double dx = span / gx, dy = width / gy, hGrid = Clamp(height, 600.0, 3000.0);
                     double rC = Clamp(dia * 0.5, 32.0, 90.0);
                     double rW = Math.Max(22.0, rC * 0.72);
                     for (int ix = 0; ix <= gx; ix++)
-                    {
                         AddSpec(specs, CreateCylinderAlongAxis(new Point3d(ix * dx, 0, hGrid), new Point3d(ix * dx, width, hGrid), rC), ComponentLayerName);
-                        if (ix < gx)
-                            AddSpec(specs, CreateCylinderAlongAxis(new Point3d((ix + 0.5) * dx, 0.5 * dy, 0), new Point3d((ix + 0.5) * dx, (gy - 0.5) * dy, 0), rC), ComponentLayerName);
-                    }
                     for (int iy = 0; iy <= gy; iy++)
-                    {
                         AddSpec(specs, CreateCylinderAlongAxis(new Point3d(0, iy * dy, hGrid), new Point3d(span, iy * dy, hGrid), rC), ComponentLayerName);
-                        if (iy < gy)
-                            AddSpec(specs, CreateCylinderAlongAxis(new Point3d(0.5 * dx, (iy + 0.5) * dy, 0), new Point3d((gx - 0.5) * dx, (iy + 0.5) * dy, 0), rC), ComponentLayerName);
-                    }
                     for (int ix = 0; ix < gx; ix++)
                     {
                         for (int iy = 0; iy < gy; iy++)
@@ -1383,7 +1457,102 @@ namespace SteelStructureSuite.Services.Modeling
                             Point3d bot = new Point3d((ix + 0.5) * dx, (iy + 0.5) * dy, 0);
                             AddSpec(specs, CreateSphereAt(bot, rC * 2.1), ComponentAccentLayerName);
                             AddSpec(specs, CreateCylinderAlongAxis(bot, new Point3d(ix * dx, iy * dy, hGrid), rW), ComponentLayerName);
+                            AddSpec(specs, CreateCylinderAlongAxis(bot, new Point3d((ix + 1) * dx, iy * dy, hGrid), rW), ComponentLayerName);
+                            AddSpec(specs, CreateCylinderAlongAxis(bot, new Point3d(ix * dx, (iy + 1) * dy, hGrid), rW), ComponentLayerName);
                             AddSpec(specs, CreateCylinderAlongAxis(bot, new Point3d((ix + 1) * dx, (iy + 1) * dy, hGrid), rW), ComponentLayerName);
+                            if (ix + 1 < gx && iy + 1 < gy)
+                                AddSpec(specs, CreateCylinderAlongAxis(bot, new Point3d((ix + 1.5) * dx, (iy + 1.5) * dy, 0), rC), ComponentAccentLayerName);
+                            if (ix + 1 < gx && iy - 1 >= 0)
+                                AddSpec(specs, CreateCylinderAlongAxis(bot, new Point3d((ix + 1.5) * dx, (iy - 0.5) * dy, 0), rC), ComponentAccentLayerName);
+                        }
+                    }
+                    return true;
+                }
+                case ParametricStructureType.TriangularPyramidGrid:
+                {
+                    // 三角锥网架：错位三角形上弦 + 三角形重心下弦 + 每锥 3 根斜腹杆
+                    int gx = (int)Clamp(nx, 2, 6);
+                    int gy = (int)Clamp(ny, 2, 5);
+                    double dx = span / gx, dy = width / gy, hGrid = Clamp(height, 600.0, 3000.0);
+                    double rC = Clamp(dia * 0.5, 32.0, 90.0);
+                    double rW = Math.Max(22.0, rC * 0.72);
+                    Point3d[,] topPts = new Point3d[gx + 1, gy + 1];
+                    for (int iy = 0; iy <= gy; iy++)
+                    {
+                        double xShift = (iy % 2 == 1) ? dx * 0.5 : 0.0;
+                        for (int ix = 0; ix <= gx; ix++)
+                            topPts[ix, iy] = new Point3d(ix * dx + xShift, iy * dy, hGrid);
+                    }
+                    for (int iy = 0; iy <= gy; iy++)
+                        for (int ix = 0; ix < gx; ix++)
+                            AddSpec(specs, CreateCylinderAlongAxis(topPts[ix, iy], topPts[ix + 1, iy], rC), ComponentLayerName);
+                    Point3d[,] botPts = new Point3d[gx, gy];
+                    for (int iy = 0; iy < gy; iy++)
+                    {
+                        for (int ix = 0; ix < gx; ix++)
+                        {
+                            Point3d a = topPts[ix, iy];
+                            Point3d bPt = topPts[ix + 1, iy];
+                            Point3d c = (iy % 2 == 0) ? topPts[ix, iy + 1] : topPts[ix + 1, iy + 1];
+                            AddSpec(specs, CreateCylinderAlongAxis(a, c, rC), ComponentLayerName);
+                            AddSpec(specs, CreateCylinderAlongAxis(bPt, c, rC), ComponentLayerName);
+                            Point3d apex = new Point3d((a.X + bPt.X + c.X) / 3.0, (a.Y + bPt.Y + c.Y) / 3.0, 0.0);
+                            botPts[ix, iy] = apex;
+                            AddSpec(specs, CreateSphereAt(apex, rC * 2.1), ComponentAccentLayerName);
+                            AddSpec(specs, CreateCylinderAlongAxis(apex, a, rW), ComponentLayerName);
+                            AddSpec(specs, CreateCylinderAlongAxis(apex, bPt, rW), ComponentLayerName);
+                            AddSpec(specs, CreateCylinderAlongAxis(apex, c, rW), ComponentLayerName);
+                        }
+                    }
+                    for (int iy = 0; iy < gy; iy++)
+                    {
+                        for (int ix = 0; ix < gx; ix++)
+                        {
+                            if (ix + 1 < gx) AddSpec(specs, CreateCylinderAlongAxis(botPts[ix, iy], botPts[ix + 1, iy], rC), ComponentLayerName);
+                            if (iy + 1 < gy) AddSpec(specs, CreateCylinderAlongAxis(botPts[ix, iy], botPts[ix, iy + 1], rC), ComponentLayerName);
+                        }
+                    }
+                    return true;
+                }
+                case ParametricStructureType.HoneycombSpaceGrid:
+                {
+                    // 蜂窝三角锥网架：六边形蜂窝上弦 + 三角形下弦 + 6 根辐射腹杆
+                    int nxH = (int)Clamp(nx, 2, 4);
+                    int nyH = (int)Clamp(ny, 2, 4);
+                    double hGrid = Clamp(height, 600.0, 3000.0);
+                    double rC = Clamp(dia * 0.5, 32.0, 90.0);
+                    double rW = Math.Max(22.0, rC * 0.72);
+                    double rx = span / (nxH * 1.65 + 0.5);
+                    double ry = width / (nyH * 1.80 + 0.5);
+                    Point3d[,] centers = new Point3d[nxH, nyH];
+                    for (int iy = 0; iy < nyH; iy++)
+                    {
+                        for (int ix = 0; ix < nxH; ix++)
+                        {
+                            double cx = (ix * 1.55 + 0.85) * rx;
+                            double cy = (iy * 1.75 + ((ix % 2 == 1) ? 0.875 : 0.0) + 0.9) * ry;
+                            Point3d bot = new Point3d(cx, cy, 0.0);
+                            centers[ix, iy] = bot;
+                            AddSpec(specs, CreateSphereAt(bot, rC * 2.1), ComponentAccentLayerName);
+                            Point3d[] hex = new Point3d[6];
+                            for (int k = 0; k < 6; k++)
+                            {
+                                double ang = Math.PI / 3.0 * k;
+                                hex[k] = new Point3d(cx + rx * Math.Cos(ang), cy + ry * Math.Sin(ang), hGrid);
+                            }
+                            for (int k = 0; k < 6; k++)
+                            {
+                                AddSpec(specs, CreateCylinderAlongAxis(hex[k], hex[(k + 1) % 6], rC), ComponentLayerName);
+                                AddSpec(specs, CreateCylinderAlongAxis(bot, hex[k], rW), ComponentLayerName);
+                            }
+                        }
+                    }
+                    for (int iy = 0; iy < nyH; iy++)
+                    {
+                        for (int ix = 0; ix < nxH; ix++)
+                        {
+                            if (ix + 1 < nxH) AddSpec(specs, CreateCylinderAlongAxis(centers[ix, iy], centers[ix + 1, iy], rC), ComponentAccentLayerName);
+                            if (iy + 1 < nyH) AddSpec(specs, CreateCylinderAlongAxis(centers[ix, iy], centers[ix, iy + 1], rC), ComponentAccentLayerName);
                         }
                     }
                     return true;
@@ -1464,12 +1633,12 @@ namespace SteelStructureSuite.Services.Modeling
                     return true;
                 }
                 case ParametricStructureType.MultiTierPipeRack:
-                case ParametricStructureType.FurnaceSteelFrame:
-                case ParametricStructureType.ColdBoxSteelFrame:
                 {
+                    // 多层管廊支架：双侧悬臂横梁 + 层间管道支墩 + 纵梁与锚固间竖向支撑
                     int bays = (int)Clamp(nx, 1, 5);
                     int tiers = (int)Clamp(ny, 2, 5);
                     double bayLen = width / bays;
+                    double cantL = Clamp(span * 0.24, 700.0, 2200.0);
                     for (int b = 0; b <= bays; b++)
                     {
                         double y = b * bayLen;
@@ -1477,16 +1646,97 @@ namespace SteelStructureSuite.Services.Modeling
                         AddVerticalHLimb(specs, new Point3d(span, y, 0), height, secH, secB, tw, tf, ComponentLayerName);
                         for (int t = 1; t <= tiers; t++)
                         {
-                            double z = height * t / tiers - secH;
-                            AddHorizontalHBeamAlongX(specs, new Point3d(0, y, Math.Max(200, z)), span, secH * 0.85, secB * 0.85, tw, tf, ComponentLayerName);
+                            double z = Math.Max(200.0, height * t / tiers - secH);
+                            AddHorizontalHBeamAlongX(specs, new Point3d(-cantL, y, z), span + 2.0 * cantL, secH * 0.85, secB * 0.85, tw, tf, ComponentLayerName);
+                            // 层间管道支墩（每层横梁上 3 组管托支墩）
+                            for (int pIdx = 1; pIdx <= 3; pIdx++)
+                            {
+                                double px = span * pIdx / 4.0;
+                                AddSpec(specs, CreateBoxAt(new Point3d(px, y, z + secH * 0.85 + 75.0), 180.0, Math.Max(140.0, secB * 0.7), 150.0), ComponentAccentLayerName);
+                            }
                         }
                     }
                     for (int t = 1; t <= tiers; t++)
                     {
-                        double z = height * t / tiers - secH * 0.85;
-                        AddHorizontalHBeamAlongY(specs, new Point3d(0, 0, Math.Max(200, z)), width, secH * 0.75, secB * 0.75, tw, tf, ComponentAccentLayerName);
-                        AddHorizontalHBeamAlongY(specs, new Point3d(span, 0, Math.Max(200, z)), width, secH * 0.75, secB * 0.75, tw, tf, ComponentAccentLayerName);
+                        double z = Math.Max(200.0, height * t / tiers - secH * 0.85);
+                        AddHorizontalHBeamAlongY(specs, new Point3d(0, 0, z), width, secH * 0.75, secB * 0.75, tw, tf, ComponentAccentLayerName);
+                        AddHorizontalHBeamAlongY(specs, new Point3d(span, 0, z), width, secH * 0.75, secB * 0.75, tw, tf, ComponentAccentLayerName);
                     }
+                    // 首开间纵向 X 型抗剪支撑
+                    AddSpec(specs, CreateBoxBetween(new Point3d(0, 0, 0), new Point3d(0, bayLen, height / tiers), 90, 90), ComponentAccentLayerName);
+                    AddSpec(specs, CreateBoxBetween(new Point3d(span, 0, 0), new Point3d(span, bayLen, height / tiers), 90, 90), ComponentAccentLayerName);
+                    return true;
+                }
+                case ParametricStructureType.FurnaceSteelFrame:
+                {
+                    // 加热炉钢框架：四角/周边重型立柱 + 平台开孔炉壳八边形环梁 + 炉顶检修吊梁
+                    int tiers = (int)Clamp(ny, 2, 5);
+                    double cx = span * 0.5, cy = width * 0.5;
+                    double rRing = Math.Min(span, width) * 0.34;
+                    foreach (double x in new[] { 0.0, span })
+                        foreach (double y in new[] { 0.0, width })
+                            AddVerticalHLimb(specs, new Point3d(x, y, 0), height, secH * 1.1, secB * 1.1, tw, tf, ComponentLayerName);
+                    for (int t = 1; t <= tiers; t++)
+                    {
+                        double z = Math.Max(300.0, height * t / tiers - secH);
+                        AddHorizontalHBeamAlongX(specs, new Point3d(0, 0, z), span, secH * 0.9, secB * 0.85, tw, tf, ComponentLayerName);
+                        AddHorizontalHBeamAlongX(specs, new Point3d(0, width, z), span, secH * 0.9, secB * 0.85, tw, tf, ComponentLayerName);
+                        AddHorizontalHBeamAlongY(specs, new Point3d(0, 0, z), width, secH * 0.9, secB * 0.85, tw, tf, ComponentLayerName);
+                        AddHorizontalHBeamAlongY(specs, new Point3d(span, 0, z), width, secH * 0.9, secB * 0.85, tw, tf, ComponentLayerName);
+                        // 平台中部开孔八边形炉壳环梁
+                        const int oct = 8;
+                        for (int k = 0; k < oct; k++)
+                        {
+                            double a0 = 2.0 * Math.PI * k / oct, a1 = 2.0 * Math.PI * (k + 1) / oct;
+                            Point3d p0 = new Point3d(cx + rRing * Math.Cos(a0), cy + rRing * Math.Sin(a0), z + secH * 0.45);
+                            Point3d p1 = new Point3d(cx + rRing * Math.Cos(a1), cy + rRing * Math.Sin(a1), z + secH * 0.45);
+                            AddSpec(specs, CreateBoxBetweenOriented(p0, p1, secB * 0.6, secH * 0.65, Vector3d.ZAxis), ComponentAccentLayerName);
+                        }
+                        // 四向连接次梁将环梁拉结至外框主梁
+                        AddSpec(specs, CreateBoxBetween(new Point3d(0, cy, z + secH * 0.45), new Point3d(cx - rRing, cy, z + secH * 0.45), secB * 0.5, secH * 0.55), ComponentLayerName);
+                        AddSpec(specs, CreateBoxBetween(new Point3d(cx + rRing, cy, z + secH * 0.45), new Point3d(span, cy, z + secH * 0.45), secB * 0.5, secH * 0.55), ComponentLayerName);
+                        AddSpec(specs, CreateBoxBetween(new Point3d(cx, 0, z + secH * 0.45), new Point3d(cx, cy - rRing, z + secH * 0.45), secB * 0.5, secH * 0.55), ComponentLayerName);
+                        AddSpec(specs, CreateBoxBetween(new Point3d(cx, cy + rRing, z + secH * 0.45), new Point3d(cx, width, z + secH * 0.45), secB * 0.5, secH * 0.55), ComponentLayerName);
+                    }
+                    // 炉顶检修单轨吊梁
+                    AddHorizontalHBeamAlongX(specs, new Point3d(-600.0, cy, height + 200.0), span + 1200.0, secH * 0.9, secB * 0.75, tw, tf, ComponentAccentLayerName);
+                    return true;
+                }
+                case ParametricStructureType.ColdBoxSteelFrame:
+                {
+                    // 空分冷箱钢框架：密闭四面全高 X 型支撑 + 外护板龙骨墙梁/竖梃 + 顶部氮封框架
+                    int tiers = (int)Clamp(ny, 3, 6);
+                    double dz = height / tiers;
+                    foreach (double x in new[] { 0.0, span })
+                        foreach (double y in new[] { 0.0, width })
+                            AddVerticalHLimb(specs, new Point3d(x, y, 0), height, secH, secB, tw, tf, ComponentLayerName);
+                    for (int t = 1; t <= tiers; t++)
+                    {
+                        double z0 = (t - 1) * dz;
+                        double z1 = t * dz;
+                        double zBeam = Math.Max(200.0, z1 - secH * 0.7);
+                        // 四周闭环横梁与墙面板中龙骨
+                        AddHorizontalHBeamAlongX(specs, new Point3d(0, 0, zBeam), span, secH * 0.7, secB * 0.7, tw, tf, ComponentLayerName);
+                        AddHorizontalHBeamAlongX(specs, new Point3d(0, width, zBeam), span, secH * 0.7, secB * 0.7, tw, tf, ComponentLayerName);
+                        AddHorizontalHBeamAlongY(specs, new Point3d(0, 0, zBeam), width, secH * 0.7, secB * 0.7, tw, tf, ComponentLayerName);
+                        AddHorizontalHBeamAlongY(specs, new Point3d(span, 0, zBeam), width, secH * 0.7, secB * 0.7, tw, tf, ComponentLayerName);
+                        // 四面全高密闭交叉支撑
+                        foreach (double yFace in new[] { 0.0, width })
+                        {
+                            AddSpec(specs, CreateBoxBetween(new Point3d(0, yFace, z0), new Point3d(span, yFace, z1), 85, 85), ComponentAccentLayerName);
+                            AddSpec(specs, CreateBoxBetween(new Point3d(span, yFace, z0), new Point3d(0, yFace, z1), 85, 85), ComponentAccentLayerName);
+                        }
+                        foreach (double xFace in new[] { 0.0, span })
+                        {
+                            AddSpec(specs, CreateBoxBetween(new Point3d(xFace, 0, z0), new Point3d(xFace, width, z1), 85, 85), ComponentAccentLayerName);
+                            AddSpec(specs, CreateBoxBetween(new Point3d(xFace, width, z0), new Point3d(xFace, 0, z1), 85, 85), ComponentAccentLayerName);
+                        }
+                        // 外护板中间竖向龙骨
+                        AddSpec(specs, CreateBoxBetween(new Point3d(span * 0.5, 0, z0), new Point3d(span * 0.5, 0, z1), 70, 70), ComponentLayerName);
+                        AddSpec(specs, CreateBoxBetween(new Point3d(span * 0.5, width, z0), new Point3d(span * 0.5, width, z1), 70, 70), ComponentLayerName);
+                    }
+                    // 顶部密闭封顶盖板框架
+                    AddSpec(specs, CreateBoxAt(new Point3d(span * 0.5, width * 0.5, height + 10.0), span, width, 20.0), ComponentAccentLayerName);
                     return true;
                 }
                 case ParametricStructureType.StorageTankShell:
@@ -1528,21 +1778,59 @@ namespace SteelStructureSuite.Services.Modeling
                     return true;
                 }
                 case ParametricStructureType.FixedPvMountingRack:
-                case ParametricStructureType.TrackingPvMountingRack:
                 {
+                    // 固定倾角光伏支架：前后立柱 + 固定斜梁 + 前后檩条 + 斜撑
                     int posts = Math.Max(2, nx);
                     double postStep = span / (posts - 1);
-                    for (int i = 0; i < posts; i++)
-                    {
-                        double x = i * postStep;
-                        AddSpec(specs, CreateBoxBetween(new Point3d(x, 0, 0), new Point3d(x, 0, height), 100, 100), ComponentLayerName);
-                    }
                     double tiltDz = width * 0.32;
-                    AddSpec(specs, CreateBoxBetween(new Point3d(0, 0, height), new Point3d(span, 0, height), 110, 110), ComponentAccentLayerName);
+                    double halfW = width * 0.5;
                     for (int i = 0; i < posts; i++)
                     {
                         double x = i * postStep;
-                        AddSpec(specs, CreateBoxBetweenOriented(new Point3d(x, -width * 0.5, height - tiltDz * 0.5), new Point3d(x, width * 0.5, height + tiltDz * 0.5), 80, 120, Vector3d.ZAxis), ComponentLayerName);
+                        double zFront = Math.Max(400.0, height - tiltDz * 0.35);
+                        double zRear = height + tiltDz * 0.35;
+                        AddSpec(specs, CreateBoxBetween(new Point3d(x, -halfW * 0.55, 0), new Point3d(x, -halfW * 0.55, zFront), 90, 90), ComponentLayerName);
+                        AddSpec(specs, CreateBoxBetween(new Point3d(x, halfW * 0.55, 0), new Point3d(x, halfW * 0.55, zRear), 90, 90), ComponentLayerName);
+                        AddSpec(specs, CreateBoxBetween(new Point3d(x, -halfW * 0.55, zFront * 0.5), new Point3d(x, halfW * 0.55, zRear * 0.85), 60, 60), ComponentAccentLayerName);
+                        AddSpec(specs, CreateBoxBetweenOriented(new Point3d(x, -halfW, height - tiltDz * 0.5), new Point3d(x, halfW, height + tiltDz * 0.5), 80, 110, Vector3d.ZAxis), ComponentLayerName);
+                    }
+                    AddSpec(specs, CreateBoxBetween(new Point3d(0, -halfW * 0.6, height - tiltDz * 0.3), new Point3d(span, -halfW * 0.6, height - tiltDz * 0.3), 70, 90), ComponentAccentLayerName);
+                    AddSpec(specs, CreateBoxBetween(new Point3d(0, halfW * 0.6, height + tiltDz * 0.3), new Point3d(span, halfW * 0.6, height + tiltDz * 0.3), 70, 90), ComponentAccentLayerName);
+                    return true;
+                }
+                case ParametricStructureType.TrackingPvMountingRack:
+                {
+                    // 单轴跟踪光伏支架：单排立柱 + 顶部轴承座 + 通长圆形主旋转扭矩管 + 中央推杆驱动装置 + 组件檩条
+                    int posts = Math.Max(3, nx);
+                    double postStep = span / (posts - 1);
+                    double torqueR = Clamp(dia > 0 ? dia * 0.5 : 65.0, 50.0, 95.0);
+                    double tiltDz = width * 0.28;
+                    int driveIdx = posts / 2;
+                    for (int i = 0; i < posts; i++)
+                    {
+                        double x = i * postStep;
+                        bool isDrive = (i == driveIdx);
+                        double postW = isDrive ? 140.0 : 100.0;
+                        AddSpec(specs, CreateBoxBetween(new Point3d(x, 0, 0), new Point3d(x, 0, height - torqueR), postW, postW), ComponentLayerName);
+                        // 轴承座 / 驱动回转箱
+                        AddSpec(specs, CreateBoxAt(new Point3d(x, 0, height), isDrive ? 240.0 : 160.0, torqueR * 2.8, torqueR * 2.6), ComponentAccentLayerName);
+                    }
+                    // 通长圆形主旋转扭矩管
+                    AddSpec(specs, CreateCylinderAlongAxis(new Point3d(-200.0, 0, height), new Point3d(span + 200.0, 0, height), torqueR), ComponentAccentLayerName);
+                    // 中央驱动立柱推杆驱动机构（立柱下部支座 -> 扭矩管摇臂）
+                    double driveX = driveIdx * postStep;
+                    Point3d actuatorBase = new Point3d(driveX, -140.0, height * 0.45);
+                    Point3d crankTip = new Point3d(driveX, -width * 0.24, height - tiltDz * 0.24);
+                    AddSpec(specs, CreateCylinderAlongAxis(actuatorBase, crankTip, 32.0), ComponentAccentLayerName);
+                    AddSpec(specs, CreateBoxBetween(new Point3d(driveX, 0, height), crankTip, 60.0, 80.0), ComponentLayerName);
+                    // 垂直于扭矩管的组件安装檩条
+                    for (int i = 0; i < posts; i++)
+                    {
+                        double x = i * postStep;
+                        AddSpec(specs, CreateBoxBetweenOriented(
+                            new Point3d(x, -width * 0.5, height - tiltDz * 0.5 + torqueR),
+                            new Point3d(x, width * 0.5, height + tiltDz * 0.5 + torqueR),
+                            65.0, 95.0, Vector3d.ZAxis), ComponentLayerName);
                     }
                     return true;
                 }
@@ -1876,7 +2164,6 @@ namespace SteelStructureSuite.Services.Modeling
                     return true;
                 }
                 case ParametricStructureType.BillboardTrafficPole:
-                default:
                 {
                     double rPole = Clamp(dia * 0.5, 90.0, 350.0);
                     double armLen = Clamp(span, 2000.0, 12000.0);
@@ -1886,6 +2173,61 @@ namespace SteelStructureSuite.Services.Modeling
                     AddSpec(specs, CreateBoxAt(new Point3d(armLen * 0.65, 0, height * 0.85), armLen * 0.55, 80, Math.Max(900.0, width * 0.6)), ComponentAccentLayerName);
                     return true;
                 }
+                case ParametricStructureType.SlabSpiralStair:
+                case ParametricStructureType.GratingPlateLayout:
+                case ParametricStructureType.RoofAccessLadder:
+                case ParametricStructureType.AngleSteelRoofTruss:
+                case ParametricStructureType.SteelTransferGirderTruss:
+                case ParametricStructureType.RoofSkylightFrame:
+                case ParametricStructureType.SteppedLatticeColumn:
+                case ParametricStructureType.CraneTrussGirderBrake:
+                case ParametricStructureType.SphericalTankLegSupport:
+                case ParametricStructureType.TransmissionLineTower:
+                case ParametricStructureType.SteelConcreteCompositeGirderBridge:
+                case ParametricStructureType.SteelBridgePierCapBeam:
+                case ParametricStructureType.BulkTransferStationFrame:
+                case ParametricStructureType.BoilerSteelFrame:
+                case ParametricStructureType.OffshoreJacketFoundation:
+                case ParametricStructureType.TubularTransmissionTower500kV:
+                case ParametricStructureType.SubstationGantry500kV:
+                case ParametricStructureType.GantryEndColumn500kV:
+                case ParametricStructureType.GantryMidColumn500kV:
+                case ParametricStructureType.GantryLatticeBeam500kV:
+                case ParametricStructureType.GantryBeamWalkway500kV:
+                case ParametricStructureType.GantryGroundWirePost500kV:
+                case ParametricStructureType.TaperedLightningRod500kV:
+                case ParametricStructureType.GantryAccessLadder500kV:
+                case ParametricStructureType.DirectAirCoolingPlatform:
+                case ParametricStructureType.CoalBunkerSteelHopper:
+                case ParametricStructureType.LoadingRackPlatform:
+                case ParametricStructureType.BlastFurnaceSteelFrame:
+                case ParametricStructureType.EspScrReactorSteelFrame:
+                case ParametricStructureType.CableStayedBridgePylonAnchor:
+                case ParametricStructureType.HighwaySignGantry:
+                case ParametricStructureType.RebarTrussDeckUnit:
+                case ParametricStructureType.RidgeVentilatorFrame:
+                case ParametricStructureType.FlexibleCablePvSupport:
+                {
+                    var segs = ExtendedComponentGeometryHelper.BuildComponentMemberSegments(
+                        input.ComponentType, span, width, height, Math.Max(2, nx));
+                    if (segs == null || segs.Count == 0)
+                        throw new NotSupportedException($"ExtendedComponentGeometryHelper 未生成构件段: {input.ComponentType}。");
+
+                    for (int i = 0; i < segs.Count; i++)
+                    {
+                        var seg = segs[i];
+                        var p0 = new Point3d(seg.X0, seg.Y0, seg.Z0);
+                        var p1 = new Point3d(seg.X1, seg.Y1, seg.Z1);
+                        double w = seg.ProfileRole == 0 ? secH : (seg.ProfileRole == 1 ? secH * 0.85 : Math.Max(50.0, secB * 0.55));
+                        double t = seg.ProfileRole == 0 ? secB : (seg.ProfileRole == 1 ? secB * 0.85 : Math.Max(50.0, secB * 0.55));
+                        string layer = seg.ProfileRole == 2 ? ComponentAccentLayerName : ComponentLayerName;
+                        AddSpec(specs, CreateBoxBetween(p0, p1, w, t), layer);
+                    }
+                    return true;
+                }
+                default:
+                    throw new NotSupportedException(
+                        $"未支持的参数化构件类型: {input.ComponentType} (ID={(int)input.ComponentType})，已拒绝静默回退为默认广告牌立柱。");
             }
         }
 

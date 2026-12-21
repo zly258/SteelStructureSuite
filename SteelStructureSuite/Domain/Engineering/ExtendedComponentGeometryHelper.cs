@@ -251,23 +251,68 @@ namespace SteelStructureSuite.Domain.Engineering
                     break;
                 }
                 case ParametricStructureType.BulkTransferStationFrame:
-                case ParametricStructureType.BoilerSteelFrame:
                 {
-                    int floors = Math.Max(2, Math.Min(6, bays));
+                    // 散料转运站钢框架：多层框架 + 上层皮带通道出入口通廊 + 内部斜向落料溜槽骨架
+                    int floors = Math.Max(2, Math.Min(5, bays));
                     double dz = ht / floors;
                     foreach (var x in new[] { 0.0, sp })
                         foreach (var y in new[] { 0.0, wd })
-                            segs.Add(Seg("主钢柱", 0, x, y, 0, x, y, ht));
+                            segs.Add(Seg("转运站主钢柱", 0, x, y, 0, x, y, ht));
                     for (int f = 1; f <= floors; f++)
                     {
                         double z = f * dz;
-                        segs.Add(Seg("框架纵梁", 1, 0, 0, z, sp, 0, z));
-                        segs.Add(Seg("框架纵梁", 1, 0, wd, z, sp, wd, z));
-                        segs.Add(Seg("框架横梁", 1, 0, 0, z, 0, wd, z));
-                        segs.Add(Seg("框架横梁", 1, sp, 0, z, sp, wd, z));
+                        segs.Add(Seg("转运层纵梁", 1, 0, 0, z, sp, 0, z));
+                        segs.Add(Seg("转运层纵梁", 1, 0, wd, z, sp, wd, z));
+                        segs.Add(Seg("转运层横梁", 1, 0, 0, z, 0, wd, z));
+                        segs.Add(Seg("转运层横梁", 1, sp, 0, z, sp, wd, z));
                         segs.Add(Seg("竖向支撑", 2, 0, 0, z - dz, sp, 0, z));
-                        segs.Add(Seg("竖向支撑", 2, sp, wd, z - dz, 0, wd, z));
                     }
+                    // 上层进料皮带通道斜向通廊（从 -0.35*sp 爬升至顶层）
+                    double beltZ0 = ht * 0.52, beltZ1 = ht * 0.85;
+                    double yB1 = wd * 0.30, yB2 = wd * 0.70;
+                    segs.Add(Seg("皮带通道斜纵梁", 1, -sp * 0.35, yB1, beltZ0, sp * 0.45, yB1, beltZ1));
+                    segs.Add(Seg("皮带通道斜纵梁", 1, -sp * 0.35, yB2, beltZ0, sp * 0.45, yB2, beltZ1));
+                    segs.Add(Seg("皮带通道支承柱", 0, -sp * 0.35, yB1, 0, -sp * 0.35, yB1, beltZ0));
+                    segs.Add(Seg("皮带通道支承柱", 0, -sp * 0.35, yB2, 0, -sp * 0.35, yB2, beltZ0));
+                    // 内部斜向转运溜槽骨架（由上部卸料口斜向导入下部受料皮带层）
+                    double chuteTopZ = ht * 0.82, chuteBotZ = ht * 0.30;
+                    segs.Add(Seg("斜向溜槽主棱梁", 2, sp * 0.35, yB1, chuteTopZ, sp * 0.72, yB1, chuteBotZ));
+                    segs.Add(Seg("斜向溜槽主棱梁", 2, sp * 0.35, yB2, chuteTopZ, sp * 0.72, yB2, chuteBotZ));
+                    segs.Add(Seg("溜槽底口环梁", 1, sp * 0.72, yB1, chuteBotZ, sp * 0.72, yB2, chuteBotZ));
+                    segs.Add(Seg("下层受料皮带纵梁", 1, sp * 0.55, yB1, chuteBotZ * 0.85, sp * 1.30, yB1, chuteBotZ * 0.85));
+                    segs.Add(Seg("下层受料皮带纵梁", 1, sp * 0.55, yB2, chuteBotZ * 0.85, sp * 1.30, yB2, chuteBotZ * 0.85));
+                    break;
+                }
+                case ParametricStructureType.BoilerSteelFrame:
+                {
+                    // 电厂锅炉钢架：重型周边柱列 + 多层刚性梁环 + 顶层大板梁井字格构 + 炉膛悬吊吊杆系统
+                    int floors = Math.Max(3, Math.Min(6, bays));
+                    double dz = ht / floors;
+                    foreach (var x in new[] { 0.0, sp * 0.5, sp })
+                        foreach (var y in new[] { 0.0, wd })
+                            segs.Add(Seg("锅炉主钢柱", 0, x, y, 0, x, y, ht));
+                    for (int f = 1; f <= floors; f++)
+                    {
+                        double z = f * dz;
+                        segs.Add(Seg("锅炉刚性环梁", 1, 0, 0, z, sp, 0, z));
+                        segs.Add(Seg("锅炉刚性环梁", 1, 0, wd, z, sp, wd, z));
+                        segs.Add(Seg("锅炉刚性环梁", 1, 0, 0, z, 0, wd, z));
+                        segs.Add(Seg("锅炉刚性环梁", 1, sp, 0, z, sp, wd, z));
+                        segs.Add(Seg("锅炉竖向交叉支撑", 2, 0, 0, z - dz, sp * 0.5, 0, z));
+                        segs.Add(Seg("锅炉竖向交叉支撑", 2, sp, wd, z - dz, sp * 0.5, wd, z));
+                    }
+                    // 顶层大板梁（主大板梁 + 次大板梁井字格构，位于柱顶之上形成顶板梁层）
+                    double girderZ = ht + Math.Max(600.0, ht * 0.06);
+                    segs.Add(Seg("顶层主大板梁", 1, 0, wd * 0.30, girderZ, sp, wd * 0.30, girderZ));
+                    segs.Add(Seg("顶层主大板梁", 1, 0, wd * 0.70, girderZ, sp, wd * 0.70, girderZ));
+                    segs.Add(Seg("顶层横向大板梁", 1, sp * 0.25, 0, girderZ, sp * 0.25, wd, girderZ));
+                    segs.Add(Seg("顶层横向大板梁", 1, sp * 0.50, 0, girderZ, sp * 0.50, wd, girderZ));
+                    segs.Add(Seg("顶层横向大板梁", 1, sp * 0.75, 0, girderZ, sp * 0.75, wd, girderZ));
+                    // 炉膛受热面悬吊系统（从顶层大板梁垂吊至下部灰斗区）
+                    double hangBotZ = ht * 0.28;
+                    foreach (var hx in new[] { sp * 0.25, sp * 0.50, sp * 0.75 })
+                        foreach (var hy in new[] { wd * 0.30, wd * 0.70 })
+                            segs.Add(Seg("锅炉悬吊吊杆", 2, hx, hy, girderZ, hx, hy, hangBotZ));
                     break;
                 }
                 case ParametricStructureType.OffshoreJacketFoundation:

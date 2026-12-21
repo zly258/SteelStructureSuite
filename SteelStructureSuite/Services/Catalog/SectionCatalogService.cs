@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.IO.Compression;
@@ -280,13 +281,24 @@ namespace SteelStructureSuite.Services.Catalog
             return TryFindByName(key) != null;
         }
 
+        /// <summary>
+        /// 严格模式开关：为 true 时，GetByName 查无截面将抛出 KeyNotFoundException；
+        /// 默认为 false（保持旧图向后兼容，输出 TraceWarning 并回退至默认 H 型钢截面）。
+        /// </summary>
+        public static bool ThrowOnMissingSection { get; set; } = false;
+
         public static SectionProfile GetByName(string name)
         {
             var found = TryFindByName(name);
             if (found != null) return found;
 
             var hList = _tables[SectionShapeType.HBeam];
-            return hList.Count > 4 ? hList[4] : hList.FirstOrDefault() ?? new SectionProfile();
+            var fallback = hList.Count > 4 ? hList[4] : hList.FirstOrDefault() ?? new SectionProfile();
+            Trace.TraceWarning(
+                $"[SectionCatalogService] 未在截面目录中找到代号 \"{name}\"，已回退为默认截面 \"{fallback.Name}\"。");
+            if (ThrowOnMissingSection)
+                throw new KeyNotFoundException($"截面目录中不存在代号 \"{name}\"。");
+            return fallback;
         }
 
         public static SectionProfile GetSectionOrDefault(string name) => GetByName(name);
