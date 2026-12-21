@@ -937,32 +937,6 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireCmd("SS_RESETSETTINGS"),
                                 RequireCmd("SS_ABOUT")
                             }
-                        },
-                        new RibbonMenuGroupSpec
-                        {
-                            GroupId = "GRP_HELP_DSL",
-                            Title = "AI 建模 DSL",
-                            Glyph = "settings",
-                            DisplayStyle = RibbonGroupDisplayStyle.SmallButtonColumns,
-                            MaxRows = 3,
-                            Items = new List<StandardCatalogEntry>
-                            {
-                                RequireCmd("SS_DSL_APPLY"),
-                                RequireCmd("SS_DSL_DRYRUN"),
-                                RequireCmd("SS_DSL_EXPORT_CAP")
-                            }
-                        },
-                        new RibbonMenuGroupSpec
-                        {
-                            GroupId = "GRP_HELP_DSL_REVERSE",
-                            Title = "DSL 反向导出",
-                            Glyph = "tplsave",
-                            DisplayStyle = RibbonGroupDisplayStyle.SmallButtonColumns,
-                            MaxRows = 1,
-                            Items = new List<StandardCatalogEntry>
-                            {
-                                RequireCmd("SS_DSL_EXPORT_SELECTION")
-                            }
                         }
                     }
                 }
