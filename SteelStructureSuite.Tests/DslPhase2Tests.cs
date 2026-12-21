@@ -285,7 +285,7 @@ namespace SteelStructureSuite.Tests
         }
 
         [Fact]
-        public void CommandRegistry_MountsDslCommandsInHelpPanelAndPassesMenuAuditCleanly()
+        public void CommandRegistry_KeepsDslCommandsAvailableButHiddenFromRibbon()
         {
             var audit = ComponentStandardRegistry.AuditMenuArchitecture();
             Assert.True(audit.IsClean,
@@ -294,11 +294,23 @@ namespace SteelStructureSuite.Tests
 
             var panels = ComponentStandardRegistry.BuildOptimizedMenuPanels();
             var helpPanel = panels.First(p => p.PanelId == "PANEL_HELP_STANDARDS");
-            var dslGroup = helpPanel.Groups.FirstOrDefault(g => g.GroupId == "GRP_HELP_DSL");
-            Assert.NotNull(dslGroup);
-            Assert.Equal(
-                new[] { DslCommandNames.Apply, DslCommandNames.DryRun, DslCommandNames.ExportCapability },
-                dslGroup.Items.Select(i => i.CommandName).ToArray());
+
+            // DSL 命令暂不在 Ribbon 暴露（命名不规范且主要面向 AI/脚本），但命令与目录条目必须保留可调用。
+            Assert.DoesNotContain(helpPanel.Groups, g => string.Equals(g.GroupId, "GRP_HELP_DSL", StringComparison.OrdinalIgnoreCase));
+            Assert.DoesNotContain(helpPanel.Groups, g => string.Equals(g.GroupId, "GRP_HELP_DSL_REVERSE", StringComparison.OrdinalIgnoreCase));
+
+            var ribbonDslCommands = panels
+                .SelectMany(p => p.Groups)
+                .SelectMany(g => g.Items)
+                .Select(i => i.CommandName)
+                .Where(c => c != null && c.StartsWith("SS_DSL_", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            Assert.Empty(ribbonDslCommands);
+
+            Assert.NotNull(ComponentStandardRegistry.GetByCommand(DslCommandNames.Apply));
+            Assert.NotNull(ComponentStandardRegistry.GetByCommand(DslCommandNames.DryRun));
+            Assert.NotNull(ComponentStandardRegistry.GetByCommand(DslCommandNames.ExportCapability));
+            Assert.NotNull(ComponentStandardRegistry.GetByCommand("SS_DSL_EXPORT_SELECTION"));
         }
 
         // =========================================================================
