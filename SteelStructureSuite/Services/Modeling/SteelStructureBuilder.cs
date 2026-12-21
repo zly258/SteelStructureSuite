@@ -64,7 +64,7 @@ namespace SteelStructureSuite.Services.Modeling
             return (code >= (int)ParametricStructureType.SpaceGridTruss
                     && code <= (int)ParametricStructureType.SteelSiloHopper)
                 || (code >= (int)ParametricStructureType.SingleSlopePortalFrame
-                    && code <= (int)ParametricStructureType.SteelBoxGirderBridgeStreamlined);
+                    && code <= (int)ParametricStructureType.FlexibleCablePvSupport);
         }
 
         private static bool IsRound3ExtendedComponent(ParametricStructureType type)
@@ -1968,6 +1968,16 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.IndustrialCorridorAssembly:
                     ZoneAssemblyBuilder.BuildIndustrialCorridorAssembly(parts, colProf, beamProf, braceProf,
                         span, len, h, p.SubHeight, Math.Max(2, p.BayCount));
+                    break;
+                case ParametricStructureType.SpaceGridTruss:
+                case ParametricStructureType.BoxGirderBeam:
+                case ParametricStructureType.LatticeLacedColumn:
+                case ParametricStructureType.PurlinGirtSystem:
+                case ParametricStructureType.MonorailHoistBeam:
+                case ParametricStructureType.SteelChimneyStack:
+                case ParametricStructureType.EquipmentSkidBase:
+                case ParametricStructureType.SteelSiloHopper:
+                    AppendExtendedComponentSolidsAsParts(parts, p, colProf, beamProf, span, len, h);
                     break;
                 default:
                     if (IsRound3ExtendedComponent(p.StructureType))
@@ -6518,12 +6528,84 @@ namespace SteelStructureSuite.Services.Modeling
                     AddBasePlate(parts, "柱脚底板", Point3d.Origin, colProf.H + 100, colProf.B + 100, plateT);
                     break;
                 case ParametricStructureType.WallGirtBeam:
-                case ParametricStructureType.LongitudinalTieStrut:
-                case ParametricStructureType.SagRodBracing:
-                case ParametricStructureType.RoofSteelGutter:
-                case ParametricStructureType.CompositeFloorBeam:
-                    AddMember(parts, p.StructureType.ToString(), beamProf, Point3d.Origin, new Point3d(sp, 0, 0));
+                {
+                    // 墙梁/檩条系统：多层连续水平墙梁 + 端部连接托板 + 跨中竖向拉条
+                    int rows = Math.Max(2, Math.Min(4, bays));
+                    double rowStep = Math.Max(900.0, ht / rows);
+                    for (int r = 0; r < rows; r++)
+                    {
+                        double z = r * rowStep;
+                        AddMember(parts, "墙梁/檩条", beamProf, new Point3d(0, 0, z), new Point3d(sp, 0, z));
+                        AddBasePlate(parts, "墙梁端部连接板", new Point3d(10, 0, z - beamProf.H * 0.5), 20, Math.Max(140.0, beamProf.B + 60.0), Math.Max(120.0, beamProf.H));
+                        AddBasePlate(parts, "墙梁端部连接板", new Point3d(sp - 10, 0, z - beamProf.H * 0.5), 20, Math.Max(140.0, beamProf.B + 60.0), Math.Max(120.0, beamProf.H));
+                    }
+                    double topZ = (rows - 1) * rowStep;
+                    if (topZ > 200.0)
+                        AddMember(parts, "墙梁竖向拉条", braceProf, new Point3d(sp * 0.5, 0, 0), new Point3d(sp * 0.5, 0, topZ));
                     break;
+                }
+                case ParametricStructureType.LongitudinalTieStrut:
+                {
+                    // 纵向系杆：通长受压圆管/型钢系杆 + 两端法兰连接端板 + 跨中加劲套环
+                    AddMember(parts, "纵向系杆", beamProf, Point3d.Origin, new Point3d(sp, 0, 0));
+                    double flgW = Math.Max(160.0, beamProf.B + 80.0);
+                    double flgH = Math.Max(160.0, beamProf.H + 80.0);
+                    AddBasePlate(parts, "系杆端板", new Point3d(plateT * 0.5, 0, -flgH * 0.5), plateT, flgW, flgH);
+                    AddBasePlate(parts, "系杆端板", new Point3d(sp - plateT * 0.5, 0, -flgH * 0.5), plateT, flgW, flgH);
+                    AddBasePlate(parts, "系杆加劲环", new Point3d(sp * 0.5, 0, -beamProf.H * 0.6), 40.0, beamProf.B + 36.0, beamProf.H * 1.2);
+                    break;
+                }
+                case ParametricStructureType.SagRodBracing:
+                {
+                    // 圆钢拉条：细圆钢主拉条 + 中央花篮螺栓套筒 + 两端垫板螺母 + 斜拉撑
+                    var rodProf = SectionCatalogService.TryFindByName("D12") ?? braceProf;
+                    double tbHalf = Math.Min(120.0, sp * 0.08);
+                    AddMember(parts, "圆钢拉条", rodProf, Point3d.Origin, new Point3d(sp * 0.5 - tbHalf, 0, 0));
+                    AddMember(parts, "圆钢拉条", rodProf, new Point3d(sp * 0.5 + tbHalf, 0, 0), new Point3d(sp, 0, 0));
+                    AddBasePlate(parts, "花篮螺栓套筒", new Point3d(sp * 0.5, 0, -18.0), tbHalf * 2.0, 36.0, 36.0);
+                    AddBasePlate(parts, "拉条端垫板", new Point3d(6.0, 0, -35.0), 12.0, 70.0, 70.0);
+                    AddBasePlate(parts, "拉条端垫板", new Point3d(sp - 6.0, 0, -35.0), 12.0, 70.0, 70.0);
+                    double diagDrop = Math.Min(600.0, Math.Max(250.0, wd * 0.25));
+                    AddMember(parts, "檐口斜拉条", rodProf, new Point3d(sp * 0.25, 0, 0), new Point3d(sp * 0.5, 0, diagDrop));
+                    AddMember(parts, "檐口斜拉条", rodProf, new Point3d(sp * 0.75, 0, 0), new Point3d(sp * 0.5, 0, diagDrop));
+                    break;
+                }
+                case ParametricStructureType.RoofSteelGutter:
+                {
+                    // 屋面钢天沟：U形折板底板 + 左右侧壁板 + 间隔外部托架肋 + 落水口短管
+                    double gutW = Math.Max(300.0, Math.Min(800.0, wd > 100.0 ? wd : 450.0));
+                    double gutH = Math.Max(180.0, Math.Min(500.0, ht > 100.0 && ht < 800.0 ? ht : 260.0));
+                    double gutT = Math.Max(4.0, Math.Min(10.0, plateT * 0.5));
+                    AddBasePlate(parts, "天沟底板", new Point3d(sp * 0.5, 0, 0), sp, gutW, gutT);
+                    AddBasePlate(parts, "天沟左侧壁", new Point3d(sp * 0.5, -gutW * 0.5 + gutT * 0.5, gutT), sp, gutT, gutH);
+                    AddBasePlate(parts, "天沟右侧壁", new Point3d(sp * 0.5, gutW * 0.5 - gutT * 0.5, gutT), sp, gutT, gutH);
+                    int clips = Math.Max(2, Math.Min(8, bays));
+                    for (int c = 0; c <= clips; c++)
+                    {
+                        double x = sp * c / clips;
+                        AddBasePlate(parts, "天沟托架肋", new Point3d(x, 0, -45.0), 20.0, gutW + 60.0, 45.0);
+                    }
+                    AddBasePlate(parts, "落水口短管", new Point3d(sp * 0.5, 0, -180.0), 140.0, 140.0, 180.0);
+                    break;
+                }
+                case ParametricStructureType.CompositeFloorBeam:
+                {
+                    // 组合楼面梁：H形钢主梁 + 顶翼缘双排抗剪栓钉 + 两端腹板连接板
+                    AddMember(parts, "组合楼面钢梁", beamProf, Point3d.Origin, new Point3d(sp, 0, 0));
+                    double studZ = beamProf.H * 0.5;
+                    double studOffY = Math.Max(25.0, beamProf.B * 0.22);
+                    int studs = Math.Max(4, Math.Min(16, (int)(sp / 350.0)));
+                    for (int s = 1; s <= studs; s++)
+                    {
+                        double x = sp * s / (studs + 1);
+                        AddBasePlate(parts, "抗剪栓钉", new Point3d(x, -studOffY, studZ), 19.0, 19.0, 100.0);
+                        AddBasePlate(parts, "抗剪栓钉", new Point3d(x, studOffY, studZ), 19.0, 19.0, 100.0);
+                    }
+                    double tabH = Math.Max(120.0, beamProf.H * 0.72);
+                    AddBasePlate(parts, "梁端抗剪连接板", new Point3d(plateT * 0.5, 0, -tabH * 0.5), plateT, beamProf.B * 0.6, tabH);
+                    AddBasePlate(parts, "梁端抗剪连接板", new Point3d(sp - plateT * 0.5, 0, -tabH * 0.5), plateT, beamProf.B * 0.6, tabH);
+                    break;
+                }
                 case ParametricStructureType.RoofHorizontalBracing:
                     AddMember(parts, "屋面交叉支撑", braceProf, new Point3d(0, 0, 0), new Point3d(sp, wd, 0));
                     AddMember(parts, "屋面交叉支撑", braceProf, new Point3d(0, wd, 0), new Point3d(sp, 0, 0));
@@ -6545,39 +6627,196 @@ namespace SteelStructureSuite.Services.Modeling
                     break;
                 }
                 case ParametricStructureType.OutriggerTruss:
+                {
+                    // 伸臂桁架：左侧核心筒锚固段 + 向外悬挑伸臂桁架 + 端部外框巨柱
+                    double coreW = sp * 0.28;
+                    int armPanels = Math.Max(2, bays);
+                    double armStep = (sp - coreW) / armPanels;
+                    // 核心筒边界柱与交叉锚固撑
+                    AddMember(parts, "核心筒内边界柱", colProf, new Point3d(0, 0, -ht * 0.25), new Point3d(0, 0, ht * 1.25));
+                    AddMember(parts, "核心筒外边界柱", colProf, new Point3d(coreW, 0, -ht * 0.25), new Point3d(coreW, 0, ht * 1.25));
+                    AddMember(parts, "核心筒锚固弦杆", beamProf, new Point3d(0, 0, 0), new Point3d(coreW, 0, 0));
+                    AddMember(parts, "核心筒锚固弦杆", beamProf, new Point3d(0, 0, ht), new Point3d(coreW, 0, ht));
+                    AddMemberExtended(parts, "核心筒交叉锚固撑", braceProf, new Point3d(0, 0, 0), new Point3d(coreW, 0, ht), 12.0);
+                    AddMemberExtended(parts, "核心筒交叉锚固撑", braceProf, new Point3d(0, 0, ht), new Point3d(coreW, 0, 0), 12.0);
+                    // 悬挑伸臂上下弦与收敛斜腹杆
+                    AddMember(parts, "伸臂下弦杆", beamProf, new Point3d(coreW, 0, 0), new Point3d(sp, 0, 0));
+                    AddMember(parts, "伸臂上弦杆", beamProf, new Point3d(coreW, 0, ht), new Point3d(sp, 0, ht));
+                    for (int i = 0; i < armPanels; i++)
+                    {
+                        double x0 = coreW + i * armStep;
+                        double x1 = x0 + armStep;
+                        if (i > 0) AddMember(parts, "伸臂竖腹杆", colProf, new Point3d(x0, 0, 0), new Point3d(x0, 0, ht));
+                        AddMemberExtended(parts, "伸臂受拉斜腹杆", braceProf, new Point3d(x0, 0, ht), new Point3d(x1, 0, 0), 12.0);
+                    }
+                    // 外框巨柱段
+                    AddMember(parts, "外框巨柱", colProf, new Point3d(sp, 0, -ht * 0.25), new Point3d(sp, 0, ht * 1.25));
+                    break;
+                }
                 case ParametricStructureType.BeltTruss:
+                {
+                    // 环向闭合腰桁架：沿建筑外围 sp×wd 四面闭合桁架 + 四角外框柱
+                    int nxB = Math.Max(3, bays);
+                    int nyB = Math.Max(2, Math.Min(4, bays));
+                    double dxB = sp / nxB, dyB = wd / nyB;
+                    foreach (double cx in new[] { 0.0, sp })
+                        foreach (double cy in new[] { 0.0, wd })
+                            AddMember(parts, "腰桁架角柱", colProf, new Point3d(cx, cy, -ht * 0.15), new Point3d(cx, cy, ht * 1.15));
+                    foreach (double yFace in new[] { 0.0, wd })
+                    {
+                        AddMember(parts, "腰桁架下弦", beamProf, new Point3d(0, yFace, 0), new Point3d(sp, yFace, 0));
+                        AddMember(parts, "腰桁架上弦", beamProf, new Point3d(0, yFace, ht), new Point3d(sp, yFace, ht));
+                        for (int i = 0; i < nxB; i++)
+                        {
+                            double x0 = i * dxB, x1 = (i + 1) * dxB;
+                            if (i > 0) AddMember(parts, "腰桁架竖杆", colProf, new Point3d(x0, yFace, 0), new Point3d(x0, yFace, ht));
+                            AddMemberExtended(parts, "腰桁架斜腹杆", braceProf, new Point3d(x0, yFace, i % 2 == 0 ? 0 : ht), new Point3d(x1, yFace, i % 2 == 0 ? ht : 0), 10.0);
+                        }
+                    }
+                    foreach (double xFace in new[] { 0.0, sp })
+                    {
+                        AddMember(parts, "腰桁架下弦", beamProf, new Point3d(xFace, 0, 0), new Point3d(xFace, wd, 0));
+                        AddMember(parts, "腰桁架上弦", beamProf, new Point3d(xFace, 0, ht), new Point3d(xFace, wd, ht));
+                        for (int j = 0; j < nyB; j++)
+                        {
+                            double y0 = j * dyB, y1 = (j + 1) * dyB;
+                            if (j > 0) AddMember(parts, "腰桁架竖杆", colProf, new Point3d(xFace, y0, 0), new Point3d(xFace, y0, ht));
+                            AddMemberExtended(parts, "腰桁架斜腹杆", braceProf, new Point3d(xFace, y0, j % 2 == 0 ? 0 : ht), new Point3d(xFace, y1, j % 2 == 0 ? ht : 0), 10.0);
+                        }
+                    }
+                    break;
+                }
                 case ParametricStructureType.TransferTruss:
                 {
-                    AddMember(parts, "下弦杆", beamProf, new Point3d(0, 0, 0), new Point3d(sp, 0, 0));
-                    AddMember(parts, "上弦杆", beamProf, new Point3d(0, 0, ht), new Point3d(sp, 0, ht));
-                    double step = sp / bays;
-                    for (int i = 0; i <= bays; i++)
+                    // 重型转换桁架：大节间 K/倒V 型腹杆 + 托柱上伸柱段 + 节点加劲板
+                    int panels = Math.Max(3, Math.Min(6, bays));
+                    double step = sp / panels;
+                    AddMember(parts, "转换桁架重型下弦", colProf, new Point3d(0, 0, 0), new Point3d(sp, 0, 0));
+                    AddMember(parts, "转换桁架重型上弦", colProf, new Point3d(0, 0, ht), new Point3d(sp, 0, ht));
+                    AddMember(parts, "转换端支座柱", colProf, new Point3d(0, 0, -ht * 0.35), new Point3d(0, 0, ht));
+                    AddMember(parts, "转换端支座柱", colProf, new Point3d(sp, 0, -ht * 0.35), new Point3d(sp, 0, ht));
+                    for (int i = 0; i < panels; i++)
                     {
-                        double x = i * step;
-                        AddMember(parts, "竖腹杆", colProf, new Point3d(x, 0, 0), new Point3d(x, 0, ht));
-                        if (i < bays)
-                            AddMemberExtended(parts, "斜腹杆", braceProf, new Point3d(x, 0, i % 2 == 0 ? 0 : ht), new Point3d(x + step, 0, i % 2 == 0 ? ht : 0), 12.0);
+                        double x0 = i * step, x1 = (i + 1) * step, xm = 0.5 * (x0 + x1);
+                        if (i > 0)
+                        {
+                            AddMember(parts, "转换桁架竖腹杆", colProf, new Point3d(x0, 0, 0), new Point3d(x0, 0, ht));
+                            AddBasePlate(parts, "转换节点加劲板", new Point3d(x0, 0, ht - 120.0), 260.0, colProf.B + 80.0, 240.0);
+                        }
+                        // 倒 V 型重型腹杆托住上弦转换柱
+                        AddMemberExtended(parts, "转换重型斜腹杆", braceProf, new Point3d(x0, 0, 0), new Point3d(xm, 0, ht), 14.0);
+                        AddMemberExtended(parts, "转换重型斜腹杆", braceProf, new Point3d(x1, 0, 0), new Point3d(xm, 0, ht), 14.0);
+                        AddMember(parts, "被托上部转换柱", colProf, new Point3d(xm, 0, ht), new Point3d(xm, 0, ht * 1.45));
                     }
                     break;
                 }
                 case ParametricStructureType.DiagonalSquarePyramidGrid:
-                case ParametricStructureType.TriangularPyramidGrid:
-                case ParametricStructureType.HoneycombSpaceGrid:
                 {
+                    // 斜放四角锥网架：上弦正交网格 + 下弦 45° 斜交菱形网格 + 四角锥 4 根斜腹杆
                     int gx = Math.Max(2, Math.Min(6, bays));
-                    int gy = Math.Max(2, Math.Min(4, bays - 1));
+                    int gy = Math.Max(2, Math.Min(4, bays));
                     double dx = sp / gx, dy = wd / gy, gh = Math.Max(subH, 1200.0);
                     for (int ix = 0; ix <= gx; ix++)
-                        AddMember(parts, "网架上弦", beamProf, new Point3d(ix * dx, 0, gh), new Point3d(ix * dx, wd, gh));
+                        AddMember(parts, "斜放网架上弦", beamProf, new Point3d(ix * dx, 0, gh), new Point3d(ix * dx, wd, gh));
                     for (int iy = 0; iy <= gy; iy++)
-                        AddMember(parts, "网架上弦", beamProf, new Point3d(0, iy * dy, gh), new Point3d(sp, iy * dy, gh));
+                        AddMember(parts, "斜放网架上弦", beamProf, new Point3d(0, iy * dy, gh), new Point3d(sp, iy * dy, gh));
                     for (int ix = 0; ix < gx; ix++)
                     {
                         for (int iy = 0; iy < gy; iy++)
                         {
                             Point3d bot = new Point3d((ix + 0.5) * dx, (iy + 0.5) * dy, 0);
-                            AddMemberExtended(parts, "网架斜腹杆", braceProf, bot, new Point3d(ix * dx, iy * dy, gh), 10.0);
-                            AddMemberExtended(parts, "网架斜腹杆", braceProf, bot, new Point3d((ix + 1) * dx, (iy + 1) * dy, gh), 10.0);
+                            AddMemberExtended(parts, "斜放四角锥腹杆", braceProf, bot, new Point3d(ix * dx, iy * dy, gh), 10.0);
+                            AddMemberExtended(parts, "斜放四角锥腹杆", braceProf, bot, new Point3d((ix + 1) * dx, iy * dy, gh), 10.0);
+                            AddMemberExtended(parts, "斜放四角锥腹杆", braceProf, bot, new Point3d(ix * dx, (iy + 1) * dy, gh), 10.0);
+                            AddMemberExtended(parts, "斜放四角锥腹杆", braceProf, bot, new Point3d((ix + 1) * dx, (iy + 1) * dy, gh), 10.0);
+                            // 45° 斜向下弦杆（连接对角相邻下弦节点）
+                            if (ix + 1 < gx && iy + 1 < gy)
+                                AddMember(parts, "斜放网架45°下弦", colProf, bot, new Point3d((ix + 1.5) * dx, (iy + 1.5) * dy, 0));
+                            if (ix + 1 < gx && iy - 1 >= 0)
+                                AddMember(parts, "斜放网架45°下弦", colProf, bot, new Point3d((ix + 1.5) * dx, (iy - 0.5) * dy, 0));
+                        }
+                    }
+                    break;
+                }
+                case ParametricStructureType.TriangularPyramidGrid:
+                {
+                    // 三角锥网架：错位三角形上弦网格 + 三角形重心下弦节点 + 每锥 3 根斜腹杆
+                    int gx = Math.Max(2, Math.Min(6, bays));
+                    int gy = Math.Max(2, Math.Min(4, bays));
+                    double dx = sp / gx, dy = wd / gy, gh = Math.Max(subH, 1200.0);
+                    Point3d[,] topPts = new Point3d[gx + 1, gy + 1];
+                    for (int iy = 0; iy <= gy; iy++)
+                    {
+                        double xShift = (iy % 2 == 1) ? dx * 0.5 : 0.0;
+                        for (int ix = 0; ix <= gx; ix++)
+                            topPts[ix, iy] = new Point3d(ix * dx + xShift, iy * dy, gh);
+                    }
+                    for (int iy = 0; iy <= gy; iy++)
+                        for (int ix = 0; ix < gx; ix++)
+                            AddMember(parts, "三角锥上弦横杆", beamProf, topPts[ix, iy], topPts[ix + 1, iy]);
+                    Point3d[,] botPts = new Point3d[gx, gy];
+                    for (int iy = 0; iy < gy; iy++)
+                    {
+                        for (int ix = 0; ix < gx; ix++)
+                        {
+                            Point3d a = topPts[ix, iy];
+                            Point3d bPt = topPts[ix + 1, iy];
+                            Point3d c = (iy % 2 == 0) ? topPts[ix, iy + 1] : topPts[ix + 1, iy + 1];
+                            AddMember(parts, "三角锥上弦斜杆", beamProf, a, c);
+                            AddMember(parts, "三角锥上弦斜杆", beamProf, bPt, c);
+                            Point3d apex = new Point3d((a.X + bPt.X + c.X) / 3.0, (a.Y + bPt.Y + c.Y) / 3.0, 0.0);
+                            botPts[ix, iy] = apex;
+                            AddMemberExtended(parts, "三角锥斜腹杆", braceProf, apex, a, 10.0);
+                            AddMemberExtended(parts, "三角锥斜腹杆", braceProf, apex, bPt, 10.0);
+                            AddMemberExtended(parts, "三角锥斜腹杆", braceProf, apex, c, 10.0);
+                        }
+                    }
+                    for (int iy = 0; iy < gy; iy++)
+                    {
+                        for (int ix = 0; ix < gx; ix++)
+                        {
+                            if (ix + 1 < gx) AddMember(parts, "三角锥下弦", colProf, botPts[ix, iy], botPts[ix + 1, iy]);
+                            if (iy + 1 < gy) AddMember(parts, "三角锥下弦", colProf, botPts[ix, iy], botPts[ix, iy + 1]);
+                        }
+                    }
+                    break;
+                }
+                case ParametricStructureType.HoneycombSpaceGrid:
+                {
+                    // 蜂窝三角锥网架：六边形蜂窝上弦网格 + 下弦三角形网格 + 6 根辐射斜腹杆
+                    int nxH = Math.Max(2, Math.Min(4, bays));
+                    int nyH = Math.Max(2, Math.Min(3, bays));
+                    double gh = Math.Max(subH, 1200.0);
+                    double rx = sp / (nxH * 1.65 + 0.5);
+                    double ry = wd / (nyH * 1.80 + 0.5);
+                    Point3d[,] centers = new Point3d[nxH, nyH];
+                    for (int iy = 0; iy < nyH; iy++)
+                    {
+                        for (int ix = 0; ix < nxH; ix++)
+                        {
+                            double cx = (ix * 1.55 + 0.85) * rx;
+                            double cy = (iy * 1.75 + ((ix % 2 == 1) ? 0.875 : 0.0) + 0.9) * ry;
+                            Point3d bot = new Point3d(cx, cy, 0.0);
+                            centers[ix, iy] = bot;
+                            Point3d[] hex = new Point3d[6];
+                            for (int k = 0; k < 6; k++)
+                            {
+                                double ang = Math.PI / 3.0 * k;
+                                hex[k] = new Point3d(cx + rx * Math.Cos(ang), cy + ry * Math.Sin(ang), gh);
+                            }
+                            for (int k = 0; k < 6; k++)
+                            {
+                                AddMember(parts, "蜂窝六边形上弦", beamProf, hex[k], hex[(k + 1) % 6]);
+                                AddMemberExtended(parts, "蜂窝辐射斜腹杆", braceProf, bot, hex[k], 10.0);
+                            }
+                        }
+                    }
+                    for (int iy = 0; iy < nyH; iy++)
+                    {
+                        for (int ix = 0; ix < nxH; ix++)
+                        {
+                            if (ix + 1 < nxH) AddMember(parts, "蜂窝三角形下弦", colProf, centers[ix, iy], centers[ix + 1, iy]);
+                            if (iy + 1 < nyH) AddMember(parts, "蜂窝三角形下弦", colProf, centers[ix, iy], centers[ix, iy + 1]);
                         }
                     }
                     break;
@@ -6906,28 +7145,80 @@ namespace SteelStructureSuite.Services.Modeling
                     }
                     break;
                 }
-                default:
+                case ParametricStructureType.MultiTierPipeRack:
+                case ParametricStructureType.FurnaceSteelFrame:
+                case ParametricStructureType.PipeSaddleSupport:
+                case ParametricStructureType.ColdBoxSteelFrame:
+                case ParametricStructureType.FixedPvMountingRack:
+                case ParametricStructureType.TrackingPvMountingRack:
+                case ParametricStructureType.EnergyStoragePlatform:
+                case ParametricStructureType.PedestrianOverpassBridge:
+                case ParametricStructureType.CurtainWallMullionFrame:
                 {
-                    // MultiTierPipeRack, FurnaceSteelFrame, PipeSaddleSupport, ColdBoxSteelFrame,
-                    // FixedPvMountingRack, TrackingPvMountingRack, EnergyStoragePlatform,
-                    // PedestrianOverpassBridge, CurtainWallMullionFrame
-                    AddMember(parts, "主立柱", colProf, new Point3d(0, 0, plateT), new Point3d(0, 0, ht));
-                    AddMember(parts, "主立柱", colProf, new Point3d(sp, 0, plateT), new Point3d(sp, 0, ht));
-                    AddMember(parts, "主立柱", colProf, new Point3d(0, wd, plateT), new Point3d(0, wd, ht));
-                    AddMember(parts, "主立柱", colProf, new Point3d(sp, wd, plateT), new Point3d(sp, wd, ht));
-                    AddMember(parts, "顶层主梁", beamProf, new Point3d(0, 0, ht), new Point3d(sp, 0, ht));
-                    AddMember(parts, "顶层主梁", beamProf, new Point3d(0, wd, ht), new Point3d(sp, wd, ht));
-                    AddMember(parts, "横向联系梁", braceProf, new Point3d(0, 0, ht), new Point3d(0, wd, ht));
-                    AddMember(parts, "横向联系梁", braceProf, new Point3d(sp, 0, ht), new Point3d(sp, wd, ht));
-                    if (subH > 400.0 && subH < ht - 400.0)
-                    {
-                        AddMember(parts, "中间层横梁", beamProf, new Point3d(0, 0, subH), new Point3d(sp, 0, subH));
-                        AddMember(parts, "中间层横梁", beamProf, new Point3d(0, wd, subH), new Point3d(sp, wd, subH));
-                    }
-                    foreach (var pt in new[] { new Point3d(0, 0, 0), new Point3d(sp, 0, 0), new Point3d(0, wd, 0), new Point3d(sp, wd, 0) })
-                        AddBasePlate(parts, "柱脚底板", pt, colProf.H + 100, colProf.B + 100, plateT);
+                    AppendExtendedComponentSolidsAsParts(parts, p, colProf, beamProf, sp, wd, ht);
                     break;
                 }
+                default:
+                {
+                    AppendExtendedComponentSolidsAsParts(parts, p, colProf, beamProf, sp, wd, ht);
+                    break;
+                }
+            }
+        }
+
+        /// <summary>
+        /// 将 SteelStructureParams 映射为 ParametricComponentDesignInput 并委托 Extended3DSolidBuilders 生成专用三维实体零件。
+        /// </summary>
+        private static void AppendExtendedComponentSolidsAsParts(
+            List<SolidMemberPart> parts,
+            SteelStructureParams p,
+            SectionProfile colProf,
+            SectionProfile beamProf,
+            double span,
+            double width,
+            double height)
+        {
+            var input = ParametricComponentDesignInput.CreateDefaultFor(p.StructureType);
+            input.ComponentType = p.StructureType;
+            input.ComponentName = p.StructureType.ToString();
+            if (span > 100.0) input.SpanMm = span;
+            if (width > 50.0) input.WidthMm = width;
+            if (height > 50.0) input.HeightMm = height;
+            if (p.BayCount > 0) input.GridCountX = p.BayCount;
+            if (p.SubHeight > 1.0 && p.SubHeight <= 10.0)
+                input.GridCountY = (int)Math.Round(p.SubHeight);
+            if (colProf != null)
+            {
+                if (colProf.H > 20.0) input.SectionHeightMm = colProf.H;
+                if (colProf.B > 20.0) input.SectionWidthMm = colProf.B;
+                if (colProf.Tw > 1.0) input.WebThicknessMm = colProf.Tw;
+                if (colProf.Tf > 1.0) input.FlangeThicknessMm = colProf.Tf;
+                if (colProf.Shape == SectionShapeType.PipeTube && colProf.H > 10.0)
+                {
+                    input.DiameterMm = colProf.H;
+                    if (colProf.Tw > 1.0) input.WallThicknessMm = colProf.Tw;
+                }
+            }
+            if (p.PipeNominalDia > 10.0)
+                input.DiameterMm = p.PipeNominalDia;
+            if (p.PlateThickness > 0.4)
+                input.WallThicknessMm = p.PlateThickness;
+
+            var solids = Extended3DSolidBuilders.BuildParametricComponentSolids(input);
+            string secName = colProf?.Name ?? beamProf?.Name ?? "";
+            for (int i = 0; i < solids.Count; i++)
+            {
+                if (solids[i] == null) continue;
+                parts.Add(new SolidMemberPart
+                {
+                    Solid = solids[i],
+                    RoleName = $"{p.StructureType}_{i + 1}",
+                    SectionName = secName,
+                    Section = colProf ?? beamProf,
+                    IsPlate = false,
+                    StartPt = Point3d.Origin,
+                    EndPt = new Point3d(span, 0, 0)
+                });
             }
         }
 
