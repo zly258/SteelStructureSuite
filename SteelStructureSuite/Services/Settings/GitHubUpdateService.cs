@@ -32,7 +32,7 @@ namespace SteelStructureSuite.Services.Settings
             public string CurrentVersion { get; set; }
             public string LatestTag { get; set; }
             public string Title { get; set; }
-            public string ReleaseNotes { get; set; }
+            public string ReleaseNotesHtml { get; set; }
             public string HtmlUrl { get; set; }
         }
 
@@ -121,14 +121,14 @@ namespace SteelStructureSuite.Services.Settings
 
             string title = ExtractJsonString(json, "name");
             string htmlUrl = ExtractJsonString(json, "html_url");
-            string body = ExtractJsonString(json, "body");
+            string bodyHtml = ExtractJsonString(json, "body_html");
 
             return new ReleaseUpdateInfo
             {
                 CurrentVersion = currentStr,
                 LatestTag = tagName.Trim(),
                 Title = string.IsNullOrWhiteSpace(title) ? tagName.Trim() : title.Trim(),
-                ReleaseNotes = ExtractPreferredReleaseNotes(body),
+                ReleaseNotesHtml = BuildReleaseNotesDocumentHtml(ExtractPreferredReleaseNotesHtml(bodyHtml)),
                 HtmlUrl = string.IsNullOrWhiteSpace(htmlUrl) ? ReleasesPageUrl : htmlUrl.Trim()
             };
         }
@@ -146,7 +146,7 @@ namespace SteelStructureSuite.Services.Settings
             })
             {
                 client.DefaultRequestHeaders.UserAgent.ParseAdd("SteelStructureSuite/" + currentVersion);
-                client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+                client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github.html+json");
                 using (var resp = client.GetAsync(LatestReleaseApiUrl).GetAwaiter().GetResult())
                 {
                     if (!resp.IsSuccessStatusCode) return null;
@@ -164,7 +164,7 @@ namespace SteelStructureSuite.Services.Settings
             HttpWebRequest req = (HttpWebRequest)WebRequest.Create(LatestReleaseApiUrl);
             req.Method = "GET";
             req.UserAgent = "SteelStructureSuite/" + currentVersion;
-            req.Accept = "application/vnd.github+json";
+            req.Accept = "application/vnd.github.html+json";
             req.Timeout = 8000;
             req.ReadWriteTimeout = 8000;
             req.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
@@ -252,153 +252,101 @@ namespace SteelStructureSuite.Services.Settings
             return true;
         }
 
-        /// <summary>优先提取双语 Release 说明中的中文部分，保持弹窗简洁可读。</summary>
-        private static string ExtractPreferredReleaseNotes(string body)
+        /// <summary>优先提取 GitHub 渲染后的双语 Release HTML 中的简体中文部分。</summary>
+        internal static string ExtractPreferredReleaseNotesHtml(string bodyHtml)
         {
-            if (string.IsNullOrWhiteSpace(body)) return "请点击下方「前往下载」查看本次更新的完整说明与安装包。";
+            if (string.IsNullOrWhiteSpace(bodyHtml))
+                return "<p>请点击下方「前往下载」查看本次更新的完整说明与安装包。</p>";
 
-            string normalized = body.Replace("\r\n", "\n").Trim();
-            int enIdx = normalized.IndexOf("\n---\n", StringComparison.Ordinal);
-            if (enIdx > 0 && normalized.IndexOf("## 简体中文", StringComparison.Ordinal) >= 0 &&
-                normalized.IndexOf("## 简体中文", StringComparison.Ordinal) < enIdx)
+            string normalized = bodyHtml.Replace("\r\n", "\n").Trim();
+
+            int zhHeadingEnd = normalized.IndexOf("简体中文</h2>", StringComparison.Ordinal);
+            if (zhHeadingEnd >= 0)
             {
-                normalized = normalized.Substring(0, enIdx).Trim();
+                // 跳过“简体中文”二级标题本身，避免弹窗内重复占一行空间
+                int contentStart = zhHeadingEnd + "简体中文</h2>".Length;
+
+                int endIdx = normalized.Length;
+                int searchFrom = contentStart;
+                while (searchFrom < normalized.Length)
+                {
+                    int hrIdx = normalized.IndexOf("<hr", searchFrom, StringComparison.OrdinalIgnoreCase);
+                    if (hrIdx < 0) break;
+
+                    int afterPrefix = hrIdx + 3;
+                    bool isHrTag = afterPrefix < normalized.Length &&
+                                   (normalized[afterPrefix] == '>' ||
+                                    normalized[afterPrefix] == '/' ||
+                                    char.IsWhiteSpace(normalized[afterPrefix]));
+                    if (isHrTag)
+                    {
+                        int enIdx = normalized.IndexOf("English</h2>", hrIdx, StringComparison.OrdinalIgnoreCase);
+                        if (enIdx > hrIdx)
+                        {
+                            endIdx = hrIdx;
+                            break;
+                        }
+                    }
+
+                    searchFrom = afterPrefix;
+                }
+
+                normalized = normalized.Substring(contentStart, endIdx - contentStart).Trim();
             }
 
-            // 去掉顶部语言切换锚点行
-            if (normalized.StartsWith("[简体中文]", StringComparison.Ordinal) ||
-                normalized.StartsWith("[English]", StringComparison.Ordinal))
-            {
-                int firstNl = normalized.IndexOf('\n');
-                if (firstNl > 0) normalized = normalized.Substring(firstNl + 1).Trim();
-            }
-
-            return MarkdownToPlainText(normalized);
+            return normalized;
         }
 
-        private static string MarkdownToPlainText(string markdown)
+        /// <summary>将 GitHub body_html 片段包装为带本地统一样式的完整 HTML 文档（无外部脚本/样式依赖）。</summary>
+        internal static string BuildReleaseNotesDocumentHtml(string bodyFragmentHtml)
         {
-            if (string.IsNullOrWhiteSpace(markdown))
-                return markdown;
+            string content = string.IsNullOrWhiteSpace(bodyFragmentHtml)
+                ? "<p>请点击下方「前往下载」查看本次更新的完整说明与安装包。</p>"
+                : bodyFragmentHtml;
 
-            var lines = markdown.Replace("\r\n", "\n").Split('\n');
-            var result = new System.Collections.Generic.List<string>(lines.Length);
-            bool inCodeFence = false;
-
-            foreach (var raw in lines)
-            {
-                string line = raw;
-
-                // 代码围栏：只保留内容，去掉 ``` 标记（支持 ~~~）
-                string trimmedStart = line.TrimStart();
-                if (trimmedStart.StartsWith("```", StringComparison.Ordinal) ||
-                    trimmedStart.StartsWith("~~~", StringComparison.Ordinal))
-                {
-                    inCodeFence = !inCodeFence;
-                    continue;
-                }
-
-                // 水平分隔线 --- / *** / ___ / —— 直接跳过
-                if (!inCodeFence && System.Text.RegularExpressions.Regex.IsMatch(line, @"^\s*(-{3,}|\*{3,}|_{3,})\s*$"))
-                {
-                    continue;
-                }
-
-                // 引用 > xx → xx（递归处理嵌套）
-                while (!inCodeFence && line.TrimStart().StartsWith(">", StringComparison.Ordinal))
-                {
-                    line = line.TrimStart().Substring(1).TrimStart();
-                }
-
-                // 图片 ![alt](url) → alt（先于链接处理，避免链接正则误匹配）
-                if (!inCodeFence)
-                {
-                    line = System.Text.RegularExpressions.Regex.Replace(line, @"!\[([^\]]*)\]\(([^)]+)\)", "$1");
-                }
-
-                // 表格分隔行（|---|---|）直接跳过
-                if (!inCodeFence && line.TrimStart().StartsWith("|", StringComparison.Ordinal) &&
-                    System.Text.RegularExpressions.Regex.IsMatch(line, @"^\s*\|(\s*:?-{3,}:?\s*\|)+\s*$"))
-                {
-                    continue;
-                }
-
-                // 表格行 | 文件 | 说明 | → 文件  说明
-                if (!inCodeFence && line.TrimStart().StartsWith("|", StringComparison.Ordinal))
-                {
-                    line = line.Trim().Trim('|').Trim();
-                    line = System.Text.RegularExpressions.Regex.Replace(line, @"\s*\|\s*", "  ");
-                }
-
-                // 标题 ## xx / ### xx → 去掉井号，保留文字
-                if (!inCodeFence && line.StartsWith("#", StringComparison.Ordinal))
-                {
-                    line = line.TrimStart('#').Trim();
-                    if (line.Length > 0)
-                        result.Add(line);
-                    continue;
-                }
-
-                // 无序列表 - xx / * xx / + xx → • xx（支持多级缩进）
-                if (!inCodeFence && System.Text.RegularExpressions.Regex.IsMatch(line, @"^\s*[-*+]\s+"))
-                {
-                    line = System.Text.RegularExpressions.Regex.Replace(line, @"^(\s*)[-*+]\s+", "$1• ");
-                }
-
-                // 有序列表 1. xx / 1) xx → 1. xx（保留编号，去掉 Markdown 特殊标记）
-                if (!inCodeFence && System.Text.RegularExpressions.Regex.IsMatch(line, @"^\s*\d+[\.\)]\s+"))
-                {
-                    // 数字编号本身是纯文本可读的，不做转换
-                }
-
-                // 任务列表 - [ ] xx → ☐ xx、- [x] xx → ☑ xx
-                if (!inCodeFence && System.Text.RegularExpressions.Regex.IsMatch(line, @"^\s*[-*+]\s+\[[ xX]\]\s+"))
-                {
-                    bool done = System.Text.RegularExpressions.Regex.IsMatch(line, @"^\s*[-*+]\s+\[[xX]\]");
-                    line = System.Text.RegularExpressions.Regex.Replace(line, @"^(\s*)[-*+]\s+\[[ xX]\]\s+", "$1" + (done ? "☑ " : "☐ "));
-                }
-
-                // 行内 HTML 标签去掉：<br/>、<br>、<b>、</b>、<i>、<code>、<a href="...">、</a> 等
-                if (!inCodeFence)
-                {
-                    line = System.Text.RegularExpressions.Regex.Replace(line, @"<br\s*/?>", Environment.NewLine);
-                    line = System.Text.RegularExpressions.Regex.Replace(line, @"<[^>]+>", "");
-                    line = System.Text.RegularExpressions.Regex.Replace(line, @"&nbsp;", " ");
-                    line = System.Text.RegularExpressions.Regex.Replace(line, @"&lt;", "<");
-                    line = System.Text.RegularExpressions.Regex.Replace(line, @"&gt;", ">");
-                    line = System.Text.RegularExpressions.Regex.Replace(line, @"&amp;", "&");
-                    line = System.Text.RegularExpressions.Regex.Replace(line, @"&quot;", "\"");
-                    line = System.Text.RegularExpressions.Regex.Replace(line, @"&#39;", "'");
-                }
-
-                // 行内 Markdown 符号
-                if (!inCodeFence)
-                {
-                    line = System.Text.RegularExpressions.Regex.Replace(line, @"\*\*(.+?)\*\*", "$1");
-                    line = System.Text.RegularExpressions.Regex.Replace(line, @"(?<!\*)\*([^*]+)\*(?!\*)", "$1");
-                    line = System.Text.RegularExpressions.Regex.Replace(line, @"__(.+?)__", "$1");
-                    line = System.Text.RegularExpressions.Regex.Replace(line, @"(?<!_)_([^_]+)_(?!_)", "$1");
-                    line = System.Text.RegularExpressions.Regex.Replace(line, @"~~(.+?)~~", "$1");
-                    line = System.Text.RegularExpressions.Regex.Replace(line, @"`([^`]+)`", "$1");
-                    line = System.Text.RegularExpressions.Regex.Replace(line, @"\[([^\]]+)\]\(([^)]+)\)", "$1 ($2)");
-                    line = System.Text.RegularExpressions.Regex.Replace(line, @"\[([^\]]+)\]\[[^\]]*\]", "$1");
-                }
-
-                result.Add(line);
-            }
-
-            // 压缩连续空行
-            var output = new System.Collections.Generic.List<string>(result.Count);
-            bool prevBlank = false;
-            foreach (var line in result)
-            {
-                bool blank = string.IsNullOrWhiteSpace(line);
-                if (blank && prevBlank) continue;
-                output.Add(line);
-                prevBlank = blank;
-            }
-
-            return string.Join(Environment.NewLine, output).Trim();
+            return "<!DOCTYPE html>\n"
+                 + "<html lang=\"zh-CN\">\n"
+                 + "<head>\n"
+                 + "<meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n"
+                 + "<meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\" />\n"
+                 + "<style>\n"
+                 + "html, body { margin: 0; padding: 0; background: #FFFFFF; color: #1F2937; "
+                 + "font-family: \"Microsoft YaHei UI\", \"Microsoft YaHei\", \"Segoe UI\", sans-serif; "
+                 + "font-size: 12.5px; line-height: 1.6; }\n"
+                 + "body { padding: 10px 12px; overflow-y: auto; overflow-x: hidden; word-wrap: break-word; }\n"
+                 + "h1, h2, h3, h4 { margin: 12px 0 6px; font-weight: 600; line-height: 1.35; }\n"
+                 + "h1:first-child, h2:first-child, h3:first-child, p:first-child { margin-top: 0; }\n"
+                 + "h2 { font-size: 15px; color: #1F2937; padding-bottom: 4px; border-bottom: 1px solid #E2E8F0; }\n"
+                 + "h3 { font-size: 13px; color: #285F88; }\n"
+                 + "h4 { font-size: 12.5px; color: #334155; }\n"
+                 + "p { margin: 6px 0; }\n"
+                 + "ul, ol { margin: 4px 0 8px; padding-left: 20px; }\n"
+                 + "li { margin: 3px 0; }\n"
+                 + "a { color: #2F6F9F; text-decoration: none; }\n"
+                 + "a:hover { text-decoration: underline; }\n"
+                 + "code, tt { font-family: Consolas, \"Courier New\", monospace; font-size: 11.5px; "
+                 + "background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 2px; padding: 0 3px; }\n"
+                 + "pre { margin: 6px 0 8px; padding: 8px 10px; background: #F8FAFC; "
+                 + "border: 1px solid #E2E8F0; border-radius: 2px; overflow-x: auto; "
+                 + "font-family: Consolas, \"Courier New\", monospace; font-size: 11px; line-height: 1.5; "
+                 + "white-space: pre; word-wrap: normal; word-break: normal; }\n"
+                 + "pre code { background: transparent; border: none; padding: 0; font-size: 11px; "
+                 + "white-space: pre; word-wrap: normal; word-break: normal; }\n"
+                 + "a tt { background: transparent; border: none; padding: 0; }\n"
+                 + "table { width: 100%; border-collapse: collapse; margin: 6px 0 8px; font-size: 11.5px; }\n"
+                 + "th, td { border: 1px solid #E2E8F0; padding: 5px 7px; text-align: left; vertical-align: top; }\n"
+                 + "th { background: #F8FAFC; color: #334155; font-weight: 600; white-space: nowrap; }\n"
+                 + "blockquote { margin: 6px 0 8px; padding: 6px 10px; border-left: 3px solid #2F6F9F; "
+                 + "background: #F8FAFC; color: #475569; }\n"
+                 + "blockquote p { margin: 0; }\n"
+                 + "hr { border: none; border-top: 1px solid #E2E8F0; margin: 10px 0; }\n"
+                 + "img { max-width: 100%; height: auto; }\n"
+                 + "</style>\n"
+                 + "</head>\n"
+                 + "<body>\n"
+                 + content + "\n"
+                 + "</body>\n"
+                 + "</html>";
         }
 
         // ---------- 极简顶层 JSON 字段提取（不引入外部 JSON 依赖，兼容 net48 与 net8，避免命中嵌套对象同名字段） ----------
