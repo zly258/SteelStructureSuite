@@ -2,7 +2,7 @@
 <!-- ============================================================================
      AutoCAD 自动加载清单（Autodesk ApplicationPlugins Bundle）
      规范位置：C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle\
-     适用版本：AutoCAD / Plant 3D 2018 ~ 2026+（R22.0 及以上全系列自适应）
+     适用版本：AutoCAD / Plant 3D 2018 ~ 2027+（R22.0 及以上全系列自适应；2027 为声明兼容、未实测）
      ============================================================================ -->
 <ApplicationPackage
     SchemaVersion="1.0"
@@ -170,14 +170,14 @@
     </ComponentEntry>
   </Components>
 
-  <!-- 3. 适用 AutoCAD / Plant 3D 2025 ~ 2026+ (R25.0+, .NET 8.0 CoreCLR) -->
-  <Components Description="AutoCAD x64 (2025-2026)">
+  <!-- 3. 适用 AutoCAD / Plant 3D 2025 ~ 2027+ (R25.0+, .NET 8.0 CoreCLR；2027 声明兼容、未实测) -->
+  <Components Description="AutoCAD x64 (2025-2027)">
     <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R25.0" />
     <ComponentEntry
         AppName="SteelStructureSuite"
         Version="2.4.1"
-        ModuleName="./Contents/2026/SteelStructureSuite.dll"
-        AppDescription="参数化钢结构套件 (AutoCAD 2025-2026)"
+        ModuleName="./Contents/2025/SteelStructureSuite.dll"
+        AppDescription="参数化钢结构套件 (AutoCAD 2025-2027)"
         LoadOnAutoCADStartup="True"
         LoadOnCommandInvocation="True">
       <Commands GroupName="STEELSTRUCTURESUITE_CMDS">
