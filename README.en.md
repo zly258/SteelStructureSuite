@@ -9,7 +9,7 @@
 > **Free & Open Source Notice**: This software is free and open source (GPL-3.0). The author has **never authorized any individual or organization to sell it**. Any paid sale of this software is unrelated to the author—please do not pay for it. The only official channels are this repository's source code and [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases).
 
 <p align="center">
-  <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2026%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2026 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
+  <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2027%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2027 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
  **SteelStructureSuite** supports both AutoCAD (x64) via the Autodesk ApplicationPlugins Bundle (auto-loads on startup) and ZWCAD 2026 (x64) via `NETLOAD` / installer. It adds a dedicated Ribbon tab and ships **122 parametric structure types plus 32 detailing connections** across 9 industry categories, each built as a real AutoCAD 3D solid with full BOM takeoff.
@@ -80,13 +80,13 @@ All 24 images below were captured from AutoCAD immediately after the plugin buil
 | Parameter templates with tree manager | Keeps 3 built-in presets per structure type alongside a persistent JSON user template library; `SS_TEMPLATES` provides a left category tree, searchable right list, inline rename/notes, and JSON import/export. |
 | BOM takeoff and clean engineering detailing | Aggregates member weights into `.xlsx` (built-in OpenXML) or native AutoCAD tables (`SS_BOM`); `SS_DRAWING` and `SS_BATCHDRAW` generate A1–A4 drawings with 3-view layout and BOM tables. |
 | Unified HTML User Manual | `SS_HELP` opens the packaged offline 2.1 user manual (single-file HTML with TOC, search and print/PDF); the catalog windows keep the full command & standards index: [User Manual](./docs/UserManual.html). |
-| Multi-version adaptive bundle | Bundles R23 (`2019–2020`, .NET 4.8), R24 (`2021–2024`, .NET 4.8), and R25 (`2025–2026`, .NET 8.0) runtimes in one `SteelStructureSuite.bundle` that matches the host AutoCAD version automatically. |
+| Multi-version adaptive bundle | Bundles R23 (`2019–2020`, .NET 4.8), R24 (`2021–2024`, .NET 4.8), and R25 (`2025–2027`, .NET 8.0; 2027 declared-compatible, not yet field-tested) runtimes in one `SteelStructureSuite.bundle` that matches the host AutoCAD version automatically. |
 
 ## Architecture
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────────┐
-│                   AutoCAD / Plant 3D (2019-2026, x64)                      │
+│                   AutoCAD / Plant 3D (2019-2027, x64)                       │
 │          PackageContents.xml  ──▶  R23 (.NET 4.8) / R24 / R25 (.NET 8)     │
 └────────────────────────────────────┬───────────────────────────────────────┘
                                      │ Load on Startup / Command
@@ -146,9 +146,9 @@ All 24 images below were captured from AutoCAD immediately after the plugin buil
 | Requirement | Supported Version | Notes |
 |---|---|---|
 | Operating System | Windows 10 / 11 x64 | 64-bit Windows required |
-| Host CAD | AutoCAD / AutoCAD Plant 3D 2019–2026 (x64) | Series `R23.0` to `R25.x` |
+| Host CAD | AutoCAD / AutoCAD Plant 3D 2019–2027 (x64) | Series `R23.0` to `R25.x+` (2027 declared-compatible, not yet field-tested) |
 | Host CAD (optional) | ZWCAD 2026 (x64) | Manual `NETLOAD`; no auto-load bundle |
-| Runtime | .NET Framework 4.8 / .NET 8.0 | Provided by host AutoCAD (`2019–2024`: .NET 4.8; `2025–2026`: .NET 8.0) |
+| Runtime | .NET Framework 4.8 / .NET 8.0 | Provided by host AutoCAD (`2019–2024`: .NET 4.8; `2025–2027`: .NET 8.0) |
 | Build Toolchain (source only) | Visual Studio 2022 (MSBuild) + PowerShell 7 (`pwsh`) | Optional Inno Setup 6.x for building the `.exe` installer |
 
 ### Option 1: Windows Installer (Recommended)
@@ -174,7 +174,7 @@ C:\Program Files\Autodesk\ApplicationPlugins\
    └─ Contents\
       ├─ 2019\SteelStructureSuite.dll   # AutoCAD 2019-2020 (R23, .NET 4.8)
       ├─ 2021\SteelStructureSuite.dll   # AutoCAD 2021-2024 (R24, .NET 4.8)
-      ├─ 2026\SteelStructureSuite.dll   # AutoCAD 2025-2026 (R25, .NET 8.0)
+      ├─ 2025\SteelStructureSuite.dll   # AutoCAD 2025-2027 (R25, .NET 8.0)
       ├─ Data\DefaultSectionCatalog.csv
       └─ Help\UserManual.md
 ```
@@ -198,7 +198,7 @@ The ZWCAD build is maintained on the `feature/zwcad` branch. The AutoCAD DLL is 
 
 ## Quick Start
 
-1. Launch AutoCAD (2019–2026, x64). On startup, `SteelStructureSuite` loads automatically, registers grip and double-click overrules, and displays the dedicated Ribbon tab. If the tab is hidden after a workspace switch, run:
+1. Launch AutoCAD (2019–2027, x64; 2027 declared-compatible, not yet field-tested). On startup, `SteelStructureSuite` loads automatically, registers grip and double-click overrules, and displays the dedicated Ribbon tab. If the tab is hidden after a workspace switch, run:
 
 ```text
 SS_RIBBON
@@ -315,7 +315,7 @@ msbuild SteelStructureSuite.sln /t:Rebuild /p:Configuration=Release /p:Platform=
 msbuild SteelStructureSuite.sln /t:Rebuild /p:Configuration=Release /p:Platform=x64 `
         /p:AutoCADDir="C:\Program Files\Autodesk\AutoCAD 2021" /p:TargetFramework=net48
 
-# AutoCAD 2025-2026 (R25, net8.0-windows)
+# AutoCAD 2025-2027 (R25, net8.0-windows)
 msbuild SteelStructureSuite.sln /t:Rebuild /p:Configuration=Release /p:Platform=x64 `
         /p:AutoCADDir="C:\Program Files\Autodesk\AutoCAD 2026" /p:TargetFramework=net8.0-windows
 ```

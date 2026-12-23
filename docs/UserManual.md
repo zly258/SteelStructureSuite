@@ -1,13 +1,13 @@
 ﻿# 参数化钢结构套件 (SteelStructureSuite) 详细使用说明书
 
-> 适用版本：AutoCAD / AutoCAD Plant 3D **2019 ~ 2026（x64）**。安装包与绿色 Bundle 已内置 R23（2019~2020 / .NET 4.8）、R24（2021~2024 / .NET 4.8）、R25（2025~2026 / .NET 8.0）三个运行时模块，随宿主 CAD 版本自动匹配加载。
+> 适用版本：AutoCAD / AutoCAD Plant 3D **2019 ~ 2027（x64）**。安装包与绿色 Bundle 已内置 R23（2019~2020 / .NET 4.8）、R24（2021~2024 / .NET 4.8）、R25（2025~2027 / .NET 8.0）三个运行时模块，随宿主 CAD 版本自动匹配加载（**2027 为声明兼容、尚未实测**，加载的是与 2025/2026 相同的 R25 模块）。
 
 ## 一、快速加载与界面概览
 **方式一：安装包（推荐）**：运行 `SteelStructureSuite-<版本>-setup.exe`，安装完成后重启 AutoCAD，插件会从受信任目录 `C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle` 自动加载。
 
 **方式二：开发调试**：
 1. 使用 Visual Studio 2022（配置：`Debug | x64`）或 `pwsh tools/Publish.ps1 -Install` 编译部署。
-2. 打开 AutoCAD（2019 ~ 2026），在命令行输入 `NETLOAD` 加载对应版本 `SteelStructureSuite.dll`（或直接通过 Bundle 自动加载）。
+2. 打开 AutoCAD（2019 ~ 2027），在命令行输入 `NETLOAD` 加载对应版本 `SteelStructureSuite.dll`（或直接通过 Bundle 自动加载）。
 3. 加载完成后，顶部自动激活 **「参数化钢结构」** 选项卡，默认采用**极简菜单**（6 个统一配色面板，可在【帮助 → 详细菜单/极简菜单】或 `SS_RIBBONMODE` 随时切换）：
 
    | 面板 | 内容 |

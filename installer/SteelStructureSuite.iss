@@ -2,7 +2,7 @@
 ;  SteelStructureSuite（参数化钢结构套件）安装脚本（Inno Setup 6.x）
 ;    · 以 Autodesk Bundle 统一自适应应用包形式安装到受 SECURELOAD=1 信任的系统插件目录：
 ;      C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle\
-;    · 目标版本：AutoCAD / Plant 3D 2018 ~ 2026+ 全系列自适应，Windows 10/11 x64
+;    · 目标版本：AutoCAD / Plant 3D 2018 ~ 2027+ 全系列自适应（2027 声明兼容、未实测），Windows 10/11 x64
 ;
 ;  编译方式：
 ;    1) 先用 pwsh tools\Publish.ps1 生成统一 Bundle 与各版本编译产物
@@ -61,7 +61,7 @@ Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.i
 Name: "{#BundleDir}"; Permissions: users-readexec
 
 [Files]
-; 统一 Bundle 自动加载清单（内含 2018~2026 对应 Components 配置，根据 CAD 运行时版本自动匹配加载）
+; 统一 Bundle 自动加载清单（内含 2018~2027 对应 Components 配置，根据 CAD 运行时版本自动匹配加载）
 Source: "PackageContents.xml"; DestDir: "{#BundleDir}"; Flags: ignoreversion
 
 ; 2018~2020 模块 (.NET 4.8)
@@ -72,10 +72,10 @@ Source: "{#RuntimeDirR23}\SteelStructureSuite.pdb"; DestDir: "{#BundleDir}\Conte
 Source: "{#RuntimeDirR24}\SteelStructureSuite.dll"; DestDir: "{#BundleDir}\Contents\2021"; Flags: ignoreversion
 Source: "{#RuntimeDirR24}\SteelStructureSuite.pdb"; DestDir: "{#BundleDir}\Contents\2021"; Flags: ignoreversion skipifsourcedoesntexist
 
-; 2025~2026 模块 (.NET 8.0)
-Source: "{#RuntimeDirR25}\SteelStructureSuite.dll"; DestDir: "{#BundleDir}\Contents\2026"; Flags: ignoreversion
-Source: "{#RuntimeDirR25}\SteelStructureSuite.pdb"; DestDir: "{#BundleDir}\Contents\2026"; Flags: ignoreversion skipifsourcedoesntexist
-Source: "{#RuntimeDirR25}\SteelStructureSuite.deps.json"; DestDir: "{#BundleDir}\Contents\2026"; Flags: ignoreversion skipifsourcedoesntexist
+; 2025~2027 模块 (.NET 8.0)
+Source: "{#RuntimeDirR25}\SteelStructureSuite.dll"; DestDir: "{#BundleDir}\Contents\2025"; Flags: ignoreversion
+Source: "{#RuntimeDirR25}\SteelStructureSuite.pdb"; DestDir: "{#BundleDir}\Contents\2025"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "{#RuntimeDirR25}\SteelStructureSuite.deps.json"; DestDir: "{#BundleDir}\Contents\2025"; Flags: ignoreversion skipifsourcedoesntexist
 
 ; 默认截面库数据文件（首次启动时加载并生成用户本地 SectionCatalog_MultiTable.csv）
 Source: "..\SteelStructureSuite\Data\DefaultSectionCatalog.csv"; DestDir: "{#BundleDir}\Contents\Data"; Flags: ignoreversion
@@ -103,7 +103,7 @@ Type: dirifempty; Name: "{#BundleDir}\Contents\Data"
 Type: dirifempty; Name: "{#BundleDir}\Contents\Help"
 Type: dirifempty; Name: "{#BundleDir}\Contents\2019"
 Type: dirifempty; Name: "{#BundleDir}\Contents\2021"
-Type: dirifempty; Name: "{#BundleDir}\Contents\2026"
+Type: dirifempty; Name: "{#BundleDir}\Contents\2025"
 Type: dirifempty; Name: "{#BundleDir}\Contents"
 Type: dirifempty; Name: "{#BundleDir}"
 

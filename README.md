@@ -9,7 +9,7 @@
 > **开源免费声明**：本软件开源免费（GPL-3.0），作者**从未授权任何人或机构售卖本软件**。任何通过付费渠道获取本软件的售卖行为均与作者无关，请勿购买。官方获取渠道只有本仓库源码与 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases)。
 
 <p align="center">
-  <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2026%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2026 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
+  <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2027%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2027 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
  **SteelStructureSuite（参数化钢结构套件）** 在 AutoCAD (x64) 上基于 Autodesk ApplicationPlugins Bundle 规范集成，随宿主启动自动加载并在顶部生成专属「参数化钢结构」功能区；在 ZWCAD 2026 (x64) 上通过 `NETLOAD` 手动加载 `SteelStructureSuite.dll` 即可使用（Ribbon 随即激活）。套件内置 **156 类参数化钢结构构件 + 51 类深化节点**，覆盖 9 大行业分类，每一类都生成 AutoCAD 真实三维实体并附带完整算量。
@@ -86,7 +86,7 @@
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────────┐
-│                   AutoCAD / Plant 3D (2019-2026, x64)                      │
+│                   AutoCAD / Plant 3D (2019-2027, x64)                       │
 │          PackageContents.xml  ──▶  R23 (.NET 4.8) / R24 / R25 (.NET 8)     │
 └────────────────────────────────────┬───────────────────────────────────────┘
                                      │ Load on Startup / Command
@@ -146,9 +146,9 @@
 | 配置项 | 支持版本 | 说明 |
 |---|---|---|
 | 操作系统 | Windows 10 / 11 x64 | 仅支持 64 位 Windows |
-| CAD 宿主 | AutoCAD / AutoCAD Plant 3D 2019–2026 (x64) | 对应 `R23.0` 至 `R25.x` 系列 |
+| CAD 宿主 | AutoCAD / AutoCAD Plant 3D 2019–2027 (x64) | 对应 `R23.0` 至 `R25.x+` 系列（2027 为声明兼容、未实测） |
 | CAD 宿主（可选） | ZWCAD 2026 (x64) | 通过 `NETLOAD` 手动加载，无自动加载 |
-| 目标框架 | .NET Framework 4.8 / .NET 8.0 | 由宿主 AutoCAD 自带（`2019–2024` 为 .NET 4.8，`2025–2026` 为 .NET 8.0） |
+| 目标框架 | .NET Framework 4.8 / .NET 8.0 | 由宿主 AutoCAD 自带（`2019–2024` 为 .NET 4.8，`2025–2027` 为 .NET 8.0） |
 | 编译工具链（仅源码构建） | Visual Studio 2022 (MSBuild) + PowerShell 7 (`pwsh`) | 如需打包 `.exe` 安装程序，另需 Inno Setup 6.x |
 
 ### 方式一：Windows 安装包（推荐）
@@ -174,7 +174,7 @@ C:\Program Files\Autodesk\ApplicationPlugins\
    └─ Contents\
       ├─ 2019\SteelStructureSuite.dll   # AutoCAD 2019-2020 (R23, .NET 4.8)
       ├─ 2021\SteelStructureSuite.dll   # AutoCAD 2021-2024 (R24, .NET 4.8)
-      ├─ 2026\SteelStructureSuite.dll   # AutoCAD 2025-2026 (R25, .NET 8.0)
+      ├─ 2025\SteelStructureSuite.dll   # AutoCAD 2025-2027 (R25, .NET 8.0)
       ├─ Data\DefaultSectionCatalog.csv
       └─ Help\UserManual.md
 ```
@@ -198,7 +198,7 @@ ZWCAD 版在 `feature/zwcad` 分支单独维护，主分支 AutoCAD 版 DLL **�
 
 ## 快速上手
 
-1. 启动 AutoCAD（2019–2026，64 位）。插件会自动加载、启用夹点与双击复写，并在顶部显示「参数化钢结构」选项卡。若切换工作空间后选项卡未显示，在命令行执行：
+1. 启动 AutoCAD（2019–2027，64 位；2027 为声明兼容、未实测）。插件会自动加载、启用夹点与双击复写，并在顶部显示「参数化钢结构」选项卡。若切换工作空间后选项卡未显示，在命令行执行：
 
 ```text
 SS_RIBBON
@@ -324,7 +324,7 @@ msbuild SteelStructureSuite.sln /t:Rebuild /p:Configuration=Release /p:Platform=
 msbuild SteelStructureSuite.sln /t:Rebuild /p:Configuration=Release /p:Platform=x64 `
         /p:AutoCADDir="C:\Program Files\Autodesk\AutoCAD 2021" /p:TargetFramework=net48
 
-# AutoCAD 2025-2026 (R25, net8.0-windows)
+# AutoCAD 2025-2027 (R25, net8.0-windows)
 msbuild SteelStructureSuite.sln /t:Rebuild /p:Configuration=Release /p:Platform=x64 `
         /p:AutoCADDir="C:\Program Files\Autodesk\AutoCAD 2026" /p:TargetFramework=net8.0-windows
 ```
