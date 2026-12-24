@@ -636,6 +636,13 @@ code { background:var(--surface); border:1px solid var(--border); padding:1px 5p
     <section id="sec-params">
       <h2>G. 核心参数说明</h2>
       <p>所有构件与节点均支持 <code>SS_EDIT</code> / <code>SS_CONN_EDIT</code> 原位编辑、<code>SS_MATCH</code> 格式刷及夹点直接拖拽调整；截面管理 <code>SS_SECTIONS</code> 内置 27 类截面（含蜂窝梁、波纹腹板、吊车钢轨 QU70~120/P38~50）与碳钢/不锈钢材质库。</p>
+      <h3>区域成套逐段规格（2026-12 更新）</h3>
+      <ul>
+        <li><b>逐段跨距与逐段截面</b>：钢平台成套 / 管廊成套区段 / 连廊通廊成套支持 <code>ZoneBaysXText</code> / <code>ZoneBaysYText</code>，格式 <code>跨距,柱,梁,次,撑;...</code>（留空继承全局默认），示例 <code>6000,HW250x250x9x14,HN350x175x7x11,,L75x75x6;4000,,,,</code>；参数面板「分段规格」分类含实时解析摘要；跨距之和与总长偏差 &gt;1mm 自动按比例缩放。</li>
+        <li><b>管廊</b>：<code>RackTierCount</code> 手选层数（0=自动，2~6 手动）、<code>RackBaySpacingsText</code> 自定义跨距（如 <code>6000,4000</code>）、<code>RackBraceMode</code> 柱间支撑模式（两端跨双侧/不生成/仅端跨/单侧）。</li>
+        <li><b>管码</b>：并排数量上限 6→12；<code>PipeSpecsText</code> 逐管规格（如 <code>DN100,DN150</code>）、<code>PipeSpacingsText</code> 逐段间距（如 <code>500,300</code>）。</li>
+        <li><b>轴网与转角</b>：生梁/生柱回显读取到的轴网参数，<code>SS_GRID_EDIT</code> 联动确认显示旧→新差异；<code>SS_LINEAR_CHAIN</code> 起点提示当前转角模式（<code>SS_CONNECT_SETTINGS</code> 可切换圆弧/自动切分/直角对接）。</li>
+      </ul>
     </section>
 
     <section id="sec-drawing">
@@ -655,7 +662,13 @@ code { background:var(--surface); border:1px solid var(--border); padding:1px 5p
       <h2>J. 全部历史用户反馈与处理记录</h2>
       <table>
         <thead><tr><th>来源 / 编号</th><th>反馈与需求内容</th><th>处理说明</th><th>状态</th></tr></thead>
-        <tbody><tr><td>#1</td><td>图层名、文字样式名、标注样式名设置窗体仅能手输，无法直接选当前图纸已有样式</td><td>改为 `IsEditable=&quot;True&quot;` 下拉框，自动枚举当前 DWG 图层、文字样式与标注样式，兼容手输</td><td><span class='badge-ok'>✅ 已实现</span></td></tr>
+        <tbody><tr><td>2026-12 工程实测反馈（#5）</td><td>平台/管廊希望像搭积木一样：可自选分段段数、每段距离不均布、每段型材规格与结构形式可指定</td><td>新增通用 <code>ZoneBaySpec</code>/<code>ZoneBayChain</code> 与 <code>ZoneBaysXText</code>/<code>ZoneBaysYText</code>：平台/管廊/走道桥统一支持逐段跨距与截面自定义，参数面板含实时解析摘要</td><td><span class='badge-ok'>✅ 已实现（待发布）</span></td></tr>
+<tr><td>2026-12 工程实测反馈（#4）</td><td>管码数量最多 6 个太少，希望支持不同规格与分别设置间距，管支架模板可 DIY</td><td>上限 6→12；新增逐管规格 <code>PipeSpecsText</code> 与逐段间距 <code>PipeSpacingsText</code>；模板完整保存新字段</td><td><span class='badge-ok'>✅ 已实现（待发布）</span></td></tr>
+<tr><td>2026-12 工程实测反馈（#3）</td><td>管廊层数不能选、跨度只能均分、加强梁（柱间支撑）必须生成且不能选侧</td><td>新增 <code>RackTierCount</code>（0自动/2~6 手选）、<code>RackBaySpacingsText</code>（如 6000,4000）、<code>RackBraceMode</code>（两端跨双侧/不生成/仅端跨/单侧）</td><td><span class='badge-ok'>✅ 已实现（待发布）</span></td></tr>
+<tr><td>2026-12 工程实测反馈（#2）</td><td>连续拉梁拐角自动做弧形，疑似 bug</td><td>确认为转角模式设置（圆弧/自动切分/直角，<code>SS_CONNECT_SETTINGS</code> 可切换）；连续绘制起点提示当前模式与半径</td><td><span class='badge-ok'>✅ 已实现（待发布）</span></td></tr>
+<tr><td>2026-12 工程实测反馈（#1）</td><td>修改轴网后生梁/生柱仍按默认值，需确认随轴网变更才正确</td><td>读取失败显式诊断、生梁/生柱回显轴网参数、<code>SS_GRID_EDIT</code> 显示旧→新差异、重绘写入一致性校验</td><td><span class='badge-ok'>✅ 已实现（待发布）</span></td></tr>
+<tr><td>用户反馈</td><td>希望支持 AutoCAD 2027</td><td><code>PackageContents.xml</code> R25 组件声明兼容 2025~2027+（2027 声明兼容、未实测）；R25 模块目录更名 <code>Contents/2025</code></td><td><span class='badge-ok'>✅ 已实现（2027 未实测）</span></td></tr>
+<tr><td>#1</td><td>图层名、文字样式名、标注样式名设置窗体仅能手输，无法直接选当前图纸已有样式</td><td>改为 `IsEditable=&quot;True&quot;` 下拉框，自动枚举当前 DWG 图层、文字样式与标注样式，兼容手输</td><td><span class='badge-ok'>✅ 已实现</span></td></tr>
 <tr><td>#2</td><td>直线型钢、连续绘制与线转型钢无法直接选择平放/翻转等截面放置方向</td><td>新增 4 态放置方向（侧立 0&#176; / 平放 90&#176; / 翻转 180&#176; / 平放 270&#176;），单点/两点/连续/线转全面支持</td><td><span class='badge-ok'>✅ 已实现</span></td></tr>
 <tr><td>#3</td><td>连续绘制与线转型钢缺少转角自动拼接，且缺少独立转角连接命令</td><td>连续绘制与线转型钢自动处理转角（按连通链排序、避让分支与立柱），并新增独立转角连接命令 `SS_CORNER_JOINT`</td><td><span class='badge-ok'>✅ 已实现</span></td></tr>
 <tr><td>#4</td><td>绘制型钢缺少平面基线对齐（中心 / 左侧 / 右侧）</td><td>新增 `PlanBaselineAlignment`（中心/左/右），单点/两点/连续/线转均支持；立柱固定中心对齐防误写 XData</td><td><span class='badge-ok'>✅ 已实现</span></td></tr>

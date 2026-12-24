@@ -1,5 +1,6 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -24,6 +25,9 @@ namespace SteelStructureSuite.Services.Modeling
         public const string LedgerDictName = "SS_GRID_LINK_LEDGER";
 
         private const int ChunkSize = 200;
+
+        /// <summary>最近一次参数读取失败的诊断原因（成功时为空）。</summary>
+        public static string LastReadError { get; private set; } = string.Empty;
 
         public static void WriteParams(Transaction tr, DBObject obj, AxisGridParams p, string gridId)
         {
@@ -597,16 +601,33 @@ namespace SteelStructureSuite.Services.Modeling
         {
             parameters = null;
             gridId = string.Empty;
-            if (tr == null || obj.ExtensionDictionary.IsNull) return false;
+            LastReadError = string.Empty;
+            if (tr == null || obj == null || obj.ExtensionDictionary.IsNull)
+            {
+                LastReadError = "图元缺少扩展字典（ExtensionDictionary）";
+                return false;
+            }
 
             DBDictionary extDict = tr.GetObject(obj.ExtensionDictionary, OpenMode.ForRead) as DBDictionary;
-            if (extDict == null || !extDict.Contains(DictEntryName)) return false;
+            if (extDict == null || !extDict.Contains(DictEntryName))
+            {
+                LastReadError = $"图元扩展字典中缺少 {DictEntryName}";
+                return false;
+            }
 
             Xrecord xrec = tr.GetObject(extDict.GetAt(DictEntryName), OpenMode.ForRead) as Xrecord;
-            if (xrec == null || xrec.Data == null) return false;
+            if (xrec == null || xrec.Data == null)
+            {
+                LastReadError = $"{DictEntryName} XRecord 数据为空";
+                return false;
+            }
 
             TypedValue[] values = xrec.Data.AsArray();
-            if (values == null || values.Length == 0) return false;
+            if (values == null || values.Length == 0)
+            {
+                LastReadError = $"{DictEntryName} XRecord 内容为空数组";
+                return false;
+            }
 
             gridId = values[0].Value as string ?? string.Empty;
             var sb = new StringBuilder();
@@ -616,7 +637,14 @@ namespace SteelStructureSuite.Services.Modeling
             }
 
             parameters = Deserialize(sb.ToString());
-            return parameters != null;
+            if (parameters == null)
+            {
+                if (string.IsNullOrWhiteSpace(LastReadError))
+                    LastReadError = "轴网参数 XML 反序列化失败";
+                System.Diagnostics.Trace.TraceWarning($"[AxisGridStorage] 读取轴网参数失败 (gridId={gridId}): {LastReadError}");
+                return false;
+            }
+            return true;
         }
 
         private static void WriteTextValues(Transaction tr, DBObject obj, string entryName, string[] values)
@@ -885,8 +913,10 @@ namespace SteelStructureSuite.Services.Modeling
                     return serializer.Deserialize(sr) as AxisGridParams;
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                LastReadError = $"轴网参数 XML 反序列化异常：{ex.Message}";
+                System.Diagnostics.Trace.TraceWarning($"[AxisGridStorage] Deserialize 失败: {ex.Message}");
                 return null;
             }
         }

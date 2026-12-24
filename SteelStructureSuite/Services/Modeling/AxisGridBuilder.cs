@@ -102,6 +102,7 @@ namespace SteelStructureSuite.Services.Modeling
                 }
 
                 // 为每个轴网图元写入同一整体标识与参数，支持双击整体改参与联动擦除
+                int paramsWritten = 0;
                 foreach (ObjectId id in entityIds)
                 {
                     if (tr.GetObject(id, OpenMode.ForWrite, false) is DBObject obj)
@@ -112,7 +113,13 @@ namespace SteelStructureSuite.Services.Modeling
                         {
                             AxisGridStorage.WriteAnchor(tr, obj, anchor);
                         }
+                        paramsWritten++;
                     }
+                }
+                if (paramsWritten != entityIds.Count)
+                {
+                    throw new InvalidOperationException(
+                        $"轴网参数写入不一致：应写入 {entityIds.Count} 个图元，实际写入 {paramsWritten} 个，已中止事务以避免残留无参数图元。");
                 }
 
                 CreateMemberGroup(tr, db, resolvedId, entityIds);

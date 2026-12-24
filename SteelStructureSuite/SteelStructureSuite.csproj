@@ -29,9 +29,9 @@
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <AssemblyName>SteelStructureSuite</AssemblyName>
     <RootNamespace>SteelStructureSuite</RootNamespace>
-    <Version>2.4.1</Version>
-    <AssemblyVersion>2.4.1.0</AssemblyVersion>
-    <FileVersion>2.4.1.0</FileVersion>
+    <Version>2.5.0</Version>
+    <AssemblyVersion>2.5.0.0</AssemblyVersion>
+    <FileVersion>2.5.0.0</FileVersion>
     <Product>SteelStructureSuite</Product>
     <Description>ZWCAD 参数化钢结构套件</Description>
     <Company>zhangly1403</Company>
@@ -67,6 +67,7 @@
     <Compile Include="Domain\Models\SectionOrientationMath.cs" />
     <Compile Include="Domain\Models\HandrailChainMath.cs" />
     <Compile Include="Domain\Models\SteelStructureParams.cs" />
+    <Compile Include="Domain\Models\ZoneBaySpec.cs" />
     <Compile Include="Domain\Models\MemberPartBillItem.cs" />
     <Compile Include="Domain\Models\SectionSummaryRow.cs" />
     <Compile Include="Domain\Models\StructureRecordItem.cs" />

@@ -1811,7 +1811,17 @@ namespace SteelStructureSuite.Commands
                 UserSettings.SetString("ChainDraw.SectionAlign", win.Data.SectionAlign.ToString());
                 UserSettings.SetString("ChainDraw.PlanAlign", win.Data.PlanAlign.ToString());
 
-                PromptPointResult pprStart = ed.GetPoint($"\n请拾取连续绘制 [{win.Data.StructureTypeDisplayName}] 的起点: ");
+                CornerJointSettings initialCornerCfg = UserSettings.GetCornerJointSettings();
+                string startCornerModeText = initialCornerCfg.Mode == CornerJointMode.Arc
+                    ? "圆弧"
+                    : (initialCornerCfg.Mode == CornerJointMode.RightAngle ? "直角对接" : "自动切分");
+                string startCornerRadiusText = initialCornerCfg.ArcRadiusMm > 0.0
+                    ? $"{initialCornerCfg.ArcRadiusMm:0.##}mm"
+                    : "自动";
+                string cornerHintSuffix = win.Data.StructureType == ParametricStructureType.LinearSteelMember
+                    ? $" (转角模式:{startCornerModeText} R={startCornerRadiusText}, 可用 SS_CONNECT_SETTINGS 修改)"
+                    : string.Empty;
+                PromptPointResult pprStart = ed.GetPoint($"\n请拾取连续绘制 [{win.Data.StructureTypeDisplayName}] 的起点{cornerHintSuffix}: ");
                 if (pprStart.Status != PromptStatus.OK) return;
 
                 Point3d initialStart = pprStart.Value;
@@ -1951,7 +1961,7 @@ namespace SteelStructureSuite.Commands
                         else if (cornerCfg.Mode == CornerJointMode.AutoSplit && cornerJoints.Count > 0)
                             cornerMsg = $"，转角自动切分生成 {cornerJoints.Count} 段折线连接实体";
                         else if (cornerJoints.Count > 0)
-                            cornerMsg = $"，自动生成 {cornerJoints.Count} 处转角圆弧连接实体";
+                            cornerMsg = $"，自动生成 {cornerJoints.Count} 处转角圆弧连接实体（如需直角对接请运行 SS_CONNECT_SETTINGS 切换转角模式）";
                     }
                     ed.WriteMessage($"\n[SteelStructureSuite] 已一次性生成 {pendingSegments.Count} 段 [{win.Data.StructureTypeDisplayName}]{cornerMsg}。\n");
                 }
@@ -5022,6 +5032,8 @@ namespace SteelStructureSuite.Commands
                 ["PipeClamp"] = p.PipeClamp.ToString(),
                 ["PipeCount"] = p.PipeCount.ToString(inv),
                 ["PipeSpacing"] = p.PipeSpacing.ToString("R", inv),
+                ["PipeSpecsText"] = p.PipeSpecsText ?? string.Empty,
+                ["PipeSpacingsText"] = p.PipeSpacingsText ?? string.Empty,
                 ["EndPointOffsetZ"] = p.EndPointOffsetZ.ToString("R", inv),
                 ["LockBaseElevation"] = p.LockBaseElevation ? "true" : "false",
                 ["BaseType"] = p.BaseType.ToString(),
@@ -5102,6 +5114,10 @@ namespace SteelStructureSuite.Commands
                 target.PipeCount = pipeCount;
             if (PlacementMemoryStore.TryParseBoundedDouble(saved, "PipeSpacing", 0.0, 20000.0, out double pipeSpacing))
                 target.PipeSpacing = pipeSpacing;
+            if (saved.TryGetValue("PipeSpecsText", out string pipeSpecsText))
+                target.PipeSpecsText = pipeSpecsText ?? string.Empty;
+            if (saved.TryGetValue("PipeSpacingsText", out string pipeSpacingsText))
+                target.PipeSpacingsText = pipeSpacingsText ?? string.Empty;
             if (PlacementMemoryStore.TryParseBoundedDouble(saved, "PlateThickness", 1.0, 500.0, out double plateThk))
                 target.PlateThickness = plateThk;
             if (PlacementMemoryStore.TryParseBoundedDouble(saved, "RotationDeg", -360.0, 360.0, out double rotDeg))
@@ -5710,6 +5726,62 @@ namespace SteelStructureSuite.Commands
                     p.SupportRoot = SupportRootType.GroundAnchorPlate;
                     p.PipeClamp = PipeClampType.None;
                     p.PipeNominalDia = 200; p.PipeCount = 1;
+                    break;
+                case ParametricStructureType.PipeSpringHanger:
+                    p.Span = 500; p.Length = 320; p.Height = 1400; p.SubHeight = 250;
+                    p.ColumnSection = "P140x5"; p.BeamSection = "C12.6"; p.BraceSection = "L63x63x6";
+                    p.SupportRoot = SupportRootType.WallExpansionPlate;
+                    p.PipeClamp = PipeClampType.DoubleBoltClamp;
+                    p.PipeNominalDia = 200; p.PipeCount = 1;
+                    break;
+                case ParametricStructureType.PipeConstantSpringHanger:
+                    p.Span = 650; p.Length = 420; p.Height = 1800; p.SubHeight = 320;
+                    p.ColumnSection = "P168x6"; p.BeamSection = "C16a"; p.BraceSection = "L75x75x6";
+                    p.SupportRoot = SupportRootType.WallChemicalPlate;
+                    p.PipeClamp = PipeClampType.DoubleBoltClamp;
+                    p.PipeNominalDia = 300; p.PipeCount = 1;
+                    break;
+                case ParametricStructureType.PipeGuideStopSupport:
+                    p.Span = 540; p.Length = 380; p.Height = 200; p.SubHeight = 16;
+                    p.ColumnSection = "L90x90x7"; p.BeamSection = "C12.6"; p.BraceSection = "L63x63x6";
+                    p.SupportRoot = SupportRootType.WeldedToSteel;
+                    p.PipeClamp = PipeClampType.None;
+                    p.PipeNominalDia = 250; p.PipeCount = 1;
+                    break;
+                case ParametricStructureType.PipeAnchorFixedSupport:
+                    p.Span = 560; p.Length = 420; p.Height = 260; p.SubHeight = 20;
+                    p.ColumnSection = "HW200x200x8x12"; p.BeamSection = "C16a"; p.BraceSection = "L75x75x6";
+                    p.SupportRoot = SupportRootType.GroundAnchorPlate;
+                    p.PipeClamp = PipeClampType.DoubleBoltClamp;
+                    p.PipeNominalDia = 250; p.PipeCount = 1;
+                    break;
+                case ParametricStructureType.PipeSlidingPtfeShoe:
+                    p.Span = 420; p.Length = 450; p.Height = 180; p.SubHeight = 14;
+                    p.ColumnSection = "C12.6"; p.BeamSection = "C12.6"; p.BraceSection = "L63x63x6";
+                    p.SupportRoot = SupportRootType.WeldedToSteel;
+                    p.PipeClamp = PipeClampType.None;
+                    p.PipeNominalDia = 250; p.PipeCount = 1;
+                    break;
+                case ParametricStructureType.PipeCryogenicInsulatedSupport:
+                    p.Span = 480; p.Length = 460; p.Height = 240; p.SubHeight = 120;
+                    p.ColumnSection = "C12.6"; p.BeamSection = "C12.6"; p.BraceSection = "L63x63x6";
+                    p.SupportRoot = SupportRootType.WeldedToSteel;
+                    p.PipeClamp = PipeClampType.DoubleBoltClamp;
+                    p.PipeNominalDia = 250; p.PipeCount = 1;
+                    break;
+                case ParametricStructureType.PipeRiserClampSupport:
+                    p.Span = 720; p.Length = 320; p.Height = 150; p.SubHeight = 16;
+                    p.ColumnSection = "C12.6"; p.BeamSection = "C12.6"; p.BraceSection = "L63x63x6";
+                    p.SupportRoot = SupportRootType.WeldedToSteel;
+                    p.PipeClamp = PipeClampType.DoubleBoltClamp;
+                    p.PipeNominalDia = 250; p.PipeCount = 1;
+                    break;
+                case ParametricStructureType.PipeSwayBraceSnubber:
+                    p.Span = 1600; p.Length = 320; p.Height = 360; p.SubHeight = 20;
+                    p.ColumnSection = "P89x5"; p.BeamSection = "C12.6"; p.BraceSection = "P89x5";
+                    p.SupportRoot = SupportRootType.WallExpansionPlate;
+                    p.PipeClamp = PipeClampType.DoubleBoltClamp;
+                    p.PipeNominalDia = 250; p.PipeCount = 1;
                     break;
                 case ParametricStructureType.ArcSteelMember:
                     p.Span = 1500; p.Length = 200; p.Height = 200; p.SubHeight = 90;

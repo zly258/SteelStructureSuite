@@ -2,6 +2,28 @@
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.5.0] - 2026-12-24
+
+### 新增
+- **区域成套逐段规格（"搭积木"通用化）**：新增 `Domain/Models/ZoneBaySpec.cs`（`ZoneBaySpec` + `ZoneBayChain` 纯模型，零 AutoCAD 依赖）与参数 `ZoneBaysXText` / `ZoneBaysYText`；平台 / 管廊 / 走道桥三套构建器**统一**按逐跨坐标与逐跨截面（格式 `跨距,柱,梁,次,撑;...`，留空继承全局默认）生成；参数面板新增「分段规格」分类（X/Y 向分段文本框 + 只读实时解析摘要）；跨距之和与总长偏差 >1 mm 自动按比例缩放并提示；算量按截面分组统计。
+- **管廊（`SS_ZONE_PIPERACK`）**：新增管廊层数手选（`RackTierCount`，0=自动，2~6 手动，层高 <1200 mm 自动回退并警告）、自定义跨距（`RackBaySpacingsText`，如 `6000,4000`）与柱间支撑模式（`RackBraceMode`：两端跨双侧 / 不生成 / 仅端跨 / 单侧）。
+- **管道支吊架管码**：数量上限 6 → 12；新增逐管规格（`PipeSpecsText`，如 `DN100,DN150`）与逐段间距（`PipeSpacingsText`，如 `500,300`），留空沿用单值；算量按 DN 分组；参数模板完整保存新字段。
+- **轴网与连续绘制体验**：生梁/生柱前在命令行回显读取到的轴网参数；`SS_GRID_EDIT` 联动确认提示显示「旧值 → 新值」差异；轴网参数读取失败显式诊断（`AxisGridStorage.LastReadError`）；轴网重绘写入参数数量校验失败回滚；`SS_LINEAR_CHAIN` 起点提示当前转角模式与半径，设置窗口补充三种转角模式说明。
+- **AutoCAD 2027 声明兼容**：`PackageContents.xml` 的 R25 组件适用范围声明为 2025~2027+（2027 为声明兼容、未实测）；R25 模块目录 `Contents/2026` 更名为 `Contents/2025`（按起始支持年份命名，与 2019/2021 一致）。
+
+### 修复
+- **三维建模审查 37 项**：空心截面（圆管/方矩管/箱型）改为真实空心；9 类 Round3 构件不再退化为通用四柱框架；34/8 类扩展构件入口路由补齐；3 类网架拓扑区分；5 个节点子枚举接入 3D 构造；4 个失效默认截面代号修正（`SHS150x150x6` / `P114x5` / `P140x6` / `P219x8`）；`SectionCatalogService.GetByName` 增加告警与严格模式开关；9 个越界类型补齐合规预设；3 处节点 Clamp 边界对齐 capability-index；蜂窝/波纹 H 型钢、吊车轨、8 类 Fallback 补齐。
+- **用户实测反馈**：轴网参数读取失败不再静默回退默认值；连续拉梁拐角弧形确认为转角模式设置并明确提示；管廊与管码参数按上述扩展。
+
+### 变更
+- Ribbon「帮助与系统」面板隐藏 AI DSL 命令组（`SS_DSL_APPLY` / `SS_DSL_DRYRUN` / `SS_DSL_EXPORT_CAP` / `SS_DSL_EXPORT_SELECTION`），命令与目录条目保留，可命令行调用。
+- XData 仅末尾追加新字段（索引 71~77），旧图缺字段安全回退，完全向后兼容。
+
+### 测试
+- R23（AutoCAD 2019–2020）/ R24（2021–2024）/ R25（2025–2027）编译 **0 error**；单测 583/586 通过（3 项为既有 `%TEMP%` 权限 E2E 失败，与本次改动无关）。
+
+---
+
 ## [2.4.1] - 2026-12-20
 
 ### 新增

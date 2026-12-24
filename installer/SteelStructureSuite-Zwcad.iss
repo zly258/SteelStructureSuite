@@ -25,7 +25,7 @@
 #define AppName "参数化钢结构套件 (ZWCAD 版)"
 #define AppShortName "SteelStructureSuite"
 #ifndef AppVersion
-  #define AppVersion "2.4.1"
+  #define AppVersion "2.5.0"
 #endif
 #define AppPublisher "zhangly1403"
 #define AppCopyright "Copyright (c) 2026 zhangly1403 | zhangly1403@qq.com"

@@ -238,4 +238,17 @@ namespace SteelStructureSuite.Domain.Enums
         /// <summary>一字单跑钢楼梯（带中间休息平台，适用于大层高）</summary>
         SingleFlightMidLanding = 3
     }
+
+    /// <summary>管廊柱间支撑布置模式。</summary>
+    public enum RackBraceMode
+    {
+        /// <summary>默认现状：两端跨双侧 X 型柱间支撑</summary>
+        Both = 0,
+        /// <summary>不生成柱间支撑</summary>
+        None = 1,
+        /// <summary>仅端跨双侧 X 型柱间支撑</summary>
+        EndBayOnly = 2,
+        /// <summary>仅 y=0 单侧端跨 X 型柱间支撑</summary>
+        OneSide = 3
+    }
 }
