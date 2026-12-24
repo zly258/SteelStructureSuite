@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
 using Autodesk.AutoCAD.Geometry;
 using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
@@ -18,6 +20,88 @@ namespace SteelStructureSuite.Services.Modeling
     /// </summary>
     internal static class ZoneAssemblyBuilder
     {
+        /// <summary>最近一次区域成套构建产生的非致命告警（缩放、回退、无效字段等），供命令行回显。</summary>
+        internal static List<string> LastBuildWarnings { get; private set; } = new List<string>();
+
+        /// <summary>解析截面覆盖名称；为空或未找到时回退全局默认截面。</summary>
+        internal static SectionProfile ResolveSection(string overrideName, SectionProfile fallback)
+        {
+            if (string.IsNullOrWhiteSpace(overrideName)) return fallback;
+            return SectionCatalogService.TryFindByName(overrideName.Trim()) ?? fallback;
+        }
+
+        /// <summary>
+        /// 通用分段布局解析：
+        /// 1) chainText 有值 → ZoneBayChain 逐段解析并按比例缩放至 totalLength；
+        /// 2) 否则若 legacySpacingsText 有值 → 仅自定义跨距（截面继承默认）；
+        /// 3) 否则 → 按 defaultBays 均分。
+        /// </summary>
+        internal static List<ZoneBaySpec> ResolveBayLayout(
+            double totalLength,
+            int defaultBays,
+            string chainText,
+            string legacySpacingsText,
+            out List<ZoneBaySpec> bays,
+            out List<string> warnings)
+        {
+            warnings = new List<string>();
+            bays = new List<ZoneBaySpec>();
+            double safeTotal = Math.Max(1.0, totalLength);
+            int safeBays = Math.Max(1, Math.Min(ZoneBayChain.MaxBayCount, defaultBays));
+
+            if (!string.IsNullOrWhiteSpace(chainText))
+            {
+                ZoneBayChain chain = ZoneBayChain.Parse(chainText);
+                if (chain.HasBays)
+                {
+                    chain.ScaleTo(safeTotal);
+                    bays = chain.Bays;
+                    warnings.AddRange(chain.Warnings);
+                    return bays;
+                }
+                warnings.AddRange(chain.Warnings);
+            }
+
+            if (!string.IsNullOrWhiteSpace(legacySpacingsText))
+            {
+                List<double> legacy = ParseRackBaySpacings(legacySpacingsText, safeTotal, out bool scaled);
+                if (legacy.Count > 0)
+                {
+                    foreach (double len in legacy)
+                        bays.Add(new ZoneBaySpec { BayLengthMm = len });
+                    if (scaled)
+                        warnings.Add($"自定义跨距之和与总长 {safeTotal:0}mm 偏差超过 1mm，已按比例缩放。");
+                    return bays;
+                }
+            }
+
+            double pitch = safeTotal / safeBays;
+            for (int i = 0; i < safeBays; i++)
+                bays.Add(new ZoneBaySpec { BayLengthMm = pitch });
+            return bays;
+        }
+
+        internal static double[] BuildCumulativeCoords(IReadOnlyList<ZoneBaySpec> bays)
+        {
+            int count = bays?.Count ?? 0;
+            double[] coords = new double[count + 1];
+            coords[0] = 0.0;
+            for (int i = 0; i < count; i++)
+                coords[i + 1] = coords[i] + Math.Max(1.0, bays[i].BayLengthMm);
+            return coords;
+        }
+
+        private static string FormatBayOverrideSummary(string axis, IReadOnlyList<ZoneBaySpec> bays)
+        {
+            if (bays == null || bays.Count == 0) return string.Empty;
+            var custom = new List<string>();
+            for (int i = 0; i < bays.Count; i++)
+            {
+                if (bays[i].HasCustomSections)
+                    custom.Add($"{axis}{i + 1}({bays[i].ColumnSection}/{bays[i].BeamSection}/{bays[i].SecondarySection}/{bays[i].BraceSection})");
+            }
+            return custom.Count > 0 ? $"{axis}向自定义截面: {string.Join(", ", custom)}" : string.Empty;
+        }
         private const double JointOverlap = 20.0;
 
         // ==================================================================
@@ -36,20 +120,39 @@ namespace SteelStructureSuite.Services.Modeling
             double len,
             double h,
             double railH,
-            int bayCount)
+            int bayCount,
+            string zoneBaysXText = null,
+            string zoneBaysYText = null)
         {
             if (parts == null) return;
+            var buildWarnings = new List<string>();
 
             span = Math.Max(span, 1800.0);
             len = Math.Max(len, 1500.0);
             h = Math.Max(h, 1200.0);
             railH = Math.Max(railH, 1050.0);
 
-            // 合理控制柱距（最小约 2200mm），避免短跨平台塞入过密立柱与支撑
+            // 合理控制默认柱距（最小约 2200mm），避免短跨平台塞入过密立柱与支撑
             int maxBaysX = Math.Max(1, (int)Math.Floor(span / 2200.0));
             int maxBaysY = Math.Max(1, (int)Math.Floor(len / 2200.0));
-            int baysX = Math.Max(1, Math.Min(Math.Min(6, bayCount), maxBaysX));
-            int baysY = Math.Max(1, Math.Min(Math.Min(4, Math.Max(1, bayCount - 1)), maxBaysY));
+            int defaultBaysX = Math.Max(1, Math.Min(Math.Min(6, bayCount), maxBaysX));
+            int defaultBaysY = Math.Max(1, Math.Min(Math.Min(4, Math.Max(1, bayCount - 1)), maxBaysY));
+
+            ResolveBayLayout(span, defaultBaysX, zoneBaysXText, null, out List<ZoneBaySpec> xBays, out List<string> xWarn);
+            ResolveBayLayout(len, defaultBaysY, zoneBaysYText, null, out List<ZoneBaySpec> yBays, out List<string> yWarn);
+            buildWarnings.AddRange(xWarn);
+            buildWarnings.AddRange(yWarn);
+            int baysX = xBays.Count;
+            int baysY = yBays.Count;
+            double[] xCoords = BuildCumulativeCoords(xBays);
+            double[] yCoords = BuildCumulativeCoords(yBays);
+            string ovX = FormatBayOverrideSummary("X", xBays);
+            string ovY = FormatBayOverrideSummary("Y", yBays);
+            if (!string.IsNullOrEmpty(ovX)) buildWarnings.Add(ovX);
+            if (!string.IsNullOrEmpty(ovY)) buildWarnings.Add(ovY);
+            LastBuildWarnings = buildWarnings;
+            foreach (string w in buildWarnings)
+                System.Diagnostics.Trace.TraceWarning($"[Platform] {w}");
 
             SectionProfile pipeProf = SectionCatalogService.GetByName("P42x3.5");
             // 斜梯采用标准槽钢梯梁，避免用粗大柱截面当梯梁
@@ -65,76 +168,102 @@ namespace SteelStructureSuite.Services.Modeling
             double halfColH = colProf.H * 0.5;
             double halfColB = colProf.B * 0.5;
 
-            // ---- 1) 立柱网格 + 真实柱脚（底板+梯形加劲肋） ----
+            // ---- 1) 立柱网格 + 真实柱脚（支持逐跨自定义坐标与柱截面） ----
             for (int ix = 0; ix <= baysX; ix++)
             {
+                ZoneBaySpec xRef = xBays[Math.Min(ix, baysX - 1)];
+                SectionProfile curCol = ResolveSection(xRef.ColumnSection, colProf);
                 for (int iy = 0; iy <= baysY; iy++)
                 {
-                    double x = span * ix / baysX;
-                    double y = len * iy / baysY;
+                    double x = xCoords[ix];
+                    double y = yCoords[iy];
                     var basePt = new Point3d(x, y, 0);
 
-                    SteelStructureBuilder.AddMember(parts, "平台立柱", colProf, new Point3d(x, y, basePlateT), new Point3d(x, y, colTop));
-                    SteelStructureBuilder.AddColumnBaseWithStiffeners(parts, basePt, colProf, basePlateT, 100.0, "柱脚底板");
+                    SteelStructureBuilder.AddMember(parts, "平台立柱", curCol, new Point3d(x, y, basePlateT), new Point3d(x, y, colTop));
+                    SteelStructureBuilder.AddColumnBaseWithStiffeners(parts, basePt, curCol, basePlateT, 100.0, "柱脚底板");
                 }
             }
 
-            // ---- 2) 柱间交叉支撑（仅外周端跨设置，端头由 SteelJointService 自动切平） ----
+            // ---- 2) 柱间交叉支撑（仅外周端跨设置，采用对应跨的支撑截面） ----
             double braceZ0 = Math.Min(150.0, colTop * 0.08);
             double braceZ1 = Math.Max(braceZ0 + 300.0, colTop - 80.0);
-            foreach (double x in new[] { 0.0, span })
+            SectionProfile yFirstBrace = ResolveSection(yBays[0].BraceSection, braceProf);
+            foreach (double x in new[] { xCoords[0], xCoords[baysX] })
             {
-                double y0 = 0.0;
-                double y1 = len / baysY;
-                SteelStructureBuilder.AddMember(parts, "柱间支撑", braceProf,
+                double y0 = yCoords[0];
+                double y1 = yCoords[1];
+                SteelStructureBuilder.AddMember(parts, "柱间支撑", yFirstBrace,
                     new Point3d(x, y0, braceZ0), new Point3d(x, y1, braceZ1));
-                SteelStructureBuilder.AddMember(parts, "柱间支撑", braceProf,
+                SteelStructureBuilder.AddMember(parts, "柱间支撑", yFirstBrace,
                     new Point3d(x, y1, braceZ0), new Point3d(x, y0, braceZ1));
             }
             {
-                double x0 = 0.0;
-                double x1 = span / baysX;
-                SteelStructureBuilder.AddMember(parts, "柱间支撑", braceProf,
-                    new Point3d(x0, 0.0, braceZ0), new Point3d(x1, 0.0, braceZ1));
-                SteelStructureBuilder.AddMember(parts, "柱间支撑", braceProf,
-                    new Point3d(x1, 0.0, braceZ0), new Point3d(x0, 0.0, braceZ1));
+                SectionProfile xFirstBrace = ResolveSection(xBays[0].BraceSection, braceProf);
+                double x0 = xCoords[0];
+                double x1 = xCoords[1];
+                SteelStructureBuilder.AddMember(parts, "柱间支撑", xFirstBrace,
+                    new Point3d(x0, yCoords[0], braceZ0), new Point3d(x1, yCoords[0], braceZ1));
+                SteelStructureBuilder.AddMember(parts, "柱间支撑", xFirstBrace,
+                    new Point3d(x1, yCoords[0], braceZ0), new Point3d(x0, yCoords[0], braceZ1));
             }
 
-            // ---- 3) 主梁格（Y向主梁止于X向主梁/柱内侧，避免穿出柱角） ----
+            // ---- 3) 主梁格（按逐跨坐标与主梁截面生成） ----
+            bool hasCustomXBeam = false;
+            foreach (var b in xBays) if (!string.IsNullOrWhiteSpace(b.BeamSection)) { hasCustomXBeam = true; break; }
             for (int iy = 0; iy <= baysY; iy++)
             {
-                double y = len * iy / baysY;
-                SteelStructureBuilder.AddMember(parts, "平台主梁", beamProf,
-                    new Point3d(-halfColH, y, beamZ), new Point3d(span + halfColH, y, beamZ));
+                double y = yCoords[iy];
+                if (!hasCustomXBeam)
+                {
+                    SteelStructureBuilder.AddMember(parts, "平台主梁", beamProf,
+                        new Point3d(-halfColH, y, beamZ), new Point3d(xCoords[baysX] + halfColH, y, beamZ));
+                }
+                else
+                {
+                    for (int ix = 0; ix < baysX; ix++)
+                    {
+                        SectionProfile curBeam = ResolveSection(xBays[ix].BeamSection, beamProf);
+                        double xA = ix == 0 ? -halfColH : xCoords[ix];
+                        double xB = ix == baysX - 1 ? xCoords[ix + 1] + halfColH : xCoords[ix + 1];
+                        SteelStructureBuilder.AddMember(parts, "平台主梁", curBeam,
+                            new Point3d(xA, y, h - curBeam.H * 0.5), new Point3d(xB, y, h - curBeam.H * 0.5));
+                    }
+                }
             }
             for (int ix = 0; ix <= baysX; ix++)
             {
-                double x = span * ix / baysX;
+                double x = xCoords[ix];
                 for (int iy = 0; iy < baysY; iy++)
                 {
-                    double yA = len * iy / baysY + halfColB - 2.0;
-                    double yB = len * (iy + 1) / baysY - halfColB + 2.0;
+                    SectionProfile curBeam = ResolveSection(yBays[iy].BeamSection, beamProf);
+                    double yA = yCoords[iy] + halfColB - 2.0;
+                    double yB = yCoords[iy + 1] - halfColB + 2.0;
                     if (yB > yA + 40.0)
                     {
-                        SteelStructureBuilder.AddMember(parts, "平台主梁", beamProf,
-                            new Point3d(x, yA, beamZ), new Point3d(x, yB, beamZ));
+                        SteelStructureBuilder.AddMember(parts, "平台主梁", curBeam,
+                            new Point3d(x, yA, h - curBeam.H * 0.5), new Point3d(x, yB, h - curBeam.H * 0.5));
                     }
                 }
             }
 
-            // ---- 4) 次梁（每跨中间一道，止于边梁内侧） ----
+            // ---- 4) 次梁（每跨中间一道，按 Y 跨次梁截面生成） ----
             double subX0 = beamProf.B * 0.5 - 2.0;
-            double subX1 = span - subX0;
+            double subX1 = xCoords[baysX] - subX0;
             for (int iy = 0; iy < baysY; iy++)
             {
-                double y = len * (iy + 0.5) / baysY;
-                SteelStructureBuilder.AddMember(parts, "平台次梁", braceProf,
-                    new Point3d(subX0, y, subBeamZ), new Point3d(subX1, y, subBeamZ));
+                SectionProfile curSec = ResolveSection(yBays[iy].SecondarySection, braceProf);
+                double y = (yCoords[iy] + yCoords[iy + 1]) * 0.5;
+                SteelStructureBuilder.AddMember(parts, "平台次梁", curSec,
+                    new Point3d(subX0, y, h - curSec.H * 0.5), new Point3d(subX1, y, h - curSec.H * 0.5));
             }
 
-            // ---- 5) 平台花纹钢板 ----
-            SteelStructureBuilder.AddBasePlate(parts, "平台花纹钢板",
-                new Point3d(span * 0.5, len * 0.5, h), span, len, plateT);
+            // ---- 5) 平台花纹钢板（按 X 跨分段铺设） ----
+            for (int ix = 0; ix < baysX; ix++)
+            {
+                double segLen = xCoords[ix + 1] - xCoords[ix];
+                SteelStructureBuilder.AddBasePlate(parts, "平台花纹钢板",
+                    new Point3d((xCoords[ix] + xCoords[ix + 1]) * 0.5, len * 0.5, h), segLen, len, plateT);
+            }
 
             // 斜梯开口位置（位于 +Y 边中央）
             double stairWidth = Math.Min(900.0, Math.Max(700.0, span * 0.35));
@@ -387,6 +516,62 @@ namespace SteelStructureSuite.Services.Modeling
         /// 管廊成套区段。
         /// Span = 管廊跨度(宽度 Y)，Length = 总长(X)，Height = 顶层标高，SubHeight = 层间距，BayCount = 纵向跨数。
         /// </summary>
+        /// <summary>解析管廊自定义分段跨距（逗号/分号/空格分隔正数）。与总长偏差 >1mm 时按比例缩放。</summary>
+        internal static List<double> ParseRackBaySpacings(string text, double totalLength, out bool wasScaled)
+        {
+            wasScaled = false;
+            var raw = new List<double>();
+            if (string.IsNullOrWhiteSpace(text)) return raw;
+            string[] tokens = text.Split(new[] { ',', ';', ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (string token in tokens)
+            {
+                if (double.TryParse(token.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double v) &&
+                    !double.IsNaN(v) && !double.IsInfinity(v) && v > 0.0)
+                {
+                    raw.Add(v);
+                }
+            }
+            if (raw.Count == 0) return raw;
+            if (raw.Count > 20) raw.RemoveRange(20, raw.Count - 20);
+
+            double sum = 0.0;
+            foreach (double v in raw) sum += v;
+            if (totalLength > 1500.0 && Math.Abs(sum - totalLength) > 1.0 && sum > 1e-6)
+            {
+                double scale = totalLength / sum;
+                for (int i = 0; i < raw.Count; i++)
+                    raw[i] *= scale;
+                wasScaled = true;
+            }
+            return raw;
+        }
+
+        /// <summary>计算管廊实际层数与层高；手动层数 2~6 均分总高，若层高 &lt;1200mm 则回退自动。</summary>
+        internal static int ResolveRackTiers(
+            double topH,
+            double tierGap,
+            int requestedTierCount,
+            out double effectiveGap,
+            out bool fellBackToAuto)
+        {
+            fellBackToAuto = false;
+            topH = Math.Max(topH, 2400.0);
+            if (requestedTierCount > 0)
+            {
+                int manualTiers = Math.Min(6, Math.Max(2, requestedTierCount));
+                double manualGap = topH / manualTiers;
+                if (manualGap >= 1200.0)
+                {
+                    effectiveGap = manualGap;
+                    return manualTiers;
+                }
+                fellBackToAuto = true;
+            }
+
+            effectiveGap = tierGap > 800.0 && tierGap < topH * 0.75 ? tierGap : topH * 0.42;
+            return Math.Max(2, Math.Min(4, (int)Math.Floor((topH - 1200.0) / effectiveGap) + 1));
+        }
+
         internal static void BuildPipeRackAssembly(
             List<SteelStructureBuilder.SolidMemberPart> parts,
             SectionProfile colProf,
@@ -396,43 +581,93 @@ namespace SteelStructureSuite.Services.Modeling
             double totalLength,
             double topH,
             double tierGap,
-            int bayCount)
+            int bayCount,
+            IReadOnlyList<double> baySpacings = null,
+            int rackTierCount = 0,
+            RackBraceMode braceMode = RackBraceMode.Both,
+            string zoneBaysXText = null,
+            string zoneBaysYText = null)
         {
             if (parts == null) return;
+            var buildWarnings = new List<string>();
 
-            int bays = Math.Max(1, Math.Min(20, bayCount));
             rackWidth = Math.Max(rackWidth, 400.0);
-            double bayPitch = totalLength > 1500.0 ? totalLength / bays : 4000.0;
-            bayPitch = Math.Max(bayPitch, 1800.0);
+            List<ZoneBaySpec> xBays;
+            double[] bayXs;
+            int bays;
+            if (!string.IsNullOrWhiteSpace(zoneBaysXText))
+            {
+                ResolveBayLayout(totalLength > 1500.0 ? totalLength : 4000.0 * Math.Max(1, bayCount),
+                    Math.Max(1, bayCount), zoneBaysXText, null, out xBays, out List<string> xWarn);
+                buildWarnings.AddRange(xWarn);
+                bays = xBays.Count;
+                bayXs = BuildCumulativeCoords(xBays);
+            }
+            else if (baySpacings != null && baySpacings.Count > 0)
+            {
+                bays = Math.Min(20, baySpacings.Count);
+                xBays = new List<ZoneBaySpec>(bays);
+                bayXs = new double[bays + 1];
+                bayXs[0] = 0.0;
+                for (int i = 0; i < bays; i++)
+                {
+                    double len = Math.Max(1.0, baySpacings[i]);
+                    xBays.Add(new ZoneBaySpec { BayLengthMm = len });
+                    bayXs[i + 1] = bayXs[i] + len;
+                }
+            }
+            else
+            {
+                bays = Math.Max(1, Math.Min(20, bayCount));
+                double bayPitch = totalLength > 1500.0 ? totalLength / bays : 4000.0;
+                bayPitch = Math.Max(bayPitch, 1800.0);
+                xBays = new List<ZoneBaySpec>(bays);
+                bayXs = new double[bays + 1];
+                for (int i = 0; i < bays; i++)
+                {
+                    xBays.Add(new ZoneBaySpec { BayLengthMm = bayPitch });
+                    bayXs[i] = i * bayPitch;
+                }
+                bayXs[bays] = bays * bayPitch;
+            }
+
+            string ovX = FormatBayOverrideSummary("X", xBays);
+            if (!string.IsNullOrEmpty(ovX)) buildWarnings.Add(ovX);
 
             topH = Math.Max(topH, 2400.0);
-            double gap = tierGap > 800.0 && tierGap < topH * 0.75 ? tierGap : topH * 0.42;
-            int tiers = Math.Max(2, Math.Min(4, (int)Math.Floor((topH - 1200.0) / gap) + 1));
+            int tiers = ResolveRackTiers(topH, tierGap, rackTierCount, out double gap, out bool fellBackToAuto);
+            if (fellBackToAuto)
+            {
+                string msg = $"手动层数 {rackTierCount} 导致层高 < 1200mm (topH={topH:0}mm)，已回退自动推算 ({tiers}层, 层高={gap:0}mm)。";
+                buildWarnings.Add(msg);
+                System.Diagnostics.Trace.TraceWarning($"[PipeRack] {msg}");
+            }
+            LastBuildWarnings = buildWarnings;
 
             double basePlateT = 22.0;
             double topBeamZ = topH - beamProf.H * 0.5;
             double colTop = Math.Max(500.0, topH - beamProf.H + 2.0);
-            double totalX = bays * bayPitch;
             // 管廊主跨在 Y 向，柱强轴 (H) 对齐 Y 向承重
             Vector3d colStrongAxis = Vector3d.YAxis;
             double halfColH = colProf.H * 0.5;
             double halfColB = colProf.B * 0.5;
 
-            // ---- 1) 各榀门架立柱 + 真实柱脚底板 ----
+            // ---- 1) 各榀门架立柱 + 真实柱脚底板（支持逐跨柱截面） ----
             for (int i = 0; i <= bays; i++)
             {
-                double x = i * bayPitch;
+                double x = bayXs[i];
+                SectionProfile curCol = ResolveSection(xBays[Math.Min(i, bays - 1)].ColumnSection, colProf);
                 for (int side = 0; side < 2; side++)
                 {
                     double y = side == 0 ? 0.0 : rackWidth;
                     var basePt = new Point3d(x, y, 0);
-                    SteelStructureBuilder.AddMember(parts, "管廊立柱", colProf,
+                    SteelStructureBuilder.AddMember(parts, "管廊立柱", curCol,
                         new Point3d(x, y, basePlateT), new Point3d(x, y, colTop), colStrongAxis);
-                    SteelStructureBuilder.AddColumnBaseWithStiffeners(parts, basePt, colProf, basePlateT, 120.0, "柱脚底板", colStrongAxis);
+                    SteelStructureBuilder.AddColumnBaseWithStiffeners(parts, basePt, curCol, basePlateT, 120.0, "柱脚底板", colStrongAxis);
                 }
             }
 
-            // ---- 2) 各层横梁与纵梁（纵梁按柱跨分段止于柱翼缘，避免穿出柱外侧） ----
+            // ---- 2) 各层横梁与纵梁（支持逐跨梁截面） ----
             for (int t = 0; t < tiers; t++)
             {
                 double z = topBeamZ - t * gap;
@@ -440,38 +675,46 @@ namespace SteelStructureSuite.Services.Modeling
 
                 for (int i = 0; i <= bays; i++)
                 {
-                    double x = i * bayPitch;
-                    SteelStructureBuilder.AddMember(parts, $"第{t + 1}层横梁", beamProf,
+                    double x = bayXs[i];
+                    SectionProfile curBeam = ResolveSection(xBays[Math.Min(i, bays - 1)].BeamSection, beamProf);
+                    SteelStructureBuilder.AddMember(parts, $"第{t + 1}层横梁", curBeam,
                         new Point3d(x, -halfColH, z), new Point3d(x, rackWidth + halfColH, z));
                 }
 
                 for (int i = 0; i < bays; i++)
                 {
-                    double x0 = i * bayPitch + halfColB - 2.0;
-                    double x1 = (i + 1) * bayPitch - halfColB + 2.0;
+                    SectionProfile curLongBeam = ResolveSection(xBays[i].BeamSection, beamProf);
+                    double x0 = bayXs[i] + halfColB - 2.0;
+                    double x1 = bayXs[i + 1] - halfColB + 2.0;
                     if (x1 > x0 + 40.0)
                     {
-                        SteelStructureBuilder.AddMember(parts, $"第{t + 1}层纵梁", beamProf,
+                        SteelStructureBuilder.AddMember(parts, $"第{t + 1}层纵梁", curLongBeam,
                             new Point3d(x0, 0, z), new Point3d(x1, 0, z));
-                        SteelStructureBuilder.AddMember(parts, $"第{t + 1}层纵梁", beamProf,
+                        SteelStructureBuilder.AddMember(parts, $"第{t + 1}层纵梁", curLongBeam,
                             new Point3d(x0, rackWidth, z), new Point3d(x1, rackWidth, z));
                     }
                 }
             }
 
-            // ---- 3) 端跨纵向柱间交叉支撑 ----
+            // ---- 3) 端跨纵向柱间交叉支撑（支持逐跨支撑截面） ----
+            if (braceMode == RackBraceMode.None) return;
+
+            double[] braceYs = braceMode == RackBraceMode.OneSide
+                ? new[] { 0.0 }
+                : new[] { 0.0, rackWidth };
             double braceZ0 = 150.0;
             double braceZ1 = Math.Max(braceZ0 + 500.0, colTop - 100.0);
             for (int i = 0; i < bays; i++)
             {
                 if (i != 0 && i != bays - 1) continue;
-                double x0 = i * bayPitch;
-                double x1 = (i + 1) * bayPitch;
-                foreach (double y in new[] { 0.0, rackWidth })
+                SectionProfile curBrace = ResolveSection(xBays[i].BraceSection, braceProf);
+                double x0 = bayXs[i];
+                double x1 = bayXs[i + 1];
+                foreach (double y in braceYs)
                 {
-                    SteelStructureBuilder.AddMember(parts, "柱间支撑", braceProf,
+                    SteelStructureBuilder.AddMember(parts, "柱间支撑", curBrace,
                         new Point3d(x0, y, braceZ0), new Point3d(x1, y, braceZ1));
-                    SteelStructureBuilder.AddMember(parts, "柱间支撑", braceProf,
+                    SteelStructureBuilder.AddMember(parts, "柱间支撑", curBrace,
                         new Point3d(x1, y, braceZ0), new Point3d(x0, y, braceZ1));
                 }
             }
@@ -1344,16 +1587,28 @@ namespace SteelStructureSuite.Services.Modeling
             double width,
             double deckH,
             double railH,
-            int bayCount)
+            int bayCount,
+            string zoneBaysXText = null,
+            string zoneBaysYText = null)
         {
             if (parts == null) return;
+            var buildWarnings = new List<string>();
 
             totalLength = Math.Max(totalLength, 4000.0);
             width = Math.Max(width, 1000.0);
             deckH = Math.Max(deckH, 2000.0);
             railH = Math.Max(railH, 1050.0);
-            int bays = Math.Max(2, Math.Min(12, bayCount));
-            double bayPitch = totalLength / bays;
+            int defaultBays = Math.Max(2, Math.Min(12, bayCount));
+
+            ResolveBayLayout(totalLength, defaultBays, zoneBaysXText, null, out List<ZoneBaySpec> xBays, out List<string> xWarn);
+            buildWarnings.AddRange(xWarn);
+            int bays = xBays.Count;
+            double[] bayXs = BuildCumulativeCoords(xBays);
+            string ovX = FormatBayOverrideSummary("X", xBays);
+            if (!string.IsNullOrEmpty(ovX)) buildWarnings.Add(ovX);
+            LastBuildWarnings = buildWarnings;
+            foreach (string w in buildWarnings)
+                System.Diagnostics.Trace.TraceWarning($"[WalkwayBridge] {w}");
 
             SectionProfile pipeProf = SectionCatalogService.GetByName("P42x3.5");
             double basePlateT = 20.0;
@@ -1363,53 +1618,81 @@ namespace SteelStructureSuite.Services.Modeling
             double halfColH = colProf.H * 0.5;
             double halfColB = colProf.B * 0.5;
 
-            // ---- 1) 支墩立柱 + 真实柱脚底板 + 横梁 ----
+            // ---- 1) 支墩立柱 + 真实柱脚底板 + 横梁（支持逐跨柱/梁截面） ----
             for (int i = 0; i <= bays; i++)
             {
-                double x = i * bayPitch;
+                double x = bayXs[i];
+                ZoneBaySpec refBay = xBays[Math.Min(i, bays - 1)];
+                SectionProfile curCol = ResolveSection(refBay.ColumnSection, colProf);
+                SectionProfile curBeam = ResolveSection(refBay.BeamSection, beamProf);
                 foreach (double y in new[] { 0.0, width })
                 {
                     var basePt = new Point3d(x, y, 0);
-                    SteelStructureBuilder.AddMember(parts, "通廊支墩柱", colProf, new Point3d(x, y, basePlateT), new Point3d(x, y, colTop));
-                    SteelStructureBuilder.AddColumnBaseWithStiffeners(parts, basePt, colProf, basePlateT, 120.0, "柱脚底板");
+                    SteelStructureBuilder.AddMember(parts, "通廊支墩柱", curCol, new Point3d(x, y, basePlateT), new Point3d(x, y, colTop));
+                    SteelStructureBuilder.AddColumnBaseWithStiffeners(parts, basePt, curCol, basePlateT, 120.0, "柱脚底板");
                 }
-                SteelStructureBuilder.AddMember(parts, "通廊横梁", beamProf,
-                    new Point3d(x, halfColB - 2.0, beamZ), new Point3d(x, width - halfColB + 2.0, beamZ));
+                SteelStructureBuilder.AddMember(parts, "通廊横梁", curBeam,
+                    new Point3d(x, halfColB - 2.0, deckH - curBeam.H * 0.5), new Point3d(x, width - halfColB + 2.0, deckH - curBeam.H * 0.5));
             }
 
-            // ---- 2) 贯通纵梁 + 次横梁 + 铺板 ----
-            SteelStructureBuilder.AddMember(parts, "通廊纵梁", beamProf,
-                new Point3d(-halfColH, 0, beamZ), new Point3d(totalLength + halfColH, 0, beamZ));
-            SteelStructureBuilder.AddMember(parts, "通廊纵梁", beamProf,
-                new Point3d(-halfColH, width, beamZ), new Point3d(totalLength + halfColH, width, beamZ));
+            // ---- 2) 逐跨纵梁 + 次横梁 + 分段铺板 ----
+            bool hasCustomBeam = false;
+            foreach (var b in xBays) if (!string.IsNullOrWhiteSpace(b.BeamSection)) { hasCustomBeam = true; break; }
+            if (!hasCustomBeam)
+            {
+                SteelStructureBuilder.AddMember(parts, "通廊纵梁", beamProf,
+                    new Point3d(-halfColH, 0, beamZ), new Point3d(totalLength + halfColH, 0, beamZ));
+                SteelStructureBuilder.AddMember(parts, "通廊纵梁", beamProf,
+                    new Point3d(-halfColH, width, beamZ), new Point3d(totalLength + halfColH, width, beamZ));
+            }
+            else
+            {
+                for (int i = 0; i < bays; i++)
+                {
+                    SectionProfile curBeam = ResolveSection(xBays[i].BeamSection, beamProf);
+                    double xA = i == 0 ? -halfColH : bayXs[i];
+                    double xB = i == bays - 1 ? bayXs[i + 1] + halfColH : bayXs[i + 1];
+                    SteelStructureBuilder.AddMember(parts, "通廊纵梁", curBeam,
+                        new Point3d(xA, 0, deckH - curBeam.H * 0.5), new Point3d(xB, 0, deckH - curBeam.H * 0.5));
+                    SteelStructureBuilder.AddMember(parts, "通廊纵梁", curBeam,
+                        new Point3d(xA, width, deckH - curBeam.H * 0.5), new Point3d(xB, width, deckH - curBeam.H * 0.5));
+                }
+            }
 
-            int subCross = Math.Max(bays * 2, (int)Math.Ceiling(totalLength / 1800.0));
             double subY0 = beamProf.B * 0.5 - 2.0;
             double subY1 = width - subY0;
-            for (int i = 1; i < subCross; i++)
+            for (int i = 0; i < bays; i++)
             {
-                double x = totalLength * i / subCross;
-                SteelStructureBuilder.AddMember(parts, "通廊次梁", braceProf,
-                    new Point3d(x, subY0, deckH - braceProf.H * 0.5),
-                    new Point3d(x, subY1, deckH - braceProf.H * 0.5));
+                double x0 = bayXs[i];
+                double x1 = bayXs[i + 1];
+                double segLen = x1 - x0;
+                SectionProfile curSec = ResolveSection(xBays[i].SecondarySection, braceProf);
+                int subInBay = Math.Max(1, (int)Math.Ceiling(segLen / 1800.0));
+                for (int k = 1; k < subInBay; k++)
+                {
+                    double x = x0 + segLen * k / subInBay;
+                    SteelStructureBuilder.AddMember(parts, "通廊次梁", curSec,
+                        new Point3d(x, subY0, deckH - curSec.H * 0.5),
+                        new Point3d(x, subY1, deckH - curSec.H * 0.5));
+                }
+                SteelStructureBuilder.AddBasePlate(parts, "通廊花纹钢板",
+                    new Point3d((x0 + x1) * 0.5, width * 0.5, deckH), segLen, width, plateT);
             }
 
-            SteelStructureBuilder.AddBasePlate(parts, "通廊花纹钢板",
-                new Point3d(totalLength * 0.5, width * 0.5, deckH), totalLength, width, plateT);
-
-            // ---- 3) 端跨柱间支撑 ----
+            // ---- 3) 端跨柱间支撑（支持逐跨支撑截面） ----
             double braceZ0 = 150.0;
             double braceZ1 = Math.Max(braceZ0 + 500.0, colTop - 100.0);
             for (int i = 0; i < bays; i++)
             {
                 if (i != 0 && i != bays - 1) continue;
-                double x0 = i * bayPitch;
-                double x1 = (i + 1) * bayPitch;
+                SectionProfile curBrace = ResolveSection(xBays[i].BraceSection, braceProf);
+                double x0 = bayXs[i];
+                double x1 = bayXs[i + 1];
                 foreach (double y in new[] { 0.0, width })
                 {
-                    SteelStructureBuilder.AddMember(parts, "柱间支撑", braceProf,
+                    SteelStructureBuilder.AddMember(parts, "柱间支撑", curBrace,
                         new Point3d(x0, y, braceZ0), new Point3d(x1, y, braceZ1));
-                    SteelStructureBuilder.AddMember(parts, "柱间支撑", braceProf,
+                    SteelStructureBuilder.AddMember(parts, "柱间支撑", curBrace,
                         new Point3d(x1, y, braceZ0), new Point3d(x0, y, braceZ1));
                 }
             }

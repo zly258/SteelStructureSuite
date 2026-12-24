@@ -1179,7 +1179,16 @@ namespace SteelStructureSuite.Domain.Standards
             if (string.Equals(cmd, "SS_CONN_RENUMBER", StringComparison.OrdinalIgnoreCase))
                 return "输入 SS_CONN_RENUMBER 直接定位「同规格钢板归并顺号」页签，基于同一会话联动状态执行同几何钢板归并顺号（T/CSCS 015-2021）。";
             if (item.StructureType.HasValue)
-                return $"在功能区「轴网与建模」点击【构件库】或对应快捷按钮（也可直接输入 {item.CommandName}），选定「{item.DisplayName}」后配置参数并在图中放置（单点放置支持命令行 R 旋转 90°）。";
+            {
+                string baseHint = $"在功能区「轴网与建模」点击【构件库】或对应快捷按钮（也可直接输入 {item.CommandName}），选定「{item.DisplayName}」后配置参数并在图中放置（单点放置支持命令行 R 旋转 90°）。";
+                if (item.StructureType == ParametricStructureType.PlatformAssembly ||
+                    item.StructureType == ParametricStructureType.PipeRackAssembly ||
+                    item.StructureType == ParametricStructureType.WalkwayBridgeAssembly)
+                {
+                    return baseHint + "支持逐段自定义跨距与截面（ZoneBaysXText/ZoneBaysYText）。";
+                }
+                return baseHint;
+            }
             if (item.ConnectionType.HasValue)
                 return $"在「节点库」(SS_CONN_CATALOG) 中选择「{item.DisplayName}」，拾取主次构件（或输入 B 批量框选）确认参数后生成三维节点。";
             return $"在顶部功能区直接点击「{item.DisplayName}」按钮，或在命令行输入 {item.CommandName} 按界面提示完成操作。";

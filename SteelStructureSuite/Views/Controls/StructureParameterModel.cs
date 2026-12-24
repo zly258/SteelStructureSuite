@@ -372,6 +372,45 @@ namespace SteelStructureSuite.Views.Controls
         }
     }
 
+    /// <summary>管廊柱间支撑模式中文下拉转换器。</summary>
+    public sealed class RackBraceModeConverter : EnumConverter
+    {
+        public RackBraceModeConverter() : base(typeof(RackBraceMode)) { }
+
+        public static string ToDisplayName(RackBraceMode m)
+        {
+            switch (m)
+            {
+                case RackBraceMode.Both: return "两端跨双侧（默认）";
+                case RackBraceMode.None: return "不生成支撑";
+                case RackBraceMode.EndBayOnly: return "仅端跨双侧";
+                case RackBraceMode.OneSide: return "单侧（y=0）";
+                default: return m.ToString();
+            }
+        }
+
+        public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
+        {
+            if (destinationType == typeof(string) && value is RackBraceMode m)
+                return ToDisplayName(m);
+            return base.ConvertTo(context, culture, value, destinationType);
+        }
+
+        public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
+        {
+            if (value is string s)
+            {
+                foreach (RackBraceMode m in Enum.GetValues(typeof(RackBraceMode)))
+                {
+                    if (string.Equals(ToDisplayName(m), s, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(m.ToString(), s, StringComparison.OrdinalIgnoreCase))
+                        return m;
+                }
+            }
+            return base.ConvertFrom(context, culture, value);
+        }
+    }
+
     /// <summary>楼梯成套布置形式中文下拉转换器。</summary>
     public sealed class StairLayoutModeConverter : EnumConverter
     {

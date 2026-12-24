@@ -47,6 +47,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0" Grid.Column="0" Text="转角连接模式" VerticalAlignment="Center" />
@@ -56,14 +57,21 @@
                     <RadioButton x:Name="RbCornerRightAngle" Content="直角对接" GroupName="CornerJointMode" VerticalAlignment="Center" Checked="OnCornerModeChanged" />
                 </StackPanel>
 
-                <TextBlock Grid.Row="1" Grid.Column="0" Text="圆弧半径 (mm)" VerticalAlignment="Center" Margin="0,8,0,0" />
-                <TextBox x:Name="TxtCornerArcRadius" Grid.Row="1" Grid.Column="2" Margin="0,8,0,0" ToolTip="0 表示自动按 1.5 倍截面尺寸计算圆弧半径；圆弧与自动切分模式共用此半径" />
+                <TextBlock Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="5"
+                           Text="圆弧 = 弯弧平滑过渡    |    自动切分 = 折线逼近圆弧（默认）    |    直角对接 = 直接对接，不插过渡段"
+                           FontSize="11"
+                           Margin="0,3,0,0"
+                           TextWrapping="Wrap"
+                           Foreground="{x:Static SystemColors.GrayTextBrush}" />
 
-                <TextBlock x:Name="LblCornerSplitParam" Grid.Row="1" Grid.Column="4" Text="等分段数 (2~32)" VerticalAlignment="Center" Margin="0,8,0,0" />
-                <TextBox x:Name="TxtCornerSplitParam" Grid.Row="1" Grid.Column="6" Margin="0,8,0,0" ToolTip="自动切分模式对应的等分段数 / 最大弦长(mm) / 单段转角(°)" />
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="圆弧半径 (mm)" VerticalAlignment="Center" Margin="0,8,0,0" />
+                <TextBox x:Name="TxtCornerArcRadius" Grid.Row="2" Grid.Column="2" Margin="0,8,0,0" ToolTip="0 表示自动按 1.5 倍截面尺寸计算圆弧半径；圆弧与自动切分模式共用此半径" />
 
-                <TextBlock Grid.Row="2" Grid.Column="0" Text="自动切分方式" VerticalAlignment="Center" Margin="0,8,0,0" />
-                <StackPanel x:Name="PanelCornerSplitMethod" Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="5" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,8,0,0">
+                <TextBlock x:Name="LblCornerSplitParam" Grid.Row="2" Grid.Column="4" Text="等分段数 (2~32)" VerticalAlignment="Center" Margin="0,8,0,0" />
+                <TextBox x:Name="TxtCornerSplitParam" Grid.Row="2" Grid.Column="6" Margin="0,8,0,0" ToolTip="自动切分模式对应的等分段数 / 最大弦长(mm) / 单段转角(°)" />
+
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="自动切分方式" VerticalAlignment="Center" Margin="0,8,0,0" />
+                <StackPanel x:Name="PanelCornerSplitMethod" Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="5" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,8,0,0">
                     <RadioButton x:Name="RbSplitEqual" Content="等分" GroupName="CornerSplitMethod" IsChecked="True" Margin="0,0,16,0" VerticalAlignment="Center" Checked="OnCornerSplitMethodChanged" />
                     <RadioButton x:Name="RbSplitChord" Content="按最大弦长" GroupName="CornerSplitMethod" Margin="0,0,16,0" VerticalAlignment="Center" Checked="OnCornerSplitMethodChanged" />
                     <RadioButton x:Name="RbSplitAngle" Content="按转角角度" GroupName="CornerSplitMethod" VerticalAlignment="Center" Checked="OnCornerSplitMethodChanged" />

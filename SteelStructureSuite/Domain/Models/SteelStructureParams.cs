@@ -102,12 +102,30 @@ namespace SteelStructureSuite.Domain.Models
         public PipeClampType PipeClamp { get; set; } = PipeClampType.UBolt;
         /// <summary>所托管道公称管径 DN (mm)。</summary>
         public double PipeNominalDia { get; set; } = 100.0;
-        /// <summary>并排管道数量（1~6）。</summary>
+        /// <summary>并排管道数量（1~12）。</summary>
         public int PipeCount { get; set; } = 1;
         /// <summary>并排管道中心距 (mm)；为 0 时按横梁净长自动均布。</summary>
         public double PipeSpacing { get; set; } = 0.0;
+        /// <summary>多管逐位规格文本（如 "DN100,DN150,DN150"，空串沿用 PipeNominalDia 单值）。</summary>
+        public string PipeSpecsText { get; set; } = string.Empty;
+        /// <summary>多管逐段间距文本（如 "500,300"，空串沿用 PipeSpacing 单值）。</summary>
+        public string PipeSpacingsText { get; set; } = string.Empty;
         /// <summary>各管卡沿横杆的自定义局部 X 坐标序列化串（逗号分隔，空串表示自动均布）。</summary>
         public string PipeClampPositionsSerialized { get; set; } = string.Empty;
+
+        // ---- 管廊专属参数 ----
+        /// <summary>管廊层数（0=按高度与层高自动推算，2~6=手动指定层数）。</summary>
+        public int RackTierCount { get; set; } = 0;
+        /// <summary>管廊自定义分段跨距文本（如 "6000,4000"，空串=均分）。</summary>
+        public string RackBaySpacingsText { get; set; } = string.Empty;
+        /// <summary>管廊柱间支撑模式（默认 Both：两端跨双侧）。</summary>
+        public RackBraceMode RackBraceMode { get; set; } = RackBraceMode.Both;
+
+        // ---- 区域成套通用分段规格链（平台 / 管廊 / 走道桥） ----
+        /// <summary>X 向逐段规格链（格式: 跨距,柱,梁,次,撑;...，空=均分+全局截面）。</summary>
+        public string ZoneBaysXText { get; set; } = string.Empty;
+        /// <summary>Y 向逐段规格链（格式: 跨距,柱,梁,次,撑;...，空=均分+全局截面）。</summary>
+        public string ZoneBaysYText { get; set; } = string.Empty;
 
         // ---- 自由组合体逻辑编组信息 ----
         /// <summary>所属组合体唯一标识（空字符串表示未编组）。</summary>
@@ -1153,7 +1171,14 @@ namespace SteelStructureSuite.Domain.Models
             PipeNominalDia = source.PipeNominalDia;
             PipeCount = source.PipeCount;
             PipeSpacing = source.PipeSpacing;
+            PipeSpecsText = source.PipeSpecsText ?? string.Empty;
+            PipeSpacingsText = source.PipeSpacingsText ?? string.Empty;
             PipeClampPositionsSerialized = source.PipeClampPositionsSerialized ?? string.Empty;
+            RackTierCount = source.RackTierCount;
+            RackBaySpacingsText = source.RackBaySpacingsText ?? string.Empty;
+            RackBraceMode = source.RackBraceMode;
+            ZoneBaysXText = source.ZoneBaysXText ?? string.Empty;
+            ZoneBaysYText = source.ZoneBaysYText ?? string.Empty;
             AssemblyGroupId = source.AssemblyGroupId ?? string.Empty;
             AssemblyGroupName = source.AssemblyGroupName ?? string.Empty;
             PlateShapeMode = source.PlateShapeMode;
@@ -1234,7 +1259,14 @@ namespace SteelStructureSuite.Domain.Models
                 PipeNominalDia = PipeNominalDia,
                 PipeCount = PipeCount,
                 PipeSpacing = PipeSpacing,
+                PipeSpecsText = PipeSpecsText ?? string.Empty,
+                PipeSpacingsText = PipeSpacingsText ?? string.Empty,
                 PipeClampPositionsSerialized = PipeClampPositionsSerialized ?? string.Empty,
+                RackTierCount = RackTierCount,
+                RackBaySpacingsText = RackBaySpacingsText ?? string.Empty,
+                RackBraceMode = RackBraceMode,
+                ZoneBaysXText = ZoneBaysXText ?? string.Empty,
+                ZoneBaysYText = ZoneBaysYText ?? string.Empty,
                 AssemblyGroupId = AssemblyGroupId ?? string.Empty,
                 AssemblyGroupName = AssemblyGroupName ?? string.Empty,
                 PlateShapeMode = PlateShapeMode,
