@@ -481,7 +481,16 @@ namespace SteelStructureSuite.Services.Modeling
                 new TypedValue((int)DxfCode.Int32, p.SkipStartPost ? 1 : 0),
                 new TypedValue((int)DxfCode.Int32, (int)p.StairLayout),
                 new TypedValue((int)DxfCode.Int32, p.StairTurnLeft ? 1 : 0),
-                new TypedValue((int)DxfCode.Real, p.StairWellGap)
+                new TypedValue((int)DxfCode.Real, p.StairWellGap),
+                // 仅在末尾追加新字段，严禁插入或重排历史索引 0..70
+                new TypedValue((int)DxfCode.Text, p.PipeSpecsText ?? string.Empty),
+                new TypedValue((int)DxfCode.Text, p.PipeSpacingsText ?? string.Empty),
+                new TypedValue((int)DxfCode.Int32, p.RackTierCount),
+                new TypedValue((int)DxfCode.Text, p.RackBaySpacingsText ?? string.Empty),
+                new TypedValue((int)DxfCode.Int32, (int)p.RackBraceMode),
+                // 第三批末尾追加：通用分段规格链（索引 76, 77）
+                new TypedValue((int)DxfCode.Text, p.ZoneBaysXText ?? string.Empty),
+                new TypedValue((int)DxfCode.Text, p.ZoneBaysYText ?? string.Empty)
             );
 
             xrec.Data = rb;
@@ -916,6 +925,20 @@ namespace SteelStructureSuite.Services.Modeling
                 p.StairTurnLeft = Convert.ToInt32(vals[69].Value) != 0;
             if (vals.Length >= 71)
                 p.StairWellGap = Convert.ToDouble(vals[70].Value);
+            if (vals.Length >= 72)
+                p.PipeSpecsText = vals[71].Value as string ?? string.Empty;
+            if (vals.Length >= 73)
+                p.PipeSpacingsText = vals[72].Value as string ?? string.Empty;
+            if (vals.Length >= 74)
+                p.RackTierCount = Convert.ToInt32(vals[73].Value);
+            if (vals.Length >= 75)
+                p.RackBaySpacingsText = vals[74].Value as string ?? string.Empty;
+            if (vals.Length >= 76)
+                p.RackBraceMode = (RackBraceMode)Convert.ToInt32(vals[75].Value);
+            if (vals.Length >= 77)
+                p.ZoneBaysXText = vals[76].Value as string ?? string.Empty;
+            if (vals.Length >= 78)
+                p.ZoneBaysYText = vals[77].Value as string ?? string.Empty;
             return true;
         }
     }

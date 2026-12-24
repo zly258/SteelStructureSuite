@@ -793,6 +793,46 @@ namespace SteelStructureSuite.Views
                 });
             }
 
+            // 区域成套通用分段规格（平台 / 管廊 / 走道桥）
+            if (Data.StructureType == ParametricStructureType.PlatformAssembly ||
+                Data.StructureType == ParametricStructureType.PipeRackAssembly ||
+                Data.StructureType == ParametricStructureType.WalkwayBridgeAssembly)
+            {
+                const string catZoneBay = "分段规格";
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "X 向分段", Category = catZoneBay, ValueType = typeof(string),
+                    Description = "分号分隔各段；每段 跨距,柱,梁,次,撑（空=默认）。示例: 6000,HW250x250x9x14,HN350x175x7x11,,L75x75x6;4000,,,,",
+                    Visible = true,
+                    Get = () => Data.ZoneBaysXText ?? string.Empty,
+                    Set = v => Data.ZoneBaysXText = (v as string ?? string.Empty).Trim()
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "X 向解析摘要", Category = catZoneBay, ValueType = typeof(string),
+                    Description = "实时显示 X 向分段解析结果。",
+                    ReadOnly = true,
+                    Visible = true,
+                    Get = () => ZoneBayChain.Parse(Data.ZoneBaysXText).FormatSummary("X")
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "Y 向分段", Category = catZoneBay, ValueType = typeof(string),
+                    Description = "分号分隔各段；每段 跨距,柱,梁,次,撑（空=默认）。留空=均分+全局截面。",
+                    Visible = true,
+                    Get = () => Data.ZoneBaysYText ?? string.Empty,
+                    Set = v => Data.ZoneBaysYText = (v as string ?? string.Empty).Trim()
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "Y 向解析摘要", Category = catZoneBay, ValueType = typeof(string),
+                    Description = "实时显示 Y 向分段解析结果。",
+                    ReadOnly = true,
+                    Visible = true,
+                    Get = () => ZoneBayChain.Parse(Data.ZoneBaysYText).FormatSummary("Y")
+                });
+            }
+
             // 管道支吊架：生根形式、安装方向与配套管卡参数
             if (Data.IsPipeSupport)
             {
@@ -846,10 +886,10 @@ namespace SteelStructureSuite.Views
                 list.Add(new StructureParameterModel.FieldSpec
                 {
                     Label = "并排管道数量", Category = catSupport, ValueType = typeof(int),
-                    Description = "横梁上并排布置的管道/管卡数量（1~6）。",
+                    Description = "横梁上并排布置的管道/管卡数量（1~12）。",
                     Visible = hasClamp,
                     Get = () => Data.PipeCount,
-                    Set = v => Data.PipeCount = Math.Max(1, Math.Min(6, Convert.ToInt32(v)))
+                    Set = v => Data.PipeCount = Math.Max(1, Math.Min(12, Convert.ToInt32(v)))
                 });
                 list.Add(new StructureParameterModel.FieldSpec
                 {
@@ -858,6 +898,58 @@ namespace SteelStructureSuite.Views
                     Visible = hasClamp,
                     Get = () => Data.PipeSpacing,
                     Set = v => Data.PipeSpacing = Math.Max(0.0, Math.Min(5000.0, Convert.ToDouble(v)))
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "各管规格 (多管)", Category = catSupport, ValueType = typeof(string),
+                    Description = "逐位管径如 DN100,DN150,DN150；留空沿用上方公称管径。",
+                    Visible = hasClamp && Data.PipeCount > 1,
+                    Get = () => Data.PipeSpecsText ?? string.Empty,
+                    Set = v => Data.PipeSpecsText = (v as string ?? string.Empty).Trim()
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "各管间距 (mm, 多管)", Category = catSupport, ValueType = typeof(string),
+                    Description = "逐段间距如 500,300；留空沿用上方管道中心距。",
+                    Visible = hasClamp && Data.PipeCount > 1,
+                    Get = () => Data.PipeSpacingsText ?? string.Empty,
+                    Set = v => Data.PipeSpacingsText = (v as string ?? string.Empty).Trim()
+                });
+            }
+
+            // 管廊专属参数：层数、自定义跨距与柱间支撑模式
+            if (Data.StructureType == ParametricStructureType.PipeRackAssembly ||
+                Data.StructureType == ParametricStructureType.IndustrialCorridorAssembly)
+            {
+                const string catRack = "管廊参数";
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "管廊层数 (0自动, 2~6)", Category = catRack, ValueType = typeof(int),
+                    Description = "0=按高度和层高自动推算；2~6=手动指定（层高均分且不低于1200mm）。",
+                    Visible = true,
+                    Get = () => Data.RackTierCount,
+                    Set = v =>
+                    {
+                        int iv = Convert.ToInt32(v);
+                        Data.RackTierCount = iv <= 0 ? 0 : Math.Max(2, Math.Min(6, iv));
+                    }
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "自定义跨距 (mm)", Category = catRack, ValueType = typeof(string),
+                    Description = "分段跨距如 6000,4000（逗号/分号/空格分隔）；留空=均分。",
+                    Visible = Data.StructureType == ParametricStructureType.PipeRackAssembly,
+                    Get = () => Data.RackBaySpacingsText ?? string.Empty,
+                    Set = v => Data.RackBaySpacingsText = (v as string ?? string.Empty).Trim()
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "柱间支撑模式", Category = catRack, ValueType = typeof(RackBraceMode),
+                    ConverterType = typeof(RackBraceModeConverter),
+                    Description = "控制端跨柱间交叉支撑：两端跨双侧 / 不生成 / 仅端跨 / 单侧。",
+                    Visible = Data.StructureType == ParametricStructureType.PipeRackAssembly,
+                    Get = () => Data.RackBraceMode,
+                    Set = v => Data.RackBraceMode = v is RackBraceMode m ? m : RackBraceMode.Both
                 });
             }
 

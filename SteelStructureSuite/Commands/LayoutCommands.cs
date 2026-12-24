@@ -367,9 +367,11 @@ namespace SteelStructureSuite.Commands
                 int managedCount = AxisGridModelingService.CountManagedMembers(doc.Database, gridId);
                 if (managedCount > 0)
                 {
-                    var pko = new PromptKeywordOptions(
-                        $"\n检测到该轴网关联 {managedCount} 个托管钢结构构件，是否立即联动同步更新？[是(Y)/否(N)] <Y>: ",
-                        "Y N");
+                    string diffSummary = FormatAxisGridDiff(current, win.Parameters);
+                    string promptMsg = string.IsNullOrEmpty(diffSummary)
+                        ? $"\n检测到该轴网关联 {managedCount} 个托管钢结构构件，是否立即联动同步更新？[是(Y)/否(N)] <Y>: "
+                        : $"\n检测到该轴网参数已变更（{diffSummary}），关联 {managedCount} 个托管钢结构构件，是否立即联动同步更新？[是(Y)/否(N)] <Y>: ";
+                    var pko = new PromptKeywordOptions(promptMsg, "Y N");
                     pko.Keywords.Default = "Y";
                     PromptResult pkr = ed.GetKeywords(pko);
                     if (pkr.Status == PromptStatus.OK &&
@@ -410,6 +412,7 @@ namespace SteelStructureSuite.Commands
 
             if (TryResolveAxisGridFromSelection(doc, selected, out AxisGridParams gridParams, out string gridId))
             {
+                EchoAxisGridParams(ed, gridParams, gridId);
                 RunModelingDialogForGrid(doc, ed, gridParams, gridId, AxisGridModelingMode.Platform);
                 return;
             }
@@ -516,6 +519,7 @@ namespace SteelStructureSuite.Commands
                 return;
             }
 
+            EchoAxisGridParams(ed, placed, gridId);
             RunModelingDialogForGrid(doc, ed, placed, gridId, initialMode);
         }
 
@@ -638,6 +642,8 @@ namespace SteelStructureSuite.Commands
                 ids.AddRange(psr.Value.GetObjectIds());
             }
 
+            int skippedWithoutParams = 0;
+            string lastErr = string.Empty;
             using (DocumentLock dl = doc.LockDocument())
             using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
             {
@@ -654,11 +660,78 @@ namespace SteelStructureSuite.Commands
                         AxisGridStorage.TryReadParams(ent, out rawParameters, out _);
                         break;
                     }
+                    skippedWithoutParams++;
+                    lastErr = AxisGridStorage.LastReadError;
                 }
                 tr.Commit();
             }
 
-            return targetId.IsValid && parameters != null;
+            if (targetId.IsValid && parameters != null)
+            {
+                if (skippedWithoutParams > 0)
+                {
+                    ed.WriteMessage($"\n[SteelStructureSuite] 提示：已跳过 {skippedWithoutParams} 个缺少/无法读取参数的轴网图元，改用同组有效轴网图元。\n");
+                }
+                return true;
+            }
+
+            if (skippedWithoutParams > 0)
+            {
+                string detail = string.IsNullOrWhiteSpace(lastErr) ? string.Empty : $"（原因：{lastErr}）";
+                ed.WriteMessage($"\n[SteelStructureSuite] 警告：所选 {skippedWithoutParams} 个 {AxisGridBuilder.LayerName} 图元均无法读取轴网参数{detail}，未使用默认值替代。\n");
+            }
+            return false;
+        }
+
+        private static void EchoAxisGridParams(Editor ed, AxisGridParams p, string gridId)
+        {
+            if (ed == null || p == null) return;
+            string shortId = string.IsNullOrWhiteSpace(gridId)
+                ? "未知"
+                : gridId.Substring(0, Math.Min(8, gridId.Length));
+            ed.WriteMessage($"\n[SteelStructureSuite] 已读取轴网参数：{FormatAxisGridSummary(p)}（标识 {shortId}）。\n");
+        }
+
+        private static string FormatAxisGridSummary(AxisGridParams p)
+        {
+            if (p == null) return "无";
+            int nx = (p.XSpacings != null ? p.XSpacings.Count : 0) + 1;
+            int ny = (p.YSpacings != null ? p.YSpacings.Count : 0) + 1;
+            string xs = FormatNumberList(p.XSpacings);
+            string ys = FormatNumberList(p.YSpacings);
+            string lv = FormatNumberList(p.Levels);
+            return $"{nx}×{ny}（X跨距 {xs}，Y跨距 {ys}，标高 {lv}）";
+        }
+
+        private static string FormatAxisGridDiff(AxisGridParams oldP, AxisGridParams newP)
+        {
+            if (oldP == null || newP == null) return string.Empty;
+            var diffs = new List<string>();
+            string oldX = FormatNumberList(oldP.XSpacings);
+            string newX = FormatNumberList(newP.XSpacings);
+            if (!string.Equals(oldX, newX, StringComparison.Ordinal))
+                diffs.Add($"X跨距: {oldX} → {newX}");
+
+            string oldY = FormatNumberList(oldP.YSpacings);
+            string newY = FormatNumberList(newP.YSpacings);
+            if (!string.Equals(oldY, newY, StringComparison.Ordinal))
+                diffs.Add($"Y跨距: {oldY} → {newY}");
+
+            string oldL = FormatNumberList(oldP.Levels);
+            string newL = FormatNumberList(newP.Levels);
+            if (!string.Equals(oldL, newL, StringComparison.Ordinal))
+                diffs.Add($"标高: {oldL} → {newL}");
+
+            return string.Join("；", diffs);
+        }
+
+        private static string FormatNumberList(List<double> values)
+        {
+            if (values == null || values.Count == 0) return "无";
+            var parts = new string[values.Count];
+            for (int i = 0; i < values.Count; i++)
+                parts[i] = values[i].ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+            return string.Join("/", parts);
         }
 
         private static List<ObjectId> CollectSelectedEntities(Editor ed, string promptMessage)

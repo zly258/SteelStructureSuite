@@ -92,7 +92,8 @@ namespace SteelStructureSuite.Services.Templates
                     SupportInverted = item.SupportInverted ?? false,
                     PipeClamp = item.PipeClamp ?? PipeClampType.UBolt,
                     PipeNominalDia = item.PipeNominalDia ?? 100.0,
-                    PipeCount = item.PipeCount ?? 1
+                    PipeCount = item.PipeCount ?? 1,
+                    PlateThickness = item.PlateThickness ?? 12.0
                 };
                 list.Add(new StructureTemplate
                 {
