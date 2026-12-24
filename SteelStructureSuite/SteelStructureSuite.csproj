@@ -39,6 +39,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Update="Resources\alipay_qr.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- 1. Core (插件入口与全局管理) -->
     <Compile Include="Core\PluginApplication.cs" />
 
@@ -118,6 +124,7 @@
     <Compile Include="Services\Settings\UserSettings.cs" />
     <Compile Include="Services\Settings\PlacementMemoryStore.cs" />
     <Compile Include="Services\Settings\GitHubUpdateService.cs" />
+    <Compile Include="Services\Settings\StartupNotice.cs" />
     <Compile Include="Services\Templates\StructureTemplate.cs" />
     <Compile Include="Services\Templates\StructureTemplateStore.cs" />
     <Compile Include="Services\Templates\AssemblyTemplate.cs" />

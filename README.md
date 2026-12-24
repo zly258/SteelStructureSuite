@@ -408,6 +408,13 @@ pwsh tools\Publish-Zwcad.ps1 -Uninstall
 - 本项目构件模型依据公开的国家标准（GB）、化工/石化行业标准（HG/T、SH/T）、电力行业标准（DL/T）、容器标准（NB/T）及 G 系列标准图集的公开几何构造形式进行参数化实现，不包含任何受版权保护的标准原文、扫描件或第三方专有底图。
 - 本项目生成的三维构件几何与材料统计结果仅供方案设计、空间布置、碰撞校核与初步算量参考，不可未经独立结构受力计算与专业工程校审直接用于施工制造。
 
+## 启动提示、更新与赞助
+
+- **下载渠道**：[GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases)（主）｜ [Gitee 镜像](https://gitee.com/zhangly1403/SteelStructureSuite) ｜ [百度网盘（提取码 dnwm）](https://pan.baidu.com/s/{1iJSH0z4QNAA484NPdoNZqA}?pwd=dnwm)
+- **问题反馈**：[zhangly1403@qq.com](mailto:zhangly1403@qq.com)
+- **赞助支持**：支付宝扫码赞助（程序内「关于」窗口展示二维码）｜ [爱发电](https://ifdian.net/order/create?user_id=3db8e630e6dc11f1b37452540025c377)
+- **启动提示规则**：首次启动显示赞助提示，之后每 7 天最多一次；勾选「不再显示赞助提示」仅关闭赞助提示，更新提示仍会正常显示；可在「关于」窗口中重新开启自动提示，或点击「立即检查更新」手动检查；断网/超时静默跳过，仅请求 GitHub Release API，无遥测。
+
 ## 开源许可证
 
 本项目基于 [GNU General Public License v3.0 (GPL-3.0)](./LICENSE) 协议开源。
