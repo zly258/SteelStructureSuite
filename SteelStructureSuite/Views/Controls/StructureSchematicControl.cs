@@ -3303,7 +3303,7 @@ namespace SteelStructureSuite.Views.Controls
             void drawClamps(double xMin, double xMax, double topZ)
             {
                 if (p.PipeClamp == PipeClampType.None) return;
-                int n = Math.Max(1, Math.Min(6, p.PipeCount));
+                int n = Math.Max(1, Math.Min(12, p.PipeCount));
                 double avail = Math.Max(0.4, xMax - xMin);
                 double rPipe = Math.Min(0.24, Math.Max(0.11, avail / (n * 3.4)));
 

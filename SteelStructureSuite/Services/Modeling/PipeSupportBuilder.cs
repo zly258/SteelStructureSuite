@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
@@ -95,11 +96,73 @@ namespace SteelStructureSuite.Services.Modeling
             return 20.0;
         }
 
-        /// <summary>计算并排管道沿横梁的 X 坐标列表。</summary>
-        public static List<double> ComputePipePositionsX(double xStart, double xEnd, int count, double spacing)
+        /// <summary>解析多管逐位规格文本（如 "DN100,DN150,DN150"），数量不足时循环复用最后一个；为空时返回 defaultDn。</summary>
+        public static List<double> ParsePipeSpecs(string text, int count, double defaultDn)
         {
+            int n = Math.Max(1, Math.Min(12, count));
+            double fallback = Math.Max(15.0, defaultDn);
+            var parsed = new List<double>();
+            if (!string.IsNullOrWhiteSpace(text))
+            {
+                string[] tokens = text.Split(new[] { ',', ';', ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                foreach (string raw in tokens)
+                {
+                    string s = raw.Trim();
+                    if (s.StartsWith("DN", StringComparison.OrdinalIgnoreCase))
+                        s = s.Substring(2).Trim();
+                    if (double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double v) &&
+                        !double.IsNaN(v) && !double.IsInfinity(v) && v >= 15.0 && v <= 2000.0)
+                    {
+                        parsed.Add(v);
+                    }
+                }
+            }
+            var result = new List<double>(n);
+            for (int i = 0; i < n; i++)
+            {
+                if (parsed.Count == 0) result.Add(fallback);
+                else result.Add(i < parsed.Count ? parsed[i] : parsed[parsed.Count - 1]);
+            }
+            return result;
+        }
+
+        /// <summary>解析多管逐段间距文本（如 "500,300"），数量不足时循环复用最后一个。</summary>
+        public static List<double> ParsePipeSpacings(string text, int gapCount, double defaultSpacing = 0.0)
+        {
+            var result = new List<double>();
+            if (gapCount <= 0) return result;
+            var parsed = new List<double>();
+            if (!string.IsNullOrWhiteSpace(text))
+            {
+                string[] tokens = text.Split(new[] { ',', ';', ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                foreach (string token in tokens)
+                {
+                    if (double.TryParse(token.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double v) &&
+                        !double.IsNaN(v) && !double.IsInfinity(v) && v > 0.0)
+                    {
+                        parsed.Add(v);
+                    }
+                }
+            }
+            if (parsed.Count == 0)
+            {
+                if (defaultSpacing > 20.0)
+                {
+                    for (int i = 0; i < gapCount; i++) result.Add(defaultSpacing);
+                }
+                return result;
+            }
+            for (int i = 0; i < gapCount; i++)
+                result.Add(i < parsed.Count ? parsed[i] : parsed[parsed.Count - 1]);
+            return result;
+        }
+
+        /// <summary>计算并排管道沿横梁的 X 坐标列表（支持逐段自定义间距；总长超净长 92% 时按比例缩放并告警）。</summary>
+        public static List<double> ComputePipePositionsX(double xStart, double xEnd, int count, IReadOnlyList<double> spacings, out bool wasScaled)
+        {
+            wasScaled = false;
             var xs = new List<double>();
-            int n = Math.Max(1, Math.Min(6, count));
+            int n = Math.Max(1, Math.Min(12, count));
             double span = Math.Max(100.0, xEnd - xStart);
             double mid = (xStart + xEnd) * 0.5;
 
@@ -109,13 +172,41 @@ namespace SteelStructureSuite.Services.Modeling
                 return xs;
             }
 
-            if (spacing > 20.0)
+            if (spacings != null && spacings.Count > 0)
             {
-                double total = spacing * (n - 1);
-                if (total <= span * 0.92)
+                double[] gaps = new double[n - 1];
+                double total = 0.0;
+                bool allPositive = true;
+                for (int i = 0; i < n - 1; i++)
                 {
+                    double g = i < spacings.Count ? spacings[i] : spacings[spacings.Count - 1];
+                    if (g <= 0.0 || double.IsNaN(g) || double.IsInfinity(g))
+                    {
+                        allPositive = false;
+                        break;
+                    }
+                    gaps[i] = g;
+                    total += g;
+                }
+                if (allPositive && total > 0.0)
+                {
+                    double maxTotal = span * 0.92;
+                    if (total > maxTotal)
+                    {
+                        double scale = maxTotal / total;
+                        for (int i = 0; i < gaps.Length; i++) gaps[i] *= scale;
+                        total = maxTotal;
+                        wasScaled = true;
+                        System.Diagnostics.Trace.TraceWarning($"[PipeSupport] 多管间距总占用超过横梁净长 92% ({maxTotal:0}mm)，已按比例缩放。");
+                    }
                     double x0 = mid - total * 0.5;
-                    for (int i = 0; i < n; i++) xs.Add(x0 + i * spacing);
+                    xs.Add(x0);
+                    double cur = x0;
+                    for (int i = 0; i < gaps.Length; i++)
+                    {
+                        cur += gaps[i];
+                        xs.Add(cur);
+                    }
                     return xs;
                 }
             }
@@ -129,6 +220,20 @@ namespace SteelStructureSuite.Services.Modeling
                 xs.Add(xStart + margin + usable * t);
             }
             return xs;
+        }
+
+        /// <summary>计算并排管道沿横梁的 X 坐标列表。</summary>
+        public static List<double> ComputePipePositionsX(double xStart, double xEnd, int count, double spacing)
+        {
+            int n = Math.Max(1, Math.Min(12, count));
+            double span = Math.Max(100.0, xEnd - xStart);
+            if (n > 1 && spacing > 20.0 && spacing * (n - 1) <= span * 0.92)
+            {
+                var uniform = new List<double>(n - 1);
+                for (int i = 0; i < n - 1; i++) uniform.Add(spacing);
+                return ComputePipePositionsX(xStart, xEnd, n, uniform, out _);
+            }
+            return ComputePipePositionsX(xStart, xEnd, n, null, out _);
         }
 
         /// <summary>解析自定义管卡横杆 X 坐标序列化串。</summary>
@@ -164,7 +269,22 @@ namespace SteelStructureSuite.Services.Modeling
                 xStart = mid;
                 xEnd = mid;
             }
-            List<double> xs = ComputePipePositionsX(xStart, xEnd, p != null ? p.PipeCount : 1, p != null ? p.PipeSpacing : 0.0);
+            int pipeCnt = p != null ? p.PipeCount : 1;
+            List<double> xs;
+            if (p != null && !string.IsNullOrWhiteSpace(p.PipeSpacingsText))
+            {
+                var customGaps = ParsePipeSpacings(p.PipeSpacingsText, Math.Max(0, Math.Min(12, pipeCnt) - 1), p.PipeSpacing);
+                xs = ComputePipePositionsX(xStart, xEnd, pipeCnt, customGaps, out bool scaled);
+                if (scaled)
+                {
+                    var ed = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument?.Editor;
+                    ed?.WriteMessage("\n[管支架提示] 多管总间距超过横梁净长 92%，已按比例缩放。");
+                }
+            }
+            else
+            {
+                xs = ComputePipePositionsX(xStart, xEnd, pipeCnt, p != null ? p.PipeSpacing : 0.0);
+            }
             if (p != null && !string.IsNullOrWhiteSpace(p.PipeClampPositionsSerialized))
             {
                 List<double> custom = ParsePipeClampPositions(p.PipeClampPositionsSerialized);
@@ -1031,16 +1151,17 @@ namespace SteelStructureSuite.Services.Modeling
         {
             if (p.PipeClamp == PipeClampType.None) return;
 
-            double dn = Math.Max(15.0, p.PipeNominalDia);
-            double od = ResolvePipeOuterDiameter(dn);
-            double r = od * 0.5;
-            double rodDia = ResolveUBoltDia(dn);
-            double rodR = rodDia * 0.5;
             double beamH = Math.Max(beam.H, 40.0);
-
             List<double> xs = ResolvePipePositionsX(p, xMin, xMax);
-            foreach (double cx in xs)
+            List<double> dns = ParsePipeSpecs(p.PipeSpecsText, xs.Count, p.PipeNominalDia);
+            for (int pipeIdx = 0; pipeIdx < xs.Count; pipeIdx++)
             {
+                double cx = xs[pipeIdx];
+                double dn = dns[pipeIdx];
+                double od = ResolvePipeOuterDiameter(dn);
+                double r = od * 0.5;
+                double rodDia = ResolveUBoltDia(dn);
+                double rodR = rodDia * 0.5;
                 double pipeCenterZ = beamTopZ + r;
 
                 if (p.PipeClamp == PipeClampType.UBolt)
@@ -1881,55 +2002,67 @@ namespace SteelStructureSuite.Services.Modeling
                                  p.StructureType != ParametricStructureType.PipeAdjustableSupport;
             if (usesBeamClamp && p.PipeClamp != PipeClampType.None)
             {
-                int n = Math.Max(1, Math.Min(6, p.PipeCount));
-                double dn = Math.Max(15.0, p.PipeNominalDia);
-                double od = ResolvePipeOuterDiameter(dn);
-                double rodDia = ResolveUBoltDia(dn);
+                int n = Math.Max(1, Math.Min(12, p.PipeCount));
+                List<double> dns = ParsePipeSpecs(p.PipeSpecsText, n, p.PipeNominalDia);
+                var dnGroups = new Dictionary<int, int>();
+                foreach (double d in dns)
+                {
+                    int key = (int)Math.Round(d);
+                    dnGroups[key] = dnGroups.TryGetValue(key, out int c) ? c + 1 : 1;
+                }
 
-                if (p.PipeClamp == PipeClampType.UBolt)
+                foreach (var kv in dnGroups)
                 {
-                    double rodLen = Math.PI * (od * 0.5 + rodDia) + (beam.H + 55.0) * 2.0;
-                    double kgPerM = rodDia * rodDia / 162.0;
-                    list.Add(new MemberPartBillItem
+                    double dn = kv.Key;
+                    int cnt = kv.Value;
+                    double od = ResolvePipeOuterDiameter(dn);
+                    double rodDia = ResolveUBoltDia(dn);
+
+                    if (p.PipeClamp == PipeClampType.UBolt)
                     {
-                        ParentTag = p.Tag,
-                        PartNo = seq++,
-                        PartRole = "U型管卡",
-                        SectionName = $"U型管卡 DN{dn:0} (M{rodDia:0})",
-                        ShapeTypeName = "管道管卡",
-                        Material = "Q235B",
-                        Count = n,
-                        SingleLengthMm = Math.Round(rodLen, 0),
-                        UnitWeightKgPerM = Math.Round(kgPerM, 3),
-                        TotalWeightKg = Math.Round(n * rodLen * 0.001 * kgPerM, 2),
-                        TotalSurfaceAreaM2 = 0.0
-                    });
-                }
-                else if (p.PipeClamp == PipeClampType.DoubleBoltClamp)
-                {
-                    double bandLen = Math.PI * od + 160.0;
-                    double bandT = Math.Max(4.0, rodDia * 0.5);
-                    double bandW = Math.Max(25.0, rodDia * 2.6);
-                    double singleKg = bandLen * bandW * bandT * 7.85e-6;
-                    list.Add(new MemberPartBillItem
+                        double rodLen = Math.PI * (od * 0.5 + rodDia) + (beam.H + 55.0) * 2.0;
+                        double kgPerM = rodDia * rodDia / 162.0;
+                        list.Add(new MemberPartBillItem
+                        {
+                            ParentTag = p.Tag,
+                            PartNo = seq++,
+                            PartRole = "U型管卡",
+                            SectionName = $"U型管卡 DN{dn:0} (M{rodDia:0})",
+                            ShapeTypeName = "管道管卡",
+                            Material = "Q235B",
+                            Count = cnt,
+                            SingleLengthMm = Math.Round(rodLen, 0),
+                            UnitWeightKgPerM = Math.Round(kgPerM, 3),
+                            TotalWeightKg = Math.Round(cnt * rodLen * 0.001 * kgPerM, 2),
+                            TotalSurfaceAreaM2 = 0.0
+                        });
+                    }
+                    else if (p.PipeClamp == PipeClampType.DoubleBoltClamp)
                     {
-                        ParentTag = p.Tag,
-                        PartNo = seq++,
-                        PartRole = "双螺栓管夹",
-                        SectionName = $"双螺栓管夹 DN{dn:0}",
-                        ShapeTypeName = "管道管卡",
-                        Material = "Q235B",
-                        Count = n,
-                        SingleLengthMm = Math.Round(bandLen, 0),
-                        UnitWeightKgPerM = Math.Round(singleKg / Math.Max(bandLen * 0.001, 0.1), 3),
-                        TotalWeightKg = Math.Round(n * singleKg, 2),
-                        TotalSurfaceAreaM2 = 0.0
-                    });
-                }
-                else if (p.PipeClamp == PipeClampType.GuideStop)
-                {
-                    double stopH = Math.Min(100.0, Math.Max(45.0, od * 0.28));
-                    addPlate("导向限位块", 10.0, Math.Max(beam.B, 60.0), stopH, n * 2);
+                        double bandLen = Math.PI * od + 160.0;
+                        double bandT = Math.Max(4.0, rodDia * 0.5);
+                        double bandW = Math.Max(25.0, rodDia * 2.6);
+                        double singleKg = bandLen * bandW * bandT * 7.85e-6;
+                        list.Add(new MemberPartBillItem
+                        {
+                            ParentTag = p.Tag,
+                            PartNo = seq++,
+                            PartRole = "双螺栓管夹",
+                            SectionName = $"双螺栓管夹 DN{dn:0}",
+                            ShapeTypeName = "管道管卡",
+                            Material = "Q235B",
+                            Count = cnt,
+                            SingleLengthMm = Math.Round(bandLen, 0),
+                            UnitWeightKgPerM = Math.Round(singleKg / Math.Max(bandLen * 0.001, 0.1), 3),
+                            TotalWeightKg = Math.Round(cnt * singleKg, 2),
+                            TotalSurfaceAreaM2 = 0.0
+                        });
+                    }
+                    else if (p.PipeClamp == PipeClampType.GuideStop)
+                    {
+                        double stopH = Math.Min(100.0, Math.Max(45.0, od * 0.28));
+                        addPlate("导向限位块", 10.0, Math.Max(beam.B, 60.0), stopH, cnt * 2);
+                    }
                 }
             }
         }

@@ -78,6 +78,7 @@ All 24 images below were captured from AutoCAD immediately after the plugin buil
 | Compact 5-panel Ribbon + Tree Catalog | Compact 5-panel Ribbon layout keeping the `SS_PARAM_CATALOG` tree catalog button alongside direct 1-click shortcuts and 8 category dropdowns; `SS_PARAM_CATALOG` provides an industry category tree, favorites, search, and real 3D AutoCAD shaded previews before opening the parameter editor. |
 | 5-category, 24-shape section catalog | Ships with 176 preset specifications in `DefaultSectionCatalog.csv`, stores section type + name pairs with global name uniqueness validation, 2D preview, manual weight overrides, and CSV/Excel import-export. |
 | Parameter templates with tree manager | Keeps 3 built-in presets per structure type alongside a persistent JSON user template library; `SS_TEMPLATES` provides a left category tree, searchable right list, inline rename/notes, and JSON import/export. |
+| Per-bay zone specs and extended pipe clamps | Platforms / pipe racks / walkway bridges support per-bay lengths and sections in X/Y (`ZoneBaysXText`/`ZoneBaysYText`, e.g. `6000,HW250x250x9x14,HN350x175x7x11,,L75x75x6;4000,,,,`); pipe racks support manual tier count, custom bay spacings and brace mode; pipe clamp count raised to 12 with per-pipe specs and per-gap spacings. |
 | BOM takeoff and clean engineering detailing | Aggregates member weights into `.xlsx` (built-in OpenXML) or native AutoCAD tables (`SS_BOM`); `SS_DRAWING` and `SS_BATCHDRAW` generate A1–A4 drawings with 3-view layout and BOM tables. |
 | Unified HTML User Manual | `SS_HELP` opens the packaged offline 2.1 user manual (single-file HTML with TOC, search and print/PDF); the catalog windows keep the full command & standards index: [User Manual](./docs/UserManual.html). |
 | Multi-version adaptive bundle | Bundles R23 (`2019–2020`, .NET 4.8), R24 (`2021–2024`, .NET 4.8), and R25 (`2025–2027`, .NET 8.0; 2027 declared-compatible, not yet field-tested) runtimes in one `SteelStructureSuite.bundle` that matches the host AutoCAD version automatically. |
@@ -154,7 +155,7 @@ All 24 images below were captured from AutoCAD immediately after the plugin buil
 ### Option 1: Windows Installer (Recommended)
 
 1. Close all running AutoCAD (`acad.exe`) instances.
-2. Download `SteelStructureSuite-2.2.0-setup.exe` from the [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) page.
+2. Download `SteelStructureSuite-2.5.0-setup.exe` from the [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) page.
 3. Run the installer. It installs the unified adaptive bundle into the trusted system plugin path (`SECURELOAD=1` compatible):
 
 ```text
@@ -165,7 +166,7 @@ C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle\
 
 ### Option 2: Portable Bundle (No Installer)
 
-Extract `SteelStructureSuite-bundle-2.2.0.zip` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) to `C:\Program Files\Autodesk\ApplicationPlugins\`, preserving this layout:
+Extract `SteelStructureSuite-bundle-2.5.0.zip` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) to `C:\Program Files\Autodesk\ApplicationPlugins\`, preserving this layout:
 
 ```text
 C:\Program Files\Autodesk\ApplicationPlugins\
@@ -188,7 +189,7 @@ The ZWCAD build is maintained on the `feature/zwcad` branch. The AutoCAD DLL is 
 
 **Steps**
 
-1. Download `SteelStructureSuite-ZWCAD-2.2.0-setup.exe` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) and run it,  
+1. Download `SteelStructureSuite-ZWCAD-2.5.0-setup.exe` from [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) and run it,  
    or copy the ZWCAD DLL to any directory.
 2. Open ZWCAD 2026, run NETLOAD, and select `SteelStructureSuite.dll` (ZWCAD build).
 3. If the **Parametric Steel** Ribbon tab does not appear, run `SS_RIBBON`.
@@ -320,7 +321,7 @@ msbuild SteelStructureSuite.sln /t:Rebuild /p:Configuration=Release /p:Platform=
         /p:AutoCADDir="C:\Program Files\Autodesk\AutoCAD 2026" /p:TargetFramework=net8.0-windows
 ```
 
-Build all installed targets, assemble the unified bundle, and generate `dist\SteelStructureSuite-bundle-2.2.0.zip` (and `dist\SteelStructureSuite-2.2.0-setup.exe` when Inno Setup 6 is installed):
+Build all installed targets, assemble the unified bundle, and generate `dist\SteelStructureSuite-bundle-2.5.0.zip` (and `dist\SteelStructureSuite-2.5.0-setup.exe` when Inno Setup 6 is installed):
 
 ```powershell
 # Build and package into dist\
@@ -333,7 +334,7 @@ pwsh tools\Publish.ps1 -Install
 To invoke Inno Setup 6 directly:
 
 ```powershell
-"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=2.2.0 installer\SteelStructureSuite.iss
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=2.5.0 installer\SteelStructureSuite.iss
 ```
 
 ## Documentation

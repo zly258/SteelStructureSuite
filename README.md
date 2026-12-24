@@ -78,6 +78,7 @@
 | 5 大紧凑功能区 + 行业树形图库 | 顶部 Ribbon 按「模型管理 / 参数化构件 / 建模辅助 / 算量出图 / 帮助与规范」5 大面板紧凑排布；保留 `构件库`（`SS_PARAM_CATALOG`）大按钮（支持行业分类树、常用收藏、真实三维图库预览与搜索），同时在 Ribbon 直接提供常用快捷入口与 8 大专业分类下拉。 |
 | 5 大类 24 种型钢截面库 | 内置 `DefaultSectionCatalog.csv` 共 176 条预置规格，成对保存「类型 + 截面」并校验全局名称唯一，支持 2D 实时轮廓预览、手册单重修正及 CSV/Excel 导入导出。 |
 | 真实参数与自由组合体模板库 | 每种构件内置 3 种常用预设，并接入本地 JSON 模板库（`Templates.json`）与自由组合体模板库（`AssemblyTemplates.json`）；模板管理支持分类树、模糊检索、JSON 导入导出及组合体 `DrawJig` 旋转预览放置。 |
+| 区域成套逐段规格与管码扩展 | 钢平台/管廊/走道桥支持 X/Y 向逐段跨距与逐段截面（`ZoneBaysXText`/`ZoneBaysYText`，如 `6000,HW250x250x9x14,HN350x175x7x11,,L75x75x6;4000,,,,`）；管廊支持手选层数、自定义跨距与柱间支撑模式；管码上限 12 并支持逐管规格/逐段间距。 |
 | 材料统计与高精度施工详图 | 按截面规格、材质、单长及组合体分项统计累重并导出 `.xlsx`（`SS_BOM`）；`SS_DRAWING`（单个出图）与 `SS_BATCHDRAW`（批量出图）输出国标 A1–A4 施工详图。 |
 | 自由组合、节点切平与立面斜撑 | 支持 `SS_GROUP`/`SS_UNGROUP` 逻辑编组、`SS_BRACE` 选柱一键布置标准立面斜撑、`SS_TRIM_MEMBER` 多类型规范节点切平，以及 `SS_LINE2STEEL`（直线/LWPOLYLINE，自动补转角圆弧）与 `SS_ARRAY` 三维阵列。 |
 | 统一 HTML 用户手册 | `SS_HELP` 直接打开随包发布的 2.1 版离线用户手册（单文件 HTML，支持目录跳转、搜索、打印/存 PDF）；构件库/节点库内的“帮助与规范速查”仍保留完整命令与规范索引：[用户操作手册](./docs/UserManual.html)。 |
@@ -154,7 +155,7 @@
 ### 方式一：Windows 安装包（推荐）
 
 1. 先关闭所有正在运行的 AutoCAD（`acad.exe`）进程，避免 DLL 被占用。
-2. 前往 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载最新版本的 `SteelStructureSuite-2.2.0-setup.exe`。
+2. 前往 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载最新版本的 `SteelStructureSuite-2.5.0-setup.exe`。
 3. 运行安装向导，插件将自动安装到受 `SECURELOAD=1` 默认信任的系统插件目录：
 
 ```text
@@ -165,7 +166,7 @@ C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle\
 
 ### 方式二：绿色免安装 Bundle
 
-从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-bundle-2.2.0.zip`，解压至 `C:\Program Files\Autodesk\ApplicationPlugins\`，保持如下目录结构：
+从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-bundle-2.5.0.zip`，解压至 `C:\Program Files\Autodesk\ApplicationPlugins\`，保持如下目录结构：
 
 ```text
 C:\Program Files\Autodesk\ApplicationPlugins\
@@ -188,7 +189,7 @@ ZWCAD 版在 `feature/zwcad` 分支单独维护，主分支 AutoCAD 版 DLL **�
 
 **安装步骤**
 
-1. 从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-ZWCAD-2.2.0-setup.exe` 并运行；  
+1. 从 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) 下载 `SteelStructureSuite-ZWCAD-2.5.0-setup.exe` 并运行；  
    或手动将 ZWCAD 版 DLL 放置到任意目录。
 2. 启动 ZWCAD 2026，在命令行执行 `NETLOAD`，选择 `SteelStructureSuite.dll`（ZWCAD 版）。
 3. 若顶部「参数化钢结构」选项卡未出现，执行 `SS_RIBBON` 激活。
@@ -329,7 +330,7 @@ msbuild SteelStructureSuite.sln /t:Rebuild /p:Configuration=Release /p:Platform=
         /p:AutoCADDir="C:\Program Files\Autodesk\AutoCAD 2026" /p:TargetFramework=net8.0-windows
 ```
 
-使用发布脚本一键编译本机已安装的各版本目标、组装统一 Bundle 并生成 `dist\SteelStructureSuite-bundle-2.2.0.zip`（检测到 Inno Setup 6 时同步生成 `dist\SteelStructureSuite-2.2.0-setup.exe`）：
+使用发布脚本一键编译本机已安装的各版本目标、组装统一 Bundle 并生成 `dist\SteelStructureSuite-bundle-2.5.0.zip`（检测到 Inno Setup 6 时同步生成 `dist\SteelStructureSuite-2.5.0-setup.exe`）：
 
 ```powershell
 # 仅编译并在 dist\ 目录生成发布产物
@@ -342,7 +343,7 @@ pwsh tools\Publish.ps1 -Install
 单独调用 Inno Setup 6 构建安装包：
 
 ```powershell
-"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=2.2.0 installer\SteelStructureSuite.iss
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=2.5.0 installer\SteelStructureSuite.iss
 ```
 
 ## 文档导航

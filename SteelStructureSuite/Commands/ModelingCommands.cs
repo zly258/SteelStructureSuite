@@ -1811,7 +1811,17 @@ namespace SteelStructureSuite.Commands
                 UserSettings.SetString("ChainDraw.SectionAlign", win.Data.SectionAlign.ToString());
                 UserSettings.SetString("ChainDraw.PlanAlign", win.Data.PlanAlign.ToString());
 
-                PromptPointResult pprStart = ed.GetPoint($"\n请拾取连续绘制 [{win.Data.StructureTypeDisplayName}] 的起点: ");
+                CornerJointSettings initialCornerCfg = UserSettings.GetCornerJointSettings();
+                string startCornerModeText = initialCornerCfg.Mode == CornerJointMode.Arc
+                    ? "圆弧"
+                    : (initialCornerCfg.Mode == CornerJointMode.RightAngle ? "直角对接" : "自动切分");
+                string startCornerRadiusText = initialCornerCfg.ArcRadiusMm > 0.0
+                    ? $"{initialCornerCfg.ArcRadiusMm:0.##}mm"
+                    : "自动";
+                string cornerHintSuffix = win.Data.StructureType == ParametricStructureType.LinearSteelMember
+                    ? $" (转角模式:{startCornerModeText} R={startCornerRadiusText}, 可用 SS_CONNECT_SETTINGS 修改)"
+                    : string.Empty;
+                PromptPointResult pprStart = ed.GetPoint($"\n请拾取连续绘制 [{win.Data.StructureTypeDisplayName}] 的起点{cornerHintSuffix}: ");
                 if (pprStart.Status != PromptStatus.OK) return;
 
                 Point3d initialStart = pprStart.Value;
@@ -1951,7 +1961,7 @@ namespace SteelStructureSuite.Commands
                         else if (cornerCfg.Mode == CornerJointMode.AutoSplit && cornerJoints.Count > 0)
                             cornerMsg = $"，转角自动切分生成 {cornerJoints.Count} 段折线连接实体";
                         else if (cornerJoints.Count > 0)
-                            cornerMsg = $"，自动生成 {cornerJoints.Count} 处转角圆弧连接实体";
+                            cornerMsg = $"，自动生成 {cornerJoints.Count} 处转角圆弧连接实体（如需直角对接请运行 SS_CONNECT_SETTINGS 切换转角模式）";
                     }
                     ed.WriteMessage($"\n[SteelStructureSuite] 已一次性生成 {pendingSegments.Count} 段 [{win.Data.StructureTypeDisplayName}]{cornerMsg}。\n");
                 }
@@ -5022,6 +5032,8 @@ namespace SteelStructureSuite.Commands
                 ["PipeClamp"] = p.PipeClamp.ToString(),
                 ["PipeCount"] = p.PipeCount.ToString(inv),
                 ["PipeSpacing"] = p.PipeSpacing.ToString("R", inv),
+                ["PipeSpecsText"] = p.PipeSpecsText ?? string.Empty,
+                ["PipeSpacingsText"] = p.PipeSpacingsText ?? string.Empty,
                 ["EndPointOffsetZ"] = p.EndPointOffsetZ.ToString("R", inv),
                 ["LockBaseElevation"] = p.LockBaseElevation ? "true" : "false",
                 ["BaseType"] = p.BaseType.ToString(),
@@ -5102,6 +5114,10 @@ namespace SteelStructureSuite.Commands
                 target.PipeCount = pipeCount;
             if (PlacementMemoryStore.TryParseBoundedDouble(saved, "PipeSpacing", 0.0, 20000.0, out double pipeSpacing))
                 target.PipeSpacing = pipeSpacing;
+            if (saved.TryGetValue("PipeSpecsText", out string pipeSpecsText))
+                target.PipeSpecsText = pipeSpecsText ?? string.Empty;
+            if (saved.TryGetValue("PipeSpacingsText", out string pipeSpacingsText))
+                target.PipeSpacingsText = pipeSpacingsText ?? string.Empty;
             if (PlacementMemoryStore.TryParseBoundedDouble(saved, "PlateThickness", 1.0, 500.0, out double plateThk))
                 target.PlateThickness = plateThk;
             if (PlacementMemoryStore.TryParseBoundedDouble(saved, "RotationDeg", -360.0, 360.0, out double rotDeg))
