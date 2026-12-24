@@ -6,11 +6,13 @@
   <a href="./README.md">简体中文</a> | <a href="./README.en.md">English</a>
 </p>
 
-> **开源免费声明**：本软件开源免费（GPL-3.0），作者**从未授权任何人或机构售卖本软件**。任何通过付费渠道获取本软件的售卖行为均与作者无关，请勿购买。官方获取渠道只有本仓库源码与 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases)。
+> **开源免费声明**：本软件开源免费（GPL-3.0），作者**从未授权任何人或机构售卖本软件**。任何通过付费渠道获取本软件的售卖行为均与作者无关，请勿购买。官方获取渠道只有本仓库源码与 [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases)（同步镜像：[Gitee](https://gitee.com/zhangly258/SteelStructureSuite)）。
 
 <p align="center">
-  <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2027%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2027 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
+  <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <a href="https://gitee.com/zhangly258/SteelStructureSuite"><img src="https://img.shields.io/badge/Gitee-zhangly258/SteelStructureSuite-C71D3D?style=flat-square&logo=gitee&logoColor=white" alt="Gitee Mirror"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2027%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2027 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
+
+**仓库地址**：GitHub `https://github.com/zly258/SteelStructureSuite` ｜ Gitee `https://gitee.com/zhangly258/SteelStructureSuite`（两个平台内容同步，版本发布以 GitHub Releases 为准）
 
  **SteelStructureSuite（参数化钢结构套件）** 在 AutoCAD (x64) 上基于 Autodesk ApplicationPlugins Bundle 规范集成，随宿主启动自动加载并在顶部生成专属「参数化钢结构」功能区；在 ZWCAD 2026 (x64) 上通过 `NETLOAD` 手动加载 `SteelStructureSuite.dll` 即可使用（Ribbon 随即激活）。套件内置 **156 类参数化钢结构构件 + 51 类深化节点**，覆盖 9 大行业分类，每一类都生成 AutoCAD 真实三维实体并附带完整算量。
 
@@ -311,6 +313,8 @@ SS_DRAWING    # 生成国标 A1-A4 消隐施工详图
 
 ```bash
 git clone https://github.com/zly258/SteelStructureSuite.git
+# 或使用 Gitee 镜像（内容同步）
+git clone https://gitee.com/zhangly258/SteelStructureSuite.git
 cd SteelStructureSuite
 ```
 
@@ -367,8 +371,8 @@ pwsh tools\Publish.ps1 -Install
 
 ## 社区与支持
 
-- **问题反馈与需求建议**：[GitHub Issues](https://github.com/zly258/SteelStructureSuite/issues)
-- **版本下载**：[GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases)
+- **问题反馈与需求建议**：[GitHub Issues](https://github.com/zly258/SteelStructureSuite/issues)（Gitee 镜像仓库：[zhangly258/SteelStructureSuite](https://gitee.com/zhangly258/SteelStructureSuite)）
+- **版本下载**：[GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases)（源码镜像：[Gitee](https://gitee.com/zhangly258/SteelStructureSuite)）
 - **赞助作者**：[爱发电创作者主页](https://ifdian.net/a/zhangly1403) | [直达支持页](https://ifdian.net/order/create?user_id=3db8e630e6dc11f1b37452540025c377)
 
 ### 2.1.0 交互与命令选项更新摘要
