@@ -38,7 +38,7 @@
 ```text
 f0fd30fa3b7462eedebb459d275709a0a64df20debbb1143330ad1d31ba44e89  SteelStructureSuite-2.5.0-setup.exe
 9daf29519ef64eb7ff38a6f91af2aa084c4d0374ab0df8105ce5b92ef0ada66d  SteelStructureSuite-bundle-2.5.0.zip
-（ZWCAD 版构建后回填）  SteelStructureSuite-ZWCAD-2.5.0-setup.exe
+fbf3bd2d0a716af6ace72ea6e11f304fa0ca7819786a61187792a22cf575051e  SteelStructureSuite-ZWCAD-2.5.0-setup.exe
 ```
 
 **完整变更记录**：https://github.com/zly258/SteelStructureSuite/compare/v2.4.1...v2.5.0
@@ -83,7 +83,7 @@ Releases **SteelStructureSuite 2.5.0**: generalized "building-block" zone assemb
 ```text
 f0fd30fa3b7462eedebb459d275709a0a64df20debbb1143330ad1d31ba44e89  SteelStructureSuite-2.5.0-setup.exe
 9daf29519ef64eb7ff38a6f91af2aa084c4d0374ab0df8105ce5b92ef0ada66d  SteelStructureSuite-bundle-2.5.0.zip
-（ZWCAD build hash to be filled）  SteelStructureSuite-ZWCAD-2.5.0-setup.exe
+fbf3bd2d0a716af6ace72ea6e11f304fa0ca7819786a61187792a22cf575051e  SteelStructureSuite-ZWCAD-2.5.0-setup.exe
 ```
 
 **Full changelog**: https://github.com/zly258/SteelStructureSuite/compare/v2.4.1...v2.5.0
