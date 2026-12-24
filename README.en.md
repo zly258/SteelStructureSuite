@@ -6,11 +6,13 @@
   <a href="./README.md">简体中文</a> | <a href="./README.en.md">English</a>
 </p>
 
-> **Free & Open Source Notice**: This software is free and open source (GPL-3.0). The author has **never authorized any individual or organization to sell it**. Any paid sale of this software is unrelated to the author—please do not pay for it. The only official channels are this repository's source code and [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases).
+> **Free & Open Source Notice**: This software is free and open source (GPL-3.0). The author has **never authorized any individual or organization to sell it**. Any paid sale of this software is unrelated to the author—please do not pay for it. The only official channels are this repository's source code and [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases) (mirrored on [Gitee](https://gitee.com/zhangly258/SteelStructureSuite)).
 
 <p align="center">
-  <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2027%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2027 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
+  <a href="https://github.com/zly258/SteelStructureSuite/releases/latest"><img src="https://img.shields.io/github/v/release/zly258/SteelStructureSuite?style=flat-square&color=F59E0B&label=Release" alt="Latest Release"></a> <a href="https://gitee.com/zhangly258/SteelStructureSuite"><img src="https://img.shields.io/badge/Gitee-zhangly258/SteelStructureSuite-C71D3D?style=flat-square&logo=gitee&logoColor=white" alt="Gitee Mirror"></a> <img src="https://img.shields.io/badge/AutoCAD-2019--2027%20x64-3776AB?style=flat-square" alt="AutoCAD 2019-2027 x64"> <img src="https://img.shields.io/badge/.NET-4.8%20%7C%208.0-3776AB?style=flat-square" alt=".NET 4.8 and 8.0"> <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-4B5563?style=flat-square" alt="Windows 10/11 x64"> <a href="./docs/UserManual.md"><img src="https://img.shields.io/badge/Docs-User%20Manual-4F46E5?style=flat-square" alt="User Manual"></a> <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
+
+**Repository**: GitHub `https://github.com/zly258/SteelStructureSuite` | Gitee `https://gitee.com/zhangly258/SteelStructureSuite` (both kept in sync; releases are published on GitHub)
 
  **SteelStructureSuite** supports both AutoCAD (x64) via the Autodesk ApplicationPlugins Bundle (auto-loads on startup) and ZWCAD 2026 (x64) via `NETLOAD` / installer. It adds a dedicated Ribbon tab and ships **122 parametric structure types plus 32 detailing connections** across 9 industry categories, each built as a real AutoCAD 3D solid with full BOM takeoff.
 
@@ -302,6 +304,8 @@ Clone the repository:
 
 ```bash
 git clone https://github.com/zly258/SteelStructureSuite.git
+# or use the Gitee mirror (kept in sync)
+git clone https://gitee.com/zhangly258/SteelStructureSuite.git
 cd SteelStructureSuite
 ```
 
@@ -357,8 +361,8 @@ Issues and pull requests are welcome. Please branch from `main`, follow [Convent
 
 ## Community & Support
 
-- **Issues and Feature Requests**: [GitHub Issues](https://github.com/zly258/SteelStructureSuite/issues)
-- **Releases**: [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases)
+- **Issues and Feature Requests**: [GitHub Issues](https://github.com/zly258/SteelStructureSuite/issues) (mirror repo: [zhangly258/SteelStructureSuite](https://gitee.com/zhangly258/SteelStructureSuite))
+- **Releases**: [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases) (source mirror: [Gitee](https://gitee.com/zhangly258/SteelStructureSuite))
 - **Sponsor the Author**: [Afdian Creator Page](https://ifdian.net/a/zhangly1403) | [Direct Support](https://ifdian.net/order/create?user_id=3db8e630e6dc11f1b37452540025c377)
 
 ### User Feedback & Delivered Features
