@@ -116,7 +116,7 @@ flowchart TB
 | 完整命令速查 | 综合管理、模板、批处理、建模辅助、构件与节点 | [docs/COMMANDS.md](./docs/COMMANDS.md) / [EN](./docs/COMMANDS.en.md) |
 | 源码编译与打包 | MSBuild、Inno Setup 与发布脚本 | [docs/BUILD.md](./docs/BUILD.md) / [EN](./docs/BUILD.en.md) |
 | 用户反馈与修复记录 | 一线工程反馈与处理清单（按版本） | [docs/FEEDBACK.md](./docs/FEEDBACK.md)、[2.1.0](./docs/FEEDBACK-2.1.0.md)、[2.2.0](./docs/FEEDBACK-2.2.0.md)、[2.3.0](./docs/FEEDBACK-2.3.0.md) |
-| 版本发布说明 | 各版本新增与修复 | [docs/RELEASE-NOTES-2.5.0.md](./docs/RELEASE-NOTES-2.5.0.md) 等 |
+| 版本发布说明 | 各版本新增与修复 | [docs/RELEASE-NOTES-2.5.1.md](./docs/RELEASE-NOTES-2.5.1.md) 等 |
 | 赞助鸣谢名单 | 打赏与赞助支持者 | [docs/SPONSORS.md](./docs/SPONSORS.md) |
 
 ## 赞助支持

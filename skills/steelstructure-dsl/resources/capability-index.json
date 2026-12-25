@@ -1,6 +1,6 @@
 {
   "dslVersion": "1.0.0",
-  "suiteVersion": "2.4.0",
+  "suiteVersion": "2.5.1",
   "structureCount": 156,
   "connectionCount": 51,
   "sectionCount": 544,
@@ -366,7 +366,7 @@
       "enumId": 20,
       "displayName": "加劲管托",
       "category": "参数化构件",
-      "subGroup": "管道支吊架",
+      "subGroup": "管道支吊架 - 管托滑移与拉撑防振",
       "primaryStandard": "HG/T 21629-2021",
       "hasCalculationEngine": true,
       "paramGroups": [
@@ -381,7 +381,7 @@
       "enumId": 35,
       "displayName": "悬臂管架",
       "category": "参数化构件",
-      "subGroup": "管道支吊架",
+      "subGroup": "管道支吊架 - 刚性型钢管架",
       "primaryStandard": "HG/T 21629-2021",
       "hasCalculationEngine": false,
       "paramGroups": [
@@ -397,7 +397,7 @@
       "enumId": 36,
       "displayName": "三角管架",
       "category": "参数化构件",
-      "subGroup": "管道支吊架",
+      "subGroup": "管道支吊架 - 刚性型钢管架",
       "primaryStandard": "HG/T 21629-2021",
       "hasCalculationEngine": false,
       "paramGroups": [
@@ -413,7 +413,7 @@
       "enumId": 37,
       "displayName": "L形/倒L架",
       "category": "参数化构件",
-      "subGroup": "管道支吊架",
+      "subGroup": "管道支吊架 - 刚性型钢管架",
       "primaryStandard": "HG/T 21629-2021",
       "hasCalculationEngine": false,
       "paramGroups": [
@@ -429,7 +429,7 @@
       "enumId": 38,
       "displayName": "T形/倒T架",
       "category": "参数化构件",
-      "subGroup": "管道支吊架",
+      "subGroup": "管道支吊架 - 刚性型钢管架",
       "primaryStandard": "HG/T 21629-2021",
       "hasCalculationEngine": false,
       "paramGroups": [
@@ -445,7 +445,7 @@
       "enumId": 39,
       "displayName": "门形/倒门架",
       "category": "参数化构件",
-      "subGroup": "管道支吊架",
+      "subGroup": "管道支吊架 - 刚性型钢管架",
       "primaryStandard": "HG/T 21629-2021",
       "hasCalculationEngine": false,
       "paramGroups": [
@@ -461,7 +461,7 @@
       "enumId": 40,
       "displayName": "单杆吊架",
       "category": "参数化构件",
-      "subGroup": "管道支吊架",
+      "subGroup": "管道支吊架 - 吊架与立管支架",
       "primaryStandard": "25S402",
       "hasCalculationEngine": false,
       "paramGroups": [
@@ -477,7 +477,7 @@
       "enumId": 41,
       "displayName": "双杆吊架",
       "category": "参数化构件",
-      "subGroup": "管道支吊架",
+      "subGroup": "管道支吊架 - 吊架与立管支架",
       "primaryStandard": "25S402",
       "hasCalculationEngine": false,
       "paramGroups": [
@@ -493,7 +493,7 @@
       "enumId": 42,
       "displayName": "耳轴支腿",
       "category": "参数化构件",
-      "subGroup": "管道支吊架",
+      "subGroup": "管道支吊架 - 吊架与立管支架",
       "primaryStandard": "HG/T 21629-2021",
       "hasCalculationEngine": false,
       "paramGroups": [
@@ -509,7 +509,7 @@
       "enumId": 43,
       "displayName": "可调支架",
       "category": "参数化构件",
-      "subGroup": "管道支吊架",
+      "subGroup": "管道支吊架 - 管托滑移与拉撑防振",
       "primaryStandard": "HG/T 21629-2021",
       "hasCalculationEngine": false,
       "paramGroups": [
@@ -525,7 +525,7 @@
       "enumId": 44,
       "displayName": "可变弹簧",
       "category": "参数化构件",
-      "subGroup": "管道支吊架",
+      "subGroup": "管道支吊架 - 弹簧支吊架",
       "primaryStandard": "GB/T 17116.2-2018",
       "hasCalculationEngine": true,
       "paramGroups": [
@@ -541,7 +541,7 @@
       "enumId": 45,
       "displayName": "恒力弹簧",
       "category": "参数化构件",
-      "subGroup": "管道支吊架",
+      "subGroup": "管道支吊架 - 弹簧支吊架",
       "primaryStandard": "GB/T 17116.2-2018",
       "hasCalculationEngine": true,
       "paramGroups": [
@@ -557,7 +557,7 @@
       "enumId": 46,
       "displayName": "导向限位",
       "category": "参数化构件",
-      "subGroup": "管道支吊架",
+      "subGroup": "管道支吊架 - 导向与固定支座",
       "primaryStandard": "HG/T 21629-2021",
       "hasCalculationEngine": true,
       "paramGroups": [
@@ -573,7 +573,7 @@
       "enumId": 47,
       "displayName": "固定管架",
       "category": "参数化构件",
-      "subGroup": "管道支吊架",
+      "subGroup": "管道支吊架 - 导向与固定支座",
       "primaryStandard": "HG/T 21629-2021",
       "hasCalculationEngine": true,
       "paramGroups": [
@@ -589,7 +589,7 @@
       "enumId": 48,
       "displayName": "PTFE滑托",
       "category": "参数化构件",
-      "subGroup": "管道支吊架",
+      "subGroup": "管道支吊架 - 管托滑移与拉撑防振",
       "primaryStandard": "HG/T 21629-2021",
       "hasCalculationEngine": true,
       "paramGroups": [
@@ -605,7 +605,7 @@
       "enumId": 49,
       "displayName": "保冷管托",
       "category": "参数化构件",
-      "subGroup": "管道支吊架",
+      "subGroup": "管道支吊架 - 管托滑移与拉撑防振",
       "primaryStandard": "SH/T 3073-2016",
       "hasCalculationEngine": true,
       "paramGroups": [
@@ -621,7 +621,7 @@
       "enumId": 50,
       "displayName": "立管管夹",
       "category": "参数化构件",
-      "subGroup": "管道支吊架",
+      "subGroup": "管道支吊架 - 吊架与立管支架",
       "primaryStandard": "HG/T 21629-2021",
       "hasCalculationEngine": true,
       "paramGroups": [
@@ -637,7 +637,7 @@
       "enumId": 51,
       "displayName": "刚性拉撑",
       "category": "参数化构件",
-      "subGroup": "管道支吊架",
+      "subGroup": "管道支吊架 - 管托滑移与拉撑防振",
       "primaryStandard": "GB/T 17116.1-2018",
       "hasCalculationEngine": true,
       "paramGroups": [

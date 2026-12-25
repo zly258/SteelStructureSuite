@@ -38,7 +38,14 @@ namespace SteelStructureSuite.Tests
 
             int compCount = Directory.GetFiles(compDir, "*.png", SearchOption.TopDirectoryOnly).Length;
             int connCount = Directory.GetFiles(connDir, "*.png", SearchOption.TopDirectoryOnly).Length;
-            int rootCount = Directory.GetFiles(imagesRoot, "*.png", SearchOption.TopDirectoryOnly).Length;
+            int rootCount = 0;
+            foreach (string png in Directory.GetFiles(imagesRoot, "*.png", SearchOption.TopDirectoryOnly))
+            {
+                // 赞助二维码不属于模型/节点截图图库，排除在图库计数之外。
+                if (string.Equals(Path.GetFileName(png), "alipay_qr.png", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                rootCount++;
+            }
             int totalCount = compCount + connCount + rootCount;
 
             string[] docFiles =

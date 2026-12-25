@@ -5,6 +5,9 @@
     <TargetFramework>net8.0</TargetFramework>
     <IsPackable>false</IsPackable>
     <Nullable>disable</Nullable>
+    <Version>2.5.1</Version>
+    <AssemblyVersion>2.5.1.0</AssemblyVersion>
+    <FileVersion>2.5.1.0</FileVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -22,6 +25,10 @@
     <Compile Include="..\SteelStructureSuite\Domain\Models\AxisGridDetailPlan.cs" Link="Linked\AxisGridDetailPlan.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\AxisGridLinkageModels.cs" Link="Linked\AxisGridLinkageModels.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Takeoff\CuttingStockOptimizer.cs" Link="Linked\CuttingStockOptimizer.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Takeoff\PlateNestingExporter.cs" Link="Linked\Takeoff\PlateNestingExporter.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Takeoff\TakeoffDeepeningRules.cs" Link="Linked\Takeoff\TakeoffDeepeningRules.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Drawing\VectorPdfDocument.cs" Link="Linked\Drawing\VectorPdfDocument.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Drawing\DrawingLabelLayoutSolver.cs" Link="Linked\Drawing\DrawingLabelLayoutSolver.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Takeoff\ConnectionBomTakeoffAggregator.cs" Link="Linked\ConnectionBomTakeoffAggregator.cs" />
 
     <!-- 节点深化全套核心引擎（计算、复核、详图、DXF、报告） -->
@@ -63,6 +70,21 @@
     <Compile Include="..\SteelStructureSuite\Domain\Connection\ConnectionSelectionRules.cs" Link="Linked\Connection\ConnectionSelectionRules.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Connection\ConnectionSchematicGeometry.cs" Link="Linked\Connection\ConnectionSchematicGeometry.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\HandrailChainMath.cs" Link="Linked\HandrailChainMath.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\ZoneBaySpec.cs" Link="Linked\Models\ZoneBaySpec.cs" />
+<Compile Include="..\SteelStructureSuite\Domain\Enums\ColumnBaseType.cs" Link="Linked\ColumnBaseType.cs" />
+<Compile Include="..\SteelStructureSuite\Domain\Enums\PipeClampType.cs" Link="Linked\PipeClampType.cs" />
+<Compile Include="..\SteelStructureSuite\Domain\Enums\PlanBaselineAlignment.cs" Link="Linked\PlanBaselineAlignment.cs" />
+<Compile Include="..\SteelStructureSuite\Domain\Enums\SectionAlignment.cs" Link="Linked\SectionAlignment.cs" />
+<Compile Include="..\SteelStructureSuite\Domain\Enums\SectionPlacementOrientation.cs" Link="Linked\SectionPlacementOrientation.cs" />
+<Compile Include="..\SteelStructureSuite\Domain\Enums\SupportRootType.cs" Link="Linked\SupportRootType.cs" />
+<Compile Include="..\SteelStructureSuite\Domain\Models\SteelStructureParams.cs" Link="Linked\SteelStructureParams.cs" />
+<Compile Include="..\SteelStructureSuite\Services\Templates\StructureTemplate.cs" Link="Linked\Templates\StructureTemplate.cs" />
+<Compile Include="..\SteelStructureSuite\Services\Templates\StructureTemplateStore.cs" Link="Linked\Templates\StructureTemplateStore.cs" />
+<Compile Include="..\SteelStructureSuite\Services\Templates\AssemblyTemplate.cs" Link="Linked\Templates\AssemblyTemplate.cs" />
+<Compile Include="..\SteelStructureSuite\Services\Templates\AssemblyTemplateStore.cs" Link="Linked\Templates\AssemblyTemplateStore.cs" />
+<Compile Include="..\SteelStructureSuite\Services\Settings\StartupNotice.Core.cs" Link="Linked\Settings\StartupNotice.Core.cs" />
+<Compile Include="..\SteelStructureSuite\Domain\Models\ZoneAssemblyTakeoffRules.cs" Link="Linked\ZoneAssemblyTakeoffRules.cs" />
+<Compile Include="..\SteelStructureSuite\Domain\Engineering\PipeSupportPanelRules.cs" Link="Linked\Engineering\PipeSupportPanelRules.cs" />
 
     <!-- AI Modeling DSL Phase 1 (Headless Core Engine) -->
     <Compile Include="..\SteelStructureSuite\Domain\Dsl\DslDocument.cs" Link="Linked\Dsl\DslDocument.cs" />

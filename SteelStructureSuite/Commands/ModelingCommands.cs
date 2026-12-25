@@ -2582,6 +2582,120 @@ namespace SteelStructureSuite.Commands
             }
         }
 
+        /// <summary>
+        /// 多选共有参数批量编辑（材质 / 标高偏移 / 生根形式 / 管卡形式 / 柱脚形式）。
+        /// </summary>
+        [CommandMethod("SS_BATCH_EDIT", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void BatchEditSharedParameters()
+        {
+            try
+            {
+                Document doc = Application.DocumentManager.MdiActiveDocument;
+                if (doc == null) return;
+                Editor ed = doc.Editor;
+                Database db = doc.Database;
+
+                List<ObjectId> selectedIds = CollectParametricObjectIds(
+                    ed, db, "\n请框选要批量修改共有参数的钢结构构件: ");
+                if (selectedIds.Count == 0)
+                {
+                    ed.WriteMessage("\n[SteelStructureSuite] 未选择到有效的参数化钢结构。\n");
+                    return;
+                }
+
+                var kw = new PromptKeywordOptions("\n请选择批量修改项 [材质(M)/标高偏移(Z)/生根形式(R)/管卡(C)/柱脚(B)] <M>: ", "Material ZOffset Root Clamp Base")
+                {
+                    AllowNone = true
+                };
+                var kwRes = ed.GetKeywords(kw);
+                if (kwRes.Status != PromptStatus.OK && kwRes.Status != PromptStatus.None) return;
+                string mode = string.IsNullOrWhiteSpace(kwRes.StringResult) ? "Material" : kwRes.StringResult;
+
+                string newMat = null;
+                double deltaZ = 0.0;
+                SupportRootType newRoot = SupportRootType.WallExpansionPlate;
+                PipeClampType newClamp = PipeClampType.None;
+                ColumnBaseType newBase = ColumnBaseType.None;
+
+                switch (mode)
+                {
+                    case "Material":
+                    {
+                        var r = ed.GetString(new PromptStringOptions("\n请输入新材质 (如 Q235B / Q355B / Q355C): ") { AllowSpaces = false });
+                        if (r.Status != PromptStatus.OK || string.IsNullOrWhiteSpace(r.StringResult)) return;
+                        newMat = r.StringResult.Trim();
+                        break;
+                    }
+                    case "ZOffset":
+                    {
+                        var r = ed.GetDouble(new PromptDoubleOptions("\n请输入 Z 标高偏移增量 (mm，正上负下): ") { AllowNegative = true, AllowZero = false });
+                        if (r.Status != PromptStatus.OK) return;
+                        deltaZ = r.Value;
+                        break;
+                    }
+                    case "Root":
+                    {
+                        var r = ed.GetKeywords(new PromptKeywordOptions("\n选择生根形式 [WeldedToSteel/WallExpansionPlate/WallChemicalPlate/GroundAnchorPlate/EmbeddedPlate]: ",
+                            "WeldedToSteel WallExpansionPlate WallChemicalPlate GroundAnchorPlate EmbeddedPlate"));
+                        if (r.Status != PromptStatus.OK || !Enum.TryParse(r.StringResult, true, out newRoot)) return;
+                        break;
+                    }
+                    case "Clamp":
+                    {
+                        var r = ed.GetKeywords(new PromptKeywordOptions("\n选择管卡形式 [None/UBolt/DoubleBoltClamp/GuideStop]: ",
+                            "None UBolt DoubleBoltClamp GuideStop"));
+                        if (r.Status != PromptStatus.OK || !Enum.TryParse(r.StringResult, true, out newClamp)) return;
+                        break;
+                    }
+                    case "Base":
+                    {
+                        var r = ed.GetKeywords(new PromptKeywordOptions("\n选择柱脚形式 [None/SimplePadPlate/HingedBasePlate/RigidStiffenedBase/ShoeBoxBase/ConcretePedestalBase]: ",
+                            "None SimplePadPlate HingedBasePlate RigidStiffenedBase ShoeBoxBase ConcretePedestalBase"));
+                        if (r.Status != PromptStatus.OK || !Enum.TryParse(r.StringResult, true, out newBase)) return;
+                        break;
+                    }
+                    default:
+                        return;
+                }
+
+                int updated = 0;
+                var seenHandles = new HashSet<long>();
+                using (DocumentLock dl = doc.LockDocument())
+                {
+                    foreach (ObjectId id in selectedIds)
+                    {
+                        SteelStructureParams p = null;
+                        using (Transaction tr = db.TransactionManager.StartTransaction())
+                        {
+                            if (tr.GetObject(id, OpenMode.ForRead, false) is DBObject obj &&
+                                seenHandles.Add(obj.Handle.Value))
+                            {
+                                SteelDataStorage.TryReadParams(obj, out p);
+                            }
+                            tr.Commit();
+                        }
+                        if (p == null) continue;
+
+                        if (mode == "Material") p.Material = newMat;
+                        else if (mode == "ZOffset") p.Origin = new Point3d(p.Origin.X, p.Origin.Y, p.Origin.Z + deltaZ);
+                        else if (mode == "Root" && p.IsPipeSupport) p.SupportRoot = newRoot;
+                        else if (mode == "Clamp" && SteelStructureSuite.Domain.Engineering.PipeSupportPanelRules.SupportsBeamClamp(p.StructureType)) p.PipeClamp = newClamp;
+                        else if (mode == "Base") p.BaseType = newBase;
+                        else continue;
+
+                        SteelStructureBuilder.UpdateStructureInDatabase(db, id, p);
+                        updated++;
+                    }
+                }
+                ed.WriteMessage($"\n[SteelStructureSuite] 批量编辑完成，共更新 {updated} 个构件。\n");
+            }
+            catch (System.Exception ex)
+            {
+                PluginDiagnosticsLog.LogException("ModelingCommands.SS_BATCH_EDIT", ex);
+                Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[SteelStructureSuite] 命令 SS_BATCH_EDIT 执行异常：{ex.Message}\n");
+            }
+        }
+
         [CommandMethod("SS_UNGROUP", CommandFlags.Modal | CommandFlags.UsePickSet)]
         public void UngroupAssemblyStructures()
         {
@@ -5066,6 +5180,18 @@ namespace SteelStructureSuite.Commands
                 ["HelixCounterClockwise"] = p.HelixCounterClockwise ? "true" : "false",
                 ["TopRadius"] = p.TopRadius.ToString("R", inv)
             };
+            PlacementMemoryStore.WriteExtendedFields(dict, new PlacementMemoryExtendedSnapshot
+            {
+                RackTierCount = p.RackTierCount,
+                RackBaySpacingsText = p.RackBaySpacingsText,
+                RackBraceMode = p.RackBraceMode,
+                ZoneBaysXText = p.ZoneBaysXText,
+                ZoneBaysYText = p.ZoneBaysYText,
+                StairLayout = p.StairLayout,
+                StairTurnLeft = p.StairTurnLeft,
+                StairWellGap = p.StairWellGap,
+                SkipStartPost = p.SkipStartPost
+            });
 
             PlacementMemoryStore.Save(p.StructureType, dict);
             PlacementMemoryStore.SetLastType(p.StructureType);
@@ -5201,6 +5327,29 @@ namespace SteelStructureSuite.Commands
                 target.PlateBoltEdgeMargin = boltMargin;
             if (PlacementMemoryStore.TryParseBoundedDouble(saved, "PlateBoltLength", 0.0, 2000.0, out double boltLen))
                 target.PlateBoltLength = boltLen;
+
+            var ext = new PlacementMemoryExtendedSnapshot
+            {
+                RackTierCount = target.RackTierCount,
+                RackBaySpacingsText = target.RackBaySpacingsText,
+                RackBraceMode = target.RackBraceMode,
+                ZoneBaysXText = target.ZoneBaysXText,
+                ZoneBaysYText = target.ZoneBaysYText,
+                StairLayout = target.StairLayout,
+                StairTurnLeft = target.StairTurnLeft,
+                StairWellGap = target.StairWellGap,
+                SkipStartPost = target.SkipStartPost
+            };
+            PlacementMemoryStore.ApplyExtendedFields(saved, ext);
+            target.RackTierCount = ext.RackTierCount;
+            target.RackBaySpacingsText = ext.RackBaySpacingsText;
+            target.RackBraceMode = ext.RackBraceMode;
+            target.ZoneBaysXText = ext.ZoneBaysXText;
+            target.ZoneBaysYText = ext.ZoneBaysYText;
+            target.StairLayout = ext.StairLayout;
+            target.StairTurnLeft = ext.StairTurnLeft;
+            target.StairWellGap = ext.StairWellGap;
+            target.SkipStartPost = ext.SkipStartPost;
 
             if (PlacementMemoryStore.TryParseBool(saved, "UseTwoPointLinearDraw", out bool savedLinear))
                 useTwoPointLinearDraw = savedLinear;
@@ -5703,7 +5852,7 @@ namespace SteelStructureSuite.Commands
                     p.Span = 300; p.Length = 200; p.Height = 1000; p.SubHeight = 100;
                     p.ColumnSection = "P48x3.5"; p.BeamSection = "C10"; p.BraceSection = "L50x50x5";
                     p.SupportRoot = SupportRootType.WallExpansionPlate;
-                    p.PipeClamp = PipeClampType.DoubleBoltClamp;
+                    p.PipeClamp = PipeClampType.None;
                     p.PipeNominalDia = 150; p.PipeCount = 1;
                     break;
                 case ParametricStructureType.PipeDoubleRodHanger:
@@ -5731,14 +5880,14 @@ namespace SteelStructureSuite.Commands
                     p.Span = 500; p.Length = 320; p.Height = 1400; p.SubHeight = 250;
                     p.ColumnSection = "P140x5"; p.BeamSection = "C12.6"; p.BraceSection = "L63x63x6";
                     p.SupportRoot = SupportRootType.WallExpansionPlate;
-                    p.PipeClamp = PipeClampType.DoubleBoltClamp;
+                    p.PipeClamp = PipeClampType.None;
                     p.PipeNominalDia = 200; p.PipeCount = 1;
                     break;
                 case ParametricStructureType.PipeConstantSpringHanger:
                     p.Span = 650; p.Length = 420; p.Height = 1800; p.SubHeight = 320;
                     p.ColumnSection = "P168x6"; p.BeamSection = "C16a"; p.BraceSection = "L75x75x6";
                     p.SupportRoot = SupportRootType.WallChemicalPlate;
-                    p.PipeClamp = PipeClampType.DoubleBoltClamp;
+                    p.PipeClamp = PipeClampType.None;
                     p.PipeNominalDia = 300; p.PipeCount = 1;
                     break;
                 case ParametricStructureType.PipeGuideStopSupport:
@@ -5752,7 +5901,7 @@ namespace SteelStructureSuite.Commands
                     p.Span = 560; p.Length = 420; p.Height = 260; p.SubHeight = 20;
                     p.ColumnSection = "HW200x200x8x12"; p.BeamSection = "C16a"; p.BraceSection = "L75x75x6";
                     p.SupportRoot = SupportRootType.GroundAnchorPlate;
-                    p.PipeClamp = PipeClampType.DoubleBoltClamp;
+                    p.PipeClamp = PipeClampType.None;
                     p.PipeNominalDia = 250; p.PipeCount = 1;
                     break;
                 case ParametricStructureType.PipeSlidingPtfeShoe:
@@ -5766,21 +5915,21 @@ namespace SteelStructureSuite.Commands
                     p.Span = 480; p.Length = 460; p.Height = 240; p.SubHeight = 120;
                     p.ColumnSection = "C12.6"; p.BeamSection = "C12.6"; p.BraceSection = "L63x63x6";
                     p.SupportRoot = SupportRootType.WeldedToSteel;
-                    p.PipeClamp = PipeClampType.DoubleBoltClamp;
+                    p.PipeClamp = PipeClampType.None;
                     p.PipeNominalDia = 250; p.PipeCount = 1;
                     break;
                 case ParametricStructureType.PipeRiserClampSupport:
                     p.Span = 720; p.Length = 320; p.Height = 150; p.SubHeight = 16;
                     p.ColumnSection = "C12.6"; p.BeamSection = "C12.6"; p.BraceSection = "L63x63x6";
                     p.SupportRoot = SupportRootType.WeldedToSteel;
-                    p.PipeClamp = PipeClampType.DoubleBoltClamp;
+                    p.PipeClamp = PipeClampType.None;
                     p.PipeNominalDia = 250; p.PipeCount = 1;
                     break;
                 case ParametricStructureType.PipeSwayBraceSnubber:
                     p.Span = 1600; p.Length = 320; p.Height = 360; p.SubHeight = 20;
                     p.ColumnSection = "P89x5"; p.BeamSection = "C12.6"; p.BraceSection = "P89x5";
                     p.SupportRoot = SupportRootType.WallExpansionPlate;
-                    p.PipeClamp = PipeClampType.DoubleBoltClamp;
+                    p.PipeClamp = PipeClampType.None;
                     p.PipeNominalDia = 250; p.PipeCount = 1;
                     break;
                 case ParametricStructureType.ArcSteelMember:

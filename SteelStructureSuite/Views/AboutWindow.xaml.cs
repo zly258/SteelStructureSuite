@@ -6,7 +6,6 @@ using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
-using System.Reflection;
 using SteelStructureSuite.Services.Settings;
 using AcadApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
@@ -17,10 +16,12 @@ namespace SteelStructureSuite.Views
     {
         private static readonly SolidColorBrush LinkBrush =
             new SolidColorBrush(Color.FromRgb(0x25, 0x63, 0xEB));
+        private volatile bool _isClosed;
 
         public AboutWindow()
         {
             InitializeComponent();
+            Closed += delegate { _isClosed = true; };
             KeyDown += delegate(object s, System.Windows.Input.KeyEventArgs e)
             {
                 if (e.Key == System.Windows.Input.Key.Escape) Close();
@@ -35,8 +36,7 @@ namespace SteelStructureSuite.Views
         private void ApplyContent()
         {
             bool zh = Zh;
-            string version = typeof(AboutWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-                ?? typeof(AboutWindow).Assembly.GetName().Version?.ToString() ?? "2.5.0";
+            string version = GitHubUpdateService.GetCurrentVersionString();
             Title = "关于 参数化钢结构套件";
             AppNameText.Text = "SteelStructureSuite";
             VersionText.Text = "v" + version;
@@ -117,25 +117,20 @@ namespace SteelStructureSuite.Views
             UpdateCheckStatus(zh ? "正在检查更新…" : "Checking for updates…");
             StartupNotice.CheckNowAsync(delegate(bool ok, NoticeUpdateInfo info)
             {
-                bool invoke = false;
-                try
-                {
-                    invoke = true;
-                }
-                catch { }
-                if (!invoke) return;
+                if (_isClosed) return;
 
                 EventHandler onIdle = null;
                 onIdle = delegate(object s, EventArgs args)
                 {
                     try { AcadApp.Idle -= onIdle; } catch { }
+                    if (_isClosed) return;
                     try
                     {
                         CheckNowButton.IsEnabled = true;
                         if (info != null)
                         {
                             UpdateCheckStatus(zh ? "发现新版本 v" + info.Version : "New version v" + info.Version + " found");
-                            Window win = StartupNotice.BuildNoticeWindow(info, !StartupNotice.SponsorDontShow, zh);
+                            Window win = StartupNotice.BuildNoticeWindow(info, false, zh);
                             UserSettings.ShowModelessWindowOnAutoCad(win);
                         }
                         else if (ok)
@@ -158,25 +153,18 @@ namespace SteelStructureSuite.Views
         {
             try
             {
-                string baseDir = Path.GetDirectoryName(typeof(AboutWindow).Assembly.Location)
-                                 ?? AppDomain.CurrentDomain.BaseDirectory;
-                string[] candidates =
-                {
-                    Path.Combine(baseDir, "Resources", "alipay_qr.png"),
-                    Path.Combine(baseDir, "alipay_qr.png"),
-                };
-                foreach (string path in candidates)
-                {
-                    if (!File.Exists(path)) continue;
-                    var bmp = new BitmapImage();
-                    bmp.BeginInit();
-                    bmp.CacheOption = BitmapCacheOption.OnLoad;
-                    bmp.UriSource = new Uri(path, UriKind.Absolute);
-                    bmp.EndInit();
-                    bmp.Freeze();
-                    QrImage.Source = bmp;
-                    return;
-                }
+                string path = StartupNotice.ResolveQrImagePath(
+                    StartupNotice.Config != null ? StartupNotice.Config.QrPath : null,
+                    Path.GetDirectoryName(typeof(AboutWindow).Assembly.Location),
+                    AppDomain.CurrentDomain.BaseDirectory);
+                if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
+                var bmp = new BitmapImage();
+                bmp.BeginInit();
+                bmp.CacheOption = BitmapCacheOption.OnLoad;
+                bmp.UriSource = new Uri(path, UriKind.Absolute);
+                bmp.EndInit();
+                bmp.Freeze();
+                QrImage.Source = bmp;
             }
             catch { }
         }

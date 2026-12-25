@@ -6,11 +6,26 @@ using SteelStructureSuite.Domain.Models;
 
 namespace SteelStructureSuite.Services.Takeoff
 {
+    /// <summary>可复用余料库存条目（用于跨项目余料优先回灌套料）。</summary>
+    public sealed class RemnantInventoryItem
+    {
+        public string SectionName { get; set; } = string.Empty;
+        public string Material { get; set; } = string.Empty;
+        public double LengthMm { get; set; }
+        public int Count { get; set; } = 1;
+    }
+
     /// <summary>型钢定尺下料套材优化参数。</summary>
     public sealed class CuttingStockOptions
     {
         /// <summary>标准原材定尺长度（mm），常见为 6000、9000、12000。</summary>
         public double StockLengthMm { get; set; } = 6000.0;
+
+        /// <summary>可选多定尺混排长度列表（如 [6000, 9000, 12000]）；为空时回退使用单值 StockLengthMm。</summary>
+        public List<double> StockLengthsMm { get; set; } = new List<double>();
+
+        /// <summary>可选历史可复用余料库存（匹配同截面+同材质时优先 Best-Fit 消耗）。</summary>
+        public List<RemnantInventoryItem> AvailableRemnants { get; set; } = new List<RemnantInventoryItem>();
 
         /// <summary>每刀锯缝损耗（mm），默认 3mm。</summary>
         public double KerfMm { get; set; } = 3.0;
@@ -26,6 +41,8 @@ namespace SteelStructureSuite.Services.Takeoff
     public sealed class CuttingBarPlan
     {
         public int BarIndex { get; set; }
+        public double StockLengthMm { get; set; }
+        public bool IsFromRemnant { get; set; }
         public List<double> CutsMm { get; } = new List<double>();
         public double UsedLengthMm { get; set; }
         public double RemnantMm { get; set; }
@@ -37,9 +54,10 @@ namespace SteelStructureSuite.Services.Takeoff
         public string FormatPattern()
         {
             string cuts = string.Join(" + ", CutsMm.Select(c => c.ToString("0", CultureInfo.InvariantCulture)));
-            return IsOversizeSinglePiece
-                ? $"#{BarIndex}: {cuts} (超定尺,需{OversizeStockBarCount}根对接)"
-                : $"#{BarIndex}: {cuts} [余{RemnantMm:0}]";
+            if (IsOversizeSinglePiece)
+                return $"#{BarIndex}: {cuts} (超定尺,需{OversizeStockBarCount}根对接)";
+            string prefix = IsFromRemnant ? $"#{BarIndex}[余料{StockLengthMm:0}]" : $"#{BarIndex}[{StockLengthMm:0}]";
+            return $"{prefix}: {cuts} [余{RemnantMm:0}]";
         }
     }
 
@@ -53,6 +71,8 @@ namespace SteelStructureSuite.Services.Takeoff
         public double NetLengthM { get; set; }
         public double StockLengthMm { get; set; }
         public int StockBarCount { get; set; }
+        public int UsedRemnantCount { get; set; }
+        public string StockLengthBreakdown { get; set; } = string.Empty;
         public double StockTotalLengthM { get; set; }
         public double UtilizationPercent { get; set; }
         public double WastePercent { get; set; }
@@ -76,7 +96,12 @@ namespace SteelStructureSuite.Services.Takeoff
             if (detailedItems == null) return result;
 
             options = options ?? new CuttingStockOptions();
-            double stockLen = Math.Max(1000.0, options.StockLengthMm);
+            var stockLengths = (options.StockLengthsMm != null && options.StockLengthsMm.Count > 0)
+                ? options.StockLengthsMm.Where(v => v >= 1000.0).Select(v => Math.Round(v, 1)).Distinct().OrderBy(v => v).ToList()
+                : new List<double>();
+            if (stockLengths.Count == 0)
+                stockLengths.Add(Math.Max(1000.0, options.StockLengthMm));
+            double maxStockLen = stockLengths[stockLengths.Count - 1];
             double kerf = Math.Max(0.0, Math.Min(20.0, options.KerfMm));
             double reusableMin = Math.Max(0.0, options.ReusableRemnantMinMm);
             double jointAllowance = Math.Max(0.0, options.OversizeJointAllowanceMm);
@@ -115,20 +140,36 @@ namespace SteelStructureSuite.Services.Takeoff
                 var bars = new List<CuttingBarPlan>();
                 int oversizeCount = 0;
                 int oversizeStockBars = 0;
+                int usedRemnantCount = 0;
 
-                foreach (double cut in allCuts)
+                // 复制该规格+材质可用的历史余料池（按长度升序，便于 Best-Fit 最小余料消耗）
+                var remnantPool = new List<double>();
+                if (options.AvailableRemnants != null)
                 {
-                    if (cut > stockLen + 1e-6)
+                    foreach (var rem in options.AvailableRemnants)
+                    {
+                        if (rem == null || rem.Count <= 0 || rem.LengthMm <= 1.0) continue;
+                        if (!string.Equals((rem.SectionName ?? string.Empty).Trim(), g.Key.Section, StringComparison.OrdinalIgnoreCase)) continue;
+                        if (!string.Equals((rem.Material ?? string.Empty).Trim(), g.Key.Material, StringComparison.OrdinalIgnoreCase)) continue;
+                        for (int k = 0; k < rem.Count; k++) remnantPool.Add(Math.Round(rem.LengthMm, 1));
+                    }
+                    remnantPool.Sort();
+                }
+
+                for (int ci = 0; ci < allCuts.Count; ci++)
+                {
+                    double cut = allCuts[ci];
+                    if (cut > maxStockLen + 1e-6)
                     {
                         oversizeCount++;
-                        // 超定尺件需用多根标准定尺对接：按 ceil((长度+拼接余量)/定尺) 折算采购根数。
-                        int barsNeeded = (int)Math.Ceiling((cut + jointAllowance - 1e-6) / stockLen);
+                        int barsNeeded = (int)Math.Ceiling((cut + jointAllowance - 1e-6) / maxStockLen);
                         if (barsNeeded < 2) barsNeeded = 2;
                         oversizeStockBars += barsNeeded;
 
                         var overBar = new CuttingBarPlan
                         {
                             BarIndex = bars.Count + 1,
+                            StockLengthMm = maxStockLen,
                             UsedLengthMm = cut,
                             RemnantMm = 0.0,
                             IsOversizeSinglePiece = true,
@@ -139,67 +180,110 @@ namespace SteelStructureSuite.Services.Takeoff
                         continue;
                     }
 
-                    // 在已有标准定尺原材中寻找第一个能放下的根（First-Fit）
+                    // 1) 在已有开启的根中优先 Best-Fit（剩余最少者）
                     CuttingBarPlan targetBar = null;
+                    double bestRem = double.MaxValue;
                     foreach (var bar in bars)
                     {
                         if (bar.IsOversizeSinglePiece) continue;
                         double needed = bar.CutsMm.Count == 0 ? cut : (cut + kerf);
-                        if (bar.RemnantMm + 1e-6 >= needed)
+                        if (bar.RemnantMm + 1e-6 >= needed && bar.RemnantMm - needed < bestRem)
                         {
                             targetBar = bar;
-                            break;
+                            bestRem = bar.RemnantMm - needed;
                         }
                     }
 
-                    if (targetBar == null)
-                    {
-                        targetBar = new CuttingBarPlan
-                        {
-                            BarIndex = bars.Count + 1,
-                            UsedLengthMm = cut,
-                            RemnantMm = Math.Max(0.0, stockLen - cut),
-                            IsReusableRemnant = (stockLen - cut) >= reusableMin
-                        };
-                        targetBar.CutsMm.Add(cut);
-                        bars.Add(targetBar);
-                    }
-                    else
+                    if (targetBar != null)
                     {
                         double delta = cut + kerf;
                         targetBar.CutsMm.Add(cut);
                         targetBar.UsedLengthMm += delta;
-                        targetBar.RemnantMm = Math.Max(0.0, stockLen - targetBar.UsedLengthMm);
+                        targetBar.RemnantMm = Math.Max(0.0, targetBar.StockLengthMm - targetBar.UsedLengthMm);
                         targetBar.IsReusableRemnant = targetBar.RemnantMm >= reusableMin;
+                        continue;
                     }
+
+                    // 2) 优先从历史余料库中 Best-Fit 消耗
+                    int remIdx = remnantPool.FindIndex(len => len + 1e-6 >= cut);
+                    if (remIdx >= 0)
+                    {
+                        double remStock = remnantPool[remIdx];
+                        remnantPool.RemoveAt(remIdx);
+                        usedRemnantCount++;
+                        var remBar = new CuttingBarPlan
+                        {
+                            BarIndex = bars.Count + 1,
+                            StockLengthMm = remStock,
+                            IsFromRemnant = true,
+                            UsedLengthMm = cut,
+                            RemnantMm = Math.Max(0.0, remStock - cut),
+                            IsReusableRemnant = (remStock - cut) >= reusableMin
+                        };
+                        remBar.CutsMm.Add(cut);
+                        bars.Add(remBar);
+                        continue;
+                    }
+
+                    // 3) 多定尺混排：从候选定尺中选择能放下当前切段且综合利用率最优的定尺
+                    double chosenStock = ChooseOptimalStockLength(stockLengths, allCuts, ci, kerf, remnantPool);
+                    var newBar = new CuttingBarPlan
+                    {
+                        BarIndex = bars.Count + 1,
+                        StockLengthMm = chosenStock,
+                        UsedLengthMm = cut,
+                        RemnantMm = Math.Max(0.0, chosenStock - cut),
+                        IsReusableRemnant = (chosenStock - cut) >= reusableMin
+                    };
+                    newBar.CutsMm.Add(cut);
+                    bars.Add(newBar);
                 }
 
-                // 收尾锯缝：一根上只要有剩余余料（含仅一段的根），最后一段与余料之间也要切一刀，
-                // 因此每根补计 1 个 kerf（无余料的满料根不收尾刀）。
+                // 收尾锯缝
                 foreach (var bar in bars)
                 {
                     if (bar.IsOversizeSinglePiece) continue;
                     if (bar.RemnantMm > 1e-6)
                     {
-                        bar.UsedLengthMm = Math.Min(stockLen, bar.UsedLengthMm + kerf);
-                        bar.RemnantMm = Math.Max(0.0, stockLen - bar.UsedLengthMm);
+                        bar.UsedLengthMm = Math.Min(bar.StockLengthMm, bar.UsedLengthMm + kerf);
+                        bar.RemnantMm = Math.Max(0.0, bar.StockLengthMm - bar.UsedLengthMm);
                         bar.IsReusableRemnant = bar.RemnantMm >= reusableMin && bar.RemnantMm > 1e-6;
                     }
                 }
 
                 double netLengthM = Math.Round(allCuts.Sum() * 0.001, 2);
-                int stdBarCount = bars.Count(b => !b.IsOversizeSinglePiece);
+                int stdBarCount = bars.Count(b => !b.IsOversizeSinglePiece && !b.IsFromRemnant);
                 int totalStockBars = stdBarCount + oversizeStockBars;
-                double stockTotalM = Math.Round(totalStockBars * (stockLen * 0.001), 2);
+                double stockTotalMm = bars.Where(b => !b.IsOversizeSinglePiece).Sum(b => b.StockLengthMm)
+                                      + oversizeStockBars * maxStockLen;
+                double stockTotalM = Math.Round(stockTotalMm * 0.001, 2);
 
                 double utilization = stockTotalM > 1e-6
                     ? Math.Min(100.0, Math.Round((netLengthM / stockTotalM) * 100.0, 1))
                     : 0.0;
                 double waste = Math.Max(0.0, Math.Round(100.0 - utilization, 1));
 
+                string breakdown = string.Join(", ",
+                    bars.Where(b => !b.IsOversizeSinglePiece)
+                        .GroupBy(b => new { Len = b.StockLengthMm, b.IsFromRemnant })
+                        .OrderBy(x => x.Key.IsFromRemnant ? 0 : 1)
+                        .ThenBy(x => x.Key.Len)
+                        .Select(x => x.Key.IsFromRemnant
+                            ? $"余料{x.Key.Len:0}×{x.Count()}"
+                            : $"{x.Key.Len:0}×{x.Count()}"));
+
                 var summaryParts = bars.Take(4).Select(b => b.FormatPattern()).ToList();
                 if (bars.Count > 4)
-                    summaryParts.Add($"… 共 {totalStockBars} 根原材");
+                    summaryParts.Add($"… 共 {totalStockBars + usedRemnantCount} 根原材/余料");
+
+                double reportedStockLen = bars
+                    .Where(b => !b.IsOversizeSinglePiece && !b.IsFromRemnant)
+                    .GroupBy(b => b.StockLengthMm)
+                    .OrderByDescending(x => x.Count())
+                    .ThenBy(x => x.Key)
+                    .Select(x => x.Key)
+                    .FirstOrDefault();
+                if (reportedStockLen <= 0.0) reportedStockLen = maxStockLen;
 
                 var row = new CuttingStockSummaryRow
                 {
@@ -208,8 +292,10 @@ namespace SteelStructureSuite.Services.Takeoff
                     Material = g.Key.Material,
                     PieceCount = allCuts.Count,
                     NetLengthM = netLengthM,
-                    StockLengthMm = stockLen,
+                    StockLengthMm = reportedStockLen,
                     StockBarCount = totalStockBars,
+                    UsedRemnantCount = usedRemnantCount,
+                    StockLengthBreakdown = breakdown,
                     StockTotalLengthM = stockTotalM,
                     UtilizationPercent = utilization,
                     WastePercent = waste,
@@ -221,6 +307,59 @@ namespace SteelStructureSuite.Services.Takeoff
             }
 
             return result;
+        }
+
+        private static double ChooseOptimalStockLength(
+            IReadOnlyList<double> stockLengths,
+            IReadOnlyList<double> allCuts,
+            int startIndex,
+            double kerf,
+            IReadOnlyList<double> remnantPool)
+        {
+            double cur = allCuts[startIndex];
+            if (stockLengths.Count == 1) return stockLengths[0];
+
+            // 预标记可由现有余料消化（不消耗新采购原材）的后续切段，避免为它们盲目升档买更长定尺
+            var remainingRemnants = remnantPool != null ? new List<double>(remnantPool) : new List<double>();
+            var lookaheadCuts = new List<double>();
+            for (int j = startIndex + 1; j < allCuts.Count; j++)
+            {
+                double cand = allCuts[j];
+                int rIdx = remainingRemnants.FindIndex(r => r + 1e-6 >= cand);
+                if (rIdx >= 0)
+                {
+                    remainingRemnants.RemoveAt(rIdx);
+                    continue;
+                }
+                lookaheadCuts.Add(cand);
+            }
+
+            double bestStock = stockLengths[stockLengths.Count - 1];
+            double bestWasteRatio = double.MaxValue;
+            for (int i = 0; i < stockLengths.Count; i++)
+            {
+                double sLen = stockLengths[i];
+                if (sLen + 1e-6 < cur) continue;
+
+                double used = cur;
+                double net = cur;
+                for (int j = 0; j < lookaheadCuts.Count; j++)
+                {
+                    double cand = lookaheadCuts[j];
+                    if (used + kerf + cand <= sLen + 1e-6)
+                    {
+                        used += kerf + cand;
+                        net += cand;
+                    }
+                }
+                double ratio = (sLen - net) / sLen;
+                if (ratio < bestWasteRatio - 1e-6)
+                {
+                    bestWasteRatio = ratio;
+                    bestStock = sLen;
+                }
+            }
+            return bestStock;
         }
     }
 }

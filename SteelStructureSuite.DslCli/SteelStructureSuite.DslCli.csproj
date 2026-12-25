@@ -6,6 +6,9 @@
     <Nullable>disable</Nullable>
     <AssemblyName>SteelStructureSuite.DslCli</AssemblyName>
     <RootNamespace>SteelStructureSuite.DslCli</RootNamespace>
+    <Version>2.5.1</Version>
+    <AssemblyVersion>2.5.1.0</AssemblyVersion>
+    <FileVersion>2.5.1.0</FileVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -46,6 +49,9 @@
     <Compile Include="..\SteelStructureSuite\Domain\Engineering\ExtendedComponentGeometryHelper.cs" Link="Linked\Engineering\ExtendedComponentGeometryHelper.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Export\DstvNcExportService.cs" Link="Linked\Export\DstvNcExportService.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Enums\CalculationFamily.cs" Link="Linked\CalculationFamily.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Enums\ColumnBaseType.cs" Link="Linked\ColumnBaseType.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Enums\PipeClampType.cs" Link="Linked\PipeClampType.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Enums\SupportRootType.cs" Link="Linked\SupportRootType.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\AssemblyPlacementMath.cs" Link="Linked\AssemblyPlacementMath.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Drawing\SheetSizeResolver.cs" Link="Linked\Drawing\SheetSizeResolver.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Drawing\CalculationSheetLayout.cs" Link="Linked\Drawing\CalculationSheetLayout.cs" />
@@ -59,6 +65,7 @@
     <Compile Include="..\SteelStructureSuite\Domain\Connection\ConnectionSelectionRules.cs" Link="Linked\Connection\ConnectionSelectionRules.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Connection\ConnectionSchematicGeometry.cs" Link="Linked\Connection\ConnectionSchematicGeometry.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\HandrailChainMath.cs" Link="Linked\HandrailChainMath.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\ZoneBaySpec.cs" Link="Linked\Models\ZoneBaySpec.cs" />
 
     <!-- AI Modeling DSL Phase 1-3 Headless Engine -->
     <Compile Include="..\SteelStructureSuite\Domain\Dsl\DslDocument.cs" Link="Linked\Dsl\DslDocument.cs" />
@@ -82,6 +89,8 @@
   <ItemGroup>
     <None Include="..\SteelStructureSuite\Data\DefaultSectionCatalog.csv" Link="Data\DefaultSectionCatalog.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\SteelStructureSuite\Data\DefaultBoltCatalog.csv" Link="Data\DefaultBoltCatalog.csv" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="..\SteelStructureSuite\Data\DefaultSectionCatalog.csv" LogicalName="SteelStructureSuite.Data.DefaultSectionCatalog.csv" />
+    <EmbeddedResource Include="..\SteelStructureSuite\Data\DefaultBoltCatalog.csv" LogicalName="SteelStructureSuite.Data.DefaultBoltCatalog.csv" />
   </ItemGroup>
 
 </Project>

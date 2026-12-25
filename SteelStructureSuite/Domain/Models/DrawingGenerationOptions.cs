@@ -36,6 +36,12 @@ namespace SteelStructureSuite.Domain.Models
         public bool OutputToNewDwgFile { get; set; } = false;
         public string NewDwgFilePath { get; set; } = string.Empty;
         public bool OpenNewDwgAfterSave { get; set; } = true;
+        /// <summary>生成模型空间图框后是否同步直接导出矢量 PDF（无需 Layout）。</summary>
+        public bool ExportPdf { get; set; } = false;
+        /// <summary>同步导出的 PDF 目标路径（空则默认与 DWG 同目录同主名 .pdf）。</summary>
+        public string PdfOutputPath { get; set; } = string.Empty;
+        /// <summary>批量出图导 PDF 时是否按单张图框拆分多个 PDF 文件（默认 false=合并为单文件多页 PDF）。</summary>
+        public bool PdfSplitPerSheet { get; set; } = false;
 
         /// <summary>是否绘制接头局部放大示意图（斜接/切割处的尺寸图）。</summary>
         public bool IncludeJointDetailViews { get; set; } = false;
@@ -84,6 +90,9 @@ namespace SteelStructureSuite.Domain.Models
                 OutputToNewDwgFile = OutputToNewDwgFile,
                 NewDwgFilePath = NewDwgFilePath,
                 OpenNewDwgAfterSave = OpenNewDwgAfterSave,
+                ExportPdf = ExportPdf,
+                PdfOutputPath = PdfOutputPath,
+                PdfSplitPerSheet = PdfSplitPerSheet,
                 IncludeJointDetailViews = IncludeJointDetailViews,
                 ReuseIdenticalStructures = ReuseIdenticalStructures,
                 IncludeDrawingIndex = IncludeDrawingIndex,

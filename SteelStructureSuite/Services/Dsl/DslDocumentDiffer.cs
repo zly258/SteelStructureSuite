@@ -386,6 +386,23 @@ namespace SteelStructureSuite.Services.Dsl
             DiffStr("options.sectionAlign", a?.Options?.SectionAlign, b?.Options?.SectionAlign, f);
             DiffStr("options.sectionOrientation", a?.Options?.SectionOrientation, b?.Options?.SectionOrientation, f);
             DiffStr("options.planAlign", a?.Options?.PlanAlign, b?.Options?.PlanAlign, f);
+            DiffStr("options.baseType", a?.Options?.BaseType, b?.Options?.BaseType, f);
+            DiffStr("options.stairLayout", a?.Options?.StairLayout, b?.Options?.StairLayout, f);
+            DiffStr("options.supportRoot", a?.Options?.SupportRoot, b?.Options?.SupportRoot, f);
+            DiffStr("options.pipeClamp", a?.Options?.PipeClamp, b?.Options?.PipeClamp, f);
+            DiffDouble("options.pipeNominalDia", a?.Options?.PipeNominalDia, b?.Options?.PipeNominalDia, f);
+            DiffInt("options.pipeCount", a?.Options?.PipeCount, b?.Options?.PipeCount, f);
+            DiffStr("options.zoneBaysXText", a?.Options?.ZoneBaysXText, b?.Options?.ZoneBaysXText, f);
+            DiffStr("options.zoneBaysYText", a?.Options?.ZoneBaysYText, b?.Options?.ZoneBaysYText, f);
+            DiffInt("options.rackTierCount", a?.Options?.RackTierCount ?? 0, b?.Options?.RackTierCount ?? 0, f);
+            DiffStr("options.rackBaySpacingsText", a?.Options?.RackBaySpacingsText, b?.Options?.RackBaySpacingsText, f);
+            DiffStr(
+                "options.rackBraceMode",
+                string.IsNullOrWhiteSpace(a?.Options?.RackBraceMode) ? "Both" : a.Options.RackBraceMode,
+                string.IsNullOrWhiteSpace(b?.Options?.RackBraceMode) ? "Both" : b.Options.RackBraceMode,
+                f);
+            DiffStr("options.pipeSpecsText", a?.Options?.PipeSpecsText, b?.Options?.PipeSpecsText, f);
+            DiffStr("options.pipeSpacingsText", a?.Options?.PipeSpacingsText, b?.Options?.PipeSpacingsText, f);
             DiffStr("engineering.steelGrade", a?.Engineering?.SteelGrade, b?.Engineering?.SteelGrade, f);
             DiffDouble("engineering.importanceFactorGamma0", a?.Engineering?.ImportanceFactorGamma0, b?.Engineering?.ImportanceFactorGamma0, f);
             DiffDouble("engineering.uniformLoadKnPerM", a?.Engineering?.UniformLoadKnPerM, b?.Engineering?.UniformLoadKnPerM, f);

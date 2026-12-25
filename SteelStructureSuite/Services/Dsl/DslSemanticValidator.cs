@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using SteelStructureSuite.Domain.Connection;
 using SteelStructureSuite.Domain.Dsl;
@@ -170,6 +171,11 @@ namespace SteelStructureSuite.Services.Dsl
                     ValidateSectionIfPresent(st.Sections.ColumnSection, st.Id, path + ".sections.columnSection", allowSectionFallback, result.Diagnostics);
                     ValidateSectionIfPresent(st.Sections.BeamSection, st.Id, path + ".sections.beamSection", allowSectionFallback, result.Diagnostics);
                     ValidateSectionIfPresent(st.Sections.BraceSection, st.Id, path + ".sections.braceSection", allowSectionFallback, result.Diagnostics);
+                }
+
+                if (st.Options != null)
+                {
+                    ValidateStructureOptions(st.Options, st.Id, path + ".options", allowSectionFallback, result.Diagnostics);
                 }
 
                 if (!DslPlacementResolver.TryResolve(st.Placement, result.ResolvedAxisGrids, out DslWorldPoint wp, out string placeErr))
@@ -415,6 +421,296 @@ namespace SteelStructureSuite.Services.Dsl
                     Path = path,
                     Message = "方向向量不能为零向量 [0, 0, 0]。"
                 });
+            }
+        }
+
+        private static void ValidateStructureOptions(
+            DslStructureOptionsSpec options,
+            string nodeId,
+            string optionsPath,
+            bool allowSectionFallback,
+            List<DslDiagnostic> diagnostics)
+        {
+            if (options == null) return;
+
+            if (options.RackTierCount.HasValue)
+            {
+                int tierCount = options.RackTierCount.Value;
+                if (tierCount < 0 || tierCount > 6)
+                {
+                    diagnostics.Add(new DslDiagnostic
+                    {
+                        Code = "DSL-OPT-001",
+                        Severity = CheckSeverity.Fail,
+                        NodeId = nodeId ?? string.Empty,
+                        Path = optionsPath + ".rackTierCount",
+                        Message = $"管廊层数 rackTierCount={tierCount} 超出合法范围（0 表示自动推算，2~6 表示手动指定层数）。",
+                        Suggestion = "请设置为 0（自动）或 2~6 之间的整数。"
+                    });
+                }
+                else if (tierCount == 1)
+                {
+                    diagnostics.Add(new DslDiagnostic
+                    {
+                        Code = "DSL-OPT-001",
+                        Severity = CheckSeverity.Warning,
+                        NodeId = nodeId ?? string.Empty,
+                        Path = optionsPath + ".rackTierCount",
+                        Message = "管廊层数 rackTierCount=1 将按最小手动层数 2 处理，建议使用 0（自动）或 2~6。"
+                    });
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(options.RackBraceMode) &&
+                !TryParseEnumStrict(options.RackBraceMode, out RackBraceMode _))
+            {
+                diagnostics.Add(new DslDiagnostic
+                {
+                    Code = "DSL-OPT-002",
+                    Severity = CheckSeverity.Fail,
+                    NodeId = nodeId ?? string.Empty,
+                    Path = optionsPath + ".rackBraceMode",
+                    Message = $"无效的管廊柱间支撑模式：\"{options.RackBraceMode}\"（仅支持 Both / None / EndBayOnly / OneSide）。",
+                    Suggestion = "请使用 Both、None、EndBayOnly 或 OneSide。"
+                });
+            }
+
+            if (!string.IsNullOrWhiteSpace(options.BaseType) &&
+                !TryParseEnumStrict(options.BaseType, out ColumnBaseType _))
+            {
+                diagnostics.Add(new DslDiagnostic
+                {
+                    Code = "DSL-OPT-007",
+                    Severity = CheckSeverity.Fail,
+                    NodeId = nodeId ?? string.Empty,
+                    Path = optionsPath + ".baseType",
+                    Message = $"无效的柱脚基础形式 baseType：\"{options.BaseType}\"。",
+                    Suggestion = "请使用 None / SimplePadPlate / HingedBasePlate / RigidStiffenedBase / ShoeBoxBase / ConcretePedestalBase。"
+                });
+            }
+
+            if (!string.IsNullOrWhiteSpace(options.StairLayout) &&
+                !TryParseEnumStrict(options.StairLayout, out StairLayoutMode _))
+            {
+                diagnostics.Add(new DslDiagnostic
+                {
+                    Code = "DSL-OPT-008",
+                    Severity = CheckSeverity.Fail,
+                    NodeId = nodeId ?? string.Empty,
+                    Path = optionsPath + ".stairLayout",
+                    Message = $"无效的楼梯布置形式 stairLayout：\"{options.StairLayout}\"。",
+                    Suggestion = "请使用 SingleFlight / SingleFlightWithLanding / DoubleFlightParallel / DoubleFlightL。"
+                });
+            }
+
+            if (!string.IsNullOrWhiteSpace(options.SupportRoot) &&
+                !TryParseEnumStrict(options.SupportRoot, out SupportRootType _))
+            {
+                diagnostics.Add(new DslDiagnostic
+                {
+                    Code = "DSL-OPT-009",
+                    Severity = CheckSeverity.Fail,
+                    NodeId = nodeId ?? string.Empty,
+                    Path = optionsPath + ".supportRoot",
+                    Message = $"无效的支吊架生根形式 supportRoot：\"{options.SupportRoot}\"。",
+                    Suggestion = "请使用 WeldedToSteel / WallExpansionPlate / WallChemicalPlate / GroundAnchorPlate / EmbeddedPlate。"
+                });
+            }
+
+            if (!string.IsNullOrWhiteSpace(options.PipeClamp) &&
+                !TryParseEnumStrict(options.PipeClamp, out PipeClampType _))
+            {
+                diagnostics.Add(new DslDiagnostic
+                {
+                    Code = "DSL-OPT-010",
+                    Severity = CheckSeverity.Fail,
+                    NodeId = nodeId ?? string.Empty,
+                    Path = optionsPath + ".pipeClamp",
+                    Message = $"无效的管卡形式 pipeClamp：\"{options.PipeClamp}\"。",
+                    Suggestion = "请使用 None / UBolt / DoubleBoltClamp / GuideStop。"
+                });
+            }
+
+            if (options.PipeNominalDia.HasValue)
+            {
+                double dn = options.PipeNominalDia.Value;
+                if (double.IsNaN(dn) || double.IsInfinity(dn) || dn < 15.0 || dn > 2000.0)
+                {
+                    diagnostics.Add(new DslDiagnostic
+                    {
+                        Code = "DSL-OPT-011",
+                        Severity = CheckSeverity.Fail,
+                        NodeId = nodeId ?? string.Empty,
+                        Path = optionsPath + ".pipeNominalDia",
+                        Message = $"管道公称管径 pipeNominalDia={dn} 超出合法范围（15~2000mm）。",
+                        Suggestion = "请设置为 15~2000 之间的数值，如 100 / 150 / 200。"
+                    });
+                }
+            }
+
+            if (options.PipeCount.HasValue)
+            {
+                int cnt = options.PipeCount.Value;
+                if (cnt < 1 || cnt > 12)
+                {
+                    diagnostics.Add(new DslDiagnostic
+                    {
+                        Code = "DSL-OPT-012",
+                        Severity = CheckSeverity.Fail,
+                        NodeId = nodeId ?? string.Empty,
+                        Path = optionsPath + ".pipeCount",
+                        Message = $"并排管道数量 pipeCount={cnt} 超出合法范围（1~12）。",
+                        Suggestion = "请设置为 1~12 之间的整数。"
+                    });
+                }
+            }
+
+            ValidateZoneBayChainText(options.ZoneBaysXText, nodeId, optionsPath + ".zoneBaysXText", allowSectionFallback, diagnostics);
+            ValidateZoneBayChainText(options.ZoneBaysYText, nodeId, optionsPath + ".zoneBaysYText", allowSectionFallback, diagnostics);
+            ValidatePositiveNumberListText(
+                options.RackBaySpacingsText,
+                nodeId,
+                optionsPath + ".rackBaySpacingsText",
+                "DSL-OPT-004",
+                "管廊分段跨距 rackBaySpacingsText",
+                ZoneBayChain.MaxBayCount,
+                diagnostics);
+            ValidatePipeSpecsText(options.PipeSpecsText, nodeId, optionsPath + ".pipeSpecsText", diagnostics);
+            ValidatePositiveNumberListText(
+                options.PipeSpacingsText,
+                nodeId,
+                optionsPath + ".pipeSpacingsText",
+                "DSL-OPT-006",
+                "管道逐段间距 pipeSpacingsText",
+                0,
+                diagnostics);
+        }
+
+        private static void ValidateZoneBayChainText(
+            string text,
+            string nodeId,
+            string path,
+            bool allowSectionFallback,
+            List<DslDiagnostic> diagnostics)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return;
+
+            ZoneBayChain chain = ZoneBayChain.Parse(text);
+            if (chain.ErrorCount > 0 || !chain.HasBays)
+            {
+                string detail = chain.Warnings.Count > 0
+                    ? string.Join("；", chain.Warnings)
+                    : "至少包含一个有效正数跨距段。";
+                diagnostics.Add(new DslDiagnostic
+                {
+                    Code = "DSL-OPT-003",
+                    Severity = CheckSeverity.Fail,
+                    NodeId = nodeId ?? string.Empty,
+                    Path = path,
+                    Message = $"逐段规格链格式无效：{detail}",
+                    Suggestion = "格式为 \"跨距,柱,梁,次,撑;...\"，例如 \"6000,HW250x250x9x14,HN350x175x7x11,,L75x75x6;4000,,,,\"。"
+                });
+                return;
+            }
+
+            if (chain.Warnings.Count > 0)
+            {
+                diagnostics.Add(new DslDiagnostic
+                {
+                    Code = "DSL-OPT-003",
+                    Severity = CheckSeverity.Warning,
+                    NodeId = nodeId ?? string.Empty,
+                    Path = path,
+                    Message = string.Join("；", chain.Warnings)
+                });
+            }
+
+            for (int b = 0; b < chain.Bays.Count; b++)
+            {
+                ZoneBaySpec bay = chain.Bays[b];
+                ValidateSectionIfPresent(bay.ColumnSection, nodeId, $"{path}[{b}].columnSection", allowSectionFallback, diagnostics);
+                ValidateSectionIfPresent(bay.BeamSection, nodeId, $"{path}[{b}].beamSection", allowSectionFallback, diagnostics);
+                ValidateSectionIfPresent(bay.SecondarySection, nodeId, $"{path}[{b}].secondarySection", allowSectionFallback, diagnostics);
+                ValidateSectionIfPresent(bay.BraceSection, nodeId, $"{path}[{b}].braceSection", allowSectionFallback, diagnostics);
+            }
+        }
+
+        private static void ValidatePositiveNumberListText(
+            string text,
+            string nodeId,
+            string path,
+            string code,
+            string fieldLabel,
+            int maxCountWarning,
+            List<DslDiagnostic> diagnostics)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return;
+
+            string[] tokens = text.Split(new[] { ',', '，', ';', '；', ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            if (tokens.Length == 0) return;
+
+            for (int i = 0; i < tokens.Length; i++)
+            {
+                string tok = tokens[i].Trim();
+                if (!double.TryParse(tok, NumberStyles.Float, CultureInfo.InvariantCulture, out double v) ||
+                    double.IsNaN(v) || double.IsInfinity(v) || v <= 0.0)
+                {
+                    diagnostics.Add(new DslDiagnostic
+                    {
+                        Code = code,
+                        Severity = CheckSeverity.Fail,
+                        NodeId = nodeId ?? string.Empty,
+                        Path = path,
+                        Message = $"{fieldLabel}包含无效数值 \"{tok}\"（需为正数，逗号或分号分隔）。"
+                    });
+                    return;
+                }
+            }
+
+            if (maxCountWarning > 0 && tokens.Length > maxCountWarning)
+            {
+                diagnostics.Add(new DslDiagnostic
+                {
+                    Code = code,
+                    Severity = CheckSeverity.Warning,
+                    NodeId = nodeId ?? string.Empty,
+                    Path = path,
+                    Message = $"{fieldLabel}数量 {tokens.Length} 超过上限 {maxCountWarning}，建模时将截断多余分段。"
+                });
+            }
+        }
+
+        private static void ValidatePipeSpecsText(
+            string text,
+            string nodeId,
+            string path,
+            List<DslDiagnostic> diagnostics)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return;
+
+            string[] tokens = text.Split(new[] { ',', '，', ';', '；', ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+            if (tokens.Length == 0) return;
+
+            for (int i = 0; i < tokens.Length; i++)
+            {
+                string raw = tokens[i].Trim();
+                string numPart = raw.StartsWith("DN", StringComparison.OrdinalIgnoreCase)
+                    ? raw.Substring(2).Trim()
+                    : raw;
+                if (!double.TryParse(numPart, NumberStyles.Float, CultureInfo.InvariantCulture, out double dn) ||
+                    double.IsNaN(dn) || double.IsInfinity(dn) || dn < 15.0 || dn > 2000.0)
+                {
+                    diagnostics.Add(new DslDiagnostic
+                    {
+                        Code = "DSL-OPT-005",
+                        Severity = CheckSeverity.Fail,
+                        NodeId = nodeId ?? string.Empty,
+                        Path = path,
+                        Message = $"管道逐位规格 pipeSpecsText 包含无效项 \"{raw}\"（需为 DN15~DN2000 或 15~2000 数值）。",
+                        Suggestion = "示例：\"DN100,DN150,DN200\"。"
+                    });
+                    return;
+                }
             }
         }
 
