@@ -152,6 +152,12 @@ foreach ($t in $targets) {
     if (Test-Path (Join-Path $outDir 'SteelStructureSuite.deps.json')) {
         Copy-Item (Join-Path $outDir 'SteelStructureSuite.deps.json') $targetContents -Force
     }
+    $resourcesSrc = Join-Path $root 'SteelStructureSuite\Resources'
+    if (Test-Path $resourcesSrc) {
+        $resourcesDst = Join-Path $targetContents 'Resources'
+        New-Item -ItemType Directory -Force -Path $resourcesDst | Out-Null
+        Copy-Item (Join-Path $resourcesSrc '*') $resourcesDst -Recurse -Force
+    }
 }
 
 # 2. 组装通用资源、默认截面库与清单
