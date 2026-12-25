@@ -27,6 +27,8 @@ namespace SteelStructureSuite.DslCli
 
         public static int Main(string[] args)
         {
+            // 在首次访问任何目录服务前启用隔离模式，避免读取或污染用户 %LocalAppData% / %AppData% 缓存。
+            AppContext.SetSwitch("SteelStructureSuite.IsolatedCatalog", true);
             Console.OutputEncoding = Encoding.UTF8;
             if (args == null || args.Length == 0 || IsHelp(args[0]))
             {
@@ -39,6 +41,10 @@ namespace SteelStructureSuite.DslCli
             {
                 switch (cmd)
                 {
+                    case "--version":
+                    case "-v":
+                    case "version":
+                        return RunVersion();
                     case "catalog":
                         return RunCatalog(args);
                     case "validate":
@@ -58,6 +64,37 @@ namespace SteelStructureSuite.DslCli
                 WriteJson(new { ok = false, command = cmd, error = ex.Message });
                 return 1;
             }
+        }
+
+        private static int RunVersion()
+        {
+            var index = DslCapabilityCatalogExporter.BuildCapabilityIndex();
+            string exePath = Environment.ProcessPath;
+            string exeSha256 = string.Empty;
+            if (!string.IsNullOrWhiteSpace(exePath) && File.Exists(exePath))
+            {
+                using (var fs = File.OpenRead(exePath))
+                using (var sha = System.Security.Cryptography.SHA256.Create())
+                {
+                    byte[] hash = sha.ComputeHash(fs);
+                    exeSha256 = BitConverter.ToString(hash).Replace("-", string.Empty).ToLowerInvariant();
+                }
+            }
+
+            WriteJson(new
+            {
+                ok = true,
+                command = "version",
+                suiteVersion = index.SuiteVersion,
+                dslVersion = index.DslVersion,
+                structureCount = index.StructureCount,
+                connectionCount = index.ConnectionCount,
+                sectionCount = index.SectionCount,
+                boltCount = index.BoltCount,
+                exePath = exePath ?? string.Empty,
+                exeSha256
+            });
+            return 0;
         }
 
         private static int RunCatalog(string[] args)
@@ -361,6 +398,7 @@ namespace SteelStructureSuite.DslCli
         {
             Console.WriteLine("SteelStructureSuite.DslCli (SteelStructureDSL v1.0 无头命令行工具)");
             Console.WriteLine("用法：");
+            Console.WriteLine("  --version                                    输出版本指纹、目录数量与可执行文件 SHA-256");
             Console.WriteLine("  catalog [--out <dir>]                        导出能力清单、型钢/螺栓目录与 JSON Schema");
             Console.WriteLine("  validate <dsl.json> [--repair] [--out <out>] 执行校验，可选 2 轮自修复闭环并写盘");
             Console.WriteLine("  apply <dsl.json> [--out <out>]               编译无头 ModelingExecutionPlan 并输出执行计划 JSON");

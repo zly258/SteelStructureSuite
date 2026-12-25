@@ -15,8 +15,31 @@ namespace SteelStructureSuite.Services.Templates
     {
         private static List<AssemblyTemplate> _cache;
         private static readonly object Sync = new object();
+        private static string _storagePathOverride;
 
-        public static string StoreFilePath => Path.Combine(FolderPath, "AssemblyTemplates.json");
+        /// <summary>供单元测试注入隔离的组合体模板库 JSON 文件路径（传 null 恢复默认 %LocalAppData% 路径）。</summary>
+        public static void SetStoragePathOverride(string customFilePath)
+        {
+            lock (Sync)
+            {
+                _storagePathOverride = string.IsNullOrWhiteSpace(customFilePath) ? null : customFilePath;
+                _cache = null;
+            }
+        }
+
+        public static string StoreFilePath
+        {
+            get
+            {
+                if (!string.IsNullOrEmpty(_storagePathOverride))
+                {
+                    string dir = Path.GetDirectoryName(_storagePathOverride);
+                    if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir)) Directory.CreateDirectory(dir);
+                    return _storagePathOverride;
+                }
+                return Path.Combine(FolderPath, "AssemblyTemplates.json");
+            }
+        }
 
         private static string FolderPath
         {

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using SteelStructureSuite.Domain.Connection;
 using SteelStructureSuite.Domain.Dsl;
+using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
 
 namespace SteelStructureSuite.Services.Dsl
@@ -190,6 +191,118 @@ namespace SteelStructureSuite.Services.Dsl
                     XBraceCrossingAngleDeg = input.XBraceCrossingAngleDeg
                 }
             };
+        }
+
+        /// <summary>
+        /// 构造构件 DSL 选项段：空文本、默认管廊层数（0）与默认支撑模式（Both）保持为 null 以省略序列化输出。
+        /// 供 CAD 反向导出器与无头往返测试共享，保证双向映射语义单一事实来源。
+        /// </summary>
+        public static DslStructureOptionsSpec BuildStructureOptions(
+            string sectionAlign,
+            string sectionOrientation,
+            string planAlign,
+            string zoneBaysXText = null,
+            string zoneBaysYText = null,
+            int rackTierCount = 0,
+            string rackBaySpacingsText = null,
+            RackBraceMode rackBraceMode = RackBraceMode.Both,
+            string pipeSpecsText = null,
+            string pipeSpacingsText = null,
+            string baseType = null,
+            string stairLayout = null,
+            string supportRoot = null,
+            string pipeClamp = null,
+            double? pipeNominalDia = null,
+            int? pipeCount = null)
+        {
+            return new DslStructureOptionsSpec
+            {
+                SectionAlign = string.IsNullOrWhiteSpace(sectionAlign) ? "Center" : sectionAlign.Trim(),
+                SectionOrientation = string.IsNullOrWhiteSpace(sectionOrientation) ? "Vertical" : sectionOrientation.Trim(),
+                PlanAlign = string.IsNullOrWhiteSpace(planAlign) ? "Center" : planAlign.Trim(),
+                BaseType = NormalizeOptionalText(baseType),
+                StairLayout = NormalizeOptionalText(stairLayout),
+                SupportRoot = NormalizeOptionalText(supportRoot),
+                PipeClamp = NormalizeOptionalText(pipeClamp),
+                PipeNominalDia = pipeNominalDia,
+                PipeCount = pipeCount,
+                ZoneBaysXText = NormalizeOptionalText(zoneBaysXText),
+                ZoneBaysYText = NormalizeOptionalText(zoneBaysYText),
+                RackTierCount = rackTierCount > 0 ? rackTierCount : (int?)null,
+                RackBaySpacingsText = NormalizeOptionalText(rackBaySpacingsText),
+                RackBraceMode = rackBraceMode == RackBraceMode.Both ? null : rackBraceMode.ToString(),
+                PipeSpecsText = NormalizeOptionalText(pipeSpecsText),
+                PipeSpacingsText = NormalizeOptionalText(pipeSpacingsText)
+            };
+        }
+
+        /// <summary>从无头构建参数包反向构造标准 DSL 构件节点（保留 v2.5.0 全部 7 个扩展字段）。</summary>
+        public static DslStructureSpec FromStructureBuildSpec(string nodeId, DslStructureBuildSpec spec)
+        {
+            if (spec == null) return null;
+            string resolvedId = string.IsNullOrWhiteSpace(nodeId) ? "ST-EXPORT-01" : nodeId.Trim();
+            RackBraceMode braceMode = RackBraceMode.Both;
+            if (!string.IsNullOrWhiteSpace(spec.RackBraceMode) &&
+                Enum.TryParse(spec.RackBraceMode.Trim(), true, out RackBraceMode parsedBrace) &&
+                Enum.IsDefined(typeof(RackBraceMode), parsedBrace))
+            {
+                braceMode = parsedBrace;
+            }
+
+            double originX = spec.Origin != null ? spec.Origin.X : 0.0;
+            double originY = spec.Origin != null ? spec.Origin.Y : 0.0;
+            double originZ = spec.Origin != null ? spec.Origin.Z : 0.0;
+            double rotationDeg = spec.Origin != null ? spec.Origin.RotationRad * 180.0 / Math.PI : 0.0;
+
+            return new DslStructureSpec
+            {
+                Id = resolvedId,
+                Tag = string.IsNullOrWhiteSpace(spec.Tag) ? resolvedId : spec.Tag.Trim(),
+                StructureType = spec.StructureType.ToString(),
+                Placement = new DslPlacementSpec
+                {
+                    Mode = "world",
+                    Origin = new List<double> { originX, originY, originZ },
+                    RotationDeg = rotationDeg
+                },
+                Geometry = new DslStructureGeometrySpec
+                {
+                    Span = spec.Span,
+                    Length = spec.Length,
+                    Height = spec.Height,
+                    SubHeight = spec.SubHeight,
+                    BayCount = spec.BayCount
+                },
+                Sections = new DslStructureSectionsSpec
+                {
+                    ColumnSection = spec.ColumnSection,
+                    BeamSection = spec.BeamSection,
+                    BraceSection = spec.BraceSection
+                },
+                Material = spec.Material,
+                Options = BuildStructureOptions(
+                    spec.SectionAlign,
+                    spec.SectionOrientation,
+                    spec.PlanAlign,
+                    spec.ZoneBaysXText,
+                    spec.ZoneBaysYText,
+                    spec.RackTierCount,
+                    spec.RackBaySpacingsText,
+                    braceMode,
+                    spec.PipeSpecsText,
+                    spec.PipeSpacingsText,
+                    spec.BaseType,
+                    spec.StairLayout,
+                    spec.SupportRoot,
+                    spec.PipeClamp,
+                    spec.PipeNominalDia,
+                    spec.PipeCount)
+            };
+        }
+
+        private static string NormalizeOptionalText(string text)
+        {
+            return string.IsNullOrWhiteSpace(text) ? null : text.Trim();
         }
     }
 }

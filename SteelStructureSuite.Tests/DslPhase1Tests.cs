@@ -1044,10 +1044,18 @@ namespace SteelStructureSuite.Tests
         {
             var index = DslCapabilityCatalogExporter.BuildCapabilityIndex();
             Assert.Equal("1.0.0", index.DslVersion);
-            Assert.Equal("2.4.0", index.SuiteVersion);
+            Assert.Equal("2.5.1", index.SuiteVersion);
             Assert.Equal(156, index.StructureCount);
             Assert.Equal(51, index.ConnectionCount);
             Assert.Equal(207, index.Entries.Count);
+
+            string schema = DslCapabilityCatalogExporter.ExportDslSchemaJson();
+            Assert.Contains("\"options\"", schema, StringComparison.Ordinal);
+            Assert.Contains("\"pipeClamp\"", schema, StringComparison.Ordinal);
+            Assert.Contains("\"pipeCount\"", schema, StringComparison.Ordinal);
+            Assert.Contains("\"zoneBaysXText\"", schema, StringComparison.Ordinal);
+            Assert.Contains("\"rackTierCount\"", schema, StringComparison.Ordinal);
+            Assert.Contains("\"pipeSpecsText\"", schema, StringComparison.Ordinal);
 
             var allStructureNames = Enum.GetNames(typeof(ParametricStructureType));
             var exportedStructures = new HashSet<string>(

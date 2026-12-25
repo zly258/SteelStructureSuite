@@ -29,9 +29,9 @@
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <AssemblyName>SteelStructureSuite</AssemblyName>
     <RootNamespace>SteelStructureSuite</RootNamespace>
-    <Version>2.5.0</Version>
-    <AssemblyVersion>2.5.0.0</AssemblyVersion>
-    <FileVersion>2.5.0.0</FileVersion>
+    <Version>2.5.1</Version>
+    <AssemblyVersion>2.5.1.0</AssemblyVersion>
+    <FileVersion>2.5.1.0</FileVersion>
     <Product>SteelStructureSuite</Product>
     <Description>ZWCAD 参数化钢结构套件</Description>
     <Company>zhangly1403</Company>
@@ -74,6 +74,7 @@
     <Compile Include="Domain\Models\HandrailChainMath.cs" />
     <Compile Include="Domain\Models\SteelStructureParams.cs" />
     <Compile Include="Domain\Models\ZoneBaySpec.cs" />
+    <Compile Include="Domain\Models\ZoneAssemblyTakeoffRules.cs" />
     <Compile Include="Domain\Models\MemberPartBillItem.cs" />
     <Compile Include="Domain\Models\SectionSummaryRow.cs" />
     <Compile Include="Domain\Models\StructureRecordItem.cs" />
@@ -121,10 +122,13 @@
     <Compile Include="Services\Takeoff\ConnectionBomTakeoffAggregator.cs" />
     <Compile Include="Services\Takeoff\ExcelOpenXmlExporter.cs" />
     <Compile Include="Services\Takeoff\CuttingStockOptimizer.cs" />
+    <Compile Include="Services\Takeoff\PlateNestingExporter.cs" />
+    <Compile Include="Services\Takeoff\TakeoffDeepeningRules.cs" />
     <Compile Include="Services\Settings\UserSettings.cs" />
     <Compile Include="Services\Settings\PlacementMemoryStore.cs" />
     <Compile Include="Services\Settings\GitHubUpdateService.cs" />
     <Compile Include="Services\Settings\StartupNotice.cs" />
+    <Compile Include="Services\Settings\StartupNotice.Core.cs" />
     <Compile Include="Services\Templates\StructureTemplate.cs" />
     <Compile Include="Services\Templates\StructureTemplateStore.cs" />
     <Compile Include="Services\Templates\AssemblyTemplate.cs" />
@@ -134,6 +138,9 @@
     <Compile Include="Services\Drawing\SteelHlrDrawingService.cs" />
     <Compile Include="Services\Drawing\BatchDrawingPlan.cs" />
     <Compile Include="Services\Drawing\BatchDrawingService.cs" />
+    <Compile Include="Services\Drawing\VectorPdfDocument.cs" />
+    <Compile Include="Services\Drawing\ModelSpacePdfExporter.cs" />
+    <Compile Include="Services\Drawing\DrawingLabelLayoutSolver.cs" />
     <Compile Include="Services\Drawing\JointDetailDrawingService.cs" />
     <Compile Include="Services\Catalog\BoltCatalogService.cs" />
     <Compile Include="Services\Catalog\MaterialCatalogService.cs" />
@@ -158,6 +165,7 @@
     <Compile Include="Services\Drawing\ConnectionDwgDrawingService.cs" />
     <Compile Include="Services\Drawing\ConnectionDxfExporter.cs" />
     <Compile Include="Domain\Engineering\PipeSupportModels.cs" />
+    <Compile Include="Domain\Engineering\PipeSupportPanelRules.cs" />
     <Compile Include="Domain\Engineering\ParametricComponentModels.cs" />
     <Compile Include="Domain\Engineering\SteelBridgeGeometryHelper.cs" />
     <Compile Include="Domain\Engineering\ExtendedComponentGeometryHelper.cs" />

@@ -415,6 +415,19 @@ namespace SteelStructureSuite.Services.Modeling
         }
 
         /// <summary>
+        /// 返回截面精确多轮廓外环集合（双拼角钢/槽钢返回真实双轮廓，不再简化为外包络矩形），
+        /// 供二维消隐投影与施工详图输出使用。
+        /// </summary>
+        public static List<List<Point2d>> GetProfileOuterLoops(SectionProfile sec)
+        {
+            if (sec == null) return new List<List<Point2d>>();
+            var polygons = GetProfilePolygons(sec);
+            if (polygons != null && polygons.Count > 0)
+                return polygons;
+            return new List<List<Point2d>> { GetProfileOuterPoints(sec) };
+        }
+
+        /// <summary>
         /// 返回截面的精确 2D 闭合轮廓环集合（含空心管内壁与双拼截面双轮廓），
         /// 供 CAD 动态预览与 WPF 轴测示意图共用。局部坐标：X 为截面高度 H 方向，Y 为宽度 B 方向。
         /// </summary>

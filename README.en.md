@@ -116,7 +116,7 @@ Full command list: [docs/COMMANDS.en.md](./docs/COMMANDS.en.md).
 | Full command reference | Management, templates, batch tools, modeling aids, structures | [docs/COMMANDS.en.md](./docs/COMMANDS.en.md) / [中文](./docs/COMMANDS.md) |
 | Build & packaging | MSBuild, Inno Setup and release scripts | [docs/BUILD.en.md](./docs/BUILD.en.md) / [中文](./docs/BUILD.md) |
 | User feedback & fixes (Chinese) | Engineering feedback and delivered fixes by version | [docs/FEEDBACK.md](./docs/FEEDBACK.md) |
-| Release notes | Per-version changes | [docs/RELEASE-NOTES-2.5.0.md](./docs/RELEASE-NOTES-2.5.0.md) etc. |
+| Release notes | Per-version changes | [docs/RELEASE-NOTES-2.5.1.md](./docs/RELEASE-NOTES-2.5.1.md) etc. |
 | Sponsors | Supporters and acknowledgments | [docs/SPONSORS.md](./docs/SPONSORS.md) |
 
 ## Sponsor

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.Serialization;
 using System.Text;
 #if NET8_0_OR_GREATER
@@ -132,7 +133,7 @@ namespace SteelStructureSuite.Services.Dsl
 #if NET8_0_OR_GREATER
         [JsonPropertyName("suiteVersion")]
 #endif
-        public string SuiteVersion { get; set; } = "2.4.0";
+        public string SuiteVersion { get; set; } = DslCapabilityCatalogExporter.ResolveSuiteVersion();
 
         [DataMember(Name = "structureCount")]
 #if NET8_0_OR_GREATER
@@ -412,7 +413,38 @@ namespace SteelStructureSuite.Services.Dsl
             sb.AppendLine("          \"id\": { \"type\": \"string\", \"minLength\": 1 },");
             sb.Append("          \"structureType\": { \"type\": \"string\", \"enum\": [");
             AppendJsonStringArray(sb, structNames);
-            sb.AppendLine("] }");
+            sb.AppendLine("] },");
+            sb.AppendLine("          \"options\": {");
+            sb.AppendLine("            \"type\": \"object\",");
+            sb.AppendLine("            \"properties\": {");
+            sb.AppendLine("              \"sectionAlign\": { \"type\": \"string\" },");
+            sb.AppendLine("              \"sectionOrientation\": { \"type\": \"string\" },");
+            sb.AppendLine("              \"planAlign\": { \"type\": \"string\" },");
+            sb.Append("              \"baseType\": { \"type\": \"string\", \"enum\": [");
+            AppendJsonStringArray(sb, Enum.GetNames(typeof(ColumnBaseType)));
+            sb.AppendLine("] },");
+            sb.Append("              \"stairLayout\": { \"type\": \"string\", \"enum\": [");
+            AppendJsonStringArray(sb, Enum.GetNames(typeof(StairLayoutMode)));
+            sb.AppendLine("] },");
+            sb.Append("              \"supportRoot\": { \"type\": \"string\", \"enum\": [");
+            AppendJsonStringArray(sb, Enum.GetNames(typeof(SupportRootType)));
+            sb.AppendLine("] },");
+            sb.Append("              \"pipeClamp\": { \"type\": \"string\", \"enum\": [");
+            AppendJsonStringArray(sb, Enum.GetNames(typeof(PipeClampType)));
+            sb.AppendLine("] },");
+            sb.AppendLine("              \"pipeNominalDia\": { \"type\": \"number\", \"minimum\": 15, \"maximum\": 2000 },");
+            sb.AppendLine("              \"pipeCount\": { \"type\": \"integer\", \"minimum\": 1, \"maximum\": 12 },");
+            sb.AppendLine("              \"zoneBaysXText\": { \"type\": \"string\" },");
+            sb.AppendLine("              \"zoneBaysYText\": { \"type\": \"string\" },");
+            sb.AppendLine("              \"rackTierCount\": { \"type\": \"integer\", \"minimum\": 0, \"maximum\": 6 },");
+            sb.AppendLine("              \"rackBaySpacingsText\": { \"type\": \"string\" },");
+            sb.Append("              \"rackBraceMode\": { \"type\": \"string\", \"enum\": [");
+            AppendJsonStringArray(sb, Enum.GetNames(typeof(RackBraceMode)));
+            sb.AppendLine("] },");
+            sb.AppendLine("              \"pipeSpecsText\": { \"type\": \"string\" },");
+            sb.AppendLine("              \"pipeSpacingsText\": { \"type\": \"string\" }");
+            sb.AppendLine("            }");
+            sb.AppendLine("          }");
             sb.AppendLine("        }");
             sb.AppendLine("      }");
             sb.AppendLine("    },");
@@ -433,6 +465,30 @@ namespace SteelStructureSuite.Services.Dsl
             sb.AppendLine("  }");
             sb.AppendLine("}");
             return sb.ToString();
+        }
+
+        /// <summary>从当前程序集读取套件版本号（去掉 +commitHash 元数据），作为唯一版本号来源。</summary>
+        public static string ResolveSuiteVersion()
+        {
+            var asm = typeof(DslCapabilityCatalogExporter).Assembly;
+            var infoAttr = asm.GetCustomAttribute<AssemblyInformationalVersionAttribute>();
+            if (infoAttr != null && !string.IsNullOrWhiteSpace(infoAttr.InformationalVersion))
+            {
+                string raw = infoAttr.InformationalVersion.Trim();
+                int plusIdx = raw.IndexOf('+');
+                if (plusIdx > 0) raw = raw.Substring(0, plusIdx).Trim();
+                if (!string.IsNullOrWhiteSpace(raw)) return raw;
+            }
+
+            Version ver = asm.GetName().Version;
+            if (ver != null)
+            {
+                return ver.Build >= 0
+                    ? $"{ver.Major}.{ver.Minor}.{ver.Build}"
+                    : $"{ver.Major}.{ver.Minor}.0";
+            }
+
+            return "2.5.1";
         }
 
         public static DslCatalogExportSummary ExportAllToDirectory(string outputDir)

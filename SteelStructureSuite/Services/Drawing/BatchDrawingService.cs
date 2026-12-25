@@ -38,6 +38,8 @@ namespace SteelStructureSuite.Services.Drawing
         public int StructureCount { get; set; }
         public int ReusedCount { get; set; }
         public string OutputPath { get; set; }
+        public List<PdfSheetFrame> SheetFrames { get; } = new List<PdfSheetFrame>();
+        public List<string> PdfOutputPaths { get; } = new List<string>();
         public List<string> Warnings { get; } = new List<string>();
     }
 
@@ -149,6 +151,17 @@ namespace SteelStructureSuite.Services.Drawing
 
                 double usedScale = (layout != null && layout.UsedScale > 0.1) ? layout.UsedScale : maxScale;
                 double usedW = (layout != null && layout.FrameWidth > 1.0) ? layout.FrameWidth : paperW * usedScale;
+                double usedH = (layout != null && layout.FrameHeight > 1.0) ? layout.FrameHeight : paperH * usedScale;
+                result.SheetFrames.Add(new PdfSheetFrame
+                {
+                    Title = caption ?? $"图名: {group.Representative.StructureTypeDisplayName} 详图（{group.TagSummary}）",
+                    OriginX = sheetOrigin.X,
+                    OriginY = sheetOrigin.Y,
+                    FrameWidth = usedW,
+                    FrameHeight = usedH,
+                    PaperWidthMm = paperW,
+                    PaperHeightMm = paperH
+                });
                 double gapX = Math.Max(1500.0, usedW * 0.08);
                 curX += usedW + gapX;
                 maxScale = Math.Max(maxScale, usedScale);
@@ -185,7 +198,10 @@ namespace SteelStructureSuite.Services.Drawing
                             options,
                             maxScale,
                             wantIndex,
-                            wantSummary);
+                            wantSummary,
+                            result.SheetFrames,
+                            paperW,
+                            paperH);
                     }
                     catch (Exception ex)
                     {
@@ -195,6 +211,23 @@ namespace SteelStructureSuite.Services.Drawing
             }
 
             result.SheetCount = placed.Count;
+            if (options.ExportPdf && result.SheetFrames.Count > 0)
+            {
+                try
+                {
+                    string pdfPath = !string.IsNullOrWhiteSpace(options.PdfOutputPath)
+                        ? options.PdfOutputPath
+                        : (!string.IsNullOrWhiteSpace(options.NewDwgFilePath)
+                            ? Path.ChangeExtension(SteelHlrDrawingService.NormalizeDwgPath(options.NewDwgFilePath), ".pdf")
+                            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "SteelStructureSuite_Batch.pdf"));
+                    result.PdfOutputPaths.AddRange(ModelSpacePdfExporter.ExportFramesToPdf(
+                        db, result.SheetFrames, pdfPath, options.PdfSplitPerSheet));
+                }
+                catch (Exception ex)
+                {
+                    result.Warnings.Add("导出 PDF 失败：" + ex.Message);
+                }
+            }
             state.Message = result.Cancelled
                 ? $"已取消，已生成 {placed.Count} 张图。"
                 : $"完成，共 {placed.Count} 张图。";
@@ -246,7 +279,10 @@ namespace SteelStructureSuite.Services.Drawing
             DrawingGenerationOptions options,
             double referenceScale,
             bool wantIndex,
-            bool wantSummary)
+            bool wantSummary,
+            List<PdfSheetFrame> sheetFrames,
+            double paperW,
+            double paperH)
         {
             double scale = Math.Max(10.0, referenceScale);
             double baseTextH = SteelStructureSuite.Services.Settings.UserSettings.GetCadDisplaySettings().BaseTextHeightMm;
@@ -330,6 +366,18 @@ namespace SteelStructureSuite.Services.Drawing
                         tr, ms,
                         new Point3d(curOrigin.X + tableW * 0.5, curOrigin.Y + tableH + textH * 1.2, 0),
                         "图纸目录", textStyleId, textH * 1.25, SteelHlrDrawingService.LayerFrame);
+
+                    double idxPad = textH * 2.5;
+                    sheetFrames?.Add(new PdfSheetFrame
+                    {
+                        Title = "图纸目录",
+                        OriginX = curOrigin.X - idxPad,
+                        OriginY = curOrigin.Y - idxPad,
+                        FrameWidth = tableW + idxPad * 2.0,
+                        FrameHeight = tableH + idxPad * 2.0 + textH * 2.0,
+                        PaperWidthMm = paperW,
+                        PaperHeightMm = paperH
+                    });
 
                     curOrigin = new Point3d(curOrigin.X + tableW + tableGap, origin.Y, origin.Z);
                 }
@@ -443,6 +491,18 @@ namespace SteelStructureSuite.Services.Drawing
                             tr, ms,
                             new Point3d(curOrigin.X + sumTableW * 0.5, curOrigin.Y + sumTableH + textH * 1.2, 0),
                             "汇总材料表", textStyleId, textH * 1.25, SteelHlrDrawingService.LayerFrame);
+
+                        double sumPad = textH * 2.5;
+                        sheetFrames?.Add(new PdfSheetFrame
+                        {
+                            Title = "汇总材料表",
+                            OriginX = curOrigin.X - sumPad,
+                            OriginY = curOrigin.Y - sumPad,
+                            FrameWidth = sumTableW + sumPad * 2.0,
+                            FrameHeight = sumTableH + sumPad * 2.0 + textH * 2.0,
+                            PaperWidthMm = paperW,
+                            PaperHeightMm = paperH
+                        });
                     }
                 }
 

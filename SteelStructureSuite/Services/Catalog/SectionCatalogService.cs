@@ -74,6 +74,12 @@ namespace SteelStructureSuite.Services.Catalog
         private static Dictionary<SectionShapeType, List<SectionProfile>> InitializeTables()
         {
             var tables = CreateDefaultTables();
+            // 无头 CLI 可通过 AppContext 开关启用隔离目录，避免读取或污染用户本机缓存 CSV。
+            if (AppContext.TryGetSwitch("SteelStructureSuite.IsolatedCatalog", out bool isolated) && isolated)
+            {
+                return tables;
+            }
+
             try
             {
                 string savedPath = GetLocalCatalogCsvPath();
@@ -117,8 +123,15 @@ namespace SteelStructureSuite.Services.Catalog
 
         private static string FindDefaultCatalogCsvPath()
         {
-            string asmDir = Path.GetDirectoryName(typeof(SectionCatalogService).Assembly.Location)
-                            ?? AppDomain.CurrentDomain.BaseDirectory;
+            string loc = typeof(SectionCatalogService).Assembly.Location;
+            string asmDir = !string.IsNullOrEmpty(loc)
+                ? Path.GetDirectoryName(loc)
+                : AppContext.BaseDirectory;
+            if (string.IsNullOrEmpty(asmDir))
+                asmDir = AppDomain.CurrentDomain.BaseDirectory;
+            if (string.IsNullOrEmpty(asmDir))
+                return string.Empty;
+
             string[] candidates =
             {
                 Path.Combine(asmDir, "Data", "DefaultSectionCatalog.csv"),
@@ -132,6 +145,24 @@ namespace SteelStructureSuite.Services.Catalog
             return candidates[0];
         }
 
+        private static bool TryImportEmbeddedDefaultCsv(Dictionary<SectionShapeType, List<SectionProfile>> tables)
+        {
+            const string resourceName = "SteelStructureSuite.Data.DefaultSectionCatalog.csv";
+            var asm = typeof(SectionCatalogService).Assembly;
+            using (Stream stream = asm.GetManifestResourceStream(resourceName))
+            {
+                if (stream == null) return false;
+                var lines = new List<string>();
+                using (var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true))
+                {
+                    string line;
+                    while ((line = reader.ReadLine()) != null)
+                        lines.Add(line);
+                }
+                return ImportFromCsvLinesInto(tables, lines.ToArray()) > 0;
+            }
+        }
+
         private static Dictionary<SectionShapeType, List<SectionProfile>> CreateDefaultTables()
         {
             var tables = new Dictionary<SectionShapeType, List<SectionProfile>>();
@@ -142,10 +173,16 @@ namespace SteelStructureSuite.Services.Catalog
 
             try
             {
+                // 优先级：外置 Data/DefaultSectionCatalog.csv > 内嵌资源 > 硬编码最小兜底。
+                bool loaded = false;
                 string defaultCsv = FindDefaultCatalogCsvPath();
-                if (File.Exists(defaultCsv))
+                if (!string.IsNullOrEmpty(defaultCsv) && File.Exists(defaultCsv))
                 {
-                    ImportFromCsvInto(tables, defaultCsv);
+                    loaded = ImportFromCsvInto(tables, defaultCsv) > 0;
+                }
+                if (!loaded)
+                {
+                    TryImportEmbeddedDefaultCsv(tables);
                 }
             }
             catch
@@ -655,9 +692,15 @@ namespace SteelStructureSuite.Services.Catalog
 
         private static int ImportFromCsvInto(Dictionary<SectionShapeType, List<SectionProfile>> tables, string filePath)
         {
+            string[] lines = File.ReadAllLines(filePath, Encoding.UTF8);
+            return ImportFromCsvLinesInto(tables, lines);
+        }
+
+        private static int ImportFromCsvLinesInto(Dictionary<SectionShapeType, List<SectionProfile>> tables, string[] lines)
+        {
             int count = 0;
             bool isNewFormat = false;
-            string[] lines = File.ReadAllLines(filePath, Encoding.UTF8);
+            if (lines == null) return 0;
             for (int i = 0; i < lines.Length; i++)
             {
                 string line = lines[i];

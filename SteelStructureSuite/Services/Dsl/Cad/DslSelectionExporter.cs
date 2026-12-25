@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using ZwSoft.ZwCAD.DatabaseServices;
 using SteelStructureSuite.Domain.Dsl;
+using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Services.Modeling;
 
@@ -196,12 +197,23 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                     BraceSection = sp.BraceSection
                 },
                 Material = sp.Material,
-                Options = new DslStructureOptionsSpec
-                {
-                    SectionAlign = sp.SectionAlign.ToString(),
-                    SectionOrientation = sp.SectionOrientation.ToString(),
-                    PlanAlign = sp.PlanAlign.ToString()
-                }
+                Options = DslRoundTripVerifier.BuildStructureOptions(
+                    sp.SectionAlign.ToString(),
+                    sp.SectionOrientation.ToString(),
+                    sp.PlanAlign.ToString(),
+                    sp.ZoneBaysXText,
+                    sp.ZoneBaysYText,
+                    sp.RackTierCount,
+                    sp.RackBaySpacingsText,
+                    sp.RackBraceMode,
+                    sp.PipeSpecsText,
+                    sp.PipeSpacingsText,
+                    sp.BaseType != ColumnBaseType.None ? sp.BaseType.ToString() : null,
+                    sp.StairLayout != StairLayoutMode.SingleFlight ? sp.StairLayout.ToString() : null,
+                    (sp.IsPipeSupport || sp.SupportRoot != SupportRootType.WallExpansionPlate) ? sp.SupportRoot.ToString() : null,
+                    (sp.IsPipeSupport || sp.PipeClamp != PipeClampType.UBolt) ? sp.PipeClamp.ToString() : null,
+                    (sp.IsPipeSupport || Math.Abs(sp.PipeNominalDia - 100.0) > 1e-6) ? (double?)sp.PipeNominalDia : null,
+                    (sp.IsPipeSupport || sp.PipeCount != 1) ? (int?)sp.PipeCount : null)
             };
         }
     }

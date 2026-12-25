@@ -15,26 +15,31 @@ description: SteelStructureSuite AI 建模 DSL（SteelStructureDSL v1.0）使用
 
 ## CLI（唯一入口）
 
-发布（仓库根目录执行，产物进 dist/DslCli，skill 部署时整目录复制）：
+发布独立单文件 exe（默认输出到仓库外 `%LOCALAPPDATA%\SteelStructureSuite\DslCli\`，不依赖目标机安装 .NET 运行时，且禁止输出到 `SteelStructureSuite\` / `skills\` / `tools\`）：
 
-```n`dotnet publish SteelStructureSuite.DslCli/SteelStructureSuite.DslCli.csproj -c Release -o dist/DslCli```n
+```powershell
+pwsh tools/Publish-DslCli.ps1
+```
 
-```
-dotnet <repoRoot>\dist\DslCli\SteelStructureSuite.DslCli.dll <命令>
-```
+查找优先级（按顺序使用第一个存在的入口）：
+
+1. 环境变量 `STEELSUITE_DSL_CLI`（指向 `SteelStructureSuite.DslCli.exe` 绝对路径）
+2. 本机默认安装位置 `%LOCALAPPDATA%\SteelStructureSuite\DslCli\SteelStructureSuite.DslCli.exe`
+3. 开发者本地构建回退 `dotnet <repoRoot>\dist\DslCli\SteelStructureSuite.DslCli.dll`
 
 | 命令 | 用途 |
 |---|---|
-| catalog --out <dir> | 导出能力清单 4 件套（本 skill resources 里已有最新副本） |
-| validate <file> [--repair] [--out fixed.json] | 校验；--repair 跑 ≤2 轮自修复闭环并把修复后 DSL 写盘 |
-| apply <file> [--out plan.json] | 无头编译执行计划（exit 0 = 门禁通过可执行；exit 2 = 门禁拒绝） |
-| diff <old> <new> | 字段级差分 → 增量计划（不重建未变更节点） |
+| `--version` | 输出版本指纹、`suiteVersion`、`dslVersion`、目录数量与 `exeSha256`（可与 `resources/capability-index.json` 比对） |
+| `catalog --out <dir>` | 导出能力清单 4 件套（本 skill `resources/` 里已有最新副本） |
+| `validate <file> [--repair] [--out fixed.json]` | 校验；`--repair` 跑 ≤2 轮自修复闭环并把修复后 DSL 写盘 |
+| `apply <file> [--out plan.json]` | 无头编译执行计划（exit 0 = 门禁通过可执行；exit 2 = 门禁拒绝） |
+| `diff <old> <new>` | 字段级差分 → 增量计划（不重建未变更节点） |
 
 ## 标准工作流（必须按顺序）
 
 1. **选型**：读 resources/capability-index.json，按用户需求找 structureType/connectionType，**只允许用清单里存在的类型**（207 类之外的类型不存在，禁止编造）
 2. **取参**：同一条目的 constructionBounds 给出参数合法范围（如高炉 HeightMm ∈ [25000, 95000]），**参数必须取在范围内**；截面代号只允许用 catalog-sections.compact.json / catalog-bolts.compact.json 里存在的代号
-3. **生成 DSL**：按 resources/dsl-v1.0.schema.json 结构生成；顶层必须有 dslVersion: "1.0.0"；构件用 structures、节点用 connections（节点通过 "@struct:<id>" 引用上游构件）、轴网用 axisGrids + gridModelings、编组用 assemblyGroups；完整示例见 resources/example.dsl.json
+3. **生成 DSL**：按 resources/dsl-v1.0.schema.json 结构生成；顶层必须有 dslVersion: "1.0.0"；构件用 structures（支持 options 中的对齐/柱脚 `baseType`、楼梯 `stairLayout`、支吊架 `supportRoot`/`pipeClamp`/`pipeNominalDia`/`pipeCount`/`pipeSpecsText`/`pipeSpacingsText`、管廊与分段 `rackTierCount`/`rackBaySpacingsText`/`rackBraceMode`/`zoneBaysXText`/`zoneBaysYText`）、节点用 connections（节点通过 "@struct:<id>" 引用上游构件）、轴网用 axisGrids + gridModelings、编组用 assemblyGroups；完整示例见 resources/example.dsl.json
 4. **校验**：CLI validate；若有 Fail，读输出 JSON 的 nodeResults[].findings[]（含 findingId/actualValue/requiredValue），**先自行调整参数重新生成**（注意哪些失败项与截面无关，如顶部位移/锚栓抗拔依赖几何与荷载，需改 geometry/loads 而不是换截面）
 5. **执行计划**：apply 通过（exit 0）后把 DSL 交给用户，提示用户在 AutoCAD 运行 SS_DSL_APPLY 选该文件落图；或 CLI apply --out plan.json 把计划交给下游工具
 6. **改图**（增量）：SS_DSL_EXPORT_SELECTION（AutoCAD 里）导出现状 DSL → 修改参数 → CLI diff old new 确认变更集 → 用户在 AutoCAD 重新 SS_DSL_APPLY 走增量更新（未变更图元 Handle/XData 保持不变）
