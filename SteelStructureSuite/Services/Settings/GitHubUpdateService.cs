@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows;
 using SteelStructureSuite.Views;
 using AcadApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
@@ -41,23 +42,39 @@ namespace SteelStructureSuite.Services.Settings
         {
             if (Interlocked.Exchange(ref _started, 1) != 0) return;
 
-            Task.Run(async () =>
+            // 统一启动提示：GitHub Release 更新检查 + 每周赞助提示（同一窗口）
+            try
             {
-                try
+                StartupNotice.Config = new NoticeConfig
                 {
-                    // 等待 AutoCAD 完成初始化与功能区加载，避免与启动流程竞争资源
-                    await Task.Delay(2500).ConfigureAwait(false);
-
-                    ReleaseUpdateInfo info = FetchNewerReleaseIfAny();
-                    if (info == null) return;
-
-                    ScheduleNotificationOnAutoCadIdle(info);
-                }
-                catch
+                    AppName = "SteelStructureSuite",
+                    ProductSlug = "SteelStructureSuite",
+                    Repo = "zly258/SteelStructureSuite",
+                    Subtitle = "参数化钢结构套件 · ZWCAD / AutoCAD (x64)",
+                    Description = "面向 AutoCAD / ZWCAD (x64) 的参数化钢结构三维建模、材料统计与施工详图套件。",
+                    CurrentVersion = GetCurrentVersionString(),
+                    GiteeUrl = "https://gitee.com/zhangly258/SteelStructureSuite",
+                    LicenseName = "GPL-3.0 License",
+                };
+                StartupNotice.InvokeOnUi = delegate(Action action)
                 {
-                    // 断网、代理受限、超时或限流时静默忽略，绝不影响插件正常使用
-                }
-            });
+                    EventHandler handler = null;
+                    handler = delegate(object s, EventArgs e)
+                    {
+                        try { AcadApp.Idle -= handler; } catch { }
+                        try { action(); } catch { }
+                    };
+                    AcadApp.Idle += handler;
+                };
+                StartupNotice.ScheduleStartupCheck(delegate(Window win)
+                {
+                    UserSettings.ShowModelessWindowOnAutoCad(win);
+                });
+            }
+            catch
+            {
+                // 异常时静默忽略，绝不影响插件正常使用
+            }
         }
 
         /// <summary>插件卸载时清理可能挂起的空闲通知事件。</summary>

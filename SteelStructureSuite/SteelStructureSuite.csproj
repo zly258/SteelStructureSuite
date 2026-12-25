@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <!--
@@ -34,6 +34,12 @@
     <Company>zhangly1403</Company>
     <Copyright>Copyright © 2026 zhangly1403</Copyright>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Update="Resources\alipay_qr.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
 
   <ItemGroup>
     <!-- 1. Core (插件入口与全局管理) -->
@@ -115,6 +121,7 @@
     <Compile Include="Services\Settings\UserSettings.cs" />
     <Compile Include="Services\Settings\PlacementMemoryStore.cs" />
     <Compile Include="Services\Settings\GitHubUpdateService.cs" />
+    <Compile Include="Services\Settings\StartupNotice.cs" />
     <Compile Include="Services\Templates\StructureTemplate.cs" />
     <Compile Include="Services\Templates\StructureTemplateStore.cs" />
     <Compile Include="Services\Templates\AssemblyTemplate.cs" />
