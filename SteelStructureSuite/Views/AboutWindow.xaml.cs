@@ -52,7 +52,7 @@ namespace SteelStructureSuite.Views
             LblDownloads.Text = zh ? "下载渠道" : "Downloads";
 
             string github = "https://github.com/zly258/SteelStructureSuite";
-            string gitee = "https://gitee.com/zhangly1403/SteelStructureSuite";
+            string gitee = "https://gitee.com/zhangly258/SteelStructureSuite";
             string email = "zhangly1403@qq.com";
             SetLinks(ValHome, (github.Replace("https://", ""), github));
             SetLinks(ValGitee, (gitee.Replace("https://", ""), gitee));

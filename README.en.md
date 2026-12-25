@@ -82,7 +82,7 @@ flowchart TB
 | **From source / developer** | Debugging | `NETLOAD` the matching `SteelStructureSuite.dll`; run `SS_RIBBON` if the ribbon does not appear |
 | **ZWCAD 2026** | ZWCAD users | Run `SteelStructureSuite-ZWCAD-<version>-setup.exe`, or `NETLOAD` the ZWCAD-branch DLL and run `SS_RIBBON` |
 
-**Downloads**: [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) (primary) | [Baidu Netdisk (code `dnwm`)](https://pan.baidu.com/s/1iJSH0z4QNAA484NPdoNZqA?pwd=dnwm) | [Gitee mirror](https://gitee.com/zhangly1403/SteelStructureSuite)
+**Downloads**: [GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest) (primary) | [Baidu Netdisk (code `dnwm`)](https://pan.baidu.com/s/1iJSH0z4QNAA484NPdoNZqA?pwd=dnwm) | [Gitee mirror](https://gitee.com/zhangly258/SteelStructureSuite)
 
 **Requirements**: Windows 10/11 x64; AutoCAD / Plant 3D 2019–2027 (x64) (2019–2024 .NET 4.8, 2025–2027 .NET 8.0).
 

@@ -82,7 +82,7 @@ flowchart TB
 | **源码 / 开发者** | 调试 | `NETLOAD` 加载与宿主版本匹配的 `SteelStructureSuite.dll`，未出现功能区时执行 `SS_RIBBON` |
 | **ZWCAD 2026** | ZWCAD 用户 | 下载 `SteelStructureSuite-ZWCAD-<版本>-setup.exe`，或 `NETLOAD` 加载 ZWCAD 分支 DLL 后执行 `SS_RIBBON` |
 
-**下载渠道**：[GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest)（主）｜ [百度网盘（提取码 `dnwm`）](https://pan.baidu.com/s/1iJSH0z4QNAA484NPdoNZqA?pwd=dnwm) ｜ [Gitee 镜像](https://gitee.com/zhangly1403/SteelStructureSuite)
+**下载渠道**：[GitHub Releases](https://github.com/zly258/SteelStructureSuite/releases/latest)（主）｜ [百度网盘（提取码 `dnwm`）](https://pan.baidu.com/s/1iJSH0z4QNAA484NPdoNZqA?pwd=dnwm) ｜ [Gitee 镜像](https://gitee.com/zhangly258/SteelStructureSuite)
 
 **环境要求**：Windows 10/11 x64；AutoCAD / Plant 3D 2019–2027 (x64)（2019–2024 为 .NET 4.8，2025–2027 为 .NET 8.0）。
 
