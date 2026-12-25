@@ -20,7 +20,9 @@ namespace SteelStructureSuite.Services.Takeoff
             List<MemberPartBillItem> detailedItems,
             List<SectionSummaryRow> summaryRows,
             List<AssemblySummaryRow> assemblyRows = null,
-            List<CuttingStockSummaryRow> cuttingRows = null)
+            List<CuttingStockSummaryRow> cuttingRows = null,
+            bool includeDeepeningSheet = false,
+            CostPricingOptions pricing = null)
         {
             if (File.Exists(filePath))
             {
@@ -32,10 +34,10 @@ namespace SteelStructureSuite.Services.Takeoff
             using (FileStream fs = new FileStream(filePath, FileMode.CreateNew, FileAccess.ReadWrite))
             using (ZipArchive archive = new ZipArchive(fs, ZipArchiveMode.Create))
             {
-                AddZipEntry(archive, "[Content_Types].xml", BuildContentTypesXml(hasAssembly, hasCutting));
+                AddZipEntry(archive, "[Content_Types].xml", BuildContentTypesXml(hasAssembly, hasCutting, includeDeepeningSheet));
                 AddZipEntry(archive, "_rels/.rels", BuildRootRelsXml());
-                AddZipEntry(archive, "xl/workbook.xml", BuildWorkbookXml(hasAssembly, hasCutting));
-                AddZipEntry(archive, "xl/_rels/workbook.xml.rels", BuildWorkbookRelsXml(hasAssembly, hasCutting));
+                AddZipEntry(archive, "xl/workbook.xml", BuildWorkbookXml(hasAssembly, hasCutting, includeDeepeningSheet));
+                AddZipEntry(archive, "xl/_rels/workbook.xml.rels", BuildWorkbookRelsXml(hasAssembly, hasCutting, includeDeepeningSheet));
                 AddZipEntry(archive, "xl/styles.xml", BuildStylesXml());
                 AddZipEntry(archive, "xl/worksheets/sheet1.xml", BuildSummarySheetXml(summaryRows));
                 AddZipEntry(archive, "xl/worksheets/sheet2.xml", BuildDetailedSheetXml(detailedItems));
@@ -48,6 +50,11 @@ namespace SteelStructureSuite.Services.Takeoff
                 if (hasCutting)
                 {
                     AddZipEntry(archive, $"xl/worksheets/sheet{nextSheet}.xml", BuildCuttingSheetXml(cuttingRows));
+                    nextSheet++;
+                }
+                if (includeDeepeningSheet)
+                {
+                    AddZipEntry(archive, $"xl/worksheets/sheet{nextSheet}.xml", BuildDeepeningSheetXml(detailedItems, pricing));
                 }
             }
         }
@@ -62,7 +69,7 @@ namespace SteelStructureSuite.Services.Takeoff
             }
         }
 
-        private static string BuildContentTypesXml(bool hasAssembly, bool hasCutting)
+        private static string BuildContentTypesXml(bool hasAssembly, bool hasCutting, bool hasDeepening)
         {
             var extra = new StringBuilder();
             int nextSheet = 3;
@@ -72,6 +79,11 @@ namespace SteelStructureSuite.Services.Takeoff
                 nextSheet++;
             }
             if (hasCutting)
+            {
+                extra.Append($"\n  <Override PartName=\"/xl/worksheets/sheet{nextSheet}.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>");
+                nextSheet++;
+            }
+            if (hasDeepening)
             {
                 extra.Append($"\n  <Override PartName=\"/xl/worksheets/sheet{nextSheet}.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>");
             }
@@ -94,7 +106,7 @@ namespace SteelStructureSuite.Services.Takeoff
 </Relationships>";
         }
 
-        private static string BuildWorkbookXml(bool hasAssembly, bool hasCutting)
+        private static string BuildWorkbookXml(bool hasAssembly, bool hasCutting, bool hasDeepening)
         {
             var extra = new StringBuilder();
             int nextId = 3;
@@ -106,6 +118,11 @@ namespace SteelStructureSuite.Services.Takeoff
             if (hasCutting)
             {
                 extra.Append($"\n    <sheet name=\"4_定尺套材采购清单\" sheetId=\"{nextId}\" r:id=\"rId{nextId}\"/>");
+                nextId++;
+            }
+            if (hasDeepening)
+            {
+                extra.Append($"\n    <sheet name=\"{nextId}_紧固件焊材与造价\" sheetId=\"{nextId}\" r:id=\"rId{nextId}\"/>");
             }
             return $@"<?xml version=""1.0"" encoding=""UTF-8"" standalone=""yes""?>
 <workbook xmlns=""http://schemas.openxmlformats.org/spreadsheetml/2006/main"" xmlns:r=""http://schemas.openxmlformats.org/officeDocument/2006/relationships"">
@@ -116,7 +133,7 @@ namespace SteelStructureSuite.Services.Takeoff
 </workbook>";
         }
 
-        private static string BuildWorkbookRelsXml(bool hasAssembly, bool hasCutting)
+        private static string BuildWorkbookRelsXml(bool hasAssembly, bool hasCutting, bool hasDeepening)
         {
             var extra = new StringBuilder();
             int nextId = 3;
@@ -126,6 +143,11 @@ namespace SteelStructureSuite.Services.Takeoff
                 nextId++;
             }
             if (hasCutting)
+            {
+                extra.Append($"\n  <Relationship Id=\"rId{nextId}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet{nextId}.xml\"/>");
+                nextId++;
+            }
+            if (hasDeepening)
             {
                 extra.Append($"\n  <Relationship Id=\"rId{nextId}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet{nextId}.xml\"/>");
                 nextId++;
@@ -439,6 +461,74 @@ namespace SteelStructureSuite.Services.Takeoff
                 rowIdx++;
             }
 
+            sb.Append(@"</sheetData></worksheet>");
+            return sb.ToString();
+        }
+
+        private static string BuildDeepeningSheetXml(List<MemberPartBillItem> items, CostPricingOptions pricing)
+        {
+            pricing = pricing ?? new CostPricingOptions();
+            List<FastenerPackRow> fasteners = TakeoffDeepeningRules.BuildFastenerPackingList(items, pricing.FastenerWastagePercent);
+            WeldConsumableEstimate est = TakeoffDeepeningRules.EstimateWeldAndConsumables(items);
+            CostSummaryResult cost = TakeoffDeepeningRules.BuildCostSummary(items, pricing);
+
+            var sb = new StringBuilder();
+            sb.Append(@"<?xml version=""1.0"" encoding=""UTF-8"" standalone=""yes""?>");
+            sb.Append(@"<worksheet xmlns=""http://schemas.openxmlformats.org/spreadsheetml/2006/main""><sheetData>");
+            sb.Append(@"<row r=""1"" ht=""26"" customHeight=""1"">");
+            sb.Append(MakeStringCell("A1", "紧固件打包、焊材估算与参考造价汇总", 1));
+            sb.Append(@"</row>");
+
+            string[] headers = { "规格", "等级", "净数量(套)", "采购数量(含损耗)", "螺母(个)", "垫片(个)", "损耗(%)" };
+            sb.Append(@"<row r=""2"" ht=""22"" customHeight=""1"">");
+            for (int c = 0; c < headers.Length; c++)
+                sb.Append(MakeStringCell(ColLetter(c) + "2", headers[c], 2));
+            sb.Append(@"</row>");
+
+            int r = 3;
+            foreach (var f in fasteners)
+            {
+                sb.AppendFormat(@"<row r=""{0}"">", r);
+                sb.Append(MakeStringCell("A" + r, f.Designation, 3));
+                sb.Append(MakeStringCell("B" + r, f.Grade, 3));
+                sb.Append(MakeNumberCell("C" + r, f.NetBoltCount, 3));
+                sb.Append(MakeNumberCell("D" + r, f.OrderBoltCount, 3));
+                sb.Append(MakeNumberCell("E" + r, f.NutCount, 3));
+                sb.Append(MakeNumberCell("F" + r, f.WasherCount, 3));
+                sb.Append(MakeNumberCell("G" + r, f.WastagePercent, 4));
+                sb.Append(@"</row>");
+                r++;
+            }
+
+            r++;
+            sb.AppendFormat(@"<row r=""{0}"">", r);
+            sb.Append(MakeStringCell("A" + r, "估算项", 2));
+            sb.Append(MakeStringCell("B" + r, "数值", 2));
+            sb.Append(MakeStringCell("C" + r, "单位", 2));
+            sb.Append(@"</row>");
+            r++;
+            var summary = new (string Label, double Val, string Unit)[]
+            {
+                ("钢构总重", est.TotalSteelWeightKg, "kg"),
+                ("估算焊缝长度", est.EstimatedWeldLengthM, "m"),
+                ("估算焊材用量", est.EstimatedFillerMetalKg, "kg"),
+                ("防火涂装面积", est.FireproofCoatingAreaM2, "m²"),
+                ("钢材费估算", cost.SteelMaterialCost, "元"),
+                ("制作费估算", cost.FabricationCost, "元"),
+                ("防腐涂装费", cost.CorrosionPaintCost, "元"),
+                ("防火涂装费", cost.FireproofCost, "元"),
+                ("紧固件费估算", cost.FastenerCost, "元"),
+                ("参考合计造价", cost.TotalEstimatedCost, "元")
+            };
+            foreach (var row in summary)
+            {
+                sb.AppendFormat(@"<row r=""{0}"">", r);
+                sb.Append(MakeStringCell("A" + r, row.Label, 3));
+                sb.Append(MakeNumberCell("B" + r, row.Val, 4));
+                sb.Append(MakeStringCell("C" + r, row.Unit, 3));
+                sb.Append(@"</row>");
+                r++;
+            }
             sb.Append(@"</sheetData></worksheet>");
             return sb.ToString();
         }

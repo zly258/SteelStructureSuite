@@ -267,7 +267,22 @@ namespace SteelStructureSuite.Services.Dsl
                 SectionAlign = st.Options?.SectionAlign ?? "Center",
                 SectionOrientation = st.Options?.SectionOrientation ?? "Vertical",
                 PlanAlign = st.Options?.PlanAlign ?? "Center",
-                PlateThicknessMm = st.Geometry?.PlateThicknessMm ?? 12.0
+                PlateThicknessMm = st.Geometry?.PlateThicknessMm ?? 12.0,
+                BaseType = string.IsNullOrWhiteSpace(st.Options?.BaseType) ? null : st.Options.BaseType.Trim(),
+                StairLayout = string.IsNullOrWhiteSpace(st.Options?.StairLayout) ? null : st.Options.StairLayout.Trim(),
+                SupportRoot = string.IsNullOrWhiteSpace(st.Options?.SupportRoot) ? null : st.Options.SupportRoot.Trim(),
+                PipeClamp = string.IsNullOrWhiteSpace(st.Options?.PipeClamp) ? null : st.Options.PipeClamp.Trim(),
+                PipeNominalDia = st.Options?.PipeNominalDia,
+                PipeCount = st.Options?.PipeCount,
+                ZoneBaysXText = (st.Options?.ZoneBaysXText ?? string.Empty).Trim(),
+                ZoneBaysYText = (st.Options?.ZoneBaysYText ?? string.Empty).Trim(),
+                RackTierCount = st.Options?.RackTierCount ?? 0,
+                RackBaySpacingsText = (st.Options?.RackBaySpacingsText ?? string.Empty).Trim(),
+                RackBraceMode = string.IsNullOrWhiteSpace(st.Options?.RackBraceMode)
+                    ? "Both"
+                    : st.Options.RackBraceMode.Trim(),
+                PipeSpecsText = (st.Options?.PipeSpecsText ?? string.Empty).Trim(),
+                PipeSpacingsText = (st.Options?.PipeSpacingsText ?? string.Empty).Trim()
             };
         }
 

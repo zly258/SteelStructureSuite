@@ -656,6 +656,29 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             if (Enum.TryParse(spec.PlanAlign ?? string.Empty, true, out PlanBaselineAlignment planAlign))
                 p.PlanAlign = planAlign;
 
+            if (DslSemanticValidator.TryParseEnumStrict(spec.BaseType, out ColumnBaseType baseType))
+                p.BaseType = baseType;
+            if (DslSemanticValidator.TryParseEnumStrict(spec.StairLayout, out StairLayoutMode stairLayout))
+                p.StairLayout = stairLayout;
+            if (DslSemanticValidator.TryParseEnumStrict(spec.SupportRoot, out SupportRootType supportRoot))
+                p.SupportRoot = supportRoot;
+            if (DslSemanticValidator.TryParseEnumStrict(spec.PipeClamp, out PipeClampType pipeClamp))
+                p.PipeClamp = pipeClamp;
+            if (spec.PipeNominalDia.HasValue)
+                p.PipeNominalDia = spec.PipeNominalDia.Value;
+            if (spec.PipeCount.HasValue)
+                p.PipeCount = spec.PipeCount.Value;
+
+            p.ZoneBaysXText = spec.ZoneBaysXText ?? string.Empty;
+            p.ZoneBaysYText = spec.ZoneBaysYText ?? string.Empty;
+            p.RackTierCount = spec.RackTierCount;
+            p.RackBaySpacingsText = spec.RackBaySpacingsText ?? string.Empty;
+            if (Enum.TryParse(spec.RackBraceMode ?? string.Empty, true, out RackBraceMode rackBraceMode) &&
+                Enum.IsDefined(typeof(RackBraceMode), rackBraceMode))
+                p.RackBraceMode = rackBraceMode;
+            p.PipeSpecsText = spec.PipeSpecsText ?? string.Empty;
+            p.PipeSpacingsText = spec.PipeSpacingsText ?? string.Empty;
+
             return p;
         }
     }

@@ -105,6 +105,19 @@ namespace SteelStructureSuite.Services.Dsl
                 if (string.IsNullOrWhiteSpace(st.Options.SectionAlign)) st.Options.SectionAlign = "Center";
                 if (string.IsNullOrWhiteSpace(st.Options.SectionOrientation)) st.Options.SectionOrientation = "Vertical";
                 if (string.IsNullOrWhiteSpace(st.Options.PlanAlign)) st.Options.PlanAlign = "Center";
+
+                // 可选枚举与文本字段：空白字符串归一化为 null（避免序列化输出多余字段），非空值去首尾空白；
+                // 合法枚举名归一化大小写，非法值保留原样交由语义校验器报错。
+                st.Options.BaseType = NormalizeEnumText<ColumnBaseType>(st.Options.BaseType);
+                st.Options.StairLayout = NormalizeEnumText<StairLayoutMode>(st.Options.StairLayout);
+                st.Options.SupportRoot = NormalizeEnumText<SupportRootType>(st.Options.SupportRoot);
+                st.Options.PipeClamp = NormalizeEnumText<PipeClampType>(st.Options.PipeClamp);
+                st.Options.ZoneBaysXText = NormalizeOptionalText(st.Options.ZoneBaysXText);
+                st.Options.ZoneBaysYText = NormalizeOptionalText(st.Options.ZoneBaysYText);
+                st.Options.RackBaySpacingsText = NormalizeOptionalText(st.Options.RackBaySpacingsText);
+                st.Options.PipeSpecsText = NormalizeOptionalText(st.Options.PipeSpecsText);
+                st.Options.PipeSpacingsText = NormalizeOptionalText(st.Options.PipeSpacingsText);
+                st.Options.RackBraceMode = NormalizeEnumText<RackBraceMode>(st.Options.RackBraceMode);
             }
 
             var connDefaults = new ConnectionDesignInput();
@@ -155,6 +168,24 @@ namespace SteelStructureSuite.Services.Dsl
                 return ParametricComponentEngineeringService.CreateDefaultInputForExtended(type);
 
             return ParametricComponentDesignInput.CreateDefaultFor(type);
+        }
+
+        private static string NormalizeOptionalText(string text)
+        {
+            return string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+        }
+
+        private static string NormalizeEnumText<TEnum>(string text) where TEnum : struct
+        {
+            if (string.IsNullOrWhiteSpace(text)) return null;
+            string trimmed = text.Trim();
+            if (!int.TryParse(trimmed, out _) &&
+                Enum.TryParse(trimmed, true, out TEnum parsed) &&
+                Enum.IsDefined(typeof(TEnum), parsed))
+            {
+                return parsed.ToString();
+            }
+            return trimmed;
         }
     }
 }

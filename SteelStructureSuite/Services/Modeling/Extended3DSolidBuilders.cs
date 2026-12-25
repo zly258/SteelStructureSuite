@@ -2462,9 +2462,11 @@ namespace SteelStructureSuite.Services.Modeling
                         outer.BooleanOperation(BooleanOperationType.BoolSubtract, inner);
                     }
                 }
-                catch
+                catch (Exception ex)
                 {
-                    // 若布尔挖空失败，回退为实心圆柱
+                    // 显式记录布尔挖空失败回退告警，避免静默生成实心体导致重量与视觉失真。
+                    System.Diagnostics.Trace.TraceWarning(
+                        $"[Extended3DSolidBuilders] 空心圆柱布尔挖空失败 (rOut={rOut:0.#}, rIn={rIn:0.#}, h={h:0.#})，已回退为实心圆柱：{ex.Message}");
                 }
             }
             outer.TransformBy(Matrix3d.Displacement(center - Point3d.Origin));
@@ -2498,9 +2500,11 @@ namespace SteelStructureSuite.Services.Modeling
                         outer.BooleanOperation(BooleanOperationType.BoolSubtract, inner);
                     }
                 }
-                catch
+                catch (Exception ex)
                 {
-                    // 回退为实心圆台
+                    // 显式记录布尔挖空失败回退告警，避免静默生成实心体导致重量与视觉失真。
+                    System.Diagnostics.Trace.TraceWarning(
+                        $"[Extended3DSolidBuilders] 空心圆台布尔挖空失败 (rBot={rBot:0.#}, rTop={rTop:0.#}, h={h:0.#}, wt={wt:0.#})，已回退为实心圆台：{ex.Message}");
                 }
             }
 

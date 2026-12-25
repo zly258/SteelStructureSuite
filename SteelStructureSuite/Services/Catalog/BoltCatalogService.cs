@@ -317,6 +317,13 @@ namespace SteelStructureSuite.Services.Catalog
 
         private static List<BoltCatalogItem> LoadInitialItemsCore()
         {
+            // 无头 CLI 可通过 AppContext 开关启用隔离目录（显式注入测试路径时仍优先使用测试路径）。
+            bool isolated = AppContext.TryGetSwitch("SteelStructureSuite.IsolatedCatalog", out bool sw) && sw;
+            if (isolated && string.IsNullOrWhiteSpace(_customUserCatalogPath))
+            {
+                return LoadDefaultItems();
+            }
+
             try
             {
                 string userPath = !string.IsNullOrWhiteSpace(_customUserCatalogPath)
@@ -345,6 +352,7 @@ namespace SteelStructureSuite.Services.Catalog
         {
             try
             {
+                // 优先级：外置 Data/DefaultBoltCatalog.csv > 内嵌资源 > 内置国标默认数据。
                 string defaultCsv = FindDefaultCatalogCsvPath();
                 if (!string.IsNullOrEmpty(defaultCsv) && File.Exists(defaultCsv))
                 {
@@ -352,6 +360,10 @@ namespace SteelStructureSuite.Services.Catalog
                     if (fromCsv.Count > 0)
                         return fromCsv;
                 }
+
+                var fromEmbedded = ReadEmbeddedDefaultCsv();
+                if (fromEmbedded.Count > 0)
+                    return fromEmbedded;
             }
             catch
             {
@@ -361,10 +373,32 @@ namespace SteelStructureSuite.Services.Catalog
             return CreateBuiltInDefaults();
         }
 
+        private static List<BoltCatalogItem> ReadEmbeddedDefaultCsv()
+        {
+            const string resourceName = "SteelStructureSuite.Data.DefaultBoltCatalog.csv";
+            var asm = typeof(BoltCatalogService).Assembly;
+            using (Stream stream = asm.GetManifestResourceStream(resourceName))
+            {
+                if (stream == null) return new List<BoltCatalogItem>();
+                var lines = new List<string>();
+                using (var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true))
+                {
+                    string line;
+                    while ((line = reader.ReadLine()) != null)
+                        lines.Add(line);
+                }
+                return ParseCsvLines(lines.ToArray());
+            }
+        }
+
         private static string FindDefaultCatalogCsvPath()
         {
-            string asmDir = Path.GetDirectoryName(typeof(BoltCatalogService).Assembly.Location)
-                            ?? AppDomain.CurrentDomain.BaseDirectory;
+            string loc = typeof(BoltCatalogService).Assembly.Location;
+            string asmDir = !string.IsNullOrEmpty(loc)
+                ? Path.GetDirectoryName(loc)
+                : AppContext.BaseDirectory;
+            if (string.IsNullOrEmpty(asmDir))
+                asmDir = AppDomain.CurrentDomain.BaseDirectory;
             if (string.IsNullOrEmpty(asmDir))
                 return null;
 
@@ -385,8 +419,14 @@ namespace SteelStructureSuite.Services.Catalog
 
         private static List<BoltCatalogItem> ReadCsvFile(string filePath)
         {
-            var result = new List<BoltCatalogItem>();
             string[] lines = File.ReadAllLines(filePath, Encoding.UTF8);
+            return ParseCsvLines(lines);
+        }
+
+        private static List<BoltCatalogItem> ParseCsvLines(string[] lines)
+        {
+            var result = new List<BoltCatalogItem>();
+            if (lines == null) return result;
             var inv = CultureInfo.InvariantCulture;
 
             for (int i = 0; i < lines.Length; i++)

@@ -29,7 +29,31 @@ namespace SteelStructureSuite.Services.Export
             public double HeightMm { get; set; }
         }
 
-        /// <summary>生成标准 DSTV (.nc1) 文本内容。</summary>
+        public sealed class DstvScribeLineSpec
+        {
+            public string Face { get; set; } = "v";
+            public double X1Mm { get; set; }
+            public double Y1Mm { get; set; }
+            public double X2Mm { get; set; }
+            public double Y2Mm { get; set; }
+            public string Label { get; set; } = string.Empty;
+        }
+
+        public sealed class DstvBatchPartSpec
+        {
+            public string PartMark { get; set; } = "GJ-1";
+            public string Material { get; set; } = "Q355B";
+            public SectionProfile Section { get; set; }
+            public double LengthMm { get; set; }
+            public int Quantity { get; set; } = 1;
+            public string OrderId { get; set; } = "SS-ORDER-01";
+            public string DrawingId { get; set; } = "SS-DWG-01";
+            public List<DstvHoleSpec> Holes { get; } = new List<DstvHoleSpec>();
+            public List<DstvInnerOpeningSpec> Openings { get; } = new List<DstvInnerOpeningSpec>();
+            public List<DstvScribeLineSpec> ScribeLines { get; } = new List<DstvScribeLineSpec>();
+        }
+
+        /// <summary>生成标准 DSTV (.nc1) 文本内容（支持外轮廓 AK、内洞 IK、螺栓孔 BO 与装配划线标记 SI）。</summary>
         public static string BuildNc1Content(
             string partMark,
             string material,
@@ -39,7 +63,8 @@ namespace SteelStructureSuite.Services.Export
             string orderId = "SS-ORDER-01",
             string drawingId = "SS-DWG-01",
             IEnumerable<DstvHoleSpec> holes = null,
-            IEnumerable<DstvInnerOpeningSpec> openings = null)
+            IEnumerable<DstvInnerOpeningSpec> openings = null,
+            IEnumerable<DstvScribeLineSpec> scribeLines = null)
         {
             SectionProfile sec = section ?? new SectionProfile("HN300x150x6.5x9", SectionShapeType.HBeam, 300, 150, 6.5, 9);
             double len = Math.Max(50.0, lengthMm);
@@ -121,8 +146,86 @@ namespace SteelStructureSuite.Services.Export
                 }
             }
 
+            // SI 划线/装配标记块（加劲板、牛腿、端板焊位标线）
+            if (scribeLines != null)
+            {
+                bool wroteSiHeader = false;
+                foreach (var sl in scribeLines)
+                {
+                    if (sl == null) continue;
+                    if (!wroteSiHeader)
+                    {
+                        sb.AppendLine("SI");
+                        wroteSiHeader = true;
+                    }
+                    string face = string.IsNullOrWhiteSpace(sl.Face) ? "v" : sl.Face;
+                    string label = string.IsNullOrWhiteSpace(sl.Label) ? string.Empty : $"  {sl.Label.Trim()}";
+                    sb.AppendLine($"  {face}  {F(sl.X1Mm)}  {F(sl.Y1Mm)}  {F(sl.X2Mm)}  {F(sl.Y2Mm)}{label}");
+                }
+            }
+
             sb.AppendLine("EN");
             return sb.ToString();
+        }
+
+        /// <summary>批量生成 DSTV .nc1 文件映射与汇总清单 CSV（供车间整批数控下料）。</summary>
+        public static Dictionary<string, string> BuildBatchNc1Package(
+            IEnumerable<DstvBatchPartSpec> parts,
+            out string manifestCsv)
+        {
+            var files = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var csv = new StringBuilder();
+            csv.AppendLine("FileName,PartMark,Material,Section,ProfileCode,LengthMm,Quantity,HoleCount,OpeningCount,ScribeLineCount");
+
+            int idx = 1;
+            if (parts != null)
+            {
+                foreach (var p in parts)
+                {
+                    if (p == null) continue;
+                    string mark = string.IsNullOrWhiteSpace(p.PartMark) ? $"GJ-{idx:D3}" : p.PartMark.Trim();
+                    string safeMark = SanitizeFileName(mark);
+                    string fileName = $"{safeMark}.nc1";
+                    if (files.ContainsKey(fileName)) fileName = $"{safeMark}_{idx:D2}.nc1";
+                    string content = BuildNc1Content(
+                        mark, p.Material, p.Section, p.LengthMm, p.Quantity,
+                        p.OrderId, p.DrawingId, p.Holes, p.Openings, p.ScribeLines);
+                    files[fileName] = content;
+
+                    string secName = p.Section?.Name ?? "HN300x150x6.5x9";
+                    string code = ResolveDstvProfileCode(p.Section?.Shape ?? SectionShapeType.HBeam);
+                    csv.AppendLine(string.Format(
+                        CultureInfo.InvariantCulture,
+                        "{0},{1},{2},{3},{4},{5:0.#},{6},{7},{8},{9}",
+                        EscapeCsv(fileName), EscapeCsv(mark), EscapeCsv(p.Material ?? "Q355B"), EscapeCsv(secName), EscapeCsv(code),
+                        Math.Max(50.0, p.LengthMm), Math.Max(1, p.Quantity),
+                        p.Holes.Count, p.Openings.Count, p.ScribeLines.Count));
+                    idx++;
+                }
+            }
+
+            manifestCsv = csv.ToString();
+            return files;
+        }
+
+        private static string EscapeCsv(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return string.Empty;
+            if (value.IndexOfAny(new[] { ',', '"', '\r', '\n' }) >= 0)
+                return "\"" + value.Replace("\"", "\"\"") + "\"";
+            return value;
+        }
+
+        private static string SanitizeFileName(string name)
+        {
+            var sb = new StringBuilder(name.Length);
+            char[] invalid = System.IO.Path.GetInvalidFileNameChars();
+            for (int i = 0; i < name.Length; i++)
+            {
+                char ch = name[i];
+                sb.Append(Array.IndexOf(invalid, ch) >= 0 ? '_' : ch);
+            }
+            return sb.Length > 0 ? sb.ToString() : "PART";
         }
 
         /// <summary>

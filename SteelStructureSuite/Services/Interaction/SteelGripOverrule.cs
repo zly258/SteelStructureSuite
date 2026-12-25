@@ -275,11 +275,16 @@ namespace SteelStructureSuite.Services.Interaction
                 dirX = new Vector3d(Math.Cos(p.RotationRad), Math.Sin(p.RotationRad), 0);
                 dirY = new Vector3d(-Math.Sin(p.RotationRad), Math.Cos(p.RotationRad), 0);
             }
-            Vector3d spanDir = p.StructureType == ParametricStructureType.SpiralSteelMember ? dirZ : dirX;
-            Vector3d widthDir = p.StructureType == ParametricStructureType.SpiralSteelMember ? dirX : dirY;
+            Vector3d spanDir = p.StructureType == ParametricStructureType.SpiralSteelMember
+                ? dirZ
+                : (p.StructureType == ParametricStructureType.PipeRackAssembly ? dirY : dirX);
+            Vector3d widthDir = (p.StructureType == ParametricStructureType.SpiralSteelMember ||
+                                 p.StructureType == ParametricStructureType.PipeRackAssembly)
+                ? dirX
+                : dirY;
 
             grips.Add(MakeGrip(0, origin, dirX, handle, p));
-            if (p.StructureType != ParametricStructureType.SteelColumn)
+            if (HasSpanGrip(p))
                 grips.Add(MakeGrip(1, spanPt, spanDir, handle, p));
             if (hasHeight) grips.Add(MakeGrip(2, heightPt, Vector3d.ZAxis, handle, p));
             if (hasWidth) grips.Add(MakeGrip(3, widthPt, widthDir, handle, p));
@@ -305,7 +310,7 @@ namespace SteelStructureSuite.Services.Interaction
             }
 
             gripPoints.Add(origin);
-            if (p.StructureType != ParametricStructureType.SteelColumn) gripPoints.Add(spanPt);
+            if (HasSpanGrip(p)) gripPoints.Add(spanPt);
             if (hasHeight) gripPoints.Add(heightPt);
             if (hasWidth) gripPoints.Add(widthPt);
             List<Point3d> clampMidPts = PipeSupportBuilder.GetPipeClampLocalMidpoints(p, out _, out _);
@@ -387,10 +392,18 @@ namespace SteelStructureSuite.Services.Interaction
             }
 
             DescribeGrips(p, out bool hasHeight, out bool hasWidth);
+            bool hasSpan = HasSpanGrip(p);
             var kinds = new IntegerCollection();
-            if (p.StructureType == ParametricStructureType.SteelColumn)
+            if (!hasSpan)
             {
-                foreach (int idx in indices) kinds.Add(idx == 0 ? 0 : 2);
+                int baseGripCount = 1 + (hasHeight ? 1 : 0) + (hasWidth ? 1 : 0);
+                foreach (int idx in indices)
+                {
+                    if (idx == 0) kinds.Add(0);
+                    else if (idx >= baseGripCount) kinds.Add(PipeClampGripKindBase + (idx - baseGripCount));
+                    else if (hasHeight && idx == 1) kinds.Add(2);
+                    else if (hasWidth) kinds.Add(3);
+                }
             }
             else
             {
@@ -545,6 +558,14 @@ namespace SteelStructureSuite.Services.Interaction
                         spanPt = ToWorld(p, p.Span, 0, 0);
                         heightPt = ToWorld(p, 0, 0, p.Height);
                     }
+                    else if (p.PlateShapeMode == SteelPlateShapeMode.Rectangle &&
+                             p.PlateOrientation == SteelPlateOrientation.Horizontal)
+                    {
+                        // 水平矩形钢板：支持长度（Span）与宽度（Length）双方向边中点直拖调整
+                        spanPt = ToWorld(p, span, len * 0.5, 0);
+                        widthPt = ToWorld(p, span * 0.5, len, 0);
+                        heightPt = origin;
+                    }
                     else
                     {
                         spanPt = origin;
@@ -571,6 +592,55 @@ namespace SteelStructureSuite.Services.Interaction
                     spanPt = ToWorld(p, 0, 0, h);
                     heightPt = spanPt;
                     break;
+                case ParametricStructureType.PipeRackAssembly:
+                    // 管廊：totalLength (Length) 沿 X 向，rackWidth (Span) 沿 Y 向
+                    spanPt = ToWorld(p, 0, span, 0);
+                    widthPt = ToWorld(p, len, 0, 0);
+                    heightPt = ToWorld(p, 0, 0, h);
+                    break;
+                case ParametricStructureType.PipeSpringHanger:
+                case ParametricStructureType.PipeConstantSpringHanger:
+                {
+                    // 弹簧吊架仅垂直高度有效（Span 未参与几何，Length 实控弹簧箱高度）
+                    double totalH = Math.Max(600.0, h);
+                    heightPt = ToWorld(p, 0, 0, totalH);
+                    spanPt = heightPt;
+                    break;
+                }
+                case ParametricStructureType.PipeGuideStopSupport:
+                case ParametricStructureType.PipeAnchorFixedSupport:
+                case ParametricStructureType.PipeSlidingPtfeShoe:
+                case ParametricStructureType.PipeCryogenicInsulatedSupport:
+                {
+                    // 四类底板型支座均以原点居中（±baseW/2 × ±shoeL/2），夹点落于半宽/半长边中点
+                    bool isShoe = p.StructureType == ParametricStructureType.PipeSlidingPtfeShoe ||
+                                  p.StructureType == ParametricStructureType.PipeCryogenicInsulatedSupport;
+                    double od = PipeSupportBuilder.ResolvePipeOuterDiameter(Math.Max(50.0, p.PipeNominalDia > 0 ? p.PipeNominalDia : 250.0));
+                    double baseW = Math.Max(isShoe ? od * 1.15 : od + 160.0, span);
+                    double shoeL = Math.Max(isShoe ? 260.0 : 220.0, p.Length > 100.0 ? p.Length : (isShoe ? 420.0 : 360.0));
+                    double shoeH = Math.Max(isShoe ? 120.0 : 100.0, h);
+                    spanPt = ToWorld(p, baseW * 0.5, 0, 0);
+                    widthPt = ToWorld(p, 0, shoeL * 0.5, 0);
+                    heightPt = ToWorld(p, 0, 0, shoeH);
+                    break;
+                }
+                case ParametricStructureType.PipeRiserClampSupport:
+                {
+                    // 立管管夹两侧耳板关于原点对称（±clampW/2），Z 高度夹紧至 [80, 220]
+                    double od = PipeSupportBuilder.ResolvePipeOuterDiameter(Math.Max(50.0, p.PipeNominalDia > 0 ? p.PipeNominalDia : 250.0));
+                    double clampW = Math.Max(od + 280.0, span);
+                    double clampH = Math.Max(80.0, Math.Min(220.0, h));
+                    spanPt = ToWorld(p, clampW * 0.5, 0, clampH * 0.5);
+                    heightPt = ToWorld(p, 0, 0, clampH);
+                    break;
+                }
+                case ParametricStructureType.PipeSwayBraceSnubber:
+                {
+                    // 刚性拉撑仅沿 +X 的 Span 长度有效（Length 与 Height 未参与几何）
+                    double braceL = Math.Max(500.0, span);
+                    spanPt = ToWorld(p, braceL, 0, 0);
+                    break;
+                }
                 case ParametricStructureType.SpiralSteelMember:
                     spanPt = ToWorld(p, 0, 0, Math.Max(p.Span, 1.0));
                     widthPt = ToWorld(p, Math.Max(p.Length, 1.0), 0, 0);
@@ -614,17 +684,38 @@ namespace SteelStructureSuite.Services.Interaction
             }
         }
 
+        private static bool HasSpanGrip(SteelStructureParams p)
+        {
+            return p != null &&
+                   p.StructureType != ParametricStructureType.SteelColumn &&
+                   p.StructureType != ParametricStructureType.PipeSpringHanger &&
+                   p.StructureType != ParametricStructureType.PipeConstantSpringHanger;
+        }
+
         private static void DescribeGrips(SteelStructureParams p, out bool hasHeight, out bool hasWidth)
         {
             hasHeight = p.StructureType != ParametricStructureType.LinearSteelMember &&
                         p.StructureType != ParametricStructureType.ArcSteelMember &&
                         p.StructureType != ParametricStructureType.SpiralSteelMember &&
                         p.StructureType != ParametricStructureType.PipeCantileverSupport &&
+                        p.StructureType != ParametricStructureType.PipeSwayBraceSnubber &&
                         !(p.StructureType == ParametricStructureType.SteelPlate &&
                           (p.PlateShapeMode == SteelPlateShapeMode.Polygon ||
                            p.PlateOrientation == SteelPlateOrientation.Horizontal));
             hasWidth = p.StructureType == ParametricStructureType.SpiralSteelMember ||
                        p.StructureType == ParametricStructureType.SpacePlatform ||
+                       p.StructureType == ParametricStructureType.PlatformAssembly ||
+                       p.StructureType == ParametricStructureType.PipeRackAssembly ||
+                       p.StructureType == ParametricStructureType.WalkwayBridgeAssembly ||
+                       p.StructureType == ParametricStructureType.IndustrialCorridorAssembly ||
+                       p.StructureType == ParametricStructureType.EquipmentFrameAssembly ||
+                       p.StructureType == ParametricStructureType.PipeGuideStopSupport ||
+                       p.StructureType == ParametricStructureType.PipeAnchorFixedSupport ||
+                       p.StructureType == ParametricStructureType.PipeSlidingPtfeShoe ||
+                       p.StructureType == ParametricStructureType.PipeCryogenicInsulatedSupport ||
+                       (p.StructureType == ParametricStructureType.SteelPlate &&
+                        p.PlateShapeMode == SteelPlateShapeMode.Rectangle &&
+                        p.PlateOrientation == SteelPlateOrientation.Horizontal) ||
                        p.StructureType == ParametricStructureType.CantileverWalkway ||
                        p.StructureType == ParametricStructureType.MultiBaySpaceFrame ||
                        p.StructureType == ParametricStructureType.PipeBridgeTruss ||
@@ -704,13 +795,18 @@ namespace SteelStructureSuite.Services.Interaction
                 else if (kind == 1)
                 {
                     originMovedOnly = false;
-                    double dSpan = offset.DotProduct(dirX);
+                    double dSpan = offset.DotProduct(p.StructureType == ParametricStructureType.PipeRackAssembly ? dirY : dirX);
                     if (p.StructureType == ParametricStructureType.SpiralStair ||
                         p.StructureType == ParametricStructureType.VesselSupport ||
                         p.StructureType == ParametricStructureType.TowerCircularPlatform ||
                         p.StructureType == ParametricStructureType.VerticalVesselSkirt ||
                         p.StructureType == ParametricStructureType.PipeShoeSupport ||
-                        p.StructureType == ParametricStructureType.TankRoofHandrail)
+                        p.StructureType == ParametricStructureType.TankRoofHandrail ||
+                        p.StructureType == ParametricStructureType.PipeRiserClampSupport ||
+                        p.StructureType == ParametricStructureType.PipeGuideStopSupport ||
+                        p.StructureType == ParametricStructureType.PipeAnchorFixedSupport ||
+                        p.StructureType == ParametricStructureType.PipeSlidingPtfeShoe ||
+                        p.StructureType == ParametricStructureType.PipeCryogenicInsulatedSupport)
                     {
                         p.Span = Math.Max(300.0, Math.Round(p.Span + dSpan * 2.0, 0));
                     }
@@ -737,7 +833,16 @@ namespace SteelStructureSuite.Services.Interaction
                 else if (kind == 3)
                 {
                     originMovedOnly = false;
-                    double dLen = offset.DotProduct(p.StructureType == ParametricStructureType.SpiralSteelMember ? dirX : dirY);
+                    Vector3d lenAxis = (p.StructureType == ParametricStructureType.SpiralSteelMember ||
+                                        p.StructureType == ParametricStructureType.PipeRackAssembly) ? dirX : dirY;
+                    double dLen = offset.DotProduct(lenAxis);
+                    if (p.StructureType == ParametricStructureType.PipeGuideStopSupport ||
+                        p.StructureType == ParametricStructureType.PipeAnchorFixedSupport ||
+                        p.StructureType == ParametricStructureType.PipeSlidingPtfeShoe ||
+                        p.StructureType == ParametricStructureType.PipeCryogenicInsulatedSupport)
+                    {
+                        dLen *= 2.0;
+                    }
                     double minLen = p.StructureType == ParametricStructureType.SpiralSteelMember ? 1.0 : 150.0;
                     p.Length = Math.Max(minLen, Math.Round(p.Length + dLen, 0));
                     if (p.StructureType == ParametricStructureType.SpiralSteelMember && p.TopRadius > 1.0)
