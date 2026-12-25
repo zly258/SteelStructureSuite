@@ -66,14 +66,17 @@ Source: "PackageContents.xml"; DestDir: "{#BundleDir}"; Flags: ignoreversion
 
 ; 2018~2020 模块 (.NET 4.8)
 Source: "{#RuntimeDirR23}\SteelStructureSuite.dll"; DestDir: "{#BundleDir}\Contents\2019"; Flags: ignoreversion
+Source: "..\SteelStructureSuite\Resources\alipay_qr.png"; DestDir: "{#BundleDir}\Contents\2019\Resources"; Flags: ignoreversion
 Source: "{#RuntimeDirR23}\SteelStructureSuite.pdb"; DestDir: "{#BundleDir}\Contents\2019"; Flags: ignoreversion skipifsourcedoesntexist
 
 ; 2021~2024 模块 (.NET 4.8)
 Source: "{#RuntimeDirR24}\SteelStructureSuite.dll"; DestDir: "{#BundleDir}\Contents\2021"; Flags: ignoreversion
+Source: "..\SteelStructureSuite\Resources\alipay_qr.png"; DestDir: "{#BundleDir}\Contents\2021\Resources"; Flags: ignoreversion
 Source: "{#RuntimeDirR24}\SteelStructureSuite.pdb"; DestDir: "{#BundleDir}\Contents\2021"; Flags: ignoreversion skipifsourcedoesntexist
 
 ; 2025~2027 模块 (.NET 8.0)
 Source: "{#RuntimeDirR25}\SteelStructureSuite.dll"; DestDir: "{#BundleDir}\Contents\2025"; Flags: ignoreversion
+Source: "..\SteelStructureSuite\Resources\alipay_qr.png"; DestDir: "{#BundleDir}\Contents\2025\Resources"; Flags: ignoreversion
 Source: "{#RuntimeDirR25}\SteelStructureSuite.pdb"; DestDir: "{#BundleDir}\Contents\2025"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "{#RuntimeDirR25}\SteelStructureSuite.deps.json"; DestDir: "{#BundleDir}\Contents\2025"; Flags: ignoreversion skipifsourcedoesntexist
 
