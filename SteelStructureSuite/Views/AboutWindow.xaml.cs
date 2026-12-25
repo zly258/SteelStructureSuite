@@ -27,7 +27,7 @@ namespace SteelStructureSuite.Views
             };
             ApplyContent();
 
-            try { UserSettings.AlignWindowToAutoCadScreen(this); } catch { }
+            try { StartupNotice.CenterWindowOnScreen(this); } catch { }
         }
 
         private static bool Zh { get { return true; } }
@@ -136,7 +136,6 @@ namespace SteelStructureSuite.Views
                         {
                             UpdateCheckStatus(zh ? "发现新版本 v" + info.Version : "New version v" + info.Version + " found");
                             Window win = StartupNotice.BuildNoticeWindow(info, !StartupNotice.SponsorDontShow, zh);
-                            UserSettings.AlignWindowToAutoCadScreen(win);
                             UserSettings.ShowModelessWindowOnAutoCad(win);
                         }
                         else if (ok)

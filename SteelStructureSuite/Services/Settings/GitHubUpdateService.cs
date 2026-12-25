@@ -68,7 +68,6 @@ namespace SteelStructureSuite.Services.Settings
                 };
                 StartupNotice.ScheduleStartupCheck(delegate(Window win)
                 {
-                    UserSettings.AlignWindowToAutoCadScreen(win);
                     UserSettings.ShowModelessWindowOnAutoCad(win);
                 });
             }
