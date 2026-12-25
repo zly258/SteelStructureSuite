@@ -53,7 +53,7 @@ namespace SteelStructureSuite.Services.Settings
                     Subtitle = "参数化钢结构套件 · ZWCAD / AutoCAD (x64)",
                     Description = "面向 AutoCAD / ZWCAD (x64) 的参数化钢结构三维建模、材料统计与施工详图套件。",
                     CurrentVersion = GetCurrentVersionString(),
-                    GiteeUrl = "https://gitee.com/zhangly1403/SteelStructureSuite",
+                    GiteeUrl = "https://gitee.com/zhangly258/SteelStructureSuite",
                     LicenseName = "GPL-3.0 License",
                 };
                 StartupNotice.InvokeOnUi = delegate(Action action)
