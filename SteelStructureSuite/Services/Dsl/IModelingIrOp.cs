@@ -75,6 +75,19 @@ namespace SteelStructureSuite.Services.Dsl
         public string SectionOrientation { get; set; } = "Vertical";
         public string PlanAlign { get; set; } = "Center";
         public double PlateThicknessMm { get; set; } = 12.0;
+        public string BaseType { get; set; }
+        public string StairLayout { get; set; }
+        public string SupportRoot { get; set; }
+        public string PipeClamp { get; set; }
+        public double? PipeNominalDia { get; set; }
+        public int? PipeCount { get; set; }
+        public string ZoneBaysXText { get; set; } = string.Empty;
+        public string ZoneBaysYText { get; set; } = string.Empty;
+        public int RackTierCount { get; set; } = 0;
+        public string RackBaySpacingsText { get; set; } = string.Empty;
+        public string RackBraceMode { get; set; } = "Both";
+        public string PipeSpecsText { get; set; } = string.Empty;
+        public string PipeSpacingsText { get; set; } = string.Empty;
     }
 
     /// <summary>3. 创建参数化构件或区域成套装配 IR。</summary>

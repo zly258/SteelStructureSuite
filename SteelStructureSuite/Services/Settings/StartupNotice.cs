@@ -1,11 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Text;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -16,36 +14,6 @@ using System.Windows.Markup;
 
 namespace SteelStructureSuite.Services.Settings
 {
-    /// <summary>单个 Release 的展示信息（纯文本条目）。</summary>
-    public sealed class NoticeUpdateInfo
-    {
-        public string Version = "";
-        public string ReleasedAt = "";
-        public string Title = "";
-        public List<string> Notes = new List<string>();
-        public string DownloadUrl = "";
-        public string NotesUrl = "";
-    }
-
-    public sealed class NoticeConfig
-    {
-        public string AppName = "";
-        public string ProductSlug = "";
-        public string Repo = "";
-        public string Subtitle = "";
-        public string Description = "";
-        public string CurrentVersion = "";
-        public string GiteeUrl = "";
-        public string BaiduUrl = "https://pan.baidu.com/s/1iJSH0z4QNAA484NPdoNZqA?pwd=dnwm";
-        public string LicenseName = "GPL-3.0 License";
-        public string LicenseUrl = "https://www.gnu.org/licenses/gpl-3.0.html";
-        public string Author = "zly258 (zhangly1403)";
-        public string Email = "zhangly1403@qq.com";
-        public string QrPath = "";
-        public string SponsorUrl = "https://ifdian.net/order/create?user_id=3db8e630e6dc11f1b37452540025c377";
-        public string CreatorUrl = "https://ifdian.net/a/zhangly1403";
-    }
-
     /// <summary>
     /// 通用启动提示服务（C# / WPF，柔和原生风格）：
     ///  * 启动后异步检查 GitHub 最新 Release；
@@ -53,194 +21,9 @@ namespace SteelStructureSuite.Services.Settings
     ///  * 有新版本时在同一窗口显示更新区（前 3 条摘要，可展开滚动查看全部）；
     ///  * 状态写入 %AppData%&lt;Product&gt;\startup-notice.json，零额外依赖，兼容 net48 / net8。
     /// </summary>
-    public static class StartupNotice
+    public static partial class StartupNotice
     {
-        public const string SponsorDontShowKey = "sponsor_dont_show";
-        public const string UpdateCheckEnabledKey = "update_check_enabled";
-        public const string LastSponsorShownKey = "last_sponsor_shown_utc";
-        public const string LastCheckKey = "last_update_check_utc";
-        public const string SkippedVersionKey = "skipped_version";
-        public const string LastNotifiedVersionKey = "last_update_notified_version";
-        public const string LastNotifiedUtcKey = "last_update_notified_utc";
-
-        private const long SponsorIntervalSeconds = 7L * 86400L;
-        private const long CheckCacheSeconds = 24L * 3600L;
-        private const long UpdateRepromptSeconds = 24L * 3600L;
-
-        public static NoticeConfig Config = new NoticeConfig();
-        private static readonly object SyncRoot = new object();
         private static int _started;
-
-        // ---------- 状态读写 ----------
-        private static string StateFolder
-        {
-            get
-            {
-                string root = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-                return Path.Combine(root, string.IsNullOrEmpty(Config.ProductSlug) ? Config.AppName : Config.ProductSlug);
-            }
-        }
-
-        private static string StateFile { get { return Path.Combine(StateFolder, "startup-notice.json"); } }
-
-        private static Dictionary<string, string> LoadState()
-        {
-            var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            try
-            {
-                if (!File.Exists(StateFile)) return map;
-                string json = File.ReadAllText(StateFile, Encoding.UTF8);
-                foreach (Match m in Regex.Matches(json, "\"([^\"]+)\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\""))
-                {
-                    map[m.Groups[1].Value] = Unescape(m.Groups[2].Value);
-                }
-            }
-            catch { }
-            return map;
-        }
-
-        private static void SaveState(Dictionary<string, string> map)
-        {
-            try
-            {
-                Directory.CreateDirectory(StateFolder);
-                var sb = new StringBuilder();
-                sb.Append("{\n");
-                bool first = true;
-                foreach (var kv in map)
-                {
-                    if (!first) sb.Append(",\n");
-                    first = false;
-                    sb.Append("  \"").Append(Escape(kv.Key)).Append("\": \"").Append(Escape(kv.Value ?? "")).Append('"');
-                }
-                sb.Append("\n}\n");
-                File.WriteAllText(StateFile, sb.ToString(), new UTF8Encoding(false));
-            }
-            catch { }
-        }
-
-        private static string Escape(string s)
-        {
-            if (s == null) return "";
-            return s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "\\r").Replace("\n", "\\n");
-        }
-
-        private static string Unescape(string s)
-        {
-            if (s == null) return "";
-            return s.Replace("\\n", "\n").Replace("\\r", "\r").Replace("\\\"", "\"").Replace("\\\\", "\\");
-        }
-
-        private static string GetStr(Dictionary<string, string> map, string key, string fallback)
-        {
-            string v;
-            return map.TryGetValue(key, out v) && v != null ? v : fallback;
-        }
-
-        private static bool GetBool(Dictionary<string, string> map, string key, bool fallback)
-        {
-            string v = GetStr(map, key, null);
-            if (v == null) return fallback;
-            return v.Equals("true", StringComparison.OrdinalIgnoreCase) || v == "1";
-        }
-
-        private static long GetLong(Dictionary<string, string> map, string key)
-        {
-            long n;
-            return long.TryParse(GetStr(map, key, "0"), NumberStyles.Integer, CultureInfo.InvariantCulture, out n) ? n : 0;
-        }
-
-        public static string GetStateFilePath() { return StateFile; }
-
-        public static long GetLastCheckUtc() { return GetLong(LoadState(), LastCheckKey); }
-
-        public static bool UpdateCheckEnabled
-        {
-            get { return GetBool(LoadState(), UpdateCheckEnabledKey, true); }
-            set
-            {
-                lock (SyncRoot)
-                {
-                    var map = LoadState();
-                    map[UpdateCheckEnabledKey] = value ? "true" : "false";
-                    if (value) map[LastCheckKey] = "0";
-                    SaveState(map);
-                }
-            }
-        }
-
-        public static bool SponsorDontShow
-        {
-            get { return GetBool(LoadState(), SponsorDontShowKey, false); }
-            set
-            {
-                lock (SyncRoot)
-                {
-                    var map = LoadState();
-                    map[SponsorDontShowKey] = value ? "true" : "false";
-                    if (!value) map[LastSponsorShownKey] = "0";
-                    SaveState(map);
-                }
-            }
-        }
-
-        /// <summary>供“跳过此版本”在更新窗口外直接记录。</summary>
-        public static void SkipVersion(string version)
-        {
-            if (string.IsNullOrWhiteSpace(version)) return;
-            lock (SyncRoot)
-            {
-                var map = LoadState();
-                map[SkippedVersionKey] = version.Trim();
-                SaveState(map);
-            }
-        }
-
-        // ---------- 版本比较与 Release 解析 ----------
-        private static readonly Regex SemVerRe = new Regex(@"^\s*[vV]?(\d+(?:\.\d+)*)(?:-([0-9A-Za-z.\-]+))?", RegexOptions.Compiled);
-
-        private static int[] ParseNumeric(string text, out string pre)
-        {
-            pre = null;
-            if (string.IsNullOrEmpty(text)) return null;
-            Match m = SemVerRe.Match(text);
-            if (!m.Success) return null;
-            string[] parts = m.Groups[1].Value.Split('.');
-            int[] nums = new int[parts.Length];
-            for (int i = 0; i < parts.Length; i++)
-            {
-                if (!int.TryParse(parts[i], NumberStyles.Integer, CultureInfo.InvariantCulture, out nums[i])) return null;
-            }
-            if (m.Groups[2].Success) pre = m.Groups[2].Value;
-            return nums;
-        }
-
-        public static bool IsNewerVersion(string remote, string local)
-        {
-            string rp, lp;
-            int[] r = ParseNumeric(remote, out rp);
-            int[] l = ParseNumeric(local, out lp);
-            if (r == null || l == null) return false;
-            int n = Math.Max(r.Length, l.Length);
-            for (int i = 0; i < n; i++)
-            {
-                int rv = i < r.Length ? r[i] : 0;
-                int lv = i < l.Length ? l[i] : 0;
-                if (rv != lv) return rv > lv;
-            }
-            if (rp == null && lp == null) return false;
-            if (rp == null) return true;
-            if (lp == null) return false;
-            return string.CompareOrdinal(rp, lp) > 0;
-        }
-
-        private static string NormalizeVersion(string tag)
-        {
-            if (string.IsNullOrWhiteSpace(tag)) return "";
-            string t = tag.Trim();
-            if (t.StartsWith("v", StringComparison.OrdinalIgnoreCase)) t = t.Substring(1);
-            return t;
-        }
 
         private static string HttpGet(string url, string userAgent, string accept)
         {
@@ -285,142 +68,6 @@ namespace SteelStructureSuite.Services.Settings
 #endif
         }
 
-        /// <summary>提取顶层 JSON 字符串字段（不依赖第三方 JSON 库）。</summary>
-        private static string ExtractTopLevelString(string json, string field)
-        {
-            if (string.IsNullOrEmpty(json)) return null;
-            int depth = 0;
-            int i = 0;
-            while (i < json.Length)
-            {
-                char ch = json[i];
-                if (ch == '{' || ch == '[') { depth++; i++; continue; }
-                if (ch == '}' || ch == ']') { depth--; i++; continue; }
-                if (ch != '"') { i++; continue; }
-                int start = i + 1;
-                i++;
-                var sb = new StringBuilder();
-                while (i < json.Length)
-                {
-                    char c = json[i];
-                    if (c == '\\' && i + 1 < json.Length)
-                    {
-                        char e = json[i + 1];
-                        if (e == 'n') sb.Append('\n');
-                        else if (e == 'r') sb.Append('\r');
-                        else if (e == 't') sb.Append('\t');
-                        else if (e == 'u' && i + 5 < json.Length)
-                        {
-                            int code;
-                            if (int.TryParse(json.Substring(i + 2, 4), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out code))
-                                sb.Append((char)code);
-                            i += 4;
-                        }
-                        else sb.Append(e);
-                        i += 2;
-                        continue;
-                    }
-                    if (c == '"')
-                    {
-                        i++;
-                        break;
-                    }
-                    sb.Append(c);
-                    i++;
-                }
-                string token = sb.ToString();
-                if (depth == 1)
-                {
-                    int j = i;
-                    while (j < json.Length && char.IsWhiteSpace(json[j])) j++;
-                    if (j < json.Length && json[j] == ':')
-                    {
-                        if (string.Equals(token, field, StringComparison.Ordinal))
-                        {
-                            j++;
-                            while (j < json.Length && char.IsWhiteSpace(json[j])) j++;
-                            if (j < json.Length && json[j] == '"')
-                            {
-                                // 解析值字符串
-                                j++;
-                                var val = new StringBuilder();
-                                while (j < json.Length)
-                                {
-                                    char vc = json[j];
-                                    if (vc == '\\' && j + 1 < json.Length)
-                                    {
-                                        char ve = json[j + 1];
-                                        if (ve == 'n') val.Append('\n');
-                                        else if (ve == 'r') val.Append('\r');
-                                        else if (ve == 't') val.Append('\t');
-                                        else if (ve == 'u' && j + 5 < json.Length)
-                                        {
-                                            int code;
-                                            if (int.TryParse(json.Substring(j + 2, 4), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out code))
-                                                val.Append((char)code);
-                                            j += 4;
-                                        }
-                                        else val.Append(ve);
-                                        j += 2;
-                                        continue;
-                                    }
-                                    if (vc == '"') break;
-                                    val.Append(vc);
-                                    j++;
-                                }
-                                return val.ToString();
-                            }
-                            return null;
-                        }
-                    }
-                }
-            }
-            return null;
-        }
-
-        private static readonly Regex HtmlTagRe = new Regex(@"<[^>]+>", RegexOptions.Compiled);
-        private static readonly Regex MdLinkRe = new Regex(@"\[([^\]]+)\]\([^)]+\)", RegexOptions.Compiled);
-        private static readonly Regex MdDecoRe = new Regex(@"[`*_~]+", RegexOptions.Compiled);
-        private static readonly Regex BulletRe = new Regex(@"^[-•+]\s+", RegexOptions.Compiled);
-        private static readonly Regex NumRe = new Regex(@"^\d+[.)]\s+", RegexOptions.Compiled);
-        private static readonly Regex SpaceRe = new Regex(@"\s+", RegexOptions.Compiled);
-
-        public static List<string> CleanReleaseNotes(string body)
-        {
-            var notes = new List<string>();
-            if (string.IsNullOrEmpty(body)) return notes;
-            string text = WebUtility.HtmlDecode(HtmlTagRe.Replace(body, ""));
-            var seen = new HashSet<string>(StringComparer.Ordinal);
-            foreach (string raw in text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n'))
-            {
-                string line = raw.Trim();
-                if (line.Length == 0) continue;
-                if (line.StartsWith("```")) continue;
-                bool onlyTable = true;
-                foreach (char ch in line)
-                {
-                    if (ch != '|' && ch != '-' && ch != ':' && ch != ' ') { onlyTable = false; break; }
-                }
-                if (onlyTable) continue;
-                line = line.TrimStart('#').Trim();
-                line = MdLinkRe.Replace(line, "$1");
-                line = MdDecoRe.Replace(line, "");
-                line = BulletRe.Replace(line, "");
-                line = NumRe.Replace(line, "");
-                line = SpaceRe.Replace(line, " ").Trim();
-                if (line.Length < 4) continue;
-                if (line == "---" || line == "***") continue;
-                if (line.IndexOf("简体中文", StringComparison.Ordinal) >= 0 &&
-                    line.IndexOf("English", StringComparison.OrdinalIgnoreCase) >= 0) continue;
-                if (line.StartsWith("|") || line.Split('|').Length >= 3) continue;
-                if (line.Equals("简体中文", StringComparison.OrdinalIgnoreCase) ||
-                    line.Equals("English", StringComparison.OrdinalIgnoreCase)) continue;
-                if (!seen.Add(line)) continue;
-                notes.Add(line);
-                if (notes.Count >= 60) break;
-            }
-            return notes;
-        }
 
         private static NoticeUpdateInfo FetchLatest(string currentVersion, out bool requestOk)
         {
@@ -445,13 +92,6 @@ namespace SteelStructureSuite.Services.Settings
             };
         }
 
-        private static bool ShouldShowSponsor(Dictionary<string, string> map, long now)
-        {
-            if (GetBool(map, SponsorDontShowKey, false)) return false;
-            long last = GetLong(map, LastSponsorShownKey);
-            if (last == 0) return true;
-            return (now - last) >= SponsorIntervalSeconds || now < last;
-        }
 
         /// <summary>
         /// 启动后台检查。invokeOnUi 用于把“创建并显示窗口”切回宿主 UI 线程
@@ -465,47 +105,23 @@ namespace SteelStructureSuite.Services.Settings
                 try
                 {
                     Thread.Sleep(delayMs);
-                    var map = LoadState();
                     long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                    bool sponsorDue = ShouldShowSponsor(map, now);
-                    bool updateEnabled = GetBool(map, UpdateCheckEnabledKey, true);
-                    long lastCheck = GetLong(map, LastCheckKey);
-                    bool needFetch = updateEnabled && (lastCheck == 0 || (now - lastCheck) >= CheckCacheSeconds || now < lastCheck);
+                    bool needFetch = ShouldFetchOnStartup(now);
 
-                    NoticeUpdateInfo update = null;
+                    NoticeUpdateInfo fetched = null;
+                    bool fetchOk = false;
                     if (needFetch)
                     {
-                        bool ok;
-                        update = FetchLatest(Config.CurrentVersion, out ok);
-                        if (ok) map[LastCheckKey] = now.ToString(CultureInfo.InvariantCulture);
-                        if (update != null)
-                        {
-                            string skipped = GetStr(map, SkippedVersionKey, "");
-                            string lastVer = GetStr(map, LastNotifiedVersionKey, "");
-                            long lastUtc = GetLong(map, LastNotifiedUtcKey);
-                            bool skip = !string.IsNullOrEmpty(skipped) &&
-                                        skipped.Trim().Equals(update.Version, StringComparison.OrdinalIgnoreCase);
-                            bool throttled = lastVer == update.Version && (now - lastUtc) < UpdateRepromptSeconds && now >= lastUtc;
-                            if (skip || throttled) update = null;
-                        }
-                        if (update != null)
-                        {
-                            map[LastNotifiedVersionKey] = update.Version;
-                            map[LastNotifiedUtcKey] = now.ToString(CultureInfo.InvariantCulture);
-                        }
-                        SaveState(map);
+                        fetched = FetchLatest(Config.CurrentVersion, out fetchOk);
                     }
 
-                    bool updateDue = update != null && updateEnabled;
-                    if (!updateDue && !sponsorDue) return;
-                    if (sponsorDue)
-                    {
-                        map[LastSponsorShownKey] = now.ToString(CultureInfo.InvariantCulture);
-                        SaveState(map);
-                    }
+                    long afterNow = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    NoticeUpdateInfo showUpdate;
+                    bool showSponsor;
+                    EvaluateStartupAfterFetch(needFetch, fetchOk, fetched, afterNow, out showUpdate, out showSponsor);
 
-                    NoticeUpdateInfo showUpdate = updateDue ? update : null;
-                    bool showSponsor = sponsorDue;
+                    if (showUpdate == null && !showSponsor) return;
+
                     // 回到 UI 线程创建窗口（由宿主通过 Idle 调度）
                     InvokeOnUi(delegate
                     {
@@ -529,15 +145,16 @@ namespace SteelStructureSuite.Services.Settings
         {
             Task.Run(() =>
             {
-                bool ok;
+                bool ok = false;
                 NoticeUpdateInfo info = null;
                 try
                 {
                     info = FetchLatest(Config.CurrentVersion, out ok);
-                    var map = LoadState();
-                    long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                    if (ok) map[LastCheckKey] = now.ToString(CultureInfo.InvariantCulture);
-                    SaveState(map);
+                    if (ok)
+                    {
+                        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                        RecordCheckResult(true, now);
+                    }
                 }
                 catch { ok = false; }
                 try { onDone(ok, info); } catch { }
@@ -1011,18 +628,10 @@ namespace SteelStructureSuite.Services.Settings
                 BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8),
                 Padding = new Thickness(4), Child = qr,
             };
-            string qrPath = c.QrPath;
-            if (string.IsNullOrEmpty(qrPath) || !File.Exists(qrPath))
-            {
-                string baseDir = AppDomain.CurrentDomain.BaseDirectory;
-                string[] candidates =
-                {
-                    Path.Combine(baseDir, "Resources", "alipay_qr.png"),
-                    Path.Combine(baseDir, "alipay_qr.png"),
-                    Path.Combine(baseDir, "assets", "alipay_qr.png"),
-                };
-                foreach (string cand in candidates) { if (File.Exists(cand)) { qrPath = cand; break; } }
-            }
+            string qrPath = ResolveQrImagePath(
+                c.QrPath,
+                Path.GetDirectoryName(typeof(StartupNotice).Assembly.Location),
+                AppDomain.CurrentDomain.BaseDirectory);
             if (!string.IsNullOrEmpty(qrPath) && File.Exists(qrPath))
             {
                 try

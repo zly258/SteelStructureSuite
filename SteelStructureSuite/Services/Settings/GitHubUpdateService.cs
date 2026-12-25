@@ -55,6 +55,10 @@ namespace SteelStructureSuite.Services.Settings
                     CurrentVersion = GetCurrentVersionString(),
                     GiteeUrl = "https://gitee.com/zhangly258/SteelStructureSuite",
                     LicenseName = "GPL-3.0 License",
+                    QrPath = StartupNotice.ResolveQrImagePath(
+                        null,
+                        Path.GetDirectoryName(typeof(GitHubUpdateService).Assembly.Location),
+                        AppDomain.CurrentDomain.BaseDirectory),
                 };
                 StartupNotice.InvokeOnUi = delegate(Action action)
                 {

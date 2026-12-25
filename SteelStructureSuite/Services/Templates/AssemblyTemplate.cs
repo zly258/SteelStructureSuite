@@ -68,6 +68,21 @@ namespace SteelStructureSuite.Services.Templates
         [DataMember(Order = 51, EmitDefaultValue = false)] public double PlateBottomWidth { get; set; }
         [DataMember(Order = 52, EmitDefaultValue = false)] public double PlateBottomLength { get; set; }
         [DataMember(Order = 53, EmitDefaultValue = false)] public string PipeClampPositionsSerialized { get; set; }
+        [DataMember(Order = 54, EmitDefaultValue = false)] public string PipeSpecsText { get; set; }
+        [DataMember(Order = 55, EmitDefaultValue = false)] public string PipeSpacingsText { get; set; }
+        [DataMember(Order = 56, EmitDefaultValue = false)] public int RackTierCount { get; set; }
+        [DataMember(Order = 57, EmitDefaultValue = false)] public string RackBaySpacingsText { get; set; }
+        [DataMember(Order = 58, EmitDefaultValue = false)] public RackBraceMode RackBraceMode { get; set; }
+        [DataMember(Order = 59, EmitDefaultValue = false)] public string ZoneBaysXText { get; set; }
+        [DataMember(Order = 60, EmitDefaultValue = false)] public string ZoneBaysYText { get; set; }
+        [DataMember(Order = 61, EmitDefaultValue = false)] public bool SkipStartPost { get; set; }
+        [DataMember(Order = 62, EmitDefaultValue = false)] public StairLayoutMode StairLayout { get; set; }
+        [DataMember(Order = 63, EmitDefaultValue = false)] public bool StairTurnLeft { get; set; }
+        [DataMember(Order = 64, EmitDefaultValue = false)] public double StairWellGap { get; set; }
+        [DataMember(Order = 65, EmitDefaultValue = false)] public string PlateBoltDesignation { get; set; }
+        [DataMember(Order = 66, EmitDefaultValue = false)] public string PlateBoltGrade { get; set; }
+        [DataMember(Order = 67, EmitDefaultValue = false)] public double PlateBoltEdgeMargin { get; set; }
+        [DataMember(Order = 68, EmitDefaultValue = false)] public bool LockBaseElevation { get; set; }
 
         public static AssemblyTemplateMember FromParams(SteelStructureParams p, Point3d baseOrigin)
         {
@@ -125,8 +140,28 @@ namespace SteelStructureSuite.Services.Templates
                 PlateWeirNotchCount = p.PlateWeirNotchCount,
                 PlateBottomWidth = p.PlateBottomWidth,
                 PlateBottomLength = p.PlateBottomLength,
-                PipeClampPositionsSerialized = p.PipeClampPositionsSerialized
+                PipeClampPositionsSerialized = p.PipeClampPositionsSerialized,
+                PipeSpecsText = p.PipeSpecsText ?? string.Empty,
+                PipeSpacingsText = p.PipeSpacingsText ?? string.Empty,
+                RackTierCount = p.RackTierCount,
+                RackBaySpacingsText = p.RackBaySpacingsText ?? string.Empty,
+                RackBraceMode = p.RackBraceMode,
+                ZoneBaysXText = p.ZoneBaysXText ?? string.Empty,
+                ZoneBaysYText = p.ZoneBaysYText ?? string.Empty,
+                SkipStartPost = p.SkipStartPost,
+                StairLayout = p.StairLayout,
+                StairTurnLeft = p.StairTurnLeft,
+                StairWellGap = p.StairWellGap,
+                PlateBoltDesignation = p.PlateBoltDesignation,
+                PlateBoltGrade = string.IsNullOrWhiteSpace(p.PlateBoltGrade) ? "10.9S" : p.PlateBoltGrade,
+                PlateBoltEdgeMargin = p.PlateBoltEdgeMargin,
+                LockBaseElevation = p.LockBaseElevation
             };
+        }
+
+        private static TEnum SanitizeEnum<TEnum>(TEnum value, TEnum defaultValue) where TEnum : struct
+        {
+            return Enum.IsDefined(typeof(TEnum), value) ? value : defaultValue;
         }
 
         public SteelStructureParams ToParams(Point3d targetOrigin, double groupRotationRad)
@@ -136,9 +171,9 @@ namespace SteelStructureSuite.Services.Templates
             double rx = RelX * cos - RelY * sin;
             double ry = RelX * sin + RelY * cos;
 
-            return new SteelStructureParams
+            var result = new SteelStructureParams
             {
-                StructureType = StructureType,
+                StructureType = SanitizeEnum(StructureType, ParametricStructureType.PortalFrame),
                 Origin = new Point3d(targetOrigin.X + rx, targetOrigin.Y + ry, targetOrigin.Z + RelZ),
                 RotationRad = RotationRad + groupRotationRad,
                 Span = Span,
@@ -151,8 +186,8 @@ namespace SteelStructureSuite.Services.Templates
                 BeamSection = BeamSection ?? "HW200x200x8x12",
                 BraceSection = BraceSection ?? "L100x100x8",
                 Material = Material ?? "Q355B",
-                SectionAlign = SectionAlign,
-                BaseType = BaseType,
+                SectionAlign = SanitizeEnum(SectionAlign, SectionAlignment.Center),
+                BaseType = SanitizeEnum(BaseType, ColumnBaseType.None),
                 BasePlateThickness = BasePlateThickness,
                 BasePlateMargin = BasePlateMargin,
                 BaseStiffenerHeight = BaseStiffenerHeight,
@@ -163,17 +198,22 @@ namespace SteelStructureSuite.Services.Templates
                 PedestalDepth = PedestalDepth,
                 TopRadius = TopRadius,
                 HelixCounterClockwise = HelixCounterClockwise,
-                SupportRoot = SupportRoot,
+                SupportRoot = SanitizeEnum(SupportRoot, SupportRootType.WallExpansionPlate),
                 SupportInverted = SupportInverted,
-                PipeClamp = PipeClamp,
+                PipeClamp = SanitizeEnum(
+                    PipeClamp,
+                    SteelStructureSuite.Domain.Engineering.PipeSupportPanelRules.SupportsBeamClamp(
+                        SanitizeEnum(StructureType, ParametricStructureType.PortalFrame))
+                        ? PipeClampType.UBolt
+                        : PipeClampType.None),
                 PipeNominalDia = PipeNominalDia,
                 PipeCount = PipeCount,
                 PipeSpacing = PipeSpacing,
-                SectionOrientation = SectionOrientation,
-                PlanAlign = PlanAlign,
-                PlateShapeMode = PlateShapeMode,
-                PlateOrientation = PlateOrientation,
-                PlateSurfaceType = PlateSurfaceType,
+                SectionOrientation = SanitizeEnum(SectionOrientation, SectionPlacementOrientation.Vertical),
+                PlanAlign = SanitizeEnum(PlanAlign, PlanBaselineAlignment.Center),
+                PlateShapeMode = SanitizeEnum(PlateShapeMode, SteelPlateShapeMode.Rectangle),
+                PlateOrientation = SanitizeEnum(PlateOrientation, SteelPlateOrientation.Horizontal),
+                PlateSurfaceType = SanitizeEnum(PlateSurfaceType, SteelPlateSurfaceType.Plain),
                 PlateThickness = PlateThickness > 0.5 ? PlateThickness : 12.0,
                 PlateContourSerialized = PlateContourSerialized ?? string.Empty,
                 PlateBoltEnabled = PlateBoltEnabled,
@@ -188,8 +228,29 @@ namespace SteelStructureSuite.Services.Templates
                 PlateWeirNotchCount = PlateWeirNotchCount > 0 ? PlateWeirNotchCount : 4,
                 PlateBottomWidth = PlateBottomWidth > 10.0 ? PlateBottomWidth : 300.0,
                 PlateBottomLength = PlateBottomLength > 10.0 ? PlateBottomLength : 300.0,
-                PipeClampPositionsSerialized = PipeClampPositionsSerialized ?? string.Empty
+                PipeClampPositionsSerialized = PipeClampPositionsSerialized ?? string.Empty,
+                PipeSpecsText = PipeSpecsText ?? string.Empty,
+                PipeSpacingsText = PipeSpacingsText ?? string.Empty,
+                RackTierCount = RackTierCount > 0 ? RackTierCount : 0,
+                RackBaySpacingsText = RackBaySpacingsText ?? string.Empty,
+                RackBraceMode = SanitizeEnum(RackBraceMode, RackBraceMode.Both),
+                ZoneBaysXText = ZoneBaysXText ?? string.Empty,
+                ZoneBaysYText = ZoneBaysYText ?? string.Empty,
+                SkipStartPost = SkipStartPost,
+                StairLayout = SanitizeEnum(StairLayout, StairLayoutMode.SingleFlight),
+                StairTurnLeft = StairTurnLeft,
+                StairWellGap = StairWellGap > 0.0 ? StairWellGap : 0.0,
+                PlateBoltGrade = string.IsNullOrWhiteSpace(PlateBoltGrade) ? "10.9S" : PlateBoltGrade,
+                PlateBoltEdgeMargin = PlateBoltEdgeMargin > 0.5 ? PlateBoltEdgeMargin : 50.0,
+                LockBaseElevation = LockBaseElevation
             };
+
+            if (!string.IsNullOrWhiteSpace(PlateBoltDesignation))
+            {
+                result.PlateBoltDesignation = PlateBoltDesignation;
+            }
+
+            return result;
         }
     }
 

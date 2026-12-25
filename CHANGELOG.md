@@ -2,6 +2,33 @@
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.5.1] - 2026-12-25
+
+### 新增
+- **统一启动更新检查与每周赞助提示**：集成后台 GitHub Release 检查、每周赞助提醒节流与开关配置，更新关于窗口支付宝二维码展示并改用 Win32 屏幕工作区居中（兼容高 DPI 与多显示器，`4aad62e`、`f1ec315`、`b90c90a`、`c22a1d0`）。
+- **Gitee 镜像与文档拆分**：补充 Gitee 镜像入口，拆分命令速查与编译打包文档（`641e46c`、`aabd783`、`521b4d3`）。
+- **`DslCli` 独立发布脚本与版本指纹**：新增 `tools/Publish-DslCli.ps1`（`win-x64` 自包含单文件、`PublishTrimmed=false`，默认输出至仓库外 `%LOCALAPPDATA%\SteelStructureSuite\DslCli\`）；默认型钢/螺栓 CSV 改为内嵌资源兜底，兼容 `AppContext.BaseDirectory` 回退与 `SteelStructureSuite.IsolatedCatalog` 缓存隔离；新增 `--version`（含 SHA-256 指纹）。
+- **DSL 选项校验与 Schema 补齐**：新增 `DSL-OPT-007` 至 `DSL-OPT-012` 语义校验，`dsl-v1.0.schema.json` 补齐全部 16 个 `structures[].options` 属性定义。
+
+### 变更
+- **统一算量与支吊架纯领域规则**：抽取 `ZoneAssemblyTakeoffRules` 与 `PipeSupportPanelRules`，三维建模、算量、夹点、预览与属性面板共用唯一事实来源；`StructureEditWindow` 隐藏未实际消费的「Y 向分段」「管廊层数」字段。
+- **能力清单版本号单一来源**：`DslCapabilityCatalogExporter` 动态读取程序集版本（`2.5.1`），移除硬编码 `"2.4.0"`，同步刷新 `skills/steelstructure-dsl/` 资源与说明文档。
+- **ZWCAD 按需加载注册项**：`installer/SteelStructureSuite-Zwcad.iss` 与 `tools/Publish-Zwcad.ps1` 中 `LOADCTRLS` 从 `13` 调整为 `14`，增加命令清单一致性校验（`-SyncCommands`）。
+
+### 修复
+- **模板与放置记忆丢参**：`StructureTemplateStore` 与 `AssemblyTemplate` 完整往返保留 v2.5.0 全部新字段及柱脚、楼梯、支吊架、钢板、螺栓参数，非法枚举安全回退（`Enum.IsDefined`），保留 `preserveBase` 保护；`PlacementMemoryStore` 补齐 9 个 v2.5.0 扩展字段。
+- **算量与三维不一致**：平台、管廊与走道桥算量对齐逐段布局与逐段截面；管廊层高判据统一为梁顶 `>= 1200 mm`（含容差），修复 3600 mm / 3 层等边界少建一层的问题。
+- **支吊架管卡默认值与异径多管错位**：横梁管卡限定为实际布置的 6 类支吊架；8 类扩展工业支吊架与 3 类自带管部支吊架默认 `PipeClamp` 改为 `None`；异径多管夹点与预览统一按逐管外径定位。
+- **中文分隔符解析不一致**：`PipeSupportPanelRules.ParsePipeSpecs`、`ZoneAssemblyTakeoffRules.ParseRackBaySpacings` 与 `PipeSupportBuilder.ParsePipeSpacings` 支持中文逗号/分号，与 `DslSemanticValidator` 保持一致。
+- **DSL 选项字段透传缺口**：补齐 `baseType`、`stairLayout`、`supportRoot`、`pipeClamp`、`pipeNominalDia`、`pipeCount` 在水化、IR 编译、CAD 全量/增量执行、差分与反向导出链路中的传递。
+- **ZWCAD 与 AutoCAD 安装包漏项**：`installer/SteelStructureSuite-Zwcad.iss` 命令清单同步至全部 323 个 `[CommandMethod]`，ZWCAD 与 AutoCAD Bundle 安装包均随包复制 `Resources/alipay_qr.png`（`86ea6b9`、`ee291a1`），`StartupNotice.ResolveQrImagePath` 兼容双宿主目录布局。
+- **启动提示与关于窗口稳健性**：状态读写逻辑抽至 `StartupNotice.Core.cs` 并全程加 `SyncRoot` 锁、异步返回后重读合并；`AboutWindow` 增加关窗保护、统一版本号显示，手动检查更新不再绕过赞助节流。
+
+### 测试
+- 版本号同步至 `2.5.1`；XData 存储格式零改动，旧图向后兼容。
+
+---
+
 ## [2.5.0] - 2026-12-24
 
 ### 新增

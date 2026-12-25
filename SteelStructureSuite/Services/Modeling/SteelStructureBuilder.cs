@@ -1778,7 +1778,7 @@ namespace SteelStructureSuite.Services.Modeling
                     BuildPortalFrameParts(parts, colProf, beamProf, span, h);
                     break;
                 case ParametricStructureType.MultiSpanPortalFrame:
-                    BuildMultiSpanPortalFrameParts(parts, colProf, beamProf, braceProf, span, h, Math.Max(2, p.BayCount));
+                    BuildMultiSpanPortalFrameParts(parts, colProf, beamProf, braceProf, span, h, Math.Max(2, p.BayCount), p.ZoneBaysXText);
                     break;
                 case ParametricStructureType.BracedFrame:
                     BuildBracedFrameParts(parts, colProf, beamProf, braceProf, span, h, subH);
@@ -1983,7 +1983,7 @@ namespace SteelStructureSuite.Services.Modeling
                 }
                 case ParametricStructureType.EquipmentFrameAssembly:
                     ZoneAssemblyBuilder.BuildEquipmentFrameAssembly(parts, colProf, beamProf, braceProf,
-                        span, len, h, p.SubHeight, Math.Max(2, p.BayCount));
+                        span, len, h, p.SubHeight, Math.Max(2, p.BayCount), p.ZoneBaysXText, p.ZoneBaysYText);
                     break;
                 case ParametricStructureType.CanopyAssembly:
                     ZoneAssemblyBuilder.BuildCanopyAssembly(parts, colProf, beamProf, braceProf,
@@ -1995,7 +1995,7 @@ namespace SteelStructureSuite.Services.Modeling
                     break;
                 case ParametricStructureType.IndustrialCorridorAssembly:
                     ZoneAssemblyBuilder.BuildIndustrialCorridorAssembly(parts, colProf, beamProf, braceProf,
-                        span, len, h, p.SubHeight, Math.Max(2, p.BayCount));
+                        span, len, h, p.SubHeight, Math.Max(2, p.BayCount), p.ZoneBaysXText);
                     break;
                 case ParametricStructureType.SpaceGridTruss:
                 case ParametricStructureType.BoxGirderBeam:
@@ -2160,45 +2160,70 @@ namespace SteelStructureSuite.Services.Modeling
             SectionProfile braceProf,
             double totalSpan,
             double h,
-            int bayCount)
+            int bayCount,
+            string zoneBaysXText = null)
         {
-            int spans = Math.Max(2, Math.Min(6, bayCount));
-            double baySpan = totalSpan / spans;
+            int defaultSpans = Math.Max(2, Math.Min(6, bayCount));
+            ZoneAssemblyBuilder.ResolveBayLayout(totalSpan, defaultSpans, zoneBaysXText, null, out List<ZoneBaySpec> xBays, out _);
+            int spans = xBays.Count;
+            double[] xs = ZoneAssemblyBuilder.BuildCumulativeCoords(xBays);
             double basePlateT = 20.0;
             double beamZ = h - beamProf.H * 0.5;
             double beamBotZ = h - beamProf.H;
             double halfColH = colProf.H * 0.5;
             double colTop = Math.Max(200.0, beamBotZ + 2.0);
+            bool hasCustomBeam = xBays.Any(b => !string.IsNullOrWhiteSpace(b.BeamSection));
 
             for (int i = 0; i <= spans; i++)
             {
-                double x = i * baySpan;
+                double x = xs[i];
+                SectionProfile curCol = ZoneAssemblyBuilder.ResolveSection(xBays[Math.Min(i, spans - 1)].ColumnSection, colProf);
                 string role = (i == 0 || i == spans) ? "边立柱" : "中立柱";
-                AddMember(parts, role, colProf, new Point3d(x, 0, basePlateT), new Point3d(x, 0, colTop));
-                AddColumnBaseWithStiffeners(parts, new Point3d(x, 0, 0), colProf, basePlateT, 110.0, "柱脚底板");
+                AddMember(parts, role, curCol, new Point3d(x, 0, basePlateT), new Point3d(x, 0, colTop));
+                AddColumnBaseWithStiffeners(parts, new Point3d(x, 0, 0), curCol, basePlateT, 110.0, "柱脚底板");
             }
 
-            // 连续贯通顶梁
-            AddMember(parts, "连续主梁", beamProf,
-                new Point3d(-halfColH, 0, beamZ),
-                new Point3d(totalSpan + halfColH, 0, beamZ));
+            // 连续贯通顶梁（支持逐跨主梁截面）
+            if (!hasCustomBeam)
+            {
+                AddMember(parts, "连续主梁", beamProf,
+                    new Point3d(-halfColH, 0, beamZ),
+                    new Point3d(totalSpan + halfColH, 0, beamZ));
+            }
+            else
+            {
+                for (int i = 0; i < spans; i++)
+                {
+                    SectionProfile curBeam = ZoneAssemblyBuilder.ResolveSection(xBays[i].BeamSection, beamProf);
+                    double xA = i == 0 ? -halfColH : xs[i];
+                    double xB = i == spans - 1 ? xs[i + 1] + halfColH : xs[i + 1];
+                    AddMember(parts, "连续主梁", curBeam,
+                        new Point3d(xA, 0, h - curBeam.H * 0.5),
+                        new Point3d(xB, 0, h - curBeam.H * 0.5));
+                }
+            }
 
             // 梁柱隅撑 (Knee Braces) —— 端头由 SteelJointService 主从切平到柱翼缘与梁底面
-            double kneeOffset = Math.Min(baySpan * 0.18, h * 0.22);
             for (int i = 0; i <= spans; i++)
             {
-                double x = i * baySpan;
+                double x = xs[i];
                 if (i < spans)
                 {
-                    AddMemberExtended(parts, "梁柱隅撑", braceProf,
-                        new Point3d(x, 0, h - kneeOffset),
-                        new Point3d(x + kneeOffset, 0, beamZ), JointOverlapMm);
+                    double rightSpan = xBays[i].BayLengthMm;
+                    double kneeR = Math.Min(rightSpan * 0.18, h * 0.22);
+                    SectionProfile curBrace = ZoneAssemblyBuilder.ResolveSection(xBays[i].BraceSection, braceProf);
+                    AddMemberExtended(parts, "梁柱隅撑", curBrace,
+                        new Point3d(x, 0, h - kneeR),
+                        new Point3d(x + kneeR, 0, beamZ), JointOverlapMm);
                 }
                 if (i > 0)
                 {
-                    AddMemberExtended(parts, "梁柱隅撑", braceProf,
-                        new Point3d(x, 0, h - kneeOffset),
-                        new Point3d(x - kneeOffset, 0, beamZ), JointOverlapMm);
+                    double leftSpan = xBays[i - 1].BayLengthMm;
+                    double kneeL = Math.Min(leftSpan * 0.18, h * 0.22);
+                    SectionProfile curBrace = ZoneAssemblyBuilder.ResolveSection(xBays[i - 1].BraceSection, braceProf);
+                    AddMemberExtended(parts, "梁柱隅撑", curBrace,
+                        new Point3d(x, 0, h - kneeL),
+                        new Point3d(x - kneeL, 0, beamZ), JointOverlapMm);
                 }
             }
         }
@@ -5276,12 +5301,12 @@ namespace SteelStructureSuite.Services.Modeling
                     break;
                 case ParametricStructureType.MultiSpanPortalFrame:
                 {
-                    int bays = Math.Max(2, p.BayCount);
-                    addRow("边立柱", col, 2, h);
-                    addRow("中立柱", col, bays - 1, h);
-                    addRow("连续主梁", beam, 1, span);
-                    addRow("梁柱隅撑", brace, bays * 2, Math.Min(span / bays * 0.25, 650.0));
-                    addPlate("柱脚底板", 20, col.H + 100, col.B + 100, bays + 1);
+                    ZoneAssemblyTakeoffResult mspfTakeoff = ZoneAssemblyTakeoffRules.BuildMultiSpanPortalFrameTakeoff(
+                        col, beam, brace, span, h, Math.Max(2, p.BayCount), p.ZoneBaysXText);
+                    foreach (ZoneTakeoffMemberLine m in mspfTakeoff.Members)
+                        addRow(m.PartRole, m.Profile, m.Count, m.SingleLengthMm);
+                    foreach (ZoneTakeoffPlateLine pl in mspfTakeoff.Plates)
+                        addPlate(pl.PartRole, pl.ThicknessMm, pl.WidthMm, pl.LengthMm, pl.Count);
                     break;
                 }
                 case ParametricStructureType.BracedFrame:
@@ -5886,11 +5911,12 @@ namespace SteelStructureSuite.Services.Modeling
                 }
                 case ParametricStructureType.IndustrialCorridorAssembly:
                 {
-                    int bays = Math.Max(2, Math.Min(8, p.BayCount));
-                    addRow("管廊立柱", col, (bays + 1) * 2, h);
-                    addRow("管廊横纵梁与走道托梁", beam, (bays + 1) * 3 + 5, Math.Max(len, span * 0.4));
-                    addRow("走道斜撑、护栏与直跑梯", brace, (bays + 1) * 2 + 8, 1600.0);
-                    addPlate("走道花纹钢板", 8, 1100, span, 1);
+                    ZoneAssemblyTakeoffResult icTakeoff = ZoneAssemblyTakeoffRules.BuildIndustrialCorridorTakeoff(
+                        col, beam, brace, span, len, h, subH, Math.Max(2, p.BayCount), p.ZoneBaysXText);
+                    foreach (ZoneTakeoffMemberLine m in icTakeoff.Members)
+                        addRow(m.PartRole, m.Profile, m.Count, m.SingleLengthMm);
+                    foreach (ZoneTakeoffPlateLine pl in icTakeoff.Plates)
+                        addPlate(pl.PartRole, pl.ThicknessMm, pl.WidthMm, pl.LengthMm, pl.Count);
                     break;
                 }
                 // ---- 区域组合构件 ----
@@ -5900,46 +5926,13 @@ namespace SteelStructureSuite.Services.Modeling
                     double pLen = Math.Max(len, 1500.0);
                     double pH = Math.Max(h, 1200.0);
                     double railH = Math.Max(subH, 1050.0);
-                    int rawBays = Math.Max(2, p.BayCount);
-                    int maxBaysX = Math.Max(1, (int)Math.Floor(pSpan / 2200.0));
-                    int maxBaysY = Math.Max(1, (int)Math.Floor(pLen / 2200.0));
-                    int baysX = Math.Max(1, Math.Min(Math.Min(6, rawBays), maxBaysX));
-                    int baysY = Math.Max(1, Math.Min(Math.Min(4, Math.Max(1, rawBays - 1)), maxBaysY));
 
-                    ZoneAssemblyBuilder.ResolveBayLayout(pSpan, baysX, p.ZoneBaysXText, null, out List<ZoneBaySpec> platXBays, out _);
-                    ZoneAssemblyBuilder.ResolveBayLayout(pLen, baysY, p.ZoneBaysYText, null, out List<ZoneBaySpec> platYBays, out _);
-                    baysX = platXBays.Count;
-                    baysY = platYBays.Count;
-
-                    double colTop = Math.Max(300.0, pH - beam.H);
-                    var platColGroups = new Dictionary<string, (SectionProfile prof, int cnt)>(StringComparer.OrdinalIgnoreCase);
-                    for (int ix = 0; ix <= baysX; ix++)
-                    {
-                        SectionProfile curCol = ZoneAssemblyBuilder.ResolveSection(platXBays[Math.Min(ix, baysX - 1)].ColumnSection, col);
-                        string key = curCol?.Name ?? col.Name;
-                        if (platColGroups.TryGetValue(key, out var g)) platColGroups[key] = (g.prof, g.cnt + baysY + 1);
-                        else platColGroups[key] = (curCol, baysY + 1);
-                    }
-                    foreach (var g in platColGroups.Values)
-                    {
-                        addRow("平台立柱", g.prof, g.cnt, colTop);
-                        addPlate("柱脚底板", 20, g.prof.H + 100, g.prof.B + 100, g.cnt);
-                    }
-
-                    double braceZ0 = Math.Min(150.0, colTop * 0.08);
-                    double braceZ1 = Math.Max(braceZ0 + 300.0, colTop - 80.0);
-                    double braceDz = braceZ1 - braceZ0;
-                    double bayW = pSpan / baysX;
-                    double bayD = pLen / baysY;
-                    double diagX = Math.Sqrt(bayW * bayW + braceDz * braceDz);
-                    double diagY = Math.Sqrt(bayD * bayD + braceDz * braceDz);
-                    addRow("柱间支撑", brace, 4, diagY);
-                    addRow("柱间支撑", brace, 2, diagX);
-
-                    addRow("平台主梁", beam, baysY + 1, pSpan);
-                    addRow("平台主梁", beam, baysX + 1, pLen);
-                    addRow("平台次梁", brace, baysY, pSpan);
-                    addPlate("平台花纹钢板", 8, pSpan, pLen, 1);
+                    ZoneAssemblyTakeoffResult platTakeoff = ZoneAssemblyTakeoffRules.BuildPlatformStructuralTakeoff(
+                        col, beam, brace, pSpan, pLen, pH, p.BayCount, p.ZoneBaysXText, p.ZoneBaysYText);
+                    foreach (ZoneTakeoffMemberLine m in platTakeoff.Members)
+                        addRow(m.PartRole, m.Profile, m.Count, m.SingleLengthMm);
+                    foreach (ZoneTakeoffPlateLine pl in platTakeoff.Plates)
+                        addPlate(pl.PartRole, pl.ThicknessMm, pl.WidthMm, pl.LengthMm, pl.Count);
 
                     double stairWidth = Math.Min(900.0, Math.Max(700.0, pSpan * 0.35));
                     double perimRail = Math.Max(1000.0, 2.0 * (pSpan + pLen) - stairWidth);
@@ -5992,47 +5985,13 @@ namespace SteelStructureSuite.Services.Modeling
                 }
                 case ParametricStructureType.PipeRackAssembly:
                 {
-                    var rackBaySpacings = ZoneAssemblyBuilder.ParseRackBaySpacings(p.RackBaySpacingsText, len, out _);
-                    int bays;
-                    double totalX;
-                    double endBaySpanAvg;
-                    if (rackBaySpacings.Count > 0)
-                    {
-                        bays = rackBaySpacings.Count;
-                        totalX = 0.0;
-                        foreach (double bs in rackBaySpacings) totalX += bs;
-                        endBaySpanAvg = bays == 1 ? rackBaySpacings[0] : (rackBaySpacings[0] + rackBaySpacings[bays - 1]) * 0.5;
-                    }
-                    else
-                    {
-                        bays = Math.Max(1, Math.Min(20, Math.Max(2, p.BayCount)));
-                        double bayPitch = Math.Max(1800.0, len > 1500.0 ? len / bays : 4000.0);
-                        totalX = bays * bayPitch;
-                        endBaySpanAvg = bayPitch;
-                    }
-                    double rackWidth = Math.Max(span, 400.0);
-                    double topH = Math.Max(h, 2400.0);
-                    int tiers = ZoneAssemblyBuilder.ResolveRackTiers(topH, subH, p.RackTierCount, out double gap, out _);
-                    double colTop = Math.Max(500.0, topH - beam.H);
-
-                    int colCount = (bays + 1) * 2;
-                    addRow("管廊立柱", col, colCount, colTop);
-                    addPlate("柱脚底板", 22, col.H + 140, col.B + 140, colCount);
-                    for (int t = 0; t < tiers; t++)
-                    {
-                        double z = topH - beam.H * 0.5 - t * gap;
-                        if (z < 1200.0) break;
-                        addRow($"第{t + 1}层横梁", beam, bays + 1, rackWidth);
-                        addRow($"第{t + 1}层纵梁", beam, 2, totalX);
-                    }
-                    if (p.RackBraceMode != RackBraceMode.None)
-                    {
-                        int endBays = bays == 1 ? 1 : 2;
-                        int sides = p.RackBraceMode == RackBraceMode.OneSide ? 1 : 2;
-                        double braceDz = Math.Max(500.0, colTop - 250.0);
-                        double diagLen = Math.Sqrt(endBaySpanAvg * endBaySpanAvg + braceDz * braceDz);
-                        addRow("柱间支撑", brace, endBays * sides * 2, diagLen);
-                    }
+                    ZoneAssemblyTakeoffResult rackTakeoff = ZoneAssemblyTakeoffRules.BuildPipeRackTakeoff(
+                        col, beam, brace, span, len, h, subH, p.BayCount,
+                        p.ZoneBaysXText, p.RackBaySpacingsText, p.RackTierCount, p.RackBraceMode);
+                    foreach (ZoneTakeoffMemberLine m in rackTakeoff.Members)
+                        addRow(m.PartRole, m.Profile, m.Count, m.SingleLengthMm);
+                    foreach (ZoneTakeoffPlateLine pl in rackTakeoff.Plates)
+                        addPlate(pl.PartRole, pl.ThicknessMm, pl.WidthMm, pl.LengthMm, pl.Count);
                     break;
                 }
                 case ParametricStructureType.StairAssembly:
@@ -6158,32 +6117,13 @@ namespace SteelStructureSuite.Services.Modeling
                     double w = Math.Max(len, 1000.0);
                     double dH = Math.Max(h, 2000.0);
                     double railH = Math.Max(subH, 1050.0);
-                    int bays = Math.Max(2, Math.Min(12, Math.Max(2, p.BayCount)));
-                    double bayPitch = totX / bays;
-                    double colTop = Math.Max(500.0, dH - beam.H);
 
-                    ZoneAssemblyBuilder.ResolveBayLayout(totX, bays, p.ZoneBaysXText, null, out List<ZoneBaySpec> wwXBays, out _);
-                    bays = wwXBays.Count;
-                    var wwColGroups = new Dictionary<string, (SectionProfile prof, int cnt)>(StringComparer.OrdinalIgnoreCase);
-                    for (int i = 0; i <= bays; i++)
-                    {
-                        SectionProfile curCol = ZoneAssemblyBuilder.ResolveSection(wwXBays[Math.Min(i, bays - 1)].ColumnSection, col);
-                        string key = curCol?.Name ?? col.Name;
-                        if (wwColGroups.TryGetValue(key, out var g)) wwColGroups[key] = (g.prof, g.cnt + 2);
-                        else wwColGroups[key] = (curCol, 2);
-                    }
-                    foreach (var g in wwColGroups.Values)
-                    {
-                        addRow("通廊支墩柱", g.prof, g.cnt, colTop);
-                        addPlate("柱脚底板", 20, g.prof.H + 120, g.prof.B + 120, g.cnt);
-                    }
-                    addRow("通廊横梁", beam, bays + 1, w);
-                    addRow("通廊纵梁", beam, 2, totX);
-                    int subCross = Math.Max(bays * 2, (int)Math.Ceiling(totX / 1800.0));
-                    addRow("通廊次梁", brace, Math.Max(1, subCross - 1), w);
-                    addPlate("通廊花纹钢板", 8, totX, w, 1);
-                    double diagLen = Math.Sqrt(bayPitch * bayPitch + Math.Pow(Math.Max(500.0, colTop - 250.0), 2));
-                    addRow("柱间支撑", brace, 8, diagLen);
+                    ZoneAssemblyTakeoffResult wwTakeoff = ZoneAssemblyTakeoffRules.BuildWalkwayStructuralTakeoff(
+                        col, beam, brace, totX, w, dH, p.BayCount, p.ZoneBaysXText);
+                    foreach (ZoneTakeoffMemberLine m in wwTakeoff.Members)
+                        addRow(m.PartRole, m.Profile, m.Count, m.SingleLengthMm);
+                    foreach (ZoneTakeoffPlateLine pl in wwTakeoff.Plates)
+                        addPlate(pl.PartRole, pl.ThicknessMm, pl.WidthMm, pl.LengthMm, pl.Count);
                     int posts = Math.Max(3, (int)Math.Ceiling(totX / 1500.0));
                     addRow("通廊顶扶手", pipe, 2, totX);
                     addRow("通廊中横杆", pipe, 2, totX);
@@ -6194,31 +6134,19 @@ namespace SteelStructureSuite.Services.Modeling
                 {
                     double fSpan = Math.Max(span, 3000.0);
                     double fLen = Math.Max(len, 2400.0);
-                    double totH = Math.Max(h, 3600.0);
-                    double tierH = subH > 1500.0 && subH < totH * 0.75 ? subH : totH * 0.5;
-                    int floors = Math.Max(2, Math.Min(5, (int)Math.Round(totH / tierH)));
-                    int bx = Math.Max(1, Math.Min(4, Math.Min(Math.Max(2, p.BayCount), Math.Max(1, (int)Math.Floor(fSpan / 2500.0)))));
-                    int by = Math.Max(1, Math.Min(3, Math.Max(1, (int)Math.Floor(fLen / 2500.0))));
-                    double colTop = Math.Max(1000.0, totH - beam.H);
-                    int colCount = (bx + 1) * (by + 1);
+                    ZoneAssemblyTakeoffResult efTakeoff = ZoneAssemblyTakeoffRules.BuildEquipmentFrameTakeoff(
+                        col, beam, brace, span, len, h, subH, Math.Max(2, p.BayCount), p.ZoneBaysXText, p.ZoneBaysYText);
+                    foreach (ZoneTakeoffMemberLine m in efTakeoff.Members)
+                        addRow(m.PartRole, m.Profile, m.Count, m.SingleLengthMm);
+                    foreach (ZoneTakeoffPlateLine pl in efTakeoff.Plates)
+                        addPlate(pl.PartRole, pl.ThicknessMm, pl.WidthMm, pl.LengthMm, pl.Count);
 
-                    addRow("框架柱", col, colCount, colTop);
-                    addPlate("柱脚底板", 22, col.H + 140, col.B + 140, colCount);
-                    for (int f = 1; f <= floors; f++)
-                    {
-                        addRow($"第{f}层主梁", beam, by + 1, fSpan);
-                        addRow($"第{f}层主梁", beam, bx + 1, fLen);
-                        addRow($"第{f}层次梁", brace, by, fSpan);
-                    }
-                    addPlate("顶层操作平台板", 8, fSpan, fLen, 1);
                     double railPerim = 2.0 * (fSpan + fLen);
                     int px = Math.Max(2, (int)Math.Ceiling(fSpan / 1500.0));
                     int py = Math.Max(2, (int)Math.Ceiling(fLen / 1500.0));
                     addRow("顶层护栏扶手", pipe, 1, railPerim);
                     addRow("顶层护栏中杆", pipe, 1, railPerim);
                     addRow("顶层护栏立柱", pipe, (px + 1) * 2 + Math.Max(0, py - 1) * 2, 1050.0);
-                    double diagLen = Math.Sqrt(Math.Pow(fLen / by, 2) + Math.Pow(Math.Max(400.0, totH / floors - beam.H - 230.0), 2));
-                    addRow("柱间支撑", brace, 4, diagLen);
                     break;
                 }
                 case ParametricStructureType.CanopyAssembly:

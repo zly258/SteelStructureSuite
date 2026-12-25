@@ -28,9 +28,32 @@ namespace SteelStructureSuite.Services.Templates
     {
         private static List<StructureTemplate> _cache;
         private static readonly object Sync = new object();
+        private static string _storagePathOverride;
+
+        /// <summary>供单元测试注入隔离的模板库 JSON 文件路径（传 null 恢复默认 %LocalAppData% 路径）。</summary>
+        public static void SetStoragePathOverride(string customFilePath)
+        {
+            lock (Sync)
+            {
+                _storagePathOverride = string.IsNullOrWhiteSpace(customFilePath) ? null : customFilePath;
+                _cache = null;
+            }
+        }
 
         /// <summary>模板库文件完整路径。</summary>
-        public static string StoreFilePath => Path.Combine(FolderPath, "Templates.json");
+        public static string StoreFilePath
+        {
+            get
+            {
+                if (!string.IsNullOrEmpty(_storagePathOverride))
+                {
+                    string dir = Path.GetDirectoryName(_storagePathOverride);
+                    if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir)) Directory.CreateDirectory(dir);
+                    return _storagePathOverride;
+                }
+                return Path.Combine(FolderPath, "Templates.json");
+            }
+        }
 
         /// <summary>备份文件路径。</summary>
         public static string BackupFilePath => StoreFilePath + ".bak";
@@ -559,6 +582,74 @@ namespace SteelStructureSuite.Services.Templates
             [DataMember(Name = "columnSectionType", Order = 22, EmitDefaultValue = false)] public string ColumnSectionType { get; set; }
             [DataMember(Name = "beamSectionType", Order = 23, EmitDefaultValue = false)] public string BeamSectionType { get; set; }
             [DataMember(Name = "braceSectionType", Order = 24, EmitDefaultValue = false)] public string BraceSectionType { get; set; }
+
+            // 对齐与通用标志
+            [DataMember(Name = "lockBaseElevation", Order = 25, EmitDefaultValue = false)] public bool? LockBaseElevation { get; set; }
+            [DataMember(Name = "sectionAlign", Order = 26, EmitDefaultValue = false)] public string SectionAlign { get; set; }
+            [DataMember(Name = "sectionOrientation", Order = 27, EmitDefaultValue = false)] public string SectionOrientation { get; set; }
+            [DataMember(Name = "planAlign", Order = 28, EmitDefaultValue = false)] public string PlanAlign { get; set; }
+            [DataMember(Name = "skipStartPost", Order = 29, EmitDefaultValue = false)] public bool? SkipStartPost { get; set; }
+
+            // 楼梯布置
+            [DataMember(Name = "stairLayout", Order = 30, EmitDefaultValue = false)] public string StairLayout { get; set; }
+            [DataMember(Name = "stairTurnLeft", Order = 31, EmitDefaultValue = false)] public bool? StairTurnLeft { get; set; }
+            [DataMember(Name = "stairWellGap", Order = 32, EmitDefaultValue = false)] public double? StairWellGap { get; set; }
+
+            // 柱脚/基础
+            [DataMember(Name = "baseType", Order = 33, EmitDefaultValue = false)] public string BaseType { get; set; }
+            [DataMember(Name = "basePlateThickness", Order = 34, EmitDefaultValue = false)] public double? BasePlateThickness { get; set; }
+            [DataMember(Name = "basePlateMargin", Order = 35, EmitDefaultValue = false)] public double? BasePlateMargin { get; set; }
+            [DataMember(Name = "baseStiffenerHeight", Order = 36, EmitDefaultValue = false)] public double? BaseStiffenerHeight { get; set; }
+            [DataMember(Name = "anchorBoltDia", Order = 37, EmitDefaultValue = false)] public double? AnchorBoltDia { get; set; }
+            [DataMember(Name = "anchorBoltCount", Order = 38, EmitDefaultValue = false)] public int? AnchorBoltCount { get; set; }
+            [DataMember(Name = "pedestalWidth", Order = 39, EmitDefaultValue = false)] public double? PedestalWidth { get; set; }
+            [DataMember(Name = "pedestalLength", Order = 40, EmitDefaultValue = false)] public double? PedestalLength { get; set; }
+            [DataMember(Name = "pedestalDepth", Order = 41, EmitDefaultValue = false)] public double? PedestalDepth { get; set; }
+
+            // 管道支吊架
+            [DataMember(Name = "supportRoot", Order = 42, EmitDefaultValue = false)] public string SupportRoot { get; set; }
+            [DataMember(Name = "supportInverted", Order = 43, EmitDefaultValue = false)] public bool? SupportInverted { get; set; }
+            [DataMember(Name = "pipeClamp", Order = 44, EmitDefaultValue = false)] public string PipeClamp { get; set; }
+            [DataMember(Name = "pipeNominalDia", Order = 45, EmitDefaultValue = false)] public double? PipeNominalDia { get; set; }
+            [DataMember(Name = "pipeCount", Order = 46, EmitDefaultValue = false)] public int? PipeCount { get; set; }
+            [DataMember(Name = "pipeSpacing", Order = 47, EmitDefaultValue = false)] public double? PipeSpacing { get; set; }
+            [DataMember(Name = "pipeSpecsText", Order = 48, EmitDefaultValue = false)] public string PipeSpecsText { get; set; }
+            [DataMember(Name = "pipeSpacingsText", Order = 49, EmitDefaultValue = false)] public string PipeSpacingsText { get; set; }
+            [DataMember(Name = "pipeClampPositionsSerialized", Order = 50, EmitDefaultValue = false)] public string PipeClampPositionsSerialized { get; set; }
+
+            // 管廊与区域成套（v2.5.0）
+            [DataMember(Name = "rackTierCount", Order = 51, EmitDefaultValue = false)] public int? RackTierCount { get; set; }
+            [DataMember(Name = "rackBaySpacingsText", Order = 52, EmitDefaultValue = false)] public string RackBaySpacingsText { get; set; }
+            [DataMember(Name = "rackBraceMode", Order = 53, EmitDefaultValue = false)] public string RackBraceMode { get; set; }
+            [DataMember(Name = "zoneBaysXText", Order = 54, EmitDefaultValue = false)] public string ZoneBaysXText { get; set; }
+            [DataMember(Name = "zoneBaysYText", Order = 55, EmitDefaultValue = false)] public string ZoneBaysYText { get; set; }
+
+            // 参数化钢板与附属螺栓
+            [DataMember(Name = "plateShapeMode", Order = 56, EmitDefaultValue = false)] public string PlateShapeMode { get; set; }
+            [DataMember(Name = "plateOrientation", Order = 57, EmitDefaultValue = false)] public string PlateOrientation { get; set; }
+            [DataMember(Name = "plateSurfaceType", Order = 58, EmitDefaultValue = false)] public string PlateSurfaceType { get; set; }
+            [DataMember(Name = "plateThickness", Order = 59, EmitDefaultValue = false)] public double? PlateThickness { get; set; }
+            [DataMember(Name = "plateWaveHeight", Order = 60, EmitDefaultValue = false)] public double? PlateWaveHeight { get; set; }
+            [DataMember(Name = "plateWaveLength", Order = 61, EmitDefaultValue = false)] public double? PlateWaveLength { get; set; }
+            [DataMember(Name = "plateWeirNotchWidth", Order = 62, EmitDefaultValue = false)] public double? PlateWeirNotchWidth { get; set; }
+            [DataMember(Name = "plateWeirNotchDepth", Order = 63, EmitDefaultValue = false)] public double? PlateWeirNotchDepth { get; set; }
+            [DataMember(Name = "plateWeirNotchCount", Order = 64, EmitDefaultValue = false)] public int? PlateWeirNotchCount { get; set; }
+            [DataMember(Name = "plateBottomWidth", Order = 65, EmitDefaultValue = false)] public double? PlateBottomWidth { get; set; }
+            [DataMember(Name = "plateBottomLength", Order = 66, EmitDefaultValue = false)] public double? PlateBottomLength { get; set; }
+            [DataMember(Name = "plateContourSerialized", Order = 67, EmitDefaultValue = false)] public string PlateContourSerialized { get; set; }
+            [DataMember(Name = "plateBoltEnabled", Order = 68, EmitDefaultValue = false)] public bool? PlateBoltEnabled { get; set; }
+            [DataMember(Name = "plateBoltDiameter", Order = 69, EmitDefaultValue = false)] public double? PlateBoltDiameter { get; set; }
+            [DataMember(Name = "plateBoltDesignation", Order = 70, EmitDefaultValue = false)] public string PlateBoltDesignation { get; set; }
+            [DataMember(Name = "plateBoltGrade", Order = 71, EmitDefaultValue = false)] public string PlateBoltGrade { get; set; }
+            [DataMember(Name = "plateBoltRows", Order = 72, EmitDefaultValue = false)] public int? PlateBoltRows { get; set; }
+            [DataMember(Name = "plateBoltColumns", Order = 73, EmitDefaultValue = false)] public int? PlateBoltColumns { get; set; }
+            [DataMember(Name = "plateBoltEdgeMargin", Order = 74, EmitDefaultValue = false)] public double? PlateBoltEdgeMargin { get; set; }
+            [DataMember(Name = "plateBoltLength", Order = 75, EmitDefaultValue = false)] public double? PlateBoltLength { get; set; }
+        }
+
+        private static string NullIfEmpty(string value)
+        {
+            return string.IsNullOrEmpty(value) ? null : value;
         }
 
         private static TemplateDto ToDto(StructureTemplate t)
@@ -590,15 +681,76 @@ namespace SteelStructureSuite.Services.Templates
                 HelixCounterClockwise = p.HelixCounterClockwise,
                 ColumnSectionType = colType?.ToString(),
                 BeamSectionType = beamType?.ToString(),
-                BraceSectionType = braceType?.ToString()
+                BraceSectionType = braceType?.ToString(),
+                LockBaseElevation = p.LockBaseElevation,
+                SectionAlign = p.SectionAlign.ToString(),
+                SectionOrientation = p.SectionOrientation.ToString(),
+                PlanAlign = p.PlanAlign.ToString(),
+                SkipStartPost = p.SkipStartPost,
+                StairLayout = p.StairLayout.ToString(),
+                StairTurnLeft = p.StairTurnLeft,
+                StairWellGap = p.StairWellGap,
+                BaseType = p.BaseType.ToString(),
+                BasePlateThickness = p.BasePlateThickness,
+                BasePlateMargin = p.BasePlateMargin,
+                BaseStiffenerHeight = p.BaseStiffenerHeight,
+                AnchorBoltDia = p.AnchorBoltDia,
+                AnchorBoltCount = p.AnchorBoltCount,
+                PedestalWidth = p.PedestalWidth,
+                PedestalLength = p.PedestalLength,
+                PedestalDepth = p.PedestalDepth,
+                SupportRoot = p.SupportRoot.ToString(),
+                SupportInverted = p.SupportInverted,
+                PipeClamp = p.PipeClamp.ToString(),
+                PipeNominalDia = p.PipeNominalDia,
+                PipeCount = p.PipeCount,
+                PipeSpacing = p.PipeSpacing,
+                PipeSpecsText = NullIfEmpty(p.PipeSpecsText),
+                PipeSpacingsText = NullIfEmpty(p.PipeSpacingsText),
+                PipeClampPositionsSerialized = NullIfEmpty(p.PipeClampPositionsSerialized),
+                RackTierCount = p.RackTierCount,
+                RackBaySpacingsText = NullIfEmpty(p.RackBaySpacingsText),
+                RackBraceMode = p.RackBraceMode.ToString(),
+                ZoneBaysXText = NullIfEmpty(p.ZoneBaysXText),
+                ZoneBaysYText = NullIfEmpty(p.ZoneBaysYText),
+                PlateShapeMode = p.PlateShapeMode.ToString(),
+                PlateOrientation = p.PlateOrientation.ToString(),
+                PlateSurfaceType = p.PlateSurfaceType.ToString(),
+                PlateThickness = p.PlateThickness,
+                PlateWaveHeight = p.PlateWaveHeight,
+                PlateWaveLength = p.PlateWaveLength,
+                PlateWeirNotchWidth = p.PlateWeirNotchWidth,
+                PlateWeirNotchDepth = p.PlateWeirNotchDepth,
+                PlateWeirNotchCount = p.PlateWeirNotchCount,
+                PlateBottomWidth = p.PlateBottomWidth,
+                PlateBottomLength = p.PlateBottomLength,
+                PlateContourSerialized = NullIfEmpty(p.PlateContourSerialized),
+                PlateBoltEnabled = p.PlateBoltEnabled,
+                PlateBoltDiameter = p.PlateBoltDiameter,
+                PlateBoltDesignation = NullIfEmpty(p.PlateBoltDesignation),
+                PlateBoltGrade = NullIfEmpty(p.PlateBoltGrade),
+                PlateBoltRows = p.PlateBoltRows,
+                PlateBoltColumns = p.PlateBoltColumns,
+                PlateBoltEdgeMargin = p.PlateBoltEdgeMargin,
+                PlateBoltLength = p.PlateBoltLength
             };
         }
 
         private static SectionShapeType? ParseShapeType(string text, string fallbackSectionName)
         {
-            if (!string.IsNullOrWhiteSpace(text) && Enum.TryParse(text.Trim(), true, out SectionShapeType parsed))
+            if (!string.IsNullOrWhiteSpace(text) &&
+                Enum.TryParse(text.Trim(), true, out SectionShapeType parsed) &&
+                Enum.IsDefined(typeof(SectionShapeType), parsed))
                 return parsed;
             return SectionCatalogService.TryFindByName(fallbackSectionName)?.Shape;
+        }
+
+        private static TEnum ParseEnum<TEnum>(string text, TEnum defaultValue) where TEnum : struct
+        {
+            if (string.IsNullOrWhiteSpace(text)) return defaultValue;
+            if (Enum.TryParse(text.Trim(), true, out TEnum parsed) && Enum.IsDefined(typeof(TEnum), parsed))
+                return parsed;
+            return defaultValue;
         }
 
         private static StructureTemplate FromDto(TemplateDto d)
@@ -609,10 +761,14 @@ namespace SteelStructureSuite.Services.Templates
             if (!d.IsGeneric && d.StructureType >= 0 && Enum.IsDefined(typeof(ParametricStructureType), d.StructureType))
                 type = (ParametricStructureType)d.StructureType;
 
+            ParametricStructureType resolvedType = type ?? ParametricStructureType.PortalFrame;
+            PipeClampType defaultClamp = SteelStructureSuite.Domain.Engineering.PipeSupportPanelRules.SupportsBeamClamp(resolvedType)
+                ? PipeClampType.UBolt
+                : PipeClampType.None;
             var p = new SteelStructureParams
             {
                 Tag = string.Empty,
-                StructureType = type ?? ParametricStructureType.PortalFrame,
+                StructureType = resolvedType,
                 Span = d.Span,
                 Length = d.Length,
                 Height = d.Height,
@@ -624,8 +780,63 @@ namespace SteelStructureSuite.Services.Templates
                 Material = d.Material ?? "Q355B",
                 EndPointOffsetZ = d.EndPointOffsetZ,
                 TopRadius = d.TopRadius,
-                HelixCounterClockwise = d.HelixCounterClockwise
+                HelixCounterClockwise = d.HelixCounterClockwise,
+                LockBaseElevation = d.LockBaseElevation ?? false,
+                SectionAlign = ParseEnum(d.SectionAlign, SectionAlignment.Center),
+                SectionOrientation = ParseEnum(d.SectionOrientation, SectionPlacementOrientation.Vertical),
+                PlanAlign = ParseEnum(d.PlanAlign, PlanBaselineAlignment.Center),
+                SkipStartPost = d.SkipStartPost ?? false,
+                StairLayout = ParseEnum(d.StairLayout, StairLayoutMode.SingleFlight),
+                StairTurnLeft = d.StairTurnLeft ?? false,
+                StairWellGap = d.StairWellGap ?? 0.0,
+                BaseType = ParseEnum(d.BaseType, ColumnBaseType.None),
+                BasePlateThickness = d.BasePlateThickness ?? 20.0,
+                BasePlateMargin = d.BasePlateMargin ?? 120.0,
+                BaseStiffenerHeight = d.BaseStiffenerHeight ?? 180.0,
+                AnchorBoltDia = d.AnchorBoltDia ?? 24.0,
+                AnchorBoltCount = d.AnchorBoltCount ?? 4,
+                PedestalWidth = d.PedestalWidth ?? 600.0,
+                PedestalLength = d.PedestalLength ?? 600.0,
+                PedestalDepth = d.PedestalDepth ?? 600.0,
+                SupportRoot = ParseEnum(d.SupportRoot, SupportRootType.WallExpansionPlate),
+                SupportInverted = d.SupportInverted ?? false,
+                PipeClamp = ParseEnum(d.PipeClamp, defaultClamp),
+                PipeNominalDia = d.PipeNominalDia ?? 100.0,
+                PipeCount = d.PipeCount ?? 1,
+                PipeSpacing = d.PipeSpacing ?? 0.0,
+                PipeSpecsText = d.PipeSpecsText ?? string.Empty,
+                PipeSpacingsText = d.PipeSpacingsText ?? string.Empty,
+                PipeClampPositionsSerialized = d.PipeClampPositionsSerialized ?? string.Empty,
+                RackTierCount = d.RackTierCount ?? 0,
+                RackBaySpacingsText = d.RackBaySpacingsText ?? string.Empty,
+                RackBraceMode = ParseEnum(d.RackBraceMode, RackBraceMode.Both),
+                ZoneBaysXText = d.ZoneBaysXText ?? string.Empty,
+                ZoneBaysYText = d.ZoneBaysYText ?? string.Empty,
+                PlateShapeMode = ParseEnum(d.PlateShapeMode, SteelPlateShapeMode.Rectangle),
+                PlateOrientation = ParseEnum(d.PlateOrientation, SteelPlateOrientation.Horizontal),
+                PlateSurfaceType = ParseEnum(d.PlateSurfaceType, SteelPlateSurfaceType.Plain),
+                PlateThickness = d.PlateThickness ?? 12.0,
+                PlateWaveHeight = d.PlateWaveHeight ?? 0.0,
+                PlateWaveLength = d.PlateWaveLength ?? 0.0,
+                PlateWeirNotchWidth = d.PlateWeirNotchWidth ?? 120.0,
+                PlateWeirNotchDepth = d.PlateWeirNotchDepth ?? 60.0,
+                PlateWeirNotchCount = d.PlateWeirNotchCount ?? 4,
+                PlateBottomWidth = d.PlateBottomWidth ?? 300.0,
+                PlateBottomLength = d.PlateBottomLength ?? 300.0,
+                PlateContourSerialized = d.PlateContourSerialized ?? string.Empty,
+                PlateBoltEnabled = d.PlateBoltEnabled ?? false,
+                PlateBoltDiameter = d.PlateBoltDiameter ?? 20.0,
+                PlateBoltGrade = string.IsNullOrWhiteSpace(d.PlateBoltGrade) ? "10.9S" : d.PlateBoltGrade,
+                PlateBoltRows = d.PlateBoltRows ?? 2,
+                PlateBoltColumns = d.PlateBoltColumns ?? 2,
+                PlateBoltEdgeMargin = d.PlateBoltEdgeMargin ?? 50.0,
+                PlateBoltLength = d.PlateBoltLength ?? 0.0
             };
+
+            if (!string.IsNullOrWhiteSpace(d.PlateBoltDesignation))
+            {
+                p.PlateBoltDesignation = d.PlateBoltDesignation;
+            }
 
             return new StructureTemplate
             {

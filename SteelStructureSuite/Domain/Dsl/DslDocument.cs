@@ -710,6 +710,48 @@ namespace SteelStructureSuite.Domain.Dsl
         [JsonPropertyName("pipeCount")]
 #endif
         public int? PipeCount { get; set; }
+
+        [DataMember(Name = "zoneBaysXText", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("zoneBaysXText")]
+#endif
+        public string ZoneBaysXText { get; set; }
+
+        [DataMember(Name = "zoneBaysYText", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("zoneBaysYText")]
+#endif
+        public string ZoneBaysYText { get; set; }
+
+        [DataMember(Name = "rackTierCount", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("rackTierCount")]
+#endif
+        public int? RackTierCount { get; set; }
+
+        [DataMember(Name = "rackBaySpacingsText", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("rackBaySpacingsText")]
+#endif
+        public string RackBaySpacingsText { get; set; }
+
+        [DataMember(Name = "rackBraceMode", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("rackBraceMode")]
+#endif
+        public string RackBraceMode { get; set; }
+
+        [DataMember(Name = "pipeSpecsText", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("pipeSpecsText")]
+#endif
+        public string PipeSpecsText { get; set; }
+
+        [DataMember(Name = "pipeSpacingsText", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("pipeSpacingsText")]
+#endif
+        public string PipeSpacingsText { get; set; }
     }
 
     [DataContract]

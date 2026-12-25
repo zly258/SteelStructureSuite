@@ -793,12 +793,11 @@ namespace SteelStructureSuite.Views
                 });
             }
 
-            // 区域成套通用分段规格（平台 / 管廊 / 走道桥）
-            if (Data.StructureType == ParametricStructureType.PlatformAssembly ||
-                Data.StructureType == ParametricStructureType.PipeRackAssembly ||
-                Data.StructureType == ParametricStructureType.WalkwayBridgeAssembly)
+            // 区域成套通用分段规格（X 向：平台 / 管廊 / 走道桥；Y 向仅在三维与算量实际消费的平台成套上显示）
+            if (PipeSupportPanelRules.SupportsZoneBaysX(Data.StructureType))
             {
                 const string catZoneBay = "分段规格";
+                bool supportsZoneBaysY = PipeSupportPanelRules.SupportsZoneBaysY(Data.StructureType);
                 list.Add(new StructureParameterModel.FieldSpec
                 {
                     Label = "X 向分段", Category = catZoneBay, ValueType = typeof(string),
@@ -819,7 +818,7 @@ namespace SteelStructureSuite.Views
                 {
                     Label = "Y 向分段", Category = catZoneBay, ValueType = typeof(string),
                     Description = "分号分隔各段；每段 跨距,柱,梁,次,撑（空=默认）。留空=均分+全局截面。",
-                    Visible = true,
+                    Visible = supportsZoneBaysY,
                     Get = () => Data.ZoneBaysYText ?? string.Empty,
                     Set = v => Data.ZoneBaysYText = (v as string ?? string.Empty).Trim()
                 });
@@ -828,7 +827,7 @@ namespace SteelStructureSuite.Views
                     Label = "Y 向解析摘要", Category = catZoneBay, ValueType = typeof(string),
                     Description = "实时显示 Y 向分段解析结果。",
                     ReadOnly = true,
-                    Visible = true,
+                    Visible = supportsZoneBaysY,
                     Get = () => ZoneBayChain.Parse(Data.ZoneBaysYText).FormatSummary("Y")
                 });
             }
@@ -837,10 +836,9 @@ namespace SteelStructureSuite.Views
             if (Data.IsPipeSupport)
             {
                 const string catSupport = "支吊架生根与管卡";
-                bool selfPipeBound = Data.StructureType == ParametricStructureType.PipeSingleRodHanger ||
-                                     Data.StructureType == ParametricStructureType.PipeTrunnionSupport ||
-                                     Data.StructureType == ParametricStructureType.PipeAdjustableSupport;
-                bool hasClamp = !selfPipeBound && Data.PipeClamp != PipeClampType.None;
+                bool supportsBeamClamp = PipeSupportPanelRules.SupportsBeamClamp(Data.StructureType);
+                bool selfPipeBound = !supportsBeamClamp;
+                bool hasClamp = supportsBeamClamp && Data.PipeClamp != PipeClampType.None;
                 bool supportsInvert = Data.StructureType == ParametricStructureType.PipeTriangularSupport ||
                                       Data.StructureType == ParametricStructureType.PipeLFrameSupport ||
                                       Data.StructureType == ParametricStructureType.PipeTFrameSupport ||
@@ -917,9 +915,8 @@ namespace SteelStructureSuite.Views
                 });
             }
 
-            // 管廊专属参数：层数、自定义跨距与柱间支撑模式
-            if (Data.StructureType == ParametricStructureType.PipeRackAssembly ||
-                Data.StructureType == ParametricStructureType.IndustrialCorridorAssembly)
+            // 管廊专属参数：层数、自定义跨距与柱间支撑模式（仅在三维与算量实际消费的管廊成套上显示）
+            if (PipeSupportPanelRules.SupportsRackTierCount(Data.StructureType))
             {
                 const string catRack = "管廊参数";
                 list.Add(new StructureParameterModel.FieldSpec

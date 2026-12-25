@@ -53,6 +53,17 @@ namespace SteelStructureSuite.Services.Settings
             "PipeClamp",
             "PipeCount",
             "PipeSpacing",
+            "PipeSpecsText",
+            "PipeSpacingsText",
+            "RackTierCount",
+            "RackBaySpacingsText",
+            "RackBraceMode",
+            "ZoneBaysXText",
+            "ZoneBaysYText",
+            "StairLayout",
+            "StairTurnLeft",
+            "StairWellGap",
+            "SkipStartPost",
             "EndPointOffsetZ",
             "LockBaseElevation",
             "BaseType",
@@ -480,6 +491,58 @@ namespace SteelStructureSuite.Services.Settings
             return true;
         }
 
+        /// <summary>
+        /// 将 v2.5.0 管廊/分段/楼梯/连续栏杆扩展参数写入放置记忆快照字典（纯映射，零 CAD 依赖）。
+        /// </summary>
+        public static void WriteExtendedFields(
+            IDictionary<string, string> dict,
+            PlacementMemoryExtendedSnapshot snapshot)
+        {
+            if (dict == null || snapshot == null) return;
+            var inv = CultureInfo.InvariantCulture;
+            dict["RackTierCount"] = snapshot.RackTierCount.ToString(inv);
+            dict["RackBaySpacingsText"] = snapshot.RackBaySpacingsText ?? string.Empty;
+            dict["RackBraceMode"] = snapshot.RackBraceMode.ToString();
+            dict["ZoneBaysXText"] = snapshot.ZoneBaysXText ?? string.Empty;
+            dict["ZoneBaysYText"] = snapshot.ZoneBaysYText ?? string.Empty;
+            dict["StairLayout"] = snapshot.StairLayout.ToString();
+            dict["StairTurnLeft"] = snapshot.StairTurnLeft ? "true" : "false";
+            dict["StairWellGap"] = snapshot.StairWellGap.ToString("R", inv);
+            dict["SkipStartPost"] = snapshot.SkipStartPost ? "true" : "false";
+        }
+
+        /// <summary>
+        /// 从放置记忆快照字典恢复 v2.5.0 管廊/分段/楼梯/连续栏杆扩展参数（带边界校验与枚举容错，缺键保留默认值）。
+        /// </summary>
+        public static void ApplyExtendedFields(
+            IDictionary<string, string> saved,
+            PlacementMemoryExtendedSnapshot target)
+        {
+            if (saved == null || target == null) return;
+
+            if (TryParseBoundedInt(saved, "RackTierCount", 0, 6, out int rackTier) &&
+                (rackTier == 0 || rackTier >= 2))
+            {
+                target.RackTierCount = rackTier;
+            }
+            if (saved.TryGetValue("RackBaySpacingsText", out string rackBaySpacings))
+                target.RackBaySpacingsText = rackBaySpacings ?? string.Empty;
+            if (TryParseEnum(saved, "RackBraceMode", out RackBraceMode rackBraceMode))
+                target.RackBraceMode = rackBraceMode;
+            if (saved.TryGetValue("ZoneBaysXText", out string zoneBaysX))
+                target.ZoneBaysXText = zoneBaysX ?? string.Empty;
+            if (saved.TryGetValue("ZoneBaysYText", out string zoneBaysY))
+                target.ZoneBaysYText = zoneBaysY ?? string.Empty;
+            if (TryParseEnum(saved, "StairLayout", out StairLayoutMode stairLayout))
+                target.StairLayout = stairLayout;
+            if (TryParseBool(saved, "StairTurnLeft", out bool stairTurnLeft))
+                target.StairTurnLeft = stairTurnLeft;
+            if (TryParseBoundedDouble(saved, "StairWellGap", 0.0, 1200.0, out double stairWellGap))
+                target.StairWellGap = stairWellGap;
+            if (TryParseBool(saved, "SkipStartPost", out bool skipStartPost))
+                target.SkipStartPost = skipStartPost;
+        }
+
         private static PlacementMemoryDocument EnsureLoadedUnlocked()
         {
             string path = ResolveStoragePathUnlocked();
@@ -698,5 +761,19 @@ namespace SteelStructureSuite.Services.Settings
 
         [XmlAttribute("Value")]
         public string Value { get; set; } = string.Empty;
+    }
+
+    /// <summary>放置记忆扩展参数载体（用于管廊/分段/楼梯/连续栏杆参数的纯映射与单元测试）。</summary>
+    public sealed class PlacementMemoryExtendedSnapshot
+    {
+        public int RackTierCount { get; set; }
+        public string RackBaySpacingsText { get; set; } = string.Empty;
+        public RackBraceMode RackBraceMode { get; set; } = RackBraceMode.Both;
+        public string ZoneBaysXText { get; set; } = string.Empty;
+        public string ZoneBaysYText { get; set; } = string.Empty;
+        public StairLayoutMode StairLayout { get; set; } = StairLayoutMode.SingleFlight;
+        public bool StairTurnLeft { get; set; }
+        public double StairWellGap { get; set; }
+        public bool SkipStartPost { get; set; }
     }
 }
