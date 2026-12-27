@@ -1,6 +1,6 @@
 <h1 align="center">SteelStructureSuite</h1>
 
-<p align="center">Parametric steel structure modeling, material takeoff and engineering detailing suite for AutoCAD / ZWCAD (x64).</p>
+<p align="center"><b>Reduce repetitive steel detailing in AutoCAD and ZWCAD: parametric steel modeling, component libraries, material takeoff and engineering drawings.</b></p>
 
 <p align="center">
   <a href="./README.md">简体中文</a> | <a href="./README.en.md">English</a>

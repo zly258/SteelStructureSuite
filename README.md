@@ -1,6 +1,6 @@
 <h1 align="center">SteelStructureSuite</h1>
 
-<p align="center">面向 AutoCAD / ZWCAD (x64) 的参数化钢结构三维建模、材料统计与施工详图套件。</p>
+<p align="center"><b>在 AutoCAD/ZWCAD 中减少钢结构重复建模与统计工作：参数化梁柱、节点构件、材料统计及施工详图。</b></p>
 
 <p align="center">
   <a href="./README.md">简体中文</a> | <a href="./README.en.md">English</a>
