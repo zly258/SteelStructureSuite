@@ -1508,7 +1508,7 @@ namespace SteelStructureSuite.Domain.Standards
                     true, true, ParametricStructureType.PipeSlidingPtfeShoe, null, "SH/T 3073-2016", "GB 50017-2017"),
 
                 Entry("STRUCT_PS_CRYO", "保冷管托", "参数化构件", "管道支吊架 - 管托滑移与拉撑防振", "SS_PS_CRYO", "pipeshoe",
-                    "SH/T 3073-2016", "第7.3节 / HG/T 21629-2021 E6/E7",
+                    "SH/T 3073-2016", "HG/T 21629-2021 保冷管托参考构造",
                     "深冷/保冷管道高密度 PIR/红松木保冷管托，校核保冷块抗压强度与防冷桥热流密度。",
                     true, true, ParametricStructureType.PipeCryogenicInsulatedSupport, null, "HG/T 21629-2021", "GB/T 8175-2008"),
 

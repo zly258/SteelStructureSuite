@@ -337,7 +337,7 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.PipeGuideStopSupport: return "导向限位管架 (J1/J2/J3)";
                     case ParametricStructureType.PipeAnchorFixedSupport: return "刚性固定管架 (G1/G2/J8)";
                     case ParametricStructureType.PipeSlidingPtfeShoe: return "PTFE滑动管托 (E1/E2)";
-                    case ParametricStructureType.PipeCryogenicInsulatedSupport: return "保冷隔热管托 (E6/E7)";
+                    case ParametricStructureType.PipeCryogenicInsulatedSupport: return "保冷隔热管托（参数化）";
                     case ParametricStructureType.PipeRiserClampSupport: return "垂直立管管夹 (F1/F4)";
                     case ParametricStructureType.PipeSwayBraceSnubber: return "刚性拉撑防振架 (A6/B4)";
                     case ParametricStructureType.VesselSupport: return "卧式容器鞍式支座";
@@ -1023,9 +1023,9 @@ namespace SteelStructureSuite.Domain.Models
                 case ParametricStructureType.PipeCryogenicInsulatedSupport:
                     return new List<StructurePresetItem>
                     {
-                        new StructurePresetItem { Name = "E6/E7 轻型 DN150 PIR保冷管托 (隔热100mm)", Span = 360, Length = 380, Height = 200, SubHeight = 100, ColSec = "C10", BeamSec = "C10", BraceSec = "L50x50x5", SupportRoot = SupportRootType.WeldedToSteel, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 150, PipeCount = 1 },
-                        new StructurePresetItem { Name = "E6/E7 标准 DN250 深冷保冷管托 (隔热120mm)", Span = 480, Length = 460, Height = 240, SubHeight = 120, ColSec = "C12.6", BeamSec = "C12.6", BraceSec = "L63x63x6", SupportRoot = SupportRootType.WeldedToSteel, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 250, PipeCount = 1 },
-                        new StructurePresetItem { Name = "E7 重型 DN400 LNG保冷管托 (隔热150mm)", Span = 640, Length = 560, Height = 280, SubHeight = 150, ColSec = "C16a", BeamSec = "C16a", BraceSec = "L75x75x6", SupportRoot = SupportRootType.WeldedToSteel, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 400, PipeCount = 1 }
+                        new StructurePresetItem { Name = "轻型 DN150 PIR保冷管托 (隔热100mm)", Span = 360, Length = 380, Height = 200, SubHeight = 100, ColSec = "C10", BeamSec = "C10", BraceSec = "L50x50x5", SupportRoot = SupportRootType.WeldedToSteel, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 150, PipeCount = 1 },
+                        new StructurePresetItem { Name = "DN250 深冷保冷管托 (隔热120mm)", Span = 480, Length = 460, Height = 240, SubHeight = 120, ColSec = "C12.6", BeamSec = "C12.6", BraceSec = "L63x63x6", SupportRoot = SupportRootType.WeldedToSteel, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 250, PipeCount = 1 },
+                        new StructurePresetItem { Name = "重型 DN400 LNG保冷管托 (隔热150mm)", Span = 640, Length = 560, Height = 280, SubHeight = 150, ColSec = "C16a", BeamSec = "C16a", BraceSec = "L75x75x6", SupportRoot = SupportRootType.WeldedToSteel, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 400, PipeCount = 1 }
                     };
                 case ParametricStructureType.PipeRiserClampSupport:
                     return new List<StructurePresetItem>

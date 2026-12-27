@@ -349,6 +349,13 @@ namespace SteelStructureSuite.Services.Modeling
             return refSecH >= 160.0 ? 16.0 : 12.0;
         }
 
+        internal static CryogenicSupportGeometry ResolveCryogenicGeometry(SteelStructureParams p)
+        {
+            double dn = p.PipeNominalDia > 0 ? p.PipeNominalDia : 250.0;
+            return new CryogenicSupportGeometry(ResolvePipeOuterDiameter(dn), p.SubHeight,
+                p.Length, p.Span, p.Height, p.PlateThickness, ResolveUBoltDia(dn));
+        }
+
         // ==================== 一、三维实体构建 ====================
 
         public static void BuildParts(
@@ -838,9 +845,7 @@ namespace SteelStructureSuite.Services.Modeling
                 }
 
                 case ParametricStructureType.PipeSlidingPtfeShoe:
-                case ParametricStructureType.PipeCryogenicInsulatedSupport:
                 {
-                    bool isCryo = p.StructureType == ParametricStructureType.PipeCryogenicInsulatedSupport;
                     double dn = Math.Max(50.0, p.PipeNominalDia > 0 ? p.PipeNominalDia : 250.0);
                     double od = ResolvePipeOuterDiameter(dn);
                     double pipeR = od * 0.5;
@@ -848,35 +853,21 @@ namespace SteelStructureSuite.Services.Modeling
                     double shoeL = Math.Max(260.0, p.Length > 100.0 ? p.Length : 420.0);
                     double baseW = Math.Max(od * 1.15, span);
                     double t = Math.Max(10.0, plateT);
-                    double insulT = isCryo ? Math.Max(60.0, p.SubHeight > 30.0 ? p.SubHeight : 100.0) : 0.0;
 
                     // 底部滑板 + PTFE/不锈钢摩擦副板
-                    AddBoxPart(parts, isCryo ? "保冷管托钢底板" : "不锈钢镜面底板", $"PL{t:0}x{baseW:0}x{shoeL:0}",
+                    AddBoxPart(parts, "不锈钢镜面底板", $"PL{t:0}x{baseW:0}x{shoeL:0}",
                         new Point3d(0, 0, t * 0.5), baseW, shoeL, t);
-                    AddBoxPart(parts, isCryo ? "低摩擦滑移垫板" : "PTFE聚四氟乙烯滑板", $"PTFE6x{baseW * 0.82:0}x{shoeL * 0.82:0}",
+                    AddBoxPart(parts, "PTFE聚四氟乙烯滑板", $"PTFE6x{baseW * 0.82:0}x{shoeL * 0.82:0}",
                         new Point3d(0, 0, t + 4.0), baseW * 0.82, shoeL * 0.82, 8.0);
                     double bodyBotZ = t + 8.0;
                     double bodyH = Math.Max(60.0, shoeH - bodyBotZ);
-                    if (isCryo)
-                    {
-                        // 高密度 PIR/红松木保冷块 + 双侧紧固钢箍
-                        AddBoxPart(parts, "PIR高密度保冷块", $"PIR{insulT:0}x{baseW * 0.88:0}x{shoeL * 0.88:0}",
-                            new Point3d(0, 0, bodyBotZ + bodyH * 0.5), baseW * 0.88, shoeL * 0.88, bodyH);
-                        AddBoxPart(parts, "防冷桥钢抱箍(前)", $"PL{t:0}x{baseW * 0.92:0}",
-                            new Point3d(0, shoeL * 0.30, bodyBotZ + bodyH * 0.5), baseW * 0.92, 42.0, bodyH * 0.85);
-                        AddBoxPart(parts, "防冷桥钢抱箍(后)", $"PL{t:0}x{baseW * 0.92:0}",
-                            new Point3d(0, -shoeL * 0.30, bodyBotZ + bodyH * 0.5), baseW * 0.92, 42.0, bodyH * 0.85);
-                    }
-                    else
-                    {
-                        // T 形双腹板加劲滑托
-                        AddBoxPart(parts, "PTFE管托主腹板", $"PL{t:0}x{shoeL * 0.88:0}x{bodyH:0}",
-                            new Point3d(0, 0, bodyBotZ + bodyH * 0.5), t, shoeL * 0.88, bodyH);
-                        AddBoxPart(parts, "管托端加劲肋(前)", $"PL{t:0}x{baseW * 0.55:0}x{bodyH:0}",
-                            new Point3d(0, shoeL * 0.36, bodyBotZ + bodyH * 0.5), baseW * 0.55, t, bodyH);
-                        AddBoxPart(parts, "管托端加劲肋(后)", $"PL{t:0}x{baseW * 0.55:0}x{bodyH:0}",
-                            new Point3d(0, -shoeL * 0.36, bodyBotZ + bodyH * 0.5), baseW * 0.55, t, bodyH);
-                    }
+                    // T 形双腹板加劲滑托
+                    AddBoxPart(parts, "PTFE管托主腹板", $"PL{t:0}x{shoeL * 0.88:0}x{bodyH:0}",
+                        new Point3d(0, 0, bodyBotZ + bodyH * 0.5), t, shoeL * 0.88, bodyH);
+                    AddBoxPart(parts, "管托端加劲肋(前)", $"PL{t:0}x{baseW * 0.55:0}x{bodyH:0}",
+                        new Point3d(0, shoeL * 0.36, bodyBotZ + bodyH * 0.5), baseW * 0.55, t, bodyH);
+                    AddBoxPart(parts, "管托端加劲肋(后)", $"PL{t:0}x{baseW * 0.55:0}x{bodyH:0}",
+                        new Point3d(0, -shoeL * 0.36, bodyBotZ + bodyH * 0.5), baseW * 0.55, t, bodyH);
                     Solid3d shoeArc = CreateRevolvedRectArcSolid(
                         new Point3d(0, 0, shoeH + pipeR), -Vector3d.YAxis, Vector3d.XAxis,
                         pipeR, Math.Max(8.0, t * 0.8), shoeL * 0.9, -Math.PI * 0.5 - Math.PI / 3.0, Math.PI * 2.0 / 3.0);
@@ -885,7 +876,7 @@ namespace SteelStructureSuite.Services.Modeling
                         parts.Add(new SteelStructureBuilder.SolidMemberPart
                         {
                             Solid = shoeArc,
-                            RoleName = isCryo ? "保冷内鞍板" : "管托弧形鞍板",
+                            RoleName = "管托弧形鞍板",
                             SectionName = $"PL{t:0} (DN{dn:0})",
                             IsPlate = true,
                             StartPt = new Point3d(0, -shoeL * 0.45, shoeH),
@@ -894,6 +885,10 @@ namespace SteelStructureSuite.Services.Modeling
                     }
                     break;
                 }
+
+                case ParametricStructureType.PipeCryogenicInsulatedSupport:
+                    parts.AddRange(CryogenicSupportSolidBuilder.Build(ResolveCryogenicGeometry(p), true));
+                    break;
 
                 case ParametricStructureType.PipeRiserClampSupport:
                 {
@@ -1425,6 +1420,48 @@ namespace SteelStructureSuite.Services.Modeling
 
         // ==================== 二、CAD 视口极速线框预览 ====================
 
+        internal static void BuildCryogenicPreviewWireframe(Action<Point3d,Point3d> addSeg, CryogenicSupportGeometry g)
+        {
+            void addHorizPlateWire(Point3d c, double sx, double sy)
+            {
+                double hx=sx/2, hy=sy/2;
+                var a=c+new Vector3d(-hx,-hy,0); var b=c+new Vector3d(hx,-hy,0);
+                var d=c+new Vector3d(-hx,hy,0); var e=c+new Vector3d(hx,hy,0);
+                addSeg(a,b); addSeg(b,e); addSeg(e,d); addSeg(d,a);
+            }
+            addHorizPlateWire(Point3d.Origin, g.BaseWidth, g.Length);
+            addHorizPlateWire(new Point3d(0,0,g.PlateThickness), g.BaseWidth, g.Length);
+            void ring(double y, double r)
+            {
+                const int n = 32;
+                for (int i=0;i<n;i++)
+                {
+                    double a=2*Math.PI*i/n, b=2*Math.PI*(i+1)/n;
+                    addSeg(new Point3d(r*Math.Cos(a),y,g.CenterZ+r*Math.Sin(a)),
+                           new Point3d(r*Math.Cos(b),y,g.CenterZ+r*Math.Sin(b)));
+                }
+            }
+            foreach (double y in new[] { -g.Length/2,g.Length/2 })
+            {
+                ring(y,g.PipeRadius); ring(y,g.InsulationRadius); ring(y,g.JacketRadius);
+            }
+            foreach (double x in new[] { -g.JacketRadius,g.JacketRadius })
+                addSeg(new Point3d(x,-g.Length/2,g.CenterZ),new Point3d(x,g.Length/2,g.CenterZ));
+            foreach (double y in new[] { -g.BandStation,g.BandStation })
+            {
+                ring(y-g.BandWidth/2,g.BandRadius); ring(y+g.BandWidth/2,g.BandRadius);
+                foreach (double x in new[] { -g.WebHalfWidth,g.WebHalfWidth })
+                    addSeg(new Point3d(x,y,g.WebBottom),new Point3d(x,y,g.WebTop));
+                foreach (int sign in new[] { -1,1 })
+                {
+                    addSeg(new Point3d(sign*g.BandRadius,y,g.CenterZ),
+                           new Point3d(sign*g.EarOuter,y,g.CenterZ));
+                    addSeg(new Point3d(sign*g.BoltY,y,g.CenterZ-g.BandThickness-g.HeadHeight),
+                           new Point3d(sign*g.BoltY,y,g.CenterZ+g.BandThickness+g.NutHeight+2));
+                }
+            }
+        }
+
         public static void BuildPreviewWireframe(
             Action<Point3d, Point3d> addSeg,
             SectionProfile colProf,
@@ -1612,7 +1649,6 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.PipeGuideStopSupport:
                 case ParametricStructureType.PipeAnchorFixedSupport:
                 case ParametricStructureType.PipeSlidingPtfeShoe:
-                case ParametricStructureType.PipeCryogenicInsulatedSupport:
                 {
                     double r = ResolvePipeOuterDiameter(p.PipeNominalDia > 0 ? p.PipeNominalDia : 250.0) * 0.5;
                     double bw = Math.Max(r * 2.2, span);
@@ -1631,6 +1667,10 @@ namespace SteelStructureSuite.Services.Modeling
                     }
                     break;
                 }
+
+                case ParametricStructureType.PipeCryogenicInsulatedSupport:
+                    BuildCryogenicPreviewWireframe(addSeg, ResolveCryogenicGeometry(p));
+                    break;
 
                 case ParametricStructureType.PipeRiserClampSupport:
                 {
@@ -1889,16 +1929,32 @@ namespace SteelStructureSuite.Services.Modeling
                 }
 
                 case ParametricStructureType.PipeSlidingPtfeShoe:
-                case ParametricStructureType.PipeCryogenicInsulatedSupport:
                 {
-                    bool isCryo = p.StructureType == ParametricStructureType.PipeCryogenicInsulatedSupport;
                     double dn = Math.Max(50.0, p.PipeNominalDia > 0 ? p.PipeNominalDia : 250.0);
                     double od = ResolvePipeOuterDiameter(dn);
                     double shoeL = Math.Max(260.0, p.Length > 100.0 ? p.Length : 420.0);
                     double baseW = Math.Max(od * 1.15, span);
                     double t = Math.Max(10.0, plateT);
-                    addPlate(isCryo ? "保冷管托底板" : "不锈钢滑移底板", t, baseW, shoeL, 1);
-                    addPlate(isCryo ? "保冷钢抱箍与鞍板" : "PTFE管托腹板与鞍板", t, shoeL * 0.88, Math.Max(80.0, h - t), 3);
+                    addPlate("不锈钢滑移底板", t, baseW, shoeL, 1);
+                    addPlate("PTFE管托腹板与鞍板", t, shoeL * 0.88, Math.Max(80.0, h - t), 3);
+                    break;
+                }
+
+                case ParametricStructureType.PipeCryogenicInsulatedSupport:
+                {
+                    CryogenicSupportGeometry g = ResolveCryogenicGeometry(p);
+                    foreach (var item in g.Bill(p.Material))
+                    {
+                        double density = item.Material.StartsWith("PIR") ? 250.0 : 7850.0;
+                        double singleKg = density * item.Volume * 1e-9;
+                        list.Add(new MemberPartBillItem
+                        {
+                            ParentTag=p.Tag, PartNo=seq++, PartRole=item.Role, SectionName=item.Spec,
+                            ShapeTypeName="保冷管托组件", Material=item.Material, Count=item.Count,
+                            SingleLengthMm=item.Length, UnitWeightKgPerM=singleKg*1000/item.Length,
+                            TotalWeightKg=Math.Round(singleKg*item.Count,2)
+                        });
+                    }
                     break;
                 }
 

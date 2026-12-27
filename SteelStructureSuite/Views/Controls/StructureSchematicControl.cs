@@ -251,7 +251,9 @@ namespace SteelStructureSuite.Views.Controls
             string stairKey = p.StructureType == ParametricStructureType.StairAssembly
                 ? $"|{(int)p.StairLayout}|{p.StairTurnLeft}|{p.StairWellGap:F0}"
                 : "";
-            string renderKey = $"{(int)p.StructureType}|{p.Span:F1}|{p.Length:F1}|{p.Height:F1}|{p.SubHeight:F1}|{p.BayCount}|{(int)p.BaseType}|{mainSpec}|{p.Material}{plateKey}{linearKey}{stairKey}|{w:F0}x{h:F0}|{FocusOnColumnBase}|{ShowBadge}";
+            string cryoKey = p.StructureType == ParametricStructureType.PipeCryogenicInsulatedSupport
+                ? $"|{p.PipeNominalDia:F1}|{p.PlateThickness:F1}" : "";
+            string renderKey = $"{(int)p.StructureType}|{p.Span:F1}|{p.Length:F1}|{p.Height:F1}|{p.SubHeight:F1}|{p.BayCount}|{(int)p.BaseType}|{mainSpec}|{p.Material}{plateKey}{linearKey}{stairKey}{cryoKey}|{w:F0}x{h:F0}|{FocusOnColumnBase}|{ShowBadge}";
             if (string.Equals(_lastRenderKey, renderKey, StringComparison.Ordinal))
                 return;
             _lastRenderKey = renderKey;
@@ -259,7 +261,12 @@ namespace SteelStructureSuite.Views.Controls
             _canvas.Children.Clear();
 
             var scene = new IsoScene();
-            BuildIsoScene(scene, p);
+            try { BuildIsoScene(scene, p); }
+            catch (ArgumentException ex) when (p.StructureType == ParametricStructureType.PipeCryogenicInsulatedSupport)
+            {
+                AddTitleText(10, 7, "保冷管托参数无效：" + ex.Message);
+                return;
+            }
 
             // 计算全部 3D 几何与尺寸线的投影包围盒
             double minU = double.PositiveInfinity, maxU = double.NegativeInfinity;
@@ -526,6 +533,19 @@ namespace SteelStructureSuite.Views.Controls
 
         private void BuildIsoScene(IsoScene s, SteelStructureParams p)
         {
+            if (p.StructureType == ParametricStructureType.PipeCryogenicInsulatedSupport)
+            {
+                var g = PipeSupportBuilder.ResolveCryogenicGeometry(p);
+                double scale = 2.0/Math.Max(2*g.EarOuter,Math.Max(g.Length,g.CenterZ+g.BandRadius));
+                PipeSupportBuilder.BuildCryogenicPreviewWireframe((a,b) =>
+                    s.Line(a.X*scale,a.Y*scale,a.Z*scale,b.X*scale,b.Y*scale,b.Z*scale,SteelMemberBrush,1.6,false,3),g);
+                s.Dim(-g.BaseWidth/2*scale,-g.Length/2*scale,0,g.BaseWidth/2*scale,-g.Length/2*scale,0,
+                    0,-0.26,0,$"B={g.BaseWidth:0}");
+                s.Dim(g.BaseWidth/2*scale,-g.Length/2*scale,0,g.BaseWidth/2*scale,g.Length/2*scale,0,
+                    0.30,0,0,$"L={g.Length:0}");
+                s.Dim(0,-g.Length/2*scale,0,0,-g.Length/2*scale,g.Height*scale,-0.30,0,0,$"H={g.Height:0}");
+                return;
+            }
             if (TryRenderSkeletonToScene(s, p))
                 return;
 
@@ -2487,7 +2507,6 @@ namespace SteelStructureSuite.Views.Controls
                 case ParametricStructureType.PipeGuideStopSupport:
                 case ParametricStructureType.PipeAnchorFixedSupport:
                 case ParametricStructureType.PipeSlidingPtfeShoe:
-                case ParametricStructureType.PipeCryogenicInsulatedSupport:
                 case ParametricStructureType.PipeRiserClampSupport:
                 {
                     double bw = Math.Max(0.8, B);

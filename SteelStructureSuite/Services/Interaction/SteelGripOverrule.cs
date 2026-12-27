@@ -610,11 +610,9 @@ namespace SteelStructureSuite.Services.Interaction
                 case ParametricStructureType.PipeGuideStopSupport:
                 case ParametricStructureType.PipeAnchorFixedSupport:
                 case ParametricStructureType.PipeSlidingPtfeShoe:
-                case ParametricStructureType.PipeCryogenicInsulatedSupport:
                 {
-                    // 四类底板型支座均以原点居中（±baseW/2 × ±shoeL/2），夹点落于半宽/半长边中点
-                    bool isShoe = p.StructureType == ParametricStructureType.PipeSlidingPtfeShoe ||
-                                  p.StructureType == ParametricStructureType.PipeCryogenicInsulatedSupport;
+                    // 底板型支座均以原点居中（±baseW/2 × ±shoeL/2），夹点落于半宽/半长边中点
+                    bool isShoe = p.StructureType == ParametricStructureType.PipeSlidingPtfeShoe;
                     double od = PipeSupportBuilder.ResolvePipeOuterDiameter(Math.Max(50.0, p.PipeNominalDia > 0 ? p.PipeNominalDia : 250.0));
                     double baseW = Math.Max(isShoe ? od * 1.15 : od + 160.0, span);
                     double shoeL = Math.Max(isShoe ? 260.0 : 220.0, p.Length > 100.0 ? p.Length : (isShoe ? 420.0 : 360.0));
@@ -622,6 +620,14 @@ namespace SteelStructureSuite.Services.Interaction
                     spanPt = ToWorld(p, baseW * 0.5, 0, 0);
                     widthPt = ToWorld(p, 0, shoeL * 0.5, 0);
                     heightPt = ToWorld(p, 0, 0, shoeH);
+                    break;
+                }
+                case ParametricStructureType.PipeCryogenicInsulatedSupport:
+                {
+                    var g = PipeSupportBuilder.ResolveCryogenicGeometry(p);
+                    spanPt = ToWorld(p, g.BaseWidth/2, 0, 0);
+                    widthPt = ToWorld(p, 0, g.Length/2, 0);
+                    heightPt = ToWorld(p, 0, 0, g.Height);
                     break;
                 }
                 case ParametricStructureType.PipeRiserClampSupport:

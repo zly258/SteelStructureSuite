@@ -2195,7 +2195,6 @@ namespace SteelStructureSuite.Views
                 case ParametricStructureType.PipeGuideStopSupport:
                 case ParametricStructureType.PipeAnchorFixedSupport:
                 case ParametricStructureType.PipeSlidingPtfeShoe:
-                case ParametricStructureType.PipeCryogenicInsulatedSupport:
                 case ParametricStructureType.PipeRiserClampSupport:
                     LblSpan.Text = "管托/限位宽 B:";
                     LblLength.Text = "支座长度 L:";
@@ -2203,6 +2202,16 @@ namespace SteelStructureSuite.Views
                     LblSubHeight.Text = "隔热/板厚 h1:";
                     LblColSec.Text = "支座主型钢:";
                     LblBeamSec.Text = "底板/限位块:";
+                    SetSectionRowVisible(LblBraceSec, BraceTypePicker, BraceSpecPicker, false);
+                    break;
+
+                case ParametricStructureType.PipeCryogenicInsulatedSupport:
+                    LblSpan.Text = "底板宽 B:";
+                    LblLength.Text = "管托长度 L:";
+                    LblHeight.Text = "底板底至裸管底 H:";
+                    LblSubHeight.Text = "保冷厚度 δ:";
+                    LblColSec.Text = "原构件主型钢:";
+                    LblBeamSec.Text = "原构件辅型钢:";
                     SetSectionRowVisible(LblBraceSec, BraceTypePicker, BraceSpecPicker, false);
                     break;
 
