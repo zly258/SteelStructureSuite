@@ -18,7 +18,7 @@
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
-<p align="center"><img src="./docs/images/social-preview-zh.png" width="100%" alt="SteelStructureSuite 工业钢结构、材料统计与施工详图"></p>
+<p align="center"><a href="./docs/images/social-preview-zh.png"><img src="./docs/images/social-preview-zh.png" width="820" alt="SteelStructureSuite 工业钢结构、材料统计与施工详图"></a></p>
 
 <p align="center"><b><a href="https://github.com/zly258/SteelStructureSuite/releases/latest">下载安装包</a> · <a href="./docs/MODEL-CATALOG.md">查看完整构件图库</a> · <a href="./docs/COMMANDS.md">命令速查</a></b></p>
 
@@ -28,11 +28,11 @@
 
 | 高炉钢框架 | 成套管廊 | 管桥桁架 | 煤仓钢漏斗 |
 |---|---|---|---|
-| [<img src="./docs/images/components/BlastFurnaceSteelFrame.png" width="230" alt="高炉钢框架">](./docs/images/components/BlastFurnaceSteelFrame.png) | [<img src="./docs/images/components/PipeRackAssembly.png" width="230" alt="成套管廊">](./docs/images/components/PipeRackAssembly.png) | [<img src="./docs/images/components/PipeBridgeTruss.png" width="230" alt="管桥桁架">](./docs/images/components/PipeBridgeTruss.png) | [<img src="./docs/images/components/CoalBunkerSteelHopper.png" width="230" alt="煤仓钢漏斗">](./docs/images/components/CoalBunkerSteelHopper.png) |
+| [<img src="./docs/images/components/BlastFurnaceSteelFrame.png" width="185" alt="高炉钢框架">](./docs/images/components/BlastFurnaceSteelFrame.png) | [<img src="./docs/images/components/PipeRackAssembly.png" width="185" alt="成套管廊">](./docs/images/components/PipeRackAssembly.png) | [<img src="./docs/images/components/PipeBridgeTruss.png" width="185" alt="管桥桁架">](./docs/images/components/PipeBridgeTruss.png) | [<img src="./docs/images/components/CoalBunkerSteelHopper.png" width="185" alt="煤仓钢漏斗">](./docs/images/components/CoalBunkerSteelHopper.png) |
 
 | 参数化构件库 | 材料统计 | 施工详图 |
 |---|---|---|
-| [<img src="./docs/images/ui-catalog.png" width="280" alt="参数化构件库">](./docs/images/ui-catalog.png) | [<img src="./docs/images/takeoff-sample.png" width="280" alt="材料统计">](./docs/images/takeoff-sample.png) | [<img src="./docs/images/detail-drawing.png" width="280" alt="施工详图">](./docs/images/detail-drawing.png) |
+| [<img src="./docs/images/readme-preview/ui-catalog.png" width="245" alt="参数化构件库">](./docs/images/ui-catalog.png) | [<img src="./docs/images/readme-preview/takeoff-sample.png" width="245" alt="材料统计">](./docs/images/takeoff-sample.png) | [<img src="./docs/images/readme-preview/detail-drawing.png" width="245" alt="施工详图">](./docs/images/detail-drawing.png) |
 
 以上均为仓库已有的真实模型与界面截图。[浏览全部构件与节点图鉴 →](./docs/MODEL-CATALOG.md)
 

@@ -18,7 +18,7 @@
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
-<p align="center"><img src="./docs/images/social-preview-en.png" width="100%" alt="SteelStructureSuite: industrial pipe racks, frames, trusses, detail drawings and material takeoff"></p>
+<p align="center"><a href="./docs/images/social-preview-en.png"><img src="./docs/images/social-preview-en.png" width="820" alt="SteelStructureSuite: industrial pipe racks, frames, trusses, detail drawings and material takeoff"></a></p>
 
 <p align="center"><b><a href="https://github.com/zly258/SteelStructureSuite/releases/latest">Download the installer</a> · <a href="./docs/MODEL-CATALOG.en.md">Explore the model catalog</a> · <a href="./docs/COMMANDS.en.md">Command reference</a></b></p>
 
@@ -28,11 +28,11 @@
 
 | Blast furnace steel frame | Pipe rack assembly | Pipe bridge truss | Coal bunker hopper |
 |---|---|---|---|
-| [<img src="./docs/images/components/BlastFurnaceSteelFrame.png" width="230" alt="Blast furnace steel frame">](./docs/images/components/BlastFurnaceSteelFrame.png) | [<img src="./docs/images/components/PipeRackAssembly.png" width="230" alt="Pipe rack assembly">](./docs/images/components/PipeRackAssembly.png) | [<img src="./docs/images/components/PipeBridgeTruss.png" width="230" alt="Pipe bridge truss">](./docs/images/components/PipeBridgeTruss.png) | [<img src="./docs/images/components/CoalBunkerSteelHopper.png" width="230" alt="Coal bunker hopper">](./docs/images/components/CoalBunkerSteelHopper.png) |
+| [<img src="./docs/images/components/BlastFurnaceSteelFrame.png" width="185" alt="Blast furnace steel frame">](./docs/images/components/BlastFurnaceSteelFrame.png) | [<img src="./docs/images/components/PipeRackAssembly.png" width="185" alt="Pipe rack assembly">](./docs/images/components/PipeRackAssembly.png) | [<img src="./docs/images/components/PipeBridgeTruss.png" width="185" alt="Pipe bridge truss">](./docs/images/components/PipeBridgeTruss.png) | [<img src="./docs/images/components/CoalBunkerSteelHopper.png" width="185" alt="Coal bunker hopper">](./docs/images/components/CoalBunkerSteelHopper.png) |
 
 | Parametric catalog | Material takeoff | Detail drawing |
 |---|---|---|
-| [<img src="./docs/images/ui-catalog.png" width="280" alt="Component catalog">](./docs/images/ui-catalog.png) | [<img src="./docs/images/takeoff-sample.png" width="280" alt="Material takeoff">](./docs/images/takeoff-sample.png) | [<img src="./docs/images/detail-drawing.png" width="280" alt="Detail drawing">](./docs/images/detail-drawing.png) |
+| [<img src="./docs/images/readme-preview/ui-catalog.png" width="245" alt="Component catalog">](./docs/images/ui-catalog.png) | [<img src="./docs/images/readme-preview/takeoff-sample.png" width="245" alt="Material takeoff">](./docs/images/takeoff-sample.png) | [<img src="./docs/images/readme-preview/detail-drawing.png" width="245" alt="Detail drawing">](./docs/images/detail-drawing.png) |
 
 All images are existing project screenshots. [Browse all structures and connections →](./docs/MODEL-CATALOG.en.md)
 
