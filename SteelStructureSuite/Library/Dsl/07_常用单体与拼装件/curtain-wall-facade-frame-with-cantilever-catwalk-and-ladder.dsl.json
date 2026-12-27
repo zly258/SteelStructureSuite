@@ -1,0 +1,233 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "主控楼幕墙钢龙骨与悬臂检修马道成套",
+    "displayName": "12m×9m幕墙钢龙骨+悬臂检修马道+格栅走道+护笼直梯+预埋件锚栓节点",
+    "category": "常用单体与拼装件",
+    "description": "依据 JGJ 102-2003、JGJ 145-2013 与 GB 4053.3-2009：宽 12.0m、高 9.0m 矩形管幕墙钢龙骨体系，于 4.8m 标高内侧集成悬臂检修马道、钢格栅走道、防护栏杆、护笼直梯及主体预埋件锚栓节点。",
+    "complexity": "中等",
+    "tags": [
+      "幕墙钢龙骨",
+      "悬臂检修马道",
+      "预埋件锚栓",
+      "钢格栅",
+      "护笼直梯",
+      "JGJ102"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "CW-MULLION",
+      "tag": "MQLG-1",
+      "structureType": "CurtainWallMullionFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 12000,
+        "length": 300,
+        "height": 9000,
+        "bayCount": 6
+      },
+      "sections": {
+        "columnSection": "RHS200x100x6",
+        "beamSection": "RHS120x80x5",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.6,
+        "concentratedLoadKn": 4.0,
+        "windPressureKnPerM2": 0.55
+      },
+      "options": {}
+    },
+    {
+      "id": "CATWALK-1",
+      "tag": "JXMD-1",
+      "structureType": "CantileverWalkway",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          300,
+          4800
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 7500,
+        "length": 1100,
+        "height": 1100,
+        "bayCount": 4
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8",
+        "beamSection": "C16a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.0,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {}
+    },
+    {
+      "id": "CAT-GRATE",
+      "tag": "MDGS-1",
+      "structureType": "GratingPlateLayout",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          300,
+          4800
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 7500,
+        "length": 1100,
+        "height": 32
+      },
+      "sections": {
+        "columnSection": "-30x4",
+        "beamSection": "-30x4",
+        "braceSection": "D8"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.0,
+        "concentratedLoadKn": 2.0
+      },
+      "options": {}
+    },
+    {
+      "id": "CAT-RAIL",
+      "tag": "MDHL-1",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          1400,
+          4800
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 7500,
+        "length": 100,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {}
+    },
+    {
+      "id": "CAT-LADDER",
+      "tag": "MDZT-1",
+      "structureType": "SafetyCagedLadder",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000,
+          850,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 500,
+        "length": 750,
+        "height": 4800
+      },
+      "sections": {
+        "columnSection": "L63x63x6",
+        "beamSection": "D20",
+        "braceSection": "-50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "concentratedLoadKn": 2.0
+      },
+      "options": {}
+    }
+  ],
+  "connections": [
+    {
+      "id": "CN-EMBED-CW",
+      "connectionType": "EmbeddedAnchorPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          300,
+          4800
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "CW-MULLION",
+        "secondaryRef": "CATWALK-1",
+        "mainSection": "RHS200x100x6",
+        "secondarySection": "HN200x100x5.5x8",
+        "mainSteelGrade": "Q355",
+        "secondarySteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "shearKn": 28,
+        "momentKnM": 16,
+        "axialKn": 12
+      },
+      "detailing": {
+        "plateThicknessMm": 16,
+        "boltDesignation": "M20A",
+        "boltDiameterMm": 20,
+        "boltRows": 2,
+        "boltColumns": 2,
+        "boltCount": 4,
+        "boltPitchMm": 90,
+        "webFilletLegMm": 8,
+        "flangeFilletLegMm": 8
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "幕墙钢龙骨与预埋支承体系",
+      "memberRefs": [
+        "CW-MULLION"
+      ]
+    },
+    {
+      "groupName": "悬臂检修马道、格栅与护笼梯",
+      "memberRefs": [
+        "CATWALK-1",
+        "CAT-GRATE",
+        "CAT-RAIL",
+        "CAT-LADDER"
+      ]
+    }
+  ]
+}

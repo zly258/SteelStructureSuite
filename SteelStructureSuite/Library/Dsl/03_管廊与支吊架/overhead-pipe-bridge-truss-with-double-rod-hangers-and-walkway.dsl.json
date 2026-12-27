@@ -1,0 +1,420 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "跨路钢结构管桥桁架与双杆吊架防晃成套",
+    "displayName": "18m跨钢结构管桥桁架+四柱支墩+双杆吊架+滑动管托+防晃拉撑",
+    "category": "管廊与支吊架",
+    "description": "依据 SH/T 3055-2017、25S402 与 GB 50017-2017：18.0m 跨、高 2.4m 跨路管桥桁架，由 4 根 6.0m 高钢柱支承，桥内配 2 组双杆吊架、2 组滑动管托与刚性防晃拉撑，桥顶设防护栏杆及钢支座节点。",
+    "complexity": "复杂",
+    "tags": [
+      "跨路管桥桁架",
+      "双杆吊架",
+      "滑动管托",
+      "防晃拉撑",
+      "钢支座节点",
+      "SH/T3055"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "BRIDGE-TRUSS",
+      "tag": "GQHJ-1",
+      "structureType": "PipeBridgeTruss",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          6000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 18000,
+        "length": 3600,
+        "height": 2400,
+        "bayCount": 6
+      },
+      "sections": {
+        "columnSection": "SHS250x250x12",
+        "beamSection": "SHS250x250x12",
+        "braceSection": "SHS160x160x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 4.8,
+        "concentratedLoadKn": 12.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {}
+    },
+    {
+      "id": "PIER-COL-1",
+      "tag": "GQZ-1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 300,
+        "length": 300,
+        "height": 6000
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15",
+        "beamSection": "HN300x150x6.5x9",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 110.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 110,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "PIER-COL-2",
+      "tag": "GQZ-2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          3600,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 300,
+        "length": 300,
+        "height": 6000
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15",
+        "beamSection": "HN300x150x6.5x9",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 110.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 110,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "PIER-COL-3",
+      "tag": "GQZ-3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          18000,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 300,
+        "length": 300,
+        "height": 6000
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15",
+        "beamSection": "HN300x150x6.5x9",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 110.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 110,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "PIER-COL-4",
+      "tag": "GQZ-4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          18000,
+          3600,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 300,
+        "length": 300,
+        "height": 6000
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15",
+        "beamSection": "HN300x150x6.5x9",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 110.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 110,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "DR-HANGER-1",
+      "tag": "SGDJ-1",
+      "structureType": "PipeDoubleRodHanger",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000,
+          1200,
+          7200
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 600,
+        "length": 200,
+        "height": 1200
+      },
+      "sections": {
+        "columnSection": "D20",
+        "beamSection": "C16a",
+        "braceSection": "L50x50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 4.0
+      },
+      "options": {
+        "supportRoot": "WeldedToSteel",
+        "pipeClamp": "UBolt",
+        "pipeNominalDia": 200,
+        "pipeCount": 2
+      }
+    },
+    {
+      "id": "DR-HANGER-2",
+      "tag": "SGDJ-2",
+      "structureType": "PipeDoubleRodHanger",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000,
+          1200,
+          7200
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 600,
+        "length": 200,
+        "height": 1200
+      },
+      "sections": {
+        "columnSection": "D20",
+        "beamSection": "C16a",
+        "braceSection": "L50x50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 4.0
+      },
+      "options": {
+        "supportRoot": "WeldedToSteel",
+        "pipeClamp": "UBolt",
+        "pipeNominalDia": 200,
+        "pipeCount": 2
+      }
+    },
+    {
+      "id": "SHOE-SUP-1",
+      "tag": "HDGT-1",
+      "structureType": "PipeShoeSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000,
+          2400,
+          6000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 360,
+        "length": 360,
+        "height": 150
+      },
+      "sections": {
+        "columnSection": "HN150x75x5x7",
+        "beamSection": "HN150x75x5x7",
+        "braceSection": "L50x50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 10.0
+      },
+      "options": {
+        "pipeClamp": "None",
+        "pipeNominalDia": 250,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "SWAY-BRACE",
+      "tag": "FHLC-1",
+      "structureType": "PipeSwayBraceSnubber",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          9000,
+          2400,
+          6400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1200,
+        "length": 200,
+        "height": 800
+      },
+      "sections": {
+        "columnSection": "P60x4",
+        "beamSection": "P60x4",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 12.0
+      },
+      "options": {
+        "supportRoot": "WeldedToSteel",
+        "pipeClamp": "DoubleBoltClamp",
+        "pipeNominalDia": 250,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "BRIDGE-RAIL",
+      "tag": "GQHL-1",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          8400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 100,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 0.8,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {}
+    }
+  ],
+  "connections": [
+    {
+      "id": "CN-BRIDGE-BEAR",
+      "connectionType": "SteelBearingPlateSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          6000
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "PIER-COL-1",
+        "secondaryRef": "BRIDGE-TRUSS",
+        "mainSection": "HW300x300x10x15",
+        "secondarySection": "SHS250x250x12",
+        "mainSteelGrade": "Q355",
+        "secondarySteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "shearKn": 32,
+        "momentKnM": 0,
+        "axialKn": -110
+      },
+      "detailing": {
+        "plateThicknessMm": 28,
+        "webFilletLegMm": 10,
+        "flangeFilletLegMm": 10
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "跨路管桥桁架与四柱支承体系",
+      "memberRefs": [
+        "BRIDGE-TRUSS",
+        "PIER-COL-1",
+        "PIER-COL-2",
+        "PIER-COL-3",
+        "PIER-COL-4",
+        "BRIDGE-RAIL"
+      ]
+    },
+    {
+      "groupName": "桥内双杆吊架、滑动管托与防晃拉撑",
+      "memberRefs": [
+        "DR-HANGER-1",
+        "DR-HANGER-2",
+        "SHOE-SUP-1",
+        "SWAY-BRACE"
+      ]
+    }
+  ]
+}

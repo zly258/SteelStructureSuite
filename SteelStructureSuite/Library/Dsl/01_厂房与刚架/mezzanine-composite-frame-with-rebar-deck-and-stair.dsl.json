@@ -1,0 +1,284 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "厂房钢夹层组合框架与钢筋桁架楼承板梯道成套",
+    "displayName": "12m×9m钢夹层框架+组合楼板钢梁+钢筋桁架楼承板+直跑钢梯与护栏",
+    "category": "厂房与刚架",
+    "description": "依据 GB 50017-2017、22G522-1 与 GB 4053.2-2009：12.0m×9.0m、层高 4.2m 工业钢夹层框架，集成组合楼板钢梁、150mm 高钢筋桁架楼承板单元、直跑上下钢梯、临边护栏及栓焊刚接与剪力板节点。",
+    "complexity": "复杂",
+    "tags": [
+      "钢夹层框架",
+      "组合楼板梁",
+      "钢筋桁架楼承板",
+      "直跑钢梯",
+      "栓焊刚接",
+      "22G522-1"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "MEZZ-FRAME",
+      "tag": "JCKJ-1",
+      "structureType": "MezzanineCompositeFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 7200,
+        "length": 9000,
+        "height": 4200,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15",
+        "beamSection": "HN450x200x9x14",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 5.0,
+        "concentratedLoadKn": 12.0,
+        "windPressureKnPerM2": 0.35
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 26,
+        "basePlateMargin": 100,
+        "baseStiffenerHeight": 200,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "COMP-BEAM-1",
+      "tag": "ZHL-1",
+      "structureType": "CompositeFloorBeam",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          3000,
+          4200
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 200,
+        "height": 350
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15",
+        "beamSection": "HN350x175x7x11",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 6.5,
+        "concentratedLoadKn": 12.0
+      },
+      "options": {}
+    },
+    {
+      "id": "DECK-UNIT-1",
+      "tag": "LCB-1",
+      "structureType": "CompositeFloorBeam",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          4200
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 9000,
+        "height": 150,
+        "wallThicknessMm": 0.8
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "HW200x200x8x12",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.0,
+        "concentratedLoadKn": 2.0
+      },
+      "options": {}
+    },
+    {
+      "id": "MEZZ-STAIR",
+      "tag": "JCLT-1",
+      "structureType": "StraightStair",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000,
+          1200,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4600,
+        "length": 1100,
+        "height": 4200,
+        "subHeight": 1050
+      },
+      "sections": {
+        "columnSection": "C20a",
+        "beamSection": "C20a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {
+        "stairLayout": "SingleFlight"
+      }
+    },
+    {
+      "id": "MEZZ-RAIL",
+      "tag": "JCHL-1",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          9000,
+          4200
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 100,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 0.8,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {}
+    }
+  ],
+  "connections": [
+    {
+      "id": "CN-MEZZ-MOMENT",
+      "connectionType": "BeamColumnWeldedBoltedMoment",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          4200
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "MEZZ-FRAME",
+        "mainSection": "HW300x300x10x15",
+        "secondarySection": "HN450x200x9x14",
+        "mainSteelGrade": "Q355",
+        "secondarySteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "shearKn": 72,
+        "momentKnM": 95,
+        "axialKn": -18
+      },
+      "detailing": {
+        "plateThicknessMm": 16,
+        "boltKind": "HighStrengthBearing",
+        "boltDesignation": "M20",
+        "boltDiameterMm": 20,
+        "boltRows": 4,
+        "boltColumns": 1,
+        "boltCount": 4,
+        "boltGrade": "10.9",
+        "boltPitchMm": 75,
+        "webFilletLegMm": 8,
+        "flangeFilletLegMm": 10
+      }
+    },
+    {
+      "id": "CN-MEZZ-SHEAR",
+      "connectionType": "BeamToBeamShearPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          3000,
+          4200
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "MEZZ-FRAME",
+        "secondaryRef": "COMP-BEAM-1",
+        "mainSection": "HN450x200x9x14",
+        "secondarySection": "HN350x175x7x11",
+        "mainSteelGrade": "Q355",
+        "secondarySteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "shearKn": 45,
+        "momentKnM": 0,
+        "axialKn": 0
+      },
+      "detailing": {
+        "plateThicknessMm": 12,
+        "boltKind": "HighStrengthBearing",
+        "boltDesignation": "M20",
+        "boltDiameterMm": 20,
+        "boltRows": 3,
+        "boltColumns": 1,
+        "boltCount": 3,
+        "boltGrade": "10.9",
+        "boltPitchMm": 70,
+        "webFilletLegMm": 8,
+        "flangeFilletLegMm": 8
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "钢夹层框架与组合楼面体系",
+      "memberRefs": [
+        "MEZZ-FRAME",
+        "COMP-BEAM-1",
+        "DECK-UNIT-1"
+      ]
+    },
+    {
+      "groupName": "夹层人员通行与防护体系",
+      "memberRefs": [
+        "MEZZ-STAIR",
+        "MEZZ-RAIL"
+      ]
+    }
+  ]
+}
