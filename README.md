@@ -18,13 +18,27 @@
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
-**SteelStructureSuite（参数化钢结构套件）** 在 AutoCAD (x64) 上通过 ApplicationPlugins Bundle 自动加载并生成「参数化钢结构」功能区；ZWCAD 2026 (x64) 通过 `NETLOAD` 加载。内置 **156 类参数化钢结构构件 + 51 类深化节点**，覆盖 9 大行业分类，全部生成 AutoCAD 真实三维实体并附带完整算量。
+<p align="center"><img src="./docs/images/social-preview.png" width="100%" alt="SteelStructureSuite 工业钢结构、材料统计与施工详图"></p>
 
-| 单跨门式刚架 | 多跨连续门架 | 管廊成套区段 | 设备框架成套 |
+<p align="center"><b><a href="https://github.com/zly258/SteelStructureSuite/releases/latest">下载安装包</a> · <a href="./docs/MODEL-CATALOG.md">查看完整构件图库</a> · <a href="./docs/COMMANDS.md">命令速查</a></b></p>
+
+**SteelStructureSuite（参数化钢结构套件）** 面向工业钢结构设计，在 CAD 中通过参数化构件生成可编辑三维实体，管理截面、材质与构件编号，并完成材料统计与施工详图输出。
+
+## 工程案例
+
+| 高炉钢框架 | 成套管廊 | 管桥桁架 | 煤仓钢漏斗 |
 |---|---|---|---|
-| [<img src="./docs/images/components/PortalFrame.png" width="230" alt="单跨门式刚架">](./docs/images/components/PortalFrame.png) | [<img src="./docs/images/components/MultiSpanPortalFrame.png" width="230" alt="多跨连续门架">](./docs/images/components/MultiSpanPortalFrame.png) | [<img src="./docs/images/components/PipeRackAssembly.png" width="230" alt="管廊成套区段">](./docs/images/components/PipeRackAssembly.png) | [<img src="./docs/images/components/EquipmentFrameAssembly.png" width="230" alt="设备框架成套">](./docs/images/components/EquipmentFrameAssembly.png) |
+| [<img src="./docs/images/components/BlastFurnaceSteelFrame.png" width="230" alt="高炉钢框架">](./docs/images/components/BlastFurnaceSteelFrame.png) | [<img src="./docs/images/components/PipeRackAssembly.png" width="230" alt="成套管廊">](./docs/images/components/PipeRackAssembly.png) | [<img src="./docs/images/components/PipeBridgeTruss.png" width="230" alt="管桥桁架">](./docs/images/components/PipeBridgeTruss.png) | [<img src="./docs/images/components/CoalBunkerSteelHopper.png" width="230" alt="煤仓钢漏斗">](./docs/images/components/CoalBunkerSteelHopper.png) |
 
-[查看全部 156 类构件 + 51 类节点完整图库（245 张 AutoCAD 实拍图）→](./docs/MODEL-CATALOG.md)
+| 参数化构件库 | 材料统计 | 施工详图 |
+|---|---|---|
+| [<img src="./docs/images/ui-catalog.png" width="280" alt="参数化构件库">](./docs/images/ui-catalog.png) | [<img src="./docs/images/takeoff-sample.png" width="280" alt="材料统计">](./docs/images/takeoff-sample.png) | [<img src="./docs/images/detail-drawing.png" width="280" alt="施工详图">](./docs/images/detail-drawing.png) |
+
+以上均为仓库已有的真实模型与界面截图。[浏览全部构件与节点图鉴 →](./docs/MODEL-CATALOG.md)
+
+**操作流程：** `SS_PARAM_CATALOG` 选择构件 → 设置参数并拾取插入点 → `SS_EDIT` 修改尺寸及截面 → `SS_BOM` 材料统计 → `SS_DRAWING` / `SS_BATCHDRAW` 施工详图。
+
+本工具用于几何建模、算量和详图表达，不代替结构受力计算及工程审查。
 
 ## 核心亮点
 
