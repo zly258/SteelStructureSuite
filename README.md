@@ -1,6 +1,6 @@
 <h1 align="center">SteelStructureSuite</h1>
 
-<p align="center">面向 AutoCAD / ZWCAD (x64) 的参数化钢结构三维建模、材料统计与施工详图套件。</p>
+<p align="center"><b>在 AutoCAD/ZWCAD 中减少钢结构重复建模与统计工作：参数化梁柱、节点构件、材料统计及施工详图。</b></p>
 
 <p align="center">
   <a href="./README.md">简体中文</a> | <a href="./README.en.md">English</a>
@@ -18,13 +18,27 @@
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
-**SteelStructureSuite（参数化钢结构套件）** 在 AutoCAD (x64) 上通过 ApplicationPlugins Bundle 自动加载并生成「参数化钢结构」功能区；ZWCAD 2026 (x64) 通过 `NETLOAD` 加载。内置 **156 类参数化钢结构构件 + 51 类深化节点**，覆盖 9 大行业分类，全部生成 AutoCAD 真实三维实体并附带完整算量。
+<p align="center"><a href="./docs/images/readme-preview/social-preview-zh.png"><img src="./docs/images/readme-preview/social-preview-zh.png" width="820" alt="SteelStructureSuite 工业钢结构、材料统计与施工详图"></a></p>
 
-| 单跨门式刚架 | 多跨连续门架 | 管廊成套区段 | 设备框架成套 |
+<p align="center"><b><a href="https://github.com/zly258/SteelStructureSuite/releases/latest">下载安装包</a> · <a href="./docs/MODEL-CATALOG.md">查看完整构件图库</a> · <a href="./docs/COMMANDS.md">命令速查</a></b></p>
+
+**SteelStructureSuite（参数化钢结构套件）** 面向工业钢结构设计，在 CAD 中通过参数化构件生成可编辑三维实体，管理截面、材质与构件编号，并完成材料统计与施工详图输出。
+
+## 工程案例
+
+| 高炉钢框架 | 成套管廊 | 管桥桁架 | 煤仓钢漏斗 |
 |---|---|---|---|
-| [<img src="./docs/images/components/PortalFrame.png" width="230" alt="单跨门式刚架">](./docs/images/components/PortalFrame.png) | [<img src="./docs/images/components/MultiSpanPortalFrame.png" width="230" alt="多跨连续门架">](./docs/images/components/MultiSpanPortalFrame.png) | [<img src="./docs/images/components/PipeRackAssembly.png" width="230" alt="管廊成套区段">](./docs/images/components/PipeRackAssembly.png) | [<img src="./docs/images/components/EquipmentFrameAssembly.png" width="230" alt="设备框架成套">](./docs/images/components/EquipmentFrameAssembly.png) |
+| [<img src="./docs/images/components/BlastFurnaceSteelFrame.png" width="185" alt="高炉钢框架">](./docs/images/components/BlastFurnaceSteelFrame.png) | [<img src="./docs/images/components/PipeRackAssembly.png" width="185" alt="成套管廊">](./docs/images/components/PipeRackAssembly.png) | [<img src="./docs/images/components/PipeBridgeTruss.png" width="185" alt="管桥桁架">](./docs/images/components/PipeBridgeTruss.png) | [<img src="./docs/images/components/CoalBunkerSteelHopper.png" width="185" alt="煤仓钢漏斗">](./docs/images/components/CoalBunkerSteelHopper.png) |
 
-[查看全部 156 类构件 + 51 类节点完整图库（245 张 AutoCAD 实拍图）→](./docs/MODEL-CATALOG.md)
+| 参数化构件库 | 材料统计 | 施工详图 |
+|---|---|---|
+| [<img src="./docs/images/readme-preview/ui-catalog.png" width="245" alt="参数化构件库">](./docs/images/ui-catalog.png) | [<img src="./docs/images/readme-preview/takeoff-sample.png" width="245" alt="材料统计">](./docs/images/takeoff-sample.png) | [<img src="./docs/images/readme-preview/detail-drawing.png" width="245" alt="施工详图">](./docs/images/detail-drawing.png) |
+
+以上均为仓库已有的真实模型与界面截图。[浏览全部构件与节点图鉴 →](./docs/MODEL-CATALOG.md)
+
+**操作流程：** `SS_PARAM_CATALOG` 选择构件 → 设置参数并拾取插入点 → `SS_EDIT` 修改尺寸及截面 → `SS_BOM` 材料统计 → `SS_DRAWING` / `SS_BATCHDRAW` 施工详图。
+
+本工具用于几何建模、算量和详图表达，不代替结构受力计算及工程审查。
 
 ## 核心亮点
 
@@ -41,36 +55,18 @@
 
 ```mermaid
 flowchart TB
-    subgraph Host["CAD 宿主"]
-        A["AutoCAD / Plant 3D 2019-2027 (x64)<br/>ZWCAD 2026 (x64)"]
-    end
-    subgraph UI["界面与命令层"]
-        B["Ribbon / Commands (SS_*)"]
-        C["Views + Theme<br/>参数窗口 / 构件库 / 帮助"]
-    end
-    subgraph Services["服务层"]
-        D["Catalog<br/>156 构件 + 51 节点"]
-        E["Modeling<br/>3D Solid / Jig / Grips"]
-        F["Interaction<br/>夹点 / 双击复写"]
-        G["Takeoff<br/>BOM / XLSX"]
-        H["Drawing<br/>HLR / A1-A4 详图"]
-    end
-    subgraph Data["领域与数据"]
-        I["Domain / Data<br/>截面库 176 条"]
-        J["UserSettings<br/>%LocalAppData%"]
-    end
-    A --> B
-    A --> C
-    B --> D
-    B --> E
-    B --> F
-    B --> G
-    B --> H
-    D --> I
-    E --> I
-    G --> I
-    H --> I
-    C --> J
+    Host["AutoCAD / ZWCAD"]
+    UI["Ribbon 与参数面板"]
+    Catalog["型钢与构件库"]
+    Model["参数化建模与交互"]
+    Takeoff["材料统计 / BOM"]
+    Drawing["消隐与施工详图"]
+    Host --> UI
+    UI --> Catalog
+    Catalog --> Model
+    UI --> Model
+    Model --> Takeoff
+    Model --> Drawing
 ```
 
 ## 快速安装

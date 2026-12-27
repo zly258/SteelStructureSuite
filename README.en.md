@@ -1,6 +1,6 @@
 <h1 align="center">SteelStructureSuite</h1>
 
-<p align="center">Parametric steel structure modeling, material takeoff and engineering detailing suite for AutoCAD / ZWCAD (x64).</p>
+<p align="center"><b>Reduce repetitive steel detailing in AutoCAD and ZWCAD: parametric steel modeling, component libraries, material takeoff and engineering drawings.</b></p>
 
 <p align="center">
   <a href="./README.md">简体中文</a> | <a href="./README.en.md">English</a>
@@ -18,13 +18,27 @@
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
-**SteelStructureSuite** loads as a standard ApplicationPlugins Bundle in AutoCAD (x64) and adds a dedicated parametric steel ribbon; in ZWCAD 2026 (x64) it loads via `NETLOAD`. It ships **156 parametric structure types + 51 detailing connections** across 9 industry categories, all generating real 3D solids with full material takeoff.
+<p align="center"><a href="./docs/images/readme-preview/social-preview-en.png"><img src="./docs/images/readme-preview/social-preview-en.png" width="820" alt="SteelStructureSuite: industrial pipe racks, frames, trusses, detail drawings and material takeoff"></a></p>
 
-| Portal Frame | Multi-Span Portal | Pipe Rack Assembly | Equipment Frame Assembly |
+<p align="center"><b><a href="https://github.com/zly258/SteelStructureSuite/releases/latest">Download the installer</a> · <a href="./docs/MODEL-CATALOG.en.md">Explore the model catalog</a> · <a href="./docs/COMMANDS.en.md">Command reference</a></b></p>
+
+**SteelStructureSuite** is a CAD plugin for industrial steel detailing. Build editable 3D solids from parametric components, manage sections and member numbers, then generate material takeoff and detail drawings in the same CAD workflow.
+
+## See what you can build
+
+| Blast furnace steel frame | Pipe rack assembly | Pipe bridge truss | Coal bunker hopper |
 |---|---|---|---|
-| [<img src="./docs/images/components/PortalFrame.png" width="230" alt="Portal Frame">](./docs/images/components/PortalFrame.png) | [<img src="./docs/images/components/MultiSpanPortalFrame.png" width="230" alt="Multi-Span Portal">](./docs/images/components/MultiSpanPortalFrame.png) | [<img src="./docs/images/components/PipeRackAssembly.png" width="230" alt="Pipe Rack Assembly">](./docs/images/components/PipeRackAssembly.png) | [<img src="./docs/images/components/EquipmentFrameAssembly.png" width="230" alt="Equipment Frame Assembly">](./docs/images/components/EquipmentFrameAssembly.png) |
+| [<img src="./docs/images/components/BlastFurnaceSteelFrame.png" width="185" alt="Blast furnace steel frame">](./docs/images/components/BlastFurnaceSteelFrame.png) | [<img src="./docs/images/components/PipeRackAssembly.png" width="185" alt="Pipe rack assembly">](./docs/images/components/PipeRackAssembly.png) | [<img src="./docs/images/components/PipeBridgeTruss.png" width="185" alt="Pipe bridge truss">](./docs/images/components/PipeBridgeTruss.png) | [<img src="./docs/images/components/CoalBunkerSteelHopper.png" width="185" alt="Coal bunker hopper">](./docs/images/components/CoalBunkerSteelHopper.png) |
 
-[Browse the full gallery: 156 structures + 51 connections (245 AutoCAD screenshots) →](./docs/MODEL-CATALOG.en.md)
+| Parametric catalog | Material takeoff | Detail drawing |
+|---|---|---|
+| [<img src="./docs/images/readme-preview/ui-catalog.png" width="245" alt="Component catalog">](./docs/images/ui-catalog.png) | [<img src="./docs/images/readme-preview/takeoff-sample.png" width="245" alt="Material takeoff">](./docs/images/takeoff-sample.png) | [<img src="./docs/images/readme-preview/detail-drawing.png" width="245" alt="Detail drawing">](./docs/images/detail-drawing.png) |
+
+All images are existing project screenshots. [Browse all structures and connections →](./docs/MODEL-CATALOG.en.md)
+
+**Workflow:** open the catalog with `SS_PARAM_CATALOG` → set dimensions and place components → edit parameters with `SS_EDIT` → export material takeoff with `SS_BOM` → produce detail drawings with `SS_DRAWING` or `SS_BATCHDRAW`.
+
+This is a modeling and detailing tool; structural calculations and project-specific engineering approval remain separate.
 
 ## Highlights
 
@@ -41,36 +55,18 @@
 
 ```mermaid
 flowchart TB
-    subgraph Host["CAD hosts"]
-        A["AutoCAD / Plant 3D 2019-2027 (x64)<br/>ZWCAD 2026 (x64)"]
-    end
-    subgraph UI["UI & Commands"]
-        B["Ribbon / Commands (SS_*)"]
-        C["Views + Theme<br/>Param dialogs / Catalog / Help"]
-    end
-    subgraph Services["Services"]
-        D["Catalog<br/>156 structures + 51 nodes"]
-        E["Modeling<br/>3D Solid / Jig / Grips"]
-        F["Interaction<br/>Grips / Double-click overrule"]
-        G["Takeoff<br/>BOM / XLSX"]
-        H["Drawing<br/>HLR / A1-A4 detailing"]
-    end
-    subgraph Data["Domain & Data"]
-        I["Domain / Data<br/>176 section specs"]
-        J["UserSettings<br/>%LocalAppData%"]
-    end
-    A --> B
-    A --> C
-    B --> D
-    B --> E
-    B --> F
-    B --> G
-    B --> H
-    D --> I
-    E --> I
-    G --> I
-    H --> I
-    C --> J
+    Host["AutoCAD / ZWCAD"]
+    UI["Ribbon and parameter dialogs"]
+    Catalog["Profiles and component catalog"]
+    Model["Parametric modeling and interaction"]
+    Takeoff["Material takeoff / BOM"]
+    Drawing["HLR and detailing"]
+    Host --> UI
+    UI --> Catalog
+    Catalog --> Model
+    UI --> Model
+    Model --> Takeoff
+    Model --> Drawing
 ```
 
 ## Quick Install
