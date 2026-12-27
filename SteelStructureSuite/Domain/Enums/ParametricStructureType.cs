@@ -66,7 +66,7 @@ namespace SteelStructureSuite.Domain.Enums
         PipeGuideStopSupport = 46,  // 47. 导向与限位管架 (J1/J2/J3, HG/T 21629)
         PipeAnchorFixedSupport = 47,// 48. 固定管架 (G1/G2/J8, HG/T 21629)
         PipeSlidingPtfeShoe = 48,   // 49. 聚四氟乙烯低摩擦滑动管托 (E1/E2, HG/T 21629)
-        PipeCryogenicInsulatedSupport = 49, // 50. 保冷/深冷PIR保冷管托 (E6/E7, SH/T 3073)
+        PipeCryogenicInsulatedSupport = 49, // 50. 保冷/深冷PIR保冷管托 (参考 HG/T 21629 L 系列、SH/T 3073)
         PipeRiserClampSupport = 50, // 51. 立管承重管夹支架 (F1/F4, HG/T 21629 / 25S402)
         PipeSwayBraceSnubber = 51,  // 52. 管道刚性拉撑/防振阻尼支架 (A6/B4, GB/T 17116.1)
 

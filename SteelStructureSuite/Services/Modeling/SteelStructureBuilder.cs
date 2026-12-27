@@ -2066,6 +2066,26 @@ namespace SteelStructureSuite.Services.Modeling
                 }
             }
 
+            // Cold shoe is intentionally a complete multi-material assembly.
+            // Keep the existing single-solid persistence contract, but never save a partial
+            // assembly when the shape manager refuses to combine a component.
+            if (p.StructureType == ParametricStructureType.PipeCryogenicInsulatedSupport && solids.Count > 0)
+            {
+                Solid3d masterCold = solids[0];
+                try
+                {
+                    double expected = solids.Sum(s => s.MassProperties.Volume);
+                    for(int i=1;i<solids.Count;i++)
+                        masterCold.BooleanOperation(BooleanOperationType.BoolUnite,solids[i]);
+                    if (Math.Abs(masterCold.MassProperties.Volume-expected) > Math.Max(0.01,expected*1e-5))
+                        throw new InvalidOperationException("保冷管托组合体体积不完整，拒绝保存残缺模型。");
+                    masterCold.TransformBy(GetPlacementMatrix(p));
+                    return masterCold;
+                }
+                catch { masterCold.Dispose(); throw; }
+                finally { for(int i=1;i<solids.Count;i++) solids[i].Dispose(); }
+            }
+
             // 两两合并，避免一根螺旋实体越并越大、后面每次布尔都卡死。
             while (solids.Count > 1)
             {

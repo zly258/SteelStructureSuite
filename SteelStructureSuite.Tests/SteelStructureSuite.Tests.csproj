@@ -51,6 +51,7 @@
     <Compile Include="..\SteelStructureSuite\Services\Connection\ExtendedConnectionReviewService.cs" Link="Linked\Connection\ExtendedConnectionReviewService.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Drawing\ExtendedConnectionDrawingBuilder.cs" Link="Linked\Connection\ExtendedConnectionDrawingBuilder.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Engineering\PipeSupportModels.cs" Link="Linked\Engineering\PipeSupportModels.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Engineering\CryogenicSupportGeometry.cs" Link="Linked\Engineering\CryogenicSupportGeometry.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Engineering\PipeSupportEngineeringService.cs" Link="Linked\Engineering\PipeSupportEngineeringService.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Engineering\ParametricComponentModels.cs" Link="Linked\Engineering\ParametricComponentModels.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Engineering\SteelBridgeGeometryHelper.cs" Link="Linked\Engineering\SteelBridgeGeometryHelper.cs" />

@@ -103,6 +103,7 @@
     <Compile Include="Services\Modeling\AssemblyGroupService.cs" />
     <Compile Include="Services\Modeling\ColumnBaseBuilder.cs" />
     <Compile Include="Services\Modeling\PipeSupportBuilder.cs" />
+    <Compile Include="Services\Modeling\CryogenicSupportSolidBuilder.cs" />
     <Compile Include="Services\Modeling\BraceDataStorage.cs" />
     <Compile Include="Services\Modeling\Connection3DSolidBuilder.cs" />
     <Compile Include="Services\Modeling\ConnectionDataStorage.cs" />
@@ -165,6 +166,7 @@
     <Compile Include="Services\Drawing\ConnectionDwgDrawingService.cs" />
     <Compile Include="Services\Drawing\ConnectionDxfExporter.cs" />
     <Compile Include="Domain\Engineering\PipeSupportModels.cs" />
+    <Compile Include="Domain\Engineering\CryogenicSupportGeometry.cs" />
     <Compile Include="Domain\Engineering\PipeSupportPanelRules.cs" />
     <Compile Include="Domain\Engineering\ParametricComponentModels.cs" />
     <Compile Include="Domain\Engineering\SteelBridgeGeometryHelper.cs" />

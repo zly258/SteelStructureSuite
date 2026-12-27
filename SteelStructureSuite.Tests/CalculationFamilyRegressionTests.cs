@@ -81,7 +81,7 @@ namespace SteelStructureSuite.Tests
         [InlineData(ParametricStructureType.PipeGuideStopSupport, 12.25, 0.5831, 5)]
         [InlineData(ParametricStructureType.PipeAnchorFixedSupport, 28.99, 0.3333, 5)]
         [InlineData(ParametricStructureType.PipeSlidingPtfeShoe, 11.79, 1.1144, 6)]
-        [InlineData(ParametricStructureType.PipeCryogenicInsulatedSupport, 29.58, 0.8912, 5)]
+        [InlineData(ParametricStructureType.PipeCryogenicInsulatedSupport, 30.48, 0.8912, 5)]
         [InlineData(ParametricStructureType.PipeRiserClampSupport, 11.64, 0.3814, 5)]
         [InlineData(ParametricStructureType.PipeSwayBraceSnubber, 16.42, 0.4677, 5)]
         public void DedicatedPipeSupport8Types_MatchBaselineWithin2Percent(

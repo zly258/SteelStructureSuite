@@ -475,40 +475,12 @@ namespace SteelStructureSuite.Services.Modeling
             AddPipeSaddleCradle(specs, pipeCenterZ, pipeR, shoeL * 0.95, Math.Max(8.0, t * 0.8), SupportLayerName);
         }
 
-        // 49. 深冷/保冷 PIR 保冷管托 (E6/E7): 双半圆 PIR 保冷块 + 外钢壳 + 双道管卡 + 下部钢托座
+        // 49. 保冷管托：与构件库共享实际环形零件，专用命令保持 X 轴方向。
         private static void BuildCryogenicInsulatedSupport(List<SolidSpec> specs, PipeSupportDesignInput input, double pipeOd)
         {
-            double pipeR = pipeOd * 0.5;
-            double insulT = Clamp(input.InsulationThicknessMm, 60.0, 220.0);
-            double pirOuterR = pipeR + insulT;
-            double shellT = Math.Max(4.0, Math.Min(10.0, input.PlateThicknessMm * 0.5));
-            double shellOuterR = pirOuterR + shellT;
-            double shoeL = Clamp(input.ShoeLengthMm, 300.0, 700.0);
-            double shoeH = Clamp(input.SupportHeightMm, 100.0, 300.0);
-            double t = Clamp(input.PlateThicknessMm, 10.0, 22.0);
-
-            double baseW = Math.Max(shellOuterR * 1.35, 220.0);
-            double pipeCenterZ = t + shoeH + shellOuterR;
-
-            // 1. 下部钢支座底板与双腹板
-            AddSpec(specs, CreateBoxAt(new Point3d(0, 0, t * 0.5), shoeL + 60.0, baseW, t), SupportLayerName);
-            double webY = baseW * 0.32;
-            AddSpec(specs, CreateBoxAt(new Point3d(0, -webY, t + shoeH * 0.5), shoeL, t, shoeH), SupportLayerName);
-            AddSpec(specs, CreateBoxAt(new Point3d(0, webY, t + shoeH * 0.5), shoeL, t, shoeH), SupportLayerName);
-
-            // 2. 上、下双半圆高密度 PIR 保冷块（沿 X 轴放置，上下留 4mm 装配缝隙）
-            AddHorizontalHalfPipeShell(specs, pipeCenterZ, pipeR, pirOuterR, shoeL, true, SupportAccentLayerName);
-            AddHorizontalHalfPipeShell(specs, pipeCenterZ, pipeR, pirOuterR, shoeL, false, SupportAccentLayerName);
-
-            // 3. 外层防潮保护钢壳（上下两半）
-            AddHorizontalHalfPipeShell(specs, pipeCenterZ, pirOuterR + 1.0, shellOuterR, shoeL * 0.98, true, SupportLayerName);
-            AddHorizontalHalfPipeShell(specs, pipeCenterZ, pirOuterR + 1.0, shellOuterR, shoeL * 0.98, false, SupportLayerName);
-
-            // 4. 双道重型紧固管卡（套在钢壳外径上）
-            foreach (double cx in new[] { -shoeL * 0.32, shoeL * 0.32 })
-            {
-                AddHorizontalPipeClamp(specs, new Point3d(cx, 0, pipeCenterZ), shellOuterR * 2.0, Math.Max(14.0, input.BoltDiameterMm), pipeCenterZ + shellOuterR + 28.0);
-            }
+            var geometry = CryogenicSupportGeometry.FromDesign(input, pipeOd);
+            foreach (var part in CryogenicSupportSolidBuilder.Build(geometry, false))
+                AddSpec(specs, part.Solid, part.RoleName.StartsWith("PIR") ? SupportAccentLayerName : SupportLayerName);
         }
 
         // 50. 立管承重管夹支架 (F1/F4): 沿 +Z 立管双抱箍 + 双侧加长支承臂 + 4 块焊接剪力耳板 + 紧固螺栓

@@ -20,7 +20,7 @@ namespace SteelStructureSuite.Services.Engineering
     /// 3. PipeGuideStopSupport（导向与限位管架，HG/T 21629 J1/J2/J3）
     /// 4. PipeAnchorFixedSupport（固定管架，HG/T 21629 G1/G2/J8）
     /// 5. PipeSlidingPtfeShoe（PTFE 低摩擦滑动管托，HG/T 21629 E1/E2）
-    /// 6. PipeCryogenicInsulatedSupport（保冷/深冷 PIR 保冷管托，SH/T 3073 / HG/T 21629 E6/E7）
+    /// 6. PipeCryogenicInsulatedSupport（保冷/深冷 PIR 保冷管托，SH/T 3073 / HG/T 21629 保冷管托参考构造）
     /// 7. PipeRiserClampSupport（立管承重管夹支架，HG/T 21629 F1/F4 / 25S402）
     /// 8. PipeSwayBraceSnubber（管道刚性拉撑/防振阻尼支架，GB/T 17116.1 / SH/T 3073）
     /// 纯 C# 实现，不依赖 AutoCAD/WPF，兼容 .NET Framework 4.8 与 .NET 8。
@@ -769,7 +769,7 @@ namespace SteelStructureSuite.Services.Engineering
         }
 
         /// <summary>
-        /// 类型 6 (49)：保冷/深冷高密度 PIR 保冷管托（SH/T 3073-2016 / HG/T 21629 E6/E7）
+        /// 类型 6 (49)：保冷/深冷高密度 PIR 保冷管托（SH/T 3073-2016 / HG/T 21629 保冷管托参考构造）
         /// </summary>
         private static void ExecuteCryogenicInsulatedSupport(PipeSupportDesignInput inp, PipeSupportEngineeringResult res)
         {
@@ -780,17 +780,18 @@ namespace SteelStructureSuite.Services.Engineering
             double opTemp = inp.OperatingTempC < 15.0 ? inp.OperatingTempC : -40.0; // 若用户误填正温则按 -40°C 保冷校核并提示警告
             bool tempWasPositive = inp.OperatingTempC >= 15.0;
 
-            string subCode = fl > 1.5 ? "E7" : "E6";
-            res.SelectedModelCode = $"{subCode}-DN{Fmt(inp.PipeDnMm, "F0")}-T{Fmt(inp.InsulationThicknessMm, "F0")}";
+            var geo = CryogenicSupportGeometry.FromDesign(inp, inp.PipeOuterDiaMm);
+            // Source dimensions are user/project parameters, not a verified L1/L3 catalog selection.
+            res.SelectedModelCode = $"CR-DN{Fmt(inp.PipeDnMm, "F0")}-T{Fmt(inp.InsulationThicknessMm, "F0")}";
 
             // 1. 高密度 PIR 保冷块压缩应力验算（有效承压弧角 120°，投影宽度 B_eff = Do * sin(60°) = 0.866 Do）
-            double shoeL = Math.Max(inp.ShoeLengthMm, 300.0);
+            double shoeL = geo.Length;
             double bEff = inp.PipeOuterDiaMm * 0.866;
             double areaPir = shoeL * bEff;
             double sigmaPir = (g0 * fv * 1000.0) / areaPir;
 
             AddStep(res, "CR-01", "保冷块承压", "高密度 PIR 保冷块压缩应力验算",
-                "SH/T 3073-2016 第 7.2 条 / HG/T 21629 E6/E7",
+                "参考 SH/T 3073-2016；承压简化模型",
                 "σ_c = γ_0·F_v / (L_shoe · 0.866·D_o) ≤ [σ_c]_PIR",
                 $"σ_c = {Fmt(g0, "F2")}×{Fmt(fv)}×1000 / ({Fmt(shoeL, "F0")}×{Fmt(bEff, "F1")}) = {Fmt(sigmaPir, "F3")} MPa ≤ {Fmt(cryoAllowMpa, "F2")} MPa",
                 sigmaPir, cryoAllowMpa, "MPa",
@@ -818,7 +819,7 @@ namespace SteelStructureSuite.Services.Engineering
                 deltaMinMm = r0M * (Math.Exp(lnRatio) - 1.0) * 1000.0;
             }
             deltaMinMm = Math.Max(Math.Round(deltaMinMm, 1), 30.0);
-            double actualInsul = Math.Max(inp.InsulationThicknessMm, 10.0);
+            double actualInsul = geo.InsulationThickness;
 
             AddStep(res, "CR-02", "防结露厚度", "保冷层防结露最小厚度校验",
                 "GB/T 8175-2008 / SH/T 3010",
@@ -830,15 +831,15 @@ namespace SteelStructureSuite.Services.Engineering
             // 3. 支座高度断冷桥校验（SupportHeightMm >= 保冷层厚 + 20mm）
             double reqSupH = actualInsul + 20.0;
             AddStep(res, "CR-03", "防冷桥高度", "保冷管托防冷桥最小支座高度校核",
-                "HG/T 21629-2021 E6/E7",
+                "参考 HG/T 21629-2021 保冷管托构造",
                 "H_sup ≥ δ_insul + 20 mm",
                 $"需求高度 {Fmt(reqSupH, "F0")} mm vs 设计支座高度 H = {Fmt(inp.SupportHeightMm, "F0")} mm",
                 reqSupH, Math.Max(inp.SupportHeightMm, 1.0), "mm",
                 "确保生根钢梁不接触低温冷桥区");
 
             // 4. 双半圆管卡环向拉应力验算
-            double tClamp = Math.Max(inp.PlateThicknessMm * 0.65, 6.0);
-            double wClamp = Clamp(shoeL * 0.22, 40.0, 80.0);
+            double tClamp = geo.BandThickness;
+            double wClamp = geo.BandWidth;
             int nClamps = 2; // 双道半圆管卡
             SteelStrengthValues clampSteel = SteelMaterialTable.GetSteelStrength(inp.SteelGrade, tClamp);
             double hoopForceN = g0 * (0.5 * fv + fl) * 1000.0;
@@ -852,8 +853,8 @@ namespace SteelStructureSuite.Services.Engineering
                 $"{nClamps} 道扁钢半圆管卡 {Fmt(wClamp, "F0")}×{Fmt(tClamp, "F0")} mm");
 
             // 5. 管卡紧固螺栓拉应力验算
-            int nBolts = Math.Max(inp.BoltCount, 4);
-            int boltDia = NormalizeMetricDiameter(inp.BoltDiameterMm, 12);
+            int nBolts = 4; // Two clamp stations, two bolts per station.
+            int boltDia = inp.BoltDiameterMm;
             double asBolt = GetThreadStressArea(boltDia);
             BoltStrengthValues boltStr = SteelMaterialTable.GetBoltStrength(inp.BoltGrade, BoltConnectionKind.OrdinaryBolt, inp.SteelGrade);
             double boltLoadN = g0 * (0.6 * fv + fl) * 1000.0 / nBolts + 2500.0; // 含紧固预紧力
@@ -888,25 +889,25 @@ namespace SteelStructureSuite.Services.Engineering
             }
             else
             {
-                AddFinding(res, "REV-CR-02", "低温冷缩补偿", "SH/T 3073-2016 第 7.2.4 条",
-                    CheckSeverity.Pass,
-                    "深冷螺栓冷缩松弛补偿措施复核",
-                    "配置碟形弹簧垫圈", "深冷管卡应具备冷缩弹性补偿",
+                AddFinding(res, "REV-CR-02", "低温冷缩补偿", "参考 SH/T 3073-2016",
+                    CheckSeverity.Warning,
+                    "深冷螺栓冷缩松弛补偿措施需复核",
+                    "当前模型未表示碟形弹簧垫圈", "深冷管卡应具备冷缩弹性补偿",
                     "紧固螺栓处加装不锈钢碟形弹簧垫圈并采用双螺母防松。");
             }
 
-            double pirOuterD = inp.PipeOuterDiaMm + 2.0 * actualInsul;
-            double pirVolM3 = Math.PI * 0.25 * (pirOuterD * pirOuterD - inp.PipeOuterDiaMm * inp.PipeOuterDiaMm) * shoeL * 1e-9;
-            double pirWt = Math.Round(Math.Max(pirVolM3 * 250.0, 0.8), 2);
-            double outerShellWt = Math.Round(CalcPlateWeightKg(Math.PI * pirOuterD * 0.55, shoeL, 4.0), 2);
-            double basePlateWt = Math.Round(CalcPlateWeightKg(shoeL, Math.Max(pirOuterD * 0.7, 160.0), 10.0), 2);
-            double clampSingleWt = Math.Round(CalcPlateWeightKg(Math.PI * pirOuterD + 120.0, wClamp, tClamp), 2);
-
-            AddPart(res, "1", "高密度 PIR 保冷瓦块(上/下)", $"DN{Fmt(inp.PipeDnMm, "F0")} × δ{Fmt(actualInsul, "F0")} × L{Fmt(shoeL, "F0")}", "PIR 250kg/m³", 2, Math.Round(pirWt * 0.5, 2), "SH/T 3073", "阻燃 B1 级，导热系数 ≤0.025");
-            AddPart(res, "2", "钢制弧形外托壳", $"R={Fmt(pirOuterD * 0.5, "F1")}×L{Fmt(shoeL, "F0")}×t4", inp.SteelGrade.ToString(), 1, outerShellWt, "HG/T 21629 E6", "镀锌防腐");
-            AddPart(res, "3", "管托底板与支腿", $"{Fmt(shoeL, "F0")}×{Fmt(Math.Max(pirOuterD * 0.7, 160.0), "F0")}×10", inp.SteelGrade.ToString(), 1, basePlateWt, "HG/T 21629 E6", "底部可贴 PTFE 滑片");
-            AddPart(res, "4", "双半圆紧固管卡", $"Φ{Fmt(pirOuterD, "F0")} 扁钢 {Fmt(wClamp, "F0")}×{Fmt(tClamp, "F0")}", "06Cr19Ni10 / Q355B", nClamps, clampSingleWt, "HG/T 21629", "带折耳螺栓孔");
-            AddPart(res, "5", "管卡紧固螺栓副", $"M{boltDia}×L75 ({inp.BoltGrade})", "304 不锈钢", nBolts, Math.Round(0.12 * Math.Pow(boltDia / 12.0, 2.2), 2), "GB/T 5782", "配碟形弹簧垫圈+双螺母");
+            int partNo = 1;
+            foreach (var part in geo.Bill(inp.SteelGrade.ToString()))
+            {
+                double density = part.Material.StartsWith("PIR") ? 250.0 : 7850.0;
+                AddPart(res, (partNo++).ToString(), part.Role, part.Spec, part.Material, part.Count,
+                    Math.Round(part.Volume*density*1e-9, 2), "参数化参考构造",
+                    "非标准选型尺寸；实际保冷材料及紧固件由项目复核");
+            }
+            if (inp.BoltCount != nBolts)
+                AddFinding(res,"REV-CR-03","紧固件数量","参数化参考构造",CheckSeverity.Warning,
+                    "当前双道管夹仅支持四颗紧固螺栓",
+                    inp.BoltCount.ToString(),nBolts.ToString(),"若需其他紧固件配置，须使用独立经核定的管托型式。");
         }
 
         /// <summary>
@@ -1344,7 +1345,7 @@ namespace SteelStructureSuite.Services.Engineering
 
                 default:
                     {
-                        // 管托类：导向限位 (J1/J2/J3)、固定管架 (G1/G2)、PTFE 滑动管托 (E1/E2)、PIR 保冷管托 (E6/E7)
+                        // 管托类：导向限位 (J1/J2/J3)、固定管架 (G1/G2)、PTFE 滑动管托 (E1/E2)、PIR 保冷管托
                         double pipeCy = cy + 16;
                         sheet.Circles.Add(new DwgCircle2D(cx, pipeCy, pipeR, DwgLayers.Outline));
                         sheet.Circles.Add(new DwgCircle2D(cx, pipeCy, pipeR - 2.0, DwgLayers.Hidden, "DASHED"));
@@ -2214,7 +2215,7 @@ namespace SteelStructureSuite.Services.Engineering
                 ParametricStructureType.PipeGuideStopSupport => "HG/T 21629-2021 (J1/J2/J3)、SH/T 3073-2016、GB 50017-2017",
                 ParametricStructureType.PipeAnchorFixedSupport => "HG/T 21629-2021 (G1/G2/J8)、SH/T 3073-2016、GB 50017-2017",
                 ParametricStructureType.PipeSlidingPtfeShoe => "HG/T 21629-2021 (E1/E2)、SH/T 3073-2016、GB 50017-2017",
-                ParametricStructureType.PipeCryogenicInsulatedSupport => "SH/T 3073-2016、HG/T 21629-2021 (E6/E7)、GB/T 8175-2008",
+                ParametricStructureType.PipeCryogenicInsulatedSupport => "SH/T 3073-2016、HG/T 21629-2021 保冷管托参考构造、GB/T 8175-2008",
                 ParametricStructureType.PipeRiserClampSupport => "HG/T 21629-2021 (F1/F4)、25S402、GB 50017-2017",
                 ParametricStructureType.PipeSwayBraceSnubber => "GB/T 17116.1-2018、SH/T 3073-2016、GB 50017-2017",
                 _ => "HG/T 21629-2021、GB/T 17116.1~3-2018"
