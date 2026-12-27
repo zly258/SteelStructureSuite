@@ -1,0 +1,852 @@
+"""Lightweight actual Manifold mesh viewport, without VTK/OCCT/PyOpenGL.
+
+Desktop uses Qt's native OpenGL 3.2+ VBO/shader path; headless environments
+and unsupported graphics drivers use an independent NumPy Z-buffer.  All
+paths render the exact triangle meshes returned by Manifold, with no
+simplification or fabricated geometry.  Model coordinates remain float64
+for checking, picking and software rendering; GPU vertices are translated
+to a local origin before float32 upload.
+"""
+from __future__ import annotations
+from dataclasses import dataclass
+import math
+from pathlib import Path
+import time
+
+import numpy as np
+from PySide6.QtCore import Qt, Signal, QTimer, QRectF
+from PySide6.QtGui import (QImage, QPixmap, QPainter, QColor, QFont,
+                           QSurfaceFormat, QOpenGLContext, QOffscreenSurface, QVector3D, QPen)
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QApplication
+from PySide6.QtOpenGLWidgets import QOpenGLWidget
+from PySide6.QtOpenGL import (QOpenGLBuffer, QOpenGLShader, QOpenGLShaderProgram,
+                              QOpenGLVertexArrayObject, QOpenGLFramebufferObject, QOpenGLFramebufferObjectFormat)
+
+# Camera directions from look target to observer. Front = XZ, top = XY,
+# right = YZ. Camera math is identical between hardware and software.
+VIEW_AXES = {
+    "iso": ((1., -1., .78), (0., 0., 1.), "ISOMETRIC"),
+    "front": ((0., -1., 0.), (0., 0., 1.), "FRONT (XZ)"),
+    "side": ((1., 0., 0.), (0., 0., 1.), "RIGHT (YZ)"),
+    "top": ((0., 0., 1.), (0., 1., 0.), "TOP (XY)"),
+}
+# normalized screen coordinates (top-left origin)
+FOUR_VIEW = {"front": (0, 0, .5, .5), "iso": (.5, 0, .5, .5),
+             "top": (0, .5, .5, .5), "side": (.5, .5, .5, .5)}
+SELECT_COLOR = np.array([.36, .61, .82], dtype=float)
+
+
+def _unit(x):
+    x = np.asarray(x, dtype=np.float64)
+    length = np.linalg.norm(x)
+    if length < 1e-14:
+        raise ValueError("Degenerate camera direction")
+    return x / length
+
+
+def _basis(direction, up_hint):
+    direction = _unit(direction)
+    right = _unit(np.cross(-direction, up_hint))
+    up = _unit(np.cross(right, -direction))
+    return right, up, direction
+
+
+def _rotate(v, axis, angle):
+    axis = _unit(axis)
+    return v * math.cos(angle) + np.cross(axis, v) * math.sin(angle) + axis * np.dot(axis, v) * (1-math.cos(angle))
+
+
+@dataclass
+class MeshPart:
+    key: str
+    vertices: np.ndarray
+    triangles: np.ndarray
+    color: np.ndarray
+    face_normals: np.ndarray
+    corner_normals: np.ndarray
+    low: np.ndarray
+    high: np.ndarray
+    edge_indices: np.ndarray
+    edge_faces: np.ndarray
+
+
+def prepare_model(model):
+    """Read exact mesh buffers and preserve each part ID/role identity."""
+    out = {}
+    for part in model.parts:
+        key = str(part.id)
+        if key in out:
+            raise ValueError("Duplicate part identifier: " + key)
+        mesh = part.solid.to_mesh64() if callable(getattr(part.solid, "to_mesh64", None)) else part.solid.to_mesh()
+        vs = np.ascontiguousarray(mesh.vert_properties[:, :3], dtype=np.float64)
+        ts = np.ascontiguousarray(mesh.tri_verts, dtype=np.int64)
+        if len(vs) == 0 or len(ts) == 0:
+            raise ValueError("Part has an empty mesh: " + key)
+        if not np.isfinite(vs).all() or ts.min() < 0 or ts.max() >= len(vs):
+            raise ValueError("Invalid mesh coordinates or indices: " + key)
+        p = vs[ts]
+        cross = np.cross(p[:,1]-p[:,0], p[:,2]-p[:,0])
+        length = np.linalg.norm(cross, axis=1)
+        # Degenerate triangles should already have been rejected by model QA;
+        # rasterization simply gives zero-area facets no screen coverage.
+        normals = cross / np.maximum(length[:,None], 1e-30)
+        # Smooth coherent curved regions; preserve sharp steel profile creases.
+        acc = np.zeros_like(vs)
+        area = np.zeros(len(vs), dtype=float)
+        for i in range(3):
+            np.add.at(acc, ts[:,i], cross)
+            np.add.at(area, ts[:,i], length)
+        magnitude = np.linalg.norm(acc, axis=1)
+        vn = acc / np.maximum(magnitude[:,None], 1e-30)
+        coherence = magnitude / np.maximum(area, 1e-30)
+        corner = vn[ts]
+        use = ((corner * normals[:,None,:]).sum(axis=2) > .866) & (coherence[ts] > .90)
+        corner = np.where(use[:,:,None], corner, normals[:,None,:])
+        try:
+            color = np.asarray(part.color, dtype=float).ravel()[:3]
+            if len(color)!=3 or not np.isfinite(color).all(): raise ValueError()
+            if color.max()>1: color=color/255
+            color=np.clip(color,0,1)
+        except (ValueError, TypeError, AttributeError):
+            color=np.array([.48,.57,.63])
+        # Unique mesh edges and incident faces. Feature lines are creases
+        # (normal angle >= 25 degrees), boundary/silhouette edges, not triangulation.
+        ed=np.sort(np.concatenate((ts[:,[0,1]],ts[:,[1,2]],ts[:,[2,0]])),axis=1)
+        faces=np.tile(np.arange(len(ts),dtype=np.int64),3)
+        order=np.lexsort((ed[:,1],ed[:,0]));ed=ed[order];faces=faces[order]
+        first=np.r_[True,np.any(ed[1:]!=ed[:-1],axis=1)]
+        starts=np.flatnonzero(first);ends=np.r_[starts[1:],len(ed)]
+        unique=ed[starts];adj=np.column_stack((faces[starts],faces[ends-1]))
+        out[key] = MeshPart(key, vs, ts, color, normals,
+                            np.ascontiguousarray(corner), vs.min(axis=0), vs.max(axis=0),unique,adj)
+    if not out:
+        raise ValueError("The model contains no renderable parts")
+    return out
+
+
+@dataclass
+class Camera:
+    target: np.ndarray
+    direction: np.ndarray
+    up: np.ndarray
+    half_height: float = 1.
+    half_depth: float = 1.
+    @property
+    def axes(self):
+        return _basis(self.direction, self.up)
+
+
+class MeshScene:
+    def __init__(self):
+        self.resources = {}
+        self.cameras = {}
+        self.mode = "iso"
+        self.hidden = set()
+        self.selected = None
+        self.explode_fraction = 0.
+        self.edge_mode = True
+        self.clip_axis = None
+        self.clip_fraction = .5
+        self.origin = np.zeros(3)
+        self.revision = 0
+        self.dimensions = (800,600)
+        self._pack_cache = None
+        self.reset_cameras()
+
+    def _changed(self):
+        self.revision += 1
+        self._pack_cache = None
+
+    def clear(self):
+        self.resources = {}
+        self.hidden.clear()
+        self.selected = None
+        self.explode_fraction = 0.
+        self.clip_axis = None
+        self.origin = np.zeros(3)
+        self._changed()
+        self.reset_cameras()
+
+    def replace(self, resources):
+        self.clear()
+        self.resources = resources
+        lo, hi = self.bounds(raw=True)
+        self.origin = (lo+hi)/2
+        self._changed()
+        self.reset_cameras()
+
+    def layout(self, width, height):
+        layout = FOUR_VIEW if self.mode=="four" else {self.mode:(0.,0.,1.,1.)}
+        return [(name, int(x*width),int(y*height),
+                 int((x+w)*width)-int(x*width),int((y+h)*height)-int(y*height))
+                for name,(x,y,w,h) in layout.items()]
+
+    def view_at(self, x, y, width, height):
+        for name,vx,vy,vw,vh in self.layout(width,height):
+            if vx<=x<vx+vw and vy<=y<vy+vh:
+                return name,vx,vy,vw,vh
+        return None
+
+    def offset(self, resource):
+        return ((resource.low+resource.high)/2-self.origin)*self.explode_fraction
+
+    def bounds(self, raw=False):
+        parts = [p for k,p in self.resources.items() if raw or k not in self.hidden]
+        if not parts:
+            return np.array([-1.,-1.,-1.]), np.array([1.,1.,1.])
+        return (np.min([p.low+(0 if raw else self.offset(p)) for p in parts],axis=0),
+                np.max([p.high+(0 if raw else self.offset(p)) for p in parts],axis=0))
+
+    def set_dimensions(self,w,h,fit=False):
+        new=(max(1,int(w)),max(1,int(h)))
+        if self.dimensions!=new:
+            self.dimensions=new
+            if fit: self.fit_current()
+
+    def set_mode(self,name):
+        if name not in (*VIEW_AXES,"four"):
+            raise ValueError("Unsupported view " + name)
+        self.mode=name
+        self.reset_cameras()
+
+    def _fit(self,name,cam,width,height):
+        lo,hi=self.bounds()
+        center=(lo+hi)/2
+        corners=np.array([[x,y,z] for x in (lo[0],hi[0])
+                          for y in (lo[1],hi[1]) for z in (lo[2],hi[2])])
+        right,up,d=cam.axes
+        local=corners-center
+        cam.target=center
+        aspect=max(width,1)/max(height,1)
+        cam.half_height=max(np.max(abs(local@up)),np.max(abs(local@right))/aspect,1e-6)*1.17
+        cam.half_depth=max(float(np.linalg.norm(hi-lo)),1.)*4
+
+    def reset_cameras(self):
+        lo,hi=self.bounds()
+        center=(lo+hi)/2
+        self.cameras={}
+        w,h=self.dimensions
+        rect={n:(vw,vh) for n,_,_,vw,vh in self.layout(w,h)}
+        for name,(d,u,_) in VIEW_AXES.items():
+            cam=Camera(center.copy(),np.array(d,float),np.array(u,float))
+            self._fit(name,cam,*rect.get(name,(w,h)))
+            self.cameras[name]=cam
+        if self.mode=="four":
+            scale=max(cam.half_height for cam in self.cameras.values())
+            for cam in self.cameras.values():cam.half_height=scale
+
+    def fit_current(self):
+        w,h=self.dimensions
+        for name,_,_,vw,vh in self.layout(w,h):
+            self._fit(name,self.cameras[name],vw,vh)
+        if self.mode=="four":
+            scale=max(c.half_height for c in self.cameras.values())
+            for c in self.cameras.values():c.half_height=scale
+
+    def orbit(self,name,dx,dy):
+        cam=self.cameras[name]
+        # The four-view sheet always retains canonical directions. Use a
+        # single-view selection first to inspect an arbitrary orientation.
+        if self.mode=="four":return
+        right,up,d=cam.axes
+        d=_rotate(d,up,-dx*.007)
+        d=_rotate(d,right,-dy*.007)
+        u=_rotate(up,right,-dy*.007)
+        cam.direction=_unit(d)
+        cam.up=_unit(u)
+
+    def pan(self,name,dx,dy,height):
+        cam=self.cameras[name]
+        right,up,_=cam.axes
+        ratio=2*cam.half_height/max(1,height)
+        cam.target += (-right*dx+up*dy)*ratio
+
+    def zoom(self,name,delta):
+        cam=self.cameras[name]
+        value=math.exp(-float(delta)*.001)
+        cam.half_height=max(1e-7,min(cam.half_height*value,1e12))
+        if self.mode=="four":
+            for other in self.cameras.values():other.half_height=cam.half_height
+
+    def select(self,key):
+        self.selected=str(key) if key is not None and str(key) in self.resources else None
+        self._changed()
+
+    def set_hidden(self,key,hide):
+        key=str(key)
+        if key not in self.resources:return
+        if hide:self.hidden.add(key)
+        else:self.hidden.discard(key)
+        self._changed()
+
+    def show_all(self):
+        self.hidden.clear()
+        self._changed()
+
+    def isolate(self,key):
+        if str(key) in self.resources:
+            self.hidden=set(self.resources)-{str(key)}
+            self._changed()
+
+    def set_edge_mode(self,enabled):
+        self.edge_mode=bool(enabled)
+
+    def set_explode(self,fraction):
+        self.explode_fraction=max(0.,min(float(fraction),1.))
+        self._changed()
+
+    def set_clip(self,axis,fraction=.5):
+        self.clip_axis=axis if axis in ("x","y","z") else None
+        self.clip_fraction=max(0.,min(float(fraction),1.))
+
+    def clip_info(self):
+        if not self.clip_axis:return None
+        idx="xyz".index(self.clip_axis)
+        lo,hi=self.bounds()
+        return idx,float(lo[idx]+(hi[idx]-lo[idx])*self.clip_fraction)
+
+    def pack(self):
+        """Cache actual triangle arrays for CPU + one interleaved GPU VBO.
+        Expanded vertices preserve distinct face/corner normal information."""
+        if self._pack_cache is not None:return self._pack_cache
+        points=[]; normals=[]; colors=[]; ids=[]; keys=[]
+        for key,p in self.resources.items():
+            if key in self.hidden:continue
+            keys.append(key)
+            q=p.vertices[p.triangles]+self.offset(p)
+            points.append(q)
+            normals.append(p.corner_normals)
+            col=SELECT_COLOR if key==self.selected else p.color
+            colors.append(np.broadcast_to(col,(len(q),3)))
+            ids.append(np.full(len(q),len(keys)-1,dtype=np.int32))
+        if points:
+            p=np.concatenate(points)
+            n=np.concatenate(normals)
+            c=np.concatenate(colors)
+            i=np.concatenate(ids)
+        else:
+            p=np.empty((0,3,3));n=p.copy();c=np.empty((0,3));i=np.empty(0,np.int32)
+        self._pack_cache=(p,n,c,i,keys)
+        return self._pack_cache
+
+    def feature_edges(self, direction=None):
+        result=[]
+        for key,p in self.resources.items():
+            if key in self.hidden:continue
+            pair=p.face_normals[p.edge_faces]
+            dot=(pair[:,0]*pair[:,1]).sum(axis=1)
+            visible=(dot<math.cos(math.radians(25))) | (p.edge_faces[:,0]==p.edge_faces[:,1])
+            if direction is not None:
+                a=pair[:,0]@direction;b=pair[:,1]@direction
+                # Silhouette edges on continuously curved surfaces.
+                visible |= ((a>1e-7)&(b<=1e-7))|((b>1e-7)&(a<=1e-7))
+            if visible.any():result.append(p.vertices[p.edge_indices[visible]]+self.offset(p))
+        return np.concatenate(result) if result else np.empty((0,2,3))
+    def pick(self,x,y,width,height):
+        view=self.view_at(x,y,width,height)
+        if not view:return None
+        name,vx,vy,vw,vh=view
+        pts,_,_,ids,keys=self.pack()
+        if not len(pts):return None
+        cam=self.cameras[name]
+        screen,z=_project(pts,cam,vw,vh)
+        bc=_barycentric_vector(screen,np.array([x-vx,y-vy]))
+        valid=np.isfinite(bc).all(axis=1)&(bc>=-1e-7).all(axis=1)
+        clip=self.clip_info()
+        if clip:
+            idx,level=clip
+            valid&=(bc*pts[:,:,idx]).sum(axis=1)>=level
+        if not valid.any():return None
+        depth=(bc*z).sum(axis=1)
+        depth[~valid]=-np.inf
+        return keys[ids[int(np.argmax(depth))]]
+
+
+def _project(pts,cam,width,height):
+    right,up,d=cam.axes
+    local=pts-cam.target
+    scale=height/(2*cam.half_height)
+    xy=np.empty((*pts.shape[:2],2),dtype=np.float64)
+    xy[:,:,0]=local@right*scale+width/2
+    xy[:,:,1]=-local@up*scale+height/2
+    return xy, local@d
+
+
+def _barycentric_vector(tri,point):
+    a=tri[:,0];b=tri[:,1];c=tri[:,2]
+    x=point[0];y=point[1]
+    den=(b[:,1]-c[:,1])*(a[:,0]-c[:,0])+(c[:,0]-b[:,0])*(a[:,1]-c[:,1])
+    with np.errstate(divide="ignore",invalid="ignore"):
+        w0=((b[:,1]-c[:,1])*(x-c[:,0])+(c[:,0]-b[:,0])*(y-c[:,1]))/den
+        w1=((c[:,1]-a[:,1])*(x-c[:,0])+(a[:,0]-c[:,0])*(y-c[:,1]))/den
+    return np.column_stack((w0,w1,1-w0-w1))
+
+
+def _light(cam):
+    r,u,d=cam.axes
+    return _unit(.37*r+.55*u+.81*d), _unit(-.65*r+.20*u+.30*d)
+
+
+def _paint_buffer(scene, name, width, height):
+    """True Z-buffer (not depth-sorted painter's algorithm).  The software
+    fallback projects all source triangles, interpolates triangle depth
+    barycentrically at pixel centres, and performs optional plane clipping.
+    """
+    rgb=np.full((height,width,3),255,np.uint8)
+    pts,normals,colors,_,_=scene.pack()
+    if not len(pts):return rgb,0
+    cam=scene.cameras[name]
+    tri,z=_project(pts,cam,width,height)
+    l1,l2=_light(cam)
+    # Corner-normal lighting interpolates brightness without adding per-pixel
+    # normal arrays. GPU does the same per-corner shading.
+    factor=.45+.45*np.maximum(normals@l1,0)+.10*np.maximum(normals@l2,0)
+    vertex_rgb=np.clip(colors[:,None,:]*factor[:,:,None]*255,0,255)
+    x0=np.maximum(0,np.ceil(tri[:,:,0].min(axis=1)-.5).astype(np.int64))
+    x1=np.minimum(width-1,np.floor(tri[:,:,0].max(axis=1)-.5).astype(np.int64))
+    y0=np.maximum(0,np.ceil(tri[:,:,1].min(axis=1)-.5).astype(np.int64))
+    y1=np.minimum(height-1,np.floor(tri[:,:,1].max(axis=1)-.5).astype(np.int64))
+    a,b,c=tri[:,0],tri[:,1],tri[:,2]
+    den=(b[:,1]-c[:,1])*(a[:,0]-c[:,0])+(c[:,0]-b[:,0])*(a[:,1]-c[:,1])
+    active=np.flatnonzero((x1>=x0)&(y1>=y0)&(abs(den)>1e-12))
+    # Drawing near triangles first reduces unnecessary color writes. The
+    # actual depth test, not this order, resolves intersections correctly.
+    active=active[np.argsort(-np.max(z[active],axis=1))]
+    depth=np.full((height,width),-np.inf,np.float64)
+    clip=scene.clip_info()
+    for j in active:
+        xs=np.arange(x0[j],x1[j]+1,dtype=float)[None,:]+.5
+        ys=np.arange(y0[j],y1[j]+1,dtype=float)[:,None]+.5
+        w0=((b[j,1]-c[j,1])*(xs-c[j,0])+(c[j,0]-b[j,0])*(ys-c[j,1]))/den[j]
+        w1=((c[j,1]-a[j,1])*(xs-c[j,0])+(a[j,0]-c[j,0])*(ys-c[j,1]))/den[j]
+        w2=1-w0-w1
+        covered=(w0>=-1e-8)&(w1>=-1e-8)&(w2>=-1e-8)
+        if clip:
+            idx,level=clip
+            vv=pts[j,:,idx]
+            covered&=(w0*vv[0]+w1*vv[1]+w2*vv[2]>=level)
+        zz=w0*z[j,0]+w1*z[j,1]+w2*z[j,2]
+        area=depth[y0[j]:y1[j]+1,x0[j]:x1[j]+1]
+        update=covered&(zz>area)
+        if not update.any():continue
+        area[update]=zz[update]
+        color_area=rgb[y0[j]:y1[j]+1,x0[j]:x1[j]+1]
+        for channel in range(3):
+            val=vertex_rgb[j,:,channel]
+            color_area[:,:,channel][update]=np.clip(w0[update]*val[0]+w1[update]*val[1]+w2[update]*val[2],0,255).astype(np.uint8)
+    if scene.edge_mode:
+        # Visible engineering silhouette and crease lines, depth tested.
+        edges=scene.feature_edges(cam.axes[2])
+        if len(edges):
+            projected,ez=_project(edges,cam,width,height)
+            epsilon=max(cam.half_depth*1e-7,cam.half_height/max(height,1)*.40,1e-8)
+            for j,(q0,q1) in enumerate(projected):
+                if np.any(np.maximum(q0,q1)<[0,0]) or np.any(np.minimum(q0,q1)>[width,height]):continue
+                count=max(2,min((width+height)*2,int(np.ceil(np.max(abs(q1-q0))*1.5))+1))
+                t=np.linspace(0,1,count)
+                qq=q0[None,:]+t[:,None]*(q1-q0)
+                xx=np.floor(qq[:,0]).astype(int);yy=np.floor(qq[:,1]).astype(int)
+                ze=ez[j,0]+t*(ez[j,1]-ez[j,0])
+                good=(xx>=0)&(xx<width)&(yy>=0)&(yy<height)
+                if clip:
+                    idx,level=clip;good&=(edges[j,0,idx]+t*(edges[j,1,idx]-edges[j,0,idx])>=level)
+                xx,yy,ze=xx[good],yy[good],ze[good]
+                v=ze>=depth[yy,xx]-epsilon
+                rgb[yy[v],xx[v]]=np.array([38,47,55],np.uint8)
+    return rgb,int(np.count_nonzero(np.isfinite(depth)))
+
+
+def _image(array):
+    array=np.ascontiguousarray(array,dtype=np.uint8)
+    h,w=array.shape[:2]
+    return QImage(array.data,w,h,array.strides[0],QImage.Format.Format_RGB888).copy()
+
+
+def _labels(painter,scene,w,h):
+    painter.setPen(QColor("#43515D"))
+    painter.setFont(QFont("Sans Serif",9))
+    for name,x,y,vw,vh in scene.layout(w,h):
+        label=VIEW_AXES[name][2]
+        if scene.mode!="four":
+            base=_unit(VIEW_AXES[name][0])
+            if abs(float(base@_unit(scene.cameras[name].direction))-1.)>1e-4:label="ORTHOGRAPHIC"
+        painter.drawText(QRectF(x+10,y+vh-22,vw-20,19),
+                         Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter,label)
+    if scene.mode=="four":
+        painter.setPen(QPen(QColor("#E2E8F0"),1))
+        painter.drawLine(w//2,0,w//2,h)
+        painter.drawLine(0,h//2,w,h//2)
+
+
+def _software_image(scene,w,h,verify=False,supersample=1):
+    whole=np.full((h,w,3),255,np.uint8)
+    for name,x,y,vw,vh in scene.layout(w,h):
+        if min(vw,vh)<1:continue
+        pixels,count=_paint_buffer(scene,name,vw*supersample,vh*supersample)
+        if supersample>1:
+            pixels=np.rint(pixels.reshape(vh,supersample,vw,supersample,3).mean(axis=(1,3))).astype(np.uint8)
+        if verify and count<1:raise RuntimeError(f"{name}: no geometry pixels")
+        whole[y:y+vh,x:x+vw]=pixels
+    im=_image(whole)
+    painter=QPainter(im)
+    _labels(painter,scene,w,h)
+    painter.end()
+    return im
+
+
+# Core GLSL using Qt's own OpenGL wrappers, not PyOpenGL.
+_VERTEX = """
+#version 150
+in vec3 position;
+in vec3 normal;
+in vec3 baseColor;
+uniform vec3 target;
+uniform vec3 rightV;
+uniform vec3 upV;
+uniform vec3 directionV;
+uniform vec3 light1;
+uniform vec3 light2;
+uniform float halfWidth;
+uniform float halfHeight;
+uniform float halfDepth;
+out vec3 colorV;
+out vec3 posV;
+void main(){
+  vec3 p=position-target;
+  gl_Position=vec4(dot(p,rightV)/halfWidth,dot(p,upV)/halfHeight,-dot(p,directionV)/halfDepth,1.0);
+  float intensity=0.45+0.45*max(dot(normal,light1),0.0)+0.10*max(dot(normal,light2),0.0);
+  colorV=baseColor*intensity;
+  posV=position;
+}
+"""
+_FRAGMENT = """
+#version 150
+in vec3 colorV;
+in vec3 posV;
+uniform int clipAxis;
+uniform float clipLevel;
+uniform int wire;
+out vec4 outputColor;
+void main(){
+  if(clipAxis>=0 && posV[clipAxis]<clipLevel) discard;
+  outputColor=vec4(wire!=0?vec3(0.19,0.23,0.27):colorV,1.0);
+}
+"""
+
+GL_FLOAT=0x1406; GL_TRIANGLES=0x0004; GL_LINES=0x0001
+GL_DEPTH_TEST=0x0B71; GL_SCISSOR_TEST=0x0C11; GL_COLOR_BUFFER_BIT=0x4000; GL_DEPTH_BUFFER_BIT=0x0100
+
+
+def _gl_format():
+    fmt=QSurfaceFormat()
+    fmt.setVersion(3,2)
+    fmt.setProfile(QSurfaceFormat.OpenGLContextProfile.CoreProfile)
+    fmt.setDepthBufferSize(24)
+    fmt.setSamples(4)
+    return fmt
+
+
+class _OpenGLPainter:
+    def __init__(self):
+        self.fn=QOpenGLContext.currentContext().functions()
+        self.fn.initializeOpenGLFunctions()
+        self.program=QOpenGLShaderProgram()
+        for mode,src in ((QOpenGLShader.ShaderTypeBit.Vertex,_VERTEX),(QOpenGLShader.ShaderTypeBit.Fragment,_FRAGMENT)):
+            if not self.program.addShaderFromSourceCode(mode,src):
+                raise RuntimeError(self.program.log())
+        if not self.program.link():raise RuntimeError(self.program.log())
+        self.uniforms={name:self.program.uniformLocation(name) for name in
+                       ("target","rightV","upV","directionV","light1","light2","halfWidth","halfHeight","halfDepth","clipAxis","clipLevel","wire")}
+        if any(location<0 for location in self.uniforms.values()):
+            raise RuntimeError("OpenGL shader uniform missing")
+        self.vao=QOpenGLVertexArrayObject()
+        self.buffer=QOpenGLBuffer()
+        if not self.vao.create() or not self.buffer.create():raise RuntimeError("Cannot allocate GPU mesh buffer")
+        self.buffer.setUsagePattern(QOpenGLBuffer.UsagePattern.StaticDraw)
+        self.revision=-1
+        self.count=0
+        self.edge_count=0
+        self._cached_edges=False
+
+    def _upload(self,scene):
+        if self.revision==scene.revision and self._cached_edges==scene.edge_mode:return
+        pts,normals,colors,_,_=scene.pack()
+        packed=np.empty((len(pts)*3,9),np.float32)
+        packed[:,:3]=(pts-scene.origin).reshape(-1,3)
+        packed[:,3:6]=normals.reshape(-1,3)
+        packed[:,6:9]=np.repeat(colors,3,axis=0)
+        self.count=len(packed)
+        self.edge_count=0
+        if scene.edge_mode and len(pts):
+            # Static geometric crease/boundary edges, never triangle diagonals.
+            ep=scene.feature_edges().reshape(-1,3)
+            edges=np.zeros((len(ep),9),dtype=np.float32)
+            edges[:,:3]=ep-scene.origin
+            self.edge_count=len(edges)
+            packed=np.concatenate((packed,edges))
+        self.vao.bind();self.buffer.bind();self.program.bind()
+        raw=packed.tobytes()
+        self.buffer.allocate(raw,len(raw))
+        for attr,offset in (("position",0),("normal",12),("baseColor",24)):
+            loc=self.program.attributeLocation(attr)
+            if loc<0:raise RuntimeError("OpenGL mesh attribute missing: "+attr)
+            self.program.enableAttributeArray(loc)
+            self.program.setAttributeBuffer(loc,GL_FLOAT,offset,3,36)
+        self.program.release();self.buffer.release();self.vao.release()
+        self.revision=scene.revision;self._cached_edges=scene.edge_mode
+
+    def paint(self,scene,w,h):
+        self._upload(scene)
+        f=self.fn
+        f.glDisable(GL_SCISSOR_TEST)
+        f.glClearColor(1.,1.,1.,1.)
+        f.glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT)
+        f.glEnable(GL_DEPTH_TEST)
+        self.program.bind();self.vao.bind()
+        clip=scene.clip_info()
+        self.program.setUniformValue(self.uniforms["clipAxis"],clip[0] if clip else -1)
+        self.program.setUniformValue(self.uniforms["clipLevel"],float(clip[1]-scene.origin[clip[0]]) if clip else 0.)
+        for name,x,y,vw,vh in scene.layout(w,h):
+            cam=scene.cameras[name]
+            right,up,d=cam.axes
+            l1,l2=_light(cam)
+            f.glViewport(x,h-y-vh,vw,vh)
+            for field,v in (("target",cam.target-scene.origin),("rightV",right),("upV",up),("directionV",d),("light1",l1),("light2",l2)):
+                self.program.setUniformValue(self.uniforms[field],QVector3D(*map(float,v)))
+            self.program.setUniformValue(self.uniforms["halfWidth"],float(cam.half_height*vw/max(vh,1)))
+            self.program.setUniformValue(self.uniforms["halfHeight"],float(cam.half_height))
+            self.program.setUniformValue(self.uniforms["halfDepth"],float(cam.half_depth))
+            self.program.setUniformValue(self.uniforms["wire"],0)
+            if self.count:f.glDrawArrays(GL_TRIANGLES,0,self.count)
+            if self.edge_count:
+                self.program.setUniformValue(self.uniforms["wire"],1)
+                # LEQUAL lets mesh edges lie on their actual faces.
+                f.glDepthFunc(0x0203)
+                f.glDrawArrays(GL_LINES,self.count,self.edge_count)
+                f.glDepthFunc(0x0201)
+        self.vao.release();self.program.release()
+        f.glDisable(GL_DEPTH_TEST)
+        f.glViewport(0,0,w,h)
+
+    def close(self):
+        self.buffer.destroy()
+        self.vao.destroy()
+
+
+class _Interaction:
+    def _init_interaction(self,owner):
+        self.owner=owner;self._press=None;self._last=None;self._mouse_button=None
+        self.setMouseTracking(True);self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+    def mousePressEvent(self,event):
+        self._press=event.position();self._last=self._press;self._mouse_button=event.button()
+        event.accept()
+    def mouseMoveEvent(self,event):
+        if self._last is None:return
+        p=event.position();delta=p-self._last;self._last=p
+        hit=self.owner.scene.view_at(self._press.x(),self._press.y(),self.width(),self.height())
+        if not hit:return
+        name,_,_,_,vh=hit
+        if self._mouse_button==Qt.MouseButton.LeftButton and not (event.modifiers()&Qt.KeyboardModifier.ShiftModifier):
+            self.owner.scene.orbit(name,delta.x(),delta.y())
+        else:self.owner.scene.pan(name,delta.x(),delta.y(),vh)
+        self.owner.render()
+        event.accept()
+    def mouseReleaseEvent(self,event):
+        p=event.position()
+        if self._press is not None and (p-self._press).manhattanLength()<4 and self._mouse_button==Qt.MouseButton.LeftButton:
+            key=self.owner.scene.pick(p.x(),p.y(),self.width(),self.height())
+            self.owner.select(key)
+            self.owner.part_selected.emit(key or "")
+        self._press=None;self._last=None;self._mouse_button=None
+        self.owner.render();event.accept()
+    def wheelEvent(self,event):
+        p=event.position()
+        hit=self.owner.scene.view_at(p.x(),p.y(),self.width(),self.height())
+        if hit:self.owner.scene.zoom(hit[0],event.angleDelta().y());self.owner.render()
+        event.accept()
+
+
+class _SoftwareCanvas(_Interaction,QWidget):
+    def __init__(self,owner):
+        QWidget.__init__(self,owner);self._init_interaction(owner)
+        self._frame=None
+        self._timer=QTimer(self);self._timer.setSingleShot(True);self._timer.timeout.connect(self._render_now)
+    def request_render(self):
+        # Coalesce interactive requests without dropping mesh geometry.
+        if not self._timer.isActive():self._timer.start(0)
+    def _render_now(self):
+        w=max(1,self.width());h=max(1,self.height())
+        self.owner.scene.set_dimensions(w,h,fit=False)
+        try:self._frame=_software_image(self.owner.scene,w,h)
+        except Exception as exc:
+            self._frame=None;self.owner.render_error.emit(str(exc))
+        self.update()
+    def resizeEvent(self,event):
+        self.owner.scene.set_dimensions(self.width(),self.height(),fit=True)
+        self.request_render()
+    def paintEvent(self,event):
+        p=QPainter(self);p.fillRect(self.rect(),Qt.GlobalColor.white)
+        if self._frame is not None:p.drawImage(self.rect(),self._frame)
+        else:
+            p.setPen(QColor("#43515D"))
+            p.drawText(self.rect(),Qt.AlignmentFlag.AlignCenter,"等待模型")
+        p.end()
+
+
+class _HardwareCanvas(_Interaction,QOpenGLWidget):
+    failed=Signal(str)
+    def __init__(self,owner):
+        QOpenGLWidget.__init__(self,owner);self.setFormat(_gl_format());self._init_interaction(owner)
+        self.renderer=None
+    def initializeGL(self):
+        try:
+            self.renderer=_OpenGLPainter()
+        except Exception as exc:
+            self.failed.emit(str(exc))
+    def paintGL(self):
+        if self.renderer is None:return
+        try:
+            ratio=self.devicePixelRatioF()
+            w=max(1,int(self.width()*ratio));h=max(1,int(self.height()*ratio))
+            # The aspect is the same in physical and logical pixel spaces.
+            self.owner.scene.set_dimensions(w,h)
+            self.renderer.paint(self.owner.scene,w,h)
+            p=QPainter(self);_labels(p,self.owner.scene,self.width(),self.height());p.end()
+        except Exception as exc:
+            self.failed.emit(str(exc))
+    def request_render(self):self.update()
+    def resizeGL(self,w,h):
+        self.owner.scene.set_dimensions(w,h,fit=True)
+    def dispose(self):
+        if self.renderer is not None and self.context() is not None:
+            self.makeCurrent()
+            try:self.renderer.close()
+            finally:self.doneCurrent()
+            self.renderer=None
+
+
+class ModelViewport(QWidget):
+    part_selected=Signal(str)
+    render_error=Signal(str)
+    def __init__(self,parent=None):
+        super().__init__(parent)
+        self.scene=MeshScene()
+        self._layout=QVBoxLayout(self);self._layout.setContentsMargins(0,0,0,0)
+        self._canvas=None;self._switching=False
+        self._software=QApplication.platformName() in ("offscreen","minimal")
+        self._install_canvas()
+    def _install_canvas(self):
+        if self._software:
+            self._canvas=_SoftwareCanvas(self)
+        else:
+            self._canvas=_HardwareCanvas(self)
+            self._canvas.failed.connect(self._fallback)
+        self._layout.addWidget(self._canvas)
+    @property
+    def renderer_name(self):
+        return "NumPy Z-buffer" if self._software else "Qt OpenGL"
+    def showEvent(self,event):
+        super().showEvent(event)
+        if not self._software:QTimer.singleShot(150,self._check_context)
+        self.render()
+    def _check_context(self):
+        if not self._software and (not self._canvas.isValid() or self._canvas.renderer is None):
+            self._fallback("OpenGL context unavailable")
+    def _fallback(self,message):
+        if self._software or self._switching:return
+        self._switching=True
+        QTimer.singleShot(0,self._switch_software)
+    def _switch_software(self):
+        old=self._canvas
+        self._layout.removeWidget(old)
+        try:old.dispose()
+        except Exception:pass
+        old.hide();old.deleteLater()
+        self._software=True;self._switching=False
+        self._install_canvas()
+        self.render()
+    def render(self):
+        if self._canvas is not None:self._canvas.request_render()
+    def set_model(self,model):
+        resources=prepare_model(model)
+        self.scene.replace(resources)
+        self.render()
+    def clear(self):self.scene.clear();self.render()
+    def set_view(self,name):self.scene.set_mode(name);self.render()
+    def fit(self):self.scene.fit_current();self.render()
+    def select(self,key):self.scene.select(key);self.render()
+    def set_hidden(self,key,hidden):self.scene.set_hidden(key,hidden);self.render()
+    def show_all(self):self.scene.show_all();self.render()
+    def isolate(self,key):self.scene.isolate(key);self.render()
+    def set_edges(self,enabled):self.scene.set_edge_mode(enabled);self.render()
+    def set_explode(self,percent):self.scene.set_explode(float(percent)/100);self.render()
+    def set_clip(self,axis,percent):self.scene.set_clip(axis,float(percent)/100);self.render()
+    def closeEvent(self,event):
+        if not self._software:self._canvas.dispose()
+        super().closeEvent(event)
+
+
+def _render_offscreen_gl(scene,w,h):
+    """Desktop GPU PNG path. An FBO with depth uses exactly the same mesh
+    shader and camera as the live viewport. Fall back to NumPy on any graphics
+    failure, not to a lower-detail or approximate scene."""
+    context=QOpenGLContext()
+    fmt=_gl_format();fmt.setSamples(0)
+    context.setFormat(fmt)
+    if not context.create():
+        raise RuntimeError("OpenGL export context unavailable")
+    surface=QOffscreenSurface()
+    surface.setFormat(context.format())
+    surface.create()
+    if not surface.isValid() or not context.makeCurrent(surface):
+        raise RuntimeError("OpenGL export surface unavailable")
+    renderer=None; fbo=None
+    try:
+        renderer=_OpenGLPainter()
+        option=QOpenGLFramebufferObjectFormat()
+        option.setAttachment(QOpenGLFramebufferObject.Attachment.CombinedDepthStencil)
+        option.setSamples(4)
+        fbo=QOpenGLFramebufferObject(w,h,option)
+        if not fbo.isValid() or not fbo.bind():
+            # Some drivers cannot create multisampled FBOs; try ordinary
+            # depth-buffered pixels, retaining full-resolution geometry.
+            option.setSamples(0)
+            fbo=QOpenGLFramebufferObject(w,h,option)
+            if not fbo.isValid() or not fbo.bind():raise RuntimeError("OpenGL framebuffer unavailable")
+        renderer.paint(scene,w,h)
+        im=fbo.toImage()
+        if im.isNull() or im.width()!=w or im.height()!=h:
+            raise RuntimeError("Invalid OpenGL framebuffer image")
+        # Validate raw geometry pixels before adding labels or dividers.
+        check=im.convertToFormat(QImage.Format.Format_RGB888)
+        rgb=np.frombuffer(check.bits(),np.uint8).reshape(h,check.bytesPerLine())[:,:w*3].reshape(h,w,3)
+        for name,x,y,vw,vh in scene.layout(w,h):
+            if not np.any(rgb[y:y+vh,x:x+vw]<248):
+                raise RuntimeError("OpenGL produced blank view: "+name)
+        overlay=QPainter(im);_labels(overlay,scene,w,h);overlay.end()
+        return im
+    finally:
+        if fbo is not None:
+            fbo.release()
+            del fbo
+        if renderer is not None:
+            renderer.close()
+            del renderer
+        context.doneCurrent()
+        surface.destroy()
+
+
+def render_png(model,path,mode="four",size=(1600,1200)):
+    """Fixed-resolution orthographic actual mesh PNG; deterministic NumPy
+    depth buffer with 2x supersampling preserves feature/silhouette edges.
+    """
+    path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
+    scene=MeshScene();scene.set_dimensions(*size);scene.set_mode(mode)
+    scene.replace(prepare_model(model))
+    # Final verification PNG uses the same geometry and deterministic 2x SSAA
+    # feature/silhouette edge rendering on all computers, even without a GPU.
+    im=_software_image(scene,*size,verify=True,supersample=2)
+    im=im.convertToFormat(QImage.Format.Format_RGB888)
+    if not im.save(str(path),"PNG") or not path.is_file() or not path.stat().st_size:
+        raise RuntimeError("PNG export failed")
+    return path

@@ -1,0 +1,464 @@
+{
+  "key": "GableEndWindColumnFrame",
+  "sha256": "c70fc730630e60d139590956bc8b2a38889e6258f850cc0dd8f82ca91dc82a75",
+  "status": "built",
+  "part_count": 16,
+  "report": {
+    "key": "GableEndWindColumnFrame",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "c70fc730630e60d139590956bc8b2a38889e6258f850cc0dd8f82ca91dc82a75",
+      "strict_gate": {
+        "key": "GableEndWindColumnFrame",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 1,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批严格门禁候选/原生阻塞案例"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "山墙屋面梁",
+        "section": "HN350x175x7x11",
+        "volume_mm3": 56006917.18348391,
+        "bounds_mm": [
+          -28.769822778437526,
+          -87.5,
+          6327.381063329375,
+          9000.0,
+          87.5,
+          8172.618936670625
+        ],
+        "triangles": 48,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "山墙屋面梁",
+        "section": "HN350x175x7x11",
+        "volume_mm3": 56006917.18348531,
+        "bounds_mm": [
+          8999.999999999998,
+          -87.5,
+          6327.381063329375,
+          18028.769822778435,
+          87.5,
+          8172.618936670625
+        ],
+        "triangles": 48,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "山墙边柱",
+        "section": "HN396x199x7x11",
+        "volume_mm3": 44109780.0,
+        "bounds_mm": [
+          -198.0,
+          -99.5,
+          20.0,
+          198.0,
+          99.5,
+          6325.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "抗风柱铰接底板",
+        "section": "PL20x516x319",
+        "volume_mm3": 3292080.0,
+        "bounds_mm": [
+          -258.0,
+          -159.5,
+          0.0,
+          258.0,
+          159.5,
+          20.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "柱顶连接托板",
+        "section": "PL14x496x299",
+        "volume_mm3": 2076256.0000000598,
+        "bounds_mm": [
+          -248.0,
+          -149.5,
+          6311.0,
+          248.0,
+          149.5,
+          6325.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "山墙抗风柱",
+        "section": "HN396x199x7x11",
+        "volume_mm3": 51105780.000000164,
+        "bounds_mm": [
+          5802.0,
+          -99.5,
+          20.0,
+          6198.0,
+          99.5,
+          7325.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "抗风柱铰接底板",
+        "section": "PL20x516x319",
+        "volume_mm3": 3292080.0,
+        "bounds_mm": [
+          5742.0,
+          -159.5,
+          0.0,
+          6258.0,
+          159.5,
+          20.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "柱顶连接托板",
+        "section": "PL14x496x299",
+        "volume_mm3": 2076255.9999999995,
+        "bounds_mm": [
+          5752.0,
+          -149.5,
+          7311.0,
+          6248.0,
+          149.5,
+          7325.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "山墙抗风柱",
+        "section": "HN396x199x7x11",
+        "volume_mm3": 51105779.99999967,
+        "bounds_mm": [
+          11802.0,
+          -99.5,
+          20.0,
+          12198.0,
+          99.5,
+          7325.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "抗风柱铰接底板",
+        "section": "PL20x516x319",
+        "volume_mm3": 3292080.0,
+        "bounds_mm": [
+          11742.0,
+          -159.5,
+          0.0,
+          12258.0,
+          159.5,
+          20.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "柱顶连接托板",
+        "section": "PL14x496x299",
+        "volume_mm3": 2076256.000000001,
+        "bounds_mm": [
+          11752.0,
+          -149.5,
+          7311.0,
+          12248.0,
+          149.5,
+          7325.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0012",
+        "role": "山墙边柱",
+        "section": "HN396x199x7x11",
+        "volume_mm3": 44109779.999999724,
+        "bounds_mm": [
+          17802.0,
+          -99.5,
+          20.0,
+          18198.0,
+          99.5,
+          6325.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0013",
+        "role": "抗风柱铰接底板",
+        "section": "PL20x516x319",
+        "volume_mm3": 3292080.0,
+        "bounds_mm": [
+          17742.0,
+          -159.5,
+          0.0,
+          18258.0,
+          159.5,
+          20.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0014",
+        "role": "柱顶连接托板",
+        "section": "PL14x496x299",
+        "volume_mm3": 2076256.0000000596,
+        "bounds_mm": [
+          17752.0,
+          -149.5,
+          6311.0,
+          18248.0,
+          149.5,
+          6325.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0015",
+        "role": "抗风墙梁",
+        "section": "C160x60x20x2.5",
+        "volume_mm3": 13949999.99999988,
+        "bounds_mm": [
+          0.0,
+          -30.0,
+          2086.6666666666665,
+          18000.0,
+          30.0,
+          2246.6666666666665
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0016",
+        "role": "抗风墙梁",
+        "section": "C160x60x20x2.5",
+        "volume_mm3": 13949999.999999762,
+        "bounds_mm": [
+          0.0,
+          -30.0,
+          4253.333333333333,
+          18000.0,
+          30.0,
+          4413.333333333333
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 16,
+    "valid_count": 16,
+    "bounds_mm": [
+      -258.0,
+      -159.5,
+      0.0,
+      18258.0,
+      159.5,
+      8172.618936670625
+    ],
+    "total_part_volume_mm3": 351818298.3669686,
+    "triangles": 456,
+    "broad_phase_pairs": 16,
+    "intersection_tested": 16,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0005",
+        "part_b": "P0003",
+        "role_a": "柱顶连接托板",
+        "role_b": "山墙边柱",
+        "intersection_mm3": 97944.00000000166,
+        "smaller_volume_ratio": 0.04717337361096071,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0015",
+        "role_a": "山墙边柱",
+        "role_b": "抗风墙梁",
+        "intersection_mm3": 15070.000000000107,
+        "smaller_volume_ratio": 0.0010802867383512714,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0016",
+        "role_a": "山墙边柱",
+        "role_b": "抗风墙梁",
+        "intersection_mm3": 15069.999999999787,
+        "smaller_volume_ratio": 0.0010802867383512577,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0008",
+        "role_a": "山墙屋面梁",
+        "role_b": "柱顶连接托板",
+        "intersection_mm3": 178980.609578472,
+        "smaller_volume_ratio": 0.08620353635508918,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0006",
+        "role_a": "山墙屋面梁",
+        "role_b": "山墙抗风柱",
+        "intersection_mm3": 46945.44064060763,
+        "smaller_volume_ratio": 0.0009185935649667705,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0006",
+        "role_a": "抗风墙梁",
+        "role_b": "山墙抗风柱",
+        "intersection_mm3": 30140.000000000255,
+        "smaller_volume_ratio": 0.0021605734767025458,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0009",
+        "role_a": "抗风墙梁",
+        "role_b": "山墙抗风柱",
+        "intersection_mm3": 30140.00000000022,
+        "smaller_volume_ratio": 0.002160573476702543,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0012",
+        "role_a": "抗风墙梁",
+        "role_b": "山墙边柱",
+        "intersection_mm3": 15070.000000000227,
+        "smaller_volume_ratio": 0.00108028673835128,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0006",
+        "role_a": "抗风墙梁",
+        "role_b": "山墙抗风柱",
+        "intersection_mm3": 30139.999999999494,
+        "smaller_volume_ratio": 0.0021605734767025098,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0009",
+        "role_a": "抗风墙梁",
+        "role_b": "山墙抗风柱",
+        "intersection_mm3": 30139.9999999995,
+        "smaller_volume_ratio": 0.00216057347670251,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0012",
+        "role_a": "抗风墙梁",
+        "role_b": "山墙边柱",
+        "intersection_mm3": 15069.999999999844,
+        "smaller_volume_ratio": 0.0010802867383512618,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0006",
+        "role_a": "柱顶连接托板",
+        "role_b": "山墙抗风柱",
+        "intersection_mm3": 97943.99999999962,
+        "smaller_volume_ratio": 0.0471733736109611,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0011",
+        "role_a": "山墙屋面梁",
+        "role_b": "柱顶连接托板",
+        "intersection_mm3": 178980.6095784805,
+        "smaller_volume_ratio": 0.08620353635509322,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0009",
+        "role_a": "山墙屋面梁",
+        "role_b": "山墙抗风柱",
+        "intersection_mm3": 46945.44064060698,
+        "smaller_volume_ratio": 0.0009185935649667666,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0009",
+        "role_a": "柱顶连接托板",
+        "role_b": "山墙抗风柱",
+        "intersection_mm3": 97943.99999999939,
+        "smaller_volume_ratio": 0.04717337361096095,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0012",
+        "role_a": "柱顶连接托板",
+        "role_b": "山墙边柱",
+        "intersection_mm3": 97944.00000000093,
+        "smaller_volume_ratio": 0.04717337361096036,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 16,
+    "issues": [],
+    "warnings": [
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

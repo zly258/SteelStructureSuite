@@ -1,0 +1,61 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "换热器抽芯架",
+    "designer": "SteelStructureSuite",
+    "description": "换热器抽芯架，原生类型 HeatExchangerRackFrame；native default parameters。仅建模演示，不是项目施工图或荷载认证。 使用 SteelStructureSuite v2.5.1 原生类型，示例仅作建模与软件验收，不承诺工程设计满足规范。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-072",
+      "tag": "ST-072",
+      "structureType": "HeatExchangerRackFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 4200,
+        "length": 9000,
+        "height": 7200,
+        "subHeight": 3200,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "HN350x175x7x11",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 28,
+        "areaLoadKnPerM2": 4,
+        "concentratedLoadKn": 460,
+        "windPressureKnPerM2": 0.55
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

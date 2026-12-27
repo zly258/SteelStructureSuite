@@ -1,0 +1,61 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "电容器钢构架",
+    "designer": "SteelStructureSuite",
+    "description": "电容器钢构架，原生类型 SubstationCapacitorRack；native default parameters。仅建模演示，不是项目施工图或荷载认证。 使用 SteelStructureSuite v2.5.1 原生类型，示例仅作建模与软件验收，不承诺工程设计满足规范。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-066",
+      "tag": "ST-066",
+      "structureType": "SubstationCapacitorRack",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 4800,
+        "length": 2200,
+        "height": 3600,
+        "subHeight": 1000,
+        "bayCount": 3
+      },
+      "sections": {
+        "columnSection": "HW175x175x7.5x11",
+        "beamSection": "C14a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 0,
+        "areaLoadKnPerM2": 5,
+        "concentratedLoadKn": 150,
+        "windPressureKnPerM2": 0.55
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

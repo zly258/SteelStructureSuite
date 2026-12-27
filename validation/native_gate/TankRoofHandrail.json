@@ -1,0 +1,47 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "021_TankRoofHandrail.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 0,
+  "warningCount": 2,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-021",
+      "kind": "Structure",
+      "typeName": "TankRoofHandrail",
+      "status": "Warning",
+      "findings": [
+        {
+          "findingId": "CHK-01",
+          "severity": "Warning",
+          "title": "化工防腐壁厚与最小板厚复核",
+          "actualValue": "6.00 mm（利用比 100.0%）",
+          "requiredValue": "<= 3.50 mm",
+          "codeClause": "HG/T 21574-2014 / SH/T 3070-2016"
+        },
+        {
+          "findingId": "CHK-02",
+          "severity": "Warning",
+          "title": "BOM 汇总重量与三维理论钢重偏差校验",
+          "actualValue": "44.00 %（利用比 44.0%）",
+          "requiredValue": "<= 15.00 %",
+          "codeClause": "GB 50017-2017 / 工程量一致性复核规则"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "813d7a10e1d5de5d5ae170f6ec70d5bbbd40632fe6e044ebdb4a9b42026b55f6",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

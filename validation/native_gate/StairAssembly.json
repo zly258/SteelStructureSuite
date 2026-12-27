@@ -1,0 +1,47 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "029_StairAssembly.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 0,
+  "warningCount": 2,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-029",
+      "kind": "ZoneAssembly",
+      "typeName": "StairAssembly",
+      "status": "Warning",
+      "findings": [
+        {
+          "findingId": "CHK-01",
+          "severity": "Warning",
+          "title": "区域组合主柱压弯稳定验算",
+          "actualValue": "294.49 MPa（利用比 96.6%）",
+          "requiredValue": "<= 305.00 MPa",
+          "codeClause": "GB 50017-2017 第 8.2.1 条"
+        },
+        {
+          "findingId": "CHK-02",
+          "severity": "Warning",
+          "title": "区域组合全部子构件最不利包络汇总",
+          "actualValue": "96.55 %（利用比 96.6%）",
+          "requiredValue": "<= 100.00 %",
+          "codeClause": "GB 50017-2017 第 3.2.1 条"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "178524c61cf5ab99eabb01977a5e8f43dbfa1f1d08002c83b39db6ce6e7bad8e",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

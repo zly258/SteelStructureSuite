@@ -1,0 +1,63 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "500kV构架爬梯与防坠落装置(GT)",
+    "designer": "SteelStructureSuite",
+    "description": "原生类型 GantryAccessLadder500kV；使用仓库默认示例和实际目录；用于建模演示，非实际工程施工设计。 运行建议：v2.5.1 或更新（实际门禁基于 v2.5.1 源码）。 使用 SteelStructureSuite v2.5.1 原生类型，示例仅作建模与软件验收，不承诺工程设计满足规范。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-145",
+      "tag": "ST-145",
+      "structureType": "GantryAccessLadder500kV",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 800,
+        "length": 440,
+        "height": 2000,
+        "bayCount": 5,
+        "subHeight": 1800,
+        "diameterMm": 42,
+        "wallThicknessMm": 4
+      },
+      "sections": {
+        "columnSection": "L70x70x6",
+        "beamSection": "P42x3.5",
+        "braceSection": "P25x2.5"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 0,
+        "areaLoadKnPerM2": 0,
+        "concentratedLoadKn": 12,
+        "windPressureKnPerM2": 0.5
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

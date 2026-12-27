@@ -1,0 +1,1568 @@
+{
+  "key": "TransferTruss",
+  "sha256": "0c04926df2de3d849e5338f0962d9ba87aa6268446cefffd3f87177d21f3bbd6",
+  "status": "built",
+  "part_count": 38,
+  "report": {
+    "key": "TransferTruss",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "0c04926df2de3d849e5338f0962d9ba87aa6268446cefffd3f87177d21f3bbd6",
+      "strict_gate": {
+        "key": "TransferTruss",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 0,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批严格门禁候选/原生阻塞案例"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 122359999.99999999,
+        "bounds_mm": [
+          0.0,
+          -201.24999999999997,
+          0.0,
+          16000.0,
+          201.24999999999997,
+          19.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 122359999.99999999,
+        "bounds_mm": [
+          0.0,
+          -201.24999999999997,
+          383.49999999999994,
+          16000.0,
+          201.24999999999997,
+          402.49999999999994
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 69983999.99999999,
+        "bounds_mm": [
+          0.0,
+          -6.0,
+          19.0,
+          16000.0,
+          6.0,
+          383.49999999999994
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 122359999.99999903,
+        "bounds_mm": [
+          0.0,
+          -201.24999999999997,
+          3397.5,
+          16000.0,
+          201.24999999999997,
+          3416.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 122359999.99999999,
+        "bounds_mm": [
+          0.0,
+          -201.24999999999997,
+          3781.0,
+          16000.0,
+          201.24999999999997,
+          3800.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 69984000.0,
+        "bounds_mm": [
+          0.0,
+          -6.0,
+          3416.5,
+          16000.0,
+          6.0,
+          3781.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 36136100.000000015,
+        "bounds_mm": [
+          -192.50000000000003,
+          -192.50000000000003,
+          -1140.0,
+          -173.50000000000003,
+          192.50000000000003,
+          3800.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 36136100.000000015,
+        "bounds_mm": [
+          173.50000000000003,
+          -192.50000000000003,
+          -1140.0,
+          192.50000000000003,
+          192.50000000000003,
+          3800.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 20570160.000000004,
+        "bounds_mm": [
+          -173.50000000000003,
+          -6.0,
+          -1140.0,
+          173.50000000000003,
+          6.0,
+          3800.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 36136100.000001594,
+        "bounds_mm": [
+          15807.5,
+          -192.50000000000003,
+          -1140.0,
+          15826.5,
+          192.50000000000003,
+          3800.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 36136100.000001594,
+        "bounds_mm": [
+          16173.5,
+          -192.50000000000003,
+          -1140.0,
+          16192.5,
+          192.50000000000003,
+          3800.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0012",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 20570160.0,
+        "bounds_mm": [
+          15826.5,
+          -6.0,
+          -1140.0,
+          16173.5,
+          6.0,
+          3800.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0013",
+        "role": "附属矩形杆件",
+        "section": "矩形杆件",
+        "volume_mm3": 221442630.28208897,
+        "bounds_mm": [
+          -102.93633940746992,
+          -122.49999999999999,
+          283.5894584467936,
+          2102.9363394074703,
+          122.49999999999999,
+          3516.4105415532063
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0014",
+        "role": "附属矩形杆件",
+        "section": "矩形杆件",
+        "volume_mm3": 221442630.28208905,
+        "bounds_mm": [
+          1897.0636605925297,
+          -122.49999999999999,
+          283.5894584467936,
+          4102.93633940747,
+          122.49999999999999,
+          3516.4105415532063
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0015",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 9665775.000000011,
+        "bounds_mm": [
+          1851.25,
+          -148.75,
+          3800.0,
+          1870.25,
+          148.75,
+          5510.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0016",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 9665775.000000011,
+        "bounds_mm": [
+          2129.75,
+          -148.75,
+          3800.0,
+          2148.75,
+          148.75,
+          5510.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0017",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 5324940.0,
+        "bounds_mm": [
+          1870.25,
+          -6.0,
+          3800.0,
+          2129.75,
+          6.0,
+          5510.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0018",
+        "role": "主体矩形杆件",
+        "section": "矩形杆件",
+        "volume_mm3": 213609375.0,
+        "bounds_mm": [
+          3868.75,
+          -131.25,
+          350.0,
+          4131.25,
+          131.25,
+          3450.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0019",
+        "role": "附属板件",
+        "section": "板件",
+        "volume_mm3": 49686000.0,
+        "bounds_mm": [
+          3870.0,
+          -227.5,
+          3415.0,
+          4130.0,
+          227.5,
+          3835.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0020",
+        "role": "附属矩形杆件",
+        "section": "矩形杆件",
+        "volume_mm3": 221442630.28208882,
+        "bounds_mm": [
+          3897.06366059253,
+          -122.49999999999999,
+          283.5894584467936,
+          6102.93633940747,
+          122.49999999999999,
+          3516.4105415532063
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0021",
+        "role": "附属矩形杆件",
+        "section": "矩形杆件",
+        "volume_mm3": 221442630.2820891,
+        "bounds_mm": [
+          5897.06366059253,
+          -122.49999999999999,
+          283.5894584467936,
+          8102.93633940747,
+          122.49999999999999,
+          3516.4105415532063
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0022",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 9665774.999999981,
+        "bounds_mm": [
+          5851.25,
+          -148.75,
+          3800.0,
+          5870.25,
+          148.75,
+          5510.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0023",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 9665774.999999981,
+        "bounds_mm": [
+          6129.75,
+          -148.75,
+          3800.0,
+          6148.75,
+          148.75,
+          5510.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0024",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 5324940.0,
+        "bounds_mm": [
+          5870.25,
+          -6.0,
+          3800.0,
+          6129.75,
+          6.0,
+          5510.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0025",
+        "role": "主体矩形杆件",
+        "section": "矩形杆件",
+        "volume_mm3": 213609375.0,
+        "bounds_mm": [
+          7868.75,
+          -131.25,
+          350.0,
+          8131.25,
+          131.25,
+          3450.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0026",
+        "role": "附属板件",
+        "section": "板件",
+        "volume_mm3": 49685999.999999985,
+        "bounds_mm": [
+          7870.0,
+          -227.5,
+          3415.0,
+          8130.0,
+          227.5,
+          3835.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0027",
+        "role": "附属矩形杆件",
+        "section": "矩形杆件",
+        "volume_mm3": 221442630.28208882,
+        "bounds_mm": [
+          7897.06366059253,
+          -122.49999999999999,
+          283.5894584467936,
+          10102.93633940747,
+          122.49999999999999,
+          3516.4105415532063
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0028",
+        "role": "附属矩形杆件",
+        "section": "矩形杆件",
+        "volume_mm3": 221442630.28208882,
+        "bounds_mm": [
+          9897.06366059253,
+          -122.49999999999999,
+          283.5894584467936,
+          12102.93633940747,
+          122.49999999999999,
+          3516.4105415532063
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0029",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 9665775.000000041,
+        "bounds_mm": [
+          9851.25,
+          -148.75,
+          3800.0,
+          9870.25,
+          148.75,
+          5510.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0030",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 9665775.000000041,
+        "bounds_mm": [
+          10129.75,
+          -148.75,
+          3800.0,
+          10148.75,
+          148.75,
+          5510.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0031",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 5324940.0,
+        "bounds_mm": [
+          9870.25,
+          -6.0,
+          3800.0,
+          10129.75,
+          6.0,
+          5510.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0032",
+        "role": "主体矩形杆件",
+        "section": "矩形杆件",
+        "volume_mm3": 213609375.0,
+        "bounds_mm": [
+          11868.75,
+          -131.25,
+          350.0,
+          12131.25,
+          131.25,
+          3450.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0033",
+        "role": "附属板件",
+        "section": "板件",
+        "volume_mm3": 49685999.999999985,
+        "bounds_mm": [
+          11870.0,
+          -227.5,
+          3415.0,
+          12130.0,
+          227.5,
+          3835.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0034",
+        "role": "附属矩形杆件",
+        "section": "矩形杆件",
+        "volume_mm3": 221442630.28208888,
+        "bounds_mm": [
+          11897.06366059253,
+          -122.49999999999999,
+          283.5894584467936,
+          14102.93633940747,
+          122.49999999999999,
+          3516.4105415532063
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0035",
+        "role": "附属矩形杆件",
+        "section": "矩形杆件",
+        "volume_mm3": 221442630.28208938,
+        "bounds_mm": [
+          13897.06366059253,
+          -122.49999999999999,
+          283.5894584467936,
+          16102.93633940747,
+          122.49999999999999,
+          3516.4105415532063
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0036",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 9665774.999999922,
+        "bounds_mm": [
+          13851.25,
+          -148.75,
+          3800.0,
+          13870.25,
+          148.75,
+          5510.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0037",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 9665774.999999922,
+        "bounds_mm": [
+          14129.75,
+          -148.75,
+          3800.0,
+          14148.75,
+          148.75,
+          5510.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0038",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 5324940.0,
+        "bounds_mm": [
+          13870.25,
+          -6.0,
+          3800.0,
+          14129.75,
+          6.0,
+          5510.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 38,
+    "valid_count": 38,
+    "bounds_mm": [
+      -192.50000000000003,
+      -227.5,
+      -1140.0,
+      16192.5,
+      227.5,
+      5510.0
+    ],
+    "total_part_volume_mm3": 3475145847.256714,
+    "triangles": 456,
+    "broad_phase_pairs": 103,
+    "intersection_tested": 103,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0009",
+        "part_b": "P0013",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 940905.2168312438,
+        "smaller_volume_ratio": 0.045741268751980715,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0001",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 39558.00000000001,
+        "smaller_volume_ratio": 0.0019230769230769232,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0002",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 39558.00000000006,
+        "smaller_volume_ratio": 0.0019230769230769256,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0003",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 758889.0,
+        "smaller_volume_ratio": 0.03689271255060728,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0004",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 39558.0,
+        "smaller_volume_ratio": 0.0019230769230769227,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0005",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 39558.0,
+        "smaller_volume_ratio": 0.0019230769230769227,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0006",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 758889.0,
+        "smaller_volume_ratio": 0.03689271255060728,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0002",
+        "role_a": "附属矩形杆件",
+        "role_b": "主体板件",
+        "intersection_mm3": 807753.221832209,
+        "smaller_volume_ratio": 0.006601448364107626,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0003",
+        "role_a": "附属矩形杆件",
+        "role_b": "主体板件",
+        "intersection_mm3": 121037.20696076337,
+        "smaller_volume_ratio": 0.001729498270472728,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0004",
+        "role_a": "附属矩形杆件",
+        "role_b": "主体板件",
+        "intersection_mm3": 1118008.971832204,
+        "smaller_volume_ratio": 0.009137046190194613,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0006",
+        "role_a": "附属矩形杆件",
+        "role_b": "主体板件",
+        "intersection_mm3": 131474.1319607634,
+        "smaller_volume_ratio": 0.0018786312865906978,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0008",
+        "role_a": "附属矩形杆件",
+        "role_b": "主体板件",
+        "intersection_mm3": 2103704.9876798457,
+        "smaller_volume_ratio": 0.05821616022979361,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0014",
+        "role_a": "附属矩形杆件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 5698623.437500019,
+        "smaller_volume_ratio": 0.02573408485186758,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0008",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 138985.0,
+        "smaller_volume_ratio": 0.0038461538461538446,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0010",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 138985.0000000025,
+        "smaller_volume_ratio": 0.0038461538461537458,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0012",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 39558.0,
+        "smaller_volume_ratio": 0.0019230769230769232,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0008",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 138984.99999999994,
+        "smaller_volume_ratio": 0.003846153846153843,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0014",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 1118008.9718322062,
+        "smaller_volume_ratio": 0.00913704619019456,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0018",
+        "role_a": "主体板件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 1309218.75,
+        "smaller_volume_ratio": 0.010699728260869566,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0020",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 1118008.9718322074,
+        "smaller_volume_ratio": 0.00913704619019457,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0021",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 1118008.9718322086,
+        "smaller_volume_ratio": 0.00913704619019458,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0025",
+        "role_a": "主体板件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 1309218.75,
+        "smaller_volume_ratio": 0.010699728260869566,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0027",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 1118008.9718322076,
+        "smaller_volume_ratio": 0.009137046190194571,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0028",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 1118008.9718322114,
+        "smaller_volume_ratio": 0.009137046190194602,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0032",
+        "role_a": "主体板件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 1309218.75,
+        "smaller_volume_ratio": 0.010699728260869566,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0034",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 1118008.9718322095,
+        "smaller_volume_ratio": 0.009137046190194587,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0035",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 807753.2218322041,
+        "smaller_volume_ratio": 0.006601448364107586,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0010",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 138985.00000000242,
+        "smaller_volume_ratio": 0.003846153846153743,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0012",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 39558.0,
+        "smaller_volume_ratio": 0.0019230769230769232,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0008",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 83106.0,
+        "smaller_volume_ratio": 0.0022998054577001935,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0014",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 131474.13196076304,
+        "smaller_volume_ratio": 0.0018786312865906932,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0018",
+        "role_a": "主体板件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 105524.99999999983,
+        "smaller_volume_ratio": 0.0015078446502057592,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0020",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 131474.13196076272,
+        "smaller_volume_ratio": 0.0018786312865906886,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0021",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 131474.13196076272,
+        "smaller_volume_ratio": 0.0018786312865906886,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0025",
+        "role_a": "主体板件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 105524.99999999988,
+        "smaller_volume_ratio": 0.00150784465020576,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0027",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 131474.1319607625,
+        "smaller_volume_ratio": 0.0018786312865906852,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0028",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 131474.1319607635,
+        "smaller_volume_ratio": 0.0018786312865907,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0032",
+        "role_a": "主体板件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 105524.99999999988,
+        "smaller_volume_ratio": 0.00150784465020576,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0034",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 131474.1319607635,
+        "smaller_volume_ratio": 0.0018786312865907,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0035",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 121037.20696076246,
+        "smaller_volume_ratio": 0.0017294982704727149,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0010",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 83106.0,
+        "smaller_volume_ratio": 0.002299805457700093,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0012",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 758888.9999999999,
+        "smaller_volume_ratio": 0.03689271255060728,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0008",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 138985.0000000007,
+        "smaller_volume_ratio": 0.0038461538461538637,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0014",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 1118008.9718322067,
+        "smaller_volume_ratio": 0.009137046190194635,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0018",
+        "role_a": "主体板件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 1309218.75,
+        "smaller_volume_ratio": 0.01069972826086965,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0019",
+        "role_a": "主体板件",
+        "role_b": "附属板件",
+        "intersection_mm3": 156974.99999999994,
+        "smaller_volume_ratio": 0.003159340659340658,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0020",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 1118008.971832209,
+        "smaller_volume_ratio": 0.009137046190194655,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0021",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 1118008.9718322107,
+        "smaller_volume_ratio": 0.009137046190194667,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0025",
+        "role_a": "主体板件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 1309218.75,
+        "smaller_volume_ratio": 0.01069972826086965,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0026",
+        "role_a": "主体板件",
+        "role_b": "附属板件",
+        "intersection_mm3": 156974.99999999988,
+        "smaller_volume_ratio": 0.003159340659340658,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0027",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 1118008.9718322123,
+        "smaller_volume_ratio": 0.00913704619019468,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0028",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 1118008.9718322104,
+        "smaller_volume_ratio": 0.009137046190194665,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0032",
+        "role_a": "主体板件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 1309218.75,
+        "smaller_volume_ratio": 0.01069972826086965,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0033",
+        "role_a": "主体板件",
+        "role_b": "附属板件",
+        "intersection_mm3": 156974.99999999977,
+        "smaller_volume_ratio": 0.0031593406593406555,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0034",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 1118008.971832217,
+        "smaller_volume_ratio": 0.009137046190194719,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0035",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 1118008.9718322123,
+        "smaller_volume_ratio": 0.00913704619019468,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0010",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 138985.0000000031,
+        "smaller_volume_ratio": 0.0038461538461537627,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0012",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 39558.0,
+        "smaller_volume_ratio": 0.0019230769230769232,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0008",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 138985.00000000044,
+        "smaller_volume_ratio": 0.0038461538461538568,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0019",
+        "role_a": "主体板件",
+        "role_b": "附属板件",
+        "intersection_mm3": 1988349.9999999965,
+        "smaller_volume_ratio": 0.040018315018314946,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0026",
+        "role_a": "主体板件",
+        "role_b": "附属板件",
+        "intersection_mm3": 1988350.0000000012,
+        "smaller_volume_ratio": 0.04001831501831506,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0033",
+        "role_a": "主体板件",
+        "role_b": "附属板件",
+        "intersection_mm3": 1988349.9999999974,
+        "smaller_volume_ratio": 0.04001831501831498,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0010",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 138985.0000000031,
+        "smaller_volume_ratio": 0.0038461538461537627,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0012",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 39558.0,
+        "smaller_volume_ratio": 0.0019230769230769232,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0008",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 83106.00000000003,
+        "smaller_volume_ratio": 0.0022998054577001944,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0014",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 131474.13196076357,
+        "smaller_volume_ratio": 0.0018786312865907004,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0018",
+        "role_a": "主体板件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 105525.0,
+        "smaller_volume_ratio": 0.0015078446502057613,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0019",
+        "role_a": "主体板件",
+        "role_b": "附属板件",
+        "intersection_mm3": 1137240.0,
+        "smaller_volume_ratio": 0.022888540031397175,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0020",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 131474.13196076316,
+        "smaller_volume_ratio": 0.0018786312865906945,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0021",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 131474.13196076322,
+        "smaller_volume_ratio": 0.0018786312865906954,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0025",
+        "role_a": "主体板件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 105525.0,
+        "smaller_volume_ratio": 0.0015078446502057613,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0026",
+        "role_a": "主体板件",
+        "role_b": "附属板件",
+        "intersection_mm3": 1137240.0,
+        "smaller_volume_ratio": 0.022888540031397182,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0027",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 131474.13196076403,
+        "smaller_volume_ratio": 0.0018786312865907069,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0028",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 131474.13196076357,
+        "smaller_volume_ratio": 0.0018786312865907004,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0032",
+        "role_a": "主体板件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 105525.0,
+        "smaller_volume_ratio": 0.0015078446502057613,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0033",
+        "role_a": "主体板件",
+        "role_b": "附属板件",
+        "intersection_mm3": 1137240.0,
+        "smaller_volume_ratio": 0.022888540031397182,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0034",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 131474.13196076496,
+        "smaller_volume_ratio": 0.0018786312865907203,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0035",
+        "role_a": "主体板件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 131474.13196076427,
+        "smaller_volume_ratio": 0.0018786312865907103,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0010",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 83106.0,
+        "smaller_volume_ratio": 0.002299805457700093,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0012",
+        "role_a": "主体板件",
+        "role_b": "主体板件",
+        "intersection_mm3": 758889.0,
+        "smaller_volume_ratio": 0.03689271255060729,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0018",
+        "role_a": "附属矩形杆件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 13386291.579568543,
+        "smaller_volume_ratio": 0.06266715390917904,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0020",
+        "role_a": "附属矩形杆件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 5698623.437499984,
+        "smaller_volume_ratio": 0.025734084851867442,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0018",
+        "part_b": "P0019",
+        "role_a": "主体矩形杆件",
+        "role_b": "附属板件",
+        "intersection_mm3": 2388750.0,
+        "smaller_volume_ratio": 0.04807692307692308,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0018",
+        "part_b": "P0020",
+        "role_a": "主体矩形杆件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 13386291.57956853,
+        "smaller_volume_ratio": 0.06266715390917899,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0021",
+        "role_a": "附属矩形杆件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 5698623.437499981,
+        "smaller_volume_ratio": 0.025734084851867428,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0025",
+        "role_a": "附属矩形杆件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 13386291.579568516,
+        "smaller_volume_ratio": 0.06266715390917892,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0027",
+        "role_a": "附属矩形杆件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 5698623.437500025,
+        "smaller_volume_ratio": 0.025734084851867626,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0026",
+        "role_a": "主体矩形杆件",
+        "role_b": "附属板件",
+        "intersection_mm3": 2388750.0,
+        "smaller_volume_ratio": 0.048076923076923093,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0027",
+        "role_a": "主体矩形杆件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 13386291.579568533,
+        "smaller_volume_ratio": 0.062667153909179,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0027",
+        "part_b": "P0028",
+        "role_a": "附属矩形杆件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 5698623.437500002,
+        "smaller_volume_ratio": 0.025734084851867522,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0028",
+        "part_b": "P0032",
+        "role_a": "附属矩形杆件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 13386291.579568457,
+        "smaller_volume_ratio": 0.06266715390917864,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0028",
+        "part_b": "P0034",
+        "role_a": "附属矩形杆件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 5698623.437500003,
+        "smaller_volume_ratio": 0.025734084851867525,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0032",
+        "part_b": "P0033",
+        "role_a": "主体矩形杆件",
+        "role_b": "附属板件",
+        "intersection_mm3": 2388750.0,
+        "smaller_volume_ratio": 0.048076923076923093,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0032",
+        "part_b": "P0034",
+        "role_a": "主体矩形杆件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 13386291.57956859,
+        "smaller_volume_ratio": 0.06266715390917926,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0034",
+        "part_b": "P0035",
+        "role_a": "附属矩形杆件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 5698623.437499972,
+        "smaller_volume_ratio": 0.02573408485186738,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0035",
+        "part_b": "P0010",
+        "role_a": "附属矩形杆件",
+        "role_b": "主体板件",
+        "intersection_mm3": 2103704.9876798736,
+        "smaller_volume_ratio": 0.058216160229791834,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0035",
+        "part_b": "P0012",
+        "role_a": "附属矩形杆件",
+        "role_b": "主体板件",
+        "intersection_mm3": 940905.216831243,
+        "smaller_volume_ratio": 0.04574126875198069,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 97,
+    "issues": [],
+    "warnings": [
+      "按原生 DSL 扩展实体入口的公式预览，使用原生截面覆盖规则；不是普通构件放置入口。",
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

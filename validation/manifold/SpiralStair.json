@@ -1,0 +1,889 @@
+{
+  "key": "SpiralStair",
+  "sha256": "045880972ca1bc9cdc7c13d394892e34d1463db82582800981947221d251357b",
+  "status": "built",
+  "part_count": 24,
+  "report": {
+    "key": "SpiralStair",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "045880972ca1bc9cdc7c13d394892e34d1463db82582800981947221d251357b",
+      "strict_gate": {
+        "key": "SpiralStair",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 0,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批严格门禁候选/原生阻塞案例"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "内螺旋斜梁",
+        "section": "C20a",
+        "volume_mm3": 13423506.474954285,
+        "bounds_mm": [
+          -521.8657181079973,
+          -553.8659301876953,
+          -45.04211315516623,
+          492.59464086304456,
+          555.2653904796522,
+          4239.836749233817
+        ],
+        "triangles": 556,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "外螺旋斜梁",
+        "section": "C20a",
+        "volume_mm3": 21087065.717285298,
+        "bounds_mm": [
+          -1402.428105610159,
+          -1381.4110968080333,
+          -82.45652538663056,
+          1340.3300077598149,
+          1396.946078486353,
+          4285.8139449113505
+        ],
+        "triangles": 556,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "外侧螺旋扶手",
+        "section": "P48x3.5",
+        "volume_mm3": 3620668.822311392,
+        "bounds_mm": [
+          -1322.5832541810455,
+          -1323.9487622202228,
+          1030.2104339072087,
+          1323.9423934495292,
+          1322.572201287798,
+          5269.782266560703
+        ],
+        "triangles": 8960,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "螺旋中栏杆",
+        "section": "P48x3.5",
+        "volume_mm3": 3620668.8223114144,
+        "bounds_mm": [
+          -1322.5832541810455,
+          -1323.9487622202228,
+          505.21043390720865,
+          1323.9423934495292,
+          1322.572201287798,
+          4744.782266560703
+        ],
+        "triangles": 8960,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "防滑踏步板",
+        "section": "PL8x813.5x250",
+        "volume_mm3": 1627000.0000000019,
+        "bounds_mm": [
+          384.7711620527739,
+          63.706575641042434,
+          350.0,
+          1232.018019841978,
+          605.9894309978647,
+          358.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "栏杆立柱",
+        "section": "P48x3.5",
+        "volume_mm3": 512943.29877265857,
+        "bounds_mm": [
+          1177.0433922646728,
+          473.48846207461673,
+          350.0,
+          1225.0433922646728,
+          521.4884620746168,
+          1400.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "防滑踏步板",
+        "section": "PL8x813.5x250",
+        "volume_mm3": 1626999.9999999923,
+        "bounds_mm": [
+          242.7144026422825,
+          242.7144026422825,
+          700.0,
+          994.7224644341757,
+          994.7224644341757,
+          708.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "防滑踏步板",
+        "section": "PL8x813.5x250",
+        "volume_mm3": 1627000.0000000072,
+        "bounds_mm": [
+          63.70657564104249,
+          384.7711620527739,
+          1050.0,
+          605.9894309978647,
+          1232.018019841978,
+          1058.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "栏杆立柱",
+        "section": "P48x3.5",
+        "volume_mm3": 512943.2987726588,
+        "bounds_mm": [
+          473.4884620746168,
+          1177.0433922646728,
+          1050.0,
+          521.4884620746168,
+          1225.0433922646728,
+          2100.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "防滑踏步板",
+        "section": "PL8x813.5x250",
+        "volume_mm3": 1627000.000000015,
+        "bounds_mm": [
+          -124.99999999999994,
+          468.25,
+          1400.0,
+          125.00000000000006,
+          1281.75,
+          1408.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "防滑踏步板",
+        "section": "PL8x813.5x250",
+        "volume_mm3": 1627000.0000000075,
+        "bounds_mm": [
+          -605.9894309978646,
+          384.7711620527739,
+          1750.0,
+          -63.70657564104238,
+          1232.018019841978,
+          1758.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0012",
+        "role": "栏杆立柱",
+        "section": "P48x3.5",
+        "volume_mm3": 512943.29877265607,
+        "bounds_mm": [
+          -521.4884620746166,
+          1177.0433922646728,
+          1750.0,
+          -473.4884620746166,
+          1225.0433922646728,
+          2800.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0013",
+        "role": "防滑踏步板",
+        "section": "PL8x813.5x250",
+        "volume_mm3": 1626999.9999999998,
+        "bounds_mm": [
+          -994.7224644341757,
+          242.7144026422825,
+          2100.0,
+          -242.7144026422825,
+          994.7224644341757,
+          2108.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0014",
+        "role": "防滑踏步板",
+        "section": "PL8x813.5x250",
+        "volume_mm3": 1626999.9999999995,
+        "bounds_mm": [
+          -1232.018019841978,
+          63.70657564104255,
+          2450.0,
+          -384.7711620527739,
+          605.9894309978647,
+          2458.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0015",
+        "role": "栏杆立柱",
+        "section": "P48x3.5",
+        "volume_mm3": 512943.29877265723,
+        "bounds_mm": [
+          -1225.0433922646728,
+          473.48846207461685,
+          2450.0,
+          -1177.0433922646728,
+          521.4884620746168,
+          3500.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0016",
+        "role": "防滑踏步板",
+        "section": "PL8x813.5x250",
+        "volume_mm3": 1626999.9999999998,
+        "bounds_mm": [
+          -1281.75,
+          -124.99999999999989,
+          2800.0,
+          -468.25,
+          125.00000000000011,
+          2808.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0017",
+        "role": "防滑踏步板",
+        "section": "PL8x813.5x250",
+        "volume_mm3": 1626999.999999985,
+        "bounds_mm": [
+          -1232.018019841978,
+          -605.9894309978646,
+          3150.0,
+          -384.7711620527739,
+          -63.70657564104238,
+          3158.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0018",
+        "role": "栏杆立柱",
+        "section": "P48x3.5",
+        "volume_mm3": 512943.2987726573,
+        "bounds_mm": [
+          -1225.043392264673,
+          -521.4884620746166,
+          3150.0,
+          -1177.043392264673,
+          -473.48846207461656,
+          4200.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0019",
+        "role": "防滑踏步板",
+        "section": "PL8x813.5x250",
+        "volume_mm3": 1626999.99999997,
+        "bounds_mm": [
+          -994.7224644341758,
+          -994.7224644341757,
+          3500.0,
+          -242.7144026422826,
+          -242.7144026422825,
+          3508.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0020",
+        "role": "防滑踏步板",
+        "section": "PL8x813.5x250",
+        "volume_mm3": 1626999.99999997,
+        "bounds_mm": [
+          -605.9894309978653,
+          -1232.0180198419778,
+          3850.0,
+          -63.70657564104283,
+          -384.77116205277366,
+          3858.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0021",
+        "role": "栏杆立柱",
+        "section": "P48x3.5",
+        "volume_mm3": 512943.29877265583,
+        "bounds_mm": [
+          -521.4884620746175,
+          -1225.0433922646725,
+          3850.0,
+          -473.4884620746174,
+          -1177.0433922646725,
+          4900.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0022",
+        "role": "防滑踏步板",
+        "section": "PL8x813.5x250",
+        "volume_mm3": 1627000.0,
+        "bounds_mm": [
+          -125.00000000000016,
+          -1281.75,
+          4200.0,
+          124.99999999999984,
+          -468.25,
+          4208.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0023",
+        "role": "栏杆立柱",
+        "section": "P48x3.5",
+        "volume_mm3": 512943.2987726567,
+        "bounds_mm": [
+          -24.000000000000238,
+          -1324.0,
+          4200.0,
+          23.999999999999762,
+          -1276.0,
+          5250.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0024",
+        "role": "起始栏杆立柱",
+        "section": "P48x3.5",
+        "volume_mm3": 512943.2987726562,
+        "bounds_mm": [
+          1276.0,
+          -24.0,
+          0.0,
+          1324.0,
+          24.0,
+          1050.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 24,
+    "valid_count": 24,
+    "bounds_mm": [
+      -1402.428105610159,
+      -1381.4110968080333,
+      -82.45652538663056,
+      1340.3300077598149,
+      1396.946078486353,
+      5269.782266560703
+    ],
+    "total_part_volume_mm3": 65379456.22704359,
+    "triangles": 23272,
+    "broad_phase_pairs": 82,
+    "intersection_tested": 82,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0002",
+        "part_b": "P0016",
+        "role_a": "外螺旋斜梁",
+        "role_b": "防滑踏步板",
+        "intersection_mm3": 18071.415808853286,
+        "smaller_volume_ratio": 0.01110720086592089,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0014",
+        "role_a": "外螺旋斜梁",
+        "role_b": "防滑踏步板",
+        "intersection_mm3": 18776.275918130355,
+        "smaller_volume_ratio": 0.011540427730872993,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0017",
+        "role_a": "外螺旋斜梁",
+        "role_b": "防滑踏步板",
+        "intersection_mm3": 17253.91848877043,
+        "smaller_volume_ratio": 0.010604744000473624,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0019",
+        "role_a": "外螺旋斜梁",
+        "role_b": "防滑踏步板",
+        "intersection_mm3": 11860.914387829765,
+        "smaller_volume_ratio": 0.007290051867135823,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0013",
+        "role_a": "外螺旋斜梁",
+        "role_b": "防滑踏步板",
+        "intersection_mm3": 19508.52630557755,
+        "smaller_volume_ratio": 0.011990489431823941,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0020",
+        "role_a": "外螺旋斜梁",
+        "role_b": "防滑踏步板",
+        "intersection_mm3": 6075.85780120022,
+        "smaller_volume_ratio": 0.0037343932398281082,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0011",
+        "role_a": "外螺旋斜梁",
+        "role_b": "防滑踏步板",
+        "intersection_mm3": 19287.719074254386,
+        "smaller_volume_ratio": 0.011854775091735893,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0010",
+        "role_a": "外螺旋斜梁",
+        "role_b": "防滑踏步板",
+        "intersection_mm3": 17419.69510274481,
+        "smaller_volume_ratio": 0.010706634974028672,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0008",
+        "role_a": "外螺旋斜梁",
+        "role_b": "防滑踏步板",
+        "intersection_mm3": 15410.374461063315,
+        "smaller_volume_ratio": 0.009471649945336967,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0007",
+        "role_a": "外螺旋斜梁",
+        "role_b": "防滑踏步板",
+        "intersection_mm3": 13096.46110042566,
+        "smaller_volume_ratio": 0.008049453657299152,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0005",
+        "role_a": "外螺旋斜梁",
+        "role_b": "防滑踏步板",
+        "intersection_mm3": 14160.107927889054,
+        "smaller_volume_ratio": 0.008703200939083612,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0006",
+        "role_a": "外螺旋斜梁",
+        "role_b": "栏杆立柱",
+        "intersection_mm3": 5061.460315806428,
+        "smaller_volume_ratio": 0.00986748501816322,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0024",
+        "role_a": "外螺旋斜梁",
+        "role_b": "起始栏杆立柱",
+        "intersection_mm3": 6516.990819522344,
+        "smaller_volume_ratio": 0.012705090085231366,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0018",
+        "role_a": "外侧螺旋扶手",
+        "role_b": "栏杆立柱",
+        "intersection_mm3": 2774.6527262804325,
+        "smaller_volume_ratio": 0.005409277658796732,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0015",
+        "role_a": "外侧螺旋扶手",
+        "role_b": "栏杆立柱",
+        "intersection_mm3": 3220.4896595584373,
+        "smaller_volume_ratio": 0.006278451570113596,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0021",
+        "role_a": "外侧螺旋扶手",
+        "role_b": "栏杆立柱",
+        "intersection_mm3": 3225.921522432159,
+        "smaller_volume_ratio": 0.0062890411672225305,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0012",
+        "role_a": "外侧螺旋扶手",
+        "role_b": "栏杆立柱",
+        "intersection_mm3": 3224.6437376876984,
+        "smaller_volume_ratio": 0.006286550083417519,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0023",
+        "role_a": "外侧螺旋扶手",
+        "role_b": "栏杆立柱",
+        "intersection_mm3": 2227.177247500031,
+        "smaller_volume_ratio": 0.004341956026775478,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0009",
+        "role_a": "外侧螺旋扶手",
+        "role_b": "栏杆立柱",
+        "intersection_mm3": 2772.2812713180865,
+        "smaller_volume_ratio": 0.0054046544285722056,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0006",
+        "role_a": "外侧螺旋扶手",
+        "role_b": "栏杆立柱",
+        "intersection_mm3": 3220.446483880819,
+        "smaller_volume_ratio": 0.006278367397695846,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0024",
+        "role_a": "外侧螺旋扶手",
+        "role_b": "起始栏杆立柱",
+        "intersection_mm3": 1351.3584169850417,
+        "smaller_volume_ratio": 0.0026345181235791584,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0018",
+        "role_a": "螺旋中栏杆",
+        "role_b": "栏杆立柱",
+        "intersection_mm3": 5549.27474331806,
+        "smaller_volume_ratio": 0.010818495448904512,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0015",
+        "role_a": "螺旋中栏杆",
+        "role_b": "栏杆立柱",
+        "intersection_mm3": 6445.593417624637,
+        "smaller_volume_ratio": 0.01256589847854003,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0021",
+        "role_a": "螺旋中栏杆",
+        "role_b": "栏杆立柱",
+        "intersection_mm3": 6447.742419077993,
+        "smaller_volume_ratio": 0.012570088028259298,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0012",
+        "role_a": "螺旋中栏杆",
+        "role_b": "栏杆立柱",
+        "intersection_mm3": 6444.5204759017615,
+        "smaller_volume_ratio": 0.012563806743010142,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0023",
+        "role_a": "螺旋中栏杆",
+        "role_b": "栏杆立柱",
+        "intersection_mm3": 3578.589214276797,
+        "smaller_volume_ratio": 0.006976578547452426,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0009",
+        "role_a": "螺旋中栏杆",
+        "role_b": "栏杆立柱",
+        "intersection_mm3": 5544.616102848852,
+        "smaller_volume_ratio": 0.010809413274558203,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0006",
+        "role_a": "螺旋中栏杆",
+        "role_b": "栏杆立柱",
+        "intersection_mm3": 6445.512525119465,
+        "smaller_volume_ratio": 0.012565740775914061,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0024",
+        "role_a": "螺旋中栏杆",
+        "role_b": "起始栏杆立柱",
+        "intersection_mm3": 3578.4051129755007,
+        "smaller_volume_ratio": 0.006976219635850046,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0001",
+        "role_a": "防滑踏步板",
+        "role_b": "内螺旋斜梁",
+        "intersection_mm3": 12881.704708636746,
+        "smaller_volume_ratio": 0.00791745833351982,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0015",
+        "role_a": "防滑踏步板",
+        "role_b": "栏杆立柱",
+        "intersection_mm3": 752.2683421908068,
+        "smaller_volume_ratio": 0.0014665721220859958,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0001",
+        "role_a": "防滑踏步板",
+        "role_b": "内螺旋斜梁",
+        "intersection_mm3": 13317.86906065662,
+        "smaller_volume_ratio": 0.008185537222284342,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0017",
+        "part_b": "P0018",
+        "role_a": "防滑踏步板",
+        "role_b": "栏杆立柱",
+        "intersection_mm3": 752.2683421907802,
+        "smaller_volume_ratio": 0.0014665721220859438,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0017",
+        "part_b": "P0001",
+        "role_a": "防滑踏步板",
+        "role_b": "内螺旋斜梁",
+        "intersection_mm3": 14544.20731398282,
+        "smaller_volume_ratio": 0.008939279234162848,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0001",
+        "role_a": "防滑踏步板",
+        "role_b": "内螺旋斜梁",
+        "intersection_mm3": 12633.23686082778,
+        "smaller_volume_ratio": 0.007764742999894291,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0001",
+        "role_a": "防滑踏步板",
+        "role_b": "内螺旋斜梁",
+        "intersection_mm3": 12501.955088148967,
+        "smaller_volume_ratio": 0.007684053526827885,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0001",
+        "role_a": "防滑踏步板",
+        "role_b": "内螺旋斜梁",
+        "intersection_mm3": 13520.40832388281,
+        "smaller_volume_ratio": 0.008310023554937344,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0021",
+        "role_a": "防滑踏步板",
+        "role_b": "栏杆立柱",
+        "intersection_mm3": 752.2683421907955,
+        "smaller_volume_ratio": 0.0014665721220859776,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0001",
+        "role_a": "防滑踏步板",
+        "role_b": "内螺旋斜梁",
+        "intersection_mm3": 11803.15693593565,
+        "smaller_volume_ratio": 0.007254552511331037,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0012",
+        "role_a": "防滑踏步板",
+        "role_b": "栏杆立柱",
+        "intersection_mm3": 752.2683421907967,
+        "smaller_volume_ratio": 0.0014665721220859793,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0022",
+        "role_a": "内螺旋斜梁",
+        "role_b": "防滑踏步板",
+        "intersection_mm3": 1834.0658800774154,
+        "smaller_volume_ratio": 0.0011272685187937402,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0010",
+        "role_a": "内螺旋斜梁",
+        "role_b": "防滑踏步板",
+        "intersection_mm3": 11007.952877631145,
+        "smaller_volume_ratio": 0.006765797712127255,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0008",
+        "role_a": "内螺旋斜梁",
+        "role_b": "防滑踏步板",
+        "intersection_mm3": 9930.353166088538,
+        "smaller_volume_ratio": 0.00610347459501444,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0007",
+        "role_a": "内螺旋斜梁",
+        "role_b": "防滑踏步板",
+        "intersection_mm3": 7990.833973698259,
+        "smaller_volume_ratio": 0.004911391501965763,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0005",
+        "role_a": "内螺旋斜梁",
+        "role_b": "防滑踏步板",
+        "intersection_mm3": 4345.611565198023,
+        "smaller_volume_ratio": 0.0026709351968027153,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0022",
+        "part_b": "P0023",
+        "role_a": "防滑踏步板",
+        "role_b": "栏杆立柱",
+        "intersection_mm3": 752.2683421907972,
+        "smaller_volume_ratio": 0.0014665721220859785,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0009",
+        "role_a": "防滑踏步板",
+        "role_b": "栏杆立柱",
+        "intersection_mm3": 752.2683421908057,
+        "smaller_volume_ratio": 0.001466572122085989,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0006",
+        "role_a": "防滑踏步板",
+        "role_b": "栏杆立柱",
+        "intersection_mm3": 752.2683421908066,
+        "smaller_volume_ratio": 0.0014665721220859915,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 48,
+    "issues": [],
+    "warnings": [
+      "曲线使用三角网格离散扫掠，需原生 CAD 校验曲面和端部。",
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

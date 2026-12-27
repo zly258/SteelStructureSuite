@@ -1,0 +1,707 @@
+{
+  "key": "TankRoofHandrail",
+  "sha256": "813d7a10e1d5de5d5ae170f6ec70d5bbbd40632fe6e044ebdb4a9b42026b55f6",
+  "status": "built",
+  "part_count": 26,
+  "report": {
+    "key": "TankRoofHandrail",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "813d7a10e1d5de5d5ae170f6ec70d5bbbd40632fe6e044ebdb4a9b42026b55f6",
+      "strict_gate": {
+        "key": "TankRoofHandrail",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 2,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批原生默认候选"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "罐顶栏杆立柱",
+        "section": "P48x3.5",
+        "volume_mm3": 507081.0896438273,
+        "bounds_mm": [
+          2376.0,
+          -24.0,
+          12.0,
+          2424.0,
+          24.0,
+          1050.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "立柱连接底板",
+        "section": "PL12x120x120",
+        "volume_mm3": 172800.0,
+        "bounds_mm": [
+          2340.0,
+          -60.0,
+          0.0,
+          2460.0,
+          60.0,
+          12.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "罐顶栏杆立柱",
+        "section": "P48x3.5",
+        "volume_mm3": 507081.08964382776,
+        "bounds_mm": [
+          2159.1167888508444,
+          972.9960312045272,
+          12.0,
+          2207.1167888508444,
+          1020.9960312045272,
+          1050.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "立柱连接底板",
+        "section": "PL12x120x120",
+        "volume_mm3": 172800.00000000023,
+        "bounds_mm": [
+          2123.1167888508444,
+          936.9960312045272,
+          0.0,
+          2243.1167888508444,
+          1056.9960312045273,
+          12.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "罐顶栏杆立柱",
+        "section": "P48x3.5",
+        "volume_mm3": 507081.08964382997,
+        "bounds_mm": [
+          1547.6657614686844,
+          1789.7989784502197,
+          12.0,
+          1595.6657614686844,
+          1837.7989784502197,
+          1050.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "立柱连接底板",
+        "section": "PL12x120x120",
+        "volume_mm3": 172800.0,
+        "bounds_mm": [
+          1511.6657614686844,
+          1753.7989784502197,
+          0.0,
+          1631.6657614686844,
+          1873.7989784502197,
+          12.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "罐顶栏杆立柱",
+        "section": "P48x3.5",
+        "volume_mm3": 507081.0896438288,
+        "bounds_mm": [
+          652.1581364194311,
+          2278.7831366747937,
+          12.0,
+          700.1581364194311,
+          2326.7831366747937,
+          1050.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "立柱连接底板",
+        "section": "PL12x120x120",
+        "volume_mm3": 172799.99999999997,
+        "bounds_mm": [
+          616.1581364194311,
+          2242.7831366747937,
+          0.0,
+          736.1581364194311,
+          2362.7831366747937,
+          12.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "罐顶栏杆立柱",
+        "section": "P48x3.5",
+        "volume_mm3": 507081.08964382554,
+        "bounds_mm": [
+          -365.55561185588346,
+          2351.571460514239,
+          12.0,
+          -317.55561185588346,
+          2399.571460514239,
+          1050.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "立柱连接底板",
+        "section": "PL12x120x120",
+        "volume_mm3": 172800.0,
+        "bounds_mm": [
+          -401.55561185588346,
+          2315.571460514239,
+          0.0,
+          -281.55561185588346,
+          2435.571460514239,
+          12.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "罐顶栏杆立柱",
+        "section": "P48x3.5",
+        "volume_mm3": 507081.08964382985,
+        "bounds_mm": [
+          -1321.5379618934342,
+          1995.0084787948347,
+          12.0,
+          -1273.5379618934342,
+          2043.0084787948347,
+          1050.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0012",
+        "role": "立柱连接底板",
+        "section": "PL12x120x120",
+        "volume_mm3": 172799.99999999953,
+        "bounds_mm": [
+          -1357.5379618934342,
+          1959.0084787948347,
+          0.0,
+          -1237.5379618934342,
+          2079.0084787948344,
+          12.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0013",
+        "role": "罐顶栏杆立柱",
+        "section": "P48x3.5",
+        "volume_mm3": 507081.08964382973,
+        "bounds_mm": [
+          -2043.0084787948351,
+          1273.537961893434,
+          12.0,
+          -1995.0084787948351,
+          1321.537961893434,
+          1050.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0014",
+        "role": "立柱连接底板",
+        "section": "PL12x120x120",
+        "volume_mm3": 172800.00000000047,
+        "bounds_mm": [
+          -2079.0084787948354,
+          1237.537961893434,
+          0.0,
+          -1959.0084787948351,
+          1357.537961893434,
+          12.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0015",
+        "role": "罐顶栏杆立柱",
+        "section": "P48x3.5",
+        "volume_mm3": 507081.0896438277,
+        "bounds_mm": [
+          -2399.5714605142384,
+          317.5556118558844,
+          12.0,
+          -2351.5714605142384,
+          365.5556118558844,
+          1050.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0016",
+        "role": "立柱连接底板",
+        "section": "PL12x120x120",
+        "volume_mm3": 172800.0,
+        "bounds_mm": [
+          -2435.5714605142384,
+          281.5556118558844,
+          0.0,
+          -2315.5714605142384,
+          401.5556118558844,
+          12.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0017",
+        "role": "罐顶栏杆立柱",
+        "section": "P48x3.5",
+        "volume_mm3": 507081.08964382805,
+        "bounds_mm": [
+          -2326.783136674794,
+          -700.1581364194296,
+          12.0,
+          -2278.783136674794,
+          -652.1581364194296,
+          1050.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0018",
+        "role": "立柱连接底板",
+        "section": "PL12x120x120",
+        "volume_mm3": 172799.99999999997,
+        "bounds_mm": [
+          -2362.783136674794,
+          -736.1581364194296,
+          0.0,
+          -2242.783136674794,
+          -616.1581364194296,
+          12.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0019",
+        "role": "罐顶栏杆立柱",
+        "section": "P48x3.5",
+        "volume_mm3": 507081.0896438283,
+        "bounds_mm": [
+          -1837.7989784502201,
+          -1595.665761468684,
+          12.0,
+          -1789.7989784502201,
+          -1547.665761468684,
+          1050.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0020",
+        "role": "立柱连接底板",
+        "section": "PL12x120x120",
+        "volume_mm3": 172800.0,
+        "bounds_mm": [
+          -1873.7989784502201,
+          -1631.665761468684,
+          0.0,
+          -1753.7989784502201,
+          -1511.665761468684,
+          12.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0021",
+        "role": "罐顶栏杆立柱",
+        "section": "P48x3.5",
+        "volume_mm3": 507081.0896438292,
+        "bounds_mm": [
+          -1020.9960312045273,
+          -2207.1167888508444,
+          12.0,
+          -972.9960312045273,
+          -2159.1167888508444,
+          1050.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0022",
+        "role": "立柱连接底板",
+        "section": "PL12x120x120",
+        "volume_mm3": 172800.00000000012,
+        "bounds_mm": [
+          -1056.9960312045273,
+          -2243.1167888508444,
+          0.0,
+          -936.9960312045273,
+          -2123.1167888508444,
+          12.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0023",
+        "role": "罐顶栏杆立柱",
+        "section": "P48x3.5",
+        "volume_mm3": 507081.08964382636,
+        "bounds_mm": [
+          -24.00000000000044,
+          -2424.0,
+          12.0,
+          23.99999999999956,
+          -2376.0,
+          1050.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0024",
+        "role": "立柱连接底板",
+        "section": "PL12x120x120",
+        "volume_mm3": 172800.0,
+        "bounds_mm": [
+          -60.00000000000044,
+          -2460.0,
+          0.0,
+          59.99999999999956,
+          -2340.0,
+          12.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0025",
+        "role": "环形顶部扶手",
+        "section": "P42x3.5",
+        "volume_mm3": 4645038.181103847,
+        "bounds_mm": [
+          -2396.357710793738,
+          -2420.5200841853944,
+          1029.0,
+          2420.5200841853944,
+          2396.3577107937385,
+          1071.0
+        ],
+        "triangles": 3072,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0026",
+        "role": "环形中部横杆",
+        "section": "P42x3.5",
+        "volume_mm3": 4645038.181103769,
+        "bounds_mm": [
+          -2396.357710793738,
+          -2420.5200841853944,
+          510.0,
+          2420.5200841853944,
+          2396.3577107937385,
+          552.0
+        ],
+        "triangles": 3072,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 26,
+    "valid_count": 26,
+    "bounds_mm": [
+      -2435.5714605142384,
+      -2460.0,
+      0.0,
+      2460.0,
+      2435.571460514239,
+      1071.0
+    ],
+    "total_part_volume_mm3": 17448649.437933553,
+    "triangles": 12432,
+    "broad_phase_pairs": 24,
+    "intersection_tested": 24,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0015",
+        "part_b": "P0025",
+        "role_a": "罐顶栏杆立柱",
+        "role_b": "环形顶部扶手",
+        "intersection_mm3": 1985.80588923466,
+        "smaller_volume_ratio": 0.003916150552231172,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0026",
+        "role_a": "罐顶栏杆立柱",
+        "role_b": "环形中部横杆",
+        "intersection_mm3": 3971.611778469323,
+        "smaller_volume_ratio": 0.007832301104462348,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0017",
+        "role_a": "环形顶部扶手",
+        "role_b": "罐顶栏杆立柱",
+        "intersection_mm3": 1985.8254674599068,
+        "smaller_volume_ratio": 0.0039161891618848255,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0013",
+        "role_a": "环形顶部扶手",
+        "role_b": "罐顶栏杆立柱",
+        "intersection_mm3": 1985.8160941089284,
+        "smaller_volume_ratio": 0.0039161706769695395,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0019",
+        "role_a": "环形顶部扶手",
+        "role_b": "罐顶栏杆立柱",
+        "intersection_mm3": 1985.8080622624927,
+        "smaller_volume_ratio": 0.0039161548375967175,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0011",
+        "role_a": "环形顶部扶手",
+        "role_b": "罐顶栏杆立柱",
+        "intersection_mm3": 1985.8160941089325,
+        "smaller_volume_ratio": 0.0039161706769695465,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0021",
+        "role_a": "环形顶部扶手",
+        "role_b": "罐顶栏杆立柱",
+        "intersection_mm3": 1986.1767103530585,
+        "smaller_volume_ratio": 0.0039168818378696344,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0009",
+        "role_a": "环形顶部扶手",
+        "role_b": "罐顶栏杆立柱",
+        "intersection_mm3": 1985.8058892346523,
+        "smaller_volume_ratio": 0.003916150552231173,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0023",
+        "role_a": "环形顶部扶手",
+        "role_b": "罐顶栏杆立柱",
+        "intersection_mm3": 1059.4106368149644,
+        "smaller_volume_ratio": 0.002089233178778357,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0007",
+        "role_a": "环形顶部扶手",
+        "role_b": "罐顶栏杆立柱",
+        "intersection_mm3": 1985.8254674599123,
+        "smaller_volume_ratio": 0.00391618916188483,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0005",
+        "role_a": "环形顶部扶手",
+        "role_b": "罐顶栏杆立柱",
+        "intersection_mm3": 1985.8080622624675,
+        "smaller_volume_ratio": 0.003916154837596654,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0003",
+        "role_a": "环形顶部扶手",
+        "role_b": "罐顶栏杆立柱",
+        "intersection_mm3": 1986.1992053120478,
+        "smaller_volume_ratio": 0.003916926199529839,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0001",
+        "role_a": "环形顶部扶手",
+        "role_b": "罐顶栏杆立柱",
+        "intersection_mm3": 1059.409957872476,
+        "smaller_volume_ratio": 0.002089231839855443,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0026",
+        "part_b": "P0017",
+        "role_a": "环形中部横杆",
+        "role_b": "罐顶栏杆立柱",
+        "intersection_mm3": 3971.6509349198373,
+        "smaller_volume_ratio": 0.007832378323769696,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0026",
+        "part_b": "P0013",
+        "role_a": "环形中部横杆",
+        "role_b": "罐顶栏杆立柱",
+        "intersection_mm3": 3971.632188217852,
+        "smaller_volume_ratio": 0.00783234135393907,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0026",
+        "part_b": "P0019",
+        "role_a": "环形中部横杆",
+        "role_b": "罐顶栏杆立柱",
+        "intersection_mm3": 3971.6161245249373,
+        "smaller_volume_ratio": 0.00783230967519334,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0026",
+        "part_b": "P0011",
+        "role_a": "环形中部横杆",
+        "role_b": "罐顶栏杆立柱",
+        "intersection_mm3": 3971.632188217895,
+        "smaller_volume_ratio": 0.007832341353939152,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0026",
+        "part_b": "P0021",
+        "role_a": "环形中部横杆",
+        "role_b": "罐顶栏杆立柱",
+        "intersection_mm3": 3972.375915665083,
+        "smaller_volume_ratio": 0.007833808037399416,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0026",
+        "part_b": "P0009",
+        "role_a": "环形中部横杆",
+        "role_b": "罐顶栏杆立柱",
+        "intersection_mm3": 3971.611778469298,
+        "smaller_volume_ratio": 0.007832301104462333,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0026",
+        "part_b": "P0023",
+        "role_a": "环形中部横杆",
+        "role_b": "罐顶栏杆立柱",
+        "intersection_mm3": 2118.8205946874637,
+        "smaller_volume_ratio": 0.00417846501863385,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0026",
+        "part_b": "P0007",
+        "role_a": "环形中部横杆",
+        "role_b": "罐顶栏杆立柱",
+        "intersection_mm3": 3971.6509349198363,
+        "smaller_volume_ratio": 0.007832378323769684,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0026",
+        "part_b": "P0005",
+        "role_a": "环形中部横杆",
+        "role_b": "罐顶栏杆立柱",
+        "intersection_mm3": 3971.6161245249364,
+        "smaller_volume_ratio": 0.007832309675193312,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0026",
+        "part_b": "P0003",
+        "role_a": "环形中部横杆",
+        "role_b": "罐顶栏杆立柱",
+        "intersection_mm3": 3972.3759156651017,
+        "smaller_volume_ratio": 0.007833808037399475,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0026",
+        "part_b": "P0001",
+        "role_a": "环形中部横杆",
+        "role_b": "罐顶栏杆立柱",
+        "intersection_mm3": 2118.820594687442,
+        "smaller_volume_ratio": 0.004178465018633799,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 24,
+    "issues": [],
+    "warnings": [
+      "曲线使用三角网格离散扫掠，需原生 CAD 校验曲面和端部。",
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

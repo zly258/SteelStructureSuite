@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "079_SingleSlopePortalFrame.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-079",
+      "kind": "Structure",
+      "typeName": "SingleSlopePortalFrame",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 51.9%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "GB 51022-2015《门式刚架轻型房屋钢结构技术规范》"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "a0990029b8a5bc4950d377a5afa473f1168f31e6fcaa83378edc0426903e39ee",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

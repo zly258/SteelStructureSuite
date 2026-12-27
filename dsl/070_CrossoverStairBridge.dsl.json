@@ -1,0 +1,61 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "跨线过桥梯",
+    "designer": "SteelStructureSuite",
+    "description": "跨线过桥梯，原生类型 CrossoverStairBridge；native default parameters。仅建模演示，不是项目施工图或荷载认证。 使用 SteelStructureSuite v2.5.1 原生类型，示例仅作建模与软件验收，不承诺工程设计满足规范。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-070",
+      "tag": "ST-070",
+      "structureType": "CrossoverStairBridge",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 2400,
+        "length": 900,
+        "height": 2200,
+        "subHeight": 1050,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW150x150x7x10",
+        "beamSection": "C200x70x20x2.5",
+        "braceSection": "L50x50x5"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 8,
+        "areaLoadKnPerM2": 3.5,
+        "concentratedLoadKn": 45,
+        "windPressureKnPerM2": 0.45
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

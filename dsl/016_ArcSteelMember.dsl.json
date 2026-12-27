@@ -1,0 +1,61 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "弧形型钢 原生几何验证示例",
+    "designer": "SteelStructureSuite",
+    "description": "基于原生默认参数；仅用于几何回归与示范，不是实际工程设计。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-016",
+      "tag": "ST-016",
+      "structureType": "ArcSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 1500,
+        "length": 200,
+        "height": 200,
+        "subHeight": 90,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "P133x6",
+        "beamSection": "P133x6",
+        "braceSection": "P48x3.5"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 12,
+        "areaLoadKnPerM2": 2,
+        "concentratedLoadKn": 65,
+        "windPressureKnPerM2": 0.5
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

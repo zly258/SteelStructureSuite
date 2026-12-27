@@ -1,0 +1,376 @@
+{
+  "key": "CraneRunwayGirder",
+  "sha256": "56fe7d1f337f709eb0d0018873e8096ac967ff6e93a3b017ce60b7463dc0d936",
+  "status": "built",
+  "part_count": 14,
+  "report": {
+    "key": "CraneRunwayGirder",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "56fe7d1f337f709eb0d0018873e8096ac967ff6e93a3b017ce60b7463dc0d936",
+      "strict_gate": {
+        "key": "CraneRunwayGirder",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 1,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "基于当前 main 原生配方；工作台补齐实际 DSL 几何；严格门禁通过"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "吊车梁下翼缘板",
+        "section": "PL24x6000x336",
+        "volume_mm3": 48384000.0,
+        "bounds_mm": [
+          0.0,
+          -168.0,
+          0.0,
+          6000.0,
+          168.0,
+          24.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "吊车梁主腹板",
+        "section": "PL752x6000x16",
+        "volume_mm3": 72192000.0,
+        "bounds_mm": [
+          0.0,
+          -8.0,
+          24.0,
+          6000.0,
+          8.0,
+          776.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "吊车梁上翼缘板",
+        "section": "PL24x6000x386.4",
+        "volume_mm3": 55641600.0,
+        "bounds_mm": [
+          0.0,
+          -193.2,
+          776.0,
+          6000.0,
+          193.2,
+          800.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "重型起重机钢轨(QU轨)",
+        "section": "QU80",
+        "volume_mm3": 49068000.0,
+        "bounds_mm": [
+          0.0,
+          -65.0,
+          800.0,
+          6000.0,
+          65.0,
+          930.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "制动走道花纹钢板",
+        "section": "PL10x6000x650",
+        "volume_mm3": 39000000.0,
+        "bounds_mm": [
+          0.0,
+          0.0,
+          790.0,
+          6000.0,
+          650.0,
+          800.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "制动边梁",
+        "section": "C20a",
+        "volume_mm3": 17112000.0,
+        "bounds_mm": [
+          0.0,
+          613.5,
+          600.0,
+          6000.0,
+          686.5,
+          800.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "腹板竖向加劲肋",
+        "section": "PL752x14x309.12",
+        "volume_mm3": 3254415.36,
+        "bounds_mm": [
+          -7.0,
+          -154.56,
+          24.0,
+          7.0,
+          154.56,
+          776.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "腹板竖向加劲肋",
+        "section": "PL752x14x309.12",
+        "volume_mm3": 3254415.3599999924,
+        "bounds_mm": [
+          993.0,
+          -154.56,
+          24.0,
+          1007.0,
+          154.56,
+          776.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "腹板竖向加劲肋",
+        "section": "PL752x14x309.12",
+        "volume_mm3": 3254415.3600000073,
+        "bounds_mm": [
+          1993.0,
+          -154.56,
+          24.0,
+          2007.0,
+          154.56,
+          776.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "腹板竖向加劲肋",
+        "section": "PL752x14x309.12",
+        "volume_mm3": 3254415.3600000073,
+        "bounds_mm": [
+          2993.0,
+          -154.56,
+          24.0,
+          3007.0,
+          154.56,
+          776.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "腹板竖向加劲肋",
+        "section": "PL752x14x309.12",
+        "volume_mm3": 3254415.3600000073,
+        "bounds_mm": [
+          3993.0,
+          -154.56,
+          24.0,
+          4007.0,
+          154.56,
+          776.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0012",
+        "role": "腹板竖向加劲肋",
+        "section": "PL752x14x309.12",
+        "volume_mm3": 3254415.3600000073,
+        "bounds_mm": [
+          4993.0,
+          -154.56,
+          24.0,
+          5007.0,
+          154.56,
+          776.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0013",
+        "role": "腹板竖向加劲肋",
+        "section": "PL752x14x309.12",
+        "volume_mm3": 3254415.3599999477,
+        "bounds_mm": [
+          5993.0,
+          -154.56,
+          24.0,
+          6007.0,
+          154.56,
+          776.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0014",
+        "role": "端部防撞车挡",
+        "section": "PL180x320x360",
+        "volume_mm3": 17424000.0,
+        "bounds_mm": [
+          5640.0,
+          -90.0,
+          800.0,
+          5960.0,
+          90.0,
+          1160.0
+        ],
+        "triangles": 20,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 14,
+    "valid_count": 14,
+    "bounds_mm": [
+      -7.0,
+      -193.2,
+      0.0,
+      6007.0,
+      686.5,
+      1160.0
+    ],
+    "total_part_volume_mm3": 321602507.52,
+    "triangles": 224,
+    "broad_phase_pairs": 10,
+    "intersection_tested": 10,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0007",
+        "part_b": "P0002",
+        "role_a": "腹板竖向加劲肋",
+        "role_b": "吊车梁主腹板",
+        "intersection_mm3": 84224.0,
+        "smaller_volume_ratio": 0.025879917184265012,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0008",
+        "role_a": "吊车梁主腹板",
+        "role_b": "腹板竖向加劲肋",
+        "intersection_mm3": 168448.00000000017,
+        "smaller_volume_ratio": 0.0517598343685302,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0009",
+        "role_a": "吊车梁主腹板",
+        "role_b": "腹板竖向加劲肋",
+        "intersection_mm3": 168447.9999999997,
+        "smaller_volume_ratio": 0.051759834368529815,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0010",
+        "role_a": "吊车梁主腹板",
+        "role_b": "腹板竖向加劲肋",
+        "intersection_mm3": 168447.99999999878,
+        "smaller_volume_ratio": 0.05175983436852953,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0011",
+        "role_a": "吊车梁主腹板",
+        "role_b": "腹板竖向加劲肋",
+        "intersection_mm3": 168448.00000000064,
+        "smaller_volume_ratio": 0.0517598343685301,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0012",
+        "role_a": "吊车梁主腹板",
+        "role_b": "腹板竖向加劲肋",
+        "intersection_mm3": 168447.99999999878,
+        "smaller_volume_ratio": 0.05175983436852953,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0013",
+        "role_a": "吊车梁主腹板",
+        "role_b": "腹板竖向加劲肋",
+        "intersection_mm3": 84224.00000000125,
+        "smaller_volume_ratio": 0.02587991718426581,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0005",
+        "role_a": "吊车梁上翼缘板",
+        "role_b": "制动走道花纹钢板",
+        "intersection_mm3": 11592000.0,
+        "smaller_volume_ratio": 0.29723076923076924,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0014",
+        "role_a": "重型起重机钢轨(QU轨)",
+        "role_b": "端部防撞车挡",
+        "intersection_mm3": 2614984.206349206,
+        "smaller_volume_ratio": 0.1500794425131546,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0006",
+        "role_a": "制动走道花纹钢板",
+        "role_b": "制动边梁",
+        "intersection_mm3": 2190000.0,
+        "smaller_volume_ratio": 0.1279803646563815,
+        "classification": "high"
+      }
+    ],
+    "interference_count": 10,
+    "issues": [],
+    "warnings": [
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "076_SubstationSwitchyardAssembly.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-076",
+      "kind": "ZoneAssembly",
+      "typeName": "SubstationSwitchyardAssembly",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 65.3%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "DL/T 5218-2012《变电站设计技术规程》"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "fda0ea24ce27c7904c5ca7938bf5666f0fb840f2e32c7697caa35cd6ee3d8b48",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

@@ -1,0 +1,281 @@
+# SPDX-License-Identifier: GPL-3.0-only
+"""Independent Python API for the SteelStructureSuite workbench (no DSL or CLI)."""
+from .geometry import *
+from . import native_builders as nb, native_zone as nz, native_segments as nsgen, native_extended as ext, native_pipe_support as nps
+from types import SimpleNamespace
+import json, math
+from itertools import combinations
+
+@lru_cache(maxsize=1)
+def catalog():
+    return {entry["key"]:entry for entry in json.loads((ROOT/"catalog.json").read_text(encoding="utf-8"))}
+
+# Native dispatch arguments, corresponding to BuildDetailedParts.
+CORE={
+"PortalFrame":(nb.BuildPortalFrameParts,"c b s h"),
+"BracedFrame":(nb.BuildBracedFrameParts,"c b r s h u"),
+"DoubleTierFrame":(nb.BuildDoubleTierFrameParts,"c b r s h u"),
+"MultiBaySpaceFrame":(nb.BuildMultiBaySpaceFrameParts,"c b r s l h u"),
+"CantileverBracket":(nb.BuildCantileverBracketParts,"c b r s h u"),
+"SpacePlatform":(nb.BuildSpacePlatformParts,"c b r s l h u"),
+"CantileverWalkway":(nb.BuildCantileverWalkwayParts,"c b r s l h u"),
+"RoofTruss":(nb.BuildRoofTrussParts,"c b r s h u"),
+"PipeBridgeTruss":(nb.BuildPipeBridgeTrussParts,"c b r s l h u"),
+"SpiralStair":(nb.BuildSpiralStairParts,"c b r s l h u"),
+"StraightStair":(nb.BuildStraightStairParts,"c b r s l h u"),
+"HandrailGuardrail":(nb.BuildHandrailGuardrailParts,"c b r s h u skip"),
+"SafetyCagedLadder":(nb.BuildSafetyCagedLadderParts,"c b r s l h u"),
+"TowerCircularPlatform":(nb.BuildTowerCircularPlatformParts,"c b r s l h u"),
+"TankRoofHandrail":(nb.BuildTankRoofHandrailParts,"c b s h u skip"),
+"SubstationGantryFrame":(nb.BuildSubstationGantryFrameParts,"c b r s l h u"),
+"CableTrenchSupport":(nb.BuildCableTrenchSupportParts,"c b r s l h u n2"),
+"CrossBracingFrame":(nb.BuildCrossBracingFrameParts,"c b r s l h u"),
+"SubstationLightningMast":(nb.BuildSubstationLightningMastParts,"c b r s h u n4"),
+"SubstationEquipmentSupport":(nb.BuildSubstationEquipmentSupportParts,"c b r s l h u"),
+"SubstationBusbarBridge":(nb.BuildSubstationBusbarBridgeParts,"c b r s l h u n2"),
+"SubstationTransformerFirewallFrame":(nb.BuildSubstationTransformerFirewallFrameParts,"c b r s l h u n2"),
+"SubstationGISPlatform":(nb.BuildSubstationGISPlatformParts,"c b r s l h u n2"),
+"SubstationTransformerGantry":(nb.BuildSubstationTransformerGantryParts,"c b r s l h u n4"),
+"SubstationCapacitorRack":(nb.BuildSubstationCapacitorRackParts,"c b r s l h u n2"),
+"SubstationCableBridge":(nb.BuildSubstationCableBridgeParts,"c b r s l h u n1"),
+"GableEndWindColumnFrame":(nb.BuildGableEndWindColumnFrameParts,"c b r s h u n2"),
+"MezzanineCompositeFrame":(nb.BuildMezzanineCompositeFrameParts,"c b r s l h n2"),
+"CrossoverStairBridge":(nb.BuildCrossoverStairBridgeParts,"c b r s l h u"),
+"CantileverInspectionPlatform":(nb.BuildCantileverInspectionPlatformParts,"c b r s l h u"),
+"HeatExchangerRackFrame":(nb.BuildHeatExchangerRackFrameParts,"c b r s l h u n2"),
+"FlareStackGuyedTower":(nb.BuildFlareStackGuyedTowerParts,"c b r s h u n5"),
+"ConveyorGalleryTruss":(nb.BuildConveyorGalleryTrussParts,"c b r s l h u n4"),
+"SpaceBarrelVaultTruss":(nb.BuildSpaceBarrelVaultTrussParts,"c b r s l h u n4"),
+"PortalHallAssembly":(nz.BuildPortalHallAssembly,"c b r s l h u n2"),
+"CanopyAssembly":(nz.BuildCanopyAssembly,"c b r s l h u n2"),
+"ColumnRowAssembly":(nz.BuildColumnRowAssembly,"c b r s l h u n2"),
+"SubstationSwitchyardAssembly":(nz.BuildSubstationSwitchyardAssembly,"c b r s l h u n1"),
+"VesselSupport":(nb.BuildVesselSupportParts,"c b r s l h sub"),
+"VerticalVesselSkirt":(nb.BuildVerticalVesselSkirtParts,"c b r s l h sub n8"),
+"PipeShoeSupport":(nb.BuildPipeShoeSupportParts,"c b r s l h sub"),
+"CraneRunwayGirder":(nb.BuildCraneRunwayGirderParts,"c b r s l h sub"),
+"PlatformAssembly":(nz.BuildPlatformAssembly,"c b r s l h sub n2 zbx zby"),
+"StairAssembly":(nz.BuildStairAssembly,"c r p s l h sub n0 layout turn gap"),
+"WalkwayBridgeAssembly":(nz.BuildWalkwayBridgeAssembly,"c b r s l h sub n2 zbx zby"),
+"EquipmentFrameAssembly":(nz.BuildEquipmentFrameAssembly,"c b r s l h sub n2 zbx zby"),
+"IndustrialCorridorAssembly":(nz.BuildIndustrialCorridorAssembly,"c b r s l h sub n2 zbx"),
+}
+PIPE_SUPPORT={"PipeCantileverSupport","PipeTriangularSupport","PipeLFrameSupport","PipeTFrameSupport","PipePortalSupport","PipeSingleRodHanger","PipeDoubleRodHanger","PipeTrunnionSupport","PipeAdjustableSupport","PipeSpringHanger","PipeConstantSpringHanger","PipeGuideStopSupport","PipeAnchorFixedSupport","PipeSlidingPtfeShoe","PipeRiserClampSupport","PipeSwayBraceSnubber"}
+PIPE_SUPPORT_FIELDS=["Span","Length","Height","SubHeight","ColumnSection","BeamSection","BraceSection","SupportRoot","SupportInverted","PipeClamp","PipeNominalDia","PipeCount","PipeSpacing","PipeSpecsText","PipeSpacingsText"]
+
+def MultiSpan(parts,c,b,r,s,h,n):
+    # Uniform native bay layout; same formulas and components as BuildMultiSpanPortalFrameParts.
+    n=max(2,min(6,n));xs=np.linspace(0,s,n+1)
+    z=h-b.H/2;top=max(200,h-b.H+2);half=c.H/2
+    for i,x in enumerate(xs):
+        AddMember(parts,"边立柱" if i in (0,n) else "中立柱",c,P(x,0,20),P(x,0,top))
+        AddColumnBaseWithStiffeners(parts,P(x,0,0),c,20,110,"柱脚底板")
+    AddMember(parts,"连续主梁",b,P(-half,0,z),P(s+half,0,z))
+    for i,x in enumerate(xs):
+        knee=min(s/n*.18,h*.22)
+        for sign in ([-1] if i==n else [1] if i==0 else [1,-1]):
+            AddMemberExtended(parts,"梁柱隅撑",r,P(x,0,h-knee),P(x+sign*knee,0,z),JointOverlapMm)
+
+def PipeRack(parts,c,b,r,s,l,h,u,n,tier_count,brace_mode):
+    # Native uniform bay path and tier resolution, without DSL or custom overrides.
+    s=max(s,400);n=max(2,min(30,n));xs=np.linspace(0,l,n+1);h=max(h,2400)
+    if tier_count:
+        t=max(2,min(6,tier_count));gap=h/t
+        if gap<1200-1e-6:raise ValueError("管廊手动层数令层高不足 1200mm")
+    else:
+        gap=u if 800<u<h*.75 else h*.42
+        t=max(2,min(4,math.floor((h-1200+1e-6)/gap)+1))
+    zs=[h-i*gap-b.H/2 for i in range(t) if h-i*gap>=1200-1e-6]
+    top=max(500,h-b.H+2);halfH=c.H/2;halfB=c.B/2
+    for x in xs:
+        for y in (0,s):
+            AddMember(parts,"管廊立柱",c,P(x,y,22),P(x,y,top),P.YAxis)
+            AddColumnBaseWithStiffeners(parts,P(x,y,0),c,22,120,"柱脚底板",P.YAxis)
+    for i,z in enumerate(zs):
+        for x in xs:AddMember(parts,f"第{i+1}层横梁",b,P(x,-halfH,z),P(x,s+halfH,z))
+        for x0,x1 in zip(xs[:-1]+halfB-2,xs[1:]-halfB+2):
+            if x1>x0+40:
+                for y in (0,s):AddMember(parts,f"第{i+1}层纵梁",b,P(x0,y,z),P(x1,y,z))
+    if brace_mode=="None":return
+    z0=150;z1=max(z0+500,top-100)
+    for i in (0,n-1):
+        for y in ((0,) if brace_mode=="OneSide" else (0,s)):
+            AddMember(parts,"柱间支撑",r,P(xs[i],y,z0),P(xs[i+1],y,z1))
+            AddMember(parts,"柱间支撑",r,P(xs[i+1],y,z0),P(xs[i],y,z1))
+
+def SteelColumn(parts,c,h):AddMember(parts,"型钢立柱",c,P.Origin,P(0,0,max(h,100)))
+def LinearMember(parts,c,s,delta):AddMember(parts,"主型钢杆件",c,P.Origin,P(max(s,50),0,delta))
+def SteelPlate(parts,s,l,t):AddBasePlate(parts,"矩形钢板",P.Origin,s,l,t)
+
+MANUAL={
+"MultiSpanPortalFrame":(MultiSpan,"c b r s h n2"),
+"PipeRackAssembly":(PipeRack,"c b r s l h u n2 tiers brace_mode"),
+"SteelColumn":(SteelColumn,"c h"),
+"ArcSteelMember":(nb.BuildArcLocal,"c s rawu"),
+"SpiralSteelMember":(nb.BuildSpiralLocal,"c s l rawu"),
+"LinearSteelMember":(LinearMember,"c s endz"),
+"SteelPlate":(SteelPlate,"s l plate"),
+}
+# A model is supported only when its default and altered parameter regression actually pass.
+# This is populated from tested implementations, not from the existence of a catalogue name.
+EXTENDED=json.loads((ROOT/"extended-presets.json").read_text())
+DISABLED=set()
+def list_types():
+    return [dict(key=k,name=e["name"],category=e["category"],supported= is_supported(k),standard=e["standard"]) for k,e in catalog().items()]
+def is_supported(k):return k not in DISABLED and (k in CORE or k in MANUAL or k in PIPE_SUPPORT or k=="PipeCryogenicInsulatedSupport" or k in nb.ROUND3 or k in nsgen.SEGMENTS or k in EXTENDED)
+def section_names():return sorted(s.Name for s in sections().values())
+
+fields={"c":"ColumnSection","b":"BeamSection","r":"BraceSection","s":"Span","l":"Length","h":"Height","u":"SubHeight","rawu":"SubHeight","n1":"BayCount","n2":"BayCount","n4":"BayCount","n5":"BayCount","n8":"BayCount","n0":"BayCount","skip":"SkipStartPost","tiers":"RackTierCount","brace_mode":"RackBraceMode","endz":"EndPointOffsetZ","plate":"PlateThickness","sub":"SubHeight","layout":"StairLayout","turn":"StairTurnLeft","gap":"StairWellGap","zbx":"ZoneBaysXText","zby":"ZoneBaysYText"}
+extras={"SkipStartPost":False,"RackTierCount":0,"RackBraceMode":"Both","EndPointOffsetZ":0.,"PlateThickness":12.,"SupportRoot":"WallExpansionPlate","SupportInverted":False,"PipeClamp":"UBolt","PipeNominalDia":100.0,"PipeCount":1,"PipeSpacing":0.0,"PipeSpecsText":"","PipeSpacingsText":"","StairLayout":"SingleFlight","StairTurnLeft":False,"StairWellGap":0.0,"ZoneBaysXText":"","ZoneBaysYText":""}
+def defaults(k):
+    e=catalog()[k];p=e["params"]
+    if k in EXTENDED:return dict(EXTENDED[k])
+    if k in PIPE_SUPPORT:ks=PIPE_SUPPORT_FIELDS
+    elif k in CORE or k in MANUAL:
+        _,args=(CORE if k in CORE else MANUAL)[k]
+        ks=list(dict.fromkeys(fields[x] for x in args.split() if x in fields))
+    elif k in nb.ROUND3 or k in nsgen.SEGMENTS:ks=["Span","Length","Height","SubHeight","BayCount","ColumnSection","BeamSection","BraceSection"]
+    elif k=="PipeCryogenicInsulatedSupport":ks=["Span","Length","Height","SubHeight","PlateThickness","ColumnSection","BeamSection","BraceSection","PipeNominalDia"]
+    else:ks=["Span","Length","Height","SubHeight","BayCount","ColumnSection","BeamSection","BraceSection"]
+    return {fld:p.get(fld,extras.get(fld)) for fld in ks}
+
+def build(key,params=None):
+    if key not in catalog():raise KeyError(f"未知原生构件 {key}")
+    if not is_supported(key):raise NotImplementedError(f"{key} 尚未完成 Manifold 复刻，不使用近似物替代")
+    p=defaults(key)
+    for k,v in (params or {}).items():
+        if k not in p:raise ValueError(f"参数未支持：{k}")
+        p[k]=v
+    if key in EXTENDED:
+        for name,value in p.items():
+            initial=EXTENDED[key][name]
+            if isinstance(initial,bool):
+                if not isinstance(value,bool):raise ValueError(f"{name} 必须是布尔值")
+            elif isinstance(initial,(int,float)):
+                if not isinstance(value,(int,float)) or isinstance(value,bool) or not math.isfinite(value) or value<0 or value>1e6:raise ValueError(f"{name} 参数范围非法")
+                if (name.endswith("Count") or name.startswith("GridCount")) and not isinstance(value,int):raise ValueError(f"{name} 必须是整数")
+        parts=[];getattr(ext,"Build"+key)(parts,SimpleNamespace(**p))
+        if not parts:raise ValueError("未生成实体")
+        return Model(key,p,parts,["此类型直接复刻原生扩展实体建模入口；工程复核与 CAD 真机测试独立执行。"])
+    # Reject invalid inputs instead of silently guessing replacements.
+    dims={"Span","Length","Height","SubHeight","PlateThickness"}
+    for k,v in p.items():
+        if k in dims and (not isinstance(v,(int,float)) or isinstance(v,bool) or not math.isfinite(v) or not 0<v<=1e6):raise ValueError(f"{k} 必须为有效正尺寸")
+        if k in ("BayCount","RackTierCount") and (not isinstance(v,int) or isinstance(v,bool) or not 0<=v<=100):raise ValueError(f"{k} 必须为 0..100 的整数")
+        if k.endswith("Section"):section(v)
+        if k=="RackBraceMode" and v not in ("None","Both","OneSide","EndBayOnly"):raise ValueError("RackBraceMode无效")
+        if k=="EndPointOffsetZ" and (not isinstance(v,(int,float)) or not math.isfinite(v)):raise ValueError("端点标高无效")
+        if k=="SupportRoot" and v not in ("WeldedToSteel","WallExpansionPlate","WallChemicalPlate","GroundAnchorPlate","EmbeddedPlate"):raise ValueError("SupportRoot无效")
+        if k=="PipeClamp" and v not in ("None","UBolt","DoubleBoltClamp","GuideStop"):raise ValueError("PipeClamp无效")
+        if k=="StairLayout" and v not in ("SingleFlight","DoubleFlightParallel","DoubleFlightLTurn","SingleFlightMidLanding"):raise ValueError("StairLayout无效")
+        if k=="PipeNominalDia" and (not isinstance(v,(int,float)) or isinstance(v,bool) or not math.isfinite(v) or not 15<v<=2000):raise ValueError("PipeNominalDia必须为15~2000")
+        if k=="PipeCount" and (not isinstance(v,int) or isinstance(v,bool) or not 1<=v<=12):raise ValueError("PipeCount必须为1~12整数")
+        if k in ("SupportInverted","StairTurnLeft") and not isinstance(v,bool):raise ValueError(f"{k}必须为布尔值")
+        if k=="StairWellGap" and (not isinstance(v,(int,float)) or isinstance(v,bool) or not math.isfinite(v) or v<0 or v>1200):raise ValueError("StairWellGap无效")
+        if k in ("PipeSpecsText","PipeSpacingsText","ZoneBaysXText","ZoneBaysYText") and not isinstance(v,str):raise ValueError(f"{k}必须为字符串")
+    parts=[];warn=[]
+    full=dict(catalog()[key]["params"]);full.update(extras);full.update(p);full["StructureType"]=key
+    ns=SimpleNamespace(**full)
+    # Same local-coordinate limits as native BuildDetailedParts.
+    s=max(float(full["Span"]),250.);l=max(float(full["Length"]),200.);h=max(float(full["Height"]),250.);u=max(float(full["SubHeight"]),80.)
+    args={"s":s,"l":l,"h":h,"u":u,"sub":full["SubHeight"],"rawu":full["SubHeight"],"n0":max(0,int(full["BayCount"])),"n1":max(1,full["BayCount"]),"n2":max(2,full["BayCount"]),"n4":max(4,full["BayCount"]),"n5":max(5,full["BayCount"]),"n8":max(8,int(full["BayCount"])),"skip":full["SkipStartPost"],"tiers":full["RackTierCount"],"brace_mode":full["RackBraceMode"],"endz":full["EndPointOffsetZ"],"plate":full["PlateThickness"],"layout":full["StairLayout"],"turn":bool(full["StairTurnLeft"]),"gap":float(full["StairWellGap"]),"zbx":full["ZoneBaysXText"],"zby":full["ZoneBaysYText"],"p":section("P42x3.5")}
+    if key in PIPE_SUPPORT:
+        nps.BuildPipeSupportParts(parts,section(full["ColumnSection"]),section(full["BeamSection"]),section(full["BraceSection"]),ns)
+    elif key=="PipeCryogenicInsulatedSupport":
+        from .native_cryogenic import build_cryogenic
+        cm=build_cryogenic(key,{"PipeNominalDia":full.get("PipeNominalDia",100.0),"SubHeight":full["SubHeight"],"Length":full["Length"],"Span":full["Span"],"Height":full["Height"],"PlateThickness":full["PlateThickness"]})
+        parts.extend(cm.parts)
+    else:
+        used=(CORE if key in CORE else MANUAL).get(key)
+        if used:
+            f,alist=used;alist=alist.split()
+            for name,v in (("c","ColumnSection"),("b","BeamSection"),("r","BraceSection")):
+                if name in alist:args[name]=section(full[v])
+            f(parts,*(args[a] for a in alist))
+        elif key in nsgen.SEGMENTS:
+            nsgen.BuildSegmentParts(parts,ns,section(full["ColumnSection"]),section(full["BeamSection"]),section(full["BraceSection"]),s,l,h,full["BayCount"])
+            if key in ("CoalBunkerSteelHopper","SphericalTankLegSupport","GratingPlateLayout","SlabSpiralStair"):
+                warn.append("源构件使用杆件分段表达，未包含完整板壳/格栅/踏步实体；需 CAD 原生修复与验证。")
+        else:
+            nb.ROUND3[key](parts,ns,section(full["ColumnSection"]),section(full["BeamSection"]),section(full["BraceSection"]),s,l,h,u)
+    if not parts:raise ValueError("构件未生成任何实体")
+    if key not in ("HandrailGuardrail","TankRoofHandrail"):apply_joint_trims(parts,warn)
+    if key=="CantileverWalkway":
+        dz=max(0,h-min(l*.65,max(h*.4,450.)))
+        for part in parts:
+            part.solid=part.solid.translate((0,0,-dz))
+            if part.start is not None:part.start=(part.start[0],part.start[1],part.start[2]-dz)
+            if part.end is not None:part.end=(part.end[0],part.end[1],part.end[2]-dz)
+    if any(part.kind=="sweep" for part in parts):warn.append("曲线使用三角网格离散扫掠，需原生 CAD 校验曲面和端部。")
+    # Preserve native independent solids; never merge everything into one opaque object.
+    return Model(key,p,parts,warn)
+
+def inspect_model(model,max_pairs=None,overlap_tol=1.0):
+    # AABB broad phase followed by exact Manifold intersection of candidates.
+    records=[];issues=[];collisions=[];boxes=[]
+    for p in model.parts:
+        try:
+            checked(p.solid,p.id)
+            bb=tuple(p.solid.bounding_box());v=float(p.solid.volume())
+            if not all(math.isfinite(x) for x in bb) or any(bb[j+3]<=bb[j] for j in range(3)):raise ValueError("无效实体边界")
+            roots=len(p.solid.decompose())
+            if roots!=1:
+                # Double profiles may legitimately have two root solids.
+                expected=2 if p.section.casefold() in sections() and section(p.section).Shape in ("DoubleAngle","DoubleChannel") and section(p.section).Gap>0 else 1
+                if roots!=expected:issues.append({"severity":"review","part":p.id,"message":f"连通实体数 {roots}，期望 {expected}"})
+            records.append({"id":p.id,"role":p.role,"section":p.section,"volume_mm3":v,"bounds_mm":list(bb),"triangles":p.solid.num_tri(),"shells":roots,"valid":True})
+            boxes.append((p,np.array(bb).reshape(2,3)))
+        except Exception as exc:
+            records.append({"id":p.id,"role":p.role,"section":p.section,"valid":False,"error":str(exc)})
+            issues.append({"severity":"error","part":p.id,"message":str(exc)})
+    broad=0;tested=0;unverified=0
+    # sweep-and-prune along X makes large racks far cheaper than O(n^2) complete checks.
+    boxes.sort(key=lambda z:z[1][0,0])
+    for i,(p,a) in enumerate(boxes):
+        for q,b in boxes[i+1:]:
+            if b[0,0]>=a[1,0]:break
+            if np.any(np.minimum(a[1],b[1])-np.maximum(a[0],b[0])<=1e-6):continue
+            broad+=1
+            if max_pairs is not None and tested>=max_pairs:unverified+=1;continue
+            tested+=1
+            try:
+                inter=p.solid^q.solid
+                if inter.status()!=Error.NoError:raise ValueError(str(inter.status()))
+                volume=0. if inter.is_empty() else float(inter.volume())
+                if volume>overlap_tol:
+                    fraction=volume/min(p.solid.volume(),q.solid.volume())
+                    # Report every positive-volume intersection, including native joint embed.
+                    # Minor contact may be intentional; never discard it automatically.
+                    collisions.append({"part_a":p.id,"part_b":q.id,"role_a":p.role,"role_b":q.role,"intersection_mm3":volume,"smaller_volume_ratio":fraction,"classification":"review" if fraction<.1 else "high"})
+            except Exception as exc:
+                issues.append({"severity":"error","part":p.id,"other":q.id,"message":f"求交失败: {exc}"})
+    if unverified:issues.append({"severity":"review","message":f"{unverified} 对候选未验证，不能判定无干涉"})
+    warnings=list(model.warnings)
+    status="error" if any(i["severity"]=="error" for i in issues) else "review" if issues or collisions or warnings else "pass"
+    bounds=None
+    if boxes:bounds=np.concatenate([np.min([b[0] for p,b in boxes],axis=0),np.max([b[1] for p,b in boxes],axis=0)]).tolist()
+    return {"key":model.key,"status":status,"dsl_validation":getattr(model,"dsl_validation",None),"parts":records,"part_count":len(records),"valid_count":sum(p["valid"] for p in records),"bounds_mm":bounds,"total_part_volume_mm3":sum(p.get("volume_mm3",0) for p in records),"triangles":sum(p.get("triangles",0) for p in records),"broad_phase_pairs":broad,"intersection_tested":tested,"unverified_pairs":unverified,"interferences":collisions,"interference_count":len(collisions),"issues":issues,"warnings":warnings,"scope":"Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"}
+
+def export_glb(model,path):
+    # Optional GLB without heavyweight third-party geometry/export dependencies.
+    import struct
+    blob=bytearray();views=[];access=[];meshes=[];nodes=[];materials=[]
+    for p in model.parts:
+        m=p.solid.to_mesh64();v=np.asarray(m.vert_properties[:,:3],dtype='<f4');f=np.asarray(m.tri_verts,dtype='<u4').ravel()
+        # GLTF convention metres, Y up. Geometry remains in mm and Z-up internally.
+        v=v[:,[0,2,1]].copy();v[:,2]*=-1;v/=1000.
+        ix=[]
+        for a,ctype,kind,target in ((v,5126,"VEC3",34962),(f,5125,"SCALAR",34963)):
+            while len(blob)%4:blob.append(0)
+            off=len(blob);raw=a.tobytes();blob+=raw
+            views.append(dict(buffer=0,byteOffset=off,byteLength=len(raw),target=target))
+            x=dict(bufferView=len(views)-1,componentType=ctype,count=len(a),type=kind)
+            if kind=="VEC3":x.update(min=a.min(0).tolist(),max=a.max(0).tolist())
+            access.append(x);ix.append(len(access)-1)
+        materials.append(dict(name=p.role,pbrMetallicRoughness=dict(baseColorFactor=[*p.color,1],metallicFactor=.1,roughnessFactor=.65),doubleSided=True))
+        meshes.append(dict(name=p.id,primitives=[dict(attributes={"POSITION":ix[0]},indices=ix[1],material=len(materials)-1)]))
+        nodes.append(dict(name=p.id+" "+p.role,mesh=len(meshes)-1,extras={"section":p.section}))
+    doc=dict(asset={"version":"2.0","generator":"SteelStructureSuite Manifold workbench"},scene=0,scenes=[dict(nodes=list(range(len(nodes))))],nodes=nodes,meshes=meshes,materials=materials,accessors=access,bufferViews=views,buffers=[dict(byteLength=len(blob))])
+    j=json.dumps(doc,separators=(",",":"),ensure_ascii=False).encode("utf8")
+    j+=b" "*((-len(j))%4);blob+=b"\0"*((-len(blob))%4)
+    with open(path,"wb") as f:f.write(struct.pack("<4sII",b"glTF",2,12+8+len(j)+8+len(blob)));f.write(struct.pack("<I4s",len(j),b"JSON"));f.write(j);f.write(struct.pack("<I4s",len(blob),b"BIN\0"));f.write(blob)

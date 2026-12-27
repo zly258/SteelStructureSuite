@@ -1,0 +1,133 @@
+{
+  "key": "PedestrianOverpassBridge",
+  "sha256": "1fed858a562448630cfaa762827c9d5b316f44911fa1b086121692f02bfcb478",
+  "status": "built",
+  "part_count": 5,
+  "report": {
+    "key": "PedestrianOverpassBridge",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "1fed858a562448630cfaa762827c9d5b316f44911fa1b086121692f02bfcb478",
+      "strict_gate": {
+        "key": "PedestrianOverpassBridge",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 0,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批严格门禁候选/原生阻塞案例"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "主体实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 1554401000.2906134,
+        "bounds_mm": [
+          -300.0,
+          1700.099459745706,
+          0.0,
+          300.0,
+          2299.900540254294,
+          5500.0
+        ],
+        "triangles": 484,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "主体实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 1554401000.2906137,
+        "bounds_mm": [
+          8700.0,
+          1700.099459745706,
+          0.0,
+          9300.0,
+          2299.900540254294,
+          5500.0
+        ],
+        "triangles": 484,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 32400000000.0,
+        "bounds_mm": [
+          0.0,
+          0.0,
+          5500.0,
+          9000.0,
+          4000.0,
+          6400.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "附属板件",
+        "section": "板件",
+        "volume_mm3": 594000000.0,
+        "bounds_mm": [
+          0.0,
+          10.0,
+          6400.0,
+          9000.0,
+          70.0,
+          7500.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "附属板件",
+        "section": "板件",
+        "volume_mm3": 594000000.0,
+        "bounds_mm": [
+          0.0,
+          3930.0,
+          6400.0,
+          9000.0,
+          3990.0,
+          7500.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 5,
+    "valid_count": 5,
+    "bounds_mm": [
+      -300.0,
+      0.0,
+      0.0,
+      9300.0,
+      4000.0,
+      7500.0
+    ],
+    "total_part_volume_mm3": 36696802000.58123,
+    "triangles": 1004,
+    "broad_phase_pairs": 0,
+    "intersection_tested": 0,
+    "unverified_pairs": 0,
+    "interferences": [],
+    "interference_count": 0,
+    "issues": [],
+    "warnings": [
+      "按原生 DSL 扩展实体入口的公式预览，使用原生截面覆盖规则；不是普通构件放置入口。",
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

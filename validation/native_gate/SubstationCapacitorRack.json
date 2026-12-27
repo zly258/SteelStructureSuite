@@ -1,0 +1,47 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "066_SubstationCapacitorRack.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 0,
+  "warningCount": 2,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-066",
+      "kind": "Structure",
+      "typeName": "SubstationCapacitorRack",
+      "status": "Warning",
+      "findings": [
+        {
+          "findingId": "CHK-01",
+          "severity": "Warning",
+          "title": "电力构架风载与导线张力受弯验算",
+          "actualValue": "281.16 MPa（利用比 92.2%）",
+          "requiredValue": "<= 305.00 MPa",
+          "codeClause": "DL/T 5218-2012 第 5.2 条 / GB 50017-2017"
+        },
+        {
+          "findingId": "CHK-02",
+          "severity": "Warning",
+          "title": "柱脚锚栓抗拔与抗剪键验算",
+          "actualValue": "58.75 kN（利用比 97.9%）",
+          "requiredValue": "<= 60.01 kN",
+          "codeClause": "DL/T 5218-2012 第 5.3 条 / GB 50017-2017 第 12.7.2 条"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "bf63959dce808102ce195b9fc013d8fe01e52cae7ac59dad29df9d10ba174b3c",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

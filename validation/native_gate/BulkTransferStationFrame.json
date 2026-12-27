@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "134_BulkTransferStationFrame.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-134",
+      "kind": "Structure",
+      "typeName": "BulkTransferStationFrame",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 68.4%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "GB 50017-2017 / 冶金重型结构设计手册"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "6e7399ee6aca8afac61859fac91ed68926423d850fdbda8e9ca6fcefeb17c178",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

@@ -1,0 +1,142 @@
+{
+  "key": "PipeGuideStopSupport",
+  "sha256": "95b55408473377b423b0a467ab2fcf1a4d07d25721db8cc7a6da78ffda1f858e",
+  "status": "built",
+  "part_count": 5,
+  "report": {
+    "key": "PipeGuideStopSupport",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "95b55408473377b423b0a467ab2fcf1a4d07d25721db8cc7a6da78ffda1f858e",
+      "strict_gate": {
+        "key": "PipeGuideStopSupport",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 0,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "基于当前 main 原生配方；工作台补齐实际 DSL 几何；严格门禁通过"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "导向支座底板",
+        "section": "PL16x540x380",
+        "volume_mm3": 3283200.0,
+        "bounds_mm": [
+          -270.0,
+          -190.0,
+          0.0,
+          270.0,
+          190.0,
+          16.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "管托承重腹板",
+        "section": "PL16x380x234",
+        "volume_mm3": 1280448.0,
+        "bounds_mm": [
+          -8.0,
+          -171.0,
+          16.0,
+          8.0,
+          171.0,
+          250.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "左侧导向挡板",
+        "section": "PL16x285x199",
+        "volume_mm3": 1088380.799999999,
+        "bounds_mm": [
+          -193.20000000000002,
+          -142.5,
+          16.0,
+          -174.00000000000003,
+          142.5,
+          214.9
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "右侧导向挡板",
+        "section": "PL16x285x199",
+        "volume_mm3": 1088380.7999999993,
+        "bounds_mm": [
+          174.00000000000003,
+          -142.5,
+          16.0,
+          193.20000000000002,
+          142.5,
+          214.9
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "导向管托弧板",
+        "section": "PL13 (DN250)",
+        "volume_mm3": 1338118.6937899687,
+        "bounds_mm": [
+          -129.29759278501666,
+          -174.8,
+          237.2973293583212,
+          129.29759278501672,
+          174.8,
+          318.25
+        ],
+        "triangles": 236,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 5,
+    "valid_count": 5,
+    "bounds_mm": [
+      -270.0,
+      -190.0,
+      0.0,
+      270.0,
+      190.0,
+      318.25
+    ],
+    "total_part_volume_mm3": 8078528.293789967,
+    "triangles": 284,
+    "broad_phase_pairs": 1,
+    "intersection_tested": 1,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0005",
+        "part_b": "P0002",
+        "role_a": "导向管托弧板",
+        "role_b": "管托承重腹板",
+        "intersection_mm3": 69340.47736734971,
+        "smaller_volume_ratio": 0.05415329429024038,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 1,
+    "issues": [],
+    "warnings": [
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

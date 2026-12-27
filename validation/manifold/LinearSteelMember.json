@@ -1,0 +1,64 @@
+{
+  "key": "LinearSteelMember",
+  "sha256": "1d249232d26ddda6597937b08e1ffe7aa4aad79cc1a36f74c19807cdd0cf61c9",
+  "status": "built",
+  "part_count": 1,
+  "report": {
+    "key": "LinearSteelMember",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "1d249232d26ddda6597937b08e1ffe7aa4aad79cc1a36f74c19807cdd0cf61c9",
+      "strict_gate": {
+        "key": "LinearSteelMember",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 0,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "native C# command/engineering preset"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "主型钢杆件",
+        "section": "HW200x200x8x12",
+        "volume_mm3": 22348800.0,
+        "bounds_mm": [
+          0.0,
+          -100.0,
+          -100.0,
+          3600.0,
+          100.0,
+          100.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 1,
+    "valid_count": 1,
+    "bounds_mm": [
+      0.0,
+      -100.0,
+      -100.0,
+      3600.0,
+      100.0,
+      100.0
+    ],
+    "total_part_volume_mm3": 22348800.0,
+    "triangles": 44,
+    "broad_phase_pairs": 0,
+    "intersection_tested": 0,
+    "unverified_pairs": 0,
+    "interferences": [],
+    "interference_count": 0,
+    "issues": [],
+    "warnings": [
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

@@ -1,0 +1,1166 @@
+{
+  "key": "StraightStair",
+  "sha256": "07f5507b63cb19b9e5f1c48bbe789074be6815139a46019a794a65089a12af92",
+  "status": "built",
+  "part_count": 34,
+  "report": {
+    "key": "StraightStair",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "07f5507b63cb19b9e5f1c48bbe789074be6815139a46019a794a65089a12af92",
+      "strict_gate": {
+        "key": "StraightStair",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 0,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批严格门禁候选/原生阻塞案例"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "左梯梁(斜梁)",
+        "section": "C20a",
+        "volume_mm3": 11988691.462825118,
+        "bounds_mm": [
+          -99.71641204866131,
+          -36.5,
+          16.0,
+          3200.0,
+          36.5,
+          2904.890376824771
+        ],
+        "triangles": 36,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "右梯梁(斜梁)",
+        "section": "C20a",
+        "volume_mm3": 11988691.462824976,
+        "bounds_mm": [
+          -99.71641204866131,
+          863.5,
+          16.0,
+          3200.0,
+          936.5,
+          2904.890376824771
+        ],
+        "triangles": 36,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "斜梯踏步板",
+        "section": "PL8x250x863.5",
+        "volume_mm3": 1727000.000000002,
+        "bounds_mm": [
+          103.57142857142856,
+          18.25,
+          200.0,
+          353.57142857142856,
+          881.75,
+          208.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "斜梯踏步板",
+        "section": "PL8x250x863.5",
+        "volume_mm3": 1727000.0,
+        "bounds_mm": [
+          332.1428571428571,
+          18.25,
+          400.0,
+          582.1428571428571,
+          881.75,
+          408.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "斜梯踏步板",
+        "section": "PL8x250x863.5",
+        "volume_mm3": 1727000.0,
+        "bounds_mm": [
+          560.7142857142857,
+          18.25,
+          600.0,
+          810.7142857142857,
+          881.75,
+          608.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "斜梯踏步板",
+        "section": "PL8x250x863.5",
+        "volume_mm3": 1727000.0000000077,
+        "bounds_mm": [
+          789.2857142857142,
+          18.25,
+          800.0,
+          1039.2857142857142,
+          881.75,
+          808.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "斜梯踏步板",
+        "section": "PL8x250x863.5",
+        "volume_mm3": 1727000.0,
+        "bounds_mm": [
+          1017.8571428571429,
+          18.25,
+          1000.0,
+          1267.857142857143,
+          881.75,
+          1008.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "斜梯踏步板",
+        "section": "PL8x250x863.5",
+        "volume_mm3": 1727000.0000000005,
+        "bounds_mm": [
+          1246.4285714285713,
+          18.25,
+          1200.0,
+          1496.4285714285713,
+          881.75,
+          1208.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "斜梯踏步板",
+        "section": "PL8x250x863.5",
+        "volume_mm3": 1726999.9999999856,
+        "bounds_mm": [
+          1475.0,
+          18.25,
+          1400.0,
+          1725.0,
+          881.75,
+          1408.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "斜梯踏步板",
+        "section": "PL8x250x863.5",
+        "volume_mm3": 1726999.9999999998,
+        "bounds_mm": [
+          1703.5714285714284,
+          18.25,
+          1600.0,
+          1953.5714285714284,
+          881.75,
+          1608.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "斜梯踏步板",
+        "section": "PL8x250x863.5",
+        "volume_mm3": 1727000.0000000002,
+        "bounds_mm": [
+          1932.1428571428573,
+          18.25,
+          1800.0000000000002,
+          2182.1428571428573,
+          881.75,
+          1808.0000000000002
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0012",
+        "role": "斜梯踏步板",
+        "section": "PL8x250x863.5",
+        "volume_mm3": 1727000.0000000286,
+        "bounds_mm": [
+          2160.714285714286,
+          18.25,
+          2000.0,
+          2410.714285714286,
+          881.75,
+          2008.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0013",
+        "role": "斜梯踏步板",
+        "section": "PL8x250x863.5",
+        "volume_mm3": 1726999.9999999988,
+        "bounds_mm": [
+          2389.285714285714,
+          18.25,
+          2200.0,
+          2639.285714285714,
+          881.75,
+          2208.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0014",
+        "role": "斜梯踏步板",
+        "section": "PL8x250x863.5",
+        "volume_mm3": 1727000.0,
+        "bounds_mm": [
+          2617.8571428571427,
+          18.25,
+          2400.0,
+          2867.8571428571427,
+          881.75,
+          2408.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0015",
+        "role": "斜梯踏步板",
+        "section": "PL8x250x863.5",
+        "volume_mm3": 1727000.0000000298,
+        "bounds_mm": [
+          2846.4285714285716,
+          18.25,
+          2600.0,
+          3096.4285714285716,
+          881.75,
+          2608.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0016",
+        "role": "斜梯踏步板",
+        "section": "PL8x250x863.5",
+        "volume_mm3": 1727000.0,
+        "bounds_mm": [
+          3075.0,
+          18.25,
+          2800.0,
+          3325.0,
+          881.75,
+          2808.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0017",
+        "role": "斜梯栏杆立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 443782.40455611865,
+        "bounds_mm": [
+          -21.0,
+          -21.0,
+          0.0,
+          21.0,
+          21.0,
+          1050.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0018",
+        "role": "斜梯栏杆立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 443782.404556119,
+        "bounds_mm": [
+          -21.0,
+          879.0,
+          0.0,
+          21.0,
+          921.0,
+          1050.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0019",
+        "role": "斜梯栏杆立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 443782.4045561187,
+        "bounds_mm": [
+          664.7142857142857,
+          -21.0,
+          600.0,
+          706.7142857142857,
+          21.0,
+          1650.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0020",
+        "role": "斜梯栏杆立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 443782.40455611836,
+        "bounds_mm": [
+          664.7142857142857,
+          879.0,
+          600.0,
+          706.7142857142857,
+          921.0,
+          1650.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0021",
+        "role": "斜梯栏杆立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 443782.40455611655,
+        "bounds_mm": [
+          1350.4285714285713,
+          -21.0,
+          1200.0,
+          1392.4285714285713,
+          21.0,
+          2250.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0022",
+        "role": "斜梯栏杆立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 443782.4045561173,
+        "bounds_mm": [
+          1350.4285714285713,
+          879.0,
+          1200.0,
+          1392.4285714285713,
+          921.0,
+          2250.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0023",
+        "role": "斜梯栏杆立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 443782.40455611673,
+        "bounds_mm": [
+          2036.1428571428573,
+          -21.0,
+          1800.0000000000002,
+          2078.1428571428573,
+          21.0,
+          2850.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0024",
+        "role": "斜梯栏杆立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 443782.404556117,
+        "bounds_mm": [
+          2036.1428571428573,
+          879.0,
+          1800.0000000000002,
+          2078.1428571428573,
+          921.0,
+          2850.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0025",
+        "role": "斜梯栏杆立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 443782.40455611754,
+        "bounds_mm": [
+          2721.8571428571427,
+          -21.0,
+          2400.0,
+          2763.8571428571427,
+          21.0,
+          3450.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0026",
+        "role": "斜梯栏杆立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 443782.40455611853,
+        "bounds_mm": [
+          2721.8571428571427,
+          879.0,
+          2400.0,
+          2763.8571428571427,
+          921.0,
+          3450.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0027",
+        "role": "斜梯栏杆立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 443782.4045561166,
+        "bounds_mm": [
+          3179.0,
+          -21.0,
+          2800.0,
+          3221.0,
+          21.0,
+          3850.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0028",
+        "role": "斜梯栏杆立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 443782.40455611504,
+        "bounds_mm": [
+          3179.0,
+          879.0,
+          2800.0,
+          3221.0,
+          921.0,
+          3850.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0029",
+        "role": "左侧顶部扶手",
+        "section": "P42x3.5",
+        "volume_mm3": 1797132.0645933305,
+        "bounds_mm": [
+          -13.828596765238881,
+          -21.0,
+          1034.1958894111556,
+          3213.8285967652387,
+          21.0,
+          3865.8041105888447
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0030",
+        "role": "右侧顶部扶手",
+        "section": "P42x3.5",
+        "volume_mm3": 1797132.0645933354,
+        "bounds_mm": [
+          -13.828596765238881,
+          879.0,
+          1034.1958894111556,
+          3213.8285967652387,
+          921.0,
+          3865.8041105888447
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0031",
+        "role": "左侧中部横杆",
+        "section": "P42x3.5",
+        "volume_mm3": 1797132.064593364,
+        "bounds_mm": [
+          -13.828596765238881,
+          -21.0,
+          530.1958894111556,
+          3213.8285967652387,
+          21.0,
+          3361.8041105888447
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0032",
+        "role": "右侧中部横杆",
+        "section": "P42x3.5",
+        "volume_mm3": 1797132.0645933608,
+        "bounds_mm": [
+          -13.828596765238881,
+          879.0,
+          530.1958894111556,
+          3213.8285967652387,
+          921.0,
+          3361.8041105888447
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0033",
+        "role": "梯脚底板",
+        "section": "PL16x180x120",
+        "volume_mm3": 345600.0,
+        "bounds_mm": [
+          -90.0,
+          -60.0,
+          0.0,
+          90.0,
+          60.0,
+          16.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0034",
+        "role": "梯脚底板",
+        "section": "PL16x180x120",
+        "volume_mm3": 345600.0,
+        "bounds_mm": [
+          -90.0,
+          840.0,
+          0.0,
+          90.0,
+          960.0,
+          16.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 34,
+    "valid_count": 34,
+    "bounds_mm": [
+      -99.71641204866131,
+      -60.0,
+      0.0,
+      3325.0,
+      960.0,
+      3865.8041105888447
+    ],
+    "total_part_volume_mm3": 61360500.038696945,
+    "triangles": 8456,
+    "broad_phase_pairs": 124,
+    "intersection_tested": 124,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0001",
+        "part_b": "P0017",
+        "role_a": "左梯梁(斜梁)",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 6177.641472039632,
+        "smaller_volume_ratio": 0.013920429040485847,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0003",
+        "role_a": "左梯梁(斜梁)",
+        "role_b": "斜梯踏步板",
+        "intersection_mm3": 13999.999999999989,
+        "smaller_volume_ratio": 0.008106543138390257,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0004",
+        "role_a": "左梯梁(斜梁)",
+        "role_b": "斜梯踏步板",
+        "intersection_mm3": 13999.999999999993,
+        "smaller_volume_ratio": 0.008106543138390269,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0005",
+        "role_a": "左梯梁(斜梁)",
+        "role_b": "斜梯踏步板",
+        "intersection_mm3": 14000.000000000018,
+        "smaller_volume_ratio": 0.008106543138390283,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0019",
+        "role_a": "左梯梁(斜梁)",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 6177.641472039643,
+        "smaller_volume_ratio": 0.01392042904048587,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0006",
+        "role_a": "左梯梁(斜梁)",
+        "role_b": "斜梯踏步板",
+        "intersection_mm3": 13999.999999999969,
+        "smaller_volume_ratio": 0.008106543138390218,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0007",
+        "role_a": "左梯梁(斜梁)",
+        "role_b": "斜梯踏步板",
+        "intersection_mm3": 13999.999999999982,
+        "smaller_volume_ratio": 0.008106543138390262,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0008",
+        "role_a": "左梯梁(斜梁)",
+        "role_b": "斜梯踏步板",
+        "intersection_mm3": 13999.999999999956,
+        "smaller_volume_ratio": 0.008106543138390244,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0021",
+        "role_a": "左梯梁(斜梁)",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 6177.641472039652,
+        "smaller_volume_ratio": 0.013920429040485956,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0009",
+        "role_a": "左梯梁(斜梁)",
+        "role_b": "斜梯踏步板",
+        "intersection_mm3": 14000.000000000055,
+        "smaller_volume_ratio": 0.008106543138390371,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0010",
+        "role_a": "左梯梁(斜梁)",
+        "role_b": "斜梯踏步板",
+        "intersection_mm3": 13999.999999999976,
+        "smaller_volume_ratio": 0.00810654313839026,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0011",
+        "role_a": "左梯梁(斜梁)",
+        "role_b": "斜梯踏步板",
+        "intersection_mm3": 13999.99999999978,
+        "smaller_volume_ratio": 0.008106543138390144,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0023",
+        "role_a": "左梯梁(斜梁)",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 6177.641472039421,
+        "smaller_volume_ratio": 0.01392042904048543,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0012",
+        "role_a": "左梯梁(斜梁)",
+        "role_b": "斜梯踏步板",
+        "intersection_mm3": 13999.999999999765,
+        "smaller_volume_ratio": 0.008106543138390002,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0013",
+        "role_a": "左梯梁(斜梁)",
+        "role_b": "斜梯踏步板",
+        "intersection_mm3": 14000.000000000035,
+        "smaller_volume_ratio": 0.008106543138390298,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0014",
+        "role_a": "左梯梁(斜梁)",
+        "role_b": "斜梯踏步板",
+        "intersection_mm3": 14000.000000000085,
+        "smaller_volume_ratio": 0.00810654313839032,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0025",
+        "role_a": "左梯梁(斜梁)",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 6177.641472039475,
+        "smaller_volume_ratio": 0.013920429040485526,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0015",
+        "role_a": "左梯梁(斜梁)",
+        "role_b": "斜梯踏步板",
+        "intersection_mm3": 13999.999999999845,
+        "smaller_volume_ratio": 0.008106543138390043,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0016",
+        "role_a": "左梯梁(斜梁)",
+        "role_b": "斜梯踏步板",
+        "intersection_mm3": 7000.000000000033,
+        "smaller_volume_ratio": 0.004053271569195155,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0018",
+        "role_a": "右梯梁(斜梁)",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 6177.641472039637,
+        "smaller_volume_ratio": 0.013920429040485845,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0020",
+        "role_a": "右梯梁(斜梁)",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 6177.641472039634,
+        "smaller_volume_ratio": 0.01392042904048586,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0022",
+        "role_a": "右梯梁(斜梁)",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 6177.641472039678,
+        "smaller_volume_ratio": 0.013920429040485991,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0024",
+        "role_a": "右梯梁(斜梁)",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 6177.64147203943,
+        "smaller_volume_ratio": 0.013920429040485441,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0026",
+        "role_a": "右梯梁(斜梁)",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 6177.641472039466,
+        "smaller_volume_ratio": 0.013920429040485474,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0033",
+        "part_b": "P0017",
+        "role_a": "梯脚底板",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 6762.398545617046,
+        "smaller_volume_ratio": 0.01956712542134562,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0034",
+        "part_b": "P0018",
+        "role_a": "梯脚底板",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 6762.398545617045,
+        "smaller_volume_ratio": 0.019567125421345616,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0017",
+        "part_b": "P0029",
+        "role_a": "斜梯栏杆立柱",
+        "role_b": "左侧顶部扶手",
+        "intersection_mm3": 1132.741316229797,
+        "smaller_volume_ratio": 0.002552470094804211,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0017",
+        "part_b": "P0031",
+        "role_a": "斜梯栏杆立柱",
+        "role_b": "左侧中部横杆",
+        "intersection_mm3": 3300.96418160718,
+        "smaller_volume_ratio": 0.007438249348594341,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0018",
+        "part_b": "P0030",
+        "role_a": "斜梯栏杆立柱",
+        "role_b": "右侧顶部扶手",
+        "intersection_mm3": 1132.7413162297937,
+        "smaller_volume_ratio": 0.0025524700948042016,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0018",
+        "part_b": "P0032",
+        "role_a": "斜梯栏杆立柱",
+        "role_b": "右侧中部横杆",
+        "intersection_mm3": 3300.964904005812,
+        "smaller_volume_ratio": 0.007438250976416044,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0029",
+        "part_b": "P0019",
+        "role_a": "左侧顶部扶手",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 3300.9648397021233,
+        "smaller_volume_ratio": 0.007438250831516909,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0029",
+        "part_b": "P0021",
+        "role_a": "左侧顶部扶手",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 3300.9670352170547,
+        "smaller_volume_ratio": 0.007438255778794955,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0029",
+        "part_b": "P0023",
+        "role_a": "左侧顶部扶手",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 3300.9668484002145,
+        "smaller_volume_ratio": 0.007438255357829997,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0029",
+        "part_b": "P0025",
+        "role_a": "左侧顶部扶手",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 3300.9661350613196,
+        "smaller_volume_ratio": 0.007438253750423093,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0029",
+        "part_b": "P0027",
+        "role_a": "左侧顶部扶手",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 2168.2086758212677,
+        "smaller_volume_ratio": 0.004885747279660557,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0030",
+        "part_b": "P0020",
+        "role_a": "右侧顶部扶手",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 3300.9648397021397,
+        "smaller_volume_ratio": 0.007438250831516952,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0030",
+        "part_b": "P0022",
+        "role_a": "右侧顶部扶手",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 3300.967035217054,
+        "smaller_volume_ratio": 0.007438255778794941,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0030",
+        "part_b": "P0024",
+        "role_a": "右侧顶部扶手",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 3300.966848400202,
+        "smaller_volume_ratio": 0.007438255357829963,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0030",
+        "part_b": "P0026",
+        "role_a": "右侧顶部扶手",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 3300.9661350613233,
+        "smaller_volume_ratio": 0.0074382537504230845,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0030",
+        "part_b": "P0028",
+        "role_a": "右侧顶部扶手",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 2168.208675821247,
+        "smaller_volume_ratio": 0.004885747279660528,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0031",
+        "part_b": "P0019",
+        "role_a": "左侧中部横杆",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 6601.928246289569,
+        "smaller_volume_ratio": 0.014876498433715434,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0031",
+        "part_b": "P0021",
+        "role_a": "左侧中部横杆",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 6601.928927469066,
+        "smaller_volume_ratio": 0.014876499968655806,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0031",
+        "part_b": "P0023",
+        "role_a": "左侧中部横杆",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 6601.928412070432,
+        "smaller_volume_ratio": 0.014876498807278898,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0031",
+        "part_b": "P0025",
+        "role_a": "左侧中部横杆",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 6601.928522124869,
+        "smaller_volume_ratio": 0.014876499055270762,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0031",
+        "part_b": "P0027",
+        "role_a": "左侧中部横杆",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 3300.9089066701736,
+        "smaller_volume_ratio": 0.007438124794451537,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0032",
+        "part_b": "P0020",
+        "role_a": "右侧中部横杆",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 6601.928246289565,
+        "smaller_volume_ratio": 0.014876498433715437,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0032",
+        "part_b": "P0022",
+        "role_a": "右侧中部横杆",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 6601.92892746909,
+        "smaller_volume_ratio": 0.014876499968655834,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0032",
+        "part_b": "P0024",
+        "role_a": "右侧中部横杆",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 6601.9284120704515,
+        "smaller_volume_ratio": 0.014876498807278933,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0032",
+        "part_b": "P0026",
+        "role_a": "右侧中部横杆",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 6601.928522124895,
+        "smaller_volume_ratio": 0.014876499055270786,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0032",
+        "part_b": "P0028",
+        "role_a": "右侧中部横杆",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 3300.908906670184,
+        "smaller_volume_ratio": 0.007438124794451587,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0019",
+        "role_a": "斜梯踏步板",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 306.10547108104413,
+        "smaller_volume_ratio": 0.0006897647764724196,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0020",
+        "role_a": "斜梯踏步板",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 306.10547108105027,
+        "smaller_volume_ratio": 0.000689764776472434,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0021",
+        "role_a": "斜梯踏步板",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 306.1054710810451,
+        "smaller_volume_ratio": 0.0006897647764724251,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0022",
+        "role_a": "斜梯踏步板",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 306.1054710810517,
+        "smaller_volume_ratio": 0.0006897647764724389,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0023",
+        "role_a": "斜梯踏步板",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 306.1054710810409,
+        "smaller_volume_ratio": 0.0006897647764724154,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0024",
+        "role_a": "斜梯踏步板",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 306.1054710810455,
+        "smaller_volume_ratio": 0.0006897647764724254,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0025",
+        "role_a": "斜梯踏步板",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 306.1054710810427,
+        "smaller_volume_ratio": 0.0006897647764724183,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0026",
+        "role_a": "斜梯踏步板",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 306.1054710810479,
+        "smaller_volume_ratio": 0.0006897647764724284,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0027",
+        "role_a": "斜梯踏步板",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 306.1054710810424,
+        "smaller_volume_ratio": 0.0006897647764724191,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0028",
+        "role_a": "斜梯踏步板",
+        "role_b": "斜梯栏杆立柱",
+        "intersection_mm3": 306.10547108104583,
+        "smaller_volume_ratio": 0.0006897647764724292,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 60,
+    "issues": [],
+    "warnings": [
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

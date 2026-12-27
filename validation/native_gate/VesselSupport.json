@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "015_VesselSupport.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 0,
+  "warningCount": 1,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-015",
+      "kind": "Structure",
+      "typeName": "VesselSupport",
+      "status": "Warning",
+      "findings": [
+        {
+          "findingId": "CHK-01",
+          "severity": "Warning",
+          "title": "BOM 汇总重量与三维理论钢重偏差校验",
+          "actualValue": "16.43 %（利用比 16.4%）",
+          "requiredValue": "<= 15.00 %",
+          "codeClause": "GB 50017-2017 / 工程量一致性复核规则"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "45c3852a8b35ab23842ab2c2772dc6f368fc647e639527cb9e8d9d3988e715a0",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

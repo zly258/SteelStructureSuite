@@ -1,0 +1,62 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "钢筋桁架楼承板单元",
+    "designer": "SteelStructureSuite",
+    "description": "原生类型 RebarTrussDeckUnit；使用仓库默认示例和实际目录；用于建模演示，非实际工程施工设计。 运行建议：v2.5.1 或更新（实际门禁基于 v2.5.1 源码）。 使用 SteelStructureSuite v2.5.1 原生类型，示例仅作建模与软件验收，不承诺工程设计满足规范。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-153",
+      "tag": "ST-153",
+      "structureType": "RebarTrussDeckUnit",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 3600,
+        "length": 600,
+        "height": 120,
+        "bayCount": 3,
+        "subHeight": 1800,
+        "wallThicknessMm": 0.5
+      },
+      "sections": {
+        "columnSection": "P25x2.5",
+        "beamSection": "P25x2.5",
+        "braceSection": "P25x2.5"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 0,
+        "areaLoadKnPerM2": 4,
+        "concentratedLoadKn": 0,
+        "windPressureKnPerM2": 0.35
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

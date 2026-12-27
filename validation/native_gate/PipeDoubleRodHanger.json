@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "041_PipeDoubleRodHanger.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-041",
+      "kind": "Structure",
+      "typeName": "PipeDoubleRodHanger",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 100.0%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "25S402 / GB/T 17116.1-2018"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "fd075a0808306aedd7f2a79b3936e0db77946dc34ec9d0415e8867a8d0fe88c0",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

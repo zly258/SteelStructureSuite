@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "061_SubstationEquipmentSupport.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-061",
+      "kind": "Structure",
+      "typeName": "SubstationEquipmentSupport",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 16.7%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "DL/T 5218-2012《变电站设计技术规程》"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "7a555d7510c05870bb1f9d8fe24b5cd5f2258dccaa964e798c18673d8b894a23",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

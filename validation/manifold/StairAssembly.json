@@ -1,0 +1,2502 @@
+{
+  "key": "StairAssembly",
+  "sha256": "178524c61cf5ab99eabb01977a5e8f43dbfa1f1d08002c83b39db6ce6e7bad8e",
+  "status": "built",
+  "part_count": 75,
+  "report": {
+    "key": "StairAssembly",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "178524c61cf5ab99eabb01977a5e8f43dbfa1f1d08002c83b39db6ce6e7bad8e",
+      "strict_gate": {
+        "key": "StairAssembly",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 2,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "基于当前 main 原生配方；工作台补齐实际 DSL 几何；严格门禁通过"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "第一跑外梯梁",
+        "section": "C220x75x20x3.0",
+        "volume_mm3": 4545667.6749999905,
+        "bounds_mm": [
+          -37.5,
+          -83.84615384615384,
+          14.0,
+          37.5,
+          3600.0,
+          1618.8461538461538
+        ],
+        "triangles": 52,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "第一跑内梯梁",
+        "section": "C220x75x20x3.0",
+        "volume_mm3": 4545667.674999932,
+        "bounds_mm": [
+          862.5,
+          -83.84615384615384,
+          14.0,
+          937.5,
+          3600.0,
+          1618.8461538461538
+        ],
+        "triangles": 52,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "第一跑梯脚底板",
+        "section": "PL14x160x180",
+        "volume_mm3": 403200.0,
+        "bounds_mm": [
+          -80.0,
+          -90.0,
+          0.0,
+          80.0,
+          90.0,
+          14.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "第一跑梯脚底板",
+        "section": "PL14x160x180",
+        "volume_mm3": 403200.0,
+        "bounds_mm": [
+          820.0,
+          -90.0,
+          0.0,
+          980.0,
+          90.0,
+          14.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "第一跑踏步板",
+        "section": "PL8x862.5x240",
+        "volume_mm3": 1656000.0,
+        "bounds_mm": [
+          18.75,
+          280.0,
+          166.66666666666666,
+          881.25,
+          520.0,
+          174.66666666666666
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "第一跑踏步板",
+        "section": "PL8x862.5x240",
+        "volume_mm3": 1656000.0,
+        "bounds_mm": [
+          18.75,
+          680.0,
+          333.3333333333333,
+          881.25,
+          920.0,
+          341.3333333333333
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "第一跑踏步板",
+        "section": "PL8x862.5x240",
+        "volume_mm3": 1656000.0,
+        "bounds_mm": [
+          18.75,
+          1080.0,
+          500.0,
+          881.25,
+          1320.0,
+          508.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "第一跑踏步板",
+        "section": "PL8x862.5x240",
+        "volume_mm3": 1656000.0,
+        "bounds_mm": [
+          18.75,
+          1480.0,
+          666.6666666666666,
+          881.25,
+          1720.0,
+          674.6666666666666
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "第一跑踏步板",
+        "section": "PL8x862.5x240",
+        "volume_mm3": 1656000.0,
+        "bounds_mm": [
+          18.75,
+          1880.0,
+          833.3333333333334,
+          881.25,
+          2120.0,
+          841.3333333333334
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "第一跑踏步板",
+        "section": "PL8x862.5x240",
+        "volume_mm3": 1656000.0,
+        "bounds_mm": [
+          18.75,
+          2280.0,
+          1000.0,
+          881.25,
+          2520.0,
+          1008.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "第一跑踏步板",
+        "section": "PL8x862.5x240",
+        "volume_mm3": 1656000.0,
+        "bounds_mm": [
+          18.75,
+          2680.0,
+          1166.6666666666667,
+          881.25,
+          2920.0,
+          1174.6666666666667
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0012",
+        "role": "第一跑踏步板",
+        "section": "PL8x862.5x240",
+        "volume_mm3": 1656000.0,
+        "bounds_mm": [
+          18.75,
+          3080.0,
+          1333.3333333333333,
+          881.25,
+          3320.0,
+          1341.3333333333333
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0013",
+        "role": "第一跑外扶手",
+        "section": "P42x3.5",
+        "volume_mm3": 1648334.6454941279,
+        "bounds_mm": [
+          -21.0,
+          -8.076923076923077,
+          1038.6153846153845,
+          21.0,
+          3608.076923076923,
+          2577.3846153846152
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0014",
+        "role": "第一跑内扶手",
+        "section": "P42x3.5",
+        "volume_mm3": 1648334.6454941262,
+        "bounds_mm": [
+          879.0,
+          -8.076923076923077,
+          1038.6153846153845,
+          921.0,
+          3608.076923076923,
+          2577.3846153846152
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0015",
+        "role": "第一跑中横杆",
+        "section": "P42x3.5",
+        "volume_mm3": 1648334.6454941188,
+        "bounds_mm": [
+          -21.0,
+          -8.076923076923077,
+          530.7753846153846,
+          21.0,
+          3608.076923076923,
+          2069.5446153846156
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0016",
+        "role": "第一跑中横杆",
+        "section": "P42x3.5",
+        "volume_mm3": 1648334.645493565,
+        "bounds_mm": [
+          879.0,
+          -8.076923076923077,
+          530.7753846153846,
+          921.0,
+          3608.076923076923,
+          2069.5446153846156
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0017",
+        "role": "扶手立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 447163.60382892715,
+        "bounds_mm": [
+          -21.0,
+          -21.0,
+          0.0,
+          21.0,
+          21.0,
+          1058.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0018",
+        "role": "扶手立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 447163.60382892657,
+        "bounds_mm": [
+          879.0,
+          -21.0,
+          0.0,
+          921.0,
+          21.0,
+          1058.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0019",
+        "role": "扶手立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 447163.603828926,
+        "bounds_mm": [
+          -21.0,
+          1179.0,
+          500.0,
+          21.0,
+          1221.0,
+          1558.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0020",
+        "role": "扶手立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 447163.60382892576,
+        "bounds_mm": [
+          879.0,
+          1179.0,
+          500.0,
+          921.0,
+          1221.0,
+          1558.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0021",
+        "role": "扶手立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 447163.6038289267,
+        "bounds_mm": [
+          -21.0,
+          2379.0,
+          1000.0,
+          21.0,
+          2421.0,
+          2058.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0022",
+        "role": "扶手立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 447163.6038289265,
+        "bounds_mm": [
+          879.0,
+          2379.0,
+          1000.0,
+          921.0,
+          2421.0,
+          2058.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0023",
+        "role": "扶手立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 443782.40455611865,
+        "bounds_mm": [
+          -21.0,
+          3579.0,
+          1508.0,
+          21.0,
+          3621.0,
+          2558.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0024",
+        "role": "扶手立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 443782.40455611894,
+        "bounds_mm": [
+          879.0,
+          3579.0,
+          1508.0,
+          921.0,
+          3621.0,
+          2558.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0025",
+        "role": "中间平台支撑柱",
+        "section": "F100x100x6",
+        "volume_mm3": 2856096.0,
+        "bounds_mm": [
+          -50.0,
+          3550.0,
+          16.0,
+          50.0,
+          3650.0,
+          1282.0
+        ],
+        "triangles": 32,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0026",
+        "role": "平台柱脚底板",
+        "section": "PL16x180x180",
+        "volume_mm3": 518400.0,
+        "bounds_mm": [
+          -90.0,
+          3510.0,
+          0.0,
+          90.0,
+          3690.0,
+          16.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0027",
+        "role": "中间平台支撑柱",
+        "section": "F100x100x6",
+        "volume_mm3": 2856096.0,
+        "bounds_mm": [
+          1912.0,
+          3550.0,
+          16.0,
+          2012.0,
+          3650.0,
+          1282.0
+        ],
+        "triangles": 32,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0028",
+        "role": "平台柱脚底板",
+        "section": "PL16x180x180",
+        "volume_mm3": 518400.0,
+        "bounds_mm": [
+          1872.0,
+          3510.0,
+          0.0,
+          2052.0,
+          3690.0,
+          16.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0029",
+        "role": "中间平台支撑柱",
+        "section": "F100x100x6",
+        "volume_mm3": 2856096.0,
+        "bounds_mm": [
+          -50.0,
+          4750.0,
+          16.0,
+          50.0,
+          4850.0,
+          1282.0
+        ],
+        "triangles": 32,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0030",
+        "role": "平台柱脚底板",
+        "section": "PL16x180x180",
+        "volume_mm3": 518400.0,
+        "bounds_mm": [
+          -90.0,
+          4710.0,
+          0.0,
+          90.0,
+          4890.0,
+          16.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0031",
+        "role": "中间平台支撑柱",
+        "section": "F100x100x6",
+        "volume_mm3": 2856096.0,
+        "bounds_mm": [
+          1912.0,
+          4750.0,
+          16.0,
+          2012.0,
+          4850.0,
+          1282.0
+        ],
+        "triangles": 32,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0032",
+        "role": "平台柱脚底板",
+        "section": "PL16x180x180",
+        "volume_mm3": 518400.0,
+        "bounds_mm": [
+          1872.0,
+          4710.0,
+          0.0,
+          2052.0,
+          4890.0,
+          16.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0033",
+        "role": "中间平台边梁",
+        "section": "C220x75x20x3.0",
+        "volume_mm3": 2342628.0,
+        "bounds_mm": [
+          0.0,
+          3562.5,
+          1280.0,
+          1962.0,
+          3637.5,
+          1500.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0034",
+        "role": "中间平台边梁",
+        "section": "C220x75x20x3.0",
+        "volume_mm3": 2342628.0,
+        "bounds_mm": [
+          0.0,
+          4762.5,
+          1280.0,
+          1962.0,
+          4837.5,
+          1500.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0035",
+        "role": "中间平台边梁",
+        "section": "C220x75x20x3.0",
+        "volume_mm3": 1432800.0,
+        "bounds_mm": [
+          -37.5,
+          3600.0,
+          1280.0,
+          37.5,
+          4800.0,
+          1500.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0036",
+        "role": "中间平台边梁",
+        "section": "C220x75x20x3.0",
+        "volume_mm3": 1432800.0,
+        "bounds_mm": [
+          1924.5,
+          3600.0,
+          1280.0,
+          1999.5,
+          4800.0,
+          1500.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0037",
+        "role": "中间平台加劲梁",
+        "section": "C220x75x20x3.0",
+        "volume_mm3": 1432800.0,
+        "bounds_mm": [
+          943.5,
+          3600.0,
+          1280.0,
+          1018.5,
+          4800.0,
+          1500.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0038",
+        "role": "中间休息平台板",
+        "section": "PL8x1962x1200",
+        "volume_mm3": 18835200.0,
+        "bounds_mm": [
+          0.0,
+          3600.0,
+          1500.0,
+          1962.0,
+          4800.0,
+          1508.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0039",
+        "role": "平台护栏立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 443782.4045561197,
+        "bounds_mm": [
+          -21.0,
+          4779.0,
+          1508.0,
+          21.0,
+          4821.0,
+          2558.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0040",
+        "role": "平台护栏立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 443782.40455611947,
+        "bounds_mm": [
+          960.0,
+          4779.0,
+          1508.0,
+          1002.0,
+          4821.0,
+          2558.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0041",
+        "role": "平台护栏立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 443782.40455612034,
+        "bounds_mm": [
+          1941.0,
+          4779.0,
+          1508.0,
+          1983.0,
+          4821.0,
+          2558.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0042",
+        "role": "平台扶手",
+        "section": "P42x3.5",
+        "volume_mm3": 507179.8909212767,
+        "bounds_mm": [
+          -21.0,
+          3600.0,
+          2537.0,
+          21.0,
+          4800.0,
+          2579.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0043",
+        "role": "平台扶手",
+        "section": "P42x3.5",
+        "volume_mm3": 829239.1216562886,
+        "bounds_mm": [
+          0.0,
+          4779.0,
+          2537.0,
+          1962.0,
+          4821.0,
+          2579.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0044",
+        "role": "平台扶手",
+        "section": "P42x3.5",
+        "volume_mm3": 507179.89092127566,
+        "bounds_mm": [
+          1941.0,
+          3600.0,
+          2537.0,
+          1983.0,
+          4800.0,
+          2579.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0045",
+        "role": "平台中横杆",
+        "section": "P42x3.5",
+        "volume_mm3": 507179.8909212774,
+        "bounds_mm": [
+          -21.0,
+          3600.0,
+          2029.1599999999999,
+          21.0,
+          4800.0,
+          2071.16
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0046",
+        "role": "平台中横杆",
+        "section": "P42x3.5",
+        "volume_mm3": 829239.1216562897,
+        "bounds_mm": [
+          0.0,
+          4779.0,
+          2029.1599999999999,
+          1962.0,
+          4821.0,
+          2071.16
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0047",
+        "role": "平台中横杆",
+        "section": "P42x3.5",
+        "volume_mm3": 507179.89092127647,
+        "bounds_mm": [
+          1941.0,
+          3600.0,
+          2029.1599999999999,
+          1983.0,
+          4800.0,
+          2071.16
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0048",
+        "role": "平台踢脚板",
+        "section": "PL100x1962x6",
+        "volume_mm3": 1962000.0,
+        "bounds_mm": [
+          0.0,
+          4795.0,
+          1508.0,
+          1962.0,
+          4805.0,
+          1608.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0049",
+        "role": "平台踢脚板",
+        "section": "PL100x6x1200",
+        "volume_mm3": 1200000.0,
+        "bounds_mm": [
+          -5.0,
+          3600.0,
+          1508.0,
+          5.0,
+          4800.0,
+          1608.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0050",
+        "role": "平台踢脚板",
+        "section": "PL100x6x1200",
+        "volume_mm3": 1200000.0,
+        "bounds_mm": [
+          1957.0,
+          3600.0,
+          1508.0,
+          1967.0,
+          4800.0,
+          1608.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0051",
+        "role": "梯井转角连杆",
+        "section": "P42x3.5",
+        "volume_mm3": 68469.28527437296,
+        "bounds_mm": [
+          900.0,
+          3579.0,
+          2537.0,
+          1062.0,
+          3621.0,
+          2579.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0052",
+        "role": "梯井转角连杆",
+        "section": "P42x3.5",
+        "volume_mm3": 68469.28527437265,
+        "bounds_mm": [
+          900.0,
+          3579.0,
+          2029.1599999999999,
+          1062.0,
+          3621.0,
+          2071.16
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0053",
+        "role": "第二跑内梯梁",
+        "section": "C220x75x20x3.0",
+        "volume_mm3": 4656474.999999777,
+        "bounds_mm": [
+          1024.5,
+          0.0,
+          1381.1538461538462,
+          1099.5,
+          3600.0,
+          3118.846153846154
+        ],
+        "triangles": 52,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0054",
+        "role": "第二跑外梯梁",
+        "section": "C220x75x20x3.0",
+        "volume_mm3": 4656474.999999635,
+        "bounds_mm": [
+          1924.5,
+          0.0,
+          1381.1538461538462,
+          1999.5,
+          3600.0,
+          3118.846153846154
+        ],
+        "triangles": 52,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0055",
+        "role": "第二跑踏步板",
+        "section": "PL8x862.5x240",
+        "volume_mm3": 1656000.0,
+        "bounds_mm": [
+          1080.75,
+          3080.0,
+          1666.6666666666667,
+          1943.25,
+          3320.0,
+          1674.6666666666667
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0056",
+        "role": "第二跑踏步板",
+        "section": "PL8x862.5x240",
+        "volume_mm3": 1656000.0,
+        "bounds_mm": [
+          1080.75,
+          2680.0,
+          1833.3333333333333,
+          1943.25,
+          2920.0,
+          1841.3333333333333
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0057",
+        "role": "第二跑踏步板",
+        "section": "PL8x862.5x240",
+        "volume_mm3": 1656000.0000000005,
+        "bounds_mm": [
+          1080.75,
+          2280.0000000000005,
+          2000.0,
+          1943.25,
+          2520.0000000000005,
+          2008.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0058",
+        "role": "第二跑踏步板",
+        "section": "PL8x862.5x240",
+        "volume_mm3": 1656000.0,
+        "bounds_mm": [
+          1080.75,
+          1880.0,
+          2166.6666666666665,
+          1943.25,
+          2120.0,
+          2174.6666666666665
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0059",
+        "role": "第二跑踏步板",
+        "section": "PL8x862.5x240",
+        "volume_mm3": 1656000.0,
+        "bounds_mm": [
+          1080.75,
+          1480.0,
+          2333.3333333333335,
+          1943.25,
+          1720.0,
+          2341.3333333333335
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0060",
+        "role": "第二跑踏步板",
+        "section": "PL8x862.5x240",
+        "volume_mm3": 1656000.0000000002,
+        "bounds_mm": [
+          1080.75,
+          1080.0000000000002,
+          2500.0,
+          1943.25,
+          1320.0000000000002,
+          2508.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0061",
+        "role": "第二跑踏步板",
+        "section": "PL8x862.5x240",
+        "volume_mm3": 1656000.0,
+        "bounds_mm": [
+          1080.75,
+          680.0,
+          2666.666666666667,
+          1943.25,
+          920.0,
+          2674.666666666667
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0062",
+        "role": "第二跑踏步板",
+        "section": "PL8x862.5x240",
+        "volume_mm3": 1656000.0000000002,
+        "bounds_mm": [
+          1080.75,
+          280.00000000000017,
+          2833.333333333333,
+          1943.25,
+          520.0000000000002,
+          2841.333333333333
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0063",
+        "role": "顶层收口边梁",
+        "section": "C220x75x20x3.0",
+        "volume_mm3": 1074600.0,
+        "bounds_mm": [
+          1062.0,
+          -37.5,
+          2780.0,
+          1962.0,
+          37.5,
+          3000.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0064",
+        "role": "第二跑内扶手",
+        "section": "P42x3.5",
+        "volume_mm3": 1648334.6454942957,
+        "bounds_mm": [
+          1041.0,
+          -8.076923076922867,
+          2538.6153846153848,
+          1083.0,
+          3608.076923076923,
+          4077.3846153846152
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0065",
+        "role": "第二跑外扶手",
+        "section": "P42x3.5",
+        "volume_mm3": 1648334.6454944368,
+        "bounds_mm": [
+          1941.0,
+          -8.076923076922867,
+          2538.6153846153848,
+          1983.0,
+          3608.076923076923,
+          4077.3846153846152
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0066",
+        "role": "第二跑中横杆",
+        "section": "P42x3.5",
+        "volume_mm3": 1648334.645494129,
+        "bounds_mm": [
+          1041.0,
+          -8.076923076922867,
+          2030.7753846153844,
+          1083.0,
+          3608.076923076923,
+          3569.544615384615
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0067",
+        "role": "第二跑中横杆",
+        "section": "P42x3.5",
+        "volume_mm3": 1648334.6454941225,
+        "bounds_mm": [
+          1941.0,
+          -8.076923076922867,
+          2030.7753846153844,
+          1983.0,
+          3608.076923076923,
+          3569.544615384615
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0068",
+        "role": "扶手立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 443782.4045561177,
+        "bounds_mm": [
+          1041.0,
+          3579.0,
+          1508.0,
+          1083.0,
+          3621.0,
+          2558.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0069",
+        "role": "扶手立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 443782.4045561185,
+        "bounds_mm": [
+          1941.0,
+          3579.0,
+          1508.0,
+          1983.0,
+          3621.0,
+          2558.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0070",
+        "role": "扶手立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 447163.60382892506,
+        "bounds_mm": [
+          1041.0,
+          2379.0000000000005,
+          2000.0,
+          1083.0,
+          2421.0000000000005,
+          3058.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0071",
+        "role": "扶手立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 447163.603828925,
+        "bounds_mm": [
+          1941.0,
+          2379.0000000000005,
+          2000.0,
+          1983.0,
+          2421.0000000000005,
+          3058.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0072",
+        "role": "扶手立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 447163.6038289258,
+        "bounds_mm": [
+          1041.0,
+          1179.0000000000002,
+          2500.0,
+          1083.0,
+          1221.0000000000002,
+          3558.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0073",
+        "role": "扶手立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 447163.6038289238,
+        "bounds_mm": [
+          1941.0,
+          1179.0000000000002,
+          2500.0,
+          1983.0,
+          1221.0000000000002,
+          3558.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0074",
+        "role": "扶手立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 447163.6038289265,
+        "bounds_mm": [
+          1041.0,
+          -21.0,
+          3000.0,
+          1083.0,
+          21.0,
+          4058.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0075",
+        "role": "扶手立柱",
+        "section": "P42x3.5",
+        "volume_mm3": 447163.6038289256,
+        "bounds_mm": [
+          1941.0,
+          -21.0,
+          3000.0,
+          1983.0,
+          21.0,
+          4058.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 75,
+    "valid_count": 75,
+    "bounds_mm": [
+      -90.0,
+      -90.0,
+      0.0,
+      2052.0,
+      4890.0,
+      4077.3846153846152
+    ],
+    "total_part_volume_mm3": 117943378.96933863,
+    "triangles": 18832,
+    "broad_phase_pairs": 215,
+    "intersection_tested": 215,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0003",
+        "part_b": "P0017",
+        "role_a": "第一跑梯脚底板",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 5917.098727414916,
+        "smaller_volume_ratio": 0.014675344066009215,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0035",
+        "role_a": "中间平台支撑柱",
+        "role_b": "中间平台边梁",
+        "intersection_mm3": 900.0,
+        "smaller_volume_ratio": 0.000628140703517588,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0033",
+        "role_a": "中间平台支撑柱",
+        "role_b": "中间平台边梁",
+        "intersection_mm3": 900.0,
+        "smaller_volume_ratio": 0.0003841839165245186,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0029",
+        "part_b": "P0035",
+        "role_a": "中间平台支撑柱",
+        "role_b": "中间平台边梁",
+        "intersection_mm3": 900.0,
+        "smaller_volume_ratio": 0.000628140703517588,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0029",
+        "part_b": "P0034",
+        "role_a": "中间平台支撑柱",
+        "role_b": "中间平台边梁",
+        "intersection_mm3": 900.0,
+        "smaller_volume_ratio": 0.0003841839165245186,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0017",
+        "role_a": "第一跑外梯梁",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 1373.6122045784625,
+        "smaller_volume_ratio": 0.003071833648393195,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0019",
+        "role_a": "第一跑外梯梁",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 1373.612204578461,
+        "smaller_volume_ratio": 0.0030718336483931993,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0021",
+        "role_a": "第一跑外梯梁",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 1373.6122045784573,
+        "smaller_volume_ratio": 0.0030718336483931863,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0023",
+        "role_a": "第一跑外梯梁",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 680.9727689559035,
+        "smaller_volume_ratio": 0.0015344744675873936,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0035",
+        "part_b": "P0033",
+        "role_a": "中间平台边梁",
+        "role_b": "中间平台边梁",
+        "intersection_mm3": 8743.5,
+        "smaller_volume_ratio": 0.006102386934673367,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0035",
+        "part_b": "P0034",
+        "role_a": "中间平台边梁",
+        "role_b": "中间平台边梁",
+        "intersection_mm3": 8743.5,
+        "smaller_volume_ratio": 0.006102386934673367,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0017",
+        "role_a": "第一跑外扶手",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 1131.8453763594264,
+        "smaller_volume_ratio": 0.002531166147396111,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0019",
+        "role_a": "第一跑外扶手",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 2691.24921672757,
+        "smaller_volume_ratio": 0.006018488968429499,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0021",
+        "role_a": "第一跑外扶手",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 2691.24760029104,
+        "smaller_volume_ratio": 0.00601848535356344,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0023",
+        "role_a": "第一跑外扶手",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 1559.4016087890902,
+        "smaller_volume_ratio": 0.0035138878711264802,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0042",
+        "role_a": "第一跑外扶手",
+        "role_b": "平台扶手",
+        "intersection_mm3": 919.1231072864474,
+        "smaller_volume_ratio": 0.0018122230864021215,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0017",
+        "role_a": "第一跑中横杆",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 2691.247320949943,
+        "smaller_volume_ratio": 0.006018484728867921,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0019",
+        "role_a": "第一跑中横杆",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 5382.494850702475,
+        "smaller_volume_ratio": 0.012036969924684853,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0021",
+        "role_a": "第一跑中横杆",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 5382.4952187989875,
+        "smaller_volume_ratio": 0.012036970747865678,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0023",
+        "role_a": "第一跑中横杆",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 2691.2003406792287,
+        "smaller_volume_ratio": 0.00606423398730968,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0045",
+        "role_a": "第一跑中横杆",
+        "role_b": "平台中横杆",
+        "intersection_mm3": 919.123107286435,
+        "smaller_volume_ratio": 0.0018122230864020946,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0007",
+        "role_a": "扶手立柱",
+        "role_b": "第一跑踏步板",
+        "intersection_mm3": 226.82739635047693,
+        "smaller_volume_ratio": 0.000507258181140466,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0010",
+        "role_a": "扶手立柱",
+        "role_b": "第一跑踏步板",
+        "intersection_mm3": 226.82739635047454,
+        "smaller_volume_ratio": 0.0005072581811404599,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0042",
+        "role_a": "扶手立柱",
+        "role_b": "平台扶手",
+        "intersection_mm3": 1242.1177053775796,
+        "smaller_volume_ratio": 0.0027989341006432514,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0045",
+        "role_a": "扶手立柱",
+        "role_b": "平台中横杆",
+        "intersection_mm3": 2484.234721522832,
+        "smaller_volume_ratio": 0.005597866648200306,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0049",
+        "role_a": "扶手立柱",
+        "role_b": "平台踢脚板",
+        "intersection_mm3": 3538.5521681359523,
+        "smaller_volume_ratio": 0.007973619800621192,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0039",
+        "part_b": "P0042",
+        "role_a": "平台护栏立柱",
+        "role_b": "平台扶手",
+        "intersection_mm3": 1242.122436734213,
+        "smaller_volume_ratio": 0.002798944762076832,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0039",
+        "part_b": "P0045",
+        "role_a": "平台护栏立柱",
+        "role_b": "平台中横杆",
+        "intersection_mm3": 2484.2418353371468,
+        "smaller_volume_ratio": 0.005597882678160565,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0039",
+        "part_b": "P0049",
+        "role_a": "平台护栏立柱",
+        "role_b": "平台踢脚板",
+        "intersection_mm3": 3538.552168135669,
+        "smaller_volume_ratio": 0.007973619800620536,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0039",
+        "part_b": "P0043",
+        "role_a": "平台护栏立柱",
+        "role_b": "平台扶手",
+        "intersection_mm3": 1242.1225298467564,
+        "smaller_volume_ratio": 0.0027989449718925944,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0039",
+        "part_b": "P0046",
+        "role_a": "平台护栏立柱",
+        "role_b": "平台中横杆",
+        "intersection_mm3": 2484.2411016265833,
+        "smaller_volume_ratio": 0.005597881024849041,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0039",
+        "part_b": "P0048",
+        "role_a": "平台护栏立柱",
+        "role_b": "平台踢脚板",
+        "intersection_mm3": 3538.5521681357827,
+        "smaller_volume_ratio": 0.007973619800620791,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0042",
+        "part_b": "P0043",
+        "role_a": "平台扶手",
+        "role_b": "平台扶手",
+        "intersection_mm3": 1242.1251218782215,
+        "smaller_volume_ratio": 0.00244908196108079,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0045",
+        "part_b": "P0046",
+        "role_a": "平台中横杆",
+        "role_b": "平台中横杆",
+        "intersection_mm3": 1242.1251218782231,
+        "smaller_volume_ratio": 0.0024490819610807897,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0049",
+        "part_b": "P0048",
+        "role_a": "平台踢脚板",
+        "role_b": "平台踢脚板",
+        "intersection_mm3": 2500.0000000000396,
+        "smaller_volume_ratio": 0.0020833333333333663,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0033",
+        "part_b": "P0002",
+        "role_a": "中间平台边梁",
+        "role_b": "第一跑内梯梁",
+        "intersection_mm3": 490.5,
+        "smaller_volume_ratio": 0.00020938023450586265,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0033",
+        "part_b": "P0037",
+        "role_a": "中间平台边梁",
+        "role_b": "中间平台加劲梁",
+        "intersection_mm3": 19107.0,
+        "smaller_volume_ratio": 0.013335427135678393,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0033",
+        "part_b": "P0053",
+        "role_a": "中间平台边梁",
+        "role_b": "第二跑内梯梁",
+        "intersection_mm3": 490.5,
+        "smaller_volume_ratio": 0.00020938023450586265,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0033",
+        "part_b": "P0027",
+        "role_a": "中间平台边梁",
+        "role_b": "中间平台支撑柱",
+        "intersection_mm3": 900.0,
+        "smaller_volume_ratio": 0.0003841839165245186,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0033",
+        "part_b": "P0036",
+        "role_a": "中间平台边梁",
+        "role_b": "中间平台边梁",
+        "intersection_mm3": 10363.5,
+        "smaller_volume_ratio": 0.007233040201005025,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0034",
+        "part_b": "P0037",
+        "role_a": "中间平台边梁",
+        "role_b": "中间平台加劲梁",
+        "intersection_mm3": 17487.0,
+        "smaller_volume_ratio": 0.012204773869346734,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0034",
+        "part_b": "P0031",
+        "role_a": "中间平台边梁",
+        "role_b": "中间平台支撑柱",
+        "intersection_mm3": 900.0,
+        "smaller_volume_ratio": 0.0003841839165245186,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0034",
+        "part_b": "P0036",
+        "role_a": "中间平台边梁",
+        "role_b": "中间平台边梁",
+        "intersection_mm3": 8743.5,
+        "smaller_volume_ratio": 0.006102386934673367,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0043",
+        "part_b": "P0040",
+        "role_a": "平台扶手",
+        "role_b": "平台护栏立柱",
+        "intersection_mm3": 2484.247257475048,
+        "smaller_volume_ratio": 0.005597894896170669,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0043",
+        "part_b": "P0041",
+        "role_a": "平台扶手",
+        "role_b": "平台护栏立柱",
+        "intersection_mm3": 1242.1202096556276,
+        "smaller_volume_ratio": 0.002798939743674651,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0043",
+        "part_b": "P0044",
+        "role_a": "平台扶手",
+        "role_b": "平台扶手",
+        "intersection_mm3": 1242.1162410007707,
+        "smaller_volume_ratio": 0.0024490644507701347,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0046",
+        "part_b": "P0040",
+        "role_a": "平台中横杆",
+        "role_b": "平台护栏立柱",
+        "intersection_mm3": 4968.451965757844,
+        "smaller_volume_ratio": 0.011195693913839136,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0046",
+        "part_b": "P0041",
+        "role_a": "平台中横杆",
+        "role_b": "平台护栏立柱",
+        "intersection_mm3": 2484.206588643963,
+        "smaller_volume_ratio": 0.005597803254792659,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0046",
+        "part_b": "P0047",
+        "role_a": "平台中横杆",
+        "role_b": "平台中横杆",
+        "intersection_mm3": 1242.1162410007694,
+        "smaller_volume_ratio": 0.002449064450770128,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0048",
+        "part_b": "P0040",
+        "role_a": "平台踢脚板",
+        "role_b": "平台护栏立柱",
+        "intersection_mm3": 7077.104336271568,
+        "smaller_volume_ratio": 0.015947239601241597,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0048",
+        "part_b": "P0041",
+        "role_a": "平台踢脚板",
+        "role_b": "平台护栏立柱",
+        "intersection_mm3": 3538.552168135802,
+        "smaller_volume_ratio": 0.007973619800620823,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0048",
+        "part_b": "P0050",
+        "role_a": "平台踢脚板",
+        "role_b": "平台踢脚板",
+        "intersection_mm3": 2499.999999999991,
+        "smaller_volume_ratio": 0.002083333333333326,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0002",
+        "role_a": "第一跑踏步板",
+        "role_b": "第一跑内梯梁",
+        "intersection_mm3": 5760.0,
+        "smaller_volume_ratio": 0.0034782608695652175,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0002",
+        "role_a": "第一跑踏步板",
+        "role_b": "第一跑内梯梁",
+        "intersection_mm3": 5760.0,
+        "smaller_volume_ratio": 0.0034782608695652175,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0002",
+        "role_a": "第一跑踏步板",
+        "role_b": "第一跑内梯梁",
+        "intersection_mm3": 5760.0,
+        "smaller_volume_ratio": 0.0034782608695652175,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0020",
+        "role_a": "第一跑踏步板",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 226.8273963504878,
+        "smaller_volume_ratio": 0.0005072581811404905,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0002",
+        "role_a": "第一跑踏步板",
+        "role_b": "第一跑内梯梁",
+        "intersection_mm3": 5760.0,
+        "smaller_volume_ratio": 0.0034782608695652175,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0002",
+        "role_a": "第一跑踏步板",
+        "role_b": "第一跑内梯梁",
+        "intersection_mm3": 5760.0,
+        "smaller_volume_ratio": 0.0034782608695652175,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0002",
+        "role_a": "第一跑踏步板",
+        "role_b": "第一跑内梯梁",
+        "intersection_mm3": 5760.0,
+        "smaller_volume_ratio": 0.0034782608695652175,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0022",
+        "role_a": "第一跑踏步板",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 226.82739635048,
+        "smaller_volume_ratio": 0.0005072581811404723,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0002",
+        "role_a": "第一跑踏步板",
+        "role_b": "第一跑内梯梁",
+        "intersection_mm3": 5760.0,
+        "smaller_volume_ratio": 0.0034782608695652175,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0002",
+        "role_a": "第一跑踏步板",
+        "role_b": "第一跑内梯梁",
+        "intersection_mm3": 5760.0,
+        "smaller_volume_ratio": 0.0034782608695652175,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0018",
+        "role_a": "第一跑梯脚底板",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 5917.098727414898,
+        "smaller_volume_ratio": 0.014675344066009172,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0018",
+        "role_a": "第一跑内梯梁",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 1373.612204578463,
+        "smaller_volume_ratio": 0.0030718336483931998,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0020",
+        "role_a": "第一跑内梯梁",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 1373.6122045784641,
+        "smaller_volume_ratio": 0.003071833648393208,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0022",
+        "role_a": "第一跑内梯梁",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 1373.6122045784432,
+        "smaller_volume_ratio": 0.003071833648393156,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0024",
+        "role_a": "第一跑内梯梁",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 680.9727689559082,
+        "smaller_volume_ratio": 0.0015344744675874033,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0018",
+        "role_a": "第一跑内扶手",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 1131.84537635943,
+        "smaller_volume_ratio": 0.0025311661473961223,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0020",
+        "role_a": "第一跑内扶手",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 2691.249216727579,
+        "smaller_volume_ratio": 0.006018488968429523,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0022",
+        "role_a": "第一跑内扶手",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 2691.247600291049,
+        "smaller_volume_ratio": 0.006018485353563463,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0024",
+        "role_a": "第一跑内扶手",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 1559.4016087890989,
+        "smaller_volume_ratio": 0.0035138878711264976,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0051",
+        "role_a": "第一跑内扶手",
+        "role_b": "梯井转角连杆",
+        "intersection_mm3": 1242.1084057999278,
+        "smaller_volume_ratio": 0.018141103720047604,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0018",
+        "role_a": "第一跑中横杆",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 2691.2473209499476,
+        "smaller_volume_ratio": 0.006018484728867939,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0020",
+        "role_a": "第一跑中横杆",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 5382.49485070247,
+        "smaller_volume_ratio": 0.01203696992468485,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0022",
+        "role_a": "第一跑中横杆",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 5382.495218798994,
+        "smaller_volume_ratio": 0.012036970747865697,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0024",
+        "role_a": "第一跑中横杆",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 2691.200340679223,
+        "smaller_volume_ratio": 0.0060642339873096624,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0052",
+        "role_a": "第一跑中横杆",
+        "role_b": "梯井转角连杆",
+        "intersection_mm3": 1242.1084057999171,
+        "smaller_volume_ratio": 0.018141103720047527,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0051",
+        "role_a": "扶手立柱",
+        "role_b": "梯井转角连杆",
+        "intersection_mm3": 1242.1121560801912,
+        "smaller_volume_ratio": 0.01814115849322434,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0052",
+        "role_a": "扶手立柱",
+        "role_b": "梯井转角连杆",
+        "intersection_mm3": 2484.2256665471436,
+        "smaller_volume_ratio": 0.03628233676738792,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0051",
+        "part_b": "P0064",
+        "role_a": "梯井转角连杆",
+        "role_b": "第二跑内扶手",
+        "intersection_mm3": 1242.1122180777134,
+        "smaller_volume_ratio": 0.018141159398703664,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0051",
+        "part_b": "P0068",
+        "role_a": "梯井转角连杆",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 1242.1203055063106,
+        "smaller_volume_ratio": 0.018141277516317493,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0052",
+        "part_b": "P0066",
+        "role_a": "梯井转角连杆",
+        "role_b": "第二跑中横杆",
+        "intersection_mm3": 1242.11221807769,
+        "smaller_volume_ratio": 0.0181411593987034,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0052",
+        "part_b": "P0068",
+        "role_a": "梯井转角连杆",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 2484.227946313499,
+        "smaller_volume_ratio": 0.036282370063578276,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0053",
+        "part_b": "P0068",
+        "role_a": "第二跑内梯梁",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 686.8061022892454,
+        "smaller_volume_ratio": 0.0015476190476190826,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0053",
+        "part_b": "P0070",
+        "role_a": "第二跑内梯梁",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 1373.6122045784784,
+        "smaller_volume_ratio": 0.003071833648393245,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0053",
+        "part_b": "P0072",
+        "role_a": "第二跑内梯梁",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 1373.6122045784882,
+        "smaller_volume_ratio": 0.0030718336483932618,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0053",
+        "part_b": "P0074",
+        "role_a": "第二跑内梯梁",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 680.9727689559071,
+        "smaller_volume_ratio": 0.0015228716360744558,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0053",
+        "part_b": "P0063",
+        "role_a": "第二跑内梯梁",
+        "role_b": "顶层收口边梁",
+        "intersection_mm3": 1854.375,
+        "smaller_volume_ratio": 0.001725642099385818,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0053",
+        "part_b": "P0055",
+        "role_a": "第二跑内梯梁",
+        "role_b": "第二跑踏步板",
+        "intersection_mm3": 5760.0,
+        "smaller_volume_ratio": 0.0034782608695652175,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0053",
+        "part_b": "P0056",
+        "role_a": "第二跑内梯梁",
+        "role_b": "第二跑踏步板",
+        "intersection_mm3": 5760.0,
+        "smaller_volume_ratio": 0.0034782608695652175,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0053",
+        "part_b": "P0057",
+        "role_a": "第二跑内梯梁",
+        "role_b": "第二跑踏步板",
+        "intersection_mm3": 5760.000000000002,
+        "smaller_volume_ratio": 0.0034782608695652175,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0053",
+        "part_b": "P0058",
+        "role_a": "第二跑内梯梁",
+        "role_b": "第二跑踏步板",
+        "intersection_mm3": 5760.0,
+        "smaller_volume_ratio": 0.0034782608695652175,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0053",
+        "part_b": "P0059",
+        "role_a": "第二跑内梯梁",
+        "role_b": "第二跑踏步板",
+        "intersection_mm3": 5760.0,
+        "smaller_volume_ratio": 0.0034782608695652175,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0053",
+        "part_b": "P0060",
+        "role_a": "第二跑内梯梁",
+        "role_b": "第二跑踏步板",
+        "intersection_mm3": 5760.000000000001,
+        "smaller_volume_ratio": 0.0034782608695652175,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0053",
+        "part_b": "P0061",
+        "role_a": "第二跑内梯梁",
+        "role_b": "第二跑踏步板",
+        "intersection_mm3": 5760.0,
+        "smaller_volume_ratio": 0.0034782608695652175,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0053",
+        "part_b": "P0062",
+        "role_a": "第二跑内梯梁",
+        "role_b": "第二跑踏步板",
+        "intersection_mm3": 5760.000000000001,
+        "smaller_volume_ratio": 0.0034782608695652175,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0064",
+        "part_b": "P0068",
+        "role_a": "第二跑内扶手",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 1131.8468678124495,
+        "smaller_volume_ratio": 0.0025504545835803275,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0064",
+        "part_b": "P0070",
+        "role_a": "第二跑内扶手",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 2691.2506367081464,
+        "smaller_volume_ratio": 0.006018492143957583,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0064",
+        "part_b": "P0072",
+        "role_a": "第二跑内扶手",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 2691.2561199530232,
+        "smaller_volume_ratio": 0.00601850440623659,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0064",
+        "part_b": "P0074",
+        "role_a": "第二跑内扶手",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 1559.3917075478823,
+        "smaller_volume_ratio": 0.0034872956881894755,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0066",
+        "part_b": "P0068",
+        "role_a": "第二跑中横杆",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 2691.2471765578516,
+        "smaller_volume_ratio": 0.00606433952524482,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0066",
+        "part_b": "P0070",
+        "role_a": "第二跑中横杆",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 5382.49485070244,
+        "smaller_volume_ratio": 0.0120369699246848,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0066",
+        "part_b": "P0072",
+        "role_a": "第二跑中横杆",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 5382.495218798967,
+        "smaller_volume_ratio": 0.012036970747865654,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0066",
+        "part_b": "P0074",
+        "role_a": "第二跑中横杆",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 2691.200429495116,
+        "smaller_volume_ratio": 0.006018379864665152,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0070",
+        "part_b": "P0057",
+        "role_a": "扶手立柱",
+        "role_b": "第二跑踏步板",
+        "intersection_mm3": 226.82739635047506,
+        "smaller_volume_ratio": 0.0005072581811404629,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0072",
+        "part_b": "P0060",
+        "role_a": "扶手立柱",
+        "role_b": "第二跑踏步板",
+        "intersection_mm3": 226.82739635047375,
+        "smaller_volume_ratio": 0.0005072581811404591,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0063",
+        "part_b": "P0054",
+        "role_a": "顶层收口边梁",
+        "role_b": "第二跑外梯梁",
+        "intersection_mm3": 531.3749999999995,
+        "smaller_volume_ratio": 0.0004944863204913452,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0057",
+        "part_b": "P0071",
+        "role_a": "第二跑踏步板",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 226.82739635048068,
+        "smaller_volume_ratio": 0.0005072581811404756,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0060",
+        "part_b": "P0073",
+        "role_a": "第二跑踏步板",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 226.82739635046875,
+        "smaller_volume_ratio": 0.0005072581811404502,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0027",
+        "part_b": "P0036",
+        "role_a": "中间平台支撑柱",
+        "role_b": "中间平台边梁",
+        "intersection_mm3": 900.0,
+        "smaller_volume_ratio": 0.000628140703517588,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0031",
+        "part_b": "P0036",
+        "role_a": "中间平台支撑柱",
+        "role_b": "中间平台边梁",
+        "intersection_mm3": 900.0,
+        "smaller_volume_ratio": 0.000628140703517588,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0054",
+        "part_b": "P0069",
+        "role_a": "第二跑外梯梁",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 686.8061022892301,
+        "smaller_volume_ratio": 0.0015476190476190457,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0054",
+        "part_b": "P0071",
+        "role_a": "第二跑外梯梁",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 1373.61220457847,
+        "smaller_volume_ratio": 0.0030718336483932266,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0054",
+        "part_b": "P0073",
+        "role_a": "第二跑外梯梁",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 1373.6122045784962,
+        "smaller_volume_ratio": 0.0030718336483932934,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0054",
+        "part_b": "P0075",
+        "role_a": "第二跑外梯梁",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 680.9727689559038,
+        "smaller_volume_ratio": 0.0015228716360744517,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0041",
+        "part_b": "P0044",
+        "role_a": "平台护栏立柱",
+        "role_b": "平台扶手",
+        "intersection_mm3": 1242.1224367342172,
+        "smaller_volume_ratio": 0.0027989447620768377,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0041",
+        "part_b": "P0047",
+        "role_a": "平台护栏立柱",
+        "role_b": "平台中横杆",
+        "intersection_mm3": 2484.241835337117,
+        "smaller_volume_ratio": 0.005597882678160491,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0041",
+        "part_b": "P0050",
+        "role_a": "平台护栏立柱",
+        "role_b": "平台踢脚板",
+        "intersection_mm3": 3538.552168135596,
+        "smaller_volume_ratio": 0.00797361980062036,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0044",
+        "part_b": "P0065",
+        "role_a": "平台扶手",
+        "role_b": "第二跑外扶手",
+        "intersection_mm3": 919.1266836026053,
+        "smaller_volume_ratio": 0.0018122301377782187,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0044",
+        "part_b": "P0069",
+        "role_a": "平台扶手",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 1242.1203055063504,
+        "smaller_volume_ratio": 0.002798939959660519,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0047",
+        "part_b": "P0067",
+        "role_a": "平台中横杆",
+        "role_b": "第二跑中横杆",
+        "intersection_mm3": 919.1266836025989,
+        "smaller_volume_ratio": 0.001812230137778203,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0047",
+        "part_b": "P0069",
+        "role_a": "平台中横杆",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 2484.2279463135287,
+        "smaller_volume_ratio": 0.005597851381237865,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0065",
+        "part_b": "P0069",
+        "role_a": "第二跑外扶手",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 1131.846867812448,
+        "smaller_volume_ratio": 0.0025504545835803192,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0065",
+        "part_b": "P0071",
+        "role_a": "第二跑外扶手",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 2691.2506367081355,
+        "smaller_volume_ratio": 0.00601849214395756,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0065",
+        "part_b": "P0073",
+        "role_a": "第二跑外扶手",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 2691.2561199530273,
+        "smaller_volume_ratio": 0.006018504406236628,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0065",
+        "part_b": "P0075",
+        "role_a": "第二跑外扶手",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 1559.3917075478769,
+        "smaller_volume_ratio": 0.0034872956881894708,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0067",
+        "part_b": "P0069",
+        "role_a": "第二跑中横杆",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 2691.2471765578634,
+        "smaller_volume_ratio": 0.0060643395252448365,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0067",
+        "part_b": "P0071",
+        "role_a": "第二跑中横杆",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 5382.494850702396,
+        "smaller_volume_ratio": 0.012036969924684705,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0067",
+        "part_b": "P0073",
+        "role_a": "第二跑中横杆",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 5382.495218798983,
+        "smaller_volume_ratio": 0.012036970747865746,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0067",
+        "part_b": "P0075",
+        "role_a": "第二跑中横杆",
+        "role_b": "扶手立柱",
+        "intersection_mm3": 2691.20042949514,
+        "smaller_volume_ratio": 0.006018379864665217,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0069",
+        "part_b": "P0050",
+        "role_a": "扶手立柱",
+        "role_b": "平台踢脚板",
+        "intersection_mm3": 3538.552168135858,
+        "smaller_volume_ratio": 0.007973619800620984,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 131,
+    "issues": [],
+    "warnings": [
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

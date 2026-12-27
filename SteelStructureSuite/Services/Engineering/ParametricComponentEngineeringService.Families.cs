@@ -1001,7 +1001,9 @@ namespace SteelStructureSuite.Services.Engineering
             double qUniform, double qArea, double pConc, double w0, int nx, int ny)
         {
             // 桁架按上下弦等效截面验算，不能直接套用单根弦杆的 Wx。
-            bool isTruss = spec.Prefix == "WMHJ" || spec.Prefix == "GLHQ";
+            bool isTruss = spec.Prefix == "WMHJ" || spec.Prefix == "GLHQ"
+                || type == ParametricStructureType.AngleSteelRoofTruss
+                || type == ParametricStructureType.RebarTrussDeckUnit;
             bool hasCrane = type == ParametricStructureType.CranePortalFrame;
             double aEff = isTruss ? areaH * 2.0 : areaH;
             double iEff = isTruss ? 2.0 * areaH * Math.Pow(height * 0.5, 2) * 0.80 : ixH;
@@ -1074,7 +1076,8 @@ namespace SteelStructureSuite.Services.Engineering
 
             // 腹板/翼缘宽厚比与受压长细比复核（GB 50017-2017 第 3.5.1 / 7.4.6 条）
             double epsK = Math.Sqrt(235.0 / Math.Max(235.0, mat.Fy));
-            double bfTf = Math.Max(1.0, (secB - tw) * 0.5) / Math.Max(2.0, tf);
+            double flangeWidth = isTruss ? Math.Min(secB, secH) : secB;
+            double bfTf = Math.Max(1.0, (flangeWidth - tw) * 0.5) / Math.Max(2.0, tf);
             double bfTfLim = 13.0 * epsK;
             double hwTw = hw / Math.Max(2.0, tw);
             double hwTwLim = 80.0 * epsK;
@@ -2369,7 +2372,9 @@ namespace SteelStructureSuite.Services.Engineering
             {
                 case CalculationFamily.Frame:
                 {
-                    bool isTruss = spec.Prefix == "WMHJ" || spec.Prefix == "GLHQ";
+                    bool isTruss = spec.Prefix == "WMHJ" || spec.Prefix == "GLHQ"
+                        || input.ComponentType == ParametricStructureType.AngleSteelRoofTruss
+                        || input.ComponentType == ParametricStructureType.RebarTrussDeckUnit;
                     double aMain = isTruss ? areaH * 2.0 : areaH;
                     double beams = Math.Max(1, ny) * Math.Max(15.0, aMain * span * rho);
                     double cols = Math.Max(2, nx + 1) * Math.Max(15.0, areaH * height * rho);

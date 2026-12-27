@@ -1,0 +1,109 @@
+{
+  "key": "StorageTankShell",
+  "sha256": "b6ee97bb064b5f169937e5c5c0917b96ff47d6aba57db31ff02ea4df589f690d",
+  "status": "built",
+  "part_count": 3,
+  "report": {
+    "key": "StorageTankShell",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "b6ee97bb064b5f169937e5c5c0917b96ff47d6aba57db31ff02ea4df589f690d",
+      "strict_gate": {
+        "key": "StorageTankShell",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 0,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批严格门禁候选/原生阻塞案例"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "主体圆筒壳",
+        "section": "圆筒壳",
+        "volume_mm3": 4520133641.953137,
+        "bounds_mm": [
+          -5999.900315693238,
+          -5999.975078871555,
+          0.0,
+          6000.0,
+          5999.975078871555,
+          12000.0
+        ],
+        "triangles": 4356,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "附属实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 2322616523.4997797,
+        "bounds_mm": [
+          -6080.0,
+          -6080.0,
+          0.0,
+          6080.0,
+          6080.0,
+          20.0
+        ],
+        "triangles": 2188,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "主体锥壳",
+        "section": "锥壳",
+        "volume_mm3": 434573705.96047074,
+        "bounds_mm": [
+          -6040.0,
+          -6039.9000183718435,
+          12000.0,
+          6040.0,
+          6039.9000183718435,
+          12960.0
+        ],
+        "triangles": 4368,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 3,
+    "valid_count": 3,
+    "bounds_mm": [
+      -6080.0,
+      -6080.0,
+      0.0,
+      6080.0,
+      6080.0,
+      12960.0
+    ],
+    "total_part_volume_mm3": 7277323871.413388,
+    "triangles": 10912,
+    "broad_phase_pairs": 1,
+    "intersection_tested": 1,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0002",
+        "part_b": "P0001",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体圆筒壳",
+        "intersection_mm3": 7533556.069921908,
+        "smaller_volume_ratio": 0.0032435643136518063,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 1,
+    "issues": [],
+    "warnings": [
+      "按原生 DSL 扩展实体入口的公式预览，使用原生截面覆盖规则；不是普通构件放置入口。",
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

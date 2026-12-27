@@ -1,0 +1,63 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "044_PipeSpringHanger.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 4,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-044",
+      "kind": "Structure",
+      "typeName": "PipeSpringHanger",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-SH-01",
+          "severity": "Pass",
+          "title": "可变弹簧荷载变化率限值复核",
+          "actualValue": "10.56%",
+          "requiredValue": "≤ 25.0%（敏感设备管口 ≤ 15~20%）",
+          "codeClause": "GB/T 17116.2-2018 第 5.2 条"
+        },
+        {
+          "findingId": "REV-SH-02",
+          "severity": "Pass",
+          "title": "吊杆摆动角与偏装构造复核",
+          "actualValue": "3.47°",
+          "requiredValue": "≤ 4.0°",
+          "codeClause": "SH/T 3073-2016 第 6.2.4 条"
+        },
+        {
+          "findingId": "REV-SH-03",
+          "severity": "Pass",
+          "title": "吊杆最小公称直径构造复核",
+          "actualValue": "M20",
+          "requiredValue": "≥ M12",
+          "codeClause": "SH/T 3073-2016 第 6.2.1 条"
+        },
+        {
+          "findingId": "REV-STR-00",
+          "severity": "Pass",
+          "title": "全项力学承载力与稳定最大应力比复核",
+          "actualValue": "η_max = 0.868",
+          "requiredValue": "≤ 1.000",
+          "codeClause": "GB 50017 / HG/T 21629"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "77fa73ab1e776421af97f3d5cb501dd1669e3f46591e054feefde315500df748",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

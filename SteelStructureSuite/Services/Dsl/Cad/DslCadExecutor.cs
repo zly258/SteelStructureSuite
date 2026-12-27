@@ -122,6 +122,71 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             return result;
         }
 
+        /// <summary>
+        /// Native component DSL regression pathway. Each caller owns a fresh detached Database
+        /// and disposes it on failure. Uses the same operation implementations as SS_DSL_APPLY,
+        /// without accessing the active drawing or contaminating global handle caches.
+        /// Axis grids and assembly grouping require document/scoped services and are deliberately
+        /// rejected by this component tester rather than silently ignored.
+        /// </summary>
+        internal static DslExecutionResult ExecuteDetachedComponentTest(
+            Database db, ModelingExecutionPlan plan, string sourceDslJson, List<string> warnings)
+        {
+            if (db == null) throw new ArgumentNullException(nameof(db));
+            if (plan == null) throw new ArgumentNullException(nameof(plan));
+            if (ReferenceEquals(db, Application.DocumentManager.MdiActiveDocument?.Database))
+                throw new InvalidOperationException("批量 DSL 测试不得使用当前图纸数据库。");
+            var result = new DslExecutionResult
+            {
+                PlanId = plan.PlanId,
+                DslSha256 = DslTraceSerializer.ComputeSha256Hex(sourceDslJson ?? string.Empty)
+            };
+            var primary = new Dictionary<string, ObjectId>(StringComparer.OrdinalIgnoreCase);
+            var nodes = new Dictionary<string, List<ObjectId>>(StringComparer.OrdinalIgnoreCase);
+            var created = new List<ObjectId>();
+            IModelingIrOp current = null;
+            try
+            {
+                if (plan.Operations.Count == 0)
+                    throw new InvalidOperationException("DSL 没有建模指令。");
+                foreach (var op in plan.Operations)
+                {
+                    current = op;
+                    if (op is CreateStructureOp st && !st.DecomposeToMembers) continue;
+                    if (op is CreateConnectionOp) continue;
+                    throw new NotSupportedException("构件批量测试仅支持原生构件/节点，不执行轴网、编组或独立杆件分解：" + op?.OpId);
+                }
+                foreach (var op in plan.Operations)
+                {
+                    current = op;
+                    SteelStructureBuilder.LastBuildWarnings.Clear();
+                    ZoneAssemblyBuilder.LastBuildWarnings.Clear();
+                    if (op is CreateStructureOp st)
+                        ExecuteCreateStructure(db, st, primary, nodes, created, result, transform: null, uniqueSuffix: null, detachedTest: true);
+                    else if (op is CreateConnectionOp cn)
+                        ExecuteCreateConnection(db, cn, primary, nodes, created, result, transform: null);
+                    foreach (string warning in SteelStructureBuilder.LastBuildWarnings.Concat(ZoneAssemblyBuilder.LastBuildWarnings).Distinct())
+                        warnings?.Add(op.OpId + ": " + warning);
+                    if (SteelStructureBuilder.LastBuildWarnings.Any(w => w.Contains("未能并入整体实体")))
+                        throw new InvalidOperationException("原生布尔并存在明确构件丢失。");
+                    result.ExecutedOpCount++;
+                }
+                var trace = DslTraceSerializer.BuildTraceRecord(plan, result.SymbolTable, sourceDslJson);
+                WriteReadOnlyNodTrace(db, trace);
+                result.TraceRecord = trace;
+                result.Success = true;
+            }
+            catch (Exception ex)
+            {
+                result.Success = false;
+                result.FailedOpId = current?.OpId ?? string.Empty;
+                result.ErrorMessage = ex.GetType().Name + ": " + ex.Message;
+                // Caller discards the entire isolated database. Do not run normal document
+                // rollback (which deliberately handles application-wide drawing resources).
+            }
+            return result;
+        }
+
         private static void ExecuteCreateAxisGrid(
             Document doc,
             CreateAxisGridOp op,
@@ -205,7 +270,8 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             List<ObjectId> createdObjectIds,
             DslExecutionResult result,
             DslPlacementTransform transform,
-            string uniqueSuffix)
+            string uniqueSuffix,
+            bool detachedTest = false)
         {
             SteelStructureParams p = MapBuildSpecToSteelStructureParams(op.BuildSpec);
             if (transform != null)
@@ -234,10 +300,14 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                         for (int i = 0; i < built.Count; i++)
                         {
                             ObjectId id = built[i];
-                            if (id.IsNull || id.IsErased) continue;
+                            if (id.IsNull || id.IsErased)
+                            {
+                                if (detachedTest) throw new InvalidOperationException("扩展构件返回失效的实体 ID。");
+                                continue;
+                            }
                             ids.Add(id);
                             DBObject obj = tr.GetObject(id, OpenMode.ForWrite);
-                            SteelDataStorage.WriteParams(tr, obj, p);
+                            SteelDataStorage.WriteParams(tr, obj, p, cacheByHandle: !detachedTest);
                         }
                     }
                     tr.Commit();
@@ -257,7 +327,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             }
             else
             {
-                ObjectId id = SteelStructureBuilder.AppendToCurrentDatabase(db, p);
+                ObjectId id = SteelStructureBuilder.AppendToCurrentDatabase(db, p, cacheByHandle: !detachedTest);
                 if (!id.IsNull && !id.IsErased)
                     ids.Add(id);
             }

@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "130_SphericalTankLegSupport.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 0,
+  "warningCount": 1,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-130",
+      "kind": "Structure",
+      "typeName": "SphericalTankLegSupport",
+      "status": "Warning",
+      "findings": [
+        {
+          "findingId": "CHK-01",
+          "severity": "Warning",
+          "title": "BOM 汇总重量与三维理论钢重偏差校验",
+          "actualValue": "24.73 %（利用比 24.7%）",
+          "requiredValue": "<= 15.00 %",
+          "codeClause": "GB 50017-2017 / 工程量一致性复核规则"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "8d71e4997f0cd3a14bb48d8f5b8d7978699206d30448d4687dbe85dc02cf331f",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

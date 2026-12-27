@@ -1,0 +1,653 @@
+{
+  "key": "PipeDoubleRodHanger",
+  "sha256": "fd075a0808306aedd7f2a79b3936e0db77946dc34ec9d0415e8867a8d0fe88c0",
+  "status": "built",
+  "part_count": 25,
+  "report": {
+    "key": "PipeDoubleRodHanger",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "fd075a0808306aedd7f2a79b3936e0db77946dc34ec9d0415e8867a8d0fe88c0",
+      "strict_gate": {
+        "key": "PipeDoubleRodHanger",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 0,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "基于当前 main 原生配方；工作台补齐实际 DSL 几何；严格门禁通过"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "双杆吊架横担",
+        "section": "C10",
+        "volume_mm3": 1255900.0,
+        "bounds_mm": [
+          0.0,
+          -24.0,
+          -50.0,
+          1000.0,
+          24.0,
+          50.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "全螺纹吊杆",
+        "section": "M14x1268",
+        "volume_mm3": 194880.03081460038,
+        "bounds_mm": [
+          73.0,
+          -7.0,
+          -80.0,
+          87.0,
+          7.0,
+          1188.0
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "锁紧螺母",
+        "section": "M14",
+        "volume_mm3": 8544.290562387137,
+        "bounds_mm": [
+          66.7,
+          -13.299999999999999,
+          -65.4,
+          93.3,
+          13.299999999999999,
+          -50.0
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "顶面生根锚板",
+        "section": "PL12x220x220",
+        "volume_mm3": 580800.0,
+        "bounds_mm": [
+          -30.0,
+          -110.0,
+          1188.0,
+          190.0,
+          110.0,
+          1200.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "膨胀螺栓",
+        "section": "M12x120",
+        "volume_mm3": 18518.182288183223,
+        "bounds_mm": [
+          4.0,
+          -76.0,
+          1156.0,
+          16.0,
+          -64.0,
+          1320.0
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "膨胀螺栓",
+        "section": "M12x120",
+        "volume_mm3": 18518.182288183223,
+        "bounds_mm": [
+          4.0,
+          64.0,
+          1156.0,
+          16.0,
+          76.0,
+          1320.0
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "膨胀螺栓",
+        "section": "M12x120",
+        "volume_mm3": 18518.182288183234,
+        "bounds_mm": [
+          144.0,
+          -76.0,
+          1156.0,
+          156.0,
+          -64.0,
+          1320.0
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "膨胀螺栓",
+        "section": "M12x120",
+        "volume_mm3": 18518.18228818323,
+        "bounds_mm": [
+          144.0,
+          64.0,
+          1156.0,
+          156.0,
+          76.0,
+          1320.0
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "全螺纹吊杆",
+        "section": "M14x1268",
+        "volume_mm3": 194880.03081460015,
+        "bounds_mm": [
+          913.0,
+          -7.0,
+          -80.0,
+          927.0,
+          7.0,
+          1188.0
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "锁紧螺母",
+        "section": "M14",
+        "volume_mm3": 8544.290562387145,
+        "bounds_mm": [
+          906.7,
+          -13.299999999999999,
+          -65.4,
+          933.3,
+          13.299999999999999,
+          -50.0
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "顶面生根锚板",
+        "section": "PL12x220x220",
+        "volume_mm3": 580800.0,
+        "bounds_mm": [
+          810.0,
+          -110.0,
+          1188.0,
+          1030.0,
+          110.0,
+          1200.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0012",
+        "role": "膨胀螺栓",
+        "section": "M12x120",
+        "volume_mm3": 18518.182288183263,
+        "bounds_mm": [
+          844.0,
+          -76.0,
+          1156.0,
+          856.0,
+          -64.0,
+          1320.0
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0013",
+        "role": "膨胀螺栓",
+        "section": "M12x120",
+        "volume_mm3": 18518.18228818326,
+        "bounds_mm": [
+          844.0,
+          64.0,
+          1156.0,
+          856.0,
+          76.0,
+          1320.0
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0014",
+        "role": "膨胀螺栓",
+        "section": "M12x120",
+        "volume_mm3": 18518.182288183274,
+        "bounds_mm": [
+          984.0,
+          -76.0,
+          1156.0,
+          996.0,
+          -64.0,
+          1320.0
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0015",
+        "role": "膨胀螺栓",
+        "section": "M12x120",
+        "volume_mm3": 18518.18228818327,
+        "bounds_mm": [
+          984.0,
+          64.0,
+          1156.0,
+          996.0,
+          76.0,
+          1320.0
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0016",
+        "role": "U型管卡",
+        "section": "U型管卡 DN150 (M12)",
+        "volume_mm3": 23955.075441695564,
+        "bounds_mm": [
+          143.45000000000002,
+          -6.0,
+          -78.0,
+          155.45000000000002,
+          6.0,
+          134.15
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0017",
+        "role": "U型管卡",
+        "section": "U型管卡 DN150 (M12)",
+        "volume_mm3": 23955.075441695564,
+        "bounds_mm": [
+          327.75,
+          -6.0,
+          -78.0,
+          339.75,
+          6.0,
+          134.15
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0018",
+        "role": "U型管卡螺母",
+        "section": "M12",
+        "volume_mm3": 4829.180610372075,
+        "bounds_mm": [
+          138.65,
+          -10.8,
+          -63.2,
+          160.25000000000003,
+          10.8,
+          -50.0
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0019",
+        "role": "U型管卡螺母",
+        "section": "M12",
+        "volume_mm3": 4829.180610372078,
+        "bounds_mm": [
+          322.95,
+          -10.8,
+          -63.2,
+          344.55,
+          10.8,
+          -50.0
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0020",
+        "role": "U型管卡",
+        "section": "U型管卡 DN150 (M12)",
+        "volume_mm3": 32644.978754273652,
+        "bounds_mm": [
+          143.45000000000002,
+          -6.0,
+          134.15,
+          339.75,
+          6.0,
+          232.20116948103004
+        ],
+        "triangles": 4604,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0021",
+        "role": "U型管卡",
+        "section": "U型管卡 DN150 (M12)",
+        "volume_mm3": 23955.075441695608,
+        "bounds_mm": [
+          660.25,
+          -6.0,
+          -78.0,
+          672.25,
+          6.0,
+          134.15
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0022",
+        "role": "U型管卡",
+        "section": "U型管卡 DN150 (M12)",
+        "volume_mm3": 23955.07544169561,
+        "bounds_mm": [
+          844.55,
+          -6.0,
+          -78.0,
+          856.55,
+          6.0,
+          134.15
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0023",
+        "role": "U型管卡螺母",
+        "section": "M12",
+        "volume_mm3": 4829.180610372067,
+        "bounds_mm": [
+          655.45,
+          -10.8,
+          -63.2,
+          677.05,
+          10.8,
+          -50.0
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0024",
+        "role": "U型管卡螺母",
+        "section": "M12",
+        "volume_mm3": 4829.1806103720655,
+        "bounds_mm": [
+          839.75,
+          -10.8,
+          -63.2,
+          861.3499999999999,
+          10.8,
+          -50.0
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0025",
+        "role": "U型管卡",
+        "section": "U型管卡 DN150 (M12)",
+        "volume_mm3": 32644.978754273645,
+        "bounds_mm": [
+          660.25,
+          -6.0,
+          134.15,
+          856.55,
+          6.0,
+          232.20116948103004
+        ],
+        "triangles": 4604,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 25,
+    "valid_count": 25,
+    "bounds_mm": [
+      -30.0,
+      -110.0,
+      -80.0,
+      1030.0,
+      110.0,
+      1320.0
+    ],
+    "total_part_volume_mm3": 3152921.0827762587,
+    "triangles": 14300,
+    "broad_phase_pairs": 20,
+    "intersection_tested": 20,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0004",
+        "part_b": "P0005",
+        "role_a": "顶面生根锚板",
+        "role_b": "膨胀螺栓",
+        "intersection_mm3": 1354.9889479158444,
+        "smaller_volume_ratio": 0.07317073170731701,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0006",
+        "role_a": "顶面生根锚板",
+        "role_b": "膨胀螺栓",
+        "intersection_mm3": 1354.9889479158494,
+        "smaller_volume_ratio": 0.07317073170731728,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0007",
+        "role_a": "顶面生根锚板",
+        "role_b": "膨胀螺栓",
+        "intersection_mm3": 1354.9889479158437,
+        "smaller_volume_ratio": 0.07317073170731693,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0008",
+        "role_a": "顶面生根锚板",
+        "role_b": "膨胀螺栓",
+        "intersection_mm3": 1354.988947915844,
+        "smaller_volume_ratio": 0.07317073170731696,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0002",
+        "role_a": "双杆吊架横担",
+        "role_b": "全螺纹吊杆",
+        "intersection_mm3": 2612.744892624769,
+        "smaller_volume_ratio": 0.013406940063091484,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0016",
+        "role_a": "双杆吊架横担",
+        "role_b": "U型管卡",
+        "intersection_mm3": 1919.5676762141159,
+        "smaller_volume_ratio": 0.0801319820881452,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0017",
+        "role_a": "双杆吊架横担",
+        "role_b": "U型管卡",
+        "intersection_mm3": 1919.5676762141156,
+        "smaller_volume_ratio": 0.08013198208814519,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0021",
+        "role_a": "双杆吊架横担",
+        "role_b": "U型管卡",
+        "intersection_mm3": 1919.5676762141202,
+        "smaller_volume_ratio": 0.08013198208814523,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0022",
+        "role_a": "双杆吊架横担",
+        "role_b": "U型管卡",
+        "intersection_mm3": 1919.5676762141195,
+        "smaller_volume_ratio": 0.08013198208814519,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0009",
+        "role_a": "双杆吊架横担",
+        "role_b": "全螺纹吊杆",
+        "intersection_mm3": 2612.744892624765,
+        "smaller_volume_ratio": 0.013406940063091479,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0002",
+        "role_a": "锁紧螺母",
+        "role_b": "全螺纹吊杆",
+        "intersection_mm3": 2366.839490965968,
+        "smaller_volume_ratio": 0.27700831024930767,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0018",
+        "part_b": "P0016",
+        "role_a": "U型管卡螺母",
+        "role_b": "U型管卡",
+        "intersection_mm3": 1490.487842707431,
+        "smaller_volume_ratio": 0.30864197530864207,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0017",
+        "role_a": "U型管卡螺母",
+        "role_b": "U型管卡",
+        "intersection_mm3": 1490.487842707431,
+        "smaller_volume_ratio": 0.30864197530864185,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0021",
+        "role_a": "U型管卡螺母",
+        "role_b": "U型管卡",
+        "intersection_mm3": 1490.4878427074354,
+        "smaller_volume_ratio": 0.30864197530864346,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0012",
+        "role_a": "顶面生根锚板",
+        "role_b": "膨胀螺栓",
+        "intersection_mm3": 1354.9889479158437,
+        "smaller_volume_ratio": 0.07317073170731682,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0013",
+        "role_a": "顶面生根锚板",
+        "role_b": "膨胀螺栓",
+        "intersection_mm3": 1354.9889479158485,
+        "smaller_volume_ratio": 0.07317073170731708,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0014",
+        "role_a": "顶面生根锚板",
+        "role_b": "膨胀螺栓",
+        "intersection_mm3": 1354.9889479158487,
+        "smaller_volume_ratio": 0.07317073170731704,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0015",
+        "role_a": "顶面生根锚板",
+        "role_b": "膨胀螺栓",
+        "intersection_mm3": 1354.9889479158428,
+        "smaller_volume_ratio": 0.07317073170731674,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0022",
+        "role_a": "U型管卡螺母",
+        "role_b": "U型管卡",
+        "intersection_mm3": 1490.487842707435,
+        "smaller_volume_ratio": 0.3086419753086435,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0009",
+        "role_a": "锁紧螺母",
+        "role_b": "全螺纹吊杆",
+        "intersection_mm3": 2366.8394909659655,
+        "smaller_volume_ratio": 0.27700831024930717,
+        "classification": "high"
+      }
+    ],
+    "interference_count": 20,
+    "issues": [],
+    "warnings": [
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

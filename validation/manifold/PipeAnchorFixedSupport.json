@@ -1,0 +1,212 @@
+{
+  "key": "PipeAnchorFixedSupport",
+  "sha256": "38b7e725cba288a298523069262221fa58c613c0d3ff7ec4d0593d55e1eb8ed1",
+  "status": "built",
+  "part_count": 7,
+  "report": {
+    "key": "PipeAnchorFixedSupport",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "38b7e725cba288a298523069262221fa58c613c0d3ff7ec4d0593d55e1eb8ed1",
+      "strict_gate": {
+        "key": "PipeAnchorFixedSupport",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 0,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "基于当前 main 原生配方；工作台补齐实际 DSL 几何；严格门禁通过"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "固定支座底板",
+        "section": "PL20x560x420",
+        "volume_mm3": 4704000.0,
+        "bounds_mm": [
+          -280.0,
+          -210.0,
+          0.0,
+          280.0,
+          210.0,
+          20.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "管托承重腹板",
+        "section": "PL20x420x240",
+        "volume_mm3": 1814400.0,
+        "bounds_mm": [
+          -10.0,
+          -189.0,
+          20.0,
+          10.0,
+          189.0,
+          260.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "左侧固定挡板",
+        "section": "PL20x315x342",
+        "volume_mm3": 2588355.0,
+        "bounds_mm": [
+          -202.4,
+          -157.5,
+          20.0,
+          -178.4,
+          157.5,
+          362.375
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "右侧固定挡板",
+        "section": "PL20x315x342",
+        "volume_mm3": 2588355.0,
+        "bounds_mm": [
+          178.4,
+          -157.5,
+          20.0,
+          202.4,
+          157.5,
+          362.375
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "轴向止推挡板(前)",
+        "section": "PL20x364x240",
+        "volume_mm3": 1747200.0,
+        "bounds_mm": [
+          -182.0,
+          166.4,
+          20.0,
+          182.0,
+          186.4,
+          260.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "轴向止推挡板(后)",
+        "section": "PL20x364x240",
+        "volume_mm3": 1747200.0,
+        "bounds_mm": [
+          -182.0,
+          -186.4,
+          20.0,
+          182.0,
+          -166.4,
+          260.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "固定鞍形抱板",
+        "section": "PL16 (DN250)",
+        "volume_mm3": 1869416.0326993745,
+        "bounds_mm": [
+          -132.06887407712685,
+          -193.20000000000002,
+          244.09941545307427,
+          132.0688740771269,
+          193.20000000000002,
+          328.25
+        ],
+        "triangles": 236,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 7,
+    "valid_count": 7,
+    "bounds_mm": [
+      -280.0,
+      -210.0,
+      0.0,
+      280.0,
+      210.0,
+      362.375
+    ],
+    "total_part_volume_mm3": 17058926.032699376,
+    "triangles": 308,
+    "broad_phase_pairs": 5,
+    "intersection_tested": 5,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0005",
+        "part_b": "P0007",
+        "role_a": "轴向止推挡板(前)",
+        "role_b": "固定鞍形抱板",
+        "intersection_mm3": 29143.214442010893,
+        "smaller_volume_ratio": 0.01667995332074799,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0002",
+        "role_a": "轴向止推挡板(前)",
+        "role_b": "管托承重腹板",
+        "intersection_mm3": 96000.00000000001,
+        "smaller_volume_ratio": 0.05494505494505495,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0007",
+        "role_a": "轴向止推挡板(后)",
+        "role_b": "固定鞍形抱板",
+        "intersection_mm3": 29143.214442010903,
+        "smaller_volume_ratio": 0.016679953320748,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0002",
+        "role_a": "轴向止推挡板(后)",
+        "role_b": "管托承重腹板",
+        "intersection_mm3": 96000.0,
+        "smaller_volume_ratio": 0.054945054945054944,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0002",
+        "role_a": "固定鞍形抱板",
+        "role_b": "管托承重腹板",
+        "intersection_mm3": 119656.02592559585,
+        "smaller_volume_ratio": 0.06594798607010353,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 5,
+    "issues": [],
+    "warnings": [
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

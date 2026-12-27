@@ -1,0 +1,771 @@
+{
+  "key": "SteppedLatticeColumn",
+  "sha256": "8e5bb26a23ee7f099192bfbefc403372f805891511beb3e41a86d63544ce7715",
+  "status": "built",
+  "part_count": 17,
+  "report": {
+    "key": "SteppedLatticeColumn",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "8e5bb26a23ee7f099192bfbefc403372f805891511beb3e41a86d63544ce7715",
+      "strict_gate": {
+        "key": "SteppedLatticeColumn",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 1,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批严格门禁候选/原生阻塞案例"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "下柱主肢",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1508000000.0,
+        "bounds_mm": [
+          -200.0,
+          -200.0,
+          0.0,
+          200.0,
+          200.0,
+          9425.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "下柱吊车肢",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1508000000.0,
+        "bounds_mm": [
+          1200.0,
+          -200.0,
+          0.0,
+          1600.0,
+          200.0,
+          9425.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "缀条斜杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 101841666.66666666,
+        "bounds_mm": [
+          -82.11881188118812,
+          -110.00000000000001,
+          -73.1881188118812,
+          1482.118811881188,
+          110.00000000000001,
+          1644.0214521452144
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "水平缀条",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 67760000.0,
+        "bounds_mm": [
+          0.0,
+          -110.00000000000001,
+          1460.8333333333333,
+          1400.0,
+          110.00000000000001,
+          1680.8333333333333
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "缀条斜杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 101841666.66666655,
+        "bounds_mm": [
+          -82.1188118811881,
+          -110.00000000000001,
+          1497.645214521452,
+          1482.118811881188,
+          110.00000000000001,
+          3214.8547854785475
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "水平缀条",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 67760000.00000003,
+        "bounds_mm": [
+          0.0,
+          -110.00000000000001,
+          3031.6666666666665,
+          1400.0,
+          110.00000000000001,
+          3251.6666666666665
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "缀条斜杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 101841666.66666678,
+        "bounds_mm": [
+          -82.11881188118814,
+          -110.00000000000001,
+          3068.478547854785,
+          1482.118811881188,
+          110.00000000000001,
+          4785.688118811881
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "水平缀条",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 67759999.99999996,
+        "bounds_mm": [
+          0.0,
+          -110.00000000000001,
+          4602.5,
+          1400.0,
+          110.00000000000001,
+          4822.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "缀条斜杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 101841666.66666687,
+        "bounds_mm": [
+          -82.1188118811881,
+          -110.00000000000001,
+          4639.311881188119,
+          1482.118811881188,
+          110.00000000000001,
+          6356.521452145214
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "水平缀条",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 67759999.99999999,
+        "bounds_mm": [
+          0.0,
+          -110.00000000000001,
+          6173.333333333333,
+          1400.0,
+          110.00000000000001,
+          6393.333333333333
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "缀条斜杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 101841666.66666682,
+        "bounds_mm": [
+          -82.11881188118812,
+          -110.00000000000001,
+          6210.145214521452,
+          1482.118811881188,
+          110.00000000000001,
+          7927.3547854785475
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0012",
+        "role": "水平缀条",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 67760000.0000001,
+        "bounds_mm": [
+          0.0,
+          -110.00000000000001,
+          7744.166666666666,
+          1400.0,
+          110.00000000000001,
+          7964.166666666666
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0013",
+        "role": "缀条斜杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 101841666.66666666,
+        "bounds_mm": [
+          -82.1188118811881,
+          -110.00000000000001,
+          7780.978547854785,
+          1482.118811881188,
+          110.00000000000001,
+          9498.18811881188
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0014",
+        "role": "水平缀条",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 67760000.0000001,
+        "bounds_mm": [
+          0.0,
+          -110.00000000000001,
+          9315.0,
+          1400.0,
+          110.00000000000001,
+          9535.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0015",
+        "role": "肩梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 208080000.0,
+        "bounds_mm": [
+          -150.0,
+          -170.0,
+          9255.0,
+          1650.0,
+          170.0,
+          9595.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0016",
+        "role": "上柱实腹柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 812000000.0000001,
+        "bounds_mm": [
+          -200.0,
+          -200.0,
+          9425.0,
+          200.0,
+          200.0,
+          14500.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0017",
+        "role": "屋面联系梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 121380000.0,
+        "bounds_mm": [
+          0.0,
+          -170.0,
+          14330.0,
+          1050.0,
+          170.0,
+          14670.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 17,
+    "valid_count": 17,
+    "bounds_mm": [
+      -200.0,
+      -200.0,
+      -73.1881188118812,
+      1650.0,
+      200.0,
+      14670.0
+    ],
+    "total_part_volume_mm3": 5175070000.000001,
+    "triangles": 204,
+    "broad_phase_pairs": 48,
+    "intersection_tested": 48,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0001",
+        "part_b": "P0015",
+        "role_a": "下柱主肢",
+        "role_b": "肩梁",
+        "intersection_mm3": 20230000.0,
+        "smaller_volume_ratio": 0.09722222222222222,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0007",
+        "role_a": "下柱主肢",
+        "role_b": "缀条斜杆",
+        "intersection_mm3": 14548809.52380955,
+        "smaller_volume_ratio": 0.14285714285714296,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0003",
+        "role_a": "下柱主肢",
+        "role_b": "缀条斜杆",
+        "intersection_mm3": 13362560.186939497,
+        "smaller_volume_ratio": 0.13120916638840846,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0011",
+        "role_a": "下柱主肢",
+        "role_b": "缀条斜杆",
+        "intersection_mm3": 14548809.52380952,
+        "smaller_volume_ratio": 0.1428571428571426,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0005",
+        "role_a": "下柱主肢",
+        "role_b": "缀条斜杆",
+        "intersection_mm3": 14548809.5238095,
+        "smaller_volume_ratio": 0.1428571428571428,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0009",
+        "role_a": "下柱主肢",
+        "role_b": "缀条斜杆",
+        "intersection_mm3": 14548809.523809526,
+        "smaller_volume_ratio": 0.1428571428571426,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0013",
+        "role_a": "下柱主肢",
+        "role_b": "缀条斜杆",
+        "intersection_mm3": 13362560.186939474,
+        "smaller_volume_ratio": 0.13120916638840824,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0004",
+        "role_a": "下柱主肢",
+        "role_b": "水平缀条",
+        "intersection_mm3": 9680000.000000004,
+        "smaller_volume_ratio": 0.1428571428571429,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0006",
+        "role_a": "下柱主肢",
+        "role_b": "水平缀条",
+        "intersection_mm3": 9680000.000000002,
+        "smaller_volume_ratio": 0.14285714285714282,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0008",
+        "role_a": "下柱主肢",
+        "role_b": "水平缀条",
+        "intersection_mm3": 9680000.000000006,
+        "smaller_volume_ratio": 0.14285714285714304,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0010",
+        "role_a": "下柱主肢",
+        "role_b": "水平缀条",
+        "intersection_mm3": 9680000.000000002,
+        "smaller_volume_ratio": 0.1428571428571429,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0012",
+        "role_a": "下柱主肢",
+        "role_b": "水平缀条",
+        "intersection_mm3": 9680000.000000002,
+        "smaller_volume_ratio": 0.14285714285714265,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0014",
+        "role_a": "下柱主肢",
+        "role_b": "水平缀条",
+        "intersection_mm3": 4839999.999999976,
+        "smaller_volume_ratio": 0.07142857142857097,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0015",
+        "role_a": "上柱实腹柱",
+        "role_b": "肩梁",
+        "intersection_mm3": 20230000.00000006,
+        "smaller_volume_ratio": 0.09722222222222252,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0013",
+        "role_a": "上柱实腹柱",
+        "role_b": "缀条斜杆",
+        "intersection_mm3": 1186249.3368700105,
+        "smaller_volume_ratio": 0.01164797646873425,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0014",
+        "role_a": "上柱实腹柱",
+        "role_b": "水平缀条",
+        "intersection_mm3": 4840000.000000007,
+        "smaller_volume_ratio": 0.07142857142857142,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0017",
+        "role_a": "上柱实腹柱",
+        "role_b": "屋面联系梁",
+        "intersection_mm3": 11560000.00000005,
+        "smaller_volume_ratio": 0.09523809523809565,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0013",
+        "role_a": "肩梁",
+        "role_b": "缀条斜杆",
+        "intersection_mm3": 11021591.51193629,
+        "smaller_volume_ratio": 0.10822281167108706,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0014",
+        "role_a": "肩梁",
+        "role_b": "水平缀条",
+        "intersection_mm3": 67760000.00000009,
+        "smaller_volume_ratio": 0.9999999999999998,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0002",
+        "role_a": "肩梁",
+        "role_b": "下柱吊车肢",
+        "intersection_mm3": 23120000.000000015,
+        "smaller_volume_ratio": 0.11111111111111119,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0005",
+        "role_a": "缀条斜杆",
+        "role_b": "缀条斜杆",
+        "intersection_mm3": 2372498.673740057,
+        "smaller_volume_ratio": 0.023295952937468875,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0009",
+        "role_a": "缀条斜杆",
+        "role_b": "缀条斜杆",
+        "intersection_mm3": 2372498.6737400643,
+        "smaller_volume_ratio": 0.0232959529374689,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0006",
+        "role_a": "缀条斜杆",
+        "role_b": "水平缀条",
+        "intersection_mm3": 5938307.692307713,
+        "smaller_volume_ratio": 0.08763736263736291,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0008",
+        "role_a": "缀条斜杆",
+        "role_b": "水平缀条",
+        "intersection_mm3": 5938307.69230769,
+        "smaller_volume_ratio": 0.08763736263736266,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0002",
+        "role_a": "缀条斜杆",
+        "role_b": "下柱吊车肢",
+        "intersection_mm3": 14548809.52380954,
+        "smaller_volume_ratio": 0.14285714285714285,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0005",
+        "role_a": "缀条斜杆",
+        "role_b": "缀条斜杆",
+        "intersection_mm3": 2372498.6737400508,
+        "smaller_volume_ratio": 0.023295952937468816,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0004",
+        "role_a": "缀条斜杆",
+        "role_b": "水平缀条",
+        "intersection_mm3": 5938307.692307695,
+        "smaller_volume_ratio": 0.08763736263736267,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0002",
+        "role_a": "缀条斜杆",
+        "role_b": "下柱吊车肢",
+        "intersection_mm3": 14548809.52380952,
+        "smaller_volume_ratio": 0.14285714285714285,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0009",
+        "role_a": "缀条斜杆",
+        "role_b": "缀条斜杆",
+        "intersection_mm3": 2372498.6737400545,
+        "smaller_volume_ratio": 0.023295952937468792,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0013",
+        "role_a": "缀条斜杆",
+        "role_b": "缀条斜杆",
+        "intersection_mm3": 2372498.6737400587,
+        "smaller_volume_ratio": 0.02329595293746887,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0010",
+        "role_a": "缀条斜杆",
+        "role_b": "水平缀条",
+        "intersection_mm3": 5938307.692307697,
+        "smaller_volume_ratio": 0.08763736263736271,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0012",
+        "role_a": "缀条斜杆",
+        "role_b": "水平缀条",
+        "intersection_mm3": 5938307.692307676,
+        "smaller_volume_ratio": 0.08763736263736227,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0002",
+        "role_a": "缀条斜杆",
+        "role_b": "下柱吊车肢",
+        "intersection_mm3": 14548809.523809526,
+        "smaller_volume_ratio": 0.14285714285714265,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0004",
+        "role_a": "缀条斜杆",
+        "role_b": "水平缀条",
+        "intersection_mm3": 5938307.692307688,
+        "smaller_volume_ratio": 0.08763736263736258,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0006",
+        "role_a": "缀条斜杆",
+        "role_b": "水平缀条",
+        "intersection_mm3": 5938307.69230768,
+        "smaller_volume_ratio": 0.08763736263736241,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0002",
+        "role_a": "缀条斜杆",
+        "role_b": "下柱吊车肢",
+        "intersection_mm3": 14548809.523809504,
+        "smaller_volume_ratio": 0.14285714285714282,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0008",
+        "role_a": "缀条斜杆",
+        "role_b": "水平缀条",
+        "intersection_mm3": 5938307.692307688,
+        "smaller_volume_ratio": 0.08763736263736263,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0010",
+        "role_a": "缀条斜杆",
+        "role_b": "水平缀条",
+        "intersection_mm3": 5938307.69230769,
+        "smaller_volume_ratio": 0.08763736263736263,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0002",
+        "role_a": "缀条斜杆",
+        "role_b": "下柱吊车肢",
+        "intersection_mm3": 14548809.523809537,
+        "smaller_volume_ratio": 0.1428571428571427,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0012",
+        "role_a": "缀条斜杆",
+        "role_b": "水平缀条",
+        "intersection_mm3": 5938307.6923077125,
+        "smaller_volume_ratio": 0.0876373626373628,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0014",
+        "role_a": "缀条斜杆",
+        "role_b": "水平缀条",
+        "intersection_mm3": 5938307.692307654,
+        "smaller_volume_ratio": 0.08763736263736194,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0002",
+        "role_a": "缀条斜杆",
+        "role_b": "下柱吊车肢",
+        "intersection_mm3": 14548809.523809565,
+        "smaller_volume_ratio": 0.14285714285714327,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0002",
+        "role_a": "水平缀条",
+        "role_b": "下柱吊车肢",
+        "intersection_mm3": 9680000.000000004,
+        "smaller_volume_ratio": 0.1428571428571429,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0002",
+        "role_a": "水平缀条",
+        "role_b": "下柱吊车肢",
+        "intersection_mm3": 9680000.000000002,
+        "smaller_volume_ratio": 0.14285714285714282,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0002",
+        "role_a": "水平缀条",
+        "role_b": "下柱吊车肢",
+        "intersection_mm3": 9680000.00000001,
+        "smaller_volume_ratio": 0.1428571428571431,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0002",
+        "role_a": "水平缀条",
+        "role_b": "下柱吊车肢",
+        "intersection_mm3": 9680000.000000006,
+        "smaller_volume_ratio": 0.14285714285714296,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0002",
+        "role_a": "水平缀条",
+        "role_b": "下柱吊车肢",
+        "intersection_mm3": 9680000.000000007,
+        "smaller_volume_ratio": 0.14285714285714274,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0002",
+        "role_a": "水平缀条",
+        "role_b": "下柱吊车肢",
+        "intersection_mm3": 4839999.999999973,
+        "smaller_volume_ratio": 0.07142857142857093,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 48,
+    "issues": [],
+    "warnings": [
+      "按原生 DSL 扩展实体入口的公式预览，使用原生截面覆盖规则；不是普通构件放置入口。",
+      "当前原生 DSL 扩展入口本身使用矩形杆件段，不是完整型钢、板壳或工业设备详图；识别为待复核，不能冒充另一入口的完整模型。",
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

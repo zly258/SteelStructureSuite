@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "139_GantryEndColumn500kV.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 0,
+  "warningCount": 1,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-139",
+      "kind": "Structure",
+      "typeName": "GantryEndColumn500kV",
+      "status": "Warning",
+      "findings": [
+        {
+          "findingId": "CHK-01",
+          "severity": "Warning",
+          "title": "电力/冶金节点板与热镀锌防腐构造复核",
+          "actualValue": "192.80 -（利用比 96.4%）",
+          "requiredValue": "<= 200.00 -",
+          "codeClause": "DL/T 5218-2012 / 19G518"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "59274181aaf55a74043eadba6e0e2125d468ab2b1ab869be1dc5c2fcbcfc367e",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

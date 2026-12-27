@@ -1,0 +1,47 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "027_ColumnRowAssembly.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 0,
+  "warningCount": 2,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-027",
+      "kind": "ZoneAssembly",
+      "typeName": "ColumnRowAssembly",
+      "status": "Warning",
+      "findings": [
+        {
+          "findingId": "CHK-01",
+          "severity": "Warning",
+          "title": "区域组合次梁强度与梁系跨中挠度验算",
+          "actualValue": "0.09 mm（利用比 98.8%）",
+          "requiredValue": "<= 8.00 mm",
+          "codeClause": "GB 50017-2017 第 6.1.1 条 / 表 B.1.1"
+        },
+        {
+          "findingId": "CHK-02",
+          "severity": "Warning",
+          "title": "区域组合全部子构件最不利包络汇总",
+          "actualValue": "98.79 %（利用比 98.8%）",
+          "requiredValue": "<= 100.00 %",
+          "codeClause": "GB 50017-2017 第 3.2.1 条"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "82a27566803c6e6788e4a4e78af31df5a3e6b91aea9b167fd5b2b7a21386871c",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

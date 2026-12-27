@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "012_SafetyCagedLadder.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-012",
+      "kind": "Structure",
+      "typeName": "SafetyCagedLadder",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 54.2%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "GB 4053.1-2009《固定式钢直梯安全要求》"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "36e476980471dbe0606948359ee48439c585aa474a963fc39e7fa5b9f918a716",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

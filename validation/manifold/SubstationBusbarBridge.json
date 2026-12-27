@@ -1,0 +1,919 @@
+{
+  "key": "SubstationBusbarBridge",
+  "sha256": "03b44df8845b2dc72a5c474247821372720268451985ba7c89da385329c51eaa",
+  "status": "built",
+  "part_count": 47,
+  "report": {
+    "key": "SubstationBusbarBridge",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "03b44df8845b2dc72a5c474247821372720268451985ba7c89da385329c51eaa",
+      "strict_gate": {
+        "key": "SubstationBusbarBridge",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 2,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批严格门禁候选/原生阻塞案例"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "管母线支撑立柱",
+        "section": "P219x8",
+        "volume_mm3": 29157184.2701045,
+        "bounds_mm": [
+          -109.40133679941263,
+          -1709.567237136429,
+          22.0,
+          109.40133679941263,
+          -1297.8666402819947,
+          5523.823268655823
+        ],
+        "triangles": 580,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "管母线支撑立柱",
+        "section": "P219x8",
+        "volume_mm3": 29157184.270104498,
+        "bounds_mm": [
+          -109.40133679941263,
+          1297.8666402819947,
+          22.0,
+          109.40133679941263,
+          1709.567237136429,
+          5523.823268655823
+        ],
+        "triangles": 580,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "管母线支架柱脚底板",
+        "section": "PL22x359x359",
+        "volume_mm3": 2835381.9999999995,
+        "bounds_mm": [
+          -179.5,
+          -1779.5,
+          0.0,
+          179.5,
+          -1420.5,
+          22.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "管母线支架柱脚底板",
+        "section": "PL22x359x359",
+        "volume_mm3": 2835381.9999999995,
+        "bounds_mm": [
+          -179.5,
+          1420.5,
+          0.0,
+          179.5,
+          1779.5,
+          22.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "管母线支撑横梁",
+        "section": "HN300x150x6.5x9",
+        "volume_mm3": 14759448.0,
+        "bounds_mm": [
+          -75.0,
+          -1628.0,
+          5350.0,
+          75.0,
+          1628.0,
+          5650.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "支柱绝缘子钢底座",
+        "section": "P114x6",
+        "volume_mm3": 1097541.0478118327,
+        "bounds_mm": [
+          -57.0,
+          -1014.44,
+          5650.0,
+          57.0,
+          -900.44,
+          6190.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "绝缘子安装法兰",
+        "section": "PL14x260x260",
+        "volume_mm3": 946399.9999999893,
+        "bounds_mm": [
+          -130.0,
+          -1087.44,
+          6190.0,
+          130.0,
+          -827.44,
+          6204.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "支柱绝缘子钢底座",
+        "section": "P114x6",
+        "volume_mm3": 1097541.047811835,
+        "bounds_mm": [
+          -57.0,
+          -57.0,
+          5650.0,
+          57.0,
+          57.0,
+          6190.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "绝缘子安装法兰",
+        "section": "PL14x260x260",
+        "volume_mm3": 946400.0000000001,
+        "bounds_mm": [
+          -130.0,
+          -130.0,
+          6190.0,
+          130.0,
+          130.0,
+          6204.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "支柱绝缘子钢底座",
+        "section": "P114x6",
+        "volume_mm3": 1097541.0478118337,
+        "bounds_mm": [
+          -57.0,
+          900.44,
+          5650.0,
+          57.0,
+          1014.44,
+          6190.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "绝缘子安装法兰",
+        "section": "PL14x260x260",
+        "volume_mm3": 946399.999999996,
+        "bounds_mm": [
+          -130.0,
+          827.44,
+          6190.0,
+          130.0,
+          1087.44,
+          6204.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0012",
+        "role": "管母线支撑立柱",
+        "section": "P219x8",
+        "volume_mm3": 29157184.270104818,
+        "bounds_mm": [
+          3890.5986632005875,
+          -1709.567237136429,
+          22.0,
+          4109.401336799413,
+          -1297.8666402819947,
+          5523.823268655823
+        ],
+        "triangles": 580,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0013",
+        "role": "管母线支撑立柱",
+        "section": "P219x8",
+        "volume_mm3": 29157184.270104796,
+        "bounds_mm": [
+          3890.5986632005875,
+          1297.8666402819947,
+          22.0,
+          4109.401336799413,
+          1709.567237136429,
+          5523.823268655823
+        ],
+        "triangles": 580,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0014",
+        "role": "管母线支架柱脚底板",
+        "section": "PL22x359x359",
+        "volume_mm3": 2835382.0000000005,
+        "bounds_mm": [
+          3820.5,
+          -1779.5,
+          0.0,
+          4179.5,
+          -1420.5,
+          22.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0015",
+        "role": "管母线支架柱脚底板",
+        "section": "PL22x359x359",
+        "volume_mm3": 2835382.0000000005,
+        "bounds_mm": [
+          3820.5,
+          1420.5,
+          0.0,
+          4179.5,
+          1779.5,
+          22.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0016",
+        "role": "管母线支撑横梁",
+        "section": "HN300x150x6.5x9",
+        "volume_mm3": 14759448.00000003,
+        "bounds_mm": [
+          3925.0,
+          -1628.0,
+          5350.0,
+          4075.0,
+          1628.0,
+          5650.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0017",
+        "role": "支柱绝缘子钢底座",
+        "section": "P114x6",
+        "volume_mm3": 1097541.047811837,
+        "bounds_mm": [
+          3943.0,
+          -1014.44,
+          5650.0,
+          4057.0,
+          -900.44,
+          6190.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0018",
+        "role": "绝缘子安装法兰",
+        "section": "PL14x260x260",
+        "volume_mm3": 946399.999999989,
+        "bounds_mm": [
+          3870.0,
+          -1087.44,
+          6190.0,
+          4130.0,
+          -827.44,
+          6204.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0019",
+        "role": "支柱绝缘子钢底座",
+        "section": "P114x6",
+        "volume_mm3": 1097541.047811838,
+        "bounds_mm": [
+          3943.0,
+          -57.0,
+          5650.0,
+          4057.0,
+          57.0,
+          6190.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0020",
+        "role": "绝缘子安装法兰",
+        "section": "PL14x260x260",
+        "volume_mm3": 946399.9999999998,
+        "bounds_mm": [
+          3870.0,
+          -130.0,
+          6190.0,
+          4130.0,
+          130.0,
+          6204.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0021",
+        "role": "支柱绝缘子钢底座",
+        "section": "P114x6",
+        "volume_mm3": 1097541.0478118372,
+        "bounds_mm": [
+          3943.0,
+          900.44,
+          5650.0,
+          4057.0,
+          1014.44,
+          6190.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0022",
+        "role": "绝缘子安装法兰",
+        "section": "PL14x260x260",
+        "volume_mm3": 946399.9999999965,
+        "bounds_mm": [
+          3870.0,
+          827.44,
+          6190.0,
+          4130.0,
+          1087.44,
+          6204.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0023",
+        "role": "管母线支撑立柱",
+        "section": "P219x8",
+        "volume_mm3": 29157184.27010486,
+        "bounds_mm": [
+          7890.598663200587,
+          -1709.567237136429,
+          22.0,
+          8109.401336799413,
+          -1297.8666402819947,
+          5523.823268655823
+        ],
+        "triangles": 580,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0024",
+        "role": "管母线支撑立柱",
+        "section": "P219x8",
+        "volume_mm3": 29157184.270104688,
+        "bounds_mm": [
+          7890.598663200587,
+          1297.8666402819947,
+          22.0,
+          8109.401336799413,
+          1709.567237136429,
+          5523.823268655823
+        ],
+        "triangles": 580,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0025",
+        "role": "管母线支架柱脚底板",
+        "section": "PL22x359x359",
+        "volume_mm3": 2835381.999999999,
+        "bounds_mm": [
+          7820.5,
+          -1779.5,
+          0.0,
+          8179.5,
+          -1420.5,
+          22.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0026",
+        "role": "管母线支架柱脚底板",
+        "section": "PL22x359x359",
+        "volume_mm3": 2835381.9999999986,
+        "bounds_mm": [
+          7820.5,
+          1420.5,
+          0.0,
+          8179.5,
+          1779.5,
+          22.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0027",
+        "role": "管母线支撑横梁",
+        "section": "HN300x150x6.5x9",
+        "volume_mm3": 14759448.00000003,
+        "bounds_mm": [
+          7925.0,
+          -1628.0,
+          5350.0,
+          8075.0,
+          1628.0,
+          5650.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0028",
+        "role": "支柱绝缘子钢底座",
+        "section": "P114x6",
+        "volume_mm3": 1097541.0478118418,
+        "bounds_mm": [
+          7943.0,
+          -1014.44,
+          5650.0,
+          8057.0,
+          -900.44,
+          6190.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0029",
+        "role": "绝缘子安装法兰",
+        "section": "PL14x260x260",
+        "volume_mm3": 946399.9999999905,
+        "bounds_mm": [
+          7870.0,
+          -1087.44,
+          6190.0,
+          8130.0,
+          -827.44,
+          6204.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0030",
+        "role": "支柱绝缘子钢底座",
+        "section": "P114x6",
+        "volume_mm3": 1097541.0478118418,
+        "bounds_mm": [
+          7943.0,
+          -57.0,
+          5650.0,
+          8057.0,
+          57.0,
+          6190.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0031",
+        "role": "绝缘子安装法兰",
+        "section": "PL14x260x260",
+        "volume_mm3": 946400.0000000009,
+        "bounds_mm": [
+          7870.0,
+          -130.0,
+          6190.0,
+          8130.0,
+          130.0,
+          6204.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0032",
+        "role": "支柱绝缘子钢底座",
+        "section": "P114x6",
+        "volume_mm3": 1097541.0478118407,
+        "bounds_mm": [
+          7943.0,
+          900.44,
+          5650.0,
+          8057.0,
+          1014.44,
+          6190.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0033",
+        "role": "绝缘子安装法兰",
+        "section": "PL14x260x260",
+        "volume_mm3": 946399.999999997,
+        "bounds_mm": [
+          7870.0,
+          827.44,
+          6190.0,
+          8130.0,
+          1087.44,
+          6204.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0034",
+        "role": "管母线支撑立柱",
+        "section": "P219x8",
+        "volume_mm3": 29157184.270104498,
+        "bounds_mm": [
+          11890.598663200588,
+          -1709.567237136429,
+          22.0,
+          12109.401336799412,
+          -1297.8666402819947,
+          5523.823268655823
+        ],
+        "triangles": 580,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0035",
+        "role": "管母线支撑立柱",
+        "section": "P219x8",
+        "volume_mm3": 29157184.270104192,
+        "bounds_mm": [
+          11890.598663200588,
+          1297.8666402819947,
+          22.0,
+          12109.401336799412,
+          1709.567237136429,
+          5523.823268655823
+        ],
+        "triangles": 580,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0036",
+        "role": "管母线支架柱脚底板",
+        "section": "PL22x359x359",
+        "volume_mm3": 2835382.000000002,
+        "bounds_mm": [
+          11820.5,
+          -1779.5,
+          0.0,
+          12179.5,
+          -1420.5,
+          22.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0037",
+        "role": "管母线支架柱脚底板",
+        "section": "PL22x359x359",
+        "volume_mm3": 2835382.0000000023,
+        "bounds_mm": [
+          11820.5,
+          1420.5,
+          0.0,
+          12179.5,
+          1779.5,
+          22.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0038",
+        "role": "管母线支撑横梁",
+        "section": "HN300x150x6.5x9",
+        "volume_mm3": 14759448.00000003,
+        "bounds_mm": [
+          11925.0,
+          -1628.0,
+          5350.0,
+          12075.0,
+          1628.0,
+          5650.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0039",
+        "role": "支柱绝缘子钢底座",
+        "section": "P114x6",
+        "volume_mm3": 1097541.0478118137,
+        "bounds_mm": [
+          11943.0,
+          -1014.44,
+          5650.0,
+          12057.0,
+          -900.44,
+          6190.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0040",
+        "role": "绝缘子安装法兰",
+        "section": "PL14x260x260",
+        "volume_mm3": 946399.99999999,
+        "bounds_mm": [
+          11870.0,
+          -1087.44,
+          6190.0,
+          12130.0,
+          -827.44,
+          6204.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0041",
+        "role": "支柱绝缘子钢底座",
+        "section": "P114x6",
+        "volume_mm3": 1097541.0478118244,
+        "bounds_mm": [
+          11943.0,
+          -57.0,
+          5650.0,
+          12057.0,
+          57.0,
+          6190.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0042",
+        "role": "绝缘子安装法兰",
+        "section": "PL14x260x260",
+        "volume_mm3": 946400.0,
+        "bounds_mm": [
+          11870.0,
+          -130.0,
+          6190.0,
+          12130.0,
+          130.0,
+          6204.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0043",
+        "role": "支柱绝缘子钢底座",
+        "section": "P114x6",
+        "volume_mm3": 1097541.047811814,
+        "bounds_mm": [
+          11943.0,
+          900.44,
+          5650.0,
+          12057.0,
+          1014.44,
+          6190.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0044",
+        "role": "绝缘子安装法兰",
+        "section": "PL14x260x260",
+        "volume_mm3": 946399.999999996,
+        "bounds_mm": [
+          11870.0,
+          827.44,
+          6190.0,
+          12130.0,
+          1087.44,
+          6204.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0045",
+        "role": "管母线导体参考线",
+        "section": "P114x6",
+        "volume_mm3": 24389801.062485263,
+        "bounds_mm": [
+          0.0,
+          -1014.44,
+          6208.0,
+          12000.0,
+          -900.44,
+          6322.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0046",
+        "role": "管母线导体参考线",
+        "section": "P114x6",
+        "volume_mm3": 24389801.062485505,
+        "bounds_mm": [
+          0.0,
+          -57.0,
+          6208.0,
+          12000.0,
+          57.0,
+          6322.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0047",
+        "role": "管母线导体参考线",
+        "section": "P114x6",
+        "volume_mm3": 24389801.06248529,
+        "bounds_mm": [
+          0.0,
+          900.44,
+          6208.0,
+          12000.0,
+          1014.44,
+          6322.0
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 47,
+    "valid_count": 47,
+    "bounds_mm": [
+      -179.5,
+      -1779.5,
+      0.0,
+      12179.5,
+      1779.5,
+      6322.0
+    ],
+    "total_part_volume_mm3": 412675017.9220349,
+    "triangles": 12736,
+    "broad_phase_pairs": 8,
+    "intersection_tested": 8,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0001",
+        "part_b": "P0005",
+        "role_a": "管母线支撑立柱",
+        "role_b": "管母线支撑横梁",
+        "intersection_mm3": 40840.679913186636,
+        "smaller_volume_ratio": 0.002767087218518378,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0005",
+        "role_a": "管母线支撑立柱",
+        "role_b": "管母线支撑横梁",
+        "intersection_mm3": 40840.67991318657,
+        "smaller_volume_ratio": 0.0027670872185183736,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0016",
+        "role_a": "管母线支撑立柱",
+        "role_b": "管母线支撑横梁",
+        "intersection_mm3": 40840.67991318672,
+        "smaller_volume_ratio": 0.0027670872185183784,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0016",
+        "role_a": "管母线支撑立柱",
+        "role_b": "管母线支撑横梁",
+        "intersection_mm3": 40840.67991318686,
+        "smaller_volume_ratio": 0.0027670872185183875,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0027",
+        "role_a": "管母线支撑立柱",
+        "role_b": "管母线支撑横梁",
+        "intersection_mm3": 40840.67991318603,
+        "smaller_volume_ratio": 0.0027670872185183316,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0027",
+        "role_a": "管母线支撑立柱",
+        "role_b": "管母线支撑横梁",
+        "intersection_mm3": 40840.67991318627,
+        "smaller_volume_ratio": 0.0027670872185183476,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0034",
+        "part_b": "P0038",
+        "role_a": "管母线支撑立柱",
+        "role_b": "管母线支撑横梁",
+        "intersection_mm3": 40840.679913186505,
+        "smaller_volume_ratio": 0.0027670872185183632,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0035",
+        "part_b": "P0038",
+        "role_a": "管母线支撑立柱",
+        "role_b": "管母线支撑横梁",
+        "intersection_mm3": 40840.67991318724,
+        "smaller_volume_ratio": 0.002767087218518413,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 8,
+    "issues": [],
+    "warnings": [
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

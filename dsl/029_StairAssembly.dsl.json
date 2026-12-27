@@ -1,0 +1,61 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "楼梯成套",
+    "designer": "SteelStructureSuite",
+    "description": "楼梯成套，原生类型 StairAssembly；native strict gate catalog section upgrade。仅建模演示，不是项目施工图或荷载认证。 使用 SteelStructureSuite v2.5.1 原生类型，示例仅作建模与软件验收，不承诺工程设计满足规范。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "ST-029",
+      "tag": "ST-029",
+      "structureType": "StairAssembly",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 3600,
+        "length": 900,
+        "height": 3000,
+        "subHeight": 1050
+      },
+      "sections": {
+        "columnSection": "C220x75x20x3.0",
+        "beamSection": "C200x70x20x2.5",
+        "braceSection": "L50x50x5"
+      },
+      "material": "Q355B",
+      "options": {
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "baseType": "None",
+        "stairLayout": "DoubleFlightParallel"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 0,
+        "areaLoadKnPerM2": 3.5,
+        "concentratedLoadKn": 80,
+        "windPressureKnPerM2": 0.45
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

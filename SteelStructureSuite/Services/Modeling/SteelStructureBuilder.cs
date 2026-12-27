@@ -7540,6 +7540,9 @@ namespace SteelStructureSuite.Services.Modeling
         private static int stepCountToPosts(int steps) => Math.Max(3, steps / 3 + 2);
 
         public static ObjectId AppendToCurrentDatabase(Database db, SteelStructureParams p)
+            => AppendToCurrentDatabase(db, p, cacheByHandle: true);
+
+        internal static ObjectId AppendToCurrentDatabase(Database db, SteelStructureParams p, bool cacheByHandle)
         {
             if (p == null) return ObjectId.Null;
 
@@ -7557,7 +7560,7 @@ namespace SteelStructureSuite.Services.Modeling
                 ObjectId id = ms.AppendEntity(combined);
                 tr.AddNewlyCreatedDBObject(combined, true);
 
-                SteelDataStorage.WriteParams(tr, combined, p);
+                SteelDataStorage.WriteParams(tr, combined, p, cacheByHandle);
                 tr.Commit();
                 return id;
             }

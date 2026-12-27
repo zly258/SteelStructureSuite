@@ -1,0 +1,118 @@
+{
+  "key": "KneeBraceStrut",
+  "sha256": "aa262e95b646ce0f0863dafa25fe11ea85b1993624ab0d8229ad56e7051df264",
+  "status": "built",
+  "part_count": 3,
+  "report": {
+    "key": "KneeBraceStrut",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "aa262e95b646ce0f0863dafa25fe11ea85b1993624ab0d8229ad56e7051df264",
+      "strict_gate": {
+        "key": "KneeBraceStrut",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 0,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批原生默认候选"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "主体矩形杆件",
+        "section": "矩形杆件",
+        "volume_mm3": 6349441.017191296,
+        "bounds_mm": [
+          -22.27386360737625,
+          -31.5,
+          -22.27386360737625,
+          1153.4738636073762,
+          31.5,
+          1153.4738636073762
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "附属板件",
+        "section": "板件",
+        "volume_mm3": 307200.0,
+        "bounds_mm": [
+          -80.0,
+          -6.0,
+          -80.0,
+          80.0,
+          6.0,
+          80.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "附属板件",
+        "section": "板件",
+        "volume_mm3": 307200.0,
+        "bounds_mm": [
+          1051.2,
+          -6.0,
+          1051.2,
+          1211.2,
+          6.0,
+          1211.2
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 3,
+    "valid_count": 3,
+    "bounds_mm": [
+      -80.0,
+      -31.5,
+      -80.0,
+      1211.2,
+      31.5,
+      1211.2
+    ],
+    "total_part_volume_mm3": 6963841.017191296,
+    "triangles": 36,
+    "broad_phase_pairs": 2,
+    "intersection_tested": 2,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0002",
+        "part_b": "P0001",
+        "role_a": "附属板件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 73624.6362523248,
+        "smaller_volume_ratio": 0.23966352946720312,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0003",
+        "role_a": "主体矩形杆件",
+        "role_b": "附属板件",
+        "intersection_mm3": 73624.6362523245,
+        "smaller_volume_ratio": 0.23966352946720215,
+        "classification": "high"
+      }
+    ],
+    "interference_count": 2,
+    "issues": [],
+    "warnings": [
+      "按原生 DSL 扩展实体入口的公式预览，使用原生截面覆盖规则；不是普通构件放置入口。",
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

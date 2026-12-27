@@ -1,0 +1,1403 @@
+{
+  "key": "TriangularPipeTruss",
+  "sha256": "b39ede6ba9db97ef122f00b98fd296ea737ba84ff10a2c1ac2ab93d95532cec9",
+  "status": "built",
+  "part_count": 33,
+  "report": {
+    "key": "TriangularPipeTruss",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "b39ede6ba9db97ef122f00b98fd296ea737ba84ff10a2c1ac2ab93d95532cec9",
+      "strict_gate": {
+        "key": "TriangularPipeTruss",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 0,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批严格门禁候选/原生阻塞案例"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "主体实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 475770494.33695126,
+        "bounds_mm": [
+          0.0,
+          -979.5,
+          1720.5,
+          24000.0,
+          -820.5,
+          1879.5
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "主体实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 475770494.3369512,
+        "bounds_mm": [
+          0.0,
+          820.5,
+          1720.5,
+          24000.0,
+          979.5,
+          1879.5
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "主体实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 575737532.4166054,
+        "bounds_mm": [
+          0.0,
+          -87.35094881155405,
+          -87.45,
+          24000.0,
+          87.35094881155405,
+          87.45
+        ],
+        "triangles": 260,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "附属实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 20887033.061793167,
+        "bounds_mm": [
+          -29.625269448141268,
+          -944.1597769319151,
+          -37.734908679199464,
+          2429.6252694481414,
+          44.15977693191508,
+          1837.7349086791994
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "附属实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 20887033.061793078,
+        "bounds_mm": [
+          -29.625269448141268,
+          -44.15977693191508,
+          -37.734908679199464,
+          2429.6252694481414,
+          944.1597769319151,
+          1837.7349086791994
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "主体实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 12003689.572121281,
+        "bounds_mm": [
+          -46.11,
+          -900.0,
+          1753.89,
+          46.11,
+          900.0,
+          1846.11
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "附属实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 20887033.06179307,
+        "bounds_mm": [
+          2370.3747305518586,
+          -944.1597769319151,
+          -37.734908679199464,
+          4829.625269448141,
+          44.15977693191508,
+          1837.7349086791994
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "附属实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 20887033.061793003,
+        "bounds_mm": [
+          2370.3747305518586,
+          -44.15977693191508,
+          -37.734908679199464,
+          4829.625269448141,
+          944.1597769319151,
+          1837.7349086791994
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "主体实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 12003689.572121281,
+        "bounds_mm": [
+          2353.89,
+          -900.0,
+          1753.89,
+          2446.11,
+          900.0,
+          1846.11
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "附属实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 20887033.06179292,
+        "bounds_mm": [
+          4770.374730551859,
+          -944.1597769319151,
+          -37.734908679199464,
+          7229.625269448141,
+          44.15977693191508,
+          1837.7349086791994
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "附属实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 20887033.061792813,
+        "bounds_mm": [
+          4770.374730551859,
+          -44.15977693191508,
+          -37.734908679199464,
+          7229.625269448141,
+          944.1597769319151,
+          1837.7349086791994
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0012",
+        "role": "主体实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 12003689.572121257,
+        "bounds_mm": [
+          4753.89,
+          -900.0,
+          1753.89,
+          4846.11,
+          900.0,
+          1846.11
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0013",
+        "role": "附属实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 20887033.061792698,
+        "bounds_mm": [
+          7170.374730551859,
+          -944.1597769319151,
+          -37.734908679199464,
+          9629.62526944814,
+          44.15977693191508,
+          1837.7349086791994
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0014",
+        "role": "附属实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 20887033.061792616,
+        "bounds_mm": [
+          7170.374730551859,
+          -44.15977693191508,
+          -37.734908679199464,
+          9629.62526944814,
+          944.1597769319151,
+          1837.7349086791994
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0015",
+        "role": "主体实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 12003689.572121257,
+        "bounds_mm": [
+          7153.89,
+          -900.0,
+          1753.89,
+          7246.11,
+          900.0,
+          1846.11
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0016",
+        "role": "附属实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 20887033.061792694,
+        "bounds_mm": [
+          9570.37473055186,
+          -944.1597769319151,
+          -37.734908679199464,
+          12029.62526944814,
+          44.15977693191508,
+          1837.7349086791994
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0017",
+        "role": "附属实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 20887033.06179237,
+        "bounds_mm": [
+          9570.37473055186,
+          -44.15977693191508,
+          -37.734908679199464,
+          12029.62526944814,
+          944.1597769319151,
+          1837.7349086791994
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0018",
+        "role": "主体实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 12003689.57212129,
+        "bounds_mm": [
+          9553.89,
+          -900.0,
+          1753.89,
+          9646.11,
+          900.0,
+          1846.11
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0019",
+        "role": "附属实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 20887033.06179261,
+        "bounds_mm": [
+          11970.37473055186,
+          -944.1597769319151,
+          -37.734908679199464,
+          14429.62526944814,
+          44.15977693191508,
+          1837.7349086791994
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0020",
+        "role": "附属实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 20887033.06179218,
+        "bounds_mm": [
+          11970.37473055186,
+          -44.15977693191508,
+          -37.734908679199464,
+          14429.62526944814,
+          944.1597769319151,
+          1837.7349086791994
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0021",
+        "role": "主体实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 12003689.572121313,
+        "bounds_mm": [
+          11953.89,
+          -900.0,
+          1753.89,
+          12046.11,
+          900.0,
+          1846.11
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0022",
+        "role": "附属实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 20887033.06179255,
+        "bounds_mm": [
+          14370.37473055186,
+          -944.1597769319151,
+          -37.734908679199464,
+          16829.62526944814,
+          44.15977693191508,
+          1837.7349086791994
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0023",
+        "role": "附属实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 20887033.06179196,
+        "bounds_mm": [
+          14370.37473055186,
+          -44.15977693191508,
+          -37.734908679199464,
+          16829.62526944814,
+          944.1597769319151,
+          1837.7349086791994
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0024",
+        "role": "主体实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 12003689.572121292,
+        "bounds_mm": [
+          14353.89,
+          -900.0,
+          1753.89,
+          14446.11,
+          900.0,
+          1846.11
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0025",
+        "role": "附属实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 20887033.061792467,
+        "bounds_mm": [
+          16770.37473055186,
+          -944.1597769319151,
+          -37.734908679199464,
+          19229.62526944814,
+          44.15977693191508,
+          1837.7349086791994
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0026",
+        "role": "附属实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 20887033.061791696,
+        "bounds_mm": [
+          16770.37473055186,
+          -44.15977693191508,
+          -37.734908679199464,
+          19229.62526944814,
+          944.1597769319151,
+          1837.7349086791994
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0027",
+        "role": "主体实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 12003689.572121415,
+        "bounds_mm": [
+          16753.89,
+          -900.0,
+          1753.89,
+          16846.11,
+          900.0,
+          1846.11
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0028",
+        "role": "附属实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 20887033.06179237,
+        "bounds_mm": [
+          19170.37473055186,
+          -944.1597769319151,
+          -37.734908679199464,
+          21629.62526944814,
+          44.15977693191508,
+          1837.7349086791994
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0029",
+        "role": "附属实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 20887033.06179152,
+        "bounds_mm": [
+          19170.37473055186,
+          -44.15977693191508,
+          -37.734908679199464,
+          21629.62526944814,
+          944.1597769319151,
+          1837.7349086791994
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0030",
+        "role": "主体实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 12003689.572121432,
+        "bounds_mm": [
+          19153.89,
+          -900.0,
+          1753.89,
+          19246.11,
+          900.0,
+          1846.11
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0031",
+        "role": "附属实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 20887033.06179225,
+        "bounds_mm": [
+          21570.37473055186,
+          -944.1597769319151,
+          -37.734908679199464,
+          24029.62526944814,
+          44.15977693191508,
+          1837.7349086791994
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0032",
+        "role": "附属实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 20887033.061791304,
+        "bounds_mm": [
+          21570.37473055186,
+          -44.15977693191508,
+          -37.734908679199464,
+          24029.62526944814,
+          944.1597769319151,
+          1837.7349086791994
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0033",
+        "role": "主体实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 12003689.572121436,
+        "bounds_mm": [
+          21553.89,
+          -900.0,
+          1753.89,
+          21646.11,
+          900.0,
+          1846.11
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 33,
+    "valid_count": 33,
+    "bounds_mm": [
+      -46.11,
+      -979.5,
+      -87.45,
+      24029.62526944814,
+      979.5,
+      1879.5
+    ],
+    "total_part_volume_mm3": 2065056078.0475705,
+    "triangles": 8324,
+    "broad_phase_pairs": 144,
+    "intersection_tested": 144,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0006",
+        "part_b": "P0001",
+        "role_a": "主体实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 253205.1434243506,
+        "smaller_volume_ratio": 0.021093942983365938,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0002",
+        "role_a": "主体实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 253205.14342434847,
+        "smaller_volume_ratio": 0.02109394298336576,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0005",
+        "role_a": "附属实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 434666.3135117751,
+        "smaller_volume_ratio": 0.02081034258076961,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0001",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 788148.4098899892,
+        "smaller_volume_ratio": 0.03773386136548424,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0003",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 819552.040743851,
+        "smaller_volume_ratio": 0.03923736024734821,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0009",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 175261.34356971545,
+        "smaller_volume_ratio": 0.014600622793242013,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0002",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 788148.4098899898,
+        "smaller_volume_ratio": 0.03773386136548443,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0003",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 819552.0407438511,
+        "smaller_volume_ratio": 0.039237360247348384,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0009",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 175261.34356971504,
+        "smaller_volume_ratio": 0.01460062279324198,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0009",
+        "role_a": "主体实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 506410.28684870084,
+        "smaller_volume_ratio": 0.04218788596673185,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0007",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 788148.4098899855,
+        "smaller_volume_ratio": 0.037733861365484234,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0012",
+        "role_a": "主体实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 506410.2868487,
+        "smaller_volume_ratio": 0.04218788596673187,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0010",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 788148.405838136,
+        "smaller_volume_ratio": 0.037733861171495756,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0015",
+        "role_a": "主体实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 506410.2868486995,
+        "smaller_volume_ratio": 0.04218788596673182,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0013",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 788148.4098899842,
+        "smaller_volume_ratio": 0.03773386136548485,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0018",
+        "role_a": "主体实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 506410.286848702,
+        "smaller_volume_ratio": 0.04218788596673191,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0016",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 788148.4098899852,
+        "smaller_volume_ratio": 0.03773386136548491,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0021",
+        "role_a": "主体实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 506410.28684870095,
+        "smaller_volume_ratio": 0.042187885966731745,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0019",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 788148.5202082539,
+        "smaller_volume_ratio": 0.03773386664714801,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0024",
+        "role_a": "主体实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 506410.283549259,
+        "smaller_volume_ratio": 0.04218788569186284,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0022",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 788148.5195496908,
+        "smaller_volume_ratio": 0.03773386661561836,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0027",
+        "role_a": "主体实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 506410.28354926413,
+        "smaller_volume_ratio": 0.04218788569186283,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0025",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 788148.650709043,
+        "smaller_volume_ratio": 0.03773387289508155,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0030",
+        "role_a": "主体实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 506410.27958501084,
+        "smaller_volume_ratio": 0.042187885361609875,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0028",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 788148.6507090494,
+        "smaller_volume_ratio": 0.03773387289508204,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0033",
+        "role_a": "主体实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 506410.2794507585,
+        "smaller_volume_ratio": 0.0421878853504256,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0031",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 733475.6277213206,
+        "smaller_volume_ratio": 0.03511631477536348,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0009",
+        "role_a": "主体实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 506410.28684870095,
+        "smaller_volume_ratio": 0.04218788596673186,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0008",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 788148.4098899862,
+        "smaller_volume_ratio": 0.03773386136548439,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0012",
+        "role_a": "主体实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 506410.28684870014,
+        "smaller_volume_ratio": 0.042187885966731876,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0011",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 788148.40988999,
+        "smaller_volume_ratio": 0.03773386136548492,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0015",
+        "role_a": "主体实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 506410.28684869985,
+        "smaller_volume_ratio": 0.042187885966731856,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0014",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 788148.4098899834,
+        "smaller_volume_ratio": 0.037733861365484955,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0018",
+        "role_a": "主体实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 506410.2868487017,
+        "smaller_volume_ratio": 0.04218788596673189,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0017",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 788148.4098899938,
+        "smaller_volume_ratio": 0.037733861365485906,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0021",
+        "role_a": "主体实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 506410.286848701,
+        "smaller_volume_ratio": 0.04218788596673175,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0020",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 788148.3225457805,
+        "smaller_volume_ratio": 0.03773385718374281,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0024",
+        "role_a": "主体实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 506410.283549259,
+        "smaller_volume_ratio": 0.04218788569186284,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0023",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 788148.3218872187,
+        "smaller_volume_ratio": 0.037733857152213515,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0027",
+        "role_a": "主体实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 506410.28354926384,
+        "smaller_volume_ratio": 0.042187885691862805,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0026",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 788148.3218872156,
+        "smaller_volume_ratio": 0.03773385715221384,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0030",
+        "role_a": "主体实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 506410.27958501107,
+        "smaller_volume_ratio": 0.04218788536160989,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0029",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 788148.2389501451,
+        "smaller_volume_ratio": 0.03773385318146971,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0033",
+        "role_a": "主体实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 506410.279450757,
+        "smaller_volume_ratio": 0.04218788535042548,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0032",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 733476.3625263422,
+        "smaller_volume_ratio": 0.03511634995532669,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0007",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 874223.8621342455,
+        "smaller_volume_ratio": 0.04185486083867944,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0008",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 874223.8621342472,
+        "smaller_volume_ratio": 0.041854860838679654,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0010",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 874223.8621342407,
+        "smaller_volume_ratio": 0.04185486083867951,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0011",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 874223.8621342441,
+        "smaller_volume_ratio": 0.04185486083867988,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0013",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 874223.8621342336,
+        "smaller_volume_ratio": 0.04185486083867962,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0014",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 874223.8621342473,
+        "smaller_volume_ratio": 0.04185486083868044,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0016",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 874223.8621342425,
+        "smaller_volume_ratio": 0.04185486083868005,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0017",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 874223.8621342403,
+        "smaller_volume_ratio": 0.0418548608386806,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0019",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 874223.7820544449,
+        "smaller_volume_ratio": 0.04185485700473227,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0020",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 874223.8621342399,
+        "smaller_volume_ratio": 0.04185486083868095,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0022",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 874223.8621342394,
+        "smaller_volume_ratio": 0.041854860838680195,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0023",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 874223.8621342415,
+        "smaller_volume_ratio": 0.04185486083868147,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0025",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 874223.8621342212,
+        "smaller_volume_ratio": 0.04185486083867949,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0026",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 874223.8621342458,
+        "smaller_volume_ratio": 0.04185486083868221,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0028",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 874223.8621342238,
+        "smaller_volume_ratio": 0.04185486083867981,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0029",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 874223.8621342389,
+        "smaller_volume_ratio": 0.04185486083868223,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0031",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 874223.8621342506,
+        "smaller_volume_ratio": 0.041854860838681326,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0032",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 874223.8621342429,
+        "smaller_volume_ratio": 0.04185486083868285,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0008",
+        "role_a": "附属实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 434666.31333912833,
+        "smaller_volume_ratio": 0.020810342572503943,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0012",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 175261.3435697151,
+        "smaller_volume_ratio": 0.014600622793242014,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0012",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 175261.3435697146,
+        "smaller_volume_ratio": 0.014600622793241973,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0011",
+        "role_a": "附属实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 434666.31373519055,
+        "smaller_volume_ratio": 0.020810342591466243,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0015",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 175261.34222686716,
+        "smaller_volume_ratio": 0.014600622681372414,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0015",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 175261.33748833626,
+        "smaller_volume_ratio": 0.014600622286616212,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0014",
+        "role_a": "附属实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 434666.31296778144,
+        "smaller_volume_ratio": 0.020810342554725504,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0018",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 175261.33514835383,
+        "smaller_volume_ratio": 0.014600622091677572,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0018",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 175261.33349368922,
+        "smaller_volume_ratio": 0.014600621953831239,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0017",
+        "role_a": "附属实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 434666.31296778243,
+        "smaller_volume_ratio": 0.0208103425547258,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0021",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 175261.33514835525,
+        "smaller_volume_ratio": 0.014600622091677664,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0017",
+        "part_b": "P0021",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 175261.33349369126,
+        "smaller_volume_ratio": 0.014600621953831381,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0020",
+        "role_a": "附属实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 434666.31296778197,
+        "smaller_volume_ratio": 0.020810342554725966,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0024",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 175261.32170034916,
+        "smaller_volume_ratio": 0.014600620971354974,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0024",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 175261.30527166327,
+        "smaller_volume_ratio": 0.014600619602718624,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0022",
+        "part_b": "P0023",
+        "role_a": "附属实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 434666.31296778074,
+        "smaller_volume_ratio": 0.020810342554726125,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0022",
+        "part_b": "P0027",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 175261.2904339637,
+        "smaller_volume_ratio": 0.014600618366623566,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0027",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 175261.2867408276,
+        "smaller_volume_ratio": 0.014600618058956821,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0026",
+        "role_a": "附属实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 434666.31296777696,
+        "smaller_volume_ratio": 0.02081034255472621,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0030",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 175261.29043396187,
+        "smaller_volume_ratio": 0.014600618366623392,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0026",
+        "part_b": "P0030",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 175261.28674082534,
+        "smaller_volume_ratio": 0.014600618058956611,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0028",
+        "part_b": "P0029",
+        "role_a": "附属实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 434666.3129677789,
+        "smaller_volume_ratio": 0.020810342554726476,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0028",
+        "part_b": "P0033",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 175261.25933101698,
+        "smaller_volume_ratio": 0.014600615775507989,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0029",
+        "part_b": "P0033",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 175261.22148182098,
+        "smaller_volume_ratio": 0.014600612622377798,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0031",
+        "part_b": "P0032",
+        "role_a": "附属实心圆杆",
+        "role_b": "附属实心圆杆",
+        "intersection_mm3": 434666.2861381129,
+        "smaller_volume_ratio": 0.020810341270213667,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 88,
+    "issues": [],
+    "warnings": [
+      "按原生 DSL 扩展实体入口的公式预览，使用原生截面覆盖规则；不是普通构件放置入口。",
+      "此文件哈希对应原生严格门禁记录：通过",
+      "原生 DSL 入口部分名义钢管用实心圆杆/矩形杆表达，几何体积不可直接用于算量。",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

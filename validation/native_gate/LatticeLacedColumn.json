@@ -1,0 +1,47 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "054_LatticeLacedColumn.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 1,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-054",
+      "kind": "Structure",
+      "typeName": "LatticeLacedColumn",
+      "status": "Warning",
+      "findings": [
+        {
+          "findingId": "LC-R1",
+          "severity": "Pass",
+          "title": "斜缀条倾角构造复核",
+          "actualValue": "θ = 51.3°",
+          "requiredValue": "40° ~ 70°",
+          "codeClause": "GB 50017-2017 第 7.2.5 条"
+        },
+        {
+          "findingId": "CHK-01",
+          "severity": "Warning",
+          "title": "实轴长细比 λy 与整体轴压稳定验算",
+          "actualValue": "289.24 MPa（利用比 94.8%）",
+          "requiredValue": "<= 305.00 MPa",
+          "codeClause": "GB 50017-2017 第 7.2.1 条"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "a19afa83ebeca1773342bb428ec2ebd770218d072f0a6b30981756efd55899a4",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

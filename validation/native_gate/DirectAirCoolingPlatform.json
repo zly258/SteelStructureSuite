@@ -1,0 +1,55 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "146_DirectAirCoolingPlatform.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 3,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-146",
+      "kind": "Structure",
+      "typeName": "DirectAirCoolingPlatform",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "BND-01",
+          "severity": "Pass",
+          "title": "高度/标高(HeightMm)构造边界复核",
+          "actualValue": "高度/标高(HeightMm) = 12000.0 mm（规范允许范围 [12000, 55000] mm）",
+          "requiredValue": "12000 mm ≤ HeightMm ≤ 55000 mm",
+          "codeClause": "DL/T 5094-2012 空冷平台标高常用范围"
+        },
+        {
+          "findingId": "BND-02",
+          "severity": "Pass",
+          "title": "跨度/柱距(SpanMm)构造边界复核",
+          "actualValue": "跨度/柱距(SpanMm) = 12000.0 mm（规范允许范围 [12000, 60000] mm）",
+          "requiredValue": "12000 mm ≤ SpanMm ≤ 60000 mm",
+          "codeClause": "DL/T 5094-2012 空冷岛单元阵列纵跨构造范围"
+        },
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 95.0%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "DL/T 5094"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "568163a3040fc69a6e495e4ca4c189d383ac6ab384a113373fa50d9914377871",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

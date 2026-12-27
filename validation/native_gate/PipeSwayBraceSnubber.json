@@ -1,0 +1,55 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "051_PipeSwayBraceSnubber.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 2,
+  "warningCount": 1,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-051",
+      "kind": "Structure",
+      "typeName": "PipeSwayBraceSnubber",
+      "status": "Warning",
+      "findings": [
+        {
+          "findingId": "REV-SB-01",
+          "severity": "Warning",
+          "title": "沿拉撑轴向热位移适应性复核",
+          "actualValue": "ΔX=35.0 mm, ΔY=10.0 mm",
+          "requiredValue": "刚性拉撑方向不应存在较大热位移，否则改用阻尼器",
+          "codeClause": "SH/T 3073-2016 第 8.2 条"
+        },
+        {
+          "findingId": "REV-SB-02",
+          "severity": "Pass",
+          "title": "受压撑杆长细比限值复核",
+          "actualValue": "λ = 70.2",
+          "requiredValue": "≤ 150.0",
+          "codeClause": "GB/T 17116.1-2018"
+        },
+        {
+          "findingId": "REV-STR-00",
+          "severity": "Pass",
+          "title": "全项力学承载力与稳定最大应力比复核",
+          "actualValue": "η_max = 0.468",
+          "requiredValue": "≤ 1.000",
+          "codeClause": "GB 50017 / HG/T 21629"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "c89880f025d593b02d1966c13f3ee777e5a61a7aaddbf4720eec5620f4dcb30a",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

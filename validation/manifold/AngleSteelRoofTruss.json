@@ -1,0 +1,1331 @@
+{
+  "key": "AngleSteelRoofTruss",
+  "sha256": "051a7cac07ef9758b2df3d206e4715e9b546325089f356c131f5741294cd0a55",
+  "status": "built",
+  "part_count": 33,
+  "report": {
+    "key": "AngleSteelRoofTruss",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "051a7cac07ef9758b2df3d206e4715e9b546325089f356c131f5741294cd0a55",
+      "strict_gate": {
+        "key": "AngleSteelRoofTruss",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 0,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批严格门禁候选/原生阻塞案例"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "双角钢上弦",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 60492065.595415056,
+        "bounds_mm": [
+          -12.728942092173511,
+          -50.0,
+          1160.8134382428038,
+          3012.7289420921734,
+          50.0,
+          1744.1865617571962
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "双角钢下弦",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 43350000.0,
+        "bounds_mm": [
+          0.0,
+          -42.5,
+          -85.0,
+          3000.0,
+          42.5,
+          85.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "竖向腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 15246000.000000004,
+        "bounds_mm": [
+          -55.00000000000001,
+          -55.00000000000001,
+          0.0,
+          55.00000000000001,
+          55.00000000000001,
+          1260.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "斜向腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 41399023.1799012,
+        "bounds_mm": [
+          -26.44380026172907,
+          -55.00000000000001,
+          -48.2257755533053,
+          3026.443800261729,
+          55.00000000000001,
+          1693.2257755533053
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "双角钢上弦",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 60492065.595415056,
+        "bounds_mm": [
+          2987.2710579078266,
+          -50.0,
+          1545.8134382428038,
+          6012.728942092173,
+          50.0,
+          2129.186561757196
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "双角钢下弦",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 43350000.0,
+        "bounds_mm": [
+          3000.0,
+          -42.5,
+          -85.0,
+          6000.0,
+          42.5,
+          85.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "竖向腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 19904500.000000037,
+        "bounds_mm": [
+          2945.0,
+          -55.00000000000001,
+          0.0,
+          3055.0,
+          55.00000000000001,
+          1645.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "斜向腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 43829567.291955,
+        "bounds_mm": [
+          2969.1768574624284,
+          -55.00000000000001,
+          -45.55144217375077,
+          6030.823142537572,
+          55.00000000000001,
+          2075.5514421737507
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "双角钢上弦",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 60492065.59541507,
+        "bounds_mm": [
+          5987.271057907827,
+          -50.0,
+          1930.8134382428038,
+          9012.728942092173,
+          50.0,
+          2514.186561757196
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "双角钢下弦",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 43350000.0,
+        "bounds_mm": [
+          6000.0,
+          -42.5,
+          -85.0,
+          9000.0,
+          42.5,
+          85.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "竖向腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 24563000.00000001,
+        "bounds_mm": [
+          5945.0,
+          -55.00000000000001,
+          0.0,
+          6055.0,
+          55.00000000000001,
+          2030.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0012",
+        "role": "斜向腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 46600279.63703655,
+        "bounds_mm": [
+          5965.511312109753,
+          -55.00000000000001,
+          -42.843090546891084,
+          9034.488687890247,
+          55.00000000000001,
+          2457.8430905468913
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0013",
+        "role": "双角钢上弦",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 60492065.59541507,
+        "bounds_mm": [
+          8987.271057907827,
+          -50.0,
+          2315.813438242804,
+          12012.728942092173,
+          50.0,
+          2899.186561757196
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0014",
+        "role": "双角钢下弦",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 43350000.0,
+        "bounds_mm": [
+          9000.0,
+          -42.5,
+          -85.0,
+          12000.0,
+          42.5,
+          85.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0015",
+        "role": "竖向腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 29221500.000000004,
+        "bounds_mm": [
+          8945.0,
+          -55.00000000000001,
+          0.0,
+          9055.0,
+          55.00000000000001,
+          2415.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0016",
+        "role": "斜向腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 49654248.55941362,
+        "bounds_mm": [
+          8962.472496230199,
+          -55.00000000000001,
+          -40.20803975335781,
+          12037.527503769801,
+          55.00000000000001,
+          2840.2080397533578
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0017",
+        "role": "双角钢上弦",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 60492065.595415115,
+        "bounds_mm": [
+          11987.271057907827,
+          -50.0,
+          2315.813438242804,
+          15012.728942092173,
+          50.0,
+          2899.186561757196
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0018",
+        "role": "双角钢下弦",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 43350000.0,
+        "bounds_mm": [
+          12000.0,
+          -42.5,
+          -85.0,
+          15000.0,
+          42.5,
+          85.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0019",
+        "role": "竖向腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 33879999.99999996,
+        "bounds_mm": [
+          11945.0,
+          -55.00000000000001,
+          0.0,
+          12055.0,
+          55.00000000000001,
+          2800.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0020",
+        "role": "斜向腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 49654248.5594137,
+        "bounds_mm": [
+          11962.472496230199,
+          -55.00000000000001,
+          -40.20803975335775,
+          15037.527503769801,
+          55.00000000000001,
+          2840.2080397533578
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0021",
+        "role": "双角钢上弦",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 60492065.59541513,
+        "bounds_mm": [
+          14987.271057907827,
+          -50.0,
+          1930.8134382428038,
+          18012.728942092173,
+          50.0,
+          2514.186561757196
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0022",
+        "role": "双角钢下弦",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 43350000.0,
+        "bounds_mm": [
+          15000.0,
+          -42.5,
+          -85.0,
+          18000.0,
+          42.5,
+          85.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0023",
+        "role": "竖向腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 29221500.000000004,
+        "bounds_mm": [
+          14945.0,
+          -55.00000000000001,
+          0.0,
+          15055.0,
+          55.00000000000001,
+          2415.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0024",
+        "role": "斜向腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 46600279.63703625,
+        "bounds_mm": [
+          14965.511312109753,
+          -55.00000000000001,
+          -42.84309054689129,
+          18034.488687890247,
+          55.00000000000001,
+          2457.8430905468913
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0025",
+        "role": "双角钢上弦",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 60492065.59541513,
+        "bounds_mm": [
+          17987.271057907827,
+          -50.0,
+          1545.8134382428038,
+          21012.728942092173,
+          50.0,
+          2129.186561757196
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0026",
+        "role": "双角钢下弦",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 43350000.0,
+        "bounds_mm": [
+          18000.0,
+          -42.5,
+          -85.0,
+          21000.0,
+          42.5,
+          85.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0027",
+        "role": "竖向腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 24563000.00000004,
+        "bounds_mm": [
+          17945.0,
+          -55.00000000000001,
+          0.0,
+          18055.0,
+          55.00000000000001,
+          2030.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0028",
+        "role": "斜向腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 43829567.29195428,
+        "bounds_mm": [
+          17969.17685746243,
+          -55.00000000000001,
+          -45.55144217375073,
+          21030.82314253757,
+          55.00000000000001,
+          2075.5514421737507
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0029",
+        "role": "双角钢上弦",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 60492065.595415115,
+        "bounds_mm": [
+          20987.271057907827,
+          -50.0,
+          1160.8134382428038,
+          24012.728942092173,
+          50.0,
+          1744.1865617571962
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0030",
+        "role": "双角钢下弦",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 43350000.0,
+        "bounds_mm": [
+          21000.0,
+          -42.5,
+          -85.0,
+          24000.0,
+          42.5,
+          85.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0031",
+        "role": "竖向腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 19904499.999999963,
+        "bounds_mm": [
+          20945.0,
+          -55.00000000000001,
+          0.0,
+          21055.0,
+          55.00000000000001,
+          1645.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0032",
+        "role": "斜向腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 41399023.179900706,
+        "bounds_mm": [
+          20973.556199738272,
+          -55.00000000000001,
+          -48.22577555330531,
+          24026.443800261728,
+          55.00000000000001,
+          1693.2257755533053
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0033",
+        "role": "端竖杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 15246000.000000002,
+        "bounds_mm": [
+          23945.0,
+          -55.00000000000001,
+          0.0,
+          24055.0,
+          55.00000000000001,
+          1260.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 33,
+    "valid_count": 33,
+    "bounds_mm": [
+      -55.00000000000001,
+      -55.00000000000001,
+      -85.0,
+      24055.0,
+      55.00000000000001,
+      2899.186561757196
+    ],
+    "total_part_volume_mm3": 1405452762.099932,
+    "triangles": 396,
+    "broad_phase_pairs": 106,
+    "intersection_tested": 106,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0003",
+        "part_b": "P0004",
+        "role_a": "竖向腹杆",
+        "role_b": "斜向腹杆",
+        "intersection_mm3": 561948.9624824283,
+        "smaller_volume_ratio": 0.0368587801706958,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0001",
+        "role_a": "竖向腹杆",
+        "role_b": "双角钢上弦",
+        "intersection_mm3": 470933.5179579714,
+        "smaller_volume_ratio": 0.03088898845323175,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0002",
+        "role_a": "竖向腹杆",
+        "role_b": "双角钢下弦",
+        "intersection_mm3": 397375.00000000006,
+        "smaller_volume_ratio": 0.02606421356421356,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0001",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢上弦",
+        "intersection_mm3": 2952090.036188171,
+        "smaller_volume_ratio": 0.07130820510811908,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0002",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢下弦",
+        "intersection_mm3": 1582491.5909136678,
+        "smaller_volume_ratio": 0.038225336478034375,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0007",
+        "role_a": "斜向腹杆",
+        "role_b": "竖向腹杆",
+        "intersection_mm3": 561948.9624824274,
+        "smaller_volume_ratio": 0.02823225715202222,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0005",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢上弦",
+        "intersection_mm3": 59348.66725663263,
+        "smaller_volume_ratio": 0.0014335765121493446,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0007",
+        "role_a": "双角钢上弦",
+        "role_b": "竖向腹杆",
+        "intersection_mm3": 638087.6846246395,
+        "smaller_volume_ratio": 0.032057458596027946,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0007",
+        "role_a": "双角钢下弦",
+        "role_b": "竖向腹杆",
+        "intersection_mm3": 397374.9999999997,
+        "smaller_volume_ratio": 0.01996407847471672,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0008",
+        "role_a": "双角钢下弦",
+        "role_b": "斜向腹杆",
+        "intersection_mm3": 86993.95833333401,
+        "smaller_volume_ratio": 0.0020067810457516494,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0008",
+        "role_a": "竖向腹杆",
+        "role_b": "斜向腹杆",
+        "intersection_mm3": 626931.8668429216,
+        "smaller_volume_ratio": 0.03149699147644605,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0005",
+        "role_a": "竖向腹杆",
+        "role_b": "双角钢上弦",
+        "intersection_mm3": 470933.51795797085,
+        "smaller_volume_ratio": 0.02365965073013489,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0006",
+        "role_a": "竖向腹杆",
+        "role_b": "双角钢下弦",
+        "intersection_mm3": 397374.9999999997,
+        "smaller_volume_ratio": 0.01996407847471672,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0005",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢上弦",
+        "intersection_mm3": 2365747.950878513,
+        "smaller_volume_ratio": 0.05397607361989062,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0006",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢下弦",
+        "intersection_mm3": 1331136.9135178758,
+        "smaller_volume_ratio": 0.030706733875844886,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0011",
+        "role_a": "斜向腹杆",
+        "role_b": "竖向腹杆",
+        "intersection_mm3": 626931.8668429238,
+        "smaller_volume_ratio": 0.02552342412746503,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0009",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢上弦",
+        "intersection_mm3": 76308.84164575241,
+        "smaller_volume_ratio": 0.0017410357062721685,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0011",
+        "role_a": "双角钢上弦",
+        "role_b": "竖向腹杆",
+        "intersection_mm3": 638087.6846246367,
+        "smaller_volume_ratio": 0.025977595758850155,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0011",
+        "role_a": "双角钢下弦",
+        "role_b": "竖向腹杆",
+        "intersection_mm3": 397375.00000000064,
+        "smaller_volume_ratio": 0.016177787729511887,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0012",
+        "role_a": "双角钢下弦",
+        "role_b": "斜向腹杆",
+        "intersection_mm3": 103492.8125000003,
+        "smaller_volume_ratio": 0.0023873774509803993,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0012",
+        "role_a": "竖向腹杆",
+        "role_b": "斜向腹杆",
+        "intersection_mm3": 695032.9800061705,
+        "smaller_volume_ratio": 0.02829593209323658,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0009",
+        "role_a": "竖向腹杆",
+        "role_b": "双角钢上弦",
+        "intersection_mm3": 470933.51795797574,
+        "smaller_volume_ratio": 0.01917247559166126,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0010",
+        "role_a": "竖向腹杆",
+        "role_b": "双角钢下弦",
+        "intersection_mm3": 397375.00000000064,
+        "smaller_volume_ratio": 0.016177787729511887,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0009",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢上弦",
+        "intersection_mm3": 2011243.2746745257,
+        "smaller_volume_ratio": 0.04315946793323635,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0010",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢下弦",
+        "intersection_mm3": 1163915.508138391,
+        "smaller_volume_ratio": 0.026849262010112826,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0015",
+        "role_a": "斜向腹杆",
+        "role_b": "竖向腹杆",
+        "intersection_mm3": 695032.980006168,
+        "smaller_volume_ratio": 0.02378498639721328,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0013",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢上弦",
+        "intersection_mm3": 92762.67589144589,
+        "smaller_volume_ratio": 0.001990603417274793,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0015",
+        "role_a": "双角钢上弦",
+        "role_b": "竖向腹杆",
+        "intersection_mm3": 638087.6846246388,
+        "smaller_volume_ratio": 0.02183623991323644,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0015",
+        "role_a": "双角钢下弦",
+        "role_b": "竖向腹杆",
+        "intersection_mm3": 397374.9999999988,
+        "smaller_volume_ratio": 0.013598720120459207,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0016",
+        "role_a": "双角钢下弦",
+        "role_b": "斜向腹杆",
+        "intersection_mm3": 119991.6666666689,
+        "smaller_volume_ratio": 0.0027679738562092016,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0016",
+        "role_a": "竖向腹杆",
+        "role_b": "斜向腹杆",
+        "intersection_mm3": 765730.6117946281,
+        "smaller_volume_ratio": 0.026204356785059904,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0013",
+        "role_a": "竖向腹杆",
+        "role_b": "双角钢上弦",
+        "intersection_mm3": 470933.5179579749,
+        "smaller_volume_ratio": 0.016115993975599298,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0014",
+        "role_a": "竖向腹杆",
+        "role_b": "双角钢下弦",
+        "intersection_mm3": 397374.9999999988,
+        "smaller_volume_ratio": 0.013598720120459207,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0013",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢上弦",
+        "intersection_mm3": 1775757.1434902563,
+        "smaller_volume_ratio": 0.0357624411809491,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0014",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢下弦",
+        "intersection_mm3": 1044787.378274122,
+        "smaller_volume_ratio": 0.02410120826468563,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0019",
+        "role_a": "斜向腹杆",
+        "role_b": "竖向腹杆",
+        "intersection_mm3": 765730.6117946282,
+        "smaller_volume_ratio": 0.0226012577271142,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0020",
+        "role_a": "斜向腹杆",
+        "role_b": "斜向腹杆",
+        "intersection_mm3": 310566.66666667373,
+        "smaller_volume_ratio": 0.00625458396163354,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0017",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢上弦",
+        "intersection_mm3": 182427.89068417368,
+        "smaller_volume_ratio": 0.0036739633762837075,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0019",
+        "role_a": "双角钢上弦",
+        "role_b": "竖向腹杆",
+        "intersection_mm3": 638087.6846246376,
+        "smaller_volume_ratio": 0.01883375692516642,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0020",
+        "role_a": "双角钢上弦",
+        "role_b": "斜向腹杆",
+        "intersection_mm3": 182427.89068417647,
+        "smaller_volume_ratio": 0.0036739633762837578,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0017",
+        "role_a": "双角钢上弦",
+        "role_b": "双角钢上弦",
+        "intersection_mm3": 128333.33333333727,
+        "smaller_volume_ratio": 0.0021214903486956502,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0019",
+        "role_a": "双角钢下弦",
+        "role_b": "竖向腹杆",
+        "intersection_mm3": 397374.9999999988,
+        "smaller_volume_ratio": 0.01172889610389608,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0020",
+        "role_a": "竖向腹杆",
+        "role_b": "斜向腹杆",
+        "intersection_mm3": 765730.6117946282,
+        "smaller_volume_ratio": 0.0226012577271142,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0017",
+        "role_a": "竖向腹杆",
+        "role_b": "双角钢上弦",
+        "intersection_mm3": 638087.6846246402,
+        "smaller_volume_ratio": 0.018833756925166496,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0018",
+        "role_a": "竖向腹杆",
+        "role_b": "双角钢下弦",
+        "intersection_mm3": 397374.9999999988,
+        "smaller_volume_ratio": 0.01172889610389608,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0017",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢上弦",
+        "intersection_mm3": 1775757.1434902386,
+        "smaller_volume_ratio": 0.035762441180948686,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0018",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢下弦",
+        "intersection_mm3": 1044787.3782741256,
+        "smaller_volume_ratio": 0.024101208264685713,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0023",
+        "role_a": "斜向腹杆",
+        "role_b": "竖向腹杆",
+        "intersection_mm3": 765730.6117946242,
+        "smaller_volume_ratio": 0.026204356785059772,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0022",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢下弦",
+        "intersection_mm3": 119991.666666667,
+        "smaller_volume_ratio": 0.0027679738562091582,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0017",
+        "part_b": "P0023",
+        "role_a": "双角钢上弦",
+        "role_b": "竖向腹杆",
+        "intersection_mm3": 470933.5179579646,
+        "smaller_volume_ratio": 0.016115993975598944,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0017",
+        "part_b": "P0024",
+        "role_a": "双角钢上弦",
+        "role_b": "斜向腹杆",
+        "intersection_mm3": 92762.6758914431,
+        "smaller_volume_ratio": 0.0019906034172747456,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0018",
+        "part_b": "P0023",
+        "role_a": "双角钢下弦",
+        "role_b": "竖向腹杆",
+        "intersection_mm3": 397375.0000000025,
+        "smaller_volume_ratio": 0.013598720120459335,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0024",
+        "role_a": "竖向腹杆",
+        "role_b": "斜向腹杆",
+        "intersection_mm3": 695032.9800061736,
+        "smaller_volume_ratio": 0.023784986397213475,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0021",
+        "role_a": "竖向腹杆",
+        "role_b": "双角钢上弦",
+        "intersection_mm3": 638087.6846246411,
+        "smaller_volume_ratio": 0.02183623991323652,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0022",
+        "role_a": "竖向腹杆",
+        "role_b": "双角钢下弦",
+        "intersection_mm3": 397375.0000000025,
+        "smaller_volume_ratio": 0.013598720120459335,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0021",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢上弦",
+        "intersection_mm3": 2011243.2746745243,
+        "smaller_volume_ratio": 0.0431594679332366,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0022",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢下弦",
+        "intersection_mm3": 1163915.508138392,
+        "smaller_volume_ratio": 0.026849262010112847,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0027",
+        "role_a": "斜向腹杆",
+        "role_b": "竖向腹杆",
+        "intersection_mm3": 695032.9800061614,
+        "smaller_volume_ratio": 0.02829593209323618,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0026",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢下弦",
+        "intersection_mm3": 103492.81249999948,
+        "smaller_volume_ratio": 0.00238737745098038,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0027",
+        "role_a": "双角钢上弦",
+        "role_b": "竖向腹杆",
+        "intersection_mm3": 470933.5179579678,
+        "smaller_volume_ratio": 0.019172475591660913,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0028",
+        "role_a": "双角钢上弦",
+        "role_b": "斜向腹杆",
+        "intersection_mm3": 76308.84164575326,
+        "smaller_volume_ratio": 0.0017410357062722164,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0022",
+        "part_b": "P0027",
+        "role_a": "双角钢下弦",
+        "role_b": "竖向腹杆",
+        "intersection_mm3": 397375.0000000025,
+        "smaller_volume_ratio": 0.016177787729511943,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0027",
+        "part_b": "P0028",
+        "role_a": "竖向腹杆",
+        "role_b": "斜向腹杆",
+        "intersection_mm3": 626931.8668429158,
+        "smaller_volume_ratio": 0.02552342412746467,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0027",
+        "part_b": "P0025",
+        "role_a": "竖向腹杆",
+        "role_b": "双角钢上弦",
+        "intersection_mm3": 638087.6846246378,
+        "smaller_volume_ratio": 0.025977595758850173,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0027",
+        "part_b": "P0026",
+        "role_a": "竖向腹杆",
+        "role_b": "双角钢下弦",
+        "intersection_mm3": 397375.0000000025,
+        "smaller_volume_ratio": 0.016177787729511943,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0028",
+        "part_b": "P0025",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢上弦",
+        "intersection_mm3": 2365747.950878484,
+        "smaller_volume_ratio": 0.053976073619890846,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0028",
+        "part_b": "P0026",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢下弦",
+        "intersection_mm3": 1331136.913517861,
+        "smaller_volume_ratio": 0.030706733875844543,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0028",
+        "part_b": "P0031",
+        "role_a": "斜向腹杆",
+        "role_b": "竖向腹杆",
+        "intersection_mm3": 626931.866842922,
+        "smaller_volume_ratio": 0.03149699147644619,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0028",
+        "part_b": "P0030",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢下弦",
+        "intersection_mm3": 86993.95833332767,
+        "smaller_volume_ratio": 0.0020067810457515033,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0031",
+        "role_a": "双角钢上弦",
+        "role_b": "竖向腹杆",
+        "intersection_mm3": 470933.51795796317,
+        "smaller_volume_ratio": 0.023659650730134596,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0032",
+        "role_a": "双角钢上弦",
+        "role_b": "斜向腹杆",
+        "intersection_mm3": 59348.66725663024,
+        "smaller_volume_ratio": 0.0014335765121493039,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0026",
+        "part_b": "P0031",
+        "role_a": "双角钢下弦",
+        "role_b": "竖向腹杆",
+        "intersection_mm3": 397375.0000000025,
+        "smaller_volume_ratio": 0.019964078474716936,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0031",
+        "part_b": "P0032",
+        "role_a": "竖向腹杆",
+        "role_b": "斜向腹杆",
+        "intersection_mm3": 561948.9624824227,
+        "smaller_volume_ratio": 0.028232257152022093,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0031",
+        "part_b": "P0029",
+        "role_a": "竖向腹杆",
+        "role_b": "双角钢上弦",
+        "intersection_mm3": 638087.6846246313,
+        "smaller_volume_ratio": 0.032057458596027655,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0031",
+        "part_b": "P0030",
+        "role_a": "竖向腹杆",
+        "role_b": "双角钢下弦",
+        "intersection_mm3": 397375.0000000025,
+        "smaller_volume_ratio": 0.019964078474716936,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0032",
+        "part_b": "P0029",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢上弦",
+        "intersection_mm3": 2952090.036188142,
+        "smaller_volume_ratio": 0.07130820510811924,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0032",
+        "part_b": "P0030",
+        "role_a": "斜向腹杆",
+        "role_b": "双角钢下弦",
+        "intersection_mm3": 1582491.5909136639,
+        "smaller_volume_ratio": 0.03822533647803473,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0032",
+        "part_b": "P0033",
+        "role_a": "斜向腹杆",
+        "role_b": "端竖杆",
+        "intersection_mm3": 561948.9624824194,
+        "smaller_volume_ratio": 0.03685878017069522,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0029",
+        "part_b": "P0033",
+        "role_a": "双角钢上弦",
+        "role_b": "端竖杆",
+        "intersection_mm3": 470933.5179579571,
+        "smaller_volume_ratio": 0.030888988453230817,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0030",
+        "part_b": "P0033",
+        "role_a": "双角钢下弦",
+        "role_b": "端竖杆",
+        "intersection_mm3": 397375.0000000025,
+        "smaller_volume_ratio": 0.026064213564213724,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 80,
+    "issues": [],
+    "warnings": [
+      "按原生 DSL 扩展实体入口的公式预览，使用原生截面覆盖规则；不是普通构件放置入口。",
+      "当前原生 DSL 扩展入口本身使用矩形杆件段，不是完整型钢、板壳或工业设备详图；识别为待复核，不能冒充另一入口的完整模型。",
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

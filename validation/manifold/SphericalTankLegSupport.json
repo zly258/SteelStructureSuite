@@ -1,0 +1,1631 @@
+{
+  "key": "SphericalTankLegSupport",
+  "sha256": "8d71e4997f0cd3a14bb48d8f5b8d7978699206d30448d4687dbe85dc02cf331f",
+  "status": "built",
+  "part_count": 40,
+  "report": {
+    "key": "SphericalTankLegSupport",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "8d71e4997f0cd3a14bb48d8f5b8d7978699206d30448d4687dbe85dc02cf331f",
+      "strict_gate": {
+        "key": "SphericalTankLegSupport",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 1,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批严格门禁候选/原生阻塞案例"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "球罐赤道支柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 987187500.0,
+        "bounds_mm": [
+          5775.0,
+          -225.0,
+          0.0,
+          6225.0,
+          225.0,
+          4875.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "柱间拉杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 337501377.7032375,
+        "bounds_mm": [
+          4708.1254248836185,
+          -125.28789206832477,
+          316.7117620381617,
+          6145.976541366066,
+          3651.9994058231637,
+          4558.288237961839
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "柱间拉杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 337501377.7032341,
+        "bounds_mm": [
+          4708.1254248836185,
+          -125.28789206832471,
+          316.7117620381617,
+          6145.976541366066,
+          3651.9994058231637,
+          4558.288237961839
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "顶部环向系杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 542533411.599235,
+        "bounds_mm": [
+          4672.2124075082365,
+          -59.0995001742087,
+          4683.75,
+          6181.889558741448,
+          3585.8110139290475,
+          5066.25
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "球罐赤道支柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 987187500.0,
+        "bounds_mm": [
+          4629.101966249685,
+          3301.711513754839,
+          0.0,
+          5079.101966249685,
+          3751.711513754839,
+          4875.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "柱间拉杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 337501377.7032387,
+        "bounds_mm": [
+          1707.316907176219,
+          3372.7976319699865,
+          316.71176203816174,
+          5000.887025323151,
+          5860.252979555774,
+          4558.288237961839
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "柱间拉杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 337501377.70323306,
+        "bounds_mm": [
+          1707.3169071762188,
+          3372.7976319699865,
+          316.71176203816174,
+          5000.887025323151,
+          5860.252979555774,
+          4558.288237961839
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "顶部环向系杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 542533411.5992342,
+        "bounds_mm": [
+          1741.6880367487493,
+          3371.9870135806304,
+          4683.75,
+          4966.51589575062,
+          5861.06359794513,
+          5066.25
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "球罐赤道支柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 987187500.0000004,
+        "bounds_mm": [
+          1629.1019662496847,
+          5481.339097770921,
+          0.0,
+          2079.1019662496847,
+          5931.339097770921,
+          4875.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "柱间拉杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 337501377.7032381,
+        "bounds_mm": [
+          -1945.6286395051466,
+          5582.589097770921,
+          316.71176203816174,
+          1945.6286395051472,
+          5830.089097770922,
+          4558.288237961839
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "柱间拉杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 337501377.70323414,
+        "bounds_mm": [
+          -1945.6286395051466,
+          5582.589097770921,
+          316.71176203816174,
+          1945.6286395051472,
+          5830.089097770922,
+          4558.288237961839
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0012",
+        "role": "顶部环向系杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 542533411.5992359,
+        "bounds_mm": [
+          -1854.1019662496838,
+          5515.089097770921,
+          4683.75,
+          1854.1019662496847,
+          5897.589097770922,
+          5066.25
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0013",
+        "role": "球罐赤道支柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 987187499.9999993,
+        "bounds_mm": [
+          -2079.1019662496838,
+          5481.339097770922,
+          0.0,
+          -1629.101966249684,
+          5931.339097770922,
+          4875.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0014",
+        "role": "柱间拉杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 337501377.7032368,
+        "bounds_mm": [
+          -5000.88702532315,
+          3372.797631969987,
+          316.71176203816174,
+          -1707.3169071762181,
+          5860.252979555775,
+          4558.288237961839
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0015",
+        "role": "柱间拉杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 337501377.703234,
+        "bounds_mm": [
+          -5000.88702532315,
+          3372.797631969987,
+          316.71176203816174,
+          -1707.3169071762181,
+          5860.252979555775,
+          4558.288237961839
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0016",
+        "role": "顶部环向系杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 542533411.5992345,
+        "bounds_mm": [
+          -4966.515895750619,
+          3371.987013580631,
+          4683.75,
+          -1741.6880367487486,
+          5861.063597945131,
+          5066.25
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0017",
+        "role": "球罐赤道支柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 987187500.0,
+        "bounds_mm": [
+          -5079.101966249684,
+          3301.7115137548394,
+          0.0,
+          -4629.101966249684,
+          3751.7115137548394,
+          4875.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0018",
+        "role": "柱间拉杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 337501377.70323837,
+        "bounds_mm": [
+          -6145.976541366066,
+          -125.2878920683238,
+          316.71176203816174,
+          -4708.125424883618,
+          3651.999405823164,
+          4558.288237961839
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0019",
+        "role": "柱间拉杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 337501377.70323503,
+        "bounds_mm": [
+          -6145.976541366066,
+          -125.28789206832404,
+          316.71176203816174,
+          -4708.125424883618,
+          3651.999405823164,
+          4558.288237961839
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0020",
+        "role": "顶部环向系杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 542533411.5992367,
+        "bounds_mm": [
+          -6181.889558741448,
+          -59.09950017420806,
+          4683.75,
+          -4672.212407508236,
+          3585.8110139290484,
+          5066.25
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0021",
+        "role": "球罐赤道支柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 987187500.0,
+        "bounds_mm": [
+          -6225.0,
+          -224.99999999999926,
+          0.0,
+          -5775.0,
+          225.00000000000074,
+          4875.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0022",
+        "role": "柱间拉杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 337501377.70323706,
+        "bounds_mm": [
+          -6145.976541366066,
+          -3651.9994058231628,
+          316.7117620381617,
+          -4708.1254248836185,
+          125.2878920683255,
+          4558.288237961839
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0023",
+        "role": "柱间拉杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 337501377.7032343,
+        "bounds_mm": [
+          -6145.976541366066,
+          -3651.9994058231628,
+          316.7117620381617,
+          -4708.1254248836185,
+          125.28789206832562,
+          4558.288237961839
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0024",
+        "role": "顶部环向系杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 542533411.5992355,
+        "bounds_mm": [
+          -6181.889558741448,
+          -3585.8110139290466,
+          4683.75,
+          -4672.2124075082365,
+          59.09950017420943,
+          5066.25
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0025",
+        "role": "球罐赤道支柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 987187500.0,
+        "bounds_mm": [
+          -5079.101966249685,
+          -3751.711513754838,
+          0.0,
+          -4629.101966249685,
+          -3301.711513754838,
+          4875.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0026",
+        "role": "柱间拉杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 337501377.7032377,
+        "bounds_mm": [
+          -5000.887025323151,
+          -5860.252979555774,
+          316.71176203816174,
+          -1707.3169071762195,
+          -3372.7976319699856,
+          4558.288237961839
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0027",
+        "role": "柱间拉杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 337501377.7032334,
+        "bounds_mm": [
+          -5000.887025323151,
+          -5860.252979555774,
+          316.71176203816174,
+          -1707.3169071762195,
+          -3372.7976319699856,
+          4558.288237961839
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0028",
+        "role": "顶部环向系杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 542533411.5992354,
+        "bounds_mm": [
+          -4966.51589575062,
+          -5861.06359794513,
+          4683.75,
+          -1741.6880367487502,
+          -3371.9870135806295,
+          5066.25
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0029",
+        "role": "球罐赤道支柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 987187500.0000007,
+        "bounds_mm": [
+          -2079.1019662496856,
+          -5931.339097770921,
+          0.0,
+          -1629.1019662496853,
+          -5481.339097770921,
+          4875.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0030",
+        "role": "柱间拉杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 337501377.7032381,
+        "bounds_mm": [
+          -1945.628639505148,
+          -5830.089097770922,
+          316.71176203816174,
+          1945.6286395051459,
+          -5582.589097770921,
+          4558.288237961839
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0031",
+        "role": "柱间拉杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 337501377.70323414,
+        "bounds_mm": [
+          -1945.628639505148,
+          -5830.089097770922,
+          316.71176203816174,
+          1945.6286395051459,
+          -5582.589097770921,
+          4558.288237961839
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0032",
+        "role": "顶部环向系杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 542533411.5992359,
+        "bounds_mm": [
+          -1854.1019662496853,
+          -5897.589097770922,
+          4683.75,
+          1854.101966249683,
+          -5515.089097770921,
+          5066.25
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0033",
+        "role": "球罐赤道支柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 987187499.9999993,
+        "bounds_mm": [
+          1629.1019662496833,
+          -5931.339097770922,
+          0.0,
+          2079.1019662496833,
+          -5481.339097770922,
+          4875.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0034",
+        "role": "柱间拉杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 337501377.7032391,
+        "bounds_mm": [
+          1707.3169071762177,
+          -5860.252979555775,
+          316.71176203816174,
+          5000.887025323149,
+          -3372.797631969988,
+          4558.288237961839
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0035",
+        "role": "柱间拉杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 337501377.7032345,
+        "bounds_mm": [
+          1707.3169071762177,
+          -5860.252979555775,
+          316.71176203816174,
+          5000.88702532315,
+          -3372.797631969988,
+          4558.288237961839
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0036",
+        "role": "顶部环向系杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 542533411.5992349,
+        "bounds_mm": [
+          1741.688036748748,
+          -5861.063597945131,
+          4683.75,
+          4966.515895750619,
+          -3371.987013580632,
+          5066.25
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0037",
+        "role": "球罐赤道支柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 987187500.0,
+        "bounds_mm": [
+          4629.101966249684,
+          -3751.7115137548403,
+          0.0,
+          5079.101966249684,
+          -3301.7115137548403,
+          4875.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0038",
+        "role": "柱间拉杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 337501377.70323527,
+        "bounds_mm": [
+          4708.125424883618,
+          -3651.999405823165,
+          316.7117620381617,
+          6145.976541366066,
+          125.28789206832471,
+          4558.288237961839
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0039",
+        "role": "柱间拉杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 337501377.7032348,
+        "bounds_mm": [
+          4708.125424883618,
+          -3651.999405823165,
+          316.7117620381617,
+          6145.976541366066,
+          125.28789206832477,
+          4558.288237961839
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0040",
+        "role": "顶部环向系杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 542533411.599236,
+        "bounds_mm": [
+          4672.212407508236,
+          -3585.811013929049,
+          4683.75,
+          6181.889558741448,
+          59.099500174208515,
+          5066.25
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 40,
+    "valid_count": 40,
+    "bounds_mm": [
+      -6225.0,
+      -5931.339097770922,
+      0.0,
+      6225.0,
+      5931.339097770922,
+      5066.25
+    ],
+    "total_part_volume_mm3": 22047236670.05707,
+    "triangles": 480,
+    "broad_phase_pairs": 120,
+    "intersection_tested": 120,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0021",
+        "part_b": "P0020",
+        "role_a": "球罐赤道支柱",
+        "role_b": "顶部环向系杆",
+        "intersection_mm3": 16594116.980218537,
+        "smaller_volume_ratio": 0.030586350306617473,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0024",
+        "role_a": "球罐赤道支柱",
+        "role_b": "顶部环向系杆",
+        "intersection_mm3": 16594116.980218533,
+        "smaller_volume_ratio": 0.03058635030661753,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0018",
+        "role_a": "球罐赤道支柱",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 21532186.482238907,
+        "smaller_volume_ratio": 0.06379881062640268,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0019",
+        "role_a": "球罐赤道支柱",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 21532186.482238814,
+        "smaller_volume_ratio": 0.06379881062640304,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0022",
+        "role_a": "球罐赤道支柱",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 21532186.48223883,
+        "smaller_volume_ratio": 0.06379881062640269,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0023",
+        "role_a": "球罐赤道支柱",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 21532186.482238904,
+        "smaller_volume_ratio": 0.06379881062640343,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0024",
+        "role_a": "顶部环向系杆",
+        "role_b": "顶部环向系杆",
+        "intersection_mm3": 4545800.433104552,
+        "smaller_volume_ratio": 0.008378839599398707,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0017",
+        "role_a": "顶部环向系杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 16594116.980218548,
+        "smaller_volume_ratio": 0.030586350306617494,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0016",
+        "role_a": "顶部环向系杆",
+        "role_b": "顶部环向系杆",
+        "intersection_mm3": 4545800.433104549,
+        "smaller_volume_ratio": 0.008378839599398717,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0025",
+        "role_a": "顶部环向系杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 16594116.980218526,
+        "smaller_volume_ratio": 0.030586350306617518,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0028",
+        "role_a": "顶部环向系杆",
+        "role_b": "顶部环向系杆",
+        "intersection_mm3": 4545800.433104549,
+        "smaller_volume_ratio": 0.008378839599398702,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0018",
+        "part_b": "P0019",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 15228414.09797861,
+        "smaller_volume_ratio": 0.04512104276910228,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0018",
+        "part_b": "P0023",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 4367339.92490696,
+        "smaller_volume_ratio": 0.012940213621134226,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0018",
+        "part_b": "P0017",
+        "role_a": "柱间拉杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 21532186.48223884,
+        "smaller_volume_ratio": 0.06379881062640248,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0018",
+        "part_b": "P0015",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 4367339.924906957,
+        "smaller_volume_ratio": 0.012940213621134228,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0022",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 4367339.924906949,
+        "smaller_volume_ratio": 0.012940213621134166,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0017",
+        "role_a": "柱间拉杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 21532186.482238926,
+        "smaller_volume_ratio": 0.06379881062640336,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0014",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 4367339.924906996,
+        "smaller_volume_ratio": 0.012940213621134306,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0022",
+        "part_b": "P0023",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 15228414.097978553,
+        "smaller_volume_ratio": 0.045121042769102206,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0022",
+        "part_b": "P0025",
+        "role_a": "柱间拉杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 21532186.48223889,
+        "smaller_volume_ratio": 0.06379881062640287,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0022",
+        "part_b": "P0027",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 4367339.924906965,
+        "smaller_volume_ratio": 0.012940213621134277,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0025",
+        "role_a": "柱间拉杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 21532186.482238837,
+        "smaller_volume_ratio": 0.06379881062640323,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0026",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 4367339.924906947,
+        "smaller_volume_ratio": 0.012940213621134187,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0026",
+        "role_a": "球罐赤道支柱",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 23196800.427598193,
+        "smaller_volume_ratio": 0.06873097996060613,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0027",
+        "role_a": "球罐赤道支柱",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 23196800.427598212,
+        "smaller_volume_ratio": 0.06873097996060706,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0028",
+        "role_a": "球罐赤道支柱",
+        "role_b": "顶部环向系杆",
+        "intersection_mm3": 16320230.103192862,
+        "smaller_volume_ratio": 0.03008152079534683,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0017",
+        "part_b": "P0014",
+        "role_a": "球罐赤道支柱",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 23196800.427598204,
+        "smaller_volume_ratio": 0.06873097996060636,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0017",
+        "part_b": "P0015",
+        "role_a": "球罐赤道支柱",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 23196800.42759813,
+        "smaller_volume_ratio": 0.0687309799606067,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0017",
+        "part_b": "P0016",
+        "role_a": "球罐赤道支柱",
+        "role_b": "顶部环向系杆",
+        "intersection_mm3": 16320230.103192873,
+        "smaller_volume_ratio": 0.030081520795346907,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0026",
+        "part_b": "P0027",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 15228414.097978596,
+        "smaller_volume_ratio": 0.04512104276910245,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0026",
+        "part_b": "P0029",
+        "role_a": "柱间拉杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 23196800.427598234,
+        "smaller_volume_ratio": 0.06873097996060626,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0026",
+        "part_b": "P0031",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 4367339.92490695,
+        "smaller_volume_ratio": 0.012940213621134206,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0027",
+        "part_b": "P0029",
+        "role_a": "柱间拉杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 23196800.42759814,
+        "smaller_volume_ratio": 0.06873097996060686,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0027",
+        "part_b": "P0030",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 4367339.924906932,
+        "smaller_volume_ratio": 0.012940213621134178,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0015",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 15228414.097978575,
+        "smaller_volume_ratio": 0.04512104276910231,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0013",
+        "role_a": "柱间拉杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 23196800.427598152,
+        "smaller_volume_ratio": 0.06873097996060619,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0011",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 4367339.924906941,
+        "smaller_volume_ratio": 0.012940213621134178,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0013",
+        "role_a": "柱间拉杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 23196800.42759817,
+        "smaller_volume_ratio": 0.06873097996060683,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0010",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 4367339.924906951,
+        "smaller_volume_ratio": 0.012940213621134213,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0028",
+        "part_b": "P0029",
+        "role_a": "顶部环向系杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 16320230.103192847,
+        "smaller_volume_ratio": 0.030081520795346803,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0028",
+        "part_b": "P0032",
+        "role_a": "顶部环向系杆",
+        "role_b": "顶部环向系杆",
+        "intersection_mm3": 4545800.43310452,
+        "smaller_volume_ratio": 0.008378839599398648,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0013",
+        "role_a": "顶部环向系杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 16320230.103192827,
+        "smaller_volume_ratio": 0.03008152079534682,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0012",
+        "role_a": "顶部环向系杆",
+        "role_b": "顶部环向系杆",
+        "intersection_mm3": 4545800.433104512,
+        "smaller_volume_ratio": 0.00837883959939865,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0029",
+        "part_b": "P0030",
+        "role_a": "球罐赤道支柱",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 20478326.264015645,
+        "smaller_volume_ratio": 0.06067627457812053,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0029",
+        "part_b": "P0031",
+        "role_a": "球罐赤道支柱",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 20478326.2640157,
+        "smaller_volume_ratio": 0.06067627457812142,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0029",
+        "part_b": "P0032",
+        "role_a": "球罐赤道支柱",
+        "role_b": "顶部环向系杆",
+        "intersection_mm3": 16459453.124999993,
+        "smaller_volume_ratio": 0.03033813728906051,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0010",
+        "role_a": "球罐赤道支柱",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 20478326.264015682,
+        "smaller_volume_ratio": 0.060676274578120644,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0011",
+        "role_a": "球罐赤道支柱",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 20478326.26401568,
+        "smaller_volume_ratio": 0.06067627457812135,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0012",
+        "role_a": "球罐赤道支柱",
+        "role_b": "顶部环向系杆",
+        "intersection_mm3": 16459453.124999985,
+        "smaller_volume_ratio": 0.030338137289060495,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0030",
+        "part_b": "P0031",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 15228414.09797863,
+        "smaller_volume_ratio": 0.045121042769102455,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0030",
+        "part_b": "P0033",
+        "role_a": "柱间拉杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 20478326.264015682,
+        "smaller_volume_ratio": 0.060676274578120644,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0030",
+        "part_b": "P0035",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 4367339.924906951,
+        "smaller_volume_ratio": 0.012940213621134193,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0031",
+        "part_b": "P0033",
+        "role_a": "柱间拉杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 20478326.264015667,
+        "smaller_volume_ratio": 0.06067627457812132,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0031",
+        "part_b": "P0034",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 4367339.924906966,
+        "smaller_volume_ratio": 0.012940213621134252,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0011",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 15228414.097978638,
+        "smaller_volume_ratio": 0.04512104276910248,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0009",
+        "role_a": "柱间拉杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 20478326.26401566,
+        "smaller_volume_ratio": 0.06067627457812058,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0007",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 4367339.92490698,
+        "smaller_volume_ratio": 0.012940213621134334,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0009",
+        "role_a": "柱间拉杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 20478326.264015708,
+        "smaller_volume_ratio": 0.06067627457812144,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0006",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 4367339.924906941,
+        "smaller_volume_ratio": 0.012940213621134178,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0032",
+        "part_b": "P0033",
+        "role_a": "顶部环向系杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 16459453.124999985,
+        "smaller_volume_ratio": 0.030338137289060495,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0032",
+        "part_b": "P0036",
+        "role_a": "顶部环向系杆",
+        "role_b": "顶部环向系杆",
+        "intersection_mm3": 4545800.433104519,
+        "smaller_volume_ratio": 0.008378839599398655,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0009",
+        "role_a": "顶部环向系杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 16459453.125000007,
+        "smaller_volume_ratio": 0.030338137289060537,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0008",
+        "role_a": "顶部环向系杆",
+        "role_b": "顶部环向系杆",
+        "intersection_mm3": 4545800.433104539,
+        "smaller_volume_ratio": 0.008378839599398703,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0033",
+        "part_b": "P0034",
+        "role_a": "球罐赤道支柱",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 23196800.427598145,
+        "smaller_volume_ratio": 0.06873097996060572,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0033",
+        "part_b": "P0035",
+        "role_a": "球罐赤道支柱",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 23196800.427598145,
+        "smaller_volume_ratio": 0.06873097996060665,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0033",
+        "part_b": "P0036",
+        "role_a": "球罐赤道支柱",
+        "role_b": "顶部环向系杆",
+        "intersection_mm3": 16320230.10319284,
+        "smaller_volume_ratio": 0.030081520795346817,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0007",
+        "role_a": "球罐赤道支柱",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 23196800.427598163,
+        "smaller_volume_ratio": 0.068730979960607,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0006",
+        "role_a": "球罐赤道支柱",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 23196800.42759818,
+        "smaller_volume_ratio": 0.06873097996060588,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0008",
+        "role_a": "球罐赤道支柱",
+        "role_b": "顶部环向系杆",
+        "intersection_mm3": 16320230.103192857,
+        "smaller_volume_ratio": 0.030081520795346886,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0034",
+        "part_b": "P0035",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 15228414.097978622,
+        "smaller_volume_ratio": 0.045121042769102386,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0034",
+        "part_b": "P0037",
+        "role_a": "柱间拉杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 23196800.42759814,
+        "smaller_volume_ratio": 0.0687309799606057,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0034",
+        "part_b": "P0039",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 4367339.9249068815,
+        "smaller_volume_ratio": 0.012940213621133975,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0035",
+        "part_b": "P0037",
+        "role_a": "柱间拉杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 23196800.427598163,
+        "smaller_volume_ratio": 0.0687309799606067,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0035",
+        "part_b": "P0038",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 4367339.924906996,
+        "smaller_volume_ratio": 0.012940213621134327,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0006",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 15228414.09797869,
+        "smaller_volume_ratio": 0.04512104276910278,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0005",
+        "role_a": "柱间拉杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 23196800.4275982,
+        "smaller_volume_ratio": 0.0687309799606071,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0002",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 4367339.924907004,
+        "smaller_volume_ratio": 0.012940213621134407,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0005",
+        "role_a": "柱间拉杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 23196800.427598182,
+        "smaller_volume_ratio": 0.0687309799606059,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0003",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 4367339.924906975,
+        "smaller_volume_ratio": 0.012940213621134278,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0036",
+        "part_b": "P0037",
+        "role_a": "顶部环向系杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 16320230.10319287,
+        "smaller_volume_ratio": 0.030081520795346872,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0036",
+        "part_b": "P0040",
+        "role_a": "顶部环向系杆",
+        "role_b": "顶部环向系杆",
+        "intersection_mm3": 4545800.433104549,
+        "smaller_volume_ratio": 0.008378839599398709,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0005",
+        "role_a": "顶部环向系杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 16320230.10319288,
+        "smaller_volume_ratio": 0.03008152079534693,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0004",
+        "role_a": "顶部环向系杆",
+        "role_b": "顶部环向系杆",
+        "intersection_mm3": 4545800.433104548,
+        "smaller_volume_ratio": 0.008378839599398719,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0037",
+        "part_b": "P0040",
+        "role_a": "球罐赤道支柱",
+        "role_b": "顶部环向系杆",
+        "intersection_mm3": 16594116.980218522,
+        "smaller_volume_ratio": 0.030586350306617483,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0037",
+        "part_b": "P0038",
+        "role_a": "球罐赤道支柱",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 21532186.482238833,
+        "smaller_volume_ratio": 0.06379881062640304,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0037",
+        "part_b": "P0039",
+        "role_a": "球罐赤道支柱",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 21532186.48223894,
+        "smaller_volume_ratio": 0.06379881062640345,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0004",
+        "role_a": "球罐赤道支柱",
+        "role_b": "顶部环向系杆",
+        "intersection_mm3": 16594116.980218545,
+        "smaller_volume_ratio": 0.03058635030661758,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0002",
+        "role_a": "球罐赤道支柱",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 21532186.482238837,
+        "smaller_volume_ratio": 0.06379881062640264,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0003",
+        "role_a": "球罐赤道支柱",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 21532186.482238863,
+        "smaller_volume_ratio": 0.06379881062640336,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0040",
+        "part_b": "P0004",
+        "role_a": "顶部环向系杆",
+        "role_b": "顶部环向系杆",
+        "intersection_mm3": 4545800.433104548,
+        "smaller_volume_ratio": 0.008378839599398705,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0040",
+        "part_b": "P0001",
+        "role_a": "顶部环向系杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 16594116.980218563,
+        "smaller_volume_ratio": 0.03058635030661756,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0001",
+        "role_a": "顶部环向系杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 16594116.980218533,
+        "smaller_volume_ratio": 0.03058635030661756,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0038",
+        "part_b": "P0039",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 15228414.097978635,
+        "smaller_volume_ratio": 0.045121042769102386,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0038",
+        "part_b": "P0003",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 4367339.924906964,
+        "smaller_volume_ratio": 0.012940213621134249,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0038",
+        "part_b": "P0001",
+        "role_a": "柱间拉杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 21532186.482238907,
+        "smaller_volume_ratio": 0.06379881062640326,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0039",
+        "part_b": "P0002",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 4367339.924906954,
+        "smaller_volume_ratio": 0.012940213621134192,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0039",
+        "part_b": "P0001",
+        "role_a": "柱间拉杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 21532186.48223883,
+        "smaller_volume_ratio": 0.06379881062640312,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0003",
+        "role_a": "柱间拉杆",
+        "role_b": "柱间拉杆",
+        "intersection_mm3": 15228414.097978547,
+        "smaller_volume_ratio": 0.04512104276910222,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0001",
+        "role_a": "柱间拉杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 21532186.48223884,
+        "smaller_volume_ratio": 0.06379881062640265,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0001",
+        "role_a": "柱间拉杆",
+        "role_b": "球罐赤道支柱",
+        "intersection_mm3": 21532186.482238945,
+        "smaller_volume_ratio": 0.0637988106264036,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 100,
+    "issues": [],
+    "warnings": [
+      "按原生 DSL 扩展实体入口的公式预览，使用原生截面覆盖规则；不是普通构件放置入口。",
+      "当前原生 DSL 扩展入口本身使用矩形杆件段，不是完整型钢、板壳或工业设备详图；识别为待复核，不能冒充另一入口的完整模型。",
+      "此文件哈希对应原生严格门禁记录：通过",
+      "原生源实现缺少完整板壳/平台板/格栅或踏步细节，待原生工程修复。",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

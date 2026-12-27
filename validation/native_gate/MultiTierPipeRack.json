@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "103_MultiTierPipeRack.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-103",
+      "kind": "Structure",
+      "typeName": "MultiTierPipeRack",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 32.9%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "SH/T 3070-2016《石油化工管式炉及管架钢结构设计规范》"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "72b12f13bf1d31801b54a9ebedf535be5250faa111372617985b6d95f1f18c74",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

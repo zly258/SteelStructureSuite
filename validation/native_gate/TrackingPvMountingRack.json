@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "110_TrackingPvMountingRack.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-110",
+      "kind": "Structure",
+      "typeName": "TrackingPvMountingRack",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 45.7%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "NB/T 10115-2018《光伏支架结构设计规程》"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "48798d110462384edc8a6da6efcc7c1795effc9795bdeb8d5da8494da9f601bd",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

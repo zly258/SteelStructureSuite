@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "102_TrapezoidalPipeTruss.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 0,
+  "warningCount": 1,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-102",
+      "kind": "Structure",
+      "typeName": "TrapezoidalPipeTruss",
+      "status": "Warning",
+      "findings": [
+        {
+          "findingId": "CHK-01",
+          "severity": "Warning",
+          "title": "梯形管桁架上弦压杆稳定验算",
+          "actualValue": "281.33 MPa（利用比 92.2%）",
+          "requiredValue": "<= 305.00 MPa",
+          "codeClause": "JGJ 7-2010 第 5.1.3 条"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "fe0206bf731a2d69e2ea7dd62e369421211d5d5f0cc8b7316b6650cc987297de",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

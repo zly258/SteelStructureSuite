@@ -1,0 +1,61 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "幕墙钢龙骨",
+    "designer": "SteelStructureSuite",
+    "description": "幕墙钢龙骨，原生类型 CurtainWallMullionFrame；native default parameters。仅建模演示，不是项目施工图或荷载认证。 使用 SteelStructureSuite v2.5.1 原生类型，示例仅作建模与软件验收，不承诺工程设计满足规范。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-114",
+      "tag": "ST-114",
+      "structureType": "CurtainWallMullionFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 4500,
+        "length": 3600,
+        "height": 4500,
+        "bayCount": 3,
+        "subHeight": 1500
+      },
+      "sections": {
+        "columnSection": "F150x150x8",
+        "beamSection": "F100x100x6",
+        "braceSection": "L50x50x5"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 0,
+        "areaLoadKnPerM2": 0,
+        "concentratedLoadKn": 12,
+        "windPressureKnPerM2": 0.65
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

@@ -1,0 +1,160 @@
+{
+  "key": "PipeSwayBraceSnubber",
+  "sha256": "c89880f025d593b02d1966c13f3ee777e5a61a7aaddbf4720eec5620f4dcb30a",
+  "status": "built",
+  "part_count": 5,
+  "report": {
+    "key": "PipeSwayBraceSnubber",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "c89880f025d593b02d1966c13f3ee777e5a61a7aaddbf4720eec5620f4dcb30a",
+      "strict_gate": {
+        "key": "PipeSwayBraceSnubber",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 1,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "基于当前 main 原生配方；工作台补齐实际 DSL 几何；严格门禁通过"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "拉撑生根底板",
+        "section": "PL14x240x240",
+        "volume_mm3": 806400.0,
+        "bounds_mm": [
+          0.0,
+          -120.0,
+          -120.0,
+          14.0,
+          120.0,
+          120.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "后端球铰耳座",
+        "section": "PL14x90x100",
+        "volume_mm3": 540000.0,
+        "bounds_mm": [
+          14.0,
+          -30.0,
+          -50.0,
+          104.0,
+          30.0,
+          50.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "刚性拉撑主套筒",
+        "section": "A6/B4 Ø71",
+        "volume_mm3": 3560330.6434673164,
+        "bounds_mm": [
+          285.92499999999995,
+          -35.6,
+          -35.6,
+          1181.575,
+          35.6,
+          35.6
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "调节拉杆与球铰轴",
+        "section": "M36",
+        "volume_mm3": 1515038.8497157663,
+        "bounds_mm": [
+          54.0,
+          -18.512,
+          -18.512,
+          1463.5,
+          18.512,
+          18.512
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "拉撑管端抱箍",
+        "section": "DN250 管夹",
+        "volume_mm3": 560605.111525489,
+        "bounds_mm": [
+          1453.0,
+          -30.0,
+          -146.90192871042518,
+          1747.0,
+          30.0,
+          146.90192871042518
+        ],
+        "triangles": 688,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 5,
+    "valid_count": 5,
+    "bounds_mm": [
+      0.0,
+      -120.0,
+      -146.90192871042518,
+      1747.0,
+      120.0,
+      146.90192871042518
+    ],
+    "total_part_volume_mm3": 6982374.604708572,
+    "triangles": 1216,
+    "broad_phase_pairs": 3,
+    "intersection_tested": 3,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0002",
+        "part_b": "P0004",
+        "role_a": "后端球铰耳座",
+        "role_b": "调节拉杆与球铰轴",
+        "intersection_mm3": 53743.84000410664,
+        "smaller_volume_ratio": 0.09952562963723452,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0003",
+        "role_a": "调节拉杆与球铰轴",
+        "role_b": "刚性拉撑主套筒",
+        "intersection_mm3": 962713.4059935623,
+        "smaller_volume_ratio": 0.6354380986165307,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0005",
+        "role_a": "调节拉杆与球铰轴",
+        "role_b": "拉撑管端抱箍",
+        "intersection_mm3": 10901.38784588639,
+        "smaller_volume_ratio": 0.0194457517810034,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 3,
+    "issues": [],
+    "warnings": [
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

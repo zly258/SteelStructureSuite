@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "125_AngleSteelRoofTruss.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-125",
+      "kind": "Structure",
+      "typeName": "AngleSteelRoofTruss",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 89.8%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "05G511 / GB 50017-2017"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "051a7cac07ef9758b2df3d206e4715e9b546325089f356c131f5741294cd0a55",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

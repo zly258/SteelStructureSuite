@@ -1,0 +1,65 @@
+{
+  "key": "ArcSteelMember",
+  "sha256": "6d130c11f31a2d7186be0b3388799354d17b87ce8bf38249adf6b56d6f7db0cb",
+  "status": "built",
+  "part_count": 1,
+  "report": {
+    "key": "ArcSteelMember",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "6d130c11f31a2d7186be0b3388799354d17b87ce8bf38249adf6b56d6f7db0cb",
+      "strict_gate": {
+        "key": "ArcSteelMember",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 0,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "native C# command/engineering preset；显式真实目录截面 P89x5 → P133x6（原荷载不变）"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "弧形型钢",
+        "section": "P133x6",
+        "volume_mm3": 5630941.405910617,
+        "bounds_mm": [
+          -0.7569253630127019,
+          -0.756925363012791,
+          -66.5,
+          1566.4956920709517,
+          1566.4956920709517,
+          66.5
+        ],
+        "triangles": 17920,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 1,
+    "valid_count": 1,
+    "bounds_mm": [
+      -0.7569253630127019,
+      -0.756925363012791,
+      -66.5,
+      1566.4956920709517,
+      1566.4956920709517,
+      66.5
+    ],
+    "total_part_volume_mm3": 5630941.405910617,
+    "triangles": 17920,
+    "broad_phase_pairs": 0,
+    "intersection_tested": 0,
+    "unverified_pairs": 0,
+    "interferences": [],
+    "interference_count": 0,
+    "issues": [],
+    "warnings": [
+      "曲线使用三角网格离散扫掠，需原生 CAD 校验曲面和端部。",
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

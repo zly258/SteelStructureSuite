@@ -1,0 +1,61 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "带吊车门式刚架",
+    "designer": "SteelStructureSuite",
+    "description": "带吊车门式刚架，原生类型 CranePortalFrame；native default parameters。仅建模演示，不是项目施工图或荷载认证。 使用 SteelStructureSuite v2.5.1 原生类型，示例仅作建模与软件验收，不承诺工程设计满足规范。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-081",
+      "tag": "ST-081",
+      "structureType": "CranePortalFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 21000,
+        "length": 6000,
+        "height": 9500,
+        "bayCount": 3,
+        "subHeight": 1600
+      },
+      "sections": {
+        "columnSection": "HN600x200x11x17",
+        "beamSection": "HN500x200x10x16",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 0,
+        "areaLoadKnPerM2": 1.3,
+        "concentratedLoadKn": 160,
+        "windPressureKnPerM2": 0.55
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

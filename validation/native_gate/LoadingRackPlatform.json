@@ -1,0 +1,55 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "148_LoadingRackPlatform.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 3,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-148",
+      "kind": "Structure",
+      "typeName": "LoadingRackPlatform",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "BND-01",
+          "severity": "Pass",
+          "title": "高度/标高(HeightMm)构造边界复核",
+          "actualValue": "高度/标高(HeightMm) = 7600.0 mm（规范允许范围 [4500, 12000] mm）",
+          "requiredValue": "4500 mm ≤ HeightMm ≤ 12000 mm",
+          "codeClause": "SH/T 3007-2014 装卸栈台防雨棚及立柱总高范围"
+        },
+        {
+          "findingId": "BND-02",
+          "severity": "Pass",
+          "title": "宽度/喉口宽(WidthMm)构造边界复核",
+          "actualValue": "宽度/喉口宽(WidthMm) = 3200.0 mm（规范允许范围 [1800, 6500] mm）",
+          "requiredValue": "1800 mm ≤ WidthMm ≤ 6500 mm",
+          "codeClause": "SH/T 3007-2014 / GB 4053 鹤管装卸操作平台宽度范围"
+        },
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 75.0%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "SH/T 3007 / GB 4053"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "5b50fcdcb0a7f620d9bf363bf5a84796c5aaeb446d79fd3c4439ce3b4a1da751",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

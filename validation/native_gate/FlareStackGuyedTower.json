@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "073_FlareStackGuyedTower.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 0,
+  "warningCount": 1,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-073",
+      "kind": "Structure",
+      "typeName": "FlareStackGuyedTower",
+      "status": "Warning",
+      "findings": [
+        {
+          "findingId": "CHK-01",
+          "severity": "Warning",
+          "title": "BOM 汇总重量与三维理论钢重偏差校验",
+          "actualValue": "273.75 %（利用比 99.0%）",
+          "requiredValue": "<= 15.00 %",
+          "codeClause": "GB 50017-2017 / 工程量一致性复核规则"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "0391be71ebc2c14969428197c4fdde7a0aaf567215691c5000595c2738929543",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

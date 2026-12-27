@@ -1,0 +1,621 @@
+{
+  "key": "SubstationCableBridge",
+  "sha256": "3a5b1c362e09ecfd27b3353b7830bdaaf106578674b620a19fe365b385dea925",
+  "status": "built",
+  "part_count": 21,
+  "report": {
+    "key": "SubstationCableBridge",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "3a5b1c362e09ecfd27b3353b7830bdaaf106578674b620a19fe365b385dea925",
+      "strict_gate": {
+        "key": "SubstationCableBridge",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 1,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批严格门禁候选/原生阻塞案例"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "电缆桥架立柱",
+        "section": "HW300x300x10x15",
+        "volume_mm3": 48906000.0,
+        "bounds_mm": [
+          -150.0,
+          -150.0,
+          20.0,
+          150.0,
+          150.0,
+          4200.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "桥架柱脚底板",
+        "section": "PL20x440x440",
+        "volume_mm3": 3872000.0,
+        "bounds_mm": [
+          -220.0,
+          -220.0,
+          0.0,
+          220.0,
+          220.0,
+          20.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "桥架多层托臂横担",
+        "section": "C12.6",
+        "volume_mm3": 2097540.0,
+        "bounds_mm": [
+          -26.5,
+          -677.5,
+          4137.0,
+          26.5,
+          677.5,
+          4263.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "桥架多层托臂横担",
+        "section": "C12.6",
+        "volume_mm3": 2097540.0,
+        "bounds_mm": [
+          -26.5,
+          -677.5,
+          3687.0,
+          26.5,
+          677.5,
+          3813.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "电缆桥架立柱",
+        "section": "HW300x300x10x15",
+        "volume_mm3": 48906000.0,
+        "bounds_mm": [
+          3850.0,
+          -150.0,
+          20.0,
+          4150.0,
+          150.0,
+          4200.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "桥架柱脚底板",
+        "section": "PL20x440x440",
+        "volume_mm3": 3872000.0,
+        "bounds_mm": [
+          3780.0,
+          -220.0,
+          0.0,
+          4220.0,
+          220.0,
+          20.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "桥架多层托臂横担",
+        "section": "C12.6",
+        "volume_mm3": 2097540.0,
+        "bounds_mm": [
+          3973.5,
+          -677.5,
+          4137.0,
+          4026.5,
+          677.5,
+          4263.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "桥架多层托臂横担",
+        "section": "C12.6",
+        "volume_mm3": 2097540.0,
+        "bounds_mm": [
+          3973.5,
+          -677.5,
+          3687.0,
+          4026.5,
+          677.5,
+          3813.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "电缆桥架立柱",
+        "section": "HW300x300x10x15",
+        "volume_mm3": 48906000.0,
+        "bounds_mm": [
+          7850.0,
+          -150.0,
+          20.0,
+          8150.0,
+          150.0,
+          4200.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "桥架柱脚底板",
+        "section": "PL20x440x440",
+        "volume_mm3": 3872000.000000001,
+        "bounds_mm": [
+          7780.0,
+          -220.0,
+          0.0,
+          8220.0,
+          220.0,
+          20.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "桥架多层托臂横担",
+        "section": "C12.6",
+        "volume_mm3": 2097540.0,
+        "bounds_mm": [
+          7973.5,
+          -677.5,
+          4137.0,
+          8026.5,
+          677.5,
+          4263.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0012",
+        "role": "桥架多层托臂横担",
+        "section": "C12.6",
+        "volume_mm3": 2097540.0,
+        "bounds_mm": [
+          7973.5,
+          -677.5,
+          3687.0,
+          8026.5,
+          677.5,
+          3813.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0013",
+        "role": "电缆桥架立柱",
+        "section": "HW300x300x10x15",
+        "volume_mm3": 48906000.0,
+        "bounds_mm": [
+          11850.0,
+          -150.0,
+          20.0,
+          12150.0,
+          150.0,
+          4200.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0014",
+        "role": "桥架柱脚底板",
+        "section": "PL20x440x440",
+        "volume_mm3": 3872000.0000000084,
+        "bounds_mm": [
+          11780.0,
+          -220.0,
+          0.0,
+          12220.0,
+          220.0,
+          20.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0015",
+        "role": "桥架多层托臂横担",
+        "section": "C12.6",
+        "volume_mm3": 2097540.0,
+        "bounds_mm": [
+          11973.5,
+          -677.5,
+          4137.0,
+          12026.5,
+          677.5,
+          4263.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0016",
+        "role": "桥架多层托臂横担",
+        "section": "C12.6",
+        "volume_mm3": 2097540.0,
+        "bounds_mm": [
+          11973.5,
+          -677.5,
+          3687.0,
+          12026.5,
+          677.5,
+          3813.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0017",
+        "role": "桥架纵向边槽钢",
+        "section": "C10",
+        "volume_mm3": 15070799.999999871,
+        "bounds_mm": [
+          0.0,
+          -724.0,
+          4150.0,
+          12000.0,
+          -676.0,
+          4250.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0018",
+        "role": "桥架纵向边槽钢",
+        "section": "C10",
+        "volume_mm3": 15070799.999999873,
+        "bounds_mm": [
+          0.0,
+          676.0,
+          4150.0,
+          12000.0,
+          724.0,
+          4250.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0019",
+        "role": "桥架纵向边槽钢",
+        "section": "C10",
+        "volume_mm3": 15070799.99999999,
+        "bounds_mm": [
+          0.0,
+          -724.0,
+          3700.0,
+          12000.0,
+          -676.0,
+          3800.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0020",
+        "role": "桥架纵向边槽钢",
+        "section": "C10",
+        "volume_mm3": 15070799.999999993,
+        "bounds_mm": [
+          0.0,
+          676.0,
+          3700.0,
+          12000.0,
+          724.0,
+          3800.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0021",
+        "role": "纵向接地扁钢(-50x5)",
+        "section": "PL50x12000x8",
+        "volume_mm3": 6000000.0,
+        "bounds_mm": [
+          0.0,
+          -5.0,
+          120.0,
+          12000.0,
+          5.0,
+          170.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 21,
+    "valid_count": 21,
+    "bounds_mm": [
+      -220.0,
+      -724.0,
+      0.0,
+      12220.0,
+      724.0,
+      4263.0
+    ],
+    "total_part_volume_mm3": 294175519.99999976,
+    "triangles": 572,
+    "broad_phase_pairs": 28,
+    "intersection_tested": 28,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0001",
+        "part_b": "P0003",
+        "role_a": "电缆桥架立柱",
+        "role_b": "桥架多层托臂横担",
+        "intersection_mm3": 7740.0,
+        "smaller_volume_ratio": 0.0036900369003690036,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0004",
+        "role_a": "电缆桥架立柱",
+        "role_b": "桥架多层托臂横担",
+        "intersection_mm3": 15480.0,
+        "smaller_volume_ratio": 0.007380073800738007,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0021",
+        "role_a": "电缆桥架立柱",
+        "role_b": "纵向接地扁钢(-50x5)",
+        "intersection_mm3": 75000.0,
+        "smaller_volume_ratio": 0.0125,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0017",
+        "part_b": "P0007",
+        "role_a": "桥架纵向边槽钢",
+        "role_b": "桥架多层托臂横担",
+        "intersection_mm3": 824.9999999999927,
+        "smaller_volume_ratio": 0.0003933178866672353,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0017",
+        "part_b": "P0011",
+        "role_a": "桥架纵向边槽钢",
+        "role_b": "桥架多层托臂横担",
+        "intersection_mm3": 825.0,
+        "smaller_volume_ratio": 0.0003933178866672388,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0017",
+        "part_b": "P0015",
+        "role_a": "桥架纵向边槽钢",
+        "role_b": "桥架多层托臂横担",
+        "intersection_mm3": 824.9999999999709,
+        "smaller_volume_ratio": 0.0003933178866672249,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0018",
+        "part_b": "P0007",
+        "role_a": "桥架纵向边槽钢",
+        "role_b": "桥架多层托臂横担",
+        "intersection_mm3": 140.25,
+        "smaller_volume_ratio": 6.686404073343059e-05,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0018",
+        "part_b": "P0011",
+        "role_a": "桥架纵向边槽钢",
+        "role_b": "桥架多层托臂横担",
+        "intersection_mm3": 140.25,
+        "smaller_volume_ratio": 6.686404073343059e-05,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0018",
+        "part_b": "P0015",
+        "role_a": "桥架纵向边槽钢",
+        "role_b": "桥架多层托臂横担",
+        "intersection_mm3": 140.25,
+        "smaller_volume_ratio": 6.686404073343059e-05,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0008",
+        "role_a": "桥架纵向边槽钢",
+        "role_b": "桥架多层托臂横担",
+        "intersection_mm3": 824.9999999999927,
+        "smaller_volume_ratio": 0.0003933178866672353,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0012",
+        "role_a": "桥架纵向边槽钢",
+        "role_b": "桥架多层托臂横担",
+        "intersection_mm3": 825.0,
+        "smaller_volume_ratio": 0.0003933178866672388,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0016",
+        "role_a": "桥架纵向边槽钢",
+        "role_b": "桥架多层托臂横担",
+        "intersection_mm3": 824.9999999999709,
+        "smaller_volume_ratio": 0.0003933178866672249,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0008",
+        "role_a": "桥架纵向边槽钢",
+        "role_b": "桥架多层托臂横担",
+        "intersection_mm3": 140.25,
+        "smaller_volume_ratio": 6.686404073343059e-05,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0012",
+        "role_a": "桥架纵向边槽钢",
+        "role_b": "桥架多层托臂横担",
+        "intersection_mm3": 140.25,
+        "smaller_volume_ratio": 6.686404073343059e-05,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0016",
+        "role_a": "桥架纵向边槽钢",
+        "role_b": "桥架多层托臂横担",
+        "intersection_mm3": 140.25,
+        "smaller_volume_ratio": 6.686404073343059e-05,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0005",
+        "role_a": "纵向接地扁钢(-50x5)",
+        "role_b": "电缆桥架立柱",
+        "intersection_mm3": 150000.0,
+        "smaller_volume_ratio": 0.025,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0009",
+        "role_a": "纵向接地扁钢(-50x5)",
+        "role_b": "电缆桥架立柱",
+        "intersection_mm3": 150000.0,
+        "smaller_volume_ratio": 0.025,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0013",
+        "role_a": "纵向接地扁钢(-50x5)",
+        "role_b": "电缆桥架立柱",
+        "intersection_mm3": 75000.0,
+        "smaller_volume_ratio": 0.0125,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0007",
+        "role_a": "电缆桥架立柱",
+        "role_b": "桥架多层托臂横担",
+        "intersection_mm3": 7740.0,
+        "smaller_volume_ratio": 0.0036900369003690036,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0008",
+        "role_a": "电缆桥架立柱",
+        "role_b": "桥架多层托臂横担",
+        "intersection_mm3": 15480.0,
+        "smaller_volume_ratio": 0.007380073800738007,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0011",
+        "role_a": "电缆桥架立柱",
+        "role_b": "桥架多层托臂横担",
+        "intersection_mm3": 7740.0,
+        "smaller_volume_ratio": 0.0036900369003690036,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0012",
+        "role_a": "电缆桥架立柱",
+        "role_b": "桥架多层托臂横担",
+        "intersection_mm3": 15480.0,
+        "smaller_volume_ratio": 0.007380073800738007,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0015",
+        "role_a": "电缆桥架立柱",
+        "role_b": "桥架多层托臂横担",
+        "intersection_mm3": 7740.0,
+        "smaller_volume_ratio": 0.0036900369003690036,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0016",
+        "role_a": "电缆桥架立柱",
+        "role_b": "桥架多层托臂横担",
+        "intersection_mm3": 15480.0,
+        "smaller_volume_ratio": 0.007380073800738007,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 24,
+    "issues": [],
+    "warnings": [
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

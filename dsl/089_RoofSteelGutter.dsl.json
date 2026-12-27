@@ -1,0 +1,62 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "钢天沟 原生参数化示例",
+    "designer": "SteelStructureSuite",
+    "description": "原生类型 RoofSteelGutter；使用仓库默认示例和实际目录；用于建模演示，非实际工程施工设计。 运行建议：v2.5.1 或更新（实际门禁基于 v2.5.1 源码）。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-089",
+      "tag": "ST-089",
+      "structureType": "RoofSteelGutter",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 450,
+        "height": 260,
+        "bayCount": 1,
+        "subHeight": 1500,
+        "wallThicknessMm": 4
+      },
+      "sections": {
+        "columnSection": "C20a",
+        "beamSection": "C20a",
+        "braceSection": "L50x50x5"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 0,
+        "areaLoadKnPerM2": 2.6,
+        "concentratedLoadKn": 0,
+        "windPressureKnPerM2": 0
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

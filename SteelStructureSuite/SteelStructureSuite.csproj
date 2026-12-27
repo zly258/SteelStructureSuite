@@ -51,6 +51,7 @@
     <Compile Include="Commands\DrawingExchangeCommands.cs" />
     <Compile Include="Commands\ConnectionDetailingCommands.cs" />
     <Compile Include="Commands\GalleryCommands.cs" />
+    <Compile Include="Commands\DslBatchTestCommands.cs" />
 
     <!-- 3. Domain (枚举与领域数据模型) -->
     <Compile Include="Domain\Enums\SectionShapeType.cs" />

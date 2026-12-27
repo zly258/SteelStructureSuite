@@ -1,0 +1,47 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "039_PipePortalSupport.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 0,
+  "warningCount": 2,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-039",
+      "kind": "Structure",
+      "typeName": "PipePortalSupport",
+      "status": "Warning",
+      "findings": [
+        {
+          "findingId": "CHK-01",
+          "severity": "Warning",
+          "title": "支吊架生根角焊缝/锚固承载力验算",
+          "actualValue": "180.67 MPa（利用比 90.3%）",
+          "requiredValue": "<= 200.00 MPa",
+          "codeClause": "HG/T 21629-2021 第 4.2 条 / GB 50017-2017 第 11.2.2 条"
+        },
+        {
+          "findingId": "CHK-02",
+          "severity": "Warning",
+          "title": "支架横梁受弯强度验算",
+          "actualValue": "280.62 MPa（利用比 92.0%）",
+          "requiredValue": "<= 305.00 MPa",
+          "codeClause": "GB 50017-2017 第 6.1.1 条"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "dd5511c5c51ef5f58333811e75f517ff91863b208f71d847415e2126e628d582",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

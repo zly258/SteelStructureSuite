@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "122_SlabSpiralStair.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-122",
+      "kind": "Structure",
+      "typeName": "SlabSpiralStair",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 54.2%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "15J401 / GB 4053.2-2009"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "0944a06cf3a2e0cc3c9223103bd780180bd10ce6a21b0aa645f871d1f7f59749",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

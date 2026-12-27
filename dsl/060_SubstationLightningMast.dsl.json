@@ -1,0 +1,61 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "独立避雷针 原生参数化示例",
+    "designer": "SteelStructureSuite",
+    "description": "原生类型 SubstationLightningMast；使用仓库默认示例和实际目录；用于建模演示，非实际工程施工设计。 运行建议：v2.5.1 或更新（实际门禁基于 v2.5.1 源码）。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-060",
+      "tag": "ST-060",
+      "structureType": "SubstationLightningMast",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 2400,
+        "length": 800,
+        "height": 14000,
+        "subHeight": 4500,
+        "bayCount": 6
+      },
+      "sections": {
+        "columnSection": "L100x100x8",
+        "beamSection": "P140x6",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 0,
+        "areaLoadKnPerM2": 0,
+        "concentratedLoadKn": 45,
+        "windPressureKnPerM2": 0.65
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

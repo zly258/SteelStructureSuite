@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "042_PipeTrunnionSupport.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-042",
+      "kind": "Structure",
+      "typeName": "PipeTrunnionSupport",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 100.0%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "HG/T 21629-2021"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "e645f0af42833c8e644108c3761461dae98ceb11576c54cb4f275be5188fe679",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

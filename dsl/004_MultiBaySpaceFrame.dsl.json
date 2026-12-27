@@ -1,0 +1,61 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "装置框架",
+    "designer": "SteelStructureSuite",
+    "description": "装置框架，原生类型 MultiBaySpaceFrame；native default parameters。仅建模演示，不是项目施工图或荷载认证。 使用 SteelStructureSuite v2.5.1 原生类型，示例仅作建模与软件验收，不承诺工程设计满足规范。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-004",
+      "tag": "ST-004",
+      "structureType": "MultiBaySpaceFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 3600,
+        "length": 3600,
+        "height": 5200,
+        "subHeight": 2600,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "HW200x200x8x12",
+        "braceSection": "C16a"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 26,
+        "areaLoadKnPerM2": 4,
+        "concentratedLoadKn": 420,
+        "windPressureKnPerM2": 0.55
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

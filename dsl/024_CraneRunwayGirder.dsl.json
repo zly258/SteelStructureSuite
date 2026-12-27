@@ -1,0 +1,61 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "重型吊车梁 原生参数化示例",
+    "designer": "SteelStructureSuite",
+    "description": "原生类型 CraneRunwayGirder；使用仓库默认示例和实际目录；用于建模演示，非实际工程施工设计。 运行建议：v2.5.1 或更新（实际门禁基于 v2.5.1 源码）。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-024",
+      "tag": "ST-024",
+      "structureType": "CraneRunwayGirder",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 650,
+        "height": 800,
+        "subHeight": 1000,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15",
+        "beamSection": "C20a",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 12,
+        "areaLoadKnPerM2": 0,
+        "concentratedLoadKn": 60,
+        "windPressureKnPerM2": 0.45
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

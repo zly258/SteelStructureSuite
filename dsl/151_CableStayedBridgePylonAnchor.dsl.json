@@ -1,0 +1,61 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "斜拉桥钢索塔与钢锚箱",
+    "designer": "SteelStructureSuite",
+    "description": "斜拉桥钢索塔与钢锚箱，原生类型 CableStayedBridgePylonAnchor；native default parameters。仅建模演示，不是项目施工图或荷载认证。 使用 SteelStructureSuite v2.5.1 原生类型，示例仅作建模与软件验收，不承诺工程设计满足规范。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-151",
+      "tag": "ST-151",
+      "structureType": "CableStayedBridgePylonAnchor",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 22000,
+        "height": 65000,
+        "bayCount": 6,
+        "subHeight": 1800
+      },
+      "sections": {
+        "columnSection": "BOX800x500x20x28",
+        "beamSection": "BOX800x500x20x28",
+        "braceSection": "P273x8"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 85,
+        "areaLoadKnPerM2": 0,
+        "concentratedLoadKn": 6800,
+        "windPressureKnPerM2": 0.9
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

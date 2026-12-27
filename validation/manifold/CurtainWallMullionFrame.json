@@ -1,0 +1,329 @@
+{
+  "key": "CurtainWallMullionFrame",
+  "sha256": "48c422dd2f2b508c757f143de16952c5312ba82915abe98c050bc7928e29a592",
+  "status": "built",
+  "part_count": 8,
+  "report": {
+    "key": "CurtainWallMullionFrame",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "48c422dd2f2b508c757f143de16952c5312ba82915abe98c050bc7928e29a592",
+      "strict_gate": {
+        "key": "CurtainWallMullionFrame",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 0,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批严格门禁候选/原生阻塞案例"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "主体矩形杆件",
+        "section": "矩形杆件",
+        "volume_mm3": 101250000.0,
+        "bounds_mm": [
+          -75.0,
+          -75.0,
+          0.0,
+          75.0,
+          75.0,
+          4500.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "主体矩形杆件",
+        "section": "矩形杆件",
+        "volume_mm3": 101250000.0,
+        "bounds_mm": [
+          1125.0,
+          -75.0,
+          0.0,
+          1275.0,
+          75.0,
+          4500.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "主体矩形杆件",
+        "section": "矩形杆件",
+        "volume_mm3": 101250000.0,
+        "bounds_mm": [
+          2325.0,
+          -75.0,
+          0.0,
+          2475.0,
+          75.0,
+          4500.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "主体矩形杆件",
+        "section": "矩形杆件",
+        "volume_mm3": 101250000.0,
+        "bounds_mm": [
+          3525.0,
+          -75.0,
+          0.0,
+          3675.0,
+          75.0,
+          4500.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "附属矩形杆件",
+        "section": "矩形杆件",
+        "volume_mm3": 38880000.0,
+        "bounds_mm": [
+          0.0,
+          -45.0,
+          -60.0,
+          3600.0,
+          45.0,
+          60.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "附属矩形杆件",
+        "section": "矩形杆件",
+        "volume_mm3": 38880000.0,
+        "bounds_mm": [
+          0.0,
+          -45.0,
+          1440.0,
+          3600.0,
+          45.0,
+          1560.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "附属矩形杆件",
+        "section": "矩形杆件",
+        "volume_mm3": 38880000.0,
+        "bounds_mm": [
+          0.0,
+          -45.0,
+          2940.0,
+          3600.0,
+          45.0,
+          3060.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "附属矩形杆件",
+        "section": "矩形杆件",
+        "volume_mm3": 38880000.0,
+        "bounds_mm": [
+          0.0,
+          -45.0,
+          4440.0,
+          3600.0,
+          45.0,
+          4560.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 8,
+    "valid_count": 8,
+    "bounds_mm": [
+      -75.0,
+      -75.0,
+      -60.0,
+      3675.0,
+      75.0,
+      4560.0
+    ],
+    "total_part_volume_mm3": 560520000.0,
+    "triangles": 96,
+    "broad_phase_pairs": 16,
+    "intersection_tested": 16,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0001",
+        "part_b": "P0005",
+        "role_a": "主体矩形杆件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 405000.0,
+        "smaller_volume_ratio": 0.010416666666666666,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0006",
+        "role_a": "主体矩形杆件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 810000.0,
+        "smaller_volume_ratio": 0.020833333333333332,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0007",
+        "role_a": "主体矩形杆件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 810000.0,
+        "smaller_volume_ratio": 0.020833333333333332,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0008",
+        "role_a": "主体矩形杆件",
+        "role_b": "附属矩形杆件",
+        "intersection_mm3": 405000.0,
+        "smaller_volume_ratio": 0.010416666666666666,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0002",
+        "role_a": "附属矩形杆件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 810000.0,
+        "smaller_volume_ratio": 0.020833333333333332,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0003",
+        "role_a": "附属矩形杆件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 810000.0,
+        "smaller_volume_ratio": 0.020833333333333332,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0004",
+        "role_a": "附属矩形杆件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 405000.0,
+        "smaller_volume_ratio": 0.010416666666666666,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0002",
+        "role_a": "附属矩形杆件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 1620000.0,
+        "smaller_volume_ratio": 0.041666666666666664,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0003",
+        "role_a": "附属矩形杆件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 1620000.0,
+        "smaller_volume_ratio": 0.041666666666666664,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0004",
+        "role_a": "附属矩形杆件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 810000.0,
+        "smaller_volume_ratio": 0.020833333333333332,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0002",
+        "role_a": "附属矩形杆件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 1620000.0,
+        "smaller_volume_ratio": 0.041666666666666664,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0003",
+        "role_a": "附属矩形杆件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 1620000.0,
+        "smaller_volume_ratio": 0.041666666666666664,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0004",
+        "role_a": "附属矩形杆件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 810000.0,
+        "smaller_volume_ratio": 0.020833333333333332,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0002",
+        "role_a": "附属矩形杆件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 810000.0,
+        "smaller_volume_ratio": 0.020833333333333332,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0003",
+        "role_a": "附属矩形杆件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 810000.0,
+        "smaller_volume_ratio": 0.020833333333333332,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0004",
+        "role_a": "附属矩形杆件",
+        "role_b": "主体矩形杆件",
+        "intersection_mm3": 405000.0,
+        "smaller_volume_ratio": 0.010416666666666666,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 16,
+    "issues": [],
+    "warnings": [
+      "按原生 DSL 扩展实体入口的公式预览，使用原生截面覆盖规则；不是普通构件放置入口。",
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

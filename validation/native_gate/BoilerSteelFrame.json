@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "135_BoilerSteelFrame.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-135",
+      "kind": "Structure",
+      "typeName": "BoilerSteelFrame",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 83.4%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "DL/T 5047 / DL/T 5094"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "c8a1394d353333017dd11835ef6ab889ba59534ee7c6a55cdeaf60399609c889",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

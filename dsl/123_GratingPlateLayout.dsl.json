@@ -1,0 +1,61 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "平台钢格栅板排板",
+    "designer": "SteelStructureSuite",
+    "description": "平台钢格栅板排板，原生类型 GratingPlateLayout；native default parameters。仅建模演示，不是项目施工图或荷载认证。 使用 SteelStructureSuite v2.5.1 原生类型，示例仅作建模与软件验收，不承诺工程设计满足规范。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-123",
+      "tag": "ST-123",
+      "structureType": "GratingPlateLayout",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 3000,
+        "height": 3500,
+        "bayCount": 6,
+        "subHeight": 1800
+      },
+      "sections": {
+        "columnSection": "HN250x125x6x9",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L50x50x5"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 0,
+        "areaLoadKnPerM2": 4,
+        "concentratedLoadKn": 0,
+        "windPressureKnPerM2": 0.35
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

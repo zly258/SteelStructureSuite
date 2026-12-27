@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "067_SubstationCableBridge.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 0,
+  "warningCount": 1,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-067",
+      "kind": "Structure",
+      "typeName": "SubstationCableBridge",
+      "status": "Warning",
+      "findings": [
+        {
+          "findingId": "CHK-01",
+          "severity": "Warning",
+          "title": "柱脚锚栓抗拔与抗剪键验算",
+          "actualValue": "59.06 kN（利用比 98.4%）",
+          "requiredValue": "<= 60.01 kN",
+          "codeClause": "DL/T 5218-2012 第 5.3 条 / GB 50017-2017 第 12.7.2 条"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "3a5b1c362e09ecfd27b3353b7830bdaaf106578674b620a19fe365b385dea925",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

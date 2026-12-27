@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "068_GableEndWindColumnFrame.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 0,
+  "warningCount": 1,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-068",
+      "kind": "Structure",
+      "typeName": "GableEndWindColumnFrame",
+      "status": "Warning",
+      "findings": [
+        {
+          "findingId": "CHK-01",
+          "severity": "Warning",
+          "title": "框架主梁整体稳定验算 (φb)",
+          "actualValue": "283.25 MPa（利用比 92.9%）",
+          "requiredValue": "<= 305.00 MPa",
+          "codeClause": "GB 50017-2017 第 6.2.1 条"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "c70fc730630e60d139590956bc8b2a38889e6258f850cc0dd8f82ca91dc82a75",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

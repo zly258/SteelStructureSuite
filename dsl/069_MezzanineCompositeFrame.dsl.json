@@ -1,0 +1,61 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "钢夹层框架",
+    "designer": "SteelStructureSuite",
+    "description": "钢夹层框架，原生类型 MezzanineCompositeFrame；native strict gate catalog section upgrade。仅建模演示，不是项目施工图或荷载认证。 使用 SteelStructureSuite v2.5.1 原生类型，示例仅作建模与软件验收，不承诺工程设计满足规范。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "ST-069",
+      "tag": "ST-069",
+      "structureType": "MezzanineCompositeFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 9000,
+        "length": 12000,
+        "height": 4200,
+        "subHeight": 1200,
+        "bayCount": 3
+      },
+      "sections": {
+        "columnSection": "HW400x400x13x21",
+        "beamSection": "HN350x175x7x11",
+        "braceSection": "HN250x125x6x9"
+      },
+      "material": "Q355B",
+      "options": {
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "baseType": "None"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 24,
+        "areaLoadKnPerM2": 4.5,
+        "concentratedLoadKn": 320,
+        "windPressureKnPerM2": 0.45
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

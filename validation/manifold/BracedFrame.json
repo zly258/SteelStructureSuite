@@ -1,0 +1,456 @@
+{
+  "key": "BracedFrame",
+  "sha256": "9f72ae8ea573cfd46cab526f24b450fe016a04665f9b14865ea5d9920fc8e369",
+  "status": "built",
+  "part_count": 15,
+  "report": {
+    "key": "BracedFrame",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "9f72ae8ea573cfd46cab526f24b450fe016a04665f9b14865ea5d9920fc8e369",
+      "strict_gate": {
+        "key": "BracedFrame",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 0,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批严格门禁候选/原生阻塞案例"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "左立柱",
+        "section": "HW250x250x9x14",
+        "volume_mm3": 35830035.99999999,
+        "bounds_mm": [
+          -125.0,
+          -125.0,
+          20.0,
+          125.0,
+          125.0,
+          4002.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "右立柱",
+        "section": "HW250x250x9x14",
+        "volume_mm3": 35830035.99999991,
+        "bounds_mm": [
+          3075.0,
+          -125.0,
+          20.0,
+          3325.0,
+          125.0,
+          4002.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "顶部主梁",
+        "section": "HW200x200x8x12",
+        "volume_mm3": 21417600.0,
+        "bounds_mm": [
+          -125.0,
+          -100.0,
+          4000.0,
+          3325.0,
+          100.0,
+          4200.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "左柱脚底板",
+        "section": "PL20x360x360",
+        "volume_mm3": 2592000.0,
+        "bounds_mm": [
+          -180.0,
+          -180.0,
+          0.0,
+          180.0,
+          180.0,
+          20.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "柱脚加劲肋",
+        "section": "PL10x46.2x187.5",
+        "volume_mm3": 60495.00000000001,
+        "bounds_mm": [
+          -171.2,
+          -5.0,
+          20.0,
+          -125.0,
+          5.0,
+          207.5
+        ],
+        "triangles": 16,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "柱脚加劲肋",
+        "section": "PL10x46.2x187.5",
+        "volume_mm3": 60495.00000000001,
+        "bounds_mm": [
+          125.0,
+          -5.0,
+          20.0,
+          171.2,
+          5.0,
+          207.5
+        ],
+        "triangles": 16,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "右柱脚底板",
+        "section": "PL20x360x360",
+        "volume_mm3": 2592000.0,
+        "bounds_mm": [
+          3020.0,
+          -180.0,
+          0.0,
+          3380.0,
+          180.0,
+          20.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "柱脚加劲肋",
+        "section": "PL10x46.2x187.5",
+        "volume_mm3": 60494.99999999995,
+        "bounds_mm": [
+          3028.8,
+          -5.0,
+          20.0,
+          3075.0,
+          5.0,
+          207.5
+        ],
+        "triangles": 16,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "柱脚加劲肋",
+        "section": "PL10x46.2x187.5",
+        "volume_mm3": 60494.99999999988,
+        "bounds_mm": [
+          3325.0,
+          -5.0,
+          20.0,
+          3371.2,
+          5.0,
+          207.5
+        ],
+        "triangles": 16,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "梁柱加腋板",
+        "section": "PL12x270x220",
+        "volume_mm3": 356400.0,
+        "bounds_mm": [
+          123.0,
+          -6.0,
+          3782.0,
+          393.0,
+          6.0,
+          4002.0
+        ],
+        "triangles": 8,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "梁柱加腋板",
+        "section": "PL12x270x220",
+        "volume_mm3": 356400.0,
+        "bounds_mm": [
+          2807.0,
+          -6.0,
+          3782.0,
+          3077.0,
+          6.0,
+          4002.0
+        ],
+        "triangles": 8,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0012",
+        "role": "中部横梁",
+        "section": "HW200x200x8x12",
+        "volume_mm3": 18338431.99999995,
+        "bounds_mm": [
+          123.0,
+          -100.0,
+          2000.0,
+          3077.0,
+          100.0,
+          2200.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0013",
+        "role": "左人字斜撑",
+        "section": "L100x100x8",
+        "volume_mm3": 3487460.2822867627,
+        "bounds_mm": [
+          123.5,
+          -50.0,
+          2198.5,
+          1585.2312423743283,
+          50.0,
+          4001.5
+        ],
+        "triangles": 24,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0014",
+        "role": "右人字斜撑",
+        "section": "L100x100x8",
+        "volume_mm3": 3487460.2822867413,
+        "bounds_mm": [
+          1614.768757625672,
+          -50.0,
+          2198.5000000000005,
+          3076.5,
+          50.0,
+          4001.5
+        ],
+        "triangles": 24,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0015",
+        "role": "人字节点板",
+        "section": "PL160x220x12",
+        "volume_mm3": 422400.0,
+        "bounds_mm": [
+          1490.0,
+          -6.0,
+          3850.0,
+          1710.0,
+          6.0,
+          4010.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 15,
+    "valid_count": 15,
+    "bounds_mm": [
+      -180.0,
+      -180.0,
+      0.0,
+      3380.0,
+      180.0,
+      4200.0
+    ],
+    "total_part_volume_mm3": 124952204.56457336,
+    "triangles": 340,
+    "broad_phase_pairs": 19,
+    "intersection_tested": 19,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0001",
+        "part_b": "P0003",
+        "role_a": "左立柱",
+        "role_b": "顶部主梁",
+        "intersection_mm3": 15195.999999999693,
+        "smaller_volume_ratio": 0.0007095099357537582,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0010",
+        "role_a": "左立柱",
+        "role_b": "梁柱加腋板",
+        "intersection_mm3": 5260.444444444449,
+        "smaller_volume_ratio": 0.014759945130315514,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0012",
+        "role_a": "左立柱",
+        "role_b": "中部横梁",
+        "intersection_mm3": 12415.99999999995,
+        "smaller_volume_ratio": 0.0006770480704129984,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0013",
+        "role_a": "左立柱",
+        "role_b": "左人字斜撑",
+        "intersection_mm3": 1642.218635614925,
+        "smaller_volume_ratio": 0.00047089242677714617,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0010",
+        "role_a": "顶部主梁",
+        "role_b": "梁柱加腋板",
+        "intersection_mm3": 6450.5454545449,
+        "smaller_volume_ratio": 0.018099173553717453,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0013",
+        "role_a": "顶部主梁",
+        "role_b": "左人字斜撑",
+        "intersection_mm3": 2950.5596486091686,
+        "smaller_volume_ratio": 0.0008460482442181268,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0015",
+        "role_a": "顶部主梁",
+        "role_b": "人字节点板",
+        "intersection_mm3": 26400.0,
+        "smaller_volume_ratio": 0.0625,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0014",
+        "role_a": "顶部主梁",
+        "role_b": "右人字斜撑",
+        "intersection_mm3": 2950.559648609178,
+        "smaller_volume_ratio": 0.0008460482442181347,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0011",
+        "role_a": "顶部主梁",
+        "role_b": "梁柱加腋板",
+        "intersection_mm3": 6450.545454545025,
+        "smaller_volume_ratio": 0.018099173553717804,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0002",
+        "role_a": "顶部主梁",
+        "role_b": "右立柱",
+        "intersection_mm3": 15195.999999999893,
+        "smaller_volume_ratio": 0.0007095099357537675,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0013",
+        "role_a": "中部横梁",
+        "role_b": "左人字斜撑",
+        "intersection_mm3": 1652.9847401171207,
+        "smaller_volume_ratio": 0.00047397951698914894,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0014",
+        "role_a": "中部横梁",
+        "role_b": "右人字斜撑",
+        "intersection_mm3": 1652.9847401166292,
+        "smaller_volume_ratio": 0.00047397951698901087,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0002",
+        "role_a": "中部横梁",
+        "role_b": "右立柱",
+        "intersection_mm3": 12416.000000000053,
+        "smaller_volume_ratio": 0.000677048070413004,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0015",
+        "role_a": "左人字斜撑",
+        "role_b": "人字节点板",
+        "intersection_mm3": 13847.459428989943,
+        "smaller_volume_ratio": 0.03278281114817695,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0014",
+        "role_a": "人字节点板",
+        "role_b": "右人字斜撑",
+        "intersection_mm3": 13847.459428990293,
+        "smaller_volume_ratio": 0.03278281114817778,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0002",
+        "role_a": "右人字斜撑",
+        "role_b": "右立柱",
+        "intersection_mm3": 1642.2186356149368,
+        "smaller_volume_ratio": 0.00047089242677715245,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0002",
+        "role_a": "梁柱加腋板",
+        "role_b": "右立柱",
+        "intersection_mm3": 5260.444444444394,
+        "smaller_volume_ratio": 0.01475994513031536,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 17,
+    "issues": [],
+    "warnings": [
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

@@ -1,0 +1,3121 @@
+{
+  "key": "DirectAirCoolingPlatform",
+  "sha256": "568163a3040fc69a6e495e4ca4c189d383ac6ab384a113373fa50d9914377871",
+  "status": "built",
+  "part_count": 70,
+  "report": {
+    "key": "DirectAirCoolingPlatform",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "568163a3040fc69a6e495e4ca4c189d383ac6ab384a113373fa50d9914377871",
+      "strict_gate": {
+        "key": "DirectAirCoolingPlatform",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 0,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批严格门禁候选/原生阻塞案例"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "ACC空冷支柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 4320000000.0,
+        "bounds_mm": [
+          -300.0,
+          -300.0,
+          0.0,
+          300.0,
+          300.0,
+          12000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "ACC柱间支撑",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1377488148.7693458,
+        "bounds_mm": [
+          -156.53274417833478,
+          -165.0,
+          -52.17758139277827,
+          4156.532744178336,
+          165.0,
+          12052.177581392778
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "ACC空冷支柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 4320000000.0,
+        "bounds_mm": [
+          -300.0,
+          700.0,
+          0.0,
+          300.0,
+          1300.0,
+          12000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "ACC空冷支柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 4320000000.0,
+        "bounds_mm": [
+          -300.0,
+          1700.0,
+          0.0,
+          300.0,
+          2300.0,
+          12000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "ACC柱间支撑",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1377488148.7693427,
+        "bounds_mm": [
+          -156.53274417833478,
+          1835.0,
+          -52.17758139277827,
+          4156.532744178336,
+          2165.0,
+          12052.177581392778
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "ACC空冷支柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 4320000000.0,
+        "bounds_mm": [
+          3700.0,
+          -300.0,
+          0.0,
+          4300.0,
+          300.0,
+          12000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "ACC柱间支撑",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1377488148.7693436,
+        "bounds_mm": [
+          3843.4672558216653,
+          -165.0,
+          -52.17758139277827,
+          8156.532744178336,
+          165.0,
+          12052.177581392778
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "ACC空冷支柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 4320000000.0,
+        "bounds_mm": [
+          3700.0,
+          700.0,
+          0.0,
+          4300.0,
+          1300.0,
+          12000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "ACC空冷支柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 4320000000.0,
+        "bounds_mm": [
+          3700.0,
+          1700.0,
+          0.0,
+          4300.0,
+          2300.0,
+          12000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "ACC柱间支撑",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1377488148.7693436,
+        "bounds_mm": [
+          3843.4672558216653,
+          1835.0,
+          -52.17758139277827,
+          8156.532744178336,
+          2165.0,
+          12052.177581392778
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "ACC空冷支柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 4320000000.0,
+        "bounds_mm": [
+          7700.0,
+          -300.0,
+          0.0,
+          8300.0,
+          300.0,
+          12000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0012",
+        "role": "ACC柱间支撑",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1377488148.7693462,
+        "bounds_mm": [
+          7843.467255821665,
+          -165.0,
+          -52.17758139277827,
+          12156.532744178336,
+          165.0,
+          12052.177581392778
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0013",
+        "role": "ACC空冷支柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 4320000000.0,
+        "bounds_mm": [
+          7700.0,
+          700.0,
+          0.0,
+          8300.0,
+          1300.0,
+          12000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0014",
+        "role": "ACC空冷支柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 4320000000.0,
+        "bounds_mm": [
+          7700.0,
+          1700.0,
+          0.0,
+          8300.0,
+          2300.0,
+          12000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0015",
+        "role": "ACC柱间支撑",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1377488148.7693458,
+        "bounds_mm": [
+          7843.467255821665,
+          1835.0,
+          -52.17758139277827,
+          12156.532744178336,
+          2165.0,
+          12052.177581392778
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0016",
+        "role": "ACC空冷支柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 4320000000.0,
+        "bounds_mm": [
+          11700.0,
+          -300.0,
+          0.0,
+          12300.0,
+          300.0,
+          12000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0017",
+        "role": "ACC空冷支柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 4320000000.0,
+        "bounds_mm": [
+          11700.0,
+          700.0,
+          0.0,
+          12300.0,
+          1300.0,
+          12000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0018",
+        "role": "ACC空冷支柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 4320000000.0,
+        "bounds_mm": [
+          11700.0,
+          1700.0,
+          0.0,
+          12300.0,
+          2300.0,
+          12000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0019",
+        "role": "ACC平台主梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 520200000.0,
+        "bounds_mm": [
+          -255.0,
+          0.0,
+          11745.0,
+          255.0,
+          2000.0,
+          12255.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0020",
+        "role": "ACC平台主梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 520200000.0,
+        "bounds_mm": [
+          3745.0,
+          0.0,
+          11745.0,
+          4255.0,
+          2000.0,
+          12255.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0021",
+        "role": "ACC平台主梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 520200000.0,
+        "bounds_mm": [
+          7745.0,
+          0.0,
+          11745.0,
+          8255.0,
+          2000.0,
+          12255.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0022",
+        "role": "ACC平台主梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 520200000.0,
+        "bounds_mm": [
+          11745.0,
+          0.0,
+          11745.0,
+          12255.0,
+          2000.0,
+          12255.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0023",
+        "role": "ACC平台纵梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 3121200000.0,
+        "bounds_mm": [
+          0.0,
+          -255.0,
+          11745.0,
+          12000.0,
+          255.0,
+          12255.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0024",
+        "role": "ACC平台纵梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 3121200000.0,
+        "bounds_mm": [
+          0.0,
+          745.0,
+          11745.0,
+          12000.0,
+          1255.0,
+          12255.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0025",
+        "role": "ACC平台纵梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 3121200000.0,
+        "bounds_mm": [
+          0.0,
+          1745.0,
+          11745.0,
+          12000.0,
+          2255.0,
+          12255.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0026",
+        "role": "ACC风机桥架梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 520200000.0,
+        "bounds_mm": [
+          1745.0,
+          0.0,
+          10545.0,
+          2255.0,
+          2000.0,
+          11055.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0027",
+        "role": "ACC A型斜柱左",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1747515874.4343357,
+        "bounds_mm": [
+          53.29794921631222,
+          -255.0,
+          11935.477925179652,
+          2246.702050783688,
+          255.0,
+          18564.52207482035
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0028",
+        "role": "ACC A型斜柱右",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1747515874.4343355,
+        "bounds_mm": [
+          1753.2979492163122,
+          -255.0,
+          11935.477925179652,
+          3946.702050783688,
+          255.0,
+          18564.52207482035
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0029",
+        "role": "ACC A型水平系杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 217800000.0,
+        "bounds_mm": [
+          1000.0,
+          -165.0,
+          15085.0,
+          3000.0,
+          165.0,
+          15415.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0030",
+        "role": "ACC A型斜柱左",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1747515874.4343357,
+        "bounds_mm": [
+          53.29794921631222,
+          745.0,
+          11935.477925179652,
+          2246.702050783688,
+          1255.0,
+          18564.52207482035
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0031",
+        "role": "ACC A型斜柱右",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1747515874.4343352,
+        "bounds_mm": [
+          1753.2979492163122,
+          745.0,
+          11935.477925179652,
+          3946.702050783688,
+          1255.0,
+          18564.52207482035
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0032",
+        "role": "ACC A型水平系杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 217800000.0,
+        "bounds_mm": [
+          1000.0,
+          835.0,
+          15085.0,
+          3000.0,
+          1165.0,
+          15415.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0033",
+        "role": "ACC A型斜柱左",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1747515874.4343357,
+        "bounds_mm": [
+          53.29794921631222,
+          1745.0,
+          11935.477925179652,
+          2246.702050783688,
+          2255.0,
+          18564.52207482035
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0034",
+        "role": "ACC A型斜柱右",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1747515874.4343352,
+        "bounds_mm": [
+          1753.2979492163122,
+          1745.0,
+          11935.477925179652,
+          3946.702050783688,
+          2255.0,
+          18564.52207482035
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0035",
+        "role": "ACC A型水平系杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 217800000.0,
+        "bounds_mm": [
+          1000.0,
+          1835.0,
+          15085.0,
+          3000.0,
+          2165.0,
+          15415.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0036",
+        "role": "ACC A型顶脊梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 520200000.0,
+        "bounds_mm": [
+          1745.0,
+          0.0,
+          18245.0,
+          2255.0,
+          2000.0,
+          18755.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0037",
+        "role": "ACC风机桥架梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 520200000.0,
+        "bounds_mm": [
+          5745.0,
+          0.0,
+          10545.0,
+          6255.0,
+          2000.0,
+          11055.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0038",
+        "role": "ACC A型斜柱左",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1747515874.4343362,
+        "bounds_mm": [
+          4053.297949216312,
+          -255.0,
+          11935.477925179652,
+          6246.702050783688,
+          255.0,
+          18564.52207482035
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0039",
+        "role": "ACC A型斜柱右",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1747515874.4343386,
+        "bounds_mm": [
+          5753.297949216312,
+          -255.0,
+          11935.477925179652,
+          7946.702050783688,
+          255.0,
+          18564.52207482035
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0040",
+        "role": "ACC A型水平系杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 217800000.0,
+        "bounds_mm": [
+          5000.0,
+          -165.0,
+          15085.0,
+          7000.0,
+          165.0,
+          15415.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0041",
+        "role": "ACC A型斜柱左",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1747515874.4343362,
+        "bounds_mm": [
+          4053.297949216312,
+          745.0,
+          11935.477925179652,
+          6246.702050783688,
+          1255.0,
+          18564.52207482035
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0042",
+        "role": "ACC A型斜柱右",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1747515874.4343383,
+        "bounds_mm": [
+          5753.297949216312,
+          745.0,
+          11935.477925179652,
+          7946.702050783688,
+          1255.0,
+          18564.52207482035
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0043",
+        "role": "ACC A型水平系杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 217800000.0,
+        "bounds_mm": [
+          5000.0,
+          835.0,
+          15085.0,
+          7000.0,
+          1165.0,
+          15415.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0044",
+        "role": "ACC A型斜柱左",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1747515874.434336,
+        "bounds_mm": [
+          4053.297949216312,
+          1745.0,
+          11935.477925179652,
+          6246.702050783688,
+          2255.0,
+          18564.52207482035
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0045",
+        "role": "ACC A型斜柱右",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1747515874.4343386,
+        "bounds_mm": [
+          5753.297949216312,
+          1745.0,
+          11935.477925179652,
+          7946.702050783688,
+          2255.0,
+          18564.52207482035
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0046",
+        "role": "ACC A型水平系杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 217800000.0,
+        "bounds_mm": [
+          5000.0,
+          1835.0,
+          15085.0,
+          7000.0,
+          2165.0,
+          15415.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0047",
+        "role": "ACC A型顶脊梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 520200000.0,
+        "bounds_mm": [
+          5745.0,
+          0.0,
+          18245.0,
+          6255.0,
+          2000.0,
+          18755.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0048",
+        "role": "ACC风机桥架梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 520200000.0,
+        "bounds_mm": [
+          9745.0,
+          0.0,
+          10545.0,
+          10255.0,
+          2000.0,
+          11055.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0049",
+        "role": "ACC A型斜柱左",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1747515874.4343352,
+        "bounds_mm": [
+          8053.297949216312,
+          -255.0,
+          11935.477925179652,
+          10246.702050783688,
+          255.0,
+          18564.52207482035
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0050",
+        "role": "ACC A型斜柱右",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1747515874.4343362,
+        "bounds_mm": [
+          9753.297949216312,
+          -255.0,
+          11935.477925179652,
+          11946.702050783688,
+          255.0,
+          18564.52207482035
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0051",
+        "role": "ACC A型水平系杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 217800000.0,
+        "bounds_mm": [
+          9000.0,
+          -165.0,
+          15085.0,
+          11000.0,
+          165.0,
+          15415.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0052",
+        "role": "ACC A型斜柱左",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1747515874.4343352,
+        "bounds_mm": [
+          8053.297949216312,
+          745.0,
+          11935.477925179652,
+          10246.702050783688,
+          1255.0,
+          18564.52207482035
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0053",
+        "role": "ACC A型斜柱右",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1747515874.434336,
+        "bounds_mm": [
+          9753.297949216312,
+          745.0,
+          11935.477925179652,
+          11946.702050783688,
+          1255.0,
+          18564.52207482035
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0054",
+        "role": "ACC A型水平系杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 217800000.0,
+        "bounds_mm": [
+          9000.0,
+          835.0,
+          15085.0,
+          11000.0,
+          1165.0,
+          15415.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0055",
+        "role": "ACC A型斜柱左",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1747515874.434335,
+        "bounds_mm": [
+          8053.297949216312,
+          1745.0,
+          11935.477925179652,
+          10246.702050783688,
+          2255.0,
+          18564.52207482035
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0056",
+        "role": "ACC A型斜柱右",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1747515874.4343362,
+        "bounds_mm": [
+          9753.297949216312,
+          1745.0,
+          11935.477925179652,
+          11946.702050783688,
+          2255.0,
+          18564.52207482035
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0057",
+        "role": "ACC A型水平系杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 217800000.0,
+        "bounds_mm": [
+          9000.0,
+          1835.0,
+          15085.0,
+          11000.0,
+          2165.0,
+          15415.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0058",
+        "role": "ACC A型顶脊梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 520200000.0,
+        "bounds_mm": [
+          9745.0,
+          0.0,
+          18245.0,
+          10255.0,
+          2000.0,
+          18755.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0059",
+        "role": "ACC挡风墙立柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 947430000.0,
+        "bounds_mm": [
+          -165.0,
+          -165.0,
+          12000.0,
+          165.0,
+          165.0,
+          20700.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0060",
+        "role": "ACC挡风墙立柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 947430000.0,
+        "bounds_mm": [
+          -165.0,
+          1835.0,
+          12000.0,
+          165.0,
+          2165.0,
+          20700.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0061",
+        "role": "ACC挡风墙立柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 947430000.0,
+        "bounds_mm": [
+          3835.0,
+          -165.0,
+          12000.0,
+          4165.0,
+          165.0,
+          20700.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0062",
+        "role": "ACC挡风墙立柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 947430000.0,
+        "bounds_mm": [
+          3835.0,
+          1835.0,
+          12000.0,
+          4165.0,
+          2165.0,
+          20700.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0063",
+        "role": "ACC挡风墙立柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 947430000.0,
+        "bounds_mm": [
+          7835.0,
+          -165.0,
+          12000.0,
+          8165.0,
+          165.0,
+          20700.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0064",
+        "role": "ACC挡风墙立柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 947430000.0,
+        "bounds_mm": [
+          7835.0,
+          1835.0,
+          12000.0,
+          8165.0,
+          2165.0,
+          20700.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0065",
+        "role": "ACC挡风墙立柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 947430000.0,
+        "bounds_mm": [
+          11835.0,
+          -165.0,
+          12000.0,
+          12165.0,
+          165.0,
+          20700.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0066",
+        "role": "ACC挡风墙立柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 947430000.0,
+        "bounds_mm": [
+          11835.0,
+          1835.0,
+          12000.0,
+          12165.0,
+          2165.0,
+          20700.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0067",
+        "role": "ACC挡风墙横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1306800000.0,
+        "bounds_mm": [
+          0.0,
+          -165.0,
+          16185.0,
+          12000.0,
+          165.0,
+          16515.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0068",
+        "role": "ACC挡风墙横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1306800000.0,
+        "bounds_mm": [
+          0.0,
+          1835.0,
+          16185.0,
+          12000.0,
+          2165.0,
+          16515.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0069",
+        "role": "ACC挡风墙顶梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1306800000.0,
+        "bounds_mm": [
+          0.0,
+          -165.0,
+          20535.0,
+          12000.0,
+          165.0,
+          20865.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0070",
+        "role": "ACC挡风墙顶梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1306800000.0,
+        "bounds_mm": [
+          0.0,
+          1835.0,
+          20535.0,
+          12000.0,
+          2165.0,
+          20865.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 70,
+    "valid_count": 70,
+    "bounds_mm": [
+      -300.0,
+      -300.0,
+      -52.17758139277827,
+      12300.0,
+      2300.0,
+      20865.0
+    ],
+    "total_part_volume_mm3": 120892654632.43411,
+    "triangles": 840,
+    "broad_phase_pairs": 263,
+    "intersection_tested": 263,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0001",
+        "part_b": "P0019",
+        "role_a": "ACC空冷支柱",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 39015000.0,
+        "smaller_volume_ratio": 0.075,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0002",
+        "role_a": "ACC空冷支柱",
+        "role_b": "ACC柱间支撑",
+        "intersection_mm3": 101814236.15770096,
+        "smaller_volume_ratio": 0.07391296705431713,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0023",
+        "role_a": "ACC空冷支柱",
+        "role_b": "ACC平台纵梁",
+        "intersection_mm3": 39015000.0,
+        "smaller_volume_ratio": 0.0125,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0019",
+        "role_a": "ACC空冷支柱",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 78030000.0,
+        "smaller_volume_ratio": 0.15,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0024",
+        "role_a": "ACC空冷支柱",
+        "role_b": "ACC平台纵梁",
+        "intersection_mm3": 39015000.0,
+        "smaller_volume_ratio": 0.0125,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0019",
+        "role_a": "ACC空冷支柱",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 39015000.0,
+        "smaller_volume_ratio": 0.075,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0005",
+        "role_a": "ACC空冷支柱",
+        "role_b": "ACC柱间支撑",
+        "intersection_mm3": 101814236.15770097,
+        "smaller_volume_ratio": 0.07391296705431731,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0025",
+        "role_a": "ACC空冷支柱",
+        "role_b": "ACC平台纵梁",
+        "intersection_mm3": 39015000.0,
+        "smaller_volume_ratio": 0.0125,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0059",
+        "role_a": "ACC平台主梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 13884750.0,
+        "smaller_volume_ratio": 0.026691176470588236,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0060",
+        "role_a": "ACC平台主梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 13884750.0,
+        "smaller_volume_ratio": 0.026691176470588236,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0023",
+        "role_a": "ACC平台主梁",
+        "role_b": "ACC平台纵梁",
+        "intersection_mm3": 33162750.0,
+        "smaller_volume_ratio": 0.06375,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0024",
+        "role_a": "ACC平台主梁",
+        "role_b": "ACC平台纵梁",
+        "intersection_mm3": 66325500.0,
+        "smaller_volume_ratio": 0.1275,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0025",
+        "role_a": "ACC平台主梁",
+        "role_b": "ACC平台纵梁",
+        "intersection_mm3": 33162750.0,
+        "smaller_volume_ratio": 0.06375,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0027",
+        "role_a": "ACC平台主梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 9943831.653105967,
+        "smaller_volume_ratio": 0.019115401101703126,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0030",
+        "role_a": "ACC平台主梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 19887663.30621194,
+        "smaller_volume_ratio": 0.038230802203406265,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0033",
+        "role_a": "ACC平台主梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 9943831.65310598,
+        "smaller_volume_ratio": 0.019115401101703153,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0059",
+        "part_b": "P0023",
+        "role_a": "ACC挡风墙立柱",
+        "role_b": "ACC平台纵梁",
+        "intersection_mm3": 13884750.0,
+        "smaller_volume_ratio": 0.014655172413793103,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0059",
+        "part_b": "P0067",
+        "role_a": "ACC挡风墙立柱",
+        "role_b": "ACC挡风墙横梁",
+        "intersection_mm3": 17968500.0,
+        "smaller_volume_ratio": 0.01896551724137931,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0059",
+        "part_b": "P0069",
+        "role_a": "ACC挡风墙立柱",
+        "role_b": "ACC挡风墙顶梁",
+        "intersection_mm3": 8984250.0,
+        "smaller_volume_ratio": 0.009482758620689655,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0059",
+        "part_b": "P0027",
+        "role_a": "ACC挡风墙立柱",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 8410184.32132708,
+        "smaller_volume_ratio": 0.00887683978903674,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0060",
+        "part_b": "P0025",
+        "role_a": "ACC挡风墙立柱",
+        "role_b": "ACC平台纵梁",
+        "intersection_mm3": 13884750.0,
+        "smaller_volume_ratio": 0.014655172413793103,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0060",
+        "part_b": "P0068",
+        "role_a": "ACC挡风墙立柱",
+        "role_b": "ACC挡风墙横梁",
+        "intersection_mm3": 17968500.0,
+        "smaller_volume_ratio": 0.01896551724137931,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0060",
+        "part_b": "P0070",
+        "role_a": "ACC挡风墙立柱",
+        "role_b": "ACC挡风墙顶梁",
+        "intersection_mm3": 8984250.0,
+        "smaller_volume_ratio": 0.009482758620689655,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0060",
+        "part_b": "P0033",
+        "role_a": "ACC挡风墙立柱",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 8410184.321327068,
+        "smaller_volume_ratio": 0.00887683978903673,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0023",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC平台纵梁",
+        "intersection_mm3": 29271623.16134857,
+        "smaller_volume_ratio": 0.02124999999999998,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0028",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 72514.79070645806,
+        "smaller_volume_ratio": 5.2642769210931586e-05,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0006",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC空冷支柱",
+        "intersection_mm3": 101814236.15770121,
+        "smaller_volume_ratio": 0.07391296705431732,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0020",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 14631998.161348617,
+        "smaller_volume_ratio": 0.028127639679639785,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0061",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 1457943.0683677697,
+        "smaller_volume_ratio": 0.0015388398809070534,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0025",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC平台纵梁",
+        "intersection_mm3": 29271623.161348555,
+        "smaller_volume_ratio": 0.02125000000000002,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0034",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 72514.79070645559,
+        "smaller_volume_ratio": 5.264276921092991e-05,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0009",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC空冷支柱",
+        "intersection_mm3": 101814236.1577012,
+        "smaller_volume_ratio": 0.07391296705431748,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0020",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 14631998.16134864,
+        "smaller_volume_ratio": 0.028127639679639833,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0062",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 1457943.0683677732,
+        "smaller_volume_ratio": 0.0015388398809070571,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0027",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 68556391.99703889,
+        "smaller_volume_ratio": 0.03923076923076898,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0028",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 68556391.9970391,
+        "smaller_volume_ratio": 0.039230769230769104,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0006",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC空冷支柱",
+        "intersection_mm3": 78030000.0,
+        "smaller_volume_ratio": 0.025,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0020",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 66325500.0,
+        "smaller_volume_ratio": 0.1275,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0061",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 27769500.0,
+        "smaller_volume_ratio": 0.029310344827586206,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0007",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC柱间支撑",
+        "intersection_mm3": 29271623.161348525,
+        "smaller_volume_ratio": 0.02124999999999998,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0038",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 68556391.99703914,
+        "smaller_volume_ratio": 0.03923076923076912,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0039",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 68556391.99703902,
+        "smaller_volume_ratio": 0.03923076923076899,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0011",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC空冷支柱",
+        "intersection_mm3": 78030000.0,
+        "smaller_volume_ratio": 0.025,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0021",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 66325500.0,
+        "smaller_volume_ratio": 0.1275,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0063",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 27769500.0,
+        "smaller_volume_ratio": 0.029310344827586206,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0012",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC柱间支撑",
+        "intersection_mm3": 19709561.580674227,
+        "smaller_volume_ratio": 0.014308334774627885,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0049",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 68556391.99703912,
+        "smaller_volume_ratio": 0.039230769230769125,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0050",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 68556391.99703921,
+        "smaller_volume_ratio": 0.03923076923076916,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0016",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC空冷支柱",
+        "intersection_mm3": 39015000.0,
+        "smaller_volume_ratio": 0.0125,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0022",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 33162750.0,
+        "smaller_volume_ratio": 0.06375,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0065",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 13884750.0,
+        "smaller_volume_ratio": 0.014655172413793103,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0030",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 68556391.99703887,
+        "smaller_volume_ratio": 0.03923076923076897,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0031",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 68556391.99703905,
+        "smaller_volume_ratio": 0.03923076923076908,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0008",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC空冷支柱",
+        "intersection_mm3": 78030000.0,
+        "smaller_volume_ratio": 0.025,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0020",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 132651000.0,
+        "smaller_volume_ratio": 0.255,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0041",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 68556391.99703912,
+        "smaller_volume_ratio": 0.039230769230769104,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0042",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 68556391.99703902,
+        "smaller_volume_ratio": 0.039230769230769,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0013",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC空冷支柱",
+        "intersection_mm3": 78030000.0,
+        "smaller_volume_ratio": 0.025,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0021",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 132651000.0,
+        "smaller_volume_ratio": 0.255,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0052",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 68556391.99703908,
+        "smaller_volume_ratio": 0.039230769230769104,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0053",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 68556391.99703923,
+        "smaller_volume_ratio": 0.03923076923076917,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0017",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC空冷支柱",
+        "intersection_mm3": 39015000.0,
+        "smaller_volume_ratio": 0.0125,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0022",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 66325500.0,
+        "smaller_volume_ratio": 0.1275,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0033",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 68556391.99703887,
+        "smaller_volume_ratio": 0.03923076923076897,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0034",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 68556391.9970391,
+        "smaller_volume_ratio": 0.03923076923076911,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0009",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC空冷支柱",
+        "intersection_mm3": 78030000.0,
+        "smaller_volume_ratio": 0.025,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0020",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 66325500.0,
+        "smaller_volume_ratio": 0.1275,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0062",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 27769500.0,
+        "smaller_volume_ratio": 0.029310344827586206,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0010",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC柱间支撑",
+        "intersection_mm3": 29271623.161348548,
+        "smaller_volume_ratio": 0.021249999999999998,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0044",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 68556391.9970391,
+        "smaller_volume_ratio": 0.0392307692307691,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0045",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 68556391.99703903,
+        "smaller_volume_ratio": 0.039230769230769,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0014",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC空冷支柱",
+        "intersection_mm3": 78030000.0,
+        "smaller_volume_ratio": 0.025,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0021",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 66325500.0,
+        "smaller_volume_ratio": 0.1275,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0064",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 27769500.0,
+        "smaller_volume_ratio": 0.029310344827586206,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0015",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC柱间支撑",
+        "intersection_mm3": 19709561.580674224,
+        "smaller_volume_ratio": 0.014308334774627889,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0055",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 68556391.99703917,
+        "smaller_volume_ratio": 0.03923076923076916,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0056",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 68556391.99703923,
+        "smaller_volume_ratio": 0.039230769230769166,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0018",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC空冷支柱",
+        "intersection_mm3": 39015000.0,
+        "smaller_volume_ratio": 0.0125,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0022",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 33162750.0,
+        "smaller_volume_ratio": 0.06375,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0066",
+        "role_a": "ACC平台纵梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 13884750.0,
+        "smaller_volume_ratio": 0.014655172413793103,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0067",
+        "part_b": "P0027",
+        "role_a": "ACC挡风墙横梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 57407082.57191547,
+        "smaller_volume_ratio": 0.043929509161245384,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0067",
+        "part_b": "P0028",
+        "role_a": "ACC挡风墙横梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 57407082.57191545,
+        "smaller_volume_ratio": 0.04392950916124537,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0067",
+        "part_b": "P0061",
+        "role_a": "ACC挡风墙横梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 35937000.0,
+        "smaller_volume_ratio": 0.03793103448275862,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0067",
+        "part_b": "P0038",
+        "role_a": "ACC挡风墙横梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 57407082.57191534,
+        "smaller_volume_ratio": 0.043929509161245286,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0067",
+        "part_b": "P0039",
+        "role_a": "ACC挡风墙横梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 57407082.57191537,
+        "smaller_volume_ratio": 0.043929509161245314,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0067",
+        "part_b": "P0063",
+        "role_a": "ACC挡风墙横梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 35937000.0,
+        "smaller_volume_ratio": 0.03793103448275862,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0067",
+        "part_b": "P0049",
+        "role_a": "ACC挡风墙横梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 57407082.571915425,
+        "smaller_volume_ratio": 0.04392950916124535,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0067",
+        "part_b": "P0050",
+        "role_a": "ACC挡风墙横梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 57407082.5719155,
+        "smaller_volume_ratio": 0.04392950916124541,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0067",
+        "part_b": "P0065",
+        "role_a": "ACC挡风墙横梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 17968500.0,
+        "smaller_volume_ratio": 0.01896551724137931,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0068",
+        "part_b": "P0033",
+        "role_a": "ACC挡风墙横梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 57407082.57191543,
+        "smaller_volume_ratio": 0.043929509161245356,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0068",
+        "part_b": "P0034",
+        "role_a": "ACC挡风墙横梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 57407082.57191546,
+        "smaller_volume_ratio": 0.04392950916124538,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0068",
+        "part_b": "P0062",
+        "role_a": "ACC挡风墙横梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 35937000.0,
+        "smaller_volume_ratio": 0.03793103448275862,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0068",
+        "part_b": "P0044",
+        "role_a": "ACC挡风墙横梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 57407082.57191533,
+        "smaller_volume_ratio": 0.04392950916124528,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0068",
+        "part_b": "P0045",
+        "role_a": "ACC挡风墙横梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 57407082.57191537,
+        "smaller_volume_ratio": 0.043929509161245314,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0068",
+        "part_b": "P0064",
+        "role_a": "ACC挡风墙横梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 35937000.0,
+        "smaller_volume_ratio": 0.03793103448275862,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0068",
+        "part_b": "P0055",
+        "role_a": "ACC挡风墙横梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 57407082.571915425,
+        "smaller_volume_ratio": 0.04392950916124535,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0068",
+        "part_b": "P0056",
+        "role_a": "ACC挡风墙横梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 57407082.57191549,
+        "smaller_volume_ratio": 0.043929509161245404,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0068",
+        "part_b": "P0066",
+        "role_a": "ACC挡风墙横梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 17968500.0,
+        "smaller_volume_ratio": 0.01896551724137931,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0069",
+        "part_b": "P0061",
+        "role_a": "ACC挡风墙顶梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 17968500.0,
+        "smaller_volume_ratio": 0.01896551724137931,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0069",
+        "part_b": "P0063",
+        "role_a": "ACC挡风墙顶梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 17968500.0,
+        "smaller_volume_ratio": 0.01896551724137931,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0069",
+        "part_b": "P0065",
+        "role_a": "ACC挡风墙顶梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 8984250.0,
+        "smaller_volume_ratio": 0.009482758620689655,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0070",
+        "part_b": "P0062",
+        "role_a": "ACC挡风墙顶梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 17968500.0,
+        "smaller_volume_ratio": 0.01896551724137931,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0070",
+        "part_b": "P0064",
+        "role_a": "ACC挡风墙顶梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 17968500.0,
+        "smaller_volume_ratio": 0.01896551724137931,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0070",
+        "part_b": "P0066",
+        "role_a": "ACC挡风墙顶梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 8984250.0,
+        "smaller_volume_ratio": 0.009482758620689655,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0027",
+        "part_b": "P0029",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型水平系杆",
+        "intersection_mm3": 45038541.28595775,
+        "smaller_volume_ratio": 0.20678852748373625,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0027",
+        "part_b": "P0036",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型顶脊梁",
+        "intersection_mm3": 31516275.98285521,
+        "smaller_volume_ratio": 0.06058492115120186,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0027",
+        "part_b": "P0028",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 126798750.00000022,
+        "smaller_volume_ratio": 0.07255942670108477,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0030",
+        "part_b": "P0032",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型水平系杆",
+        "intersection_mm3": 45038541.285957724,
+        "smaller_volume_ratio": 0.2067885274837361,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0030",
+        "part_b": "P0036",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型顶脊梁",
+        "intersection_mm3": 63032551.96571041,
+        "smaller_volume_ratio": 0.12116984230240371,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0030",
+        "part_b": "P0031",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 126798750.00000024,
+        "smaller_volume_ratio": 0.07255942670108478,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0033",
+        "part_b": "P0035",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型水平系杆",
+        "intersection_mm3": 45038541.28595774,
+        "smaller_volume_ratio": 0.20678852748373616,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0033",
+        "part_b": "P0036",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型顶脊梁",
+        "intersection_mm3": 31516275.982855137,
+        "smaller_volume_ratio": 0.060584921151201725,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0033",
+        "part_b": "P0034",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 126798750.00000025,
+        "smaller_volume_ratio": 0.0725594267010848,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0029",
+        "part_b": "P0028",
+        "role_a": "ACC A型水平系杆",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 45038541.28595759,
+        "smaller_volume_ratio": 0.2067885274837355,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0032",
+        "part_b": "P0031",
+        "role_a": "ACC A型水平系杆",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 45038541.28595762,
+        "smaller_volume_ratio": 0.20678852748373563,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0035",
+        "part_b": "P0034",
+        "role_a": "ACC A型水平系杆",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 45038541.285957605,
+        "smaller_volume_ratio": 0.20678852748373555,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0036",
+        "part_b": "P0028",
+        "role_a": "ACC A型顶脊梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 31516275.98285524,
+        "smaller_volume_ratio": 0.060584921151201926,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0036",
+        "part_b": "P0031",
+        "role_a": "ACC A型顶脊梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 63032551.96571046,
+        "smaller_volume_ratio": 0.12116984230240381,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0036",
+        "part_b": "P0034",
+        "role_a": "ACC A型顶脊梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 31516275.98285524,
+        "smaller_volume_ratio": 0.060584921151201926,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0028",
+        "part_b": "P0020",
+        "role_a": "ACC A型斜柱右",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 9943831.653105995,
+        "smaller_volume_ratio": 0.01911540110170318,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0028",
+        "part_b": "P0061",
+        "role_a": "ACC A型斜柱右",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 8410184.321327088,
+        "smaller_volume_ratio": 0.00887683978903675,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0031",
+        "part_b": "P0020",
+        "role_a": "ACC A型斜柱右",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 19887663.306212,
+        "smaller_volume_ratio": 0.03823080220340638,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0034",
+        "part_b": "P0020",
+        "role_a": "ACC A型斜柱右",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 9943831.653105993,
+        "smaller_volume_ratio": 0.019115401101703178,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0034",
+        "part_b": "P0062",
+        "role_a": "ACC A型斜柱右",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 8410184.321327087,
+        "smaller_volume_ratio": 0.008876839789036748,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0020",
+        "role_a": "ACC空冷支柱",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 39015000.0,
+        "smaller_volume_ratio": 0.075,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0007",
+        "role_a": "ACC空冷支柱",
+        "role_b": "ACC柱间支撑",
+        "intersection_mm3": 101814236.15770075,
+        "smaller_volume_ratio": 0.0739129670543171,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0020",
+        "role_a": "ACC空冷支柱",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 78030000.0,
+        "smaller_volume_ratio": 0.15,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0020",
+        "role_a": "ACC空冷支柱",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 39015000.0,
+        "smaller_volume_ratio": 0.075,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0010",
+        "role_a": "ACC空冷支柱",
+        "role_b": "ACC柱间支撑",
+        "intersection_mm3": 101814236.15770076,
+        "smaller_volume_ratio": 0.07391296705431712,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0061",
+        "role_a": "ACC平台主梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 13884750.0,
+        "smaller_volume_ratio": 0.026691176470588236,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0062",
+        "role_a": "ACC平台主梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 13884750.0,
+        "smaller_volume_ratio": 0.026691176470588236,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0038",
+        "role_a": "ACC平台主梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 9943831.653105997,
+        "smaller_volume_ratio": 0.019115401101703185,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0041",
+        "role_a": "ACC平台主梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 19887663.306212075,
+        "smaller_volume_ratio": 0.03823080220340653,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0044",
+        "role_a": "ACC平台主梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 9943831.653106,
+        "smaller_volume_ratio": 0.01911540110170319,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0061",
+        "part_b": "P0038",
+        "role_a": "ACC挡风墙立柱",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 8410184.321327034,
+        "smaller_volume_ratio": 0.008876839789036693,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0062",
+        "part_b": "P0044",
+        "role_a": "ACC挡风墙立柱",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 8410184.321327034,
+        "smaller_volume_ratio": 0.008876839789036693,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0039",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 72514.79070645728,
+        "smaller_volume_ratio": 5.26427692109311e-05,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0011",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC空冷支柱",
+        "intersection_mm3": 101814236.15770109,
+        "smaller_volume_ratio": 0.07391296705431735,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0021",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 14631998.161348628,
+        "smaller_volume_ratio": 0.02812763967963981,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0063",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 1457943.0683677911,
+        "smaller_volume_ratio": 0.0015388398809070762,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0045",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 72514.79070645475,
+        "smaller_volume_ratio": 5.264276921092926e-05,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0014",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC空冷支柱",
+        "intersection_mm3": 101814236.15770108,
+        "smaller_volume_ratio": 0.07391296705431734,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0021",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 14631998.161348592,
+        "smaller_volume_ratio": 0.02812763967963974,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0064",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 1457943.0683677946,
+        "smaller_volume_ratio": 0.0015388398809070799,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0038",
+        "part_b": "P0040",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型水平系杆",
+        "intersection_mm3": 45038541.28595762,
+        "smaller_volume_ratio": 0.20678852748373563,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0038",
+        "part_b": "P0047",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型顶脊梁",
+        "intersection_mm3": 31516275.982855182,
+        "smaller_volume_ratio": 0.06058492115120181,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0038",
+        "part_b": "P0039",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 126798750.00000055,
+        "smaller_volume_ratio": 0.07255942670108492,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0041",
+        "part_b": "P0043",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型水平系杆",
+        "intersection_mm3": 45038541.28595751,
+        "smaller_volume_ratio": 0.2067885274837351,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0041",
+        "part_b": "P0047",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型顶脊梁",
+        "intersection_mm3": 63032551.9657105,
+        "smaller_volume_ratio": 0.12116984230240388,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0041",
+        "part_b": "P0042",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 126798750.00000057,
+        "smaller_volume_ratio": 0.07255942670108494,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0044",
+        "part_b": "P0046",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型水平系杆",
+        "intersection_mm3": 45038541.28595756,
+        "smaller_volume_ratio": 0.20678852748373536,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0044",
+        "part_b": "P0047",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型顶脊梁",
+        "intersection_mm3": 31516275.98285525,
+        "smaller_volume_ratio": 0.06058492115120194,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0044",
+        "part_b": "P0045",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 126798750.00000058,
+        "smaller_volume_ratio": 0.07255942670108495,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0040",
+        "part_b": "P0039",
+        "role_a": "ACC A型水平系杆",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 45038541.2859576,
+        "smaller_volume_ratio": 0.20678852748373552,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0043",
+        "part_b": "P0042",
+        "role_a": "ACC A型水平系杆",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 45038541.285957605,
+        "smaller_volume_ratio": 0.20678852748373555,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0046",
+        "part_b": "P0045",
+        "role_a": "ACC A型水平系杆",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 45038541.2859576,
+        "smaller_volume_ratio": 0.20678852748373552,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0047",
+        "part_b": "P0039",
+        "role_a": "ACC A型顶脊梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 31516275.982855223,
+        "smaller_volume_ratio": 0.06058492115120189,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0047",
+        "part_b": "P0042",
+        "role_a": "ACC A型顶脊梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 63032551.96571039,
+        "smaller_volume_ratio": 0.12116984230240367,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0047",
+        "part_b": "P0045",
+        "role_a": "ACC A型顶脊梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 31516275.98285513,
+        "smaller_volume_ratio": 0.06058492115120171,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0039",
+        "part_b": "P0021",
+        "role_a": "ACC A型斜柱右",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 9943831.653105991,
+        "smaller_volume_ratio": 0.019115401101703174,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0039",
+        "part_b": "P0063",
+        "role_a": "ACC A型斜柱右",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 8410184.321327133,
+        "smaller_volume_ratio": 0.008876839789036797,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0042",
+        "part_b": "P0021",
+        "role_a": "ACC A型斜柱右",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 19887663.306211986,
+        "smaller_volume_ratio": 0.038230802203406355,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0045",
+        "part_b": "P0021",
+        "role_a": "ACC A型斜柱右",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 9943831.65310599,
+        "smaller_volume_ratio": 0.01911540110170317,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0045",
+        "part_b": "P0064",
+        "role_a": "ACC A型斜柱右",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 8410184.321327146,
+        "smaller_volume_ratio": 0.00887683978903681,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0021",
+        "role_a": "ACC空冷支柱",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 39015000.0,
+        "smaller_volume_ratio": 0.075,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0012",
+        "role_a": "ACC空冷支柱",
+        "role_b": "ACC柱间支撑",
+        "intersection_mm3": 101814236.15770085,
+        "smaller_volume_ratio": 0.07391296705431703,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0021",
+        "role_a": "ACC空冷支柱",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 78030000.0,
+        "smaller_volume_ratio": 0.15,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0021",
+        "role_a": "ACC空冷支柱",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 39015000.0,
+        "smaller_volume_ratio": 0.075,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0015",
+        "role_a": "ACC空冷支柱",
+        "role_b": "ACC柱间支撑",
+        "intersection_mm3": 101814236.15770093,
+        "smaller_volume_ratio": 0.07391296705431712,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0063",
+        "role_a": "ACC平台主梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 13884750.0,
+        "smaller_volume_ratio": 0.026691176470588236,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0064",
+        "role_a": "ACC平台主梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 13884750.0,
+        "smaller_volume_ratio": 0.026691176470588236,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0049",
+        "role_a": "ACC平台主梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 9943831.653105982,
+        "smaller_volume_ratio": 0.019115401101703157,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0052",
+        "role_a": "ACC平台主梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 19887663.306212015,
+        "smaller_volume_ratio": 0.03823080220340641,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0055",
+        "role_a": "ACC平台主梁",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 9943831.653105976,
+        "smaller_volume_ratio": 0.019115401101703147,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0063",
+        "part_b": "P0049",
+        "role_a": "ACC挡风墙立柱",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 8410184.321326997,
+        "smaller_volume_ratio": 0.008876839789036655,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0064",
+        "part_b": "P0055",
+        "role_a": "ACC挡风墙立柱",
+        "role_b": "ACC A型斜柱左",
+        "intersection_mm3": 8410184.321326997,
+        "smaller_volume_ratio": 0.008876839789036655,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0050",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 72514.79070646441,
+        "smaller_volume_ratio": 5.264276921093617e-05,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0016",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC空冷支柱",
+        "intersection_mm3": 101814236.15770149,
+        "smaller_volume_ratio": 0.0739129670543175,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0022",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 14631998.1613486,
+        "smaller_volume_ratio": 0.028127639679639754,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0065",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 1457943.068367809,
+        "smaller_volume_ratio": 0.001538839880907095,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0056",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 72514.79070646086,
+        "smaller_volume_ratio": 5.264276921093362e-05,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0018",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC空冷支柱",
+        "intersection_mm3": 101814236.15770142,
+        "smaller_volume_ratio": 0.07391296705431748,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0022",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 14631998.16134857,
+        "smaller_volume_ratio": 0.028127639679639698,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0066",
+        "role_a": "ACC柱间支撑",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 1457943.068367809,
+        "smaller_volume_ratio": 0.001538839880907095,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0049",
+        "part_b": "P0051",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型水平系杆",
+        "intersection_mm3": 45038541.28595761,
+        "smaller_volume_ratio": 0.20678852748373558,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0049",
+        "part_b": "P0058",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型顶脊梁",
+        "intersection_mm3": 31516275.982855156,
+        "smaller_volume_ratio": 0.06058492115120176,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0049",
+        "part_b": "P0050",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 126798750.00000022,
+        "smaller_volume_ratio": 0.07255942670108478,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0052",
+        "part_b": "P0054",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型水平系杆",
+        "intersection_mm3": 45038541.28595762,
+        "smaller_volume_ratio": 0.20678852748373563,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0052",
+        "part_b": "P0058",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型顶脊梁",
+        "intersection_mm3": 63032551.965710364,
+        "smaller_volume_ratio": 0.12116984230240362,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0052",
+        "part_b": "P0053",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 126798750.00000024,
+        "smaller_volume_ratio": 0.07255942670108478,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0055",
+        "part_b": "P0057",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型水平系杆",
+        "intersection_mm3": 45038541.28595762,
+        "smaller_volume_ratio": 0.20678852748373563,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0055",
+        "part_b": "P0058",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型顶脊梁",
+        "intersection_mm3": 31516275.98285504,
+        "smaller_volume_ratio": 0.06058492115120154,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0055",
+        "part_b": "P0056",
+        "role_a": "ACC A型斜柱左",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 126798750.00000025,
+        "smaller_volume_ratio": 0.07255942670108481,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0051",
+        "part_b": "P0050",
+        "role_a": "ACC A型水平系杆",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 45038541.28595767,
+        "smaller_volume_ratio": 0.20678852748373586,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0054",
+        "part_b": "P0053",
+        "role_a": "ACC A型水平系杆",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 45038541.28595768,
+        "smaller_volume_ratio": 0.2067885274837359,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0057",
+        "part_b": "P0056",
+        "role_a": "ACC A型水平系杆",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 45038541.28595768,
+        "smaller_volume_ratio": 0.2067885274837359,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0058",
+        "part_b": "P0050",
+        "role_a": "ACC A型顶脊梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 31516275.9828553,
+        "smaller_volume_ratio": 0.06058492115120204,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0058",
+        "part_b": "P0053",
+        "role_a": "ACC A型顶脊梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 63032551.96571054,
+        "smaller_volume_ratio": 0.12116984230240396,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0058",
+        "part_b": "P0056",
+        "role_a": "ACC A型顶脊梁",
+        "role_b": "ACC A型斜柱右",
+        "intersection_mm3": 31516275.982855238,
+        "smaller_volume_ratio": 0.06058492115120192,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0050",
+        "part_b": "P0022",
+        "role_a": "ACC A型斜柱右",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 9943831.653106058,
+        "smaller_volume_ratio": 0.019115401101703303,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0050",
+        "part_b": "P0065",
+        "role_a": "ACC A型斜柱右",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 8410184.321327073,
+        "smaller_volume_ratio": 0.008876839789036734,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0053",
+        "part_b": "P0022",
+        "role_a": "ACC A型斜柱右",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 19887663.306212112,
+        "smaller_volume_ratio": 0.0382308022034066,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0056",
+        "part_b": "P0022",
+        "role_a": "ACC A型斜柱右",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 9943831.653106052,
+        "smaller_volume_ratio": 0.019115401101703292,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0056",
+        "part_b": "P0066",
+        "role_a": "ACC A型斜柱右",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 8410184.321327087,
+        "smaller_volume_ratio": 0.008876839789036748,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0022",
+        "role_a": "ACC空冷支柱",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 39015000.0,
+        "smaller_volume_ratio": 0.075,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0017",
+        "part_b": "P0022",
+        "role_a": "ACC空冷支柱",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 78030000.0,
+        "smaller_volume_ratio": 0.15,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0018",
+        "part_b": "P0022",
+        "role_a": "ACC空冷支柱",
+        "role_b": "ACC平台主梁",
+        "intersection_mm3": 39015000.0,
+        "smaller_volume_ratio": 0.075,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0022",
+        "part_b": "P0065",
+        "role_a": "ACC平台主梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 13884750.0,
+        "smaller_volume_ratio": 0.026691176470588236,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0022",
+        "part_b": "P0066",
+        "role_a": "ACC平台主梁",
+        "role_b": "ACC挡风墙立柱",
+        "intersection_mm3": 13884750.0,
+        "smaller_volume_ratio": 0.026691176470588236,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 209,
+    "issues": [],
+    "warnings": [
+      "按原生 DSL 扩展实体入口的公式预览，使用原生截面覆盖规则；不是普通构件放置入口。",
+      "当前原生 DSL 扩展入口本身使用矩形杆件段，不是完整型钢、板壳或工业设备详图；识别为待复核，不能冒充另一入口的完整模型。",
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

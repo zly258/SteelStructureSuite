@@ -1,0 +1,65 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "刚性拉撑 原生几何验证示例",
+    "designer": "SteelStructureSuite",
+    "description": "基于原生默认参数；仅用于几何回归与示范，不是实际工程设计。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-051",
+      "tag": "ST-051",
+      "structureType": "PipeSwayBraceSnubber",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 1600,
+        "length": 320,
+        "height": 360,
+        "subHeight": 20,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "P89x5",
+        "beamSection": "C12.6",
+        "braceSection": "P89x5"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "supportRoot": "WallExpansionPlate",
+        "pipeClamp": "None",
+        "pipeNominalDia": 250,
+        "pipeCount": 1
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 0,
+        "areaLoadKnPerM2": 0,
+        "concentratedLoadKn": 25,
+        "windPressureKnPerM2": 0.35
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

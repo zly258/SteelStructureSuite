@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "023_CableTrenchSupport.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-023",
+      "kind": "Structure",
+      "typeName": "CableTrenchSupport",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 78.9%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "DL/T 5221-2016 / GB 50017-2017"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "b98d734c40bb72a22529124830a9de1af7e405a7a461bef3a6d221ee831115e7",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

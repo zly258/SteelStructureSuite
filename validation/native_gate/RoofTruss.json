@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "008_RoofTruss.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-008",
+      "kind": "Structure",
+      "typeName": "RoofTruss",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 81.4%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "GB 50017-2017 第 7/8 章"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "95078803be295c30e282abfde0db84413ca7c9770cc3d0dd0b6b16378918fcbc",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

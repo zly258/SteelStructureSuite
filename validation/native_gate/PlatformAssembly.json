@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "026_PlatformAssembly.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-026",
+      "kind": "ZoneAssembly",
+      "typeName": "PlatformAssembly",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 8.4%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "GB 50017-2017 / GB 4053.3-2009"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "ed0f6c9dfb7d8b2774499e5437a519941d949992bb1bce6c9162d0cde0858bc6",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

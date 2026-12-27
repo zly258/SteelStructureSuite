@@ -1,0 +1,3004 @@
+{
+  "key": "EspScrReactorSteelFrame",
+  "sha256": "1c789a3ad11302d9f1bbf953a5ec2443b4928e20d19bd4e3fb0592304a214382",
+  "status": "built",
+  "part_count": 70,
+  "report": {
+    "key": "EspScrReactorSteelFrame",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "1c789a3ad11302d9f1bbf953a5ec2443b4928e20d19bd4e3fb0592304a214382",
+      "strict_gate": {
+        "key": "EspScrReactorSteelFrame",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 0,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批严格门禁候选/原生阻塞案例"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "反应器主立柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 3000000000.0,
+        "bounds_mm": [
+          -250.0,
+          -250.0,
+          0.0,
+          250.0,
+          250.0,
+          12000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "反应器主立柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 3000000000.0,
+        "bounds_mm": [
+          -250.0,
+          1750.0,
+          0.0,
+          250.0,
+          2250.0,
+          12000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "灰斗顶主横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 361250000.0,
+        "bounds_mm": [
+          -212.5,
+          0.0,
+          2987.5,
+          212.5,
+          2000.0,
+          3412.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "反应器顶梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 361250000.0000004,
+        "bounds_mm": [
+          -212.5,
+          0.0,
+          11787.5,
+          212.5,
+          2000.0,
+          12212.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "反应器竖向支撑",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 315013403.594902,
+        "bounds_mm": [
+          -105.6304259446392,
+          -137.5,
+          -88.02535495386599,
+          2772.2970926113057,
+          137.5,
+          3288.025354953866
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "反应器竖向支撑",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 315013403.5949024,
+        "bounds_mm": [
+          -105.6304259446392,
+          1862.5,
+          -88.02535495386599,
+          2772.2970926113057,
+          2137.5,
+          3288.025354953866
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "灰斗斜棱角钢",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 204576147.61650774,
+        "bounds_mm": [
+          -178.1144442928577,
+          -182.25670094127588,
+          736.5596103433991,
+          1211.447777626191,
+          882.2567009412759,
+          3263.440389656601
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "灰斗斜棱角钢",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 204576147.6165077,
+        "bounds_mm": [
+          1455.2188890404755,
+          -182.25670094127588,
+          736.5596103433991,
+          2844.781110959524,
+          882.2567009412759,
+          3263.440389656601
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "灰斗斜棱角钢",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 204576147.6165077,
+        "bounds_mm": [
+          1455.2188890404755,
+          1117.743299058724,
+          736.5596103433991,
+          2844.781110959524,
+          2182.256700941276,
+          3263.440389656601
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "灰斗斜棱角钢",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 204576147.61650762,
+        "bounds_mm": [
+          -178.1144442928577,
+          1117.743299058724,
+          736.5596103433991,
+          1211.447777626191,
+          2182.256700941276,
+          3263.440389656601
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "灰斗底口环梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 45375000.0,
+        "bounds_mm": [
+          1033.3333333333333,
+          562.5,
+          662.5,
+          1633.3333333333333,
+          837.5,
+          937.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0012",
+        "role": "灰斗底口环梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 45375000.0,
+        "bounds_mm": [
+          1495.8333333333333,
+          700.0,
+          662.5,
+          1770.8333333333333,
+          1300.0,
+          937.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0013",
+        "role": "灰斗底口环梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 45375000.0,
+        "bounds_mm": [
+          1033.3333333333333,
+          1162.5,
+          662.5,
+          1633.3333333333333,
+          1437.5,
+          937.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0014",
+        "role": "灰斗底口环梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 45375000.0,
+        "bounds_mm": [
+          895.8333333333333,
+          700.0,
+          662.5,
+          1170.8333333333333,
+          1300.0,
+          937.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0015",
+        "role": "反应器主立柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 3000000000.0,
+        "bounds_mm": [
+          2416.6666666666665,
+          -250.0,
+          0.0,
+          2916.6666666666665,
+          250.0,
+          12000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0016",
+        "role": "反应器主立柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 3000000000.0,
+        "bounds_mm": [
+          2416.6666666666665,
+          1750.0,
+          0.0,
+          2916.6666666666665,
+          2250.0,
+          12000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0017",
+        "role": "灰斗顶主横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 361249999.9999999,
+        "bounds_mm": [
+          2454.1666666666665,
+          0.0,
+          2987.5,
+          2879.1666666666665,
+          2000.0,
+          3412.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0018",
+        "role": "反应器顶梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 361250000.0000003,
+        "bounds_mm": [
+          2454.1666666666665,
+          0.0,
+          11787.5,
+          2879.1666666666665,
+          2000.0,
+          12212.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0019",
+        "role": "反应器竖向支撑",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 315013403.59490234,
+        "bounds_mm": [
+          2561.0362407220273,
+          -137.5,
+          -88.02535495386599,
+          5438.963759277973,
+          137.5,
+          3288.025354953866
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0020",
+        "role": "反应器竖向支撑",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 315013403.59490246,
+        "bounds_mm": [
+          2561.0362407220273,
+          1862.5,
+          -88.02535495386599,
+          5438.963759277973,
+          2137.5,
+          3288.025354953866
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0021",
+        "role": "灰斗斜棱角钢",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 204576147.61650735,
+        "bounds_mm": [
+          2488.552222373809,
+          -182.25670094127585,
+          736.5596103433991,
+          3878.1144442928576,
+          882.2567009412759,
+          3263.440389656601
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0022",
+        "role": "灰斗斜棱角钢",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 204576147.61650813,
+        "bounds_mm": [
+          4121.885555707142,
+          -182.25670094127588,
+          736.5596103433991,
+          5511.447777626191,
+          882.2567009412759,
+          3263.440389656601
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0023",
+        "role": "灰斗斜棱角钢",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 204576147.616508,
+        "bounds_mm": [
+          4121.885555707142,
+          1117.743299058724,
+          736.5596103433991,
+          5511.447777626191,
+          2182.256700941276,
+          3263.440389656601
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0024",
+        "role": "灰斗斜棱角钢",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 204576147.61650777,
+        "bounds_mm": [
+          2488.552222373809,
+          1117.743299058724,
+          736.5596103433991,
+          3878.1144442928576,
+          2182.256700941276,
+          3263.440389656601
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0025",
+        "role": "灰斗底口环梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 45375000.0,
+        "bounds_mm": [
+          3700.0,
+          562.5,
+          662.5,
+          4300.0,
+          837.5,
+          937.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0026",
+        "role": "灰斗底口环梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 45375000.00000001,
+        "bounds_mm": [
+          4162.5,
+          700.0,
+          662.5,
+          4437.5,
+          1300.0,
+          937.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0027",
+        "role": "灰斗底口环梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 45375000.0,
+        "bounds_mm": [
+          3700.0,
+          1162.5,
+          662.5,
+          4300.0,
+          1437.5,
+          937.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0028",
+        "role": "灰斗底口环梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 45375000.00000001,
+        "bounds_mm": [
+          3562.5,
+          700.0,
+          662.5,
+          3837.5,
+          1300.0,
+          937.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0029",
+        "role": "反应器主立柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 3000000000.0,
+        "bounds_mm": [
+          5083.333333333333,
+          -250.0,
+          0.0,
+          5583.333333333333,
+          250.0,
+          12000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0030",
+        "role": "反应器主立柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 3000000000.0,
+        "bounds_mm": [
+          5083.333333333333,
+          1750.0,
+          0.0,
+          5583.333333333333,
+          2250.0,
+          12000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0031",
+        "role": "灰斗顶主横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 361250000.00000006,
+        "bounds_mm": [
+          5120.833333333333,
+          0.0,
+          2987.5,
+          5545.833333333333,
+          2000.0,
+          3412.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0032",
+        "role": "反应器顶梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 361250000.00000054,
+        "bounds_mm": [
+          5120.833333333333,
+          0.0,
+          11787.5,
+          5545.833333333333,
+          2000.0,
+          12212.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0033",
+        "role": "反应器竖向支撑",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 315013403.5949009,
+        "bounds_mm": [
+          5227.702907388694,
+          -137.5,
+          -88.02535495386599,
+          8105.630425944639,
+          137.5,
+          3288.025354953866
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0034",
+        "role": "反应器竖向支撑",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 315013403.5949011,
+        "bounds_mm": [
+          5227.702907388694,
+          1862.5,
+          -88.02535495386599,
+          8105.630425944639,
+          2137.5,
+          3288.025354953866
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0035",
+        "role": "灰斗斜棱角钢",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 204576147.6165075,
+        "bounds_mm": [
+          5155.218889040475,
+          -182.25670094127588,
+          736.5596103433991,
+          6544.781110959524,
+          882.2567009412759,
+          3263.440389656601
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0036",
+        "role": "灰斗斜棱角钢",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 204576147.6165077,
+        "bounds_mm": [
+          6788.552222373808,
+          -182.25670094127582,
+          736.5596103433991,
+          8178.114444292858,
+          882.2567009412758,
+          3263.440389656601
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0037",
+        "role": "灰斗斜棱角钢",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 204576147.6165079,
+        "bounds_mm": [
+          6788.552222373808,
+          1117.7432990587242,
+          736.5596103433991,
+          8178.114444292858,
+          2182.256700941276,
+          3263.440389656601
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0038",
+        "role": "灰斗斜棱角钢",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 204576147.6165084,
+        "bounds_mm": [
+          5155.218889040475,
+          1117.743299058724,
+          736.5596103433991,
+          6544.781110959524,
+          2182.256700941276,
+          3263.440389656601
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0039",
+        "role": "灰斗底口环梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 45375000.0,
+        "bounds_mm": [
+          6366.666666666666,
+          562.5,
+          662.5,
+          6966.666666666666,
+          837.5,
+          937.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0040",
+        "role": "灰斗底口环梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 45375000.00000001,
+        "bounds_mm": [
+          6829.166666666666,
+          700.0,
+          662.5,
+          7104.166666666666,
+          1300.0,
+          937.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0041",
+        "role": "灰斗底口环梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 45375000.0,
+        "bounds_mm": [
+          6366.666666666666,
+          1162.5,
+          662.5,
+          6966.666666666666,
+          1437.5,
+          937.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0042",
+        "role": "灰斗底口环梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 45374999.99999999,
+        "bounds_mm": [
+          6229.166666666666,
+          700.0,
+          662.5,
+          6504.166666666666,
+          1300.0,
+          937.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0043",
+        "role": "反应器主立柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 3000000000.0,
+        "bounds_mm": [
+          7750.0,
+          -250.0,
+          0.0,
+          8250.0,
+          250.0,
+          12000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0044",
+        "role": "反应器主立柱",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 3000000000.0,
+        "bounds_mm": [
+          7750.0,
+          1750.0,
+          0.0,
+          8250.0,
+          2250.0,
+          12000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0045",
+        "role": "灰斗顶主横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 361249999.99999964,
+        "bounds_mm": [
+          7787.5,
+          0.0,
+          2987.5,
+          8212.5,
+          2000.0,
+          3412.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0046",
+        "role": "反应器顶梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 361250000.0000001,
+        "bounds_mm": [
+          7787.5,
+          0.0,
+          11787.5,
+          8212.5,
+          2000.0,
+          12212.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0047",
+        "role": "催化剂层承重横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 361249999.9999998,
+        "bounds_mm": [
+          -212.5,
+          0.0,
+          5187.5,
+          212.5,
+          2000.0,
+          5612.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0048",
+        "role": "催化剂层承重横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 361249999.9999998,
+        "bounds_mm": [
+          2454.1666666666665,
+          0.0,
+          5187.5,
+          2879.1666666666665,
+          2000.0,
+          5612.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0049",
+        "role": "催化剂层承重横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 361249999.99999994,
+        "bounds_mm": [
+          5120.833333333333,
+          0.0,
+          5187.5,
+          5545.833333333333,
+          2000.0,
+          5612.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0050",
+        "role": "催化剂层承重横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 361249999.99999976,
+        "bounds_mm": [
+          7787.5,
+          0.0,
+          5187.5,
+          8212.5,
+          2000.0,
+          5612.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0051",
+        "role": "催化剂层纵梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1444999999.9999993,
+        "bounds_mm": [
+          0.0,
+          -212.5,
+          5187.5,
+          8000.0,
+          212.5,
+          5612.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0052",
+        "role": "催化剂层纵梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1444999999.9999993,
+        "bounds_mm": [
+          0.0,
+          1787.5,
+          5187.5,
+          8000.0,
+          2212.5,
+          5612.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0053",
+        "role": "催化剂层中梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1444999999.9999995,
+        "bounds_mm": [
+          0.0,
+          787.5,
+          5187.5,
+          8000.0,
+          1212.5,
+          5612.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0054",
+        "role": "催化剂层承重横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 361249999.9999998,
+        "bounds_mm": [
+          -212.5,
+          0.0,
+          7387.5,
+          212.5,
+          2000.0,
+          7812.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0055",
+        "role": "催化剂层承重横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 361249999.9999998,
+        "bounds_mm": [
+          2454.1666666666665,
+          0.0,
+          7387.5,
+          2879.1666666666665,
+          2000.0,
+          7812.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0056",
+        "role": "催化剂层承重横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 361249999.9999998,
+        "bounds_mm": [
+          5120.833333333333,
+          0.0,
+          7387.5,
+          5545.833333333333,
+          2000.0,
+          7812.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0057",
+        "role": "催化剂层承重横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 361249999.9999996,
+        "bounds_mm": [
+          7787.5,
+          0.0,
+          7387.5,
+          8212.5,
+          2000.0,
+          7812.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0058",
+        "role": "催化剂层纵梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1444999999.9999993,
+        "bounds_mm": [
+          0.0,
+          -212.5,
+          7387.5,
+          8000.0,
+          212.5,
+          7812.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0059",
+        "role": "催化剂层纵梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1444999999.9999993,
+        "bounds_mm": [
+          0.0,
+          1787.5,
+          7387.5,
+          8000.0,
+          2212.5,
+          7812.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0060",
+        "role": "催化剂层中梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1444999999.9999995,
+        "bounds_mm": [
+          0.0,
+          787.5,
+          7387.5,
+          8000.0,
+          1212.5,
+          7812.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0061",
+        "role": "催化剂层承重横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 361249999.99999994,
+        "bounds_mm": [
+          -212.5,
+          0.0,
+          9587.5,
+          212.5,
+          2000.0,
+          10012.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0062",
+        "role": "催化剂层承重横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 361249999.9999998,
+        "bounds_mm": [
+          2454.1666666666665,
+          0.0,
+          9587.5,
+          2879.1666666666665,
+          2000.0,
+          10012.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0063",
+        "role": "催化剂层承重横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 361249999.9999999,
+        "bounds_mm": [
+          5120.833333333333,
+          0.0,
+          9587.5,
+          5545.833333333333,
+          2000.0,
+          10012.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0064",
+        "role": "催化剂层承重横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 361249999.9999996,
+        "bounds_mm": [
+          7787.5,
+          0.0,
+          9587.5,
+          8212.5,
+          2000.0,
+          10012.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0065",
+        "role": "催化剂层纵梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1444999999.9999998,
+        "bounds_mm": [
+          0.0,
+          -212.5,
+          9587.5,
+          8000.0,
+          212.5,
+          10012.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0066",
+        "role": "催化剂层纵梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1444999999.9999993,
+        "bounds_mm": [
+          0.0,
+          1787.5,
+          9587.5,
+          8000.0,
+          2212.5,
+          10012.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0067",
+        "role": "催化剂层中梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1444999999.999999,
+        "bounds_mm": [
+          0.0,
+          787.5,
+          9587.5,
+          8000.0,
+          1212.5,
+          10012.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0068",
+        "role": "催化剂检修吊梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 2900000000.000002,
+        "bounds_mm": [
+          -1800.0,
+          750.0,
+          13150.0,
+          9800.0,
+          1250.0,
+          13650.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0069",
+        "role": "检修吊梁支腿",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 105874999.99999999,
+        "bounds_mm": [
+          -137.5,
+          862.5,
+          12000.0,
+          137.5,
+          1137.5,
+          13400.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0070",
+        "role": "检修吊梁支腿",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 105874999.99999996,
+        "bounds_mm": [
+          7862.5,
+          862.5,
+          12000.0,
+          8137.5,
+          1137.5,
+          13400.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 70,
+    "valid_count": 70,
+    "bounds_mm": [
+      -1800.0,
+      -250.0,
+      -88.02535495386599,
+      9800.0,
+      2250.0,
+      13650.0
+    ],
+    "total_part_volume_mm3": 52231244192.9675,
+    "triangles": 840,
+    "broad_phase_pairs": 216,
+    "intersection_tested": 216,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0068",
+        "part_b": "P0069",
+        "role_a": "催化剂检修吊梁",
+        "role_b": "检修吊梁支腿",
+        "intersection_mm3": 18906250.00000005,
+        "smaller_volume_ratio": 0.17857142857142905,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0068",
+        "part_b": "P0070",
+        "role_a": "催化剂检修吊梁",
+        "role_b": "检修吊梁支腿",
+        "intersection_mm3": 18906250.000000063,
+        "smaller_volume_ratio": 0.17857142857142924,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0003",
+        "role_a": "反应器主立柱",
+        "role_b": "灰斗顶主横梁",
+        "intersection_mm3": 45156250.0,
+        "smaller_volume_ratio": 0.125,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0004",
+        "role_a": "反应器主立柱",
+        "role_b": "反应器顶梁",
+        "intersection_mm3": 22578125.000000022,
+        "smaller_volume_ratio": 0.06249999999999999,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0047",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156249.999999985,
+        "smaller_volume_ratio": 0.12500000000000003,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0054",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156249.999999985,
+        "smaller_volume_ratio": 0.12500000000000003,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0061",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156249.99999999,
+        "smaller_volume_ratio": 0.125,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0007",
+        "role_a": "反应器主立柱",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 46283209.91733236,
+        "smaller_volume_ratio": 0.22623952233225872,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0005",
+        "role_a": "反应器主立柱",
+        "role_b": "反应器竖向支撑",
+        "intersection_mm3": 27366165.441188708,
+        "smaller_volume_ratio": 0.08687301914422917,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0051",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层纵梁",
+        "intersection_mm3": 45156249.99999997,
+        "smaller_volume_ratio": 0.031249999999999997,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0058",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层纵梁",
+        "intersection_mm3": 45156249.999999985,
+        "smaller_volume_ratio": 0.03125000000000001,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0065",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层纵梁",
+        "intersection_mm3": 45156250.0,
+        "smaller_volume_ratio": 0.03125000000000001,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0003",
+        "role_a": "反应器主立柱",
+        "role_b": "灰斗顶主横梁",
+        "intersection_mm3": 45156250.0,
+        "smaller_volume_ratio": 0.125,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0004",
+        "role_a": "反应器主立柱",
+        "role_b": "反应器顶梁",
+        "intersection_mm3": 22578125.0,
+        "smaller_volume_ratio": 0.06249999999999993,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0047",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156249.99999999,
+        "smaller_volume_ratio": 0.12500000000000003,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0054",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156249.99999999,
+        "smaller_volume_ratio": 0.12500000000000003,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0061",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156250.000000015,
+        "smaller_volume_ratio": 0.12500000000000006,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0010",
+        "role_a": "反应器主立柱",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 46283209.91733238,
+        "smaller_volume_ratio": 0.22623952233225897,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0006",
+        "role_a": "反应器主立柱",
+        "role_b": "反应器竖向支撑",
+        "intersection_mm3": 27366165.441188704,
+        "smaller_volume_ratio": 0.08687301914422904,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0052",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层纵梁",
+        "intersection_mm3": 45156249.999999985,
+        "smaller_volume_ratio": 0.03125000000000001,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0059",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层纵梁",
+        "intersection_mm3": 45156249.999999985,
+        "smaller_volume_ratio": 0.03125000000000001,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0066",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层纵梁",
+        "intersection_mm3": 45156249.99999997,
+        "smaller_volume_ratio": 0.031249999999999997,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0007",
+        "role_a": "灰斗顶主横梁",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 11641344.158990806,
+        "smaller_volume_ratio": 0.056904699275173165,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0010",
+        "role_a": "灰斗顶主横梁",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 11641344.158990826,
+        "smaller_volume_ratio": 0.0569046992751733,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0069",
+        "role_a": "反应器顶梁",
+        "role_b": "检修吊梁支腿",
+        "intersection_mm3": 16070312.499999989,
+        "smaller_volume_ratio": 0.1517857142857142,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0047",
+        "part_b": "P0051",
+        "role_a": "催化剂层承重横梁",
+        "role_b": "催化剂层纵梁",
+        "intersection_mm3": 19191406.249999993,
+        "smaller_volume_ratio": 0.053125000000000006,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0047",
+        "part_b": "P0052",
+        "role_a": "催化剂层承重横梁",
+        "role_b": "催化剂层纵梁",
+        "intersection_mm3": 19191406.249999993,
+        "smaller_volume_ratio": 0.053125000000000006,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0047",
+        "part_b": "P0053",
+        "role_a": "催化剂层承重横梁",
+        "role_b": "催化剂层中梁",
+        "intersection_mm3": 38382812.499999985,
+        "smaller_volume_ratio": 0.10625000000000001,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0054",
+        "part_b": "P0058",
+        "role_a": "催化剂层承重横梁",
+        "role_b": "催化剂层纵梁",
+        "intersection_mm3": 19191406.250000007,
+        "smaller_volume_ratio": 0.05312500000000005,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0054",
+        "part_b": "P0059",
+        "role_a": "催化剂层承重横梁",
+        "role_b": "催化剂层纵梁",
+        "intersection_mm3": 19191406.250000015,
+        "smaller_volume_ratio": 0.05312500000000007,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0054",
+        "part_b": "P0060",
+        "role_a": "催化剂层承重横梁",
+        "role_b": "催化剂层中梁",
+        "intersection_mm3": 38382812.500000015,
+        "smaller_volume_ratio": 0.1062500000000001,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0061",
+        "part_b": "P0065",
+        "role_a": "催化剂层承重横梁",
+        "role_b": "催化剂层纵梁",
+        "intersection_mm3": 19191406.249999993,
+        "smaller_volume_ratio": 0.053124999999999985,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0061",
+        "part_b": "P0066",
+        "role_a": "催化剂层承重横梁",
+        "role_b": "催化剂层纵梁",
+        "intersection_mm3": 19191406.250000007,
+        "smaller_volume_ratio": 0.053125000000000026,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0061",
+        "part_b": "P0067",
+        "role_a": "催化剂层承重横梁",
+        "role_b": "催化剂层中梁",
+        "intersection_mm3": 38382812.49999997,
+        "smaller_volume_ratio": 0.10624999999999994,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0014",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 3556819.421946825,
+        "smaller_volume_ratio": 0.07838720489139009,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0011",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 3193924.356311161,
+        "smaller_volume_ratio": 0.07038951749446085,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0014",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 3556819.421946828,
+        "smaller_volume_ratio": 0.07838720489139014,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0013",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 3193924.356311164,
+        "smaller_volume_ratio": 0.07038951749446092,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0008",
+        "role_a": "反应器竖向支撑",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 24623717.131481074,
+        "smaller_volume_ratio": 0.12036455578213327,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0015",
+        "role_a": "反应器竖向支撑",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 29532506.587022066,
+        "smaller_volume_ratio": 0.09375000000000001,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0017",
+        "role_a": "反应器竖向支撑",
+        "role_b": "灰斗顶主横梁",
+        "intersection_mm3": 8758953.087027337,
+        "smaller_volume_ratio": 0.027805017142353394,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0021",
+        "role_a": "反应器竖向支撑",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 7938807.645914033,
+        "smaller_volume_ratio": 0.038806125437438076,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0009",
+        "role_a": "反应器竖向支撑",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 24623717.131481092,
+        "smaller_volume_ratio": 0.12036455578213337,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0016",
+        "role_a": "反应器竖向支撑",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 29532506.587022062,
+        "smaller_volume_ratio": 0.09374999999999988,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0017",
+        "role_a": "反应器竖向支撑",
+        "role_b": "灰斗顶主横梁",
+        "intersection_mm3": 8758953.087027341,
+        "smaller_volume_ratio": 0.027805017142353367,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0024",
+        "role_a": "反应器竖向支撑",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 7938807.645914044,
+        "smaller_volume_ratio": 0.038806125437438055,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0051",
+        "part_b": "P0015",
+        "role_a": "催化剂层纵梁",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 90312499.99999994,
+        "smaller_volume_ratio": 0.06249999999999999,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0051",
+        "part_b": "P0048",
+        "role_a": "催化剂层纵梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 38382812.49999997,
+        "smaller_volume_ratio": 0.10624999999999997,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0051",
+        "part_b": "P0029",
+        "role_a": "催化剂层纵梁",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 90312499.99999999,
+        "smaller_volume_ratio": 0.06250000000000001,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0051",
+        "part_b": "P0049",
+        "role_a": "催化剂层纵梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 38382812.49999999,
+        "smaller_volume_ratio": 0.10625,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0051",
+        "part_b": "P0043",
+        "role_a": "催化剂层纵梁",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 45156250.00000002,
+        "smaller_volume_ratio": 0.03125000000000003,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0051",
+        "part_b": "P0050",
+        "role_a": "催化剂层纵梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 19191406.250000004,
+        "smaller_volume_ratio": 0.05312500000000005,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0052",
+        "part_b": "P0016",
+        "role_a": "催化剂层纵梁",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 90312499.99999996,
+        "smaller_volume_ratio": 0.0625,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0052",
+        "part_b": "P0048",
+        "role_a": "催化剂层纵梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 38382812.49999998,
+        "smaller_volume_ratio": 0.10625,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0052",
+        "part_b": "P0030",
+        "role_a": "催化剂层纵梁",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 90312499.99999999,
+        "smaller_volume_ratio": 0.06250000000000001,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0052",
+        "part_b": "P0049",
+        "role_a": "催化剂层纵梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 38382812.5,
+        "smaller_volume_ratio": 0.10625000000000001,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0052",
+        "part_b": "P0044",
+        "role_a": "催化剂层纵梁",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 45156250.00000002,
+        "smaller_volume_ratio": 0.03125000000000003,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0052",
+        "part_b": "P0050",
+        "role_a": "催化剂层纵梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 19191406.250000015,
+        "smaller_volume_ratio": 0.053125000000000075,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0053",
+        "part_b": "P0048",
+        "role_a": "催化剂层中梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 76765624.99999997,
+        "smaller_volume_ratio": 0.21250000000000002,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0053",
+        "part_b": "P0049",
+        "role_a": "催化剂层中梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 76765624.99999999,
+        "smaller_volume_ratio": 0.2125,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0053",
+        "part_b": "P0050",
+        "role_a": "催化剂层中梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 38382812.50000002,
+        "smaller_volume_ratio": 0.10625000000000014,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0058",
+        "part_b": "P0015",
+        "role_a": "催化剂层纵梁",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 90312499.99999997,
+        "smaller_volume_ratio": 0.06250000000000001,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0058",
+        "part_b": "P0055",
+        "role_a": "催化剂层纵梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 38382812.5,
+        "smaller_volume_ratio": 0.10625000000000005,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0058",
+        "part_b": "P0029",
+        "role_a": "催化剂层纵梁",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 90312499.99999999,
+        "smaller_volume_ratio": 0.06250000000000001,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0058",
+        "part_b": "P0056",
+        "role_a": "催化剂层纵梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 38382812.50000002,
+        "smaller_volume_ratio": 0.10625000000000011,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0058",
+        "part_b": "P0043",
+        "role_a": "催化剂层纵梁",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 45156250.00000002,
+        "smaller_volume_ratio": 0.03125000000000003,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0058",
+        "part_b": "P0057",
+        "role_a": "催化剂层纵梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 19191406.250000026,
+        "smaller_volume_ratio": 0.05312500000000013,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0059",
+        "part_b": "P0016",
+        "role_a": "催化剂层纵梁",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 90312499.99999996,
+        "smaller_volume_ratio": 0.0625,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0059",
+        "part_b": "P0055",
+        "role_a": "催化剂层纵梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 38382812.50000001,
+        "smaller_volume_ratio": 0.10625000000000007,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0059",
+        "part_b": "P0030",
+        "role_a": "催化剂层纵梁",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 90312499.99999999,
+        "smaller_volume_ratio": 0.06250000000000001,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0059",
+        "part_b": "P0056",
+        "role_a": "催化剂层纵梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 38382812.50000003,
+        "smaller_volume_ratio": 0.10625000000000014,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0059",
+        "part_b": "P0044",
+        "role_a": "催化剂层纵梁",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 45156250.00000002,
+        "smaller_volume_ratio": 0.03125000000000003,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0059",
+        "part_b": "P0057",
+        "role_a": "催化剂层纵梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 19191406.25000003,
+        "smaller_volume_ratio": 0.053125000000000144,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0060",
+        "part_b": "P0055",
+        "role_a": "催化剂层中梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 76765625.00000003,
+        "smaller_volume_ratio": 0.2125000000000002,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0060",
+        "part_b": "P0056",
+        "role_a": "催化剂层中梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 76765625.00000004,
+        "smaller_volume_ratio": 0.21250000000000022,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0060",
+        "part_b": "P0057",
+        "role_a": "催化剂层中梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 38382812.50000005,
+        "smaller_volume_ratio": 0.10625000000000026,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0065",
+        "part_b": "P0015",
+        "role_a": "催化剂层纵梁",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 90312499.99999999,
+        "smaller_volume_ratio": 0.0625,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0065",
+        "part_b": "P0062",
+        "role_a": "催化剂层纵梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 38382812.499999955,
+        "smaller_volume_ratio": 0.10624999999999993,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0065",
+        "part_b": "P0029",
+        "role_a": "催化剂层纵梁",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 90312499.99999999,
+        "smaller_volume_ratio": 0.0625,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0065",
+        "part_b": "P0063",
+        "role_a": "催化剂层纵梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 38382812.49999999,
+        "smaller_volume_ratio": 0.10625000000000001,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0065",
+        "part_b": "P0043",
+        "role_a": "催化剂层纵梁",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 45156250.00000002,
+        "smaller_volume_ratio": 0.03125000000000002,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0065",
+        "part_b": "P0064",
+        "role_a": "催化剂层纵梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 19191406.25000001,
+        "smaller_volume_ratio": 0.053125000000000096,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0066",
+        "part_b": "P0016",
+        "role_a": "催化剂层纵梁",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 90312499.99999993,
+        "smaller_volume_ratio": 0.06249999999999998,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0066",
+        "part_b": "P0062",
+        "role_a": "催化剂层纵梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 38382812.49999999,
+        "smaller_volume_ratio": 0.10625000000000004,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0066",
+        "part_b": "P0030",
+        "role_a": "催化剂层纵梁",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 90312499.99999999,
+        "smaller_volume_ratio": 0.06250000000000001,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0066",
+        "part_b": "P0063",
+        "role_a": "催化剂层纵梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 38382812.5,
+        "smaller_volume_ratio": 0.10625000000000004,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0066",
+        "part_b": "P0044",
+        "role_a": "催化剂层纵梁",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 45156250.00000002,
+        "smaller_volume_ratio": 0.03125000000000003,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0066",
+        "part_b": "P0064",
+        "role_a": "催化剂层纵梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 19191406.250000015,
+        "smaller_volume_ratio": 0.0531250000000001,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0067",
+        "part_b": "P0062",
+        "role_a": "催化剂层中梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 76765624.99999997,
+        "smaller_volume_ratio": 0.21250000000000002,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0067",
+        "part_b": "P0063",
+        "role_a": "催化剂层中梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 76765624.99999999,
+        "smaller_volume_ratio": 0.21250000000000002,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0067",
+        "part_b": "P0064",
+        "role_a": "催化剂层中梁",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 38382812.50000002,
+        "smaller_volume_ratio": 0.10625000000000019,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0011",
+        "role_a": "灰斗底口环梁",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 5199218.750000002,
+        "smaller_volume_ratio": 0.11458333333333337,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0013",
+        "role_a": "灰斗底口环梁",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 5199218.75,
+        "smaller_volume_ratio": 0.11458333333333333,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0008",
+        "role_a": "灰斗底口环梁",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 3193924.3563111676,
+        "smaller_volume_ratio": 0.070389517494461,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0012",
+        "role_a": "灰斗底口环梁",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 5199218.750000002,
+        "smaller_volume_ratio": 0.11458333333333337,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0009",
+        "role_a": "灰斗底口环梁",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 3193924.3563111685,
+        "smaller_volume_ratio": 0.07038951749446101,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0012",
+        "role_a": "灰斗底口环梁",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 5199218.750000001,
+        "smaller_volume_ratio": 0.11458333333333336,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0012",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 3556819.421946825,
+        "smaller_volume_ratio": 0.07838720489139009,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0015",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 46283209.91733236,
+        "smaller_volume_ratio": 0.22623952233225875,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0017",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗顶主横梁",
+        "intersection_mm3": 11641344.15899082,
+        "smaller_volume_ratio": 0.05690469927517324,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0021",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 11891571.076947728,
+        "smaller_volume_ratio": 0.05812784733457456,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0012",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 3556819.421946831,
+        "smaller_volume_ratio": 0.07838720489139021,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0016",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 46283209.91733234,
+        "smaller_volume_ratio": 0.22623952233225864,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0017",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗顶主横梁",
+        "intersection_mm3": 11641344.158990819,
+        "smaller_volume_ratio": 0.056904699275173234,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0024",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 11891571.076947728,
+        "smaller_volume_ratio": 0.058127847334574455,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0017",
+        "role_a": "反应器主立柱",
+        "role_b": "灰斗顶主横梁",
+        "intersection_mm3": 45156249.999999985,
+        "smaller_volume_ratio": 0.125,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0018",
+        "role_a": "反应器主立柱",
+        "role_b": "反应器顶梁",
+        "intersection_mm3": 22578125.000000007,
+        "smaller_volume_ratio": 0.06249999999999997,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0048",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156249.99999997,
+        "smaller_volume_ratio": 0.12499999999999999,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0055",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156249.99999997,
+        "smaller_volume_ratio": 0.12499999999999999,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0062",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156249.99999998,
+        "smaller_volume_ratio": 0.125,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0021",
+        "role_a": "反应器主立柱",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 46283209.91733234,
+        "smaller_volume_ratio": 0.22623952233225902,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0019",
+        "role_a": "反应器主立柱",
+        "role_b": "反应器竖向支撑",
+        "intersection_mm3": 27366165.441188715,
+        "smaller_volume_ratio": 0.08687301914422908,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0017",
+        "role_a": "反应器主立柱",
+        "role_b": "灰斗顶主横梁",
+        "intersection_mm3": 45156250.0,
+        "smaller_volume_ratio": 0.12500000000000003,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0018",
+        "role_a": "反应器主立柱",
+        "role_b": "反应器顶梁",
+        "intersection_mm3": 22578124.999999996,
+        "smaller_volume_ratio": 0.06249999999999994,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0048",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156249.99999999,
+        "smaller_volume_ratio": 0.12500000000000003,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0055",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156249.99999999,
+        "smaller_volume_ratio": 0.12500000000000003,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0062",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156249.99999999,
+        "smaller_volume_ratio": 0.12500000000000003,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0024",
+        "role_a": "反应器主立柱",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 46283209.91733234,
+        "smaller_volume_ratio": 0.22623952233225858,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0020",
+        "role_a": "反应器主立柱",
+        "role_b": "反应器竖向支撑",
+        "intersection_mm3": 27366165.441188708,
+        "smaller_volume_ratio": 0.08687301914422903,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0017",
+        "part_b": "P0021",
+        "role_a": "灰斗顶主横梁",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 11641344.15899082,
+        "smaller_volume_ratio": 0.056904699275173345,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0017",
+        "part_b": "P0024",
+        "role_a": "灰斗顶主横梁",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 11641344.158990813,
+        "smaller_volume_ratio": 0.05690469927517319,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0028",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 3556819.421946822,
+        "smaller_volume_ratio": 0.07838720489139,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0025",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 3193924.356311153,
+        "smaller_volume_ratio": 0.07038951749446068,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0028",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 3556819.4219468245,
+        "smaller_volume_ratio": 0.07838720489139006,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0027",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 3193924.3563111573,
+        "smaller_volume_ratio": 0.07038951749446076,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0022",
+        "role_a": "反应器竖向支撑",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 24623717.131481186,
+        "smaller_volume_ratio": 0.12036455578213358,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0029",
+        "role_a": "反应器竖向支撑",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 29532506.58702214,
+        "smaller_volume_ratio": 0.09375000000000015,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0031",
+        "role_a": "反应器竖向支撑",
+        "role_b": "灰斗顶主横梁",
+        "intersection_mm3": 8758953.087027352,
+        "smaller_volume_ratio": 0.027805017142353408,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0035",
+        "role_a": "反应器竖向支撑",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 7938807.64591406,
+        "smaller_volume_ratio": 0.03880612543743818,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0023",
+        "role_a": "反应器竖向支撑",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 24623717.131481156,
+        "smaller_volume_ratio": 0.12036455578213351,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0030",
+        "role_a": "反应器竖向支撑",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 29532506.58702213,
+        "smaller_volume_ratio": 0.09375000000000008,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0031",
+        "role_a": "反应器竖向支撑",
+        "role_b": "灰斗顶主横梁",
+        "intersection_mm3": 8758953.087027349,
+        "smaller_volume_ratio": 0.027805017142353387,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0038",
+        "role_a": "反应器竖向支撑",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 7938807.645914075,
+        "smaller_volume_ratio": 0.03880612543743808,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0028",
+        "part_b": "P0025",
+        "role_a": "灰斗底口环梁",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 5199218.750000006,
+        "smaller_volume_ratio": 0.11458333333333345,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0028",
+        "part_b": "P0027",
+        "role_a": "灰斗底口环梁",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 5199218.750000004,
+        "smaller_volume_ratio": 0.11458333333333341,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0022",
+        "role_a": "灰斗底口环梁",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 3193924.3563111657,
+        "smaller_volume_ratio": 0.07038951749446096,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0026",
+        "role_a": "灰斗底口环梁",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 5199218.749999998,
+        "smaller_volume_ratio": 0.11458333333333329,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0027",
+        "part_b": "P0023",
+        "role_a": "灰斗底口环梁",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 3193924.3563111606,
+        "smaller_volume_ratio": 0.07038951749446085,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0027",
+        "part_b": "P0026",
+        "role_a": "灰斗底口环梁",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 5199218.749999995,
+        "smaller_volume_ratio": 0.11458333333333323,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0022",
+        "part_b": "P0026",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 3556819.421946821,
+        "smaller_volume_ratio": 0.07838720489138998,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0022",
+        "part_b": "P0029",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 46283209.91733244,
+        "smaller_volume_ratio": 0.2262395223322587,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0022",
+        "part_b": "P0031",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗顶主横梁",
+        "intersection_mm3": 11641344.158990826,
+        "smaller_volume_ratio": 0.05690469927517316,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0022",
+        "part_b": "P0035",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 11891571.076947743,
+        "smaller_volume_ratio": 0.05812784733457459,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0026",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 3556819.4219468264,
+        "smaller_volume_ratio": 0.0783872048913901,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0030",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 46283209.91733236,
+        "smaller_volume_ratio": 0.2262395223322584,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0031",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗顶主横梁",
+        "intersection_mm3": 11641344.158990845,
+        "smaller_volume_ratio": 0.05690469927517328,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0038",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 11891571.076947764,
+        "smaller_volume_ratio": 0.058127847334574545,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0029",
+        "part_b": "P0031",
+        "role_a": "反应器主立柱",
+        "role_b": "灰斗顶主横梁",
+        "intersection_mm3": 45156250.0,
+        "smaller_volume_ratio": 0.12499999999999999,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0029",
+        "part_b": "P0032",
+        "role_a": "反应器主立柱",
+        "role_b": "反应器顶梁",
+        "intersection_mm3": 22578125.00000002,
+        "smaller_volume_ratio": 0.06249999999999996,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0029",
+        "part_b": "P0049",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156249.99999999,
+        "smaller_volume_ratio": 0.125,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0029",
+        "part_b": "P0056",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156249.99999999,
+        "smaller_volume_ratio": 0.12500000000000003,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0029",
+        "part_b": "P0063",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156249.99999999,
+        "smaller_volume_ratio": 0.12500000000000003,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0029",
+        "part_b": "P0035",
+        "role_a": "反应器主立柱",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 46283209.91733239,
+        "smaller_volume_ratio": 0.22623952233225914,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0029",
+        "part_b": "P0033",
+        "role_a": "反应器主立柱",
+        "role_b": "反应器竖向支撑",
+        "intersection_mm3": 27366165.44118862,
+        "smaller_volume_ratio": 0.08687301914422918,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0030",
+        "part_b": "P0031",
+        "role_a": "反应器主立柱",
+        "role_b": "灰斗顶主横梁",
+        "intersection_mm3": 45156250.000000015,
+        "smaller_volume_ratio": 0.12500000000000003,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0030",
+        "part_b": "P0032",
+        "role_a": "反应器主立柱",
+        "role_b": "反应器顶梁",
+        "intersection_mm3": 22578125.000000034,
+        "smaller_volume_ratio": 0.0625,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0030",
+        "part_b": "P0049",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156250.00000001,
+        "smaller_volume_ratio": 0.12500000000000003,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0030",
+        "part_b": "P0056",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156250.00000001,
+        "smaller_volume_ratio": 0.12500000000000008,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0030",
+        "part_b": "P0063",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156250.00000001,
+        "smaller_volume_ratio": 0.12500000000000006,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0030",
+        "part_b": "P0038",
+        "role_a": "反应器主立柱",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 46283209.91733247,
+        "smaller_volume_ratio": 0.22623952233225855,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0030",
+        "part_b": "P0034",
+        "role_a": "反应器主立柱",
+        "role_b": "反应器竖向支撑",
+        "intersection_mm3": 27366165.441188607,
+        "smaller_volume_ratio": 0.0868730191442291,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0031",
+        "part_b": "P0035",
+        "role_a": "灰斗顶主横梁",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 11641344.158990849,
+        "smaller_volume_ratio": 0.056904699275173436,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0031",
+        "part_b": "P0038",
+        "role_a": "灰斗顶主横梁",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 11641344.1589908,
+        "smaller_volume_ratio": 0.05690469927517296,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0035",
+        "part_b": "P0042",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 3556819.4219468255,
+        "smaller_volume_ratio": 0.0783872048913901,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0035",
+        "part_b": "P0039",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 3193924.356311174,
+        "smaller_volume_ratio": 0.07038951749446114,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0038",
+        "part_b": "P0042",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 3556819.421946829,
+        "smaller_volume_ratio": 0.07838720489139019,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0038",
+        "part_b": "P0041",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 3193924.3563111806,
+        "smaller_volume_ratio": 0.07038951749446128,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0033",
+        "part_b": "P0036",
+        "role_a": "反应器竖向支撑",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 24623717.131481074,
+        "smaller_volume_ratio": 0.12036455578213327,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0033",
+        "part_b": "P0043",
+        "role_a": "反应器竖向支撑",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 29532506.587021966,
+        "smaller_volume_ratio": 0.09375000000000001,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0033",
+        "part_b": "P0045",
+        "role_a": "反应器竖向支撑",
+        "role_b": "灰斗顶主横梁",
+        "intersection_mm3": 8758953.087027328,
+        "smaller_volume_ratio": 0.027805017142353457,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0034",
+        "part_b": "P0037",
+        "role_a": "反应器竖向支撑",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 24623717.131481066,
+        "smaller_volume_ratio": 0.12036455578213313,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0034",
+        "part_b": "P0044",
+        "role_a": "反应器竖向支撑",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 29532506.587021973,
+        "smaller_volume_ratio": 0.09374999999999999,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0034",
+        "part_b": "P0045",
+        "role_a": "反应器竖向支撑",
+        "role_b": "灰斗顶主横梁",
+        "intersection_mm3": 8758953.08702733,
+        "smaller_volume_ratio": 0.027805017142353446,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0042",
+        "part_b": "P0039",
+        "role_a": "灰斗底口环梁",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 5199218.749999991,
+        "smaller_volume_ratio": 0.11458333333333315,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0042",
+        "part_b": "P0041",
+        "role_a": "灰斗底口环梁",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 5199218.749999989,
+        "smaller_volume_ratio": 0.1145833333333331,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0039",
+        "part_b": "P0036",
+        "role_a": "灰斗底口环梁",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 3193924.356311162,
+        "smaller_volume_ratio": 0.07038951749446087,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0039",
+        "part_b": "P0040",
+        "role_a": "灰斗底口环梁",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 5199218.750000006,
+        "smaller_volume_ratio": 0.11458333333333345,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0041",
+        "part_b": "P0037",
+        "role_a": "灰斗底口环梁",
+        "role_b": "灰斗斜棱角钢",
+        "intersection_mm3": 3193924.3563111667,
+        "smaller_volume_ratio": 0.07038951749446097,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0041",
+        "part_b": "P0040",
+        "role_a": "灰斗底口环梁",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 5199218.7500000065,
+        "smaller_volume_ratio": 0.11458333333333348,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0036",
+        "part_b": "P0040",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 3556819.421946817,
+        "smaller_volume_ratio": 0.0783872048913899,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0036",
+        "part_b": "P0043",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 46283209.917332456,
+        "smaller_volume_ratio": 0.22623952233225922,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0036",
+        "part_b": "P0045",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗顶主横梁",
+        "intersection_mm3": 11641344.158990834,
+        "smaller_volume_ratio": 0.05690469927517331,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0037",
+        "part_b": "P0040",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗底口环梁",
+        "intersection_mm3": 3556819.421946821,
+        "smaller_volume_ratio": 0.07838720489138998,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0037",
+        "part_b": "P0044",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "反应器主立柱",
+        "intersection_mm3": 46283209.91733241,
+        "smaller_volume_ratio": 0.2262395223322588,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0037",
+        "part_b": "P0045",
+        "role_a": "灰斗斜棱角钢",
+        "role_b": "灰斗顶主横梁",
+        "intersection_mm3": 11641344.158990812,
+        "smaller_volume_ratio": 0.05690469927517315,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0043",
+        "part_b": "P0045",
+        "role_a": "反应器主立柱",
+        "role_b": "灰斗顶主横梁",
+        "intersection_mm3": 45156249.99999997,
+        "smaller_volume_ratio": 0.12500000000000003,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0043",
+        "part_b": "P0046",
+        "role_a": "反应器主立柱",
+        "role_b": "反应器顶梁",
+        "intersection_mm3": 22578124.999999996,
+        "smaller_volume_ratio": 0.06249999999999997,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0043",
+        "part_b": "P0050",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156249.99999995,
+        "smaller_volume_ratio": 0.12499999999999994,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0043",
+        "part_b": "P0057",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156249.99999996,
+        "smaller_volume_ratio": 0.12500000000000003,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0043",
+        "part_b": "P0064",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156249.99999996,
+        "smaller_volume_ratio": 0.12500000000000003,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0044",
+        "part_b": "P0045",
+        "role_a": "反应器主立柱",
+        "role_b": "灰斗顶主横梁",
+        "intersection_mm3": 45156249.999999985,
+        "smaller_volume_ratio": 0.12500000000000008,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0044",
+        "part_b": "P0046",
+        "role_a": "反应器主立柱",
+        "role_b": "反应器顶梁",
+        "intersection_mm3": 22578125.000000004,
+        "smaller_volume_ratio": 0.06249999999999999,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0044",
+        "part_b": "P0050",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156249.99999998,
+        "smaller_volume_ratio": 0.12500000000000003,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0044",
+        "part_b": "P0057",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156249.99999998,
+        "smaller_volume_ratio": 0.12500000000000008,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0044",
+        "part_b": "P0064",
+        "role_a": "反应器主立柱",
+        "role_b": "催化剂层承重横梁",
+        "intersection_mm3": 45156249.99999998,
+        "smaller_volume_ratio": 0.12500000000000008,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0046",
+        "part_b": "P0070",
+        "role_a": "反应器顶梁",
+        "role_b": "检修吊梁支腿",
+        "intersection_mm3": 16070312.499999989,
+        "smaller_volume_ratio": 0.15178571428571425,
+        "classification": "high"
+      }
+    ],
+    "interference_count": 196,
+    "issues": [],
+    "warnings": [
+      "按原生 DSL 扩展实体入口的公式预览，使用原生截面覆盖规则；不是普通构件放置入口。",
+      "当前原生 DSL 扩展入口本身使用矩形杆件段，不是完整型钢、板壳或工业设备详图；识别为待复核，不能冒充另一入口的完整模型。",
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

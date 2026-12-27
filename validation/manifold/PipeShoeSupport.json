@@ -1,0 +1,178 @@
+{
+  "key": "PipeShoeSupport",
+  "sha256": "0803bb2ede9da12832fe50b8cf47b700543bd09386e667e55833c90ff87d560d",
+  "status": "built",
+  "part_count": 6,
+  "report": {
+    "key": "PipeShoeSupport",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "0803bb2ede9da12832fe50b8cf47b700543bd09386e667e55833c90ff87d560d",
+      "strict_gate": {
+        "key": "PipeShoeSupport",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 1,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "基于当前 main 原生配方；工作台补齐实际 DSL 几何；严格门禁通过"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "管托滑动底板",
+        "section": "PL16x420x500",
+        "volume_mm3": 3360000.0,
+        "bounds_mm": [
+          -210.0,
+          -250.0,
+          0.0,
+          210.0,
+          250.0,
+          16.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "管托纵向主腹板",
+        "section": "PL149x14x480",
+        "volume_mm3": 1001280.0,
+        "bounds_mm": [
+          -7.0,
+          -240.0,
+          16.0,
+          7.0,
+          240.0,
+          165.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "管托横向加劲肋",
+        "section": "PL12x361x149",
+        "volume_mm3": 555410.0160000002,
+        "bounds_mm": [
+          -180.6,
+          -166.0,
+          16.0,
+          180.6,
+          -154.0,
+          165.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "管托横向加劲肋",
+        "section": "PL12x361x149",
+        "volume_mm3": 555410.0160000003,
+        "bounds_mm": [
+          -180.6,
+          154.0,
+          16.0,
+          180.6,
+          166.0,
+          165.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "弧形承重鞍板",
+        "section": "C16a",
+        "volume_mm3": 1495329.8908264688,
+        "bounds_mm": [
+          -348.3252808556537,
+          -31.5,
+          85.0,
+          348.3252808556538,
+          31.5,
+          379.6821538552917
+        ],
+        "triangles": 204,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "重型双螺栓管卡",
+        "section": "L75x75x6",
+        "volume_mm3": 1185614.8524598125,
+        "bounds_mm": [
+          -361.3816519707539,
+          -37.5,
+          320.42479752358435,
+          361.38165197075386,
+          37.5,
+          844.5
+        ],
+        "triangles": 152,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 6,
+    "valid_count": 6,
+    "bounds_mm": [
+      -361.3816519707539,
+      -250.0,
+      0.0,
+      361.38165197075386,
+      250.0,
+      844.5
+    ],
+    "total_part_volume_mm3": 8153044.7752862815,
+    "triangles": 404,
+    "broad_phase_pairs": 4,
+    "intersection_tested": 4,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0005",
+        "part_b": "P0002",
+        "role_a": "弧形承重鞍板",
+        "role_b": "管托纵向主腹板",
+        "intersection_mm3": 15160.733961303771,
+        "smaller_volume_ratio": 0.015141353029426105,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0002",
+        "role_a": "管托横向加劲肋",
+        "role_b": "管托纵向主腹板",
+        "intersection_mm3": 25032.0,
+        "smaller_volume_ratio": 0.04506940688660536,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0002",
+        "role_a": "管托横向加劲肋",
+        "role_b": "管托纵向主腹板",
+        "intersection_mm3": 25032.0,
+        "smaller_volume_ratio": 0.04506940688660535,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 3,
+    "issues": [],
+    "warnings": [
+      "曲线使用三角网格离散扫掠，需原生 CAD 校验曲面和端部。",
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

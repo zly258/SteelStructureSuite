@@ -337,7 +337,12 @@ namespace SteelStructureSuite.Services.Dsl
                 if (st.Geometry.Length.HasValue && st.Geometry.Length.Value > 0) input.WidthMm = st.Geometry.Length.Value;
                 if (st.Geometry.Height.HasValue && st.Geometry.Height.Value > 0) input.HeightMm = st.Geometry.Height.Value;
                 if (st.Geometry.BayCount.HasValue && st.Geometry.BayCount.Value > 0) input.GridCountX = st.Geometry.BayCount.Value;
-                if (st.Geometry.WallThicknessMm.HasValue && st.Geometry.WallThicknessMm.Value > 0) input.WallThicknessMm = st.Geometry.WallThicknessMm.Value;
+                if (st.Geometry.WallThicknessMm.HasValue && st.Geometry.WallThicknessMm.Value > 0)
+                {
+                    input.WallThicknessMm = st.Geometry.WallThicknessMm.Value;
+                    if (SteelBridgeGeometryHelper.IsSteelBoxGirderBridge(stType))
+                        input.WebThicknessMm = st.Geometry.WallThicknessMm.Value;
+                }
                 if (st.Geometry.DiameterMm.HasValue && st.Geometry.DiameterMm.Value > 0) input.DiameterMm = st.Geometry.DiameterMm.Value;
             }
 

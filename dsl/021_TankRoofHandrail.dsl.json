@@ -1,0 +1,61 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "罐顶栏杆 原生参数化示例",
+    "designer": "SteelStructureSuite",
+    "description": "原生类型 TankRoofHandrail；使用仓库默认示例和实际目录；用于建模演示，非实际工程施工设计。 运行建议：v2.5.1 或更新（实际门禁基于 v2.5.1 源码）。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-021",
+      "tag": "ST-021",
+      "structureType": "TankRoofHandrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 4800,
+        "length": 120,
+        "height": 1050,
+        "subHeight": 270,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P42x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 1,
+        "areaLoadKnPerM2": 0,
+        "concentratedLoadKn": 20,
+        "windPressureKnPerM2": 0.6
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

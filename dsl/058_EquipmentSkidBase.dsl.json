@@ -1,0 +1,63 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "撬装底座",
+    "designer": "SteelStructureSuite",
+    "description": "撬装底座，原生类型 EquipmentSkidBase；native strict gate catalog section upgrade。仅建模演示，不是项目施工图或荷载认证。 使用 SteelStructureSuite v2.5.1 原生类型，示例仅作建模与软件验收，不承诺工程设计满足规范。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "ST-058",
+      "tag": "ST-058",
+      "structureType": "EquipmentSkidBase",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 2600,
+        "height": 1500,
+        "subHeight": 1800,
+        "bayCount": 8,
+        "wallThicknessMm": 10,
+        "diameterMm": 2400
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15",
+        "beamSection": "HN300x150x6.5x9",
+        "braceSection": "L100x100x8"
+      },
+      "material": "Q355B",
+      "options": {
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "baseType": "None"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 32,
+        "areaLoadKnPerM2": 1.8,
+        "concentratedLoadKn": 180,
+        "windPressureKnPerM2": 0.55
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

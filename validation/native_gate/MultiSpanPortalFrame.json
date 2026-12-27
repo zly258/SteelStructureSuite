@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "001_MultiSpanPortalFrame.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-001",
+      "kind": "Structure",
+      "typeName": "MultiSpanPortalFrame",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 81.4%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "GB 51022-2015《门式刚架轻型房屋钢结构技术规范》"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "1ba28cd02835232623d3ba35c49b69d73af5afb3b46bc4155a3e538991e555ba",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

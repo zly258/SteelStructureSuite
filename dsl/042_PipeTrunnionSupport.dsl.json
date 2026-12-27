@@ -1,0 +1,65 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "耳轴支腿 原生几何验证示例",
+    "designer": "SteelStructureSuite",
+    "description": "基于原生默认参数；仅用于几何回归与示范，不是实际工程设计。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-042",
+      "tag": "ST-042",
+      "structureType": "PipeTrunnionSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 300,
+        "length": 200,
+        "height": 600,
+        "subHeight": 100,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "P114x6",
+        "beamSection": "P114x6",
+        "braceSection": "L50x50x5"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "supportRoot": "GroundAnchorPlate",
+        "pipeClamp": "None",
+        "pipeNominalDia": 200,
+        "pipeCount": 1
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 0,
+        "areaLoadKnPerM2": 0,
+        "concentratedLoadKn": 22,
+        "windPressureKnPerM2": 0.35
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

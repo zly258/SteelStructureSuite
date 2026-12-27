@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "089_RoofSteelGutter.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-089",
+      "kind": "Structure",
+      "typeName": "RoofSteelGutter",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 75.0%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "GB 51022-2015 第 9.2 节 / GB 50017-2017"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "8e82e5e5267169c2bdd5ab550e25a27391ea9026b8f6865a42ed3d0a33a58697",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

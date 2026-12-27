@@ -1,0 +1,63 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "柔性索光伏支架",
+    "designer": "SteelStructureSuite",
+    "description": "原生类型 FlexibleCablePvSupport；使用仓库默认示例和实际目录；用于建模演示，非实际工程施工设计。 运行建议：v2.5.1 或更新（实际门禁基于 v2.5.1 源码）。 使用 SteelStructureSuite v2.5.1 原生类型，示例仅作建模与软件验收，不承诺工程设计满足规范。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-155",
+      "tag": "ST-155",
+      "structureType": "FlexibleCablePvSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 12000,
+        "length": 2000,
+        "height": 2400,
+        "bayCount": 2,
+        "subHeight": 1800,
+        "diameterMm": 30,
+        "wallThicknessMm": 6
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "P32x3.2",
+        "braceSection": "C120x50x20x2.0"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 0,
+        "areaLoadKnPerM2": 0.65,
+        "concentratedLoadKn": 45,
+        "windPressureKnPerM2": 0.3
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

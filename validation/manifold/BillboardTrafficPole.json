@@ -1,0 +1,144 @@
+{
+  "key": "BillboardTrafficPole",
+  "sha256": "9b479a22dabf20bc579d974d5a90068c43b3b31b8eca82cdc927a2a0160bec35",
+  "status": "built",
+  "part_count": 4,
+  "report": {
+    "key": "BillboardTrafficPole",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "9b479a22dabf20bc579d974d5a90068c43b3b31b8eca82cdc927a2a0160bec35",
+      "strict_gate": {
+        "key": "BillboardTrafficPole",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 0,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批原生默认候选"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "主体实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 621677323.6219604,
+        "bounds_mm": [
+          -162.5,
+          -162.40100939060306,
+          0.0,
+          162.5,
+          162.40100939060306,
+          7500.0
+        ],
+        "triangles": 356,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "附属实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 11040011.318797022,
+        "bounds_mm": [
+          -312.4013091510312,
+          -312.47532631369256,
+          0.0,
+          312.5,
+          312.47532631369256,
+          36.0
+        ],
+        "triangles": 496,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "主体实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 227541342.31313056,
+        "bounds_mm": [
+          0.0,
+          -105.60054802162597,
+          6269.472796592327,
+          6500.0,
+          105.60054802162597,
+          6480.625
+        ],
+        "triangles": 288,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "附属板件",
+        "section": "板件",
+        "volume_mm3": 411840000.0,
+        "bounds_mm": [
+          2437.5,
+          -40.0,
+          5655.0,
+          6012.5,
+          40.0,
+          7095.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 4,
+    "valid_count": 4,
+    "bounds_mm": [
+      -312.4013091510312,
+      -312.47532631369256,
+      0.0,
+      6500.0,
+      312.47532631369256,
+      7500.0
+    ],
+    "total_part_volume_mm3": 1272098677.253888,
+    "triangles": 1152,
+    "broad_phase_pairs": 3,
+    "intersection_tested": 3,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0002",
+        "part_b": "P0001",
+        "role_a": "附属实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 2984051.15338541,
+        "smaller_volume_ratio": 0.2702942114112405,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0003",
+        "role_a": "主体实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 5367607.561837596,
+        "smaller_volume_ratio": 0.02358959258687581,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0004",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属板件",
+        "intersection_mm3": 58902391.25927366,
+        "smaller_volume_ratio": 0.2588645679087858,
+        "classification": "high"
+      }
+    ],
+    "interference_count": 3,
+    "issues": [],
+    "warnings": [
+      "按原生 DSL 扩展实体入口的公式预览，使用原生截面覆盖规则；不是普通构件放置入口。",
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "单轨吊梁 原生参数化示例",
+    "designer": "SteelStructureSuite",
+    "description": "原生类型 MonorailHoistBeam；使用仓库默认示例和实际目录；用于建模演示，非实际工程施工设计。 运行建议：v2.5.1 或更新（实际门禁基于 v2.5.1 源码）。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-056",
+      "tag": "ST-056",
+      "structureType": "MonorailHoistBeam",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 6000,
+        "height": 1500,
+        "bayCount": 8,
+        "subHeight": 1800,
+        "diameterMm": 2400,
+        "wallThicknessMm": 10
+      },
+      "sections": {
+        "columnSection": "HN350x175x7x11",
+        "beamSection": "HN300x150x6.5x9",
+        "braceSection": "L100x100x8"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 32,
+        "areaLoadKnPerM2": 1.8,
+        "concentratedLoadKn": 50,
+        "windPressureKnPerM2": 0.55
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

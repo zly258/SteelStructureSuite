@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "121_SteelBoxGirderBridgeStreamlined.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 0,
+  "warningCount": 1,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-121",
+      "kind": "Structure",
+      "typeName": "SteelBoxGirderBridgeStreamlined",
+      "status": "Warning",
+      "findings": [
+        {
+          "findingId": "CHK-01",
+          "severity": "Warning",
+          "title": "受压顶板 U 肋子板与腹板局部稳定验算",
+          "actualValue": "123.58 无量纲（利用比 92.4%）",
+          "requiredValue": "<= 133.70 无量纲",
+          "codeClause": "JTG D64-2015 第 5.3.2~5.3.3 条 / JTG/T D64-01-2015"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "9a609d326816602b7234bf2bec51da3cbe949648a30aa0d7021f4c4955de31c1",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

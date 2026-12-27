@@ -1,0 +1,55 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "048_PipeSlidingPtfeShoe.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 2,
+  "warningCount": 1,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-048",
+      "kind": "Structure",
+      "typeName": "PipeSlidingPtfeShoe",
+      "status": "Warning",
+      "findings": [
+        {
+          "findingId": "REV-PT-01",
+          "severity": "Pass",
+          "title": "PTFE 滑动副防脱出尺寸复核",
+          "actualValue": "管托长 300 mm / 宽 340 mm",
+          "requiredValue": "≥ 255.0 mm / ≥ 330.0 mm",
+          "codeClause": "HG/T 21629-2021 E1/E2"
+        },
+        {
+          "findingId": "REV-PT-02",
+          "severity": "Pass",
+          "title": "PTFE 粘结层工作温度适应性复核",
+          "actualValue": "介质温度 180°C",
+          "requiredValue": "胶粘界面 ≤ 180°C（通过管托高度隔热）",
+          "codeClause": "HG/T 21629-2021"
+        },
+        {
+          "findingId": "REV-STR-00",
+          "severity": "Warning",
+          "title": "全项力学承载力与稳定最大应力比复核",
+          "actualValue": "η_max = 0.972",
+          "requiredValue": "≤ 1.000",
+          "codeClause": "GB 50017 / HG/T 21629"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "1ded4810505adf8d2558a1d9059ea0637a6f75e3899b0d35c14bed0914677556",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

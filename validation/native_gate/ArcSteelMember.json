@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "016_ArcSteelMember.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-016",
+      "kind": "Structure",
+      "typeName": "ArcSteelMember",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 82.6%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "GB 50017-2017 第 6/8 章"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "6d130c11f31a2d7186be0b3388799354d17b87ce8bf38249adf6b56d6f7db0cb",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "123_GratingPlateLayout.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-123",
+      "kind": "Structure",
+      "typeName": "GratingPlateLayout",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 67.8%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "15J401 / YB/T 4001.1-2019"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "6198e4d108eca54a82aeb00ed240ee513588348540cf4a7c1dcd67f22cfb6af1",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "083_GableEndColumn.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-083",
+      "kind": "Structure",
+      "typeName": "GableEndColumn",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 49.4%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "GB 51022-2015 第 7.2 节 / GB 50017-2017"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "5d3da29b88ece5386d213b4c2e9a713d609df29af606d7c3f4287addafad2e0d",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "064_SubstationGISPlatform.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 0,
+  "warningCount": 1,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-064",
+      "kind": "Structure",
+      "typeName": "SubstationGISPlatform",
+      "status": "Warning",
+      "findings": [
+        {
+          "findingId": "CHK-01",
+          "severity": "Warning",
+          "title": "柱脚锚栓抗拔与抗剪键验算",
+          "actualValue": "59.69 kN（利用比 99.5%）",
+          "requiredValue": "<= 60.01 kN",
+          "codeClause": "DL/T 5218-2012 第 5.3 条 / GB 50017-2017 第 12.7.2 条"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "8397337d36aab9f6ad6202ac1388e9157a5ea524d1ed5dc97b2daebee7d04512",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

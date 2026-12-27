@@ -1,0 +1,830 @@
+{
+  "key": "SubstationTransformerFirewallFrame",
+  "sha256": "097c5e9da9e20152774912071437a9086711efee1b21d3670ffb9189ba3e4a80",
+  "status": "built",
+  "part_count": 19,
+  "report": {
+    "key": "SubstationTransformerFirewallFrame",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "097c5e9da9e20152774912071437a9086711efee1b21d3670ffb9189ba3e4a80",
+      "strict_gate": {
+        "key": "SubstationTransformerFirewallFrame",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 1,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批严格门禁候选/原生阻塞案例"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "防火墙H型钢立柱",
+        "section": "HW400x400x13x21",
+        "volume_mm3": 160390104.0,
+        "bounds_mm": [
+          -200.0,
+          -200.0,
+          24.0,
+          200.0,
+          200.0,
+          7500.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "防火墙柱脚底板",
+        "section": "PL24x560x560",
+        "volume_mm3": 7526400.0,
+        "bounds_mm": [
+          -280.0,
+          -280.0,
+          0.0,
+          280.0,
+          280.0,
+          24.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "防火墙H型钢立柱",
+        "section": "HW400x400x13x21",
+        "volume_mm3": 160390104.0,
+        "bounds_mm": [
+          2300.0,
+          -200.0,
+          24.0,
+          2700.0,
+          200.0,
+          7500.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "防火墙柱脚底板",
+        "section": "PL24x560x560",
+        "volume_mm3": 7526400.0,
+        "bounds_mm": [
+          2220.0,
+          -280.0,
+          0.0,
+          2780.0,
+          280.0,
+          24.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "防火墙H型钢立柱",
+        "section": "HW400x400x13x21",
+        "volume_mm3": 160390104.0,
+        "bounds_mm": [
+          4800.0,
+          -200.0,
+          24.0,
+          5200.0,
+          200.0,
+          7500.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "防火墙柱脚底板",
+        "section": "PL24x560x560",
+        "volume_mm3": 7526400.0,
+        "bounds_mm": [
+          4720.0,
+          -280.0,
+          0.0,
+          5280.0,
+          280.0,
+          24.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "防火墙H型钢立柱",
+        "section": "HW400x400x13x21",
+        "volume_mm3": 160390104.0,
+        "bounds_mm": [
+          7300.0,
+          -200.0,
+          24.0,
+          7700.0,
+          200.0,
+          7500.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "防火墙柱脚底板",
+        "section": "PL24x560x560",
+        "volume_mm3": 7526400.0,
+        "bounds_mm": [
+          7220.0,
+          -280.0,
+          0.0,
+          7780.0,
+          280.0,
+          24.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "防火墙H型钢立柱",
+        "section": "HW400x400x13x21",
+        "volume_mm3": 160390104.0,
+        "bounds_mm": [
+          9800.0,
+          -200.0,
+          24.0,
+          10200.0,
+          200.0,
+          7500.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "防火墙柱脚底板",
+        "section": "PL24x560x560",
+        "volume_mm3": 7526400.0,
+        "bounds_mm": [
+          9720.0,
+          -280.0,
+          0.0,
+          10280.0,
+          280.0,
+          24.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "墙顶压顶横梁",
+        "section": "HN250x125x6x9",
+        "volume_mm3": 36420000.0,
+        "bounds_mm": [
+          0.0,
+          -62.5,
+          7375.0,
+          10000.0,
+          62.5,
+          7625.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0012",
+        "role": "防火墙抗风横梁",
+        "section": "HN250x125x6x9",
+        "volume_mm3": 36420000.0,
+        "bounds_mm": [
+          0.0,
+          -62.5,
+          1375.0,
+          10000.0,
+          62.5,
+          1625.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0013",
+        "role": "防火墙抗风横梁",
+        "section": "HN250x125x6x9",
+        "volume_mm3": 36420000.0,
+        "bounds_mm": [
+          0.0,
+          -62.5,
+          2875.0,
+          10000.0,
+          62.5,
+          3125.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0014",
+        "role": "防火墙抗风横梁",
+        "section": "HN250x125x6x9",
+        "volume_mm3": 36420000.0,
+        "bounds_mm": [
+          0.0,
+          -62.5,
+          4375.0,
+          10000.0,
+          62.5,
+          4625.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0015",
+        "role": "防火墙抗风横梁",
+        "section": "HN250x125x6x9",
+        "volume_mm3": 36420000.0,
+        "bounds_mm": [
+          0.0,
+          -62.5,
+          5875.0,
+          10000.0,
+          62.5,
+          6125.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0016",
+        "role": "墙体柱间交叉斜撑",
+        "section": "L75x75x6",
+        "volume_mm3": 5557267.034868387,
+        "bounds_mm": [
+          198.5,
+          -37.5,
+          583.0507118563188,
+          2301.5,
+          37.5,
+          6890.949288143681
+        ],
+        "triangles": 20,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0017",
+        "role": "墙体柱间交叉斜撑",
+        "section": "L75x75x6",
+        "volume_mm3": 5557267.034868456,
+        "bounds_mm": [
+          198.5,
+          -37.5,
+          583.0507118563186,
+          2301.5,
+          37.5,
+          6890.949288143681
+        ],
+        "triangles": 20,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0018",
+        "role": "墙体柱间交叉斜撑",
+        "section": "L75x75x6",
+        "volume_mm3": 5557267.034868383,
+        "bounds_mm": [
+          7698.5,
+          -37.5,
+          583.0507118563199,
+          9801.5,
+          37.5,
+          6890.949288143684
+        ],
+        "triangles": 20,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0019",
+        "role": "墙体柱间交叉斜撑",
+        "section": "L75x75x6",
+        "volume_mm3": 5557267.034868103,
+        "bounds_mm": [
+          7698.5,
+          -37.5,
+          583.0507118563175,
+          9801.5,
+          37.5,
+          6890.949288143684
+        ],
+        "triangles": 20,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 19,
+    "valid_count": 19,
+    "bounds_mm": [
+      -280.0,
+      -280.0,
+      0.0,
+      10280.0,
+      280.0,
+      7625.0
+    ],
+    "total_part_volume_mm3": 1043911588.1394733,
+    "triangles": 580,
+    "broad_phase_pairs": 51,
+    "intersection_tested": 51,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0001",
+        "part_b": "P0011",
+        "role_a": "防火墙H型钢立柱",
+        "role_b": "墙顶压顶横梁",
+        "intersection_mm3": 183767.99999999942,
+        "smaller_volume_ratio": 0.00504579901153211,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0012",
+        "role_a": "防火墙H型钢立柱",
+        "role_b": "防火墙抗风横梁",
+        "intersection_mm3": 367535.99999999977,
+        "smaller_volume_ratio": 0.010091598023064243,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0013",
+        "role_a": "防火墙H型钢立柱",
+        "role_b": "防火墙抗风横梁",
+        "intersection_mm3": 367536.0000000004,
+        "smaller_volume_ratio": 0.01009159802306426,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0014",
+        "role_a": "防火墙H型钢立柱",
+        "role_b": "防火墙抗风横梁",
+        "intersection_mm3": 367536.0000000004,
+        "smaller_volume_ratio": 0.01009159802306426,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0015",
+        "role_a": "防火墙H型钢立柱",
+        "role_b": "防火墙抗风横梁",
+        "intersection_mm3": 367535.9999999987,
+        "smaller_volume_ratio": 0.010091598023064216,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0016",
+        "role_a": "防火墙H型钢立柱",
+        "role_b": "墙体柱间交叉斜撑",
+        "intersection_mm3": 3963.8138622456445,
+        "smaller_volume_ratio": 0.0007132667617689025,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0017",
+        "role_a": "防火墙H型钢立柱",
+        "role_b": "墙体柱间交叉斜撑",
+        "intersection_mm3": 3963.81386224577,
+        "smaller_volume_ratio": 0.0007132667617689161,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0003",
+        "role_a": "墙顶压顶横梁",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 367535.9999999986,
+        "smaller_volume_ratio": 0.010091598023064212,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0005",
+        "role_a": "墙顶压顶横梁",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 367535.99999999953,
+        "smaller_volume_ratio": 0.010091598023064238,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0007",
+        "role_a": "墙顶压顶横梁",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 367535.99999999907,
+        "smaller_volume_ratio": 0.010091598023064224,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0009",
+        "role_a": "墙顶压顶横梁",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 183767.99999999942,
+        "smaller_volume_ratio": 0.00504579901153211,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0016",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "墙体柱间交叉斜撑",
+        "intersection_mm3": 25294.196156348138,
+        "smaller_volume_ratio": 0.00455155312811906,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0017",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "墙体柱间交叉斜撑",
+        "intersection_mm3": 25294.196156348124,
+        "smaller_volume_ratio": 0.0045515531281190005,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0003",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 735071.9999999995,
+        "smaller_volume_ratio": 0.020183196046128487,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0005",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 735071.9999999998,
+        "smaller_volume_ratio": 0.020183196046128494,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0007",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 735071.9999999995,
+        "smaller_volume_ratio": 0.020183196046128487,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0018",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "墙体柱间交叉斜撑",
+        "intersection_mm3": 25294.19615634829,
+        "smaller_volume_ratio": 0.004551553128119091,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0019",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "墙体柱间交叉斜撑",
+        "intersection_mm3": 25294.196156349342,
+        "smaller_volume_ratio": 0.004551553128119509,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0009",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 367535.99999999977,
+        "smaller_volume_ratio": 0.010091598023064243,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0016",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "墙体柱间交叉斜撑",
+        "intersection_mm3": 25294.196156348156,
+        "smaller_volume_ratio": 0.004551553128119063,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0017",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "墙体柱间交叉斜撑",
+        "intersection_mm3": 25294.196156348436,
+        "smaller_volume_ratio": 0.004551553128119057,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0003",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 735072.0000000007,
+        "smaller_volume_ratio": 0.02018319604612852,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0005",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 735072.0000000007,
+        "smaller_volume_ratio": 0.02018319604612852,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0007",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 735072.000000001,
+        "smaller_volume_ratio": 0.02018319604612853,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0018",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "墙体柱间交叉斜撑",
+        "intersection_mm3": 25294.196156348036,
+        "smaller_volume_ratio": 0.004551553128119045,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0019",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "墙体柱间交叉斜撑",
+        "intersection_mm3": 25294.19615634888,
+        "smaller_volume_ratio": 0.0045515531281194255,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0009",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 367536.00000000047,
+        "smaller_volume_ratio": 0.010091598023064263,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0016",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "墙体柱间交叉斜撑",
+        "intersection_mm3": 25294.196156348113,
+        "smaller_volume_ratio": 0.004551553128119055,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0017",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "墙体柱间交叉斜撑",
+        "intersection_mm3": 25294.196156348255,
+        "smaller_volume_ratio": 0.004551553128119024,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0003",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 735072.0000000012,
+        "smaller_volume_ratio": 0.020183196046128532,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0005",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 735072.0000000002,
+        "smaller_volume_ratio": 0.020183196046128508,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0007",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 735072.0000000007,
+        "smaller_volume_ratio": 0.02018319604612852,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0018",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "墙体柱间交叉斜撑",
+        "intersection_mm3": 25294.196156346432,
+        "smaller_volume_ratio": 0.004551553128118756,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0019",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "墙体柱间交叉斜撑",
+        "intersection_mm3": 25294.19615634675,
+        "smaller_volume_ratio": 0.004551553128119042,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0009",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 367536.00000000035,
+        "smaller_volume_ratio": 0.01009159802306426,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0016",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "墙体柱间交叉斜撑",
+        "intersection_mm3": 25294.196156347894,
+        "smaller_volume_ratio": 0.004551553128119016,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0017",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "墙体柱间交叉斜撑",
+        "intersection_mm3": 25294.19615634901,
+        "smaller_volume_ratio": 0.00455155312811916,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0003",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 735071.9999999981,
+        "smaller_volume_ratio": 0.02018319604612845,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0005",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 735071.9999999988,
+        "smaller_volume_ratio": 0.02018319604612847,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0007",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 735071.9999999981,
+        "smaller_volume_ratio": 0.02018319604612845,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0018",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "墙体柱间交叉斜撑",
+        "intersection_mm3": 25294.196156346097,
+        "smaller_volume_ratio": 0.004551553128118696,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0019",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "墙体柱间交叉斜撑",
+        "intersection_mm3": 25294.19615634777,
+        "smaller_volume_ratio": 0.004551553128119226,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0009",
+        "role_a": "防火墙抗风横梁",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 367535.99999999907,
+        "smaller_volume_ratio": 0.010091598023064224,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0017",
+        "role_a": "墙体柱间交叉斜撑",
+        "role_b": "墙体柱间交叉斜撑",
+        "intersection_mm3": 12408.253605536225,
+        "smaller_volume_ratio": 0.0022327977992927404,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0003",
+        "role_a": "墙体柱间交叉斜撑",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 3963.813862245755,
+        "smaller_volume_ratio": 0.0007132667617689223,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0017",
+        "part_b": "P0003",
+        "role_a": "墙体柱间交叉斜撑",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 3963.8138622456954,
+        "smaller_volume_ratio": 0.0007132667617689027,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0018",
+        "role_a": "防火墙H型钢立柱",
+        "role_b": "墙体柱间交叉斜撑",
+        "intersection_mm3": 3963.8138622456195,
+        "smaller_volume_ratio": 0.0007132667617688984,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0019",
+        "role_a": "防火墙H型钢立柱",
+        "role_b": "墙体柱间交叉斜撑",
+        "intersection_mm3": 3963.8138622455663,
+        "smaller_volume_ratio": 0.0007132667617689247,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0018",
+        "part_b": "P0019",
+        "role_a": "墙体柱间交叉斜撑",
+        "role_b": "墙体柱间交叉斜撑",
+        "intersection_mm3": 12408.25360553592,
+        "smaller_volume_ratio": 0.002232797799292799,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0018",
+        "part_b": "P0009",
+        "role_a": "墙体柱间交叉斜撑",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 3963.8138622455153,
+        "smaller_volume_ratio": 0.0007132667617688797,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0009",
+        "role_a": "墙体柱间交叉斜撑",
+        "role_b": "防火墙H型钢立柱",
+        "intersection_mm3": 3963.813862245599,
+        "smaller_volume_ratio": 0.0007132667617689306,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 51,
+    "issues": [],
+    "warnings": [
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

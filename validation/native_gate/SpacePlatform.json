@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "006_SpacePlatform.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-006",
+      "kind": "Structure",
+      "typeName": "SpacePlatform",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 67.8%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "GB 50017-2017 / GB 4053.3-2009"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "c1a19a0aa5ea6e16564061e54fe2101108551f8f895e1e3ecd419393e5b32c45",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

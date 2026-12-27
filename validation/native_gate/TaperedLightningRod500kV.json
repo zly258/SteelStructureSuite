@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "144_TaperedLightningRod500kV.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 0,
+  "warningCount": 1,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-144",
+      "kind": "Structure",
+      "typeName": "TaperedLightningRod500kV",
+      "status": "Warning",
+      "findings": [
+        {
+          "findingId": "CHK-01",
+          "severity": "Warning",
+          "title": "电力/冶金节点板与热镀锌防腐构造复核",
+          "actualValue": "192.80 -（利用比 96.4%）",
+          "requiredValue": "<= 200.00 -",
+          "codeClause": "DL/T 5218-2012 / 19G518"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "76e1dfeaf68e5053f55bb71b840099ae0b2bedfa00ce965e8b2f353f9bfa9fa9",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

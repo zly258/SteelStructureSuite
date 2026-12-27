@@ -378,12 +378,20 @@ namespace SteelStructureSuite.Services.Modeling
         }
 
         public static void WriteParams(Transaction tr, DBObject obj, SteelStructureParams p)
+            => WriteParams(tr, obj, p, cacheByHandle: true);
+
+        // Detached test databases reuse handle numbers from working drawings. Persist the same
+        // Xrecord, but do not populate or invalidate the application's handle-based caches.
+        internal static void WriteParams(Transaction tr, DBObject obj, SteelStructureParams p, bool cacheByHandle)
         {
             if (obj == null || p == null) return;
 
             Point3d? extCenter = TryGetEntityExtentsCenter(obj);
-            CacheParamsByHandle(obj, p, extCenter);
-            InvalidateShortLivedEntity(obj);
+            if (cacheByHandle)
+            {
+                CacheParamsByHandle(obj, p, extCenter);
+                InvalidateShortLivedEntity(obj);
+            }
 
             if (obj.ExtensionDictionary.IsNull)
             {
@@ -763,6 +771,15 @@ namespace SteelStructureSuite.Services.Modeling
                     HandleCache[handle] = p.Clone();
                 }
             }
+        }
+
+        // Native geometry tests must verify the on-disk record, not a prior drawing's
+        // transient handle cache or grip-edit state.
+        internal static bool TryReadPersistedParams(Transaction tr, DBObject obj, out SteelStructureParams p)
+        {
+            p = null;
+            return tr != null && obj != null && !obj.ExtensionDictionary.IsNull
+                && ReadFromTransaction(tr, obj, out p, out _, out _);
         }
 
         private static bool ReadFromTransaction(

@@ -1,0 +1,61 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "管廊桁桥",
+    "designer": "SteelStructureSuite",
+    "description": "管廊桁桥，原生类型 PipeBridgeTruss；native default parameters。仅建模演示，不是项目施工图或荷载认证。 使用 SteelStructureSuite v2.5.1 原生类型，示例仅作建模与软件验收，不承诺工程设计满足规范。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-009",
+      "tag": "ST-009",
+      "structureType": "PipeBridgeTruss",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 8000,
+        "length": 2200,
+        "height": 1800,
+        "subHeight": 4200,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW150x150x7x10",
+        "beamSection": "HM194x150x6x9",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 18,
+        "areaLoadKnPerM2": 2,
+        "concentratedLoadKn": 180,
+        "windPressureKnPerM2": 0.55
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

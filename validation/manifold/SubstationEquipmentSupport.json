@@ -1,0 +1,299 @@
+{
+  "key": "SubstationEquipmentSupport",
+  "sha256": "7a555d7510c05870bb1f9d8fe24b5cd5f2258dccaa964e798c18673d8b894a23",
+  "status": "built",
+  "part_count": 10,
+  "report": {
+    "key": "SubstationEquipmentSupport",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "7a555d7510c05870bb1f9d8fe24b5cd5f2258dccaa964e798c18673d8b894a23",
+      "strict_gate": {
+        "key": "SubstationEquipmentSupport",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 0,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批严格门禁候选/原生阻塞案例"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "一次设备立柱",
+        "section": "HW175x175x7.5x11",
+        "volume_mm3": 11769112.5,
+        "bounds_mm": [
+          -87.5,
+          -87.5,
+          20.0,
+          87.5,
+          87.5,
+          2375.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "设备支架柱脚底板",
+        "section": "PL20x315x315",
+        "volume_mm3": 1984500.0,
+        "bounds_mm": [
+          -157.5,
+          -157.5,
+          0.0,
+          157.5,
+          157.5,
+          20.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "一次设备立柱",
+        "section": "HW175x175x7.5x11",
+        "volume_mm3": 11769112.499999993,
+        "bounds_mm": [
+          1512.5,
+          -87.5,
+          20.0,
+          1687.5,
+          87.5,
+          2375.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "设备支架柱脚底板",
+        "section": "PL20x315x315",
+        "volume_mm3": 1984500.0,
+        "bounds_mm": [
+          1442.5,
+          -157.5,
+          0.0,
+          1757.5,
+          157.5,
+          20.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "设备安装顶梁",
+        "section": "HN250x125x6x9",
+        "volume_mm3": 5200776.0,
+        "bounds_mm": [
+          86.0,
+          -62.5,
+          2375.0,
+          1514.0,
+          62.5,
+          2625.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "设备安装法兰板",
+        "section": "PL16x560x600",
+        "volume_mm3": 5376000.0,
+        "bounds_mm": [
+          -280.0,
+          -300.0,
+          2625.0,
+          280.0,
+          300.0,
+          2641.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "设备安装法兰板",
+        "section": "PL16x560x600",
+        "volume_mm3": 5376000.0,
+        "bounds_mm": [
+          1320.0,
+          -300.0,
+          2625.0,
+          1880.0,
+          300.0,
+          2641.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "中部水平系杆",
+        "section": "L63x63x6",
+        "volume_mm3": 1028160.0,
+        "bounds_mm": [
+          86.0,
+          -31.5,
+          1268.5,
+          1514.0,
+          31.5,
+          1331.5
+        ],
+        "triangles": 20,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "支架斜腹杆",
+        "section": "L63x63x6",
+        "volume_mm3": 1285104.9375000126,
+        "bounds_mm": [
+          86.0,
+          -31.5,
+          125.12499999999999,
+          1514.0,
+          31.5,
+          1270.0
+        ],
+        "triangles": 24,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "支架斜腹杆",
+        "section": "L63x63x6",
+        "volume_mm3": 1285104.9375000042,
+        "bounds_mm": [
+          85.99999999999977,
+          -31.5,
+          125.12499999999986,
+          1514.0,
+          31.5,
+          1270.0
+        ],
+        "triangles": 24,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 10,
+    "valid_count": 10,
+    "bounds_mm": [
+      -280.0,
+      -300.0,
+      0.0,
+      1880.0,
+      300.0,
+      2641.0
+    ],
+    "total_part_volume_mm3": 47058370.87500001,
+    "triangles": 248,
+    "broad_phase_pairs": 9,
+    "intersection_tested": 9,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0001",
+        "part_b": "P0010",
+        "role_a": "一次设备立柱",
+        "role_b": "支架斜腹杆",
+        "intersection_mm3": 1311.1875000002049,
+        "smaller_volume_ratio": 0.001020296056562463,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0008",
+        "role_a": "一次设备立柱",
+        "role_b": "中部水平系杆",
+        "intersection_mm3": 1080.0,
+        "smaller_volume_ratio": 0.0010504201680672268,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0009",
+        "role_a": "一次设备立柱",
+        "role_b": "支架斜腹杆",
+        "intersection_mm3": 1350.000000000002,
+        "smaller_volume_ratio": 0.001050497870334413,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0008",
+        "role_a": "支架斜腹杆",
+        "role_b": "中部水平系杆",
+        "intersection_mm3": 67.49999999999977,
+        "smaller_volume_ratio": 6.565126050420146e-05,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0009",
+        "role_a": "支架斜腹杆",
+        "role_b": "支架斜腹杆",
+        "intersection_mm3": 6637.500000000104,
+        "smaller_volume_ratio": 0.005164947862477637,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0003",
+        "role_a": "支架斜腹杆",
+        "role_b": "一次设备立柱",
+        "intersection_mm3": 1349.9999999999955,
+        "smaller_volume_ratio": 0.0010504978703344146,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0009",
+        "role_a": "中部水平系杆",
+        "role_b": "支架斜腹杆",
+        "intersection_mm3": 67.49999999999969,
+        "smaller_volume_ratio": 6.565126050420138e-05,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0003",
+        "role_a": "中部水平系杆",
+        "role_b": "一次设备立柱",
+        "intersection_mm3": 1080.0,
+        "smaller_volume_ratio": 0.0010504201680672268,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0003",
+        "role_a": "支架斜腹杆",
+        "role_b": "一次设备立柱",
+        "intersection_mm3": 1311.187500000032,
+        "smaller_volume_ratio": 0.001020296056562322,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 9,
+    "issues": [],
+    "warnings": [
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

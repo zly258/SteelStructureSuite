@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "003_DoubleTierFrame.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-003",
+      "kind": "Structure",
+      "typeName": "DoubleTierFrame",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 81.4%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "SH/T 3070-2016 / GB 50017-2017"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "89709dab32675d285efc35c8ead52dce764702837b4360cc4c9e9177fe5b87d7",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

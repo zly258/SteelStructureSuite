@@ -1,0 +1,952 @@
+{
+  "key": "GantryAccessLadder500kV",
+  "sha256": "1666cd86a0b98ff08fb400505d90a51a6f2b181aea19fe8aab3e1ad46f0c7eb5",
+  "status": "built",
+  "part_count": 25,
+  "report": {
+    "key": "GantryAccessLadder500kV",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "1666cd86a0b98ff08fb400505d90a51a6f2b181aea19fe8aab3e1ad46f0c7eb5",
+      "strict_gate": {
+        "key": "GantryAccessLadder500kV",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 2,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批严格门禁候选/原生阻塞案例"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "GT爬梯左侧立管",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 6069000.0,
+        "bounds_mm": [
+          -17.849999999999998,
+          -421.25,
+          0.0,
+          17.849999999999998,
+          -378.75,
+          4000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "GT爬梯右侧立管",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 6069000.0,
+        "bounds_mm": [
+          -17.849999999999998,
+          378.75,
+          0.0,
+          17.849999999999998,
+          421.25,
+          4000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "GT防坠落中央导轨",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 9250000.0,
+        "bounds_mm": [
+          -50.0,
+          -25.0,
+          300.0,
+          0.0,
+          25.0,
+          4000.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "GT爬梯踏棍",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 2000000.0,
+        "bounds_mm": [
+          -25.0,
+          -400.0,
+          260.7142857142857,
+          25.0,
+          400.0,
+          310.7142857142857
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "GT爬梯踏棍",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1999999.9999999995,
+        "bounds_mm": [
+          -25.0,
+          -400.0,
+          546.4285714285714,
+          25.0,
+          400.0,
+          596.4285714285714
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "GT爬梯踏棍",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1999999.9999999995,
+        "bounds_mm": [
+          -25.0,
+          -400.0,
+          832.1428571428571,
+          25.0,
+          400.0,
+          882.1428571428571
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "GT爬梯踏棍",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 2000000.0000000014,
+        "bounds_mm": [
+          -25.0,
+          -400.0,
+          1117.857142857143,
+          25.0,
+          400.0,
+          1167.857142857143
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "GT爬梯踏棍",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 2000000.0000000014,
+        "bounds_mm": [
+          -25.0,
+          -400.0,
+          1403.5714285714287,
+          25.0,
+          400.0,
+          1453.5714285714287
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "GT爬梯踏棍",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 2000000.0000000005,
+        "bounds_mm": [
+          -25.0,
+          -400.0,
+          1689.2857142857142,
+          25.0,
+          400.0,
+          1739.2857142857142
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "GT爬梯踏棍",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 2000000.0000000005,
+        "bounds_mm": [
+          -25.0,
+          -400.0,
+          1975.0,
+          25.0,
+          400.0,
+          2025.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "GT爬梯踏棍",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1999999.9999999967,
+        "bounds_mm": [
+          -25.0,
+          -400.0,
+          2260.714285714286,
+          25.0,
+          400.0,
+          2310.714285714286
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0012",
+        "role": "GT爬梯踏棍",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1999999.9999999967,
+        "bounds_mm": [
+          -25.0,
+          -400.0,
+          2546.4285714285716,
+          25.0,
+          400.0,
+          2596.4285714285716
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0013",
+        "role": "GT爬梯踏棍",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1999999.9999999986,
+        "bounds_mm": [
+          -25.0,
+          -400.0,
+          2832.1428571428573,
+          25.0,
+          400.0,
+          2882.1428571428573
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0014",
+        "role": "GT爬梯踏棍",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 2000000.000000006,
+        "bounds_mm": [
+          -25.0,
+          -400.0,
+          3117.857142857143,
+          25.0,
+          400.0,
+          3167.857142857143
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0015",
+        "role": "GT爬梯踏棍",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1999999.9999999986,
+        "bounds_mm": [
+          -25.0,
+          -400.0,
+          3403.5714285714284,
+          25.0,
+          400.0,
+          3453.5714285714284
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0016",
+        "role": "GT爬梯踏棍",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 2000000.000000006,
+        "bounds_mm": [
+          -25.0,
+          -400.0,
+          3689.285714285714,
+          25.0,
+          400.0,
+          3739.285714285714
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0017",
+        "role": "GT固定支架撑臂",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 546210.0000000001,
+        "bounds_mm": [
+          -360.0,
+          -421.25,
+          582.15,
+          0.0,
+          -378.75,
+          617.85
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0018",
+        "role": "GT固定支架撑臂",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 546210.0000000003,
+        "bounds_mm": [
+          -360.0,
+          378.75,
+          582.15,
+          0.0,
+          421.25,
+          617.85
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0019",
+        "role": "GT柱身抱箍横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1395870.000000001,
+        "bounds_mm": [
+          -381.25,
+          -460.0,
+          582.15,
+          -338.75,
+          460.0,
+          617.85
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0020",
+        "role": "GT固定支架撑臂",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 546209.9999999981,
+        "bounds_mm": [
+          -360.0,
+          -421.25,
+          2182.15,
+          0.0,
+          -378.75,
+          2217.85
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0021",
+        "role": "GT固定支架撑臂",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 546209.9999999986,
+        "bounds_mm": [
+          -360.0,
+          378.75,
+          2182.15,
+          0.0,
+          421.25,
+          2217.85
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0022",
+        "role": "GT柱身抱箍横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1395869.9999999946,
+        "bounds_mm": [
+          -381.25,
+          -460.0,
+          2182.15,
+          -338.75,
+          460.0,
+          2217.85
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0023",
+        "role": "GT固定支架撑臂",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 546209.9999999991,
+        "bounds_mm": [
+          -360.0,
+          -421.25,
+          3782.15,
+          0.0,
+          -378.75,
+          3817.85
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0024",
+        "role": "GT固定支架撑臂",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 546209.9999999986,
+        "bounds_mm": [
+          -360.0,
+          378.75,
+          3782.15,
+          0.0,
+          421.25,
+          3817.85
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0025",
+        "role": "GT柱身抱箍横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 1395869.9999999946,
+        "bounds_mm": [
+          -381.25,
+          -460.0,
+          3782.15,
+          -338.75,
+          460.0,
+          3817.85
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 25,
+    "valid_count": 25,
+    "bounds_mm": [
+      -381.25,
+      -460.0,
+      0.0,
+      25.0,
+      460.0,
+      4000.0
+    ],
+    "total_part_volume_mm3": 54852869.99999999,
+    "triangles": 300,
+    "broad_phase_pairs": 53,
+    "intersection_tested": 53,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0019",
+        "part_b": "P0017",
+        "role_a": "GT柱身抱箍横梁",
+        "role_b": "GT固定支架撑臂",
+        "intersection_mm3": 32241.562500000036,
+        "smaller_volume_ratio": 0.05902777777777783,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0018",
+        "role_a": "GT柱身抱箍横梁",
+        "role_b": "GT固定支架撑臂",
+        "intersection_mm3": 32241.56250000005,
+        "smaller_volume_ratio": 0.05902777777777783,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0022",
+        "part_b": "P0020",
+        "role_a": "GT柱身抱箍横梁",
+        "role_b": "GT固定支架撑臂",
+        "intersection_mm3": 32241.56249999986,
+        "smaller_volume_ratio": 0.05902777777777773,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0022",
+        "part_b": "P0021",
+        "role_a": "GT柱身抱箍横梁",
+        "role_b": "GT固定支架撑臂",
+        "intersection_mm3": 32241.562499999876,
+        "smaller_volume_ratio": 0.0590277777777777,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0023",
+        "role_a": "GT柱身抱箍横梁",
+        "role_b": "GT固定支架撑臂",
+        "intersection_mm3": 32241.56249999986,
+        "smaller_volume_ratio": 0.059027777777777624,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0024",
+        "role_a": "GT柱身抱箍横梁",
+        "role_b": "GT固定支架撑臂",
+        "intersection_mm3": 32241.562499999905,
+        "smaller_volume_ratio": 0.059027777777777755,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0017",
+        "part_b": "P0005",
+        "role_a": "GT固定支架撑臂",
+        "role_b": "GT爬梯踏棍",
+        "intersection_mm3": 7585.491071428583,
+        "smaller_volume_ratio": 0.013887499444222151,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0017",
+        "part_b": "P0001",
+        "role_a": "GT固定支架撑臂",
+        "role_b": "GT爬梯左侧立管",
+        "intersection_mm3": 27082.912500000028,
+        "smaller_volume_ratio": 0.049583333333333375,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0018",
+        "part_b": "P0005",
+        "role_a": "GT固定支架撑臂",
+        "role_b": "GT爬梯踏棍",
+        "intersection_mm3": 7585.49107142858,
+        "smaller_volume_ratio": 0.01388749944422214,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0018",
+        "part_b": "P0002",
+        "role_a": "GT固定支架撑臂",
+        "role_b": "GT爬梯右侧立管",
+        "intersection_mm3": 27082.91250000002,
+        "smaller_volume_ratio": 0.04958333333333334,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0001",
+        "role_a": "GT固定支架撑臂",
+        "role_b": "GT爬梯左侧立管",
+        "intersection_mm3": 27082.912499999853,
+        "smaller_volume_ratio": 0.049583333333333236,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0002",
+        "role_a": "GT固定支架撑臂",
+        "role_b": "GT爬梯右侧立管",
+        "intersection_mm3": 27082.912499999853,
+        "smaller_volume_ratio": 0.04958333333333319,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0023",
+        "part_b": "P0001",
+        "role_a": "GT固定支架撑臂",
+        "role_b": "GT爬梯左侧立管",
+        "intersection_mm3": 27082.912499999722,
+        "smaller_volume_ratio": 0.04958333333333291,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0002",
+        "role_a": "GT固定支架撑臂",
+        "role_b": "GT爬梯右侧立管",
+        "intersection_mm3": 27082.912499999744,
+        "smaller_volume_ratio": 0.04958333333333299,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0004",
+        "role_a": "GT防坠落中央导轨",
+        "role_b": "GT爬梯踏棍",
+        "intersection_mm3": 13392.857142857165,
+        "smaller_volume_ratio": 0.006696428571428582,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0005",
+        "role_a": "GT防坠落中央导轨",
+        "role_b": "GT爬梯踏棍",
+        "intersection_mm3": 62499.99999999996,
+        "smaller_volume_ratio": 0.03124999999999999,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0006",
+        "role_a": "GT防坠落中央导轨",
+        "role_b": "GT爬梯踏棍",
+        "intersection_mm3": 62499.99999999998,
+        "smaller_volume_ratio": 0.031249999999999997,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0007",
+        "role_a": "GT防坠落中央导轨",
+        "role_b": "GT爬梯踏棍",
+        "intersection_mm3": 62500.00000000004,
+        "smaller_volume_ratio": 0.031249999999999997,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0008",
+        "role_a": "GT防坠落中央导轨",
+        "role_b": "GT爬梯踏棍",
+        "intersection_mm3": 62500.000000000065,
+        "smaller_volume_ratio": 0.031250000000000014,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0009",
+        "role_a": "GT防坠落中央导轨",
+        "role_b": "GT爬梯踏棍",
+        "intersection_mm3": 62500.00000000004,
+        "smaller_volume_ratio": 0.031250000000000014,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0010",
+        "role_a": "GT防坠落中央导轨",
+        "role_b": "GT爬梯踏棍",
+        "intersection_mm3": 62500.00000000004,
+        "smaller_volume_ratio": 0.031250000000000014,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0011",
+        "role_a": "GT防坠落中央导轨",
+        "role_b": "GT爬梯踏棍",
+        "intersection_mm3": 62499.99999999993,
+        "smaller_volume_ratio": 0.031250000000000014,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0012",
+        "role_a": "GT防坠落中央导轨",
+        "role_b": "GT爬梯踏棍",
+        "intersection_mm3": 62499.99999999993,
+        "smaller_volume_ratio": 0.031250000000000014,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0013",
+        "role_a": "GT防坠落中央导轨",
+        "role_b": "GT爬梯踏棍",
+        "intersection_mm3": 62499.99999999993,
+        "smaller_volume_ratio": 0.031249999999999986,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0014",
+        "role_a": "GT防坠落中央导轨",
+        "role_b": "GT爬梯踏棍",
+        "intersection_mm3": 62500.00000000013,
+        "smaller_volume_ratio": 0.031249999999999972,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0015",
+        "role_a": "GT防坠落中央导轨",
+        "role_b": "GT爬梯踏棍",
+        "intersection_mm3": 62499.9999999999,
+        "smaller_volume_ratio": 0.031249999999999972,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0016",
+        "role_a": "GT防坠落中央导轨",
+        "role_b": "GT爬梯踏棍",
+        "intersection_mm3": 62500.00000000013,
+        "smaller_volume_ratio": 0.031249999999999972,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0001",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯左侧立管",
+        "intersection_mm3": 37931.24999999999,
+        "smaller_volume_ratio": 0.018965624999999996,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0002",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯右侧立管",
+        "intersection_mm3": 37931.24999999999,
+        "smaller_volume_ratio": 0.018965624999999996,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0001",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯左侧立管",
+        "intersection_mm3": 37931.25,
+        "smaller_volume_ratio": 0.018965625000000003,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0002",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯右侧立管",
+        "intersection_mm3": 37931.25,
+        "smaller_volume_ratio": 0.018965625000000003,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0001",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯左侧立管",
+        "intersection_mm3": 37931.25,
+        "smaller_volume_ratio": 0.018965625000000003,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0002",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯右侧立管",
+        "intersection_mm3": 37931.25,
+        "smaller_volume_ratio": 0.018965625000000003,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0001",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯左侧立管",
+        "intersection_mm3": 37931.25,
+        "smaller_volume_ratio": 0.018965624999999986,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0002",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯右侧立管",
+        "intersection_mm3": 37931.25,
+        "smaller_volume_ratio": 0.018965624999999986,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0001",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯左侧立管",
+        "intersection_mm3": 37931.25,
+        "smaller_volume_ratio": 0.018965624999999986,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0002",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯右侧立管",
+        "intersection_mm3": 37931.25,
+        "smaller_volume_ratio": 0.018965624999999986,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0001",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯左侧立管",
+        "intersection_mm3": 37931.25,
+        "smaller_volume_ratio": 0.018965624999999996,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0002",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯右侧立管",
+        "intersection_mm3": 37931.25,
+        "smaller_volume_ratio": 0.018965624999999996,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0001",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯左侧立管",
+        "intersection_mm3": 37931.249999999985,
+        "smaller_volume_ratio": 0.01896562499999999,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0002",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯右侧立管",
+        "intersection_mm3": 37931.25,
+        "smaller_volume_ratio": 0.018965624999999996,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0001",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯左侧立管",
+        "intersection_mm3": 37931.250000000015,
+        "smaller_volume_ratio": 0.018965625000000038,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0002",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯右侧立管",
+        "intersection_mm3": 37931.24999999997,
+        "smaller_volume_ratio": 0.018965625000000017,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0001",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯左侧立管",
+        "intersection_mm3": 37931.250000000015,
+        "smaller_volume_ratio": 0.018965625000000038,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0002",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯右侧立管",
+        "intersection_mm3": 37931.24999999997,
+        "smaller_volume_ratio": 0.018965625000000017,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0001",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯左侧立管",
+        "intersection_mm3": 37931.250000000015,
+        "smaller_volume_ratio": 0.01896562500000002,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0002",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯右侧立管",
+        "intersection_mm3": 37931.24999999997,
+        "smaller_volume_ratio": 0.018965625,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0001",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯左侧立管",
+        "intersection_mm3": 37931.250000000015,
+        "smaller_volume_ratio": 0.01896562499999995,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0002",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯右侧立管",
+        "intersection_mm3": 37931.24999999997,
+        "smaller_volume_ratio": 0.018965624999999927,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0001",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯左侧立管",
+        "intersection_mm3": 37931.250000000015,
+        "smaller_volume_ratio": 0.01896562500000002,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0002",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯右侧立管",
+        "intersection_mm3": 37931.24999999997,
+        "smaller_volume_ratio": 0.018965625,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0001",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯左侧立管",
+        "intersection_mm3": 37931.250000000015,
+        "smaller_volume_ratio": 0.01896562499999995,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0002",
+        "role_a": "GT爬梯踏棍",
+        "role_b": "GT爬梯右侧立管",
+        "intersection_mm3": 37931.24999999997,
+        "smaller_volume_ratio": 0.018965624999999927,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 53,
+    "issues": [],
+    "warnings": [
+      "按原生 DSL 扩展实体入口的公式预览，使用原生截面覆盖规则；不是普通构件放置入口。",
+      "当前原生 DSL 扩展入口本身使用矩形杆件段，不是完整型钢、板壳或工业设备详图；识别为待复核，不能冒充另一入口的完整模型。",
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

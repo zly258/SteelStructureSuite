@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "099_SphericalDomeShell.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-099",
+      "kind": "Structure",
+      "typeName": "SphericalDomeShell",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 80.0%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "JGJ 7-2010《空间网格结构技术规程》第 4.3 节"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "e8555391a877117420e49e9de75c514ed4b8588b4e3813de58b07a2980b3513f",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

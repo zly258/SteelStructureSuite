@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "087_KneeBraceStrut.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-087",
+      "kind": "Structure",
+      "typeName": "KneeBraceStrut",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 52.0%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "GB 51022-2015 第 7.1.6 条"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "aa262e95b646ce0f0863dafa25fe11ea85b1993624ab0d8229ad56e7051df264",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

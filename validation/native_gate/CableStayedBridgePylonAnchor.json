@@ -1,0 +1,55 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "151_CableStayedBridgePylonAnchor.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 3,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-151",
+      "kind": "Structure",
+      "typeName": "CableStayedBridgePylonAnchor",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "BND-01",
+          "severity": "Pass",
+          "title": "高度/标高(HeightMm)构造边界复核",
+          "actualValue": "高度/标高(HeightMm) = 65000.0 mm（规范允许范围 [35000, 260000] mm）",
+          "requiredValue": "35000 mm ≤ HeightMm ≤ 260000 mm",
+          "codeClause": "JTG D64-2015 斜拉桥钢索塔高度工程范围"
+        },
+        {
+          "findingId": "BND-02",
+          "severity": "Pass",
+          "title": "宽度/喉口宽(WidthMm)构造边界复核",
+          "actualValue": "宽度/喉口宽(WidthMm) = 22000.0 mm（规范允许范围 [12000, 48000] mm）",
+          "requiredValue": "12000 mm ≤ WidthMm ≤ 48000 mm",
+          "codeClause": "JTG D64-2015 钢索塔横向桥面跨宽构造范围"
+        },
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 83.0%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "JTG D64-2015"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "510cf1c62aa1b4260966e2e67a0879ffa2f7574de42de62273e6a14e194b483e",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

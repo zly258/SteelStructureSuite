@@ -1,0 +1,63 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "卧式管道鞍座 原生几何验证示例",
+    "designer": "SteelStructureSuite",
+    "description": "基于原生默认参数；仅用于几何回归与示范，不是实际工程设计。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-106",
+      "tag": "ST-106",
+      "structureType": "PipeSaddleSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 1200,
+        "length": 400,
+        "height": 700,
+        "subHeight": 350,
+        "bayCount": 3,
+        "diameterMm": 1000,
+        "wallThicknessMm": 12
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "C16a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 0,
+        "areaLoadKnPerM2": 0,
+        "concentratedLoadKn": 180,
+        "windPressureKnPerM2": 0
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

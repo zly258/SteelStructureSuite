@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "057_SteelChimneyStack.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-057",
+      "kind": "Structure",
+      "typeName": "SteelChimneyStack",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "SC-R1",
+          "severity": "Pass",
+          "title": "钢烟囱高径比与跨风向涡激振动复核",
+          "actualValue": "H/D = 15.0",
+          "requiredValue": "H/D <= 20（超高需设破风圈）",
+          "codeClause": "GB 50051-2021 第 10.1.3 条"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "a02b5514205b72ddd881b4e1eadc97746351f4ebe70a3867a549b394887d51cc",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

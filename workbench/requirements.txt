@@ -1,0 +1,4 @@
+# Runtime only. Qt Essentials provides QtWidgets, QtOpenGL and QtOpenGLWidgets.
+manifold3d>=4.0,<5
+numpy>=1.26,<3
+PySide6-Essentials>=6.12.1,<7

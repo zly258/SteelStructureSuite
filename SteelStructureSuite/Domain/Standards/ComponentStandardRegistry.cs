@@ -2682,6 +2682,11 @@ namespace SteelStructureSuite.Domain.Standards
                     "打开随包发布的离线用户手册（单文件 HTML），支持左侧目录、全部构件与节点图库检索及命令速查。",
                     false, false, null, null),
 
+                Entry("CMD_DSL_BATCH_TEST", "DSL 批量测试", "用户帮助", "帮助支持", "SS_DSL_BATCH_TEST", "drawing",
+                    "GB 50017-2017", "原生构件 DSL 几何质量测试（非工程认证）",
+                    "选择包含原生构件/节点 DSL JSON 的目录，逐份执行严格门禁与隔离 CAD 建模，保存 DWG 和报告；不修改当前图纸。",
+                    false, false, null, null),
+
                 Entry("CMD_DSL_APPLY", "执行 DSL", "用户帮助", "AI 建模 DSL", "SS_DSL_APPLY", "settings",
                     "GB 50017-2017 / SteelStructureDSL v1.0", "AI 建模 DSL 事务执行与规范门禁",
                     "选择 SteelStructureDSL JSON 文件，依次执行解析、工程规范门禁校验与原子事务三维建模（含 NOD/SS_DSL_TRACE_V1 溯源）。",

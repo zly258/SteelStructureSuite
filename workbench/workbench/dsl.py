@@ -1,0 +1,167 @@
+# SPDX-License-Identifier: GPL-3.0-only
+"""Read native SteelStructureDSL v1 files. No CLI/.NET dependency at runtime."""
+from . import engine as e, native_dsl_extended as nd, native_extended as ne
+from .geometry import *
+from .native_cryogenic import build_cryogenic
+from pathlib import Path
+from types import SimpleNamespace
+from functools import lru_cache
+import json, math, hashlib
+
+@lru_cache(maxsize=1)
+def presets():return json.loads((ROOT/"engineering-presets.json").read_text(encoding="utf-8"))
+@lru_cache(maxsize=1)
+def exclusions():return set(json.loads((ROOT/"section-override-exclusions.json").read_text(encoding="utf-8")))
+GEO={"span":"Span","length":"Length","height":"Height","subHeight":"SubHeight","bayCount":"BayCount","wallThicknessMm":"WallThicknessMm","diameterMm":"DiameterMm","plateThicknessMm":"PlateThickness"}
+SECS={"columnSection":"ColumnSection","beamSection":"BeamSection","braceSection":"BraceSection"}
+OPTS={"rackTierCount":"RackTierCount","rackBraceMode":"RackBraceMode","baseType":"BaseType","sectionAlign":"SectionAlign","sectionOrientation":"SectionOrientation","planAlign":"PlanAlign","stairLayout":"StairLayout","supportRoot":"SupportRoot","supportInverted":"SupportInverted","pipeClamp":"PipeClamp","pipeNominalDia":"PipeNominalDia","pipeCount":"PipeCount","zoneBaysXText":"ZoneBaysXText","zoneBaysYText":"ZoneBaysYText","rackBaySpacingsText":"RackBaySpacingsText","pipeSpecsText":"PipeSpecsText","pipeSpacingsText":"PipeSpacingsText","stairTurnLeft":"StairTurnLeft","stairWellGap":"StairWellGap","skipStartPost":"SkipStartPost","endPointOffsetZ":"EndPointOffsetZ"}
+STRICT={"mode":"strict","enforceConstructionBounds":True,"enforceEngineeringReview":True,"allowSectionFallback":False}
+
+def _unique(pairs):
+    result={}
+    for k,v in pairs:
+        if k in result:raise ValueError(f"DSL 键重复：{k}")
+        result[k]=v
+    return result
+def read(path):
+    def invalid(v):raise ValueError(f"DSL 不允许非有限数值 {v}")
+    return json.loads(Path(path).read_text(encoding="utf-8-sig"),object_pairs_hook=_unique,parse_constant=invalid)
+def _keys(obj,allowed,label):
+    if not isinstance(obj,dict):raise ValueError(f"{label} 必须是对象")
+    extra=set(obj)-set(allowed)
+    if extra:raise ValueError(f"{label} 未知属性：{', '.join(sorted(extra))}")
+def is_extended(k):
+    i=e.catalog()[k]["id"];return 52<=i<=59 or 79<=i<=155
+def supports_file_type(k):
+    return k in e.catalog() and (k == "PipeCryogenicInsulatedSupport" or is_extended(k) and (k in e.EXTENDED or k in nd.DIRECT) or not is_extended(k) and e.is_supported(k))
+
+def decode(doc):
+    _keys(doc,["$schema","dslVersion","minSuiteVersion","metadata","validationPolicy","axisGrids","gridModelings","structures","connections","assemblyGroups"],"DSL")
+    if doc.get("dslVersion")!="1.0.0":raise ValueError("仅支持 SteelStructureDSL 1.0.0")
+    for k in ("axisGrids","gridModelings","connections","assemblyGroups"):
+        if doc.get(k) not in (None,[]):raise NotImplementedError("此次工作台只核验独立原生构件，不解析轴网/节点/编组或多构件场景")
+    sts=doc.get("structures")
+    if not isinstance(sts,list) or len(sts)!=1:raise ValueError("DSL 必须有且仅有一个 structures 项")
+    s=sts[0]
+    _keys(s,["id","tag","structureType","placement","geometry","sections","material","decomposeToMembers","options","engineering"],"structure")
+    if not isinstance(s.get("id"),str) or not s["id"].strip():raise ValueError("缺少构件 id")
+    key=s.get("structureType")
+    if key not in e.catalog():raise ValueError(f"原生类型不存在：{key}")
+    if s.get("decomposeToMembers",False):raise NotImplementedError("不解析拆分为独立 CAD 图元的 DSL 执行方式")
+    p=s.get("placement") or {}
+    _keys(p,["mode","origin","rotationDeg"],"placement")
+    if p.get("mode","world")!="world":raise NotImplementedError("工作台当前仅支持 world 坐标")
+    origin=p.get("origin",[0,0,0]); rot=p.get("rotationDeg",0)
+    if not isinstance(origin,list) or len(origin)!=3 or any(not isinstance(v,(float,int)) or isinstance(v,bool) or not math.isfinite(v) for v in origin+[rot]):raise ValueError("origin/rotationDeg 无效")
+    g=s.get("geometry") or {};_keys(g,GEO,"geometry")
+    c=s.get("sections") or {};_keys(c,SECS,"sections")
+    o=s.get("options") or {};_keys(o,OPTS,"options")
+    native=presets()[key];h=g.get("height",native["HeightMm"])
+    params={"Span":native["SpanMm"],"Length":native["WidthMm"],"Height":h,"SubHeight":max(1000.,h*.25),"BayCount":max(1,min(native["GridCountX"],6)),"ColumnSection":"HW200x200x8x12","BeamSection":"HN300x150x6.5x9","BraceSection":"L100x100x8","BaseType":"None","SectionAlign":"Center","SectionOrientation":"Vertical","PlanAlign":"Center","RackTierCount":0,"RackBraceMode":"Both","PlateThickness":12.}
+    for a,b in ((g,GEO),(c,SECS),(o,OPTS)):
+        for k,v in a.items():
+            if v is not None:params[b[k]]=v
+    params["OriginX"],params["OriginY"],params["OriginZ"]=origin;params["RotationDeg"]=rot
+    params["Material"]=s.get("material","Q355B")
+    # User-supplied engineering loads are not boiled into preview geometry.
+    # Keep all original engineering and strict flags in the saved file; CAD gate is authoritative.
+    if doc.get("validationPolicy",{}).get("mode","strict")!="strict":raise ValueError("仅允许 strict 模式，不绕过工程门禁")
+    for k,v in STRICT.items():
+        if k in doc.get("validationPolicy",{}) and doc["validationPolicy"][k]!=v:raise ValueError(f"禁止弱化门禁：{k}")
+    return key,params
+
+def load(path):return decode(read(path))
+def list_folder(path):
+    return sorted(p for p in Path(path).rglob("*.json") if p.is_file() and p.name.lower().endswith(".dsl.json"))
+
+def build_preview(key, params):
+    p=dict(params)
+    if not supports_file_type(key):raise NotImplementedError(f"{key} 的实际 DSL 几何入口尚未移植；不使用其他模型代替")
+    for name in ("ColumnSection","BeamSection","BraceSection"):section(p[name]) # no fallback
+    for name in ("Span","Length","Height","SubHeight","PlateThickness","WallThicknessMm","DiameterMm"):
+        if name not in p:continue
+        v=p[name]
+        if not isinstance(v,(int,float)) or isinstance(v,bool) or not math.isfinite(v) or v<=0 or v>1e6:raise ValueError(f"{name} 非法")
+    bc=p["BayCount"]
+    if not isinstance(bc,int) or isinstance(bc,bool) or not 0<=bc<=100:raise ValueError("BayCount 不合法")
+    if any(str(p.get(k,"")).strip() for k in ("ZoneBaysXText","ZoneBaysYText","RackBaySpacingsText","PipeSpecsText","PipeSpacingsText")):
+        raise NotImplementedError("自定义逐段跨距/规格暂不支持；不会静默回退到均分跨距")
+    if p.get("BaseType","None")!="None":raise NotImplementedError("此离线核验范围仅单原生构件；额外柱脚选项未移植")
+    if (p.get("SectionAlign","Center"),p.get("SectionOrientation","Vertical"),p.get("PlanAlign","Center"))!=("Center","Vertical","Center"):
+        raise NotImplementedError("指定非默认型钢对齐/方向尚未移植")
+    warnings=[]
+    if key == "PipeCryogenicInsulatedSupport":
+        model=build_cryogenic(key,p)
+    elif is_extended(key):
+        # Same BuildEngineeringInput and ApplySectionProfileIfEligible gates as C# DslIrCompiler.
+        ip=dict(presets()[key]);ip["ComponentType"]=key
+        for a,b in (("Span","SpanMm"),("Length","WidthMm"),("Height","HeightMm"),("BayCount","GridCountX"),("WallThicknessMm","WallThicknessMm"),("DiameterMm","DiameterMm")):
+            v=p.get(a)
+            if v is not None and v>0:ip[b]=v
+        if key.startswith("SteelBoxGirderBridge") and p.get("WallThicknessMm",0)>0:
+            ip["WebThicknessMm"]=p["WallThicknessMm"]
+        if key not in exclusions():
+            sc=section(p["ColumnSection"])
+            for a,b,minv in (("H","SectionHeightMm",10.),("B","SectionWidthMm",10.),("Tw","WebThicknessMm",1.),("Tf","FlangeThicknessMm",1.)):
+                v=getattr(sc,a)
+                if v>minv:ip[b]=v
+            if sc.Shape=="PipeTube" and sc.H>10:
+                ip["DiameterMm"]=sc.H
+                if sc.Tw>1:ip["WallThicknessMm"]=sc.Tw
+        parts=[]
+        f=getattr(ne,"Build"+key) if key in e.EXTENDED else nd.DIRECT[key]
+        f(parts,SimpleNamespace(**ip))
+        if not parts:raise ValueError("native DSL route returned no parts")
+        model=Model(key,p,parts,[])
+        warnings.append("按原生 DSL 扩展实体入口的公式预览，使用原生截面覆盖规则；不是普通构件放置入口。")
+        if nd.DIRECT.get(key)==nd.Direct_SegmentFallback:
+            warnings.append("当前原生 DSL 扩展入口本身使用矩形杆件段，不是完整型钢、板壳或工业设备详图；识别为待复核，不能冒充另一入口的完整模型。")
+        if key.startswith("SteelBoxGirderBridge"):
+            warnings.append("原生 DSL 箱梁桥代码使用放大可视板厚，并非真实设计板厚；需 native 修复。")
+        if abs(p.get("RotationDeg",0))>1e-9:raise NotImplementedError("扩展 DSL CAD 路径未传递旋转；不虚构预览结果")
+    else:
+        # Latest main maps PlateThicknessMm to native params.
+        accepted=e.defaults(key);model=e.build(key,{k:p[k] for k in accepted if k in p});model.params=p
+    ang=p.get("RotationDeg",0);o=(p.get("OriginX",0),p.get("OriginY",0),p.get("OriginZ",0))
+    if any(o) or ang:
+        ca=math.cos(math.radians(ang));sa=math.sin(math.radians(ang));mat=np.array([[ca,-sa,0,o[0]],[sa,ca,0,o[1]],[0,0,1,o[2]]])
+        for part in model.parts:
+            part.solid=part.solid.transform(mat)
+            if part.start is not None:part.start=tuple(mat[:,:3]@vec(part.start)+mat[:,3])
+            if part.end is not None:part.end=tuple(mat[:,:3]@vec(part.end)+mat[:,3])
+    model.warnings.extend(warnings)
+    return model
+
+def build_file(path):
+    k,p=load(path);m=build_preview(k,p)
+    # Verified strict gate sidecar is immutable validation context, not inferred from rendering.
+    # Reports are supplied separately; CAD batch always revalidates the input.
+    gate_path=ROOT/"dsl-gate-index.json"
+    sha=hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    gate=json.loads(gate_path.read_text(encoding="utf-8")).get(sha) if gate_path.exists() else None
+    m.dsl_validation={"source_sha256":sha,"strict_gate":gate if gate is not None else "unknown/edit not verified"}
+    if gate is not None:
+        m.warnings.append("此文件哈希对应原生严格门禁记录："+("通过" if gate["gate_pass"] else "失败，不可直接执行"))
+    else:m.warnings.append("当前 DSL 内容尚无原生严格门禁匹配记录（可能已编辑），需 CAD 重新校验。")
+    if k in ("TowerCircularPlatform","GratingPlateLayout","CoalBunkerSteelHopper","SphericalTankLegSupport","SlabSpiralStair"):
+        m.warnings.append("原生源实现缺少完整板壳/平台板/格栅或踏步细节，待原生工程修复。")
+    if k in ("SpaceGridTruss","TriangularPipeTruss","TrapezoidalPipeTruss","SteelTiedArchBridge"):
+        m.warnings.append("原生 DSL 入口部分名义钢管用实心圆杆/矩形杆表达，几何体积不可直接用于算量。")
+    m.warnings.append("DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。")
+    return m
+
+def save_copy(source_path,params,target_path):
+    source=Path(source_path);target=Path(target_path)
+    if source.resolve()==target.resolve():raise ValueError("不得覆盖原始 DSL")
+    doc=read(source);key,_=decode(doc);p=dict(params)
+    s=doc["structures"][0]
+    for dog,m in (("geometry",GEO),("sections",SECS),("options",OPTS)):
+        obj=s.setdefault(dog,{})
+        for k,v in m.items():
+            if v in p:obj[k]=p[v]
+    s["placement"]={"mode":"world","origin":[p["OriginX"],p["OriginY"],p["OriginZ"]],"rotationDeg":p["RotationDeg"]}
+    s["material"]=p.get("Material",s.get("material","Q355B"))
+    doc["validationPolicy"]=STRICT.copy()
+    decode(doc)
+    target.write_text(json.dumps(doc,ensure_ascii=False,indent=2,allow_nan=False)+"\n",encoding="utf-8")
+    return target

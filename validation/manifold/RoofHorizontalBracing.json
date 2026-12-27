@@ -1,0 +1,127 @@
+{
+  "key": "RoofHorizontalBracing",
+  "sha256": "997839ee18201646a515bb3fff2934889344bab4d3bcaaea8d44aeda5ef0d335",
+  "status": "built",
+  "part_count": 3,
+  "report": {
+    "key": "RoofHorizontalBracing",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "997839ee18201646a515bb3fff2934889344bab4d3bcaaea8d44aeda5ef0d335",
+      "strict_gate": {
+        "key": "RoofHorizontalBracing",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 0,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批严格门禁候选/原生阻塞案例"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "主体实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 3832487.4940165672,
+        "bounds_mm": [
+          -8.485281374238571,
+          -8.485281374238571,
+          -12.0,
+          6008.485281374238,
+          6008.485281374238,
+          12.0
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "主体实心圆杆",
+        "section": "实心圆杆",
+        "volume_mm3": 3832487.494016578,
+        "bounds_mm": [
+          -8.485281374238571,
+          -8.485281374238184,
+          -12.0,
+          6008.485281374238,
+          6008.485281374238,
+          12.0
+        ],
+        "triangles": 252,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "附属球节点",
+        "section": "球节点",
+        "volume_mm3": 75351.00147815904,
+        "bounds_mm": [
+          2973.6,
+          2973.6,
+          -26.400000000000002,
+          3026.4,
+          3026.4,
+          26.400000000000002
+        ],
+        "triangles": 512,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 3,
+    "valid_count": 3,
+    "bounds_mm": [
+      -8.485281374238571,
+      -8.485281374238571,
+      -26.400000000000002,
+      6008.485281374238,
+      6008.485281374238,
+      26.400000000000002
+    ],
+    "total_part_volume_mm3": 7740325.989511305,
+    "triangles": 1016,
+    "broad_phase_pairs": 3,
+    "intersection_tested": 3,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0001",
+        "part_b": "P0002",
+        "role_a": "主体实心圆杆",
+        "role_b": "主体实心圆杆",
+        "intersection_mm3": 9193.813665522588,
+        "smaller_volume_ratio": 0.002398915503279877,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0003",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属球节点",
+        "intersection_mm3": 22384.610407575226,
+        "smaller_volume_ratio": 0.2970711731557217,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0003",
+        "role_a": "主体实心圆杆",
+        "role_b": "附属球节点",
+        "intersection_mm3": 22384.610407575325,
+        "smaller_volume_ratio": 0.297071173155723,
+        "classification": "high"
+      }
+    ],
+    "interference_count": 3,
+    "issues": [],
+    "warnings": [
+      "按原生 DSL 扩展实体入口的公式预览，使用原生截面覆盖规则；不是普通构件放置入口。",
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "141_GantryLatticeBeam500kV.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-141",
+      "kind": "Structure",
+      "typeName": "GantryLatticeBeam500kV",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 37.6%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "DL/T 5457-2012 / B7382S-T0302-05"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "85aaff276bfd1d5f0f39731b0dd7bc66062072a14070ef6a2aa4a2809461db50",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

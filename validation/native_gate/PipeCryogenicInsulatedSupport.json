@@ -1,0 +1,55 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "049_PipeCryogenicInsulatedSupport.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 2,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-049",
+      "kind": "Structure",
+      "typeName": "PipeCryogenicInsulatedSupport",
+      "status": "Warning",
+      "findings": [
+        {
+          "findingId": "REV-CR-01",
+          "severity": "Pass",
+          "title": "深冷保冷层防结露厚度复核",
+          "actualValue": "120 mm",
+          "requiredValue": "≥ 118.9 mm",
+          "codeClause": "GB/T 8175 / SH/T 3010"
+        },
+        {
+          "findingId": "REV-CR-02",
+          "severity": "Warning",
+          "title": "深冷螺栓冷缩松弛补偿措施需复核",
+          "actualValue": "当前模型未表示碟形弹簧垫圈",
+          "requiredValue": "深冷管卡应具备冷缩弹性补偿",
+          "codeClause": "参考 SH/T 3073-2016"
+        },
+        {
+          "findingId": "REV-STR-00",
+          "severity": "Warning",
+          "title": "全项力学承载力与稳定最大应力比复核",
+          "actualValue": "η_max = 0.991",
+          "requiredValue": "≤ 1.000",
+          "codeClause": "GB 50017 / HG/T 21629"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "ef38e2ea9320902a9df6ad988298027cfb1707d1d8c8490464e228d6887cc494",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "095_TransferTruss.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-095",
+      "kind": "Structure",
+      "typeName": "TransferTruss",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 78.5%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "GB 50017-2017 / JGJ 99-2015"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "0c04926df2de3d849e5338f0962d9ba87aa6268446cefffd3f87177d21f3bbd6",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

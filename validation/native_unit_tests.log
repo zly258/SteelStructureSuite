@@ -1,0 +1,7 @@
+xUnit.net v3 In-Process Runner v1.1.0+7ad077d852 (64-bit .NET 8.0.34)
+  Discovering: SteelStructureSuite.Tests
+  Discovered:  SteelStructureSuite.Tests
+  Starting:    SteelStructureSuite.Tests
+  Finished:    SteelStructureSuite.Tests
+=== TEST EXECUTION SUMMARY ===
+   SteelStructureSuite.Tests  Total: 698, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 1.951s

@@ -1,0 +1,63 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "扁平流线型钢箱梁桥",
+    "designer": "SteelStructureSuite",
+    "description": "原生类型 SteelBoxGirderBridgeStreamlined；使用仓库默认示例和实际目录；用于建模演示，非实际工程施工设计。 运行建议：v2.5.1 或更新（实际门禁基于 v2.5.1 源码）。 使用 SteelStructureSuite v2.5.1 原生类型，示例仅作建模与软件验收，不承诺工程设计满足规范。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-121",
+      "tag": "ST-121",
+      "structureType": "SteelBoxGirderBridgeStreamlined",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 90000,
+        "length": 28000,
+        "height": 3000,
+        "bayCount": 36,
+        "subHeight": 2500,
+        "diameterMm": 2400,
+        "wallThicknessMm": 24
+      },
+      "sections": {
+        "columnSection": "HN500x200x10x16",
+        "beamSection": "HN900x300x16x28",
+        "braceSection": "HN400x200x8x13"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 160,
+        "areaLoadKnPerM2": 1.8,
+        "concentratedLoadKn": 50,
+        "windPressureKnPerM2": 0.55
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

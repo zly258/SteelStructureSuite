@@ -1,0 +1,1056 @@
+{
+  "key": "GantryMidColumn500kV",
+  "sha256": "53a632148148468fffea723760305101897ba2f9876eb8f9625bfb785644c115",
+  "status": "built",
+  "part_count": 20,
+  "report": {
+    "key": "GantryMidColumn500kV",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "53a632148148468fffea723760305101897ba2f9876eb8f9625bfb785644c115",
+      "strict_gate": {
+        "key": "GantryMidColumn500kV",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 1,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批原生默认候选"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "GZ-2中柱主钢管",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 5075600616.117859,
+        "bounds_mm": [
+          -240.0,
+          -1739.6784325655758,
+          -12.419700596579842,
+          240.0,
+          -120.3215674344242,
+          22012.41970059658
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "GZ-2中柱主钢管",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 5075600616.117859,
+        "bounds_mm": [
+          -240.0,
+          120.3215674344242,
+          -12.419700596579842,
+          240.0,
+          1739.6784325655758,
+          22012.41970059658
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "GZ-2水平横隔",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 436135680.0,
+        "bounds_mm": [
+          -204.0,
+          -1310.0,
+          3462.6666666666665,
+          204.0,
+          1310.0,
+          3870.6666666666665
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "GZ-2交叉斜腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 321966436.7818134,
+        "bounds_mm": [
+          -132.0,
+          -1604.7713679014923,
+          -80.29296649178012,
+          132.0,
+          1414.7713679014923,
+          3746.9596331584466
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "GZ-2交叉斜腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 321966436.7818134,
+        "bounds_mm": [
+          -132.0,
+          -1414.7713679014923,
+          -80.29296649178012,
+          132.0,
+          1604.7713679014923,
+          3746.9596331584466
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "GZ-2水平横隔",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 372879360.0,
+        "bounds_mm": [
+          -204.0,
+          -1120.0,
+          7129.333333333333,
+          204.0,
+          1120.0,
+          7537.333333333333
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "GZ-2交叉斜腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 306577996.38466895,
+        "bounds_mm": [
+          -132.0,
+          -1420.0302839662202,
+          3593.746596656326,
+          132.0,
+          1230.03028396622,
+          7406.253403343673
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "GZ-2交叉斜腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 306577996.38466895,
+        "bounds_mm": [
+          -132.0,
+          -1230.03028396622,
+          3593.746596656326,
+          132.0,
+          1420.0302839662202,
+          7406.253403343673
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "GZ-2水平横隔",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 309623040.0,
+        "bounds_mm": [
+          -204.0,
+          -930.0,
+          10796.0,
+          204.0,
+          930.0,
+          11204.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "GZ-2交叉斜腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 292780813.3779263,
+        "bounds_mm": [
+          -132.0,
+          -1235.215418697731,
+          7268.917440152329,
+          132.0,
+          1045.215418697731,
+          11064.415893181005
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "GZ-2交叉斜腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 292780813.3779263,
+        "bounds_mm": [
+          -132.0,
+          -1045.215418697731,
+          7268.917440152329,
+          132.0,
+          1235.215418697731,
+          11064.415893181005
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0012",
+        "role": "GZ-2水平横隔",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 246366720.0,
+        "bounds_mm": [
+          -204.0,
+          -740.0,
+          14462.666666666666,
+          204.0,
+          740.0,
+          14870.666666666666
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0013",
+        "role": "GZ-2交叉斜腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 280809538.4045607,
+        "bounds_mm": [
+          -132.0,
+          -1050.1272014891506,
+          10945.287520049033,
+          132.0,
+          860.1272014891506,
+          14721.379146617634
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0014",
+        "role": "GZ-2交叉斜腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 280809538.4045607,
+        "bounds_mm": [
+          -132.0,
+          -860.1272014891506,
+          10945.287520049033,
+          132.0,
+          1050.1272014891506,
+          14721.379146617634
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0015",
+        "role": "GZ-2水平横隔",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 183110400.0,
+        "bounds_mm": [
+          -204.0,
+          -550.0,
+          18129.333333333336,
+          204.0,
+          550.0,
+          18537.333333333336
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0016",
+        "role": "GZ-2交叉斜腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 270906338.79159266,
+        "bounds_mm": [
+          -132.0,
+          -864.5185481833649,
+          14622.858777442156,
+          132.0,
+          674.5185481833648,
+          18377.141222557846
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0017",
+        "role": "GZ-2交叉斜腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 270906338.79159266,
+        "bounds_mm": [
+          -132.0,
+          -674.5185481833648,
+          14622.858777442156,
+          132.0,
+          864.5185481833649,
+          18377.141222557846
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0018",
+        "role": "GZ-2水平横隔",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 119854080.0,
+        "bounds_mm": [
+          -204.0,
+          -360.0,
+          21796.0,
+          204.0,
+          360.0,
+          22204.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0019",
+        "role": "GZ-2交叉斜腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 263304666.3044344,
+        "bounds_mm": [
+          -132.0,
+          -678.11343024585,
+          18301.53790928141,
+          132.0,
+          488.11343024585017,
+          22031.795424051925
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0020",
+        "role": "GZ-2交叉斜腹杆",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 263304666.3044344,
+        "bounds_mm": [
+          -132.0,
+          -488.11343024585017,
+          18301.53790928141,
+          132.0,
+          678.11343024585,
+          22031.795424051925
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 20,
+    "valid_count": 20,
+    "bounds_mm": [
+      -240.0,
+      -1739.6784325655758,
+      -80.29296649178012,
+      240.0,
+      1739.6784325655758,
+      22204.0
+    ],
+    "total_part_volume_mm3": 15291862092.32571,
+    "triangles": 240,
+    "broad_phase_pairs": 84,
+    "intersection_tested": 84,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0001",
+        "part_b": "P0003",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2水平横隔",
+        "intersection_mm3": 40004961.2197653,
+        "smaller_volume_ratio": 0.09172595376687663,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0006",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2水平横隔",
+        "intersection_mm3": 40004961.219765276,
+        "smaller_volume_ratio": 0.10728660663804314,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0009",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2水平横隔",
+        "intersection_mm3": 40004961.2197653,
+        "smaller_volume_ratio": 0.12920537573613805,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0012",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2水平横隔",
+        "intersection_mm3": 40004961.21976524,
+        "smaller_volume_ratio": 0.16237972896568675,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0015",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2水平横隔",
+        "intersection_mm3": 40004961.21976532,
+        "smaller_volume_ratio": 0.2184745444265608,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0018",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2水平横隔",
+        "intersection_mm3": 18953677.29351904,
+        "smaller_volume_ratio": 0.158139608543314,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0004",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 27952017.350790538,
+        "smaller_volume_ratio": 0.08681655650254237,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0005",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 25791872.552068222,
+        "smaller_volume_ratio": 0.08010733295640554,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0007",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 32891712.902001474,
+        "smaller_volume_ratio": 0.10728660663804342,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0008",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 28121159.12232179,
+        "smaller_volume_ratio": 0.09172595376687655,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0010",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 37828855.00082707,
+        "smaller_volume_ratio": 0.129205375736138,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0011",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 31411459.95604399,
+        "smaller_volume_ratio": 0.10728660663804346,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0013",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 45597776.737112224,
+        "smaller_volume_ratio": 0.16237972896568695,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0014",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 36282101.919852756,
+        "smaller_volume_ratio": 0.12920537573613808,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0016",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 59186138.94976091,
+        "smaller_volume_ratio": 0.21847454442656142,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0017",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 43989697.86806546,
+        "smaller_volume_ratio": 0.16237972896568725,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0019",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 87885977.38593571,
+        "smaller_volume_ratio": 0.33378055398502293,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0020",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 56826387.508714505,
+        "smaller_volume_ratio": 0.21581990287635655,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0003",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2水平横隔",
+        "intersection_mm3": 40004961.2197653,
+        "smaller_volume_ratio": 0.09172595376687663,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0006",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2水平横隔",
+        "intersection_mm3": 40004961.21976528,
+        "smaller_volume_ratio": 0.10728660663804315,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0009",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2水平横隔",
+        "intersection_mm3": 40004961.2197653,
+        "smaller_volume_ratio": 0.12920537573613805,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0012",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2水平横隔",
+        "intersection_mm3": 40004961.21976524,
+        "smaller_volume_ratio": 0.16237972896568675,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0015",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2水平横隔",
+        "intersection_mm3": 40004961.21976523,
+        "smaller_volume_ratio": 0.2184745444265603,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0018",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2水平横隔",
+        "intersection_mm3": 18953677.29351904,
+        "smaller_volume_ratio": 0.158139608543314,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0004",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 25791872.55206822,
+        "smaller_volume_ratio": 0.08010733295640554,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0005",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 27952017.35079054,
+        "smaller_volume_ratio": 0.08681655650254239,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0007",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 28121159.12232179,
+        "smaller_volume_ratio": 0.09172595376687655,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0008",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 32891712.902001478,
+        "smaller_volume_ratio": 0.10728660663804343,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0010",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 31411459.956044003,
+        "smaller_volume_ratio": 0.1072866066380435,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0011",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 37828855.000827074,
+        "smaller_volume_ratio": 0.12920537573613802,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0013",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 36282101.91985279,
+        "smaller_volume_ratio": 0.1292053757361382,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0014",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 45597776.7371122,
+        "smaller_volume_ratio": 0.16237972896568686,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0016",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 43989697.86806546,
+        "smaller_volume_ratio": 0.16237972896568725,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0017",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 59186138.94976089,
+        "smaller_volume_ratio": 0.21847454442656136,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0019",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 56826387.508714505,
+        "smaller_volume_ratio": 0.21581990287635655,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0020",
+        "role_a": "GZ-2中柱主钢管",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 87885977.38593575,
+        "smaller_volume_ratio": 0.3337805539850231,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0004",
+        "role_a": "GZ-2水平横隔",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 14929007.277748618,
+        "smaller_volume_ratio": 0.04636820976425422,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0005",
+        "role_a": "GZ-2水平横隔",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 14929007.27774862,
+        "smaller_volume_ratio": 0.04636820976425422,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0007",
+        "role_a": "GZ-2水平横隔",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 13693261.644882627,
+        "smaller_volume_ratio": 0.04466485464175793,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0008",
+        "role_a": "GZ-2水平横隔",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 13693261.644882623,
+        "smaller_volume_ratio": 0.04466485464175792,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0007",
+        "role_a": "GZ-2水平横隔",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 13693261.644882571,
+        "smaller_volume_ratio": 0.04466485464175775,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0008",
+        "role_a": "GZ-2水平横隔",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 13693261.644882565,
+        "smaller_volume_ratio": 0.04466485464175773,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0010",
+        "role_a": "GZ-2水平横隔",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 12501781.89942228,
+        "smaller_volume_ratio": 0.0427001406109381,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0006",
+        "part_b": "P0011",
+        "role_a": "GZ-2水平横隔",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 12501781.89942229,
+        "smaller_volume_ratio": 0.04270014061093814,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0010",
+        "role_a": "GZ-2水平横隔",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 12501781.899422385,
+        "smaller_volume_ratio": 0.04270014061093846,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0011",
+        "role_a": "GZ-2水平横隔",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 12501781.899422392,
+        "smaller_volume_ratio": 0.042700140610938485,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0013",
+        "role_a": "GZ-2水平横隔",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 11361095.595617754,
+        "smaller_volume_ratio": 0.04045836783239852,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0014",
+        "role_a": "GZ-2水平横隔",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 11361095.595617749,
+        "smaller_volume_ratio": 0.0404583678323985,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0013",
+        "role_a": "GZ-2水平横隔",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 11361095.595617786,
+        "smaller_volume_ratio": 0.046114570976217024,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0014",
+        "role_a": "GZ-2水平横隔",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 11361095.595617786,
+        "smaller_volume_ratio": 0.046114570976217024,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0016",
+        "role_a": "GZ-2水平横隔",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 10277939.388202496,
+        "smaller_volume_ratio": 0.04171805099407296,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0012",
+        "part_b": "P0017",
+        "role_a": "GZ-2水平横隔",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 10277939.388202501,
+        "smaller_volume_ratio": 0.04171805099407299,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0016",
+        "role_a": "GZ-2水平横隔",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 10277939.388202447,
+        "smaller_volume_ratio": 0.05612974133747972,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0017",
+        "role_a": "GZ-2水平横隔",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 10277939.388202451,
+        "smaller_volume_ratio": 0.05612974133747974,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0019",
+        "role_a": "GZ-2水平横隔",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 9258807.480832405,
+        "smaller_volume_ratio": 0.050564072170845596,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0020",
+        "role_a": "GZ-2水平横隔",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 9258807.480832405,
+        "smaller_volume_ratio": 0.050564072170845596,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0018",
+        "part_b": "P0019",
+        "role_a": "GZ-2水平横隔",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 9258807.48083249,
+        "smaller_volume_ratio": 0.07725066581657036,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0018",
+        "part_b": "P0020",
+        "role_a": "GZ-2水平横隔",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 9258807.480832472,
+        "smaller_volume_ratio": 0.07725066581657022,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0005",
+        "role_a": "GZ-2交叉斜腹杆",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 19055025.295943044,
+        "smaller_volume_ratio": 0.059183266077066414,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0004",
+        "part_b": "P0008",
+        "role_a": "GZ-2交叉斜腹杆",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 3281027.66504542,
+        "smaller_volume_ratio": 0.010702097683907673,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0007",
+        "role_a": "GZ-2交叉斜腹杆",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 3281027.6650454206,
+        "smaller_volume_ratio": 0.010702097683907674,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0008",
+        "role_a": "GZ-2交叉斜腹杆",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 19978843.117036987,
+        "smaller_volume_ratio": 0.06516724407047521,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0011",
+        "role_a": "GZ-2交叉斜腹杆",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 2804655.688020124,
+        "smaller_volume_ratio": 0.009579369821614057,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0008",
+        "part_b": "P0010",
+        "role_a": "GZ-2交叉斜腹杆",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 2804655.6880201283,
+        "smaller_volume_ratio": 0.009579369821614071,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0011",
+        "role_a": "GZ-2交叉斜腹杆",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 21598620.40975617,
+        "smaller_volume_ratio": 0.07377061413473264,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0014",
+        "role_a": "GZ-2交叉斜腹杆",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 2328447.315475858,
+        "smaller_volume_ratio": 0.00829190962922804,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0013",
+        "role_a": "GZ-2交叉斜腹杆",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 2328447.315475859,
+        "smaller_volume_ratio": 0.008291909629228045,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0014",
+        "role_a": "GZ-2交叉斜腹杆",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 24389443.280479003,
+        "smaller_volume_ratio": 0.08685404142270008,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0017",
+        "role_a": "GZ-2交叉斜腹杆",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 1852422.9156247694,
+        "smaller_volume_ratio": 0.0068378721734150055,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0016",
+        "role_a": "GZ-2交叉斜腹杆",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 1852422.915624771,
+        "smaller_volume_ratio": 0.0068378721734150116,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0017",
+        "role_a": "GZ-2交叉斜腹杆",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 29386189.2167442,
+        "smaller_volume_ratio": 0.10847361249583347,
+        "classification": "high"
+      },
+      {
+        "part_a": "P0016",
+        "part_b": "P0020",
+        "role_a": "GZ-2交叉斜腹杆",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 1376588.999626547,
+        "smaller_volume_ratio": 0.005228122307695553,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0017",
+        "part_b": "P0019",
+        "role_a": "GZ-2交叉斜腹杆",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 1376588.9996265434,
+        "smaller_volume_ratio": 0.005228122307695539,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0020",
+        "role_a": "GZ-2交叉斜腹杆",
+        "role_b": "GZ-2交叉斜腹杆",
+        "intersection_mm3": 39352322.27868131,
+        "smaller_volume_ratio": 0.14945546856804248,
+        "classification": "high"
+      }
+    ],
+    "interference_count": 74,
+    "issues": [],
+    "warnings": [
+      "按原生 DSL 扩展实体入口的公式预览，使用原生截面覆盖规则；不是普通构件放置入口。",
+      "当前原生 DSL 扩展入口本身使用矩形杆件段，不是完整型钢、板壳或工业设备详图；识别为待复核，不能冒充另一入口的完整模型。",
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

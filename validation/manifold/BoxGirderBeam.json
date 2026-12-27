@@ -1,0 +1,303 @@
+{
+  "key": "BoxGirderBeam",
+  "sha256": "34d2feadc52aee387709beac37d0ece74ffe5ce38e7a9476030bdb1afad6ff2a",
+  "status": "built",
+  "part_count": 15,
+  "report": {
+    "key": "BoxGirderBeam",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "34d2feadc52aee387709beac37d0ece74ffe5ce38e7a9476030bdb1afad6ff2a",
+      "strict_gate": {
+        "key": "BoxGirderBeam",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 1,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批原生默认候选"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 126000000.0,
+        "bounds_mm": [
+          0.0,
+          -210.0,
+          0.0,
+          15000.0,
+          210.0,
+          20.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 126000000.0,
+        "bounds_mm": [
+          0.0,
+          -210.0,
+          780.0,
+          15000.0,
+          210.0,
+          800.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 136800000.0,
+        "bounds_mm": [
+          0.0,
+          -176.4,
+          20.0,
+          15000.0,
+          -164.4,
+          780.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 136800000.0,
+        "bounds_mm": [
+          0.0,
+          164.4,
+          20.0,
+          15000.0,
+          176.4,
+          780.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "附属板件",
+        "section": "板件",
+        "volume_mm3": 2998656.0,
+        "bounds_mm": [
+          0.0,
+          -164.4,
+          20.0,
+          12.0,
+          164.4,
+          780.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "附属板件",
+        "section": "板件",
+        "volume_mm3": 2998656.0,
+        "bounds_mm": [
+          1494.0,
+          -164.4,
+          20.0,
+          1506.0,
+          164.4,
+          780.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "附属板件",
+        "section": "板件",
+        "volume_mm3": 2998656.0,
+        "bounds_mm": [
+          2994.0,
+          -164.4,
+          20.0,
+          3006.0,
+          164.4,
+          780.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "附属板件",
+        "section": "板件",
+        "volume_mm3": 2998656.0,
+        "bounds_mm": [
+          4494.0,
+          -164.4,
+          20.0,
+          4506.0,
+          164.4,
+          780.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "附属板件",
+        "section": "板件",
+        "volume_mm3": 2998656.0,
+        "bounds_mm": [
+          5994.0,
+          -164.4,
+          20.0,
+          6006.0,
+          164.4,
+          780.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "附属板件",
+        "section": "板件",
+        "volume_mm3": 2998656.0,
+        "bounds_mm": [
+          7494.0,
+          -164.4,
+          20.0,
+          7506.0,
+          164.4,
+          780.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "附属板件",
+        "section": "板件",
+        "volume_mm3": 2998656.0,
+        "bounds_mm": [
+          8994.0,
+          -164.4,
+          20.0,
+          9006.0,
+          164.4,
+          780.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0012",
+        "role": "附属板件",
+        "section": "板件",
+        "volume_mm3": 2998656.0,
+        "bounds_mm": [
+          10494.0,
+          -164.4,
+          20.0,
+          10506.0,
+          164.4,
+          780.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0013",
+        "role": "附属板件",
+        "section": "板件",
+        "volume_mm3": 2998656.0,
+        "bounds_mm": [
+          11994.0,
+          -164.4,
+          20.0,
+          12006.0,
+          164.4,
+          780.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0014",
+        "role": "附属板件",
+        "section": "板件",
+        "volume_mm3": 2998656.0,
+        "bounds_mm": [
+          13494.0,
+          -164.4,
+          20.0,
+          13506.0,
+          164.4,
+          780.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0015",
+        "role": "附属板件",
+        "section": "板件",
+        "volume_mm3": 2998656.0,
+        "bounds_mm": [
+          14988.0,
+          -164.4,
+          20.0,
+          15000.0,
+          164.4,
+          780.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 15,
+    "valid_count": 15,
+    "bounds_mm": [
+      0.0,
+      -210.0,
+      0.0,
+      15000.0,
+      210.0,
+      800.0
+    ],
+    "total_part_volume_mm3": 558585216.0,
+    "triangles": 180,
+    "broad_phase_pairs": 0,
+    "intersection_tested": 0,
+    "unverified_pairs": 0,
+    "interferences": [],
+    "interference_count": 0,
+    "issues": [],
+    "warnings": [
+      "按原生 DSL 扩展实体入口的公式预览，使用原生截面覆盖规则；不是普通构件放置入口。",
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

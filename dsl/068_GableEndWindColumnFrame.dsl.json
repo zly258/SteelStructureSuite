@@ -1,0 +1,61 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "山墙抗风柱",
+    "designer": "SteelStructureSuite",
+    "description": "山墙抗风柱，原生类型 GableEndWindColumnFrame；native strict gate catalog section upgrade。仅建模演示，不是项目施工图或荷载认证。 使用 SteelStructureSuite v2.5.1 原生类型，示例仅作建模与软件验收，不承诺工程设计满足规范。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "ST-068",
+      "tag": "ST-068",
+      "structureType": "GableEndWindColumnFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 18000,
+        "length": 6000,
+        "height": 6500,
+        "subHeight": 1500,
+        "bayCount": 3
+      },
+      "sections": {
+        "columnSection": "HN396x199x7x11",
+        "beamSection": "HN350x175x7x11",
+        "braceSection": "C160x60x20x2.5"
+      },
+      "material": "Q355B",
+      "options": {
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "baseType": "None"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 8,
+        "areaLoadKnPerM2": 1,
+        "concentratedLoadKn": 85,
+        "windPressureKnPerM2": 0.6
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

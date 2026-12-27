@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "100_BeamStringStructure.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-100",
+      "kind": "Structure",
+      "typeName": "BeamStringStructure",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 49.1%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "JGJ 257-2012《索结构技术规程》 / GB 50017-2017"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "473f61eeaca464b68832df56311ebcd7db69123c86fe06e22f8bb9f491f0b3f2",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

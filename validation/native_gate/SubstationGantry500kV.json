@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "138_SubstationGantry500kV.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-138",
+      "kind": "Structure",
+      "typeName": "SubstationGantry500kV",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 78.2%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "DL/T 5457-2012 / DL/T 5218-2012"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "6f303c70cc1009f2f5797a901653b075baeea1ff99a06a4c66c4d6d2dab1e3f8",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

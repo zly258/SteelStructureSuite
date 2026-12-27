@@ -1,0 +1,63 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "斜放四角锥网架",
+    "designer": "SteelStructureSuite",
+    "description": "斜放四角锥网架，原生类型 DiagonalSquarePyramidGrid；native default parameters。仅建模演示，不是项目施工图或荷载认证。 使用 SteelStructureSuite v2.5.1 原生类型，示例仅作建模与软件验收，不承诺工程设计满足规范。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-096",
+      "tag": "ST-096",
+      "structureType": "DiagonalSquarePyramidGrid",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 24000,
+        "length": 18000,
+        "height": 1600,
+        "bayCount": 8,
+        "subHeight": 1600,
+        "diameterMm": 114,
+        "wallThicknessMm": 4.5
+      },
+      "sections": {
+        "columnSection": "P114x6",
+        "beamSection": "P114x6",
+        "braceSection": "P89x5"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 0,
+        "areaLoadKnPerM2": 1.6,
+        "concentratedLoadKn": 0,
+        "windPressureKnPerM2": 0
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

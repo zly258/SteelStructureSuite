@@ -1,0 +1,62 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "钢板 原生几何验证示例",
+    "designer": "SteelStructureSuite",
+    "description": "基于原生默认参数；仅用于几何回归与示范，不是实际工程设计。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ST-078",
+      "tag": "ST-078",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "geometry": {
+        "span": 1000,
+        "length": 600,
+        "height": 500,
+        "subHeight": 100,
+        "bayCount": 2,
+        "plateThicknessMm": 12.0
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "HW200x200x8x12",
+        "braceSection": "L100x100x8"
+      },
+      "material": "Q355B",
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1,
+        "uniformLoadKnPerM": 8,
+        "areaLoadKnPerM2": 5,
+        "concentratedLoadKn": 45,
+        "windPressureKnPerM2": 0.45
+      },
+      "decomposeToMembers": false
+    }
+  ],
+  "axisGrids": [],
+  "gridModelings": [],
+  "connections": [],
+  "assemblyGroups": []
+}

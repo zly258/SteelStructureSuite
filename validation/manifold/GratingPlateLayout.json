@@ -1,0 +1,490 @@
+{
+  "key": "GratingPlateLayout",
+  "sha256": "6198e4d108eca54a82aeb00ed240ee513588348540cf4a7c1dcd67f22cfb6af1",
+  "status": "built",
+  "part_count": 11,
+  "report": {
+    "key": "GratingPlateLayout",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "6198e4d108eca54a82aeb00ed240ee513588348540cf4a7c1dcd67f22cfb6af1",
+      "strict_gate": {
+        "key": "GratingPlateLayout",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 0,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批严格门禁候选/原生阻塞案例"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "平台包边纵梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 187500000.0,
+        "bounds_mm": [
+          0.0,
+          -125.0,
+          3437.5,
+          6000.0,
+          125.0,
+          3562.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "平台包边纵梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 187500000.0,
+        "bounds_mm": [
+          0.0,
+          2875.0,
+          3437.5,
+          6000.0,
+          3125.0,
+          3562.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "平台包边横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 93750000.0,
+        "bounds_mm": [
+          -125.0,
+          0.0,
+          3437.5,
+          125.0,
+          3000.0,
+          3562.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "平台包边横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 93750000.0,
+        "bounds_mm": [
+          5875.0,
+          0.0,
+          3437.5,
+          6125.0,
+          3000.0,
+          3562.5
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "格栅分板接缝梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 67734375.0,
+        "bounds_mm": [
+          893.75,
+          0.0,
+          3446.875,
+          1106.25,
+          3000.0,
+          3553.125
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "格栅分板接缝梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 67734375.0,
+        "bounds_mm": [
+          1893.75,
+          0.0,
+          3446.875,
+          2106.25,
+          3000.0,
+          3553.125
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "格栅分板接缝梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 67734375.0,
+        "bounds_mm": [
+          2893.75,
+          0.0,
+          3446.875,
+          3106.25,
+          3000.0,
+          3553.125
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "格栅分板接缝梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 67734375.0,
+        "bounds_mm": [
+          3893.75,
+          0.0,
+          3446.875,
+          4106.25,
+          3000.0,
+          3553.125
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "格栅分板接缝梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 67734375.0,
+        "bounds_mm": [
+          4893.75,
+          0.0,
+          3446.875,
+          5106.25,
+          3000.0,
+          3553.125
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "承载扁钢加劲横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 28359375.0,
+        "bounds_mm": [
+          0.0,
+          965.625,
+          3465.625,
+          6000.0,
+          1034.375,
+          3534.375
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "承载扁钢加劲横梁",
+        "section": "原生扩展矩形段",
+        "volume_mm3": 28359375.0,
+        "bounds_mm": [
+          0.0,
+          1965.625,
+          3465.625,
+          6000.0,
+          2034.375,
+          3534.375
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 11,
+    "valid_count": 11,
+    "bounds_mm": [
+      -125.0,
+      -125.0,
+      3437.5,
+      6125.0,
+      3125.0,
+      3562.5
+    ],
+    "total_part_volume_mm3": 957890625.0,
+    "triangles": 132,
+    "broad_phase_pairs": 28,
+    "intersection_tested": 28,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0003",
+        "part_b": "P0001",
+        "role_a": "平台包边横梁",
+        "role_b": "平台包边纵梁",
+        "intersection_mm3": 1953125.000000001,
+        "smaller_volume_ratio": 0.020833333333333343,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0002",
+        "role_a": "平台包边横梁",
+        "role_b": "平台包边纵梁",
+        "intersection_mm3": 1953125.0000000005,
+        "smaller_volume_ratio": 0.02083333333333334,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0010",
+        "role_a": "平台包边横梁",
+        "role_b": "承载扁钢加劲横梁",
+        "intersection_mm3": 590820.312499999,
+        "smaller_volume_ratio": 0.020833333333333297,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0011",
+        "role_a": "平台包边横梁",
+        "role_b": "承载扁钢加劲横梁",
+        "intersection_mm3": 590820.3124999992,
+        "smaller_volume_ratio": 0.020833333333333304,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0005",
+        "role_a": "平台包边纵梁",
+        "role_b": "格栅分板接缝梁",
+        "intersection_mm3": 2822265.6249999986,
+        "smaller_volume_ratio": 0.041666666666666644,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0006",
+        "role_a": "平台包边纵梁",
+        "role_b": "格栅分板接缝梁",
+        "intersection_mm3": 2822265.6250000005,
+        "smaller_volume_ratio": 0.04166666666666667,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0007",
+        "role_a": "平台包边纵梁",
+        "role_b": "格栅分板接缝梁",
+        "intersection_mm3": 2822265.6249999967,
+        "smaller_volume_ratio": 0.041666666666666616,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0008",
+        "role_a": "平台包边纵梁",
+        "role_b": "格栅分板接缝梁",
+        "intersection_mm3": 2822265.6249999977,
+        "smaller_volume_ratio": 0.04166666666666663,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0009",
+        "role_a": "平台包边纵梁",
+        "role_b": "格栅分板接缝梁",
+        "intersection_mm3": 2822265.6249999977,
+        "smaller_volume_ratio": 0.04166666666666663,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0004",
+        "role_a": "平台包边纵梁",
+        "role_b": "平台包边横梁",
+        "intersection_mm3": 1953125.0000000023,
+        "smaller_volume_ratio": 0.020833333333333356,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0005",
+        "role_a": "平台包边纵梁",
+        "role_b": "格栅分板接缝梁",
+        "intersection_mm3": 2822265.6249999977,
+        "smaller_volume_ratio": 0.04166666666666663,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0006",
+        "role_a": "平台包边纵梁",
+        "role_b": "格栅分板接缝梁",
+        "intersection_mm3": 2822265.624999998,
+        "smaller_volume_ratio": 0.04166666666666664,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0007",
+        "role_a": "平台包边纵梁",
+        "role_b": "格栅分板接缝梁",
+        "intersection_mm3": 2822265.6249999963,
+        "smaller_volume_ratio": 0.04166666666666661,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0008",
+        "role_a": "平台包边纵梁",
+        "role_b": "格栅分板接缝梁",
+        "intersection_mm3": 2822265.6249999963,
+        "smaller_volume_ratio": 0.04166666666666661,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0009",
+        "role_a": "平台包边纵梁",
+        "role_b": "格栅分板接缝梁",
+        "intersection_mm3": 2822265.6249999963,
+        "smaller_volume_ratio": 0.04166666666666661,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0004",
+        "role_a": "平台包边纵梁",
+        "role_b": "平台包边横梁",
+        "intersection_mm3": 1953125.0000000019,
+        "smaller_volume_ratio": 0.020833333333333353,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0005",
+        "role_a": "承载扁钢加劲横梁",
+        "role_b": "格栅分板接缝梁",
+        "intersection_mm3": 1004394.5312499973,
+        "smaller_volume_ratio": 0.035416666666666576,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0006",
+        "role_a": "承载扁钢加劲横梁",
+        "role_b": "格栅分板接缝梁",
+        "intersection_mm3": 1004394.5312499986,
+        "smaller_volume_ratio": 0.03541666666666662,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0007",
+        "role_a": "承载扁钢加劲横梁",
+        "role_b": "格栅分板接缝梁",
+        "intersection_mm3": 1004394.5312499991,
+        "smaller_volume_ratio": 0.03541666666666663,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0008",
+        "role_a": "承载扁钢加劲横梁",
+        "role_b": "格栅分板接缝梁",
+        "intersection_mm3": 1004394.5312499981,
+        "smaller_volume_ratio": 0.0354166666666666,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0009",
+        "role_a": "承载扁钢加劲横梁",
+        "role_b": "格栅分板接缝梁",
+        "intersection_mm3": 1004394.5312499981,
+        "smaller_volume_ratio": 0.0354166666666666,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0010",
+        "part_b": "P0004",
+        "role_a": "承载扁钢加劲横梁",
+        "role_b": "平台包边横梁",
+        "intersection_mm3": 590820.3124999986,
+        "smaller_volume_ratio": 0.020833333333333284,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0005",
+        "role_a": "承载扁钢加劲横梁",
+        "role_b": "格栅分板接缝梁",
+        "intersection_mm3": 1004394.5312499997,
+        "smaller_volume_ratio": 0.03541666666666665,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0006",
+        "role_a": "承载扁钢加劲横梁",
+        "role_b": "格栅分板接缝梁",
+        "intersection_mm3": 1004394.5312500014,
+        "smaller_volume_ratio": 0.035416666666666714,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0007",
+        "role_a": "承载扁钢加劲横梁",
+        "role_b": "格栅分板接缝梁",
+        "intersection_mm3": 1004394.5312500005,
+        "smaller_volume_ratio": 0.03541666666666668,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0008",
+        "role_a": "承载扁钢加劲横梁",
+        "role_b": "格栅分板接缝梁",
+        "intersection_mm3": 1004394.5312499986,
+        "smaller_volume_ratio": 0.03541666666666662,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0009",
+        "role_a": "承载扁钢加劲横梁",
+        "role_b": "格栅分板接缝梁",
+        "intersection_mm3": 1004394.5312499991,
+        "smaller_volume_ratio": 0.03541666666666663,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0004",
+        "role_a": "承载扁钢加劲横梁",
+        "role_b": "平台包边横梁",
+        "intersection_mm3": 590820.3124999991,
+        "smaller_volume_ratio": 0.0208333333333333,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 28,
+    "issues": [],
+    "warnings": [
+      "按原生 DSL 扩展实体入口的公式预览，使用原生截面覆盖规则；不是普通构件放置入口。",
+      "当前原生 DSL 扩展入口本身使用矩形杆件段，不是完整型钢、板壳或工业设备详图；识别为待复核，不能冒充另一入口的完整模型。",
+      "此文件哈希对应原生严格门禁记录：通过",
+      "原生源实现缺少完整板壳/平台板/格栅或踏步细节，待原生工程修复。",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

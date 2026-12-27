@@ -1,0 +1,55 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "153_RebarTrussDeckUnit.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 3,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-153",
+      "kind": "Structure",
+      "typeName": "RebarTrussDeckUnit",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "BND-01",
+          "severity": "Pass",
+          "title": "高度/标高(HeightMm)构造边界复核",
+          "actualValue": "高度/标高(HeightMm) = 120.0 mm（规范允许范围 [70, 260] mm）",
+          "requiredValue": "70 mm ≤ HeightMm ≤ 260 mm",
+          "codeClause": "22G522-1 钢筋桁架高度标准系列（70~260mm）"
+        },
+        {
+          "findingId": "BND-02",
+          "severity": "Pass",
+          "title": "板厚/壁厚(WallThicknessMm)构造边界复核",
+          "actualValue": "板厚/壁厚(WallThicknessMm) = 0.50 mm（规范允许范围 [0.50, 1.20] mm）",
+          "requiredValue": "0.50 mm ≤ WallThicknessMm ≤ 1.20 mm",
+          "codeClause": "22G522-1 镀锌底板厚度构造要求（0.5~1.2mm）"
+        },
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 95.0%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "22G522-1 / GB/T 12755"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "78f199b9172ecd2be269b2168da9b98c2542260df3c8da245446a031499a933a",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

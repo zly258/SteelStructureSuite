@@ -1,0 +1,55 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "154_RidgeVentilatorFrame.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 3,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-154",
+      "kind": "Structure",
+      "typeName": "RidgeVentilatorFrame",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "BND-01",
+          "severity": "Pass",
+          "title": "宽度/喉口宽(WidthMm)构造边界复核",
+          "actualValue": "宽度/喉口宽(WidthMm) = 4500.0 mm（规范允许范围 [1500, 9000] mm）",
+          "requiredValue": "1500 mm ≤ WidthMm ≤ 9000 mm",
+          "codeClause": "18J621-3 / 05J621-3 自然通风气楼喉口宽度系列"
+        },
+        {
+          "findingId": "BND-02",
+          "severity": "Pass",
+          "title": "高度/标高(HeightMm)构造边界复核",
+          "actualValue": "高度/标高(HeightMm) = 2800.0 mm（规范允许范围 [1200, 6000] mm）",
+          "requiredValue": "1200 mm ≤ HeightMm ≤ 6000 mm",
+          "codeClause": "18J621-3 气楼骨架高度系列"
+        },
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 88.2%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "05J621-3 / 18J621-3"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "dfe4927a37c7c0ec8cf4eab4af0c78e3e1caed218552ad66f70a81faee1972d7",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

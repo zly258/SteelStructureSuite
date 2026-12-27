@@ -1,0 +1,1310 @@
+{
+  "key": "SubstationCapacitorRack",
+  "sha256": "bf63959dce808102ce195b9fc013d8fe01e52cae7ac59dad29df9d10ba174b3c",
+  "status": "built",
+  "part_count": 34,
+  "report": {
+    "key": "SubstationCapacitorRack",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "bf63959dce808102ce195b9fc013d8fe01e52cae7ac59dad29df9d10ba174b3c",
+      "strict_gate": {
+        "key": "SubstationCapacitorRack",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 2,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批严格门禁候选/原生阻塞案例"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "电容器台架立柱",
+        "section": "HW175x175x7.5x11",
+        "volume_mm3": 17891050.000000004,
+        "bounds_mm": [
+          -87.5,
+          -87.5,
+          20.0,
+          87.5,
+          87.5,
+          3600.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "电容器架柱脚底板",
+        "section": "PL20x295x295",
+        "volume_mm3": 1740500.0,
+        "bounds_mm": [
+          -147.5,
+          -147.5,
+          0.0,
+          147.5,
+          147.5,
+          20.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "电容器台架立柱",
+        "section": "HW175x175x7.5x11",
+        "volume_mm3": 17891049.999999996,
+        "bounds_mm": [
+          -87.5,
+          2112.5,
+          20.0,
+          87.5,
+          2287.5,
+          3600.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "电容器架柱脚底板",
+        "section": "PL20x295x295",
+        "volume_mm3": 1740500.0,
+        "bounds_mm": [
+          -147.5,
+          2052.5,
+          0.0,
+          147.5,
+          2347.5,
+          20.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "电容器台架立柱",
+        "section": "HW175x175x7.5x11",
+        "volume_mm3": 17891050.000000045,
+        "bounds_mm": [
+          2312.5,
+          -87.5,
+          20.0,
+          2487.5,
+          87.5,
+          3600.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0006",
+        "role": "电容器架柱脚底板",
+        "section": "PL20x295x295",
+        "volume_mm3": 1740499.9999999993,
+        "bounds_mm": [
+          2252.5,
+          -147.5,
+          0.0,
+          2547.5,
+          147.5,
+          20.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0007",
+        "role": "电容器台架立柱",
+        "section": "HW175x175x7.5x11",
+        "volume_mm3": 17891050.000000026,
+        "bounds_mm": [
+          2312.5,
+          2112.5,
+          20.0,
+          2487.5,
+          2287.5,
+          3600.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0008",
+        "role": "电容器架柱脚底板",
+        "section": "PL20x295x295",
+        "volume_mm3": 1740499.999999999,
+        "bounds_mm": [
+          2252.5,
+          2052.5,
+          0.0,
+          2547.5,
+          2347.5,
+          20.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0009",
+        "role": "电容器台架立柱",
+        "section": "HW175x175x7.5x11",
+        "volume_mm3": 17891049.99999989,
+        "bounds_mm": [
+          4712.5,
+          -87.5,
+          20.0,
+          4887.5,
+          87.5,
+          3600.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0010",
+        "role": "电容器架柱脚底板",
+        "section": "PL20x295x295",
+        "volume_mm3": 1740500.0000000019,
+        "bounds_mm": [
+          4652.5,
+          -147.5,
+          0.0,
+          4947.5,
+          147.5,
+          20.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0011",
+        "role": "电容器台架立柱",
+        "section": "HW175x175x7.5x11",
+        "volume_mm3": 17891049.99999994,
+        "bounds_mm": [
+          4712.5,
+          2112.5,
+          20.0,
+          4887.5,
+          2287.5,
+          3600.0
+        ],
+        "triangles": 44,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0012",
+        "role": "电容器架柱脚底板",
+        "section": "PL20x295x295",
+        "volume_mm3": 1740500.000000001,
+        "bounds_mm": [
+          4652.5,
+          2052.5,
+          0.0,
+          4947.5,
+          2347.5,
+          20.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0013",
+        "role": "电容器纵向支撑梁",
+        "section": "C14a",
+        "volume_mm3": 8774400.0,
+        "bounds_mm": [
+          0.0,
+          -29.0,
+          930.0,
+          4800.0,
+          29.0,
+          1070.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0014",
+        "role": "电容器纵向支撑梁",
+        "section": "C14a",
+        "volume_mm3": 8774400.0,
+        "bounds_mm": [
+          0.0,
+          2171.0,
+          930.0,
+          4800.0,
+          2229.0,
+          1070.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0015",
+        "role": "电容器横向联系梁",
+        "section": "C14a",
+        "volume_mm3": 4021599.9999999953,
+        "bounds_mm": [
+          -29.0,
+          0.0,
+          930.0,
+          29.0,
+          2200.0,
+          1070.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0016",
+        "role": "电容器横向联系梁",
+        "section": "C14a",
+        "volume_mm3": 4021600.0000000144,
+        "bounds_mm": [
+          2371.0,
+          0.0,
+          930.0,
+          2429.0,
+          2200.0,
+          1070.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0017",
+        "role": "电容器横向联系梁",
+        "section": "C14a",
+        "volume_mm3": 4021599.999999968,
+        "bounds_mm": [
+          4771.0,
+          0.0,
+          930.0,
+          4829.0,
+          2200.0,
+          1070.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0018",
+        "role": "电容器单元托梁",
+        "section": "L63x63x6",
+        "volume_mm3": 3456000.0,
+        "bounds_mm": [
+          0.0,
+          1068.5,
+          968.5,
+          4800.0,
+          1131.5,
+          1031.5
+        ],
+        "triangles": 20,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0019",
+        "role": "电容器纵向支撑梁",
+        "section": "C14a",
+        "volume_mm3": 8774400.0,
+        "bounds_mm": [
+          0.0,
+          -29.0,
+          2230.0,
+          4800.0,
+          29.0,
+          2370.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0020",
+        "role": "电容器纵向支撑梁",
+        "section": "C14a",
+        "volume_mm3": 8774400.0,
+        "bounds_mm": [
+          0.0,
+          2171.0,
+          2230.0,
+          4800.0,
+          2229.0,
+          2370.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0021",
+        "role": "电容器横向联系梁",
+        "section": "C14a",
+        "volume_mm3": 4021600.0000000107,
+        "bounds_mm": [
+          -29.0,
+          0.0,
+          2230.0,
+          29.0,
+          2200.0,
+          2370.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0022",
+        "role": "电容器横向联系梁",
+        "section": "C14a",
+        "volume_mm3": 4021600.0000000237,
+        "bounds_mm": [
+          2371.0,
+          0.0,
+          2230.0,
+          2429.0,
+          2200.0,
+          2370.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0023",
+        "role": "电容器横向联系梁",
+        "section": "C14a",
+        "volume_mm3": 4021599.9999999604,
+        "bounds_mm": [
+          4771.0,
+          0.0,
+          2230.0,
+          4829.0,
+          2200.0,
+          2370.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0024",
+        "role": "电容器单元托梁",
+        "section": "L63x63x6",
+        "volume_mm3": 3456000.0,
+        "bounds_mm": [
+          0.0,
+          1068.5,
+          2268.5,
+          4800.0,
+          1131.5,
+          2331.5
+        ],
+        "triangles": 20,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0025",
+        "role": "电容器纵向支撑梁",
+        "section": "C14a",
+        "volume_mm3": 8774400.0,
+        "bounds_mm": [
+          0.0,
+          -29.0,
+          3530.0,
+          4800.0,
+          29.0,
+          3670.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0026",
+        "role": "电容器纵向支撑梁",
+        "section": "C14a",
+        "volume_mm3": 8774400.0,
+        "bounds_mm": [
+          0.0,
+          2171.0,
+          3530.0,
+          4800.0,
+          2229.0,
+          3670.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0027",
+        "role": "电容器横向联系梁",
+        "section": "C14a",
+        "volume_mm3": 4021600.0000000335,
+        "bounds_mm": [
+          -29.0,
+          0.0,
+          3530.0,
+          29.0,
+          2200.0,
+          3670.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0028",
+        "role": "电容器横向联系梁",
+        "section": "C14a",
+        "volume_mm3": 4021600.0000000554,
+        "bounds_mm": [
+          2371.0,
+          0.0,
+          3530.0,
+          2429.0,
+          2200.0,
+          3670.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0029",
+        "role": "电容器横向联系梁",
+        "section": "C14a",
+        "volume_mm3": 4021599.9999999977,
+        "bounds_mm": [
+          4771.0,
+          0.0,
+          3530.0,
+          4829.0,
+          2200.0,
+          3670.0
+        ],
+        "triangles": 28,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0030",
+        "role": "电容器单元托梁",
+        "section": "L63x63x6",
+        "volume_mm3": 3456000.0,
+        "bounds_mm": [
+          0.0,
+          1068.5,
+          3568.5,
+          4800.0,
+          1131.5,
+          3631.5
+        ],
+        "triangles": 20,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0031",
+        "role": "台架柱间斜撑",
+        "section": "L63x63x6",
+        "volume_mm3": 1728700.462656687,
+        "bounds_mm": [
+          -31.5,
+          -23.033498114664,
+          66.30167673087513,
+          31.5,
+          2223.033498114664,
+          1033.6983232691248
+        ],
+        "triangles": 20,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0032",
+        "role": "台架柱间斜撑",
+        "section": "L63x63x6",
+        "volume_mm3": 1728700.4626566728,
+        "bounds_mm": [
+          -31.5,
+          -23.03349811466387,
+          66.30167673087513,
+          31.5,
+          2223.033498114664,
+          1033.6983232691248
+        ],
+        "triangles": 20,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0033",
+        "role": "台架柱间斜撑",
+        "section": "L63x63x6",
+        "volume_mm3": 1728700.46265651,
+        "bounds_mm": [
+          4768.5,
+          -23.033498114664,
+          66.30167673087513,
+          4831.5,
+          2223.033498114664,
+          1033.6983232691248
+        ],
+        "triangles": 20,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0034",
+        "role": "台架柱间斜撑",
+        "section": "L63x63x6",
+        "volume_mm3": 1728700.4626568486,
+        "bounds_mm": [
+          4768.5,
+          -23.03349811466387,
+          66.30167673087513,
+          4831.5,
+          2223.033498114664,
+          1033.6983232691248
+        ],
+        "triangles": 20,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 34,
+    "valid_count": 34,
+    "bounds_mm": [
+      -147.5,
+      -147.5,
+      0.0,
+      4947.5,
+      2347.5,
+      3670.0
+    ],
+    "total_part_volume_mm3": 223912901.85062668,
+    "triangles": 896,
+    "broad_phase_pairs": 89,
+    "intersection_tested": 89,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0001",
+        "part_b": "P0031",
+        "role_a": "电容器台架立柱",
+        "role_b": "台架柱间斜撑",
+        "intersection_mm3": 4386.495269844925,
+        "smaller_volume_ratio": 0.0025374524763553934,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0032",
+        "role_a": "电容器台架立柱",
+        "role_b": "台架柱间斜撑",
+        "intersection_mm3": 5655.5714967117965,
+        "smaller_volume_ratio": 0.0032715740053775974,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0015",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 6855.0,
+        "smaller_volume_ratio": 0.0017045454545454564,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0021",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 6855.0,
+        "smaller_volume_ratio": 0.00170454545454545,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0027",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 3427.5,
+        "smaller_volume_ratio": 0.0008522727272727202,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0013",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器纵向支撑梁",
+        "intersection_mm3": 31009.250000000022,
+        "smaller_volume_ratio": 0.0035340593088986167,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0019",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器纵向支撑梁",
+        "intersection_mm3": 31009.249999999953,
+        "smaller_volume_ratio": 0.003534059308898609,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0025",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器纵向支撑梁",
+        "intersection_mm3": 15504.62499999995,
+        "smaller_volume_ratio": 0.0017670296544493014,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0031",
+        "role_a": "电容器台架立柱",
+        "role_b": "台架柱间斜撑",
+        "intersection_mm3": 5655.571496711823,
+        "smaller_volume_ratio": 0.0032715740053775857,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0032",
+        "role_a": "电容器台架立柱",
+        "role_b": "台架柱间斜撑",
+        "intersection_mm3": 4386.49526984504,
+        "smaller_volume_ratio": 0.0025374524763554806,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0015",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 6855.0,
+        "smaller_volume_ratio": 0.0017045454545454564,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0021",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 6855.0,
+        "smaller_volume_ratio": 0.00170454545454545,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0027",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 3427.5,
+        "smaller_volume_ratio": 0.0008522727272727202,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0014",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器纵向支撑梁",
+        "intersection_mm3": 31009.25000000001,
+        "smaller_volume_ratio": 0.0035340593088986154,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0020",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器纵向支撑梁",
+        "intersection_mm3": 31009.249999999967,
+        "smaller_volume_ratio": 0.0035340593088986102,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0026",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器纵向支撑梁",
+        "intersection_mm3": 15504.624999999909,
+        "smaller_volume_ratio": 0.0017670296544492967,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0031",
+        "part_b": "P0032",
+        "role_a": "台架柱间斜撑",
+        "role_b": "台架柱间斜撑",
+        "intersection_mm3": 9091.363636363509,
+        "smaller_volume_ratio": 0.0052590739880938485,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0031",
+        "part_b": "P0015",
+        "role_a": "台架柱间斜撑",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 50143.136449257065,
+        "smaller_volume_ratio": 0.02900626079095074,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0032",
+        "part_b": "P0015",
+        "role_a": "台架柱间斜撑",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 16561.469407919678,
+        "smaller_volume_ratio": 0.009580300211447826,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0032",
+        "part_b": "P0013",
+        "role_a": "台架柱间斜撑",
+        "role_b": "电容器纵向支撑梁",
+        "intersection_mm3": 3442.288885116251,
+        "smaller_volume_ratio": 0.001991258149966669,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0013",
+        "role_a": "电容器横向联系梁",
+        "role_b": "电容器纵向支撑梁",
+        "intersection_mm3": 15979.000000000038,
+        "smaller_volume_ratio": 0.003973294211259215,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0015",
+        "part_b": "P0014",
+        "role_a": "电容器横向联系梁",
+        "role_b": "电容器纵向支撑梁",
+        "intersection_mm3": 15979.000000000076,
+        "smaller_volume_ratio": 0.003973294211259224,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0019",
+        "role_a": "电容器横向联系梁",
+        "role_b": "电容器纵向支撑梁",
+        "intersection_mm3": 15978.999999999922,
+        "smaller_volume_ratio": 0.00397329421125917,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0021",
+        "part_b": "P0020",
+        "role_a": "电容器横向联系梁",
+        "role_b": "电容器纵向支撑梁",
+        "intersection_mm3": 15978.999999999989,
+        "smaller_volume_ratio": 0.003973294211259187,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0027",
+        "part_b": "P0025",
+        "role_a": "电容器横向联系梁",
+        "role_b": "电容器纵向支撑梁",
+        "intersection_mm3": 15979.000000000155,
+        "smaller_volume_ratio": 0.003973294211259206,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0027",
+        "part_b": "P0026",
+        "role_a": "电容器横向联系梁",
+        "role_b": "电容器纵向支撑梁",
+        "intersection_mm3": 15979.000000000251,
+        "smaller_volume_ratio": 0.003973294211259229,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0005",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器台架立柱",
+        "intersection_mm3": 62018.49999999993,
+        "smaller_volume_ratio": 0.00706811861779722,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0016",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 36313.99999999995,
+        "smaller_volume_ratio": 0.009029739407201068,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0009",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器台架立柱",
+        "intersection_mm3": 31009.250000000142,
+        "smaller_volume_ratio": 0.00353405930889863,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0034",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "台架柱间斜撑",
+        "intersection_mm3": 1225.2214675837326,
+        "smaller_volume_ratio": 0.0007087529008355118,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0013",
+        "part_b": "P0017",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 20335.00000000004,
+        "smaller_volume_ratio": 0.005056445195941964,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0007",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器台架立柱",
+        "intersection_mm3": 62018.50000000002,
+        "smaller_volume_ratio": 0.007068118617797231,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0016",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 31958.000000000102,
+        "smaller_volume_ratio": 0.007946588422518398,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0011",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器台架立柱",
+        "intersection_mm3": 31009.25000000005,
+        "smaller_volume_ratio": 0.0035340593088986198,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0014",
+        "part_b": "P0017",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 15979.000000000116,
+        "smaller_volume_ratio": 0.003973294211259261,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0018",
+        "part_b": "P0016",
+        "role_a": "电容器单元托梁",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 4320.0,
+        "smaller_volume_ratio": 0.00125,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0018",
+        "part_b": "P0017",
+        "role_a": "电容器单元托梁",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 4320.0,
+        "smaller_volume_ratio": 0.00125,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0005",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器台架立柱",
+        "intersection_mm3": 62018.499999999854,
+        "smaller_volume_ratio": 0.007068118617797212,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0022",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 36313.99999999973,
+        "smaller_volume_ratio": 0.009029739407200994,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0009",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器台架立柱",
+        "intersection_mm3": 31009.24999999997,
+        "smaller_volume_ratio": 0.0035340593088986107,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0019",
+        "part_b": "P0023",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 20334.999999999945,
+        "smaller_volume_ratio": 0.00505644519594195,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0007",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器台架立柱",
+        "intersection_mm3": 62018.49999999993,
+        "smaller_volume_ratio": 0.00706811861779722,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0022",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 31957.999999999927,
+        "smaller_volume_ratio": 0.007946588422518336,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0011",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器台架立柱",
+        "intersection_mm3": 31009.25,
+        "smaller_volume_ratio": 0.003534059308898614,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0020",
+        "part_b": "P0023",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 15979.0,
+        "smaller_volume_ratio": 0.00397329421125924,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0022",
+        "role_a": "电容器单元托梁",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 4320.0,
+        "smaller_volume_ratio": 0.00125,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0024",
+        "part_b": "P0023",
+        "role_a": "电容器单元托梁",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 4320.0,
+        "smaller_volume_ratio": 0.00125,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0005",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器台架立柱",
+        "intersection_mm3": 31009.249999999876,
+        "smaller_volume_ratio": 0.0035340593088986003,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0028",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 36314.000000000255,
+        "smaller_volume_ratio": 0.009029739407201053,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0009",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器台架立柱",
+        "intersection_mm3": 15504.624999999907,
+        "smaller_volume_ratio": 0.0017670296544492964,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0025",
+        "part_b": "P0029",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 20335.00000000012,
+        "smaller_volume_ratio": 0.005056445195941946,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0026",
+        "part_b": "P0007",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器台架立柱",
+        "intersection_mm3": 31009.249999999956,
+        "smaller_volume_ratio": 0.0035340593088986094,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0026",
+        "part_b": "P0028",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 31958.000000000393,
+        "smaller_volume_ratio": 0.00794658842251839,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0026",
+        "part_b": "P0011",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器台架立柱",
+        "intersection_mm3": 15504.624999999927,
+        "smaller_volume_ratio": 0.0017670296544492988,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0026",
+        "part_b": "P0029",
+        "role_a": "电容器纵向支撑梁",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 15979.000000000247,
+        "smaller_volume_ratio": 0.003973294211259264,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0030",
+        "part_b": "P0028",
+        "role_a": "电容器单元托梁",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 4320.0,
+        "smaller_volume_ratio": 0.00125,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0030",
+        "part_b": "P0029",
+        "role_a": "电容器单元托梁",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 4320.0,
+        "smaller_volume_ratio": 0.00125,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0016",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 6855.0,
+        "smaller_volume_ratio": 0.0017045454545454484,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0022",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 6855.0,
+        "smaller_volume_ratio": 0.0017045454545454445,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0005",
+        "part_b": "P0028",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 3427.5,
+        "smaller_volume_ratio": 0.0008522727272727155,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0016",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 6855.0,
+        "smaller_volume_ratio": 0.0017045454545454484,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0022",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 6855.0,
+        "smaller_volume_ratio": 0.0017045454545454445,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0007",
+        "part_b": "P0028",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 3427.5,
+        "smaller_volume_ratio": 0.0008522727272727155,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0033",
+        "role_a": "电容器台架立柱",
+        "role_b": "台架柱间斜撑",
+        "intersection_mm3": 4386.495269844925,
+        "smaller_volume_ratio": 0.002537452476355653,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0034",
+        "role_a": "电容器台架立柱",
+        "role_b": "台架柱间斜撑",
+        "intersection_mm3": 5655.5714967118065,
+        "smaller_volume_ratio": 0.0032715740053772704,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0017",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 6855.0,
+        "smaller_volume_ratio": 0.0017045454545454681,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0023",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 6855.0,
+        "smaller_volume_ratio": 0.0017045454545454714,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0009",
+        "part_b": "P0029",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 3427.5,
+        "smaller_volume_ratio": 0.0008522727272727278,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0033",
+        "role_a": "电容器台架立柱",
+        "role_b": "台架柱间斜撑",
+        "intersection_mm3": 5655.571496711796,
+        "smaller_volume_ratio": 0.003271574005377905,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0034",
+        "role_a": "电容器台架立柱",
+        "role_b": "台架柱间斜撑",
+        "intersection_mm3": 4386.495269845094,
+        "smaller_volume_ratio": 0.0025374524763552542,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0017",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 6854.999999999971,
+        "smaller_volume_ratio": 0.001704545454545461,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0023",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 6854.999999999971,
+        "smaller_volume_ratio": 0.001704545454545464,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0011",
+        "part_b": "P0029",
+        "role_a": "电容器台架立柱",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 3427.5,
+        "smaller_volume_ratio": 0.0008522727272727278,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0033",
+        "part_b": "P0034",
+        "role_a": "台架柱间斜撑",
+        "role_b": "台架柱间斜撑",
+        "intersection_mm3": 9091.363636362987,
+        "smaller_volume_ratio": 0.005259073988094041,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0033",
+        "part_b": "P0017",
+        "role_a": "台架柱间斜撑",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 50143.13644926021,
+        "smaller_volume_ratio": 0.029006260790955526,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0034",
+        "part_b": "P0017",
+        "role_a": "台架柱间斜撑",
+        "role_b": "电容器横向联系梁",
+        "intersection_mm3": 16561.469407919754,
+        "smaller_volume_ratio": 0.009580300211446896,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 76,
+    "issues": [],
+    "warnings": [
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

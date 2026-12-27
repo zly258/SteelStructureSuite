@@ -1,0 +1,16 @@
+test_all_catalog_sections (test_engine.EngineTest.test_all_catalog_sections) ... ok
+test_all_delivered_dsl_buildable_and_geometrically_valid (test_engine.EngineTest.test_all_delivered_dsl_buildable_and_geometrically_valid) ... ok
+test_inventory (test_engine.EngineTest.test_inventory) ... ok
+test_latest_cryogenic_dsl (test_engine.EngineTest.test_latest_cryogenic_dsl) ... ok
+test_newly_ported_native_types (test_engine.EngineTest.test_newly_ported_native_types) ... ok
+test_raw_dsl_preview_identity (test_engine.EngineTest.test_raw_dsl_preview_identity) ... ok
+test_real_section_bore (test_engine.EngineTest.test_real_section_bore) ... ok
+test_review_not_hidden (test_engine.EngineTest.test_review_not_hidden) ... ok
+test_silo_shell_and_glb (test_engine.EngineTest.test_silo_shell_and_glb) ... ok
+test_support_change (test_engine.EngineTest.test_support_change) ... ok
+test_unknown_not_substituted (test_engine.EngineTest.test_unknown_not_substituted) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 3.200s
+
+OK

@@ -1,0 +1,188 @@
+{
+  "key": "WallGirtBeam",
+  "sha256": "d5698357cb39e5c663e7b3330206fdd44ce4d315d1278c7b8f93a3bd5c920bea",
+  "status": "built",
+  "part_count": 5,
+  "report": {
+    "key": "WallGirtBeam",
+    "status": "review",
+    "dsl_validation": {
+      "source_sha256": "d5698357cb39e5c663e7b3330206fdd44ce4d315d1278c7b8f93a3bd5c920bea",
+      "strict_gate": {
+        "key": "WallGirtBeam",
+        "gate_pass": true,
+        "fail_count": 0,
+        "warning_count": 0,
+        "failures": [],
+        "commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d",
+        "source": "上一批原生默认候选"
+      }
+    },
+    "parts": [
+      {
+        "id": "P0001",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 1260000.0,
+        "bounds_mm": [
+          0.0,
+          -35.0,
+          0.0,
+          6000.0,
+          35.0,
+          3.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0002",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 1260000.0,
+        "bounds_mm": [
+          0.0,
+          -35.0,
+          197.0,
+          6000.0,
+          35.0,
+          200.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0003",
+        "role": "主体板件",
+        "section": "板件",
+        "volume_mm3": 3492000.0,
+        "bounds_mm": [
+          0.0,
+          -1.5,
+          3.0,
+          6000.0,
+          1.5,
+          197.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0004",
+        "role": "附属板件",
+        "section": "板件",
+        "volume_mm3": 470400.0,
+        "bounds_mm": [
+          3.0,
+          -70.0,
+          -20.0,
+          17.0,
+          70.0,
+          220.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      },
+      {
+        "id": "P0005",
+        "role": "附属板件",
+        "section": "板件",
+        "volume_mm3": 470399.9999999988,
+        "bounds_mm": [
+          5983.0,
+          -70.0,
+          -20.0,
+          5997.0,
+          70.0,
+          220.0
+        ],
+        "triangles": 12,
+        "shells": 1,
+        "valid": true
+      }
+    ],
+    "part_count": 5,
+    "valid_count": 5,
+    "bounds_mm": [
+      0.0,
+      -70.0,
+      -20.0,
+      6000.0,
+      70.0,
+      220.0
+    ],
+    "total_part_volume_mm3": 6952799.999999999,
+    "triangles": 60,
+    "broad_phase_pairs": 6,
+    "intersection_tested": 6,
+    "unverified_pairs": 0,
+    "interferences": [
+      {
+        "part_a": "P0001",
+        "part_b": "P0004",
+        "role_a": "主体板件",
+        "role_b": "附属板件",
+        "intersection_mm3": 2940.0,
+        "smaller_volume_ratio": 0.00625,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0001",
+        "part_b": "P0005",
+        "role_a": "主体板件",
+        "role_b": "附属板件",
+        "intersection_mm3": 2940.0,
+        "smaller_volume_ratio": 0.006250000000000016,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0004",
+        "role_a": "主体板件",
+        "role_b": "附属板件",
+        "intersection_mm3": 2940.0,
+        "smaller_volume_ratio": 0.00625,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0002",
+        "part_b": "P0005",
+        "role_a": "主体板件",
+        "role_b": "附属板件",
+        "intersection_mm3": 2940.0,
+        "smaller_volume_ratio": 0.006250000000000016,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0004",
+        "role_a": "主体板件",
+        "role_b": "附属板件",
+        "intersection_mm3": 8148.0,
+        "smaller_volume_ratio": 0.01732142857142857,
+        "classification": "review"
+      },
+      {
+        "part_a": "P0003",
+        "part_b": "P0005",
+        "role_a": "主体板件",
+        "role_b": "附属板件",
+        "intersection_mm3": 8148.0,
+        "smaller_volume_ratio": 0.017321428571428616,
+        "classification": "review"
+      }
+    ],
+    "interference_count": 6,
+    "issues": [],
+    "warnings": [
+      "按原生 DSL 扩展实体入口的公式预览，使用原生截面覆盖规则；不是普通构件放置入口。",
+      "此文件哈希对应原生严格门禁记录：通过",
+      "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+    ],
+    "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"
+  }
+}

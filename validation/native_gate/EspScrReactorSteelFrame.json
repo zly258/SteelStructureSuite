@@ -1,0 +1,55 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "150_EspScrReactorSteelFrame.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 3,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-150",
+      "kind": "Structure",
+      "typeName": "EspScrReactorSteelFrame",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "BND-01",
+          "severity": "Pass",
+          "title": "高度/标高(HeightMm)构造边界复核",
+          "actualValue": "高度/标高(HeightMm) = 12000.0 mm（规范允许范围 [12000, 50000] mm）",
+          "requiredValue": "12000 mm ≤ HeightMm ≤ 50000 mm",
+          "codeClause": "DL/T 5094-2012 SCR/ESP 反应器钢架总高范围"
+        },
+        {
+          "findingId": "BND-02",
+          "severity": "Pass",
+          "title": "跨度/柱距(SpanMm)构造边界复核",
+          "actualValue": "跨度/柱距(SpanMm) = 8000.0 mm（规范允许范围 [8000, 36000] mm）",
+          "requiredValue": "8000 mm ≤ SpanMm ≤ 36000 mm",
+          "codeClause": "DL/T 5094-2012 反应器钢架跨度构造范围"
+        },
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 95.0%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "GB 50017 / DL/T 5094"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "1c789a3ad11302d9f1bbf953a5ec2443b4928e20d19bd4e3fb0592304a214382",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

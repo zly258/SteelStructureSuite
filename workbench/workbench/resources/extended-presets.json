@@ -1,0 +1,74 @@
+{
+  "SpaceGridTruss": {
+    "SpanMm": 24000,
+    "WidthMm": 18000,
+    "HeightMm": 1500,
+    "GridCountX": 8,
+    "GridCountY": 6,
+    "DiameterMm": 114,
+    "UseBoltedBallNode": false
+  },
+  "BoxGirderBeam": {
+    "SpanMm": 15000,
+    "SectionHeightMm": 800,
+    "SectionWidthMm": 420,
+    "WebThicknessMm": 12,
+    "FlangeThicknessMm": 20,
+    "StiffenerSpacingMm": 1500
+  },
+  "LatticeLacedColumn": {
+    "SpanMm": 9000,
+    "WidthMm": 600,
+    "SectionHeightMm": 250,
+    "SectionWidthMm": 125,
+    "WebThicknessMm": 8,
+    "FlangeThicknessMm": 12,
+    "StiffenerSpacingMm": 750,
+    "AnchorBoltDiameterMm": 36
+  },
+  "PurlinGirtSystem": {
+    "SpanMm": 6000,
+    "WidthMm": 1500,
+    "SectionHeightMm": 220,
+    "SectionWidthMm": 75,
+    "LipLengthMm": 20,
+    "WallThicknessMm": 2.5,
+    "SagRodCount": 1,
+    "RoofSlopeDeg": 6
+  },
+  "MonorailHoistBeam": {
+    "SpanMm": 6000,
+    "SectionHeightMm": 360,
+    "SectionWidthMm": 136,
+    "WebThicknessMm": 10,
+    "FlangeThicknessMm": 15.8
+  },
+  "SteelChimneyStack": {
+    "SpanMm": 24000,
+    "DiameterMm": 1600,
+    "WallThicknessMm": 12,
+    "BaseRingWidthMm": 260,
+    "BaseRingThicknessMm": 28,
+    "AnchorBoltDiameterMm": 36,
+    "AnchorBoltCount": 16
+  },
+  "EquipmentSkidBase": {
+    "SpanMm": 6000,
+    "WidthMm": 2600,
+    "SectionHeightMm": 300,
+    "SectionWidthMm": 150,
+    "WebThicknessMm": 8,
+    "FlangeThicknessMm": 12,
+    "CantileverLengthMm": 800,
+    "LiftingLugThicknessMm": 20,
+    "LiftingPinDiameterMm": 36,
+    "GridCountY": 5
+  },
+  "SteelSiloHopper": {
+    "DiameterMm": 6000,
+    "HeightMm": 12000,
+    "WallThicknessMm": 8,
+    "HopperHeightMm": 3600,
+    "HopperOutletDiameterMm": 600
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "032_EquipmentFrameAssembly.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-032",
+      "kind": "ZoneAssembly",
+      "typeName": "EquipmentFrameAssembly",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 40.7%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "SH/T 3070-2016 / GB 50017-2017"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "a18c2cea1c73b9967e319310b31eeff4d7e09d5fa38b9fd2d1a0b715785568c5",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

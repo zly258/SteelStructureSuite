@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "142_GantryBeamWalkway500kV.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-142",
+      "kind": "Structure",
+      "typeName": "GantryBeamWalkway500kV",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 69.9%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "YB/T 4001.1-2007 / B7382S-T0302-06"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "4c4bb2ffc4c7333a96d1bf19797a597fb5edad0b1befce59e0020b70b64846e1",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}

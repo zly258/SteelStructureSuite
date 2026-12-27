@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "command": "validate",
+  "file": "112_EnergyStoragePlatform.dsl.json",
+  "policyMode": "strict",
+  "canExecute": true,
+  "passCount": 1,
+  "warningCount": 0,
+  "failCount": 0,
+  "irOpCount": 1,
+  "repairLoopExecuted": false,
+  "repairConverged": true,
+  "repairStagnated": false,
+  "repairRoundsExecuted": 0,
+  "repairedOutputFile": null,
+  "repairRounds": null,
+  "diagnostics": [],
+  "nodeResults": [
+    {
+      "nodeId": "ST-112",
+      "kind": "Structure",
+      "typeName": "EnergyStoragePlatform",
+      "status": "Pass",
+      "findings": [
+        {
+          "findingId": "REV-01",
+          "severity": "Pass",
+          "title": "全部力学与构造指标满足规范要求",
+          "actualValue": "最大利用比 88.1%",
+          "requiredValue": "<= 100.0%",
+          "codeClause": "GB 50017-2017 / DL/T 5218-2012"
+        }
+      ]
+    }
+  ],
+  "repairSuggestions": [],
+  "source_sha256": "c66310ca07b53a37ca7b49a0a7d04453c555c5aedf159ac6fb120d8611b31107",
+  "source_commit": "cfeeb8be08fd26c5979998ba60f10fff61a7383d"
+}
