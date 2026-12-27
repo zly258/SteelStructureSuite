@@ -1,0 +1,176 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "石化管式加热炉钢框架与钢烟囱及环形检修平台组合",
+    "displayName": "管式加热炉钢结构框架+28m圆筒钢烟囱+环形采样平台与护笼直梯",
+    "category": "石化化工与容器",
+    "description": "依据 SH/T 3070-2016、GB 50051-2021 与 GB 4053.1-2009：8.0m×10.0m×12.0m 管式加热炉钢框架旁设 Ø2.2m×28.0m 真实圆筒钢烟囱，14.0m 采样标高同心配套环形平台与护笼直梯。",
+    "complexity": "复杂",
+    "tags": [
+      "管式加热炉",
+      "钢烟囱",
+      "环形平台",
+      "真实圆弧",
+      "SH/T3070",
+      "GB50051"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "FURNACE-FRM",
+      "tag": "JRL-KJ1",
+      "structureType": "FurnaceSteelFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 8000,
+        "length": 10000,
+        "height": 12000,
+        "subHeight": 4000,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15",
+        "beamSection": "HN400x200x8x13",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 10.0,
+        "concentratedLoadKn": 45.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 100,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "STACK-28M",
+      "tag": "YC-28",
+      "structureType": "SteelChimneyStack",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000,
+          5000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2200,
+        "length": 2200,
+        "height": 28000,
+        "bayCount": 5,
+        "diameterMm": 2200,
+        "wallThicknessMm": 24,
+        "plateThicknessMm": 24
+      },
+      "sections": {
+        "columnSection": "P630x16",
+        "beamSection": "L100x100x8",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "concentratedLoadKn": 4.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 45,
+        "basePlateMargin": 180,
+        "baseStiffenerHeight": 340,
+        "anchorBoltDia": 36,
+        "anchorBoltCount": 16
+      }
+    },
+    {
+      "id": "STACK-PLAT",
+      "tag": "YC-CYPT",
+      "structureType": "TowerCircularPlatform",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000,
+          5000,
+          14000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3800,
+        "length": 3800,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "C16a",
+        "beamSection": "C16a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {}
+    },
+    {
+      "id": "STACK-LAD",
+      "tag": "YC-ZT1",
+      "structureType": "SafetyCagedLadder",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000,
+          3900,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 500,
+        "length": 750,
+        "height": 14000
+      },
+      "sections": {
+        "columnSection": "L63x63x6",
+        "beamSection": "D20",
+        "braceSection": "-50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "concentratedLoadKn": 2.0
+      },
+      "options": {}
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "管式加热炉框架与钢烟囱环形采样平台组合",
+      "memberRefs": [
+        "FURNACE-FRM",
+        "STACK-28M",
+        "STACK-PLAT",
+        "STACK-LAD"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "脱硫脱硝反应器钢架与 36m 工业钢烟囱组合",
+    "displayName": "SCR/ESP 反应器钢架+36m 工业钢烟囱+采样平台与护笼爬梯",
+    "category": "新能源与环保市政",
+    "description": "依据 DL/T 5094-2012 / GB 50051-2021 / GB 4053.1-2009：工业烟气超低排放环保岛核心结构组合，包含 8.5m×5.0m×12.0m SCR/ESP 反应器钢框架、36m 自立式工业钢烟囱（Ø2.4m、壁厚 24mm、6 节分段）、18m 标高同心烟气监测环形平台及紧贴筒壁的 18m 护笼直梯，爬梯顶可靠接入监测平台且严格低于烟囱顶标高。",
+    "complexity": "复杂",
+    "tags": [
+      "脱硫脱硝",
+      "SCR反应器",
+      "36m工业烟囱",
+      "监测平台",
+      "护笼直梯"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "SCR-FRAME",
+      "tag": "SCR-KJ1",
+      "structureType": "EspScrReactorSteelFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 8500,
+        "length": 5000,
+        "height": 12000,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "BOX600x600x22x26",
+        "beamSection": "HN800x300x14x26",
+        "braceSection": "SHS300x300x16"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 0.35,
+        "concentratedLoadKn": 1.2,
+        "windPressureKnPerM2": 0.25
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 45,
+        "basePlateMargin": 180,
+        "baseStiffenerHeight": 340,
+        "anchorBoltDia": 36,
+        "anchorBoltCount": 16
+      }
+    },
+    {
+      "id": "CHIMNEY-1",
+      "tag": "YC-36",
+      "structureType": "SteelChimneyStack",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12500,
+          4250,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2400,
+        "length": 2400,
+        "height": 36000,
+        "bayCount": 6,
+        "diameterMm": 2400,
+        "wallThicknessMm": 24,
+        "plateThicknessMm": 24
+      },
+      "sections": {
+        "columnSection": "P630x16",
+        "beamSection": "L100x100x8",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "concentratedLoadKn": 4.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 45,
+        "basePlateMargin": 180,
+        "baseStiffenerHeight": 360,
+        "anchorBoltDia": 36,
+        "anchorBoltCount": 16
+      }
+    },
+    {
+      "id": "CHIM-PLAT",
+      "tag": "YC-PT1",
+      "structureType": "TowerCircularPlatform",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12500,
+          4250,
+          18000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4200,
+        "length": 4200,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "C16a",
+        "beamSection": "C16a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {}
+    },
+    {
+      "id": "CHIM-LAD",
+      "tag": "YC-ZT1",
+      "structureType": "SafetyCagedLadder",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12500,
+          3050,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 500,
+        "length": 750,
+        "height": 18000
+      },
+      "sections": {
+        "columnSection": "L63x63x6",
+        "beamSection": "D20",
+        "braceSection": "-50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "concentratedLoadKn": 2.0
+      },
+      "options": {}
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "环保岛反应器钢架与 36m 钢烟囱组合",
+      "memberRefs": [
+        "SCR-FRAME",
+        "CHIMNEY-1",
+        "CHIM-PLAT",
+        "CHIM-LAD"
+      ]
+    }
+  ]
+}

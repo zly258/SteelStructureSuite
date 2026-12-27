@@ -1,0 +1,204 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "蒸汽管道门式恒力弹簧支吊架单元",
+    "displayName": "门式管架+双套恒力弹簧吊架+管道导向限位支架",
+    "category": "管廊与支吊架",
+    "description": "依据 GB/T 17116.2-2018 与 HG/T 21629-2021：3.6m 跨×3.2m 高门式承重管架下悬吊 2 套 DN250 恒力弹簧吊架吸收垂直热位移，邻跨配合导向限位支架约束管道横向摆动，适用高温蒸汽与工艺主管。",
+    "complexity": "中等",
+    "tags": [
+      "恒力弹簧吊架",
+      "门式管架",
+      "导向限位",
+      "管道支吊架",
+      "GB/T17116",
+      "HG/T21629"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "PORTAL-SUP-1",
+      "tag": "MGJ-Z1",
+      "structureType": "PipePortalSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3600,
+        "length": 300,
+        "height": 3200
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "HN300x150x6.5x9",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 24.0
+      },
+      "options": {
+        "supportRoot": "GroundAnchorPlate",
+        "pipeClamp": "None",
+        "pipeNominalDia": 300,
+        "pipeCount": 2
+      }
+    },
+    {
+      "id": "PORTAL-SUP-2",
+      "tag": "MGJ-Z2",
+      "structureType": "PipePortalSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          4500,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3600,
+        "length": 300,
+        "height": 3200
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "HN300x150x6.5x9",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 24.0
+      },
+      "options": {
+        "supportRoot": "GroundAnchorPlate",
+        "pipeClamp": "None",
+        "pipeNominalDia": 300,
+        "pipeCount": 2
+      }
+    },
+    {
+      "id": "CSH-1",
+      "tag": "HLTH-1",
+      "structureType": "PipeConstantSpringHanger",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200,
+          0,
+          2400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 800,
+        "length": 320,
+        "height": 800
+      },
+      "sections": {
+        "columnSection": "C20a",
+        "beamSection": "C20a",
+        "braceSection": "D28"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 8.0
+      },
+      "options": {
+        "supportRoot": "WeldedToSteel",
+        "pipeClamp": "DoubleBoltClamp",
+        "pipeNominalDia": 250,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "CSH-2",
+      "tag": "HLTH-2",
+      "structureType": "PipeConstantSpringHanger",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2400,
+          0,
+          2400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 800,
+        "length": 320,
+        "height": 800
+      },
+      "sections": {
+        "columnSection": "C20a",
+        "beamSection": "C20a",
+        "braceSection": "D28"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 8.0
+      },
+      "options": {
+        "supportRoot": "WeldedToSteel",
+        "pipeClamp": "DoubleBoltClamp",
+        "pipeNominalDia": 250,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "GUIDE-1",
+      "tag": "DXZJ-1",
+      "structureType": "PipeGuideStopSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200,
+          4500,
+          3200
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 420,
+        "length": 360,
+        "height": 150
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 12.0
+      },
+      "options": {
+        "pipeClamp": "GuideStop",
+        "pipeNominalDia": 250,
+        "pipeCount": 1
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "门式恒力弹簧支吊架单元",
+      "memberRefs": [
+        "PORTAL-SUP-1",
+        "PORTAL-SUP-2",
+        "CSH-1",
+        "CSH-2",
+        "GUIDE-1"
+      ]
+    }
+  ]
+}

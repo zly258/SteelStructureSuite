@@ -1,0 +1,55 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "厂区U型防撞护栏单体",
+    "displayName": "U型防撞护栏单体（立柱+横杠+螺栓底板）",
+    "category": "常用单体与拼装件",
+    "description": "库房/设备周边 1.5m×0.9m 钢管 U 型防撞护栏：2 根圆管立柱 + 顶部横梁 + 2 块带 4 螺栓锚固底板。",
+    "complexity": "简单",
+    "tags": ["防撞护栏", "U型护栏", "防撞柱", "单体", "安全"]
+  },
+  "validationPolicy": { "mode": "strict" },
+  "structures": [
+    {
+      "id": "BP-1", "tag": "FZDB-1", "structureType": "SteelPlate",
+      "placement": { "mode": "world", "origin": [0, 0, 0] },
+      "geometry": { "span": 240, "length": 240, "height": 12, "plateThicknessMm": 12 },
+      "material": "Q235B",
+      "options": { "plateShapeMode": "Rectangle", "plateOrientation": "Horizontal", "plateBoltEnabled": true, "plateBoltRows": 2, "plateBoltColumns": 2, "plateBoltDiameter": 16, "plateBoltLength": 60, "plateBoltEdgeMargin": 40 }
+    },
+    {
+      "id": "BP-2", "tag": "FZDB-2", "structureType": "SteelPlate",
+      "placement": { "mode": "world", "origin": [1500, 0, 0] },
+      "geometry": { "span": 240, "length": 240, "height": 12, "plateThicknessMm": 12 },
+      "material": "Q235B",
+      "options": { "plateShapeMode": "Rectangle", "plateOrientation": "Horizontal", "plateBoltEnabled": true, "plateBoltRows": 2, "plateBoltColumns": 2, "plateBoltDiameter": 16, "plateBoltLength": 60, "plateBoltEdgeMargin": 40 }
+    },
+    {
+      "id": "POST-1", "tag": "FZZ-1", "structureType": "SteelColumn",
+      "placement": { "mode": "world", "origin": [0, 0, 12] },
+      "geometry": { "span": 89, "length": 89, "height": 888 },
+      "sections": { "columnSection": "P89x4", "beamSection": "P89x4", "braceSection": "P48x3.5" },
+      "material": "Q235B",
+      "engineering": { "concentratedLoadKn": 3.0, "windPressureKnPerM2": 0.35 }
+    },
+    {
+      "id": "POST-2", "tag": "FZZ-2", "structureType": "SteelColumn",
+      "placement": { "mode": "world", "origin": [1500, 0, 12] },
+      "geometry": { "span": 89, "length": 89, "height": 888 },
+      "sections": { "columnSection": "P89x4", "beamSection": "P89x4", "braceSection": "P48x3.5" },
+      "material": "Q235B",
+      "engineering": { "concentratedLoadKn": 3.0, "windPressureKnPerM2": 0.35 }
+    },
+    {
+      "id": "TOP-BAR", "tag": "FZH-1", "structureType": "LinearSteelMember",
+      "placement": { "mode": "world", "origin": [0, 0, 900], "rotationDeg": 0 },
+      "geometry": { "span": 1500, "length": 89, "height": 89 },
+      "sections": { "columnSection": "P89x4", "beamSection": "P89x4", "braceSection": "P48x3.5" },
+      "material": "Q235B",
+      "engineering": { "uniformLoadKnPerM": 0.5, "concentratedLoadKn": 1.0 }
+    }
+  ],
+  "assemblyGroups": [
+    { "groupName": "U型防撞护栏", "memberRefs": ["BP-1", "BP-2", "POST-1", "POST-2", "TOP-BAR"] }
+  ]
+}

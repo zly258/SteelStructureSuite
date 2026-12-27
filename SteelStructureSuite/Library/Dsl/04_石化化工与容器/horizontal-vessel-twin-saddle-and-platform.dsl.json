@@ -1,0 +1,38 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "卧式容器双鞍座与检修平台组合",
+    "displayName": "卧式容器双鞍座+旁侧操作平台",
+    "category": "石化化工与容器",
+    "description": "卧式储罐/换热器成对鞍式钢支座（间距 4.0m）搭配旁侧 4.5m×1.8m 人孔/仪表检修平台。",
+    "complexity": "中等",
+    "tags": ["卧式容器", "鞍式支座", "操作平台", "化工"]
+  },
+  "validationPolicy": { "mode": "strict" },
+  "structures": [
+    {
+      "id": "SADDLE-1", "tag": "AZ-1", "structureType": "VesselSupport",
+      "placement": { "mode": "world", "origin": [0, 0, 0], "rotationDeg": 0 },
+      "geometry": { "span": 2200, "length": 400, "height": 1400, "subHeight": 120 },
+      "sections": { "columnSection": "HW200x200x8x12", "beamSection": "HN250x125x6x9", "braceSection": "L63x63x6" },
+      "material": "Q355B"
+    },
+    {
+      "id": "SADDLE-2", "tag": "AZ-2", "structureType": "VesselSupport",
+      "placement": { "mode": "world", "origin": [0, 4000, 0], "rotationDeg": 0 },
+      "geometry": { "span": 2200, "length": 400, "height": 1400, "subHeight": 120 },
+      "sections": { "columnSection": "HW200x200x8x12", "beamSection": "HN250x125x6x9", "braceSection": "L63x63x6" },
+      "material": "Q355B"
+    },
+    {
+      "id": "PLAT-OPS", "tag": "JXPT-1", "structureType": "SpacePlatform",
+      "placement": { "mode": "world", "origin": [1500, 0, 0] },
+      "geometry": { "span": 1800, "length": 4200, "height": 2200, "subHeight": 1050 },
+      "sections": { "columnSection": "HW200x200x8x12", "beamSection": "HN250x125x6x9", "braceSection": "L63x63x6" },
+      "material": "Q355B"
+    }
+  ],
+  "assemblyGroups": [
+    { "groupName": "卧式容器双鞍座与操作平台", "memberRefs": ["SADDLE-1", "SADDLE-2", "PLAT-OPS"] }
+  ]
+}

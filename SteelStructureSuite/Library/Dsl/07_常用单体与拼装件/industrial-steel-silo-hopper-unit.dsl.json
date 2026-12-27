@@ -1,0 +1,267 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "工业散料立式圆筒钢筒仓成套单体",
+    "displayName": "Ø6.0m立式钢筒仓+四柱支腿+仓顶环形护栏+护笼爬梯",
+    "category": "常用单体与拼装件",
+    "description": "依据 GB 50077-2017、GB 50017-2017 与 GB 4053.1-2009：直径 6.0m、仓体高 9.0m（壁厚 12mm）工业散料钢筒仓，下部由 4 根 3.6m 高 HW250 钢柱环布支承，仓顶设环形防护栏杆并配 12.6m 护笼直梯。",
+    "complexity": "复杂",
+    "tags": [
+      "钢筒仓",
+      "散料仓",
+      "环形护栏",
+      "护笼直梯",
+      "GB50077",
+      "工业单体"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "SILO-BODY",
+      "tag": "GTC-1",
+      "structureType": "SteelSiloHopper",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          3600
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 6000,
+        "height": 9000,
+        "diameterMm": 6000,
+        "wallThicknessMm": 12,
+        "plateThicknessMm": 12
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "C20a",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 10.0,
+        "concentratedLoadKn": 30.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {}
+    },
+    {
+      "id": "SILO-LEG-1",
+      "tag": "TCZ-1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2100,
+          2100,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 250,
+        "length": 250,
+        "height": 3600
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "HN250x125x6x9",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 95.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 24,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "SILO-LEG-2",
+      "tag": "TCZ-2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2100,
+          2100,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 250,
+        "length": 250,
+        "height": 3600
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "HN250x125x6x9",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 95.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 24,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "SILO-LEG-3",
+      "tag": "TCZ-3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2100,
+          -2100,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 250,
+        "length": 250,
+        "height": 3600
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "HN250x125x6x9",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 95.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 24,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "SILO-LEG-4",
+      "tag": "TCZ-4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2100,
+          -2100,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 250,
+        "length": 250,
+        "height": 3600
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "HN250x125x6x9",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 95.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 24,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "SILO-RAIL",
+      "tag": "CDLG-1",
+      "structureType": "TankRoofHandrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          12600
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 5800,
+        "length": 5800,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {}
+    },
+    {
+      "id": "SILO-LAD",
+      "tag": "TCPT-1",
+      "structureType": "SafetyCagedLadder",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          -3000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 500,
+        "length": 750,
+        "height": 12600
+      },
+      "sections": {
+        "columnSection": "L63x63x6",
+        "beamSection": "D20",
+        "braceSection": "-50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "concentratedLoadKn": 2.0
+      },
+      "options": {}
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "立式圆筒钢筒仓成套单体",
+      "memberRefs": [
+        "SILO-BODY",
+        "SILO-LEG-1",
+        "SILO-LEG-2",
+        "SILO-LEG-3",
+        "SILO-LEG-4",
+        "SILO-RAIL",
+        "SILO-LAD"
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-# ============================================================================================
+﻿# ============================================================================================
 #  SteelStructureSuite ZWCAD 版发布脚本（PowerShell 7 / pwsh）
 #
 #  宿主：ZWCAD 2026（.NET Framework 4.8 托管程序集）
@@ -357,6 +357,12 @@ Copy-Item (Join-Path $root 'docs\UserManual.md') (Join-Path $stageDir 'Help') -F
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $stageDir 'Help\UserManual-license.txt') -Force
 New-Item -ItemType Directory -Force -Path (Join-Path $stageDir 'Resources') | Out-Null
 Copy-Item (Join-Path $root 'SteelStructureSuite\Resources\alipay_qr.png') (Join-Path $stageDir 'Resources') -Force
+$dslLibrarySrc = Join-Path $root 'SteelStructureSuite\Library\Dsl'
+if (Test-Path -LiteralPath $dslLibrarySrc) {
+    $dslLibraryDst = Join-Path $stageDir 'Library\Dsl'
+    New-Item -ItemType Directory -Force -Path $dslLibraryDst | Out-Null
+    Copy-Item (Join-Path $dslLibrarySrc '*') $dslLibraryDst -Recurse -Force
+}
 Write-Host "已生成产物 dist\zwcad\SteelStructureSuite" -ForegroundColor Green
 
 # 3. 安装
@@ -373,7 +379,7 @@ if ($Install) {
     $dest = Join-Path $zwcad 'SteelStructureSuite'
     if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $dest | Out-Null
-    foreach ($sub in 'Data', 'Help', 'Resources') {
+    foreach ($sub in 'Data', 'Help', 'Resources', 'Library') {
         $subPath = Join-Path $stageDir $sub
         if (Test-Path -LiteralPath $subPath) {
             Copy-Item $subPath (Join-Path $dest $sub) -Recurse -Force

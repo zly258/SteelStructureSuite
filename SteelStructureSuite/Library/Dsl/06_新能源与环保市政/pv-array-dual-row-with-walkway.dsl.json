@@ -1,0 +1,124 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "双排固定式光伏阵列与中央检修通道",
+    "displayName": "双排光伏支架+中央检修走道板",
+    "category": "新能源与环保市政",
+    "description": "依据 NB/T 10115-2018：屋面/地面双排固定式光伏支架阵列（前排 Y=0、后排 Y=5000，留足无遮挡排距），中央 600mm 宽花纹钢板检修走道居中布置于两排正中间通道（Y=3600），不压占光伏支架。",
+    "complexity": "中等",
+    "tags": [
+      "光伏",
+      "新能源",
+      "检修通道",
+      "花纹板"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "PV-1",
+      "tag": "GF-1",
+      "structureType": "FixedPvMountingRack",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 3000,
+        "height": 2200,
+        "subHeight": 800,
+        "bayCount": 3
+      },
+      "sections": {
+        "columnSection": "C10",
+        "beamSection": "C10",
+        "braceSection": "L50x50x5"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {}
+    },
+    {
+      "id": "PV-2",
+      "tag": "GF-2",
+      "structureType": "FixedPvMountingRack",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          5000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 3000,
+        "height": 2200,
+        "subHeight": 800,
+        "bayCount": 3
+      },
+      "sections": {
+        "columnSection": "C10",
+        "beamSection": "C10",
+        "braceSection": "L50x50x5"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {}
+    },
+    {
+      "id": "WALK-PV",
+      "tag": "TD-1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000,
+          3600,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 600,
+        "height": 6,
+        "plateThicknessMm": 6
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 2.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Checkered"
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "双排光伏阵列与中央检修通道",
+      "memberRefs": [
+        "PV-1",
+        "PV-2",
+        "WALK-PV"
+      ]
+    }
+  ]
+}

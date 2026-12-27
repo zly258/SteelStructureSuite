@@ -1,0 +1,32 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "双跑折返楼梯间单元",
+    "displayName": "双跑平行折返楼梯间（含过渡花纹板）",
+    "category": "平台梯道与栏杆",
+    "description": "4.5m 高差 U 形双跑平行折返钢楼梯（DoubleFlightParallel）搭配底部与顶部进出口花纹钢过渡踏板。",
+    "complexity": "中等",
+    "tags": ["双跑楼梯", "折返梯", "花纹板", "梯道"]
+  },
+  "validationPolicy": { "mode": "strict" },
+  "structures": [
+    {
+      "id": "STAIR-DF", "tag": "LT-1", "structureType": "StairAssembly",
+      "placement": { "mode": "world", "origin": [0, 0, 0] },
+      "geometry": { "span": 3200, "length": 1100, "height": 4500, "subHeight": 1050, "bayCount": 24 },
+      "sections": { "columnSection": "C16a", "beamSection": "C16a", "braceSection": "L63x63x6" },
+      "material": "Q355B",
+      "options": { "stairLayout": "DoubleFlightParallel", "stairWellGap": 220 }
+    },
+    {
+      "id": "TREAD-TOP", "tag": "GDB-1", "structureType": "SteelPlate",
+      "placement": { "mode": "world", "origin": [1870, -450, 4490] },
+      "geometry": { "span": 1100, "length": 900, "height": 10, "plateThicknessMm": 10 },
+      "material": "Q355B",
+      "options": { "plateShapeMode": "Rectangle", "plateOrientation": "Horizontal", "plateSurfaceType": "Checkered" }
+    }
+  ],
+  "assemblyGroups": [
+    { "groupName": "双跑折返楼梯间单元", "memberRefs": ["STAIR-DF", "TREAD-TOP"] }
+  ]
+}

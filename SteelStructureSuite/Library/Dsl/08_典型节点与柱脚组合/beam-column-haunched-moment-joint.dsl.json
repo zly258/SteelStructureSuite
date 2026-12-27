@@ -1,0 +1,154 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "抗震钢框架梁端加腋加强型刚接节点",
+    "displayName": "HW350钢柱+HN400主梁+梁端加腋加强型抗震刚接节点",
+    "category": "典型节点与柱脚组合",
+    "description": "依据 GB 50011-2010(2016年版)、GB 50017-2017 与 16G519：HW350x350x12x19 钢柱（高 5.2m）与 HN400x200x8x13 框架梁于 3.8m 标高形成梁端加腋加强型刚接节点，腹板配 10.9 级 M22 承压型高强螺栓（中心距 80mm≥3d0）。",
+    "complexity": "中等",
+    "tags": [
+      "梁端加腋",
+      "抗震刚接",
+      "塑性铰外移",
+      "承压高强螺栓",
+      "GB50011",
+      "16G519"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "HAUNCH-COL-1",
+      "tag": "KJZ-1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 350,
+        "length": 350,
+        "height": 5200
+      },
+      "sections": {
+        "columnSection": "HW350x350x12x19",
+        "beamSection": "HN400x200x8x13",
+        "braceSection": "L80x80x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 140.0,
+        "windPressureKnPerM2": 0.4
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 110,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "HAUNCH-BM-1",
+      "tag": "JYL-1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          175,
+          0,
+          3800
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3200,
+        "length": 400,
+        "height": 400
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13",
+        "beamSection": "HN400x200x8x13",
+        "braceSection": "L80x80x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 7.5,
+        "concentratedLoadKn": 18.0
+      },
+      "options": {}
+    }
+  ],
+  "connections": [
+    {
+      "id": "CN-HAUNCH-1",
+      "connectionType": "BeamColumnHaunchedMoment",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          175,
+          0,
+          3800
+        ],
+        "rotationDeg": 0
+      },
+      "frame": {
+        "mainAxis": [
+          0,
+          0,
+          1
+        ],
+        "secondaryAxis": [
+          1,
+          0,
+          0
+        ]
+      },
+      "members": {
+        "mainRef": "HAUNCH-COL-1",
+        "secondaryRef": "HAUNCH-BM-1",
+        "mainSection": "HW350x350x12x19",
+        "secondarySection": "HN400x200x8x13",
+        "mainSteelGrade": "Q355",
+        "secondarySteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "shearKn": 85,
+        "momentKnM": 115,
+        "axialKn": 0
+      },
+      "detailing": {
+        "plateThicknessMm": 20,
+        "stiffenerThicknessMm": 16,
+        "boltKind": "HighStrengthBearing",
+        "boltDesignation": "M22",
+        "boltDiameterMm": 22,
+        "boltRows": 3,
+        "boltColumns": 2,
+        "boltCount": 6,
+        "boltGrade": "10.9",
+        "boltPitchMm": 80,
+        "webFilletLegMm": 8,
+        "flangeFilletLegMm": 10
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "梁端加腋加强型抗震刚接节点单元",
+      "memberRefs": [
+        "HAUNCH-COL-1",
+        "HAUNCH-BM-1"
+      ]
+    }
+  ]
+}

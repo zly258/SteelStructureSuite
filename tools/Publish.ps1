@@ -180,6 +180,12 @@ Copy-Item (Join-Path $root 'docs\images\connections\*.png') $connectionImagesDir
 $componentImagesDir = Join-Path $contents 'images\components'
 New-Item -ItemType Directory -Force -Path $componentImagesDir | Out-Null
 Copy-Item (Join-Path $root 'docs\images\components\*.png') $componentImagesDir -Force
+$dslLibrarySrc = Join-Path $root 'SteelStructureSuite\Library\Dsl'
+if (Test-Path -LiteralPath $dslLibrarySrc) {
+    $dslLibraryDst = Join-Path $contents 'Library\Dsl'
+    New-Item -ItemType Directory -Force -Path $dslLibraryDst | Out-Null
+    Copy-Item (Join-Path $dslLibrarySrc '*') $dslLibraryDst -Recurse -Force
+}
 # 运行时预览图必须随包发布：构件库、帮助手册与节点库都需要 images 目录。
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $helpDir 'UserManual-license.txt') -Force
 Write-Host "已生成统一架构插件包 dist\$bundleName" -ForegroundColor Green

@@ -882,7 +882,7 @@ namespace SteelStructureSuite.Domain.Standards
                     RibbonLargeCommands = new List<string> { "SS_MANAGER" },
                     RibbonSmallCommands = new List<string>
                     {
-                        "SS_SECTIONS", "SS_TEMPLATES", "SS_ASSEMBLY_LIBRARY", "SS_SAVETEMPLATE", "SS_SETTINGS"
+                        "SS_SECTIONS", "SS_TEMPLATES", "SS_ASSEMBLY_LIBRARY", "SS_DSL_LIBRARY", "SS_SAVETEMPLATE", "SS_SETTINGS"
                     },
                     Groups = new List<RibbonMenuGroupSpec>
                     {
@@ -909,6 +909,7 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireCmd("SS_SECTIONS"),
                                 RequireCmd("SS_TEMPLATES"),
                                 RequireCmd("SS_ASSEMBLY_LIBRARY"),
+                                RequireCmd("SS_DSL_LIBRARY"),
                                 RequireCmd("SS_SAVETEMPLATE"),
                                 RequireCmd("SS_SETTINGS")
                             }
@@ -2351,6 +2352,11 @@ namespace SteelStructureSuite.Domain.Standards
                     "GB/T 50001-2017", "第3章 / 组合体复用",
                     "独立管理自由组合体库，展示成员数、外形尺寸（长×宽×高）、主截面与材质，支持点选放置、重命名、删除、导入导出与刷新。",
                     false, false, null, null, "GB 50205-2020"),
+
+                Entry("CMD_DSL_LIBRARY", "扩展模型库", "模型管理", "模型库", "SS_DSL_LIBRARY", "catalog",
+                    "GB 50017-2017", "SteelStructureDSL v1.0 / 扩展模型库",
+                    "打开扩展模型库：按分类与关键字检索全部内置及用户 DSL 模型，以真实着色轴测图卡片展示名称、标签与说明，可一键放置到图纸或预检。",
+                    false, false, null, null, "SteelStructureDSL v1.0"),
 
                 Entry("CMD_SAVETEMPLATE", "存为模板", "模型管理", "模板与编辑", "SS_SAVETEMPLATE", "tplsave",
                     "GB/T 50001-2017", "第3章 / 标准化复用",

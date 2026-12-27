@@ -17,6 +17,9 @@ namespace SteelStructureSuite.Services.Dsl
         public const string Apply = "SS_DSL_APPLY";
         public const string DryRun = "SS_DSL_DRYRUN";
         public const string ExportCapability = "SS_DSL_EXPORT_CAP";
+        public const string Place = "SS_DSL_PLACE";
+        public const string Library = "SS_DSL_LIBRARY";
+        public const string VerifyStep = "SS_DSL_VERIFY_STEP";
         public const string NodTraceDictionaryName = "SS_DSL_TRACE_V1";
     }
 

@@ -99,6 +99,7 @@
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslValidationReport.cs" Link="Linked\Dsl\DslValidationReport.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslEngineeringGate.cs" Link="Linked\Dsl\DslEngineeringGate.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslCapabilityCatalogExporter.cs" Link="Linked\Dsl\DslCapabilityCatalogExporter.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslLibraryService.cs" Link="Linked\Dsl\DslLibraryService.cs" />
     <!-- AI Modeling DSL Phase 2 (Headless Execution Context) -->
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslExecutionContext.cs" Link="Linked\Dsl\DslExecutionContext.cs" />
     <!-- AI Modeling DSL Phase 3 (Incremental Diff, Round-Trip & Auto-Repair Advisor) -->

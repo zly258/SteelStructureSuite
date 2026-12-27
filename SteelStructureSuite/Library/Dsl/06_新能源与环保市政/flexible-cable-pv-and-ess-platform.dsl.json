@@ -1,0 +1,143 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "柔性索光伏支架与储能舱基础平台组合",
+    "displayName": "24m 跨柔性索光伏支架+储能舱基础平台+直跑登高梯",
+    "category": "新能源与环保市政",
+    "description": "光储一体化场站典型钢构组合：16m 大跨柔性预应力钢绞线光伏支架，邻接集装箱式储能舱基础钢平台及 1.2m 高差直跑巡检梯。",
+    "complexity": "复杂",
+    "tags": [
+      "柔性光伏",
+      "储能平台",
+      "光储一体",
+      "新能源",
+      "直跑斜梯"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "FLEX-PV",
+      "tag": "RXGF-1",
+      "structureType": "FlexibleCablePvSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 16000,
+        "length": 4800,
+        "height": 3000,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "C180x70x20x3.0",
+        "braceSection": "D25"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 0.8,
+        "concentratedLoadKn": 8.0
+      },
+      "options": {
+        "baseType": "ConcretePedestalBase",
+        "basePlateThickness": 30,
+        "basePlateMargin": 120,
+        "anchorBoltDia": 30,
+        "anchorBoltCount": 8,
+        "pedestalWidth": 700,
+        "pedestalLength": 700,
+        "pedestalDepth": 700
+      }
+    },
+    {
+      "id": "ESS-PLAT",
+      "tag": "CNPT-1",
+      "structureType": "EnergyStoragePlatform",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          9000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6500,
+        "length": 3200,
+        "height": 1200,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15",
+        "beamSection": "HN400x200x8x13",
+        "braceSection": "L80x80x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 8.0,
+        "concentratedLoadKn": 18.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 30,
+        "basePlateMargin": 120,
+        "baseStiffenerHeight": 200,
+        "anchorBoltDia": 30,
+        "anchorBoltCount": 8
+      }
+    },
+    {
+      "id": "ESS-STAIR",
+      "tag": "XJLT-1",
+      "structureType": "StraightStair",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1400,
+          9800,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1400,
+        "length": 1000,
+        "height": 1200,
+        "subHeight": 1050
+      },
+      "sections": {
+        "columnSection": "C16a",
+        "beamSection": "C16a",
+        "braceSection": "L50x50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 3.0
+      },
+      "options": {
+        "stairLayout": "SingleFlight"
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "光储一体化支架与平台组合",
+      "memberRefs": [
+        "FLEX-PV",
+        "ESS-PLAT",
+        "ESS-STAIR"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "吊顶悬吊管道组合排架",
+    "displayName": "悬吊管道双杆与弹簧吊架组合",
+    "category": "管廊与支吊架",
+    "description": "生根钢横梁下挂 2 组双杆管道吊架与 2 组可变弹簧吊架，适用于热力/蒸汽管道悬吊布置。",
+    "complexity": "简单",
+    "tags": ["吊架", "双杆吊架", "弹簧吊架", "生根梁"]
+  },
+  "validationPolicy": { "mode": "strict" },
+  "structures": [
+    {
+      "id": "BEAM-ROOT", "tag": "SGL-1", "structureType": "LinearSteelMember",
+      "placement": { "mode": "world", "origin": [0, 0, 1500], "rotationDeg": 90 },
+      "geometry": { "span": 6000, "length": 200, "height": 200 },
+      "sections": { "columnSection": "HN200x100x5.5x8", "beamSection": "HN200x100x5.5x8", "braceSection": "L63x63x6" },
+      "material": "Q355B",
+      "engineering": { "uniformLoadKnPerM": 2.5, "concentratedLoadKn": 2.0 },
+      "options": { "sectionAlign": "Bottom" }
+    },
+    {
+      "id": "HNG-DR-1", "tag": "SGH-1", "structureType": "PipeDoubleRodHanger",
+      "placement": { "mode": "world", "origin": [-600, 1000, 0] },
+      "geometry": { "span": 1200, "length": 150, "height": 1500 },
+      "sections": { "columnSection": "C10", "beamSection": "C10", "braceSection": "L50x50x5" },
+      "material": "Q235B",
+      "options": { "supportRoot": "WeldedToSteel", "pipeClamp": "UBolt", "pipeCount": 2, "pipeNominalDia": 150 }
+    },
+    {
+      "id": "HNG-DR-2", "tag": "SGH-2", "structureType": "PipeDoubleRodHanger",
+      "placement": { "mode": "world", "origin": [-600, 5000, 0] },
+      "geometry": { "span": 1200, "length": 150, "height": 1500 },
+      "sections": { "columnSection": "C10", "beamSection": "C10", "braceSection": "L50x50x5" },
+      "material": "Q235B",
+      "options": { "supportRoot": "WeldedToSteel", "pipeClamp": "UBolt", "pipeCount": 2, "pipeNominalDia": 150 }
+    },
+    {
+      "id": "HNG-SP-1", "tag": "THH-1", "structureType": "PipeSpringHanger",
+      "placement": { "mode": "world", "origin": [0, 2600, 0] },
+      "geometry": { "span": 600, "length": 280, "height": 1500 },
+      "sections": { "columnSection": "C10", "beamSection": "C10", "braceSection": "L50x50x5" },
+      "material": "Q235B",
+      "engineering": { "concentratedLoadKn": 12 },
+      "options": { "supportRoot": "WeldedToSteel", "pipeClamp": "None", "pipeNominalDia": 200, "pipeCount": 1 }
+    },
+    {
+      "id": "HNG-SP-2", "tag": "THH-2", "structureType": "PipeSpringHanger",
+      "placement": { "mode": "world", "origin": [0, 3800, 0] },
+      "geometry": { "span": 600, "length": 280, "height": 1500 },
+      "sections": { "columnSection": "C10", "beamSection": "C10", "braceSection": "L50x50x5" },
+      "material": "Q235B",
+      "engineering": { "concentratedLoadKn": 12 },
+      "options": { "supportRoot": "WeldedToSteel", "pipeClamp": "None", "pipeNominalDia": 200, "pipeCount": 1 }
+    }
+  ],
+  "assemblyGroups": [
+    { "groupName": "悬吊管道组合排架", "memberRefs": ["BEAM-ROOT", "HNG-DR-1", "HNG-DR-2", "HNG-SP-1", "HNG-SP-2"] }
+  ]
+}

@@ -1,0 +1,241 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using SteelStructureSuite.Domain.Dsl;
+
+namespace SteelStructureSuite.Services.Dsl
+{
+    /// <summary>单个 DSL 构件/组合库条目（纯数据模型，零 CAD/WPF 依赖）。</summary>
+    public sealed class DslLibraryEntry
+    {
+        public string FilePath { get; set; } = string.Empty;
+        public string Category { get; set; } = "未分类";
+        public string Name { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string Complexity { get; set; } = "中等";
+        public string Source { get; set; } = "内置";
+        public List<string> Tags { get; } = new List<string>();
+        public int GridCount { get; set; }
+        public int StructureCount { get; set; }
+        public int ConnectionCount { get; set; }
+        public bool HasAssemblyGroup { get; set; }
+        public string LoadError { get; set; } = string.Empty;
+        public string ThumbnailPath { get; set; }
+        public string TagsText => Tags == null || Tags.Count == 0 ? string.Empty : string.Join(" · ", Tags);
+
+        public string CompositionText
+        {
+            get
+            {
+                if (!string.IsNullOrEmpty(LoadError)) return "解析失败";
+                var parts = new List<string>();
+                if (GridCount > 0) parts.Add($"轴网{GridCount}");
+                if (StructureCount > 0) parts.Add($"构件{StructureCount}");
+                if (ConnectionCount > 0) parts.Add($"节点{ConnectionCount}");
+                if (HasAssemblyGroup) parts.Add("含编组");
+                return parts.Count > 0 ? string.Join(" / ", parts) : "空";
+            }
+        }
+    }
+
+    /// <summary>
+    /// 分类 DSL 构件库扫描服务：
+    /// 1. 内置库：程序集目录下 Library\Dsl\（兼容 ZWCAD 安装布局与 AutoCAD Bundle 布局）；
+    /// 2. 用户扩展库：%LocalAppData%\SteelStructureSuite\DslLibrary\（后续可直接往分类子文件夹丢入新 .dsl.json）。
+    /// </summary>
+    public static class DslLibraryService
+    {
+        public static string GetBuiltInLibraryRoot()
+        {
+            var candidates = new List<string>();
+            string baseDir = AppContext.BaseDirectory;
+            if (!string.IsNullOrWhiteSpace(baseDir))
+            {
+                candidates.Add(Path.Combine(baseDir, "Library", "Dsl"));
+                candidates.Add(Path.Combine(baseDir, "SteelStructureSuite", "Library", "Dsl"));
+                DirectoryInfo di = new DirectoryInfo(baseDir);
+                for (int i = 0; i < 4 && di?.Parent != null; i++)
+                {
+                    di = di.Parent;
+                    candidates.Add(Path.Combine(di.FullName, "Library", "Dsl"));
+                    candidates.Add(Path.Combine(di.FullName, "SteelStructureSuite", "Library", "Dsl"));
+                }
+            }
+
+            try
+            {
+                string loc = typeof(DslLibraryService).Assembly.Location;
+                if (!string.IsNullOrWhiteSpace(loc))
+                {
+                    string asmDir = Path.GetDirectoryName(loc);
+                    if (!string.IsNullOrWhiteSpace(asmDir))
+                    {
+                        candidates.Add(Path.Combine(asmDir, "Library", "Dsl"));
+                        candidates.Add(Path.Combine(asmDir, "SteelStructureSuite", "Library", "Dsl"));
+                        DirectoryInfo di = new DirectoryInfo(asmDir);
+                        if (di.Parent != null)
+                        {
+                            candidates.Add(Path.Combine(di.Parent.FullName, "Library", "Dsl"));
+                            if (di.Parent.Parent != null)
+                                candidates.Add(Path.Combine(di.Parent.Parent.FullName, "Library", "Dsl"));
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // 单文件或受限加载环境下忽略 Assembly.Location
+            }
+
+            foreach (string c in candidates.Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                if (Directory.Exists(c)) return c;
+            }
+            return candidates.FirstOrDefault() ?? Path.Combine(".", "Library", "Dsl");
+        }
+
+        public static string GetUserLibraryRoot()
+        {
+            string dir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "SteelStructureSuite",
+                "DslLibrary");
+            try
+            {
+                if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+            }
+            catch
+            {
+                // 受限环境允许读取失败时不阻断内置库浏览
+            }
+            return dir;
+        }
+
+        public static List<DslLibraryEntry> LoadAll(string builtInRootOverride = null, string userRootOverride = null)
+        {
+            var entries = new List<DslLibraryEntry>();
+            string builtIn = builtInRootOverride ?? GetBuiltInLibraryRoot();
+            string user = userRootOverride ?? GetUserLibraryRoot();
+
+            ScanDirectory(builtIn, "内置", entries);
+            if (!string.Equals(builtIn, user, StringComparison.OrdinalIgnoreCase))
+                ScanDirectory(user, "用户", entries);
+
+            return entries
+                .OrderBy(e => e.Category, StringComparer.CurrentCulture)
+                .ThenBy(e => ComplexityRank(e.Complexity))
+                .ThenBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase)
+                .ToList();
+        }
+
+        private static int ComplexityRank(string c)
+        {
+            if (string.Equals(c, "简单", StringComparison.Ordinal)) return 0;
+            if (string.Equals(c, "中等", StringComparison.Ordinal)) return 1;
+            if (string.Equals(c, "复杂", StringComparison.Ordinal)) return 2;
+            return 3;
+        }
+
+        private static void ScanDirectory(string rootDir, string sourceLabel, List<DslLibraryEntry> target)
+        {
+            if (string.IsNullOrWhiteSpace(rootDir) || !Directory.Exists(rootDir)) return;
+
+            IEnumerable<string> files;
+            try
+            {
+                files = Directory.EnumerateFiles(rootDir, "*.json", SearchOption.AllDirectories)
+                    .Where(f =>
+                    {
+                        string name = Path.GetFileName(f);
+                        return !string.Equals(name, "index.json", StringComparison.OrdinalIgnoreCase) &&
+                               !name.EndsWith(".schema.json", StringComparison.OrdinalIgnoreCase);
+                    });
+            }
+            catch
+            {
+                return;
+            }
+
+            foreach (string file in files)
+            {
+                string folderCategory = InferCategoryFromPath(rootDir, file);
+                string stem = Path.GetFileNameWithoutExtension(file).Replace(".dsl", string.Empty);
+                var entry = new DslLibraryEntry
+                {
+                    FilePath = file,
+                    Category = folderCategory,
+                    Name = stem,
+                    Source = sourceLabel
+                };
+                // 真实轴测缩略图：优先 Library\Dsl\Thumbnails\<stem>.png，其次同分类目录 <stem>.png
+                string[] thumbCandidates =
+                {
+                    Path.Combine(rootDir, "Thumbnails", stem + ".png"),
+                    Path.Combine(Path.GetDirectoryName(file) ?? rootDir, stem + ".png"),
+                    Path.Combine(Path.GetDirectoryName(file) ?? rootDir, "Thumbnails", stem + ".png")
+                };
+                foreach (string thumb in thumbCandidates)
+                {
+                    if (File.Exists(thumb)) { entry.ThumbnailPath = thumb; break; }
+                }
+
+                try
+                {
+                    string json = File.ReadAllText(file, Encoding.UTF8);
+                    DslParseResult parsed = DslDocumentParser.Parse(json);
+                    if (!parsed.IsSuccess || parsed.Document == null)
+                    {
+                        entry.LoadError = parsed.Diagnostics.FirstOrDefault()?.Message ?? "JSON 解析失败";
+                    }
+                    else
+                    {
+                        DslDocument doc = parsed.Document;
+                        if (!string.IsNullOrWhiteSpace(doc.Metadata?.Category))
+                            entry.Category = doc.Metadata.Category.Trim();
+                        if (!string.IsNullOrWhiteSpace(doc.Metadata?.DisplayName))
+                            entry.Name = doc.Metadata.DisplayName.Trim();
+                        else if (!string.IsNullOrWhiteSpace(doc.Metadata?.ProjectName))
+                            entry.Name = doc.Metadata.ProjectName.Trim();
+                        if (!string.IsNullOrWhiteSpace(doc.Metadata?.Description))
+                            entry.Description = doc.Metadata.Description.Trim();
+                        if (!string.IsNullOrWhiteSpace(doc.Metadata?.Complexity))
+                            entry.Complexity = doc.Metadata.Complexity.Trim();
+                        if (doc.Metadata?.Tags != null)
+                        {
+                            foreach (string t in doc.Metadata.Tags)
+                            {
+                                if (!string.IsNullOrWhiteSpace(t))
+                                    entry.Tags.Add(t.Trim());
+                            }
+                        }
+                        entry.GridCount = doc.AxisGrids?.Count ?? 0;
+                        entry.StructureCount = doc.Structures?.Count ?? 0;
+                        entry.ConnectionCount = doc.Connections?.Count ?? 0;
+                        entry.HasAssemblyGroup = doc.AssemblyGroups != null && doc.AssemblyGroups.Count > 0;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    entry.LoadError = ex.Message;
+                }
+
+                target.Add(entry);
+            }
+        }
+
+        private static string InferCategoryFromPath(string rootDir, string filePath)
+        {
+            string dir = Path.GetDirectoryName(filePath) ?? rootDir;
+            if (string.Equals(Path.GetFullPath(dir).TrimEnd('\\', '/'), Path.GetFullPath(rootDir).TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase))
+                return "通用";
+            string folder = Path.GetFileName(dir) ?? "通用";
+            int under = folder.IndexOf('_');
+            if (under > 0 && under <= 3 && folder.Substring(0, under).All(char.IsDigit))
+                folder = folder.Substring(under + 1);
+            return string.IsNullOrWhiteSpace(folder) ? "通用" : folder.Trim();
+        }
+    }
+}

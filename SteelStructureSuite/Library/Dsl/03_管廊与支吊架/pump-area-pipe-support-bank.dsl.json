@@ -1,0 +1,242 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "泵区多排管道支吊架组合",
+    "displayName": "泵区管架排架组合（三门架+导向+固定）",
+    "category": "管廊与支吊架",
+    "description": "依据 HG/T 21629-2021：泵区成排布置典型支承组合，包含前/中/后 3 组异径多管门形管架（Y=0/2000/4000），分别可靠支承 2 组导向限位管托与 1 组中央固定止推管座，彻底消除中间支座悬空。",
+    "complexity": "中等",
+    "tags": [
+      "泵区",
+      "门形管架",
+      "导向支座",
+      "固定支座",
+      "支吊架"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "PORTAL-1",
+      "tag": "MJ-1",
+      "structureType": "PipePortalSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1800,
+        "length": 200,
+        "height": 1400
+      },
+      "sections": {
+        "columnSection": "C16a",
+        "beamSection": "C16a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 18.0
+      },
+      "options": {
+        "supportRoot": "GroundAnchorPlate",
+        "pipeClamp": "UBolt",
+        "pipeCount": 3,
+        "pipeNominalDia": 150,
+        "pipeSpecsText": "DN100,DN200,DN150",
+        "pipeSpacingsText": "500,500"
+      }
+    },
+    {
+      "id": "PORTAL-MID",
+      "tag": "MJ-2",
+      "structureType": "PipePortalSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          2000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1800,
+        "length": 200,
+        "height": 1400
+      },
+      "sections": {
+        "columnSection": "C16a",
+        "beamSection": "C16a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 22.0
+      },
+      "options": {
+        "supportRoot": "GroundAnchorPlate",
+        "pipeClamp": "UBolt",
+        "pipeCount": 3,
+        "pipeNominalDia": 150,
+        "pipeSpecsText": "DN100,DN200,DN150",
+        "pipeSpacingsText": "500,500"
+      }
+    },
+    {
+      "id": "PORTAL-2",
+      "tag": "MJ-3",
+      "structureType": "PipePortalSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          4000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1800,
+        "length": 200,
+        "height": 1400
+      },
+      "sections": {
+        "columnSection": "C16a",
+        "beamSection": "C16a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 18.0
+      },
+      "options": {
+        "supportRoot": "GroundAnchorPlate",
+        "pipeClamp": "UBolt",
+        "pipeCount": 3,
+        "pipeNominalDia": 150,
+        "pipeSpecsText": "DN100,DN200,DN150",
+        "pipeSpacingsText": "500,500"
+      }
+    },
+    {
+      "id": "GUIDE-1",
+      "tag": "DX-1",
+      "structureType": "PipeGuideStopSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          900,
+          0,
+          1480
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 420,
+        "length": 360,
+        "height": 150
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 12.0
+      },
+      "options": {
+        "pipeClamp": "None",
+        "pipeNominalDia": 200,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "ANCHOR-1",
+      "tag": "GD-1",
+      "structureType": "PipeAnchorFixedSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          900,
+          2000,
+          1480
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 460,
+        "length": 380,
+        "height": 160
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 16.0
+      },
+      "options": {
+        "pipeClamp": "None",
+        "pipeNominalDia": 200,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "GUIDE-2",
+      "tag": "DX-2",
+      "structureType": "PipeGuideStopSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          900,
+          4000,
+          1480
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 420,
+        "length": 360,
+        "height": 150
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 12.0
+      },
+      "options": {
+        "pipeClamp": "None",
+        "pipeNominalDia": 200,
+        "pipeCount": 1
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "泵区多排支吊架组合",
+      "memberRefs": [
+        "PORTAL-1",
+        "PORTAL-MID",
+        "PORTAL-2",
+        "GUIDE-1",
+        "ANCHOR-1",
+        "GUIDE-2"
+      ]
+    }
+  ]
+}

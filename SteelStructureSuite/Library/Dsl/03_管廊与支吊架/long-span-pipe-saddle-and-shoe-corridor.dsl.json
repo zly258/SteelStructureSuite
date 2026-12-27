@@ -1,0 +1,271 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "大口径工艺管道卧式鞍座与加劲管托滑移组合站",
+    "displayName": "大口径卧式管道鞍座+加劲管托+PTFE滑托+刚性拉撑",
+    "category": "管廊与支吊架",
+    "description": "依据 NB/T 47042-2014、HG/T 21629-2021 与 GB/T 17116.1-2018：双座 2.4m 跨重型门形管架支承大口径工艺管线，依次配置真实圆弧鞍座 PipeSaddleSupport（DN600）、加劲弧形管托 PipeShoeSupport（DN300）、PTFE 滑移管托 PipeSlidingPtfeShoe 及刚性防振拉撑 PipeSwayBraceSnubber。",
+    "complexity": "中等",
+    "tags": [
+      "卧式管道鞍座",
+      "加劲管托",
+      "PTFE滑托",
+      "真实圆弧",
+      "HG/T21629"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "PORTAL-S1",
+      "tag": "MJ-S1",
+      "structureType": "PipePortalSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2400,
+        "length": 250,
+        "height": 1800
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "HN250x125x6x9",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 28.0
+      },
+      "options": {
+        "supportRoot": "GroundAnchorPlate",
+        "pipeClamp": "None",
+        "pipeNominalDia": 600,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "PORTAL-S2",
+      "tag": "MJ-S2",
+      "structureType": "PipePortalSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          4500,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2400,
+        "length": 250,
+        "height": 1800
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "HN250x125x6x9",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 28.0
+      },
+      "options": {
+        "supportRoot": "GroundAnchorPlate",
+        "pipeClamp": "None",
+        "pipeNominalDia": 600,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "SADDLE-1",
+      "tag": "GDAZ-1",
+      "structureType": "PipeSaddleSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          600,
+          0,
+          1925
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 720,
+        "length": 360,
+        "height": 320,
+        "diameterMm": 600
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 32.0
+      },
+      "options": {
+        "pipeNominalDia": 600,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "SHOE-1",
+      "tag": "JJGT-1",
+      "structureType": "PipeShoeSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600,
+          0,
+          1925
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 380,
+        "length": 320,
+        "height": 150
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 14.0
+      },
+      "options": {
+        "pipeClamp": "UBolt",
+        "pipeNominalDia": 300,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "PTFE-1",
+      "tag": "HT-1",
+      "structureType": "PipeSlidingPtfeShoe",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600,
+          4500,
+          1925
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 380,
+        "length": 340,
+        "height": 160,
+        "diameterMm": 400,
+        "wallThicknessMm": 20
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 14.0
+      },
+      "options": {
+        "pipeClamp": "DoubleBoltClamp",
+        "pipeNominalDia": 400,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "SADDLE-2",
+      "tag": "GDAZ-2",
+      "structureType": "PipeSaddleSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          600,
+          4500,
+          1925
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 720,
+        "length": 360,
+        "height": 320,
+        "diameterMm": 600
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 32.0
+      },
+      "options": {
+        "pipeNominalDia": 600,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "SWAY-1",
+      "tag": "FZLC-1",
+      "structureType": "PipeSwayBraceSnubber",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2200,
+          4500,
+          1925
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 850,
+        "length": 180,
+        "height": 180
+      },
+      "sections": {
+        "columnSection": "P114x5",
+        "beamSection": "P114x5",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 10.0
+      },
+      "options": {
+        "supportRoot": "WeldedToSteel",
+        "pipeNominalDia": 300,
+        "pipeCount": 1
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "大口径管道鞍座与滑移管托组合站",
+      "memberRefs": [
+        "PORTAL-S1",
+        "PORTAL-S2",
+        "SADDLE-1",
+        "SHOE-1",
+        "PTFE-1",
+        "SADDLE-2",
+        "SWAY-1"
+      ]
+    }
+  ]
+}

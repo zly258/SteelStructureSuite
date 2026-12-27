@@ -1,0 +1,170 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "上屋面及上吊车钢梯与顶部安全平台",
+    "displayName": "6.0m高上吊车钢斜梯+顶部检修平台+周边防护栏杆",
+    "category": "平台梯道与栏杆",
+    "description": "依据 15J401、GB 4053.2-2009 与 GB 4053.3-2009：由 6.0m 登高上屋面/上吊车钢梯（宽 0.8m、24 踏步）衔接 2.4m×2.0m 顶部检修平台，平台临空侧配置 1.1m 高钢管安全栏杆，满足吊车司机室及屋面日常巡检。",
+    "complexity": "中等",
+    "tags": [
+      "上吊车钢梯",
+      "屋面钢梯",
+      "检修平台",
+      "防护栏杆",
+      "15J401",
+      "GB4053"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "ROOF-LAD-1",
+      "tag": "SDCT-1",
+      "structureType": "RoofAccessLadder",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2600,
+        "length": 800,
+        "height": 6000,
+        "subHeight": 1050,
+        "bayCount": 24
+      },
+      "sections": {
+        "columnSection": "C16a",
+        "beamSection": "C16a",
+        "braceSection": "P48x3.5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.0,
+        "concentratedLoadKn": 3.5
+      },
+      "options": {
+        "baseType": "HingedBasePlate",
+        "basePlateThickness": 16,
+        "anchorBoltDia": 16,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "TOP-PLAT-1",
+      "tag": "JXPT-1",
+      "structureType": "SpacePlatform",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3200,
+          -600,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2400,
+        "length": 2000,
+        "height": 6000
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "HN250x125x6x9",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 5.0
+      },
+      "options": {
+        "baseType": "HingedBasePlate",
+        "basePlateThickness": 18,
+        "anchorBoltDia": 20,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "PLAT-RAIL-N",
+      "tag": "LG-N",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3200,
+          1400,
+          6000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2400,
+        "length": 100,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {
+        "skipStartPost": false
+      }
+    },
+    {
+      "id": "PLAT-RAIL-E",
+      "tag": "LG-E",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5600,
+          -600,
+          6000
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 2000,
+        "length": 100,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {
+        "skipStartPost": false
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "上屋面与上吊车钢梯平台单元",
+      "memberRefs": [
+        "ROOF-LAD-1",
+        "TOP-PLAT-1",
+        "PLAT-RAIL-N",
+        "PLAT-RAIL-E"
+      ]
+    }
+  ]
+}

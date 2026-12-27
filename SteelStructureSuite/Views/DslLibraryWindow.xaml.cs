@@ -1,0 +1,223 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Globalization;
+using System.Windows.Data;
+using System.Windows.Media.Imaging;
+using SteelStructureSuite.Services.Dsl;
+using SteelStructureSuite.Services.Settings;
+
+namespace SteelStructureSuite.Views
+{
+    /// <summary>将缩略图绝对路径安全转换为 ImageSource（文件不存在或无效时返回 null）。</summary>
+    public sealed class ImagePathConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            string path = value as string;
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return null;
+            try
+            {
+                var bmp = new BitmapImage();
+                bmp.BeginInit();
+                bmp.CacheOption = BitmapCacheOption.OnLoad;
+                bmp.UriSource = new Uri(path, UriKind.Absolute);
+                bmp.EndInit();
+                bmp.Freeze();
+                return bmp;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => null;
+    }
+
+    public enum DslLibraryAction
+    {
+        None = 0,
+        PlaceScatter = 1,
+        PlaceGrouped = 2
+    }
+
+    /// <summary>
+    /// 扩展模型库（DSL）浏览与放置窗口（SS_DSL_LIBRARY）：轴测图卡片 + 名称/分类/标签/说明 + 检索。
+    /// 保持纯文字、白底 #FFFFFF / 边框 #E2E8F0 / 强调色 #2F6F9F 既有规范。
+    /// </summary>
+    public partial class DslLibraryWindow : Window
+    {
+        public DslLibraryEntry SelectedEntry { get; private set; }
+        public DslLibraryAction ChosenAction { get; private set; } = DslLibraryAction.None;
+
+        private List<DslLibraryEntry> _allEntries = new List<DslLibraryEntry>();
+        private bool _updatingFilters;
+
+        public DslLibraryWindow()
+        {
+            InitializeComponent();
+            UserSettings.RestoreWindowState(this, "DslLibraryWindow");
+            Closed += (s, e) => UserSettings.SaveWindowState(this, "DslLibraryWindow");
+            ReloadEntries();
+        }
+
+        private void ReloadEntries()
+        {
+            _updatingFilters = true;
+            try
+            {
+                string prevCat = CmbCategory?.SelectedItem as string;
+                _allEntries = DslLibraryService.LoadAll();
+
+                var cats = new List<string> { "全部分类" };
+                cats.AddRange(_allEntries
+                    .Select(e => e.Category)
+                    .Where(c => !string.IsNullOrWhiteSpace(c))
+                    .Distinct(StringComparer.CurrentCulture)
+                    .OrderBy(c => c, StringComparer.CurrentCulture));
+                CmbCategory.ItemsSource = cats;
+                CmbCategory.SelectedItem = (!string.IsNullOrEmpty(prevCat) && cats.Contains(prevCat)) ? prevCat : "全部分类";
+            }
+            finally
+            {
+                _updatingFilters = false;
+            }
+            ApplyFilter();
+        }
+
+        private void ApplyFilter()
+        {
+            if (_updatingFilters || LstEntries == null) return;
+            IEnumerable<DslLibraryEntry> rows = _allEntries;
+
+            string cat = CmbCategory?.SelectedItem as string;
+            if (!string.IsNullOrEmpty(cat) && cat != "全部分类")
+                rows = rows.Where(e => string.Equals(e.Category, cat, StringComparison.CurrentCulture));
+
+            string src = (CmbSource?.SelectedItem as ComboBoxItem)?.Content as string;
+            if (src == "内置" || src == "用户")
+                rows = rows.Where(e => string.Equals(e.Source, src, StringComparison.Ordinal));
+
+            string key = (TxtFilter?.Text ?? string.Empty).Trim();
+            if (key.Length > 0)
+            {
+                rows = rows.Where(e =>
+                    Contains(e.Name, key) ||
+                    Contains(e.Category, key) ||
+                    Contains(e.Description, key) ||
+                    e.Tags.Any(t => Contains(t, key)));
+            }
+
+            var list = rows.ToList();
+            LstEntries.ItemsSource = list;
+            TxtCount.Text = $"{list.Count} 项";
+            int bad = _allEntries.Count(e => !string.IsNullOrEmpty(e.LoadError));
+            string errTip = bad > 0 ? $"（另有 {bad} 个文件解析失败）" : string.Empty;
+            TxtStatus.Text = $"内置目录：{DslLibraryService.GetBuiltInLibraryRoot()} | 共 {_allEntries.Count} 项{errTip}";
+            UpdateButtons();
+        }
+
+        private static bool Contains(string src, string key) =>
+            !string.IsNullOrEmpty(src) && src.IndexOf(key, StringComparison.CurrentCultureIgnoreCase) >= 0;
+
+        private void UpdateButtons()
+        {
+            var sel = LstEntries?.SelectedItem as DslLibraryEntry;
+            bool ok = sel != null && string.IsNullOrEmpty(sel.LoadError);
+            if (BtnPlaceScatter != null) BtnPlaceScatter.IsEnabled = ok;
+            if (BtnPlaceGrouped != null) BtnPlaceGrouped.IsEnabled = ok;
+            if (BtnDryRun != null) BtnDryRun.IsEnabled = ok;
+        }
+
+        private void OnFilterChanged(object sender, EventArgs e) => ApplyFilter();
+
+        private void OnClearFilterClick(object sender, RoutedEventArgs e)
+        {
+            _updatingFilters = true;
+            CmbCategory.SelectedIndex = 0;
+            CmbSource.SelectedIndex = 0;
+            TxtFilter.Text = string.Empty;
+            _updatingFilters = false;
+            ApplyFilter();
+        }
+
+        private void OnSelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            UpdateButtons();
+            if (LstEntries?.SelectedItem is DslLibraryEntry sel && !string.IsNullOrEmpty(sel.LoadError))
+                TxtStatus.Text = $"解析失败：{sel.LoadError}";
+        }
+
+        private void OnGridMouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (LstEntries?.SelectedItem is DslLibraryEntry sel && string.IsNullOrEmpty(sel.LoadError))
+                ConfirmAction(sel, DslLibraryAction.PlaceScatter);
+        }
+
+        private void OnPlaceScatterClick(object sender, RoutedEventArgs e)
+        {
+            if (LstEntries?.SelectedItem is DslLibraryEntry sel && string.IsNullOrEmpty(sel.LoadError))
+                ConfirmAction(sel, DslLibraryAction.PlaceScatter);
+        }
+
+        private void OnPlaceGroupedClick(object sender, RoutedEventArgs e)
+        {
+            if (LstEntries?.SelectedItem is DslLibraryEntry sel && string.IsNullOrEmpty(sel.LoadError))
+                ConfirmAction(sel, DslLibraryAction.PlaceGrouped);
+        }
+
+        private void ConfirmAction(DslLibraryEntry sel, DslLibraryAction action)
+        {
+            SelectedEntry = sel;
+            ChosenAction = action;
+            DialogResult = true;
+        }
+
+        private void OnDryRunClick(object sender, RoutedEventArgs e)
+        {
+            if (!(LstEntries?.SelectedItem is DslLibraryEntry sel) || !File.Exists(sel.FilePath)) return;
+            try
+            {
+                string json = File.ReadAllText(sel.FilePath, Encoding.UTF8);
+                DslValidationReport report = DslEngineeringGate.DryRun(json, out ModelingExecutionPlan plan);
+                var sb = new StringBuilder();
+                sb.AppendLine($"条目：{sel.Name}");
+                sb.AppendLine($"可执行：{(report.CanExecute ? "是" : "否")} | 策略：{report.PolicyMode}");
+                sb.AppendLine($"统计：Pass={report.PassCount}, Warning={report.WarningCount}, Fail={report.FailCount}, 指令数={plan?.Operations.Count ?? 0}");
+                foreach (var d in report.Diagnostics.Take(10))
+                    sb.AppendLine($"- [{d.Severity}] {d.Code}: {d.Message}");
+                MessageBox.Show(this, sb.ToString().TrimEnd(), "DSL 预检结果", MessageBoxButton.OK,
+                    report.CanExecute ? MessageBoxImage.Information : MessageBoxImage.Warning);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, "DSL 预检失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void OnOpenUserFolderClick(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                string dir = DslLibraryService.GetUserLibraryRoot();
+                if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+                Process.Start(new ProcessStartInfo { FileName = dir, UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                TxtStatus.Text = "打开用户目录失败：" + ex.Message;
+            }
+        }
+
+        private void OnRefreshClick(object sender, RoutedEventArgs e) => ReloadEntries();
+
+        private void OnCloseClick(object sender, RoutedEventArgs e) => DialogResult = false;
+    }
+}

@@ -1,0 +1,45 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "立式塔器裙座与双层环形平台组合",
+    "displayName": "立式塔器裙座+双层环形平台+盘梯",
+    "category": "石化化工与容器",
+    "description": "立式塔器基础钢裙座上方叠加两层同心环形检修平台（+4.5m / +8.5m），侧挂连续螺旋盘梯至顶层。",
+    "complexity": "复杂",
+    "tags": ["塔器", "裙座", "环形平台", "螺旋盘梯", "化工"]
+  },
+  "validationPolicy": { "mode": "strict" },
+  "structures": [
+    {
+      "id": "SKIRT-1", "tag": "QZ-1", "structureType": "VerticalVesselSkirt",
+      "placement": { "mode": "world", "origin": [0, 0, 0] },
+      "geometry": { "span": 2400, "length": 20, "height": 3200, "subHeight": 600, "bayCount": 12 },
+      "sections": { "columnSection": "HW200x200x8x12", "beamSection": "HN250x125x6x9", "braceSection": "L75x75x6" },
+      "material": "Q355B"
+    },
+    {
+      "id": "RING-1", "tag": "HXPT-1", "structureType": "TowerCircularPlatform",
+      "placement": { "mode": "world", "origin": [0, 0, 3450] },
+      "geometry": { "span": 2400, "length": 900, "height": 1050, "subHeight": 1050 },
+      "sections": { "columnSection": "HW200x200x8x12", "beamSection": "C16a", "braceSection": "L63x63x6" },
+      "material": "Q355B"
+    },
+    {
+      "id": "RING-2", "tag": "HXPT-2", "structureType": "TowerCircularPlatform",
+      "placement": { "mode": "world", "origin": [0, 0, 7450] },
+      "geometry": { "span": 2400, "length": 900, "height": 1050, "subHeight": 1050 },
+      "sections": { "columnSection": "HW200x200x8x12", "beamSection": "C16a", "braceSection": "L63x63x6" },
+      "material": "Q355B"
+    },
+    {
+      "id": "SPIRAL-1", "tag": "LXT-1", "structureType": "SpiralStair",
+      "placement": { "mode": "world", "origin": [0, 0, 0] },
+      "geometry": { "span": 4100, "length": 850, "height": 8500, "subHeight": 180 },
+      "sections": { "columnSection": "C16a", "beamSection": "C16a", "braceSection": "P42x3.5" },
+      "material": "Q355B"
+    }
+  ],
+  "assemblyGroups": [
+    { "groupName": "立式塔器裙座与双层环形平台", "memberRefs": ["SKIRT-1", "RING-1", "RING-2", "SPIRAL-1"] }
+  ]
+}

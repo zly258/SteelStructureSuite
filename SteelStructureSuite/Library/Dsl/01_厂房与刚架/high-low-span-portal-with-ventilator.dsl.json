@@ -1,0 +1,249 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "高低跨门式刚架与屋脊通风气楼单元",
+    "displayName": "高低跨门式刚架+通风气楼+山墙抗风柱",
+    "category": "厂房与刚架",
+    "description": "依据 GB 51022-2015 / 18J621-3：15m 总跨高低跨轻钢厂房 2 开间（12m，3 榀完整刚架位于 Y=0/6000/12000），含高跨屋脊 3m 喉口自然通风气楼、高跨山墙抗风柱及端跨高跨屋面水平 X 支撑，所有构件完整坐落于刚架支承域内。",
+    "complexity": "复杂",
+    "tags": [
+      "高低跨刚架",
+      "通风气楼",
+      "山墙抗风柱",
+      "屋面支撑",
+      "轻钢厂房"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "HL-FRAME-1",
+      "tag": "GJ-HL1",
+      "structureType": "HighLowSpanPortalFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 15000,
+        "length": 6000,
+        "height": 7200,
+        "subHeight": 5400,
+        "bayCount": 1
+      },
+      "sections": {
+        "columnSection": "BH700x300x12x20",
+        "beamSection": "BH700x300x12x20",
+        "braceSection": "P159x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 2.8,
+        "concentratedLoadKn": 5.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 110,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 27,
+        "anchorBoltCount": 6
+      }
+    },
+    {
+      "id": "HL-FRAME-2",
+      "tag": "GJ-HL2",
+      "structureType": "HighLowSpanPortalFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          6000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 15000,
+        "length": 6000,
+        "height": 7200,
+        "subHeight": 5400,
+        "bayCount": 1
+      },
+      "sections": {
+        "columnSection": "BH700x300x12x20",
+        "beamSection": "BH700x300x12x20",
+        "braceSection": "P159x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 2.8,
+        "concentratedLoadKn": 5.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 110,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 27,
+        "anchorBoltCount": 6
+      }
+    },
+    {
+      "id": "HL-FRAME-3",
+      "tag": "GJ-HL3",
+      "structureType": "HighLowSpanPortalFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          12000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 15000,
+        "length": 6000,
+        "height": 7200,
+        "subHeight": 5400,
+        "bayCount": 1
+      },
+      "sections": {
+        "columnSection": "BH700x300x12x20",
+        "beamSection": "BH700x300x12x20",
+        "braceSection": "P159x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 2.8,
+        "concentratedLoadKn": 5.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 110,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 27,
+        "anchorBoltCount": 6
+      }
+    },
+    {
+      "id": "VENT-RIDGE",
+      "tag": "QL-1",
+      "structureType": "RidgeVentilatorFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000,
+          0,
+          7500
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 3000,
+        "height": 1800,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HN250x125x6x9",
+        "beamSection": "HN250x125x6x9",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.5,
+        "concentratedLoadKn": 2.5
+      },
+      "options": {}
+    },
+    {
+      "id": "GABLE-W1",
+      "tag": "KFZ-1",
+      "structureType": "GableEndWindColumnFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 9000,
+        "length": 400,
+        "height": 7200,
+        "bayCount": 3
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13",
+        "beamSection": "HN350x175x7x11",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.8,
+        "concentratedLoadKn": 3.5
+      },
+      "options": {
+        "baseType": "HingedBasePlate",
+        "basePlateThickness": 20,
+        "anchorBoltDia": 20,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "ROOF-BR1",
+      "tag": "SC-1",
+      "structureType": "RoofHorizontalBracing",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          7200
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 8500,
+        "length": 6000,
+        "height": 400
+      },
+      "sections": {
+        "columnSection": "P159x6",
+        "beamSection": "HN350x175x7x11",
+        "braceSection": "P114x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 3.0
+      },
+      "options": {}
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "高低跨刚架与气楼厂房单元",
+      "memberRefs": [
+        "HL-FRAME-1",
+        "HL-FRAME-2",
+        "HL-FRAME-3",
+        "VENT-RIDGE",
+        "GABLE-W1",
+        "ROOF-BR1"
+      ]
+    }
+  ]
+}

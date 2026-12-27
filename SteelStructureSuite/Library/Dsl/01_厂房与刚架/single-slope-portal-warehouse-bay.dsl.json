@@ -1,0 +1,219 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "单坡门式刚架轻钢仓储柱网单元",
+    "displayName": "15m跨单坡门式刚架+冷弯檩条+钢天沟+柱间支撑单元",
+    "category": "厂房与刚架",
+    "description": "依据 GB 51022-2015 与 GB 50017-2017：15.0m 跨单坡门式刚架（长 18.0m、3 柱距、低檐高 6.8m、坡高差 1.2m），配套屋面冷弯檩条拉条、低檐钢天沟、柱间交叉支撑及平齐端板刚接节点。",
+    "complexity": "复杂",
+    "tags": [
+      "单坡门式刚架",
+      "轻钢仓储",
+      "钢天沟",
+      "冷弯檩条",
+      "平齐端板",
+      "GB51022"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "SSPF-MAIN",
+      "tag": "DPGJ-1",
+      "structureType": "SingleSlopePortalFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 14000,
+        "length": 18000,
+        "height": 6800,
+        "subHeight": 1200,
+        "bayCount": 3
+      },
+      "sections": {
+        "columnSection": "HW350x350x12x19",
+        "beamSection": "HN450x200x9x14",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 8.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 100,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "PURLIN-ROOF",
+      "tag": "LT-1",
+      "structureType": "PurlinGirtSystem",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          6800
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 15000,
+        "height": 200,
+        "bayCount": 3
+      },
+      "sections": {
+        "columnSection": "C200x70x20x2.5",
+        "beamSection": "Z200x70x20x2.5",
+        "braceSection": "D12"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {}
+    },
+    {
+      "id": "GUTTER-EAVE",
+      "tag": "TG-1",
+      "structureType": "RoofSteelGutter",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          6800
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 11000,
+        "length": 450,
+        "height": 280,
+        "bayCount": 3
+      },
+      "sections": {
+        "columnSection": "C16a",
+        "beamSection": "C16a",
+        "braceSection": "L50x50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "concentratedLoadKn": 2.0
+      },
+      "options": {}
+    },
+    {
+      "id": "XBRACE-BAY",
+      "tag": "ZC-1",
+      "structureType": "CrossBracingFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          6000,
+          0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 350,
+        "height": 6800
+      },
+      "sections": {
+        "columnSection": "HW350x350x12x19",
+        "beamSection": "HN250x125x6x9",
+        "braceSection": "2L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 12.0
+      },
+      "options": {}
+    }
+  ],
+  "connections": [
+    {
+      "id": "CN-FLUSH-EP",
+      "connectionType": "BeamColumnFlushEndPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          6800
+        ],
+        "rotationDeg": 0
+      },
+      "frame": {
+        "mainAxis": [
+          0,
+          0,
+          1
+        ],
+        "secondaryAxis": [
+          1,
+          0,
+          0
+        ]
+      },
+      "members": {
+        "mainRef": "SSPF-MAIN",
+        "mainSection": "HW350x350x12x19",
+        "secondarySection": "HN450x200x9x14",
+        "mainSteelGrade": "Q355",
+        "secondarySteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "shearKn": 55,
+        "momentKnM": 80,
+        "axialKn": -25
+      },
+      "detailing": {
+        "plateThicknessMm": 24,
+        "boltKind": "HighStrengthBearing",
+        "boltDesignation": "M22",
+        "boltDiameterMm": 22,
+        "boltRows": 4,
+        "boltColumns": 2,
+        "boltCount": 8,
+        "boltGrade": "10.9",
+        "boltPitchMm": 80,
+        "webFilletLegMm": 8,
+        "flangeFilletLegMm": 10
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "单坡门式刚架轻钢仓储单元",
+      "memberRefs": [
+        "SSPF-MAIN",
+        "PURLIN-ROOF",
+        "GUTTER-EAVE",
+        "XBRACE-BAY"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "陆上风力发电机锥形钢塔筒与检修平台组合",
+    "displayName": "风电圆锥钢塔筒+中段环形检修平台+护笼直梯",
+    "category": "新能源与环保市政",
+    "description": "依据 NB/T 10907-2021《风力发电机组塔架设计规范》与 GB 4053.1-2009：底径 4.2m、总高 24.0m、壁厚 24mm 真实圆锥钢塔筒 WindTurbineTower，于 12.0m 标高处同心配套 TowerCircularPlatform 环形检修平台与紧贴塔壁的护笼直梯。",
+    "complexity": "复杂",
+    "tags": [
+      "风机塔筒",
+      "环形平台",
+      "真实圆弧",
+      "NB/T10907",
+      "风电"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "WIND-TOWER",
+      "tag": "FJTT-1",
+      "structureType": "WindTurbineTower",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4200,
+        "length": 4200,
+        "height": 24000,
+        "bayCount": 4,
+        "diameterMm": 4200,
+        "wallThicknessMm": 64,
+        "plateThicknessMm": 64
+      },
+      "sections": {
+        "columnSection": "P630x16",
+        "beamSection": "L100x100x8",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 6.0,
+        "concentratedLoadKn": 180.0,
+        "windPressureKnPerM2": 0.65
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 50,
+        "basePlateMargin": 200,
+        "baseStiffenerHeight": 360,
+        "anchorBoltDia": 36,
+        "anchorBoltCount": 16
+      }
+    },
+    {
+      "id": "WT-PLAT",
+      "tag": "FJ-PT1",
+      "structureType": "TowerCircularPlatform",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          12000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 5200,
+        "length": 5200,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "C16a",
+        "beamSection": "C16a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {}
+    },
+    {
+      "id": "WT-LAD",
+      "tag": "FJ-ZT1",
+      "structureType": "SafetyCagedLadder",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          -2100,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 500,
+        "length": 750,
+        "height": 12000
+      },
+      "sections": {
+        "columnSection": "L63x63x6",
+        "beamSection": "D20",
+        "braceSection": "-50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "concentratedLoadKn": 2.0
+      },
+      "options": {}
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "风机钢塔筒与中段环形检修平台组合",
+      "memberRefs": [
+        "WIND-TOWER",
+        "WT-PLAT",
+        "WT-LAD"
+      ]
+    }
+  ]
+}

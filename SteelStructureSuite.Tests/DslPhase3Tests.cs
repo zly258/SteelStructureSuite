@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using SteelStructureSuite.Domain.Connection;
 using SteelStructureSuite.Domain.Dsl;
@@ -521,6 +522,170 @@ namespace SteelStructureSuite.Tests
             Assert.Empty(audit.MissingStandardCitations);
             Assert.Empty(audit.UncoveredStructureTypes);
             Assert.Empty(audit.UncoveredConnectionTypes);
+        }
+
+        [Fact]
+        public void SemanticValidator_ExtendedOptions_ValidatesEnumsContourAndBounds()
+        {
+            var badDoc = new DslDocument
+            {
+                DslVersion = "1.0.0",
+                Structures = new List<DslStructureSpec>
+                {
+                    new DslStructureSpec
+                    {
+                        Id = "PL-BAD",
+                        StructureType = "SteelPlate",
+                        Placement = new DslPlacementSpec { Mode = "world", Origin = new List<double> { 0, 0, 0 } },
+                        Geometry = new DslStructureGeometrySpec { Span = 600, Length = 600, Height = 600, PlateThicknessMm = 12 },
+                        Options = new DslStructureOptionsSpec
+                        {
+                            PlateShapeMode = "Hexagon",
+                            PlateOrientation = "Diagonal",
+                            PlateSurfaceType = "Corrugated",
+                            PlateContourSerialized = "0,0;500,0",
+                            PlateBoltRows = 0,
+                            PlateBoltColumns = 25,
+                            PlateBoltDiameter = 3,
+                            AnchorBoltCount = 1,
+                            AnchorBoltDia = 8,
+                            BasePlateThickness = 2,
+                            StairWellGap = -10
+                        }
+                    }
+                }
+            };
+
+            string badJson = DslJsonCodec.SerializeDocument(badDoc);
+            DslValidationReport badReport = DslEngineeringGate.DryRun(badJson, out _);
+            var codes = badReport.NodeResults.SelectMany(r => r.Findings).Select(f => f.FindingId)
+                .Concat(badReport.Diagnostics.Select(d => d.Code))
+                .ToList();
+
+            Assert.False(badReport.CanExecute);
+            Assert.Contains("DSL-OPT-013", codes);
+            Assert.Contains("DSL-OPT-014", codes);
+            Assert.Contains("DSL-OPT-015", codes);
+            Assert.Contains("DSL-OPT-016", codes);
+            Assert.Contains("DSL-OPT-017", codes);
+        }
+
+        [Fact]
+        public void RoundTripVerifier_ExtendedStructureOptions_IsLosslessAndDiffDetectsChanges()
+        {
+            var doc = new DslDocument
+            {
+                DslVersion = "1.0.0",
+                Structures = new List<DslStructureSpec>
+                {
+                    new DslStructureSpec
+                    {
+                        Id = "PL-EXT-01",
+                        StructureType = "SteelPlate",
+                        Placement = new DslPlacementSpec { Mode = "world", Origin = new List<double> { 0, 0, 0 } },
+                        Geometry = new DslStructureGeometrySpec { Span = 1200, Length = 800, Height = 600, PlateThicknessMm = 16 },
+                        Options = new DslStructureOptionsSpec
+                        {
+                            EndPointOffsetZ = 250,
+                            SupportInverted = true,
+                            SkipStartPost = true,
+                            StairTurnLeft = true,
+                            StairWellGap = 150,
+                            PlateShapeMode = "Polygon",
+                            PlateOrientation = "Vertical",
+                            PlateSurfaceType = "Checkered",
+                            PlateContourSerialized = "0,0;500,0;500,300;0,300",
+                            PlateBoltEnabled = true,
+                            PlateBoltRows = 2,
+                            PlateBoltColumns = 4,
+                            PlateBoltDiameter = 20,
+                            PlateBoltLength = 70,
+                            PlateBoltDesignation = "M20",
+                            PlateBoltGrade = "Grade10_9S",
+                            PlateBoltEdgeMargin = 45,
+                            BasePlateThickness = 24,
+                            BasePlateMargin = 80,
+                            BaseStiffenerHeight = 200,
+                            AnchorBoltDia = 24,
+                            AnchorBoltCount = 4,
+                            PedestalWidth = 550,
+                            PedestalLength = 550,
+                            PedestalDepth = 400,
+                            PlateBottomWidth = 300,
+                            PlateBottomLength = 300,
+                            PlateWeirNotchWidth = 120,
+                            PlateWeirNotchDepth = 80,
+                            PlateWeirNotchCount = 4
+                        }
+                    }
+                }
+            };
+
+            DslRoundTripReport rt = DslRoundTripVerifier.Verify(doc);
+            Assert.True(rt.IsLossless, string.Join("; ", rt.Differences));
+
+            DslDocument changed = CloneDoc(doc);
+            changed.Structures[0].Options.BasePlateThickness = 30;
+            changed.Structures[0].Options.PlateContourSerialized = "0,0;600,0;600,300;0,300";
+            changed.Structures[0].Options.SupportInverted = false;
+            DslDiffResult diff = DslDocumentDiffer.Diff(doc, changed);
+            var ch = diff.Changes.Single(c => c.NodeId == "PL-EXT-01");
+            Assert.Contains("options.basePlateThickness", ch.ChangedFields);
+            Assert.Contains("options.plateContourSerialized", ch.ChangedFields);
+            Assert.Contains("options.supportInverted", ch.ChangedFields);
+        }
+
+        [Fact]
+        public void DslLibraryService_BuiltInLibrary_Loads24EntriesAndPassesEngineeringGate()
+        {
+            string dir = AppContext.BaseDirectory;
+            string libRoot = null;
+            for (int i = 0; i < 8 && !string.IsNullOrEmpty(dir); i++)
+            {
+                string candidate = Path.Combine(dir, "SteelStructureSuite", "Library", "Dsl");
+                if (Directory.Exists(candidate))
+                {
+                    libRoot = candidate;
+                    break;
+                }
+                dir = Directory.GetParent(dir)?.FullName;
+            }
+            Assert.False(string.IsNullOrEmpty(libRoot), "Failed to locate SteelStructureSuite/Library/Dsl");
+
+            string emptyUserDir = Path.Combine(Path.GetTempPath(), "sss-dsl-lib-empty-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(emptyUserDir);
+            try
+            {
+                List<DslLibraryEntry> entries = DslLibraryService.LoadAll(libRoot, emptyUserDir);
+                Assert.True(entries.Count >= 24, $"Expected >= 24 built-in DSL entries, got {entries.Count}");
+                Assert.Equal(8, entries.Select(e => e.Category).Distinct(StringComparer.CurrentCulture).Count());
+
+                var loadErrors = entries.Where(e => !string.IsNullOrEmpty(e.LoadError))
+                    .Select(e => $"{Path.GetFileName(e.FilePath)}: {e.LoadError}").ToList();
+                Assert.True(loadErrors.Count == 0, "Load errors: " + string.Join(" | ", loadErrors));
+
+                var gateFailures = new List<string>();
+                foreach (DslLibraryEntry entry in entries)
+                {
+                    string json = File.ReadAllText(entry.FilePath);
+                    DslValidationReport report = DslEngineeringGate.DryRun(json, out ModelingExecutionPlan plan);
+                    if (!report.CanExecute || report.FailCount > 0 || plan == null)
+                    {
+                        var reasons = report.Diagnostics
+                            .Where(d => d.Severity == CheckSeverity.Fail)
+                            .Select(d => $"{d.Code}:{d.Message}")
+                            .Concat(report.NodeResults.SelectMany(r => r.Findings)
+                                .Where(f => f.Severity == CheckSeverity.Fail)
+                                .Select(f => $"{f.FindingId}:{f.Title}({f.ActualValue})"));
+                        gateFailures.Add($"{entry.Category}/{Path.GetFileName(entry.FilePath)} => {string.Join("; ", reasons)}");
+                    }
+                }
+                Assert.True(gateFailures.Count == 0, "Engineering gate failures:\n" + string.Join("\n", gateFailures));
+            }
+            finally
+            {
+                try { Directory.Delete(emptyUserDir, true); } catch { }
+            }
         }
     }
 }

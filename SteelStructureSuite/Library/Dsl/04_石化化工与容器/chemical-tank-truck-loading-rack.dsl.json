@@ -1,0 +1,168 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "石化罐车鹤管装卸栈台与斜梯平台",
+    "displayName": "6.0m×3.6m双鹤位装卸栈台+端头直跑斜梯+操作层护栏",
+    "category": "石化化工与容器",
+    "description": "依据 SH/T 3007-2014、GB 4053.2-2009 与 GB 4053.3-2009：双鹤位汽车装卸栈台（长 6.0m、操作台宽 3.6m、棚顶高 6.2m），端头衔接 3.2m 登高直跑钢斜梯，操作层边缘通长配置 1.1m 安全栏杆。",
+    "complexity": "中等",
+    "tags": [
+      "装卸栈台",
+      "鹤管平台",
+      "直跑斜梯",
+      "安全护栏",
+      "SH/T3007",
+      "GB4053"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "LOAD-RACK-1",
+      "tag": "ZXZT-1",
+      "structureType": "LoadingRackPlatform",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 3600,
+        "height": 6200,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "HN300x150x6.5x9",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 6.5,
+        "concentratedLoadKn": 20.0
+      },
+      "options": {
+        "baseType": "HingedBasePlate",
+        "basePlateThickness": 22,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "LOAD-STAIR-1",
+      "tag": "ZXXT-1",
+      "structureType": "StraightStair",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -3200,
+          1250,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3200,
+        "length": 1100,
+        "height": 3200,
+        "subHeight": 1050,
+        "bayCount": 16
+      },
+      "sections": {
+        "columnSection": "C20a",
+        "beamSection": "C20a",
+        "braceSection": "P48x3.5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {
+        "stairLayout": "SingleFlight"
+      }
+    },
+    {
+      "id": "LOAD-RAIL-1",
+      "tag": "ZXLG-1",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          3200
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 100,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {
+        "skipStartPost": false
+      }
+    },
+    {
+      "id": "LOAD-RAIL-2",
+      "tag": "ZXLG-2",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          3600,
+          3200
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 100,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {
+        "skipStartPost": false
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "石化罐车鹤管装卸栈台单元",
+      "memberRefs": [
+        "LOAD-RACK-1",
+        "LOAD-STAIR-1",
+        "LOAD-RAIL-1",
+        "LOAD-RAIL-2"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "火电厂上方下圆钢制原煤斗与承重钢架",
+    "displayName": "6m×6m×8m上方下圆钢煤斗+双层承重钢架+顶检修护栏",
+    "category": "电力与变电站",
+    "description": "依据 DL/T 5047-2018 与 GB 50017-2017：火电煤仓间 6.0m×6.0m 上方下圆钢制原煤斗（斗高 8.0m、耐磨斗壁厚 16mm），由 9.0m 高双层重型钢框架支承传力，斗顶设检修护栏确保给煤巡检安全。",
+    "complexity": "复杂",
+    "tags": [
+      "原煤斗",
+      "上方下圆",
+      "火电厂",
+      "承重钢架",
+      "DL/T5047",
+      "GB50017"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "BUNKER-FRAME",
+      "tag": "MCKJ-1",
+      "structureType": "DoubleTierFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 6000,
+        "height": 9000,
+        "subHeight": 4500,
+        "bayCount": 1
+      },
+      "sections": {
+        "columnSection": "BOX450x450x18x20",
+        "beamSection": "HN600x200x11x17",
+        "braceSection": "SHS200x200x12"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 10.0,
+        "concentratedLoadKn": 40.0,
+        "windPressureKnPerM2": 0.4,
+        "steelGrade": "Q235"
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 38,
+        "basePlateMargin": 140,
+        "baseStiffenerHeight": 300,
+        "anchorBoltDia": 30,
+        "anchorBoltCount": 8
+      }
+    },
+    {
+      "id": "COAL-HOPPER",
+      "tag": "YMD-1",
+      "structureType": "CoalBunkerSteelHopper",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          4500
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 6000,
+        "height": 8000,
+        "wallThicknessMm": 16,
+        "plateThicknessMm": 16
+      },
+      "sections": {
+        "columnSection": "HW350x350x12x19",
+        "beamSection": "HN500x200x10x16",
+        "braceSection": "L100x100x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 10.0,
+        "concentratedLoadKn": 35.0
+      },
+      "options": {}
+    },
+    {
+      "id": "BUNKER-RAIL-1",
+      "tag": "MDLG-1",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          12500
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 100,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {
+        "skipStartPost": false
+      }
+    },
+    {
+      "id": "BUNKER-RAIL-2",
+      "tag": "MDLG-2",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          6000,
+          12500
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 100,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {
+        "skipStartPost": false
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "火电厂钢制原煤斗与承重框架",
+      "memberRefs": [
+        "BUNKER-FRAME",
+        "COAL-HOPPER",
+        "BUNKER-RAIL-1",
+        "BUNKER-RAIL-2"
+      ]
+    }
+  ]
+}

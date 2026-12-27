@@ -1,0 +1,161 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "高大玻璃幕墙钢龙骨与弧形抗风梁单元",
+    "displayName": "9.0m×7.2m矩形管幕墙钢龙骨+顶部弧形抗风梁+预埋件节点",
+    "category": "常用单体与拼装件",
+    "description": "依据 JGJ 102-2003、JGJ 145-2013 与 GB 50017-2017：宽 9.0m、高 7.2m（3 分格）矩形管钢幕墙龙骨体系（RHS250x150x8 立柱配 RHS150x100x6 横梁），顶部配 9.0m 跨弧形钢管抗风挑梁，底端通过预埋件锚栓节点生根。",
+    "complexity": "中等",
+    "tags": [
+      "幕墙钢龙骨",
+      "弧形抗风梁",
+      "预埋件",
+      "矩形管",
+      "JGJ102",
+      "JGJ145"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "CW-MULLION-1",
+      "tag": "MQLG-1",
+      "structureType": "CurtainWallMullionFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 9000,
+        "length": 300,
+        "height": 7200,
+        "bayCount": 3
+      },
+      "sections": {
+        "columnSection": "RHS250x150x8",
+        "beamSection": "RHS150x100x6",
+        "braceSection": "P89x4"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.4,
+        "concentratedLoadKn": 4.0,
+        "windPressureKnPerM2": 0.65
+      },
+      "options": {
+        "baseType": "HingedBasePlate",
+        "basePlateThickness": 18,
+        "anchorBoltDia": 20,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "CW-WIND-ARC",
+      "tag": "KFH-1",
+      "structureType": "ArcSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          7200
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 200,
+        "height": 750
+      },
+      "sections": {
+        "columnSection": "P273x10",
+        "beamSection": "P273x10",
+        "braceSection": "P114x5"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 0.5,
+        "windPressureKnPerM2": 0.25
+      },
+      "options": {}
+    }
+  ],
+  "connections": [
+    {
+      "id": "CN-EMB-L",
+      "connectionType": "EmbeddedAnchorPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "CW-MULLION-1",
+        "mainSection": "RHS250x150x8",
+        "mainSteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "shearKn": 22,
+        "momentKnM": 14,
+        "axialKn": -30
+      },
+      "detailing": {
+        "plateThicknessMm": 18,
+        "boltPitchMm": 100,
+        "webFilletLegMm": 8,
+        "flangeFilletLegMm": 8
+      }
+    },
+    {
+      "id": "CN-EMB-R",
+      "connectionType": "EmbeddedAnchorPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          9000,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "CW-MULLION-1",
+        "mainSection": "RHS250x150x8",
+        "mainSteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "shearKn": 22,
+        "momentKnM": 14,
+        "axialKn": -30
+      },
+      "detailing": {
+        "plateThicknessMm": 18,
+        "boltPitchMm": 100,
+        "webFilletLegMm": 8,
+        "flangeFilletLegMm": 8
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "高大玻璃幕墙钢龙骨单元",
+      "memberRefs": [
+        "CW-MULLION-1",
+        "CW-WIND-ARC"
+      ]
+    }
+  ]
+}

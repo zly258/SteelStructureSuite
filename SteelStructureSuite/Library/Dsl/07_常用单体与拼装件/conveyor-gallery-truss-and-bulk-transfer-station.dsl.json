@@ -1,0 +1,176 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "散料皮带机通廊桁架与转运站钢结构框架组合",
+    "displayName": "24m皮带机通廊桁架+散料转运站框架+检修直跑斜梯",
+    "category": "常用单体与拼装件",
+    "description": "依据 GB 50017-2017、GB 50431-2020 与 GB 4053.2-2009：8.0m×8.0m×10.0m 散料转运站钢框架端接 24.0m×3.2m 皮带机通廊桁架（底标高 6.0m），配套钢柱支座与直跑检修斜梯。",
+    "complexity": "复杂",
+    "tags": [
+      "皮带机通廊",
+      "散料转运站",
+      "桁架通廊",
+      "工业输送",
+      "GB50017",
+      "GB50431"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "TRANSFER-STA",
+      "tag": "SLZYZ-1",
+      "structureType": "BulkTransferStationFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 8000,
+        "length": 3000,
+        "height": 10000,
+        "subHeight": 5000,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15",
+        "beamSection": "HN400x200x8x13",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 12.0,
+        "concentratedLoadKn": 40.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 100,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "CONVEYOR-TR",
+      "tag": "PDJTL-24",
+      "structureType": "ConveyorGalleryTruss",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8000,
+          2400,
+          6000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 24000,
+        "length": 3200,
+        "height": 2800,
+        "bayCount": 8
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "HN300x150x6.5x9",
+        "braceSection": "L80x80x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 8.5,
+        "concentratedLoadKn": 15.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {}
+    },
+    {
+      "id": "GALLERY-PIER",
+      "tag": "TLZZ-1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          32000,
+          4000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 300,
+        "length": 300,
+        "height": 6000
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15",
+        "beamSection": "HN300x150x6.5x9",
+        "braceSection": "L80x80x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 120.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 26,
+        "basePlateMargin": 100,
+        "baseStiffenerHeight": 200,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "STA-STAIR",
+      "tag": "ZYZ-LT1",
+      "structureType": "StraightStair",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -3800,
+          2000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3800,
+        "length": 1100,
+        "height": 5000,
+        "subHeight": 1050,
+        "bayCount": 24
+      },
+      "sections": {
+        "columnSection": "C20a",
+        "beamSection": "C20a",
+        "braceSection": "P48x3.5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {
+        "stairLayout": "SingleFlight"
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "散料转运站框架与24m皮带机通廊桁架组合",
+      "memberRefs": [
+        "TRANSFER-STA",
+        "CONVEYOR-TR",
+        "GALLERY-PIER",
+        "STA-STAIR"
+      ]
+    }
+  ]
+}
