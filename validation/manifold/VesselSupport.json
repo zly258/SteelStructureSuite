@@ -108,16 +108,16 @@
         "id": "P0006",
         "role": "弧形鞍面板",
         "section": "C20a",
-        "volume_mm3": 6552666.947532798,
+        "volume_mm3": 6569754.388859503,
         "bounds_mm": [
-          -1035.7749053931368,
+          -1038.5514194191041,
           -36.5,
           150.0,
-          1035.7749053931373,
+          1038.5514194191044,
           36.5,
-          855.5570233019604
+          851.1581508646814
         ],
-        "triangles": 268,
+        "triangles": 1260,
         "shells": 1,
         "valid": true
       }
@@ -125,15 +125,15 @@
     "part_count": 6,
     "valid_count": 6,
     "bounds_mm": [
-      -1035.7749053931368,
+      -1038.5514194191041,
       -225.0,
       0.0,
-      1035.7749053931373,
+      1038.5514194191044,
       225.0,
-      855.5570233019604
+      851.1581508646814
     ],
-    "total_part_volume_mm3": 48501404.61846603,
-    "triangles": 388,
+    "total_part_volume_mm3": 48518492.05979273,
+    "triangles": 1380,
     "broad_phase_pairs": 7,
     "intersection_tested": 7,
     "unverified_pairs": 0,
@@ -143,8 +143,8 @@
         "part_b": "P0002",
         "role_a": "弧形鞍面板",
         "role_b": "鞍座主腹板",
-        "intersection_mm3": 484132.19647234445,
-        "smaller_volume_ratio": 0.0738832295840443,
+        "intersection_mm3": 485195.38080762175,
+        "smaller_volume_ratio": 0.07385289496215866,
         "classification": "review"
       },
       {
@@ -152,8 +152,8 @@
         "part_b": "P0003",
         "role_a": "弧形鞍面板",
         "role_b": "竖向加劲肋",
-        "intersection_mm3": 25409.344461772234,
-        "smaller_volume_ratio": 0.010698908200630733,
+        "intersection_mm3": 25855.673750357433,
+        "smaller_volume_ratio": 0.010886840482512702,
         "classification": "review"
       },
       {
@@ -161,8 +161,8 @@
         "part_b": "P0004",
         "role_a": "弧形鞍面板",
         "role_b": "竖向加劲肋",
-        "intersection_mm3": 22786.636528658775,
-        "smaller_volume_ratio": 0.01591316687942672,
+        "intersection_mm3": 22809.984965483785,
+        "smaller_volume_ratio": 0.015929472382483423,
         "classification": "review"
       },
       {
@@ -170,8 +170,8 @@
         "part_b": "P0005",
         "role_a": "弧形鞍面板",
         "role_b": "竖向加劲肋",
-        "intersection_mm3": 25409.34446177221,
-        "smaller_volume_ratio": 0.01069890820063072,
+        "intersection_mm3": 25855.67375035753,
+        "smaller_volume_ratio": 0.010886840482512743,
         "classification": "review"
       },
       {

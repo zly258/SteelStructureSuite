@@ -39,24 +39,41 @@ namespace SteelStructureSuite.Commands
             Document doc = Application.DocumentManager.MdiActiveDocument;
             if (doc == null || _running) return;
             Editor ed = doc.Editor;
-            using (var folder = new System.Windows.Forms.FolderBrowserDialog
+            string source = null;
+            string envSource = Environment.GetEnvironmentVariable("SSS_DSL_BATCH_TEST_DIR");
+            if (!string.IsNullOrWhiteSpace(envSource))
             {
-                Description = "选择包含原生构件 DSL JSON 文件的目录（含子目录）",
-                ShowNewFolderButton = false
-            })
+                source = Path.GetFullPath(envSource.Trim().Trim('"'));
+                if (!Directory.Exists(source))
+                {
+                    ed.WriteMessage($"\n[DSL 批量测试] 环境变量 SSS_DSL_BATCH_TEST_DIR 指向的目录不存在：{source}");
+                    return;
+                }
+            }
+            else
             {
-                if (folder.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
-                string source = Path.GetFullPath(folder.SelectedPath);
-                string parent = Path.GetDirectoryName(source.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
-                // Use a sibling output directory; report JSON files cannot accidentally become
-                // input during a later scan of the chosen DSL directory.
-                if (string.IsNullOrEmpty(parent))
-                { ed.WriteMessage("\n[DSL 批量测试] 请选择普通 DSL 文件夹，而非磁盘根目录。"); return; }
-                string root = Path.Combine(parent, "DslNativeTest_" +
+                using (var folder = new System.Windows.Forms.FolderBrowserDialog
+                {
+                    Description = "选择包含原生构件 DSL JSON 文件的目录（含子目录）",
+                    ShowNewFolderButton = false
+                })
+                {
+                    if (folder.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
+                    source = Path.GetFullPath(folder.SelectedPath);
+                }
+            }
+            string parent = Path.GetDirectoryName(source.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+            // Use a sibling output directory; report JSON files cannot accidentally become
+            // input during a later scan of the chosen DSL directory.
+            if (string.IsNullOrEmpty(parent))
+            { ed.WriteMessage("\n[DSL 批量测试] 请选择普通 DSL 文件夹，而非磁盘根目录。"); return; }
+            string envRoot = Environment.GetEnvironmentVariable("SSS_DSL_BATCH_TEST_OUT");
+            string root = !string.IsNullOrWhiteSpace(envRoot)
+                ? Path.GetFullPath(envRoot.Trim().Trim('"'))
+                : Path.Combine(parent, "DslNativeTest_" +
                     DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture) +
                     "_" + Guid.NewGuid().ToString("N").Substring(0, 6));
-                RunTests(ed, source, root);
-            }
+            RunTests(ed, source, root);
         }
 
         private static void RunTests(Editor ed, string source, string root)

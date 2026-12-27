@@ -394,6 +394,42 @@ def apply_joint_trims(parts, warnings):
             try:SteelJointService.TrimMemberToPlane(parts[i],P(0,0,max(0,lo)),P.ZAxis)
             except ValueError as e:warnings.append(f"裁剪失败 {parts[i].id}: {e}")
 
+def _fit_circle_path(points,closed):
+    """Recognize planar circular-arc paths and resample them at native-like chord accuracy."""
+    pts=np.array([vec(p) for p in points],dtype=float)
+    if len(pts)<3:return None
+    origin=pts.mean(axis=0);q=pts-origin
+    try:u,sv,vt=np.linalg.svd(q,full_matrices=False)
+    except Exception:return None
+    if sv[0]<1e-3 or sv[2]>max(1e-5,sv[0]*1e-4):return None
+    xy=q@vt[:2].T
+    A=np.column_stack((xy[:,0],xy[:,1],np.ones(len(xy))))
+    b=-(xy[:,0]**2+xy[:,1]**2)
+    try:sol,*_=np.linalg.lstsq(A,b,rcond=None)
+    except Exception:return None
+    cx,cy=-sol[0]*.5,-sol[1]*.5;r2=cx*cx+cy*cy-sol[2]
+    if not math.isfinite(r2) or r2<=1e-6:return None
+    r=math.sqrt(r2)
+    if np.max(np.abs(np.hypot(xy[:,0]-cx,xy[:,1]-cy)-r))>max(.5,r*2e-4):return None
+    e1=vt[0];e2=vt[1]
+    center=origin+e1*cx+e2*cy
+    if closed:
+        # orientation from consecutive radial cross products about the plane normal
+        ref=pts[0]-center;total=0.0
+        for a,bp in zip(pts[:-1],pts[1:]):
+            total+=float(np.dot(np.cross(a-center,bp-center),vt[2]))
+        sign=1.0 if total>=0 else -1.0
+        start=math.atan2(float((pts[0]-center)@e2),float((pts[0]-center)@e1))
+        sweep=2*math.pi*sign
+    else:
+        ang=np.unwrap(np.arctan2(xy[:,1]-cy,xy[:,0]-cx))
+        start=float(ang[0]);sweep=float(ang[-1]-ang[0])
+        if abs(sweep)<1e-6:return None
+    if abs(sweep)>2*math.pi+1e-4:return None
+    n=max(8,math.ceil(abs(sweep)/(2*math.acos(max(-1.,1.-min(.1,r*.5)/r)))))
+    if not closed:n=max(n,len(pts)-1)
+    return [P(*(center+ r*math.cos(start+sweep*i/n)*e1 + r*math.sin(start+sweep*i/n)*e2)) for i in range(n+1)]
+
 def sweep_profile(sec,path,closed=False):
     """Manifold swept mesh using exact section loops, tangent frames and end caps.
     Curved path is tessellated, not claimed as analytic ACIS sweep.
@@ -408,15 +444,21 @@ def sweep_profile(sec,path,closed=False):
     loops=[np.array(a,dtype=float) for a in profile(sec).to_polygons()]
     if not loops:raise ValueError("扫掠截面为空")
     n=sum(map(len,loops));flat=np.concatenate(loops)
-    verts=[];lastx=None
+    verts=[]
     for i,p in enumerate(ps):
         if not closed and i==0:axis=unit(ps[1]-p)
         elif not closed and i==len(ps)-1:axis=unit(p-ps[i-1])
         else:axis=unit(unit(p-ps[i-1])+unit(ps[(i+1)%len(ps)]-p))
-        x=np.array([0.,0,1.]) if lastx is None else lastx
-        proj=x-axis*(x@axis)
-        if np.linalg.norm(proj)<1e-5:proj=np.array([1.,0,0])-axis*axis[0]
-        x=unit(proj);y=unit(np.cross(axis,x));lastx=x
+        # Native CurveSweepService.AlignProfileToPathStart keeps profile local X
+        # aligned to global Z projected perpendicular to the path tangent (no bank),
+        # falling back to X/Y for near-vertical tangents.
+        ref=np.array([0.,0,1.])
+        proj=ref-axis*(ref@axis)
+        if np.linalg.norm(proj)<1e-6:
+            ref=np.array([1.,0,0.]);proj=ref-axis*(ref@axis)
+        if np.linalg.norm(proj)<1e-6:
+            ref=np.array([0.,1,0.]);proj=ref-axis*(ref@axis)
+        x=unit(proj);y=unit(np.cross(axis,x))
         verts.extend(p+flat[:,0,None]*x+flat[:,1,None]*y)
     tris=[]
     for j in range(len(ps) if closed else len(ps)-1):
@@ -441,6 +483,8 @@ def AddContinuousMember(parts,role,prof,path,bendRadius,smooth,closed):
         if not used or p.DistanceTo(used[-1])>2:used.append(p)
     if closed and used[0].DistanceTo(used[-1])<2:used.pop()
     if smooth and len(used)>=3:
+        dense=_fit_circle_path(used,closed)
+        if dense:used=dense
         add(parts,role,prof.Name,sweep_profile(prof,used,closed),used[0],used[-1],"sweep")
     else:
         overlap=max(10,max(prof.H,prof.B)*.32)

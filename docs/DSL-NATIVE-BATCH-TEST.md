@@ -20,3 +20,12 @@
 ## English
 
 Run `SS_DSL_BATCH_TEST` in CAD, select the folder containing component/connection DSL JSON files, and inspect the generated native DWGs and CSV/JSON reports. The command uses the production DSL parser, validator, compiler, strict engineering gate and native CAD component/connection executor. Each file runs in a separate database; unsupported document-level grid/group/decomposition operations fail explicitly. No source files or active drawing are modified. No CLI, substituted default component, or fake image is used.
+
+## 无界面真机批量（AutoCAD Core Console / 自动化）
+
+`SS_DSL_BATCH_TEST` 默认通过文件夹对话框选择源目录。自动化或 `accoreconsole` 场景可设置环境变量：
+
+- `SSS_DSL_BATCH_TEST_DIR`：待测 DSL 目录（递归扫描 `*.json`），设置后跳过文件夹对话框。
+- `SSS_DSL_BATCH_TEST_OUT`：可选，指定独立输出根目录；不设置时仍按规则在源目录同级生成 `DslNativeTest_时间戳_随机号`。
+
+每个文件仍使用隔离侧数据库，不修改当前图纸；`accoreconsole` 下插件自动跳过 Ribbon/UI 初始化，仅注册原生命令。

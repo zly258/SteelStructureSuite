@@ -1,9 +1,3 @@
-  正在确定要还原的项目…
-  所有项目均是最新的，无法还原。
-  SteelStructureSuite.DslCli -> D:\workspace\inventor\SteelStructureSuite\SteelStructureSuite.DslCli\bin\Release\net8.0\SteelStructureSuite.DslCli.dll
-
-已成功生成。
-    0 个警告
-    0 个错误
-
-已用时间 00:00:01.11
+DslCli 项目与发布脚本已移除（不再作为 Skills/GUI/验证依赖）。
+原生门禁与几何验证改由 CAD 真机命令 SS_DSL_BATCH_TEST 执行，结果见 validation/cad_autocad2026_summary.csv 与 cad_autocad2026_batch.log。
+R23/R24/R25 插件构建日志见 validation/build-23.0.0.log、build-24.0.0.log、build-25.0.0.log。

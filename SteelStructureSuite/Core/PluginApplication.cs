@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
@@ -67,11 +67,24 @@ namespace SteelStructureSuite.Core
             return null;
         }
 
+        private static bool IsCoreConsoleHost()
+        {
+            try
+            {
+                string processName = System.Diagnostics.Process.GetCurrentProcess().ProcessName ?? string.Empty;
+                return processName.IndexOf("accoreconsole", StringComparison.OrdinalIgnoreCase) >= 0;
+            }
+            catch { return false; }
+        }
+
         public void Initialize()
         {
             try
             {
                 EnsureHostAssemblyResolver();
+                // Core Console / accoreconsole has no Ribbon, WPF UI, or context menu host.
+                // Commands are registered from CommandClass attributes and remain usable headlessly.
+                if (IsCoreConsoleHost()) return;
                 EnableOverrules();
                 SteelContextMenu.RegisterContextMenu();
                 BindDoubleClickEditHandler();

@@ -11,7 +11,7 @@
   "unsupported_count": 0,
   "error_count": 0,
   "parse_failure_count": 0,
-  "scope": "当前 main cfeeb8b + 本地修复，原生严格门禁和 Manifold 离线检查；实际 CAD 真机待测试。",
+  "scope": "当前 main cfeeb8b + 本地修复，原生严格门禁、AutoCAD 2026 真机批量测试和 Manifold 离线检查；实际 ACIS 几何以 CAD 报告为准。",
   "rows": [
     {
       "key": "PortalFrame",
@@ -6478,14 +6478,14 @@
             "id": "P0001",
             "role": "内螺旋斜梁",
             "section": "C20a",
-            "volume_mm3": 13423506.474954285,
+            "volume_mm3": 9054575.718415283,
             "bounds_mm": [
-              -521.8657181079973,
-              -553.8659301876953,
+              -494.62985313271867,
+              -494.1755018970988,
               -45.04211315516623,
-              492.59464086304456,
-              555.2653904796522,
-              4239.836749233817
+              494.17550189709885,
+              494.62985313271867,
+              4245.042113155167
             ],
             "triangles": 556,
             "shells": 1,
@@ -6495,14 +6495,14 @@
             "id": "P0002",
             "role": "外螺旋斜梁",
             "section": "C20a",
-            "volume_mm3": 21087065.717285298,
+            "volume_mm3": 16725164.644609405,
             "bounds_mm": [
-              -1402.428105610159,
-              -1381.4110968080333,
+              -1337.6910973662843,
+              -1340.3300077598149,
               -82.45652538663056,
               1340.3300077598149,
-              1396.946078486353,
-              4285.8139449113505
+              1337.6910973662843,
+              4282.45652538663
             ],
             "triangles": 556,
             "shells": 1,
@@ -6512,14 +6512,14 @@
             "id": "P0003",
             "role": "外侧螺旋扶手",
             "section": "P48x3.5",
-            "volume_mm3": 3620668.822311392,
+            "volume_mm3": 3588372.7721401174,
             "bounds_mm": [
-              -1322.5832541810455,
-              -1323.9487622202228,
+              -1322.5872586383412,
+              -1323.9423934495292,
               1030.2104339072087,
               1323.9423934495292,
-              1322.572201287798,
-              5269.782266560703
+              1322.5872586383412,
+              5269.789566092792
             ],
             "triangles": 8960,
             "shells": 1,
@@ -6529,14 +6529,14 @@
             "id": "P0004",
             "role": "螺旋中栏杆",
             "section": "P48x3.5",
-            "volume_mm3": 3620668.8223114144,
+            "volume_mm3": 3588372.772140134,
             "bounds_mm": [
-              -1322.5832541810455,
-              -1323.9487622202228,
+              -1322.5872586383412,
+              -1323.9423934495292,
               505.21043390720865,
               1323.9423934495292,
-              1322.572201287798,
-              4744.782266560703
+              1322.5872586383412,
+              4744.789566092792
             ],
             "triangles": 8960,
             "shells": 1,
@@ -6886,14 +6886,14 @@
         "part_count": 24,
         "valid_count": 24,
         "bounds_mm": [
-          -1402.428105610159,
-          -1381.4110968080333,
+          -1337.6910973662843,
+          -1340.3300077598149,
           -82.45652538663056,
           1340.3300077598149,
-          1396.946078486353,
-          5269.782266560703
+          1337.6910973662843,
+          5269.789566092792
         ],
-        "total_part_volume_mm3": 65379456.22704359,
+        "total_part_volume_mm3": 56584032.29748614,
         "triangles": 23272,
         "broad_phase_pairs": 82,
         "intersection_tested": 82,
@@ -6904,8 +6904,8 @@
             "part_b": "P0016",
             "role_a": "外螺旋斜梁",
             "role_b": "防滑踏步板",
-            "intersection_mm3": 18071.415808853286,
-            "smaller_volume_ratio": 0.01110720086592089,
+            "intersection_mm3": 7956.920233778609,
+            "smaller_volume_ratio": 0.0048905471627403874,
             "classification": "review"
           },
           {
@@ -6913,8 +6913,8 @@
             "part_b": "P0014",
             "role_a": "外螺旋斜梁",
             "role_b": "防滑踏步板",
-            "intersection_mm3": 18776.275918130355,
-            "smaller_volume_ratio": 0.011540427730872993,
+            "intersection_mm3": 8836.08284650435,
+            "smaller_volume_ratio": 0.0054309052529221595,
             "classification": "review"
           },
           {
@@ -6922,8 +6922,26 @@
             "part_b": "P0017",
             "role_a": "外螺旋斜梁",
             "role_b": "防滑踏步板",
-            "intersection_mm3": 17253.91848877043,
-            "smaller_volume_ratio": 0.010604744000473624,
+            "intersection_mm3": 6373.475470715159,
+            "smaller_volume_ratio": 0.003917317437440207,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0002",
+            "part_b": "P0018",
+            "role_a": "外螺旋斜梁",
+            "role_b": "栏杆立柱",
+            "intersection_mm3": 5901.394919274956,
+            "smaller_volume_ratio": 0.011504965428723781,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0002",
+            "part_b": "P0015",
+            "role_a": "外螺旋斜梁",
+            "role_b": "栏杆立柱",
+            "intersection_mm3": 6109.342750117275,
+            "smaller_volume_ratio": 0.011910366632599308,
             "classification": "review"
           },
           {
@@ -6931,8 +6949,8 @@
             "part_b": "P0019",
             "role_a": "外螺旋斜梁",
             "role_b": "防滑踏步板",
-            "intersection_mm3": 11860.914387829765,
-            "smaller_volume_ratio": 0.007290051867135823,
+            "intersection_mm3": 7377.035615139431,
+            "smaller_volume_ratio": 0.004534133752390638,
             "classification": "review"
           },
           {
@@ -6940,8 +6958,8 @@
             "part_b": "P0013",
             "role_a": "外螺旋斜梁",
             "role_b": "防滑踏步板",
-            "intersection_mm3": 19508.52630557755,
-            "smaller_volume_ratio": 0.011990489431823941,
+            "intersection_mm3": 9032.61626809842,
+            "smaller_volume_ratio": 0.005551700226243652,
             "classification": "review"
           },
           {
@@ -6949,8 +6967,8 @@
             "part_b": "P0020",
             "role_a": "外螺旋斜梁",
             "role_b": "防滑踏步板",
-            "intersection_mm3": 6075.85780120022,
-            "smaller_volume_ratio": 0.0037343932398281082,
+            "intersection_mm3": 8546.261925776233,
+            "smaller_volume_ratio": 0.005252773156592742,
             "classification": "review"
           },
           {
@@ -6958,8 +6976,35 @@
             "part_b": "P0011",
             "role_a": "外螺旋斜梁",
             "role_b": "防滑踏步板",
-            "intersection_mm3": 19287.719074254386,
-            "smaller_volume_ratio": 0.011854775091735893,
+            "intersection_mm3": 8546.261925776558,
+            "smaller_volume_ratio": 0.005252773156592821,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0002",
+            "part_b": "P0021",
+            "role_a": "外螺旋斜梁",
+            "role_b": "栏杆立柱",
+            "intersection_mm3": 5610.967427117581,
+            "smaller_volume_ratio": 0.01093876738529037,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0002",
+            "part_b": "P0012",
+            "role_a": "外螺旋斜梁",
+            "role_b": "栏杆立柱",
+            "intersection_mm3": 5610.967427117648,
+            "smaller_volume_ratio": 0.010938767385290494,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0002",
+            "part_b": "P0022",
+            "role_a": "外螺旋斜梁",
+            "role_b": "防滑踏步板",
+            "intersection_mm3": 5829.469000807056,
+            "smaller_volume_ratio": 0.0035829557472692414,
             "classification": "review"
           },
           {
@@ -6967,8 +7012,8 @@
             "part_b": "P0010",
             "role_a": "外螺旋斜梁",
             "role_b": "防滑踏步板",
-            "intersection_mm3": 17419.69510274481,
-            "smaller_volume_ratio": 0.010706634974028672,
+            "intersection_mm3": 7377.035615138484,
+            "smaller_volume_ratio": 0.00453413375238993,
             "classification": "review"
           },
           {
@@ -6976,8 +7021,8 @@
             "part_b": "P0008",
             "role_a": "外螺旋斜梁",
             "role_b": "防滑踏步板",
-            "intersection_mm3": 15410.374461063315,
-            "smaller_volume_ratio": 0.009471649945336967,
+            "intersection_mm3": 6373.475470714518,
+            "smaller_volume_ratio": 0.003917317437439761,
             "classification": "review"
           },
           {
@@ -6985,8 +7030,8 @@
             "part_b": "P0007",
             "role_a": "外螺旋斜梁",
             "role_b": "防滑踏步板",
-            "intersection_mm3": 13096.46110042566,
-            "smaller_volume_ratio": 0.008049453657299152,
+            "intersection_mm3": 7956.9202337787665,
+            "smaller_volume_ratio": 0.004890547162740506,
             "classification": "review"
           },
           {
@@ -6994,8 +7039,17 @@
             "part_b": "P0005",
             "role_a": "外螺旋斜梁",
             "role_b": "防滑踏步板",
-            "intersection_mm3": 14160.107927889054,
-            "smaller_volume_ratio": 0.008703200939083612,
+            "intersection_mm3": 8836.08284650382,
+            "smaller_volume_ratio": 0.005430905252921825,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0002",
+            "part_b": "P0009",
+            "role_a": "外螺旋斜梁",
+            "role_b": "栏杆立柱",
+            "intersection_mm3": 5901.3949192750615,
+            "smaller_volume_ratio": 0.011504965428723953,
             "classification": "review"
           },
           {
@@ -7003,8 +7057,8 @@
             "part_b": "P0006",
             "role_a": "外螺旋斜梁",
             "role_b": "栏杆立柱",
-            "intersection_mm3": 5061.460315806428,
-            "smaller_volume_ratio": 0.00986748501816322,
+            "intersection_mm3": 6109.342750117189,
+            "smaller_volume_ratio": 0.01191036663259911,
             "classification": "review"
           },
           {
@@ -7012,8 +7066,8 @@
             "part_b": "P0024",
             "role_a": "外螺旋斜梁",
             "role_b": "起始栏杆立柱",
-            "intersection_mm3": 6516.990819522344,
-            "smaller_volume_ratio": 0.012705090085231366,
+            "intersection_mm3": 6130.871138562211,
+            "smaller_volume_ratio": 0.011952336941006614,
             "classification": "review"
           },
           {
@@ -7021,8 +7075,8 @@
             "part_b": "P0018",
             "role_a": "外侧螺旋扶手",
             "role_b": "栏杆立柱",
-            "intersection_mm3": 2774.6527262804325,
-            "smaller_volume_ratio": 0.005409277658796732,
+            "intersection_mm3": 2735.385690429794,
+            "smaller_volume_ratio": 0.005332725268026458,
             "classification": "review"
           },
           {
@@ -7030,8 +7084,8 @@
             "part_b": "P0015",
             "role_a": "外侧螺旋扶手",
             "role_b": "栏杆立柱",
-            "intersection_mm3": 3220.4896595584373,
-            "smaller_volume_ratio": 0.006278451570113596,
+            "intersection_mm3": 3192.956407416724,
+            "smaller_volume_ratio": 0.006224774580458807,
             "classification": "review"
           },
           {
@@ -7039,8 +7093,8 @@
             "part_b": "P0021",
             "role_a": "外侧螺旋扶手",
             "role_b": "栏杆立柱",
-            "intersection_mm3": 3225.921522432159,
-            "smaller_volume_ratio": 0.0062890411672225305,
+            "intersection_mm3": 3207.296715846028,
+            "smaller_volume_ratio": 0.006252731488100695,
             "classification": "review"
           },
           {
@@ -7048,8 +7102,8 @@
             "part_b": "P0012",
             "role_a": "外侧螺旋扶手",
             "role_b": "栏杆立柱",
-            "intersection_mm3": 3224.6437376876984,
-            "smaller_volume_ratio": 0.006286550083417519,
+            "intersection_mm3": 3207.2967158461115,
+            "smaller_volume_ratio": 0.006252731488100856,
             "classification": "review"
           },
           {
@@ -7057,8 +7111,8 @@
             "part_b": "P0023",
             "role_a": "外侧螺旋扶手",
             "role_b": "栏杆立柱",
-            "intersection_mm3": 2227.177247500031,
-            "smaller_volume_ratio": 0.004341956026775478,
+            "intersection_mm3": 2222.9092577283577,
+            "smaller_volume_ratio": 0.004333635438940749,
             "classification": "review"
           },
           {
@@ -7066,8 +7120,8 @@
             "part_b": "P0009",
             "role_a": "外侧螺旋扶手",
             "role_b": "栏杆立柱",
-            "intersection_mm3": 2772.2812713180865,
-            "smaller_volume_ratio": 0.0054046544285722056,
+            "intersection_mm3": 2735.385690429881,
+            "smaller_volume_ratio": 0.005332725268026611,
             "classification": "review"
           },
           {
@@ -7075,8 +7129,8 @@
             "part_b": "P0006",
             "role_a": "外侧螺旋扶手",
             "role_b": "栏杆立柱",
-            "intersection_mm3": 3220.446483880819,
-            "smaller_volume_ratio": 0.006278367397695846,
+            "intersection_mm3": 3192.956407416827,
+            "smaller_volume_ratio": 0.006224774580458991,
             "classification": "review"
           },
           {
@@ -7084,8 +7138,8 @@
             "part_b": "P0024",
             "role_a": "外侧螺旋扶手",
             "role_b": "起始栏杆立柱",
-            "intersection_mm3": 1351.3584169850417,
-            "smaller_volume_ratio": 0.0026345181235791584,
+            "intersection_mm3": 1350.4251812491975,
+            "smaller_volume_ratio": 0.0026326987495117376,
             "classification": "review"
           },
           {
@@ -7093,8 +7147,8 @@
             "part_b": "P0018",
             "role_a": "螺旋中栏杆",
             "role_b": "栏杆立柱",
-            "intersection_mm3": 5549.27474331806,
-            "smaller_volume_ratio": 0.010818495448904512,
+            "intersection_mm3": 5470.771380859532,
+            "smaller_volume_ratio": 0.010665450536052805,
             "classification": "review"
           },
           {
@@ -7102,8 +7156,8 @@
             "part_b": "P0015",
             "role_a": "螺旋中栏杆",
             "role_b": "栏杆立柱",
-            "intersection_mm3": 6445.593417624637,
-            "smaller_volume_ratio": 0.01256589847854003,
+            "intersection_mm3": 6400.253123262868,
+            "smaller_volume_ratio": 0.012477506068559711,
             "classification": "review"
           },
           {
@@ -7111,8 +7165,8 @@
             "part_b": "P0021",
             "role_a": "螺旋中栏杆",
             "role_b": "栏杆立柱",
-            "intersection_mm3": 6447.742419077993,
-            "smaller_volume_ratio": 0.012570088028259298,
+            "intersection_mm3": 6400.253123262919,
+            "smaller_volume_ratio": 0.012477506068559845,
             "classification": "review"
           },
           {
@@ -7120,8 +7174,8 @@
             "part_b": "P0012",
             "role_a": "螺旋中栏杆",
             "role_b": "栏杆立柱",
-            "intersection_mm3": 6444.5204759017615,
-            "smaller_volume_ratio": 0.012563806743010142,
+            "intersection_mm3": 6400.253123262885,
+            "smaller_volume_ratio": 0.012477506068559773,
             "classification": "review"
           },
           {
@@ -7129,8 +7183,8 @@
             "part_b": "P0023",
             "role_a": "螺旋中栏杆",
             "role_b": "栏杆立柱",
-            "intersection_mm3": 3578.589214276797,
-            "smaller_volume_ratio": 0.006976578547452426,
+            "intersection_mm3": 3573.3344389776153,
+            "smaller_volume_ratio": 0.0069663341884526,
             "classification": "review"
           },
           {
@@ -7138,8 +7192,8 @@
             "part_b": "P0009",
             "role_a": "螺旋中栏杆",
             "role_b": "栏杆立柱",
-            "intersection_mm3": 5544.616102848852,
-            "smaller_volume_ratio": 0.010809413274558203,
+            "intersection_mm3": 5470.771380859768,
+            "smaller_volume_ratio": 0.010665450536053235,
             "classification": "review"
           },
           {
@@ -7147,8 +7201,8 @@
             "part_b": "P0006",
             "role_a": "螺旋中栏杆",
             "role_b": "栏杆立柱",
-            "intersection_mm3": 6445.512525119465,
-            "smaller_volume_ratio": 0.012565740775914061,
+            "intersection_mm3": 6400.253123262939,
+            "smaller_volume_ratio": 0.012477506068559817,
             "classification": "review"
           },
           {
@@ -7156,8 +7210,8 @@
             "part_b": "P0024",
             "role_a": "螺旋中栏杆",
             "role_b": "起始栏杆立柱",
-            "intersection_mm3": 3578.4051129755007,
-            "smaller_volume_ratio": 0.006976219635850046,
+            "intersection_mm3": 3573.3344389775034,
+            "smaller_volume_ratio": 0.006966334188452389,
             "classification": "review"
           },
           {
@@ -7165,8 +7219,8 @@
             "part_b": "P0001",
             "role_a": "防滑踏步板",
             "role_b": "内螺旋斜梁",
-            "intersection_mm3": 12881.704708636746,
-            "smaller_volume_ratio": 0.00791745833351982,
+            "intersection_mm3": 2444.000219478041,
+            "smaller_volume_ratio": 0.0015021513334222748,
             "classification": "review"
           },
           {
@@ -7183,8 +7237,8 @@
             "part_b": "P0001",
             "role_a": "防滑踏步板",
             "role_b": "内螺旋斜梁",
-            "intersection_mm3": 13317.86906065662,
-            "smaller_volume_ratio": 0.008185537222284342,
+            "intersection_mm3": 2339.246177366381,
+            "smaller_volume_ratio": 0.0014377665503173826,
             "classification": "review"
           },
           {
@@ -7201,8 +7255,8 @@
             "part_b": "P0001",
             "role_a": "防滑踏步板",
             "role_b": "内螺旋斜梁",
-            "intersection_mm3": 14544.20731398282,
-            "smaller_volume_ratio": 0.008939279234162848,
+            "intersection_mm3": 2412.8229022588534,
+            "smaller_volume_ratio": 0.001482988876618854,
             "classification": "review"
           },
           {
@@ -7210,8 +7264,8 @@
             "part_b": "P0001",
             "role_a": "防滑踏步板",
             "role_b": "内螺旋斜梁",
-            "intersection_mm3": 12633.23686082778,
-            "smaller_volume_ratio": 0.007764742999894291,
+            "intersection_mm3": 2486.455989156757,
+            "smaller_volume_ratio": 0.0015282458445954534,
             "classification": "review"
           },
           {
@@ -7219,17 +7273,8 @@
             "part_b": "P0001",
             "role_a": "防滑踏步板",
             "role_b": "内螺旋斜梁",
-            "intersection_mm3": 12501.955088148967,
-            "smaller_volume_ratio": 0.007684053526827885,
-            "classification": "review"
-          },
-          {
-            "part_a": "P0020",
-            "part_b": "P0001",
-            "role_a": "防滑踏步板",
-            "role_b": "内螺旋斜梁",
-            "intersection_mm3": 13520.40832388281,
-            "smaller_volume_ratio": 0.008310023554937344,
+            "intersection_mm3": 2322.720556758203,
+            "smaller_volume_ratio": 0.0014276094386958841,
             "classification": "review"
           },
           {
@@ -7242,12 +7287,12 @@
             "classification": "review"
           },
           {
-            "part_a": "P0011",
+            "part_a": "P0020",
             "part_b": "P0001",
             "role_a": "防滑踏步板",
             "role_b": "内螺旋斜梁",
-            "intersection_mm3": 11803.15693593565,
-            "smaller_volume_ratio": 0.007254552511331037,
+            "intersection_mm3": 2361.1906824361045,
+            "smaller_volume_ratio": 0.0014512542608704044,
             "classification": "review"
           },
           {
@@ -7260,12 +7305,21 @@
             "classification": "review"
           },
           {
+            "part_a": "P0011",
+            "part_b": "P0001",
+            "role_a": "防滑踏步板",
+            "role_b": "内螺旋斜梁",
+            "intersection_mm3": 2361.190682436141,
+            "smaller_volume_ratio": 0.0014512542608703933,
+            "classification": "review"
+          },
+          {
             "part_a": "P0001",
             "part_b": "P0022",
             "role_a": "内螺旋斜梁",
             "role_b": "防滑踏步板",
-            "intersection_mm3": 1834.0658800774154,
-            "smaller_volume_ratio": 0.0011272685187937402,
+            "intersection_mm3": 875.6039562106375,
+            "smaller_volume_ratio": 0.0005381708397115166,
             "classification": "review"
           },
           {
@@ -7273,8 +7327,8 @@
             "part_b": "P0010",
             "role_a": "内螺旋斜梁",
             "role_b": "防滑踏步板",
-            "intersection_mm3": 11007.952877631145,
-            "smaller_volume_ratio": 0.006765797712127255,
+            "intersection_mm3": 2486.45598915681,
+            "smaller_volume_ratio": 0.001528245844595444,
             "classification": "review"
           },
           {
@@ -7282,8 +7336,8 @@
             "part_b": "P0008",
             "role_a": "内螺旋斜梁",
             "role_b": "防滑踏步板",
-            "intersection_mm3": 9930.353166088538,
-            "smaller_volume_ratio": 0.00610347459501444,
+            "intersection_mm3": 2412.8229022588857,
+            "smaller_volume_ratio": 0.0014829888766188536,
             "classification": "review"
           },
           {
@@ -7291,8 +7345,8 @@
             "part_b": "P0007",
             "role_a": "内螺旋斜梁",
             "role_b": "防滑踏步板",
-            "intersection_mm3": 7990.833973698259,
-            "smaller_volume_ratio": 0.004911391501965763,
+            "intersection_mm3": 2444.000219478049,
+            "smaller_volume_ratio": 0.0015021513334222867,
             "classification": "review"
           },
           {
@@ -7300,8 +7354,8 @@
             "part_b": "P0005",
             "role_a": "内螺旋斜梁",
             "role_b": "防滑踏步板",
-            "intersection_mm3": 4345.611565198023,
-            "smaller_volume_ratio": 0.0026709351968027153,
+            "intersection_mm3": 2339.2461773663927,
+            "smaller_volume_ratio": 0.0014377665503173878,
             "classification": "review"
           },
           {
@@ -7332,7 +7386,7 @@
             "classification": "review"
           }
         ],
-        "interference_count": 48,
+        "interference_count": 54,
         "issues": [],
         "warnings": [
           "曲线使用三角网格离散扫掠，需原生 CAD 校验曲面和端部。",
@@ -8923,16 +8977,16 @@
             "id": "P0021",
             "role": "护笼横箍",
             "section": "P32x3.2",
-            "volume_mm3": 440642.7249103661,
+            "volume_mm3": 442555.5787500172,
             "bounds_mm": [
-              -90.69855317012268,
-              -709.75,
+              -90.97016012095148,
+              -709.647086071988,
               2184.0,
-              690.6985531701226,
-              -142.4775065705786,
+              690.9701601209515,
+              -141.56869293740618,
               2216.0
             ],
-            "triangles": 6400,
+            "triangles": 23040,
             "shells": 1,
             "valid": true
           },
@@ -8974,16 +9028,16 @@
             "id": "P0024",
             "role": "护笼横箍",
             "section": "P32x3.2",
-            "volume_mm3": 440642.7249103672,
+            "volume_mm3": 442555.578750017,
             "bounds_mm": [
-              -90.69855317012268,
-              -709.75,
+              -90.97016012095148,
+              -709.647086071988,
               3417.333333333333,
-              690.6985531701226,
-              -142.4775065705786,
+              690.9701601209515,
+              -141.56869293740618,
               3449.333333333333
             ],
-            "triangles": 6400,
+            "triangles": 23040,
             "shells": 1,
             "valid": true
           },
@@ -9025,16 +9079,16 @@
             "id": "P0027",
             "role": "护笼横箍",
             "section": "P32x3.2",
-            "volume_mm3": 440642.7249103712,
+            "volume_mm3": 442555.57875002106,
             "bounds_mm": [
-              -90.69855317012268,
-              -709.75,
-              4650.666666666666,
-              690.6985531701226,
-              -142.4775065705786,
-              4682.666666666666
+              -90.97016012095142,
+              -709.6470860719879,
+              4650.666666666668,
+              690.9701601209515,
+              -141.56869293740598,
+              4682.666666666668
             ],
-            "triangles": 6400,
+            "triangles": 23040,
             "shells": 1,
             "valid": true
           },
@@ -9076,16 +9130,16 @@
             "id": "P0030",
             "role": "护笼横箍",
             "section": "P32x3.2",
-            "volume_mm3": 440642.72491037287,
+            "volume_mm3": 442555.57875001983,
             "bounds_mm": [
-              -90.69855317012268,
-              -709.75,
+              -90.97016012095148,
+              -709.647086071988,
               5884.0,
-              690.6985531701226,
-              -142.4775065705786,
+              690.9701601209515,
+              -141.56869293740618,
               5916.0
             ],
-            "triangles": 6400,
+            "triangles": 23040,
             "shells": 1,
             "valid": true
           },
@@ -9195,53 +9249,26 @@
         "part_count": 36,
         "valid_count": 36,
         "bounds_mm": [
-          -90.71088859027111,
-          -709.75,
+          -90.97016012095148,
+          -709.647086071988,
           0.0,
-          690.7108885902711,
+          690.9701601209515,
           60.0,
           5916.0
         ],
-        "total_part_volume_mm3": 15266489.51658916,
-        "triangles": 40984,
+        "total_part_volume_mm3": 15274140.931947757,
+        "triangles": 107544,
         "broad_phase_pairs": 64,
         "intersection_tested": 64,
         "unverified_pairs": 0,
         "interferences": [
           {
-            "part_a": "P0036",
-            "part_b": "P0021",
-            "role_a": "护笼纵向立杆",
-            "role_b": "护笼横箍",
-            "intersection_mm3": 1490.6743168058222,
-            "smaller_volume_ratio": 0.0033829545628128762,
-            "classification": "review"
-          },
-          {
-            "part_a": "P0036",
-            "part_b": "P0024",
-            "role_a": "护笼纵向立杆",
-            "role_b": "护笼横箍",
-            "intersection_mm3": 2981.348633611655,
-            "smaller_volume_ratio": 0.006765909125625759,
-            "classification": "review"
-          },
-          {
-            "part_a": "P0036",
-            "part_b": "P0027",
-            "role_a": "护笼纵向立杆",
-            "role_b": "护笼横箍",
-            "intersection_mm3": 2981.348633611663,
-            "smaller_volume_ratio": 0.006765909125625718,
-            "classification": "review"
-          },
-          {
-            "part_a": "P0036",
-            "part_b": "P0030",
-            "role_a": "护笼纵向立杆",
-            "role_b": "护笼横箍",
-            "intersection_mm3": 1490.6743168058142,
-            "smaller_volume_ratio": 0.0033829545628128064,
+            "part_a": "P0021",
+            "part_b": "P0036",
+            "role_a": "护笼横箍",
+            "role_b": "护笼纵向立杆",
+            "intersection_mm3": 1493.3307692137898,
+            "smaller_volume_ratio": 0.0033743349782905246,
             "classification": "review"
           },
           {
@@ -9249,8 +9276,8 @@
             "part_b": "P0023",
             "role_a": "护笼横箍",
             "role_b": "护笼横箍接头",
-            "intersection_mm3": 210.60489697906513,
-            "smaller_volume_ratio": 0.004781472655565582,
+            "intersection_mm3": 289.0202079337972,
+            "smaller_volume_ratio": 0.0065617762975316764,
             "classification": "review"
           },
           {
@@ -9258,8 +9285,8 @@
             "part_b": "P0035",
             "role_a": "护笼横箍",
             "role_b": "护笼纵向立杆",
-            "intersection_mm3": 1490.66752038753,
-            "smaller_volume_ratio": 0.003382939138937914,
+            "intersection_mm3": 1492.2539420529513,
+            "smaller_volume_ratio": 0.003371901776196722,
             "classification": "review"
           },
           {
@@ -9267,8 +9294,8 @@
             "part_b": "P0034",
             "role_a": "护笼横箍",
             "role_b": "护笼纵向立杆",
-            "intersection_mm3": 1490.6675203875272,
-            "smaller_volume_ratio": 0.003382939138937908,
+            "intersection_mm3": 1492.2539420529429,
+            "smaller_volume_ratio": 0.003371901776196703,
             "classification": "review"
           },
           {
@@ -9276,8 +9303,8 @@
             "part_b": "P0022",
             "role_a": "护笼横箍",
             "role_b": "护笼横箍接头",
-            "intersection_mm3": 210.60489697906453,
-            "smaller_volume_ratio": 0.004781472655565442,
+            "intersection_mm3": 289.02020793381405,
+            "smaller_volume_ratio": 0.0065617762975318855,
             "classification": "review"
           },
           {
@@ -9285,8 +9312,17 @@
             "part_b": "P0033",
             "role_a": "护笼横箍",
             "role_b": "护笼纵向立杆",
-            "intersection_mm3": 1490.6743168058272,
-            "smaller_volume_ratio": 0.003382954562812888,
+            "intersection_mm3": 1493.3307692137987,
+            "smaller_volume_ratio": 0.0033743349782905446,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0024",
+            "part_b": "P0036",
+            "role_a": "护笼横箍",
+            "role_b": "护笼纵向立杆",
+            "intersection_mm3": 2986.6615384275797,
+            "smaller_volume_ratio": 0.006748669956581053,
             "classification": "review"
           },
           {
@@ -9294,8 +9330,8 @@
             "part_b": "P0026",
             "role_a": "护笼横箍",
             "role_b": "护笼横箍接头",
-            "intersection_mm3": 210.6048969790649,
-            "smaller_volume_ratio": 0.004781472655565738,
+            "intersection_mm3": 289.0202079337974,
+            "smaller_volume_ratio": 0.006561776297531902,
             "classification": "review"
           },
           {
@@ -9303,8 +9339,8 @@
             "part_b": "P0035",
             "role_a": "护笼横箍",
             "role_b": "护笼纵向立杆",
-            "intersection_mm3": 2981.3350407750636,
-            "smaller_volume_ratio": 0.006765878277875819,
+            "intersection_mm3": 2984.5078841059317,
+            "smaller_volume_ratio": 0.006743803552393513,
             "classification": "review"
           },
           {
@@ -9312,8 +9348,8 @@
             "part_b": "P0034",
             "role_a": "护笼横箍",
             "role_b": "护笼纵向立杆",
-            "intersection_mm3": 2981.3350407750468,
-            "smaller_volume_ratio": 0.006765878277875781,
+            "intersection_mm3": 2984.5078841058994,
+            "smaller_volume_ratio": 0.0067438035523934405,
             "classification": "review"
           },
           {
@@ -9321,8 +9357,8 @@
             "part_b": "P0025",
             "role_a": "护笼横箍",
             "role_b": "护笼横箍接头",
-            "intersection_mm3": 210.60489697906291,
-            "smaller_volume_ratio": 0.0047814726555655525,
+            "intersection_mm3": 289.0202079338141,
+            "smaller_volume_ratio": 0.0065617762975320884,
             "classification": "review"
           },
           {
@@ -9330,53 +9366,17 @@
             "part_b": "P0033",
             "role_a": "护笼横箍",
             "role_b": "护笼纵向立杆",
-            "intersection_mm3": 2981.34863361165,
-            "smaller_volume_ratio": 0.006765909125625748,
+            "intersection_mm3": 2986.66153842758,
+            "smaller_volume_ratio": 0.006748669956581054,
             "classification": "review"
           },
           {
-            "part_a": "P0027",
-            "part_b": "P0029",
-            "role_a": "护笼横箍",
-            "role_b": "护笼横箍接头",
-            "intersection_mm3": 210.60489697906883,
-            "smaller_volume_ratio": 0.004781472655566053,
-            "classification": "review"
-          },
-          {
-            "part_a": "P0027",
-            "part_b": "P0035",
+            "part_a": "P0030",
+            "part_b": "P0036",
             "role_a": "护笼横箍",
             "role_b": "护笼纵向立杆",
-            "intersection_mm3": 2981.3350407750518,
-            "smaller_volume_ratio": 0.0067658782778757314,
-            "classification": "review"
-          },
-          {
-            "part_a": "P0027",
-            "part_b": "P0034",
-            "role_a": "护笼横箍",
-            "role_b": "护笼纵向立杆",
-            "intersection_mm3": 2981.3350407750504,
-            "smaller_volume_ratio": 0.006765878277875728,
-            "classification": "review"
-          },
-          {
-            "part_a": "P0027",
-            "part_b": "P0028",
-            "role_a": "护笼横箍",
-            "role_b": "护笼横箍接头",
-            "intersection_mm3": 210.6048969790671,
-            "smaller_volume_ratio": 0.004781472655565754,
-            "classification": "review"
-          },
-          {
-            "part_a": "P0027",
-            "part_b": "P0033",
-            "role_a": "护笼横箍",
-            "role_b": "护笼纵向立杆",
-            "intersection_mm3": 2981.348633611687,
-            "smaller_volume_ratio": 0.0067659091256257724,
+            "intersection_mm3": 1493.3307692137923,
+            "smaller_volume_ratio": 0.0033743349782905103,
             "classification": "review"
           },
           {
@@ -9384,8 +9384,8 @@
             "part_b": "P0032",
             "role_a": "护笼横箍",
             "role_b": "护笼横箍接头",
-            "intersection_mm3": 210.6048969790694,
-            "smaller_volume_ratio": 0.0047814726555662655,
+            "intersection_mm3": 289.0202079338,
+            "smaller_volume_ratio": 0.006561776297532544,
             "classification": "review"
           },
           {
@@ -9393,8 +9393,8 @@
             "part_b": "P0035",
             "role_a": "护笼横箍",
             "role_b": "护笼纵向立杆",
-            "intersection_mm3": 1490.6675203875361,
-            "smaller_volume_ratio": 0.0033829391389378757,
+            "intersection_mm3": 1492.2539420529647,
+            "smaller_volume_ratio": 0.0033719017761967324,
             "classification": "review"
           },
           {
@@ -9402,8 +9402,8 @@
             "part_b": "P0034",
             "role_a": "护笼横箍",
             "role_b": "护笼纵向立杆",
-            "intersection_mm3": 1490.6675203875325,
-            "smaller_volume_ratio": 0.0033829391389378675,
+            "intersection_mm3": 1492.2539420529938,
+            "smaller_volume_ratio": 0.003371901776196798,
             "classification": "review"
           },
           {
@@ -9411,8 +9411,8 @@
             "part_b": "P0031",
             "role_a": "护笼横箍",
             "role_b": "护笼横箍接头",
-            "intersection_mm3": 210.60489697906735,
-            "smaller_volume_ratio": 0.004781472655565885,
+            "intersection_mm3": 289.02020793382053,
+            "smaller_volume_ratio": 0.006561776297532552,
             "classification": "review"
           },
           {
@@ -9420,8 +9420,62 @@
             "part_b": "P0033",
             "role_a": "护笼横箍",
             "role_b": "护笼纵向立杆",
-            "intersection_mm3": 1490.6743168058356,
-            "smaller_volume_ratio": 0.003382954562812855,
+            "intersection_mm3": 1493.3307692138162,
+            "smaller_volume_ratio": 0.003374334978290564,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0027",
+            "part_b": "P0036",
+            "role_a": "护笼横箍",
+            "role_b": "护笼纵向立杆",
+            "intersection_mm3": 2986.6615384275888,
+            "smaller_volume_ratio": 0.006748669956581011,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0027",
+            "part_b": "P0029",
+            "role_a": "护笼横箍",
+            "role_b": "护笼横箍接头",
+            "intersection_mm3": 289.0202079338503,
+            "smaller_volume_ratio": 0.006561776297533413,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0027",
+            "part_b": "P0035",
+            "role_a": "护笼横箍",
+            "role_b": "护笼纵向立杆",
+            "intersection_mm3": 2984.5078841059103,
+            "smaller_volume_ratio": 0.006743803552393402,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0027",
+            "part_b": "P0034",
+            "role_a": "护笼横箍",
+            "role_b": "护笼纵向立杆",
+            "intersection_mm3": 2984.507884105935,
+            "smaller_volume_ratio": 0.006743803552393458,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0027",
+            "part_b": "P0028",
+            "role_a": "护笼横箍",
+            "role_b": "护笼横箍接头",
+            "intersection_mm3": 289.02020793380194,
+            "smaller_volume_ratio": 0.006561776297531958,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0027",
+            "part_b": "P0033",
+            "role_a": "护笼横箍",
+            "role_b": "护笼纵向立杆",
+            "intersection_mm3": 2986.6615384275933,
+            "smaller_volume_ratio": 0.0067486699565810215,
             "classification": "review"
           },
           {
@@ -10448,16 +10502,16 @@
             "id": "P0006",
             "role": "弧形鞍面板",
             "section": "C20a",
-            "volume_mm3": 6552666.947532798,
+            "volume_mm3": 6569754.388859503,
             "bounds_mm": [
-              -1035.7749053931368,
+              -1038.5514194191041,
               -36.5,
               150.0,
-              1035.7749053931373,
+              1038.5514194191044,
               36.5,
-              855.5570233019604
+              851.1581508646814
             ],
-            "triangles": 268,
+            "triangles": 1260,
             "shells": 1,
             "valid": true
           }
@@ -10465,15 +10519,15 @@
         "part_count": 6,
         "valid_count": 6,
         "bounds_mm": [
-          -1035.7749053931368,
+          -1038.5514194191041,
           -225.0,
           0.0,
-          1035.7749053931373,
+          1038.5514194191044,
           225.0,
-          855.5570233019604
+          851.1581508646814
         ],
-        "total_part_volume_mm3": 48501404.61846603,
-        "triangles": 388,
+        "total_part_volume_mm3": 48518492.05979273,
+        "triangles": 1380,
         "broad_phase_pairs": 7,
         "intersection_tested": 7,
         "unverified_pairs": 0,
@@ -10483,8 +10537,8 @@
             "part_b": "P0002",
             "role_a": "弧形鞍面板",
             "role_b": "鞍座主腹板",
-            "intersection_mm3": 484132.19647234445,
-            "smaller_volume_ratio": 0.0738832295840443,
+            "intersection_mm3": 485195.38080762175,
+            "smaller_volume_ratio": 0.07385289496215866,
             "classification": "review"
           },
           {
@@ -10492,8 +10546,8 @@
             "part_b": "P0003",
             "role_a": "弧形鞍面板",
             "role_b": "竖向加劲肋",
-            "intersection_mm3": 25409.344461772234,
-            "smaller_volume_ratio": 0.010698908200630733,
+            "intersection_mm3": 25855.673750357433,
+            "smaller_volume_ratio": 0.010886840482512702,
             "classification": "review"
           },
           {
@@ -10501,8 +10555,8 @@
             "part_b": "P0004",
             "role_a": "弧形鞍面板",
             "role_b": "竖向加劲肋",
-            "intersection_mm3": 22786.636528658775,
-            "smaller_volume_ratio": 0.01591316687942672,
+            "intersection_mm3": 22809.984965483785,
+            "smaller_volume_ratio": 0.015929472382483423,
             "classification": "review"
           },
           {
@@ -10510,8 +10564,8 @@
             "part_b": "P0005",
             "role_a": "弧形鞍面板",
             "role_b": "竖向加劲肋",
-            "intersection_mm3": 25409.34446177221,
-            "smaller_volume_ratio": 0.01069890820063072,
+            "intersection_mm3": 25855.67375035753,
+            "smaller_volume_ratio": 0.010886840482512743,
             "classification": "review"
           },
           {
@@ -10692,14 +10746,14 @@
             "id": "P0001",
             "role": "螺旋型钢",
             "section": "HN250x125x6x9",
-            "volume_mm3": 24108824.0255482,
+            "volume_mm3": 21385330.32717311,
             "bounds_mm": [
-              -417.8392949968825,
-              -418.6949706562813,
+              -350.7228356348291,
+              -350.7278794560029,
               -99.61757685470286,
-              419.04661119232435,
-              417.3313610665714,
-              4080.8794747974894
+              350.72597847441244,
+              350.72787945600305,
+              4099.617576854701
             ],
             "triangles": 8492,
             "shells": 1,
@@ -10709,14 +10763,14 @@
         "part_count": 1,
         "valid_count": 1,
         "bounds_mm": [
-          -417.8392949968825,
-          -418.6949706562813,
+          -350.7228356348291,
+          -350.7278794560029,
           -99.61757685470286,
-          419.04661119232435,
-          417.3313610665714,
-          4080.8794747974894
+          350.72597847441244,
+          350.72787945600305,
+          4099.617576854701
         ],
-        "total_part_volume_mm3": 24108824.0255482,
+        "total_part_volume_mm3": 21385330.32717311,
         "triangles": 8492,
         "broad_phase_pairs": 0,
         "intersection_tested": 0,
@@ -11139,16 +11193,16 @@
             "id": "P0022",
             "role": "内环联系梁",
             "section": "C16a",
-            "volume_mm3": 8959599.351477424,
+            "volume_mm3": 9449555.330747789,
             "bounds_mm": [
-              -1226.8137706999846,
-              -606.8178478390504,
+              -1231.4665124789647,
+              -615.3966358849738,
               870.0,
-              1230.0420839485691,
-              1189.5376550749875,
+              1231.4973768013824,
+              1231.4916280912846,
               1030.0
             ],
-            "triangles": 108,
+            "triangles": 2284,
             "shells": 1,
             "valid": true
           },
@@ -11156,16 +11210,16 @@
             "id": "P0023",
             "role": "外环边梁",
             "section": "C16a",
-            "volume_mm3": 16864385.230947684,
+            "volume_mm3": 17800513.32058927,
             "bounds_mm": [
-              -2272.8182036963176,
-              -1131.8178478390505,
+              -2281.4917753346067,
+              -1140.4929346868937,
               870.0,
-              2280.042083948569,
-              2203.7597726785093,
+              2281.4986089540607,
+              2281.4259783672587,
               1030.0
             ],
-            "triangles": 108,
+            "triangles": 3132,
             "shells": 1,
             "valid": true
           },
@@ -11173,16 +11227,16 @@
             "id": "P0024",
             "role": "外环顶部扶手",
             "section": "P42x3.5",
-            "volume_mm3": 3299167.5774416276,
+            "volume_mm3": 3485254.4216001933,
             "bounds_mm": [
-              -2262.358159366354,
-              -1129.5452318927005,
+              -2270.991813186453,
+              -1135.3286231245957,
               1979.0,
-              2270.0280559657126,
-              2193.6175515024743,
+              2270.9990726360397,
+              2270.9263190322354,
               2021.0
             ],
-            "triangles": 1792,
+            "triangles": 50176,
             "shells": 1,
             "valid": true
           },
@@ -11190,16 +11244,16 @@
             "id": "P0025",
             "role": "外环中部横杆",
             "section": "P42x3.5",
-            "volume_mm3": 3299167.5774413603,
+            "volume_mm3": 3485254.421600193,
             "bounds_mm": [
-              -2262.358159366354,
-              -1129.5452318927005,
+              -2270.991813186453,
+              -1135.3286231245957,
               1475.0,
-              2270.0280559657126,
-              2193.6175515024743,
+              2270.9990726360397,
+              2270.9263190322354,
               1517.0
             ],
-            "triangles": 1792,
+            "triangles": 50176,
             "shells": 1,
             "valid": true
           }
@@ -11207,15 +11261,15 @@
         "part_count": 25,
         "valid_count": 25,
         "bounds_mm": [
-          -2272.8182036963176,
+          -2281.4917753346067,
           -1156.6099272381323,
           -40.00223601012003,
-          2280.042083948569,
-          2203.7597726785093,
+          2281.4986089540607,
+          2281.4259783672587,
           2021.0
         ],
-        "total_part_volume_mm3": 64487153.10541672,
-        "triangles": 7720,
+        "total_part_volume_mm3": 66285410.862646066,
+        "triangles": 109688,
         "broad_phase_pairs": 64,
         "intersection_tested": 64,
         "unverified_pairs": 0,
@@ -11225,8 +11279,8 @@
             "part_b": "P0018",
             "role_a": "外环边梁",
             "role_b": "外环栏杆立柱",
-            "intersection_mm3": 4226.499091010655,
-            "smaller_volume_ratio": 0.009523809523809552,
+            "intersection_mm3": 4226.499091010653,
+            "smaller_volume_ratio": 0.009523809523809545,
             "classification": "review"
           },
           {
@@ -11234,8 +11288,8 @@
             "part_b": "P0016",
             "role_a": "外环边梁",
             "role_b": "塔器悬挑牛腿梁",
-            "intersection_mm3": 12250.20305303777,
-            "smaller_volume_ratio": 0.004090764393587707,
+            "intersection_mm3": 10826.537899377989,
+            "smaller_volume_ratio": 0.003615353602944623,
             "classification": "review"
           },
           {
@@ -11243,8 +11297,8 @@
             "part_b": "P0021",
             "role_a": "外环边梁",
             "role_b": "外环栏杆立柱",
-            "intersection_mm3": 2113.2495455053154,
-            "smaller_volume_ratio": 0.004761904761904761,
+            "intersection_mm3": 2113.249545505283,
+            "smaller_volume_ratio": 0.004761904761904688,
             "classification": "review"
           },
           {
@@ -11252,8 +11306,8 @@
             "part_b": "P0013",
             "role_a": "外环边梁",
             "role_b": "塔器悬挑牛腿梁",
-            "intersection_mm3": 12236.680404620638,
-            "smaller_volume_ratio": 0.004086248715895494,
+            "intersection_mm3": 10823.41969984416,
+            "smaller_volume_ratio": 0.003614312328806574,
             "classification": "review"
           },
           {
@@ -11261,8 +11315,8 @@
             "part_b": "P0015",
             "role_a": "外环边梁",
             "role_b": "外环栏杆立柱",
-            "intersection_mm3": 4226.499091010638,
-            "smaller_volume_ratio": 0.009523809523809492,
+            "intersection_mm3": 4226.49909101064,
+            "smaller_volume_ratio": 0.009523809523809497,
             "classification": "review"
           },
           {
@@ -11270,8 +11324,8 @@
             "part_b": "P0010",
             "role_a": "外环边梁",
             "role_b": "塔器悬挑牛腿梁",
-            "intersection_mm3": 12236.680404620802,
-            "smaller_volume_ratio": 0.004086248715895547,
+            "intersection_mm3": 10826.53789937769,
+            "smaller_volume_ratio": 0.0036153536029445306,
             "classification": "review"
           },
           {
@@ -11279,8 +11333,8 @@
             "part_b": "P0012",
             "role_a": "外环边梁",
             "role_b": "外环栏杆立柱",
-            "intersection_mm3": 4226.499091010646,
-            "smaller_volume_ratio": 0.009523809523809521,
+            "intersection_mm3": 4226.499091010647,
+            "smaller_volume_ratio": 0.009523809523809523,
             "classification": "review"
           },
           {
@@ -11288,8 +11342,8 @@
             "part_b": "P0007",
             "role_a": "外环边梁",
             "role_b": "塔器悬挑牛腿梁",
-            "intersection_mm3": 12236.680404620953,
-            "smaller_volume_ratio": 0.004086248715895624,
+            "intersection_mm3": 10823.419699844213,
+            "smaller_volume_ratio": 0.0036143123288066136,
             "classification": "review"
           },
           {
@@ -11297,8 +11351,8 @@
             "part_b": "P0009",
             "role_a": "外环边梁",
             "role_b": "外环栏杆立柱",
-            "intersection_mm3": 4226.499091010651,
-            "smaller_volume_ratio": 0.009523809523809504,
+            "intersection_mm3": 4226.499091010653,
+            "smaller_volume_ratio": 0.009523809523809507,
             "classification": "review"
           },
           {
@@ -11306,8 +11360,8 @@
             "part_b": "P0004",
             "role_a": "外环边梁",
             "role_b": "塔器悬挑牛腿梁",
-            "intersection_mm3": 12236.680404620505,
-            "smaller_volume_ratio": 0.0040862487158955015,
+            "intersection_mm3": 10826.537899377568,
+            "smaller_volume_ratio": 0.003615353602944538,
             "classification": "review"
           },
           {
@@ -11315,8 +11369,8 @@
             "part_b": "P0001",
             "role_a": "外环边梁",
             "role_b": "塔器悬挑牛腿梁",
-            "intersection_mm3": 12740.627403653989,
-            "smaller_volume_ratio": 0.004254533962350227,
+            "intersection_mm3": 10823.515470862305,
+            "smaller_volume_ratio": 0.003614344310045517,
             "classification": "review"
           },
           {
@@ -11324,8 +11378,8 @@
             "part_b": "P0006",
             "role_a": "外环边梁",
             "role_b": "外环栏杆立柱",
-            "intersection_mm3": 4226.499091010629,
-            "smaller_volume_ratio": 0.00952380952380954,
+            "intersection_mm3": 4226.499091010631,
+            "smaller_volume_ratio": 0.009523809523809544,
             "classification": "review"
           },
           {
@@ -11333,26 +11387,134 @@
             "part_b": "P0003",
             "role_a": "外环边梁",
             "role_b": "外环栏杆立柱",
-            "intersection_mm3": 2113.249545505326,
-            "smaller_volume_ratio": 0.004761904761904778,
+            "intersection_mm3": 2113.249545505331,
+            "smaller_volume_ratio": 0.004761904761904789,
             "classification": "review"
           },
           {
-            "part_a": "P0018",
-            "part_b": "P0024",
-            "role_a": "外环栏杆立柱",
-            "role_b": "外环顶部扶手",
-            "intersection_mm3": 2336.84469438394,
-            "smaller_volume_ratio": 0.005265744361183746,
+            "part_a": "P0024",
+            "part_b": "P0018",
+            "role_a": "外环顶部扶手",
+            "role_b": "外环栏杆立柱",
+            "intersection_mm3": 2482.2210015906753,
+            "smaller_volume_ratio": 0.0055933290191472465,
             "classification": "review"
           },
           {
-            "part_a": "P0018",
-            "part_b": "P0025",
-            "role_a": "外环栏杆立柱",
-            "role_b": "外环中部横杆",
-            "intersection_mm3": 4673.747664350292,
-            "smaller_volume_ratio": 0.010531620038034394,
+            "part_a": "P0024",
+            "part_b": "P0021",
+            "role_a": "外环顶部扶手",
+            "role_b": "外环栏杆立柱",
+            "intersection_mm3": 1242.098516396458,
+            "smaller_volume_ratio": 0.002798890861026453,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0024",
+            "part_b": "P0015",
+            "role_a": "外环顶部扶手",
+            "role_b": "外环栏杆立柱",
+            "intersection_mm3": 2484.1544776212613,
+            "smaller_volume_ratio": 0.0055976858300769506,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0024",
+            "part_b": "P0012",
+            "role_a": "外环顶部扶手",
+            "role_b": "外环栏杆立柱",
+            "intersection_mm3": 2482.202880397011,
+            "smaller_volume_ratio": 0.005593288185636317,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0024",
+            "part_b": "P0009",
+            "role_a": "外环顶部扶手",
+            "role_b": "外环栏杆立柱",
+            "intersection_mm3": 2484.094468161694,
+            "smaller_volume_ratio": 0.005597550607366551,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0024",
+            "part_b": "P0006",
+            "role_a": "外环顶部扶手",
+            "role_b": "外环栏杆立柱",
+            "intersection_mm3": 2482.2121611733814,
+            "smaller_volume_ratio": 0.005593309098534824,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0024",
+            "part_b": "P0003",
+            "role_a": "外环顶部扶手",
+            "role_b": "外环栏杆立柱",
+            "intersection_mm3": 1242.1163183455253,
+            "smaller_volume_ratio": 0.0027989309751654604,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0025",
+            "part_b": "P0018",
+            "role_a": "外环中部横杆",
+            "role_b": "外环栏杆立柱",
+            "intersection_mm3": 4964.442003181384,
+            "smaller_volume_ratio": 0.01118665803829457,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0025",
+            "part_b": "P0021",
+            "role_a": "外环中部横杆",
+            "role_b": "外环栏杆立柱",
+            "intersection_mm3": 2484.197018192764,
+            "smaller_volume_ratio": 0.005597781689153557,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0025",
+            "part_b": "P0015",
+            "role_a": "外环中部横杆",
+            "role_b": "外环栏杆立柱",
+            "intersection_mm3": 4968.308955242545,
+            "smaller_volume_ratio": 0.011195371660153953,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0025",
+            "part_b": "P0012",
+            "role_a": "外环中部横杆",
+            "role_b": "外环栏杆立柱",
+            "intersection_mm3": 4964.405760794046,
+            "smaller_volume_ratio": 0.011186576371272688,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0025",
+            "part_b": "P0009",
+            "role_a": "外环中部横杆",
+            "role_b": "外环栏杆立柱",
+            "intersection_mm3": 4968.188936323393,
+            "smaller_volume_ratio": 0.011195101214733114,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0025",
+            "part_b": "P0006",
+            "role_a": "外环中部横杆",
+            "role_b": "外环栏杆立柱",
+            "intersection_mm3": 4964.424322346768,
+            "smaller_volume_ratio": 0.01118661819706966,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0025",
+            "part_b": "P0003",
+            "role_a": "外环中部横杆",
+            "role_b": "外环栏杆立柱",
+            "intersection_mm3": 2484.232651173725,
+            "smaller_volume_ratio": 0.005597861982965551,
             "classification": "review"
           },
           {
@@ -11362,114 +11524,6 @@
             "role_b": "塔器悬挑牛腿梁",
             "intersection_mm3": 2324.574500055845,
             "smaller_volume_ratio": 0.005238095238095219,
-            "classification": "review"
-          },
-          {
-            "part_a": "P0024",
-            "part_b": "P0021",
-            "role_a": "外环顶部扶手",
-            "role_b": "外环栏杆立柱",
-            "intersection_mm3": 1242.3295725138398,
-            "smaller_volume_ratio": 0.0027994115128481783,
-            "classification": "review"
-          },
-          {
-            "part_a": "P0024",
-            "part_b": "P0015",
-            "role_a": "外环顶部扶手",
-            "role_b": "外环栏杆立柱",
-            "intersection_mm3": 2336.580329022842,
-            "smaller_volume_ratio": 0.005265148651758611,
-            "classification": "review"
-          },
-          {
-            "part_a": "P0024",
-            "part_b": "P0012",
-            "role_a": "外环顶部扶手",
-            "role_b": "外环栏杆立柱",
-            "intersection_mm3": 2336.64863220651,
-            "smaller_volume_ratio": 0.005265302563186756,
-            "classification": "review"
-          },
-          {
-            "part_a": "P0024",
-            "part_b": "P0009",
-            "role_a": "外环顶部扶手",
-            "role_b": "外环栏杆立柱",
-            "intersection_mm3": 2336.6726725414114,
-            "smaller_volume_ratio": 0.0052653567346335,
-            "classification": "review"
-          },
-          {
-            "part_a": "P0024",
-            "part_b": "P0006",
-            "role_a": "外环顶部扶手",
-            "role_b": "外环栏杆立柱",
-            "intersection_mm3": 2336.9371103542003,
-            "smaller_volume_ratio": 0.005265952607318166,
-            "classification": "review"
-          },
-          {
-            "part_a": "P0024",
-            "part_b": "P0003",
-            "role_a": "外环顶部扶手",
-            "role_b": "外环栏杆立柱",
-            "intersection_mm3": 1242.3433171069507,
-            "smaller_volume_ratio": 0.002799442484317457,
-            "classification": "review"
-          },
-          {
-            "part_a": "P0025",
-            "part_b": "P0021",
-            "role_a": "外环中部横杆",
-            "role_b": "外环栏杆立柱",
-            "intersection_mm3": 2484.6583132638257,
-            "smaller_volume_ratio": 0.005598821151435805,
-            "classification": "review"
-          },
-          {
-            "part_a": "P0025",
-            "part_b": "P0015",
-            "role_a": "外环中部横杆",
-            "role_b": "外环栏杆立柱",
-            "intersection_mm3": 4673.160658045685,
-            "smaller_volume_ratio": 0.010530297303517224,
-            "classification": "review"
-          },
-          {
-            "part_a": "P0025",
-            "part_b": "P0012",
-            "role_a": "外环中部横杆",
-            "role_b": "外环栏杆立柱",
-            "intersection_mm3": 4673.2972644130095,
-            "smaller_volume_ratio": 0.01053060512637349,
-            "classification": "review"
-          },
-          {
-            "part_a": "P0025",
-            "part_b": "P0009",
-            "role_a": "外环中部横杆",
-            "role_b": "外环栏杆立柱",
-            "intersection_mm3": 4673.345345082848,
-            "smaller_volume_ratio": 0.010530713469267058,
-            "classification": "review"
-          },
-          {
-            "part_a": "P0025",
-            "part_b": "P0006",
-            "role_a": "外环中部横杆",
-            "role_b": "外环栏杆立柱",
-            "intersection_mm3": 4673.815951025203,
-            "smaller_volume_ratio": 0.010531773912262466,
-            "classification": "review"
-          },
-          {
-            "part_a": "P0025",
-            "part_b": "P0003",
-            "role_a": "外环中部横杆",
-            "role_b": "外环栏杆立柱",
-            "intersection_mm3": 2484.687466441505,
-            "smaller_volume_ratio": 0.005598886843940457,
             "classification": "review"
           },
           {
@@ -11486,8 +11540,8 @@
             "part_b": "P0022",
             "role_a": "塔器悬挑牛腿梁",
             "role_b": "内环联系梁",
-            "intersection_mm3": 2963.4411322081623,
-            "smaller_volume_ratio": 0.0009895949817031178,
+            "intersection_mm3": 4334.671379988517,
+            "smaller_volume_ratio": 0.0014474959527110496,
             "classification": "review"
           },
           {
@@ -11531,8 +11585,8 @@
             "part_b": "P0022",
             "role_a": "塔器悬挑牛腿梁",
             "role_b": "内环联系梁",
-            "intersection_mm3": 2953.319595379096,
-            "smaller_volume_ratio": 0.0009862150522203625,
+            "intersection_mm3": 4336.141139668553,
+            "smaller_volume_ratio": 0.0014479867560504092,
             "classification": "review"
           },
           {
@@ -11540,8 +11594,8 @@
             "part_b": "P0010",
             "role_a": "内环联系梁",
             "role_b": "塔器悬挑牛腿梁",
-            "intersection_mm3": 2953.319595379079,
-            "smaller_volume_ratio": 0.0009862150522203564,
+            "intersection_mm3": 4344.625569430678,
+            "smaller_volume_ratio": 0.0014508199991420153,
             "classification": "review"
           },
           {
@@ -11549,8 +11603,8 @@
             "part_b": "P0007",
             "role_a": "内环联系梁",
             "role_b": "塔器悬挑牛腿梁",
-            "intersection_mm3": 2953.3195953791046,
-            "smaller_volume_ratio": 0.0009862150522203714,
+            "intersection_mm3": 4334.671379988495,
+            "smaller_volume_ratio": 0.0014474959527110544,
             "classification": "review"
           },
           {
@@ -11558,8 +11612,8 @@
             "part_b": "P0004",
             "role_a": "内环联系梁",
             "role_b": "塔器悬挑牛腿梁",
-            "intersection_mm3": 2953.3195953790528,
-            "smaller_volume_ratio": 0.0009862150522203608,
+            "intersection_mm3": 4336.141139668508,
+            "smaller_volume_ratio": 0.0014479867560504127,
             "classification": "review"
           },
           {
@@ -11567,8 +11621,8 @@
             "part_b": "P0001",
             "role_a": "内环联系梁",
             "role_b": "塔器悬挑牛腿梁",
-            "intersection_mm3": 3160.1076802144544,
-            "smaller_volume_ratio": 0.0010552687104169018,
+            "intersection_mm3": 4344.629927205196,
+            "smaller_volume_ratio": 0.0014508214543529005,
             "classification": "review"
           },
           {
@@ -12227,16 +12281,16 @@
             "id": "P0005",
             "role": "弧形承重鞍板",
             "section": "C16a",
-            "volume_mm3": 1495329.8908264688,
+            "volume_mm3": 1502589.8734260648,
             "bounds_mm": [
-              -348.3252808556537,
+              -351.0177997498467,
               -31.5,
-              85.0,
-              348.3252808556538,
+              85.00000000000006,
+              351.0177997498465,
               31.5,
-              379.6821538552917
+              375.0820032010216
             ],
-            "triangles": 204,
+            "triangles": 716,
             "shells": 1,
             "valid": true
           },
@@ -12244,16 +12298,16 @@
             "id": "P0006",
             "role": "重型双螺栓管卡",
             "section": "L75x75x6",
-            "volume_mm3": 1185614.8524598125,
+            "volume_mm3": 1102558.6511777162,
             "bounds_mm": [
-              -361.3816519707539,
+              -364.42101933392166,
               -37.5,
-              320.42479752358435,
-              361.38165197075386,
+              315.34758037176755,
+              364.42101933392166,
               37.5,
-              844.5
+              844.3896897409991
             ],
-            "triangles": 152,
+            "triangles": 1004,
             "shells": 1,
             "valid": true
           }
@@ -12261,15 +12315,15 @@
         "part_count": 6,
         "valid_count": 6,
         "bounds_mm": [
-          -361.3816519707539,
+          -364.42101933392166,
           -250.0,
           0.0,
-          361.38165197075386,
+          364.42101933392166,
           250.0,
-          844.5
+          844.3896897409991
         ],
-        "total_part_volume_mm3": 8153044.7752862815,
-        "triangles": 404,
+        "total_part_volume_mm3": 8077248.556603782,
+        "triangles": 1768,
         "broad_phase_pairs": 4,
         "intersection_tested": 4,
         "unverified_pairs": 0,
@@ -12279,8 +12333,8 @@
             "part_b": "P0002",
             "role_a": "弧形承重鞍板",
             "role_b": "管托纵向主腹板",
-            "intersection_mm3": 15160.733961303771,
-            "smaller_volume_ratio": 0.015141353029426105,
+            "intersection_mm3": 15182.039046345597,
+            "smaller_volume_ratio": 0.015162630878820707,
             "classification": "review"
           },
           {
@@ -12770,16 +12824,16 @@
             "id": "P0025",
             "role": "环形顶部扶手",
             "section": "P42x3.5",
-            "volume_mm3": 4645038.181103847,
+            "volume_mm3": 4779794.893056454,
             "bounds_mm": [
-              -2396.357710793738,
-              -2420.5200841853944,
+              -2420.955475024571,
+              -2420.999131021467,
               1029.0,
-              2420.5200841853944,
-              2396.3577107937385,
+              2420.999131021467,
+              2420.9554750245716,
               1071.0
             ],
-            "triangles": 3072,
+            "triangles": 66560,
             "shells": 1,
             "valid": true
           },
@@ -12787,16 +12841,16 @@
             "id": "P0026",
             "role": "环形中部横杆",
             "section": "P42x3.5",
-            "volume_mm3": 4645038.181103769,
+            "volume_mm3": 4779794.893056452,
             "bounds_mm": [
-              -2396.357710793738,
-              -2420.5200841853944,
+              -2420.955475024571,
+              -2420.999131021467,
               510.0,
-              2420.5200841853944,
-              2396.3577107937385,
+              2420.999131021467,
+              2420.9554750245716,
               552.0
             ],
-            "triangles": 3072,
+            "triangles": 66560,
             "shells": 1,
             "valid": true
           }
@@ -12811,28 +12865,19 @@
           2435.571460514239,
           1071.0
         ],
-        "total_part_volume_mm3": 17448649.437933553,
-        "triangles": 12432,
+        "total_part_volume_mm3": 17718162.861838844,
+        "triangles": 139408,
         "broad_phase_pairs": 24,
         "intersection_tested": 24,
         "unverified_pairs": 0,
         "interferences": [
           {
-            "part_a": "P0015",
-            "part_b": "P0025",
-            "role_a": "罐顶栏杆立柱",
-            "role_b": "环形顶部扶手",
-            "intersection_mm3": 1985.80588923466,
-            "smaller_volume_ratio": 0.003916150552231172,
-            "classification": "review"
-          },
-          {
-            "part_a": "P0015",
-            "part_b": "P0026",
-            "role_a": "罐顶栏杆立柱",
-            "role_b": "环形中部横杆",
-            "intersection_mm3": 3971.611778469323,
-            "smaller_volume_ratio": 0.007832301104462348,
+            "part_a": "P0025",
+            "part_b": "P0015",
+            "role_a": "环形顶部扶手",
+            "role_b": "罐顶栏杆立柱",
+            "intersection_mm3": 2119.417133096214,
+            "smaller_volume_ratio": 0.0041796414348341925,
             "classification": "review"
           },
           {
@@ -12840,8 +12885,8 @@
             "part_b": "P0017",
             "role_a": "环形顶部扶手",
             "role_b": "罐顶栏杆立柱",
-            "intersection_mm3": 1985.8254674599068,
-            "smaller_volume_ratio": 0.0039161891618848255,
+            "intersection_mm3": 2119.3675780460667,
+            "smaller_volume_ratio": 0.004179543708748246,
             "classification": "review"
           },
           {
@@ -12849,8 +12894,8 @@
             "part_b": "P0013",
             "role_a": "环形顶部扶手",
             "role_b": "罐顶栏杆立柱",
-            "intersection_mm3": 1985.8160941089284,
-            "smaller_volume_ratio": 0.0039161706769695395,
+            "intersection_mm3": 2119.369901565213,
+            "smaller_volume_ratio": 0.004179548290893363,
             "classification": "review"
           },
           {
@@ -12858,8 +12903,8 @@
             "part_b": "P0019",
             "role_a": "环形顶部扶手",
             "role_b": "罐顶栏杆立柱",
-            "intersection_mm3": 1985.8080622624927,
-            "smaller_volume_ratio": 0.0039161548375967175,
+            "intersection_mm3": 2119.309031545952,
+            "smaller_volume_ratio": 0.0041794282508830025,
             "classification": "review"
           },
           {
@@ -12867,8 +12912,8 @@
             "part_b": "P0011",
             "role_a": "环形顶部扶手",
             "role_b": "罐顶栏杆立柱",
-            "intersection_mm3": 1985.8160941089325,
-            "smaller_volume_ratio": 0.0039161706769695465,
+            "intersection_mm3": 2119.369901565191,
+            "smaller_volume_ratio": 0.004179548290893319,
             "classification": "review"
           },
           {
@@ -12876,8 +12921,8 @@
             "part_b": "P0021",
             "role_a": "环形顶部扶手",
             "role_b": "罐顶栏杆立柱",
-            "intersection_mm3": 1986.1767103530585,
-            "smaller_volume_ratio": 0.0039168818378696344,
+            "intersection_mm3": 2119.497396205976,
+            "smaller_volume_ratio": 0.004179799719399315,
             "classification": "review"
           },
           {
@@ -12885,8 +12930,8 @@
             "part_b": "P0009",
             "role_a": "环形顶部扶手",
             "role_b": "罐顶栏杆立柱",
-            "intersection_mm3": 1985.8058892346523,
-            "smaller_volume_ratio": 0.003916150552231173,
+            "intersection_mm3": 2119.4171330961913,
+            "smaller_volume_ratio": 0.004179641434834166,
             "classification": "review"
           },
           {
@@ -12894,8 +12939,8 @@
             "part_b": "P0023",
             "role_a": "环形顶部扶手",
             "role_b": "罐顶栏杆立柱",
-            "intersection_mm3": 1059.4106368149644,
-            "smaller_volume_ratio": 0.002089233178778357,
+            "intersection_mm3": 1059.7208867999373,
+            "smaller_volume_ratio": 0.0020898450138305985,
             "classification": "review"
           },
           {
@@ -12903,8 +12948,8 @@
             "part_b": "P0007",
             "role_a": "环形顶部扶手",
             "role_b": "罐顶栏杆立柱",
-            "intersection_mm3": 1985.8254674599123,
-            "smaller_volume_ratio": 0.00391618916188483,
+            "intersection_mm3": 2119.367578046049,
+            "smaller_volume_ratio": 0.004179543708748204,
             "classification": "review"
           },
           {
@@ -12912,8 +12957,8 @@
             "part_b": "P0005",
             "role_a": "环形顶部扶手",
             "role_b": "罐顶栏杆立柱",
-            "intersection_mm3": 1985.8080622624675,
-            "smaller_volume_ratio": 0.003916154837596654,
+            "intersection_mm3": 2119.309031545938,
+            "smaller_volume_ratio": 0.004179428250882961,
             "classification": "review"
           },
           {
@@ -12921,8 +12966,8 @@
             "part_b": "P0003",
             "role_a": "环形顶部扶手",
             "role_b": "罐顶栏杆立柱",
-            "intersection_mm3": 1986.1992053120478,
-            "smaller_volume_ratio": 0.003916926199529839,
+            "intersection_mm3": 2119.4973962059385,
+            "smaller_volume_ratio": 0.0041797997193992525,
             "classification": "review"
           },
           {
@@ -12930,8 +12975,17 @@
             "part_b": "P0001",
             "role_a": "环形顶部扶手",
             "role_b": "罐顶栏杆立柱",
-            "intersection_mm3": 1059.409957872476,
-            "smaller_volume_ratio": 0.002089231839855443,
+            "intersection_mm3": 1059.7208737206968,
+            "smaller_volume_ratio": 0.0020898449880374015,
+            "classification": "review"
+          },
+          {
+            "part_a": "P0026",
+            "part_b": "P0015",
+            "role_a": "环形中部横杆",
+            "role_b": "罐顶栏杆立柱",
+            "intersection_mm3": 4238.834266192422,
+            "smaller_volume_ratio": 0.008359282869668373,
             "classification": "review"
           },
           {
@@ -12939,8 +12993,8 @@
             "part_b": "P0017",
             "role_a": "环形中部横杆",
             "role_b": "罐顶栏杆立柱",
-            "intersection_mm3": 3971.6509349198373,
-            "smaller_volume_ratio": 0.007832378323769696,
+            "intersection_mm3": 4238.7351560921425,
+            "smaller_volume_ratio": 0.008359087417496509,
             "classification": "review"
           },
           {
@@ -12948,8 +13002,8 @@
             "part_b": "P0013",
             "role_a": "环形中部横杆",
             "role_b": "罐顶栏杆立柱",
-            "intersection_mm3": 3971.632188217852,
-            "smaller_volume_ratio": 0.00783234135393907,
+            "intersection_mm3": 4238.73980313045,
+            "smaller_volume_ratio": 0.008359096581786775,
             "classification": "review"
           },
           {
@@ -12957,8 +13011,8 @@
             "part_b": "P0019",
             "role_a": "环形中部横杆",
             "role_b": "罐顶栏杆立柱",
-            "intersection_mm3": 3971.6161245249373,
-            "smaller_volume_ratio": 0.00783230967519334,
+            "intersection_mm3": 4238.6180630919225,
+            "smaller_volume_ratio": 0.008358856501766041,
             "classification": "review"
           },
           {
@@ -12966,8 +13020,8 @@
             "part_b": "P0011",
             "role_a": "环形中部横杆",
             "role_b": "罐顶栏杆立柱",
-            "intersection_mm3": 3971.632188217895,
-            "smaller_volume_ratio": 0.007832341353939152,
+            "intersection_mm3": 4238.739803130391,
+            "smaller_volume_ratio": 0.008359096581786655,
             "classification": "review"
           },
           {
@@ -12975,8 +13029,8 @@
             "part_b": "P0021",
             "role_a": "环形中部横杆",
             "role_b": "罐顶栏杆立柱",
-            "intersection_mm3": 3972.375915665083,
-            "smaller_volume_ratio": 0.007833808037399416,
+            "intersection_mm3": 4238.994792411916,
+            "smaller_volume_ratio": 0.008359599438798559,
             "classification": "review"
           },
           {
@@ -12984,8 +13038,8 @@
             "part_b": "P0009",
             "role_a": "环形中部横杆",
             "role_b": "罐顶栏杆立柱",
-            "intersection_mm3": 3971.611778469298,
-            "smaller_volume_ratio": 0.007832301104462333,
+            "intersection_mm3": 4238.834266192355,
+            "smaller_volume_ratio": 0.008359282869668277,
             "classification": "review"
           },
           {
@@ -12993,8 +13047,8 @@
             "part_b": "P0023",
             "role_a": "环形中部横杆",
             "role_b": "罐顶栏杆立柱",
-            "intersection_mm3": 2118.8205946874637,
-            "smaller_volume_ratio": 0.00417846501863385,
+            "intersection_mm3": 2119.4417605206568,
+            "smaller_volume_ratio": 0.004179690001868049,
             "classification": "review"
           },
           {
@@ -13002,8 +13056,8 @@
             "part_b": "P0007",
             "role_a": "环形中部横杆",
             "role_b": "罐顶栏杆立柱",
-            "intersection_mm3": 3971.6509349198363,
-            "smaller_volume_ratio": 0.007832378323769684,
+            "intersection_mm3": 4238.735156092081,
+            "smaller_volume_ratio": 0.008359087417496375,
             "classification": "review"
           },
           {
@@ -13011,8 +13065,8 @@
             "part_b": "P0005",
             "role_a": "环形中部横杆",
             "role_b": "罐顶栏杆立柱",
-            "intersection_mm3": 3971.6161245249364,
-            "smaller_volume_ratio": 0.007832309675193312,
+            "intersection_mm3": 4238.618063091905,
+            "smaller_volume_ratio": 0.008358856501765979,
             "classification": "review"
           },
           {
@@ -13020,8 +13074,8 @@
             "part_b": "P0003",
             "role_a": "环形中部横杆",
             "role_b": "罐顶栏杆立柱",
-            "intersection_mm3": 3972.3759156651017,
-            "smaller_volume_ratio": 0.007833808037399475,
+            "intersection_mm3": 4238.994792411868,
+            "smaller_volume_ratio": 0.008359599438798488,
             "classification": "review"
           },
           {
@@ -13029,8 +13083,8 @@
             "part_b": "P0001",
             "role_a": "环形中部横杆",
             "role_b": "罐顶栏杆立柱",
-            "intersection_mm3": 2118.820594687442,
-            "smaller_volume_ratio": 0.004178465018633799,
+            "intersection_mm3": 2119.441760520641,
+            "smaller_volume_ratio": 0.00417969000186801,
             "classification": "review"
           }
         ],

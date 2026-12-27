@@ -30,4 +30,4 @@ description: 根据 SteelStructureSuite 原生 DSL 1.0 规范生成、检查和�
 
 ## CAD 命令
 SS_DSL_APPLY（落图/增量更新）、SS_DSL_DRYRUN（只检查）、SS_DSL_EXPORT_CAP（导出能力）、SS_DSL_EXPORT_SELECTION（导出选中模型）、SS_DSL_BATCH_TEST（应用本交付的插件补丁后可用，隔离数据库批量原生测试）。
-完整语法、限制和真机操作见 references/USAGE.md。原生既有 DslCli 仍保留供维护者选择使用，不是本 Skills 或 GUI 的强制依赖。
+完整语法、限制和真机操作见 references/USAGE.md。离线视觉核验使用仓库根目录 workbench/ 的 Python + Manifold 复刻；原生落图与批量真机核验使用 CAD 命令 SS_DSL_BATCH_TEST，不依赖独立命令行工具。
