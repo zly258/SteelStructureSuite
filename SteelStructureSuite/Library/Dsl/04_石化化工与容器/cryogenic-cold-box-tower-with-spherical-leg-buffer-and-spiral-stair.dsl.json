@@ -1,0 +1,216 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "空分冷箱钢塔架与缓冲球罐支腿盘梯成套",
+    "displayName": "24m空分冷箱钢架+缓冲球罐支柱+环形操作平台+螺旋盘梯与护笼梯",
+    "category": "石化化工与容器",
+    "description": "依据 SH/T 3070-2016、GB/T 12337-2014 与 GB 4053.2-2009：8.0m×8.0m×24.0m 空分冷箱钢框架与旁侧 Ø7.2m 低温缓冲球罐支柱成套，配 12.0m 环形检修平台、真实螺旋盘梯及上部护笼直梯。",
+    "complexity": "复杂",
+    "tags": [
+      "空分冷箱",
+      "球罐支柱",
+      "螺旋盘梯",
+      "环形平台",
+      "真实圆弧",
+      "SH/T3070"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "COLDBOX-1",
+      "tag": "KFLX-1",
+      "structureType": "ColdBoxSteelFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 8000,
+        "length": 8000,
+        "height": 20000,
+        "bayCount": 4
+      },
+      "sections": {
+        "columnSection": "HW350x350x12x19",
+        "beamSection": "HN400x200x8x13",
+        "braceSection": "L100x100x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 8.0,
+        "concentratedLoadKn": 45.0,
+        "windPressureKnPerM2": 0.5
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 34,
+        "basePlateMargin": 130,
+        "baseStiffenerHeight": 260,
+        "anchorBoltDia": 27,
+        "anchorBoltCount": 8
+      }
+    },
+    {
+      "id": "SPHERE-LEG",
+      "tag": "QGZZ-1",
+      "structureType": "SphericalTankLegSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          13500,
+          4000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 7200,
+        "length": 7200,
+        "height": 9600,
+        "diameterMm": 7200,
+        "wallThicknessMm": 18
+      },
+      "sections": {
+        "columnSection": "P426x12",
+        "beamSection": "P180x8",
+        "braceSection": "P114x5"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 6.0,
+        "concentratedLoadKn": 120.0,
+        "windPressureKnPerM2": 0.5
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 32,
+        "basePlateMargin": 120,
+        "baseStiffenerHeight": 240,
+        "anchorBoltDia": 27,
+        "anchorBoltCount": 8
+      }
+    },
+    {
+      "id": "BUF-PLAT",
+      "tag": "HXPT-1",
+      "structureType": "TowerCircularPlatform",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          13500,
+          4000,
+          12000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6400,
+        "length": 6400,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "C18a",
+        "beamSection": "C18a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 5.0
+      },
+      "options": {}
+    },
+    {
+      "id": "CB-SPIRAL",
+      "tag": "LXPT-1",
+      "structureType": "SpiralStair",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          9200,
+          4000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2400,
+        "length": 2400,
+        "height": 12000,
+        "subHeight": 1100,
+        "bayCount": 52
+      },
+      "sections": {
+        "columnSection": "P219x8",
+        "beamSection": "C20a",
+        "braceSection": "P48x3.5"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {
+        "baseType": "HingedBasePlate",
+        "basePlateThickness": 20,
+        "anchorBoltDia": 20,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "CB-LADDER",
+      "tag": "LXZT-1",
+      "structureType": "SafetyCagedLadder",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4000,
+          0,
+          12000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 500,
+        "length": 750,
+        "height": 12000
+      },
+      "sections": {
+        "columnSection": "L63x63x6",
+        "beamSection": "D20",
+        "braceSection": "-50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "concentratedLoadKn": 2.0
+      },
+      "options": {}
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "空分冷箱钢塔架与缓冲球罐支柱",
+      "memberRefs": [
+        "COLDBOX-1",
+        "SPHERE-LEG"
+      ]
+    },
+    {
+      "groupName": "环形检修平台、螺旋盘梯与护笼梯",
+      "memberRefs": [
+        "BUF-PLAT",
+        "CB-SPIRAL",
+        "CB-LADDER"
+      ]
+    }
+  ]
+}

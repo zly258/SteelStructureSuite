@@ -1,0 +1,355 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "方圆管桁架直接相贯法兰与节点板铰接子结构组合",
+    "displayName": "梯形管桁架+双方管柱+交叉支撑+方管相贯/YX相贯/管法兰/节点板/双角钢",
+    "category": "典型节点与柱脚组合",
+    "description": "依据 GB 50017-2017 与 JGJ 7-2010：12.0m 跨梯形管桁架落于双根 SHS300 方管柱并配柱间支撑，集成方矩形管相贯、圆管 Y/X 相贯、圆管法兰、支撑节点板及双角钢铰接 5 类节点。",
+    "complexity": "复杂",
+    "tags": [
+      "方管直接相贯",
+      "圆管YX相贯",
+      "圆管法兰螺栓",
+      "支撑节点板",
+      "双角钢铰接",
+      "GB50017"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "TRAP-TRUSS",
+      "tag": "TXGHJ-1",
+      "structureType": "TrapezoidalPipeTruss",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          5400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 12000,
+        "length": 1400,
+        "height": 1600,
+        "bayCount": 4
+      },
+      "sections": {
+        "columnSection": "P219x8",
+        "beamSection": "P219x8",
+        "braceSection": "P114x5"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 2.6,
+        "concentratedLoadKn": 14.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {}
+    },
+    {
+      "id": "RHS-COL-L",
+      "tag": "FGZ-1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          700,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 300,
+        "length": 300,
+        "height": 5400
+      },
+      "sections": {
+        "columnSection": "SHS300x300x12",
+        "beamSection": "RHS250x150x8",
+        "braceSection": "SHS140x140x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 145.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 100,
+        "baseStiffenerHeight": 200,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 8
+      }
+    },
+    {
+      "id": "RHS-COL-R",
+      "tag": "FGZ-2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000,
+          700,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 300,
+        "length": 300,
+        "height": 5400
+      },
+      "sections": {
+        "columnSection": "SHS300x300x12",
+        "beamSection": "RHS250x150x8",
+        "braceSection": "SHS140x140x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 145.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 100,
+        "baseStiffenerHeight": 200,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 8
+      }
+    },
+    {
+      "id": "SIDE-XBRACE",
+      "tag": "ZC-1",
+      "structureType": "CrossBracingFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          700,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 12000,
+        "length": 300,
+        "height": 5400
+      },
+      "sections": {
+        "columnSection": "SHS300x300x12",
+        "beamSection": "RHS250x150x8",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 0.8,
+        "concentratedLoadKn": 25.0
+      },
+      "options": {}
+    }
+  ],
+  "connections": [
+    {
+      "id": "CN-RHS-WELD",
+      "connectionType": "RhsDirectWeldedJoint",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          700,
+          5400
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "RHS-COL-L",
+        "mainSection": "SHS300x300x12",
+        "secondarySection": "RHS250x150x8",
+        "mainSteelGrade": "Q355",
+        "secondarySteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "axialKn": 72,
+        "shearKn": 24,
+        "momentKnM": 18
+      },
+      "detailing": {
+        "plateThicknessMm": 12,
+        "webFilletLegMm": 7,
+        "flangeFilletLegMm": 8
+      }
+    },
+    {
+      "id": "CN-TUBE-YX",
+      "connectionType": "TubularYXJointWelded",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000,
+          700,
+          5400
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "TRAP-TRUSS",
+        "mainSection": "P219x8",
+        "secondarySection": "P114x5",
+        "mainSteelGrade": "Q355",
+        "secondarySteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "axialKn": 64,
+        "shearKn": 12,
+        "momentKnM": 0
+      },
+      "detailing": {
+        "plateThicknessMm": 10,
+        "webFilletLegMm": 6,
+        "flangeFilletLegMm": 6
+      }
+    },
+    {
+      "id": "CN-PIPE-FLG",
+      "connectionType": "PipeFlangeBolted",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000,
+          700,
+          7000
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "TRAP-TRUSS",
+        "mainSection": "P219x8",
+        "secondarySection": "P219x8",
+        "mainSteelGrade": "Q355",
+        "secondarySteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "axialKn": 80,
+        "shearKn": 14,
+        "momentKnM": 12
+      },
+      "detailing": {
+        "plateThicknessMm": 20,
+        "boltKind": "HighStrengthBearing",
+        "boltDesignation": "M20",
+        "boltDiameterMm": 20,
+        "boltRows": 4,
+        "boltColumns": 2,
+        "boltCount": 8,
+        "boltGrade": "10.9",
+        "boltPitchMm": 75,
+        "webFilletLegMm": 7,
+        "flangeFilletLegMm": 8
+      }
+    },
+    {
+      "id": "CN-GUSSET-BR",
+      "connectionType": "BraceGussetPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          700,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "SIDE-XBRACE",
+        "mainSection": "SHS300x300x12",
+        "secondarySection": "L90x90x8",
+        "mainSteelGrade": "Q355",
+        "secondarySteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "axialKn": 58,
+        "shearKn": 16,
+        "momentKnM": 0
+      },
+      "detailing": {
+        "plateThicknessMm": 14,
+        "boltKind": "HighStrengthBearing",
+        "boltDesignation": "M20",
+        "boltDiameterMm": 20,
+        "boltRows": 3,
+        "boltColumns": 1,
+        "boltCount": 3,
+        "boltGrade": "10.9",
+        "boltPitchMm": 75,
+        "webFilletLegMm": 7,
+        "flangeFilletLegMm": 8
+      }
+    },
+    {
+      "id": "CN-DBL-ANG",
+      "connectionType": "BeamColumnDoubleAngleShear",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000,
+          700,
+          5400
+        ],
+        "rotationDeg": 180
+      },
+      "members": {
+        "mainRef": "RHS-COL-R",
+        "mainSection": "SHS300x300x12",
+        "secondarySection": "HN350x175x7x11",
+        "mainSteelGrade": "Q355",
+        "secondarySteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "shearKn": 20,
+        "momentKnM": 0,
+        "axialKn": 0
+      },
+      "detailing": {
+        "plateThicknessMm": 10,
+        "boltKind": "HighStrengthBearing",
+        "boltDesignation": "M20",
+        "boltDiameterMm": 20,
+        "boltRows": 3,
+        "boltColumns": 1,
+        "boltCount": 3,
+        "boltGrade": "10.9",
+        "boltPitchMm": 75,
+        "webFilletLegMm": 6,
+        "flangeFilletLegMm": 8,
+        "plateHeightMm": 280
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "梯形管桁架与双根方管主柱",
+      "memberRefs": [
+        "TRAP-TRUSS",
+        "RHS-COL-L",
+        "RHS-COL-R"
+      ]
+    },
+    {
+      "groupName": "柱间交叉支撑子单元",
+      "memberRefs": [
+        "SIDE-XBRACE"
+      ]
+    }
+  ]
+}

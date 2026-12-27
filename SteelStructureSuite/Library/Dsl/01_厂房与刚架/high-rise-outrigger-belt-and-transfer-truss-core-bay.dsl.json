@@ -1,0 +1,293 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "高层钢结构伸臂桁架腰桁架与转换桁架加强层成套",
+    "displayName": "12m跨伸臂桁架+周边腰桁架+底部转换桁架+双箱形柱+BRB与变截面拼接",
+    "category": "厂房与刚架",
+    "description": "依据 JGJ 99-2015 与 GB 50017-2017：12.0m 跨、桁高 4.2m 高层钢结构加强层单元，集成伸臂桁架、腰桁架、转换桁架与双根 BOX500 钢柱，配套 BRB 支撑节点及柱截面转换拼接节点。",
+    "complexity": "复杂",
+    "tags": [
+      "伸臂桁架",
+      "腰桁架",
+      "转换桁架",
+      "高层加强层",
+      "柱截面转换",
+      "JGJ99"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "OUTRIGGER-1",
+      "tag": "SBHJ-1",
+      "structureType": "OutriggerTruss",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          8400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 12000,
+        "length": 1200,
+        "height": 4200,
+        "bayCount": 3
+      },
+      "sections": {
+        "columnSection": "BOX500x500x20x24",
+        "beamSection": "HN600x200x11x17",
+        "braceSection": "SHS250x250x12"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 12.0,
+        "concentratedLoadKn": 85.0,
+        "windPressureKnPerM2": 0.55
+      },
+      "options": {}
+    },
+    {
+      "id": "BELT-TRUSS-1",
+      "tag": "YHJ-1",
+      "structureType": "BeltTruss",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000,
+          -6000,
+          8400
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 12000,
+        "length": 1000,
+        "height": 4200,
+        "bayCount": 3
+      },
+      "sections": {
+        "columnSection": "BOX500x500x20x24",
+        "beamSection": "HN550x200x10x16",
+        "braceSection": "SHS200x200x12"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 10.0,
+        "concentratedLoadKn": 60.0,
+        "windPressureKnPerM2": 0.55
+      },
+      "options": {}
+    },
+    {
+      "id": "TRANSFER-1",
+      "tag": "ZHHJ-1",
+      "structureType": "TransferTruss",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          4200
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 12000,
+        "length": 1000,
+        "height": 4200,
+        "bayCount": 3
+      },
+      "sections": {
+        "columnSection": "BOX500x500x20x24",
+        "beamSection": "HN600x200x11x17",
+        "braceSection": "SHS250x250x12"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 14.0,
+        "concentratedLoadKn": 90.0
+      },
+      "options": {}
+    },
+    {
+      "id": "CORE-COL-L",
+      "tag": "HXZ-1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 500,
+        "length": 500,
+        "height": 12600
+      },
+      "sections": {
+        "columnSection": "BOX500x500x20x24",
+        "beamSection": "HN600x200x11x17",
+        "braceSection": "SHS250x250x12"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 320.0,
+        "windPressureKnPerM2": 0.55
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 45,
+        "basePlateMargin": 160,
+        "baseStiffenerHeight": 320,
+        "anchorBoltDia": 36,
+        "anchorBoltCount": 12
+      }
+    },
+    {
+      "id": "CORE-COL-R",
+      "tag": "HXZ-2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 500,
+        "length": 500,
+        "height": 12600
+      },
+      "sections": {
+        "columnSection": "BOX500x500x20x24",
+        "beamSection": "HN600x200x11x17",
+        "braceSection": "SHS250x250x12"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 320.0,
+        "windPressureKnPerM2": 0.55
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 45,
+        "basePlateMargin": 160,
+        "baseStiffenerHeight": 320,
+        "anchorBoltDia": 36,
+        "anchorBoltCount": 12
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": "CN-BRB-OUT",
+      "connectionType": "BraceBrbConnection",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4000,
+          0,
+          8400
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "OUTRIGGER-1",
+        "mainSection": "HN600x200x11x17",
+        "secondarySection": "SHS250x250x12",
+        "mainSteelGrade": "Q355",
+        "secondarySteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "axialKn": 120,
+        "shearKn": 25,
+        "momentKnM": 0
+      },
+      "detailing": {
+        "plateThicknessMm": 20,
+        "stiffenerThicknessMm": 18,
+        "columnStiffenerThicknessMm": 18,
+        "boltKind": "HighStrengthBearing",
+        "boltDesignation": "M24",
+        "boltDiameterMm": 24,
+        "boltRows": 3,
+        "boltColumns": 2,
+        "boltCount": 6,
+        "boltGrade": "10.9",
+        "boltPitchMm": 85,
+        "webFilletLegMm": 10,
+        "flangeFilletLegMm": 12
+      }
+    },
+    {
+      "id": "CN-COL-TRANS",
+      "connectionType": "ColumnSectionTransitionSplice",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          8400
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "CORE-COL-L",
+        "mainSection": "BOX400x400x16x20",
+        "secondarySection": "BOX400x400x16x20",
+        "mainSteelGrade": "Q355",
+        "secondarySteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "axialKn": -260,
+        "shearKn": 45,
+        "momentKnM": 90
+      },
+      "detailing": {
+        "plateThicknessMm": 24,
+        "stiffenerThicknessMm": 20,
+        "columnStiffenerThicknessMm": 20,
+        "boltKind": "HighStrengthBearing",
+        "boltDesignation": "M24",
+        "boltDiameterMm": 24,
+        "boltRows": 3,
+        "boltColumns": 2,
+        "boltCount": 6,
+        "boltGrade": "10.9",
+        "boltPitchMm": 85,
+        "webFilletLegMm": 10,
+        "flangeFilletLegMm": 12
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "伸臂桁架与腰桁架抗侧加强层",
+      "memberRefs": [
+        "OUTRIGGER-1",
+        "BELT-TRUSS-1"
+      ]
+    },
+    {
+      "groupName": "转换桁架与双箱形主柱体系",
+      "memberRefs": [
+        "TRANSFER-1",
+        "CORE-COL-L",
+        "CORE-COL-R"
+      ]
+    }
+  ]
+}
