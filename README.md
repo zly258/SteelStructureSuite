@@ -55,36 +55,18 @@
 
 ```mermaid
 flowchart TB
-    subgraph Host["CAD 宿主"]
-        A["AutoCAD / Plant 3D 2019-2027 (x64)<br/>ZWCAD 2026 (x64)"]
-    end
-    subgraph UI["界面与命令层"]
-        B["Ribbon / Commands (SS_*)"]
-        C["Views + Theme<br/>参数窗口 / 构件库 / 帮助"]
-    end
-    subgraph Services["服务层"]
-        D["Catalog<br/>156 构件 + 51 节点"]
-        E["Modeling<br/>3D Solid / Jig / Grips"]
-        F["Interaction<br/>夹点 / 双击复写"]
-        G["Takeoff<br/>BOM / XLSX"]
-        H["Drawing<br/>HLR / A1-A4 详图"]
-    end
-    subgraph Data["领域与数据"]
-        I["Domain / Data<br/>截面库 176 条"]
-        J["UserSettings<br/>%LocalAppData%"]
-    end
-    A --> B
-    A --> C
-    B --> D
-    B --> E
-    B --> F
-    B --> G
-    B --> H
-    D --> I
-    E --> I
-    G --> I
-    H --> I
-    C --> J
+    Host["AutoCAD / ZWCAD"]
+    UI["Ribbon 与参数面板"]
+    Catalog["型钢与构件库"]
+    Model["参数化建模与交互"]
+    Takeoff["材料统计 / BOM"]
+    Drawing["消隐与施工详图"]
+    Host --> UI
+    UI --> Catalog
+    Catalog --> Model
+    UI --> Model
+    Model --> Takeoff
+    Model --> Drawing
 ```
 
 ## 快速安装

@@ -55,36 +55,18 @@ This is a modeling and detailing tool; structural calculations and project-speci
 
 ```mermaid
 flowchart TB
-    subgraph Host["CAD hosts"]
-        A["AutoCAD / Plant 3D 2019-2027 (x64)<br/>ZWCAD 2026 (x64)"]
-    end
-    subgraph UI["UI & Commands"]
-        B["Ribbon / Commands (SS_*)"]
-        C["Views + Theme<br/>Param dialogs / Catalog / Help"]
-    end
-    subgraph Services["Services"]
-        D["Catalog<br/>156 structures + 51 nodes"]
-        E["Modeling<br/>3D Solid / Jig / Grips"]
-        F["Interaction<br/>Grips / Double-click overrule"]
-        G["Takeoff<br/>BOM / XLSX"]
-        H["Drawing<br/>HLR / A1-A4 detailing"]
-    end
-    subgraph Data["Domain & Data"]
-        I["Domain / Data<br/>176 section specs"]
-        J["UserSettings<br/>%LocalAppData%"]
-    end
-    A --> B
-    A --> C
-    B --> D
-    B --> E
-    B --> F
-    B --> G
-    B --> H
-    D --> I
-    E --> I
-    G --> I
-    H --> I
-    C --> J
+    Host["AutoCAD / ZWCAD"]
+    UI["Ribbon and parameter dialogs"]
+    Catalog["Profiles and component catalog"]
+    Model["Parametric modeling and interaction"]
+    Takeoff["Material takeoff / BOM"]
+    Drawing["HLR and detailing"]
+    Host --> UI
+    UI --> Catalog
+    Catalog --> Model
+    UI --> Model
+    Model --> Takeoff
+    Model --> Drawing
 ```
 
 ## Quick Install
