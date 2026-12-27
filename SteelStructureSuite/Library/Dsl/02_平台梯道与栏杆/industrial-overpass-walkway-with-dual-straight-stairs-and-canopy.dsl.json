@@ -1,0 +1,239 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "厂区跨路钢人行天桥与双端梯道雨棚成套",
+    "displayName": "18m跨人行天桥+顶部钢雨棚成套+双端带休息平台直跑梯+双侧栏杆",
+    "category": "平台梯道与栏杆",
+    "description": "依据 CJJ 69-95、GB 50017-2017 与 GB 4053.2-2009：18.0m 跨、宽 3.0m、净高 5.4m 厂区跨路人行天桥，顶部配全长防雨钢棚，两端对称设置带中间休息平台的直跑钢梯及双侧防护栏杆。",
+    "complexity": "复杂",
+    "tags": [
+      "人行天桥",
+      "钢雨棚成套",
+      "双端直跑梯",
+      "防护栏杆",
+      "跨路走道",
+      "CJJ69"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "OVERPASS-1",
+      "tag": "RXTQ-1",
+      "structureType": "PedestrianOverpassBridge",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          5400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 8000,
+        "length": 2500,
+        "height": 2400,
+        "bayCount": 6
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15",
+        "beamSection": "HN450x200x9x14",
+        "braceSection": "SHS140x140x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.6,
+        "concentratedLoadKn": 4.0,
+        "windPressureKnPerM2": 0.45,
+        "areaLoadKnPerM2": 3.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 110,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 8
+      }
+    },
+    {
+      "id": "BRIDGE-CANOPY",
+      "tag": "TQYP-1",
+      "structureType": "CanopyAssembly",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          7800
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 18000,
+        "length": 3400,
+        "height": 1100,
+        "bayCount": 6
+      },
+      "sections": {
+        "columnSection": "SHS120x120x5",
+        "beamSection": "RHS120x80x5",
+        "braceSection": "P60x4"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 4.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {}
+    },
+    {
+      "id": "STAIR-WEST",
+      "tag": "XDLT-1",
+      "structureType": "StraightStair",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -6200,
+          900,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6200,
+        "length": 1200,
+        "height": 5400,
+        "subHeight": 1050
+      },
+      "sections": {
+        "columnSection": "C22a",
+        "beamSection": "C22a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {
+        "stairLayout": "SingleFlightMidLanding"
+      }
+    },
+    {
+      "id": "STAIR-EAST",
+      "tag": "DDLT-2",
+      "structureType": "StraightStair",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          18000,
+          900,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6200,
+        "length": 1200,
+        "height": 5400,
+        "subHeight": 1050
+      },
+      "sections": {
+        "columnSection": "C22a",
+        "beamSection": "C22a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {
+        "stairLayout": "SingleFlightMidLanding"
+      }
+    },
+    {
+      "id": "OP-RAIL-N",
+      "tag": "TQHL-1",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          5400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 100,
+        "height": 1150
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 0.8,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {}
+    },
+    {
+      "id": "OP-RAIL-S",
+      "tag": "TQHL-2",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          3000,
+          5400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 100,
+        "height": 1150
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 0.8,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {}
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "跨路人行天桥主跨与防雨钢棚",
+      "memberRefs": [
+        "OVERPASS-1",
+        "BRIDGE-CANOPY"
+      ]
+    },
+    {
+      "groupName": "双端上下直跑钢梯与双侧栏杆",
+      "memberRefs": [
+        "STAIR-WEST",
+        "STAIR-EAST",
+        "OP-RAIL-N",
+        "OP-RAIL-S"
+      ]
+    }
+  ]
+}

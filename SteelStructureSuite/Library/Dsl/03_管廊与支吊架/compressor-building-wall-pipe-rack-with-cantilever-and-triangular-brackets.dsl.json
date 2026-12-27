@@ -1,0 +1,312 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "压缩机房沿墙管道支吊架与检修走道成套",
+    "displayName": "双悬臂管架+双三角托架+双单杆吊架+立管管卡+沿墙检修走道",
+    "category": "管廊与支吊架",
+    "description": "依据 HG/T 21629-2021、25S402 与 GB 50017-2017：压缩机房 9.0m 沿墙管道支承成套，集成 2 组悬臂管架、2 组三角斜撑管托、2 组单杆吊架、垂直立管管卡及 4.2m 标高沿墙悬臂检修走道。",
+    "complexity": "中等",
+    "tags": [
+      "沿墙管架",
+      "悬臂管架",
+      "三角管托",
+      "单杆吊架",
+      "立管管卡",
+      "HG/T21629"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "WCANT-1",
+      "tag": "XBGJ-1",
+      "structureType": "PipeCantileverSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          2600
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1200,
+        "length": 200,
+        "height": 400
+      },
+      "sections": {
+        "columnSection": "C16a",
+        "beamSection": "C16a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 10.0
+      },
+      "options": {
+        "supportRoot": "WallChemicalPlate",
+        "pipeClamp": "UBolt",
+        "pipeNominalDia": 150,
+        "pipeCount": 2
+      }
+    },
+    {
+      "id": "WCANT-2",
+      "tag": "XBGJ-2",
+      "structureType": "PipeCantileverSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4500,
+          0,
+          2600
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1200,
+        "length": 200,
+        "height": 400
+      },
+      "sections": {
+        "columnSection": "C16a",
+        "beamSection": "C16a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 10.0
+      },
+      "options": {
+        "supportRoot": "WallChemicalPlate",
+        "pipeClamp": "UBolt",
+        "pipeNominalDia": 150,
+        "pipeCount": 2
+      }
+    },
+    {
+      "id": "WTRI-1",
+      "tag": "SJGT-1",
+      "structureType": "PipeTriangularSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          1400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1000,
+        "length": 200,
+        "height": 900
+      },
+      "sections": {
+        "columnSection": "L75x75x6",
+        "beamSection": "L75x75x6",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 12.0
+      },
+      "options": {
+        "supportRoot": "WallExpansionPlate",
+        "pipeClamp": "UBolt",
+        "pipeNominalDia": 200,
+        "pipeCount": 2
+      }
+    },
+    {
+      "id": "WTRI-2",
+      "tag": "SJGT-2",
+      "structureType": "PipeTriangularSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4500,
+          0,
+          1400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1000,
+        "length": 200,
+        "height": 900
+      },
+      "sections": {
+        "columnSection": "L75x75x6",
+        "beamSection": "L75x75x6",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 12.0
+      },
+      "options": {
+        "supportRoot": "WallExpansionPlate",
+        "pipeClamp": "UBolt",
+        "pipeNominalDia": 200,
+        "pipeCount": 2
+      }
+    },
+    {
+      "id": "SROD-1",
+      "tag": "DGDJ-1",
+      "structureType": "PipeSingleRodHanger",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2250,
+          600,
+          3600
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 300,
+        "length": 200,
+        "height": 1000
+      },
+      "sections": {
+        "columnSection": "D16",
+        "beamSection": "L50x50x5",
+        "braceSection": "L50x50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 6.0
+      },
+      "options": {
+        "supportRoot": "WeldedToSteel",
+        "pipeClamp": "DoubleBoltClamp",
+        "pipeNominalDia": 150,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "SROD-2",
+      "tag": "DGDJ-2",
+      "structureType": "PipeSingleRodHanger",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6750,
+          600,
+          3600
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 300,
+        "length": 200,
+        "height": 1000
+      },
+      "sections": {
+        "columnSection": "D16",
+        "beamSection": "L50x50x5",
+        "braceSection": "L50x50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 6.0
+      },
+      "options": {
+        "supportRoot": "WeldedToSteel",
+        "pipeClamp": "DoubleBoltClamp",
+        "pipeNominalDia": 150,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "RISER-CL",
+      "tag": "LGGK-1",
+      "structureType": "PipeRiserClampSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          9000,
+          600,
+          2600
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 450,
+        "length": 300,
+        "height": 220
+      },
+      "sections": {
+        "columnSection": "C14a",
+        "beamSection": "C14a",
+        "braceSection": "-50x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 12.0
+      },
+      "options": {
+        "supportRoot": "WeldedToSteel",
+        "pipeClamp": "DoubleBoltClamp",
+        "pipeNominalDia": 200,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "WALL-WALK",
+      "tag": "YQZD-1",
+      "structureType": "CantileverWalkway",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          4200
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 7800,
+        "length": 1100,
+        "height": 1100,
+        "bayCount": 3
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8",
+        "beamSection": "C16a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.0,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {}
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "沿墙悬臂与三角管架及检修走道",
+      "memberRefs": [
+        "WCANT-1",
+        "WCANT-2",
+        "WTRI-1",
+        "WTRI-2",
+        "WALL-WALK"
+      ]
+    },
+    {
+      "groupName": "顶吊单杆吊架与立管管卡支承",
+      "memberRefs": [
+        "SROD-1",
+        "SROD-2",
+        "RISER-CL"
+      ]
+    }
+  ]
+}

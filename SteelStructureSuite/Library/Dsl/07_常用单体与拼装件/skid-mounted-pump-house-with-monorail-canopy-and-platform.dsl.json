@@ -1,0 +1,301 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "撬装泵房设备底座与防雨棚单轨吊梁成套",
+    "displayName": "3m×6m撬装底座+四立柱防雨钢棚+6m单轨检修吊梁+临边安全护栏",
+    "category": "常用单体与拼装件",
+    "description": "依据 SH/T 3070-2016、GB 50017-2017 与 GB 4053.3-2009：3.0m×6.0m 工业撬装泵组钢底座，四角立柱承托 4.4m 高防雨钢棚，棚下沿纵轴设 6.0m 单轨电动葫芦吊梁并配临边安全护栏。",
+    "complexity": "中等",
+    "tags": [
+      "撬装底座",
+      "防雨钢棚",
+      "单轨吊梁",
+      "安全护栏",
+      "成套撬块",
+      "SH/T3070"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "PUMP-SKID",
+      "tag": "QZ-01",
+      "structureType": "EquipmentSkidBase",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3000,
+        "length": 6000,
+        "height": 320
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "HN250x125x6x9",
+        "braceSection": "C16a"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 12.0,
+        "concentratedLoadKn": 40.0
+      },
+      "options": {}
+    },
+    {
+      "id": "SKID-CANOPY",
+      "tag": "FYP-1",
+      "structureType": "CanopyAssembly",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          4400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3600,
+        "length": 6600,
+        "height": 800,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "SHS140x140x6",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "concentratedLoadKn": 4.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {}
+    },
+    {
+      "id": "SKID-HOIST",
+      "tag": "DGDL-1",
+      "structureType": "MonorailHoistBeam",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1500,
+          0,
+          3800
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 250,
+        "height": 360
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "I32a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.5,
+        "concentratedLoadKn": 25.0
+      },
+      "options": {}
+    },
+    {
+      "id": "SK-COL-1",
+      "tag": "QZZ-1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          320
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 200,
+        "length": 200,
+        "height": 4080
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 32.0
+      },
+      "options": {
+        "baseType": "HingedBasePlate",
+        "basePlateThickness": 18,
+        "anchorBoltDia": 20,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "SK-COL-2",
+      "tag": "QZZ-2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000,
+          0,
+          320
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 200,
+        "length": 200,
+        "height": 4080
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 32.0
+      },
+      "options": {
+        "baseType": "HingedBasePlate",
+        "basePlateThickness": 18,
+        "anchorBoltDia": 20,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "SK-COL-3",
+      "tag": "QZZ-3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          6000,
+          320
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 200,
+        "length": 200,
+        "height": 4080
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 32.0
+      },
+      "options": {
+        "baseType": "HingedBasePlate",
+        "basePlateThickness": 18,
+        "anchorBoltDia": 20,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "SK-COL-4",
+      "tag": "QZZ-4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000,
+          6000,
+          320
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 200,
+        "length": 200,
+        "height": 4080
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 32.0
+      },
+      "options": {
+        "baseType": "HingedBasePlate",
+        "basePlateThickness": 18,
+        "anchorBoltDia": 20,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "SK-RAIL",
+      "tag": "QZHL-1",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          320
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 100,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {}
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "撬装设备底座与四柱支承架",
+      "memberRefs": [
+        "PUMP-SKID",
+        "SK-COL-1",
+        "SK-COL-2",
+        "SK-COL-3",
+        "SK-COL-4"
+      ]
+    },
+    {
+      "groupName": "防雨钢棚、单轨检修吊梁与护栏",
+      "memberRefs": [
+        "SKID-CANOPY",
+        "SKID-HOIST",
+        "SK-RAIL"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,284 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "高温蒸汽主管廊与PTFE滑动管托防晃拉撑成套",
+    "displayName": "5.4m×12m双层管廊+双DN400 PTFE滑托+双防晃拉撑+恒力弹簧与护栏",
+    "category": "管廊与支吊架",
+    "description": "依据 SH/T 3055-2017、HG/T 21629-2021 与 GB/T 17116.2-2018：5.4m×12.0m×6.0m 双层高温蒸汽管廊，顶层配 2 组 DN400 真实弧形 PTFE 滑动管托（D=406/t=16），下层设 2 组防晃拉撑、恒力弹簧吊架及巡检护栏。",
+    "complexity": "复杂",
+    "tags": [
+      "高温蒸汽管廊",
+      "PTFE滑托",
+      "防晃拉撑",
+      "恒力弹簧",
+      "真实圆弧",
+      "HG/T21629"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "STEAM-RACK",
+      "tag": "ZQGL-1",
+      "structureType": "DoubleTierFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 5400,
+        "length": 12000,
+        "height": 6000,
+        "subHeight": 2000,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15",
+        "beamSection": "HN350x175x7x11",
+        "braceSection": "L80x80x7"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 9.0,
+        "concentratedLoadKn": 24.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 26,
+        "basePlateMargin": 100,
+        "baseStiffenerHeight": 200,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "PTFE-ST-1",
+      "tag": "PTFE-1",
+      "structureType": "PipeSlidingPtfeShoe",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1800,
+          0,
+          6000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 480,
+        "length": 480,
+        "height": 180,
+        "diameterMm": 406,
+        "wallThicknessMm": 16
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 18.0
+      },
+      "options": {
+        "pipeClamp": "None",
+        "pipeNominalDia": 400,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "PTFE-ST-2",
+      "tag": "PTFE-2",
+      "structureType": "PipeSlidingPtfeShoe",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3600,
+          6000,
+          6000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 480,
+        "length": 480,
+        "height": 180,
+        "diameterMm": 406,
+        "wallThicknessMm": 16
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 18.0
+      },
+      "options": {
+        "pipeClamp": "None",
+        "pipeNominalDia": 400,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "SNUB-1",
+      "tag": "FHLC-1",
+      "structureType": "PipeSwayBraceSnubber",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1800,
+          6000,
+          4000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1200,
+        "length": 200,
+        "height": 800
+      },
+      "sections": {
+        "columnSection": "P60x4",
+        "beamSection": "P60x4",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 12.0
+      },
+      "options": {
+        "supportRoot": "WeldedToSteel",
+        "pipeClamp": "DoubleBoltClamp",
+        "pipeNominalDia": 300,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "SNUB-2",
+      "tag": "FHLC-2",
+      "structureType": "PipeSwayBraceSnubber",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3600,
+          12000,
+          4000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1200,
+        "length": 200,
+        "height": 800
+      },
+      "sections": {
+        "columnSection": "P60x4",
+        "beamSection": "P60x4",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 12.0
+      },
+      "options": {
+        "supportRoot": "WeldedToSteel",
+        "pipeClamp": "DoubleBoltClamp",
+        "pipeNominalDia": 300,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "CSPR-1",
+      "tag": "HLTH-1",
+      "structureType": "PipeConstantSpringHanger",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2700,
+          6000,
+          4000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 400,
+        "length": 400,
+        "height": 1200
+      },
+      "sections": {
+        "columnSection": "D25",
+        "beamSection": "C16a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 14.0
+      },
+      "options": {
+        "supportRoot": "WeldedToSteel",
+        "pipeClamp": "DoubleBoltClamp",
+        "pipeNominalDia": 300,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "STEAM-RAIL",
+      "tag": "GLHL-1",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          6000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 100,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 0.8,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {}
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "双层蒸汽管廊主构架与护栏",
+      "memberRefs": [
+        "STEAM-RACK",
+        "STEAM-RAIL"
+      ]
+    },
+    {
+      "groupName": "DN400 PTFE滑托、防晃拉撑与恒力弹簧组",
+      "memberRefs": [
+        "PTFE-ST-1",
+        "PTFE-ST-2",
+        "SNUB-1",
+        "SNUB-2",
+        "CSPR-1"
+      ]
+    }
+  ]
+}

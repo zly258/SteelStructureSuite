@@ -1,0 +1,277 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "轻钢门式刚架厂房与墙梁隅撑拉条完整围护成套",
+    "displayName": "24m轻钢厂房成套+墙梁+纵向系杆+隅撑+檩条拉条+搭接与隅撑节点",
+    "category": "厂房与刚架",
+    "description": "依据 GB 51022-2015 与 GB 50017-2017：24.0m 跨、长 18.0m、檐高 7.8m 轻钢厂房成套，完整集成冷弯薄壁墙梁、纵向系杆、刚架隅撑与檩条拉条，并配檩条搭接及隅撑连接深化节点。",
+    "complexity": "复杂",
+    "tags": [
+      "轻钢厂房成套",
+      "墙梁",
+      "纵向系杆",
+      "隅撑",
+      "檩条拉条",
+      "GB51022"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "PH-MAIN",
+      "tag": "QGCF-1",
+      "structureType": "PortalHallAssembly",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 24000,
+        "length": 18000,
+        "height": 7800,
+        "subHeight": 1200,
+        "bayCount": 3
+      },
+      "sections": {
+        "columnSection": "HW350x350x12x19",
+        "beamSection": "HN500x200x10x16",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 10.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 110,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "WG-LEFT",
+      "tag": "QL-1",
+      "structureType": "WallGirtBeam",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          3600
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 200,
+        "height": 200
+      },
+      "sections": {
+        "columnSection": "C180x70x20x2.5",
+        "beamSection": "C180x70x20x2.5",
+        "braceSection": "D12"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 0.6,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {}
+    },
+    {
+      "id": "LTIE-1",
+      "tag": "ZXG-1",
+      "structureType": "LongitudinalTieStrut",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          7800
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 150,
+        "height": 150
+      },
+      "sections": {
+        "columnSection": "P114x5",
+        "beamSection": "P114x5",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 18.0
+      },
+      "options": {}
+    },
+    {
+      "id": "KNEE-1",
+      "tag": "YC-1",
+      "structureType": "KneeBraceStrut",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2000,
+          6000,
+          7400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1200,
+        "length": 100,
+        "height": 900
+      },
+      "sections": {
+        "columnSection": "L63x63x6",
+        "beamSection": "L63x63x6",
+        "braceSection": "L50x50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 8.0
+      },
+      "options": {}
+    },
+    {
+      "id": "SAGROD-1",
+      "tag": "LT-1",
+      "structureType": "SagRodBracing",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          3000,
+          7800
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 12000,
+        "length": 200,
+        "height": 200
+      },
+      "sections": {
+        "columnSection": "D12",
+        "beamSection": "D12",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 3.0
+      },
+      "options": {}
+    }
+  ],
+  "connections": [
+    {
+      "id": "CN-CZ-LAP",
+      "connectionType": "PurlinCzLapConnection",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000,
+          6000,
+          8100
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "PH-MAIN",
+        "secondaryRef": "WG-LEFT",
+        "mainSection": "Z200x70x20x2.5",
+        "secondarySection": "Z200x70x20x2.5",
+        "mainSteelGrade": "Q235",
+        "secondarySteelGrade": "Q235",
+        "plateSteelGrade": "Q235"
+      },
+      "loads": {
+        "shearKn": 8,
+        "momentKnM": 4,
+        "axialKn": 3
+      },
+      "detailing": {
+        "plateThicknessMm": 8,
+        "boltDesignation": "M12",
+        "boltDiameterMm": 12,
+        "boltRows": 2,
+        "boltColumns": 2,
+        "boltCount": 4,
+        "boltGrade": "4.6",
+        "boltPitchMm": 50,
+        "webFilletLegMm": 6,
+        "flangeFilletLegMm": 6
+      }
+    },
+    {
+      "id": "CN-KNEE-1",
+      "connectionType": "PurlinKneeBraceConnection",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2000,
+          6000,
+          7400
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "PH-MAIN",
+        "secondaryRef": "KNEE-1",
+        "mainSection": "HN500x200x10x16",
+        "secondarySection": "L63x63x6",
+        "mainSteelGrade": "Q355",
+        "secondarySteelGrade": "Q235",
+        "plateSteelGrade": "Q235"
+      },
+      "loads": {
+        "shearKn": 10,
+        "momentKnM": 0,
+        "axialKn": 12
+      },
+      "detailing": {
+        "plateThicknessMm": 10,
+        "boltDesignation": "M16C",
+        "boltDiameterMm": 16,
+        "boltRows": 2,
+        "boltColumns": 1,
+        "boltCount": 2,
+        "boltGrade": "4.6",
+        "boltPitchMm": 60,
+        "webFilletLegMm": 6,
+        "flangeFilletLegMm": 6
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "轻钢门式刚架主体与纵向系杆",
+      "memberRefs": [
+        "PH-MAIN",
+        "LTIE-1"
+      ]
+    },
+    {
+      "groupName": "围护墙梁、隅撑与檩条拉条体系",
+      "memberRefs": [
+        "WG-LEFT",
+        "KNEE-1",
+        "SAGROD-1"
+      ]
+    }
+  ]
+}

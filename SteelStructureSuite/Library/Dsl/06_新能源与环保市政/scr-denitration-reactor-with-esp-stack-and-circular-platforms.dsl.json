@@ -1,0 +1,210 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "烟气脱硝SCR反应器钢架与双层环形平台烟囱成套",
+    "displayName": "24m SCR脱硝反应器钢架+30m排烟钢烟囱+双层环形平台+护笼直梯",
+    "category": "新能源与环保市政",
+    "description": "依据 DL/T 5094-2012、GB 50017-2017 与 GB 4053.1-2009：16.0m 跨、高 24.0m 环保烟气脱硝 SCR 反应器钢架，侧置 Ø2.4m×30.0m 排烟钢烟囱及 14.0m/22.0m 双层环形采样平台与护笼直梯。",
+    "complexity": "复杂",
+    "tags": [
+      "SCR脱硝钢架",
+      "排烟钢烟囱",
+      "环形采样平台",
+      "护笼直梯",
+      "真实圆弧",
+      "DL/T5094"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "SCR-FRAME",
+      "tag": "SCR-01",
+      "structureType": "EspScrReactorSteelFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 16000,
+        "length": 4000,
+        "height": 12000,
+        "bayCount": 3
+      },
+      "sections": {
+        "columnSection": "BOX450x450x18x20",
+        "beamSection": "HN550x200x10x16",
+        "braceSection": "SHS200x200x12"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 10.0,
+        "concentratedLoadKn": 10.0,
+        "windPressureKnPerM2": 0.25
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 38,
+        "basePlateMargin": 140,
+        "baseStiffenerHeight": 280,
+        "anchorBoltDia": 30,
+        "anchorBoltCount": 12
+      }
+    },
+    {
+      "id": "SCR-STACK",
+      "tag": "PYC-01",
+      "structureType": "SteelChimneyStack",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          19500,
+          6000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2400,
+        "length": 2400,
+        "height": 30000,
+        "diameterMm": 2400,
+        "wallThicknessMm": 20,
+        "plateThicknessMm": 20
+      },
+      "sections": {
+        "columnSection": "P630x16",
+        "beamSection": "L100x100x8",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 4.2,
+        "concentratedLoadKn": 22.0,
+        "windPressureKnPerM2": 0.55
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 38,
+        "basePlateMargin": 140,
+        "baseStiffenerHeight": 280,
+        "anchorBoltDia": 30,
+        "anchorBoltCount": 12
+      }
+    },
+    {
+      "id": "SCR-PLAT-1",
+      "tag": "CYPT-1",
+      "structureType": "TowerCircularPlatform",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          19500,
+          6000,
+          14000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4200,
+        "length": 4200,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "C16a",
+        "beamSection": "C16a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {}
+    },
+    {
+      "id": "SCR-PLAT-2",
+      "tag": "CYPT-2",
+      "structureType": "TowerCircularPlatform",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          19500,
+          6000,
+          22000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4200,
+        "length": 4200,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "C16a",
+        "beamSection": "C16a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {}
+    },
+    {
+      "id": "SCR-LADDER",
+      "tag": "YCZT-1",
+      "structureType": "SafetyCagedLadder",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          19500,
+          4800,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 500,
+        "length": 750,
+        "height": 22000
+      },
+      "sections": {
+        "columnSection": "L63x63x6",
+        "beamSection": "D20",
+        "braceSection": "-50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "concentratedLoadKn": 2.0
+      },
+      "options": {}
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "SCR烟气脱硝反应器钢架主体",
+      "memberRefs": [
+        "SCR-FRAME"
+      ]
+    },
+    {
+      "groupName": "排烟钢烟囱、双层环形平台与护笼梯",
+      "memberRefs": [
+        "SCR-STACK",
+        "SCR-PLAT-1",
+        "SCR-PLAT-2",
+        "SCR-LADDER"
+      ]
+    }
+  ]
+}

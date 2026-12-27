@@ -1,0 +1,269 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "主控车间双层操作平台与折返梯悬臂走道成套",
+    "displayName": "7.5m×5m双层操作平台+双跑平行折返梯+悬臂巡检走道+格栅与护栏",
+    "category": "平台梯道与栏杆",
+    "description": "依据 GB 50017-2017、GB 4053.2-2009 与 GB 4053.3-2009：7.5m×5.0m 双层空间操作平台（标高 3.2m/6.4m），配套双跑平行折返钢梯、外挑 1.2m 悬臂走道、钢格栅铺面及双层护栏。",
+    "complexity": "复杂",
+    "tags": [
+      "双层操作平台",
+      "双跑折返梯",
+      "悬臂走道",
+      "钢格栅",
+      "安全护栏",
+      "GB4053"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "CTRL-PLAT-1",
+      "tag": "ZKPT-1",
+      "structureType": "SpacePlatform",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 7500,
+        "length": 5000,
+        "height": 3200,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "HN350x175x7x11",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 4.5,
+        "concentratedLoadKn": 12.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 24,
+        "basePlateMargin": 90,
+        "baseStiffenerHeight": 180,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "CTRL-PLAT-2",
+      "tag": "ZKPT-2",
+      "structureType": "SpacePlatform",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          3200
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 7500,
+        "length": 5000,
+        "height": 3200,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "HN350x175x7x11",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 4.0,
+        "concentratedLoadKn": 10.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "CTRL-STAIR",
+      "tag": "ZFLT-1",
+      "structureType": "StairAssembly",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          7500,
+          600,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3600,
+        "length": 1100,
+        "height": 6400,
+        "subHeight": 1050,
+        "bayCount": 34
+      },
+      "sections": {
+        "columnSection": "C20a",
+        "beamSection": "C20a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {
+        "stairLayout": "DoubleFlightParallel",
+        "stairWellGap": 220
+      }
+    },
+    {
+      "id": "CTRL-WALK",
+      "tag": "XBZD-1",
+      "structureType": "CantileverWalkway",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          5000,
+          6400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 7500,
+        "length": 1200,
+        "height": 1100,
+        "bayCount": 3
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8",
+        "beamSection": "C16a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.0,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {}
+    },
+    {
+      "id": "CTRL-GRATE",
+      "tag": "PTGS-1",
+      "structureType": "GratingPlateLayout",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          6400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 7500,
+        "length": 5000,
+        "height": 32
+      },
+      "sections": {
+        "columnSection": "-30x4",
+        "beamSection": "-30x4",
+        "braceSection": "D8"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 4.0,
+        "concentratedLoadKn": 3.0
+      },
+      "options": {}
+    },
+    {
+      "id": "CTRL-RAIL-1",
+      "tag": "HL-1",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          3200
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 7500,
+        "length": 100,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {}
+    },
+    {
+      "id": "CTRL-RAIL-2",
+      "tag": "HL-2",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          6200,
+          6400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 7500,
+        "length": 100,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {}
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "双层主控操作平台与格栅铺面",
+      "memberRefs": [
+        "CTRL-PLAT-1",
+        "CTRL-PLAT-2",
+        "CTRL-GRATE"
+      ]
+    },
+    {
+      "groupName": "双跑折返梯、悬臂走道与安全护栏",
+      "memberRefs": [
+        "CTRL-STAIR",
+        "CTRL-WALK",
+        "CTRL-RAIL-1",
+        "CTRL-RAIL-2"
+      ]
+    }
+  ]
+}
