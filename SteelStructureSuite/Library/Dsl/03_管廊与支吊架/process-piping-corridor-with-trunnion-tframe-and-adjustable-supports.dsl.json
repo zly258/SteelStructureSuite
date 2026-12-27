@@ -1,0 +1,250 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "装置区工艺管廊走道与T形L形耳轴可调支座成套",
+    "displayName": "工艺管廊走道成套+T形/L形管架+耳轴管托+可调标高支座+导向限位",
+    "category": "管廊与支吊架",
+    "description": "依据 SH/T 3055-2017、HG/T 21629-2021 与 25S402：5.4m×12.0m×5.2m 工业管廊走道成套，沿程集成 T 形与 L 形管架、弯头耳轴管托、可调标高支座及导向限位管托，满足泵区至主廊全线工艺管线支承。",
+    "complexity": "复杂",
+    "tags": [
+      "工艺管廊",
+      "T形管架",
+      "L形管架",
+      "耳轴管托",
+      "可调支座",
+      "HG/T21629"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "CORRIDOR-ASM",
+      "tag": "GYGL-1",
+      "structureType": "IndustrialCorridorAssembly",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 5400,
+        "length": 12000,
+        "height": 5200,
+        "subHeight": 1800,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "HN350x175x7x11",
+        "braceSection": "L80x80x7"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 8.0,
+        "concentratedLoadKn": 20.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 24,
+        "basePlateMargin": 90,
+        "baseStiffenerHeight": 180,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "TFRAME-1",
+      "tag": "TXGJ-1",
+      "structureType": "PipeTFrameSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6800,
+          2000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1600,
+        "length": 200,
+        "height": 1800
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "C16a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 14.0
+      },
+      "options": {
+        "supportRoot": "GroundAnchorPlate",
+        "pipeClamp": "UBolt",
+        "pipeNominalDia": 150,
+        "pipeCount": 2
+      }
+    },
+    {
+      "id": "LFRAME-1",
+      "tag": "LXGJ-1",
+      "structureType": "PipeLFrameSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6800,
+          6000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1000,
+        "length": 200,
+        "height": 1800
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "C16a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 12.0
+      },
+      "options": {
+        "supportRoot": "GroundAnchorPlate",
+        "pipeClamp": "UBolt",
+        "pipeNominalDia": 150,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "TRUNNION-1",
+      "tag": "EZGT-1",
+      "structureType": "PipeTrunnionSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1800,
+          6000,
+          5200
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 300,
+        "length": 300,
+        "height": 600
+      },
+      "sections": {
+        "columnSection": "P159x6",
+        "beamSection": "P159x6",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 14.0
+      },
+      "options": {
+        "supportRoot": "WeldedToSteel",
+        "pipeClamp": "None",
+        "pipeNominalDia": 250,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "ADJUST-SUP",
+      "tag": "KTGT-1",
+      "structureType": "PipeAdjustableSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3600,
+          6000,
+          3400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 300,
+        "length": 300,
+        "height": 450
+      },
+      "sections": {
+        "columnSection": "P114x5",
+        "beamSection": "P89x4",
+        "braceSection": "L50x50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 10.0
+      },
+      "options": {
+        "supportRoot": "WeldedToSteel",
+        "pipeClamp": "UBolt",
+        "pipeNominalDia": 200,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "GUIDE-STOP",
+      "tag": "DXGT-1",
+      "structureType": "PipeGuideStopSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3600,
+          0,
+          5200
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 420,
+        "length": 360,
+        "height": 160
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 14.0
+      },
+      "options": {
+        "pipeClamp": "GuideStop",
+        "pipeNominalDia": 250,
+        "pipeCount": 1
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "主工艺管廊与走道成套",
+      "memberRefs": [
+        "CORRIDOR-ASM"
+      ]
+    },
+    {
+      "groupName": "支线管架与特种管托支座组",
+      "memberRefs": [
+        "TFRAME-1",
+        "LFRAME-1",
+        "TRUNNION-1",
+        "ADJUST-SUP",
+        "GUIDE-STOP"
+      ]
+    }
+  ]
+}

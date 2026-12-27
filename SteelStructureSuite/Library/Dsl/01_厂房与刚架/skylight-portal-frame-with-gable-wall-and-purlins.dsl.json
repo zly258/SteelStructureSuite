@@ -1,0 +1,291 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "带采光天窗门式刚架与山墙抗风柱檩条成套单元",
+    "displayName": "21m跨天窗门式刚架+山墙抗风柱+屋面檩条墙梁+柱间交叉支撑",
+    "category": "厂房与刚架",
+    "description": "依据 GB 51022-2015、GB 50017-2017 与 18J621-3：21.0m 跨、长 12.0m、檐高 8.4m 带屋脊采光天窗门式刚架，配套山墙抗风柱框架、屋面檩条墙梁体系、双侧柱间交叉支撑及屋脊端板与檩托板节点。",
+    "complexity": "复杂",
+    "tags": [
+      "天窗门式刚架",
+      "山墙抗风柱",
+      "檩条墙梁",
+      "柱间支撑",
+      "屋脊端板",
+      "GB51022"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "SPF-MAIN",
+      "tag": "TCG-1",
+      "structureType": "SkylightPortalFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 16000,
+        "length": 12000,
+        "height": 8400,
+        "subHeight": 1800,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW350x350x12x19",
+        "beamSection": "HN500x200x10x16",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.1,
+        "concentratedLoadKn": 12.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 110,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "GABLE-END",
+      "tag": "KFZ-1",
+      "structureType": "GableEndWindColumnFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 21000,
+        "length": 400,
+        "height": 8400,
+        "subHeight": 1050,
+        "bayCount": 3
+      },
+      "sections": {
+        "columnSection": "HN350x175x7x11",
+        "beamSection": "C180x70x20x2.5",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 0.9,
+        "concentratedLoadKn": 6.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "HingedBasePlate",
+        "basePlateThickness": 20,
+        "basePlateMargin": 80,
+        "anchorBoltDia": 20,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "PURLIN-SYS",
+      "tag": "LTQ-1",
+      "structureType": "PurlinGirtSystem",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          8400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 6000,
+        "height": 1050,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "C200x70x20x2.5",
+        "beamSection": "Z200x70x20x2.5",
+        "braceSection": "D12"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 0.5,
+        "concentratedLoadKn": 1.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {}
+    },
+    {
+      "id": "CBR-LEFT",
+      "tag": "ZC-L1",
+      "structureType": "CrossBracingFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 250,
+        "height": 8400
+      },
+      "sections": {
+        "columnSection": "HW350x350x12x19",
+        "beamSection": "P140x6",
+        "braceSection": "L80x80x7"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 0.5,
+        "concentratedLoadKn": 18.0
+      },
+      "options": {}
+    },
+    {
+      "id": "CBR-RIGHT",
+      "tag": "ZC-R1",
+      "structureType": "CrossBracingFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          21000,
+          0,
+          0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 250,
+        "height": 8400
+      },
+      "sections": {
+        "columnSection": "HW350x350x12x19",
+        "beamSection": "P140x6",
+        "braceSection": "L80x80x7"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 0.5,
+        "concentratedLoadKn": 18.0
+      },
+      "options": {}
+    }
+  ],
+  "connections": [
+    {
+      "id": "CN-RIDGE-SPF",
+      "connectionType": "PortalFrameRidgeEndPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          10500,
+          6000,
+          9450
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "SPF-MAIN",
+        "mainSection": "HN500x200x10x16",
+        "secondarySection": "HN500x200x10x16",
+        "mainSteelGrade": "Q355",
+        "secondarySteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "shearKn": 42,
+        "momentKnM": 78,
+        "axialKn": -28
+      },
+      "detailing": {
+        "plateThicknessMm": 24,
+        "boltKind": "HighStrengthBearing",
+        "boltDesignation": "M22",
+        "boltDiameterMm": 22,
+        "boltRows": 4,
+        "boltColumns": 2,
+        "boltCount": 8,
+        "boltGrade": "10.9",
+        "boltPitchMm": 80,
+        "webFilletLegMm": 8,
+        "flangeFilletLegMm": 10
+      }
+    },
+    {
+      "id": "CN-PURLIN-BRK",
+      "connectionType": "PurlinGirtBracketPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3500,
+          6000,
+          8750
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "SPF-MAIN",
+        "secondaryRef": "PURLIN-SYS",
+        "mainSection": "HN500x200x10x16",
+        "secondarySection": "Z200x70x20x2.5",
+        "mainSteelGrade": "Q355",
+        "secondarySteelGrade": "Q235",
+        "plateSteelGrade": "Q235"
+      },
+      "loads": {
+        "shearKn": 12,
+        "momentKnM": 2,
+        "axialKn": 5
+      },
+      "detailing": {
+        "plateThicknessMm": 10,
+        "boltDesignation": "M16C",
+        "boltDiameterMm": 16,
+        "boltRows": 2,
+        "boltColumns": 1,
+        "boltCount": 2,
+        "boltGrade": "4.6",
+        "boltPitchMm": 60,
+        "webFilletLegMm": 6,
+        "flangeFilletLegMm": 6
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "天窗门式刚架主框架与围护骨架",
+      "memberRefs": [
+        "SPF-MAIN",
+        "GABLE-END",
+        "PURLIN-SYS"
+      ]
+    },
+    {
+      "groupName": "纵向柱间交叉支撑体系",
+      "memberRefs": [
+        "CBR-LEFT",
+        "CBR-RIGHT"
+      ]
+    }
+  ]
+}

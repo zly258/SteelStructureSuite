@@ -1,0 +1,364 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "强震区狗骨削弱加腋刚接与抗剪键柱脚子结构组合",
+    "displayName": "双柱H形框架+狗骨削弱节点+梁端加腋节点+高强螺栓拼接+抗剪键柱脚",
+    "category": "典型节点与柱脚组合",
+    "description": "依据 GB 50011-2010(2016年版)、GB 50017-2017 与 16G519：6.0m 跨双根 HW400 钢柱配 HN550 主梁与次梁，集成狗骨式削弱、梁端加腋刚接、M24 高强螺栓梁拼接（孔距 85mm）及抗剪键柱脚 4 类节点。",
+    "complexity": "复杂",
+    "tags": [
+      "狗骨式节点",
+      "梁端加腋节点",
+      "高强螺栓拼接",
+      "抗剪键柱脚",
+      "抗震子结构",
+      "GB50011"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "HCOL-L",
+      "tag": "HXZ-1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 400,
+        "length": 400,
+        "height": 5400
+      },
+      "sections": {
+        "columnSection": "HW400x400x13x21",
+        "beamSection": "HN550x200x10x16",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 260.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 36,
+        "basePlateMargin": 130,
+        "baseStiffenerHeight": 260,
+        "anchorBoltDia": 27,
+        "anchorBoltCount": 8
+      }
+    },
+    {
+      "id": "HCOL-R",
+      "tag": "HXZ-2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 400,
+        "length": 400,
+        "height": 5400
+      },
+      "sections": {
+        "columnSection": "HW400x400x13x21",
+        "beamSection": "HN550x200x10x16",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 260.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 36,
+        "basePlateMargin": 130,
+        "baseStiffenerHeight": 260,
+        "anchorBoltDia": 27,
+        "anchorBoltCount": 8
+      }
+    },
+    {
+      "id": "MAIN-BM-A",
+      "tag": "KJL-A",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          4500
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3000,
+        "length": 200,
+        "height": 550
+      },
+      "sections": {
+        "columnSection": "HN550x200x10x16",
+        "beamSection": "HN550x200x10x16",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 9.0,
+        "concentratedLoadKn": 22.0
+      },
+      "options": {
+        "sectionAlign": "Top"
+      }
+    },
+    {
+      "id": "MAIN-BM-B",
+      "tag": "KJL-B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000,
+          0,
+          4500
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3000,
+        "length": 200,
+        "height": 550
+      },
+      "sections": {
+        "columnSection": "HN550x200x10x16",
+        "beamSection": "HN550x200x10x16",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 9.0,
+        "concentratedLoadKn": 22.0
+      },
+      "options": {
+        "sectionAlign": "Top"
+      }
+    },
+    {
+      "id": "SEC-COMP-BM",
+      "tag": "CL-1",
+      "structureType": "CompositeFloorBeam",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000,
+          -2400,
+          4500
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 4800,
+        "length": 175,
+        "height": 350
+      },
+      "sections": {
+        "columnSection": "HW400x400x13x21",
+        "beamSection": "HN350x175x7x11",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 5.5,
+        "concentratedLoadKn": 10.0
+      },
+      "options": {}
+    }
+  ],
+  "connections": [
+    {
+      "id": "CN-RBS-L",
+      "connectionType": "BeamColumnRbsDogbone",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          4500
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "HCOL-L",
+        "secondaryRef": "MAIN-BM-A",
+        "mainSection": "HW400x400x13x21",
+        "secondarySection": "HN550x200x10x16",
+        "mainSteelGrade": "Q355",
+        "secondarySteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "shearKn": 88,
+        "momentKnM": 130,
+        "axialKn": -20
+      },
+      "detailing": {
+        "plateThicknessMm": 18,
+        "stiffenerThicknessMm": 16,
+        "boltKind": "HighStrengthBearing",
+        "boltDesignation": "M22",
+        "boltDiameterMm": 22,
+        "boltRows": 4,
+        "boltColumns": 1,
+        "boltCount": 4,
+        "boltGrade": "10.9",
+        "boltPitchMm": 80,
+        "webFilletLegMm": 10,
+        "flangeFilletLegMm": 12
+      }
+    },
+    {
+      "id": "CN-HAUNCH-R",
+      "connectionType": "BeamColumnHaunchedMoment",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000,
+          0,
+          4500
+        ],
+        "rotationDeg": 180
+      },
+      "members": {
+        "mainRef": "HCOL-R",
+        "secondaryRef": "MAIN-BM-B",
+        "mainSection": "HW400x400x13x21",
+        "secondarySection": "HN550x200x10x16",
+        "mainSteelGrade": "Q355",
+        "secondarySteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "shearKn": 92,
+        "momentKnM": 145,
+        "axialKn": -22
+      },
+      "detailing": {
+        "plateThicknessMm": 20,
+        "stiffenerThicknessMm": 16,
+        "boltKind": "HighStrengthBearing",
+        "boltDesignation": "M22",
+        "boltDiameterMm": 22,
+        "boltRows": 4,
+        "boltColumns": 1,
+        "boltCount": 4,
+        "boltGrade": "10.9",
+        "boltPitchMm": 80,
+        "webFilletLegMm": 10,
+        "flangeFilletLegMm": 12
+      }
+    },
+    {
+      "id": "CN-SPLICE-MID",
+      "connectionType": "BeamSpliceBolted",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000,
+          0,
+          4500
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "MAIN-BM-A",
+        "secondaryRef": "MAIN-BM-B",
+        "mainSection": "HN550x200x10x16",
+        "secondarySection": "HN550x200x10x16",
+        "mainSteelGrade": "Q355",
+        "secondarySteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "shearKn": 68,
+        "momentKnM": 115,
+        "axialKn": -15
+      },
+      "detailing": {
+        "plateThicknessMm": 18,
+        "boltKind": "HighStrengthBearing",
+        "boltDesignation": "M24",
+        "boltDiameterMm": 24,
+        "boltRows": 4,
+        "boltColumns": 2,
+        "boltCount": 8,
+        "boltGrade": "10.9",
+        "boltPitchMm": 85,
+        "webFilletLegMm": 8,
+        "flangeFilletLegMm": 10,
+        "stiffenerThicknessMm": 18,
+        "columnStiffenerThicknessMm": 18
+      }
+    },
+    {
+      "id": "CN-SHEARKEY-BASE",
+      "connectionType": "ColumnBaseShearKey",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "HCOL-L",
+        "mainSection": "HW400x400x13x21",
+        "mainSteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "shearKn": 105,
+        "momentKnM": 85,
+        "axialKn": -260
+      },
+      "detailing": {
+        "plateThicknessMm": 36,
+        "boltPitchMm": 100,
+        "webFilletLegMm": 10,
+        "flangeFilletLegMm": 12
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "双柱H形抗震框架主梁子单元",
+      "memberRefs": [
+        "HCOL-L",
+        "HCOL-R",
+        "MAIN-BM-A",
+        "MAIN-BM-B"
+      ]
+    },
+    {
+      "groupName": "楼面组合次梁支承",
+      "memberRefs": [
+        "SEC-COMP-BM"
+      ]
+    }
+  ]
+}

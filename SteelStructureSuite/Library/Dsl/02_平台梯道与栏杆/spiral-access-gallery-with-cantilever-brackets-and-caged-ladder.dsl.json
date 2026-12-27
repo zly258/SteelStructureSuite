@@ -1,0 +1,230 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "塔区高层钢走道桥与螺旋钢梯悬臂托架成套",
+    "displayName": "12m高空钢走道桥+悬臂斜撑托架+真实螺旋钢梯+应急护笼直梯",
+    "category": "平台梯道与栏杆",
+    "description": "依据 GB 4053.1-2009、GB 4053.2-2009 与 GB 50017-2017：12.0m 跨、标高 6.0m 工业塔区钢走道桥成套，双端配悬臂斜撑托架支承，左端设 Ø2.4m 真实螺旋钢梯、右端配应急护笼直梯及顶面防滑钢格栅。",
+    "complexity": "复杂",
+    "tags": [
+      "钢走道桥",
+      "螺旋钢梯",
+      "悬臂托架",
+      "护笼直梯",
+      "真实圆弧",
+      "GB4053"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "WALK-BRIDGE",
+      "tag": "ZDQ-1",
+      "structureType": "WalkwayBridgeAssembly",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          6000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 12000,
+        "length": 1500,
+        "height": 1150,
+        "bayCount": 4
+      },
+      "sections": {
+        "columnSection": "HN250x125x6x9",
+        "beamSection": "HN300x150x6.5x9",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 8.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {}
+    },
+    {
+      "id": "BRK-LEFT",
+      "tag": "XBTJ-1",
+      "structureType": "CantileverBracket",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          4400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1500,
+        "length": 300,
+        "height": 1600
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "HN250x125x6x9",
+        "braceSection": "HN200x100x5.5x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 4.0,
+        "concentratedLoadKn": 22.0
+      },
+      "options": {}
+    },
+    {
+      "id": "BRK-RIGHT",
+      "tag": "XBTJ-2",
+      "structureType": "CantileverBracket",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000,
+          0,
+          4400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1500,
+        "length": 300,
+        "height": 1600
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "HN250x125x6x9",
+        "braceSection": "HN200x100x5.5x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 4.0,
+        "concentratedLoadKn": 22.0
+      },
+      "options": {}
+    },
+    {
+      "id": "SPIRAL-ACC",
+      "tag": "LXLT-1",
+      "structureType": "SpiralStair",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200,
+          750,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2400,
+        "length": 2400,
+        "height": 6000,
+        "subHeight": 1100,
+        "bayCount": 28
+      },
+      "sections": {
+        "columnSection": "P219x8",
+        "beamSection": "C20a",
+        "braceSection": "P48x3.5"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {
+        "baseType": "HingedBasePlate",
+        "basePlateThickness": 20,
+        "anchorBoltDia": 20,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "EMERG-LADDER",
+      "tag": "YJZT-1",
+      "structureType": "SafetyCagedLadder",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000,
+          750,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 500,
+        "length": 750,
+        "height": 6000
+      },
+      "sections": {
+        "columnSection": "L63x63x6",
+        "beamSection": "D20",
+        "braceSection": "-50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "concentratedLoadKn": 2.0
+      },
+      "options": {}
+    },
+    {
+      "id": "WALK-GRATE",
+      "tag": "ZDGS-1",
+      "structureType": "GratingPlateLayout",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          6000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 9000,
+        "length": 1500,
+        "height": 32
+      },
+      "sections": {
+        "columnSection": "-30x4",
+        "beamSection": "-30x4",
+        "braceSection": "D8"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 2.5
+      },
+      "options": {}
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "高空走道桥与悬臂托架支承",
+      "memberRefs": [
+        "WALK-BRIDGE",
+        "BRK-LEFT",
+        "BRK-RIGHT",
+        "WALK-GRATE"
+      ]
+    },
+    {
+      "groupName": "螺旋主梯与应急护笼直梯",
+      "memberRefs": [
+        "SPIRAL-ACC",
+        "EMERG-LADDER"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,253 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "低温保冷管廊与恒力弹簧吊架固定支座成套",
+    "displayName": "6m×18m低温保冷管廊+DN350保冷弧形管托+恒力弹簧吊架+固定止推座",
+    "category": "管廊与支吊架",
+    "description": "依据 SH/T 3055-2017、SH/T 3073-2016 与 GB/T 17116.2-2018：6.0m 跨、18.0m 长、高 6.0m 双层管廊成套，布置 2 套 DN350 真实弧形低温保冷管托、恒力弹簧吊架、固定止推支座及检修护笼爬梯。",
+    "complexity": "复杂",
+    "tags": [
+      "低温保冷管廊",
+      "保冷管托",
+      "恒力弹簧吊架",
+      "固定支座",
+      "真实圆弧",
+      "SH/T3055"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "CRYO-RACK",
+      "tag": "BLGL-1",
+      "structureType": "PipeRackAssembly",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 18000,
+        "height": 6000,
+        "subHeight": 1800,
+        "bayCount": 3
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15",
+        "beamSection": "HN400x200x8x13",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 9.0,
+        "concentratedLoadKn": 24.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 26,
+        "basePlateMargin": 100,
+        "baseStiffenerHeight": 200,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4,
+        "rackTierCount": 2,
+        "rackBraceMode": "EndBayOnly"
+      }
+    },
+    {
+      "id": "CRYO-SHOE-A",
+      "tag": "BLGT-1",
+      "structureType": "PipeCryogenicInsulatedSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1800,
+          0,
+          6000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 460,
+        "length": 440,
+        "height": 220,
+        "subHeight": 100,
+        "diameterMm": 300,
+        "wallThicknessMm": 16
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 12.0
+      },
+      "options": {
+        "pipeClamp": "None",
+        "pipeNominalDia": 300,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "CRYO-SHOE-B",
+      "tag": "BLGT-2",
+      "structureType": "PipeCryogenicInsulatedSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4200,
+          6000,
+          6000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 460,
+        "length": 440,
+        "height": 220,
+        "subHeight": 100,
+        "diameterMm": 300,
+        "wallThicknessMm": 16
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 12.0
+      },
+      "options": {
+        "pipeClamp": "None",
+        "pipeNominalDia": 300,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "CONST-SPRING",
+      "tag": "HLTH-1",
+      "structureType": "PipeConstantSpringHanger",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000,
+          12000,
+          4200
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 400,
+        "length": 400,
+        "height": 1200
+      },
+      "sections": {
+        "columnSection": "D25",
+        "beamSection": "C16a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 14.0
+      },
+      "options": {
+        "supportRoot": "WeldedToSteel",
+        "pipeClamp": "DoubleBoltClamp",
+        "pipeNominalDia": 300,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "ANCHOR-FIX",
+      "tag": "GDZT-1",
+      "structureType": "PipeAnchorFixedSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000,
+          6000,
+          4200
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 450,
+        "length": 420,
+        "height": 180
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 22.0
+      },
+      "options": {
+        "supportRoot": "WeldedToSteel",
+        "pipeClamp": "DoubleBoltClamp",
+        "pipeNominalDia": 300,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "CRYO-LADDER",
+      "tag": "GLZT-1",
+      "structureType": "SafetyCagedLadder",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          18000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 500,
+        "length": 750,
+        "height": 6000
+      },
+      "sections": {
+        "columnSection": "L63x63x6",
+        "beamSection": "D20",
+        "braceSection": "-50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "concentratedLoadKn": 2.0
+      },
+      "options": {}
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "双层保冷管廊主结构与爬梯",
+      "memberRefs": [
+        "CRYO-RACK",
+        "CRYO-LADDER"
+      ]
+    },
+    {
+      "groupName": "保冷管托、恒力弹簧吊架与固定支座",
+      "memberRefs": [
+        "CRYO-SHOE-A",
+        "CRYO-SHOE-B",
+        "CONST-SPRING",
+        "ANCHOR-FIX"
+      ]
+    }
+  ]
+}

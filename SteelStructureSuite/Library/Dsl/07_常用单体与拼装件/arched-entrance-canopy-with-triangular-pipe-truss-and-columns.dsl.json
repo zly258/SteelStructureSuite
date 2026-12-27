@@ -1,0 +1,336 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "厂区入口大跨弧形管桁架钢雨棚成套",
+    "displayName": "15m×6m钢雨棚成套+双榀三角形管桁架+真实弧形拱肋+钢管柱与相贯节点",
+    "category": "常用单体与拼装件",
+    "description": "依据 GB 50017-2017 与 JGJ 7-2010：15.0m×6.0m 入口大跨钢雨棚成套，采用 2 榀三角形管桁架纵梁、2 榀真实圆弧钢肋 ArcSteelMember 与双排圆钢管柱支承，配套圆管相贯及外露式柱脚节点。",
+    "complexity": "复杂",
+    "tags": [
+      "钢雨棚成套",
+      "三角形管桁架",
+      "弧形拱肋",
+      "真实圆弧",
+      "管相贯节点",
+      "JGJ7"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "CANOPY-ASM",
+      "tag": "GYP-1",
+      "structureType": "CanopyAssembly",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          5200
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 15000,
+        "length": 6000,
+        "height": 1400,
+        "bayCount": 3
+      },
+      "sections": {
+        "columnSection": "P273x10",
+        "beamSection": "P180x8",
+        "braceSection": "P114x5"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.4,
+        "concentratedLoadKn": 8.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {}
+    },
+    {
+      "id": "TRI-TRUSS-1",
+      "tag": "SGHJ-1",
+      "structureType": "TriangularPipeTruss",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          5200
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 15000,
+        "length": 1000,
+        "height": 1200,
+        "bayCount": 5
+      },
+      "sections": {
+        "columnSection": "P180x8",
+        "beamSection": "P180x8",
+        "braceSection": "P89x4"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.6,
+        "concentratedLoadKn": 6.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {}
+    },
+    {
+      "id": "TRI-TRUSS-2",
+      "tag": "SGHJ-2",
+      "structureType": "TriangularPipeTruss",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          6000,
+          5200
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 15000,
+        "length": 1000,
+        "height": 1200,
+        "bayCount": 5
+      },
+      "sections": {
+        "columnSection": "P180x8",
+        "beamSection": "P180x8",
+        "braceSection": "P89x4"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.6,
+        "concentratedLoadKn": 6.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {}
+    },
+    {
+      "id": "ARC-RIB-1",
+      "tag": "HGL-1",
+      "structureType": "ArcSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5000,
+          0,
+          5200
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 4000,
+        "length": 200,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P180x8",
+        "beamSection": "P180x8",
+        "braceSection": "P114x5"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 0.5,
+        "windPressureKnPerM2": 0.3
+      },
+      "options": {}
+    },
+    {
+      "id": "ARC-RIB-2",
+      "tag": "HGL-2",
+      "structureType": "ArcSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          10000,
+          0,
+          5200
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 4000,
+        "length": 200,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P180x8",
+        "beamSection": "P180x8",
+        "braceSection": "P114x5"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 0.5,
+        "windPressureKnPerM2": 0.3
+      },
+      "options": {}
+    },
+    {
+      "id": "CAN-COL-1",
+      "tag": "YPZ-1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          3000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 325,
+        "length": 325,
+        "height": 5200
+      },
+      "sections": {
+        "columnSection": "P325x10",
+        "beamSection": "P180x8",
+        "braceSection": "P114x5"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 95.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 110,
+        "baseStiffenerHeight": 200,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 8
+      }
+    },
+    {
+      "id": "CAN-COL-2",
+      "tag": "YPZ-2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          15000,
+          3000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 325,
+        "length": 325,
+        "height": 5200
+      },
+      "sections": {
+        "columnSection": "P325x10",
+        "beamSection": "P180x8",
+        "braceSection": "P114x5"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 95.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 110,
+        "baseStiffenerHeight": 200,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 8
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": "CN-KT-JOINT",
+      "connectionType": "TubularKTJointWelded",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5000,
+          0,
+          5200
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "TRI-TRUSS-1",
+        "secondaryRef": "ARC-RIB-1",
+        "mainSection": "P180x8",
+        "secondarySection": "P114x5",
+        "mainSteelGrade": "Q355",
+        "secondarySteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "axialKn": 68,
+        "shearKn": 14,
+        "momentKnM": 8
+      },
+      "detailing": {
+        "plateThicknessMm": 12,
+        "webFilletLegMm": 8,
+        "flangeFilletLegMm": 8
+      }
+    },
+    {
+      "id": "CN-CAN-BASE",
+      "connectionType": "ColumnBasePlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          3000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "CAN-COL-1",
+        "mainSection": "P325x10",
+        "mainSteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "shearKn": 22,
+        "momentKnM": 28,
+        "axialKn": -95
+      },
+      "detailing": {
+        "plateThicknessMm": 28,
+        "boltPitchMm": 90,
+        "webFilletLegMm": 8,
+        "flangeFilletLegMm": 8
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "大跨弧形管桁架钢雨棚屋盖",
+      "memberRefs": [
+        "CANOPY-ASM",
+        "TRI-TRUSS-1",
+        "TRI-TRUSS-2",
+        "ARC-RIB-1",
+        "ARC-RIB-2"
+      ]
+    },
+    {
+      "groupName": "双端圆钢管主柱支承",
+      "memberRefs": [
+        "CAN-COL-1",
+        "CAN-COL-2"
+      ]
+    }
+  ]
+}

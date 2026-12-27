@@ -1,0 +1,238 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "高位设备检修钢平台与带休息平台单跑梯成套",
+    "displayName": "8m×4m高位检修钢平台+带中间休息平台钢梯+屋面检修梯+防滑花纹板",
+    "category": "平台梯道与栏杆",
+    "description": "依据 GB 4053.2-2009、GB 4053.3-2009 与 GB 50017-2017：8.0m×4.0m、高 5.4m 钢平台成套，配带中间休息平台的单跑钢梯、上屋面检修直梯、防滑花纹钢板通道及双侧防护栏杆。",
+    "complexity": "中等",
+    "tags": [
+      "钢平台成套",
+      "中间休息平台梯",
+      "屋面检修梯",
+      "花纹钢板",
+      "安全护栏",
+      "GB4053"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "PLAT-ASM",
+      "tag": "GPT-1",
+      "structureType": "PlatformAssembly",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 8000,
+        "length": 4000,
+        "height": 5400,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "HN350x175x7x11",
+        "braceSection": "L80x80x7"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 4.5,
+        "concentratedLoadKn": 12.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 24,
+        "basePlateMargin": 90,
+        "baseStiffenerHeight": 180,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "STAIR-MID",
+      "tag": "DPLT-1",
+      "structureType": "StraightStair",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8000,
+          500,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6200,
+        "length": 1100,
+        "height": 5400,
+        "subHeight": 1050
+      },
+      "sections": {
+        "columnSection": "C22a",
+        "beamSection": "C22a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {
+        "stairLayout": "SingleFlightMidLanding"
+      }
+    },
+    {
+      "id": "ROOF-LAD",
+      "tag": "WMZT-1",
+      "structureType": "RoofAccessLadder",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          2000,
+          5400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 500,
+        "length": 750,
+        "height": 3200
+      },
+      "sections": {
+        "columnSection": "L63x63x6",
+        "beamSection": "D20",
+        "braceSection": "-50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "concentratedLoadKn": 2.0
+      },
+      "options": {}
+    },
+    {
+      "id": "CHECK-DECK",
+      "tag": "HWB-1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          5400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4000,
+        "length": 4000,
+        "height": 10,
+        "plateThicknessMm": 16,
+        "wallThicknessMm": 24
+      },
+      "sections": {
+        "columnSection": "HN350x175x7x11",
+        "beamSection": "HN250x125x6x9",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 4.0,
+        "concentratedLoadKn": 3.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Checkered"
+      }
+    },
+    {
+      "id": "RAIL-FRONT",
+      "tag": "HL-Q1",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          5400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 8000,
+        "length": 100,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {}
+    },
+    {
+      "id": "RAIL-BACK",
+      "tag": "HL-H1",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          4000,
+          5400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 8000,
+        "length": 100,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {}
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "高位检修钢平台与防滑花纹板",
+      "memberRefs": [
+        "PLAT-ASM",
+        "CHECK-DECK"
+      ]
+    },
+    {
+      "groupName": "上下梯道与临边安全护栏",
+      "memberRefs": [
+        "STAIR-MID",
+        "ROOF-LAD",
+        "RAIL-FRONT",
+        "RAIL-BACK"
+      ]
+    }
+  ]
+}
