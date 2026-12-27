@@ -191,6 +191,13 @@
     <Compile Include="Services\Dsl\DslValidationReport.cs" />
     <Compile Include="Services\Dsl\DslEngineeringGate.cs" />
     <Compile Include="Services\Dsl\DslCapabilityCatalogExporter.cs" />
+    <Compile Include="Services\Dsl\DslLibraryService.cs" />
+    <None Include="Library\Dsl\**\*.dsl.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Library\Dsl\Thumbnails\**\*.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <!-- AI Modeling DSL Phase 2 (CAD Transaction Executor & Commands) -->
     <Compile Include="Services\Dsl\DslExecutionContext.cs" />
     <Compile Include="Services\Dsl\Cad\DslCadExecutor.cs" />
@@ -393,6 +400,13 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Views\DslLibraryWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\DslLibraryWindow.xaml.cs">
+      <DependentUpon>DslLibraryWindow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\AssemblyLibraryWindow.xaml.cs">
       <DependentUpon>AssemblyLibraryWindow.xaml</DependentUpon>
     </Compile>

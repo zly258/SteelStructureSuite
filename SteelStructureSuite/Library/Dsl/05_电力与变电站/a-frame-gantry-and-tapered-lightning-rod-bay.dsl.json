@@ -1,0 +1,202 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "220kV 变电站人字柱构架与变径法兰避雷针单元",
+    "displayName": "220kV 人字柱构架+双侧多段变径法兰避雷针+构架爬梯",
+    "category": "电力与变电站",
+    "description": "依据 DL/T 5218-2012《220kV~750kV 变电站设计技术规程》与 DL/T 5457-2012：16m 跨×11m 高变电人字柱构架，柱顶对称安装 2 根真实圆锥变径法兰避雷针 TaperedLightningRod500kV（高 8.0m），下部配套构架检修爬梯与一次设备支架。",
+    "complexity": "复杂",
+    "tags": [
+      "人字柱构架",
+      "变径避雷针",
+      "真实圆弧",
+      "DL/T5218",
+      "DL/T5457"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "AF-GANTRY",
+      "tag": "RZGJ-1",
+      "structureType": "AFrameSubstationGantry",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 16000,
+        "length": 2400,
+        "height": 11000,
+        "bayCount": 1
+      },
+      "sections": {
+        "columnSection": "P426x12",
+        "beamSection": "P273x10",
+        "braceSection": "P159x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 35.0,
+        "windPressureKnPerM2": 0.5
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 32,
+        "basePlateMargin": 120,
+        "baseStiffenerHeight": 240,
+        "anchorBoltDia": 30,
+        "anchorBoltCount": 8
+      }
+    },
+    {
+      "id": "ROD-L",
+      "tag": "BLZ-L1",
+      "structureType": "TaperedLightningRod500kV",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          11000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 420,
+        "length": 420,
+        "height": 8000,
+        "diameterMm": 420,
+        "wallThicknessMm": 10
+      },
+      "sections": {
+        "columnSection": "P325x10",
+        "beamSection": "P219x8",
+        "braceSection": "P140x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "windPressureKnPerM2": 0.55,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {}
+    },
+    {
+      "id": "ROD-R",
+      "tag": "BLZ-R1",
+      "structureType": "TaperedLightningRod500kV",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16000,
+          0,
+          11000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 420,
+        "length": 420,
+        "height": 8000,
+        "diameterMm": 420,
+        "wallThicknessMm": 10
+      },
+      "sections": {
+        "columnSection": "P325x10",
+        "beamSection": "P219x8",
+        "braceSection": "P140x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "windPressureKnPerM2": 0.55,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {}
+    },
+    {
+      "id": "GANTRY-LAD",
+      "tag": "GT-1",
+      "structureType": "SafetyCagedLadder",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          600,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 450,
+        "length": 700,
+        "height": 11000,
+        "subHeight": 2100
+      },
+      "sections": {
+        "columnSection": "L63x63x6",
+        "beamSection": "D20",
+        "braceSection": "-50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "concentratedLoadKn": 2.0
+      },
+      "options": {}
+    },
+    {
+      "id": "EQ-SUP-1",
+      "tag": "YCSB-1",
+      "structureType": "SubstationEquipmentSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8000,
+          3500,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1200,
+        "length": 600,
+        "height": 2600
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 15.0
+      },
+      "options": {
+        "baseType": "HingedBasePlate",
+        "basePlateThickness": 18,
+        "anchorBoltDia": 20,
+        "anchorBoltCount": 4
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "220kV 人字柱构架与变径避雷针单元",
+      "memberRefs": [
+        "AF-GANTRY",
+        "ROD-L",
+        "ROD-R",
+        "GANTRY-LAD",
+        "EQ-SUP-1"
+      ]
+    }
+  ]
+}

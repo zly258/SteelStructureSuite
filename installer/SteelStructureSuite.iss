@@ -86,6 +86,7 @@ Source: "..\SteelStructureSuite\Data\DefaultSectionCatalog.csv"; DestDir: "{#Bun
 ; 构件库与节点库预览图（120 类构件 + 32 类深化节点，运行时按程序集上级 images 查找）
 Source: "..\docs\images\components\*.png"; DestDir: "{#BundleDir}\Contents\images\components"; Flags: ignoreversion
 Source: "..\docs\images\connections\*.png"; DestDir: "{#BundleDir}\Contents\images\connections"; Flags: ignoreversion
+Source: "..\SteelStructureSuite\Library\Dsl\*"; DestDir: "{#BundleDir}\Contents\Library\Dsl"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 ; 使用说明与许可证
 Source: "..\docs\UserManual.md"; DestDir: "{#BundleDir}\Contents\Help"; Flags: ignoreversion
@@ -104,6 +105,8 @@ Name: "{group}\使用说明"; Filename: "{sys}\notepad.exe"; Parameters: """{app
 ; 清理 Bundle 目录下的空壳目录（文件本身由安装记录负责删除）
 Type: dirifempty; Name: "{#BundleDir}\Contents\Data"
 Type: dirifempty; Name: "{#BundleDir}\Contents\Help"
+Type: dirifempty; Name: "{#BundleDir}\Contents\Library\Dsl"
+Type: dirifempty; Name: "{#BundleDir}\Contents\Library"
 Type: dirifempty; Name: "{#BundleDir}\Contents\2019"
 Type: dirifempty; Name: "{#BundleDir}\Contents\2021"
 Type: dirifempty; Name: "{#BundleDir}\Contents\2025"

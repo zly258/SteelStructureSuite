@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Autodesk.AutoCAD.DatabaseServices;
 using SteelStructureSuite.Domain.Dsl;
@@ -188,7 +188,8 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                     Length = sp.Length,
                     Height = sp.Height,
                     SubHeight = sp.SubHeight,
-                    BayCount = sp.BayCount
+                    BayCount = sp.BayCount,
+                    PlateThicknessMm = sp.StructureType == ParametricStructureType.SteelPlate ? (double?)sp.PlateThickness : null
                 },
                 Sections = new DslStructureSectionsSpec
                 {
@@ -213,7 +214,37 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                     (sp.IsPipeSupport || sp.SupportRoot != SupportRootType.WallExpansionPlate) ? sp.SupportRoot.ToString() : null,
                     (sp.IsPipeSupport || sp.PipeClamp != PipeClampType.UBolt) ? sp.PipeClamp.ToString() : null,
                     (sp.IsPipeSupport || Math.Abs(sp.PipeNominalDia - 100.0) > 1e-6) ? (double?)sp.PipeNominalDia : null,
-                    (sp.IsPipeSupport || sp.PipeCount != 1) ? (int?)sp.PipeCount : null)
+                    (sp.IsPipeSupport || sp.PipeCount != 1) ? (int?)sp.PipeCount : null,
+                    Math.Abs(sp.EndPointOffsetZ) > 1e-6 ? (double?)sp.EndPointOffsetZ : null,
+                    sp.SupportInverted ? (bool?)true : null,
+                    sp.SkipStartPost ? (bool?)true : null,
+                    sp.StairTurnLeft ? (bool?)true : null,
+                    sp.StairWellGap > 1e-6 ? (double?)sp.StairWellGap : null,
+                    sp.StructureType == ParametricStructureType.SteelPlate ? sp.PlateShapeMode.ToString() : null,
+                    sp.StructureType == ParametricStructureType.SteelPlate ? sp.PlateOrientation.ToString() : null,
+                    sp.StructureType == ParametricStructureType.SteelPlate ? sp.PlateSurfaceType.ToString() : null,
+                    sp.StructureType == ParametricStructureType.SteelPlate ? sp.PlateContourSerialized : null,
+                    sp.PlateBoltEnabled ? (bool?)true : null,
+                    sp.PlateBoltEnabled ? (int?)sp.PlateBoltRows : null,
+                    sp.PlateBoltEnabled ? (int?)sp.PlateBoltColumns : null,
+                    sp.PlateBoltEnabled ? (double?)sp.PlateBoltDiameter : null,
+                    sp.PlateBoltEnabled ? (double?)sp.PlateBoltLength : null,
+                    sp.PlateBoltEnabled ? sp.PlateBoltDesignation : null,
+                    sp.PlateBoltEnabled ? sp.PlateBoltGrade : null,
+                    sp.PlateBoltEnabled ? (double?)sp.PlateBoltEdgeMargin : null,
+                    sp.BaseType != ColumnBaseType.None ? (double?)sp.BasePlateThickness : null,
+                    sp.BaseType != ColumnBaseType.None ? (double?)sp.BasePlateMargin : null,
+                    sp.BaseType != ColumnBaseType.None ? (double?)sp.BaseStiffenerHeight : null,
+                    sp.BaseType != ColumnBaseType.None ? (double?)sp.AnchorBoltDia : null,
+                    sp.BaseType != ColumnBaseType.None ? (int?)sp.AnchorBoltCount : null,
+                    sp.BaseType == ColumnBaseType.ConcretePedestalBase ? (double?)sp.PedestalWidth : null,
+                    sp.BaseType == ColumnBaseType.ConcretePedestalBase ? (double?)sp.PedestalLength : null,
+                    sp.BaseType == ColumnBaseType.ConcretePedestalBase ? (double?)sp.PedestalDepth : null,
+                    sp.PlateShapeMode == SteelPlateShapeMode.ConicalSludgeHopper ? (double?)sp.PlateBottomWidth : null,
+                    sp.PlateShapeMode == SteelPlateShapeMode.ConicalSludgeHopper ? (double?)sp.PlateBottomLength : null,
+                    sp.PlateShapeMode == SteelPlateShapeMode.TriangularWeir ? (double?)sp.PlateWeirNotchWidth : null,
+                    sp.PlateShapeMode == SteelPlateShapeMode.TriangularWeir ? (double?)sp.PlateWeirNotchDepth : null,
+                    sp.PlateShapeMode == SteelPlateShapeMode.TriangularWeir ? (int?)sp.PlateWeirNotchCount : null)
             };
         }
     }

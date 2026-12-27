@@ -1,0 +1,49 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "深冷保冷管道支承站",
+    "displayName": "深冷保冷管托+固定座+刚性拉撑",
+    "category": "石化化工与容器",
+    "description": "低温/深冷管道典型成组支承：2 组 PIR 高密度保冷管托 + 中央固定止推支座 + 侧向刚性拉撑防振支架。",
+    "complexity": "简单",
+    "tags": ["保冷管托", "深冷", "固定座", "刚性拉撑", "化工"]
+  },
+  "validationPolicy": { "mode": "strict" },
+  "structures": [
+    {
+      "id": "CRYO-1", "tag": "BLT-1", "structureType": "PipeCryogenicInsulatedSupport",
+      "placement": { "mode": "world", "origin": [0, 0, 0] },
+      "geometry": { "span": 460, "length": 440, "height": 220, "subHeight": 100 },
+      "sections": { "columnSection": "HN200x100x5.5x8", "beamSection": "HN200x100x5.5x8", "braceSection": "L63x63x6" },
+      "material": "Q355B",
+      "options": { "pipeClamp": "None", "pipeNominalDia": 250, "pipeCount": 1 }
+    },
+    {
+      "id": "FIX-1", "tag": "GDZ-1", "structureType": "PipeAnchorFixedSupport",
+      "placement": { "mode": "world", "origin": [0, 3500, 0] },
+      "geometry": { "span": 480, "length": 400, "height": 220 },
+      "sections": { "columnSection": "HN200x100x5.5x8", "beamSection": "HN200x100x5.5x8", "braceSection": "L63x63x6" },
+      "material": "Q355B",
+      "options": { "pipeClamp": "None", "pipeNominalDia": 250, "pipeCount": 1 }
+    },
+    {
+      "id": "CRYO-2", "tag": "BLT-2", "structureType": "PipeCryogenicInsulatedSupport",
+      "placement": { "mode": "world", "origin": [0, 7000, 0] },
+      "geometry": { "span": 460, "length": 440, "height": 220, "subHeight": 100 },
+      "sections": { "columnSection": "HN200x100x5.5x8", "beamSection": "HN200x100x5.5x8", "braceSection": "L63x63x6" },
+      "material": "Q355B",
+      "options": { "pipeClamp": "None", "pipeNominalDia": 250, "pipeCount": 1 }
+    },
+    {
+      "id": "SNUB-1", "tag": "GLC-1", "structureType": "PipeSwayBraceSnubber",
+      "placement": { "mode": "world", "origin": [-900, 3500, 356.5], "rotationDeg": 0 },
+      "geometry": { "span": 900, "length": 150, "height": 150 },
+      "sections": { "columnSection": "HN200x100x5.5x8", "beamSection": "HN200x100x5.5x8", "braceSection": "L63x63x6" },
+      "material": "Q355B",
+      "options": { "pipeClamp": "None", "pipeNominalDia": 250, "pipeCount": 1 }
+    }
+  ],
+  "assemblyGroups": [
+    { "groupName": "深冷保冷管道支承站", "memberRefs": ["CRYO-1", "FIX-1", "CRYO-2", "SNUB-1"] }
+  ]
+}

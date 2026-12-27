@@ -1,15 +1,19 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Text;
 using Autodesk.AutoCAD.ApplicationServices;
+using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
+using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
 using Microsoft.Win32;
 using SteelStructureSuite.Domain.Connection;
 using SteelStructureSuite.Services.Diagnostics;
 using SteelStructureSuite.Services.Dsl;
 using SteelStructureSuite.Services.Dsl.Cad;
+using SteelStructureSuite.Services.Settings;
+using SteelStructureSuite.Views;
 using Application = Autodesk.AutoCAD.ApplicationServices.Application;
 
 [assembly: CommandClass(typeof(SteelStructureSuite.Commands.DslCommands))]
@@ -121,6 +125,117 @@ namespace SteelStructureSuite.Commands
             }
         }
 
+        /// <summary>打开分类 DSL 扩展构件库浏览窗口，选中后交互式选点/旋转放置（散件或编组）。</summary>
+        [CommandMethod(DslCommandNames.Library, CommandFlags.Modal)]
+        public void OpenDslLibrary()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+
+            try
+            {
+                var win = new DslLibraryWindow();
+                bool? ok = UserSettings.ShowModalWindowOnAutoCad(win);
+                if (ok != true || win.SelectedEntry == null || win.ChosenAction == DslLibraryAction.None)
+                    return;
+
+                bool assignGroups = win.ChosenAction == DslLibraryAction.PlaceGrouped;
+                PlaceDslFileInteractive(doc, ed, win.SelectedEntry.FilePath, assignGroups);
+            }
+            catch (System.Exception ex)
+            {
+                PluginDiagnosticsLog.LogException("DslCommands." + DslCommandNames.Library, ex);
+                ed.WriteMessage($"\n[SteelStructureSuite] 命令 {DslCommandNames.Library} 执行异常：{ex.Message}\n");
+            }
+        }
+
+        /// <summary>选择任意 DSL JSON 文件，交互式拾取插入点与旋转角并选择散件/编组放置。</summary>
+        [CommandMethod(DslCommandNames.Place, CommandFlags.Modal)]
+        public void PlaceDslInteractive()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+
+            try
+            {
+                string filePath = PickOpenDslFile("选择要放置的 SteelStructureDSL JSON 文件");
+                if (string.IsNullOrWhiteSpace(filePath)) return;
+
+                var modeOpt = new PromptKeywordOptions("\n放置模式 [散件(S)/编组(G)] <S>: ", "Scatter Group")
+                {
+                    AllowNone = true
+                };
+                PromptResult modeRes = ed.GetKeywords(modeOpt);
+                if (modeRes.Status != PromptStatus.OK && modeRes.Status != PromptStatus.None) return;
+                bool assignGroups = string.Equals(modeRes.StringResult, "Group", StringComparison.OrdinalIgnoreCase);
+
+                PlaceDslFileInteractive(doc, ed, filePath, assignGroups);
+            }
+            catch (System.Exception ex)
+            {
+                PluginDiagnosticsLog.LogException("DslCommands." + DslCommandNames.Place, ex);
+                ed.WriteMessage($"\n[SteelStructureSuite] 命令 {DslCommandNames.Place} 执行异常：{ex.Message}\n");
+            }
+        }
+
+        private static void PlaceDslFileInteractive(Document doc, Editor ed, string filePath, bool assignGroups)
+        {
+            if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+            {
+                ed.WriteMessage("\n[SteelStructureSuite] DSL 文件不存在。\n");
+                return;
+            }
+
+            string json = File.ReadAllText(filePath, Encoding.UTF8);
+            DslValidationReport report = DslEngineeringGate.DryRun(json, out ModelingExecutionPlan plan);
+            PrintValidationSummary(ed, filePath, report, plan);
+
+            if (!report.CanExecute || plan == null)
+            {
+                ed.WriteMessage("\n[SteelStructureSuite] 工程门禁未通过，已阻止放置。\n");
+                return;
+            }
+
+            PromptPointResult ptRes = ed.GetPoint("\n请指定插入基点: ");
+            if (ptRes.Status != PromptStatus.OK) return;
+
+            var angOpt = new PromptAngleOptions("\n请指定旋转角 (度) <0>: ")
+            {
+                BasePoint = ptRes.Value,
+                UseBasePoint = true,
+                AllowNone = true,
+                DefaultValue = 0.0
+            };
+            PromptDoubleResult angRes = ed.GetAngle(angOpt);
+            if (angRes.Status != PromptStatus.OK && angRes.Status != PromptStatus.None) return;
+            double rotRad = angRes.Status == PromptStatus.OK ? angRes.Value : 0.0;
+
+            var transform = new DslPlacementTransform
+            {
+                BaseOriginX = ptRes.Value.X,
+                BaseOriginY = ptRes.Value.Y,
+                BaseOriginZ = ptRes.Value.Z,
+                BaseRotationRad = rotRad,
+                AssignGroups = assignGroups,
+                AutoUniqueTag = true
+            };
+
+            DslExecutionResult exec = DslCadExecutor.Execute(doc, plan, json, transform);
+            if (exec.Success)
+            {
+                string grpText = assignGroups ? $"编组 {exec.AssignedGroupCount} 组" : "散件模式（未编组）";
+                ed.WriteMessage(
+                    $"\n[SteelStructureSuite] DSL 放置完成（{grpText}）：构件 {exec.CreatedStructureCount} 个、节点 {exec.CreatedConnectionCount} 个、轴网 {exec.CreatedGridCount} 套（共 {exec.CreatedEntityCount} 个图元）。\n");
+            }
+            else
+            {
+                ed.WriteMessage(
+                    $"\n[SteelStructureSuite] DSL 放置失败（Op={exec.FailedOpId}）：{exec.ErrorMessage}（回滚：{(exec.RolledBack ? "完成" : "异常")}）\n");
+            }
+        }
+
         private static string PickOpenDslFile(string title)
         {
             var dlg = new OpenFileDialog
@@ -143,6 +258,197 @@ namespace SteelStructureSuite.Commands
                 OverwritePrompt = false
             };
             return dlg.ShowDialog() == true ? Path.GetDirectoryName(dlg.FileName) : null;
+        }
+
+        /// <summary>
+        /// 供 tools/Verify-DslLibrary.ps1 脚本逐份驱动的无弹窗 DSL 自动建模验收步骤：
+        /// 从环境变量 SS_DSL_VERIFY_OUT 读取队列与索引，清空模型空间后执行校验与建模，
+        /// 并向 dsl_verify_results.tsv 追加一行包络尺寸与执行结果记录。
+        /// </summary>
+        [CommandMethod(DslCommandNames.VerifyStep, CommandFlags.Modal | CommandFlags.Session)]
+        public void VerifyDslStep()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+
+            string outDir = Environment.GetEnvironmentVariable("SS_DSL_VERIFY_OUT");
+            if (string.IsNullOrWhiteSpace(outDir))
+                outDir = Path.Combine(AppContext.BaseDirectory, "_gallery", "dsl_verify");
+            Directory.CreateDirectory(outDir);
+
+            string listPath = Path.Combine(outDir, "dsl_verify_list.txt");
+            string indexPath = Path.Combine(outDir, "dsl_verify_index.txt");
+            string resultPath = Path.Combine(outDir, "dsl_verify_results.tsv");
+
+            if (!File.Exists(listPath))
+            {
+                ed.WriteMessage($"\n[SteelStructureSuite] 未找到 DSL 验证队列：{listPath}\n");
+                return;
+            }
+
+            string[] files = File.ReadAllLines(listPath, Encoding.UTF8)
+                .Select(l => l.Trim())
+                .Where(l => !string.IsNullOrEmpty(l))
+                .ToArray();
+
+            int idx = 0;
+            if (File.Exists(indexPath))
+                int.TryParse(File.ReadAllText(indexPath, Encoding.UTF8).Trim(), out idx);
+            File.WriteAllText(indexPath, (idx + 1).ToString(), Encoding.UTF8);
+
+            if (idx < 0 || idx >= files.Length) return;
+
+            string filePath = files[idx];
+            bool gateOk = false;
+            bool execOk = false;
+            int grids = 0, structs = 0, conns = 0, entities = 0;
+            double minX = 0, minY = 0, minZ = 0, maxX = 0, maxY = 0, maxZ = 0;
+            string errorMsg = string.Empty;
+
+            try
+            {
+                ClearModelSpaceForVerify(doc);
+
+                if (!File.Exists(filePath))
+                {
+                    errorMsg = "文件不存在";
+                }
+                else
+                {
+                    string json = File.ReadAllText(filePath, Encoding.UTF8);
+                    DslValidationReport report = DslEngineeringGate.DryRun(json, out ModelingExecutionPlan plan);
+                    gateOk = report.CanExecute && report.FailCount == 0 && plan != null;
+
+                    if (plan != null && report.CanExecute)
+                    {
+                        var transform = new DslPlacementTransform
+                        {
+                            AssignGroups = true,
+                            AutoUniqueTag = true,
+                            UniqueSuffix = $"V{idx:D2}"
+                        };
+                        DslExecutionResult exec = DslCadExecutor.Execute(doc, plan, json, transform);
+                        execOk = exec.Success;
+                        grids = exec.CreatedGridCount;
+                        structs = exec.CreatedStructureCount;
+                        conns = exec.CreatedConnectionCount;
+                        entities = exec.CreatedEntityCount;
+                        if (!exec.Success)
+                            errorMsg = exec.ErrorMessage ?? "建模失败";
+                    }
+                    else
+                    {
+                        var failMsgs = report.Diagnostics
+                            .Where(d => d.Severity == CheckSeverity.Fail)
+                            .Select(d => $"{d.Code}:{d.Message}")
+                            .Concat(report.NodeResults.SelectMany(r => r.Findings)
+                                .Where(f => f.Severity == CheckSeverity.Fail)
+                                .Select(f => $"{f.FindingId}:{f.Title}"))
+                            .Take(4);
+                        errorMsg = string.Join(" | ", failMsgs);
+                    }
+
+                    TryComputeModelSpaceExtents(doc.Database, out bool hasExt,
+                        out minX, out minY, out minZ, out maxX, out maxY, out maxZ);
+                    if (!hasExt && execOk && entities > 0)
+                        errorMsg = "建模完成但未能读取模型空间三维包围盒";
+                }
+            }
+            catch (System.Exception ex)
+            {
+                errorMsg = ex.Message;
+                PluginDiagnosticsLog.LogException("DslCommands." + DslCommandNames.VerifyStep, ex);
+            }
+
+            double dx = Math.Max(0.0, maxX - minX);
+            double dy = Math.Max(0.0, maxY - minY);
+            double dz = Math.Max(0.0, maxZ - minZ);
+            string safeErr = (errorMsg ?? string.Empty).Replace("\t", " ").Replace("\r", " ").Replace("\n", " ");
+
+            if (!File.Exists(resultPath))
+            {
+                File.WriteAllText(resultPath,
+                    "Index\tFilePath\tGateOk\tExecOk\tGrids\tStructures\tConnections\tEntities\tMinX\tMinY\tMinZ\tMaxX\tMaxY\tMaxZ\tSizeX\tSizeY\tSizeZ\tError\r\n",
+                    new UTF8Encoding(true));
+            }
+            string row = string.Format(
+                System.Globalization.CultureInfo.InvariantCulture,
+                "{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8:0.0}\t{9:0.0}\t{10:0.0}\t{11:0.0}\t{12:0.0}\t{13:0.0}\t{14:0.0}\t{15:0.0}\t{16:0.0}\t{17}\r\n",
+                idx, filePath, gateOk ? "1" : "0", execOk ? "1" : "0",
+                grids, structs, conns, entities,
+                minX, minY, minZ, maxX, maxY, maxZ, dx, dy, dz, safeErr);
+            File.AppendAllText(resultPath, row, new UTF8Encoding(true));
+
+            ed.WriteMessage($"\n[SteelStructureSuite] DSL 验收 [{idx + 1}/{files.Length}] {Path.GetFileName(filePath)}: Gate={gateOk}, Exec={execOk}, Entities={entities}, Size={dx:0}x{dy:0}x{dz:0}mm\n");
+        }
+
+        private static void ClearModelSpaceForVerify(Document doc)
+        {
+            using (DocumentLock dl = doc.LockDocument())
+            using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
+            {
+                BlockTable bt = (BlockTable)tr.GetObject(doc.Database.BlockTableId, OpenMode.ForRead);
+                BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+                foreach (ObjectId id in ms)
+                {
+                    if (!id.IsValid || id.IsErased) continue;
+                    Entity ent = tr.GetObject(id, OpenMode.ForWrite, false, true) as Entity;
+                    if (ent != null) ent.Erase(true);
+                }
+                tr.Commit();
+            }
+        }
+
+        private static void TryComputeModelSpaceExtents(
+            Database db,
+            out bool hasExt,
+            out double minX, out double minY, out double minZ,
+            out double maxX, out double maxY, out double maxZ)
+        {
+            hasExt = false;
+            minX = minY = minZ = 0;
+            maxX = maxY = maxZ = 0;
+            Extents3d acc = default(Extents3d);
+
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead);
+                foreach (ObjectId id in ms)
+                {
+                    if (!id.IsValid || id.IsErased) continue;
+                    Entity ent = tr.GetObject(id, OpenMode.ForRead) as Entity;
+                    if (ent == null) continue;
+                    try
+                    {
+                        Extents3d ex = ent.GeometricExtents;
+                        if (double.IsNaN(ex.MinPoint.X) || double.IsNaN(ex.MaxPoint.X) ||
+                            double.IsInfinity(ex.MinPoint.X) || double.IsInfinity(ex.MaxPoint.X))
+                            continue;
+                        if (!hasExt)
+                        {
+                            acc = ex;
+                            hasExt = true;
+                        }
+                        else
+                        {
+                            acc.AddExtents(ex);
+                        }
+                    }
+                    catch
+                    {
+                        // 忽略无有效包围盒的辅助图元（如空文字或退化点）
+                    }
+                }
+                tr.Commit();
+            }
+
+            if (hasExt)
+            {
+                minX = acc.MinPoint.X; minY = acc.MinPoint.Y; minZ = acc.MinPoint.Z;
+                maxX = acc.MaxPoint.X; maxY = acc.MaxPoint.Y; maxZ = acc.MaxPoint.Z;
+            }
         }
 
         private static void PrintValidationSummary(

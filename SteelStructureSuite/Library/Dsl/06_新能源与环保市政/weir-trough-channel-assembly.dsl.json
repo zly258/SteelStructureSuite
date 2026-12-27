@@ -1,0 +1,38 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "水处理矩形水槽与三角堰板组合",
+    "displayName": "矩形集水槽+双侧三角溢流堰板",
+    "category": "新能源与环保市政",
+    "description": "污水处理沉淀池常用组合：3.0m×0.5m×0.45m 开口矩形钢板集水槽 + 两侧 6 缺口三角溢流堰板。",
+    "complexity": "简单",
+    "tags": ["水槽", "三角堰", "溢流堰", "水处理", "环保"]
+  },
+  "validationPolicy": { "mode": "strict" },
+  "structures": [
+    {
+      "id": "TROUGH-1", "tag": "JSC-1", "structureType": "SteelPlate",
+      "placement": { "mode": "world", "origin": [0, 0, 0] },
+      "geometry": { "span": 3000, "length": 500, "height": 450, "plateThicknessMm": 6 },
+      "material": "Q235B",
+      "options": { "plateShapeMode": "RectangularTrough" }
+    },
+    {
+      "id": "WEIR-1", "tag": "SJY-1", "structureType": "SteelPlate",
+      "placement": { "mode": "world", "origin": [0, -253, 360] },
+      "geometry": { "span": 3000, "length": 6, "height": 180, "plateThicknessMm": 6 },
+      "material": "Q235B",
+      "options": { "plateShapeMode": "TriangularWeir", "plateWeirNotchWidth": 180, "plateWeirNotchDepth": 90, "plateWeirNotchCount": 6 }
+    },
+    {
+      "id": "WEIR-2", "tag": "SJY-2", "structureType": "SteelPlate",
+      "placement": { "mode": "world", "origin": [0, 253, 360] },
+      "geometry": { "span": 3000, "length": 6, "height": 180, "plateThicknessMm": 6 },
+      "material": "Q235B",
+      "options": { "plateShapeMode": "TriangularWeir", "plateWeirNotchWidth": 180, "plateWeirNotchDepth": 90, "plateWeirNotchCount": 6 }
+    }
+  ],
+  "assemblyGroups": [
+    { "groupName": "矩形集水槽与双侧三角堰", "memberRefs": ["TROUGH-1", "WEIR-1", "WEIR-2"] }
+  ]
+}

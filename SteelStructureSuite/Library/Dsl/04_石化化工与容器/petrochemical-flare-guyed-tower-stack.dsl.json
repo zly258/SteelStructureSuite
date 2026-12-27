@@ -1,0 +1,175 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "石化高架火炬支撑塔架与监测环台",
+    "displayName": "28m高火炬支撑塔架+Ø1.4m火炬圆筒+环形监测平台+爬梯",
+    "category": "石化化工与容器",
+    "description": "依据 SH/T 3070-2016、GB 50051-2021 与 HG/T 21574-2018：4.0m×4.0m×28.0m 五节火炬支撑塔架内置 Ø1400×18mm 钢制火炬圆筒，18.0m 标高设 Ø4.4m 环形巡检平台并沿塔壁配置护笼直梯。",
+    "complexity": "复杂",
+    "tags": [
+      "火炬塔架",
+      "钢制烟囱",
+      "环形平台",
+      "石化设备",
+      "SH/T3070",
+      "GB50051"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "FLARE-TWR",
+      "tag": "HJTJ-1",
+      "structureType": "FlareStackGuyedTower",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4000,
+        "length": 4000,
+        "height": 28000,
+        "bayCount": 5
+      },
+      "sections": {
+        "columnSection": "P273x10",
+        "beamSection": "P159x6",
+        "braceSection": "P114x5"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "concentratedLoadKn": 12.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 36,
+        "basePlateMargin": 140,
+        "baseStiffenerHeight": 280,
+        "anchorBoltDia": 30,
+        "anchorBoltCount": 8
+      }
+    },
+    {
+      "id": "FLARE-STACK",
+      "tag": "HJTT-1",
+      "structureType": "SteelChimneyStack",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2000,
+          2000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1400,
+        "length": 1400,
+        "height": 28000,
+        "bayCount": 5,
+        "diameterMm": 1400,
+        "wallThicknessMm": 18,
+        "plateThicknessMm": 18
+      },
+      "sections": {
+        "columnSection": "P426x12",
+        "beamSection": "L90x90x8",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 4.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 36,
+        "basePlateMargin": 140,
+        "baseStiffenerHeight": 280,
+        "anchorBoltDia": 30,
+        "anchorBoltCount": 12
+      }
+    },
+    {
+      "id": "FLARE-PLAT",
+      "tag": "JCHT-1",
+      "structureType": "TowerCircularPlatform",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2000,
+          2000,
+          18000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4400,
+        "length": 4400,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "C16a",
+        "beamSection": "C16a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {}
+    },
+    {
+      "id": "FLARE-LAD",
+      "tag": "HJPT-1",
+      "structureType": "SafetyCagedLadder",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2000,
+          -200,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 500,
+        "length": 750,
+        "height": 18000
+      },
+      "sections": {
+        "columnSection": "L63x63x6",
+        "beamSection": "D20",
+        "braceSection": "-50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "concentratedLoadKn": 2.0
+      },
+      "options": {}
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "石化高架火炬塔架与环台系统",
+      "memberRefs": [
+        "FLARE-TWR",
+        "FLARE-STACK",
+        "FLARE-PLAT",
+        "FLARE-LAD"
+      ]
+    }
+  ]
+}

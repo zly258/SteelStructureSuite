@@ -499,7 +499,7 @@ namespace SteelStructureSuite.Services.Dsl
                     NodeId = nodeId ?? string.Empty,
                     Path = optionsPath + ".stairLayout",
                     Message = $"无效的楼梯布置形式 stairLayout：\"{options.StairLayout}\"。",
-                    Suggestion = "请使用 SingleFlight / SingleFlightWithLanding / DoubleFlightParallel / DoubleFlightL。"
+                    Suggestion = "请使用 SingleFlight / DoubleFlightParallel / DoubleFlightLTurn / SingleFlightMidLanding。"
                 });
             }
 
@@ -584,6 +584,107 @@ namespace SteelStructureSuite.Services.Dsl
                 "管道逐段间距 pipeSpacingsText",
                 0,
                 diagnostics);
+
+            if (!string.IsNullOrWhiteSpace(options.PlateShapeMode) &&
+                !TryParseEnumStrict(options.PlateShapeMode, out SteelPlateShapeMode _))
+            {
+                diagnostics.Add(new DslDiagnostic
+                {
+                    Code = "DSL-OPT-013",
+                    Severity = CheckSeverity.Fail,
+                    NodeId = nodeId ?? string.Empty,
+                    Path = optionsPath + ".plateShapeMode",
+                    Message = $"无效的钢板形态 plateShapeMode：\"{options.PlateShapeMode}\"。",
+                    Suggestion = "请使用 Rectangle / Polygon / PathExtruded / TriangularWeir / RectangularTrough / ConicalSludgeHopper。"
+                });
+            }
+            if (!string.IsNullOrWhiteSpace(options.PlateOrientation) &&
+                !TryParseEnumStrict(options.PlateOrientation, out SteelPlateOrientation _))
+            {
+                diagnostics.Add(new DslDiagnostic
+                {
+                    Code = "DSL-OPT-014",
+                    Severity = CheckSeverity.Fail,
+                    NodeId = nodeId ?? string.Empty,
+                    Path = optionsPath + ".plateOrientation",
+                    Message = $"无效的钢板姿态 plateOrientation：\"{options.PlateOrientation}\"。",
+                    Suggestion = "请使用 Horizontal / Vertical。"
+                });
+            }
+            if (!string.IsNullOrWhiteSpace(options.PlateSurfaceType) &&
+                !TryParseEnumStrict(options.PlateSurfaceType, out SteelPlateSurfaceType _))
+            {
+                diagnostics.Add(new DslDiagnostic
+                {
+                    Code = "DSL-OPT-015",
+                    Severity = CheckSeverity.Fail,
+                    NodeId = nodeId ?? string.Empty,
+                    Path = optionsPath + ".plateSurfaceType",
+                    Message = $"无效的钢板表面型式 plateSurfaceType：\"{options.PlateSurfaceType}\"。",
+                    Suggestion = "请使用 Plain / Checkered。"
+                });
+            }
+            if (!string.IsNullOrWhiteSpace(options.PlateContourSerialized))
+            {
+                int validPts = 0;
+                bool badToken = false;
+                foreach (string seg in options.PlateContourSerialized.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+                {
+                    string[] xy = seg.Split(',');
+                    if (xy.Length >= 2 &&
+                        double.TryParse(xy[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double px) &&
+                        double.TryParse(xy[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double py) &&
+                        !double.IsNaN(px) && !double.IsInfinity(px) && !double.IsNaN(py) && !double.IsInfinity(py))
+                    {
+                        validPts++;
+                    }
+                    else
+                    {
+                        badToken = true;
+                        break;
+                    }
+                }
+                if (badToken || validPts < 3)
+                {
+                    diagnostics.Add(new DslDiagnostic
+                    {
+                        Code = "DSL-OPT-016",
+                        Severity = CheckSeverity.Fail,
+                        NodeId = nodeId ?? string.Empty,
+                        Path = optionsPath + ".plateContourSerialized",
+                        Message = "异形钢板轮廓 plateContourSerialized 格式无效（至少需 3 个有效 x,y 点，分号分隔）。",
+                        Suggestion = "示例：\"0,0;500,0;500,300;150,300;150,600;0,600\"。"
+                    });
+                }
+            }
+            if (options.PlateBoltRows.HasValue && (options.PlateBoltRows.Value < 1 || options.PlateBoltRows.Value > 20))
+            {
+                diagnostics.Add(new DslDiagnostic { Code = "DSL-OPT-017", Severity = CheckSeverity.Fail, NodeId = nodeId ?? string.Empty, Path = optionsPath + ".plateBoltRows", Message = $"钢板螺栓行数 plateBoltRows={options.PlateBoltRows.Value} 超出范围（1~20）。" });
+            }
+            if (options.PlateBoltColumns.HasValue && (options.PlateBoltColumns.Value < 1 || options.PlateBoltColumns.Value > 20))
+            {
+                diagnostics.Add(new DslDiagnostic { Code = "DSL-OPT-017", Severity = CheckSeverity.Fail, NodeId = nodeId ?? string.Empty, Path = optionsPath + ".plateBoltColumns", Message = $"钢板螺栓列数 plateBoltColumns={options.PlateBoltColumns.Value} 超出范围（1~20）。" });
+            }
+            if (options.PlateBoltDiameter.HasValue && (options.PlateBoltDiameter.Value < 6.0 || options.PlateBoltDiameter.Value > 64.0))
+            {
+                diagnostics.Add(new DslDiagnostic { Code = "DSL-OPT-017", Severity = CheckSeverity.Fail, NodeId = nodeId ?? string.Empty, Path = optionsPath + ".plateBoltDiameter", Message = $"钢板螺栓直径 plateBoltDiameter={options.PlateBoltDiameter.Value} 超出范围（6~64mm）。" });
+            }
+            if (options.AnchorBoltCount.HasValue && (options.AnchorBoltCount.Value < 2 || options.AnchorBoltCount.Value > 16))
+            {
+                diagnostics.Add(new DslDiagnostic { Code = "DSL-OPT-017", Severity = CheckSeverity.Fail, NodeId = nodeId ?? string.Empty, Path = optionsPath + ".anchorBoltCount", Message = $"锚栓数量 anchorBoltCount={options.AnchorBoltCount.Value} 超出范围（2~16）。" });
+            }
+            if (options.AnchorBoltDia.HasValue && (options.AnchorBoltDia.Value < 12.0 || options.AnchorBoltDia.Value > 64.0))
+            {
+                diagnostics.Add(new DslDiagnostic { Code = "DSL-OPT-017", Severity = CheckSeverity.Fail, NodeId = nodeId ?? string.Empty, Path = optionsPath + ".anchorBoltDia", Message = $"锚栓直径 anchorBoltDia={options.AnchorBoltDia.Value} 超出范围（12~64mm）。" });
+            }
+            if (options.BasePlateThickness.HasValue && (options.BasePlateThickness.Value < 6.0 || options.BasePlateThickness.Value > 100.0))
+            {
+                diagnostics.Add(new DslDiagnostic { Code = "DSL-OPT-017", Severity = CheckSeverity.Fail, NodeId = nodeId ?? string.Empty, Path = optionsPath + ".basePlateThickness", Message = $"柱脚底板厚 basePlateThickness={options.BasePlateThickness.Value} 超出范围（6~100mm）。" });
+            }
+            if (options.StairWellGap.HasValue && (options.StairWellGap.Value < 0.0 || options.StairWellGap.Value > 2000.0))
+            {
+                diagnostics.Add(new DslDiagnostic { Code = "DSL-OPT-017", Severity = CheckSeverity.Fail, NodeId = nodeId ?? string.Empty, Path = optionsPath + ".stairWellGap", Message = $"梯井净距 stairWellGap={options.StairWellGap.Value} 超出范围（0~2000mm）。" });
+            }
         }
 
         private static void ValidateZoneBayChainText(

@@ -1,0 +1,211 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "10t桥式吊车门式刚架厂房标准间",
+    "displayName": "18m跨带吊车门式刚架+双侧吊车梁+屋面水平支撑+牛腿节点",
+    "category": "厂房与刚架",
+    "description": "依据 GB 51022-2015、GB 50017-2017 与 16G519：18.0m 跨带吊车门式刚架（长 12.0m、2 柱距、檐高 9.6m），6.6m 标高双侧设 6.0m 跨重型吊车梁及钢柱牛腿托座，屋面设水平支撑保证纵向刚度。",
+    "complexity": "复杂",
+    "tags": [
+      "吊车门式刚架",
+      "吊车梁",
+      "牛腿托座",
+      "屋面支撑",
+      "GB51022",
+      "16G519"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "CPF-MAIN",
+      "tag": "DCGJ-1",
+      "structureType": "CranePortalFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 18000,
+        "length": 12000,
+        "height": 9600,
+        "subHeight": 1500,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW400x400x13x21",
+        "beamSection": "HN550x200x10x16",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "concentratedLoadKn": 45.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 32,
+        "basePlateMargin": 120,
+        "baseStiffenerHeight": 260,
+        "anchorBoltDia": 27,
+        "anchorBoltCount": 6
+      }
+    },
+    {
+      "id": "CRG-LEFT",
+      "tag": "DCL-L1",
+      "structureType": "CraneRunwayGirder",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          450,
+          0,
+          6600
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 400,
+        "height": 900
+      },
+      "sections": {
+        "columnSection": "HW400x400x13x21",
+        "beamSection": "HN700x300x13x24",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 5.5,
+        "concentratedLoadKn": 75.0
+      },
+      "options": {}
+    },
+    {
+      "id": "CRG-RIGHT",
+      "tag": "DCL-R1",
+      "structureType": "CraneRunwayGirder",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          17550,
+          0,
+          6600
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 400,
+        "height": 900
+      },
+      "sections": {
+        "columnSection": "HW400x400x13x21",
+        "beamSection": "HN700x300x13x24",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 5.5,
+        "concentratedLoadKn": 75.0
+      },
+      "options": {}
+    },
+    {
+      "id": "ROOF-HBRACE",
+      "tag": "SC-1",
+      "structureType": "RoofHorizontalBracing",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          9600
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 18000,
+        "length": 6000,
+        "height": 400
+      },
+      "sections": {
+        "columnSection": "P159x6",
+        "beamSection": "HN350x175x7x11",
+        "braceSection": "P114x5"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 3.0
+      },
+      "options": {}
+    }
+  ],
+  "connections": [
+    {
+      "id": "CN-CORBEL-L",
+      "connectionType": "CantileverCorbelBracket",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          200,
+          6000,
+          6400
+        ],
+        "rotationDeg": 0
+      },
+      "frame": {
+        "mainAxis": [
+          0,
+          0,
+          1
+        ],
+        "secondaryAxis": [
+          1,
+          0,
+          0
+        ]
+      },
+      "members": {
+        "mainRef": "CPF-MAIN",
+        "secondaryRef": "CRG-LEFT",
+        "mainSection": "HW400x400x13x21",
+        "secondarySection": "HN700x300x13x24",
+        "mainSteelGrade": "Q355",
+        "secondarySteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "shearKn": 95,
+        "momentKnM": 48,
+        "axialKn": 0
+      },
+      "detailing": {
+        "plateThicknessMm": 24,
+        "stiffenerThicknessMm": 16,
+        "webFilletLegMm": 10,
+        "flangeFilletLegMm": 12
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "带吊车门式刚架厂房标准间",
+      "memberRefs": [
+        "CPF-MAIN",
+        "CRG-LEFT",
+        "CRG-RIGHT",
+        "ROOF-HBRACE"
+      ]
+    }
+  ]
+}

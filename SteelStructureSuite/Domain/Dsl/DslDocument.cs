@@ -95,6 +95,36 @@ namespace SteelStructureSuite.Domain.Dsl
         [JsonPropertyName("units")]
 #endif
         public DslUnitsSpec Units { get; set; }
+
+        [DataMember(Name = "category", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("category")]
+#endif
+        public string Category { get; set; }
+
+        [DataMember(Name = "displayName", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("displayName")]
+#endif
+        public string DisplayName { get; set; }
+
+        [DataMember(Name = "description", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("description")]
+#endif
+        public string Description { get; set; }
+
+        [DataMember(Name = "complexity", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("complexity")]
+#endif
+        public string Complexity { get; set; }
+
+        [DataMember(Name = "tags", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("tags")]
+#endif
+        public List<string> Tags { get; set; }
     }
 
     [DataContract]
@@ -752,6 +782,186 @@ namespace SteelStructureSuite.Domain.Dsl
         [JsonPropertyName("pipeSpacingsText")]
 #endif
         public string PipeSpacingsText { get; set; }
+
+        [DataMember(Name = "endPointOffsetZ", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("endPointOffsetZ")]
+#endif
+        public double? EndPointOffsetZ { get; set; }
+
+        [DataMember(Name = "supportInverted", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("supportInverted")]
+#endif
+        public bool? SupportInverted { get; set; }
+
+        [DataMember(Name = "skipStartPost", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("skipStartPost")]
+#endif
+        public bool? SkipStartPost { get; set; }
+
+        [DataMember(Name = "stairTurnLeft", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("stairTurnLeft")]
+#endif
+        public bool? StairTurnLeft { get; set; }
+
+        [DataMember(Name = "stairWellGap", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("stairWellGap")]
+#endif
+        public double? StairWellGap { get; set; }
+
+        [DataMember(Name = "plateShapeMode", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("plateShapeMode")]
+#endif
+        public string PlateShapeMode { get; set; }
+
+        [DataMember(Name = "plateOrientation", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("plateOrientation")]
+#endif
+        public string PlateOrientation { get; set; }
+
+        [DataMember(Name = "plateSurfaceType", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("plateSurfaceType")]
+#endif
+        public string PlateSurfaceType { get; set; }
+
+        [DataMember(Name = "plateContourSerialized", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("plateContourSerialized")]
+#endif
+        public string PlateContourSerialized { get; set; }
+
+        [DataMember(Name = "plateBoltEnabled", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("plateBoltEnabled")]
+#endif
+        public bool? PlateBoltEnabled { get; set; }
+
+        [DataMember(Name = "plateBoltRows", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("plateBoltRows")]
+#endif
+        public int? PlateBoltRows { get; set; }
+
+        [DataMember(Name = "plateBoltColumns", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("plateBoltColumns")]
+#endif
+        public int? PlateBoltColumns { get; set; }
+
+        [DataMember(Name = "plateBoltDiameter", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("plateBoltDiameter")]
+#endif
+        public double? PlateBoltDiameter { get; set; }
+
+        [DataMember(Name = "plateBoltLength", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("plateBoltLength")]
+#endif
+        public double? PlateBoltLength { get; set; }
+
+        [DataMember(Name = "plateBoltDesignation", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("plateBoltDesignation")]
+#endif
+        public string PlateBoltDesignation { get; set; }
+
+        [DataMember(Name = "plateBoltGrade", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("plateBoltGrade")]
+#endif
+        public string PlateBoltGrade { get; set; }
+
+        [DataMember(Name = "plateBoltEdgeMargin", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("plateBoltEdgeMargin")]
+#endif
+        public double? PlateBoltEdgeMargin { get; set; }
+
+        [DataMember(Name = "basePlateThickness", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("basePlateThickness")]
+#endif
+        public double? BasePlateThickness { get; set; }
+
+        [DataMember(Name = "basePlateMargin", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("basePlateMargin")]
+#endif
+        public double? BasePlateMargin { get; set; }
+
+        [DataMember(Name = "baseStiffenerHeight", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("baseStiffenerHeight")]
+#endif
+        public double? BaseStiffenerHeight { get; set; }
+
+        [DataMember(Name = "anchorBoltDia", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("anchorBoltDia")]
+#endif
+        public double? AnchorBoltDia { get; set; }
+
+        [DataMember(Name = "anchorBoltCount", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("anchorBoltCount")]
+#endif
+        public int? AnchorBoltCount { get; set; }
+
+        [DataMember(Name = "pedestalWidth", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("pedestalWidth")]
+#endif
+        public double? PedestalWidth { get; set; }
+
+        [DataMember(Name = "pedestalLength", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("pedestalLength")]
+#endif
+        public double? PedestalLength { get; set; }
+
+        [DataMember(Name = "pedestalDepth", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("pedestalDepth")]
+#endif
+        public double? PedestalDepth { get; set; }
+
+        [DataMember(Name = "plateBottomWidth", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("plateBottomWidth")]
+#endif
+        public double? PlateBottomWidth { get; set; }
+
+        [DataMember(Name = "plateBottomLength", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("plateBottomLength")]
+#endif
+        public double? PlateBottomLength { get; set; }
+
+        [DataMember(Name = "plateWeirNotchWidth", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("plateWeirNotchWidth")]
+#endif
+        public double? PlateWeirNotchWidth { get; set; }
+
+        [DataMember(Name = "plateWeirNotchDepth", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("plateWeirNotchDepth")]
+#endif
+        public double? PlateWeirNotchDepth { get; set; }
+
+        [DataMember(Name = "plateWeirNotchCount", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("plateWeirNotchCount")]
+#endif
+        public int? PlateWeirNotchCount { get; set; }
     }
 
     [DataContract]

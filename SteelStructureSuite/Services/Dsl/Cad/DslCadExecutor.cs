@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Autodesk.AutoCAD.ApplicationServices;
@@ -13,6 +13,21 @@ using SteelStructureSuite.Services.Modeling;
 
 namespace SteelStructureSuite.Services.Dsl.Cad
 {
+    /// <summary>DSL 族库放置整体变换与编组控制（零 XData 改动，支持同一份 DSL 任意点/转角重复放置）。</summary>
+    public sealed class DslPlacementTransform
+    {
+        public double BaseOriginX { get; set; }
+        public double BaseOriginY { get; set; }
+        public double BaseOriginZ { get; set; }
+        public double BaseRotationRad { get; set; }
+        /// <summary>是否按 DSL 中的 assemblyGroups 写组名；false 时强制作为独立散件放置。</summary>
+        public bool AssignGroups { get; set; } = true;
+        /// <summary>重复放置时为位号与组名追加唯一短后缀，避免同名冲突。</summary>
+        public bool AutoUniqueTag { get; set; }
+        /// <summary>用于去重后缀的短标识（空则基于时间戳生成 4 位十六进制后缀）。</summary>
+        public string UniqueSuffix { get; set; }
+    }
+
     /// <summary>
     /// SteelStructureDSL Phase 2 CAD 事务执行器：
     /// 1. 在 DocumentLock 下按 ModelingExecutionPlan 拓扑顺序编排调用既有建模服务，不自行编写任何几何算法；
@@ -26,10 +41,19 @@ namespace SteelStructureSuite.Services.Dsl.Cad
         public static DslExecutionResult Execute(
             Document doc,
             ModelingExecutionPlan plan,
-            string sourceDslJson = null)
+            string sourceDslJson = null,
+            DslPlacementTransform transform = null)
         {
             if (doc == null) throw new ArgumentNullException(nameof(doc));
             if (plan == null) throw new ArgumentNullException(nameof(plan));
+
+            string uniqueSuffix = null;
+            if (transform != null && transform.AutoUniqueTag)
+            {
+                uniqueSuffix = !string.IsNullOrWhiteSpace(transform.UniqueSuffix)
+                    ? transform.UniqueSuffix.Trim()
+                    : Guid.NewGuid().ToString("N").Substring(0, 4).ToUpperInvariant();
+            }
 
             var result = new DslExecutionResult
             {
@@ -55,23 +79,24 @@ namespace SteelStructureSuite.Services.Dsl.Cad
 
                         if (op is CreateAxisGridOp gridOp)
                         {
-                            ExecuteCreateAxisGrid(doc, gridOp, gridParamsMap, createdGridIds, result);
+                            ExecuteCreateAxisGrid(doc, gridOp, gridParamsMap, createdGridIds, result, transform, uniqueSuffix);
                         }
                         else if (op is GenerateGridMembersOp gmOp)
                         {
-                            ExecuteGenerateGridMembers(doc, gmOp, gridParamsMap, result);
+                            ExecuteGenerateGridMembers(doc, gmOp, gridParamsMap, result, uniqueSuffix);
                         }
                         else if (op is CreateStructureOp stOp)
                         {
-                            ExecuteCreateStructure(db, stOp, primaryObjectIds, nodeObjectIds, createdObjectIds, result);
+                            ExecuteCreateStructure(db, stOp, primaryObjectIds, nodeObjectIds, createdObjectIds, result, transform, uniqueSuffix);
                         }
                         else if (op is CreateConnectionOp cnOp)
                         {
-                            ExecuteCreateConnection(db, cnOp, primaryObjectIds, nodeObjectIds, createdObjectIds, result);
+                            ExecuteCreateConnection(db, cnOp, primaryObjectIds, nodeObjectIds, createdObjectIds, result, transform);
                         }
                         else if (op is AssignAssemblyGroupOp grpOp)
                         {
-                            ExecuteAssignAssemblyGroup(db, grpOp, nodeObjectIds, result);
+                            if (transform == null || transform.AssignGroups)
+                                ExecuteAssignAssemblyGroup(db, grpOp, nodeObjectIds, result, uniqueSuffix);
                         }
 
                         result.ExecutedOpCount++;
@@ -102,14 +127,26 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             CreateAxisGridOp op,
             Dictionary<string, AxisGridParams> gridParamsMap,
             List<string> createdGridIds,
-            DslExecutionResult result)
+            DslExecutionResult result,
+            DslPlacementTransform transform,
+            string uniqueSuffix)
         {
-            string gridId = string.IsNullOrWhiteSpace(op.GridId) ? op.SourceNodeId : op.GridId.Trim();
-            int created = AxisGridBuilder.Draw(doc, op.GridParams, gridId);
+            string baseId = string.IsNullOrWhiteSpace(op.GridId) ? op.SourceNodeId : op.GridId.Trim();
+            string gridId = string.IsNullOrEmpty(uniqueSuffix) ? baseId : $"{baseId}_{uniqueSuffix}";
+            AxisGridParams gp = op.GridParams;
+            if (transform != null && gp != null)
+            {
+                TransformPoint(gp.OriginX, gp.OriginY, gp.OriginZ, transform, out double gx, out double gy, out double gz);
+                gp.OriginX = gx;
+                gp.OriginY = gy;
+                gp.OriginZ = gz;
+            }
+            int created = AxisGridBuilder.Draw(doc, gp, gridId);
             if (created <= 0)
                 throw new InvalidOperationException($"轴网 {gridId} 绘制未生成任何图元。");
 
-            gridParamsMap[gridId] = op.GridParams;
+            gridParamsMap[baseId] = gp;
+            gridParamsMap[gridId] = gp;
             createdGridIds.Add(gridId);
             result.CreatedGridCount++;
             result.CreatedEntityCount += created;
@@ -121,31 +158,34 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             Document doc,
             GenerateGridMembersOp op,
             Dictionary<string, AxisGridParams> gridParamsMap,
-            DslExecutionResult result)
+            DslExecutionResult result,
+            string uniqueSuffix)
         {
-            if (!gridParamsMap.TryGetValue(op.GridId, out AxisGridParams gridParams))
+            string targetGridId = string.IsNullOrEmpty(uniqueSuffix) ? op.GridId : $"{op.GridId}_{uniqueSuffix}";
+            if (!gridParamsMap.TryGetValue(targetGridId, out AxisGridParams gridParams) &&
+                !gridParamsMap.TryGetValue(op.GridId, out gridParams))
                 throw new InvalidOperationException($"轴网联动建模 {op.SourceNodeId} 未找到已创建的轴网 {op.GridId}。");
 
             AxisGridModelingResult gmRes;
             if (string.Equals(op.MemberKind, "Columns", StringComparison.OrdinalIgnoreCase))
             {
                 gmRes = AxisGridModelingService.GenerateColumns(
-                    doc, gridParams, op.GridId, op.ColumnOptions ?? new AxisGridColumnOptions());
+                    doc, gridParams, targetGridId, op.ColumnOptions ?? new AxisGridColumnOptions());
             }
             else if (string.Equals(op.MemberKind, "Beams", StringComparison.OrdinalIgnoreCase))
             {
                 gmRes = AxisGridModelingService.GenerateBeams(
-                    doc, gridParams, op.GridId, op.BeamOptions ?? new AxisGridBeamOptions());
+                    doc, gridParams, targetGridId, op.BeamOptions ?? new AxisGridBeamOptions());
             }
             else if (string.Equals(op.MemberKind, "Platform", StringComparison.OrdinalIgnoreCase))
             {
                 gmRes = AxisGridModelingService.GeneratePlatformFromGrid(
-                    doc, gridParams, op.GridId, op.PlatformOptions ?? new AxisGridPlatformOptions());
+                    doc, gridParams, targetGridId, op.PlatformOptions ?? new AxisGridPlatformOptions());
             }
             else if (string.Equals(op.MemberKind, "Braces", StringComparison.OrdinalIgnoreCase))
             {
                 gmRes = AxisGridModelingService.GenerateBraces(
-                    doc, gridParams, op.GridId, op.BraceOptions ?? new AxisGridBraceOptions());
+                    doc, gridParams, targetGridId, op.BraceOptions ?? new AxisGridBraceOptions());
             }
             else
             {
@@ -154,7 +194,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
 
             result.CreatedGridMemberCount += gmRes.Created;
             result.CreatedEntityCount += gmRes.Created;
-            result.RollbackLedger.RecordGridMembers(op.OpId, op.SourceNodeId, op.GridId);
+            result.RollbackLedger.RecordGridMembers(op.OpId, op.SourceNodeId, targetGridId);
         }
 
         private static void ExecuteCreateStructure(
@@ -163,9 +203,19 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             Dictionary<string, ObjectId> primaryObjectIds,
             Dictionary<string, List<ObjectId>> nodeObjectIds,
             List<ObjectId> createdObjectIds,
-            DslExecutionResult result)
+            DslExecutionResult result,
+            DslPlacementTransform transform,
+            string uniqueSuffix)
         {
             SteelStructureParams p = MapBuildSpecToSteelStructureParams(op.BuildSpec);
+            if (transform != null)
+            {
+                TransformPoint(p.Origin.X, p.Origin.Y, p.Origin.Z, transform, out double tx, out double ty, out double tz);
+                p.Origin = new Point3d(tx, ty, tz);
+                p.RotationRad += transform.BaseRotationRad;
+            }
+            if (!string.IsNullOrEmpty(uniqueSuffix))
+                p.Tag = $"{p.Tag}-{uniqueSuffix}";
             var ids = new List<ObjectId>();
 
             if (op.EngineeringInput != null && SteelStructureBuilder.IsExtendedComponent(op.StructureType))
@@ -235,16 +285,24 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             Dictionary<string, ObjectId> primaryObjectIds,
             Dictionary<string, List<ObjectId>> nodeObjectIds,
             List<ObjectId> createdObjectIds,
-            DslExecutionResult result)
+            DslExecutionResult result,
+            DslPlacementTransform transform)
         {
             // 运行期符号表句柄注入：优先从 ObjectId 符号表取上游构件 Handle，兜底走无头符号表
             string mainHandle = ResolveHandle(op.MainRefNodeId, primaryObjectIds, result.SymbolTable);
             string secondaryHandle = ResolveHandle(op.SecondaryRefNodeId, primaryObjectIds, result.SymbolTable);
 
             ConnectionCalculationResult calc = ConnectionCalculationService.Calculate(op.DesignInput);
-            Point3d origin = new Point3d(op.Origin.X, op.Origin.Y, op.Origin.Z);
+            double ox = op.Origin.X, oy = op.Origin.Y, oz = op.Origin.Z;
             Vector3d mainAxis = ToUnitVector(op.MainAxis, Vector3d.ZAxis);
             Vector3d secAxis = ToUnitVector(op.SecondaryAxis, Vector3d.XAxis);
+            if (transform != null)
+            {
+                TransformPoint(ox, oy, oz, transform, out ox, out oy, out oz);
+                mainAxis = RotateVectorZ(mainAxis, transform.BaseRotationRad);
+                secAxis = RotateVectorZ(secAxis, transform.BaseRotationRad);
+            }
+            Point3d origin = new Point3d(ox, oy, oz);
 
             StoredConnectionRecord stored;
             using (Transaction tr = db.TransactionManager.StartTransaction())
@@ -290,7 +348,8 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             Database db,
             AssignAssemblyGroupOp op,
             Dictionary<string, List<ObjectId>> nodeObjectIds,
-            DslExecutionResult result)
+            DslExecutionResult result,
+            string uniqueSuffix)
         {
             var memberIds = new List<ObjectId>();
             if (op.MemberNodeIds != null)
@@ -307,13 +366,31 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             if (memberIds.Count == 0)
                 throw new InvalidOperationException($"组合编组 {op.GroupName} 未解析到任何有效成员实体。");
 
+            string groupName = string.IsNullOrEmpty(uniqueSuffix) ? op.GroupName : $"{op.GroupName}_{uniqueSuffix}";
             string groupId = Guid.NewGuid().ToString("N");
-            int assigned = AssemblyGroupService.AssignGroup(db, memberIds, groupId, op.GroupName);
+            int assigned = AssemblyGroupService.AssignGroup(db, memberIds, groupId, groupName);
             if (assigned <= 0)
-                throw new InvalidOperationException($"组合编组 {op.GroupName} 写入失败。");
+                throw new InvalidOperationException($"组合编组 {groupName} 写入失败。");
 
             result.AssignedGroupCount++;
-            result.RollbackLedger.RecordAssemblyGroup(op.OpId, op.SourceNodeId, op.GroupName);
+            result.RollbackLedger.RecordAssemblyGroup(op.OpId, op.SourceNodeId, groupName);
+        }
+
+        private static void TransformPoint(double x, double y, double z, DslPlacementTransform t, out double ox, out double oy, out double oz)
+        {
+            double cos = Math.Cos(t.BaseRotationRad);
+            double sin = Math.Sin(t.BaseRotationRad);
+            ox = t.BaseOriginX + x * cos - y * sin;
+            oy = t.BaseOriginY + x * sin + y * cos;
+            oz = t.BaseOriginZ + z;
+        }
+
+        private static Vector3d RotateVectorZ(Vector3d v, double angleRad)
+        {
+            if (Math.Abs(angleRad) < 1e-9) return v;
+            double cos = Math.Cos(angleRad);
+            double sin = Math.Sin(angleRad);
+            return new Vector3d(v.X * cos - v.Y * sin, v.X * sin + v.Y * cos, v.Z).GetNormal();
         }
 
         /// <summary>在 NOD 中写入只读 SS_DSL_TRACE_V1 溯源字典，绝不修改既有实体 XData 格式。</summary>
@@ -460,7 +537,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             return v.Length > 1e-9 ? v.GetNormal() : fallback;
         }
 
-        private static SteelStructureParams MapBuildSpecToSteelStructureParams(DslStructureBuildSpec spec)
+        internal static SteelStructureParams MapBuildSpecToSteelStructureParams(DslStructureBuildSpec spec)
         {
             if (spec == null) return new SteelStructureParams();
 
@@ -478,7 +555,8 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                 ColumnSection = spec.ColumnSection,
                 BeamSection = spec.BeamSection,
                 BraceSection = spec.BraceSection,
-                Material = spec.Material
+                Material = spec.Material,
+                PlateThickness = spec.PlateThicknessMm > 0 ? spec.PlateThicknessMm : 12.0
             };
 
             if (Enum.TryParse(spec.SectionAlign ?? string.Empty, true, out SectionAlignment secAlign))
@@ -510,6 +588,41 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                 p.RackBraceMode = rackBraceMode;
             p.PipeSpecsText = spec.PipeSpecsText ?? string.Empty;
             p.PipeSpacingsText = spec.PipeSpacingsText ?? string.Empty;
+
+            if (spec.EndPointOffsetZ.HasValue) p.EndPointOffsetZ = spec.EndPointOffsetZ.Value;
+            if (spec.SupportInverted.HasValue) p.SupportInverted = spec.SupportInverted.Value;
+            if (spec.SkipStartPost.HasValue) p.SkipStartPost = spec.SkipStartPost.Value;
+            if (spec.StairTurnLeft.HasValue) p.StairTurnLeft = spec.StairTurnLeft.Value;
+            if (spec.StairWellGap.HasValue) p.StairWellGap = spec.StairWellGap.Value;
+            if (DslSemanticValidator.TryParseEnumStrict(spec.PlateShapeMode, out SteelPlateShapeMode pShape))
+                p.PlateShapeMode = pShape;
+            if (DslSemanticValidator.TryParseEnumStrict(spec.PlateOrientation, out SteelPlateOrientation pOrient))
+                p.PlateOrientation = pOrient;
+            if (DslSemanticValidator.TryParseEnumStrict(spec.PlateSurfaceType, out SteelPlateSurfaceType pSurf))
+                p.PlateSurfaceType = pSurf;
+            if (!string.IsNullOrWhiteSpace(spec.PlateContourSerialized))
+                p.PlateContourSerialized = spec.PlateContourSerialized.Trim();
+            if (spec.PlateBoltEnabled.HasValue) p.PlateBoltEnabled = spec.PlateBoltEnabled.Value;
+            if (spec.PlateBoltRows.HasValue) p.PlateBoltRows = spec.PlateBoltRows.Value;
+            if (spec.PlateBoltColumns.HasValue) p.PlateBoltColumns = spec.PlateBoltColumns.Value;
+            if (spec.PlateBoltDiameter.HasValue) p.PlateBoltDiameter = spec.PlateBoltDiameter.Value;
+            if (spec.PlateBoltLength.HasValue) p.PlateBoltLength = spec.PlateBoltLength.Value;
+            if (!string.IsNullOrWhiteSpace(spec.PlateBoltDesignation)) p.PlateBoltDesignation = spec.PlateBoltDesignation.Trim();
+            if (!string.IsNullOrWhiteSpace(spec.PlateBoltGrade)) p.PlateBoltGrade = spec.PlateBoltGrade.Trim();
+            if (spec.PlateBoltEdgeMargin.HasValue) p.PlateBoltEdgeMargin = spec.PlateBoltEdgeMargin.Value;
+            if (spec.BasePlateThickness.HasValue) p.BasePlateThickness = spec.BasePlateThickness.Value;
+            if (spec.BasePlateMargin.HasValue) p.BasePlateMargin = spec.BasePlateMargin.Value;
+            if (spec.BaseStiffenerHeight.HasValue) p.BaseStiffenerHeight = spec.BaseStiffenerHeight.Value;
+            if (spec.AnchorBoltDia.HasValue) p.AnchorBoltDia = spec.AnchorBoltDia.Value;
+            if (spec.AnchorBoltCount.HasValue) p.AnchorBoltCount = spec.AnchorBoltCount.Value;
+            if (spec.PedestalWidth.HasValue) p.PedestalWidth = spec.PedestalWidth.Value;
+            if (spec.PedestalLength.HasValue) p.PedestalLength = spec.PedestalLength.Value;
+            if (spec.PedestalDepth.HasValue) p.PedestalDepth = spec.PedestalDepth.Value;
+            if (spec.PlateBottomWidth.HasValue) p.PlateBottomWidth = spec.PlateBottomWidth.Value;
+            if (spec.PlateBottomLength.HasValue) p.PlateBottomLength = spec.PlateBottomLength.Value;
+            if (spec.PlateWeirNotchWidth.HasValue) p.PlateWeirNotchWidth = spec.PlateWeirNotchWidth.Value;
+            if (spec.PlateWeirNotchDepth.HasValue) p.PlateWeirNotchDepth = spec.PlateWeirNotchDepth.Value;
+            if (spec.PlateWeirNotchCount.HasValue) p.PlateWeirNotchCount = spec.PlateWeirNotchCount.Value;
 
             return p;
         }

@@ -1,0 +1,204 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "高空悬挑检修平台与无中柱螺旋梯组合",
+    "displayName": "高空悬挑检修平台+板式钢螺旋梯+临边栏杆",
+    "category": "平台梯道与栏杆",
+    "description": "依据 GB 4053.3-2009 / 15J401：4.95m 标高附柱高空悬挑检修平台（配两根落地附着支承柱消除孤立支座），无缝衔接 2.4m 直径无中柱板式钢螺旋梯（顶步标高 4.95m 零间隙平齐），衔接处栏杆留口通行。",
+    "complexity": "复杂",
+    "tags": [
+      "悬挑平台",
+      "无中柱螺旋梯",
+      "检修平台",
+      "安全栏杆"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "CANT-PLAT",
+      "tag": "XTPT-1",
+      "structureType": "CantileverInspectionPlatform",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          4950
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2400,
+        "length": 4500,
+        "height": 1200
+      },
+      "sections": {
+        "columnSection": "HN250x125x6x9",
+        "beamSection": "HN250x125x6x9",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 5.0,
+        "concentratedLoadKn": 6.0
+      },
+      "options": {}
+    },
+    {
+      "id": "COL-SUP-1",
+      "tag": "FZZ-1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2400,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 250,
+        "length": 250,
+        "height": 6000
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "HN250x125x6x9",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 35.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 22,
+        "basePlateMargin": 80,
+        "baseStiffenerHeight": 160,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "COL-SUP-2",
+      "tag": "FZZ-2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2400,
+          4500,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 250,
+        "length": 250,
+        "height": 6000
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "HN250x125x6x9",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 35.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 22,
+        "basePlateMargin": 80,
+        "baseStiffenerHeight": 160,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "SPIRAL-ST",
+      "tag": "LXT-1",
+      "structureType": "SlabSpiralStair",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200,
+          1200,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2400,
+        "length": 2400,
+        "height": 6000,
+        "subHeight": 1050,
+        "bayCount": 28
+      },
+      "sections": {
+        "columnSection": "P219x8",
+        "beamSection": "C20a",
+        "braceSection": "P48x3.5"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 4.5
+      },
+      "options": {
+        "baseType": "HingedBasePlate",
+        "basePlateThickness": 20,
+        "anchorBoltDia": 20,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "PLAT-RAIL",
+      "tag": "LG-XT1",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          2400,
+          4950
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 2100,
+        "length": 100,
+        "height": 1050
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {
+        "skipStartPost": false
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "高空悬挑检修平台与螺旋梯组合",
+      "memberRefs": [
+        "CANT-PLAT",
+        "COL-SUP-1",
+        "COL-SUP-2",
+        "SPIRAL-ST",
+        "PLAT-RAIL"
+      ]
+    }
+  ]
+}

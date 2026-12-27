@@ -1,0 +1,164 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "立式圆柱形钢制储罐与盘梯及罐顶平台栏杆",
+    "displayName": "立式钢制储罐+罐壁螺旋盘梯+罐顶环形平台与护栏",
+    "category": "石化化工与容器",
+    "description": "依据 GB 50341-2014《立式圆筒形钢制焊接油罐设计规范》、SH/T 3070-2016 与 HG/T 21574-2018：Ø8.0m×9.0m 真实圆柱形立式钢制储罐 StorageTankShell，紧贴罐壁布置真实螺旋盘梯 SpiralStair（顶标高 9.0m），罐顶同心配套 TowerCircularPlatform 环形检修平台与 TankRoofHandrail 安全栏杆。",
+    "complexity": "复杂",
+    "tags": [
+      "立式储罐",
+      "螺旋盘梯",
+      "罐顶栏杆",
+      "真实圆弧",
+      "GB50341"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "TANK-SHELL",
+      "tag": "CG-01",
+      "structureType": "StorageTankShell",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 8000,
+        "length": 8000,
+        "height": 9000,
+        "diameterMm": 8000,
+        "wallThicknessMm": 12,
+        "plateThicknessMm": 12
+      },
+      "sections": {
+        "columnSection": "L100x100x8",
+        "beamSection": "C16a",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 15.0,
+        "concentratedLoadKn": 40.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {}
+    },
+    {
+      "id": "TANK-STAIR",
+      "tag": "CG-PT1",
+      "structureType": "SpiralStair",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5200,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2400,
+        "length": 2400,
+        "height": 9000,
+        "subHeight": 1100,
+        "bayCount": 42
+      },
+      "sections": {
+        "columnSection": "P219x8",
+        "beamSection": "C20a",
+        "braceSection": "P48x3.5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {
+        "baseType": "HingedBasePlate",
+        "basePlateThickness": 18,
+        "anchorBoltDia": 20,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "TANK-PLAT",
+      "tag": "CG-JXPT",
+      "structureType": "TowerCircularPlatform",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          9000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 8000,
+        "length": 8000,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "C16a",
+        "beamSection": "C16a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 5.0
+      },
+      "options": {}
+    },
+    {
+      "id": "TANK-RAIL",
+      "tag": "CG-LG1",
+      "structureType": "TankRoofHandrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          9000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 7800,
+        "length": 7800,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {}
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "立式钢制储罐与盘梯罐顶护栏组合",
+      "memberRefs": [
+        "TANK-SHELL",
+        "TANK-STAIR",
+        "TANK-PLAT",
+        "TANK-RAIL"
+      ]
+    }
+  ]
+}

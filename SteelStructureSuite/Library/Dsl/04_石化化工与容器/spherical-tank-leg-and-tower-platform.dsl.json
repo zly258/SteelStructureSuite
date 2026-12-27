@@ -1,0 +1,132 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "球形储罐 8 柱支柱体系与同心环形检修平台",
+    "displayName": "球罐 8 柱拉杆支承+高位环形平台+罐顶安全栏杆",
+    "category": "石化化工与容器",
+    "description": "依据 SH/T 3077-2012 / HG/T 21574-2018：8.4m 直径（400m³ 级）球形储罐标准 8 根钢管支柱与交叉拉杆支承体系（bayCount=8），同心配套 9.6m 标高环形检修平台与 11.2m 罐顶环形防护栏杆。",
+    "complexity": "复杂",
+    "tags": [
+      "球形储罐",
+      "8柱拉杆",
+      "塔器平台",
+      "罐顶栏杆",
+      "石化储运"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "SPHERE-LEG",
+      "tag": "QG-ZZ1",
+      "structureType": "SphericalTankLegSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 8400,
+        "length": 8400,
+        "height": 6500,
+        "bayCount": 8
+      },
+      "sections": {
+        "columnSection": "P426x12",
+        "beamSection": "P219x8",
+        "braceSection": "D40"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 18.0,
+        "concentratedLoadKn": 320.0
+      },
+      "options": {
+        "baseType": "ConcretePedestalBase",
+        "basePlateThickness": 34,
+        "basePlateMargin": 120,
+        "anchorBoltDia": 36,
+        "anchorBoltCount": 8,
+        "pedestalWidth": 800,
+        "pedestalLength": 800,
+        "pedestalDepth": 750
+      }
+    },
+    {
+      "id": "TOWER-PLAT",
+      "tag": "TQ-PT1",
+      "structureType": "TowerCircularPlatform",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          9600
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3600,
+        "length": 3600,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "C16a",
+        "beamSection": "C16a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 4.0,
+        "concentratedLoadKn": 6.0
+      },
+      "options": {}
+    },
+    {
+      "id": "TANK-RAIL",
+      "tag": "GD-LG1",
+      "structureType": "TankRoofHandrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          11200
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2800,
+        "length": 2800,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {}
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "球罐 8 柱支柱与同心顶部检修平台组合",
+      "memberRefs": [
+        "SPHERE-LEG",
+        "TOWER-PLAT",
+        "TANK-RAIL"
+      ]
+    }
+  ]
+}

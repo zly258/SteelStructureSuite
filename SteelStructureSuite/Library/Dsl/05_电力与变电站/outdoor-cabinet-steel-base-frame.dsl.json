@@ -1,0 +1,56 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "户外端子箱控制柜槽钢底座框",
+    "displayName": "控制柜/端子箱槽钢底座框（带花纹板）",
+    "category": "电力与变电站",
+    "description": "1200×800mm 常用配电柜/端子箱槽钢围框底座（C10 围合 + 顶部 8mm 花纹检修钢板），可直接放置于基础垫层。",
+    "complexity": "简单",
+    "tags": ["槽钢底座", "控制柜", "端子箱", "配电", "单体"]
+  },
+  "validationPolicy": { "mode": "strict" },
+  "structures": [
+    {
+      "id": "C-FRONT", "tag": "DZ-1", "structureType": "LinearSteelMember",
+      "placement": { "mode": "world", "origin": [-600, -400, 50], "rotationDeg": 0 },
+      "geometry": { "span": 1200, "length": 100, "height": 100 },
+      "sections": { "columnSection": "C10", "beamSection": "C10", "braceSection": "L50x50x5" },
+      "material": "Q235B",
+      "engineering": { "uniformLoadKnPerM": 2.0, "concentratedLoadKn": 1.0 }
+    },
+    {
+      "id": "C-BACK", "tag": "DZ-2", "structureType": "LinearSteelMember",
+      "placement": { "mode": "world", "origin": [-600, 400, 50], "rotationDeg": 0 },
+      "geometry": { "span": 1200, "length": 100, "height": 100 },
+      "sections": { "columnSection": "C10", "beamSection": "C10", "braceSection": "L50x50x5" },
+      "material": "Q235B",
+      "engineering": { "uniformLoadKnPerM": 2.0, "concentratedLoadKn": 1.0 }
+    },
+    {
+      "id": "C-LEFT", "tag": "DZ-3", "structureType": "LinearSteelMember",
+      "placement": { "mode": "world", "origin": [-600, -400, 50], "rotationDeg": 90 },
+      "geometry": { "span": 800, "length": 100, "height": 100 },
+      "sections": { "columnSection": "C10", "beamSection": "C10", "braceSection": "L50x50x5" },
+      "material": "Q235B",
+      "engineering": { "uniformLoadKnPerM": 2.0, "concentratedLoadKn": 1.0 }
+    },
+    {
+      "id": "C-RIGHT", "tag": "DZ-4", "structureType": "LinearSteelMember",
+      "placement": { "mode": "world", "origin": [600, -400, 50], "rotationDeg": 90 },
+      "geometry": { "span": 800, "length": 100, "height": 100 },
+      "sections": { "columnSection": "C10", "beamSection": "C10", "braceSection": "L50x50x5" },
+      "material": "Q235B",
+      "engineering": { "uniformLoadKnPerM": 2.0, "concentratedLoadKn": 1.0 }
+    },
+    {
+      "id": "TOP-PL", "tag": "DZB-1", "structureType": "SteelPlate",
+      "placement": { "mode": "world", "origin": [0, 0, 100] },
+      "geometry": { "span": 1250, "length": 850, "height": 8, "plateThicknessMm": 8 },
+      "material": "Q235B",
+      "options": { "plateShapeMode": "Rectangle", "plateOrientation": "Horizontal", "plateSurfaceType": "Checkered" }
+    }
+  ],
+  "assemblyGroups": [
+    { "groupName": "控制柜槽钢底座框", "memberRefs": ["C-FRONT", "C-BACK", "C-LEFT", "C-RIGHT", "TOP-PL"] }
+  ]
+}

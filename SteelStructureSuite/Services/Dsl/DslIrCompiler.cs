@@ -282,7 +282,37 @@ namespace SteelStructureSuite.Services.Dsl
                     ? "Both"
                     : st.Options.RackBraceMode.Trim(),
                 PipeSpecsText = (st.Options?.PipeSpecsText ?? string.Empty).Trim(),
-                PipeSpacingsText = (st.Options?.PipeSpacingsText ?? string.Empty).Trim()
+                PipeSpacingsText = (st.Options?.PipeSpacingsText ?? string.Empty).Trim(),
+                EndPointOffsetZ = st.Options?.EndPointOffsetZ,
+                SupportInverted = st.Options?.SupportInverted,
+                SkipStartPost = st.Options?.SkipStartPost,
+                StairTurnLeft = st.Options?.StairTurnLeft,
+                StairWellGap = st.Options?.StairWellGap,
+                PlateShapeMode = string.IsNullOrWhiteSpace(st.Options?.PlateShapeMode) ? null : st.Options.PlateShapeMode.Trim(),
+                PlateOrientation = string.IsNullOrWhiteSpace(st.Options?.PlateOrientation) ? null : st.Options.PlateOrientation.Trim(),
+                PlateSurfaceType = string.IsNullOrWhiteSpace(st.Options?.PlateSurfaceType) ? null : st.Options.PlateSurfaceType.Trim(),
+                PlateContourSerialized = string.IsNullOrWhiteSpace(st.Options?.PlateContourSerialized) ? null : st.Options.PlateContourSerialized.Trim(),
+                PlateBoltEnabled = st.Options?.PlateBoltEnabled,
+                PlateBoltRows = st.Options?.PlateBoltRows,
+                PlateBoltColumns = st.Options?.PlateBoltColumns,
+                PlateBoltDiameter = st.Options?.PlateBoltDiameter,
+                PlateBoltLength = st.Options?.PlateBoltLength,
+                PlateBoltDesignation = string.IsNullOrWhiteSpace(st.Options?.PlateBoltDesignation) ? null : st.Options.PlateBoltDesignation.Trim(),
+                PlateBoltGrade = string.IsNullOrWhiteSpace(st.Options?.PlateBoltGrade) ? null : st.Options.PlateBoltGrade.Trim(),
+                PlateBoltEdgeMargin = st.Options?.PlateBoltEdgeMargin,
+                BasePlateThickness = st.Options?.BasePlateThickness,
+                BasePlateMargin = st.Options?.BasePlateMargin,
+                BaseStiffenerHeight = st.Options?.BaseStiffenerHeight,
+                AnchorBoltDia = st.Options?.AnchorBoltDia,
+                AnchorBoltCount = st.Options?.AnchorBoltCount,
+                PedestalWidth = st.Options?.PedestalWidth,
+                PedestalLength = st.Options?.PedestalLength,
+                PedestalDepth = st.Options?.PedestalDepth,
+                PlateBottomWidth = st.Options?.PlateBottomWidth,
+                PlateBottomLength = st.Options?.PlateBottomLength,
+                PlateWeirNotchWidth = st.Options?.PlateWeirNotchWidth,
+                PlateWeirNotchDepth = st.Options?.PlateWeirNotchDepth,
+                PlateWeirNotchCount = st.Options?.PlateWeirNotchCount
             };
         }
 

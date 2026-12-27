@@ -1,0 +1,203 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "多层石化工艺装置框架与卧式容器鞍座及保冷管托组合",
+    "displayName": "多层工艺装置框架+弧形卧式容器双鞍座+保冷管托与检修斜梯",
+    "category": "石化化工与容器",
+    "description": "依据 SH/T 3070-2016、NB/T 47042-2014 与 SH/T 3073-2016：9.0m×12.0m×7.2m 多跨石化装置框架，3.6m 标高布置一对真实弧形容器鞍座与 DN250 保冷管托，侧边配套直跑检修斜梯。",
+    "complexity": "复杂",
+    "tags": [
+      "装置框架",
+      "容器鞍座",
+      "保冷管托",
+      "真实圆弧",
+      "SH/T3070",
+      "NB/T47042"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "PROC-FRAME-1",
+      "tag": "ZZKJ-1",
+      "structureType": "MultiBaySpaceFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6900,
+        "length": 12000,
+        "height": 7200,
+        "subHeight": 3600,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15",
+        "beamSection": "HN400x200x8x13",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 8.0,
+        "concentratedLoadKn": 35.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 26,
+        "basePlateMargin": 100,
+        "baseStiffenerHeight": 200,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "VESSEL-SAD-1",
+      "tag": "RQAZ-1",
+      "structureType": "VesselSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2500,
+          3000,
+          3600
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2200,
+        "length": 400,
+        "height": 1400,
+        "subHeight": 120
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "HN250x125x6x9",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 45.0
+      },
+      "options": {}
+    },
+    {
+      "id": "VESSEL-SAD-2",
+      "tag": "RQAZ-2",
+      "structureType": "VesselSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2500,
+          8000,
+          3600
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2200,
+        "length": 400,
+        "height": 1400,
+        "subHeight": 120
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "HN250x125x6x9",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 45.0
+      },
+      "options": {}
+    },
+    {
+      "id": "CRYO-SHOE-1",
+      "tag": "BLGT-1",
+      "structureType": "PipeCryogenicInsulatedSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6500,
+          6000,
+          3600
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 460,
+        "length": 440,
+        "height": 220,
+        "subHeight": 100
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 14.0
+      },
+      "options": {
+        "pipeClamp": "None",
+        "pipeNominalDia": 250,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "PROC-STAIR-1",
+      "tag": "JXXT-1",
+      "structureType": "StraightStair",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          9000,
+          1500,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3600,
+        "length": 1100,
+        "height": 3600,
+        "subHeight": 1050,
+        "bayCount": 18
+      },
+      "sections": {
+        "columnSection": "C20a",
+        "beamSection": "C20a",
+        "braceSection": "P48x3.5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {
+        "stairLayout": "SingleFlight"
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "石化工艺装置框架与容器鞍座保冷管托组合",
+      "memberRefs": [
+        "PROC-FRAME-1",
+        "VESSEL-SAD-1",
+        "VESSEL-SAD-2",
+        "CRYO-SHOE-1",
+        "PROC-STAIR-1"
+      ]
+    }
+  ]
+}

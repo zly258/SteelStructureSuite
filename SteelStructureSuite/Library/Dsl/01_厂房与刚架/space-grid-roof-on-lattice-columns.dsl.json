@@ -1,0 +1,255 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "24m跨空间网架屋盖与格构支承柱单元",
+    "displayName": "24m×18m空间网架屋盖+四柱格构式支承柱+螺栓球节点",
+    "category": "厂房与刚架",
+    "description": "依据 JGJ 7-2010 与 GB 50017-2017：24.0m×18.0m 正放四角锥空间网架屋盖（网格 8×6、网架厚 1.8m，标高 8.0m），四角由 8.0m 高格构式钢柱支承，网架腹杆交汇处配置标准螺栓球节点。",
+    "complexity": "复杂",
+    "tags": [
+      "空间网架",
+      "格构式柱",
+      "螺栓球节点",
+      "大跨屋盖",
+      "JGJ7",
+      "GB50017"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "GRID-ROOF",
+      "tag": "WJ-1",
+      "structureType": "SpaceGridTruss",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          8000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 24000,
+        "length": 18000,
+        "height": 1800,
+        "bayCount": 8
+      },
+      "sections": {
+        "columnSection": "P159x6",
+        "beamSection": "P159x6",
+        "braceSection": "P114x5"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "concentratedLoadKn": 8.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {}
+    },
+    {
+      "id": "LCOL-1",
+      "tag": "GGZ-1",
+      "structureType": "LatticeLacedColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4500,
+        "length": 300,
+        "height": 6000,
+        "bayCount": 6
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "C16a",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 120.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 110,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "LCOL-2",
+      "tag": "GGZ-2",
+      "structureType": "LatticeLacedColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          24000,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4500,
+        "length": 300,
+        "height": 6000,
+        "bayCount": 6
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "C16a",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 120.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 110,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "LCOL-3",
+      "tag": "GGZ-3",
+      "structureType": "LatticeLacedColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          18000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4500,
+        "length": 300,
+        "height": 6000,
+        "bayCount": 6
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "C16a",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 120.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 110,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "LCOL-4",
+      "tag": "GGZ-4",
+      "structureType": "LatticeLacedColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          24000,
+          18000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4500,
+        "length": 300,
+        "height": 6000,
+        "bayCount": 6
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "C16a",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 120.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 110,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": "CN-BSQ-1",
+      "connectionType": "SpaceGridBoltedSphere",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000,
+          9000,
+          8000
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "GRID-ROOF",
+        "mainSection": "P159x6",
+        "secondarySection": "P114x5",
+        "mainSteelGrade": "Q355",
+        "secondarySteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "axialKn": 75,
+        "shearKn": 10
+      },
+      "detailing": {
+        "boltKind": "HighStrengthBearing",
+        "boltDesignation": "M24",
+        "boltDiameterMm": 24,
+        "boltGrade": "10.9",
+        "boltPitchMm": 85,
+        "webFilletLegMm": 8,
+        "flangeFilletLegMm": 8
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "空间网架屋盖与格构支承柱单元",
+      "memberRefs": [
+        "GRID-ROOF",
+        "LCOL-1",
+        "LCOL-2",
+        "LCOL-3",
+        "LCOL-4"
+      ]
+    }
+  ]
+}

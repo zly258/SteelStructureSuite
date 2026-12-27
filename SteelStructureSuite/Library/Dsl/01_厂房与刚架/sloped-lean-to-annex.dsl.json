@@ -1,0 +1,62 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "单坡附跨雨棚附房骨架",
+    "displayName": "单坡附跨骨架（双柱+斜梁+系杆）",
+    "category": "厂房与刚架",
+    "description": "贴靠既有主厂房墙面的单坡附跨钢骨架：外侧 2 根带刚接柱脚立柱 + 2 根坡度 10% 斜梁 + 纵向系杆与柱脚节点。",
+    "complexity": "中等",
+    "tags": ["附跨", "单坡", "斜梁", "柱脚", "厂房"]
+  },
+  "validationPolicy": { "mode": "strict" },
+  "structures": [
+    {
+      "id": "COL-1", "tag": "FKZ-1", "structureType": "SteelColumn",
+      "placement": { "mode": "world", "origin": [0, 0, 0] },
+      "geometry": { "span": 200, "length": 200, "height": 4200 },
+      "sections": { "columnSection": "HW200x200x8x12", "beamSection": "HN250x125x6x9", "braceSection": "L75x75x6" },
+      "material": "Q355B",
+      "engineering": { "concentratedLoadKn": 45, "windPressureKnPerM2": 0.45 },
+      "options": { "baseType": "RigidStiffenedBase", "basePlateThickness": 20, "anchorBoltDia": 24, "anchorBoltCount": 4 }
+    },
+    {
+      "id": "COL-2", "tag": "FKZ-2", "structureType": "SteelColumn",
+      "placement": { "mode": "world", "origin": [6000, 0, 0] },
+      "geometry": { "span": 200, "length": 200, "height": 4200 },
+      "sections": { "columnSection": "HW200x200x8x12", "beamSection": "HN250x125x6x9", "braceSection": "L75x75x6" },
+      "material": "Q355B",
+      "engineering": { "concentratedLoadKn": 45, "windPressureKnPerM2": 0.45 },
+      "options": { "baseType": "RigidStiffenedBase", "basePlateThickness": 20, "anchorBoltDia": 24, "anchorBoltCount": 4 }
+    },
+    {
+      "id": "RAFTER-1", "tag": "XGL-1", "structureType": "LinearSteelMember",
+      "placement": { "mode": "world", "origin": [0, 0, 4200], "rotationDeg": 90 },
+      "geometry": { "span": 4500, "length": 250, "height": 250 },
+      "sections": { "columnSection": "HN250x125x6x9", "beamSection": "HN250x125x6x9", "braceSection": "L75x75x6" },
+      "material": "Q355B",
+      "engineering": { "uniformLoadKnPerM": 3.5, "concentratedLoadKn": 1.0 },
+      "options": { "sectionAlign": "Bottom", "endPointOffsetZ": 450 }
+    },
+    {
+      "id": "RAFTER-2", "tag": "XGL-2", "structureType": "LinearSteelMember",
+      "placement": { "mode": "world", "origin": [6000, 0, 4200], "rotationDeg": 90 },
+      "geometry": { "span": 4500, "length": 250, "height": 250 },
+      "sections": { "columnSection": "HN250x125x6x9", "beamSection": "HN250x125x6x9", "braceSection": "L75x75x6" },
+      "material": "Q355B",
+      "engineering": { "uniformLoadKnPerM": 3.5, "concentratedLoadKn": 1.0 },
+      "options": { "sectionAlign": "Bottom", "endPointOffsetZ": 450 }
+    },
+    {
+      "id": "TIE-EAVE", "tag": "XG-1", "structureType": "LinearSteelMember",
+      "placement": { "mode": "world", "origin": [0, 0, 4200], "rotationDeg": 0 },
+      "geometry": { "span": 6000, "length": 160, "height": 160 },
+      "sections": { "columnSection": "C16a", "beamSection": "C16a", "braceSection": "L75x75x6" },
+      "material": "Q355B",
+      "engineering": { "uniformLoadKnPerM": 0.6, "concentratedLoadKn": 1.0 },
+      "options": { "sectionAlign": "Bottom" }
+    }
+  ],
+  "assemblyGroups": [
+    { "groupName": "单坡附跨骨架", "memberRefs": ["COL-1", "COL-2", "RAFTER-1", "RAFTER-2", "TIE-EAVE"] }
+  ]
+}

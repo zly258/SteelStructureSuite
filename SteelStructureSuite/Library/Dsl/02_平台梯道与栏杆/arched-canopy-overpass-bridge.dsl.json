@@ -1,0 +1,200 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "市政人行天桥与真实弧形拱肋及螺旋盘梯组合",
+    "displayName": "市政人行天桥+真实弧形雨棚拱肋+螺旋盘梯入口",
+    "category": "平台梯道与栏杆",
+    "description": "依据 CJJ 69-1995《城市人行天桥与人行地道技术规范》、GB 4053.2-2009 与 GB 50017-2017：16m 跨×3.2m 宽×5.0m 净高市政人行天桥，桥面顶部配 3 道真实圆弧 ArcSteelMember 弧形遮雨棚拱肋，桥端无缝衔接 2.4m 直径 SpiralStair 螺旋盘梯。",
+    "complexity": "复杂",
+    "tags": [
+      "人行天桥",
+      "弧形型钢",
+      "螺旋盘梯",
+      "真实圆弧",
+      "CJJ69"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "OVERPASS-1",
+      "tag": "RXTQ-1",
+      "structureType": "PedestrianOverpassBridge",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 11000,
+        "length": 3200,
+        "height": 5000,
+        "subHeight": 1100,
+        "bayCount": 4
+      },
+      "sections": {
+        "columnSection": "P426x12",
+        "beamSection": "HN600x200x11x17",
+        "braceSection": "SHS160x160x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 4.0,
+        "concentratedLoadKn": 10.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 30,
+        "basePlateMargin": 120,
+        "baseStiffenerHeight": 240,
+        "anchorBoltDia": 30,
+        "anchorBoltCount": 8
+      }
+    },
+    {
+      "id": "ARCH-RIB-1",
+      "tag": "HGL-1",
+      "structureType": "ArcSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2000,
+          0,
+          6100
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 3200,
+        "length": 200,
+        "height": 900
+      },
+      "sections": {
+        "columnSection": "P180x8",
+        "beamSection": "P180x8",
+        "braceSection": "P114x5"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {}
+    },
+    {
+      "id": "ARCH-RIB-2",
+      "tag": "HGL-2",
+      "structureType": "ArcSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8000,
+          0,
+          6100
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 3200,
+        "length": 200,
+        "height": 900
+      },
+      "sections": {
+        "columnSection": "P180x8",
+        "beamSection": "P180x8",
+        "braceSection": "P114x5"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {}
+    },
+    {
+      "id": "ARCH-RIB-3",
+      "tag": "HGL-3",
+      "structureType": "ArcSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          14000,
+          0,
+          6100
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 3200,
+        "length": 200,
+        "height": 900
+      },
+      "sections": {
+        "columnSection": "P180x8",
+        "beamSection": "P180x8",
+        "braceSection": "P114x5"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {}
+    },
+    {
+      "id": "SPIRAL-ENT",
+      "tag": "LXT-RK1",
+      "structureType": "SpiralStair",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200,
+          1600,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2400,
+        "length": 2400,
+        "height": 5000,
+        "subHeight": 1100,
+        "bayCount": 26
+      },
+      "sections": {
+        "columnSection": "P219x8",
+        "beamSection": "C20a",
+        "braceSection": "P48x3.5"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {
+        "baseType": "HingedBasePlate",
+        "basePlateThickness": 20,
+        "anchorBoltDia": 20,
+        "anchorBoltCount": 4
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "市政人行天桥弧形拱肋与螺旋盘梯组合",
+      "memberRefs": [
+        "OVERPASS-1",
+        "ARCH-RIB-1",
+        "ARCH-RIB-2",
+        "ARCH-RIB-3",
+        "SPIRAL-ENT"
+      ]
+    }
+  ]
+}

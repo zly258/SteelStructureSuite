@@ -1,0 +1,266 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "换热器抽芯框架与鹤管装卸栈台组合",
+    "displayName": "换热器抽芯架+鹤管装卸栈台+铺板栏杆与护笼直梯",
+    "category": "石化化工与容器",
+    "description": "依据 SH/T 3070-2016 / SH/T 3007-2014 / GB 4053.1-2009：石化装置区换热器抽芯框架（6m×12m×8.4m）与居中对齐布置的汽车/火车鹤管装卸栈台（6.0m×3.6m×5.6m），在 2.8m 操作层补齐钢格栅铺板、周边安全护栏（留梯口）及直达平台面的护笼检修直梯。",
+    "complexity": "复杂",
+    "tags": [
+      "换热器抽芯架",
+      "装卸栈台",
+      "鹤管平台",
+      "护笼直梯",
+      "石化装置"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "HEX-RACK",
+      "tag": "HRQ-KJ1",
+      "structureType": "HeatExchangerRackFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 12000,
+        "height": 8400,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15",
+        "beamSection": "HN400x200x8x13",
+        "braceSection": "P140x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 18.0,
+        "concentratedLoadKn": 85.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 110,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 27,
+        "anchorBoltCount": 6
+      }
+    },
+    {
+      "id": "LOAD-PLAT",
+      "tag": "ZXZT-1",
+      "structureType": "LoadingRackPlatform",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          7500,
+          4200,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 3600,
+        "height": 5600,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "HN300x150x6.5x9",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 7.5,
+        "concentratedLoadKn": 24.0
+      },
+      "options": {
+        "baseType": "HingedBasePlate",
+        "basePlateThickness": 22,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "LOAD-DECK",
+      "tag": "ZXZT-GSB",
+      "structureType": "GratingPlateLayout",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          7500,
+          4200,
+          2800
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 3600,
+        "height": 35
+      },
+      "sections": {
+        "columnSection": "C20a",
+        "beamSection": "C20a",
+        "braceSection": "L50x50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 4.0,
+        "concentratedLoadKn": 3.0
+      },
+      "options": {}
+    },
+    {
+      "id": "LOAD-RAIL-S",
+      "tag": "ZXZT-LG1",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8300,
+          4200,
+          2800
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 5200,
+        "length": 80,
+        "height": 1050
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {
+        "skipStartPost": false
+      }
+    },
+    {
+      "id": "LOAD-RAIL-N",
+      "tag": "ZXZT-LG2",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          7500,
+          7800,
+          2800
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 80,
+        "height": 1050
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {
+        "skipStartPost": false
+      }
+    },
+    {
+      "id": "LOAD-RAIL-E",
+      "tag": "ZXZT-LG3",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          13500,
+          4200,
+          2800
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 3600,
+        "length": 80,
+        "height": 1050
+      },
+      "sections": {
+        "columnSection": "P48x3.5",
+        "beamSection": "P48x3.5",
+        "braceSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {
+        "skipStartPost": true
+      }
+    },
+    {
+      "id": "LADDER-1",
+      "tag": "ZT-1",
+      "structureType": "SafetyCagedLadder",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          7500,
+          4200,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 500,
+        "length": 750,
+        "height": 2800
+      },
+      "sections": {
+        "columnSection": "L63x63x6",
+        "beamSection": "D20",
+        "braceSection": "-50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "concentratedLoadKn": 2.0
+      },
+      "options": {}
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "换热器框架与装卸栈台组合",
+      "memberRefs": [
+        "HEX-RACK",
+        "LOAD-PLAT",
+        "LOAD-DECK",
+        "LOAD-RAIL-S",
+        "LOAD-RAIL-N",
+        "LOAD-RAIL-E",
+        "LADDER-1"
+      ]
+    }
+  ]
+}

@@ -118,6 +118,12 @@ namespace SteelStructureSuite.Services.Dsl
                 st.Options.PipeSpecsText = NormalizeOptionalText(st.Options.PipeSpecsText);
                 st.Options.PipeSpacingsText = NormalizeOptionalText(st.Options.PipeSpacingsText);
                 st.Options.RackBraceMode = NormalizeEnumText<RackBraceMode>(st.Options.RackBraceMode);
+                st.Options.PlateShapeMode = NormalizeEnumText<SteelPlateShapeMode>(st.Options.PlateShapeMode);
+                st.Options.PlateOrientation = NormalizeEnumText<SteelPlateOrientation>(st.Options.PlateOrientation);
+                st.Options.PlateSurfaceType = NormalizeEnumText<SteelPlateSurfaceType>(st.Options.PlateSurfaceType);
+                st.Options.PlateContourSerialized = NormalizeOptionalText(st.Options.PlateContourSerialized);
+                st.Options.PlateBoltDesignation = NormalizeOptionalText(st.Options.PlateBoltDesignation);
+                st.Options.PlateBoltGrade = NormalizeOptionalText(st.Options.PlateBoltGrade);
             }
 
             var connDefaults = new ConnectionDesignInput();

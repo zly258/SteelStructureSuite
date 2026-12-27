@@ -1,0 +1,32 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "厂房内嵌设备夹层单元",
+    "displayName": "内嵌设备夹层单元（平台+直跑梯+花纹板）",
+    "category": "厂房与刚架",
+    "description": "6m×4.5m×3.6m 工业夹层楼盖组合：四角刚接钢柱、主次梁、花纹钢铺板、四周连续护栏与直跑检修斜梯。",
+    "complexity": "复杂",
+    "tags": ["夹层", "楼盖", "斜梯", "护栏", "厂房"]
+  },
+  "validationPolicy": { "mode": "strict" },
+  "structures": [
+    {
+      "id": "PLAT-MEZ", "tag": "JC-1", "structureType": "PlatformAssembly",
+      "placement": { "mode": "world", "origin": [0, 0, 0] },
+      "geometry": { "span": 6000, "length": 4500, "height": 3600, "subHeight": 1050, "bayCount": 2 },
+      "sections": { "columnSection": "HW250x250x9x14", "beamSection": "HN300x150x6.5x9", "braceSection": "L75x75x6" },
+      "material": "Q355B",
+      "options": { "zoneBaysXText": "3000,,,,;3000,,,,", "zoneBaysYText": "2250,,,,;2250,,,," }
+    },
+    {
+      "id": "COVER-1", "tag": "HWB-1", "structureType": "SteelPlate",
+      "placement": { "mode": "world", "origin": [3000, 2250, 3608] },
+      "geometry": { "span": 1800, "length": 1200, "height": 10, "plateThicknessMm": 10 },
+      "material": "Q355B",
+      "options": { "plateShapeMode": "Rectangle", "plateOrientation": "Horizontal", "plateSurfaceType": "Checkered" }
+    }
+  ],
+  "assemblyGroups": [
+    { "groupName": "内嵌设备夹层单元", "memberRefs": ["PLAT-MEZ", "COVER-1"] }
+  ]
+}

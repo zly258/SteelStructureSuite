@@ -1,0 +1,103 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "钢框架柱埋入式刚接柱脚标准单元",
+    "displayName": "HW250钢柱+埋入式柱脚节点（埋深750mm≥2.5hc）",
+    "category": "典型节点与柱脚组合",
+    "description": "依据 GB 50017-2017、GB 50011-2010 与 16G519：HW250x250x9x14 钢框架柱（截面高度 hc=250mm、柱高 4.8m），底部埋入混凝土基础梁/承台 750mm（满足 he≥2.5hc=625mm），内嵌 ColumnBaseEmbedded 埋入式刚接柱脚深化节点。",
+    "complexity": "中等",
+    "tags": [
+      "埋入式柱脚",
+      "刚接柱脚",
+      "钢框架柱",
+      "节点深化",
+      "GB50017",
+      "16G519"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "COL-EMB",
+      "tag": "MRZ-1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 250,
+        "length": 250,
+        "height": 4800
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "HN350x175x7x11",
+        "braceSection": "L75x75x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 160.0,
+        "windPressureKnPerM2": 0.4
+      },
+      "options": {
+        "baseType": "ConcretePedestalBase",
+        "basePlateThickness": 24,
+        "basePlateMargin": 100,
+        "baseStiffenerHeight": 200,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4,
+        "pedestalWidth": 650,
+        "pedestalLength": 650,
+        "pedestalDepth": 750
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": "CN-BASE-EMB",
+      "connectionType": "ColumnBaseEmbedded",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "members": {
+        "mainRef": "COL-EMB",
+        "mainSection": "HW250x250x9x14",
+        "mainSteelGrade": "Q355",
+        "plateSteelGrade": "Q355"
+      },
+      "loads": {
+        "shearKn": 55,
+        "momentKnM": 85,
+        "axialKn": -240
+      },
+      "detailing": {
+        "plateThicknessMm": 24,
+        "boltPitchMm": 100,
+        "webFilletLegMm": 8,
+        "flangeFilletLegMm": 10
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "钢框架柱埋入式刚接柱脚单元",
+      "memberRefs": [
+        "COL-EMB"
+      ]
+    }
+  ]
+}

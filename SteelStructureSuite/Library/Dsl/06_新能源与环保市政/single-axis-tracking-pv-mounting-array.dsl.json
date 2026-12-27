@@ -1,0 +1,137 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "平单轴智能跟踪光伏支架双排阵列",
+    "displayName": "18m双排平单轴跟踪光伏支架+端头运维检修钢格栅走道",
+    "category": "新能源与环保市政",
+    "description": "依据 NB/T 10115-2018 与 GB 50017-2017：双排平行布置的 18.0m 长平单轴跟踪光伏支架（排距 6.0m、组件面宽 3.2m、转轴高 2.2m，采用冷弯 C/Z 檀条与热镀锌方管主轴），阵列端头配 1.2m 宽运维钢格栅走道。",
+    "complexity": "中等",
+    "tags": [
+      "跟踪光伏支架",
+      "平单轴",
+      "光伏阵列",
+      "新能源",
+      "NB/T10115",
+      "GB50017"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "TPV-ROW-1",
+      "tag": "GZZJ-1",
+      "structureType": "TrackingPvMountingRack",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 18000,
+        "length": 3200,
+        "height": 2200,
+        "bayCount": 4
+      },
+      "sections": {
+        "columnSection": "HW150x150x7x10",
+        "beamSection": "SHS120x120x8",
+        "braceSection": "C100x50x20x2.0"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 0.6,
+        "concentratedLoadKn": 2.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "HingedBasePlate",
+        "basePlateThickness": 16,
+        "anchorBoltDia": 16,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "TPV-ROW-2",
+      "tag": "GZZJ-2",
+      "structureType": "TrackingPvMountingRack",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          6000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 18000,
+        "length": 3200,
+        "height": 2200,
+        "bayCount": 4
+      },
+      "sections": {
+        "columnSection": "HW150x150x7x10",
+        "beamSection": "SHS120x120x8",
+        "braceSection": "C100x50x20x2.0"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 0.6,
+        "concentratedLoadKn": 2.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "HingedBasePlate",
+        "basePlateThickness": 16,
+        "anchorBoltDia": 16,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "TPV-WALK",
+      "tag": "YWTD-1",
+      "structureType": "GratingPlateLayout",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1400,
+          0,
+          100
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 9200,
+        "length": 1200,
+        "height": 35
+      },
+      "sections": {
+        "columnSection": "C12.6",
+        "beamSection": "C12.6",
+        "braceSection": "L50x50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 2.0,
+        "concentratedLoadKn": 2.0
+      },
+      "options": {}
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "平单轴跟踪光伏支架双排阵列",
+      "memberRefs": [
+        "TPV-ROW-1",
+        "TPV-ROW-2",
+        "TPV-WALK"
+      ]
+    }
+  ]
+}

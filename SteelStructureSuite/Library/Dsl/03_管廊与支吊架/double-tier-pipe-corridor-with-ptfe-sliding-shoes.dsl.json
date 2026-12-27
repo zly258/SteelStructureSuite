@@ -1,0 +1,212 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "双层钢结构管廊与聚四氟乙烯滑动管托及防晃支架组合",
+    "displayName": "双层管廊+PTFE弧形滑动管托+导向限位与刚性防晃拉撑",
+    "category": "管廊与支吊架",
+    "description": "依据 SH/T 3055-2017、HG/T 21629-2021 与 GB/T 17116.1-2018：4.5m×12.0m×5.4m 双层管廊，上层布置 2 套 DN350 真实弧形 PTFE 滑动管托，下层 3.6m 配导向限位及刚性防晃拉撑。",
+    "complexity": "中等",
+    "tags": [
+      "双层管廊",
+      "PTFE滑托",
+      "导向支架",
+      "防晃拉撑",
+      "真实圆弧",
+      "HG/T21629",
+      "SH/T3055"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "DT-RACK-1",
+      "tag": "SCGL-1",
+      "structureType": "DoubleTierFrame",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4500,
+        "length": 12000,
+        "height": 5400,
+        "subHeight": 1800,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14",
+        "beamSection": "HN350x175x7x11",
+        "braceSection": "L80x80x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 10.0,
+        "concentratedLoadKn": 25.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 24,
+        "basePlateMargin": 90,
+        "baseStiffenerHeight": 180,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "PTFE-SHOE-1",
+      "tag": "HT-PTFE1",
+      "structureType": "PipeSlidingPtfeShoe",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1500,
+          0,
+          5400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 440,
+        "length": 440,
+        "height": 160,
+        "diameterMm": 355,
+        "wallThicknessMm": 16
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 18.0
+      },
+      "options": {
+        "pipeClamp": "None",
+        "pipeNominalDia": 350,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "PTFE-SHOE-2",
+      "tag": "HT-PTFE2",
+      "structureType": "PipeSlidingPtfeShoe",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000,
+          6000,
+          5400
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 440,
+        "length": 440,
+        "height": 160,
+        "diameterMm": 355,
+        "wallThicknessMm": 16
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 18.0
+      },
+      "options": {
+        "pipeClamp": "None",
+        "pipeNominalDia": 350,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "GUIDE-STOP-1",
+      "tag": "DX-1",
+      "structureType": "PipeGuideStopSupport",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1500,
+          6000,
+          3600
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 420,
+        "length": 360,
+        "height": 150
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8",
+        "beamSection": "HN200x100x5.5x8",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 12.0
+      },
+      "options": {
+        "pipeClamp": "GuideStop",
+        "pipeNominalDia": 250,
+        "pipeCount": 1
+      }
+    },
+    {
+      "id": "SWAY-BRACE-1",
+      "tag": "FZLC-1",
+      "structureType": "PipeSwayBraceSnubber",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000,
+          12000,
+          3600
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 850,
+        "length": 180,
+        "height": 180
+      },
+      "sections": {
+        "columnSection": "P114x5",
+        "beamSection": "P114x5",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "concentratedLoadKn": 10.0
+      },
+      "options": {
+        "supportRoot": "WeldedToSteel",
+        "pipeNominalDia": 250,
+        "pipeCount": 1
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "双层管廊与PTFE滑动管托及防晃支架组合",
+      "memberRefs": [
+        "DT-RACK-1",
+        "PTFE-SHOE-1",
+        "PTFE-SHOE-2",
+        "GUIDE-STOP-1",
+        "SWAY-BRACE-1"
+      ]
+    }
+  ]
+}

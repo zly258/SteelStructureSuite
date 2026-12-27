@@ -1,0 +1,242 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "大跨张弦梁屋盖雨篷与弧形型钢边梁拼装单元",
+    "displayName": "24m跨弧形张弦梁屋盖+弧形型钢边梁+四柱落地支承单元",
+    "category": "常用单体与拼装件",
+    "description": "依据 JGJ 257-2012《索结构技术规程》与 GB 50017-2017《钢结构设计标准》：主屋盖采用 24.0m 跨、矢高 2.4m 的真实弧形张弦梁 BeamStringStructure，前缘配 12.0m 跨真实弧形型钢边梁 ArcSteelMember，由 4 根 6.0m 高箱形钢柱落地支承，全程真弧建模。",
+    "complexity": "中等",
+    "tags": [
+      "张弦梁",
+      "弧形型钢",
+      "大跨雨篷",
+      "真实圆弧",
+      "JGJ257",
+      "GB50017"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "BSS-ROOF-1",
+      "tag": "ZXL-24",
+      "structureType": "BeamStringStructure",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          6000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 24000,
+        "length": 12000,
+        "height": 2400,
+        "bayCount": 6
+      },
+      "sections": {
+        "columnSection": "P273x10",
+        "beamSection": "HN400x200x8x13",
+        "braceSection": "P114x5"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.5,
+        "concentratedLoadKn": 12.0,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {}
+    },
+    {
+      "id": "ARC-EDGE-1",
+      "tag": "HGL-B1",
+      "structureType": "ArcSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          6000
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 9000,
+        "length": 250,
+        "height": 1200
+      },
+      "sections": {
+        "columnSection": "P273x10",
+        "beamSection": "P273x10",
+        "braceSection": "P114x5"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 0.6,
+        "windPressureKnPerM2": 0.45
+      },
+      "options": {}
+    },
+    {
+      "id": "SUP-COL-1",
+      "tag": "GZ-1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 350,
+        "length": 350,
+        "height": 6000
+      },
+      "sections": {
+        "columnSection": "BOX350x350x16x16",
+        "beamSection": "HN400x200x8x13",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 140.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 110,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "SUP-COL-2",
+      "tag": "GZ-2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          24000,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 350,
+        "length": 350,
+        "height": 6000
+      },
+      "sections": {
+        "columnSection": "BOX350x350x16x16",
+        "beamSection": "HN400x200x8x13",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 140.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 110,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "SUP-COL-3",
+      "tag": "GZ-3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          12000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 350,
+        "length": 350,
+        "height": 6000
+      },
+      "sections": {
+        "columnSection": "BOX350x350x16x16",
+        "beamSection": "HN400x200x8x13",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 140.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 110,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "SUP-COL-4",
+      "tag": "GZ-4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          24000,
+          12000,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 350,
+        "length": 350,
+        "height": 6000
+      },
+      "sections": {
+        "columnSection": "BOX350x350x16x16",
+        "beamSection": "HN400x200x8x13",
+        "braceSection": "L90x90x8"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "concentratedLoadKn": 140.0
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 28,
+        "basePlateMargin": 110,
+        "baseStiffenerHeight": 220,
+        "anchorBoltDia": 24,
+        "anchorBoltCount": 4
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "24m张弦梁屋盖与弧形边梁四柱支承组合",
+      "memberRefs": [
+        "BSS-ROOF-1",
+        "ARC-EDGE-1",
+        "SUP-COL-1",
+        "SUP-COL-2",
+        "SUP-COL-3",
+        "SUP-COL-4"
+      ]
+    }
+  ]
+}

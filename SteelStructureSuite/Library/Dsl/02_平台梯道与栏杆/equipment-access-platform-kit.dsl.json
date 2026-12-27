@@ -1,0 +1,199 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "检修操作平台套装",
+    "displayName": "检修平台+转角延伸平台与连续护栏套装",
+    "category": "平台梯道与栏杆",
+    "description": "依据 GB 50017-2017 / GB 4053.3-2009：4.2m×2.4m×2.8m 主检修平台成套，在 +X 侧拼接 2.0m×2.4m×2.8m 转角延伸钢平台，使原有 L 形及三侧连续安全护栏全部可靠落于延伸平台边缘、彻底消除悬空。",
+    "complexity": "中等",
+    "tags": [
+      "平台",
+      "栏杆",
+      "连续护栏",
+      "检修"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "PLAT-1",
+      "tag": "PT-1",
+      "structureType": "PlatformAssembly",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4200,
+        "length": 2400,
+        "height": 2800,
+        "subHeight": 1050,
+        "bayCount": 2
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "HN250x125x6x9",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 4.0,
+        "concentratedLoadKn": 5.0
+      },
+      "options": {}
+    },
+    {
+      "id": "PLAT-EXT",
+      "tag": "PT-EXT1",
+      "structureType": "SpacePlatform",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4200,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2000,
+        "length": 2400,
+        "height": 2800
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12",
+        "beamSection": "HN250x125x6x9",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 4.0,
+        "concentratedLoadKn": 5.0
+      },
+      "options": {
+        "baseType": "HingedBasePlate",
+        "basePlateThickness": 18,
+        "anchorBoltDia": 20,
+        "anchorBoltCount": 4
+      }
+    },
+    {
+      "id": "RAIL-EXT-1",
+      "tag": "LG-1",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4200,
+          0,
+          2808
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2000,
+        "length": 60,
+        "height": 1050,
+        "subHeight": 1000
+      },
+      "sections": {
+        "columnSection": "P42x3.5",
+        "beamSection": "P42x3.5",
+        "braceSection": "P42x3.5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {
+        "skipStartPost": true
+      }
+    },
+    {
+      "id": "RAIL-EXT-2",
+      "tag": "LG-2",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6200,
+          0,
+          2808
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 2400,
+        "length": 60,
+        "height": 1050,
+        "subHeight": 1000
+      },
+      "sections": {
+        "columnSection": "P42x3.5",
+        "beamSection": "P42x3.5",
+        "braceSection": "P42x3.5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {
+        "skipStartPost": true
+      }
+    },
+    {
+      "id": "RAIL-EXT-3",
+      "tag": "LG-3",
+      "structureType": "HandrailGuardrail",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4200,
+          2400,
+          2808
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2000,
+        "length": 60,
+        "height": 1050,
+        "subHeight": 1000
+      },
+      "sections": {
+        "columnSection": "P42x3.5",
+        "beamSection": "P42x3.5",
+        "braceSection": "P42x3.5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.0,
+        "concentratedLoadKn": 1.5
+      },
+      "options": {
+        "skipStartPost": true
+      }
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "检修平台延伸护栏套装",
+      "memberRefs": [
+        "PLAT-1",
+        "PLAT-EXT",
+        "RAIL-EXT-1",
+        "RAIL-EXT-2",
+        "RAIL-EXT-3"
+      ]
+    }
+  ]
+}

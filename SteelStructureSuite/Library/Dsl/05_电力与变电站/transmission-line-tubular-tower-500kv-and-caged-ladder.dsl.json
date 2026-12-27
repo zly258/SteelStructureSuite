@@ -1,0 +1,133 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "500kV双回路直线钢管输电塔与塔身检修平台组合",
+    "displayName": "500kV双回路直线钢管塔+中段环形检修平台+防坠护笼直梯",
+    "category": "电力与变电站",
+    "description": "依据 DL/T 5154-2012、GB 50545-2010 与 GB 4053.1-2009：36.0m 高、底宽 6.0m 的 500kV 双回路直线钢管输电塔，15.0m 塔身处同心配套真实环形检修平台与防坠护笼直梯。",
+    "complexity": "复杂",
+    "tags": [
+      "500kV钢管塔",
+      "输电线路",
+      "环形平台",
+      "护笼直梯",
+      "真实圆弧",
+      "DL/T5154"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict"
+  },
+  "structures": [
+    {
+      "id": "TOWER-500KV",
+      "tag": "5ZGT-1",
+      "structureType": "TubularTransmissionTower500kV",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 6000,
+        "length": 1000,
+        "height": 16000,
+        "subHeight": 6000,
+        "bayCount": 6
+      },
+      "sections": {
+        "columnSection": "P426x12",
+        "beamSection": "P219x8",
+        "braceSection": "P159x6"
+      },
+      "material": "Q355B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.2,
+        "concentratedLoadKn": 45.0,
+        "windPressureKnPerM2": 0.65
+      },
+      "options": {
+        "baseType": "RigidStiffenedBase",
+        "basePlateThickness": 40,
+        "basePlateMargin": 150,
+        "baseStiffenerHeight": 300,
+        "anchorBoltDia": 36,
+        "anchorBoltCount": 8
+      }
+    },
+    {
+      "id": "TOWER-PLAT-1",
+      "tag": "GT-JXPT",
+      "structureType": "TowerCircularPlatform",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          15000
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4200,
+        "length": 4200,
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "C16a",
+        "beamSection": "C16a",
+        "braceSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 3.0,
+        "concentratedLoadKn": 4.0
+      },
+      "options": {}
+    },
+    {
+      "id": "TOWER-LAD-1",
+      "tag": "GT-ZT1",
+      "structureType": "SafetyCagedLadder",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          -2100,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 500,
+        "length": 750,
+        "height": 15000
+      },
+      "sections": {
+        "columnSection": "L63x63x6",
+        "beamSection": "D20",
+        "braceSection": "-50x5"
+      },
+      "material": "Q235B",
+      "engineering": {
+        "uniformLoadKnPerM": 1.2,
+        "concentratedLoadKn": 2.0
+      },
+      "options": {}
+    }
+  ],
+  "assemblyGroups": [
+    {
+      "groupName": "500kV直线钢管塔与环形检修平台护笼直梯组合",
+      "memberRefs": [
+        "TOWER-500KV",
+        "TOWER-PLAT-1",
+        "TOWER-LAD-1"
+      ]
+    }
+  ]
+}

@@ -88,6 +88,36 @@ namespace SteelStructureSuite.Services.Dsl
         public string RackBraceMode { get; set; } = "Both";
         public string PipeSpecsText { get; set; } = string.Empty;
         public string PipeSpacingsText { get; set; } = string.Empty;
+        public double? EndPointOffsetZ { get; set; }
+        public bool? SupportInverted { get; set; }
+        public bool? SkipStartPost { get; set; }
+        public bool? StairTurnLeft { get; set; }
+        public double? StairWellGap { get; set; }
+        public string PlateShapeMode { get; set; }
+        public string PlateOrientation { get; set; }
+        public string PlateSurfaceType { get; set; }
+        public string PlateContourSerialized { get; set; }
+        public bool? PlateBoltEnabled { get; set; }
+        public int? PlateBoltRows { get; set; }
+        public int? PlateBoltColumns { get; set; }
+        public double? PlateBoltDiameter { get; set; }
+        public double? PlateBoltLength { get; set; }
+        public string PlateBoltDesignation { get; set; }
+        public string PlateBoltGrade { get; set; }
+        public double? PlateBoltEdgeMargin { get; set; }
+        public double? BasePlateThickness { get; set; }
+        public double? BasePlateMargin { get; set; }
+        public double? BaseStiffenerHeight { get; set; }
+        public double? AnchorBoltDia { get; set; }
+        public int? AnchorBoltCount { get; set; }
+        public double? PedestalWidth { get; set; }
+        public double? PedestalLength { get; set; }
+        public double? PedestalDepth { get; set; }
+        public double? PlateBottomWidth { get; set; }
+        public double? PlateBottomLength { get; set; }
+        public double? PlateWeirNotchWidth { get; set; }
+        public double? PlateWeirNotchDepth { get; set; }
+        public int? PlateWeirNotchCount { get; set; }
     }
 
     /// <summary>3. 创建参数化构件或区域成套装配 IR。</summary>
