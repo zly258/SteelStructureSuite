@@ -108,7 +108,7 @@ flowchart TB
 |---|---|---|
 | 用户操作手册 | 安装、界面、命令与常见问题（中文） | [docs/UserManual.md](./docs/UserManual.md) / [HTML](./docs/UserManual.html) |
 | 模型库图鉴 | 156 类构件 + 51 类节点完整图库（中/英） | [MODEL-CATALOG.md](./docs/MODEL-CATALOG.md) / [EN](./docs/MODEL-CATALOG.en.md) |
-| 离线 DSL 工作台与图鉴 | 156 份实际 DSL、PySide6 + Manifold 独立工作台与实测报告 | [index.html](./index.html) / [workbench/README.md](./workbench/README.md) / [validation/README.md](./validation/README.md) |
+| 离线 DSL 工作台 | 156 份实际 DSL、PySide6 + Manifold 独立工作台 | [workbench/README.md](./workbench/README.md) |
 | 脚本与图库索引 | 245 张实拍图索引（中/英） | [SCRIPT-CATALOG.md](./docs/SCRIPT-CATALOG.md) / [EN](./docs/SCRIPT-CATALOG.en.md) |
 | 完整命令速查 | 综合管理、模板、批处理、建模辅助、构件与节点 | [docs/COMMANDS.md](./docs/COMMANDS.md) / [EN](./docs/COMMANDS.en.md) |
 | 源码编译与打包 | MSBuild、Inno Setup 与发布脚本 | [docs/BUILD.md](./docs/BUILD.md) / [EN](./docs/BUILD.en.md) |

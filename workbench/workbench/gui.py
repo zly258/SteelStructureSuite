@@ -542,15 +542,31 @@ class WorkbenchWindow(QMainWindow):
         with QSignalBlocker(self.dsl_tree):
             self.dsl_tree.clear()
             selected=None
+            folders={}
             for path in self.dsl_paths:
-                label=self._dsl_display_name(path)
-                if term and term not in label.casefold():continue
+                rel_text=self._dsl_display_name(path)
+                if term and term not in rel_text.casefold():continue
                 matching+=1
-                item=QTreeWidgetItem([label,self._dsl_states.get(path,"待检查")])
+                rel=Path(rel_text)
+                parts=rel.parts
+                parent=None
+                folder_key=()
+                for part in parts[:-1]:
+                    folder_key=folder_key+(part,)
+                    if folder_key not in folders:
+                        folder_item=QTreeWidgetItem([part,""])
+                        folder_item.setToolTip(0,str(self.dsl_folder.joinpath(*folder_key)) if self.dsl_folder else part)
+                        if parent is None:self.dsl_tree.addTopLevelItem(folder_item)
+                        else:parent.addChild(folder_item)
+                        folders[folder_key]=folder_item
+                    parent=folders[folder_key]
+                item=QTreeWidgetItem([parts[-1],self._dsl_states.get(path,"待检查")])
                 item.setData(0,ROLE,str(path))
                 item.setToolTip(0,str(path))
-                self.dsl_tree.addTopLevelItem(item)
+                if parent is None:self.dsl_tree.addTopLevelItem(item)
+                else:parent.addChild(item)
                 if path==self.active_file:selected=item
+            self.dsl_tree.expandAll()
             if selected:
                 self.dsl_tree.setCurrentItem(selected)
                 self.dsl_tree.scrollToItem(selected)

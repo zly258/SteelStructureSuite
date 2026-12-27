@@ -4,7 +4,7 @@ description: 根据 SteelStructureSuite 原生 DSL 1.0 规范生成、检查和�
 ---
 # SteelStructureSuite DSL
 
-基线：SteelStructureSuite main cfeeb8be08fd26c5979998ba60f10fff61a7383d（v2.5.1）。本目录只包含规范、定义、用法、参考和少量示例；独立 GUI 在仓库根目录 workbench/，全量样例在 dsl/，验证输出在 validation/ 和 images/。
+基线：SteelStructureSuite main cfeeb8be08fd26c5979998ba60f10fff61a7383d（v2.5.1）。本目录只包含规范、定义、用法、参考和少量示例；独立 GUI 在仓库根目录 workbench/，按分类归档的全量样例在 dsl/，四视图在 images/。
 
 ## 先读
 - resources/dsl-v1.0.schema.json：JSON 结构与字段，来自当前原生能力导出器。

@@ -17,7 +17,7 @@
     sys.path.insert(0, str(Path("workbench").resolve()))
     from workbench.dsl import load, build_file, save_copy
     from workbench.engine import inspect_model
-    path = Path("dsl/000_PortalFrame.dsl.json")
+    path = Path("dsl/厂房框架与屋盖/000_PortalFrame.dsl.json")
     key, params = load(path)
     model = build_file(path)
     report = inspect_model(model)
