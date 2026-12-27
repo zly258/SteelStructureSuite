@@ -636,13 +636,13 @@ namespace SteelStructureSuite.Tests
         }
 
         [Fact]
-        public void DslLibraryService_BuiltInLibrary_Loads24EntriesAndPassesEngineeringGate()
+        public void DslLibraryService_BuiltInLibrary_LoadsRootDslAndPassesEngineeringGate()
         {
             string dir = AppContext.BaseDirectory;
             string libRoot = null;
             for (int i = 0; i < 8 && !string.IsNullOrEmpty(dir); i++)
             {
-                string candidate = Path.Combine(dir, "SteelStructureSuite", "Library", "Dsl");
+                string candidate = Path.Combine(dir, "dsl");
                 if (Directory.Exists(candidate))
                 {
                     libRoot = candidate;
@@ -650,15 +650,16 @@ namespace SteelStructureSuite.Tests
                 }
                 dir = Directory.GetParent(dir)?.FullName;
             }
-            Assert.False(string.IsNullOrEmpty(libRoot), "Failed to locate SteelStructureSuite/Library/Dsl");
+            Assert.False(string.IsNullOrEmpty(libRoot), "Failed to locate repository root dsl/");
+            Assert.Equal(Path.GetFullPath(libRoot), Path.GetFullPath(DslLibraryService.GetBuiltInLibraryRoot()));
 
             string emptyUserDir = Path.Combine(Path.GetTempPath(), "sss-dsl-lib-empty-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(emptyUserDir);
             try
             {
                 List<DslLibraryEntry> entries = DslLibraryService.LoadAll(libRoot, emptyUserDir);
-                if (entries.Count == 0) return;
-                Assert.True(entries.Count >= 24, $"Expected >= 24 built-in DSL entries, got {entries.Count}");
+                Assert.True(entries.Count >= 156, $"Expected >= 156 built-in DSL entries, got {entries.Count}");
+                Assert.All(entries, entry => Assert.True(File.Exists(entry.ThumbnailPath), entry.FilePath));
                 Assert.True(entries.Select(e => e.Category).Distinct(StringComparer.CurrentCulture).Count() >= 7);
 
                 var loadErrors = entries.Where(e => !string.IsNullOrEmpty(e.LoadError))

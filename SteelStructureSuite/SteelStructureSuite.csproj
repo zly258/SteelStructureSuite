@@ -195,10 +195,12 @@
     <Compile Include="Services\Dsl\DslEngineeringGate.cs" />
     <Compile Include="Services\Dsl\DslCapabilityCatalogExporter.cs" />
     <Compile Include="Services\Dsl\DslLibraryService.cs" />
-    <None Include="Library\Dsl\**\*.dsl.json">
+    <None Include="..\dsl\**\*.dsl.json">
+      <Link>Library\Dsl\%(RecursiveDir)%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Include="Library\Dsl\Thumbnails\**\*.png">
+    <None Include="..\images\*.png">
+      <Link>Library\Dsl\Thumbnails\%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <!-- AI Modeling DSL Phase 2 (CAD Transaction Executor & Commands) -->

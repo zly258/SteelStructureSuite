@@ -346,6 +346,26 @@ namespace SteelStructureSuite.Services.Dsl
                 if (st.Geometry.DiameterMm.HasValue && st.Geometry.DiameterMm.Value > 0) input.DiameterMm = st.Geometry.DiameterMm.Value;
             }
 
+            // A SteelPlate is built using PlateThicknessMm, not WallThicknessMm.
+            // Engineering review must use the exact same thickness as CAD geometry.
+            if (stType == ParametricStructureType.SteelPlate && buildSpec.PlateThicknessMm > 0)
+            {
+                input.WallThicknessMm = buildSpec.PlateThicknessMm;
+                if (string.IsNullOrEmpty(buildSpec.PlateShapeMode) ||
+                    string.Equals(buildSpec.PlateShapeMode, "Rectangle", StringComparison.OrdinalIgnoreCase))
+                {
+                    input.SpanMm = buildSpec.Span;
+                    input.WidthMm = string.Equals(buildSpec.PlateOrientation, "Vertical", StringComparison.OrdinalIgnoreCase)
+                        ? buildSpec.Height : buildSpec.Length;
+                }
+                else if (string.Equals(buildSpec.PlateShapeMode, "Polygon", StringComparison.OrdinalIgnoreCase) &&
+                    DslSemanticValidator.TryGetSimplePlateOutline(buildSpec.PlateContourSerialized, out double outlineSpan, out double outlineWidth))
+                {
+                    input.SpanMm = outlineSpan;
+                    input.WidthMm = outlineWidth;
+                }
+            }
+
             if (st.Engineering != null)
             {
                 if (!string.IsNullOrWhiteSpace(st.Engineering.SteelGrade) &&

@@ -62,6 +62,9 @@ namespace SteelStructureSuite.Services.Dsl
                     di = di.Parent;
                     candidates.Add(Path.Combine(di.FullName, "Library", "Dsl"));
                     candidates.Add(Path.Combine(di.FullName, "SteelStructureSuite", "Library", "Dsl"));
+                    // Source checkout uses the single root dsl/ library.
+                    if (File.Exists(Path.Combine(di.FullName, "SteelStructureSuite.sln")))
+                        candidates.Add(Path.Combine(di.FullName, "dsl"));
                 }
             }
 
@@ -213,6 +216,17 @@ namespace SteelStructureSuite.Services.Dsl
                         }
                         entry.GridCount = doc.AxisGrids?.Count ?? 0;
                         entry.StructureCount = doc.Structures?.Count ?? 0;
+                        if (string.IsNullOrEmpty(entry.ThumbnailPath) && entry.StructureCount == 1 &&
+                            DslSemanticValidator.TryParseEnumStrict(doc.Structures[0]?.StructureType,
+                                out SteelStructureSuite.Domain.Enums.ParametricStructureType type))
+                        {
+                            // The root library names previews by native structure type.
+                            string typeImage = type + ".png";
+                            string installed = Path.Combine(rootDir, "Thumbnails", typeImage);
+                            string source = Path.Combine(Path.GetDirectoryName(rootDir) ?? rootDir, "images", typeImage);
+                            if (File.Exists(installed)) entry.ThumbnailPath = installed;
+                            else if (File.Exists(source)) entry.ThumbnailPath = source;
+                        }
                         entry.ConnectionCount = doc.Connections?.Count ?? 0;
                         entry.HasAssemblyGroup = doc.AssemblyGroups != null && doc.AssemblyGroups.Count > 0;
                     }

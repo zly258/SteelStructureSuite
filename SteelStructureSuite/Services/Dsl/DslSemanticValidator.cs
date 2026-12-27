@@ -178,6 +178,30 @@ namespace SteelStructureSuite.Services.Dsl
                     ValidateStructureOptions(st.Options, st.Id, path + ".options", allowSectionFallback, result.Diagnostics);
                 }
 
+                if (stType == ParametricStructureType.SteelPlate)
+                {
+                    bool polygon = string.Equals(st.Options?.PlateShapeMode, "Polygon", StringComparison.OrdinalIgnoreCase);
+                    bool rectangle = string.IsNullOrWhiteSpace(st.Options?.PlateShapeMode) ||
+                        string.Equals(st.Options.PlateShapeMode, "Rectangle", StringComparison.OrdinalIgnoreCase);
+                    bool vertical = string.Equals(st.Options?.PlateOrientation, "Vertical", StringComparison.OrdinalIgnoreCase);
+                    double? planarWidth = vertical ? st.Geometry?.Height : st.Geometry?.Length;
+                    if (st.Geometry?.PlateThicknessMm is double thickness &&
+                        (double.IsNaN(thickness) || double.IsInfinity(thickness) || thickness < 2))
+                        result.Diagnostics.Add(new DslDiagnostic { Code = "DSL-PLATE-001", Severity = CheckSeverity.Fail,
+                            NodeId = st.Id, Path = path + ".geometry.plateThicknessMm",
+                            Message = "板厚必须至少为 2 mm；不允许原生建模静默放大。" });
+                    if (rectangle && ((st.Geometry?.Span is double span &&
+                            (double.IsNaN(span) || double.IsInfinity(span) || span < 10)) ||
+                        (planarWidth is double width && (double.IsNaN(width) || double.IsInfinity(width) || width < 10))))
+                        result.Diagnostics.Add(new DslDiagnostic { Code = "DSL-PLATE-002", Severity = CheckSeverity.Fail,
+                            NodeId = st.Id, Path = path + ".geometry",
+                            Message = "矩形钢板平面尺寸必须至少为 10 mm；不允许原生建模静默放大。" });
+                    if (polygon && !TryGetSimplePlateOutline(st.Options.PlateContourSerialized, out _, out _))
+                        result.Diagnostics.Add(new DslDiagnostic { Code = "DSL-PLATE-003", Severity = CheckSeverity.Fail,
+                            NodeId = st.Id, Path = path + ".options.plateContourSerialized",
+                            Message = "多边形钢板必须给出有限、非退化、无自交的轮廓；不能退回矩形建模。" });
+                }
+
                 if (!DslPlacementResolver.TryResolve(st.Placement, result.ResolvedAxisGrids, out DslWorldPoint wp, out string placeErr))
                 {
                     result.Diagnostics.Add(new DslDiagnostic
@@ -422,6 +446,53 @@ namespace SteelStructureSuite.Services.Dsl
                     Message = "方向向量不能为零向量 [0, 0, 0]。"
                 });
             }
+        }
+
+        internal static bool TryGetSimplePlateOutline(string contour, out double width, out double height)
+        {
+            width = height = 0;
+            if (string.IsNullOrWhiteSpace(contour)) return false;
+            var points = new List<double[]>();
+            foreach (string token in contour.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string[] xy = token.Split(',');
+                if (xy.Length != 2 ||
+                    !double.TryParse(xy[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double x) ||
+                    !double.TryParse(xy[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double y) ||
+                    double.IsNaN(x) || double.IsInfinity(x) || double.IsNaN(y) || double.IsInfinity(y))
+                    return false;
+                points.Add(new[] { x, y });
+            }
+            if (points.Count > 3 && points[0][0] == points[points.Count - 1][0] &&
+                points[0][1] == points[points.Count - 1][1])
+                points.RemoveAt(points.Count - 1);
+            if (points.Count < 3 || points.Select(p => Tuple.Create(p[0], p[1])).Distinct().Count() != points.Count)
+                return false;
+            double Cross(double[] a, double[] b, double[] c) =>
+                (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+            bool On(double[] a, double[] b, double[] c) =>
+                Math.Abs(Cross(a, b, c)) <= 1e-9 &&
+                c[0] >= Math.Min(a[0], b[0]) - 1e-9 && c[0] <= Math.Max(a[0], b[0]) + 1e-9 &&
+                c[1] >= Math.Min(a[1], b[1]) - 1e-9 && c[1] <= Math.Max(a[1], b[1]) + 1e-9;
+            double area = 0;
+            int count = points.Count;
+            for (int i = 0; i < count; i++)
+            {
+                double[] a = points[i], b = points[(i + 1) % count];
+                area += a[0] * b[1] - b[0] * a[1];
+                for (int j = i + 2; j < count; j++)
+                {
+                    if (i == 0 && j == count - 1) continue;
+                    double[] c = points[j], d = points[(j + 1) % count];
+                    if ((Cross(a, b, c) * Cross(a, b, d) < 0 && Cross(c, d, a) * Cross(c, d, b) < 0) ||
+                        On(a, b, c) || On(a, b, d) || On(c, d, a) || On(c, d, b))
+                        return false;
+                }
+            }
+            width = points.Max(p => p[0]) - points.Min(p => p[0]);
+            height = points.Max(p => p[1]) - points.Min(p => p[1]);
+            return !double.IsNaN(area) && !double.IsInfinity(area) && Math.Abs(area) > 1e-9 &&
+                !double.IsInfinity(width) && !double.IsInfinity(height) && width > 0 && height > 0;
         }
 
         private static void ValidateStructureOptions(

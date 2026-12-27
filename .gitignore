@@ -164,3 +164,8 @@ _gallery/
 
 # 临时截图/逐帧分析产物
 _frames/
+
+# Python workbench transient bytecode and local environment
+__pycache__/
+*.py[cod]
+workbench/.venv/

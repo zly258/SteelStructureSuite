@@ -105,7 +105,9 @@ def PipeRack(parts,c,b,r,s,l,h,u,n,tier_count,brace_mode):
 
 def SteelColumn(parts,c,h):AddMember(parts,"型钢立柱",c,P.Origin,P(0,0,max(h,100)))
 def LinearMember(parts,c,s,delta):AddMember(parts,"主型钢杆件",c,P.Origin,P(max(s,50),0,delta))
-def SteelPlate(parts,s,l,t):AddBasePlate(parts,"矩形钢板",P.Origin,s,l,t)
+def SteelPlate(parts,s,l,t):
+    if min(s,l)<10 or t<2:raise ValueError("钢板尺寸小于原生几何最小值")
+    add(parts,"钢板",f"PL{t:g}x{l:g}x{s:g}",box(P.Origin,s,l,t),P.Origin,P(0,0,t),"plate")
 
 MANUAL={
 "MultiSpanPortalFrame":(MultiSpan,"c b r s h n2"),
@@ -178,6 +180,7 @@ def build(key,params=None):
     ns=SimpleNamespace(**full)
     # Same local-coordinate limits as native BuildDetailedParts.
     s=max(float(full["Span"]),250.);l=max(float(full["Length"]),200.);h=max(float(full["Height"]),250.);u=max(float(full["SubHeight"]),80.)
+    if key=="SteelPlate":s,l=float(full["Span"]),float(full["Length"])
     args={"s":s,"l":l,"h":h,"u":u,"sub":full["SubHeight"],"rawu":full["SubHeight"],"n0":max(0,int(full["BayCount"])),"n1":max(1,full["BayCount"]),"n2":max(2,full["BayCount"]),"n4":max(4,full["BayCount"]),"n5":max(5,full["BayCount"]),"n8":max(8,int(full["BayCount"])),"skip":full["SkipStartPost"],"tiers":full["RackTierCount"],"brace_mode":full["RackBraceMode"],"endz":full["EndPointOffsetZ"],"plate":full["PlateThickness"],"layout":full["StairLayout"],"turn":bool(full["StairTurnLeft"]),"gap":float(full["StairWellGap"]),"zbx":full["ZoneBaysXText"],"zby":full["ZoneBaysYText"],"p":section("P42x3.5")}
     if key in PIPE_SUPPORT:
         nps.BuildPipeSupportParts(parts,section(full["ColumnSection"]),section(full["BeamSection"]),section(full["BraceSection"]),ns)

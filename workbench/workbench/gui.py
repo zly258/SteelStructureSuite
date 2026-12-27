@@ -493,14 +493,14 @@ class WorkbenchWindow(QMainWindow):
             else self._by_key.get(self.active_key, {}).get("supported")
         ))
         self.reset.setText("恢复原参数" if self.active_file is not None else "恢复默认")
-        self.reset.setEnabled(supported and not self._batch_running)
+        self.reset.setEnabled(supported and self.active_key!=dsl.ASSEMBLY_KEY and not self._batch_running)
         self.rebuild.setEnabled(supported and not self._batch_running)
         self.batch_button.setEnabled(bool(self.dsl_paths or self.active_file) and not self._batch_running)
         self.open_results.setEnabled(not self._batch_running)
         for widget in (self.open_dsl_button,self.open_dsl_dir_button,self.open_dsl_action,self.open_dsl_dir_action):
             widget.setEnabled(not self._batch_running)
         if hasattr(self,"save_dsl_action"):
-            self.save_dsl_action.setEnabled(bool(self.active_file and model_ready) and not self._batch_running)
+            self.save_dsl_action.setEnabled(bool(self.active_file and model_ready) and self.active_key!=dsl.ASSEMBLY_KEY and not self._batch_running)
 
     def _choose_dsl(self):
         filename,_=QFileDialog.getOpenFileName(self,"打开 SteelStructureSuite DSL",str(self.dsl_folder or ""),"DSL (*.dsl.json *.json)")
@@ -607,8 +607,8 @@ class WorkbenchWindow(QMainWindow):
             self.active_key=str(key)
             self._source_params=dict(params)
             info=self._by_key.get(self.active_key,{})
-            self.model_title.setText(f"{path.name} · {info.get('name',key)}")
-            self.param_title.setText("当前 DSL 原始参数。可修改预览，原文件不会被覆盖；修改后的预览不等于原文件验证。")
+            self.model_title.setText(f"{path.name} · {'多构件原始 DSL' if key==dsl.ASSEMBLY_KEY else info.get('name',key)}")
+            self.param_title.setText("多构件原始 DSL 只读检查；逐构件修改请编辑原 DSL 的 structures。" if key==dsl.ASSEMBLY_KEY else "当前 DSL 原始参数。可修改预览，原文件不会被覆盖；修改后的预览不等于原文件验证。")
             self.parameters.load(dict(params))
             # The CAD DSL executor can route an extended structure differently
             # from the ordinary interactive native placement path. Only the
@@ -633,7 +633,7 @@ class WorkbenchWindow(QMainWindow):
             self._set_controls(self.model is not None)
 
     def _save_dsl_copy(self):
-        if self.active_file is None or not callable(getattr(dsl,"save_copy",None)):
+        if self.active_file is None or self.active_key==dsl.ASSEMBLY_KEY or not callable(getattr(dsl,"save_copy",None)):
             return
         target,_=QFileDialog.getSaveFileName(self,"另存修改后的 DSL 副本",str(self.active_file.with_name(self.active_file.name.removesuffix(".json").removesuffix(".dsl")+".edited.dsl.json")),"DSL (*.dsl.json *.json)")
         if target:

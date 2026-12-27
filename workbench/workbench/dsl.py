@@ -15,6 +15,7 @@ def exclusions():return set(json.loads((ROOT/"section-override-exclusions.json")
 GEO={"span":"Span","length":"Length","height":"Height","subHeight":"SubHeight","bayCount":"BayCount","wallThicknessMm":"WallThicknessMm","diameterMm":"DiameterMm","plateThicknessMm":"PlateThickness"}
 SECS={"columnSection":"ColumnSection","beamSection":"BeamSection","braceSection":"BraceSection"}
 OPTS={"rackTierCount":"RackTierCount","rackBraceMode":"RackBraceMode","baseType":"BaseType","sectionAlign":"SectionAlign","sectionOrientation":"SectionOrientation","planAlign":"PlanAlign","stairLayout":"StairLayout","supportRoot":"SupportRoot","supportInverted":"SupportInverted","pipeClamp":"PipeClamp","pipeNominalDia":"PipeNominalDia","pipeCount":"PipeCount","zoneBaysXText":"ZoneBaysXText","zoneBaysYText":"ZoneBaysYText","rackBaySpacingsText":"RackBaySpacingsText","pipeSpecsText":"PipeSpecsText","pipeSpacingsText":"PipeSpacingsText","stairTurnLeft":"StairTurnLeft","stairWellGap":"StairWellGap","skipStartPost":"SkipStartPost","endPointOffsetZ":"EndPointOffsetZ"}
+PLATE_OPTIONS={"plateShapeMode":"PlateShapeMode","plateOrientation":"PlateOrientation","plateSurfaceType":"PlateSurfaceType","plateContourSerialized":"PlateContourSerialized","plateBoltEnabled":"PlateBoltEnabled"}
 STRICT={"mode":"strict","enforceConstructionBounds":True,"enforceEngineeringReview":True,"allowSectionFallback":False}
 
 def _unique(pairs):
@@ -39,7 +40,7 @@ def decode(doc):
     _keys(doc,["$schema","dslVersion","minSuiteVersion","metadata","validationPolicy","axisGrids","gridModelings","structures","connections","assemblyGroups"],"DSL")
     if doc.get("dslVersion")!="1.0.0":raise ValueError("仅支持 SteelStructureDSL 1.0.0")
     for k in ("axisGrids","gridModelings","connections","assemblyGroups"):
-        if doc.get(k) not in (None,[]):raise NotImplementedError("此次工作台只核验独立原生构件，不解析轴网/节点/编组或多构件场景")
+        if doc.get(k) not in (None,[]):raise NotImplementedError("工作台支持独立世界坐标构件，不解析轴网、连接节点或编组")
     sts=doc.get("structures")
     if not isinstance(sts,list) or len(sts)!=1:raise ValueError("DSL 必须有且仅有一个 structures 项")
     s=sts[0]
@@ -55,10 +56,10 @@ def decode(doc):
     if not isinstance(origin,list) or len(origin)!=3 or any(not isinstance(v,(float,int)) or isinstance(v,bool) or not math.isfinite(v) for v in origin+[rot]):raise ValueError("origin/rotationDeg 无效")
     g=s.get("geometry") or {};_keys(g,GEO,"geometry")
     c=s.get("sections") or {};_keys(c,SECS,"sections")
-    o=s.get("options") or {};_keys(o,OPTS,"options")
+    o=s.get("options") or {};_keys(o,{**OPTS,**PLATE_OPTIONS} if key=="SteelPlate" else OPTS,"options")
     native=presets()[key];h=g.get("height",native["HeightMm"])
     params={"Span":native["SpanMm"],"Length":native["WidthMm"],"Height":h,"SubHeight":max(1000.,h*.25),"BayCount":max(1,min(native["GridCountX"],6)),"ColumnSection":"HW200x200x8x12","BeamSection":"HN300x150x6.5x9","BraceSection":"L100x100x8","BaseType":"None","SectionAlign":"Center","SectionOrientation":"Vertical","PlanAlign":"Center","RackTierCount":0,"RackBraceMode":"Both","PlateThickness":12.}
-    for a,b in ((g,GEO),(c,SECS),(o,OPTS)):
+    for a,b in ((g,GEO),(c,SECS),(o,{**OPTS,**PLATE_OPTIONS} if key=="SteelPlate" else OPTS)):
         for k,v in a.items():
             if v is not None:params[b[k]]=v
     params["OriginX"],params["OriginY"],params["OriginZ"]=origin;params["RotationDeg"]=rot
@@ -70,9 +71,81 @@ def decode(doc):
         if k in doc.get("validationPolicy",{}) and doc["validationPolicy"][k]!=v:raise ValueError(f"禁止弱化门禁：{k}")
     return key,params
 
-def load(path):return decode(read(path))
+ASSEMBLY_KEY="DslMultiStructure"
+def _decode_nodes(doc):
+    # A native DSL can contain multiple independent world-space structures.
+    # Connections/grid/group operations still have no equivalent preview route.
+    if not isinstance(doc,dict):raise ValueError("DSL 必须是对象")
+    nodes=doc.get("structures")
+    if not isinstance(nodes,list) or not nodes:raise ValueError("DSL 至少需要一个 structures 项")
+    seen=set()
+    result=[]
+    for node in nodes:
+        key,p=decode({**doc,"structures":[node]})
+        node_id=node["id"]
+        if node_id.strip().casefold() in seen:raise ValueError(f"构件 id 重复：{node_id}")
+        seen.add(node_id.strip().casefold())
+        result.append((node_id,key,p))
+    return result
+
+def load(path):
+    nodes=_decode_nodes(read(path))
+    return (nodes[0][1],nodes[0][2]) if len(nodes)==1 else (ASSEMBLY_KEY,{})
 def list_folder(path):
     return sorted(p for p in Path(path).rglob("*.json") if p.is_file() and p.name.lower().endswith(".dsl.json"))
+
+def _plate_contour(value):
+    if not isinstance(value,str):raise ValueError("钢板轮廓须为 x,y;... 文本")
+    try:
+        points=[tuple(map(float,t.split(","))) for t in value.split(";") if t.strip()]
+    except (TypeError,ValueError) as exc:raise ValueError("钢板轮廓坐标格式无效") from exc
+    if len(points)>3 and points[0]==points[-1]:points.pop()
+    if len(points)<3 or any(len(p)!=2 or not all(math.isfinite(v) for v in p) for p in points):
+        raise ValueError("钢板轮廓至少需三个有效点")
+    if len(set(points))!=len(points):raise ValueError("钢板轮廓含重复点")
+    # Check a simple contour before Manifold can reinterpret a crossing path.
+    def orient(a,b,c):return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
+    def on_seg(a,b,c):
+        return abs(orient(a,b,c))<=1e-9 and min(a[0],b[0])-1e-9<=c[0]<=max(a[0],b[0])+1e-9 and min(a[1],b[1])-1e-9<=c[1]<=max(a[1],b[1])+1e-9
+    def intersects(a,b,c,d):
+        ab1,ab2,cd1,cd2=orient(a,b,c),orient(a,b,d),orient(c,d,a),orient(c,d,b)
+        return (ab1*ab2<0 and cd1*cd2<0) or any((on_seg(a,b,c),on_seg(a,b,d),on_seg(c,d,a),on_seg(c,d,b)))
+    n=len(points)
+    for i in range(n):
+        for j in range(i+1,n):
+            if j==i+1 or (i==0 and j==n-1):continue
+            if intersects(points[i],points[(i+1)%n],points[j],points[(j+1)%n]):
+                raise ValueError("钢板轮廓边自交或接触")
+    return points
+
+def build_steel_plate(p):
+    mode=p.get("PlateShapeMode","Rectangle")
+    ori=p.get("PlateOrientation","Horizontal")
+    surf=p.get("PlateSurfaceType","Plain")
+    if mode not in ("Rectangle","Polygon"):
+        raise NotImplementedError(f"钢板形态 {mode} 尚未移植，不生成矩形替代")
+    if ori not in ("Horizontal","Vertical"):raise ValueError("钢板方向无效")
+    if surf not in ("Plain","Checkered"):raise ValueError("钢板表面无效")
+    enabled=p.get("PlateBoltEnabled",False)
+    if not isinstance(enabled,bool):raise ValueError("PlateBoltEnabled 须为布尔值")
+    if enabled:raise NotImplementedError("钢板螺栓阵列尚未移植；不冒充无孔板")
+    # CAD BuildSteelPlateParts currently labels Checkered but models the same
+    # plate solid, not the actual raised surface.
+    role="花纹钢板" if surf=="Checkered" else "钢板"
+    th=p["PlateThickness"]
+    if th<2:raise ValueError("板厚小于原生几何最小值 2 mm")
+    parts=[]
+    if mode=="Rectangle":
+        if p.get("PlateContourSerialized","").strip():raise ValueError("矩形钢板不应携带多边形轮廓")
+        sx=p["Span"];sy=p["Height"] if ori=="Vertical" else p["Length"]
+        if min(sx,sy)<10:raise ValueError("矩形钢板平面尺寸小于原生几何最小值 10 mm")
+        solid=box(P(sx/2,0,0),sx,th,sy) if ori=="Vertical" else box(P.Origin,sx,sy,th)
+        add(parts,role,f"PL{th:g}x{sy:g}x{sx:g}",solid,P.Origin,P(sx,0,0) if ori=="Vertical" else P(0,0,th),"plate")
+    else:
+        points=_plate_contour(p.get("PlateContourSerialized",""))
+        solid=plate_xz(points,th,P.Origin) if ori=="Vertical" else checked(poly(points).extrude(th),"钢板轮廓")
+        add(parts,role,f"PL{th:g} 异形",solid,P.Origin,P(p["Span"],0,0) if ori=="Vertical" else P(0,0,th),"plate")
+    return Model("SteelPlate",p,parts,["花纹表面未建模（CAD 同样只标识表面类型）"] if surf=="Checkered" else [])
 
 def build_preview(key, params):
     p=dict(params)
@@ -90,7 +163,12 @@ def build_preview(key, params):
     if (p.get("SectionAlign","Center"),p.get("SectionOrientation","Vertical"),p.get("PlanAlign","Center"))!=("Center","Vertical","Center"):
         raise NotImplementedError("指定非默认型钢对齐/方向尚未移植")
     warnings=[]
-    if key == "PipeCryogenicInsulatedSupport":
+    if key == "SteelPlate":
+        # Native BuildSteelPlateParts uses its own 10 mm planar / 2 mm thickness
+        # minima, not the generic structural span 250 / length 200 constraints.
+        # Source drawing dimensions below native minima are rejected, not enlarged.
+        model=build_steel_plate(p)
+    elif key == "PipeCryogenicInsulatedSupport":
         model=build_cryogenic(key,p)
     elif is_extended(key):
         # Same BuildEngineeringInput and ApplySectionProfileIfEligible gates as C# DslIrCompiler.
@@ -133,7 +211,24 @@ def build_preview(key, params):
     return model
 
 def build_file(path):
-    k,p=load(path);m=build_preview(k,p)
+    nodes=_decode_nodes(read(path))
+    if len(nodes)==1:
+        _,k,p=nodes[0]
+        m=build_preview(k,p)
+    else:
+        # Keep explicit native geometry for each node (never invent automatic
+        # trimming or union across nodes). Part IDs and diagnostics stay traceable.
+        parts=[];warnings=[]
+        for nodeid,key,params in nodes:
+            sub=build_preview(key,params)
+            for part in sub.parts:
+                part.id=f"{nodeid}/{part.id}"
+                part.role=f"{nodeid} · {part.role}"
+                parts.append(part)
+            warnings.extend(f"{nodeid}: {w}" for w in sub.warnings)
+        k=ASSEMBLY_KEY
+        m=Model(k,{},parts,warnings)
+        m.warnings.append("多构件原始 DSL 只读预览；各构件按原始世界坐标放置，不自动添加节点、切割或合并。")
     # Verified strict gate sidecar is immutable validation context, not inferred from rendering.
     # Reports are supplied separately; CAD batch always revalidates the input.
     gate_path=ROOT/"dsl-gate-index.json"
@@ -143,10 +238,12 @@ def build_file(path):
     if gate is not None:
         m.warnings.append("此文件哈希对应原生严格门禁记录："+("通过" if gate["gate_pass"] else "失败，不可直接执行"))
     else:m.warnings.append("当前 DSL 内容尚无原生严格门禁匹配记录（可能已编辑），需 CAD 重新校验。")
-    if k in ("TowerCircularPlatform","GratingPlateLayout","CoalBunkerSteelHopper","SphericalTankLegSupport","SlabSpiralStair"):
-        m.warnings.append("原生源实现缺少完整板壳/平台板/格栅或踏步细节，待原生工程修复。")
-    if k in ("SpaceGridTruss","TriangularPipeTruss","TrapezoidalPipeTruss","SteelTiedArchBridge"):
-        m.warnings.append("原生 DSL 入口部分名义钢管用实心圆杆/矩形杆表达，几何体积不可直接用于算量。")
+    for nodeid,key,_ in nodes:
+        prefix=f"{nodeid}: " if k==ASSEMBLY_KEY else ""
+        if key in ("TowerCircularPlatform","GratingPlateLayout","CoalBunkerSteelHopper","SphericalTankLegSupport","SlabSpiralStair"):
+            m.warnings.append(prefix+"原生源实现缺少完整板壳/平台板/格栅或踏步细节，待原生工程修复。")
+        if key in ("SpaceGridTruss","TriangularPipeTruss","TrapezoidalPipeTruss","SteelTiedArchBridge"):
+            m.warnings.append(prefix+"原生 DSL 入口部分名义钢管用实心圆杆/矩形杆表达，几何体积不可直接用于算量。")
     m.warnings.append("DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。")
     return m
 
@@ -155,7 +252,7 @@ def save_copy(source_path,params,target_path):
     if source.resolve()==target.resolve():raise ValueError("不得覆盖原始 DSL")
     doc=read(source);key,_=decode(doc);p=dict(params)
     s=doc["structures"][0]
-    for dog,m in (("geometry",GEO),("sections",SECS),("options",OPTS)):
+    for dog,m in (("geometry",GEO),("sections",SECS),("options",{**OPTS,**PLATE_OPTIONS} if key=="SteelPlate" else OPTS)):
         obj=s.setdefault(dog,{})
         for k,v in m.items():
             if v in p:obj[k]=p[v]

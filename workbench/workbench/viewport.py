@@ -467,6 +467,7 @@ def _labels(painter,scene,w,h):
     painter.setFont(QFont("Sans Serif",9))
     for name,x,y,vw,vh in scene.layout(w,h):
         label=VIEW_AXES[name][2]
+        if name in getattr(scene,"detail_views",set()):label+=" · DETAIL (FIT)"
         if scene.mode!="four":
             base=_unit(VIEW_AXES[name][0])
             if abs(float(base@_unit(scene.cameras[name].direction))-1.)>1e-4:label="ORTHOGRAPHIC"
@@ -483,6 +484,13 @@ def _software_image(scene,w,h,verify=False,supersample=1):
     for name,x,y,vw,vh in scene.layout(w,h):
         if min(vw,vh)<1:continue
         pixels,count=_paint_buffer(scene,name,vw*supersample,vh*supersample)
+        if verify and count<max(1,16*supersample*supersample) and scene.mode=="four":
+            # End views of long thin angle/plate stock can be smaller than a
+            # pixel at the common sheet scale. Fit just that pane to the same
+            # real geometry and explicitly identify the different detail scale.
+            scene._fit(name,scene.cameras[name],vw,vh)
+            scene.detail_views=getattr(scene,"detail_views",set())|{name}
+            pixels,count=_paint_buffer(scene,name,vw*supersample,vh*supersample)
         if supersample>1:
             pixels=np.rint(pixels.reshape(vh,supersample,vw,supersample,3).mean(axis=(1,3))).astype(np.uint8)
         if verify and count<1:raise RuntimeError(f"{name}: no geometry pixels")

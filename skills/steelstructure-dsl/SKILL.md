@@ -4,7 +4,7 @@ description: 根据 SteelStructureSuite 原生 DSL 1.0 规范生成、检查和�
 ---
 # SteelStructureSuite DSL
 
-基线：SteelStructureSuite main cfeeb8be08fd26c5979998ba60f10fff61a7383d（v2.5.1）。本目录只包含规范、定义、用法、参考和少量示例；独立 GUI 在仓库根目录 workbench/，按分类归档的全量样例在 dsl/，四视图在 images/。
+基线：SteelStructureSuite main 78f69a4cb56a4b5f725d666c63188fdd1cb7a2a2（v2.5.1，含本次真实图纸回归修复）。本目录只包含规范、定义、用法、参考和少量示例；独立 GUI 在仓库根目录 workbench/，按分类归档的全量样例在 dsl/，四视图在 images/。
 
 ## 先读
 - resources/dsl-v1.0.schema.json：JSON 结构与字段，来自当前原生能力导出器。
@@ -22,12 +22,15 @@ description: 根据 SteelStructureSuite 原生 DSL 1.0 规范生成、检查和�
 
 ## 约束
 - 禁止虚构类型、截面、螺栓或尺寸，禁止用默认模型代替出错 DSL。
+- 真实图纸先建立来源清单（出版社/ URL、文件 SHA256、页号或 DXF 实体、零件标记、原文尺寸、单位换算、适用范围）。源资料的平面标注和材料表必须交叉核对；只有 BOM 尺寸时只称下料毛坯，不能当作带孔槽、斜切、弯折或节点的成品。国外 AISC/EN 型钢规格无同等截面时明确缺失，勿用尺寸接近的国标截面代替。
+- 钢板精确几何：`geometry.span`、`geometry.length`、`geometry.plateThicknessMm` 对应水平矩形平面长宽厚；垂直矩形以 `geometry.height` 为竖向高度。异形钢板用 `options.plateShapeMode=Polygon`、`plateContourSerialized="x,y;..." `，必须是无自交简单封闭轮廓，水平板按 XY，垂直按 XZ。原生语义与工作台均检查最小平面尺寸10 mm、板厚2 mm和多边形有效性；工程复核采用实际板厚及平面尺寸，薄板几何通过不等于工程门禁通过。工作台支持精确矩形/多边形（不帮用户放大）；其他板形、螺栓阵列仍会明确拒绝离线预览。零件图有独立不规则孔位的，不用 bolt grid 或实心板冒充完成孔位。
+- 未公开原图工程荷载时，保留 strict 门禁，不构造假荷载用于过门禁；记录原 native 默认复核与源工程设计条件不同，不作承载力认证。公开可下载但无开放许可的原图及其忠实复刻仅内部研究，不放进公开项目。
 - 工程门禁失败时先读原始诊断，修改有工程依据的真实输入，不降低荷载或关闭策略只为通过。
 - 只有实际原生门禁允许执行、且真机造型和几何/视觉复核通过，才能报告对应层级结果。Manifold 网格有效不等于 ACIS 几何或工程认证。
-- 现有离线工作台覆盖 156 类单一原生构件的实际 DSL 几何；不支持独立节点、轴网、编组、独立杆件分解、自定义逐段跨距及部分几何选项。对不支持的 DSL 明确报错，仍可在 CAD 使用原生流程。
-- 输出着色、不透明、白底、可见特征边/轮廓线、2×抗锯齿。不得显示无意义的三角网格线；不得降低几何精度换取出图速度。
+- 现有离线工作台覆盖 156 类单一原生构件的实际 DSL 几何，也可对仅含独立世界坐标 structures 的多构件 DSL 文件只读预览和批量检查，保留每件来源 ID。不得自动补节点、裁切或合并。仍不支持独立节点、轴网、编组、独立杆件分解、自定义逐段跨距及部分几何选项。对不支持的 DSL 明确报错，仍可在 CAD 使用原生流程。
+- 输出着色、不透明、白底、可见特征边/轮廓线、2×抗锯齿。极长薄构件端视图若统一比例下无法辨认，可用标注 DETAIL (FIT) 的独立细部比例；不得悄悄修改物理尺寸。不得显示无意义的三角网格线；不得降低几何精度换取出图速度。
 - 原生严格校验与源版本、DSL 文件 SHA256 相关。任一修改必须重新核验；旧报告不是新的证明。
 
 ## CAD 命令
 SS_DSL_APPLY（落图/增量更新）、SS_DSL_DRYRUN（只检查）、SS_DSL_EXPORT_CAP（导出能力）、SS_DSL_EXPORT_SELECTION（导出选中模型）、SS_DSL_BATCH_TEST（应用本交付的插件补丁后可用，隔离数据库批量原生测试）。
-完整语法、限制和真机操作见 references/USAGE.md。离线视觉核验使用仓库根目录 workbench/ 的 Python + Manifold 复刻；原生落图与批量真机核验使用 CAD 命令 SS_DSL_BATCH_TEST，不依赖独立命令行工具。
+完整语法、限制和真机操作见 references/USAGE.md；图纸建模踩坑及分层校验见 references/DRAWING_VALIDATION.md。离线视觉核验使用仓库根目录 workbench/ 的 Python + Manifold 复刻；原生落图与批量真机核验使用 CAD 命令 SS_DSL_BATCH_TEST，不依赖独立命令行工具。

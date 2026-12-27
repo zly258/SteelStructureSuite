@@ -180,12 +180,14 @@ Copy-Item (Join-Path $root 'docs\images\connections\*.png') $connectionImagesDir
 $componentImagesDir = Join-Path $contents 'images\components'
 New-Item -ItemType Directory -Force -Path $componentImagesDir | Out-Null
 Copy-Item (Join-Path $root 'docs\images\components\*.png') $componentImagesDir -Force
-$dslLibrarySrc = Join-Path $root 'SteelStructureSuite\Library\Dsl'
-if (Test-Path -LiteralPath $dslLibrarySrc) {
-    $dslLibraryDst = Join-Path $contents 'Library\Dsl'
-    New-Item -ItemType Directory -Force -Path $dslLibraryDst | Out-Null
-    Copy-Item (Join-Path $dslLibrarySrc '*') $dslLibraryDst -Recurse -Force
-}
+$dslLibrarySrc = Join-Path $root 'dsl'
+$dslLibraryDst = Join-Path $contents 'Library\Dsl'
+if (-not (Test-Path -LiteralPath $dslLibrarySrc)) { throw "Missing DSL library: $dslLibrarySrc" }
+New-Item -ItemType Directory -Force -Path $dslLibraryDst | Out-Null
+Copy-Item (Join-Path $dslLibrarySrc '*') $dslLibraryDst -Recurse -Force
+$dslThumbDst = Join-Path $dslLibraryDst 'Thumbnails'
+New-Item -ItemType Directory -Force -Path $dslThumbDst | Out-Null
+Copy-Item (Join-Path $root 'images\*.png') $dslThumbDst -Force
 # 运行时预览图必须随包发布：构件库、帮助手册与节点库都需要 images 目录。
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $helpDir 'UserManual-license.txt') -Force
 Write-Host "已生成统一架构插件包 dist\$bundleName" -ForegroundColor Green

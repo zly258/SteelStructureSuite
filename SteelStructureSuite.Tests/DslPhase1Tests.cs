@@ -906,6 +906,89 @@ namespace SteelStructureSuite.Tests
         // 8. Engineering Gate (Bounds, Reviews, Strict vs Warn)
         // =========================================================================
 
+        [Theory]
+        [InlineData(2.0)]
+        [InlineData(3.175)]
+        [InlineData(20.0)]
+        public void IrCompiler_SteelPlateEngineeringUsesGeometryThickness(double thickness)
+        {
+            var doc = new DslDocument
+            {
+                DslVersion = "1.0.0",
+                Structures = new List<DslStructureSpec>
+                {
+                    new DslStructureSpec
+                    {
+                        Id = "PL-TEST",
+                        StructureType = "SteelPlate",
+                        Geometry = new DslStructureGeometrySpec
+                        {
+                            Span = 127, Length = 76.2, PlateThicknessMm = thickness,
+                            WallThicknessMm = 12
+                        }
+                    }
+                }
+            };
+            var semantic = DslSemanticValidator.ValidateAndHydrate(doc);
+            Assert.True(semantic.IsValid);
+            var op = Assert.IsType<CreateStructureOp>(Assert.Single(DslIrCompiler.Compile(semantic).Operations));
+            Assert.Equal(thickness, op.BuildSpec.PlateThicknessMm);
+            Assert.Equal(thickness, op.EngineeringInput.WallThicknessMm);
+        }
+
+        [Theory]
+        [InlineData("Rectangle", "Horizontal", null, 127.0, 76.2)]
+        [InlineData("Rectangle", "Vertical", null, 127.0, 61.0)]
+        [InlineData("Polygon", "Horizontal", "0,0;120,0;90,60;0,60", 120.0, 60.0)]
+        public void IrCompiler_SteelPlateEngineeringUsesActualPlanarBounds(
+            string shape, string orientation, string contour, double span, double width)
+        {
+            var doc = new DslDocument
+            {
+                DslVersion = "1.0.0",
+                Structures = new List<DslStructureSpec>
+                {
+                    new DslStructureSpec
+                    {
+                        Id = "PL-PLANAR", StructureType = "SteelPlate",
+                        Geometry = new DslStructureGeometrySpec { Span = 127, Length = 76.2, Height = 61, PlateThicknessMm = 8 },
+                        Options = new DslStructureOptionsSpec { PlateShapeMode = shape, PlateOrientation = orientation, PlateContourSerialized = contour }
+                    }
+                }
+            };
+            var semantic = DslSemanticValidator.ValidateAndHydrate(doc);
+            Assert.True(semantic.IsValid);
+            var op = Assert.IsType<CreateStructureOp>(Assert.Single(DslIrCompiler.Compile(semantic).Operations));
+            Assert.Equal(span, op.EngineeringInput.SpanMm);
+            Assert.Equal(width, op.EngineeringInput.WidthMm);
+        }
+
+        [Theory]
+        [InlineData("Polygon", "0,0;10,10;0,10;10,0", 100, 10, "DSL-PLATE-003")]
+        [InlineData("Polygon", null, 100, 10, "DSL-PLATE-003")]
+        [InlineData("Rectangle", null, 5, 10, "DSL-PLATE-002")]
+        [InlineData("Rectangle", null, 100, 1, "DSL-PLATE-001")]
+        public void SemanticValidator_SteelPlateRejectsSilentGeometryFallback(
+            string mode, string contour, double span, double thickness, string code)
+        {
+            var doc = new DslDocument
+            {
+                DslVersion = "1.0.0",
+                Structures = new List<DslStructureSpec>
+                {
+                    new DslStructureSpec
+                    {
+                        Id = "PL-BAD", StructureType = "SteelPlate",
+                        Geometry = new DslStructureGeometrySpec { Span = span, Length = 80, Height = 60, PlateThicknessMm = thickness },
+                        Options = new DslStructureOptionsSpec { PlateShapeMode = mode, PlateContourSerialized = contour }
+                    }
+                }
+            };
+            var semantic = DslSemanticValidator.ValidateAndHydrate(doc);
+            Assert.False(semantic.IsValid);
+            Assert.Contains(semantic.Diagnostics, d => d.Code == code);
+        }
+
         [Fact]
         public void EngineeringGate_BlastFurnaceHeightBelowBound_FailsInStrictMode()
         {

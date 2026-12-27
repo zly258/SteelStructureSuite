@@ -1,4 +1,5 @@
 using System;
+using SteelStructureSuite.Domain.Connection;
 using SteelStructureSuite.Domain.Engineering;
 using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Services.Engineering;
@@ -73,6 +74,27 @@ namespace SteelStructureSuite.Tests
             AssertWithinRelativeTolerance(expectedMaxRatio, res.MaxUtilizationRatio, 0.02, type + ".MaxUtilizationRatio");
             Assert.True(res.Steps.Count >= Math.Max(4, minBaselineSteps),
                 type + " expected >= " + Math.Max(4, minBaselineSteps) + " steps, got " + res.Steps.Count);
+        }
+
+        [Theory]
+        [InlineData(2.0)]
+        [InlineData(3.175)]
+        [InlineData(20.0)]
+        public void SteelPlate_EngineeringChecksUseActualPlateGeometry(double thickness)
+        {
+            var input = ParametricComponentDesignInput.CreateDefaultFor(ParametricStructureType.SteelPlate);
+            input.SpanMm = 127;
+            input.WidthMm = 76.2;
+            input.WallThicknessMm = thickness;
+            var result = ParametricComponentEngineeringService.Execute(input);
+            var strength = Assert.Single(result.Steps, s => s.StepId == "PL-01");
+            var construction = Assert.Single(result.Steps, s => s.StepId == "PL-04");
+            // The true short edge, not the generic 100mm floor, controls the result.
+            double expectedStress = input.ImportanceFactorGamma0 * (input.AreaLoadKnPerM2 * 1e-3)
+                                  * input.WidthMm * input.WidthMm * 0.085 / (thickness * thickness / 6.0);
+            Assert.Equal(Math.Round(expectedStress, 3), strength.DemandValue, 3);
+            if (thickness < 4.0)
+                Assert.Equal(CheckSeverity.Fail, construction.Status);
         }
 
         [Theory]

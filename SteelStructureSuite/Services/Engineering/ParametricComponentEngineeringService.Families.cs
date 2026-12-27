@@ -830,6 +830,14 @@ namespace SteelStructureSuite.Services.Engineering
             double dia = Clamp(IsFinitePositive(input.DiameterMm) ? input.DiameterMm : (spec.DiaMm > 0 ? spec.DiaMm : 168.0), 16.0, 20000.0);
             double wall = Clamp(IsFinitePositive(input.WallThicknessMm) ? input.WallThicknessMm : (spec.WallMm > 0 ? spec.WallMm : 8.0), 2.0, 80.0);
             if (wall >= dia * 0.45) wall = Math.Max(2.0, dia * 0.12);
+            // Plate geometry is not a tube: preserve source dimensions instead of
+            // applying generic beam minimums or diameter-dependent wall limits.
+            if (input.ComponentType == ParametricStructureType.SteelPlate)
+            {
+                if (IsFinitePositive(input.SpanMm)) span = input.SpanMm;
+                if (IsFinitePositive(input.WidthMm)) width = input.WidthMm;
+                if (IsFinitePositive(input.WallThicknessMm)) wall = input.WallThicknessMm;
+            }
 
             double qUniform = Clamp(IsFinitePositive(input.UniformLoadKnPerM) ? input.UniformLoadKnPerM : (spec.UniformLoad > 0 ? spec.UniformLoad : 12.0), 0.5, 500.0);
             double qArea = Clamp(IsFinitePositive(input.AreaLoadKnPerM2) ? input.AreaLoadKnPerM2 : (spec.AreaLoad > 0 ? spec.AreaLoad : 2.5), 0.3, 100.0);
@@ -839,7 +847,8 @@ namespace SteelStructureSuite.Services.Engineering
             int ny = (int)Clamp(input.GridCountY > 0 ? input.GridCountY : Math.Max(1, spec.GridY), 1, 64);
 
             string gradeStr = FormatGrade(input.SteelGrade);
-            double refThick = spec.DiaMm > 0 && spec.SecH <= 0 ? wall : tf;
+            double refThick = input.ComponentType == ParametricStructureType.SteelPlate ||
+                (spec.DiaMm > 0 && spec.SecH <= 0) ? wall : tf;
             SteelStrengthValues mat = SteelMaterialTable.GetSteelStrength(input.SteelGrade, refThick);
 
             // 通用 H 型截面特性
@@ -1232,7 +1241,7 @@ namespace SteelStructureSuite.Services.Engineering
         {
             if (type == ParametricStructureType.SteelPlate)
             {
-                double t = Clamp(wall > 2 ? wall : (height > 2 && height <= 100 ? height : 12.0), 3.0, 120.0);
+                double t = wall;
                 double a = Math.Min(span, width);
                 double b = Math.Max(span, width);
                 double mPlateNmmPerMm = gamma0 * (qArea * 1e-3) * a * a * 0.085;
@@ -2393,7 +2402,7 @@ namespace SteelStructureSuite.Services.Engineering
                 {
                     if (input.ComponentType == ParametricStructureType.SteelPlate)
                     {
-                        double t = Clamp(wall > 2 ? wall : (height > 2 && height <= 100 ? height : 12.0), 3.0, 120.0);
+                        double t = wall;
                         double a = Math.Min(span, width);
                         return Math.Max(5.0, PlateWeight(width, span, t) + 2.0 * Math.Max(2.5, PlateWeight(100.0, a, 8.0)));
                     }
