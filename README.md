@@ -18,7 +18,7 @@
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
-<p align="center"><img src="./docs/images/social-preview.png" width="100%" alt="SteelStructureSuite 工业钢结构、材料统计与施工详图"></p>
+<p align="center"><img src="./docs/images/social-preview-zh.png" width="100%" alt="SteelStructureSuite 工业钢结构、材料统计与施工详图"></p>
 
 <p align="center"><b><a href="https://github.com/zly258/SteelStructureSuite/releases/latest">下载安装包</a> · <a href="./docs/MODEL-CATALOG.md">查看完整构件图库</a> · <a href="./docs/COMMANDS.md">命令速查</a></b></p>
 

@@ -18,7 +18,7 @@
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
-<p align="center"><img src="./docs/images/social-preview.png" width="100%" alt="SteelStructureSuite: industrial pipe racks, frames, trusses, detail drawings and material takeoff"></p>
+<p align="center"><img src="./docs/images/social-preview-en.png" width="100%" alt="SteelStructureSuite: industrial pipe racks, frames, trusses, detail drawings and material takeoff"></p>
 
 <p align="center"><b><a href="https://github.com/zly258/SteelStructureSuite/releases/latest">Download the installer</a> · <a href="./docs/MODEL-CATALOG.en.md">Explore the model catalog</a> · <a href="./docs/COMMANDS.en.md">Command reference</a></b></p>
 
