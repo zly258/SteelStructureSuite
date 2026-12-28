@@ -3107,8 +3107,8 @@ namespace SteelStructureSuite.Services.Modeling
             if (p.StartCutYawDeg == 0 && p.StartCutPitchDeg == 0 && p.EndCutYawDeg == 0 && p.EndCutPitchDeg == 0) return;
             var axis = part.EndPt - part.StartPt;
             if (p.BaseType != ColumnBaseType.None ||
-                !MemberEndCutGeometry.TryPlan(section, axis.Length, p.StartCutYawDeg, p.StartCutPitchDeg,
-                    p.EndCutYawDeg, p.EndCutPitchDeg, out var slopes, out var shifts))
+                !MemberEndCutGeometry.TryPlanWithAllowance(section, axis.Length, p.StartCutYawDeg, p.StartCutPitchDeg,
+                    p.EndCutYawDeg, p.EndCutPitchDeg, out var slopes, out var shifts, out var allowance))
                 throw new InvalidOperationException("端部斜切参数无效或剩余材料不足。");
             if (!MemberEndCutGeometry.TryModelArea(section,out double area))
                 throw new InvalidOperationException("端切原始截面面积无法验证。");
@@ -3117,6 +3117,23 @@ namespace SteelStructureSuite.Services.Modeling
                 Math.Abs(expectedStockVolume-actualStockVolume)>Math.Max(.1,expectedStockVolume*1e-6))
                 throw new InvalidOperationException("端切原始型钢实际体积与精确轮廓不符，禁止切割替代几何。");
             SectionSolidBuilder.GetMemberAxes(axis, preferredXDir, out var x, out var y, out var z);
+            bool extended=allowance[0]>0||allowance[1]>0;
+            if(extended)
+            {
+                // Create a genuine longer blank with unchanged profile and
+                // orientation. Keep original StartPt/EndPt for finish planes/BOM.
+                var longer=SectionSolidBuilder.CreateMemberSolid(section,part.StartPt-z*allowance[0],part.EndPt+z*allowance[1],preferredXDir);
+                if(longer==null)throw new InvalidOperationException("浅角端切加工余量毛坯生成失败。");
+                double expected=area*(axis.Length+allowance[0]+allowance[1]);
+                try
+                {
+                    double actual=longer.MassProperties.Volume;
+                    if(double.IsNaN(actual)||double.IsInfinity(actual)||Math.Abs(actual-expected)>Math.Max(.1,expected*1e-7))
+                        throw new InvalidOperationException("浅角端切实际毛坯体积不符。");
+                }
+                catch {longer.Dispose();throw;}
+                part.Solid.Dispose();part.Solid=longer;
+            }
             for (int i=0;i<2;i++)
             {
                 if (slopes[2*i] == 0 && slopes[2*i+1] == 0) continue;
@@ -3128,6 +3145,19 @@ namespace SteelStructureSuite.Services.Modeling
                 double after=part.Solid.MassProperties.Volume;
                 if (after <= 0 || before-after <= 0.001)
                     throw new InvalidOperationException("端部斜切未实际去除材料。");
+                if(extended)
+                {
+                    double expectedRemoval=area*(shifts[i]+allowance[i]);
+                    if(Math.Abs((before-after)-expectedRemoval)>Math.Max(.1,expectedRemoval*1e-7))
+                        throw new InvalidOperationException("浅角端切实际切除与精确对称截面积分不符，拒绝残余加工余量。");
+                }
+            }
+            if(extended)
+            {
+                double finish=area*(axis.Length-shifts[0]-shifts[1]);
+                double actual=part.Solid.MassProperties.Volume;
+                if(double.IsNaN(actual)||double.IsInfinity(actual)||Math.Abs(actual-finish)>Math.Max(.1,finish*1e-7))
+                    throw new InvalidOperationException("浅角端切成品体积不符。");
             }
         }
 
@@ -8686,7 +8716,7 @@ namespace SteelStructureSuite.Services.Modeling
                 // Only a level, constant-radius circle is permitted for the tapered
                 // section. Build an exact surface of revolution, never a segmented
                 // fallback (nor the unverified generic tapered spline sweep).
-                if (sec.Shape!=SectionShapeType.Channel||Math.Abs(endRise)>1e-8)
+                if (sec.Shape!=SectionShapeType.Channel||sec.HasParallelRolledRootFillets||Math.Abs(endRise)>1e-8)
                     throw new NotSupportedException("仅斜翼缘槽钢支持等标高定半径圆弧；工字钢斜翼缘扫掠未经验证。");
                 int radialSign=Math.Abs(rollRad)<1e-8?1:Math.Abs(rollRad-Math.PI)<1e-8?-1:0;
                 var profile=TaperedChannelProfile.Create(sec);

@@ -89,6 +89,14 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                         {
                             ExecuteCreateStructure(db, stOp, primaryObjectIds, nodeObjectIds, createdObjectIds, result, transform, uniqueSuffix, geometryOnly: plan.GeometryOnlyUnreviewed);
                         }
+                        else if(op is CreateProfileRevolutionOp arc)
+                        {
+                            ExecuteProfileRevolution(db,arc,primaryObjectIds,nodeObjectIds,createdObjectIds,result,transform);
+                        }
+                        else if (op is CreateProfileExtrusionOp profile)
+                        {
+                            ExecuteProfileExtrusion(db,profile,primaryObjectIds,nodeObjectIds,createdObjectIds,result,transform);
+                        }
                         else if (op is CreateThroughBoltOp bolt)
                         {
                             ExecuteThroughBolt(db,bolt,primaryObjectIds,nodeObjectIds,createdObjectIds,result,transform);
@@ -157,7 +165,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                 {
                     current = op;
                     if (op is CreateStructureOp st && !st.DecomposeToMembers) continue;
-                    if (op is CreateConnectionOp || op is CreateThroughBoltOp) continue;
+                    if (op is CreateConnectionOp || op is CreateThroughBoltOp || op is CreateProfileExtrusionOp || op is CreateProfileRevolutionOp) continue;
                     throw new NotSupportedException("构件批量测试仅支持原生构件/节点，不执行轴网、编组或独立杆件分解：" + op?.OpId);
                 }
                 foreach (var op in plan.Operations)
@@ -167,6 +175,10 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                     ZoneAssemblyBuilder.LastBuildWarnings.Clear();
                     if (op is CreateStructureOp st)
                         ExecuteCreateStructure(db, st, primary, nodes, created, result, transform: null, uniqueSuffix: null, detachedTest: true, geometryOnly: plan.GeometryOnlyUnreviewed);
+                    else if (op is CreateProfileRevolutionOp arc)
+                        ExecuteProfileRevolution(db,arc,primary,nodes,created,result,null);
+                    else if (op is CreateProfileExtrusionOp profile)
+                        ExecuteProfileExtrusion(db,profile,primary,nodes,created,result,null);
                     else if (op is CreateThroughBoltOp bolt)
                         ExecuteThroughBolt(db,bolt,primary,nodes,created,result,null);
                     else if (op is CreateConnectionOp cn)
@@ -370,6 +382,75 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             result.RollbackLedger.RecordEntities(op.OpId, op.SourceNodeId, handles);
             result.CreatedStructureCount++;
             result.CreatedEntityCount += ids.Count;
+        }
+
+        private static void ExecuteProfileRevolution(Database db,CreateProfileRevolutionOp op,Dictionary<string,ObjectId> primary,
+            Dictionary<string,List<ObjectId>> nodes,List<ObjectId> created,DslExecutionResult result,DslPlacementTransform transform)
+        {
+            ObjectId id;
+            using(var tr=db.TransactionManager.StartTransaction())
+            {
+                var bt=(BlockTable)tr.GetObject(db.BlockTableId,OpenMode.ForRead);
+                var ms=(BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace],OpenMode.ForWrite);
+                var shift=new Vector3d(transform?.BaseOriginX??0,transform?.BaseOriginY??0,transform?.BaseOriginZ??0);
+                using(var solid=DslProfileRevolutionCad.Build(op,transform?.BaseRotationRad??0,shift))
+                {
+                    solid.Color=Autodesk.AutoCAD.Colors.Color.FromRgb(110,143,178);
+                    id=ms.AppendEntity(solid);tr.AddNewlyCreatedDBObject(solid,true);
+                    DslProfileRevolutionCad.Persist(tr,solid,op,transform?.BaseRotationRad??0,shift);
+                    tr.Commit();
+                }
+            }
+            primary[op.SourceNodeId]=id;nodes[op.SourceNodeId]=new List<ObjectId>{id};created.Add(id);
+            var handles=new List<string>{id.Handle.ToString().ToUpperInvariant()};
+            result.SymbolTable.RegisterEntities(op.SourceNodeId,"ProfileRevolution",handles);
+            result.RollbackLedger.RecordEntities(op.OpId,op.SourceNodeId,handles);
+            result.CreatedStructureCount++;result.CreatedEntityCount++;
+        }
+
+        private static void ExecuteProfileExtrusion(Database db,CreateProfileExtrusionOp op,Dictionary<string,ObjectId> primary,
+            Dictionary<string,List<ObjectId>> nodes,List<ObjectId> created,DslExecutionResult result,DslPlacementTransform transform)
+        {
+            ObjectId id;
+            using(var tr=db.TransactionManager.StartTransaction())
+            {
+                var bt=(BlockTable)tr.GetObject(db.BlockTableId,OpenMode.ForRead);
+                var ms=(BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace],OpenMode.ForWrite);
+                var solid=DslProfileExtrusionCad.Build(op,transform?.BaseRotationRad??0,
+                    new Vector3d(transform?.BaseOriginX??0,transform?.BaseOriginY??0,transform?.BaseOriginZ??0));
+                using(solid)
+                {
+                    foreach(string target in op.DependsOn)
+                    {
+                        if(!primary.TryGetValue(target,out var targetId)||!(tr.GetObject(targetId,OpenMode.ForRead) is Solid3d tool))
+                            throw new InvalidOperationException("Explicit trim target is not one actual solid: "+target);
+                        if(solid.CheckInterference(tool))
+                        {using(var clone=(Solid3d)tool.Clone())solid.BooleanOperation(BooleanOperationType.BoolSubtract,clone);}
+                    }
+                    double volume=solid.MassProperties.Volume;
+                    if(double.IsNaN(volume)||double.IsInfinity(volume)||volume<=0||volume-op.VolumeMm3>Math.Max(.02,op.VolumeMm3*1e-7))
+                        throw new InvalidOperationException("Explicit trim did not preserve valid positive remaining stock.");
+                    byte[] rgb;
+                    switch(op.Spec.Role)
+                    {
+                        case "column":rgb=new byte[]{110,143,178};break;
+                        case "beam":rgb=new byte[]{107,138,168};break;
+                        case "plate":rgb=new byte[]{184,196,212};break;
+                        case "fastener":rgb=new byte[]{148,140,125};break;
+                        default:rgb=new byte[]{145,170,191};break;
+                    }
+                    solid.Color=Autodesk.AutoCAD.Colors.Color.FromRgb(rgb[0],rgb[1],rgb[2]);
+                    id=ms.AppendEntity(solid);tr.AddNewlyCreatedDBObject(solid,true);
+                    DslProfileExtrusionCad.Persist(tr,solid,op,transform?.BaseRotationRad??0,
+                        new Vector3d(transform?.BaseOriginX??0,transform?.BaseOriginY??0,transform?.BaseOriginZ??0));
+                    tr.Commit();
+                }
+            }
+            primary[op.SourceNodeId]=id;nodes[op.SourceNodeId]=new List<ObjectId>{id};created.Add(id);
+            var handles=new List<string>{id.Handle.ToString().ToUpperInvariant()};
+            result.SymbolTable.RegisterEntities(op.SourceNodeId,"ProfileExtrusion",handles);
+            result.RollbackLedger.RecordEntities(op.OpId,op.SourceNodeId,handles);
+            result.CreatedStructureCount++;result.CreatedEntityCount++;
         }
 
         private static void ExecuteThroughBolt(Database db,CreateThroughBoltOp op,Dictionary<string,ObjectId> primary,

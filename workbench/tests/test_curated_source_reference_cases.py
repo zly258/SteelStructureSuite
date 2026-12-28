@@ -27,7 +27,9 @@ class CuratedReferences(unittest.TestCase):
     def test_independent_source_geometry(self):
         for path,case,count,review in CASES:
             with self.subTest(case=case):
-                f=ROOT/"dsl"/(path+".dsl.json");raw=f.read_bytes();doc=json.loads(raw)
+                f=ROOT/"dsl"/(path+".dsl.json")
+                if not f.is_file(): f=ROOT/"workbench/tests/fixtures/archived_cases"/(path+".dsl.json")
+                raw=f.read_bytes();doc=json.loads(raw)
                 self.assertIn("geometry-reference",doc["metadata"]["tags"])
                 self.assertFalse(any("engineering" in n for n in doc["structures"]))
                 m=build_file(f);r=inspect_model(m,overlap_tol=.001)

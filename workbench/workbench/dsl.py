@@ -42,14 +42,31 @@ def supports_file_type(k):
 def decode(doc):
     _keys(doc,["$schema","dslVersion","minSuiteVersion","metadata","validationPolicy","axisGrids","gridModelings","structures","connections","assemblyGroups"],"DSL")
     if doc.get("dslVersion")!="1.0.0":raise ValueError("仅支持 SteelStructureDSL 1.0.0")
+    units=doc.get("metadata",{}).get("units",{})
+    for k,v in {"length":"mm","angle":"deg","force":"kN","moment":"kN*m"}.items():
+        if k in units and units[k]!=v:raise ValueError(f"仅支持公制单位：{k}={v}")
+
     for k in ("axisGrids","gridModelings","connections","assemblyGroups"):
         if doc.get(k) not in (None,[]):raise NotImplementedError("工作台支持独立世界坐标构件，不解析轴网、连接节点或编组")
     sts=doc.get("structures")
     if not isinstance(sts,list) or len(sts)!=1:raise ValueError("DSL 必须有且仅有一个 structures 项")
     s=sts[0]
-    _keys(s,["id","tag","structureType","placement","geometry","sections","material","decomposeToMembers","options","engineering"],"structure")
+    _keys(s,["id","tag","structureType","placement","geometry","sections","material","decomposeToMembers","options","engineering","profileExtrusion","profileRevolution"],"structure")
     if not isinstance(s.get("id"),str) or not s["id"].strip():raise ValueError("缺少构件 id")
     key=s.get("structureType")
+    if key=="ProfileRevolution":
+        from .profile_revolution import validate
+        if doc.get("validationPolicy",{}).get("mode","strict")!="strict":raise ValueError("仅允许 strict 源策略")
+        for k,v in STRICT.items():
+            if k in doc.get("validationPolicy",{}) and doc["validationPolicy"][k]!=v:raise ValueError(f"禁止弱化门禁：{k}")
+        return key,validate(s)
+    if key=="ProfileExtrusion":
+        from .profile_extrusion import validate
+        if doc.get("validationPolicy",{}).get("mode","strict")!="strict":raise ValueError("仅允许 strict 源策略")
+        for k,v in STRICT.items():
+            if k in doc.get("validationPolicy",{}) and doc["validationPolicy"][k]!=v:raise ValueError(f"禁止弱化门禁：{k}")
+        return key,validate(s)
+    if "profileExtrusion" in s or "profileRevolution" in s:raise ValueError("Explicit profile requires its own structure type")
     if key not in e.catalog():raise ValueError(f"原生类型不存在：{key}")
     if s.get("decomposeToMembers",False):raise NotImplementedError("不解析拆分为独立 CAD 图元的 DSL 执行方式")
     p=s.get("placement") or {}
@@ -113,6 +130,10 @@ def _decode_nodes(doc):
     if not isinstance(doc,dict):raise ValueError("DSL 必须是对象")
     nodes=doc.get("structures")
     if not isinstance(nodes,list) or not nodes:raise ValueError("DSL 至少需要一个 structures 项")
+    explicit=any(isinstance(n,dict) and n.get("structureType") in ("ProfileExtrusion","ProfileRevolution") for n in nodes)
+    if explicit and doc.get("connections"):
+        raise ValueError("Explicit profile geometry does not permit automatic connection operations")
+
     seen=set()
     result=[]
     connections=doc.get("connections") or []
@@ -124,12 +145,19 @@ def _decode_nodes(doc):
         key,p=decode({**doc,"structures":[node],"connections":[]})
         node_id=node["id"]
         if node_id.strip().casefold() in seen or node_id.strip().casefold() in ids:raise ValueError(f"构件 id 重复：{node_id}")
+        if key=="ProfileExtrusion" and any(t.strip().casefold() not in seen for t in node.get("profileExtrusion",{}).get("trimAgainst",[])):
+            raise ValueError("Explicit trim target must be an earlier independent source node")
+
         seen.add(node_id.strip().casefold())
         result.append((node_id,key,p))
     return result
 
 def load(path):
     nodes=_decode_nodes(read(path))
+    if any(key in ("ProfileExtrusion","ProfileRevolution") for _,key,_ in nodes):
+        if ap.has_sidecar(path):raise NotImplementedError("Explicit profile documents are editable through their source JSON; assembly sidecar not supported")
+        # Explicit source profiles are browsable, but editable source remains the JSON.
+        return ASSEMBLY_KEY,{}
     if ap.has_sidecar(path):
         if any(c.get("connectionType")=="ThroughBolt" for c in read(path).get("connections",[])):raise NotImplementedError("ThroughBolt 暂不支持整体 sidecar 编辑，请修改原 DSL 后完整重建")
         ap.materialize(path)  # rejects a stale fingerprint or invalid recipe before UI activation
@@ -209,6 +237,8 @@ def _plate_holes(value, points):
     from . import curved_polygon
     exact=curved_polygon.parse(value) if "A:" in value.split("|")[0] else None
     holes=[]
+    grid=suffix.startswith("G:")
+    slot_grid=suffix.startswith("J:")
     if suffix.startswith("C:"):
         try:candidates=[tuple(map(float,tok.split(","))) for tok in suffix[2:].split(";")]
         except (ValueError,TypeError) as exc:raise ValueError("孔位需要 x,y,直径") from exc
@@ -218,6 +248,26 @@ def _plate_holes(value, points):
         except (ValueError,TypeError) as exc:raise ValueError("整列孔需要 x,y,d,dx,dy,n") from exc
         if not all(math.isfinite(v) and abs(v)<=1e6 for v in (x,y,d,dx,dy,n)) or n!=int(n) or not 1<=n<=128:raise ValueError("整列孔参数非法")
         candidates=[(x+i*dx,y+i*dy,d) for i in range(int(n))]
+    elif grid:
+        candidates=[]
+        for row in suffix[2:].split(";"):
+            try:x,y,d,px,py,nx,ny=map(float,row.split(","))
+            except (ValueError,TypeError) as exc:raise ValueError("矩形孔阵列需要 x0,y0,d,px,py,nx,ny") from exc
+            if (not all(math.isfinite(v) and abs(v)<=1e6 for v in (x,y,d,px,py,nx,ny)) or
+                d<=0 or px<=d+1e-7 or py<=d+1e-7 or nx!=int(nx) or ny!=int(ny) or
+                not 1<=nx<=256 or not 1<=ny<=256 or len(candidates)+nx*ny>256):
+                raise ValueError("孔阵列直径/节距/数量非法")
+            candidates.extend((x+i*px,y+j*py,d) for j in range(int(ny)) for i in range(int(nx)))
+    elif slot_grid:
+        candidates=[]
+        for row in suffix[2:].split(";"):
+            try:x,y,w,l,a,px,py,nx,ny=map(float,row.split(","))
+            except (ValueError,TypeError) as exc:raise ValueError("长圆孔阵列需要 x0,y0,w,l,a,px,py,nx,ny") from exc
+            if (not all(math.isfinite(v) and abs(v)<=1e6 for v in (x,y,w,l,a,px,py,nx,ny)) or
+                not .1<=w<l<=10000 or abs(a)>360 or px<=0 or py<=0 or nx!=int(nx) or ny!=int(ny) or
+                not 1<=nx<=256 or not 1<=ny<=256 or len(candidates)+nx*ny>256):
+                raise ValueError("长圆孔阵列尺寸/节距/数量非法")
+            candidates.extend((x+i*px,y+j*py,w,l,a) for j in range(int(ny)) for i in range(int(nx)))
     elif suffix.startswith(("S:","M:")):
         mixed=suffix.startswith("M:")
         try:candidates=[tuple(map(float,tok.split(","))) for tok in suffix[2:].split(";")]
@@ -226,7 +276,7 @@ def _plate_holes(value, points):
             if mixed and len(h)==3:continue
             if len(h)!=5 or not all(math.isfinite(v) and abs(v)<=1e6 for v in h) or not .1<=h[2]<h[3]<=10000 or abs(h[4])>360:raise ValueError("长圆孔参数非法")
     else:raise ValueError("孔位格式应为 |C:x,y,d;...、|R:x,y,d,dx,dy,n 、|S:x,y,width,length,angle 或 |M:圆孔/长圆孔记录")
-    if not 1<=len(candidates)<=128:raise ValueError("孔数量非法")
+    if not 1<=len(candidates)<=(256 if grid or slot_grid else 128):raise ValueError("孔数量非法")
     def capsule(h):
         x,y,w=h[:3]
         half=(h[3]-w)/2 if len(h)==5 else 0
@@ -255,7 +305,7 @@ def _plate_holes(value, points):
             if segdist(a,b,uv,vv)<=r+1e-7:raise ValueError("孔必须完整位于板内且不接触边缘")
             if (u[1]>y)!=(v[1]>y) and x<(v[0]-u[0])*(y-u[1])/(v[1]-u[1])+u[0]:ins=not ins
         if not ins:raise ValueError("孔心位于板外")
-        if any(segdist(a,b,*capsule(old))<=r+old[2]/2+1e-7 for old in holes):raise ValueError("孔之间不允许重叠或相切")
+        if (not grid or ";" in suffix) and any(segdist(a,b,*capsule(old))<=r+old[2]/2+1e-7 for old in holes):raise ValueError("孔之间不允许重叠或相切")
         holes.append(h)
     return holes
 
@@ -266,7 +316,7 @@ def _hole_cross(h):
         if n>2048:raise ValueError("圆孔网格超出有界离散数量")
         return CrossSection.circle(r,n).translate((x,y))
     r=d/2;half=(h[3]-d)/2;t=math.radians(h[4])
-    n=max(64,math.ceil(math.pi/(2*math.acos(1-min(.005,r/2)/r))))
+    n=max(64,math.ceil(math.pi/(2*math.acos(1-min(.001,r/2)/r))))
     if n>1024:raise ValueError("长圆孔网格超出有界离散数量")
     pts=[]
     for side,start in [(1,t-math.pi/2),(-1,t+math.pi/2)]:
@@ -370,7 +420,8 @@ def build_steel_plate(p):
         if holes:
             # 128-segment circular cross-section, exact requested nominal diameter.
             cs=poly(points)
-            for hole in holes:cs=cs-_hole_cross(hole)
+            from manifold3d import OpType
+            cs=CrossSection.batch_boolean([cs]+[_hole_cross(hole) for hole in holes],OpType.Subtract)
             if ori=="Vertical":
                 solid=checked(transformed(cs.extrude(th).translate((0,0,-th/2)),P.Origin,(1,0,0),(0,0,1),(0,-1,0)),"异形带孔竖板")
             else:solid=checked(cs.extrude(th),"异形带孔水平板")
@@ -390,6 +441,12 @@ def build_steel_plate(p):
 
 def build_preview(key, params):
     p=dict(params)
+    if key=="ProfileRevolution":
+        from .profile_revolution import build
+        return build(p)
+    if key=="ProfileExtrusion":
+        from .profile_extrusion import build
+        return build(p)
     if not supports_file_type(key):raise NotImplementedError(f"{key} 的实际 DSL 几何入口尚未移植；不使用其他模型代替")
     for name in ("ColumnSection","BeamSection","BraceSection"):section(p[name]) # no fallback
     for name in ("Span","Length","Height","SubHeight","PlateThickness","WallThicknessMm","DiameterMm"):
@@ -533,9 +590,25 @@ def build_file(path,overrides=None):
     else:
         # Keep explicit native geometry for each node (never invent automatic
         # trimming or union across nodes). Part IDs and diagnostics stay traceable.
-        parts=[];warnings=[]
+        parts=[];warnings=[];source_parts={}
         for nodeid,key,params in nodes:
             sub=build_preview(key,params)
+            if key=="ProfileExtrusion":
+                tools=[]
+                for target in params["Node"]["profileExtrusion"].get("trimAgainst",[]):
+                    selected=source_parts[target.strip().casefold()]
+                    if len(selected)!=1 or len(sub.parts)!=1:raise ValueError("Explicit trim requires independent real single-solid stock")
+                    tools.append(selected[0].solid)
+                if tools:
+                    # One deterministic difference of the source stock against
+                    # all explicit target solids, no assembly fusion.
+                    from manifold3d import OpType
+                    original=sub.parts[0].solid.volume()
+                    after=checked(Manifold.batch_boolean([sub.parts[0].solid]+tools,OpType.Subtract),"Source-defined trim")
+                    if after.volume()-original>max(.02,original*1e-7):raise ValueError("Source-defined trim volume grew")
+                    sub.parts[0].solid=after
+            source_parts[nodeid.strip().casefold()]=sub.parts
+
             for part in sub.parts:
                 part.id=f"{nodeid}/{part.id}"
                 part.role=f"{nodeid} · {part.role}"

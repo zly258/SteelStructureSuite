@@ -111,6 +111,9 @@
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslDisplayText.cs" Link="Linked\Dsl\DslDisplayText.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslEngineeringGate.cs" Link="Linked\Dsl\DslEngineeringGate.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslGeometryGate.cs" Link="Linked\Dsl\DslGeometryGate.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslProfileExtrusion.cs" Link="Linked\Dsl\DslProfileExtrusion.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslExplicitContour.cs" Link="Linked\Dsl\DslExplicitContour.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslProfileRevolution.cs" Link="Linked\Dsl\DslProfileRevolution.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslThroughBolt.cs" Link="Linked\Dsl\DslThroughBolt.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslCapabilityCatalogExporter.cs" Link="Linked\Dsl\DslCapabilityCatalogExporter.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslLibraryService.cs" Link="Linked\Dsl\DslLibraryService.cs" />

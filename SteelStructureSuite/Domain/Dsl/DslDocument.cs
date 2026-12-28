@@ -579,6 +579,19 @@ namespace SteelStructureSuite.Domain.Dsl
 #endif
         public DslStructureGeometrySpec Geometry { get; set; }
 
+        [DataMember(Name = "profileExtrusion", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("profileExtrusion")]
+#endif
+        public DslProfileExtrusionSpec ProfileExtrusion { get; set; }
+        [DataMember(Name = "profileRevolution", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("profileRevolution")]
+#endif
+        public DslProfileRevolutionSpec ProfileRevolution { get; set; }
+
+
+
         [DataMember(Name = "sections", EmitDefaultValue = false)]
 #if NET8_0_OR_GREATER
         [JsonPropertyName("sections")]
@@ -608,6 +621,123 @@ namespace SteelStructureSuite.Domain.Dsl
         [JsonPropertyName("engineering")]
 #endif
         public DslStructureEngineeringSpec Engineering { get; set; }
+    }
+
+    [DataContract]
+    public sealed class DslCircularTubeSpec
+    {
+        [DataMember(Name = "outerDiameterMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("outerDiameterMm")]
+#endif
+        public double OuterDiameterMm { get; set; }
+        [DataMember(Name = "wallThicknessMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("wallThicknessMm")]
+#endif
+        public double WallThicknessMm { get; set; }
+    }
+
+    [DataContract]
+    public sealed class DslProfileRevolutionSpec
+    {
+        [DataMember(Name = "profile", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("profile")]
+#endif
+        public List<List<double>> Profile { get; set; }
+        [DataMember(Name = "circularTube", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("circularTube")]
+#endif
+        public DslCircularTubeSpec CircularTube { get; set; }
+        [DataMember(Name = "axis", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("axis")]
+#endif
+        public List<double> Axis { get; set; }
+        [DataMember(Name = "radialDirection", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("radialDirection")]
+#endif
+        public List<double> RadialDirection { get; set; }
+        [DataMember(Name = "radiusMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("radiusMm")]
+#endif
+        public double RadiusMm { get; set; }
+        [DataMember(Name = "sweepDeg", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("sweepDeg")]
+#endif
+        public double SweepDeg { get; set; }
+        [DataMember(Name = "role", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("role")]
+#endif
+        public string Role { get; set; }
+        [DataMember(Name = "sourceId", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("sourceId")]
+#endif
+        public string SourceId { get; set; }
+    }
+
+    [DataContract]
+    public sealed class DslProfileExtrusionSpec
+    {
+        [DataMember(Name = "profile", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("profile")]
+#endif
+        public List<List<double>> Profile { get; set; }
+        [DataMember(Name = "profileBulges", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("profileBulges")]
+#endif
+        public List<double> ProfileBulges { get; set; }
+        [DataMember(Name = "holes", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("holes")]
+#endif
+        public List<List<double>> Holes { get; set; }
+        [DataMember(Name = "trimAgainst", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("trimAgainst")]
+#endif
+        public List<string> TrimAgainst { get; set; }
+
+
+        [DataMember(Name = "axisX", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("axisX")]
+#endif
+        public List<double> AxisX { get; set; }
+        [DataMember(Name = "axisY", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("axisY")]
+#endif
+        public List<double> AxisY { get; set; }
+        [DataMember(Name = "direction", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("direction")]
+#endif
+        public List<double> Direction { get; set; }
+        [DataMember(Name = "lengthMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("lengthMm")]
+#endif
+        public double LengthMm { get; set; }
+        [DataMember(Name = "role", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("role")]
+#endif
+        public string Role { get; set; }
+        [DataMember(Name = "sourceId", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("sourceId")]
+#endif
+        public string SourceId { get; set; }
     }
 
     [DataContract]

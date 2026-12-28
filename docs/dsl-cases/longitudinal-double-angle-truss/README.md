@@ -20,4 +20,4 @@
 - 附逐件材料/尺寸表、完整QA JSON、SHA256。
 
 
-[DSL](../../../dsl/industrial_trusses/Longitudinal_DoubleAngle_Truss.dsl.json) · [实际轴测](../../../dsl/industrial_trusses/Longitudinal_DoubleAngle_Truss.png) · [BOM](BOM.csv) · [Manifold QA](geometry_QA.json) · [原生语义门禁](native_gate_report.json)。
+[DSL](../../../workbench/tests/fixtures/archived_cases/industrial_trusses/Longitudinal_DoubleAngle_Truss.dsl.json) · [实际轴测](../../../workbench/tests/fixtures/archived_cases/industrial_trusses/Longitudinal_DoubleAngle_Truss.png) · [BOM](BOM.csv) · [Manifold QA](geometry_QA.json) · [原生语义门禁](native_gate_report.json)。

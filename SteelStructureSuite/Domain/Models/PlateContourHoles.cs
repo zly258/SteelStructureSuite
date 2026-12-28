@@ -321,7 +321,7 @@ namespace SteelStructureSuite.Domain.Models
         // open paths but closes once and checks actual supporting curves,
         // not intersections of sampled chords.
         private const double CurveTol=1e-7;
-        private static bool IsOnArc(PathEdge e,double[] p,bool interior=false)
+        internal static bool IsOnArc(PathEdge e,double[] p,bool interior=false)
         {
             if(Math.Abs(Distance(e.Center,p)-e.Radius)>CurveTol)return false;
             double a=Math.Atan2(e.Start[1]-e.Center[1],e.Start[0]-e.Center[0]);
@@ -338,7 +338,7 @@ namespace SteelStructureSuite.Domain.Models
         private static bool InSegment(double[] p,PathEdge e)=>PointSegment(p,e.Start,e.End)<=CurveTol;
         // Return exact intersection points. An interval overlap is separately
         // reported to reject even an adjacent reversed/coincident boundary.
-        private static List<double[]> CurveCrossings(PathEdge a,PathEdge b,out bool overlap)
+        internal static List<double[]> CurveCrossings(PathEdge a,PathEdge b,out bool overlap)
         {
             overlap=false;var r=new List<double[]>();
             if(a.Center==null&&b.Center==null)
@@ -424,7 +424,7 @@ namespace SteelStructureSuite.Domain.Models
             }
             width=maxx-minx;height=maxy-miny;return width>0&&height>0;
         }
-        private static double SegmentArcDistance(double[] a,double[] b,PathEdge e)
+        internal static double SegmentArcDistance(double[] a,double[] b,PathEdge e)
         {
             if(e.Center==null)return SegmentDistance(a,b,e.Start,e.End);
             double best=Math.Min(PointSegment(e.Start,a,b),PointSegment(e.End,a,b));
@@ -444,7 +444,7 @@ namespace SteelStructureSuite.Domain.Models
             }
             return best;
         }
-        private static bool ExactInside(List<PathEdge> edges,double x,double y,double clearance)
+        internal static bool ExactInside(List<PathEdge> edges,double x,double y,double clearance)
         {
             // Avoid horizontal ray precisely through vertices/tangent extrema.
             // A perturbation less than known boundary distance cannot change containment.
@@ -544,6 +544,8 @@ namespace SteelStructureSuite.Domain.Models
             List<PathEdge> exact=null;
             if(curved&&!TryExactPolygonOutline(value,out exact,out _,out _))return false;
             var candidates=new List<double[]>();
+            bool grid=regions[1].StartsWith("G:",StringComparison.Ordinal);
+            bool slotGrid=regions[1].StartsWith("J:",StringComparison.Ordinal);
             // R: x,y,d,dx,dy,n encodes a regularly pitched row in the local plane.
             // Same exact source diameter and coordinates as an expanded C: list.
             if(regions[1].StartsWith("C:",StringComparison.Ordinal))
@@ -559,6 +561,36 @@ namespace SteelStructureSuite.Domain.Models
                 if(!Parse(regions[1].Substring(2),6,out var row) || row[5] != Math.Truncate(row[5]) || row[5]<1 || row[5]>128)return false;
                 for(int i=0;i<(int)row[5];i++)candidates.Add(new[]{row[0]+i*row[3],row[1]+i*row[4],row[2]});
             }
+            // G: x0,y0,d,px,py,nx,ny; axis aligned positive pitch, up to 256.
+            // Validate analytic pitch separation once; each expanded hole must still
+            // pass the exact same containment test as a single explicit hole.
+            else if(grid)
+            {
+                // A bounded list of independent rectangular sub-grids supports
+                // actual mixed cable openings and repeated perimeter fixing holes.
+                // The same geometric overlap check applies between every sub-grid.
+                foreach(string row in regions[1].Substring(2).Split(';'))
+                {
+                    if(!Parse(row,7,out var g)||g[2]<=0||g[3]<=g[2]+1e-7||g[4]<=g[2]+1e-7||
+                        g[5]!=Math.Truncate(g[5])||g[6]!=Math.Truncate(g[6])||
+                        g[5]<1||g[6]<1||g[5]>256||g[6]>256||candidates.Count+g[5]*g[6]>256)return false;
+                    for(int j=0;j<(int)g[6];j++)
+                        for(int i=0;i<(int)g[5];i++)
+                            candidates.Add(new[]{g[0]+i*g[3],g[1]+j*g[4],g[2]});
+                }
+            }
+            else if(slotGrid)
+            {
+                foreach(string row in regions[1].Substring(2).Split(';'))
+                {
+                    if(!Parse(row,9,out var g)||g[2]<.1||g[3]<=g[2]||g[3]>10000||Math.Abs(g[4])>360||
+                        g[5]<=0||g[6]<=0||g[7]!=Math.Truncate(g[7])||g[8]!=Math.Truncate(g[8])||
+                        g[7]<1||g[8]<1||g[7]>256||g[8]>256||candidates.Count+g[7]*g[8]>256)return false;
+                    for(int j=0;j<(int)g[8];j++)
+                        for(int i=0;i<(int)g[7];i++)
+                            candidates.Add(new[]{g[0]+i*g[5],g[1]+j*g[6],g[2],g[3],g[4]});
+                }
+            }
             else if(regions[1].StartsWith("S:",StringComparison.Ordinal)||regions[1].StartsWith("M:",StringComparison.Ordinal))
             {
                 bool mixed=regions[1].StartsWith("M:",StringComparison.Ordinal);
@@ -570,7 +602,7 @@ namespace SteelStructureSuite.Domain.Models
                 }
             }
             else return false;
-            if(candidates.Count<1||candidates.Count>128)return false;
+            if(candidates.Count<1||candidates.Count>((grid||slotGrid)?256:128))return false;
             foreach(var hole in candidates)
             {
                 if(hole[2]<=0||Math.Abs(hole[0])>1e6||Math.Abs(hole[1])>1e6)return false;
@@ -591,7 +623,7 @@ namespace SteelStructureSuite.Domain.Models
                     if((a[1]>y)!=(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])inside=!inside;
                 }
                 if(!inside)return false;
-                foreach(var old in holes)
+                if(!grid||regions[1].Contains(";"))foreach(var old in holes)
                 {
                     Capsule(old,out var oa,out var ob);
                     if(SegmentDistance(sa,sb,oa,ob)<=r+old[2]/2+1e-7)return false;

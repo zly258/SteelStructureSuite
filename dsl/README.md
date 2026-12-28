@@ -12,11 +12,10 @@
 
 All 156 default-generated legacy DSL files have been removed, without removing native geometry capabilities, component illustrations, or syntax fixtures. Add useful independently reconstructed geometry references with documented provenance and a verified geometric scope. Never redistribute third-party source drawing files or artwork without permission. Source-dependent nominal fit-up issues remain explicitly marked for review. Do not invent loads for engineering review. The built-in catalog contains curated cases only; external user libraries remain supported. Add each accepted relative .dsl.json path to `library-root.txt`; keep its own thumbnail and validation report.
 
-- [双单元焊接钢格栅 / Dual-unit welded steel grid](industrial_grids/Welded_Steel_Grid_Dual_Units.dsl.json) · [来源与验证 / Provenance and QA](../docs/dsl-cases/welded-grid-dual-units/README.md)
 
 - [工业直梯（16件）](industrial_access/Vertical_Access_Ladder_16Parts.dsl.json) · [来源与验证](../docs/dsl-cases/vertical-access-ladder-16-parts/README.md)
 - [护笼工业直梯（51件）](industrial_access/Caged_Access_Ladder_51Parts.dsl.json) · [来源、验证与接口复核](../docs/dsl-cases/caged-access-ladder-51-parts/README.md)
-- [焊接工业设备框架（58件）](industrial_frames/Welded_Equipment_Frame_58Parts.dsl.json) · [来源、验证与接口复核](../docs/dsl-cases/welded-equipment-frame-58-parts/README.md)
 - [钢桁架桥主钢体系（147件）](bridge_steel/Parker_Pony_Truss_Primary_Steel.dsl.json) · [来源、历史截面与验证](../docs/dsl-cases/parker-pony-truss-primary-steel/README.md)
 
-- [纵向双角钢桁架（名义主钢体系）](industrial_trusses/Longitudinal_DoubleAngle_Truss.dsl.json) · [来源、历史截面与验证](../docs/dsl-cases/longitudinal-double-angle-truss/README.md)
+
+简单历史几何案例已移至工作台回归测试夹具，不随产品案例库展示或安装。保留原始几何、参数与验证记录；不计入现有可展示案例。

@@ -37,7 +37,24 @@ class Feature:
     def volume(self):return self.fishmouth_volume if self.kind=="F" else (self.clipped_area if self.rectangle else math.pi*self.diameter**2/4+(self.length-self.diameter)*self.diameter)*self.thickness
 
 def face_data(s,face):
-    if s.HasTaperedChannel or s.HasRoundedTube:raise ValueError("Tapered channel face machining requires variable thickness/fillet validation")
+    if s.HasRoundedTube:raise ValueError("Rounded tube face machining is not yet validated")
+    if s.HasTaperedChannel and not s.HasParallelRolledRootFillets:
+        if face!="Web":raise ValueError("Only exact constant-thickness tapered-section web may be machined")
+        from .tapered_channel import edges
+        channel=s.Shape=="Channel"
+        inner=-s.B/2+s.Tw if channel else s.Tw/2
+        lo,hi=-math.inf,math.inf
+        es=edges(s)
+        for y in ((inner,) if channel else (-inner,inner)):
+            m=[sorted((a[0],b[0])) for a,b,c,r,w in es if r==0 and abs(a[1]-y)<1e-8 and abs(b[1]-y)<1e-8 and abs(b[0]-a[0])>1e-8]
+            if len(m)!=1:raise ValueError("Unrecognized exact web boundary")
+            lo=max(lo,m[0][0]);hi=min(hi,m[0][1])
+        if not lo<hi:raise ValueError("Empty exact web boundary")
+        return False,-s.B/2+s.Tw/2 if channel else 0.,s.Tw,lo,hi,None
+    root=0.
+    if s.HasParallelRolledRootFillets:
+        from .tapered_channel import edges
+        edges(s);root=s.RootRadiusMm
     h,b,tw,tf=s.H/2,s.B/2,s.Tw,s.Tf or s.Tw
     tf2,b2=s.Tf2 or tf,s.B2/2 or b
     angle=s.Shape in ("Angle","UnequalAngle")
@@ -49,11 +66,11 @@ def face_data(s,face):
         if face=="LegH":return False,-b+tw/2,tw,-h+tw,h,None
         if face=="LegB":return True,-h+tw/2,tw,-b+tw,b,None
     elif tee or channel or ih:
-        if face=="Web":return False,-b+tw/2 if channel else 0.,tw,-h if tee else -h+(tf2 if unequal else tf),h-tf,None
+        if face=="Web":return False,-b+tw/2 if channel else 0.,tw,-h if tee else -h+(tf2 if unequal else tf)+root,h-tf-root,None
         if face=="FlangeTop" or (face=="FlangeBottom" and not tee):
             top=face=="FlangeTop";t=tf2 if not top and unequal else tf
             width=b2 if not top and unequal else b
-            return True,h-t/2 if top else -h+t/2,t,-b+tw if channel else -width,width,None if channel else (-tw/2,tw/2)
+            return True,h-t/2 if top else -h+t/2,t,-b+tw+root if channel else -width,width,None if channel else (-tw/2-root,tw/2+root)
     raise ValueError("截面没有指定的可加工真实叶片")
 
 def _endpoints(f):
@@ -102,6 +119,7 @@ def plan(raw,sec,length,cuts=(0,0,0,0)):
         zs,ze,os,oe=station-sz,station+sz,offset-so,offset+so
         forbidden_hit=forbidden and os<=forbidden[1]+CLEARANCE and oe>=forbidden[0]-CLEARANCE
         if notch:
+            if sec.HasTaperedChannel and not sec.HasParallelRolledRootFillets:raise ValueError("Tapered-section machining only permits closed slots inside its straight web")
             low_free=(f.face=="Web" and sec.Shape in ("TBeam","WeldedTBeam")) or (f.face.startswith("Flange") and sec.Shape not in ("Channel","ColdFormedU"))
             high_free=f.face!="Web"
             opens,opene,openl,openh=zs<=0,ze>=length,os<=lo,oe>=hi
@@ -147,7 +165,8 @@ def _fishmouth(records,sec,length,cuts):
         d=d/dn;sin2=float(d[:2]@d[:2])
         z0=0 if t[1]=="Start" else length;sign=1 if t[1]=="Start" else -1
         p=np.array([0.,0.,z0])-c;distance=float(np.linalg.norm(p-d*float(p@d)))
-        if not (R>r+CLEARANCE and distance+r<R-CLEARANCE) or sin2<.01:
+        equal_orthogonal=abs(R-r)<=1e-9 and abs(d[2])<=1e-9 and distance<=1e-9
+        if (not equal_orthogonal and not (R>r+CLEARANCE and distance+r<R-CLEARANCE)) or sin2<.01:
             raise ValueError("host axis too parallel or host OD cannot enclose the branch terminal disk")
         total_extent+=(R+distance+r)/math.sqrt(sin2)
         if total_extent>=length-CLEARANCE:raise ValueError("fishmouth end zones intersect or remove all stock")
@@ -159,7 +178,12 @@ def _fishmouth(records,sec,length,cuts):
             ex=(-b+np.sqrt(b*b-sin2*cf))/sin2
             weights=np.ones(nr+1);weights[1:-1:2]=4;weights[2:-1:2]=2
             return float(np.sum(rr*weights*np.sum(ex,axis=1))*(2*math.pi/nt)*(r-inner)/nr/3)
-        coarse=integrate(16,128);volume=integrate(32,256)
+        def equal_volume(n):
+            t=np.linspace(0,math.pi/2,n+1);v=np.cos(t)**2*np.sqrt(r*r-inner*inner*np.sin(t)**2)
+            w=np.ones(n+1);w[1:-1:2]=4;w[2:-1:2]=2
+            return 8*r**3/3-4*inner**2*float(w@v)*(math.pi/2/n)/3
+        coarse=equal_volume(128) if equal_orthogonal else integrate(16,128)
+        volume=equal_volume(256) if equal_orthogonal else integrate(32,256)
         if not math.isfinite(volume) or volume<=.001 or abs(volume-coarse)>max(.01,volume*1e-6):
             raise ValueError("fishmouth volume integral failed convergence")
         t0=float(-c@d);t1=t0+length*d[2]

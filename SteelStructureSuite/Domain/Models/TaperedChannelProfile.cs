@@ -4,7 +4,7 @@ using SteelStructureSuite.Domain.Enums;
 
 namespace SteelStructureSuite.Domain.Models
 {
-    /// <summary>Nominal tapered-flange channel or symmetrical I-section with analytic tangent fillets. Historical class name is retained for source compatibility. H=X, B=Y.</summary>
+    /// <summary>Analytic tapered-flange channel/I-section or parallel rolled H/I/channel root fillets. Historical class name is retained for source compatibility. H=X, B=Y.</summary>
     public sealed class TaperedChannelProfile
     {
         public struct Point
@@ -37,16 +37,26 @@ namespace SteelStructureSuite.Domain.Models
         }
         public static TaperedChannelProfile Create(SectionProfile s)
         {
-            bool symmetricI=s.Shape==SectionShapeType.IBeam;
-            if((s.Shape!=SectionShapeType.Channel&&!symmetricI)||s.HasRoundedTube) throw new ArgumentException("Tapered flange parameters require Channel or symmetric IBeam.");
-            foreach(double v in new[]{s.H,s.B,s.Tw,s.Tf,s.FlangeSlopeDeg,s.RootRadiusMm,s.ToeRadiusMm,s.FlangeThicknessGaugeMm})
-                if(double.IsNaN(v)||double.IsInfinity(v)||v<=0) throw new ArgumentException("All tapered flange dimensions must be finite and positive.");
+            bool parallelI=s.HasParallelRolledRootFillets;
+            bool symmetricI=s.Shape==SectionShapeType.IBeam||(parallelI&&s.Shape==SectionShapeType.HBeam);
+            if((s.Shape!=SectionShapeType.Channel&&!symmetricI)||s.HasRoundedTube) throw new ArgumentException("Explicit flange geometry requires Channel or symmetrical IBeam/HBeam.");
+            if(parallelI && (s.B2!=0||s.Tf2!=0||s.Lip!=0||s.Gap!=0))
+                throw new ArgumentException("Parallel rolled root fillets require plain H/I or channel sections without unrelated dimensions.");
+            foreach(double v in new[]{s.H,s.B,s.Tw,s.Tf,s.RootRadiusMm})
+                if(double.IsNaN(v)||double.IsInfinity(v)||v<=0) throw new ArgumentException("All explicit flange dimensions must be finite and positive.");
             double h=s.H/2,b=s.B/2,g=s.FlangeThicknessGaugeMm,t=symmetricI?s.Tw/2:s.Tw;
-            double free=symmetricI?b:s.B;
-            if(!(t<g && g<free && s.FlangeSlopeDeg<30)) throw new ArgumentException("Gauge is measured from channel web back or I web center; require web-face < gauge < flange toe and 0 < slope < 30 degrees.");
-            double q=Math.Tan(s.FlangeSlopeDeg*Math.PI/180);
-            double root=s.Tf+(g-t)*q,toe=s.Tf+(g-free)*q;
-            if(toe<=0||root>=h) throw new ArgumentException("Tapered flange thickness or clear web invalid.");
+            double root=s.Tf,toe=s.Tf;
+            if(!parallelI)
+            {
+                foreach(double v in new[]{s.FlangeSlopeDeg,s.ToeRadiusMm,g})
+                    if(double.IsNaN(v)||double.IsInfinity(v)||v<=0) throw new ArgumentException("Tapered flange values must be finite and positive.");
+                double free=symmetricI?b:s.B;
+                if(!(t<g && g<free && s.FlangeSlopeDeg<30)) throw new ArgumentException("Gauge is measured from channel web back or I web center; require web-face < gauge < flange toe and 0 < slope < 30 degrees.");
+                double q=Math.Tan(s.FlangeSlopeDeg*Math.PI/180);
+                root=s.Tf+(g-t)*q;toe=s.Tf+(g-free)*q;
+            }
+            else if(t>=(symmetricI?b:s.B)) throw new ArgumentException("Rolled web must be thinner than flange width.");
+            if(toe<=0||root>=h) throw new ArgumentException("Flange thickness or clear web invalid.");
             var p=symmetricI?new[]{new Point(-h,-b),new Point(-h+toe,-b),new Point(-h+root,-t),new Point(h-root,-t),
                 new Point(h-toe,-b),new Point(h,-b),new Point(h,b),new Point(h-toe,b),new Point(h-root,t),
                 new Point(-h+root,t),new Point(-h+toe,b),new Point(-h,b)}

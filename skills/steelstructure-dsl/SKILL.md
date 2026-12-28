@@ -8,8 +8,8 @@ description: 根据 SteelStructureSuite 原生 DSL 1.0 规范生成、检查和�
 
 ## 先读
 - resources/dsl-v1.0.schema.json：JSON 结构与字段，来自当前原生能力导出器。
-- resources/capability-index.json：156 种原生构件、51 种深化节点及能力边界。
-- resources/catalog-sections.compact.json：568 条型钢（含图纸来源名义截面）；resources/catalog-bolts.compact.json：22 条螺栓目录。
+- resources/capability-index.json：156 种原生构件、51 种深化节点及能力边界；显式几何类型由 geometryOnlyStructureTypes / geometryOnlyConnectionTypes 独立列明，不算工程原生类型。
+- resources/catalog-sections.compact.json：576 条型钢（含图纸来源名义截面）；resources/catalog-bolts.compact.json：22 条螺栓目录。
 - resources/example*.dsl.json：原生语法案例。原生语法案例留在 Skills；根目录 dsl/ 仅接收经过验证且允许开源的真实成套案例。能力清单覆盖全部类型，不需要每类型一个默认样例。不要把例子当施工设计。
 
 ## 工作流程
@@ -68,7 +68,14 @@ SS_DSL_APPLY（落图/增量更新）、SS_DSL_DRYRUN（只检查）、SS_DSL_EX
 
 案例库展示名称、文件名与标签只用功能/规格描述；真实项目、设计单位、客户、厂家与图号不作展示标题。来源、许可及尺寸依据仍独立准确记录，不得藉脱敏篡改来源。
 
-斜翼缘型钢：目录 ISMC125/ISMC150 槽钢与 ISMB200/ISMB250 工字钢使用真实坡度及圆角；自定义规格须同时提供 FlangeSlopeDeg、RootRadiusMm、ToeRadiusMm、FlangeThicknessGaugeMm（见 resources/tapered-channel.md）。不能用平翼缘替代有坡度的实际型钢，也不能从单位质量反推未经证实的圆角。
+斜翼缘型钢：目录 ISMC125/ISMC150 槽钢与 ISMB200/ISMB250 工字钢使用真实坡度及圆角；自定义规格须同时提供 FlangeSlopeDeg、RootRadiusMm、ToeRadiusMm、FlangeThicknessGaugeMm（见 resources/tapered-channel.md）。不能用平翼缘替代有坡度的实际型钢，也不能从单位质量反推未经证实的圆角。平翼缘热轧 H/I/C 已支持仅 RootRadiusMm 非零的真实根圆角（其余三参数为 0），可加工远离根圆角的恒厚平面；360UB50.7/44.7、250UB31.4、150PFC 为公开厂家名义规格。
 
 圆角矩形/方管：支持明确的内外角半径（同心均匀壁厚），不根据标准最大公差推断实际半径；详见 resources/rounded-tube.md。
 - 圆管端部相贯：独立等径圆形空心支管可用 memberMachining="F,Start,主OD,x,y,z,dx,dy,dz"（支管自身截面滚转后局部 H/B/Z），每端至多一条，仅明确输入，不混用其他孔槽或斜切；见 DRAWING_VALIDATION。
+
+### 明确几何原语（仅几何模式，不属于标准构件库）
+- 任意三维工作面直线/圆弧封闭轮廓、实际圆孔、明确方向挤出及按源引用剪切：见 [PROFILE_EXTRUSION](references/PROFILE_EXTRUSION.md)。CAD Region 使用真圆弧/孔，Manifold 仅控制网格弦高；不默认补造孔位、端部或尺寸。
+- 任意平面精确圆弧型材/圆管（含小角度竖向预拱）：见 [PROFILE_REVOLUTION](references/PROFILE_REVOLUTION.md)。区分弯管内半径/中心半径和实际OD、壁厚；用实际几何弧长、体积、全局边界、相切面与实际干涉复核。
+- 明确源几何可与既有受支持的独立杆、柱、板同一几何文件使用，但禁止自动连接、工程校核合格声明和整体 sidecar 参数绕过。原文件参数化可重建不等于已完成真实施工详图。
+For metric perforated plates, see bounded `|G:x0,y0,d,px,py,nx,ny` circular and `|J:x0,y0,width,totalLength,angleDeg,px,py,nx,ny` slot-grid contracts in references/DRAWING_VALIDATION.md. These are actual through openings, never hidden fasteners.
+浅角端切：等截面、中心对称的已验证方矩管/圆管/圆方钢/扁钢，非零真实法向切深0.001–1mm可用临时轴向余量补偿；余量只增加毛坯，不改变原成品切面/轴线/名义长度，截面积积分校验成品无余料。锥管、非对称或退化切线仍严格拒绝。

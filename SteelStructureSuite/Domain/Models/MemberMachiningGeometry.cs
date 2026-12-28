@@ -81,6 +81,7 @@ namespace SteelStructureSuite.Domain.Models
                 double zs=station-sz,ze=station+sz,os=offset-so,oe=offset+so;
                 if(notch)
                 {
+                    if(section.HasTaperedChannel&&!section.HasParallelRolledRootFillets){error="斜翼缘截面仅允许在实际恒厚腹板内加工封闭孔槽。";return false;}
                     // Only a physical free edge may be crossed. The web/flange junction
                     // is not a free edge and cannot be machined by a leaf-local cutter.
                     bool lowerFree=(a[1]=="Web"&&(section.Shape==SectionShapeType.TBeam||section.Shape==SectionShapeType.WeldedTBeam))||
@@ -162,11 +163,14 @@ namespace SteelStructureSuite.Domain.Models
                 dx/=dn;dy/=dn;dz/=dn;
                 double sin2=dx*dx+dy*dy;
                 error="主、支管轴线过于平行，或主外径/支管端面接入不合法；整端面必须被主圆管外径严格包住。";
-                if(!(R>r+Clearance)||sin2<.01)return false;
+                if(sin2<.01)return false;
                 bool atStart=a[1]=="Start";double z0=atStart?0:length,sign=atStart?1:-1;
                 double px=-cx,py=-cy,pz=z0-cz,proj=px*dx+py*dy+pz*dz;
                 double distance=Math.Sqrt(Math.Pow(px-proj*dx,2)+Math.Pow(py-proj*dy,2)+Math.Pow(pz-proj*dz,2));
-                if(!(distance+r<R-Clearance))return false;
+                // Exact limiting case for equal-OD, perpendicular, truly concentric
+                // T-joints: two terminal rim tangent points, no interior offset.
+                bool equalOrthogonal=Math.Abs(R-r)<=1e-9&&Math.Abs(dz)<=1e-9&&distance<=1e-9;
+                if(!equalOrthogonal&&(!(R>r+Clearance)||!(distance+r<R-Clearance)))return false;
                 totalExtent+=(R+distance+r)/Math.Sqrt(sin2);
                 error="相贯切除端区重叠或会切去整个毛坯，保留原实体。";
                 if(totalExtent>=length-Clearance)return false;
@@ -190,7 +194,22 @@ namespace SteelStructureSuite.Domain.Models
                     }
                     return sum*dr/3;
                 }
-                double coarse=Integrate(16,128),volume=Integrate(32,256);
+                // At equal OD the 2-D integrand derivative is singular at the
+                // terminal tangency. Integrate the mathematically equivalent
+                // smooth one-dimensional annular section instead.
+                double EqualVolume(int n)
+                {
+                    double step=(Math.PI/2)/n,sum=0;
+                    for(int j=0;j<=n;j++)
+                    {
+                        double t=j*step,c=Math.Cos(t),ss=Math.Sin(t);
+                        double v=c*c*Math.Sqrt(r*r-inner*inner*ss*ss);
+                        sum+=(j==0||j==n?1:j%2==0?2:4)*v;
+                    }
+                    return 8*r*r*r/3-4*inner*inner*sum*step/3;
+                }
+                double coarse=equalOrthogonal?EqualVolume(128):Integrate(16,128);
+                double volume=equalOrthogonal?EqualVolume(256):Integrate(32,256);
                 error="相贯切除量积分未收敛，拒绝不确定几何。";
                 if(double.IsNaN(volume)||double.IsInfinity(volume)||volume<=.001||
                    Math.Abs(volume-coarse)>Math.Max(.01,volume*1e-6))return false;
@@ -208,7 +227,41 @@ namespace SteelStructureSuite.Domain.Models
         {
             normalX=false;center=t=lo=hi=forbiddenLo=forbiddenHi=0;
             // Face machining assumes constant thickness and planar attachment faces.
-            if(s.HasTaperedChannel||s.HasRoundedTube)return false;
+            if(s.HasRoundedTube)return false;
+            if(s.HasTaperedChannel&&!s.HasParallelRolledRootFillets)
+            {
+                if(face!="Web")return false;
+                // Exact inner straight web edge terminates at root-fillet tangencies.
+                // No flange machining: its thickness varies with lateral position.
+                try
+                {
+                    bool channelStock=s.Shape==SectionShapeType.Channel;
+                    double inner=channelStock?-s.B/2+s.Tw:s.Tw/2;
+                    var profile=TaperedChannelProfile.Create(s);
+                    lo=double.NegativeInfinity;hi=double.PositiveInfinity;
+                    foreach(double y in channelStock?new[]{inner}:new[]{-inner,inner})
+                    {
+                        int matches=0;double tangentLo=0,tangentHi=0;
+                        foreach(var e in profile.Edges)
+                        {
+                            if(e.Radius!=0||Math.Abs(e.Start.Y-y)>1e-8||Math.Abs(e.End.Y-y)>1e-8)continue;
+                            if(Math.Abs(e.End.X-e.Start.X)<1e-8)continue;
+                            matches++;tangentLo=Math.Min(e.Start.X,e.End.X);tangentHi=Math.Max(e.Start.X,e.End.X);
+                        }
+                        if(matches!=1)return false;
+                        lo=Math.Max(lo,tangentLo);hi=Math.Min(hi,tangentHi);
+                    }
+                    center=channelStock?-s.B/2+s.Tw/2:0;
+                    t=s.Tw;return lo<hi;
+                }
+                catch(ArgumentException){return false;}
+            }
+            double root=0;
+            if(s.HasParallelRolledRootFillets)
+            {
+                try{TaperedChannelProfile.Create(s);}catch(ArgumentException){return false;}
+                root=s.RootRadiusMm;
+            }
             double h=s.H/2,b=s.B/2,tw=s.Tw,tf=s.Tf>0?s.Tf:tw,tf2=s.Tf2>0?s.Tf2:tf,b2=s.B2>0?s.B2/2:b;
             bool angle=s.Shape==SectionShapeType.Angle||s.Shape==SectionShapeType.UnequalAngle;
             bool tee=s.Shape==SectionShapeType.TBeam||s.Shape==SectionShapeType.WeldedTBeam;
@@ -224,7 +277,7 @@ namespace SteelStructureSuite.Domain.Models
             if(!tee&&!channel&&!i)return false;
             if(face=="Web")
             {
-                center=channel?-b+tw/2:0;t=tw;lo=tee?-h:-h+(unequal?tf2:tf);hi=h-tf;return true;
+                center=channel?-b+tw/2:0;t=tw;lo=tee?-h:-h+(unequal?tf2:tf)+root;hi=h-tf-root;return true;
             }
             if(face=="FlangeTop" || (face=="FlangeBottom"&&!tee))
             {
@@ -233,8 +286,8 @@ namespace SteelStructureSuite.Domain.Models
                 t=!top&&unequal?tf2:tf;
                 center=top?h-t/2:-h+t/2;
                 double width=!top&&unequal?b2:b;
-                lo=channel?-b+tw:-width;hi=width;
-                if(!channel){forbiddenLo=-tw/2;forbiddenHi=tw/2;}
+                lo=channel?-b+tw+root:-width;hi=width;
+                if(!channel){forbiddenLo=-tw/2-root;forbiddenHi=tw/2+root;}
                 return true;
             }
             return false;

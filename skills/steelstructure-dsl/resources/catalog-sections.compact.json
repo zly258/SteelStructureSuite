@@ -1,5 +1,5 @@
 {
-  "totalCount": 568,
+  "totalCount": 576,
   "groups": [
     {
       "shapeType": "Angle",
@@ -77,7 +77,7 @@
     },
     {
       "shapeType": "Channel",
-      "count": 36,
+      "count": 41,
       "designations": [
         "C10",
         "C12.6",
@@ -114,7 +114,12 @@
         "ISMC125",
         "ISMC150",
         "U6x15.3_HIST",
-        "U8x18.7_HIST"
+        "U8x18.7_HIST",
+        "150PFC",
+        "UPN100",
+        "UPN200",
+        "UPN220",
+        "UPN240"
       ]
     },
     {
@@ -267,7 +272,7 @@
     },
     {
       "shapeType": "HBeam",
-      "count": 58,
+      "count": 61,
       "designations": [
         "HW100x100x6x8",
         "HW125x125x6.5x9",
@@ -326,7 +331,10 @@
         "WF10x33_HIST",
         "WF10x41_HIST",
         "WF10x21_HIST",
-        "WF16x40_HIST"
+        "WF16x40_HIST",
+        "360UB50.7",
+        "360UB44.7",
+        "250UB31.4"
       ]
     },
     {

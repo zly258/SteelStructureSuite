@@ -59,12 +59,13 @@ class SpatialBroadPhaseTests(unittest.TestCase):
         self.assertEqual([], list(engine._positive_aabb_pairs(boxes)))
 
     def test_all_curated_geometry_reports_exactly_match_previous_sweep(self):
-        paths = [p for p in (ROOT/'dsl/library-root.txt').read_text().splitlines()
+        paths = [ROOT/'dsl'/p for p in (ROOT/'dsl/library-root.txt').read_text().splitlines()
                  if p and not p.startswith('#')]
+        paths.extend(sorted((ROOT/'workbench/tests/fixtures/archived_cases').rglob('*.dsl.json')))
         self.assertGreaterEqual(len(paths),6)
         for path in paths:
             with self.subTest(path=path):
-                model = dsl.build_file(ROOT/'dsl'/path)
+                model = dsl.build_file(path)
                 current = engine.inspect_model(model, overlap_tol=.001)
                 with patch.object(engine, '_positive_aabb_pairs', legacy_pairs):
                     previous = engine.inspect_model(model, overlap_tol=.001)

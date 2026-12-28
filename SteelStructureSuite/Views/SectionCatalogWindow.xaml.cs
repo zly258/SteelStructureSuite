@@ -331,8 +331,9 @@ namespace SteelStructureSuite.Views
             PanelLip.Visibility = Visibility.Collapsed;
             PanelGap.Visibility = Visibility.Collapsed;
             PanelOuterCorner.Visibility=PanelInnerCorner.Visibility=(shape==SectionShapeType.RectTube||shape==SectionShapeType.SquareTube)?Visibility.Visible:Visibility.Collapsed;
-            PanelSlope.Visibility=PanelRoot.Visibility=PanelToe.Visibility=PanelGauge.Visibility=
+            PanelSlope.Visibility=PanelToe.Visibility=PanelGauge.Visibility=
                 (shape==SectionShapeType.Channel||shape==SectionShapeType.IBeam)?Visibility.Visible:Visibility.Collapsed;
+            PanelRoot.Visibility=(shape==SectionShapeType.HBeam||shape==SectionShapeType.Channel||shape==SectionShapeType.IBeam)?Visibility.Visible:Visibility.Collapsed;
 
             LblH.Text = "高度 H";
             LblB.Text = "宽度 B";
@@ -513,6 +514,12 @@ namespace SteelStructureSuite.Views
                 if(!TryParseVal(TxtOuterCorner.Text,out double ro)||!TryParseVal(TxtInnerCorner.Text,out double ri))return false;
                 profile.OuterCornerRadiusMm=ro;profile.InnerCornerRadiusMm=ri;
                 try{if(profile.HasRoundedTube)RoundedTubeProfile.Create(profile);}catch(ArgumentException){return false;}
+            }
+            if(shape==SectionShapeType.HBeam)
+            {
+                if(!TryParseVal(TxtRoot.Text,out double root))return false;
+                profile.RootRadiusMm=root;
+                try{if(profile.HasTaperedChannel)TaperedChannelProfile.Create(profile);}catch(ArgumentException){return false;}
             }
             if(shape==SectionShapeType.Channel||shape==SectionShapeType.IBeam)
             {

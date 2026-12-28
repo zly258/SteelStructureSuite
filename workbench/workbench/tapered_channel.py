@@ -1,19 +1,28 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Analytic nominal tapered-flange channel or symmetric I-section; tightly tessellated only for Manifold."""
+"""Analytic tapered-flange channel/I-section or parallel rolled H/I/channel root fillets; tightly tessellated only for Manifold."""
 import math
 import numpy as np
 
 def edges(s):
+    parallel=s.HasParallelRolledRootFillets
+    symmetric=s.Shape=="IBeam" or (parallel and s.Shape=="HBeam")
     vals=(s.H,s.B,s.Tw,s.Tf,s.FlangeSlopeDeg,s.RootRadiusMm,s.ToeRadiusMm,s.FlangeThicknessGaugeMm)
-    if s.Shape not in ("Channel","IBeam") or s.HasRoundedTube or not all(math.isfinite(x) and x>0 for x in vals):
-        raise ValueError("Explicit tapered flange requires Channel or IBeam and all positive finite dimensions")
     h,b,t,tf,a,rr,rt,g=vals
-    symmetric=s.Shape=="IBeam"
+    if (s.Shape!="Channel" and not symmetric) or s.HasRoundedTube or not all(math.isfinite(x) and x>0 for x in (h,b,t,tf,rr)):
+        raise ValueError("Explicit flange geometry requires positive dimensions and Channel or symmetric H/I")
+    if parallel and any((s.B2,s.Tf2,s.Lip,s.Gap)):
+        raise ValueError("Parallel rolled root fillets require plain H/I or channel sections without unrelated dimensions")
     t=t/2 if symmetric else t
-    free=b/2 if symmetric else b
-    if not t<g<free or not a<30:
-        raise ValueError("Require web face < flange gauge from channel back or I center < flange toe and 0 < slope < 30 degrees")
-    q=math.tan(math.radians(a)); root=tf+(g-t)*q; toe=tf+(g-free)*q
+    root=toe=tf
+    if not parallel:
+        if not all(math.isfinite(x) and x>0 for x in (a,rt,g)):
+            raise ValueError("Tapered flange requires positive slope, toe radius and gauge")
+        free=b/2 if symmetric else b
+        if not t<g<free or not a<30:
+            raise ValueError("Require web face < flange gauge from channel back or I center < flange toe and 0 < slope < 30 degrees")
+        q=math.tan(math.radians(a)); root=tf+(g-t)*q; toe=tf+(g-free)*q
+    elif t>=(b/2 if symmetric else b):
+        raise ValueError("Rolled web must be thinner than flange width")
     if toe<=0 or root>=h/2:
         raise ValueError("Invalid flange thickness or web clearance")
     h/=2;b/=2

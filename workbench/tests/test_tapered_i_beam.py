@@ -18,7 +18,7 @@ class TaperedIBeams(unittest.TestCase):
    self.assertAlmostEqual(lo,-hi,7)
    cut=member_with_end_cuts(s,(0,0,0),(0,0,1000),20,10,-15,8,preferred=(1,0,0));self.assertEqual(cut.status(),Error.NoError)
    self.assertTrue(a*750<cut.volume()<m.volume())
-   with self.assertRaises(ValueError):face_data(s,'Web')
+   with self.assertRaises(ValueError):face_data(s,'FlangeTop')
  def test_actual_dsl_contact(self):
   nodes=[{'id':k,'structureType':'LinearSteelMember','placement':{'mode':'world','origin':[x,0,0],'rotationDeg':0},'geometry':{'span':1000},'sections':{'columnSection':'ISMB250'},'options':{'baseType':'None'}} for k,x in [('A',0),('B',1000)]]
   doc={'dslVersion':'1.0.0','structures':nodes}

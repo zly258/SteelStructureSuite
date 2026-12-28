@@ -353,7 +353,7 @@
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="测厚距 g" VerticalAlignment="Center" />
-                                            <TextBox x:Name="TxtGauge" Grid.Column="1" Text="0" ToolTip="Tf 测量线距槽钢腹板背面或工字钢腹板中心 (mm)；四项全零为旧平翼缘" TextChanged="OnParamInputChanged" />
+                                            <TextBox x:Name="TxtGauge" Grid.Column="1" Text="0" ToolTip="Tf 测量线距槽钢腹板背面或工字钢腹板中心 (mm)；根圆角单项非零为平翼缘圆角，四项全零为旧尖角" TextChanged="OnParamInputChanged" />
                                         </Grid>
 
                                         <Grid x:Name="PanelOuterCorner" Grid.Row="2" Grid.Column="0" Visibility="Collapsed" Margin="0,6,0,0">

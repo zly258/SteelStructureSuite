@@ -15,7 +15,7 @@
 
 ## 文件
 
-- [DSL](../../../dsl/industrial_frames/Welded_Equipment_Frame_58Parts.dsl.json)
+- [DSL](../../../workbench/tests/fixtures/archived_cases/industrial_frames/Welded_Equipment_Frame_58Parts.dsl.json)
 - [Geometry QA](geometry_QA.json)
 - [Native gate](native_gate_report.json)
 - [Stock list](BOM.csv)

@@ -47,6 +47,39 @@ namespace SteelStructureSuite.Services.Dsl
                 Fail(report,null,"$","几何入口仅接受明确独立构件或受支持成套结构，不执行轴网、自动节点或编组。");
             try { CheckJsonShape(json, raw, report); }
             catch (Exception ex) { Fail(report,null,"$","几何字段校验失败："+ex.Message); }
+            var explicitProfileOps=new List<IModelingIrOp>();
+            var explicitNodes=raw.Structures.Where(s=>s?.StructureType==DslProfileExtrusion.Type||s?.StructureType==DslProfileRevolution.Type).ToList();
+            if(explicitNodes.Count>0)
+            {
+                if(raw.Connections.Count>0)
+                    Fail(report,null,"$","Explicit source profile extrusion/revolution cannot use automatic connection operations.");
+                if(report.Diagnostics.Any(d=>d.Severity==CheckSeverity.Fail))return Finish(report);
+                var preceding=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach(var node in raw.Structures)
+                {
+                    if(node?.ProfileExtrusion?.TrimAgainst!=null&&node.ProfileExtrusion.TrimAgainst.Any(id=>!preceding.Contains(id)))
+                        Fail(report,node.Id,"$.structures","Explicit trim targets must be earlier independent source nodes.");
+                    if(node!=null)preceding.Add(node.Id);
+                }
+                foreach(var node in explicitNodes)
+                {
+                    try { explicitProfileOps.Add(node.StructureType==DslProfileExtrusion.Type?(IModelingIrOp)DslProfileExtrusion.Plan(node):DslProfileRevolution.Plan(node)); }
+                    catch(Exception ex) { Fail(report,node?.Id,"$.structures",ex.Message); }
+                }
+                if(report.Diagnostics.Any(d=>d.Severity==CheckSeverity.Fail))return Finish(report);
+                // Parser has already verified globally unique IDs. Remaining members
+                // still pass the ordinary geometry-only semantic/stock validation.
+                raw.Structures=raw.Structures.Except(explicitNodes).ToList();
+                if(raw.Structures.Count==0)
+                {
+                    var result=new ModelingExecutionPlan{DslVersion=raw.DslVersion,ProjectName=raw.Metadata?.ProjectName,GeometryOnlyUnreviewed=true};
+                    result.Operations.AddRange(explicitProfileOps);
+                    plan=result;report.PlanId=result.PlanId;report.CanExecuteGeometry=true;
+                    report.Diagnostics.Add(new DslDiagnostic{Code="DSL-GEOM-NOT-EVALUATED",Severity=CheckSeverity.Warning,
+                        Path="$",Message="Explicit profile geometry only; source intersections and engineering are not evaluated by this gate."});
+                    return Finish(report);
+                }
+            }
             for (int i=0;i<raw.Structures.Count;i++)
             {
                 var s=raw.Structures[i]; if(s==null) continue;
@@ -81,7 +114,7 @@ namespace SteelStructureSuite.Services.Dsl
                     bool flipped=Eq(s.Options?.SectionOrientation,"Vertical180");
                     bool centered=(string.IsNullOrWhiteSpace(s.Options?.SectionAlign)||Eq(s.Options.SectionAlign,"Center"))&&
                         (string.IsNullOrWhiteSpace(s.Options?.PlanAlign)||Eq(s.Options.PlanAlign,"Center"));
-                    if(sec==null||sec.Shape!=SectionShapeType.Channel||!sec.HasTaperedChannel||!Size(g?.Span,20)||g.Span.Value<=sec.B/2||
+                    if(sec==null||sec.Shape!=SectionShapeType.Channel||!sec.HasTaperedChannel||sec.HasParallelRolledRootFillets||!Size(g?.Span,20)||g.Span.Value<=sec.B/2||
                         !Size(g?.SubHeight,1)||g.SubHeight.Value>360||!(vertical||flipped)||!centered||
                         !Finite(s.Options?.EndPointOffsetZ??0)||(s.Options?.EndPointOffsetZ??0)!=0)
                         Fail(report,s.Id,path+".geometry","圆弧槽钢需明确有效斜翼缘截面、中心对齐、直立/反向直立、水平定半径及1~360°角。");
@@ -152,6 +185,7 @@ namespace SteelStructureSuite.Services.Dsl
                 compiled.Operations.Any(x=>!(x is CreateStructureOp st) || st.IsZoneAssembly || st.DecomposeToMembers))
             { Fail(report,null,"$","几何执行计划包含未获支持的操作。"); return Finish(report); }
             // Geometry-only connection operations never enter load/capacity calculation.
+            compiled.Operations.AddRange(explicitProfileOps);
             compiled.Operations.AddRange(boltOps);
             foreach(var st in compiled.Operations.OfType<CreateStructureOp>()) st.EngineeringInput=null;
             compiled.GeometryOnlyUnreviewed=true;
@@ -215,6 +249,22 @@ namespace SteelStructureSuite.Services.Dsl
                 {
                     var e=items[i];var s=raw.Structures[i];string path=$"$.structures[{i}]";
                     if(s==null)continue;
+                    if(s.StructureType==DslProfileRevolution.Type)
+                    {
+                        Keys(e,"id tag structureType placement material profileRevolution",path,r);
+                        Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
+                        var spec=Find(e,"profileRevolution");
+                        Keys(spec,"profile circularTube axis radialDirection radiusMm sweepDeg role sourceId",path+".profileRevolution",r);
+                        Keys(Find(spec,"circularTube"),"outerDiameterMm wallThicknessMm",path+".profileRevolution.circularTube",r);
+                        continue;
+                    }
+                    if(s.StructureType==DslProfileExtrusion.Type)
+                    {
+                        Keys(e,"id tag structureType placement material profileExtrusion",path,r);
+                        Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
+                        Keys(Find(e,"profileExtrusion"),"profile profileBulges holes trimAgainst axisX axisY direction lengthMm role sourceId",path+".profileExtrusion",r);
+                        continue;
+                    }
                     Keys(e,"id tag structureType placement geometry sections material decomposeToMembers options engineering",path,r);
                     Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
                     Keys(Find(e,"geometry"),Eq(s.StructureType,"SteelPlate")?"span length height plateThicknessMm":Eq(s.StructureType,"SteelColumn")?"height":Eq(s.StructureType,"SpiralStair")?"span length height subHeight":Eq(s.StructureType,"ArcSteelMember")?"span subHeight":"span",path+".geometry",r);

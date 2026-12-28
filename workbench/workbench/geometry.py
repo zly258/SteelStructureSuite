@@ -33,6 +33,10 @@ class Section:
     def HasRoundedTube(self):return any((self.OuterCornerRadiusMm,self.InnerCornerRadiusMm))
 
     @property
+    def HasParallelRolledRootFillets(self):
+        return self.Shape in ("HBeam","IBeam","Channel") and self.RootRadiusMm>0 and self.FlangeSlopeDeg==self.ToeRadiusMm==self.FlangeThicknessGaugeMm==0
+
+    @property
     def HasTaperedChannel(self):
         return any((self.FlangeSlopeDeg,self.RootRadiusMm,self.ToeRadiusMm,self.FlangeThicknessGaugeMm))
 
@@ -270,17 +274,29 @@ def member_with_end_cuts(sec,a,b,start_yaw=0.,start_pitch=0.,end_yaw=0.,end_pitc
     values=[(math.tan(math.radians(yaw)), math.tan(math.radians(pitch))) for yaw,pitch in ((start_yaw,start_pitch),(end_yaw,end_pitch))]
     supports=[member_profile_support(sec,pitch,yaw) for yaw,pitch in values]
     depths=[hi-lo for lo,hi in supports]
-    if any(0<depth/math.sqrt(1+yaw*yaw+pitch*pitch)<1 for depth,(yaw,pitch) in zip(depths,values)):
-        raise ValueError("native trim normal discard depth below 1 mm is unsupported")
+    allowance=[0.,0.]
+    for i,(depth,(yaw,pitch),(lo,hi)) in enumerate(zip(depths,values,supports)):
+        norm=math.sqrt(1+yaw*yaw+pitch*pitch);normal_depth=depth/norm
+        if 0<normal_depth<1:
+            if sec.Shape not in ("RectTube","SquareTube","WeldedBox","PipeTube","RoundBar","SquareBar","FlatBar") or sec.HasTaperedChannel or normal_depth<.001 or abs(lo+hi)>1e-7:
+                raise ValueError("native trim normal discard depth below 1 mm requires a supported symmetric prismatic shape")
+            allowance[i]=2*norm
     if sum(depths)>=length:raise ValueError("end cuts leave no guaranteed central material")
-    solid=profile(sec).extrude(length)
+    cs=profile(sec);area=cs.area();solid=checked(cs.extrude(length+sum(allowance)).translate((0,0,-allowance[0])),sec.Name+" machining blank")
     for i,((yaw,pitch),(_,shift)) in enumerate(zip(values,supports)):
         if not yaw and not pitch:continue
         normal=np.array([pitch,yaw,1. if i==0 else -1.])
         offset=shift if i==0 else -(length-shift)
         before=solid.volume()
         solid=checked(solid.trim_by_plane(normal.tolist(),offset/np.linalg.norm(normal)),sec.Name+" end cut")
-        if before-solid.volume()<=.001:raise ValueError("end cut did not remove actual material")
+        removed=before-solid.volume()
+        if removed<=.001:raise ValueError("end cut did not remove actual material")
+        if any(allowance):
+            expected=area*(shift+allowance[i])
+            if abs(removed-expected)>max(.1,expected*1e-6):raise ValueError("shallow finish cut volume mismatch")
+    if any(allowance):
+        expected=area*(length-sum(s[1] for s in supports))
+        if abs(solid.volume()-expected)>max(.1,expected*1e-6):raise ValueError("shallow cut retained machining allowance")
     return checked(transformed(solid,a,x,y,z),sec.Name)
 
 def tapered_end_removed_volume(r,t,k,q):
@@ -581,7 +597,7 @@ def _fit_circle_path(points,closed):
 def circular_tapered_channel(sec,radius,sweep_deg,radial_sign=1):
     """Level constant-radius tapered channel; exact analytic section arcs are
     tessellated only for Manifold. Radial path sagitta <= 0.02 mm at outer edge."""
-    if (sec.Shape!="Channel" or not sec.HasTaperedChannel or radial_sign not in (-1,1) or
+    if (sec.Shape!="Channel" or not sec.HasTaperedChannel or sec.HasParallelRolledRootFillets or radial_sign not in (-1,1) or
         not math.isfinite(radius) or radius<=sec.B/2 or
         not math.isfinite(sweep_deg) or not 1<=sweep_deg<=360):
         raise ValueError("Circular tapered channel requires radius > half width, 1..360 degrees and vertical section")

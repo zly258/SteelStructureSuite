@@ -31,7 +31,7 @@ class TaperedChannels(unittest.TestCase):
             self.assertLess(cut.volume(),m.volume())
             with self.assertRaises(ValueError):face_data(s,"FlangeTop")
     def test_actual_dsl_entry_contact_and_width(self):
-        root=Path(__file__).resolve().parents[2];doc=json.loads((root/'dsl/industrial_frames/Welded_Equipment_Frame_58Parts.dsl.json').read_text())
+        root=Path(__file__).resolve().parents[2];doc=json.loads((root/'workbench/tests/fixtures/archived_cases/industrial_frames/Welded_Equipment_Frame_58Parts.dsl.json').read_text())
         n=doc['structures'][0]
         n.update(id='A',tag='A',placement={'mode':'world','origin':[0,0,0],'rotationDeg':0},geometry={'span':1000},sections={'columnSection':'ISMC125'},options={'baseType':'None','endPointOffsetZ':0})
         other=json.loads(json.dumps(n));other.update(id='B',tag='B');other['placement']['origin']=[1000,0,0]

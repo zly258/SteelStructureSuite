@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import math
 from pathlib import Path
+from types import SimpleNamespace
 import time
 
 import numpy as np
@@ -387,15 +388,16 @@ def _light(cam):
     return _unit(.37*r+.55*u+.81*d), _unit(-.65*r+.20*u+.30*d)
 
 
-def _paint_buffer(scene, name, width, height):
-    """True Z-buffer (not depth-sorted painter's algorithm).  The software
-    fallback projects all source triangles, interpolates triangle depth
-    barycentrically at pixel centres, and performs optional plane clipping.
-    """
-    rgb=np.full((height,width,3),255,np.uint8)
-    pts,normals,colors,_,_=scene.pack()
-    if not len(pts):return rgb,0
-    cam=scene.cameras[name]
+# Large exact models use bounded raster batches, not a full expanded mesh copy.
+# The same orthographic projection, shading, coverage and true float64 depth
+# test are used for every triangle. No geometry decimation or LOD is applied.
+_STREAM_TRIANGLE_THRESHOLD = 200000
+_RASTER_BATCH = 16384
+
+
+def _raster_triangles(rgb,depth,pts,normals,colors,cam,clip):
+    if not len(pts):return
+    height,width=depth.shape
     tri,z=_project(pts,cam,width,height)
     l1,l2=_light(cam)
     # Corner-normal lighting interpolates brightness without adding per-pixel
@@ -412,8 +414,6 @@ def _paint_buffer(scene, name, width, height):
     # Drawing near triangles first reduces unnecessary color writes. The
     # actual depth test, not this order, resolves intersections correctly.
     active=active[np.argsort(-np.max(z[active],axis=1))]
-    depth=np.full((height,width),-np.inf,np.float64)
-    clip=scene.clip_info()
     for j in active:
         xs=np.arange(x0[j],x1[j]+1,dtype=float)[None,:]+.5
         ys=np.arange(y0[j],y1[j]+1,dtype=float)[:,None]+.5
@@ -434,25 +434,72 @@ def _paint_buffer(scene, name, width, height):
         for channel in range(3):
             val=vertex_rgb[j,:,channel]
             color_area[:,:,channel][update]=np.clip(w0[update]*val[0]+w1[update]*val[1]+w2[update]*val[2],0,255).astype(np.uint8)
-    if scene.edge_mode:
-        # Visible engineering silhouette and crease lines, depth tested.
-        edges=scene.feature_edges(cam.axes[2])
-        if len(edges):
-            projected,ez=_project(edges,cam,width,height)
-            epsilon=max(cam.half_depth*1e-7,cam.half_height/max(height,1)*.40,1e-8)
-            for j,(q0,q1) in enumerate(projected):
-                if np.any(np.maximum(q0,q1)<[0,0]) or np.any(np.minimum(q0,q1)>[width,height]):continue
-                count=max(2,min((width+height)*2,int(np.ceil(np.max(abs(q1-q0))*1.5))+1))
-                t=np.linspace(0,1,count)
-                qq=q0[None,:]+t[:,None]*(q1-q0)
-                xx=np.floor(qq[:,0]).astype(int);yy=np.floor(qq[:,1]).astype(int)
-                ze=ez[j,0]+t*(ez[j,1]-ez[j,0])
-                good=(xx>=0)&(xx<width)&(yy>=0)&(yy<height)
-                if clip:
-                    idx,level=clip;good&=(edges[j,0,idx]+t*(edges[j,1,idx]-edges[j,0,idx])>=level)
-                xx,yy,ze=xx[good],yy[good],ze[good]
-                v=ze>=depth[yy,xx]-epsilon
-                rgb[yy[v],xx[v]]=np.array([38,47,55],np.uint8)
+
+
+def _raster_edges(rgb,depth,edges,cam,clip):
+    if not len(edges):return
+    height,width=depth.shape
+    projected,ez=_project(edges,cam,width,height)
+    epsilon=max(cam.half_depth*1e-7,cam.half_height/max(height,1)*.40,1e-8)
+    for j,(q0,q1) in enumerate(projected):
+        if np.any(np.maximum(q0,q1)<[0,0]) or np.any(np.minimum(q0,q1)>[width,height]):continue
+        count=max(2,min((width+height)*2,int(np.ceil(np.max(abs(q1-q0))*1.5))+1))
+        t=np.linspace(0,1,count)
+        qq=q0[None,:]+t[:,None]*(q1-q0)
+        xx=np.floor(qq[:,0]).astype(int);yy=np.floor(qq[:,1]).astype(int)
+        ze=ez[j,0]+t*(ez[j,1]-ez[j,0])
+        good=(xx>=0)&(xx<width)&(yy>=0)&(yy<height)
+        if clip:
+            idx,level=clip;good&=(edges[j,0,idx]+t*(edges[j,1,idx]-edges[j,0,idx])>=level)
+        xx,yy,ze=xx[good],yy[good],ze[good]
+        v=ze>=depth[yy,xx]-epsilon
+        rgb[yy[v],xx[v]]=np.array([38,47,55],np.uint8)
+
+
+def _stream_parts(scene):
+    """Re-read only one source mesh at a time for fixed-resolution exports.
+    Live software view can reuse each already prepared part without packing.
+    """
+    source=getattr(scene,"_stream_model",None)
+    if source is None:
+        for key,part in scene.resources.items():
+            if key not in scene.hidden:yield key,part
+    else:
+        for original in source.parts:
+            key=str(original.id)
+            if key not in scene.hidden:
+                yield key,prepare_model(SimpleNamespace(parts=(original,)))[key]
+
+
+def _paint_buffer(scene, name, width, height, force_stream=False):
+    """Exact true Z-buffer. Large scenes keep only one mesh and a bounded
+    raster batch resident instead of materializing all expanded triangles.
+    """
+    rgb=np.full((height,width,3),255,np.uint8)
+    depth=np.full((height,width),-np.inf,np.float64)
+    cam=scene.cameras[name];clip=scene.clip_info()
+    stream=force_stream or getattr(scene,"_stream_model",None) is not None or sum(len(p.triangles) for k,p in scene.resources.items() if k not in scene.hidden)>_STREAM_TRIANGLE_THRESHOLD
+    if not stream:
+        pts,normals,colors,_,_=scene.pack()
+        _raster_triangles(rgb,depth,pts,normals,colors,cam,clip)
+        if scene.edge_mode:_raster_edges(rgb,depth,scene.feature_edges(cam.axes[2]),cam,clip)
+    else:
+        for key,p in _stream_parts(scene):
+            offset=scene.offset(p);col=SELECT_COLOR if key==scene.selected else p.color
+            for j in range(0,len(p.triangles),_RASTER_BATCH):
+                sl=slice(j,j+_RASTER_BATCH);pts=p.vertices[p.triangles[sl]]+offset
+                _raster_triangles(rgb,depth,pts,p.corner_normals[sl],np.broadcast_to(col,(len(pts),3)),cam,clip)
+        if scene.edge_mode:
+            direction=cam.axes[2]
+            for key,p in _stream_parts(scene):
+                offset=scene.offset(p)
+                for j in range(0,len(p.edge_indices),_RASTER_BATCH):
+                    sl=slice(j,j+_RASTER_BATCH);adj=p.edge_faces[sl];pair=p.face_normals[adj]
+                    dot=(pair[:,0]*pair[:,1]).sum(axis=1)
+                    visible=(dot<math.cos(math.radians(25))) | (adj[:,0]==adj[:,1])
+                    a=pair[:,0]@direction;b=pair[:,1]@direction
+                    visible |= ((a>1e-7)&(b<=1e-7))|((b>1e-7)&(a<=1e-7))
+                    if visible.any():_raster_edges(rgb,depth,p.vertices[p.edge_indices[sl][visible]]+offset,cam,clip)
     return rgb,int(np.count_nonzero(np.isfinite(depth)))
 
 
@@ -850,7 +897,20 @@ def render_png(model,path,mode="four",size=(1600,1200)):
     """
     path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
     scene=MeshScene();scene.set_dimensions(*size);scene.set_mode(mode)
-    scene.replace(prepare_model(model))
+    triangle_count=sum(int(p.solid.num_tri()) for p in model.parts)
+    if triangle_count>_STREAM_TRIANGLE_THRESHOLD:
+        # Exact Manifold bounds are sufficient for camera fitting. Do not
+        # retain every part's vertices, corner normals and triangle copies.
+        resources={}
+        for part in model.parts:
+            key=str(part.id)
+            if key in resources:raise ValueError("Duplicate part identifier: "+key)
+            box=np.asarray(part.solid.bounding_box(),dtype=np.float64)
+            if box.shape!=(6,) or not np.isfinite(box).all() or not part.solid.num_tri():raise ValueError("Invalid mesh bounds: "+key)
+            resources[key]=SimpleNamespace(low=box[:3],high=box[3:])
+        if not resources:raise ValueError("The model contains no renderable parts")
+        scene.replace(resources);scene._stream_model=model
+    else:scene.replace(prepare_model(model))
     # Final verification PNG uses the same geometry and deterministic 2x SSAA
     # feature/silhouette edge rendering on all computers, even without a GPU.
     im=_software_image(scene,*size,verify=True,supersample=2)

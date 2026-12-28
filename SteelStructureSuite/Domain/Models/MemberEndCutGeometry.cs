@@ -115,7 +115,31 @@ namespace SteelStructureSuite.Domain.Models
             double startYaw, double startPitch, double endYaw, double endPitch,
             out double[] slopes, out double[] shifts)
         {
-            slopes = new double[4]; shifts = new double[2];
+            return TryPlanWithAllowance(section,length,startYaw,startPitch,endYaw,endPitch,out slopes,out shifts,out _);
+        }
+
+        // For verified centrally symmetric prismatic tubes/bars, a shallow
+        // but non-degenerate finish cut may use temporary axial stock allowance.
+        // The original end plane is NOT moved and the nominal length stays fixed.
+        // Tapered, asymmetric and unknown shapes retain their original rejection.
+        internal static bool SupportsShallowAllowance(SectionProfile section)
+        {
+            if(section==null || section.HasTaperedChannel)return false;
+            switch(section.Shape)
+            {
+                case SectionShapeType.RectTube: case SectionShapeType.SquareTube:
+                case SectionShapeType.WeldedBox: case SectionShapeType.PipeTube:
+                case SectionShapeType.RoundBar: case SectionShapeType.SquareBar:
+                case SectionShapeType.FlatBar: return true;
+                default: return false;
+            }
+        }
+
+        internal static bool TryPlanWithAllowance(SectionProfile section,double length,
+            double startYaw,double startPitch,double endYaw,double endPitch,
+            out double[] slopes,out double[] shifts,out double[] allowance)
+        {
+            slopes = new double[4]; shifts = new double[2]; allowance = new double[2];
             if (!Finite(length) || length <= 0) return false;
             var angles = new[] { startYaw, startPitch, endYaw, endPitch };
             for (int i=0; i<angles.Length; i++)
@@ -131,7 +155,15 @@ namespace SteelStructureSuite.Domain.Models
                 shifts[i] = max;
                 double depth=max-min;
                 // Native cutter's discard floor is measured normal to the plane.
-                if (depth>0 && depth/Math.Sqrt(1+qx*qx+qy*qy)<1.0) return false;
+                double norm=Math.Sqrt(1+qx*qx+qy*qy),normalDepth=depth/norm;
+                if(depth>0 && normalDepth<1.0)
+                {
+                    if(!SupportsShallowAllowance(section)||normalDepth<.001||Math.Abs(min+max)>1e-7)return false;
+                    // Extra blank on this end; its closest face is at least
+                    // two millimetres outside the original support-plane.
+                    allowance[i]=2.0*norm;
+                    if((depth+allowance[i])/norm<2.0)return false;
+                }
                 discarded+=depth;
             }
             return discarded < length;

@@ -3,8 +3,10 @@
   "suiteVersion": "2.6.0",
   "structureCount": 156,
   "connectionCount": 51,
-  "sectionCount": 561,
+  "sectionCount": 576,
   "boltCount": 22,
+  "geometryOnlyStructureTypes": ["ProfileExtrusion", "ProfileRevolution"],
+  "geometryOnlyConnectionTypes": ["ThroughBolt"],
   "entries": [
     {
       "key": "STRUCT_STEEL_COLUMN",

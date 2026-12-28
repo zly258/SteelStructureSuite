@@ -1,0 +1,20 @@
+# Explicit profile extrusion (geometry-only)
+Use a ProfileExtrusion node only when a source drawing/IFC explicitly specifies a closed straight-segment contour and extrusion vector. This is not a standard catalog member or a designed connection. Do not label as a verified engineering member, invent bolt holes, convert the polygon into a guessed rectangle/circle, or substitute a sectional profile.
+- placement: world origin in mm; rotationDeg must be 0. Orient the profile through its X/Y unit basis instead.
+- material: exact source material label, or explicitly UNSPECIFIED if not provided. Do not infer a grade.
+- profileExtrusion.profile: 3..128 non-repeated planar [u,v] points in mm, in boundary order; closed implicitly. Self-crossing/duplicate/zero-area polygons are rejected. No holes/curves in this first primitive.
+- axisX, axisY: orthogonal unit vectors in the world frame, and direction: unit extrusion direction satisfying dot(cross(axisX,axisY),direction)>0. Direction need not be normal to the profile.
+- lengthMm: actual distance travelled along direction, strictly positive, <= 1,000,000 mm.
+- role: explicit source designation such as column, beam, member, plate, fastener. This does not establish engineering approval.
+- sourceId: optional exact source GUID/ID. Source licenses/attribution remain mandatory, even after conversion.
+- Every node in a profile-only document must use this type; do not mix automatic connections, sections, defaults, or assembly recipes. Use CAD's geometry-only file creation/validation and Python GUI offline preview. CAD stores original profile geometry in the XRecord; editing is through the JSON and rebuilding. The workbench file preview is read-only for these explicit geometry documents; change source vertices or direction/length to edit. No native engineering review or overall assembly linkage is implied.
+- Expected volume = planar contour area × lengthMm × dot(normal, direction); compute world bounds from both endpoint polygons. Require agreement in native and Manifold, and validate intersections separately. Never disable existing engineering or collision gates to force acceptance.
+- A source containing overlapping simplified fasteners/unpierced plates is an unreviewed external reference, not a clash-free library model. Do not add to the built-in library. Actual ACIS validation requires installed AutoCAD on Windows.
+
+The subsequent ProfileRevolution extension supports mixing validated independent explicit stock and plates with explicit directional/profile nodes in a geometry-only document; automatic connections and sidecar assembly editing remain disallowed. No existing rules are weakened.
+
+The explicit profile contract now optionally includes the following, with validation using the same exact curved-polygon helper as the original A: steel plate contour:
+- profileBulges: one finite bulge per vertex, abs(bulge)<=1; zero means line, sign encodes orientation, 4*atan(bulge) is included arc angle. Native CAD uses true polyline circular bulges, not faceted approximations. Workbench only tessellates arcs for display at <=0.001 mm chord deviation; analytic area and frame bounds are checked.
+- holes: up to 128 nonoverlapping circular holes, [u,v,diameter] mm, entirely inside the actual curved boundary. Native Region subtracts true circles before direction extrusion. No dimensional defaults, no missing hole guesses.
+- trimAgainst: up to 64 distinct explicitly named prior independent solid node IDs. Exact source-dependent subtract/fit, not a model-wide auto-interference fixer, and no assembly fusion. Only the identified child stock is modified; parent solids remain. Positive remaining volume, actual collision report and source conditions still required. Missing or unsupported/multiple solid references fail. Use solely to represent source-defined fit-up, never camouflage missing joints or manufacture unsupported shapes.
+- ProfileRevolution uses the same geometry-only route and may coexist with the validated explicit independent source stock. No auto nodes, engineering approval, or sidecar overall editing from these features.

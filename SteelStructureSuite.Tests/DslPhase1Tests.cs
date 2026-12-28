@@ -1174,10 +1174,12 @@ namespace SteelStructureSuite.Tests
         }
 
         [Fact]
-        public void CapabilityExporter_ExportsAll568SectionsAnd22Bolts()
+        public void CapabilityExporter_ExportsAll576SectionsAnd22Bolts()
         {
             var sections = DslCapabilityCatalogExporter.BuildSectionsCompact();
-            Assert.Equal(568, sections.TotalCount);
+            Assert.Equal(576, sections.TotalCount);
+            Assert.Contains(sections.Groups.SelectMany(g => g.Designations), d => d == "360UB50.7");
+            Assert.Contains(sections.Groups.SelectMany(g => g.Designations), d => d == "150PFC");
             Assert.Contains(sections.Groups.SelectMany(g => g.Designations), d => d == "W8x18");
             Assert.Contains(sections.Groups.SelectMany(g => g.Designations), d => d == "WF10x49_HIST");
             Assert.Contains(sections.Groups.SelectMany(g => g.Designations), d => d == "U8x18.7_HIST");
@@ -1204,7 +1206,19 @@ namespace SteelStructureSuite.Tests
             Assert.Equal("https://json-schema.org/draft/2020-12/schema", root.GetProperty("$schema").GetString());
 
             var structEnum = root.GetProperty("properties").GetProperty("structures").GetProperty("items").GetProperty("properties").GetProperty("structureType").GetProperty("enum");
-            Assert.Equal(156, structEnum.GetArrayLength());
+            Assert.Equal(158, structEnum.GetArrayLength());
+            Assert.Equal(Enum.GetNames(typeof(ParametricStructureType)).OrderBy(x=>x),structEnum.EnumerateArray().Select(e=>e.GetString()).Where(x=>x!="ProfileExtrusion"&&x!="ProfileRevolution").OrderBy(x=>x));
+            Assert.Contains(structEnum.EnumerateArray(),e=>e.GetString()=="ProfileExtrusion");
+            Assert.Contains(structEnum.EnumerateArray(),e=>e.GetString()=="ProfileRevolution");
+            var explicitProperties = root.GetProperty("properties").GetProperty("structures").GetProperty("items").GetProperty("properties");
+            Assert.True(explicitProperties.GetProperty("profileExtrusion").GetProperty("properties").TryGetProperty("trimAgainst", out _));
+            Assert.True(explicitProperties.GetProperty("profileExtrusion").GetProperty("properties").TryGetProperty("profileBulges", out _));
+            Assert.True(explicitProperties.GetProperty("profileRevolution").GetProperty("properties").TryGetProperty("circularTube", out _));
+            Assert.Equal(2, explicitProperties.GetProperty("profileRevolution").GetProperty("oneOf").GetArrayLength());
+            var index = DslCapabilityCatalogExporter.BuildCapabilityIndex();
+            Assert.Equal(new[]{"ProfileExtrusion","ProfileRevolution"},index.GeometryOnlyStructureTypes);
+            Assert.Equal(new[]{"ThroughBolt"},index.GeometryOnlyConnectionTypes);
+            Assert.Equal(207,index.Entries.Count);
 
             var connEnum = root.GetProperty("properties").GetProperty("connections").GetProperty("items").GetProperty("properties").GetProperty("connectionType").GetProperty("enum");
             // The original 51 engineered types are unchanged; one explicit geometry-only
@@ -1223,7 +1237,7 @@ namespace SteelStructureSuite.Tests
                 var summary = DslCapabilityCatalogExporter.ExportAllToDirectory(tempDir);
                 Assert.Equal(156, summary.StructureCount);
                 Assert.Equal(51, summary.ConnectionCount);
-                Assert.Equal(568, summary.SectionCount);
+                Assert.Equal(576, summary.SectionCount);
                 Assert.Equal(22, summary.BoltCount);
 
                 foreach (var path in new[]

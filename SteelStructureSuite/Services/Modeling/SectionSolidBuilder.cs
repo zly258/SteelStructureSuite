@@ -100,7 +100,7 @@ namespace SteelStructureSuite.Services.Modeling
                         solid.CreateExtrudedSolid(region,new Vector3d(0,0,len),new SweepOptions());
                         double volume=TaperedChannelProfile.Create(sec).AreaMm2*len;
                         if(Math.Abs(solid.MassProperties.Volume-volume)>Math.Max(.01,volume*1e-7))
-                            throw new InvalidOperationException("Tapered channel solid volume mismatch.");
+                            throw new InvalidOperationException("Explicit analytic flange solid volume mismatch.");
                         return solid;
                     }
                     catch{solid.Dispose();throw;}
@@ -437,7 +437,7 @@ namespace SteelStructureSuite.Services.Modeling
             if(region==null||Math.Abs(region.Area-profile.AreaMm2)>Math.Max(.001,profile.AreaMm2*1e-7))
             {
                 region?.Dispose();
-                throw new InvalidOperationException("Tapered channel analytic region area mismatch.");
+                throw new InvalidOperationException("Explicit analytic flange region area mismatch.");
             }
             return region;
         }

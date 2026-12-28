@@ -259,6 +259,14 @@ namespace SteelStructureSuite.Commands
                                 (entity == null || !ConnectionDataStorage.TryReadConnectionData(tr, entity, out var savedConnection) ||
                                  savedConnection.Input.ConnectionType != cn.ConnectionType))
                                 report.Errors.Add(op.SourceNodeId + ": 原生节点 XRecord 回读不一致。");
+                            if(op is CreateProfileRevolutionOp arc &&
+                                (entity==null||!DslProfileRevolutionCad.TryRead(tr,entity,out var savedArc)||
+                                DslJsonCodec.SerializeWithDataContract(savedArc)!=DslJsonCodec.SerializeWithDataContract(arc.Source)))
+                                report.Errors.Add(op.SourceNodeId+": explicit revolution source XRecord differs.");
+                            if(op is CreateProfileExtrusionOp profile &&
+                                (entity==null||!DslProfileExtrusionCad.TryRead(tr,entity,out var savedProfile)||
+                                DslJsonCodec.SerializeWithDataContract(savedProfile)!=DslJsonCodec.SerializeWithDataContract(profile.Source)))
+                                report.Errors.Add(op.SourceNodeId+": explicit profile source XRecord differs.");
                             if(op is CreateThroughBoltOp bolt)
                             {
                                 if(entity==null||!DslThroughBoltCad.TryRead(tr,entity,out var savedBolt)||

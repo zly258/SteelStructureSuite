@@ -30,7 +30,7 @@ class CircularTaperedChannelTests(unittest.TestCase):
         self.assertEqual(circular_tapered_channel(sec,1479.55,360).genus(),1)
 
     def test_explicit_arc_dsl_entry_and_parameter_edits(self):
-        fixture=Path(__file__).resolve().parents[2]/"dsl/industrial_frames/Welded_Equipment_Frame_58Parts.dsl.json"
+        fixture=Path(__file__).resolve().parents[2]/"workbench/tests/fixtures/archived_cases/industrial_frames/Welded_Equipment_Frame_58Parts.dsl.json"
         doc=json.loads(fixture.read_text());s=doc["structures"][0]
         s.update(id="ARC",tag="ARC",structureType="ArcSteelMember",placement={"mode":"world","origin":[300,400,500],"rotationDeg":20},
                  geometry={"span":1479.55,"subHeight":75},sections={"columnSection":"ISMC125"},

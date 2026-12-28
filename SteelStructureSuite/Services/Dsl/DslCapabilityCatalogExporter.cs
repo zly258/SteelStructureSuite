@@ -159,6 +159,20 @@ namespace SteelStructureSuite.Services.Dsl
 #endif
         public int BoltCount { get; set; }
 
+        // Explicit modeling primitives are not ParametricStructureType/ConnectionType entries.
+        [DataMember(Name = "geometryOnlyStructureTypes")]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("geometryOnlyStructureTypes")]
+#endif
+        public List<string> GeometryOnlyStructureTypes { get; set; } = new List<string>
+            { DslProfileExtrusion.Type, DslProfileRevolution.Type };
+
+        [DataMember(Name = "geometryOnlyConnectionTypes")]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("geometryOnlyConnectionTypes")]
+#endif
+        public List<string> GeometryOnlyConnectionTypes { get; set; } = new List<string> { DslThroughBolt.Type };
+
         [DataMember(Name = "entries")]
 #if NET8_0_OR_GREATER
         [JsonPropertyName("entries")]
@@ -412,8 +426,11 @@ namespace SteelStructureSuite.Services.Dsl
             sb.AppendLine("        \"properties\": {");
             sb.AppendLine("          \"id\": { \"type\": \"string\", \"minLength\": 1 },");
             sb.Append("          \"structureType\": { \"type\": \"string\", \"enum\": [");
-            AppendJsonStringArray(sb, structNames);
+            AppendJsonStringArray(sb, structNames.Concat(new[] { DslProfileExtrusion.Type, DslProfileRevolution.Type }).ToArray());
             sb.AppendLine("] },");
+            sb.AppendLine("          \"profileExtrusion\": {\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"profile\",\"axisX\",\"axisY\",\"direction\",\"lengthMm\",\"role\"],\"properties\":{\"profile\":{\"type\":\"array\",\"minItems\":3,\"maxItems\":128,\"items\":{\"type\":\"array\",\"minItems\":2,\"maxItems\":2,\"items\":{\"type\":\"number\"}}},\"axisX\":{\"type\":\"array\",\"minItems\":3,\"maxItems\":3,\"items\":{\"type\":\"number\"}},\"axisY\":{\"type\":\"array\",\"minItems\":3,\"maxItems\":3,\"items\":{\"type\":\"number\"}},\"direction\":{\"type\":\"array\",\"minItems\":3,\"maxItems\":3,\"items\":{\"type\":\"number\"}},\"lengthMm\":{\"type\":\"number\",\"exclusiveMinimum\":0,\"maximum\":1000000.0},\"role\":{\"type\":\"string\",\"minLength\":1},\"sourceId\":{\"type\":\"string\"},\"profileBulges\":{\"type\":\"array\",\"minItems\":3,\"maxItems\":128,\"items\":{\"type\":\"number\",\"minimum\":-1,\"maximum\":1}},\"holes\":{\"type\":\"array\",\"maxItems\":128,\"items\":{\"type\":\"array\",\"minItems\":3,\"maxItems\":3,\"items\":{\"type\":\"number\"}}},\"trimAgainst\":{\"type\":\"array\",\"maxItems\":64,\"uniqueItems\":true,\"items\":{\"type\":\"string\",\"minLength\":1}}}},");
+            sb.AppendLine("          \"profileRevolution\": {\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"axis\",\"radialDirection\",\"radiusMm\",\"sweepDeg\",\"role\"],\"properties\":{\"axis\":{\"type\":\"array\",\"minItems\":3,\"maxItems\":3,\"items\":{\"type\":\"number\"}},\"radialDirection\":{\"type\":\"array\",\"minItems\":3,\"maxItems\":3,\"items\":{\"type\":\"number\"}},\"radiusMm\":{\"type\":\"number\",\"exclusiveMinimum\":0,\"maximum\":10000000},\"sweepDeg\":{\"type\":\"number\",\"minimum\":-359.999,\"maximum\":359.999},\"role\":{\"type\":\"string\"},\"sourceId\":{\"type\":\"string\"},\"profile\":{\"type\":\"array\",\"minItems\":3,\"maxItems\":128,\"items\":{\"type\":\"array\",\"minItems\":2,\"maxItems\":2,\"items\":{\"type\":\"number\"}}},\"circularTube\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"outerDiameterMm\",\"wallThicknessMm\"],\"properties\":{\"outerDiameterMm\":{\"type\":\"number\",\"exclusiveMinimum\":0},\"wallThicknessMm\":{\"type\":\"number\",\"exclusiveMinimum\":0}}}},\"oneOf\":[{\"required\":[\"profile\"],\"not\":{\"required\":[\"circularTube\"]}},{\"required\":[\"circularTube\"],\"not\":{\"required\":[\"profile\"]}}]},");
+            sb.AppendLine("          \"sections\": {\"type\":\"object\",\"description\":\"Exact catalogue designations, including explicit tapered channels ISMC125 and ISMC150.\",\"additionalProperties\":{\"type\":\"string\"}},");
             sb.AppendLine("          \"options\": {");
             sb.AppendLine("            \"type\": \"object\",");
             sb.AppendLine("            \"properties\": {");

@@ -139,6 +139,13 @@ namespace SteelStructureSuite.Services.Dsl
                 string path = $"$.structures[{i}]";
                 if (st == null) continue;
 
+                if(st.ProfileExtrusion!=null||st.ProfileRevolution!=null)
+                {
+                    result.Diagnostics.Add(new DslDiagnostic{Code="DSL-PROFILE-GEOM-ONLY",Severity=CheckSeverity.Fail,
+                        NodeId=st.Id,Path=path+".profileExtrusion",Message="Explicit profile geometry is supported only by the geometry-only gate, not engineering approval."});
+                    continue;
+                }
+
                 if (!TryParseEnumStrict(st.StructureType, out ParametricStructureType stType))
                 {
                     result.Diagnostics.Add(new DslDiagnostic
