@@ -22,7 +22,7 @@
 | `SS_DSL_EXPORT_CAP` / `SS_DSL_EXPORT_SELECTION` | 导出原生能力清单 / 导出选中模型 DSL |
 | `SS_DSL_BATCH_TEST` | 选择 DSL 目录，逐份严格门禁、原生 CAD 隔离建模、几何检查、DWG 与 CSV/JSON 报告（不修改当前图纸） |
 | `SS_DSL_CHECK_GEOMETRY` / `SS_DSL_APPLY_GEOMETRY` | 真实图纸几何预检 / 建模；明确未执行结构承载力与规范复核，参数元数据标记未经工程校核（不生成图中文字） |
-| `SS_DSL_PLACE_PARAMETRIC` / `SS_DSL_EDIT_PARAMETRIC` | 固定拓扑整体参数化放置 / 编辑：修改尺寸及截面并保留组 ID 与成员身份；直接打开文件也可保留整体参数化。 |
+| `SS_DSL_PLACE_PARAMETRIC` / `SS_DSL_EDIT_PARAMETRIC` | 整体参数化放置 / 编辑：修改尺寸及截面；有 v2 recipe 的有界重复成员可增减（移除需确认）；保留组 ID 与存续成员身份；直接打开文件也可保留整体参数化。 |
 | `SS_DSL_BATCH_GEOMETRY_TEST` | 隔离的原生几何回归测试，输出包含未校核元数据的 DWG 和 JSON/CSV，严格工程门禁另行执行 |
 | `SS_BREAK_MEMBER` | 独立参数化直杆/柱任意轴向站位打断，保留两段参数；三点斜切支持 H/I、槽钢、角钢、T、圆/方/矩形管、箱型及实心棒材等受支持等截面 |
 | `SS_CUT_MEMBER` | 选择保留起点或终点端，切除另一侧；参数重建保留端切，关联件拒绝操作 |

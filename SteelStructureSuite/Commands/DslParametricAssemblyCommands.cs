@@ -39,9 +39,16 @@ namespace SteelStructureSuite.Commands
                 var rec=DslParametricAssemblyCad.Read(doc.Database,selected.ObjectId);
                 var values=PromptValues(ed,rec.Recipe,rec.Values);
                 if(values==null)return;
-                // All values, source and member state are checked again inside the native transaction.
-                using(doc.LockDocument())DslParametricAssemblyCad.Edit(doc.Database,rec,values);
-                ed.Regen();ed.WriteMessage("\nDSL 整体已参数重建；保持原组 ID、构件句柄和位号。未经工程校核。\n");
+                var delta=DslParametricAssemblyCad.DescribeChanges(rec,values);
+                if(delta.Removed.Count>0)
+                {
+                    ed.WriteMessage("\n本次将移除已生成的具体构件: "+string.Join(", ",delta.Removed)+"。相关外部引用可能失效。");
+                    var consent=ed.GetKeywords(new PromptKeywordOptions("\n确认移除上述构件？ [Yes/No] <No>: ","Yes No"){AllowNone=true});
+                    if(consent.Status!=PromptStatus.OK||!string.Equals(consent.StringResult,"Yes",StringComparison.OrdinalIgnoreCase))return;
+                }
+                // Source values and ALL previous members are checked again before the atomic update.
+                using(doc.LockDocument())DslParametricAssemblyCad.Edit(doc.Database,rec,values,delta.Removed.ToArray());
+                ed.Regen();ed.WriteMessage($"\nDSL 整体已参数重建；保留 {delta.Retained.Count} 件的句柄与位号，新增 {delta.Added.Count} 件，移除 {delta.Removed.Count} 件；组 ID 不变。声明接口仅完成包围盒分离筛选，原生实际贴合待核验。未经工程校核。\n");
             }
             catch(System.Exception ex){ed.WriteMessage("\n整体重建失败，原模型保留："+ex.Message+"\n");}
         }
@@ -58,7 +65,7 @@ namespace SteelStructureSuite.Commands
             var angle=ed.GetAngle(new PromptAngleOptions("\n整体转角 (度) <0>: "){BasePoint=point.Value,UseBasePoint=true,AllowNone=true,DefaultValue=0});
             if(angle.Status!=PromptStatus.OK&&angle.Status!=PromptStatus.None)return;
             using(doc.LockDocument())DslParametricAssemblyCad.Place(doc.Database,source,recipe,values,point.Value,angle.Status==PromptStatus.None?0:angle.Value);
-            ed.Regen();ed.WriteMessage("\n整体已放置。使用 SS_DSL_EDIT_PARAMETRIC 修改整体尺寸/型钢；未经工程校核。\n");
+            ed.Regen();ed.WriteMessage("\n整体已放置。使用 SS_DSL_EDIT_PARAMETRIC 修改整体尺寸/型钢与受支持数量。声明接口仅完成包围盒分离筛选，原生实际贴合待核验；未经工程校核。\n");
         }
         private static Dictionary<string,string> PromptValues(Editor ed,string recipe,Dictionary<string,string> previous)
         {

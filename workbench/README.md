@@ -12,3 +12,5 @@ Python 3.12 x64。双击 install.bat 安装到独立虚拟环境；双击 start.
 分件干涉检查先按最稀疏的空间轴筛选包围盒候选，再逐对执行 Manifold 精确求交；候选数量、正体积容差与原有检查一致。设置检查数量上限时保留原 X 轴候选顺序，未验证的候选仍明确报告。
 
 快速上手及 AI 提示词：[中文](../docs/QUICKSTART.md) · [English](../docs/QUICKSTART.en.md) · [AI 建模指南](../docs/AI-MODELING.md)。
+
+ThroughBolt 是显式圆孔型钢叶片与平板的几何-only 连接：支持真实双垫、六角头/杆/螺母与实际四环形座面检查，拒绝轴线、板厚、孔径、叠层不合及实际干涉。不能将测试样例作为真实工程；见 ../skills/steelstructure-dsl/references/THROUGH_BOLT.md。

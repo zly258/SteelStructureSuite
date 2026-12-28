@@ -74,6 +74,7 @@
     <Compile Include="Domain\Models\HandrailChainMath.cs" />
     <Compile Include="Domain\Models\SteelStructureParams.cs" />
     <Compile Include="Domain\Models\PlateContourHoles.cs" />
+    <Compile Include="Domain\Models\FoldedPlate90Geometry.cs" />
     <Compile Include="Domain\Models\MemberEndCutGeometry.cs" />
     <Compile Include="Domain\Models\MemberMachiningGeometry.cs" />
     <Compile Include="Domain\Models\MemberStationCutMath.cs" />
@@ -149,6 +150,7 @@
     <Compile Include="Services\Drawing\JointDetailDrawingService.cs" />
     <Compile Include="Services\Catalog\BoltCatalogService.cs" />
     <Compile Include="Services\Catalog\MaterialCatalogService.cs" />
+    <EmbeddedResource Include="Data\DefaultBoltCatalog.csv" LogicalName="SteelStructureSuite.Data.DefaultBoltCatalog.csv" />
     <None Include="Data\DefaultBoltCatalog.csv">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -202,6 +204,7 @@
     <Compile Include="Services\Dsl\DslValidationReport.cs" />
     <Compile Include="Services\Dsl\DslEngineeringGate.cs" />
     <Compile Include="Services\Dsl\DslGeometryGate.cs" />
+    <Compile Include="Services\Dsl\DslThroughBolt.cs" />
     <Compile Include="Services\Dsl\DslCapabilityCatalogExporter.cs" />
     <Compile Include="Services\Dsl\DslLibraryService.cs" />
     <None Include="..\dsl\library-root.txt">
@@ -227,6 +230,7 @@
     <!-- AI Modeling DSL Phase 2 (CAD Transaction Executor & Commands) -->
     <Compile Include="Services\Dsl\DslExecutionContext.cs" />
     <Compile Include="Services\Dsl\Cad\DslCadExecutor.cs" />
+    <Compile Include="Services\Dsl\Cad\DslThroughBoltCad.cs" />
     <Compile Include="Services\Dsl\Cad\DslParametricAssemblyCad.cs" />
     <Compile Include="Commands\DslCommands.cs" />
     <!-- AI Modeling DSL Phase 3 (Incremental Update, Reverse Export & Auto-Repair Advisor) -->

@@ -6,6 +6,7 @@ using SteelStructureSuite.Domain.Connection;
 using SteelStructureSuite.Domain.Dsl;
 using SteelStructureSuite.Domain.Engineering;
 using SteelStructureSuite.Domain.Standards;
+using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Services.Connection;
 using SteelStructureSuite.Services.Engineering;
 
@@ -60,7 +61,7 @@ namespace SteelStructureSuite.Services.Dsl
             }
 
             bool isWarnMode = string.Equals(mode, "warn", StringComparison.OrdinalIgnoreCase);
-            bool hasTaper=plan.Operations.OfType<CreateStructureOp>().Any(op=>op.BuildSpec?.MemberTaperEndDiameterMm.HasValue==true);
+            bool hasTaper=plan.Operations.OfType<CreateStructureOp>().Any(op=>op.BuildSpec?.MemberTaperEndDiameterMm.HasValue==true || FoldedPlate90Geometry.IsFold(op.BuildSpec?.PlateContourSerialized));
             // Warn/disabled review cannot be repurposed to approve an unsupported taper:
             // the caller must use the explicitly separate geometry-only entrypoint.
             if(hasTaper)report.EngineeringReviewStatus="NotEvaluated";
@@ -81,6 +82,12 @@ namespace SteelStructureSuite.Services.Dsl
                 return failReport;
             }
 
+            if(parse.Document.Connections.Any(c=>c?.ConnectionType==DslThroughBolt.Type))
+            {
+                var r=new DslValidationReport{CanExecute=false,CanExecuteGeometry=false,PolicyMode="strict",EngineeringReviewStatus="NotEvaluated",FailCount=1};
+                r.Diagnostics.Add(new DslDiagnostic{Code="DSL-THROUGHBOLT-GEOMETRY-ONLY",Severity=CheckSeverity.Fail,Path="$.connections",Message="ThroughBolt 仅限真实几何入口，不执行承载计算。"});
+                return r;
+            }
             // A curated source drawing is geometry data, not a load case.
             // Check before hydration can fill legacy/default engineering presets.
             if (parse.Document.Metadata?.Tags?.Exists(t=>string.Equals(t?.Trim(),"geometry-reference",StringComparison.OrdinalIgnoreCase))==true &&
@@ -132,6 +139,12 @@ namespace SteelStructureSuite.Services.Dsl
                 TypeName = op.StructureType.ToString()
             };
 
+            if(FoldedPlate90Geometry.IsFold(op.BuildSpec?.PlateContourSerialized))
+            {
+                nodeResult.Findings.Add(new ReviewFinding{FindingId="FOLD90-REVIEW-001",Domain="单折板",Severity=CheckSeverity.Fail,
+                    Title="真实折弯板工程承载与制造工艺未评估",RequiredValue="独立折弯、净截面与连接复核",Recommendation="仅允许几何入口；不可用平板验算代替。"});
+                nodeResult.Status=CheckSeverity.Fail;report.NodeResults.Add(nodeResult);return;
+            }
             if(op.BuildSpec?.MemberTaperEndDiameterMm.HasValue==true)
             {
                 nodeResult.Findings.Add(new ReviewFinding{FindingId="TAPER-REVIEW-001",Domain="变截面",Severity=CheckSeverity.Fail,

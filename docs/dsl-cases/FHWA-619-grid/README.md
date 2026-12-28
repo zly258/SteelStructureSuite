@@ -40,3 +40,7 @@ The actual bounding dimensions are **4,248.15 × 1,955.8 × 282.956 mm**. The tw
 - Python regression `workbench/tests/test_curated_grid_case.py` reloads the committed file without runtime section overrides and checks quantity, stock, bounds, contact, module gap, rail spacing and unintended intersections.
 
 In CAD, open `SS_DSL_LIBRARY` and select the geometry-reference case. Run geometry precheck, then geometry-only placement, or `SS_DSL_BATCH_GEOMETRY_TEST` against the library folder. The case does not weaken or bypass the separate engineering gate.
+
+## v2 整体参数化（可变横杆数量）
+
+[参数定义侧车](../../../dsl/industrial_grids/FHWA_619_14ft_Welded_Grid_Type_A_B.parameters.json) 支持每单元10–16根同型横杆（默认13，受≥50mm实际净间隙约束），主梁仍为A 4/B 5根。按真实型钢、梁长及净宽重新计算线性站点及接触接口，而非缩放。默认35件及117处接触仍匹配原图；实际Manifold变型：10根→29件/90接口，14根→37件/126接口，16根（梁长2400mm）→41件/144接口，全部零正体积干涉。四种配置477个实际平面接口的离线薄层布尔交叠实测面积与目标投影一致（10/13/14/16根分别10161.27/10161.27/10668/12000 mm²）；默认几何与原始无侧车模型逐件对称差体积0。原生CAD的AABB距离只用于分离筛选，不确认真实贴合。原始DSL、原图缩略图和源数据不变。用户变型不是FHWA原标准图，未经工程审查，原生Windows ACIS真机组增删/重开未核验。详见 [整体参数化规则](../../DSL_PARAMETRIC_ASSEMBLY.md)。

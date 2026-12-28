@@ -119,6 +119,13 @@ namespace SteelStructureSuite.Services.Catalog
             }
         }
 
+        // Geometry interchange uses the repository's shipped catalogue, not mutable user overrides.
+        internal static BoltCatalogItem GetShippedByDesignation(string designation)
+        {
+            if(string.IsNullOrWhiteSpace(designation))return null;
+            return ReadEmbeddedDefaultCsv().FirstOrDefault(x=>string.Equals(x.Designation,designation.Trim(),StringComparison.OrdinalIgnoreCase))?.Clone();
+        }
+
         public static BoltCatalogItem GetByDiameter(int diameterMm, bool isAnchor = false)
         {
             string targetKind = isAnchor ? "Anchor" : "HighStrengthHex";

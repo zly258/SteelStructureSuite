@@ -1207,7 +1207,11 @@ namespace SteelStructureSuite.Tests
             Assert.Equal(156, structEnum.GetArrayLength());
 
             var connEnum = root.GetProperty("properties").GetProperty("connections").GetProperty("items").GetProperty("properties").GetProperty("connectionType").GetProperty("enum");
-            Assert.Equal(51, connEnum.GetArrayLength());
+            // The original 51 engineered types are unchanged; one explicit geometry-only
+            // connection is a DSL schema type, not a fake native ConnectionType enum member.
+            Assert.Equal(52, connEnum.GetArrayLength());
+            Assert.Equal(Enum.GetNames(typeof(ConnectionType)).OrderBy(x=>x),connEnum.EnumerateArray().Select(e=>e.GetString()).Where(x=>x!="ThroughBolt").OrderBy(x=>x));
+            Assert.Contains(connEnum.EnumerateArray(),e=>e.GetString()=="ThroughBolt");
         }
 
         [Fact]

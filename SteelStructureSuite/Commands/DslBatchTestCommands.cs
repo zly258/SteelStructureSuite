@@ -13,6 +13,7 @@ using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
 using SteelStructureSuite.Domain.Connection;
+using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Services.Catalog;
 using SteelStructureSuite.Services.Drawing;
 using SteelStructureSuite.Services.Dsl;
@@ -212,6 +213,7 @@ namespace SteelStructureSuite.Commands
         {
             var measured = new List<MeasuredSolid>();
             var clones = new List<Solid3d>();
+            var bolts=new Dictionary<CreateThroughBoltOp,List<ThroughBoltStored>>();
             try
             {
                 using (var tr = db.TransactionManager.StartTransaction())
@@ -246,6 +248,8 @@ namespace SteelStructureSuite.Commands
                                 (entity == null || !SteelDataStorage.TryReadPersistedParams(tr, entity, out var saved) ||
                                  saved.StructureType != st.StructureType || saved.Tag != (st.BuildSpec.Tag ?? "ST-01") || saved.GeometryOnlyUnreviewed != plan.GeometryOnlyUnreviewed ||
                                  saved.MemberTaperEndDiameterMm != st.BuildSpec.MemberTaperEndDiameterMm ||
+                                 (FoldedPlate90Geometry.IsFold(st.BuildSpec.PlateContourSerialized)&&
+                                  (saved.PlateContourSerialized!=st.BuildSpec.PlateContourSerialized||saved.PlateThickness!=st.BuildSpec.PlateThicknessMm||saved.Height!=st.BuildSpec.Height)) ||
                                  (saved.MemberTaperEndDiameterMm.HasValue &&
                                   (saved.StartCutYawDeg!=(st.BuildSpec.StartCutYawDeg??0)||saved.StartCutPitchDeg!=(st.BuildSpec.StartCutPitchDeg??0)||
                                    saved.EndCutYawDeg!=(st.BuildSpec.EndCutYawDeg??0)||saved.EndCutPitchDeg!=(st.BuildSpec.EndCutPitchDeg??0)||
@@ -255,10 +259,22 @@ namespace SteelStructureSuite.Commands
                                 (entity == null || !ConnectionDataStorage.TryReadConnectionData(tr, entity, out var savedConnection) ||
                                  savedConnection.Input.ConnectionType != cn.ConnectionType))
                                 report.Errors.Add(op.SourceNodeId + ": 原生节点 XRecord 回读不一致。");
+                            if(op is CreateThroughBoltOp bolt)
+                            {
+                                if(entity==null||!DslThroughBoltCad.TryRead(tr,entity,out var savedBolt)||
+                                    DslJsonCodec.SerializeWithDataContract(savedBolt.Spec)!=DslJsonCodec.SerializeWithDataContract(bolt.Source))
+                                    report.Errors.Add(op.SourceNodeId+": ThroughBolt 原生实体/参数回读不一致。");
+                                else
+                                {
+                                    if(!bolts.TryGetValue(bolt,out var items))bolts[bolt]=items=new List<ThroughBoltStored>();
+                                    items.Add(savedBolt);
+                                }
+                            }
                         }
                     }
                     tr.Commit();
                 }
+                foreach(var pair in bolts)DslThroughBoltCad.VerifyReadBack(db,pair.Key,pair.Value);
                 report.SolidCount = measured.Count;
                 report.Bounds = CombineBounds(measured);
                 report.VolumeMm3 = measured.Sum(m => m.Report.VolumeMm3);

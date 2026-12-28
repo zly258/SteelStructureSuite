@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -407,7 +408,7 @@ namespace SteelStructureSuite.Views.Controls
 
         private static bool TryRenderSkeletonToScene(IsoScene s, SteelStructureParams p)
         {
-            if (p == null || !StructureSkeletonBuilder.IsSkeletonMigratedInSchematic(p.StructureType))
+            if (p == null || FoldedPlate90Geometry.IsFold(p.PlateContourSerialized) || !StructureSkeletonBuilder.IsSkeletonMigratedInSchematic(p.StructureType))
                 return false;
 
             StructureSkeleton skeleton = StructureSkeletonBuilder.BuildStructureSkeleton(CreateSkeletonInput(p));
@@ -1199,6 +1200,19 @@ namespace SteelStructureSuite.Views.Controls
                         s.Dim(twIso * 0.5, -tlIso * 0.5, hIso, twIso * 0.5, tlIso * 0.5, hIso, 0.34, 0, 0, $"B={p.Length:0}");
                         s.Dim(twIso * 0.5, tlIso * 0.5, 0, twIso * 0.5, tlIso * 0.5, hIso, 0.34, 0, 0, $"H={p.Height:0}");
                         s.Dim(-bwIso * 0.5, -blIso * 0.5, 0, bwIso * 0.5, -blIso * 0.5, 0, 0, -0.32, 0, $"底口={bw:0}×{bl:0}");
+                    }
+                    else if (FoldedPlate90Geometry.IsFold(p.PlateContourSerialized))
+                    {
+                        allowBoltOverlay=false;
+                        if(FoldedPlate90Geometry.TryParse(p.PlateContourSerialized,p.PlateThickness,p.Height,out var f))
+                        {
+                            var wire=f.WireSegments().ToList();
+                            double scale=1.7/Math.Max(1.0,wire.SelectMany(q=>new[]{q.Item1,q.Item2}).SelectMany(q=>q).Max(q=>Math.Abs(q)));
+                            foreach(var seg in wire)
+                                s.Primary(seg.Item1[0]*scale,seg.Item1[1]*scale,seg.Item1[2]*scale,
+                                    seg.Item2[0]*scale,seg.Item2[1]*scale,seg.Item2[2]*scale,1.4);
+                        }
+                        // Invalid raw parameter has no look-alike schematic.
                     }
                     else if (p.PlateShapeMode == SteelPlateShapeMode.PathExtruded)
                     {

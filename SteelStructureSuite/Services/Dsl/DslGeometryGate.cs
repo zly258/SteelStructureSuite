@@ -43,7 +43,7 @@ namespace SteelStructureSuite.Services.Dsl
                 raw.ValidationPolicy?.EnforceEngineeringReview == false ||
                 (!string.IsNullOrWhiteSpace(raw.ValidationPolicy?.Mode) && !Eq(raw.ValidationPolicy.Mode,"strict")))
                 Fail(report,null,"$.validationPolicy","几何入口不接受弱化 strict 的源文件策略；ENGINEERING NOT EVALUATED 由独立命令标识。");
-            if (raw.Structures.Count == 0 || raw.AxisGrids.Count>0 || raw.GridModelings.Count>0 || raw.Connections.Count>0 || raw.AssemblyGroups.Count>0)
+            if (raw.Structures.Count == 0 || raw.AxisGrids.Count>0 || raw.GridModelings.Count>0 || raw.Connections.Any(c=>c?.ConnectionType!=DslThroughBolt.Type) || raw.AssemblyGroups.Count>0)
                 Fail(report,null,"$","几何入口仅接受明确独立构件或受支持成套结构，不执行轴网、自动节点或编组。");
             try { CheckJsonShape(json, raw, report); }
             catch (Exception ex) { Fail(report,null,"$","几何字段校验失败："+ex.Message); }
@@ -93,7 +93,11 @@ namespace SteelStructureSuite.Services.Dsl
                         Fail(report,s.Id,path+".options.plateOrientation","必须明确钢板水平或竖直方向。");
                     if (!Size(g?.PlateThicknessMm,2) || (!polygon && !pathPlate && (!Size(g?.Span,10) || !Size(Eq(s.Options?.PlateOrientation,"Vertical")?g?.Height:g?.Length,10))))
                         Fail(report,s.Id,path+".geometry","必须给出实际板厚及矩形平面尺寸。");
-                    if(pathPlate && (!Eq(s.Options?.PlateOrientation,"Vertical") ||
+                    bool fold90=SteelStructureSuite.Domain.Models.FoldedPlate90Geometry.IsFold(s.Options?.PlateContourSerialized);
+                    if(fold90&&(!pathPlate||!Eq(s.Options?.PlateOrientation,"Vertical")||!Eq(s.Options?.PlanAlign,"Center")||
+                        !Eq(s.Options?.PlateSurfaceType,"Plain")||!SteelStructureSuite.Domain.Models.FoldedPlate90Geometry.TryParse(s.Options.PlateContourSerialized,g?.PlateThicknessMm??0,g?.Height??0,out _)))
+                        Fail(report,s.Id,path+".options","B90 明确单折板契约无效；禁止普通板回退。");
+                    if(pathPlate && !fold90 && (!Eq(s.Options?.PlateOrientation,"Vertical") ||
                         (!string.IsNullOrWhiteSpace(s.Options?.PlanAlign)&&!Eq(s.Options.PlanAlign,"Center")) ||
                         !Size(g?.Height,10) || !Size(g?.PlateThicknessMm,2) ||
                         !SteelStructureSuite.Domain.Models.PlateContourHoles.TryPathFootprint(s.Options.PlateContourSerialized,g.PlateThicknessMm.Value,out _) ||
@@ -106,6 +110,22 @@ namespace SteelStructureSuite.Services.Dsl
                 if (string.IsNullOrWhiteSpace(s.Material)) s.Material="UNSPECIFIED";
             }
             if (report.Diagnostics.Any(d=>d.Severity==CheckSeverity.Fail)) return Finish(report);
+            var explicitBolts=raw.Connections;
+            var boltOps=new List<CreateThroughBoltOp>();
+            foreach(var bolt in explicitBolts)
+            {
+                try
+                {
+                    var op=DslThroughBolt.Plan(bolt,raw.Structures);
+                    if(boltOps.Any(old=>string.Equals(old.DependsOn[0],op.DependsOn[0],StringComparison.OrdinalIgnoreCase)&&
+                        old.Center.Zip(op.Center,(a,b)=>(a-b)*(a-b)).Sum()<=1e-10))
+                        throw new ArgumentException("同一实际母材孔不得重复安装螺栓。");
+                    boltOps.Add(op);
+                }
+                catch(Exception ex) { Fail(report,bolt?.Id,"$.connections",ex.Message); }
+            }
+            if(report.Diagnostics.Any(d=>d.Severity==CheckSeverity.Fail))return Finish(report);
+            raw.Connections=new List<DslConnectionSpec>();
             var semantic=DslSemanticValidator.ValidateAndHydrate(raw);
             report.Diagnostics.AddRange(semantic.Diagnostics);
             if (!semantic.IsValid) return Finish(report);
@@ -113,6 +133,8 @@ namespace SteelStructureSuite.Services.Dsl
             if (compiled.Operations.Count!=raw.Structures.Count ||
                 compiled.Operations.Any(x=>!(x is CreateStructureOp st) || st.IsZoneAssembly || st.DecomposeToMembers))
             { Fail(report,null,"$","几何执行计划包含未获支持的操作。"); return Finish(report); }
+            // Geometry-only connection operations never enter load/capacity calculation.
+            compiled.Operations.AddRange(boltOps);
             foreach(var st in compiled.Operations.OfType<CreateStructureOp>()) st.EngineeringInput=null;
             compiled.GeometryOnlyUnreviewed=true;
             plan=compiled;
@@ -159,6 +181,16 @@ namespace SteelStructureSuite.Services.Dsl
                 xml.Load(reader);var root=xml.DocumentElement;
                 Keys(root,"$schema dslVersion minSuiteVersion metadata validationPolicy axisGrids gridModelings structures connections assemblyGroups","$",r);
                 Keys(Find(root,"validationPolicy"),"mode enforceConstructionBounds enforceEngineeringReview allowSectionFallback","$.validationPolicy",r);
+                var conn=Children(Find(root,"connections")).ToList();
+                if(conn.Count!=raw.Connections.Count)throw new ArgumentException("connections 数量不一致");
+                for(int i=0;i<conn.Count;i++)
+                {
+                    var e=conn[i];string p="$.connections["+i+"]";
+                    Keys(e,"id connectionType placement members detailing",p,r);
+                    Keys(Find(e,"placement"),"mode origin rotationDeg",p+".placement",r);
+                    Keys(Find(e,"members"),"mainRef secondaryRef",p+".members",r);
+                    Keys(Find(e,"detailing"),"boltDesignation boltLengthMm washerBoreMm nutAcrossFlatsMm",p+".detailing",r);
+                }
                 var items=Children(Find(root,"structures")).ToList();
                 if(items.Count!=raw.Structures.Count)throw new ArgumentException("structures 数量不一致");
                 for(int i=0;i<items.Count;i++)

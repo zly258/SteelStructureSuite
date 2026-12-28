@@ -15,7 +15,7 @@ namespace SteelStructureSuite.Services.Dsl
 {
     /// <summary>
     /// A sidecar recipe is separate from the immutable as-drawn DSL. Only explicitly
-    /// listed slots of an existing node may be changed, using finite affine arithmetic.
+    /// listed source slots may be changed using finite affine arithmetic. Version 2 also allows bounded, same-member linear repeats.
     /// No code, scripting, reflection, arithmetic strings, or implicit global scaling.
     /// </summary>
     public static class DslAssemblyParameters
@@ -30,7 +30,7 @@ namespace SteelStructureSuite.Services.Dsl
         {
             // Reject misspelled and duplicated recipe keys rather than silently ignoring them.
             var root = ParseXml(json).DocumentElement;
-            Keys(root,"version sourceSha256 parameters bindings constraints contacts");
+            Keys(root,"version sourceSha256 parameters bindings constraints contacts repeats");
             foreach(XmlElement p in Elements(Child(root,"parameters"))) Keys(p,"name type defaultValue min max choices");
             foreach(XmlElement b in Elements(Child(root,"bindings")))
             {
@@ -41,6 +41,16 @@ namespace SteelStructureSuite.Services.Dsl
             {
                 Keys(c,"description minimum constant terms");
                 foreach(XmlElement t in Elements(Child(c,"terms"))) Keys(t,"parameter coefficient dimension");
+            }
+            foreach(XmlElement repeat in Elements(Child(root,"repeats")))
+            {
+                Keys(repeat,"nodePrefix idDigits countParameter axis start end minimumSpacing contactTargets");
+                foreach(string field in new[]{"start","end","minimumSpacing"})
+                {
+                    var expression=Child(repeat,field);
+                    Keys(expression,"constant terms");
+                    foreach(XmlElement t in Elements(Child(expression,"terms"))) Keys(t,"parameter coefficient dimension");
+                }
             }
             return DslJsonCodec.DeserializeWithDataContract<AssemblyParameterRecipe>(json);
         }
@@ -62,11 +72,18 @@ namespace SteelStructureSuite.Services.Dsl
             foreach(var e in Elements(obj))if(!names.Contains(e.LocalName)||!seen.Add(e.LocalName))throw Bad("unexpected or duplicate field "+e.LocalName);
         }
         public static string Resolve(string sourceJson,string recipeJson,IReadOnlyDictionary<string,string> overrides=null)
+            =>Resolve(sourceJson, recipeJson, overrides, out _);
+
+        public static string Resolve(string sourceJson,string recipeJson,IReadOnlyDictionary<string,string> overrides,out List<List<string>> resolvedContacts)
         {
+            resolvedContacts=new List<List<string>>();
             var recipe=ReadRecipe(recipeJson);
             string hash;
             using(var sha=SHA256.Create())hash=BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(sourceJson))).Replace("-","").ToLowerInvariant();
-            if(recipe==null||recipe.Version!=1||recipe.SourceSha256!=hash) throw Bad("recipe source fingerprint/version mismatch");
+            if(recipe==null||(recipe.Version!=1&&recipe.Version!=2)||recipe.SourceSha256!=hash) throw Bad("recipe source fingerprint/version mismatch");
+            if(recipe.Version==1 && recipe.Repeats!=null ||
+                recipe.Version==2 && (recipe.Repeats==null||recipe.Repeats.Count<1||recipe.Repeats.Count>32))
+                throw Bad("repeat definitions require version 2");
             if(recipe.Parameters==null||recipe.Parameters.Count<1||recipe.Parameters.Count>64||recipe.Bindings==null||recipe.Bindings.Count<1||recipe.Bindings.Count>20000)
                 throw Bad("invalid parameter/binding count");
             var values=new Dictionary<string,string>(StringComparer.Ordinal);
@@ -95,7 +112,7 @@ namespace SteelStructureSuite.Services.Dsl
                 values.Add(p.Name,v);
             }
             if(overrides!=null&&overrides.Keys.Any(k=>!definitions.ContainsKey(k)))throw Bad("unknown override");
-            double Evaluate(double constant,List<AssemblyParameterTerm> terms)
+            double Evaluate(double constant,List<AssemblyParameterTerm> terms,bool defaults=false)
             {
                 if(!Finite(constant)||Math.Abs(constant)>1e8||terms==null||terms.Count<1||terms.Count>32)throw Bad("invalid affine expression");
                 double result=constant;
@@ -106,13 +123,13 @@ namespace SteelStructureSuite.Services.Dsl
                     double val;
                     if(d.Type=="section")
                     {
-                        var s=SectionCatalogService.TryFindByName(values[d.Name]);
+                        var s=SectionCatalogService.TryFindByName(defaults?d.DefaultValue:values[d.Name]);
                         switch(t.Dimension){case "H":val=s.H;break;case "B":val=s.B;break;case "Tw":val=s.Tw;break;case "Tf":val=s.Tf;break;default:throw Bad("invalid catalog dimension");}
                     }
                     else
                     {
                         if(!string.IsNullOrEmpty(t.Dimension))throw Bad("numeric parameter has no section dimension");
-                        val=double.Parse(values[d.Name],Inv);
+                        val=double.Parse(defaults?d.DefaultValue:values[d.Name],Inv);
                     }
                     result+=t.Coefficient*val;
                 }
@@ -124,20 +141,122 @@ namespace SteelStructureSuite.Services.Dsl
             var source=ParseXml(sourceJson); var root=source.DocumentElement;
             Keys(root,"$schema dslVersion minSuiteVersion metadata validationPolicy axisGrids gridModelings structures connections assemblyGroups");
             var nodes=new Dictionary<string,XmlElement>(StringComparer.Ordinal);
+            var originalIds=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach(var node in Elements(Child(root,"structures")))
             {
                 string id=Child(node,"id")?.InnerText;
-                if(string.IsNullOrEmpty(id)||nodes.ContainsKey(id))throw Bad("invalid source node id");
+                if(string.IsNullOrEmpty(id)||!originalIds.Add(id))throw Bad("invalid source node id");
                 nodes.Add(id,node);
             }
+            // Repeats clone one explicit source member, never synthesize arbitrary geometry.
+            // First prove the source contains exactly the expected homogeneous members and
+            // default station coordinates; then allow direct bindings only on the template.
+            var repeats=new List<(AssemblyLinearRepeat spec,List<XmlElement> members,int axis,int count,double start,double end)>();
+            var repeated=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var templateAxes=new Dictionary<string,string>(StringComparer.Ordinal);
+            var generatedIds=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            XmlElement OriginAxis(XmlElement node,int axis)
+            {
+                var xyz=Elements(Child(Child(node,"placement"),"origin")).ToList();
+                if(xyz.Count!=3||xyz[axis].GetAttribute("type")!="number")throw Bad("repeat lacks explicit numeric placement");
+                return xyz[axis];
+            }
+            string RepeatId(AssemblyLinearRepeat r,int index)=>r.NodePrefix+index.ToString("D"+r.IdDigits,Inv);
+            bool SameJson(XmlElement a,XmlElement b)
+            {
+                string type=a.GetAttribute("type");
+                if(type!=b.GetAttribute("type"))return false;
+                if(type=="number")
+                    return double.TryParse(a.InnerText,NumberStyles.Float,Inv,out double av)&&double.TryParse(b.InnerText,NumberStyles.Float,Inv,out double bv)&&Finite(av)&&Finite(bv)&&av==bv;
+                if(type=="array"||type=="object")
+                {
+                    var aa=Elements(a).ToList();var bb=Elements(b).ToList();
+                    if(aa.Count!=bb.Count)return false;
+                    if(type=="object")
+                    {
+                        aa=aa.OrderBy(e=>e.LocalName,StringComparer.Ordinal).ToList();
+                        bb=bb.OrderBy(e=>e.LocalName,StringComparer.Ordinal).ToList();
+                    }
+                    return aa.Zip(bb,(x,y)=>x.LocalName==y.LocalName&&SameJson(x,y)).All(x=>x);
+                }
+                return a.InnerText==b.InnerText;
+            }
+            XmlElement ShapeKey(XmlElement node,int axis)
+            {
+                var clone=(XmlElement)node.CloneNode(true);
+                Child(clone,"id").InnerText="";Child(clone,"tag").InnerText="";
+                OriginAxis(clone,axis).InnerText="0";
+                return clone;
+            }
+            double EvalExpression(AssemblyAffineExpression expr,bool defaults=false)
+                =>expr!=null?Evaluate(expr.Constant,expr.Terms,defaults):throw Bad("missing repeat expression");
+            foreach(var r in recipe.Repeats??new List<AssemblyLinearRepeat>())
+            {
+                if(r==null||!Name.IsMatch(r.NodePrefix??"")||r.IdDigits<1||r.IdDigits>3||
+                    !definitions.TryGetValue(r.CountParameter??"",out var countDef)||countDef.Type!="integer"||countDef.Min<2||countDef.Max>100)
+                    throw Bad("invalid bounded repeat count or prefix");
+                int axis=r.Axis=="X"?0:r.Axis=="Y"?1:r.Axis=="Z"?2:-1;
+                if(axis<0)throw Bad("repeat axis must be X, Y or Z");
+                int defaultCount=(int)double.Parse(countDef.DefaultValue,Inv), count=(int)double.Parse(values[r.CountParameter],Inv);
+                double defaultStart=EvalExpression(r.Start,true),defaultEnd=EvalExpression(r.End,true);
+                double startPos=EvalExpression(r.Start),endPos=EvalExpression(r.End), minSpacing=EvalExpression(r.MinimumSpacing);
+                double defaultSpacing=EvalExpression(r.MinimumSpacing,true), step=(endPos-startPos)/(count-1), defaultStep=(defaultEnd-defaultStart)/(defaultCount-1);
+                if(minSpacing<=0||defaultSpacing<=0||step<minSpacing-1e-7||defaultStep<defaultSpacing-1e-7)
+                    throw Bad("repeat spacing below configured minimum: "+r.NodePrefix);
+                var baseMembers=new List<XmlElement>();
+                XmlElement key=null;
+                for(int i=1;i<=defaultCount;i++)
+                {
+                    string id=RepeatId(r,i);
+                    if(!nodes.TryGetValue(id,out var node)||!repeated.Add(id)||Child(node,"tag")?.InnerText!=id)
+                        throw Bad("repeat source ids/tags must be consecutive and unique: "+id);
+                    if(!double.TryParse(OriginAxis(node,axis).InnerText,NumberStyles.Float,Inv,out double station)||Math.Abs(station-(defaultStart+(i-1)*defaultStep))>0.01)
+                        throw Bad("repeat default stations must match original drawing: "+id);
+                    var shape=ShapeKey(node,axis);
+                    if(key!=null&&!SameJson(shape,key))throw Bad("repeat source members are not identical apart from station and identity");
+                    key=shape;baseMembers.Add(node);
+                }
+                string templateId=RepeatId(r,1);
+                templateAxes.Add(templateId,"origin"+r.Axis);
+                // Prefix belongs exclusively to this repeat; reject unexpected source nodes.
+                if(nodes.Keys.Any(id=>id.StartsWith(r.NodePrefix,StringComparison.OrdinalIgnoreCase)&&!baseMembers.Any(n=>Child(n,"id").InnerText==id)))
+                    throw Bad("unexpected source id under repeat prefix");
+                for(int i=1;i<=count;i++)
+                    if(!generatedIds.Add(RepeatId(r,i)))throw Bad("overlapping repeat identities");
+                if(r.ContactTargets==null||r.ContactTargets.Count==0||r.ContactTargets.Count>500||r.ContactTargets.Any(id=>string.IsNullOrEmpty(id))||
+                    r.ContactTargets.Distinct(StringComparer.OrdinalIgnoreCase).Count()!=r.ContactTargets.Count)
+                    throw Bad("repeat must declare unique contact targets");
+                repeats.Add((r,baseMembers,axis,count,startPos,endPos));
+            }
+            var fixedTags=new HashSet<string>(nodes.Where(p=>!repeated.Contains(p.Key)).Select(p=>Child(p.Value,"tag")?.InnerText).Where(t=>!string.IsNullOrWhiteSpace(t)),StringComparer.OrdinalIgnoreCase);
+            if(generatedIds.Any(id=>originalIds.Contains(id)&&!repeated.Contains(id)||fixedTags.Contains(id)))throw Bad("generated repeat identity or tag collides with fixed source node");
+            if(recipe.Version==2&&nodes.Count-repeated.Count+generatedIds.Count>500)throw Bad("assembly exceeds 500 members");
             var slots=new HashSet<string>(StringComparer.Ordinal);
-            var contactKeys=new HashSet<string>(StringComparer.Ordinal);
+            var contactKeys=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var contacts=new List<List<string>>();
+            void DeclareContact(string a,string b)
+            {
+                if(recipe.Version==2&&contacts.Count>=20000)throw Bad("repeat contact count exceeds 20000");
+                if(a==null||b==null||a==b||!contactKeys.Add(string.Join("\n",new[]{a,b}.OrderBy(x=>x,StringComparer.OrdinalIgnoreCase))))throw Bad("invalid or duplicate declared contact");
+                // out variables cannot be captured by local methods; assign the list at the end.
+                contacts.Add(new List<string>{a,b});
+            }
             foreach(var pair in recipe.Contacts??new List<List<string>>())
-                if(pair==null||pair.Count!=2||pair[0]==null||pair[1]==null||pair[0]==pair[1]||!nodes.ContainsKey(pair[0])||!nodes.ContainsKey(pair[1])||
-                    !contactKeys.Add(string.Join("\n",pair.OrderBy(x=>x,StringComparer.Ordinal))))throw Bad("invalid or duplicate declared contact");
+            {
+                if(pair==null||pair.Count!=2||pair.Any(x=>x==null||!nodes.ContainsKey(x)||repeated.Contains(x)))throw Bad("fixed contacts must reference existing fixed nodes");
+                DeclareContact(pair[0],pair[1]);
+            }
+            foreach(var repeat in repeats)
+            {
+                foreach(string target in repeat.spec.ContactTargets)
+                    if(!nodes.ContainsKey(target)||repeated.Contains(target))throw Bad("repeat contacts require fixed source targets");
+                for(int i=1;i<=repeat.count;i++)
+                    foreach(string target in repeat.spec.ContactTargets)DeclareContact(RepeatId(repeat.spec,i),target);
+            }
             foreach(var b in recipe.Bindings)
             {
-                if(b==null||string.IsNullOrEmpty(b.NodeId)||!nodes.TryGetValue(b.NodeId,out var node)||!slots.Add(b.NodeId+"\n"+b.Target))throw Bad("unknown or duplicate binding target");
+                if(b==null||string.IsNullOrEmpty(b.NodeId)||!nodes.TryGetValue(b.NodeId,out var node)||!slots.Add(b.NodeId+"\n"+b.Target)||
+                    repeated.Contains(b.NodeId)&&(!templateAxes.TryGetValue(b.NodeId,out var repeatAxis)||repeatAxis==b.Target))throw Bad("unknown or duplicate binding target");
                 XmlElement slot;
                 switch(b.Target)
                 {
@@ -167,6 +286,22 @@ namespace SteelStructureSuite.Services.Dsl
                     slot.InnerText=n.ToString("R",Inv);
                 }
             }
+            foreach(var repeat in repeats)
+            {
+                var template=repeat.members[0];
+                var container=template.ParentNode;
+                double step=(repeat.end-repeat.start)/(repeat.count-1);
+                for(int i=1;i<=repeat.count;i++)
+                {
+                    var clone=(XmlElement)template.CloneNode(true);
+                    string id=RepeatId(repeat.spec,i);
+                    Child(clone,"id").InnerText=id;Child(clone,"tag").InnerText=id;
+                    OriginAxis(clone,repeat.axis).InnerText=(repeat.start+(i-1)*step).ToString("R",Inv);
+                    container.InsertBefore(clone,template);
+                }
+                foreach(var prior in repeat.members)container.RemoveChild(prior);
+            }
+            resolvedContacts=contacts;
             XmlElement metadata=Child(root,"metadata");
             if(metadata==null){metadata=source.CreateElement("metadata");metadata.SetAttribute("type","object");root.AppendChild(metadata);}
             if(metadata.GetAttribute("type")!="object"||Child(metadata,"parameterization")!=null)throw Bad("source is not an immutable drawing baseline");
@@ -177,6 +312,12 @@ namespace SteelStructureSuite.Services.Dsl
             Add(provenance,"status","string","DerivedGeometryOnly");
             var savedValues=Add(provenance,"values","object");
             foreach(var pair in values)Add(savedValues,pair.Key,"string",pair.Value);
+            var savedContacts=Add(provenance,"expectedConnections","array");
+            foreach(var pair in contacts)
+            {
+                var row=Add(savedContacts,"item","array");
+                foreach(var id in pair)Add(row,"item","string",id);
+            }
             using(var stream=new MemoryStream())
             {
                 using(var w=JsonReaderWriterFactory.CreateJsonWriter(stream,Encoding.UTF8,false,true,"  "))source.WriteTo(w);
@@ -185,6 +326,54 @@ namespace SteelStructureSuite.Services.Dsl
         }
     }
 
+    /// <summary>
+    /// Numerical acceptance policy for comparing occupied solid volume against its
+    /// independently computed Boolean intersection. Extents and gross volume alone
+    /// are not geometric equivalence. Missing/invalid intersection data fails closed.
+    /// Values are in mm³; the relative tolerance is capped to avoid blessing a
+    /// meaningful missing volume solely because the assembly member is very large.
+    /// </summary>
+    public static class AssemblyGeometryComparison
+    {
+        private static bool Finite(double n)=>!double.IsNaN(n)&&!double.IsInfinity(n);
+        public static bool ValidVolume(double n)=>Finite(n)&&n>0;
+        public static double Tolerance(double a,double b)
+        {
+            if(!ValidVolume(a)||!ValidVolume(b))return double.NaN;
+            return Math.Max(0.001,Math.Min(0.1,Math.Max(a,b)*1e-9));
+        }
+        public static bool SameVolume(double a,double b)
+            =>ValidVolume(a)&&ValidVolume(b)&&Math.Abs(a-b)<=Tolerance(a,b);
+
+        public static bool SameOccupiedVolume(double a,double b,double intersection)
+        {
+            if(!SameVolume(a,b)||!ValidVolume(intersection))return false;
+            double tolerance=Tolerance(a,b);
+            if(intersection>Math.Min(a,b)+tolerance)return false;
+            // Symmetric difference = (A\B)+(B\A); absolute deviations also
+            // reject nonsensical intersection measurements outside numeric tolerance.
+            return Math.Abs(a-intersection)+Math.Abs(b-intersection)<=tolerance;
+        }
+    }
+
+    /// <summary>Identity-based topology change; repeat members keep their ordinal IDs.
+    /// Removing a member ends its native handle lifetime; adding it later creates a new handle.</summary>
+    public sealed class AssemblyMembershipChange
+    {
+        public IReadOnlyList<string> Retained{get;private set;}
+        public IReadOnlyList<string> Added{get;private set;}
+        public IReadOnlyList<string> Removed{get;private set;}
+        public static AssemblyMembershipChange Compare(IEnumerable<string> previous,IEnumerable<string> next)
+        {
+            if(previous==null||next==null)throw new ArgumentException("missing assembly inventory");
+            var a=previous.ToList();var b=next.ToList();
+            if(a.Any(string.IsNullOrWhiteSpace)||b.Any(string.IsNullOrWhiteSpace)||
+                a.Distinct(StringComparer.OrdinalIgnoreCase).Count()!=a.Count||b.Distinct(StringComparer.OrdinalIgnoreCase).Count()!=b.Count)
+                throw new ArgumentException("invalid or duplicate assembly identity");
+            var old=new HashSet<string>(a,StringComparer.Ordinal);var current=new HashSet<string>(b,StringComparer.Ordinal);
+            return new AssemblyMembershipChange{Retained=b.Where(old.Contains).ToList(),Added=b.Where(id=>!old.Contains(id)).ToList(),Removed=a.Where(id=>!current.Contains(id)).ToList()};
+        }
+    }
     [DataContract] public sealed class AssemblyParameterRecipe
     {
         [DataMember(Name="version")] public int Version{get;set;}
@@ -193,6 +382,23 @@ namespace SteelStructureSuite.Services.Dsl
         [DataMember(Name="bindings")] public List<AssemblyParameterBinding> Bindings{get;set;}
         [DataMember(Name="constraints",EmitDefaultValue=false)] public List<AssemblyParameterConstraint> Constraints{get;set;}
         [DataMember(Name="contacts",EmitDefaultValue=false)] public List<List<string>> Contacts{get;set;}
+        [DataMember(Name="repeats",EmitDefaultValue=false)] public List<AssemblyLinearRepeat> Repeats{get;set;}
+    }
+    [DataContract] public sealed class AssemblyAffineExpression
+    {
+        [DataMember(Name="constant",EmitDefaultValue=false)] public double Constant{get;set;}
+        [DataMember(Name="terms")] public List<AssemblyParameterTerm> Terms{get;set;}
+    }
+    [DataContract] public sealed class AssemblyLinearRepeat
+    {
+        [DataMember(Name="nodePrefix")] public string NodePrefix{get;set;}
+        [DataMember(Name="idDigits")] public int IdDigits{get;set;}
+        [DataMember(Name="countParameter")] public string CountParameter{get;set;}
+        [DataMember(Name="axis")] public string Axis{get;set;}
+        [DataMember(Name="start")] public AssemblyAffineExpression Start{get;set;}
+        [DataMember(Name="end")] public AssemblyAffineExpression End{get;set;}
+        [DataMember(Name="minimumSpacing")] public AssemblyAffineExpression MinimumSpacing{get;set;}
+        [DataMember(Name="contactTargets")] public List<string> ContactTargets{get;set;}
     }
     [DataContract] public sealed class AssemblyParameterDefinition
     {

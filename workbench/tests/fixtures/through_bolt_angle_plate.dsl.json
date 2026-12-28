@@ -1,0 +1,12 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {"projectName":"Analytic angle-to-gusset benchmark, synthetic test only","tags":["geometry-reference"]},
+  "structures":[
+    {"id":"A","structureType":"LinearSteelMember","placement":{"mode":"world","origin":[0,0,0]},"geometry":{"span":360},"sections":{"columnSection":"L100x100x8"},"options":{"baseType":"None","memberMachining":"H,LegH,100,15,22;H,LegH,230,15,22"}},
+    {"id":"P","structureType":"SteelPlate","placement":{"mode":"world","origin":[0,56,0]},"geometry":{"plateThicknessMm":12},"options":{"plateShapeMode":"Polygon","plateOrientation":"Vertical","plateContourSerialized":"30,-15;300,-15;300,45;30,45|C:100,15,22;230,15,22"}}
+  ],
+  "connections":[
+    {"id":"B1","connectionType":"ThroughBolt","placement":{"mode":"world","origin":[100,46,15]},"members":{"mainRef":"A","secondaryRef":"P"},"detailing":{"boltDesignation":"M20","boltLengthMm":55,"washerBoreMm":22,"nutAcrossFlatsMm":32}},
+    {"id":"B2","connectionType":"ThroughBolt","placement":{"mode":"world","origin":[230,46,15]},"members":{"mainRef":"A","secondaryRef":"P"},"detailing":{"boltDesignation":"M20","boltLengthMm":55,"washerBoreMm":22,"nutAcrossFlatsMm":32}}
+  ]
+}

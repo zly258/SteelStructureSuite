@@ -754,6 +754,7 @@ namespace SteelStructureSuite.Domain.Models
                 if (StructureType == ParametricStructureType.SteelPlate)
                 {
                     double t = Math.Max(2.0, PlateThickness);
+                    if(FoldedPlate90Geometry.IsFold(PlateContourSerialized))return FoldedPlate90Geometry.TryParse(PlateContourSerialized,PlateThickness,Height,out var f)?f.DisplayName:"B90 参数无效";
                     return $"PL{t:0.#}";
                 }
                 return ColumnSection ?? string.Empty;
@@ -776,6 +777,7 @@ namespace SteelStructureSuite.Domain.Models
                     return $"{StructureTypeDisplayName} H={Height:0.#} Z={OriginZ:0.#} ({ColumnSection})";
                 case ParametricStructureType.SteelPlate:
                 {
+                    if(FoldedPlate90Geometry.IsFold(PlateContourSerialized))return FoldedPlate90Geometry.TryParse(PlateContourSerialized,PlateThickness,Height,out var f)?f.DisplayName:"B90 参数无效";
                     string prefix = PlateSurfaceType == SteelPlateSurfaceType.Checkered ? "花纹钢板" : "PL";
                     double t = Math.Max(2.0, PlateThickness);
                     string boltSpec = !string.IsNullOrWhiteSpace(PlateBoltDesignation)
@@ -1405,6 +1407,7 @@ namespace SteelStructureSuite.Domain.Models
         /// <summary>序列化异形多边形钢板局部二维轮廓顶点。</summary>
         public void SetPlateContourPoints(IEnumerable<Point2d> points)
         {
+            if(FoldedPlate90Geometry.IsFold(PlateContourSerialized))throw new InvalidOperationException("B90 请编辑原始单折契约，禁止用普通顶点覆盖。");
             if (points == null)
             {
                 PlateContourSerialized = string.Empty;
@@ -1440,6 +1443,7 @@ namespace SteelStructureSuite.Domain.Models
         /// <summary>按鞋带公式计算异形多边形钢板投影净面积（mm²）。</summary>
         public double ComputePolygonPlateAreaMm2()
         {
+            if(FoldedPlate90Geometry.IsFold(PlateContourSerialized))throw new InvalidOperationException("B90 为连续三维折板，非单一平面投影。");
             List<Point2d> pts = GetPlateContourPoints();
             if (pts.Count < 3) return Math.Max(10.0, Span) * Math.Max(10.0, Length);
             double sum = 0.0;

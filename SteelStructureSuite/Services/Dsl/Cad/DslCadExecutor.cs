@@ -89,6 +89,10 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                         {
                             ExecuteCreateStructure(db, stOp, primaryObjectIds, nodeObjectIds, createdObjectIds, result, transform, uniqueSuffix, geometryOnly: plan.GeometryOnlyUnreviewed);
                         }
+                        else if (op is CreateThroughBoltOp bolt)
+                        {
+                            ExecuteThroughBolt(db,bolt,primaryObjectIds,nodeObjectIds,createdObjectIds,result,transform);
+                        }
                         else if (op is CreateConnectionOp cnOp)
                         {
                             ExecuteCreateConnection(db, cnOp, primaryObjectIds, nodeObjectIds, createdObjectIds, result, transform);
@@ -153,7 +157,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                 {
                     current = op;
                     if (op is CreateStructureOp st && !st.DecomposeToMembers) continue;
-                    if (op is CreateConnectionOp) continue;
+                    if (op is CreateConnectionOp || op is CreateThroughBoltOp) continue;
                     throw new NotSupportedException("构件批量测试仅支持原生构件/节点，不执行轴网、编组或独立杆件分解：" + op?.OpId);
                 }
                 foreach (var op in plan.Operations)
@@ -163,6 +167,8 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                     ZoneAssemblyBuilder.LastBuildWarnings.Clear();
                     if (op is CreateStructureOp st)
                         ExecuteCreateStructure(db, st, primary, nodes, created, result, transform: null, uniqueSuffix: null, detachedTest: true, geometryOnly: plan.GeometryOnlyUnreviewed);
+                    else if (op is CreateThroughBoltOp bolt)
+                        ExecuteThroughBolt(db,bolt,primary,nodes,created,result,null);
                     else if (op is CreateConnectionOp cn)
                         ExecuteCreateConnection(db, cn, primary, nodes, created, result, transform: null);
                     foreach (string warning in SteelStructureBuilder.LastBuildWarnings.Concat(ZoneAssemblyBuilder.LastBuildWarnings).Distinct())
@@ -364,6 +370,17 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             result.RollbackLedger.RecordEntities(op.OpId, op.SourceNodeId, handles);
             result.CreatedStructureCount++;
             result.CreatedEntityCount += ids.Count;
+        }
+
+        private static void ExecuteThroughBolt(Database db,CreateThroughBoltOp op,Dictionary<string,ObjectId> primary,
+            Dictionary<string,List<ObjectId>> nodes,List<ObjectId> created,DslExecutionResult result,DslPlacementTransform transform)
+        {
+            var ids=DslThroughBoltCad.Build(db,op,nodes,transform);
+            primary[op.SourceNodeId]=ids[0];nodes[op.SourceNodeId]=ids;created.AddRange(ids);
+            var handles=ids.Select(id=>id.Handle.ToString().ToUpperInvariant()).ToList();
+            result.SymbolTable.RegisterEntities(op.SourceNodeId,"ThroughBolt",handles);
+            result.RollbackLedger.RecordEntities(op.OpId,op.SourceNodeId,handles);
+            result.CreatedConnectionCount++;result.CreatedEntityCount+=ids.Count;
         }
 
         private static void ExecuteCreateConnection(

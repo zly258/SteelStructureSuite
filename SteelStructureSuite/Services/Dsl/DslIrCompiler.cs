@@ -344,6 +344,7 @@ namespace SteelStructureSuite.Services.Dsl
             input.ComponentId = buildSpec.Tag;
             input.ComponentType = stType;
             input.MemberTaperEndDiameterMm=buildSpec.MemberTaperEndDiameterMm;
+            input.IsFoldedPlate90=FoldedPlate90Geometry.IsFold(buildSpec.PlateContourSerialized);
             if (!string.IsNullOrWhiteSpace(doc.Metadata?.ProjectName)) input.ProjectName = doc.Metadata.ProjectName;
             if (!string.IsNullOrWhiteSpace(doc.Metadata?.Designer)) input.Designer = doc.Metadata.Designer;
 

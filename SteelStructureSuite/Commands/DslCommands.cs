@@ -100,7 +100,7 @@ namespace SteelStructureSuite.Commands
                     return;
                 }
 
-                // For a verified fixed-topology recipe, direct creation also preserves
+                // For a supported parameter recipe, direct creation also preserves
                 // the whole assembly's editable dimensions and member identity.
                 if (filePath.EndsWith(".dsl.json", StringComparison.OrdinalIgnoreCase))
                 {
@@ -111,7 +111,7 @@ namespace SteelStructureSuite.Commands
                         using (doc.LockDocument())
                             DslParametricAssemblyCad.Place(doc.Database, json, recipe, null, Point3d.Origin, 0.0);
                         ed.Regen();
-                        ed.WriteMessage("\n[SteelStructureSuite] 已按 DSL 绝对位置创建整体，可使用 SS_DSL_EDIT_PARAMETRIC 编辑尺寸与截面。未经工程校核。\n");
+                        ed.WriteMessage("\n[SteelStructureSuite] 已按 DSL 绝对位置创建整体，可使用 SS_DSL_EDIT_PARAMETRIC 编辑尺寸与截面及受支持的重复数量。声明接口仅完成包围盒分离筛选，原生实际贴合待核验。未经工程校核。\n");
                         return;
                     }
                 }

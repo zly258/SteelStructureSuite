@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Autodesk.AutoCAD.DatabaseServices;
 using SteelStructureSuite.Domain.Dsl;
 using SteelStructureSuite.Domain.Enums;
@@ -59,6 +60,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             var seenConnectionGroups = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var handleToNodeId = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             var pendingConnections = new List<Tuple<string, StoredConnectionRecord>>();
+            var bolts=new Dictionary<string,List<ThroughBoltStored>>();
 
             int structureSeq = 1;
             int connectionSeq = 1;
@@ -75,6 +77,11 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                         continue;
                     }
 
+                    if(DslThroughBoltCad.TryRead(tr,ent,out var bolt))
+                    {
+                        if(!bolts.TryGetValue(bolt.Key,out var list))bolts[bolt.Key]=list=new List<ThroughBoltStored>();
+                        list.Add(bolt);continue;
+                    }
                     // 1. 尝试读取轴网放置参数（AxisGridStorage）
                     if (AxisGridStorage.TryReadPlacedParams(tr, ent, out AxisGridParams gridParams, out string gridId) &&
                         gridParams != null)
@@ -166,13 +173,66 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                 }
             }
 
+            foreach(var pair in bolts)
+            {
+                var b=pair.Value[0];
+                if(pair.Value.Count!=5||!handleToNodeId.TryGetValue(b.MainHandle.ToUpperInvariant(),out var main)||
+                   !handleToNodeId.TryGetValue(b.SecondaryHandle.ToUpperInvariant(),out var sec))
+                    throw new InvalidOperationException("ThroughBolt 导出必须选择全部5件螺栓实体及两实体母材。");
+                b.Spec.Id="TB-EXP-"+(++connectionSeq);
+                b.Spec.Members.MainRef=main;b.Spec.Members.SecondaryRef=sec;
+                doc.Connections.Add(b.Spec);res.ExportedConnectionCount++;
+            }
+            if(bolts.Count>0)
+            {
+                // Geometry-only contract: export only supported explicit shape fields.
+                // Existing generic selection export includes unrelated default knobs.
+                foreach(var s in doc.Structures)
+                {
+                    var o=s.Options;var g=s.Geometry;
+                    if(s.StructureType=="SteelPlate")
+                    {
+                        s.Geometry=new DslStructureGeometrySpec{Span=g.Span,Height=g.Height,Length=g.Length,PlateThicknessMm=g.PlateThicknessMm};
+                        s.Options=new DslStructureOptionsSpec{PlateShapeMode=o.PlateShapeMode,PlateOrientation=o.PlateOrientation,PlateSurfaceType=o.PlateSurfaceType,
+                            PlateContourSerialized=o.PlateContourSerialized,PlateBoltEnabled=o.PlateBoltEnabled,PlanAlign=o.PlanAlign};
+                    }
+                    else if(s.StructureType=="LinearSteelMember"||s.StructureType=="SteelColumn")
+                    {
+                        bool col=s.StructureType=="SteelColumn";
+                        s.Geometry=new DslStructureGeometrySpec{Span=col?null:g.Span,Height=col?g.Height:null};
+                        s.Options=new DslStructureOptionsSpec{BaseType=o.BaseType,SectionAlign=o.SectionAlign,SectionOrientation=o.SectionOrientation,PlanAlign=o.PlanAlign,
+                            SectionRollDeg=o.SectionRollDeg,MemberMachining=o.MemberMachining,MemberTaperEndDiameterMm=o.MemberTaperEndDiameterMm,
+                            EndPointOffsetZ=col?null:o.EndPointOffsetZ,StartCutYawDeg=o.StartCutYawDeg,StartCutPitchDeg=o.StartCutPitchDeg,EndCutYawDeg=o.EndCutYawDeg,EndCutPitchDeg=o.EndCutPitchDeg};
+                    }
+                    else throw new InvalidOperationException("ThroughBolt 回读仅支持已明确验证的单杆和钢板。");
+                }
+                doc.Metadata.Tags=new List<string>{"geometry-reference"};
+            }
             res.Json = DslJsonCodec.SerializeDocument(doc);
+            if(bolts.Count>0)
+            {
+                if(!DslGeometryGate.DryRun(res.Json,out var plan).CanExecuteGeometry)
+                    throw new InvalidOperationException("ThroughBolt 回读与当前母材参数不一致。");
+                foreach(var records in bolts.Values)
+                    DslThroughBoltCad.VerifyReadBack(db,plan.Operations.OfType<CreateThroughBoltOp>().Single(op=>op.SourceNodeId==records[0].Spec.Id),records);
+            }
             return res;
         }
 
         private static DslStructureSpec MapSteelParamsToDslStructure(string nodeId, SteelStructureParams sp)
         {
             double rotationDeg = sp.RotationRad * 180.0 / Math.PI;
+            if(FoldedPlate90Geometry.IsFold(sp.PlateContourSerialized))
+            {
+                if(!FoldedPlate90Geometry.TryParse(sp.PlateContourSerialized,sp.PlateThickness,sp.Height,out _))throw new InvalidOperationException("B90 导出参数无效。");
+                return new DslStructureSpec{Id=nodeId,Tag=string.IsNullOrWhiteSpace(sp.Tag)?nodeId:sp.Tag,
+                    StructureType=sp.StructureType.ToString(),Material=sp.Material,
+                    Placement=new DslPlacementSpec{Mode="world",Origin=new List<double>{sp.Origin.X,sp.Origin.Y,sp.Origin.Z},RotationDeg=rotationDeg},
+                    Geometry=new DslStructureGeometrySpec{Height=sp.Height,PlateThicknessMm=sp.PlateThickness},
+                    Options=new DslStructureOptionsSpec{PlateShapeMode=sp.PlateShapeMode.ToString(),PlateOrientation=sp.PlateOrientation.ToString(),
+                        PlateSurfaceType=sp.PlateSurfaceType.ToString(),PlanAlign=sp.PlanAlign.ToString(),SectionAlign=sp.SectionAlign.ToString(),
+                        SectionOrientation=sp.SectionOrientation.ToString(),PlateContourSerialized=sp.PlateContourSerialized,PlateBoltEnabled=sp.PlateBoltEnabled}};
+            }
             return new DslStructureSpec
             {
                 Id = nodeId,

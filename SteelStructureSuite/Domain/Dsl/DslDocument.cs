@@ -1342,6 +1342,24 @@ namespace SteelStructureSuite.Domain.Dsl
 #endif
         public int? BoltDiameterMm { get; set; }
 
+        [DataMember(Name = "boltLengthMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("boltLengthMm")]
+#endif
+        public double? BoltLengthMm { get; set; }
+
+        [DataMember(Name = "washerBoreMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("washerBoreMm")]
+#endif
+        public double? WasherBoreMm { get; set; }
+
+        [DataMember(Name = "nutAcrossFlatsMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("nutAcrossFlatsMm")]
+#endif
+        public double? NutAcrossFlatsMm { get; set; }
+
         [DataMember(Name = "boltRows", EmitDefaultValue = false)]
 #if NET8_0_OR_GREATER
         [JsonPropertyName("boltRows")]

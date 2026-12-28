@@ -78,6 +78,11 @@ def decode(doc):
             raise ValueError("memberTaperEndDiameterMm requires positive finite stock end OD")
     if "memberMachining" in o and (not isinstance(o["memberMachining"],str) or len(o["memberMachining"])>16384):
         raise ValueError("invalid member machining text")
+    if key=="SteelPlate" and str(o.get("plateContourSerialized","")).startswith("B90:"):
+        from .folded_plate90 import parse
+        if o.get("plateShapeMode")!="PathExtruded" or o.get("plateOrientation")!="Vertical" or o.get("planAlign")!="Center" or o.get("plateSurfaceType")!="Plain" or o.get("plateBoltEnabled",False):
+            raise ValueError("B90 必须明确 PathExtruded/Vertical/Center/Plain，不附加螺栓")
+        parse(o["plateContourSerialized"],g.get("plateThicknessMm",0),g.get("height",0))
     native=presets()[key];h=g.get("height",native["HeightMm"])
     params={"Span":native["SpanMm"],"Length":native["WidthMm"],"Height":h,"SubHeight":max(1000.,h*.25),"BayCount":max(1,min(native["GridCountX"],6)),"ColumnSection":"HW200x200x8x12","BeamSection":"HN300x150x6.5x9","BraceSection":"L100x100x8","BaseType":"None","SectionAlign":"Center","SectionOrientation":"Vertical","PlanAlign":"Center","RackTierCount":0,"RackBraceMode":"Both","PlateThickness":12.}
     for a,b in ((g,GEO),(c,SECS),(o,allowed)):
@@ -89,6 +94,8 @@ def decode(doc):
         params["MemberTaperEndDiameterMm"]=float(params.get("MemberTaperEndDiameterMm",0.))
         for v in CUT_OPTIONS.values():params[v]=float(params.get(v,0.))
         if "SectionRollDeg" in params:params["SectionRollDeg"]=float(params["SectionRollDeg"])
+    if key=="SteelPlate" and str(params.get("PlateContourSerialized","")).startswith("B90:"):
+        params["PlateThickness"]=float(params["PlateThickness"]);params["Height"]=float(params["Height"])
     params["OriginX"],params["OriginY"],params["OriginZ"]=origin;params["RotationDeg"]=rot
     params["Material"]=s.get("material","Q355B")
     # User-supplied engineering loads are not boiled into preview geometry.
@@ -108,10 +115,15 @@ def _decode_nodes(doc):
     if not isinstance(nodes,list) or not nodes:raise ValueError("DSL 至少需要一个 structures 项")
     seen=set()
     result=[]
+    connections=doc.get("connections") or []
+    if not isinstance(connections,list) or any(not isinstance(c,dict) or c.get("connectionType")!="ThroughBolt" for c in connections):
+        raise NotImplementedError("仅支持独立 ThroughBolt 真实连接，不解析其它自动节点")
+    ids=[str(c.get("id","")).strip().casefold() for c in connections]
+    if any(not i for i in ids) or len(set(ids))!=len(ids):raise ValueError("连接 id 重复或缺失")
     for node in nodes:
-        key,p=decode({**doc,"structures":[node]})
+        key,p=decode({**doc,"structures":[node],"connections":[]})
         node_id=node["id"]
-        if node_id.strip().casefold() in seen:raise ValueError(f"构件 id 重复：{node_id}")
+        if node_id.strip().casefold() in seen or node_id.strip().casefold() in ids:raise ValueError(f"构件 id 重复：{node_id}")
         seen.add(node_id.strip().casefold())
         result.append((node_id,key,p))
     return result
@@ -119,6 +131,7 @@ def _decode_nodes(doc):
 def load(path):
     nodes=_decode_nodes(read(path))
     if ap.has_sidecar(path):
+        if any(c.get("connectionType")=="ThroughBolt" for c in read(path).get("connections",[])):raise NotImplementedError("ThroughBolt 暂不支持整体 sidecar 编辑，请修改原 DSL 后完整重建")
         ap.materialize(path)  # rejects a stale fingerprint or invalid recipe before UI activation
         recipe=ap._parse(ap.sidecar_path(path).read_text(encoding="utf-8"))
         return PARAMETRIC_ASSEMBLY_KEY,{p["name"]:p["defaultValue"] for p in recipe["parameters"]}
@@ -320,6 +333,13 @@ def build_steel_plate(p):
     th=p["PlateThickness"]
     if th<2:raise ValueError("板厚小于原生几何最小值 2 mm")
     parts=[]
+    if str(p.get("PlateContourSerialized","")).startswith("B90:"):
+        if mode!="PathExtruded" or ori!="Vertical" or surf!="Plain" or p.get("PlanAlign")!="Center":
+            raise ValueError("B90 单折板与其它模式冲突")
+        from .folded_plate90 import parse,build
+        f=parse(p["PlateContourSerialized"],th,p["Height"]);solid=build(f)
+        add(parts,"90°连续单折钢板",f.label,solid,P.Origin,P(*tuple(f.matrix@np.array((0,f.length,0)))),"plate")
+        return Model("SteelPlate",p,parts,["单折板名义几何；Manifold 弦高≤0.001mm，承载、展开及弯扣未评估。"])
     if mode=="PathExtruded":
         if ori!="Vertical" or p.get("PlanAlign","Center")!="Center":raise ValueError("弯板必须是竖向居中路径")
         h=p["Height"];solid=_path_plate(p.get("PlateContourSerialized",""),th,h)
@@ -469,11 +489,12 @@ def build_preview(key, params):
 
 def build_file(path,overrides=None):
     if overrides is not None or ap.has_sidecar(path):
+        if any(c.get("connectionType")=="ThroughBolt" for c in read(path).get("connections",[])):raise NotImplementedError("ThroughBolt 暂不支持整体 sidecar 编辑，请修改原 DSL 后完整重建")
         doc=ap.materialize(path,overrides)
     else:
         doc=read(path)
     nodes=_decode_nodes(doc)
-    if len(nodes)==1:
+    if len(nodes)==1 and not doc.get("connections"):
         _,k,p=nodes[0]
         m=build_preview(k,p)
     else:
@@ -487,17 +508,24 @@ def build_file(path,overrides=None):
                 part.role=f"{nodeid} · {part.role}"
                 parts.append(part)
             warnings.extend(f"{nodeid}: {w}" for w in sub.warnings)
+        if doc.get("connections"):
+            from .through_bolt import build
+            lookup={i.strip().casefold():(i,key,p) for i,key,p in nodes}
+            for c in doc["connections"]:
+                areas=build(c,lookup,parts)
+                warnings.append(c["id"]+": actual annular seating areas verified (mm²): "+",".join(f"{a:.2f}" for a in areas))
         k=ASSEMBLY_KEY
         m=Model(k,{},parts,warnings)
         if ap.has_sidecar(path):
             m.warnings.append("整体参数化 DSL；依据明确尺寸/型钢绑定重新建模，不缩放；源图未覆盖。")
         else:
-            m.warnings.append("多构件原始 DSL 只读预览；各构件按原始世界坐标放置，不自动添加节点、切割或合并。")
+            if doc.get("connections"):
+                m.warnings.append("多构件 ThroughBolt 原始 DSL；仅生成明确连接，不自动钻孔或合并。")
+            else:m.warnings.append("多构件原始 DSL 只读预览；各构件按原始世界坐标放置，不自动添加节点、切割或合并。")
     if ap.has_sidecar(path):
-        recipe=ap._parse(ap.sidecar_path(path).read_text(encoding="utf-8"))
         audit=e.inspect_model(m,overlap_tol=0.001)
         if audit["valid_count"]!=audit["part_count"] or audit["interference_count"]:raise ValueError("参数化整体出现无效实体或干涉")
-        interfaces=e.inspect_expected_connections(m,recipe.get("contacts",[]))
+        interfaces=e.inspect_expected_connections(m,doc["metadata"]["parameterization"]["expectedConnections"])
         if interfaces["unconnected_pairs"] or interfaces["isolated_aabb_parts"]:raise ValueError("参数化整体声明的接触未满足")
     # Verified strict gate sidecar is immutable validation context, not inferred from rendering.
     # Reports are supplied separately; CAD batch always revalidates the input.
@@ -537,6 +565,9 @@ def save_copy(source_path,params,target_path):
         # Keep any original optional fields, but never inject unrelated defaults.
         opt.update({k:v for k,v in OPTS.items() if k in (s.get("options") or {})})
         maps=(("geometry",geo),("sections",SECS),("options",opt))
+    elif key=="SteelPlate" and str(p.get("PlateContourSerialized","")).startswith("B90:"):
+        maps=(("geometry",{"height":"Height","plateThicknessMm":"PlateThickness"}),
+              ("options",{**PLATE_OPTIONS,"planAlign":"PlanAlign"}))
     else:
         maps=(("geometry",GEO),("sections",SECS),("options",{**OPTS,**PLATE_OPTIONS} if key=="SteelPlate" else OPTS))
     for dog,m in maps:

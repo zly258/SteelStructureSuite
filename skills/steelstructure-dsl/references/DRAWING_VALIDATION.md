@@ -238,3 +238,17 @@ in warn/disabled-review mode. Procurement BOM is gross tapered stock
 thickness. Workbench Save As preserves the taper and all four angles and
 rebuilds before writing. The native property editor offers 0 to disable
 taper; this is omitted rather than written as an explicit zero to DSL.
+
+### Explicit single 90-degree folded plate (B90)
+
+Use `SteelPlate`, `geometry.height` = actual common bend-axis length L (10–1,000,000 mm), `geometry.plateThicknessMm` = actual t (2–10,000 mm), `options.plateShapeMode=PathExtruded`, `plateOrientation=Vertical`, `planAlign=Center`, `plateSurfaceType=Plain`, no bolt grid/decompose/base or unrelated geometry operations. B90 is not the legacy mitered/wave path. No source radius or dimensions may be guessed.
+
+Compact `plateContourSerialized`, ASCII numeric text ≤250 characters:
+`B90:R,rx,ry,rz|A:0,0;L,0;...|B:0,0;L,0;...|HA:u,s,d;...|HB:u,s,d;...`.
+- R = explicit inner bend radius (≥0.1 mm; R+t ≤100,000 mm), outer radius R+t. rx/ry/rz = explicit right-handed local X,Y,Z rotations (degrees ±360), applied X then Y then Z before ordinary placement rotation/translation.
+- Each wing A/B is its own simple straight-segment polygon in (u,s) = bend-axis station from 0 to L, distance away from tangent. Both start exactly `0,0;L,0`; all other vertices have 0≤u≤L and s≥0.1. No duplicate closing vertex, degenerate/self-crossing edge, gap, overlap or missing tangent interval. Unlike the generic extruded path, the outer edges may differ and be concave.
+- In pre-rotation coordinates, bend center at origin, bend axis local +Y. A occupies X∈[-(R+t),-R], Z=-s; B occupies Z∈[R,R+t], X=s. Quarter annulus occupies X≤0, Z≥0. Placement origin is the bend-axis center at station 0, not the wing corner.
+- Optional HA/HB circular through-holes in their respective wing's (u,s,d), true normal to the flat wing; complete material clearance to all polygon edges and other holes. Each suffix once; d≥0.1 mm. No slot/curved wing boundary, hole crossing tangent, bend-area hole, variable axial bend width, bias-cut bend end, multiple folds or non-90 degree fold; reject rather than simplify.
+- Native CAD receives exact concentric arcs (bulge/closed region/extrusion) and exact circular hole cutters; both wings and bend join at true tangent faces, with actual volume and additional disconnected body checks. Offline Manifold uses an inscribed mesh, sag ≤0.001 mm, and verifies body connectivity/analytic volume. Native Windows/ACIS runtime and engineering/manufacturing not implied by compilation or Manifold.
+- Use the explicit geometric-only command, never a strict engineering pass. Material volume and net theoretical weight are not formed-sheet allowance, K-factor, springback, flat-pattern, tooling or weld calculation. Do not invent any of them.
+- The exact compact text is retained through DSL, template, Xrecord and Save As. Native parameter editor exposes B90 text (set both wing tangent lengths together); generic outline point edits, wireframe persisted substitute and incompatible modifiers are refused. Only use original fully verified, rights-cleared source dimensions.

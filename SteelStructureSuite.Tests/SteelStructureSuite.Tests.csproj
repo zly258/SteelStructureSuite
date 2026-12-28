@@ -19,6 +19,7 @@
     <Compile Include="..\SteelStructureSuite\Domain\Enums\SectionCutPlaneKind.cs" Link="Linked\SectionCutPlaneKind.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\SectionProfile.cs" Link="Linked\SectionProfile.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\PlateContourHoles.cs" Link="Linked\PlateContourHoles.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\FoldedPlate90Geometry.cs" Link="Linked\FoldedPlate90Geometry.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\MemberEndCutGeometry.cs" Link="Linked\MemberEndCutGeometry.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\MemberMachiningGeometry.cs" Link="Linked\MemberMachiningGeometry.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\MemberStationCutMath.cs" Link="Linked\MemberStationCutMath.cs" />
@@ -107,6 +108,7 @@
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslValidationReport.cs" Link="Linked\Dsl\DslValidationReport.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslEngineeringGate.cs" Link="Linked\Dsl\DslEngineeringGate.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslGeometryGate.cs" Link="Linked\Dsl\DslGeometryGate.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslThroughBolt.cs" Link="Linked\Dsl\DslThroughBolt.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslCapabilityCatalogExporter.cs" Link="Linked\Dsl\DslCapabilityCatalogExporter.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslLibraryService.cs" Link="Linked\Dsl\DslLibraryService.cs" />
     <!-- AI Modeling DSL Phase 2 (Headless Execution Context) -->
@@ -120,6 +122,7 @@
 
   <ItemGroup>
     <None Include="..\SteelStructureSuite\Data\DefaultSectionCatalog.csv" Link="Data\DefaultSectionCatalog.csv" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="..\SteelStructureSuite\Data\DefaultBoltCatalog.csv" LogicalName="SteelStructureSuite.Data.DefaultBoltCatalog.csv" />
     <None Include="..\SteelStructureSuite\Data\DefaultBoltCatalog.csv" Link="Data\DefaultBoltCatalog.csv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

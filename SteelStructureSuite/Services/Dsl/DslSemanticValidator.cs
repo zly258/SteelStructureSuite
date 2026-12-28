@@ -274,6 +274,8 @@ namespace SteelStructureSuite.Services.Dsl
                     }
                 }
 
+                if (FoldedPlate90Geometry.IsFold(st.Options?.PlateContourSerialized) && stType != ParametricStructureType.SteelPlate)
+                    result.Diagnostics.Add(new DslDiagnostic {Code="DSL-FOLD90-001",Severity=CheckSeverity.Fail,NodeId=st.Id,Path=path+".options",Message="B90 只能用于独立钢板。"});
                 if (stType == ParametricStructureType.SteelPlate)
                 {
                     bool polygon = string.Equals(st.Options?.PlateShapeMode, "Polygon", StringComparison.OrdinalIgnoreCase);
@@ -293,7 +295,12 @@ namespace SteelStructureSuite.Services.Dsl
                             NodeId = st.Id, Path = path + ".geometry",
                             Message = "矩形钢板平面尺寸必须至少为 10 mm；不允许原生建模静默放大。" });
                     bool pathPlate = string.Equals(st.Options?.PlateShapeMode,"PathExtruded",StringComparison.OrdinalIgnoreCase);
-                    if(pathPlate && ((st.Options?.PlateContourSerialized ?? "").Contains("A:") || (st.Options?.PlateContourSerialized ?? "").Contains("|F:") || PlateContourHoles.IsXzPath(st.Options?.PlateContourSerialized)))
+                    bool fold90=FoldedPlate90Geometry.IsFold(st.Options?.PlateContourSerialized);
+                    if(fold90&&(!pathPlate||!vertical||!string.Equals(st.Options?.PlanAlign,"Center",StringComparison.OrdinalIgnoreCase)||
+                        !string.Equals(st.Options?.PlateSurfaceType,"Plain",StringComparison.OrdinalIgnoreCase)||st.Options?.PlateBoltEnabled==true||
+                        st.DecomposeToMembers==true||!FoldedPlate90Geometry.TryParse(st.Options.PlateContourSerialized,st.Geometry?.PlateThicknessMm??0,st.Geometry?.Height??0,out _)))
+                        result.Diagnostics.Add(new DslDiagnostic {Code="DSL-FOLD90-001",Severity=CheckSeverity.Fail,NodeId=st.Id,Path=path+".options.plateContourSerialized",Message="B90 需要真实厚度、弯轴长度、90°内半径/两翼完整切边/合法贯孔与空间姿态，禁止退回普通折板。"});
+                    if(pathPlate && !fold90 && ((st.Options?.PlateContourSerialized ?? "").Contains("A:") || (st.Options?.PlateContourSerialized ?? "").Contains("|F:") || PlateContourHoles.IsXzPath(st.Options?.PlateContourSerialized)))
                     {
                         if (!vertical || !string.Equals(st.Options?.PlanAlign,"Center",StringComparison.OrdinalIgnoreCase) ||
                             !st.Geometry.PlateThicknessMm.HasValue || !st.Geometry.Height.HasValue || st.Geometry.Height.Value<10 ||
@@ -345,6 +352,8 @@ namespace SteelStructureSuite.Services.Dsl
                     continue;
                 }
 
+                if(cn.Detailing?.BoltLengthMm!=null||cn.Detailing?.WasherBoreMm!=null||cn.Detailing?.NutAcrossFlatsMm!=null)
+                    result.Diagnostics.Add(new DslDiagnostic{Code="DSL-THROUGHBOLT-FIELDS",Severity=CheckSeverity.Fail,NodeId=cn.Id,Path=path+".detailing",Message="实际 boltLengthMm/washerBoreMm/nutAcrossFlatsMm 仅用于几何 ThroughBolt，不能混入普通节点。"});
                 StandardCatalogEntry entry = ComponentStandardRegistry.GetByConnectionType(connType);
                 if (entry == null)
                 {
@@ -813,7 +822,7 @@ namespace SteelStructureSuite.Services.Dsl
                     Suggestion = "请使用 Plain / Checkered。"
                 });
             }
-            if (!string.IsNullOrWhiteSpace(options.PlateContourSerialized))
+            if (!string.IsNullOrWhiteSpace(options.PlateContourSerialized) && !FoldedPlate90Geometry.IsFold(options.PlateContourSerialized))
             {
                 bool badToken = !PlateContourHoles.TryReadOutline(options.PlateContourSerialized, out var points);
                 int validPts = points.Count;

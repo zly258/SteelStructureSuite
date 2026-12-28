@@ -69,7 +69,7 @@
               "plateShapeMode": { "type": "string", "enum": ["Rectangle", "Polygon", "PathExtruded", "TriangularWeir", "RectangularTrough", "ConicalSludgeHopper"] },
               "plateOrientation": { "type": "string", "enum": ["Horizontal", "Vertical"] },
               "plateSurfaceType": { "type": "string", "enum": ["Plain", "Checkered"] },
-              "plateContourSerialized": { "type": "string" },
+              "plateContourSerialized": { "type": "string", "description": "Exact compact contour; B90 is a strict single 90-degree bend (max 250 characters), with radius, three rotation angles, two wings and optional holes." },
               "plateBoltEnabled": { "type": "boolean" },
               "plateBoltRows": { "type": "integer", "minimum": 1, "maximum": 20 },
               "plateBoltColumns": { "type": "integer", "minimum": 1, "maximum": 20 },
@@ -101,9 +101,21 @@
       "items": {
         "type": "object",
         "required": ["id", "connectionType"],
+        "allOf": [{
+          "if": { "properties": { "connectionType": { "const": "ThroughBolt" } } },
+          "then": {
+            "required": ["placement", "members", "detailing"],
+            "properties": {
+              "placement": { "type": "object", "additionalProperties": false, "required": ["mode", "origin"], "properties": { "mode": { "const": "world" }, "origin": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } }, "rotationDeg": { "const": 0 } } },
+              "members": { "type": "object", "additionalProperties": false, "required": ["mainRef", "secondaryRef"], "properties": { "mainRef": { "type": "string", "minLength": 1 }, "secondaryRef": { "type": "string", "minLength": 1 } } },
+              "detailing": { "type": "object", "additionalProperties": false, "required": ["boltDesignation", "boltLengthMm", "washerBoreMm", "nutAcrossFlatsMm"], "properties": { "boltDesignation": { "type": "string", "minLength": 1 }, "boltLengthMm": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 }, "washerBoreMm": { "type": "number", "exclusiveMinimum": 0 }, "nutAcrossFlatsMm": { "type": "number", "exclusiveMinimum": 0 } } }
+            },
+            "not": { "anyOf": [{ "required": ["loads"] }, { "required": ["frame"] }] }
+          }
+        }],
         "properties": {
           "id": { "type": "string", "minLength": 1 },
-          "connectionType": { "type": "string", "enum": ["BeamColumnEndPlateMoment", "BeamColumnWeldedBoltedMoment", "BeamToBeamShearPlate", "BraceGussetPlate", "BeamSpliceBolted", "ColumnBasePlate", "BeamColumnDoubleAngleShear", "ColumnSpliceBolted", "PortalFrameRidgeEndPlate", "CantileverCorbelBracket", "TubularKTJointWelded", "ColumnBaseEmbedded", "BeamColumnFlushEndPlate", "BeamColumnFlangePlateMoment", "BeamColumnRbsDogbone", "ColumnBasePinned", "ColumnBaseEncased", "ColumnBaseSocket", "ColumnBaseShearKey", "BeamSpliceEndPlate", "BeamCantileverSplice", "BracePinConnection", "BraceBrbConnection", "PurlinCzLapConnection", "PurlinKneeBraceConnection", "CraneBrakePlateConnection", "CraneRailClampStop", "TubularYXJointWelded", "SpaceGridSphereNode", "PipeFlangeBolted", "WebStiffenerRibDetail", "EmbeddedAnchorPlate", "BoxColumnThroughDiaphragm", "BoxColumnInternalDiaphragmESW", "BeamColumnWeakAxisMoment", "BeamColumnHaunchedMoment", "BeamWebOpeningReinforced", "CfstColumnRingPlate", "ColumnSectionTransitionSplice", "RhsDirectWeldedJoint", "SpaceGridWeldedHollowSphere", "SpaceGridBoltedSphere", "BeamToBeamCopeSupport", "EccentricBraceLinkStiffener", "SteelBearingPlateSupport", "PurlinGirtBracketPlate", "CastSteelMultiLegJoint", "ViscousDamperDoubleEarPlate", "TubularKKJointWelded", "OrthotropicDeckURibDiaphragmCutout", "XBraceCrossingGussetNode"] }
+          "connectionType": { "type": "string", "enum": ["BeamColumnEndPlateMoment", "BeamColumnWeldedBoltedMoment", "BeamToBeamShearPlate", "BraceGussetPlate", "BeamSpliceBolted", "ColumnBasePlate", "BeamColumnDoubleAngleShear", "ColumnSpliceBolted", "PortalFrameRidgeEndPlate", "CantileverCorbelBracket", "TubularKTJointWelded", "ColumnBaseEmbedded", "BeamColumnFlushEndPlate", "BeamColumnFlangePlateMoment", "BeamColumnRbsDogbone", "ColumnBasePinned", "ColumnBaseEncased", "ColumnBaseSocket", "ColumnBaseShearKey", "BeamSpliceEndPlate", "BeamCantileverSplice", "BracePinConnection", "BraceBrbConnection", "PurlinCzLapConnection", "PurlinKneeBraceConnection", "CraneBrakePlateConnection", "CraneRailClampStop", "TubularYXJointWelded", "SpaceGridSphereNode", "PipeFlangeBolted", "WebStiffenerRibDetail", "EmbeddedAnchorPlate", "BoxColumnThroughDiaphragm", "BoxColumnInternalDiaphragmESW", "BeamColumnWeakAxisMoment", "BeamColumnHaunchedMoment", "BeamWebOpeningReinforced", "CfstColumnRingPlate", "ColumnSectionTransitionSplice", "RhsDirectWeldedJoint", "SpaceGridWeldedHollowSphere", "SpaceGridBoltedSphere", "BeamToBeamCopeSupport", "EccentricBraceLinkStiffener", "SteelBearingPlateSupport", "PurlinGirtBracketPlate", "CastSteelMultiLegJoint", "ViscousDamperDoubleEarPlate", "TubularKKJointWelded", "OrthotropicDeckURibDiaphragmCutout", "XBraceCrossingGussetNode", "ThroughBolt"] }
         }
       }
     },

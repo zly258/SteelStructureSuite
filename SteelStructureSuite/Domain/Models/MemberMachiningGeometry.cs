@@ -122,7 +122,7 @@ namespace SteelStructureSuite.Domain.Models
             return true;
         }
 
-        private static bool TryFace(SectionProfile s,string face,out bool normalX,out double center,out double t,
+        internal static bool TryFace(SectionProfile s,string face,out bool normalX,out double center,out double t,
             out double lo,out double hi,out double forbiddenLo,out double forbiddenHi)
         {
             normalX=false;center=t=lo=hi=forbiddenLo=forbiddenHi=0;

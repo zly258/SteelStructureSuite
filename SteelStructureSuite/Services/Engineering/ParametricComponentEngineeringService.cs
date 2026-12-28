@@ -41,6 +41,16 @@ namespace SteelStructureSuite.Services.Engineering
                 }
             };
 
+            if(input.IsFoldedPlate90)
+            {
+                result.ComponentTypeName="90°真实单折钢板";result.GoverningCode="未评估";result.IsSafe=false;
+                result.Review.OverallStatus=CheckSeverity.Fail;result.Review.FailCount=1;
+                result.SummaryConclusion="单折板实际截面、弯曲工艺及承载未评估；不得用平板代替。";
+                result.Review.ExecutiveSummary=result.SummaryConclusion;
+                result.Review.Findings.Add(new ReviewFinding{FindingId="FOLD90-REVIEW-001",Domain="折弯板",Severity=CheckSeverity.Fail,Title="工程承载未评估"});
+                result.MarkdownReport=result.SummaryConclusion;result.HtmlReport="<html><meta charset=\"utf-8\"><body><p>"+WebUtility.HtmlEncode(result.SummaryConclusion)+"</p></body></html>";
+                return result;
+            }
             if(input.MemberTaperEndDiameterMm.HasValue)
             {
                 result.ComponentTypeName="变截面圆锥管";

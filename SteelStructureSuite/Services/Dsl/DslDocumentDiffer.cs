@@ -482,6 +482,9 @@ namespace SteelStructureSuite.Services.Dsl
             DiffDouble("detailing.plateWidthMm", a?.Detailing?.PlateWidthMm, b?.Detailing?.PlateWidthMm, f);
             DiffDouble("detailing.plateHeightMm", a?.Detailing?.PlateHeightMm, b?.Detailing?.PlateHeightMm, f);
             DiffStr("detailing.boltDesignation", a?.Detailing?.BoltDesignation, b?.Detailing?.BoltDesignation, f);
+            DiffDouble("detailing.boltLengthMm", a?.Detailing?.BoltLengthMm, b?.Detailing?.BoltLengthMm, f);
+            DiffDouble("detailing.washerBoreMm", a?.Detailing?.WasherBoreMm, b?.Detailing?.WasherBoreMm, f);
+            DiffDouble("detailing.nutAcrossFlatsMm", a?.Detailing?.NutAcrossFlatsMm, b?.Detailing?.NutAcrossFlatsMm, f);
             DiffInt("detailing.boltRows", a?.Detailing?.BoltRows, b?.Detailing?.BoltRows, f);
             DiffInt("detailing.boltColumns", a?.Detailing?.BoltColumns, b?.Detailing?.BoltColumns, f);
             DiffDouble("detailing.kkOutOfPlaneAngleDeg", a?.Detailing?.KkOutOfPlaneAngleDeg, b?.Detailing?.KkOutOfPlaneAngleDeg, f);

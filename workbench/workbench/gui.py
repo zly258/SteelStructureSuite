@@ -40,7 +40,8 @@ LABELS = {
     "orientation": "截面方向", "sectionorientation":"截面方向", "sectionalign":"截面对齐",
     "planalign":"平面对齐", "originx":"插入点 X (mm)", "originy":"插入点 Y (mm)",
     "originz":"插入点 Z (mm)", "rotationdeg":"旋转角 (°)", "material":"材质",
-    "awidth":"A 单元宽度 (mm)", "bwidth":"B 单元宽度 (mm)", "beamlength":"主梁长度 (mm)", "railsection":"横杆截面",
+    "awidth":"A 单元宽度 (mm)", "bwidth":"B 单元宽度 (mm)", "beamlength":"主梁长度 (mm)", "railsection":"横杆截面", "railcount":"每单元横杆数",
+    "platecontourserialized":"钢板精确轮廓 / B90 单折定义",
     "rackbayspacingstext":"管廊跨距列表", "zonebaysxtext":"X 方向跨距列表", "zonebaysytext":"Y 方向跨距列表",
 }
 

@@ -22,7 +22,7 @@
 | `SS_DSL_EXPORT_CAP` / `SS_DSL_EXPORT_SELECTION` | Export native capability catalogs / selected model DSL |
 | `SS_DSL_BATCH_TEST` | Strictly validate and natively execute component DSL files in isolated CAD databases; export DWG and CSV/JSON geometry reports without changing the current drawing |
 | `SS_DSL_CHECK_GEOMETRY` / `SS_DSL_APPLY_GEOMETRY` | Explicit drawing-derived geometry check / creation, metadata marked as engineering not evaluated (no drawing text) |
-| `SS_DSL_PLACE_PARAMETRIC` / `SS_DSL_EDIT_PARAMETRIC` | Place / edit a fixed-topology DSL assembly with a parameter recipe; regenerate dimensions and sections while preserving group/member identity; direct build also retains recipe support. |
+| `SS_DSL_PLACE_PARAMETRIC` / `SS_DSL_EDIT_PARAMETRIC` | Place / edit a DSL assembly with a parameter recipe; regenerate dimensions and sections, and bounded repeat counts for v2 recipes (confirm removed members), retaining group and surviving member identities; direct build also retains recipe support. |
 | `SS_DSL_BATCH_GEOMETRY_TEST` | Isolated native geometry regression; DWGs with review-state metadata and JSON/CSV, separate from strict engineering validation |
 | `SS_BREAK_MEMBER` | Split independent parametric members/columns; keep both stock segments (oblique cuts for supported H/I, channels, angles, T, hollow/box sections and solid bars) |
 | `SS_CUT_MEMBER` | Keep the chosen side of the cut; persistent end cuts survive rebuild, linked objects rejected |

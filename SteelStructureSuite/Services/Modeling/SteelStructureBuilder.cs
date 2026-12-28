@@ -221,6 +221,13 @@ namespace SteelStructureSuite.Services.Modeling
                 lines.Add(Tuple.Create(a.TransformBy(worldMat), b.TransformBy(worldMat)));
             };
 
+            if(FoldedPlate90Geometry.IsFold(p.PlateContourSerialized))
+            {
+                foreach(var seg in RequireFold90(p).WireSegments())
+                    addSeg(new Point3d(seg.Item1[0],seg.Item1[1],seg.Item1[2]),new Point3d(seg.Item2[0],seg.Item2[1],seg.Item2[2]));
+                return lines;
+            }
+
             // Display-only analytical cone/plane intersections. CAD solids are
             // independently generated with ACIS exact frusta, never these segments.
             if(p.MemberTaperEndDiameterMm.HasValue)
@@ -1827,6 +1834,7 @@ namespace SteelStructureSuite.Services.Modeling
             if (!p.HasValidExplicitSectionRoll())
                 throw new InvalidOperationException("任意截面旋转仅支持居中无柱脚的独立直杆/立柱，角度 ±360°，不得和旧方向混用。");
             var parts = new List<SolidMemberPart>();
+            if(FoldedPlate90Geometry.IsFold(p.PlateContourSerialized)){RequireFold90(p);p.GeometryOnlyUnreviewed=true;}
             if(p.MemberTaperEndDiameterMm.HasValue)
             {
                 bool col=p.StructureType==ParametricStructureType.SteelColumn,lin=p.StructureType==ParametricStructureType.LinearSteelMember;
@@ -3490,8 +3498,91 @@ namespace SteelStructureSuite.Services.Modeling
             return footprint;
         }
 
+        private static FoldedPlate90Geometry RequireFold90(SteelStructureParams p)
+        {
+            if(p.StructureType!=ParametricStructureType.SteelPlate||p.PlateShapeMode!=SteelPlateShapeMode.PathExtruded||
+                p.PlateOrientation!=SteelPlateOrientation.Vertical||p.PlateSurfaceType!=SteelPlateSurfaceType.Plain||
+                p.PlanAlign!=PlanBaselineAlignment.Center||p.SectionAlign!=SectionAlignment.Center||p.SectionOrientation!=SectionPlacementOrientation.Vertical||
+                p.SectionRollDeg.HasValue||p.MemberTaperEndDiameterMm.HasValue||!string.IsNullOrWhiteSpace(p.MemberMachining)||
+                p.StartCutYawDeg!=0||p.StartCutPitchDeg!=0||p.EndCutYawDeg!=0||p.EndCutPitchDeg!=0||p.EndPointOffsetZ!=0||
+                p.PlateBoltEnabled||p.PlateWaveHeight!=0||p.PlateWaveLength!=0||p.UseCurveFrame||
+                p.BaseType!=ColumnBaseType.None||(p.TrimRecords!=null&&p.TrimRecords.Count>0)||
+                !FoldedPlate90Geometry.TryParse(p.PlateContourSerialized,p.PlateThickness,p.Height,out var f))
+                throw new InvalidOperationException("B90 单折板参数/曲线/加工/姿态冲突；禁止退回简化板。");
+            return f;
+        }
+
+        private static void AssertFoldVolume(double actual,double expected,string error)
+        {
+            if(double.IsNaN(actual)||double.IsInfinity(actual)||actual<=0||double.IsNaN(expected)||double.IsInfinity(expected)||
+                expected<=0||Math.Abs(actual-expected)>Math.Max(.01,expected*1e-7))throw new InvalidOperationException(error);
+        }
+
+        private static Solid3d BuildFold90Wing(FoldedPlate90Geometry f,bool a)
+        {
+            var pts=a?f.A:f.B;var holes=a?f.HolesA:f.HolesB;
+            var origin=a?new Point3d(-f.MidRadius,0,0):new Point3d(0,0,f.MidRadius);
+            var x=Vector3d.YAxis;var y=a?-Vector3d.ZAxis:Vector3d.XAxis;
+            var edges=new List<PlateContourHoles.PathEdge>();
+            for(int i=0;i<pts.Count;i++)edges.Add(new PlateContourHoles.PathEdge(pts[i],pts[(i+1)%pts.Count]));
+            Solid3d solid=SectionSolidBuilder.CreateExtrudedCurvedPlate(edges,f.Thickness,origin,x,y);
+            try
+            {
+                foreach(var h in holes)
+                {
+                    double prior=solid.MassProperties.Volume;
+                    using(var cutter=SectionSolidBuilder.CreateExtrudedCurvedPlate(PlateContourHoles.ExactHoleOutline(h),f.Thickness+4,origin,x,y))
+                        solid.BooleanOperation(BooleanOperationType.BoolSubtract,cutter);
+                    double removed=prior-solid.MassProperties.Volume,expect=PlateContourHoles.HoleArea(h)*f.Thickness;
+                    AssertFoldVolume(removed,expect,"B90 贯孔实际切除体积不符。");
+                }
+                double expected=(a?f.AreaA:f.AreaB)*f.Thickness;
+                AssertFoldVolume(solid.MassProperties.Volume,expected,"B90 翼板实际体积不符。");
+                return solid;
+            }
+            catch { solid.Dispose();throw; }
+        }
+
+        private static void BuildFold90Parts(List<SolidMemberPart> parts,SteelStructureParams p)
+        {
+            var f=RequireFold90(p);p.GeometryOnlyUnreviewed=true;
+            // Quarter annulus is a true concentric circular BRep, not faceted.
+            Solid3d solid=SectionSolidBuilder.CreateExtrudedCurvedPlate(f.BendEdges(),f.AxisLength,
+                new Point3d(0,f.AxisLength/2,0),Vector3d.XAxis,Vector3d.ZAxis);
+            try
+            {
+                AssertFoldVolume(solid.MassProperties.Volume,f.BendCrossArea*f.AxisLength,"B90 真实圆环体积不符。");
+                using(var a=BuildFold90Wing(f,true))
+                using(var b=BuildFold90Wing(f,false))
+                {
+                    solid.BooleanOperation(BooleanOperationType.BoolUnite,a);
+                    solid.BooleanOperation(BooleanOperationType.BoolUnite,b);
+                }
+                AssertFoldVolume(solid.MassProperties.Volume,f.Volume,"B90 连续材料总体积不符。");
+                // Validate on a clone; never mutate the published solid to test
+                // connectivity. SeparateBody reports additional disjoint volumes.
+                using(var probe=(Solid3d)solid.Clone())
+                {
+                    var separated=probe.SeparateBody();
+                    if(separated!=null&&separated.Any())
+                    {
+                        foreach(DBObject child in separated)child.Dispose();
+                        throw new InvalidOperationException("B90 布尔并未产生一个连续材料实体。");
+                    }
+                }
+                var vx=f.Rotate(1,0,0);var vy=f.Rotate(0,1,0);var vz=f.Rotate(0,0,1);
+                solid.TransformBy(Matrix3d.AlignCoordinateSystem(Point3d.Origin,Vector3d.XAxis,Vector3d.YAxis,Vector3d.ZAxis,
+                    Point3d.Origin,new Vector3d(vx[0],vx[1],vx[2]),new Vector3d(vy[0],vy[1],vy[2]),new Vector3d(vz[0],vz[1],vz[2])));
+                var end=f.Rotate(0,f.AxisLength,0);
+                parts.Add(new SolidMemberPart{Solid=solid,RoleName="90°连续单折钢板",SectionName=f.DisplayName,IsPlate=true,
+                    StartPt=Point3d.Origin,EndPt=new Point3d(end[0],end[1],end[2])});
+            }
+            catch {solid.Dispose();throw;}
+        }
+
         private static void BuildSteelPlateParts(List<SolidMemberPart> parts, SteelStructureParams p)
         {
+            if(FoldedPlate90Geometry.IsFold(p.PlateContourSerialized)){BuildFold90Parts(parts,p);return;}
             double th = Math.Max(2.0, p.PlateThickness);
             string roleName = p.PlateSurfaceType == SteelPlateSurfaceType.Checkered ? "花纹钢板" : "钢板";
             string prefix = p.PlateSurfaceType == SteelPlateSurfaceType.Checkered ? "花纹钢板" : "PL";
@@ -5903,6 +5994,17 @@ namespace SteelStructureSuite.Services.Modeling
                     string prefix = isCheckered ? "花纹钢板" : "PL";
                     // 花纹钢板按 GB/T 3277 考虑花纹附加重量（约 +1.7 kg/m²）
                     double patternExtraKgPerM2 = isCheckered ? 1.7 : 0.0;
+                    if(FoldedPlate90Geometry.IsFold(p.PlateContourSerialized))
+                    {
+                        var f=RequireFold90(p);
+                        list.Add(new MemberPartBillItem{ParentTag=p.Tag,PartNo=seq++,PartRole="90°连续单折钢板",
+                            SectionName=f.DisplayName,ShapeTypeName="单折钢板",Material=p.Material,Count=1,
+                            SingleLengthMm=f.AxisLength,TotalWeightKg=Math.Round(f.Volume*7.85e-6,2),
+                            TotalVolumeM3=f.Volume/1e9,TotalSurfaceAreaM2=f.SurfaceArea/1e6,
+                            FabricationKey=p.PlateContourSerialized,
+                            MachiningInstructions="净几何体积/理论重量（7850 kg/m³）；弯扣、K因子及展开下料未评估。"});
+                        break;
+                    }
 
                     void addPlateRow(string partRole, string secName, int count, double singleLenMm, double singleAreaM2)
                     {
@@ -8412,6 +8514,7 @@ namespace SteelStructureSuite.Services.Modeling
         private static bool RewriteWireframe(Transaction tr, BlockReference br, SteelStructureParams p)
         {
             if (tr == null || br == null || p == null || br.Database == null) return false;
+            if(FoldedPlate90Geometry.IsFold(p.PlateContourSerialized))throw new InvalidOperationException("真实单折板必须保存为实体。");
             if(p.MemberTaperEndDiameterMm.HasValue)throw new InvalidOperationException("圆锥空心管必须保存为真实三维实体；不允许持久化预览线段替代。");
             var cadCfg = UserSettings.GetCadDisplaySettings();
             EnsureLayerExists(tr, br.Database, cadCfg.LayerModelWire, cadCfg.ColorModelWire);
@@ -8436,6 +8539,7 @@ namespace SteelStructureSuite.Services.Modeling
 
         private static ObjectId AppendWireframe(Database db, SteelStructureParams p)
         {
+            if(FoldedPlate90Geometry.IsFold(p.PlateContourSerialized))throw new InvalidOperationException("真实单折板必须保存为实体。");
             if(p.MemberTaperEndDiameterMm.HasValue)throw new InvalidOperationException("圆锥空心管必须保存为真实三维实体。");
             var cadCfg = UserSettings.GetCadDisplaySettings();
             EnsureLayerExists(db, cadCfg.LayerModelWire, cadCfg.ColorModelWire);

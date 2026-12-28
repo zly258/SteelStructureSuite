@@ -352,11 +352,11 @@ namespace SteelStructureSuite.Views
                 new StructureParameterModel.FieldSpec
                 {
                     Label = StripLabel(LblSpan.Text), Category = catGeo, ValueType = typeof(double),
-                    Visible = IsShown(LblSpan), Get = () => Data.Span, Set = v =>
+                    Visible = IsShown(LblSpan) && !FoldedPlate90Geometry.IsFold(Data.PlateContourSerialized), Get = () => Data.Span, Set = v =>
                     {
                         Data.Span = Convert.ToDouble(v);
                         if (Data.StructureType == ParametricStructureType.SteelPlate &&
-                            Data.PlateShapeMode == SteelPlateShapeMode.PathExtruded)
+                            Data.PlateShapeMode == SteelPlateShapeMode.PathExtruded && !FoldedPlate90Geometry.IsFold(Data.PlateContourSerialized))
                         {
                             var pts = Data.GetPlateContourPoints();
                             bool isSimpleHoriz = pts.Count < 2 ||
@@ -377,12 +377,12 @@ namespace SteelStructureSuite.Views
                 new StructureParameterModel.FieldSpec
                 {
                     Label = StripLabel(LblLength.Text), Category = catGeo, ValueType = typeof(double),
-                    Visible = IsShown(LblLength), Get = () => Data.Length, Set = v => Data.Length = Convert.ToDouble(v)
+                    Visible = IsShown(LblLength) && !FoldedPlate90Geometry.IsFold(Data.PlateContourSerialized), Get = () => Data.Length, Set = v => Data.Length = Convert.ToDouble(v)
                 },
                 new StructureParameterModel.FieldSpec
                 {
                     Label = StripLabel(LblHeight.Text), Category = catGeo, ValueType = typeof(double),
-                    Visible = IsShown(LblHeight), Get = () => Data.Height, Set = v => Data.Height = Convert.ToDouble(v)
+                    Visible = IsShown(LblHeight) && !FoldedPlate90Geometry.IsFold(Data.PlateContourSerialized), Get = () => Data.Height, Set = v => Data.Height = Convert.ToDouble(v)
                 },
                 new StructureParameterModel.FieldSpec
                 {
@@ -586,6 +586,7 @@ namespace SteelStructureSuite.Views
             if (Data.StructureType == ParametricStructureType.SteelPlate)
             {
                 const string catPlate = "钢板参数";
+                bool fold90=FoldedPlate90Geometry.IsFold(Data.PlateContourSerialized);
                 bool is3dPresetPlate = Data.PlateShapeMode == SteelPlateShapeMode.TriangularWeir ||
                                        Data.PlateShapeMode == SteelPlateShapeMode.RectangularTrough ||
                                        Data.PlateShapeMode == SteelPlateShapeMode.ConicalSludgeHopper ||
@@ -595,7 +596,7 @@ namespace SteelStructureSuite.Views
                     Label = "轮廓形态", Category = catPlate, ValueType = typeof(SteelPlateShapeMode),
                     ConverterType = typeof(SteelPlateShapeModeConverter),
                     Description = "支持矩形钢板、异形多边形、折板/瓦楞钢板及三角堰板、矩形水槽、锥形泥斗预设。",
-                    Visible = true,
+                    Visible = true, ReadOnly = fold90,
                     Get = () => Data.PlateShapeMode,
                     Set = v =>
                     {
@@ -642,7 +643,26 @@ namespace SteelStructureSuite.Views
                     Get = () => Data.PlateOrientation,
                     Set = v => Data.PlateOrientation = v is SteelPlateOrientation o ? o : SteelPlateOrientation.Horizontal
                 });
-                bool isPathWave = Data.PlateShapeMode == SteelPlateShapeMode.PathExtruded;
+                bool isPathWave = Data.PlateShapeMode == SteelPlateShapeMode.PathExtruded && !fold90;
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label="B90 单折定义",Category=catPlate,ValueType=typeof(string),
+                    Description="B90:R,rx,ry,rz|A:0,0;L,0;...|B:0,0;L,0;...|HA:u,s,d|HB:u,s,d；完整共同切边，显式内半径和两个翼轮廓。修改轴长须同时修改两翼；仅几何。",
+                    Visible=Data.PlateShapeMode==SteelPlateShapeMode.PathExtruded,
+                    Get=()=>FoldedPlate90Geometry.IsFold(Data.PlateContourSerialized)?Data.PlateContourSerialized:"",
+                    Set=v=>
+                    {
+                        string raw=(v as string??"").Trim();
+                        if(string.IsNullOrEmpty(raw)&&!FoldedPlate90Geometry.IsFold(Data.PlateContourSerialized))return;
+                        if(!FoldedPlate90Geometry.TryParseDefinition(raw,Data.PlateThickness,out var f))
+                            throw new ArgumentException("单折定义、共切边、厚度或孔无效；保留原参数。");
+                        if(Data.PlateBoltEnabled||Data.PlateSurfaceType!=SteelPlateSurfaceType.Plain||Data.BaseType!=ColumnBaseType.None||Data.UseCurveFrame)
+                            throw new ArgumentException("请先取消额外螺栓、花纹板、柱脚或曲线方向设置。");
+                        Data.Height=f.AxisLength;Data.PlateContourSerialized=raw;Data.PlateOrientation=SteelPlateOrientation.Vertical;
+                        Data.PlateWaveHeight=0;Data.PlateWaveLength=0;Data.PlanAlign=PlanBaselineAlignment.Center;Data.SectionAlign=SectionAlignment.Center;
+                        Data.GeometryOnlyUnreviewed=true;
+                    }
+                });
                 list.Add(new StructureParameterModel.FieldSpec
                 {
                     Label = "波高 (mm)", Category = catPlate, ValueType = typeof(double),
@@ -706,23 +726,32 @@ namespace SteelStructureSuite.Views
                     Label = "表面板型", Category = catPlate, ValueType = typeof(SteelPlateSurfaceType),
                     ConverterType = typeof(SteelPlateSurfaceTypeConverter),
                     Description = "普通光面钢板按理论厚度计重；花纹钢板按 GB/T 3277 分项统计。",
-                    Visible = true,
+                    Visible = true, ReadOnly=fold90,
                     Get = () => Data.PlateSurfaceType,
                     Set = v => Data.PlateSurfaceType = v is SteelPlateSurfaceType t ? t : SteelPlateSurfaceType.Plain
                 });
                 list.Add(new StructureParameterModel.FieldSpec
                 {
                     Label = "板厚 t (mm)", Category = catPlate, ValueType = typeof(double),
-                    Description = "钢板厚度（2~200 mm）。",
+                    Description = fold90?"B90 实际厚度，修改后须满足内半径及翼板契约。":"钢板厚度（2~200 mm）。",
                     Visible = true,
                     Get = () => Data.PlateThickness,
-                    Set = v => Data.PlateThickness = Math.Max(2.0, Math.Min(200.0, Convert.ToDouble(v)))
+                    Set = v =>
+                    {
+                        double d=Convert.ToDouble(v);
+                        if(FoldedPlate90Geometry.IsFold(Data.PlateContourSerialized))
+                        {
+                            if(!FoldedPlate90Geometry.TryParse(Data.PlateContourSerialized,d,Data.Height,out _))throw new ArgumentException("B90 板厚超限。");
+                            Data.PlateThickness=d;Data.GeometryOnlyUnreviewed=true;
+                        }
+                        else Data.PlateThickness=Math.Max(2.0,Math.Min(200.0,d));
+                    }
                 });
                 list.Add(new StructureParameterModel.FieldSpec
                 {
                     Label = "附加参数化螺栓", Category = catPlate, ValueType = typeof(bool),
                     Description = "在钢板上按行列布置参数化高强螺栓，随板材一起生成并单独计入算量。",
-                    Visible = true,
+                    Visible = !fold90,
                     Get = () => Data.PlateBoltEnabled,
                     Set = v => Data.PlateBoltEnabled = v is bool b ? b : Convert.ToBoolean(v)
                 });
@@ -2653,6 +2682,7 @@ namespace SteelStructureSuite.Views
             input.ComponentId = string.IsNullOrWhiteSpace(p.Tag) ? input.ComponentId : p.Tag.Trim();
             input.ComponentType = p.StructureType;
             input.MemberTaperEndDiameterMm=p.MemberTaperEndDiameterMm;
+            input.IsFoldedPlate90=FoldedPlate90Geometry.IsFold(p.PlateContourSerialized);
             input.SteelGrade = ParseSteelGradeFromMaterial(p.Material);
 
             if (p.Span > 10.0) input.SpanMm = p.Span;

@@ -3,6 +3,7 @@
 No eval, no global transform, no arbitrary JSON pointer. Existing node identifiers,
 tags, material and source metadata survive. User overrides never rewrite the source.
 """
+import copy
 import hashlib
 import json
 import math
@@ -39,8 +40,11 @@ def finite(v):
 
 def resolve(source_json,recipe_json,overrides=None):
     recipe=_parse(recipe_json)
-    _keys(recipe,"version sourceSha256 parameters bindings constraints contacts")
-    if recipe.get("version")!=1 or recipe.get("sourceSha256")!=hashlib.sha256(source_json.encode()).hexdigest():raise ValueError("recipe source fingerprint/version mismatch")
+    _keys(recipe,"version sourceSha256 parameters bindings constraints contacts repeats")
+    if recipe.get("version") not in (1,2) or recipe.get("sourceSha256")!=hashlib.sha256(source_json.encode()).hexdigest():raise ValueError("recipe source fingerprint/version mismatch")
+    repeats=recipe.get("repeats")
+    if recipe["version"]==1 and repeats is not None or recipe["version"]==2 and (not isinstance(repeats,list) or not 1<=len(repeats)<=32):
+        raise ValueError("repeat definitions require version 2")
     parameters=recipe.get("parameters");bindings=recipe.get("bindings")
     if not isinstance(parameters,list) or not 1<=len(parameters)<=64 or not isinstance(bindings,list) or not 1<=len(bindings)<=20000:raise ValueError("invalid parameter/binding count")
     overrides=overrides or {};defs={};values={}
@@ -62,7 +66,7 @@ def resolve(source_json,recipe_json,overrides=None):
                 if not finite(n) or not lo<=n<=hi or kind=="integer" and n!=math.trunc(n):raise ValueError("parameter out of bounds")
         defs[name]=p;values[name]=value
     if set(overrides)-set(defs):raise ValueError("unknown override")
-    def evaluate(x):
+    def evaluate(x,defaults=False):
         constant=x.get("constant",0);terms=x.get("terms")
         if not finite(constant) or abs(constant)>1e8 or not isinstance(terms,list) or not 1<=len(terms)<=32:raise ValueError("invalid affine expression")
         result=constant
@@ -72,10 +76,10 @@ def resolve(source_json,recipe_json,overrides=None):
             if p not in defs or not finite(c) or abs(c)>1e6:raise ValueError("invalid affine term")
             if defs[p]["type"]=="section":
                 if dim not in ("H","B","Tw","Tf"):raise ValueError("invalid section dimension")
-                v=getattr(section(values[p]),dim)
+                v=getattr(section(defs[p]["defaultValue"] if defaults else values[p]),dim)
             else:
                 if dim:raise ValueError("numeric parameter has no section dimension")
-                v=float(values[p])
+                v=float(defs[p]["defaultValue"] if defaults else values[p])
             result+=c*v
         if not finite(result) or abs(result)>1e8:raise ValueError("expression result out of bounds")
         return result
@@ -84,21 +88,83 @@ def resolve(source_json,recipe_json,overrides=None):
         if not finite(c.get("minimum")) or evaluate(c)<c["minimum"]-1e-7:raise ValueError("constraint failed: "+str(c.get("description")))
     source=_parse(source_json)
     _keys(source,"$schema dslVersion minSuiteVersion metadata validationPolicy axisGrids gridModelings structures connections assemblyGroups")
-    nodes={}
+    nodes={};original_ids=set()
     for node in source["structures"]:
         ident=node.get("id")
-        if not ident or ident in nodes:raise ValueError("invalid source node id")
-        nodes[ident]=node
-    contacts=set()
+        if not isinstance(ident,str) or not ident or ident.casefold() in original_ids:raise ValueError("invalid source node id")
+        nodes[ident]=node;original_ids.add(ident.casefold())
+    repeat_plans=[];repeated=set();template_axes={};generated_ids=set()
+    def repeat_id(r,index):
+        return r["nodePrefix"]+str(index).zfill(r["idDigits"])
+    def station(node,axis):
+        xyz=node["placement"]["origin"]
+        if not isinstance(xyz,list) or len(xyz)!=3 or not finite(xyz[axis]):raise ValueError("repeat lacks explicit numeric placement")
+        return xyz[axis]
+    def same_json(a,b):
+        if finite(a) and finite(b):return a==b
+        if type(a)!=type(b):return False
+        if isinstance(a,dict):return a.keys()==b.keys() and all(same_json(a[k],b[k]) for k in a)
+        if isinstance(a,list):return len(a)==len(b) and all(same_json(x,y) for x,y in zip(a,b))
+        return a==b
+    def shape_key(node,axis):
+        clone=copy.deepcopy(node);clone["id"]=clone["tag"]="";clone["placement"]["origin"][axis]=0
+        return clone
+    def eval_expression(expr,defaults=False):
+        _keys(expr,"constant terms")
+        return evaluate(expr,defaults)
+    for r in repeats or []:
+        _keys(r,"nodePrefix idDigits countParameter axis start end minimumSpacing contactTargets")
+        prefix=r.get("nodePrefix");digits=r.get("idDigits");name=r.get("countParameter");ax=r.get("axis")
+        if not isinstance(prefix,str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}",prefix) or type(digits) is not int or not 1<=digits<=3 or name not in defs or defs[name]["type"]!="integer" or defs[name]["min"]<2 or defs[name]["max"]>100:
+            raise ValueError("invalid bounded repeat count or prefix")
+        if ax not in ("X","Y","Z"):raise ValueError("repeat axis must be X, Y or Z")
+        axis="XYZ".index(ax);default_count=int(float(defs[name]["defaultValue"]));count=int(float(values[name]))
+        default_start=eval_expression(r["start"],True);default_end=eval_expression(r["end"],True)
+        start=eval_expression(r["start"]);end=eval_expression(r["end"])
+        spacing=eval_expression(r["minimumSpacing"]);default_spacing=eval_expression(r["minimumSpacing"],True)
+        step=(end-start)/(count-1);default_step=(default_end-default_start)/(default_count-1)
+        if spacing<=0 or default_spacing<=0 or step<spacing-1e-7 or default_step<default_spacing-1e-7:raise ValueError("repeat spacing below configured minimum: "+prefix)
+        members=[];key=None
+        for i in range(1,default_count+1):
+            ident=repeat_id(r,i)
+            if ident not in nodes or ident.casefold() in repeated or nodes[ident].get("tag")!=ident:raise ValueError("repeat source ids/tags must be consecutive and unique")
+            node=nodes[ident];repeated.add(ident.casefold())
+            if abs(station(node,axis)-(default_start+(i-1)*default_step))>0.01:raise ValueError("repeat default stations must match original drawing")
+            shape=shape_key(node,axis)
+            if key is not None and not same_json(shape,key):raise ValueError("repeat source members are not identical")
+            key=shape;members.append(ident)
+        template_axes[members[0]]="origin"+ax
+        if any(i.casefold().startswith(prefix.casefold()) and i not in members for i in nodes):raise ValueError("unexpected source id under repeat prefix")
+        for i in range(1,count+1):
+            key=repeat_id(r,i).casefold()
+            if key in generated_ids:raise ValueError("overlapping repeat identities")
+            generated_ids.add(key)
+        targets=r.get("contactTargets")
+        if not isinstance(targets,list) or not 1<=len(targets)<=500 or any(not isinstance(t,str) or not t for t in targets) or len({t.casefold() for t in targets})!=len(targets):raise ValueError("repeat must declare unique contact targets")
+        repeat_plans.append((r,members,axis,count,start,end))
+    fixed_tags={n["tag"].casefold() for ident,n in nodes.items() if ident.casefold() not in repeated and isinstance(n.get("tag"),str)}
+    if generated_ids & ((original_ids-repeated)|fixed_tags):raise ValueError("generated repeat identity or tag collides with fixed source node")
+    if recipe["version"]==2 and len(nodes)-len(repeated)+len(generated_ids)>500:raise ValueError("assembly exceeds 500 members")
+    contacts=[];contact_keys=set()
+    def declare(a,b):
+        if recipe["version"]==2 and len(contacts)>=20000:raise ValueError("repeat contact count exceeds 20000")
+        key=tuple(sorted((a.casefold(),b.casefold())))
+        if a==b or key in contact_keys:raise ValueError("invalid or duplicate declared contact")
+        contact_keys.add(key);contacts.append([a,b])
     for pair in recipe.get("contacts",[]):
-        if not isinstance(pair,list) or len(pair)!=2 or pair[0]==pair[1] or any(x not in nodes for x in pair) or tuple(sorted(pair)) in contacts:raise ValueError("invalid or duplicate declared contact")
-        contacts.add(tuple(sorted(pair)))
+        if not isinstance(pair,list) or len(pair)!=2 or any(not isinstance(x,str) or x not in nodes or x.casefold() in repeated for x in pair):raise ValueError("fixed contacts must reference existing fixed nodes")
+        declare(*pair)
+    for r,_,_,count,_,_ in repeat_plans:
+        for target in r["contactTargets"]:
+            if target not in nodes or target.casefold() in repeated:raise ValueError("repeat contacts require fixed source targets")
+        for i in range(1,count+1):
+            for target in r["contactTargets"]:declare(repeat_id(r,i),target)
     slots=set()
     for b in bindings:
         _keys(b,"nodeId target parameter constant terms")
         ident=b.get("nodeId");target=b.get("target")
         key=(ident,target)
-        if ident not in nodes or key in slots:raise ValueError("unknown or duplicate target")
+        if ident not in nodes or key in slots or ident.casefold() in repeated and (ident not in template_axes or template_axes[ident]==target):raise ValueError("unknown or duplicate target")
         slots.add(key);node=nodes[ident]
         if target in ("originX","originY","originZ"):container=node["placement"]["origin"];slot="XYZ".index(target[-1])
         elif target in ("span","length","height","plateThicknessMm","bayCount"):container=node["geometry"];slot=target
@@ -113,8 +179,20 @@ def resolve(source_json,recipe_json,overrides=None):
             n=evaluate(b)
             if target=="bayCount" and n!=math.trunc(n):raise ValueError("bayCount must be integer")
             container[slot]=n
+    expanded={}
+    for r,members,axis,count,start,end in repeat_plans:
+        step=(end-start)/(count-1)
+        items=[]
+        for i in range(1,count+1):
+            node=copy.deepcopy(nodes[members[0]])
+            node["id"]=node["tag"]=repeat_id(r,i)
+            node["placement"]["origin"][axis]=start+(i-1)*step
+            items.append(node)
+        expanded[members[0]]=items
+    if repeat_plans:
+        source["structures"]=[item for node in source["structures"] for item in (expanded[node["id"]] if node["id"] in expanded else [] if node["id"].casefold() in repeated else [node])]
     if "parameterization" in source.get("metadata",{}):raise ValueError("source is not an immutable drawing baseline")
-    source.setdefault("metadata",{})["parameterization"]={"sourceSha256":recipe["sourceSha256"],"values":values,"status":"DerivedGeometryOnly"}
+    source.setdefault("metadata",{})["parameterization"]={"sourceSha256":recipe["sourceSha256"],"values":values,"status":"DerivedGeometryOnly","expectedConnections":contacts}
     return source
 
 def materialize(source,overrides=None):
