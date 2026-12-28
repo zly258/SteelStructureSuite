@@ -132,10 +132,10 @@ namespace SteelStructureSuite.Tests
             // 面板 5：库与管理
             var mgrPanel = panels[4];
             Assert.Equal("PANEL_MODEL_MGR", mgrPanel.PanelId);
-            Assert.Equal(new[] { "SS_MANAGER" }, mgrPanel.RibbonLargeCommands);
+            Assert.Equal(new[] { "SS_MANAGER", "SS_DSL_BUILD" }, mgrPanel.RibbonLargeCommands);
             Assert.Equal(new[] { "SS_SECTIONS", "SS_TEMPLATES", "SS_ASSEMBLY_LIBRARY", "SS_DSL_LIBRARY", "SS_SAVETEMPLATE", "SS_SETTINGS" }, mgrPanel.RibbonSmallCommands);
             var mgrCommands = mgrPanel.Groups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
-            Assert.Equal(new[] { "SS_MANAGER", "SS_SECTIONS", "SS_TEMPLATES", "SS_ASSEMBLY_LIBRARY", "SS_DSL_LIBRARY", "SS_SAVETEMPLATE", "SS_SETTINGS" }, mgrCommands);
+            Assert.Equal(new[] { "SS_MANAGER", "SS_DSL_BUILD", "SS_SECTIONS", "SS_TEMPLATES", "SS_ASSEMBLY_LIBRARY", "SS_DSL_LIBRARY", "SS_SAVETEMPLATE", "SS_SETTINGS" }, mgrCommands);
 
             // 面板 6：帮助与系统（保留 SS_HELP，不再单独出现 SS_STANDARDS）
             var helpPanel = panels[5];

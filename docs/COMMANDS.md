@@ -16,9 +16,14 @@
 | `SS_DRAWCFG` | 配置详图图幅、比例、投影视图、件号目标视图与输出目标（当前图纸或独立新 DWG） |
 | `SS_SETTINGS` | 配置建模与详图图层、颜色、线型、文字字高与标注样式 |
 | `SS_DSL_LIBRARY` | 扩展 DSL 模型库：保留内置库，选择任意用户 DSL 目录（记忆路径）、恢复默认、打开当前目录、分类检索、预检与交互放置。支持同名 PNG 或 `dsl/分类/` 对应 `images/分类/` 的预览图；恢复默认不删除外部文件。后台扫描显示进度、可取消；每页24项，缩略图按页异步加载。 |
+| `SS_DSL_BUILD` | 库与管理 → 打开 DSL：选择单份 JSON 后直接按文件定义的绝对世界坐标与方向建模（`placement.origin` / `placement.rotationDeg`），无二次放置设置或拾点，不执行工程荷载校核，几何预检失败不修改图纸。 |
+| `SS_DSL_DRYRUN` / `SS_DSL_APPLY` | 工程预检（不改图）/ 执行通过门禁的计划 |
+| `SS_DSL_PLACE` | 打开单个文件，工程预检后交互式放置 |
+| `SS_DSL_EXPORT_CAP` / `SS_DSL_EXPORT_SELECTION` | 导出原生能力清单 / 导出选中模型 DSL |
 | `SS_DSL_BATCH_TEST` | 选择 DSL 目录，逐份严格门禁、原生 CAD 隔离建模、几何检查、DWG 与 CSV/JSON 报告（不修改当前图纸） |
-| `SS_DSL_CHECK_GEOMETRY` / `SS_DSL_APPLY_GEOMETRY` | 真实图纸几何预检 / 建模；明确未执行结构承载力与规范复核，图纸和参数标记未经工程校核 |
-| `SS_DSL_BATCH_GEOMETRY_TEST` | 隔离的原生几何回归测试，输出带未校核标记的 DWG 和 JSON/CSV，严格工程门禁另行执行 |
+| `SS_DSL_CHECK_GEOMETRY` / `SS_DSL_APPLY_GEOMETRY` | 真实图纸几何预检 / 建模；明确未执行结构承载力与规范复核，参数元数据标记未经工程校核（不生成图中文字） |
+| `SS_DSL_PLACE_PARAMETRIC` / `SS_DSL_EDIT_PARAMETRIC` | 固定拓扑整体参数化放置 / 编辑：修改尺寸及截面并保留组 ID 与成员身份；直接打开文件也可保留整体参数化。 |
+| `SS_DSL_BATCH_GEOMETRY_TEST` | 隔离的原生几何回归测试，输出包含未校核元数据的 DWG 和 JSON/CSV，严格工程门禁另行执行 |
 | `SS_BREAK_MEMBER` | 独立参数化直杆/柱任意轴向站位打断，保留两段参数；三点斜切支持 H/I、槽钢、角钢、T、圆/方/矩形管、箱型及实心棒材等受支持等截面 |
 | `SS_CUT_MEMBER` | 选择保留起点或终点端，切除另一侧；参数重建保留端切，关联件拒绝操作 |
 | `SS_DRILL_MEMBER` | 指定真实叶片、局部站位、偏移及直径钻孔；保留参数 |

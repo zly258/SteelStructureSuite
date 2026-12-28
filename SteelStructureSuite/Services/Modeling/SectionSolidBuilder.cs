@@ -309,6 +309,43 @@ namespace SteelStructureSuite.Services.Modeling
             }
         }
 
+        // Do not tessellate the curved plate into polygon facets: ACIS
+        // receives the exact bulged contour, then an exact Region extrusion.
+        internal static Solid3d CreateExtrudedCurvedPlate(
+            List<PlateContourHoles.PathEdge> outline,double thickness,Point3d origin,Vector3d xAxis,Vector3d yAxis)
+        {
+            var curve=new Polyline();
+            curve.SetDatabaseDefaults();
+            for(int i=0;i<outline.Count;i++)
+            {
+                var e=outline[i];
+                curve.AddVertexAt(i,new Point2d(e.Start[0],e.Start[1]),e.Bulge,0,0);
+            }
+            curve.Closed=true;
+            double area=PlateContourHoles.ExactArea(outline);
+            using(Region region=CreateRegionFromCurves(new List<Curve>{curve}))
+            {
+                if(region==null||Math.Abs(region.Area-area)>Math.Max(.001,area*1e-7))
+                    throw new InvalidOperationException("弯板解析圆弧面域生成失败或面积不符。");
+                Solid3d solid=new Solid3d();
+                try
+                {
+                    solid.SetDatabaseDefaults();
+                    solid.CreateExtrudedSolid(region,new Vector3d(0,0,thickness),new SweepOptions());
+                    Vector3d x=xAxis.GetNormal();
+                    Vector3d y=(yAxis-x*yAxis.DotProduct(x)).GetNormal();
+                    Vector3d z=x.CrossProduct(y).GetNormal();
+                    solid.TransformBy(Matrix3d.Displacement(new Vector3d(0,0,-thickness*.5)));
+                    solid.TransformBy(Matrix3d.AlignCoordinateSystem(Point3d.Origin,Vector3d.XAxis,Vector3d.YAxis,Vector3d.ZAxis,origin,x,y,z));
+                    double volume=area*thickness;
+                    if(Math.Abs(solid.MassProperties.Volume-volume)>Math.Max(.01,volume*1e-7))
+                        throw new InvalidOperationException("弯板解析圆弧实体体积不符。");
+                    return solid;
+                }
+                catch {solid.Dispose();throw;}
+            }
+        }
+
         /// <summary>
         /// 创建截面封闭面域（XY 平面，Z=0），供直杆挤出与曲线扫掠使用。
         /// </summary>

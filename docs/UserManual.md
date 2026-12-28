@@ -2,6 +2,8 @@
 
 > 适用版本：AutoCAD / AutoCAD Plant 3D **2019 ~ 2027（x64）**。安装包与绿色 Bundle 已内置 R23（2019~2020 / .NET 4.8）、R24（2021~2024 / .NET 4.8）、R25（2025~2027 / .NET 8.0）三个运行时模块，随宿主 CAD 版本自动匹配加载（**2027 为声明兼容、尚未实测**，加载的是与 2025/2026 相同的 R25 模块）。
 
+[English](UserManual.en.md) · [五分钟快速上手](QUICKSTART.md) · [AI 驱动建模与 Skills](AI-MODELING.md)
+
 ## 一、快速加载与界面概览
 **方式一：安装包（推荐）**：运行 `SteelStructureSuite-<版本>-setup.exe`，安装完成后重启 AutoCAD，插件会从受信任目录 `C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle` 自动加载。
 
@@ -236,3 +238,14 @@
 * **管道支吊架管码扩展**：`并排管道数量` 上限由 6 放宽至 **12**；新增 `各管规格 (多管)`（如 `DN100,DN150,DN150`，数量不足循环复用末位，留空沿用公称管径）与 `各管间距 (mm, 多管)`（如 `500,300`，逐段间距，总占用超过横梁净长 92% 时按比例缩放并提示）；算量按 DN 分组统计；参数模板（`SS_SAVETEMPLATE`）完整保存上述字段。
 * **轴网联动提示**：`SS_GRID_COLUMNS` / `SS_GRID_BEAMS` 拾取轴网后先在命令行回显读取到的轴网参数（跨距/标高）；`SS_GRID_EDIT` 修改后联动确认会列出「旧值 → 新值」差异；轴网图元参数读取失败会给出明确原因，不再静默使用默认值。
 * **连续绘制转角模式提示**：`SS_LINEAR_CHAIN` 拾取起点时显示当前转角模式与半径，可用 `SS_CONNECT_SETTINGS` 切换「圆弧 / 自动切分 / 直角对接」；设置窗口内三种模式均附效果说明。
+
+## 九、DSL 图库、独立工作台与 AI 驱动建模
+
+- 原生图库与 DSL 库不同：前者是预设参数化构件类型；后者是经过选取的完整图纸几何参考或用户自己的 JSON 案例。当前精选 5 套、307 件，详见 [案例来源和验证](../dsl/README.md)。
+- 运行 `SS_DSL_LIBRARY`，选择内置/用户库，分类检索；「选择目录」「恢复默认」「刷新」管理外部库位置，不删除文件。加载在后台进行，缩略图分页浏览。双击或「放置」执行几何预检，通过后选择插入点、旋转角。图库不自动填工程荷载。
+- 直接运行 `SS_DSL_BUILD`，只选择文件，按 DSL 定义的绝对坐标、旋转角直接创建，无额外输入、拾点。
+- 单个 DSL 也可用 `SS_DSL_CHECK_GEOMETRY` / `SS_DSL_APPLY_GEOMETRY` 检查并按文件坐标建模（明确确认不做工程校核）。工程路径独立使用 `SS_DSL_DRYRUN` / `SS_DSL_APPLY`。隔离批量使用 `SS_DSL_BATCH_GEOMETRY_TEST` 或 `SS_DSL_BATCH_TEST`。
+- 独立 [PySide6 + Manifold 工作台](../workbench/README.md)：Python 3.12 x64，双击 install.bat 后 start.bat，即可打开 DSL/目录，实际重建、检查、浏览和批量出图。单构件支持参数编辑；独立坐标多构件场景的全局联动不是自动获得的。
+- AI 生成：将完整 [steelstructure-dsl](../skills/steelstructure-dsl/) 目录交给支持 Skills 的 Agent，或作为任务附件上传。根据图纸识别零件、尺寸和截面，生成 JSON，在工作台核验，在 CAD 真机检查。复制提示词及最小实际教学 DSL 见 [AI 建模指南](AI-MODELING.md)。
+- 独立型钢加工：`SS_BREAK_MEMBER` / `SS_CUT_MEMBER` 参数化打断和端切；`SS_DRILL_MEMBER` / `SS_SLOT_MEMBER` / `SS_NOTCH_MEMBER` / `SS_RECT_SLOT_MEMBER` 分别为钻孔、长圆孔、开口缺口及闭合矩形槽。限制见 [命令速查](COMMANDS.md) 及 [图纸验证规则](../skills/steelstructure-dsl/references/DRAWING_VALIDATION.md)。
+- Manifold 网格、CAD 原生实体和工程承载力属于不同的验证层级。缺少真实工程荷载时仅做几何参考，不能虚构设计输入，也不能将几何通过写成工程验收。

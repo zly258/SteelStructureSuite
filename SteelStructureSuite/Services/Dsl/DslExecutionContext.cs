@@ -15,6 +15,7 @@ namespace SteelStructureSuite.Services.Dsl
     public static class DslCommandNames
     {
         public const string Apply = "SS_DSL_APPLY";
+        public const string Build = "SS_DSL_BUILD";
         public const string ApplyGeometry = "SS_DSL_APPLY_GEOMETRY";
         public const string CheckGeometry = "SS_DSL_CHECK_GEOMETRY";
         public const string DryRun = "SS_DSL_DRYRUN";

@@ -13,6 +13,23 @@ namespace SteelStructureSuite.Tests
     public sealed class DslGeometryGateTests
     {
         private const string Rod = "{\"dslVersion\":\"1.0.0\",\"structures\":[{\"id\":\"R\",\"structureType\":\"LinearSteelMember\",\"placement\":{\"mode\":\"world\",\"origin\":[0,0,0]},\"geometry\":{\"span\":70},\"sections\":{\"columnSection\":\"D16\"},\"options\":{\"baseType\":\"None\"}}]}";
+        [Theory]
+        [InlineData(-1450.5, 2492.0, 5250.75, 42.5)]
+        [InlineData(8000, -9900, -500, -90.0)]
+        [InlineData(0, 0, 0, 0)]
+        public void GeometryGate_PreservesAbsoluteWorldPlacementAndDirection(double x, double y, double z, double angle)
+        {
+            string placement = string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "\"origin\":[{0},{1},{2}],\"rotationDeg\":{3}", x, y, z, angle);
+            var report = DslGeometryGate.DryRun(Rod.Replace("\"origin\":[0,0,0]", placement), out var plan);
+            Assert.True(report.CanExecuteGeometry, string.Join(";", report.Diagnostics.Select(d => d.Message)));
+            var origin = Assert.IsType<CreateStructureOp>(Assert.Single(plan.Operations)).BuildSpec.Origin;
+            Assert.Equal(x, origin.X);
+            Assert.Equal(y, origin.Y);
+            Assert.Equal(z, origin.Z);
+            Assert.Equal(angle * Math.PI / 180.0, origin.RotationRad, 8);
+        }
+
         [Fact]
         public void GeometryGate_NeverMakesEngineeredApprovalOrDefaultLoads()
         {

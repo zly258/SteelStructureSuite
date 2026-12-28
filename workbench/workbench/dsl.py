@@ -3,6 +3,7 @@
 from . import engine as e, native_dsl_extended as nd, native_extended as ne
 from .geometry import *
 from .native_cryogenic import build_cryogenic
+from . import assembly_parameters as ap
 from pathlib import Path
 from types import SimpleNamespace
 from functools import lru_cache
@@ -87,6 +88,7 @@ def decode(doc):
     return key,params
 
 ASSEMBLY_KEY="DslMultiStructure"
+PARAMETRIC_ASSEMBLY_KEY="DslParametricAssembly"
 def _decode_nodes(doc):
     # A native DSL can contain multiple independent world-space structures.
     # Connections/grid/group operations still have no equivalent preview route.
@@ -105,6 +107,10 @@ def _decode_nodes(doc):
 
 def load(path):
     nodes=_decode_nodes(read(path))
+    if ap.has_sidecar(path):
+        ap.materialize(path)  # rejects a stale fingerprint or invalid recipe before UI activation
+        recipe=ap._parse(ap.sidecar_path(path).read_text(encoding="utf-8"))
+        return PARAMETRIC_ASSEMBLY_KEY,{p["name"]:p["defaultValue"] for p in recipe["parameters"]}
     return (nodes[0][1],nodes[0][2]) if len(nodes)==1 else (ASSEMBLY_KEY,{})
 def list_folder(path):
     root=Path(path).resolve()
@@ -442,8 +448,12 @@ def build_preview(key, params):
     model.warnings.extend(warnings)
     return model
 
-def build_file(path):
-    nodes=_decode_nodes(read(path))
+def build_file(path,overrides=None):
+    if overrides is not None or ap.has_sidecar(path):
+        doc=ap.materialize(path,overrides)
+    else:
+        doc=read(path)
+    nodes=_decode_nodes(doc)
     if len(nodes)==1:
         _,k,p=nodes[0]
         m=build_preview(k,p)
@@ -460,13 +470,23 @@ def build_file(path):
             warnings.extend(f"{nodeid}: {w}" for w in sub.warnings)
         k=ASSEMBLY_KEY
         m=Model(k,{},parts,warnings)
-        m.warnings.append("多构件原始 DSL 只读预览；各构件按原始世界坐标放置，不自动添加节点、切割或合并。")
+        if ap.has_sidecar(path):
+            m.warnings.append("整体参数化 DSL；依据明确尺寸/型钢绑定重新建模，不缩放；源图未覆盖。")
+        else:
+            m.warnings.append("多构件原始 DSL 只读预览；各构件按原始世界坐标放置，不自动添加节点、切割或合并。")
+    if ap.has_sidecar(path):
+        recipe=ap._parse(ap.sidecar_path(path).read_text(encoding="utf-8"))
+        audit=e.inspect_model(m,overlap_tol=0.001)
+        if audit["valid_count"]!=audit["part_count"] or audit["interference_count"]:raise ValueError("参数化整体出现无效实体或干涉")
+        interfaces=e.inspect_expected_connections(m,recipe.get("contacts",[]))
+        if interfaces["unconnected_pairs"] or interfaces["isolated_aabb_parts"]:raise ValueError("参数化整体声明的接触未满足")
     # Verified strict gate sidecar is immutable validation context, not inferred from rendering.
     # Reports are supplied separately; CAD batch always revalidates the input.
     gate_path=ROOT/"dsl-gate-index.json"
     sha=hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    if ap.has_sidecar(path):sha=hashlib.sha256(json.dumps(doc,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     gate=json.loads(gate_path.read_text(encoding="utf-8")).get(sha) if gate_path.exists() else None
-    m.dsl_validation={"source_sha256":sha,"strict_gate":gate if gate is not None else "unknown/edit not verified"}
+    m.dsl_validation={"source_sha256":hashlib.sha256(Path(path).read_bytes()).hexdigest(),"geometry_sha256":sha,"strict_gate":gate if gate is not None else "unknown/edit not verified"}
     if gate is not None:
         m.warnings.append("此文件哈希对应原生严格门禁记录："+("通过" if gate["gate_pass"] else "失败，不可直接执行"))
     else:m.warnings.append("当前 DSL 内容尚无原生严格门禁匹配记录（可能已编辑），需 CAD 重新校验。")
@@ -481,7 +501,12 @@ def build_file(path):
 
 def save_copy(source_path,params,target_path):
     source=Path(source_path);target=Path(target_path)
-    if source.resolve()==target.resolve():raise ValueError("不得覆盖原始 DSL")
+    if source.resolve()==target.resolve() or ap.has_sidecar(source) and ap.sidecar_path(source).resolve()==target.resolve():raise ValueError("不得覆盖原始 DSL 或参数定义")
+    if ap.has_sidecar(source):
+        doc=ap.materialize(source,params)
+        build_file(source,params)
+        target.write_text(json.dumps(doc,ensure_ascii=False,indent=2,allow_nan=False)+"\n",encoding="utf-8")
+        return target
     doc=read(source);key,_=decode(doc);p=dict(params)
     s=doc["structures"][0]
     for dog,m in (("geometry",GEO),("sections",SECS),("options",{**OPTS,**PLATE_OPTIONS} if key=="SteelPlate" else OPTS)):

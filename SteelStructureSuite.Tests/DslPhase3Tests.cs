@@ -652,6 +652,7 @@ namespace SteelStructureSuite.Tests
                 File.WriteAllText(Path.Combine(builtIn, "builtin.dsl.json"), dsl);
                 File.WriteAllText(Path.Combine(defaultRoot, "default.dsl.json"), dsl);
                 File.WriteAllText(Path.Combine(child, "custom.dsl.json"), dsl);
+                File.WriteAllText(Path.Combine(child, "custom.parameters.json"), "{}"); // recipe sidecars are not model entries
                 File.WriteAllText(Path.Combine(child, "no-image.dsl.json"), dsl);
                 // Real path association tests (the decoder, not the scanner, checks PNG content).
                 string thumbnail = Path.Combine(images, "custom.png");

@@ -118,7 +118,8 @@ namespace SteelStructureSuite.Services.Dsl
         {
             string name = Path.GetFileName(file);
             return !string.Equals(name, "index.json", StringComparison.OrdinalIgnoreCase) &&
-                   !name.EndsWith(".schema.json", StringComparison.OrdinalIgnoreCase);
+                   !name.EndsWith(".schema.json", StringComparison.OrdinalIgnoreCase) &&
+                   !name.EndsWith(".parameters.json", StringComparison.OrdinalIgnoreCase);
         }
 
         private static bool ContainsLibraryFiles(string directory)

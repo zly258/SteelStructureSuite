@@ -4,12 +4,12 @@ description: 根据 SteelStructureSuite 原生 DSL 1.0 规范生成、检查和�
 ---
 # SteelStructureSuite DSL
 
-基线：SteelStructureSuite main f54a12088e1b28d00cbc2093883bdaad8efd754c（v2.5.1，及当前真实图纸几何改造）。本目录只包含规范、定义、用法、参考和少量示例；独立 GUI 在仓库根目录 workbench/，精选工程案例库在 dsl/（旧默认案例已清理），每个库案例的同名 PNG 为真实紧凑单轴测图，诊断可另用多视图。
+基于当前仓库的原生 DSL 能力清单与真实图纸几何改造。本目录只包含规范、定义、用法、参考和少量示例；独立 GUI 在仓库根目录 workbench/，精选工程案例库在 dsl/（旧默认案例已清理），每个库案例的同名 PNG 为真实紧凑单轴测图，诊断可另用多视图。
 
 ## 先读
 - resources/dsl-v1.0.schema.json：JSON 结构与字段，来自当前原生能力导出器。
 - resources/capability-index.json：156 种原生构件、51 种深化节点及能力边界。
-- resources/catalog-sections.compact.json：549 条型钢（含 5 条图纸来源新增名义截面）；resources/catalog-bolts.compact.json：22 条螺栓目录。
+- resources/catalog-sections.compact.json：561 条型钢（含图纸来源名义截面）；resources/catalog-bolts.compact.json：22 条螺栓目录。
 - resources/example*.dsl.json：原生语法案例。原生语法案例留在 Skills；根目录 dsl/ 仅接收经过验证且允许开源的真实成套案例。能力清单覆盖全部类型，不需要每类型一个默认样例。不要把例子当施工设计。
 
 ## 工作流程
@@ -50,3 +50,11 @@ SS_DSL_APPLY（落图/增量更新）、SS_DSL_DRYRUN（只检查）、SS_DSL_EX
 - 自动/手动踏步数在实体、骨架、BOM 和离线预览一致。针对10m、D7000、径向宽850、720°实例默认折弯165级、焊接166级，步高约60mm，几何能建立但工程合理性须复核，不能宣称符合标准。轮廓采用名义矩形折弯/角钢，不虚构花纹、折弯半径、焊缝和支架承载。
 
 - CAD 原生盘梯斜梁与栏杆仅允许 Helix + ACIS 连续扫掠；扫掠失败明确报错并清理所有已生成的临时踏步和梁，禁止以折线、分段杆件或样条近似替代。原生接口角度最小18°、高度最小1mm。Python Manifold 仅提供独立离线离散渲染校验，不证明原生曲面精度。
+
+- `PathExtruded` 中支持的圆弧中心线在原生 CAD 中使用精确偏移弧、闭合 bulge 轮廓、面域拉伸，不得用折线替代；离线 Manifold 仍为有误差界的网格验证。Polygon 圆弧外边界尚为离散轮廓，不能宣称解析精确。
+- `SS_DSL_BUILD` 仅选择单个 DSL 文件，使用其绝对世界坐标与旋转，几何预检后直接创建，不拾点、不弹坐标或角度窗口、不插入红色未校核文字；未经工程校核的状态保留在元数据中。
+## 整体参数化 DSL（固定拓扑）
+- 不把多构件静态坐标或整体缩放称为参数化。已支持 recipe 的案例才提供整体参数编辑。
+- 保留原始真实图纸 DSL；同名 `.parameters.json` 用 sourceSha256 绑定其原始几何，独立定义具名 length/integer/section 参数、边界、真实型钢 choices、每个节点字段的显式仿射绑定和声明接触。不得写任意计算表达式或伪造程序可解释字段。
+- 必须至少验证默认配置、修改尺寸与型钢配置、边界配置，实体完整、无非意图干涉并实际接触。仅在轮廓/截面及真实装配接口均通过时收录；不引入工程荷载。
+- CAD 使用 `SS_DSL_PLACE_PARAMETRIC` / `SS_DSL_EDIT_PARAMETRIC`，保持组 ID 与成员身份；原生 CAD 实测状态与离线 Manifold 状态分别记录。规范见 `docs/DSL_PARAMETRIC_ASSEMBLY.md`。当前只验证 FHWA 格栅 recipe，其他案例不可宣称具备该能力。

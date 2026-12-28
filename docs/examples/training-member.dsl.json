@@ -1,0 +1,51 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "Training member",
+    "displayName": "Training member",
+    "tags": [
+      "geometry-reference"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    }
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "M1",
+      "tag": "M1",
+      "structureType": "LinearSteelMember",
+      "material": "ASTM A36",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1000
+      },
+      "sections": {
+        "columnSection": "W8x18"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      }
+    }
+  ]
+}

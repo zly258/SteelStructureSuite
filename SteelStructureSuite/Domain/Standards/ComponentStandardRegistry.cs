@@ -885,7 +885,7 @@ namespace SteelStructureSuite.Domain.Standards
                     Title = "库与管理",
                     Description = "全图构件检索管理、国标截面/螺栓/材质库、企业模板复用与图层样式配置",
                     // 模型管理恢复为大图标并置于面板最左（首位大按钮），其余库/配置项为紧凑小按钮
-                    RibbonLargeCommands = new List<string> { "SS_MANAGER" },
+                    RibbonLargeCommands = new List<string> { "SS_MANAGER", "SS_DSL_BUILD" },
                     RibbonSmallCommands = new List<string>
                     {
                         "SS_SECTIONS", "SS_TEMPLATES", "SS_ASSEMBLY_LIBRARY", "SS_DSL_LIBRARY", "SS_SAVETEMPLATE", "SS_SETTINGS"
@@ -900,7 +900,8 @@ namespace SteelStructureSuite.Domain.Standards
                             DisplayStyle = RibbonGroupDisplayStyle.LargeButtons,
                             Items = new List<StandardCatalogEntry>
                             {
-                                RequireCmd("SS_MANAGER")
+                                RequireCmd("SS_MANAGER"),
+                                RequireCmd("SS_DSL_BUILD")
                             }
                         },
                         new RibbonMenuGroupSpec
@@ -2388,6 +2389,11 @@ namespace SteelStructureSuite.Domain.Standards
                     "GB/T 50001-2017", "第3章 / 组合体复用",
                     "独立管理自由组合体库，展示成员数、外形尺寸（长×宽×高）、主截面与材质，支持点选放置、重命名、删除、导入导出与刷新。",
                     false, false, null, null, "GB 50205-2020"),
+
+                Entry("CMD_DSL_BUILD", "打开 DSL", "模型管理", "核心管理", "SS_DSL_BUILD", "catalog",
+                    "SteelStructureDSL v1.0", "单文件直接几何建模",
+                    "选择 DSL 文件，几何预检通过后按文件定义的绝对世界坐标与方向直接创建，不弹放置设置、不需拾取或工程校核。",
+                    false, false, null, null, "SteelStructureDSL v1.0"),
 
                 Entry("CMD_DSL_LIBRARY", "扩展模型库", "模型管理", "模型库", "SS_DSL_LIBRARY", "catalog",
                     "GB 50017-2017", "SteelStructureDSL v1.0 / 扩展模型库",

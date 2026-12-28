@@ -153,11 +153,188 @@ namespace SteelStructureSuite.Domain.Models
             }
             return length>0&&!double.IsNaN(length)&&!double.IsInfinity(length);
         }
+        // Native boundary edge: an exact line or an exact circular arc. Bulge
+        // preserves major (>180 degree) arcs in an AutoCAD closed polyline.
+        internal sealed class PathEdge
+        {
+            internal double[] Start, End, Center;
+            internal double Sweep;
+            internal double Bulge => Math.Tan(Sweep / 4);
+            internal PathEdge(double[] a, double[] b, double[] center = null, double sweep = 0)
+            { Start=a; End=b; Center=center; Sweep=sweep; }
+            internal double Radius => Center==null?0:Distance(Start,Center);
+            internal PathEdge Reverse() => new PathEdge(End,Start,Center,-Sweep);
+            internal double[] Tangent(bool end)
+            {
+                if(Center==null)return Unit(Sub(End,Start));
+                var radial=Unit(Sub(end?End:Start,Center));
+                return Scale(Perp(radial),Math.Sign(Sweep));
+            }
+        }
+        private static double[] Add(double[] a,double[] b)=>new[]{a[0]+b[0],a[1]+b[1]};
+        private static double[] Sub(double[] a,double[] b)=>new[]{a[0]-b[0],a[1]-b[1]};
+        private static double[] Scale(double[] a,double s)=>new[]{a[0]*s,a[1]*s};
+        private static double[] Perp(double[] a)=>new[]{-a[1],a[0]};
+        private static double Dot(double[] a,double[] b)=>a[0]*b[0]+a[1]*b[1];
+        private static double Cross(double[] a,double[] b)=>a[0]*b[1]-a[1]*b[0];
+        private static double[] Unit(double[] a)=>Scale(a,1/Math.Sqrt(Dot(a,a)));
+        private static double[] CirclePoint(double[] c,double r,double a)=>Add(c,new[]{r*Math.Cos(a),r*Math.Sin(a)});
+
+        private static bool TryReadPathEdges(string raw,out List<PathEdge> edges)
+        {
+            edges=new List<PathEdge>();double[] last=null;
+            raw=Outer(raw);
+            if(string.IsNullOrWhiteSpace(raw)||raw.Length>250)return false;
+            foreach(string token in raw.Split(new[]{';'},StringSplitOptions.RemoveEmptyEntries))
+            {
+                double[] first,end,center=null;double sweep=0;
+                if(token.StartsWith("A:",StringComparison.Ordinal))
+                {
+                    if(!Parse(token.Substring(2),5,out var a)||a[2]<.1||Math.Abs(a[3])>360||Math.Abs(a[4])<1e-6||Math.Abs(a[4])>=360)return false;
+                    center=new[]{a[0],a[1]};sweep=a[4]*Math.PI/180;
+                    first=CirclePoint(center,a[2],a[3]*Math.PI/180);
+                    end=CirclePoint(center,a[2],a[3]*Math.PI/180+sweep);
+                }
+                else { if(!Parse(token,2,out var pt))return false; first=end=pt; }
+                if(last!=null && Distance(last,first)>1e-8)
+                {
+                    if(Distance(last,first)<=.5)return false;
+                    edges.Add(new PathEdge(last,first));
+                }
+                if(center!=null)edges.Add(new PathEdge(first,end,center,sweep));
+                last=end;
+            }
+            return edges.Count>0;
+        }
+
+        private static PathEdge Offset(PathEdge edge,double offset)
+        {
+            var a=Add(edge.Start,Scale(Perp(edge.Tangent(false)),offset));
+            var b=Add(edge.End,Scale(Perp(edge.Tangent(true)),offset));
+            if(edge.Center!=null && edge.Radius-Math.Sign(edge.Sweep)*offset<=1e-6)return null;
+            return new PathEdge(a,b,edge.Center,edge.Sweep);
+        }
+
+        // Infinite supporting curves are intersected only near the shared
+        // vertex. This is a true miter, including non-tangent line/arc joins.
+        private static bool Join(PathEdge a,PathEdge b,double[] vertex,double half,out double[] at)
+        {
+            at=null;
+            var candidates=new List<double[]>();
+            const double eps=1e-7;
+            if(Distance(a.End,b.Start)<eps)candidates.Add(a.End);
+            else if(a.Center==null&&b.Center==null)
+            {
+                var d=a.Tangent(true);var e=b.Tangent(false);double den=Cross(d,e);
+                if(Math.Abs(den)<1e-12)return false;
+                candidates.Add(Add(a.End,Scale(d,Cross(Sub(b.Start,a.End),e)/den)));
+            }
+            else if(a.Center==null||b.Center==null)
+            {
+                var line=a.Center==null?a:b;var arc=a.Center==null?b:a;
+                var v=line.Tangent(false);var q=Sub(arc.Center,line.Start);
+                var foot=Add(line.Start,Scale(v,Dot(q,v)));
+                double d=Distance(foot,arc.Center),r=arc.Radius;
+                if(d>r+eps)return false;
+                double k=Math.Sqrt(Math.Max(0,(r-d)*(r+d)));
+                candidates.Add(Add(foot,Scale(v,k)));candidates.Add(Add(foot,Scale(v,-k)));
+            }
+            else
+            {
+                double d=Distance(a.Center,b.Center),r=a.Radius,s=b.Radius;
+                if(d<eps||d>r+s+eps||d<Math.Abs(r-s)-eps)return false;
+                var v=Scale(Sub(b.Center,a.Center),1/d);
+                double x=(r*r-s*s+d*d)/(2*d);
+                double h=Math.Sqrt(Math.Max(0,(r-x)*(r+x)));
+                var foot=Add(a.Center,Scale(v,x));
+                candidates.Add(Add(foot,Scale(Perp(v),h)));candidates.Add(Add(foot,Scale(Perp(v),-h)));
+            }
+            double best=double.PositiveInfinity;
+            foreach(var p in candidates)
+            {
+                double dist=Distance(p,vertex);
+                if(dist<best){best=dist;at=p;}
+            }
+            return at!=null&&best<=2*half+eps;
+        }
+        private static bool TryOffsetSide(List<PathEdge> path,double offset,out List<PathEdge> side)
+        {
+            side=new List<PathEdge>();
+            foreach(var edge in path){var e=Offset(edge,offset);if(e==null)return false;side.Add(e);}
+            for(int i=0;i<side.Count-1;i++)
+            {
+                var a=side[i];var b=side[i+1];
+                if(!Join(a,b,path[i].End,Math.Abs(offset),out var at))return false;
+                a.End=b.Start=at;
+            }
+            for(int i=0;i<side.Count;i++)
+            {
+                var e=side[i];var orig=path[i];
+                if(Distance(e.Start,e.End)<1e-7)return false;
+                if(e.Center!=null)
+                {
+                    var a=Sub(e.Start,e.Center);var b=Sub(e.End,e.Center);
+                    double theta=Math.Atan2(Cross(a,b),Dot(a,b));
+                    theta+=2*Math.PI*Math.Round((orig.Sweep-theta)/(2*Math.PI));
+                    if(theta*orig.Sweep<=0||Math.Abs(theta)>=2*Math.PI||Math.Abs(Distance(e.Start,e.Center)-Distance(e.End,e.Center))>1e-6)return false;
+                    e.Sweep=theta;
+                }
+                else if(Dot(Sub(e.End,e.Start),Sub(orig.End,orig.Start))<=0)return false;
+            }
+            return true;
+        }
+        internal static List<PathEdge> ExactHoleOutline(double[] hole)
+        {
+            Capsule(hole,out var a,out var b);
+            double r=hole[2]/2,theta=hole.Length==5?hole[4]*Math.PI/180:0;
+            var result=new List<PathEdge>();
+            if(Distance(a,b)<1e-8)
+            {
+                var pts=new double[4][];
+                for(int i=0;i<4;i++)pts[i]=CirclePoint(a,r,theta+i*Math.PI/2);
+                for(int i=0;i<4;i++)result.Add(new PathEdge(pts[i],pts[(i+1)%4],a,Math.PI/2));
+            }
+            else
+            {
+                var b0=CirclePoint(b,r,theta-Math.PI/2);
+                var b1=CirclePoint(b,r,theta+Math.PI/2);
+                var a0=CirclePoint(a,r,theta+Math.PI/2);
+                var a1=CirclePoint(a,r,theta-Math.PI/2);
+                result.Add(new PathEdge(b0,b1,b,Math.PI));
+                result.Add(new PathEdge(b1,a0));
+                result.Add(new PathEdge(a0,a1,a,Math.PI));
+                result.Add(new PathEdge(a1,b0));
+            }
+            return result;
+        }
+        internal static double ExactArea(List<PathEdge> outline)
+        {
+            double sum=0;
+            foreach(var e in outline)
+            {
+                sum+=Cross(e.Start,e.End);
+                if(e.Center!=null)sum+=e.Radius*e.Radius*(e.Sweep-Math.Sin(e.Sweep));
+            }
+            return Math.Abs(sum)/2;
+        }
+        internal static bool TryExactPathOutline(string raw,double thickness,out List<PathEdge> outline)
+        {
+            outline=new List<PathEdge>();
+            if(!(thickness>=2&&thickness<=1e6)||!TryReadPathEdges(raw,out var path)||
+                !TryOffsetSide(path,thickness/2,out var left)||!TryOffsetSide(path,-thickness/2,out var right))return false;
+            outline.AddRange(left);
+            outline.Add(new PathEdge(left[left.Count-1].End,right[right.Count-1].End));
+            for(int i=right.Count-1;i>=0;i--)outline.Add(right[i].Reverse());
+            outline.Add(new PathEdge(right[0].Start,left[0].Start));
+            return ExactArea(outline)>1e-6;
+        }
+
         // Deterministic center-aligned path envelope, matching the native
         // non-corrugated miter rule. A valid footprint must be one simple polygon.
         internal static bool TryPathFootprint(string raw,double thickness,out List<double[]> footprint)
         {
             footprint=new List<double[]>();
+            if((raw??string.Empty).Contains("A:")&&!TryExactPathOutline(raw,thickness,out _))return false;
             if(!TryReadOutline(raw,out var path)||thickness<2||thickness>1e6||
                 double.IsNaN(thickness)||double.IsInfinity(thickness))return false;
             int n=path.Count;var left=new List<double[]>();var right=new List<double[]>();

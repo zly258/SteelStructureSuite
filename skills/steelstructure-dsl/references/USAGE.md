@@ -25,19 +25,19 @@
     sys.path.insert(0, str(Path("workbench").resolve()))
     from workbench.dsl import load, build_file, save_copy
     from workbench.engine import inspect_model
-    path = Path("dsl/厂房框架与屋盖/000_PortalFrame.dsl.json")
+    path = Path("docs/examples/training-member.dsl.json")
     key, params = load(path)
     model = build_file(path)
     report = inspect_model(model)
-    params["Span"] += 1000
-    save_copy(path, params, Path("PortalFrame_variant.dsl.json"))
+    # 在实际 DSL 中编辑 geometry.span 后另存，再重建与核对。
+
 
 注意：上述示例只演示模块调用。在工作台中打开新文件重建。原生门禁必须重新运行。
 
 ## CAD 真机验证
-在 CAD 中运行 `SS_DSL_LIBRARY` 打开扩展模型库。顶部「选择目录」切换用户库（递归分类目录，保存路径），「恢复默认」回到 `%LocalAppData%\SteelStructureSuite\DslLibrary`，不删除任何数据；内置库始终可切换浏览。外部目录不可访问时临时回退默认库并提示。可以将同名 PNG 放在 DSL 同目录，也可以选择归档的 `dsl/` 目录并保留相邻 `images/` 的相同分类结构。外部文件没有对应图片则不以默认构件图片替代。 大型库打开、刷新和切换目录时在后台可取消地扫描，显示当前来源与进度；每页 24 项，缩略图后台限并发解码。加载时禁用预检与放置，避免使用旧条目；取消加载可直接刷新。
+在 CAD 中运行 `SS_DSL_LIBRARY` 打开扩展模型库。双击或点击「放置」自动执行几何预检，通过后拾取插入点与旋转角，不进行默认工程荷载计算。顶部「选择目录」切换用户库（递归分类目录，保存路径），「恢复默认」回到 `%LocalAppData%\SteelStructureSuite\DslLibrary`，不删除任何数据；内置库始终可切换浏览。外部目录不可访问时临时回退默认库并提示。可以将同名 PNG 放在 DSL 同目录，也可以选择归档的 `dsl/` 目录并保留相邻 `images/` 的相同分类结构。外部文件没有对应图片则不以默认构件图片替代。 大型库打开、刷新和切换目录时在后台可取消地扫描，显示当前来源与进度；每页 24 项，缩略图后台限并发解码。加载时禁用预检与放置，避免使用旧条目；取消加载可直接刷新。
 
-将补丁按 README_先看.md 合并到对应 main 源码，编译加载插件。运行 SS_DSL_BATCH_TEST，选仅有 DSL 的样例目录。每份文件建立隔离 Database，输出原生 DWG、四个命名视图、实际几何/工程门禁诊断与 CSV/JSON。未完成、失败或不支持不得报告为成功。
+安装或编译加载当前版本插件。运行 SS_DSL_BATCH_TEST，选仅有 DSL 的样例目录。每份文件建立隔离 Database，输出原生 DWG、四个命名视图、实际几何/工程门禁诊断与 CSV/JSON。未完成、失败或不支持不得报告为成功。
 
 ## 原生能力清单更新（维护者）
 随源码版本更新由已有原生能力导出器生成 schema、能力、型钢和螺栓清单。可用 CAD 的 SS_DSL_EXPORT_CAP；离线几何与视觉核验由项目根目录 workbench/ 的 Python + Manifold 复刻完成，原生落图与严格门禁由 CAD 的 SS_DSL_DRYRUN / SS_DSL_APPLY / SS_DSL_BATCH_TEST 完成。validate/apply 的输出可读取 canExecute、nodeResults[].findings[] 与执行状态；不依赖独立 CLI。

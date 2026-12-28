@@ -53,6 +53,7 @@
     <Compile Include="Commands\ConnectionDetailingCommands.cs" />
     <Compile Include="Commands\GalleryCommands.cs" />
     <Compile Include="Commands\DslBatchTestCommands.cs" />
+    <Compile Include="Commands\DslParametricAssemblyCommands.cs" />
 
     <!-- 3. Domain (枚举与领域数据模型) -->
     <Compile Include="Domain\Enums\SectionShapeType.cs" />
@@ -191,6 +192,7 @@
     <Compile Include="Domain\Dsl\DslDocument.cs" />
     <Compile Include="Domain\Dsl\DslDocumentParser.cs" />
     <Compile Include="Services\Dsl\DslJsonCodec.cs" />
+    <Compile Include="Services\Dsl\DslAssemblyParameters.cs" />
     <Compile Include="Services\Dsl\DslPlacementResolver.cs" />
     <Compile Include="Services\Dsl\DslDefaultHydrator.cs" />
     <Compile Include="Services\Dsl\DslSemanticValidator.cs" />
@@ -210,6 +212,10 @@
       <Link>Library\Dsl\%(RecursiveDir)%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Include="..\dsl\**\*.parameters.json">
+      <Link>Library\Dsl\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Include="..\dsl\**\*.png">
       <Link>Library\Dsl\%(RecursiveDir)%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -221,6 +227,7 @@
     <!-- AI Modeling DSL Phase 2 (CAD Transaction Executor & Commands) -->
     <Compile Include="Services\Dsl\DslExecutionContext.cs" />
     <Compile Include="Services\Dsl\Cad\DslCadExecutor.cs" />
+    <Compile Include="Services\Dsl\Cad\DslParametricAssemblyCad.cs" />
     <Compile Include="Commands\DslCommands.cs" />
     <!-- AI Modeling DSL Phase 3 (Incremental Update, Reverse Export & Auto-Repair Advisor) -->
     <Compile Include="Services\Dsl\DslDocumentDiffer.cs" />

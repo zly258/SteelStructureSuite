@@ -30,6 +30,25 @@ class CuratedReferences(unittest.TestCase):
                     byid={p.id.split('/')[0]:p for p in m.parts}
                     self.assertAlmostEqual(rr["measuredGapMm"],byid[rr["a"]].solid.min_gap(byid[rr["b"]].solid,5),places=5)
                 self.assertTrue(f.with_name(f.name.replace(".dsl.json",".png")).is_file())
+                if case=="caged-access-ladder-149a":
+                    # Independent analytic line-circle miter intersections and
+                    # Green-theorem arc area from the drawing's source inputs.
+                    # Native CAD uses exact arcs, Manifold is a mesh QA preview.
+                    expected={
+                        "p151_1":(692865.8973169264,(-412.75,-26.956582238361,2184.4,412.75,762.0,2235.2)),
+                        "p152_2":(628341.7470915898,(-361.95,-27.721052007175,3167.0625,361.95,711.2,3217.8625)),
+                        "p152_3":(628341.7470915898,(-361.95,-27.721052007175,4149.725,361.95,711.2,4200.525)),
+                        "p152_4":(628341.7470915898,(-361.95,-27.721052007175,5030.7875,361.95,711.2,5081.5875)),
+                        "p148":(449108.10367078776,(-361.95,-26.927302007226,6286.5,419.1,711.2,6337.3)),
+                    }
+                    for part in m.parts:
+                        key=part.id.split('/')[0]
+                        if key not in expected:continue
+                        volume,bounds=expected.pop(key)
+                        self.assertAlmostEqual(part.solid.volume(),volume,delta=volume*.00005)
+                        for actual,target in zip(part.solid.bounding_box(),bounds):
+                            self.assertAlmostEqual(actual,target,delta=.05)
+                    self.assertFalse(expected)
                 if case=="Ponderosa-R16001":
                     self.assertEqual(306,len(connections["expected_pairs"]))
                     self.assertEqual(1,len(qa["referenceContactGraph"]["connected_components"]))

@@ -79,6 +79,7 @@ Source: "..\docs\images\components\*.png"; DestDir: "{code:ZwCADDir}\SteelStruct
 Source: "..\docs\images\connections\*.png"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\images\connections"; Flags: ignoreversion
 Source: "..\dsl\library-root.txt"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\Library\Dsl"; Flags: ignoreversion
 Source: "..\dsl\*.dsl.json"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\Library\Dsl"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
+Source: "..\dsl\*.parameters.json"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\Library\Dsl"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
 Source: "..\dsl\*.png"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\Library\Dsl"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
 Source: "..\images\*.png"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\Library\Dsl\Thumbnails"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "..\LICENSE"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\Help"; DestName: "LICENSE.txt"; Flags: ignoreversion
@@ -157,7 +158,7 @@ begin
     'SS_CONVEYOR_TRUSS SS_CORNER_JOINT SS_CRANE_BEAM SS_CRANE_PORTAL SS_CRANE_TRUSS_BRAKE ';
   ZwCommandList := ZwCommandList +
     'SS_CROSSOVER_BRIDGE SS_CURTAIN_WALL SS_DIAG_GRID SS_DOUBLE SS_DRAWCFG ' +
-    'SS_DRAWING SS_DROPZ0 SS_DSL_APPLY SS_DSL_APPLY_GEOMETRY SS_DSL_BATCH_GEOMETRY_TEST SS_DSL_BATCH_TEST SS_DSL_CHECK_GEOMETRY SS_DSL_DRYRUN SS_DSL_EXPORT_CAP ' +
+    'SS_DRAWING SS_DROPZ0 SS_DSL_APPLY SS_DSL_APPLY_GEOMETRY SS_DSL_BATCH_GEOMETRY_TEST SS_DSL_BATCH_TEST SS_DSL_BUILD SS_DSL_CHECK_GEOMETRY SS_DSL_DRYRUN SS_DSL_EDIT_PARAMETRIC SS_DSL_EXPORT_CAP SS_DSL_PLACE_PARAMETRIC ' +
     'SS_DSL_EXPORT_SELECTION SS_DSL_LIBRARY SS_DSL_PLACE SS_DSL_VERIFY_STEP SS_DSTV_EXPORT ' +
     'SS_DWGMERGE SS_EBF_FRAME SS_EDIT SS_EQUIP_SUPPORT SS_ESP_SCR_FRAME ';
   ZwCommandList := ZwCommandList +

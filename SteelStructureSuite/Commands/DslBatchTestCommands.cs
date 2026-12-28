@@ -93,6 +93,7 @@ namespace SteelStructureSuite.Commands
                 string prefix = source.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
                     + Path.DirectorySeparatorChar;
                 string[] files = Directory.GetFiles(source, "*.json", SearchOption.AllDirectories)
+                    .Where(f => !f.EndsWith(".parameters.json", StringComparison.OrdinalIgnoreCase))
                     .OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToArray();
                 if (files.Length == 0)
                 { ed.WriteMessage("\n[DSL 批量测试] 未找到 JSON 文件。"); return; }

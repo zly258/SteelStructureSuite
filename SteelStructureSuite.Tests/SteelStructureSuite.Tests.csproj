@@ -97,6 +97,7 @@
     <Compile Include="..\SteelStructureSuite\Domain\Dsl\DslDocument.cs" Link="Linked\Dsl\DslDocument.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Dsl\DslDocumentParser.cs" Link="Linked\Dsl\DslDocumentParser.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslJsonCodec.cs" Link="Linked\Dsl\DslJsonCodec.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslAssemblyParameters.cs" Link="Linked\Dsl\DslAssemblyParameters.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslPlacementResolver.cs" Link="Linked\Dsl\DslPlacementResolver.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslDefaultHydrator.cs" Link="Linked\Dsl\DslDefaultHydrator.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslSemanticValidator.cs" Link="Linked\Dsl\DslSemanticValidator.cs" />

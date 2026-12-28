@@ -1,6 +1,6 @@
 <h1 align="center">SteelStructureSuite</h1>
 
-<p align="center"><b>Reduce repetitive steel detailing in AutoCAD and ZWCAD: parametric steel modeling, component libraries, material takeoff and engineering drawings.</b></p>
+<p align="center"><b>AI-assisted parametric steel modeling in AutoCAD and ZWCAD: editable components, DSL and standalone visual checks, takeoff and detailing.</b></p>
 
 <p align="center">
   <a href="./README.md">简体中文</a> | <a href="./README.en.md">English</a>
@@ -34,11 +34,19 @@
 |---|---|---|
 | [<img src="./docs/images/readme-preview/ui-catalog.png" width="245" alt="Component catalog">](./docs/images/ui-catalog.png) | [<img src="./docs/images/readme-preview/takeoff-sample.png" width="245" alt="Material takeoff">](./docs/images/takeoff-sample.png) | [<img src="./docs/images/readme-preview/detail-drawing.png" width="245" alt="Detail drawing">](./docs/images/detail-drawing.png) |
 
-All images are existing project screenshots. [Browse all structures and connections →](./docs/MODEL-CATALOG.en.md)
+The native catalog images and UI screenshots are existing project assets. [Browse all structures and connections →](./docs/MODEL-CATALOG.en.md)
 
 **Workflow:** open the catalog with `SS_PARAM_CATALOG` → set dimensions and place components → edit parameters with `SS_EDIT` → export material takeoff with `SS_BOM` → produce detail drawings with `SS_DRAWING` or `SS_BATCHDRAW`.
 
 This is a modeling and detailing tool; structural calculations and project-specific engineering approval remain separate.
+
+## AI modeling with Skills
+
+Use the open [steelstructure-dsl Skill](./skills/steelstructure-dsl/SKILL.md) with a compatible AI agent to generate JSON from drawings and dimensions, inspect in the independent PySide6 + Manifold workbench, and verify in CAD. No programming is needed to start. See [quick start](./docs/QUICKSTART.en.md) and [AI modeling guide](./docs/AI-MODELING.en.md).
+
+[<img src="./dsl/bridge_steel/Ponderosa_USFS_R16001_nominal_primary_steel.png" width="420" alt="Ponderosa nominal primary bridge steel, actual DSL render">](./dsl/README.md)
+
+The curated DSL library currently has five drawing-derived geometry references (307 parts). Geometry verification does not certify structural design; the bridge shown covers nominal primary steel only.
 
 ## Highlights
 
@@ -46,7 +54,7 @@ This is a modeling and detailing tool; structural calculations and project-speci
 |---|---|
 | 156 structures + 51 detailing connections | Pipe supports, power/metallurgy, special structures, zone assemblies, industrial frames, platforms/stairs, chemical equipment, steel members and bridges. |
 | 5 ribbon panels + industry tree catalog | Model management / Parametric Components / Modeling Aids / Takeoff & Drawing / Help; `SS_PARAM_CATALOG` supports category tree, favorites, 3D gallery preview and search. |
-| Section & template libraries | 24 section types, 176 preset specs; 3 presets per structure + JSON template library + assembly template library with import/export. |
+| Section & template libraries | 561 section entries in the current Skills catalog; 3 presets per structure + JSON template library + assembly template library with import/export. |
 | Zone bays & segment specs | Platforms / pipe racks / walkways support per-bay spans and sections; rack layers, spans and column bracing; up to 12 pipe codes. |
 | Material takeoff & detailing | `SS_BOM` aggregates by section/material/length and exports `.xlsx`; `SS_DRAWING` / `SS_BATCHDRAW` output GB A1–A4 detail drawings. |
 | Modeling aids | Logical grouping, elevation bracing, member trimming, line-to-steel conversion with corner arcs, 3D arrays and grip editing. |
@@ -106,9 +114,10 @@ Full command list: [docs/COMMANDS.en.md](./docs/COMMANDS.en.md).
 
 | Topic | Content | Link |
 |---|---|---|
-| User manual (Chinese) | Install, UI, commands and FAQ | [docs/UserManual.md](./docs/UserManual.md) / [HTML](./docs/UserManual.html) |
+| User manual | Install, UI, commands and FAQ | [English manual](./docs/UserManual.en.md) / [中文](./docs/UserManual.md) / [Chinese HTML](./docs/UserManual.html) |
 | Model catalog | 156 structures + 51 connections gallery | [MODEL-CATALOG.en.md](./docs/MODEL-CATALOG.en.md) / [中文](./docs/MODEL-CATALOG.md) |
-| Offline DSL workbench | Standalone PySide6 + Manifold workbench; legacy defaults removed, curated engineering cases added after verification | [workbench/README.md](./workbench/README.md) |
+| Quick start and AI Skills | Install, generate and validate DSL | [Quick start](./docs/QUICKSTART.en.md) / [AI guide](./docs/AI-MODELING.en.md) |
+| Offline DSL workbench | Standalone PySide6 + Manifold workbench; curated drawing-derived cases and external libraries | [workbench/README.md](./workbench/README.md) |
 | Gallery index | 245 AutoCAD screenshot index | [SCRIPT-CATALOG.en.md](./docs/SCRIPT-CATALOG.en.md) / [中文](./docs/SCRIPT-CATALOG.md) |
 | Full command reference | Management, templates, batch tools, modeling aids, structures | [docs/COMMANDS.en.md](./docs/COMMANDS.en.md) / [中文](./docs/COMMANDS.md) |
 | Build & packaging | MSBuild, Inno Setup and release scripts | [docs/BUILD.en.md](./docs/BUILD.en.md) / [中文](./docs/BUILD.md) |

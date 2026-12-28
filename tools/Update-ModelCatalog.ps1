@@ -611,6 +611,7 @@ code { background:var(--surface); border:1px solid var(--border); padding:1px 5p
     <h3>目录导航</h3>
     <a href="#sec-install">A. 安装与加载</a>
     <a href="#sec-quickstart">B. 五分钟快速开始</a>
+    <a href="#sec-ai-dsl">AI 驱动建模与 DSL 图库</a>
     <a href="#sec-components">C. 参数化构件图库 ($totalStructures)</a>
     <a href="#sec-connections">D. 深化节点图库 ($totalConnections)</a>
     <a href="#sec-commands">E. 命令总表</a>
@@ -648,6 +649,13 @@ code { background:var(--surface); border:1px solid var(--border); padding:1px 5p
       </ol>
     </section>
 
+    <section id="sec-ai-dsl">
+      <h2>AI 驱动建模与 DSL 图库</h2>
+      <p>使用 steelstructure-dsl Skill，将完整规范、能力清单、截面表及参考提供给支持 Skills 的 Agent 或作为网页任务附件，根据实际图纸和尺寸生成 JSON DSL；不虚构参数或荷载。独立 Python 3.12 + PySide6 + Manifold 工作台在仓库 workbench 目录（install.bat / start.bat），可打开 DSL 并检查实际几何。</p>
+      <p>运行 SS_DSL_LIBRARY 浏览内置或用户库，选择目录、恢复默认、刷新并分类检索。双击或放置自动几何预检，然后选择插入点和旋转角；不会自动填入工程荷载。</p>
+      <p>SS_DSL_BUILD 直接选择文件，按 DSL 定义的绝对坐标和方向建模，不拾点。SS_DSL_CHECK_GEOMETRY / SS_DSL_APPLY_GEOMETRY 为几何路线；SS_DSL_DRYRUN / SS_DSL_APPLY 为独立工程路线。Manifold 网格、原生 CAD 与结构验收必须分别核验。</p>
+      <p><a href="https://github.com/zly258/SteelStructureSuite/blob/main/docs/QUICKSTART.md">五分钟快速上手</a> · <a href="https://github.com/zly258/SteelStructureSuite/blob/main/docs/AI-MODELING.md">AI 建模指南（提示词、教学 DSL 与验证流程）</a></p>
+    </section>
     <section id="sec-components">
       <h2>C. 全部参数化构件图库（共 $totalStructures 类）</h2>
       <div class="filter-bar" data-target="comp">

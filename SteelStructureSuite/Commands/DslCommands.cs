@@ -80,6 +80,56 @@ namespace SteelStructureSuite.Commands
         [CommandMethod(DslCommandNames.ApplyGeometry, CommandFlags.Modal)]
         public void ApplyGeometryDsl() => RunGeometryDsl(true);
 
+        /// <summary>打开一个 DSL，使用文件定义的绝对世界坐标与方向直接建立几何，不拾点或自动工程校核。</summary>
+        [CommandMethod(DslCommandNames.Build, CommandFlags.Modal)]
+        public void BuildDsl()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            Editor ed = doc.Editor;
+            try
+            {
+                string filePath = PickOpenDslFile("选择要直接创建的 SteelStructureDSL 文件");
+                if (string.IsNullOrWhiteSpace(filePath)) return;
+                string json = File.ReadAllText(filePath, Encoding.UTF8);
+                var report = DslGeometryGate.DryRun(json, out var plan);
+                PrintValidationSummary(ed, filePath, report, plan);
+                if (!report.CanExecuteGeometry || plan == null)
+                {
+                    ed.WriteMessage("\n[SteelStructureSuite] 几何预检未通过，未创建任何图元。\n");
+                    return;
+                }
+
+                // For a verified fixed-topology recipe, direct creation also preserves
+                // the whole assembly's editable dimensions and member identity.
+                if (filePath.EndsWith(".dsl.json", StringComparison.OrdinalIgnoreCase))
+                {
+                    var recipePath = DslAssemblyParameters.SidecarPath(filePath);
+                    if (File.Exists(recipePath))
+                    {
+                        var recipe = File.ReadAllText(recipePath, Encoding.UTF8);
+                        using (doc.LockDocument())
+                            DslParametricAssemblyCad.Place(doc.Database, json, recipe, null, Point3d.Origin, 0.0);
+                        ed.Regen();
+                        ed.WriteMessage("\n[SteelStructureSuite] 已按 DSL 绝对位置创建整体，可使用 SS_DSL_EDIT_PARAMETRIC 编辑尺寸与截面。未经工程校核。\n");
+                        return;
+                    }
+                }
+
+                // The file already specifies absolute world positions and orientations.
+                // Do not offset or rotate them a second time, or prompt for a placement transform.
+                var exec = DslCadExecutor.Execute(doc, plan, json, transform: null);
+                ed.WriteMessage(exec.Success
+                    ? $"\n[SteelStructureSuite] 已创建 {exec.CreatedStructureCount} 个构件、{exec.CreatedEntityCount} 个图元（未经工程校核）。\n"
+                    : $"\n[SteelStructureSuite] 创建失败（Op={exec.FailedOpId}）：{exec.ErrorMessage}（回滚：{(exec.RolledBack ? "完成" : "异常")}）。\n");
+            }
+            catch (System.Exception ex)
+            {
+                PluginDiagnosticsLog.LogException("DslCommands." + DslCommandNames.Build, ex);
+                ed.WriteMessage($"\n[SteelStructureSuite] {DslCommandNames.Build} 执行异常：{ex.Message}\n");
+            }
+        }
+
         private static void RunGeometryDsl(bool apply)
         {
             Document doc=Application.DocumentManager.MdiActiveDocument;
@@ -223,6 +273,12 @@ namespace SteelStructureSuite.Commands
                 return;
             }
 
+            if (geometryOnly && filePath.EndsWith(".dsl.json", StringComparison.OrdinalIgnoreCase) &&
+                File.Exists(DslAssemblyParameters.SidecarPath(filePath)))
+            {
+                DslParametricAssemblyCommands.PlaceInteractive(doc, ed, filePath);
+                return;
+            }
             string json = File.ReadAllText(filePath, Encoding.UTF8);
             ModelingExecutionPlan plan;
             DslValidationReport report = geometryOnly ? DslGeometryGate.DryRun(json, out plan) : DslEngineeringGate.DryRun(json, out plan);

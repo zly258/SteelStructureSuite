@@ -40,6 +40,7 @@ LABELS = {
     "orientation": "截面方向", "sectionorientation":"截面方向", "sectionalign":"截面对齐",
     "planalign":"平面对齐", "originx":"插入点 X (mm)", "originy":"插入点 Y (mm)",
     "originz":"插入点 Z (mm)", "rotationdeg":"旋转角 (°)", "material":"材质",
+    "awidth":"A 单元宽度 (mm)", "bwidth":"B 单元宽度 (mm)", "beamlength":"主梁长度 (mm)", "railsection":"横杆截面",
     "rackbayspacingstext":"管廊跨距列表", "zonebaysxtext":"X 方向跨距列表", "zonebaysytext":"Y 方向跨距列表",
 }
 
@@ -92,7 +93,8 @@ class ParameterEditor(QWidget):
         self.form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         self.form.setVerticalSpacing(5)
 
-    def load(self, params):
+    def load(self, params, definitions=None):
+        definitions=definitions or {}
         while self.form.rowCount():
             self.form.removeRow(0)
         self._fields.clear()
@@ -104,9 +106,9 @@ class ParameterEditor(QWidget):
                 widget.setToolTip(str(key))
             elif str(key).casefold().endswith("section") and callable(getattr(engine,"section_names",None)):
                 widget=QComboBox()
-                widget.setEditable(True)
+                widget.setEditable(key not in definitions)
                 widget.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
-                names=engine.section_names()
+                names=definitions[key]["choices"] if key in definitions else engine.section_names()
                 widget.addItems(list(names))
                 widget.setCurrentText(str(value or ""))
                 completer=widget.completer()
@@ -120,7 +122,8 @@ class ParameterEditor(QWidget):
                 else:
                     text = str(value)
                 widget = QLineEdit(text)
-                widget.setToolTip(str(key))
+                limits=definitions.get(key,{})
+                widget.setToolTip(f"{key}: {limits['min']}~{limits['max']}" if "min" in limits else str(key))
                 widget.setClearButtonEnabled(False)
             label = QLabel(_label(key))
             label.setToolTip(str(key))
@@ -608,8 +611,8 @@ class WorkbenchWindow(QMainWindow):
             self._source_params=dict(params)
             info=self._by_key.get(self.active_key,{})
             self.model_title.setText(f"{path.name} · {'多构件原始 DSL' if key==dsl.ASSEMBLY_KEY else info.get('name',key)}")
-            self.param_title.setText("多构件原始 DSL 只读检查；逐构件修改请编辑原 DSL 的 structures。" if key==dsl.ASSEMBLY_KEY else "当前 DSL 原始参数。可修改预览，原文件不会被覆盖；修改后的预览不等于原文件验证。")
-            self.parameters.load(dict(params))
+            self.param_title.setText("整体参数化 DSL：修改尺寸或截面后重建全部构件；源图不变。" if key==dsl.PARAMETRIC_ASSEMBLY_KEY else "多构件原始 DSL 只读检查；逐构件修改请编辑原 DSL 的 structures。" if key==dsl.ASSEMBLY_KEY else "当前 DSL 原始参数。可修改预览，原文件不会被覆盖；修改后的预览不等于原文件验证。")
+            self.parameters.load(dict(params),self._assembly_parameter_definitions())
             # The CAD DSL executor can route an extended structure differently
             # from the ordinary interactive native placement path. Only the
             # DSL-specific builder may decide whether the source is supported.
@@ -784,10 +787,15 @@ class WorkbenchWindow(QMainWindow):
         self.statusBar().showMessage(f"失败：{exc}")
         self.tabs.setCurrentIndex(2)
 
+    def _assembly_parameter_definitions(self):
+        if self.active_key!=dsl.PARAMETRIC_ASSEMBLY_KEY or self.active_file is None:return {}
+        from . import assembly_parameters as ap
+        return {p["name"]:p for p in ap._parse(ap.sidecar_path(self.active_file).read_text(encoding="utf-8"))["parameters"]}
+
     def _reset_params(self):
         if self.active_key and not self._batch_running:
             if self.active_file is not None and self._source_params is not None:
-                self.parameters.load(dict(self._source_params))
+                self.parameters.load(dict(self._source_params),self._assembly_parameter_definitions())
             else:
                 self.parameters.load(dict(engine.defaults(self.active_key)))
             self._build_active()
@@ -810,6 +818,9 @@ class WorkbenchWindow(QMainWindow):
                 if current_sha!=self._source_sha256:
                     raise ValueError("原 DSL 文件已被外部修改，请重新打开后检查。")
                 model=dsl.build_file(self.active_file)
+            elif self.active_file is not None and self.active_key == dsl.PARAMETRIC_ASSEMBLY_KEY:
+                if hashlib.sha256(self.active_file.read_bytes()).hexdigest()!=self._source_sha256:raise ValueError('原 DSL 文件已被外部修改，请重新打开。')
+                model=dsl.build_file(self.active_file,values)
             elif self.active_file is not None:
                 model=dsl.build_preview(self.active_key,values)
             else:

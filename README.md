@@ -1,6 +1,6 @@
 <h1 align="center">SteelStructureSuite</h1>
 
-<p align="center"><b>在 AutoCAD/ZWCAD 中减少钢结构重复建模与统计工作：参数化梁柱、节点构件、材料统计及施工详图。</b></p>
+<p align="center"><b>AI 驱动参数化钢结构建模：AutoCAD/ZWCAD 可编辑构件、DSL 与独立视觉核验、材料统计及施工详图。</b></p>
 
 <p align="center">
   <a href="./README.md">简体中文</a> | <a href="./README.en.md">English</a>
@@ -40,13 +40,21 @@
 
 本工具用于几何建模、算量和详图表达，不代替结构受力计算及工程审查。
 
+## AI 驱动建模：Skills + DSL
+
+使用开源 [steelstructure-dsl Skill](./skills/steelstructure-dsl/SKILL.md)，让兼容 Agent 根据图纸和尺寸生成 JSON，不会编程也能开始。独立 PySide6 + Manifold 工作台实际重建和检查，最后在 CAD 中验证与落图。[五分钟快速上手](./docs/QUICKSTART.md) · [AI 建模指南](./docs/AI-MODELING.md)
+
+[<img src="./dsl/bridge_steel/Ponderosa_USFS_R16001_nominal_primary_steel.png" width="420" alt="Ponderosa 桥名义主钢体系 DSL 实际渲染">](./dsl/README.md)
+
+精选 DSL 库当前含 5 套真实图纸几何参考（307 件），支持外部库，不用重复默认构件填充。图示桥梁仅覆盖名义主钢体系，几何检查不代替结构承载力校核。
+
 ## 核心亮点
 
 | 能力 | 工程价值 |
 |---|---|
 | 156 类参数化构件 + 51 类深化节点 | 管道支吊架、电力冶金、特种构件、区域组合、厂房框架、平台梯道、化工设备、型钢绘制、钢桥工程 9 大分类，全部真实三维实体。 |
 | 5 大功能区 + 行业树形图库 | 模型管理 / 参数化构件 / 建模辅助 / 算量出图 / 帮助与规范；`SS_PARAM_CATALOG` 支持分类树、收藏、三维图库预览与搜索。 |
-| 型钢截面库与模板库 | 24 种截面类型、176 条预置规格；每种构件 3 种预设 + JSON 模板库 + 自由组合体模板库，支持导入导出。 |
+| 型钢截面库与模板库 | 当前 Skills 收录 561 条真实截面；每种构件 3 种预设 + JSON 模板库 + 自由组合体模板库，支持导入导出。 |
 | 区域成套与逐段规格 | 钢平台 / 管廊 / 走道桥支持逐段跨距与截面；管廊支持层数、跨距与柱间支撑；管码上限 12。 |
 | 材料统计与施工详图 | `SS_BOM` 按截面/材质/单长统计并导出 `.xlsx`；`SS_DRAWING` / `SS_BATCHDRAW` 输出国标 A1–A4 施工详图。 |
 | 建模辅助 | 逻辑编组、立面斜撑、节点切平、直线转型钢（自动转角圆弧）、三维阵列与夹点编辑。 |
@@ -106,9 +114,10 @@ flowchart TB
 
 | 主题 | 内容 | 链接 |
 |---|---|---|
-| 用户操作手册 | 安装、界面、命令与常见问题（中文） | [docs/UserManual.md](./docs/UserManual.md) / [HTML](./docs/UserManual.html) |
+| 用户操作手册 | 安装、界面、命令与常见问题（中文） | [中文](./docs/UserManual.md) / [English](./docs/UserManual.en.md) / [HTML](./docs/UserManual.html) |
 | 模型库图鉴 | 156 类构件 + 51 类节点完整图库（中/英） | [MODEL-CATALOG.md](./docs/MODEL-CATALOG.md) / [EN](./docs/MODEL-CATALOG.en.md) |
-| 离线 DSL 工作台 | PySide6 + Manifold 独立工作台，支持真实工程 DSL；旧默认案例已移除，精选库逐步补充 | [workbench/README.md](./workbench/README.md) |
+| 快速上手和 AI Skills | 从安装、AI 生成到视觉校验与落图 | [快速开始](./docs/QUICKSTART.md) / [AI 建模](./docs/AI-MODELING.md) |
+| 离线 DSL 工作台 | PySide6 + Manifold 独立工作台，支持真实工程 DSL；精选图纸参考案例与外部库 | [workbench/README.md](./workbench/README.md) |
 | 脚本与图库索引 | 245 张实拍图索引（中/英） | [SCRIPT-CATALOG.md](./docs/SCRIPT-CATALOG.md) / [EN](./docs/SCRIPT-CATALOG.en.md) |
 | 完整命令速查 | 综合管理、模板、批处理、建模辅助、构件与节点 | [docs/COMMANDS.md](./docs/COMMANDS.md) / [EN](./docs/COMMANDS.en.md) |
 | 源码编译与打包 | MSBuild、Inno Setup 与发布脚本 | [docs/BUILD.md](./docs/BUILD.md) / [EN](./docs/BUILD.en.md) |

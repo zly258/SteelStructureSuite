@@ -2867,7 +2867,18 @@ namespace SteelStructureSuite.Services.Modeling
                     double ang = a0 + (a1 - a0) * k / samples;
                     hoop.Add(new Point3d(centerX + cageR * Math.Cos(ang), centerY + cageR * Math.Sin(ang), hz));
                 }
-                AddContinuousMember(parts, "护笼横箍", pipeRung, hoop, bendRadius: 0.0, smooth: true, closed: false);
+                // The tube follows a true circular arc, not a fitted spline
+                // or a chain of straight cylinders. Circular profile is invariant
+                // to reversal, so use the equivalent counterclockwise path.
+                using(var arc=new Arc(Point3d.Origin,cageR,0,a0-a1))
+                {
+                    arc.TransformBy(Matrix3d.Rotation(a1,Vector3d.ZAxis,Point3d.Origin));
+                    arc.TransformBy(Matrix3d.Displacement(new Vector3d(centerX,centerY,hz)));
+                    Solid3d solid=CurveSweepService.SweepProfileAlongCurve(pipeRung,arc);
+                    if(solid==null)throw new InvalidOperationException("护笼横箍圆弧扫掠失败，禁止分段近似："+CurveSweepService.LastSweepError);
+                    parts.Add(new SolidMemberPart { Solid=solid,RoleName="护笼横箍",SectionName=pipeRung.Name,
+                        Section=pipeRung,IsPlate=false,StartPt=hoop[0],EndPt=hoop[hoop.Count-1],PathPoints=hoop });
+                }
                 Point3d rightStile = new Point3d(w, 0, hz);
                 Point3d leftStile = new Point3d(0, 0, hz);
                 if (rightStile.DistanceTo(hoop[0]) > 20.0)
@@ -3396,8 +3407,16 @@ namespace SteelStructureSuite.Services.Modeling
                 else foot=BuildPathExtrudedPlateFootprint(ResolvePathExtrudedBasePath(p),th,p.PlanAlign,p.PlateWaveHeight,p.PlateWaveLength,out expLen);
                 if (foot.Count >= 4)
                 {
-                    Solid3d pathSolid = SectionSolidBuilder.CreateExtrudedPolygonPlate(
-                        foot, plateH, xzPath ? Point3d.Origin : new Point3d(0, 0, plateH * 0.5), Vector3d.XAxis, xzPath ? Vector3d.ZAxis : Vector3d.YAxis);
+                    var pathOrigin=xzPath ? Point3d.Origin : new Point3d(0,0,plateH*.5);
+                    var yAxis=xzPath ? Vector3d.ZAxis : Vector3d.YAxis;
+                    Solid3d pathSolid;
+                    if((p.PlateContourSerialized??"").Contains("A:"))
+                    {
+                        if(!PlateContourHoles.TryExactPathOutline(p.PlateContourSerialized,th,out var exact))
+                            throw new InvalidOperationException("弯板圆弧偏置或斜接无效，禁止离散回退。");
+                        pathSolid=SectionSolidBuilder.CreateExtrudedCurvedPlate(exact,plateH,pathOrigin,Vector3d.XAxis,yAxis);
+                    }
+                    else pathSolid=SectionSolidBuilder.CreateExtrudedPolygonPlate(foot,plateH,pathOrigin,Vector3d.XAxis,yAxis);
                     if (pathSolid != null)
                     {
                         if(faceMachined)
@@ -3411,15 +3430,10 @@ namespace SteelStructureSuite.Services.Modeling
                                 {
                                     int k=(int)face[0];var a=path[k];var b=path[k+1];
                                     var t=(b-a).GetNormal();var x=new Vector3d(t.X,t.Y,0);var origin=new Point3d(a.X,a.Y,0);
-                                    // The hole polygon is in (station,z) on the straight face centerplane.
-                                    List<double[]> holeOutline;
-                                    if(face[3]==face[4])
-                                    {
-                                        holeOutline=new List<double[]>();
-                                        for(int j=0;j<128;j++){ double angle=2*Math.PI*j/128;holeOutline.Add(new[]{face[1]+face[3]/2*Math.Cos(angle),face[2]+face[3]/2*Math.Sin(angle)}); }
-                                    }
-                                    else holeOutline=PlateContourHoles.SlotOutline(new[]{face[1],face[2],face[3],face[4],face[5]});
-                                    using (Solid3d cutter=SectionSolidBuilder.CreateExtrudedPolygonPlate(holeOutline.Select(v=>new Point2d(v[0],v[1])).ToList(),th+4,origin,x,Vector3d.ZAxis,minimumThickness:2))
+                                    // The analytic circular/capsule cutter is in
+                                    // (station,z) on the straight face centerplane.
+                                    var holeOutline=PlateContourHoles.ExactHoleOutline(new[]{face[1],face[2],face[3],face[4],face[5]});
+                                    using (Solid3d cutter=SectionSolidBuilder.CreateExtrudedCurvedPlate(holeOutline,th+4,origin,x,Vector3d.ZAxis))
                                     {
                                         if(cutter==null)throw new InvalidOperationException("弯板直段孔切割体失败。");
                                         pathSolid.BooleanOperation(BooleanOperationType.BoolSubtract,cutter);
@@ -3640,8 +3654,8 @@ namespace SteelStructureSuite.Services.Modeling
                                 bool vertical = p.PlateOrientation == SteelPlateOrientation.Vertical;
                                 if (hole.Length == 5)
                                 {
-                                    var outline = PlateContourHoles.SlotOutline(hole).Select(v => new Point2d(v[0],v[1])).ToList();
-                                    using (Solid3d cutter = SectionSolidBuilder.CreateExtrudedPolygonPlate(outline, th+4.0, polyOrigin, xAxis, yAxis, minimumThickness:2.0))
+                                    var outline = PlateContourHoles.ExactHoleOutline(hole);
+                                    using (Solid3d cutter = SectionSolidBuilder.CreateExtrudedCurvedPlate(outline, th+4.0, polyOrigin, xAxis, yAxis))
                                     {
                                         if(cutter==null)throw new InvalidOperationException("长圆孔切割体生成失败。");
                                         polySolid.BooleanOperation(BooleanOperationType.BoolSubtract,cutter);
