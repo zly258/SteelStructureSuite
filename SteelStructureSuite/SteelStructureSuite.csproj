@@ -74,6 +74,7 @@
     <Compile Include="Domain\Models\SteelStructureParams.cs" />
     <Compile Include="Domain\Models\PlateContourHoles.cs" />
     <Compile Include="Domain\Models\MemberEndCutGeometry.cs" />
+    <Compile Include="Domain\Models\MemberMachiningGeometry.cs" />
     <Compile Include="Domain\Models\MemberStationCutMath.cs" />
     <Compile Include="Domain\Models\ZoneBaySpec.cs" />
     <Compile Include="Domain\Models\ZoneAssemblyTakeoffRules.cs" />

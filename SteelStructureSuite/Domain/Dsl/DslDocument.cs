@@ -705,6 +705,12 @@ namespace SteelStructureSuite.Domain.Dsl
 #endif
         public double? SectionRollDeg { get; set; }
 
+        [DataMember(Name = "memberMachining", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("memberMachining")]
+#endif
+        public string MemberMachining { get; set; }
+
         [DataMember(Name = "planAlign", EmitDefaultValue = false)]
 #if NET8_0_OR_GREATER
         [JsonPropertyName("planAlign")]

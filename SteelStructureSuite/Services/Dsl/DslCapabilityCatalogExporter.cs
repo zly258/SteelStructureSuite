@@ -420,6 +420,7 @@ namespace SteelStructureSuite.Services.Dsl
             sb.AppendLine("              \"sectionAlign\": { \"type\": \"string\" },");
             sb.AppendLine("              \"sectionOrientation\": { \"type\": \"string\" },");
             sb.AppendLine("              \"sectionRollDeg\": { \"type\": \"number\", \"minimum\": -360, \"maximum\": 360 },");
+            sb.AppendLine("              \"memberMachining\": { \"type\": \"string\", \"maxLength\": 16384 },");
             sb.AppendLine("              \"planAlign\": { \"type\": \"string\" },");
             sb.Append("              \"baseType\": { \"type\": \"string\", \"enum\": [");
             AppendJsonStringArray(sb, Enum.GetNames(typeof(ColumnBaseType)));

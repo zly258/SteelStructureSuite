@@ -508,6 +508,13 @@ namespace SteelStructureSuite.Services.Modeling
                 new TypedValue((int)DxfCode.Real, p.SectionRollDeg ?? 0)
             );
 
+            string machining=p.MemberMachining??string.Empty;
+            if(machining.Length>MemberMachiningGeometry.MaxTextLength)throw new InvalidOperationException("型钢加工数据过长。");
+            const int chunkSize=200;
+            int chunks=(machining.Length+chunkSize-1)/chunkSize;
+            rb.Add(new TypedValue((int)DxfCode.Int32,chunks));
+            for(int i=0;i<chunks;i++)
+                rb.Add(new TypedValue((int)DxfCode.Text,machining.Substring(i*chunkSize,Math.Min(chunkSize,machining.Length-i*chunkSize))));
             xrec.Data = rb;
         }
 
@@ -969,6 +976,20 @@ namespace SteelStructureSuite.Services.Modeling
             if (vals.Length >= 82) p.EndCutPitchDeg = Convert.ToDouble(vals[81].Value);
             if (vals.Length >= 83) p.GeometryOnlyUnreviewed = Convert.ToInt32(vals[82].Value) != 0;
             if (vals.Length >= 85 && Convert.ToInt32(vals[83].Value) != 0) p.SectionRollDeg = Convert.ToDouble(vals[84].Value);
+            if(vals.Length>=86)
+            {
+                int chunks=Convert.ToInt32(vals[85].Value);
+                if(chunks<0||chunks>83||vals.Length<86+chunks)return false;
+                var sb=new System.Text.StringBuilder();
+                for(int i=0;i<chunks;i++)
+                {
+                    var chunk=vals[86+i].Value as string;
+                    if(chunk==null||chunk.Length>200)return false;
+                    sb.Append(chunk);
+                }
+                if(sb.Length>MemberMachiningGeometry.MaxTextLength)return false;
+                p.MemberMachining=sb.ToString();
+            }
             return true;
         }
     }

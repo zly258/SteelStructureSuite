@@ -1420,7 +1420,7 @@ namespace SteelStructureSuite.Services.Drawing
             Func<MemberPartBillItem, string> keyOf = x =>
                 (x.SectionName ?? string.Empty).Trim().ToUpperInvariant() + "|" +
                 (x.Material ?? string.Empty).Trim().ToUpperInvariant() + "|" +
-                Math.Round(x.SingleLengthMm, 0).ToString("0", CultureInfo.InvariantCulture);
+                Math.Round(x.SingleLengthMm, 0).ToString("0", CultureInfo.InvariantCulture)+"|"+(x.FabricationKey??string.Empty);
 
             var groups = source.GroupBy(keyOf, StringComparer.Ordinal).ToList();
             for (int i = 0; i < groups.Count; i++)
@@ -1434,6 +1434,8 @@ namespace SteelStructureSuite.Services.Drawing
                     ParentTag = first.ParentTag,
                     PartNo = partNo,
                     PartRole = null,
+                    FabricationKey=first.FabricationKey,
+                    MachiningInstructions=first.MachiningInstructions,
                     SectionName = first.SectionName,
                     ShapeTypeName = first.ShapeTypeName,
                     Material = first.Material,

@@ -426,6 +426,7 @@ namespace SteelStructureSuite.Services.Takeoff
             sb.Append(@"<col min=""4"" max=""4"" width=""24"" customWidth=""1""/>");
             sb.Append(@"<col min=""5"" max=""6"" width=""14"" customWidth=""1""/>");
             sb.Append(@"<col min=""7"" max=""12"" width=""16"" customWidth=""1""/>");
+            sb.Append(@"<col min=""13"" max=""13"" width=""64"" customWidth=""1""/>");
             sb.Append(@"</cols>");
             sb.Append(@"<sheetData>");
 
@@ -433,7 +434,7 @@ namespace SteelStructureSuite.Services.Takeoff
             sb.Append(MakeStringCell("A1", "钢结构构件分项下料明细表 (Detailed Part Cutting List)", 1));
             sb.Append(@"</row>");
 
-            string[] headers = { "构件位号", "件号", "零件部位", "截面规格", "型钢类别", "钢材材质", "件数", "单件长 (mm)", "单重 (kg/m)", "小计重 (kg)", "防腐面积 (m²)", "混凝土体积 (m³)" };
+            string[] headers = { "构件位号", "件号", "零件部位", "截面规格", "型钢类别", "钢材材质", "件数", "单件长 (mm)", "单重 (kg/m)", "小计重 (kg)", "防腐面积 (m²)", "混凝土体积 (m³)", "型钢加工孔槽（型钢重为毛坯，局部坐标）" };
             sb.Append(@"<row r=""2"" ht=""24"" customHeight=""1"">");
             for (int c = 0; c < headers.Length; c++)
             {
@@ -457,6 +458,7 @@ namespace SteelStructureSuite.Services.Takeoff
                 sb.Append(MakeNumberCell("J" + rowIdx, item.TotalWeightKg, 4));
                 sb.Append(MakeNumberCell("K" + rowIdx, item.TotalSurfaceAreaM2, 4));
                 sb.Append(MakeNumberCell("L" + rowIdx, item.TotalVolumeM3, 4));
+                sb.Append(MakeStringCell("M" + rowIdx, item.MachiningInstructions??string.Empty,3));
                 sb.Append(@"</row>");
                 rowIdx++;
             }

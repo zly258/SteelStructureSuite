@@ -21,6 +21,8 @@
 | `SS_DSL_BATCH_GEOMETRY_TEST` | Isolated native geometry regression; marked DWGs and JSON/CSV, separate from strict engineering validation |
 | `SS_BREAK_MEMBER` | Split independent parametric members/columns; keep both stock segments (oblique cuts for supported H/I, channels, angles, T, hollow/box sections and solid bars) |
 | `SS_CUT_MEMBER` | Keep the chosen side of the cut; persistent end cuts survive rebuild, linked objects rejected |
+| `SS_DRILL_MEMBER` | Drill a named stock leaf using local station, offset and diameter; persistent feature |
+| `SS_SLOT_MEMBER` | Machine a true capsule slot with local station, offset, width, overall length and angle |
 | `SS_HELP` | Open the built-in user manual window |
 | `SS_ABOUT` | Display suite version, copyright, and GNU GPL v3.0 license information |
 

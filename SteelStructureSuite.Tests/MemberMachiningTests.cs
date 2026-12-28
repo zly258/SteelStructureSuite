@@ -1,0 +1,71 @@
+using System;
+using System.Linq;
+using SteelStructureSuite.Domain.Dsl;
+using SteelStructureSuite.Services.Dsl;
+using SteelStructureSuite.Domain.Enums;
+using SteelStructureSuite.Domain.Models;
+using Xunit;
+
+namespace SteelStructureSuite.Tests
+{
+    public class MemberMachiningTests
+    {
+        [Fact]
+        public void HBeamWebAndFlangeMachiningTargetsOnlyActualLeaf()
+        {
+            var section=new SectionProfile("W",SectionShapeType.HBeam,200,150,8,12);
+            Assert.True(MemberMachiningGeometry.TryPlan("H,Web,200,0,18;S,FlangeTop,400,40,14,28,0;H,FlangeBottom,600,-40,18",
+                section,1000,0,0,0,0,out var features,out var error),error);
+            Assert.Equal(3,features.Count);
+            Assert.False(features[0].NormalAlongX);Assert.Equal(8,features[0].Thickness);
+            Assert.Equal(Math.PI*81*8,features[0].RemovedVolume,8);
+            Assert.True(features[1].NormalAlongX);Assert.Equal(94,features[1].NormalCenter);
+            Assert.Equal((Math.PI*49+196)*12,features[1].RemovedVolume,8);
+            Assert.Equal(-94,features[2].NormalCenter);
+        }
+        [Theory]
+        [InlineData("H,FlangeTop,200,0,18")]
+        [InlineData("H,Web,200,86,18")]
+        [InlineData("H,Web,5,0,18")]
+        [InlineData("H,Web,200,0,18;H,Web,208,0,18")]
+        [InlineData("S,Web,200,0,18,100,90")]
+        [InlineData("H,LegB,200,0,18")]
+        [InlineData("H,Web,200,NaN,18")]
+        public void RejectsIncorrectOrOverlappingFeatures(string text)
+        {
+            var section=new SectionProfile("W",SectionShapeType.HBeam,200,150,8,12);
+            // The long slot at x=0 fits, make the case intentionally cross cut zone if formatted.
+            if(text.StartsWith("S,"))text="S,Web,200,65,18,100,90";
+            Assert.False(MemberMachiningGeometry.TryPlan(text,section,1000,0,0,0,0,out _,out _));
+        }
+        [Fact]
+        public void DslRoundTripRetainsMachiningAndEngineeringDoesNotApproveGrossStock()
+        {
+            const string machining="H,LegH,200,0,10;S,LegB,400,0,10,20,0";
+            string json="{\"dslVersion\":\"1.0.0\",\"structures\":[{\"id\":\"A\",\"structureType\":\"LinearSteelMember\",\"placement\":{\"mode\":\"world\",\"origin\":[0,0,0]},\"geometry\":{\"span\":1000},\"sections\":{\"columnSection\":\"L75x50x6\"},\"options\":{\"baseType\":\"None\",\"sectionRollDeg\":45,\"memberMachining\":\"" + machining + "\"}}]}";
+            var gate=DslGeometryGate.DryRun(json,out var plan);
+            Assert.True(gate.CanExecuteGeometry,string.Join(";",gate.Diagnostics.Select(x=>x.Message)));
+            var spec=Assert.IsType<CreateStructureOp>(Assert.Single(plan.Operations)).BuildSpec;
+            Assert.Equal(machining,spec.MemberMachining);
+            Assert.True(DslRoundTripVerifier.Verify(DslDocumentParser.Parse(json).Document).IsLossless);
+            var strict=DslEngineeringGate.DryRun(json,out _);
+            Assert.False(strict.CanExecute);
+            Assert.Contains(strict.NodeResults.SelectMany(n=>n.Findings),f=>f.FindingId=="MACHINING-REVIEW-001");
+            Assert.False(DslGeometryGate.DryRun(json.Replace("LegH,200,0,10","LegH,200,-34,10"),out _).CanExecuteGeometry);
+            var p=new SteelStructureParams{StructureType=ParametricStructureType.LinearSteelMember,MemberMachining=machining};
+            Assert.Equal(machining,p.Clone().MemberMachining);var copy=new SteelStructureParams();copy.CopyFrom(p);
+            Assert.Equal(machining,copy.MemberMachining);
+        }
+        [Fact]
+        public void AngleAndChannelFacesHaveDistinctActualOffsets()
+        {
+            var angle=new SectionProfile("L",SectionShapeType.UnequalAngle,75,50,6,6);
+            Assert.True(MemberMachiningGeometry.TryPlan("H,LegH,200,0,10;H,LegB,220,0,10",angle,1000,0,0,0,0,out var features,out var error),error);
+            Assert.Equal(-22,features[0].NormalCenter);Assert.Equal(-34.5,features[1].NormalCenter);
+            Assert.False(MemberMachiningGeometry.TryPlan("H,LegH,20,0,10",angle,1000,45,45,0,0,out _,out _));
+            var c=new SectionProfile("C",SectionShapeType.Channel,100,50,6,8);
+            Assert.True(MemberMachiningGeometry.TryPlan("H,Web,200,0,10;H,FlangeTop,300,10,10",c,1000,0,0,0,0,out var result,out error),error);
+            Assert.Equal(-22,result[0].NormalCenter);Assert.Equal(46,result[1].NormalCenter);
+        }
+    }
+}

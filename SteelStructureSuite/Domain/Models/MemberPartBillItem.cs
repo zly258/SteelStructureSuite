@@ -8,6 +8,9 @@
         public string SectionName { get; set; }
         public string ShapeTypeName { get; set; }
         public string Material { get; set; }
+        /// <summary>Fabrication identity; stock procurement weight and length remain gross.</summary>
+        public string FabricationKey { get; set; }
+        public string MachiningInstructions { get; set; }
         public int Count { get; set; }
         public double SingleLengthMm { get; set; }
         public double UnitWeightKgPerM { get; set; }

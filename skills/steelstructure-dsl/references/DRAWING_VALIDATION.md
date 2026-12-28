@@ -147,3 +147,30 @@ Persistent end cuts use the same rolled local H/B frame. Geometry and
 round-trip validation are independent; rotated inertia/load engineering
 analysis is not implemented, so nonzero explicit roll fails strict engineering
 review rather than silently using unrolled section properties.
+
+## Real stock-leaf bores and slots
+
+For centered, independent, base-free straight H/I, equal/unequal flange welded
+H, C/U, T or equal/unequal-angle stock, use `options.memberMachining`.
+A semicolon separates features. Each record is ASCII/invariant-decimal:
+- `H,Web,200,0,18` — true circular 18 mm through-hole at station 200 mm.
+- `S,FlangeTop,400,40,14,28,0` — 14 mm wide x 28 mm total slot, along the axis.
+- Angle leaves are `LegH` (extends along local H) and `LegB` (along local B).
+- Other valid face names are `Web`, `FlangeTop`, `FlangeBottom`; a T has no bottom flange.
+
+Station is measured from the original stock start along the local Z axis;
+offset is the absolute signed local H coordinate for Web/LegH or local B
+for flange/LegB. Slot angle is from +Z towards positive offset. The
+specified hole/slot penetrates only the named leaf. Every operation is checked
+against the actual cut volume (native analytic, Manifold with bounded circular
+discretization). Reject overlapping holes, intersecting adjacent leaves and
+end-cut envelopes. Up to 128 explicit features in 16,384 characters.
+The `SS_DRILL_MEMBER` and `SS_SLOT_MEMBER` commands append machining and
+rebuild the original parameterized object only after verified subtraction.
+Do not use these features to invent bolts/rivets or assume engineering edge
+distances; those require source evidence and separate validation. The stock
+cutting list retains gross procurement length and weight and exports the
+actual machining instructions. Different fabrication keys do not share a
+detail part number. Machined members cannot be split until feature remapping
+is implemented, and strict engineering independently rejects unreviewed
+net-section/connection calculations.

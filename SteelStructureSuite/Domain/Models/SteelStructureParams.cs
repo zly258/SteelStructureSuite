@@ -81,6 +81,8 @@ namespace SteelStructureSuite.Domain.Models
         public SectionPlacementOrientation SectionOrientation { get; set; } = SectionPlacementOrientation.Vertical;
         /// <summary>Absolute signed local Z-axis roll, degrees; null uses the legacy four positions.</summary>
         public double? SectionRollDeg { get; set; }
+        /// <summary>Explicit independent stock machining features, validated in the local H/B/Z frame.</summary>
+        public string MemberMachining { get; set; } = string.Empty;
         public bool HasValidExplicitSectionRoll() => !SectionRollDeg.HasValue ||
             ((StructureType == ParametricStructureType.LinearSteelMember || StructureType == ParametricStructureType.SteelColumn) &&
              !double.IsNaN(SectionRollDeg.Value) && !double.IsInfinity(SectionRollDeg.Value) && Math.Abs(SectionRollDeg.Value) <= 360 &&
@@ -1170,6 +1172,7 @@ namespace SteelStructureSuite.Domain.Models
             SectionAlign = source.SectionAlign;
             SectionOrientation = source.SectionOrientation;
             SectionRollDeg = source.SectionRollDeg;
+            MemberMachining=source.MemberMachining;
             PlanAlign = source.PlanAlign;
             SkipStartPost = source.SkipStartPost;
             StairLayout = source.StairLayout;
@@ -1264,6 +1267,7 @@ namespace SteelStructureSuite.Domain.Models
                 SectionAlign = SectionAlign,
                 SectionOrientation = SectionOrientation,
                 SectionRollDeg = SectionRollDeg,
+                MemberMachining=MemberMachining,
                 PlanAlign = PlanAlign,
                 SkipStartPost = SkipStartPost,
                 StairLayout = StairLayout,

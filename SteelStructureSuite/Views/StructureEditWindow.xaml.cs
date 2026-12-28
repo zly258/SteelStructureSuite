@@ -449,6 +449,15 @@ namespace SteelStructureSuite.Views
                 },
                 new StructureParameterModel.FieldSpec
                 {
+                    Label = "型钢加工孔槽", Category = catGeo, ValueType = typeof(string),
+                    Description = "H,Web,轴向站位,横向偏移,直径；S,FlangeTop,站位,偏移,宽,总长,角度。分号分隔；角钢 LegH/LegB。",
+                    Visible = Data.StructureType == ParametricStructureType.LinearSteelMember || Data.StructureType == ParametricStructureType.SteelColumn,
+                    Get = () => Data.MemberMachining, Set = v => {
+                        Data.MemberMachining=(v as string)??string.Empty; Data.GeometryOnlyUnreviewed=true;
+                    }
+                },
+                new StructureParameterModel.FieldSpec
+                {
                     Label = "平面基线对齐", Category = catGeo, ValueType = typeof(PlanBaselineAlignment),
                     ConverterType = typeof(PlanBaselineAlignmentConverter),
                     Description = "控制型钢在平面内相对绘制基线的横向对齐：中心/左侧/右侧对齐。",

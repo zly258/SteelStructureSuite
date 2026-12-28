@@ -89,6 +89,7 @@ namespace SteelStructureSuite.Services.Templates
         [DataMember(Order = 72, EmitDefaultValue = false)] public double EndCutPitchDeg { get; set; }
         [DataMember(Order = 73, EmitDefaultValue = false)] public bool GeometryOnlyUnreviewed { get; set; }
         [DataMember(Order = 74, EmitDefaultValue = false)] public double? SectionRollDeg { get; set; }
+        [DataMember(Order = 75, EmitDefaultValue = false)] public string MemberMachining { get; set; }
 
         public static AssemblyTemplateMember FromParams(SteelStructureParams p, Point3d baseOrigin)
         {
@@ -134,6 +135,7 @@ namespace SteelStructureSuite.Services.Templates
                 PipeSpacing = p.PipeSpacing,
                 SectionOrientation = p.SectionOrientation,
                 SectionRollDeg = p.SectionRollDeg,
+                MemberMachining = p.MemberMachining,
                 PlanAlign = p.PlanAlign,
                 PlateShapeMode = p.PlateShapeMode,
                 PlateOrientation = p.PlateOrientation,
@@ -228,6 +230,7 @@ namespace SteelStructureSuite.Services.Templates
                 PipeSpacing = PipeSpacing,
                 SectionOrientation = SanitizeEnum(SectionOrientation, SectionPlacementOrientation.Vertical),
                 SectionRollDeg = SectionRollDeg,
+                MemberMachining = MemberMachining ?? string.Empty,
                 PlanAlign = SanitizeEnum(PlanAlign, PlanBaselineAlignment.Center),
                 PlateShapeMode = SanitizeEnum(PlateShapeMode, SteelPlateShapeMode.Rectangle),
                 PlateOrientation = SanitizeEnum(PlateOrientation, SteelPlateOrientation.Horizontal),

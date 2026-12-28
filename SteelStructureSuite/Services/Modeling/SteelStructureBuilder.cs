@@ -1766,6 +1766,19 @@ namespace SteelStructureSuite.Services.Modeling
             if (!p.HasValidExplicitSectionRoll())
                 throw new InvalidOperationException("任意截面旋转仅支持居中无柱脚的独立直杆/立柱，角度 ±360°，不得和旧方向混用。");
             var parts = new List<SolidMemberPart>();
+            if(!string.IsNullOrWhiteSpace(p.MemberMachining))
+            {
+                bool column=p.StructureType==ParametricStructureType.SteelColumn;
+                bool linear=p.StructureType==ParametricStructureType.LinearSteelMember;
+                double machiningLength=column?p.Height:Math.Sqrt(p.Span*p.Span+p.EndPointOffsetZ*p.EndPointOffsetZ);
+                string error="仅支持居中无柱脚的独立直杆/立柱。";
+                if((!column&&!linear)||p.BaseType!=ColumnBaseType.None||p.UseCurveFrame||
+                    p.SectionAlign!=SectionAlignment.Center||p.PlanAlign!=PlanBaselineAlignment.Center||
+                    (column?p.Height<250:p.Span<50)||
+                    !MemberMachiningGeometry.TryPlan(p.MemberMachining,SectionCatalogService.TryFindByName(p.ColumnSection),machiningLength,
+                        p.StartCutYawDeg,p.StartCutPitchDeg,p.EndCutYawDeg,p.EndCutPitchDeg,out _,out error))
+                    throw new InvalidOperationException("型钢加工无效："+error);
+            }
             SectionProfile colProf = SectionCatalogService.GetByName(p.ColumnSection);
             SectionProfile beamProf = SectionCatalogService.GetByName(p.BeamSection);
             SectionProfile braceProf = SectionCatalogService.GetByName(p.BraceSection);
@@ -2887,6 +2900,7 @@ namespace SteelStructureSuite.Services.Modeling
             Vector3d? preferredXDir = SectionSolidBuilder.GetPreferredXDirForParams(pEnd - pStart, p);
             AddMember(parts, "主型钢杆件", mainProf, pStart, pEnd, preferredXDir);
             ApplyExplicitEndCuts(parts[parts.Count - 1], mainProf, p, preferredXDir);
+            ApplyMemberMachining(parts[parts.Count - 1], mainProf,p,preferredXDir);
 
             if (p.BaseType != ColumnBaseType.None)
             {
@@ -2907,6 +2921,7 @@ namespace SteelStructureSuite.Services.Modeling
             AddMember(parts, "型钢立柱", mainProf,
                 new Point3d(0, 0, plateT), new Point3d(0, 0, top),preferred);
             ApplyExplicitEndCuts(parts[parts.Count - 1], mainProf, p, preferred);
+            ApplyMemberMachining(parts[parts.Count - 1], mainProf,p,preferred);
 
             if (p.BaseType != ColumnBaseType.None)
             {
@@ -2941,6 +2956,78 @@ namespace SteelStructureSuite.Services.Modeling
                 double after=part.Solid.MassProperties.Volume;
                 if (after <= 0 || before-after <= 0.001)
                     throw new InvalidOperationException("端部斜切未实际去除材料。");
+            }
+        }
+
+        /// <summary>True subtractive machining on explicitly selected section leaves.
+        /// Every ACIS operation must remove the analytical feature volume: never keep
+        /// undrilled stock or silently drill an adjacent flange/web.</summary>
+        private static void ApplyMemberMachining(SolidMemberPart part,SectionProfile section,SteelStructureParams p,Vector3d? preferred)
+        {
+            if(string.IsNullOrWhiteSpace(p.MemberMachining))return;
+            var axis=part.EndPt-part.StartPt;
+            if(!MemberMachiningGeometry.TryPlan(p.MemberMachining,section,axis.Length,p.StartCutYawDeg,p.StartCutPitchDeg,
+                p.EndCutYawDeg,p.EndCutPitchDeg,out var features,out var error))
+                throw new InvalidOperationException(error);
+            if(p.StartCutYawDeg==0&&p.StartCutPitchDeg==0&&p.EndCutYawDeg==0&&p.EndCutPitchDeg==0)
+            {
+                if(!MemberEndCutGeometry.TryModelArea(section,out double area))
+                    throw new InvalidOperationException("原始截面面积无法验证。");
+                double expected=area*axis.Length,actual=part.Solid.MassProperties.Volume;
+                if(double.IsNaN(actual)||double.IsInfinity(actual)||Math.Abs(expected-actual)>Math.Max(.1,expected*1e-6))
+                    throw new InvalidOperationException("型钢实际体积与设计轮廓不一致；禁止加工替代几何。");
+            }
+            SectionSolidBuilder.GetMemberAxes(axis,preferred,out var x,out var y,out var z);
+            // Work on the disposable new stock. The caller preserves the old DWG entity
+            // until all features complete, including the actual volume verification.
+            try
+            {
+                foreach(var feature in features)
+                {
+                    Vector3d transverse=feature.NormalAlongX?y:x;
+                    Vector3d leaf=feature.NormalAlongX?x:y;
+                    var center=part.StartPt+z*feature.Station+transverse*feature.Offset+leaf*feature.NormalCenter;
+                    double depth=feature.Thickness+.2;
+                    double theta=feature.AngleDeg*Math.PI/180;
+                    Vector3d along=z*Math.Cos(theta)+transverse*Math.Sin(theta);
+                    Vector3d across=-z*Math.Sin(theta)+transverse*Math.Cos(theta);
+                    Vector3d normal=along.CrossProduct(across).GetNormal();
+                    double before=part.Solid.MassProperties.Volume;
+                    void SubtractCylinder(Point3d c)
+                    {
+                        using(var cutter=new Solid3d())
+                        {
+                            cutter.SetDatabaseDefaults();
+                            cutter.CreateFrustum(depth,feature.Diameter/2,feature.Diameter/2,feature.Diameter/2);
+                            cutter.TransformBy(Matrix3d.AlignCoordinateSystem(Point3d.Origin,Vector3d.XAxis,Vector3d.YAxis,Vector3d.ZAxis,
+                                c,along,across,normal));
+                            part.Solid.BooleanOperation(BooleanOperationType.BoolSubtract,cutter);
+                        }
+                    }
+                    if(feature.HalfCenterline>0)
+                    {
+                        using(var bridge=new Solid3d())
+                        {
+                            bridge.SetDatabaseDefaults();
+                            bridge.CreateBox(2*feature.HalfCenterline,feature.Diameter,depth);
+                            bridge.TransformBy(Matrix3d.AlignCoordinateSystem(Point3d.Origin,Vector3d.XAxis,Vector3d.YAxis,Vector3d.ZAxis,
+                                center,along,across,normal));
+                            part.Solid.BooleanOperation(BooleanOperationType.BoolSubtract,bridge);
+                        }
+                        SubtractCylinder(center-along*feature.HalfCenterline);
+                        SubtractCylinder(center+along*feature.HalfCenterline);
+                    }
+                    else SubtractCylinder(center);
+                    double after=part.Solid.MassProperties.Volume,removed=before-after;
+                    if(double.IsNaN(after)||double.IsInfinity(after)||after<=0||removed<=.001||
+                       Math.Abs(removed-feature.RemovedVolume)>Math.Max(.1,feature.RemovedVolume*1e-6))
+                        throw new InvalidOperationException("孔槽实际切除体积与指定叶片不符： "+feature.Face);
+                }
+            }
+            catch
+            {
+                part.Solid.Dispose();part.Solid=null;
+                throw;
             }
         }
 
@@ -5380,6 +5467,14 @@ namespace SteelStructureSuite.Services.Modeling
         /// <summary>
         /// 计算构件下料零件明细表（纯数学计算，耗时 < 0.1ms，且 PartNo #1, #2... 与轴测图引线编号 100% 对应）
         /// </summary>
+        private static void ApplyMemberFabricationBill(SteelStructureParams p,MemberPartBillItem row)
+        {
+            if(p.SectionRollDeg.HasValue || p.StartCutYawDeg!=0 || p.StartCutPitchDeg!=0 ||
+                p.EndCutYawDeg!=0 || p.EndCutPitchDeg!=0 || !string.IsNullOrWhiteSpace(p.MemberMachining))
+                row.FabricationKey=FormattableString.Invariant($"{p.SectionRollDeg:R}|{p.SectionOrientation}|{p.StartCutYawDeg:R}|{p.StartCutPitchDeg:R}|{p.EndCutYawDeg:R}|{p.EndCutPitchDeg:R}|{p.MemberMachining}");
+            row.MachiningInstructions=p.MemberMachining??string.Empty;
+        }
+
         public static List<MemberPartBillItem> CalculatePartBillItems(SteelStructureParams p)
         {
             var list = new List<MemberPartBillItem>();
@@ -5591,10 +5686,12 @@ namespace SteelStructureSuite.Services.Modeling
                 {
                     double l3d = Math.Sqrt(span * span + p.EndPointOffsetZ * p.EndPointOffsetZ);
                     addRow("主型钢杆件", col, 1, l3d);
+                    ApplyMemberFabricationBill(p,list[list.Count-1]);
                     break;
                 }
                 case ParametricStructureType.SteelColumn:
                     addRow("型钢立柱", col, 1, h);
+                    ApplyMemberFabricationBill(p,list[list.Count-1]);
                     break;
                 case ParametricStructureType.SteelPlate:
                 {

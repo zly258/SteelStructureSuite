@@ -113,6 +113,19 @@ namespace SteelStructureSuite.Services.Dsl
                 TypeName = op.StructureType.ToString()
             };
 
+            if(enforceReview&&!string.IsNullOrWhiteSpace(op.BuildSpec?.MemberMachining))
+            {
+                nodeResult.Findings.Add(new ReviewFinding
+                {
+                    FindingId="MACHINING-REVIEW-001",Domain="型钢加工",Severity=CheckSeverity.Fail,
+                    Title="孔槽加工净截面、局部屈曲与连接承载需独立校核",
+                    ActualValue=op.BuildSpec.MemberMachining,
+                    RequiredValue="按加工后实际净截面和连接荷载复核",
+                    Recommendation="仅执行几何校验；禁止以毛坯工程结果替代加工后承载。"
+                });
+                nodeResult.Status=CheckSeverity.Fail;report.NodeResults.Add(nodeResult);return;
+            }
+
             // The current calculation input has no transformed section inertia/load basis.
             // Do not issue an engineering pass for arbitrary rolled geometry.
             if (enforceReview && Math.Abs(op.BuildSpec?.SectionRollDeg ?? 0)>1e-9)

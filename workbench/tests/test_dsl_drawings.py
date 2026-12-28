@@ -147,6 +147,32 @@ class ExactDrawingGeometry(unittest.TestCase):
         with self.assertRaises(NotImplementedError):
             member_profile_support(Section("2L","DoubleAngle",75,50,6,6,Gap=10),1,1)
 
+    def test_actual_member_leaf_drilling_and_slots(self):
+        import math
+        import numpy as np
+        from workbench.geometry import Section,member,section,frame
+        from workbench import machining
+        for sec,raw in [(Section("W","HBeam",200,150,8,12),"H,Web,200,0,18;S,FlangeTop,400,40,14,28,0;H,FlangeBottom,600,-40,18"),
+                        (section("L75x50x6"),"H,LegH,200,0,10;S,LegB,400,0,10,20,0")]:
+            a,b=(0,0,0),(800,0,600);x,y,z=frame(a,b)
+            preferred=x*math.cos(.65)+y*math.sin(.65)
+            stock=member(sec,a,b,preferred)
+            features=machining.plan(raw,sec,1000)
+            actual=machining.apply(stock,features,a,b,preferred)
+            removed=stock.volume()-actual.volume()
+            self.assertAlmostEqual(removed,sum(f.volume for f in features),delta=sum(f.volume for f in features)*.001)
+            self.assertLess((actual-stock).volume(),.001)
+            np.testing.assert_allclose(actual.bounding_box(),stock.bounding_box(),atol=.00001)
+            if sec.Name=="L75x50x6":
+                node={"id":"machined","structureType":"LinearSteelMember","geometry":{"span":800},
+                    "sections":{"columnSection":sec.Name},
+                    "options":{"endPointOffsetZ":600,"sectionRollDeg":math.degrees(.65),"memberMachining":raw}}
+                key,p=dsl.decode(doc(node));rebuilt=dsl.build_preview(key,p).parts[0].solid
+                self.assertLess((rebuilt-actual).volume()+(actual-rebuilt).volume(),.005)
+        w=Section("W","HBeam",200,150,8,12)
+        for raw in ("H,FlangeTop,200,0,18","H,Web,200,86,18","H,Web,3,0,18","H,Web,200,0,18;H,Web,209,0,18","S,Web,200,65,18,100,90","H,Web,200,NaN,18"):
+            with self.assertRaises(ValueError):machining.plan(raw,w,1000)
+
     def test_curated_manifest_excludes_unlisted_and_outside_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             base=Path(tmp); root=base/"dsl"; root.mkdir()

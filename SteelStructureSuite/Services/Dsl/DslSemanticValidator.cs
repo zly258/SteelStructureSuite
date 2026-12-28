@@ -195,6 +195,19 @@ namespace SteelStructureSuite.Services.Dsl
                             NodeId=st.Id,Path=path+".options.sectionRollDeg",Message="任意截面旋转须为 ±360° 内有限角度，仅支持居中无柱脚独立直杆/立柱，不得与旧方向枚举混用。" });
                     }
                     var angles = new double?[] { st.Options.StartCutYawDeg, st.Options.StartCutPitchDeg, st.Options.EndCutYawDeg, st.Options.EndCutPitchDeg };
+                    if(!string.IsNullOrWhiteSpace(st.Options.MemberMachining))
+                    {
+                        bool columnMach=stType==ParametricStructureType.SteelColumn,linearMach=stType==ParametricStructureType.LinearSteelMember;
+                        double stockLength=columnMach?st.Geometry?.Height??0:Math.Sqrt(Math.Pow(st.Geometry?.Span??0,2)+Math.Pow(st.Options.EndPointOffsetZ??0,2));
+                        bool DefaultOption(string value,string expected)=>string.IsNullOrWhiteSpace(value)||string.Equals(value,expected,StringComparison.OrdinalIgnoreCase);
+                        string machiningError="仅支持无柱脚居中独立直杆/立柱。";
+                        bool machiningValid=(columnMach||linearMach)&&DefaultOption(st.Options.BaseType,"None")&&
+                            DefaultOption(st.Options.SectionAlign,"Center")&&DefaultOption(st.Options.PlanAlign,"Center")&&
+                            MemberMachiningGeometry.TryPlan(st.Options.MemberMachining,SectionCatalogService.TryFindByName(st.Sections?.ColumnSection),
+                                 stockLength,angles[0]??0,angles[1]??0,angles[2]??0,angles[3]??0,out _,out machiningError);
+                        if(!machiningValid)result.Diagnostics.Add(new DslDiagnostic{Code="DSL-MACHINING-001",Severity=CheckSeverity.Fail,
+                            NodeId=st.Id,Path=path+".options.memberMachining",Message=machiningError});
+                    }
                     if (angles.Any(x => x.HasValue))
                     {
                         bool column = stType == ParametricStructureType.SteelColumn;

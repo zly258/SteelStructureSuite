@@ -74,6 +74,7 @@ namespace SteelStructureSuite.Services.Dsl
         public string SectionAlign { get; set; } = "Center";
         public string SectionOrientation { get; set; } = "Vertical";
         public double? SectionRollDeg { get; set; }
+        public string MemberMachining { get; set; }
         public string PlanAlign { get; set; } = "Center";
         public double PlateThicknessMm { get; set; } = 12.0;
         public string BaseType { get; set; }

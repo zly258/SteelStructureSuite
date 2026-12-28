@@ -651,6 +651,7 @@ namespace SteelStructureSuite.Services.Templates
             [DataMember(Name = "endCutPitchDeg", Order = 79, EmitDefaultValue = false)] public double EndCutPitchDeg { get; set; }
             [DataMember(Name = "geometryOnlyUnreviewed", Order = 80, EmitDefaultValue = false)] public bool GeometryOnlyUnreviewed { get; set; }
             [DataMember(Name = "sectionRollDeg", Order = 81, EmitDefaultValue = false)] public double? SectionRollDeg { get; set; }
+            [DataMember(Name = "memberMachining", Order = 82, EmitDefaultValue = false)] public string MemberMachining { get; set; }
         }
 
         private static string NullIfEmpty(string value)
@@ -697,6 +698,7 @@ namespace SteelStructureSuite.Services.Templates
                 SectionAlign = p.SectionAlign.ToString(),
                 SectionOrientation = p.SectionOrientation.ToString(),
                 SectionRollDeg = p.SectionRollDeg,
+                MemberMachining = p.MemberMachining,
                 PlanAlign = p.PlanAlign.ToString(),
                 SkipStartPost = p.SkipStartPost,
                 StairLayout = p.StairLayout.ToString(),
@@ -802,6 +804,7 @@ namespace SteelStructureSuite.Services.Templates
                 SectionAlign = ParseEnum(d.SectionAlign, SectionAlignment.Center),
                 SectionOrientation = ParseEnum(d.SectionOrientation, SectionPlacementOrientation.Vertical),
                 SectionRollDeg = d.SectionRollDeg,
+                MemberMachining = d.MemberMachining??string.Empty,
                 PlanAlign = ParseEnum(d.PlanAlign, PlanBaselineAlignment.Center),
                 SkipStartPost = d.SkipStartPost ?? false,
                 StairLayout = ParseEnum(d.StairLayout, StairLayoutMode.SingleFlight),

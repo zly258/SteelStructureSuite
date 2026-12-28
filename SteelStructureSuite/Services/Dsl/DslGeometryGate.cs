@@ -161,7 +161,7 @@ namespace SteelStructureSuite.Services.Dsl
                     Keys(Find(e,"geometry"),Eq(s.StructureType,"SteelPlate")?"span length height plateThicknessMm":Eq(s.StructureType,"SteelColumn")?"height":"span",path+".geometry",r);
                     Keys(Find(e,"sections"),"columnSection beamSection braceSection",path+".sections",r);
                     string o="baseType sectionAlign sectionOrientation planAlign";
-                    o+=Eq(s.StructureType,"SteelPlate")?" plateShapeMode plateOrientation plateContourSerialized plateSurfaceType plateBoltEnabled":" startCutYawDeg startCutPitchDeg endCutYawDeg endCutPitchDeg sectionRollDeg";
+                    o+=Eq(s.StructureType,"SteelPlate")?" plateShapeMode plateOrientation plateContourSerialized plateSurfaceType plateBoltEnabled":" startCutYawDeg startCutPitchDeg endCutYawDeg endCutPitchDeg sectionRollDeg memberMachining";
                     if(Eq(s.StructureType,"LinearSteelMember"))o+=" endPointOffsetZ";
                     Keys(Find(e,"options"),o,path+".options",r);
                 }

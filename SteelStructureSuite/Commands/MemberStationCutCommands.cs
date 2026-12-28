@@ -26,6 +26,91 @@ namespace SteelStructureSuite.Commands
         [CommandMethod("SS_CUT_MEMBER",CommandFlags.Modal)]
         public void Cut() => Run(false);
 
+        [CommandMethod("SS_DRILL_MEMBER",CommandFlags.Modal)]
+        public void Drill()=>RunMachining(false);
+        [CommandMethod("SS_SLOT_MEMBER",CommandFlags.Modal)]
+        public void Slot()=>RunMachining(true);
+
+        private static void RunMachining(bool slot)
+        {
+            var doc=Application.DocumentManager.MdiActiveDocument;if(doc==null)return;
+            var ed=doc.Editor;var db=doc.Database;
+            try
+            {
+                var pe=new PromptEntityOptions("\n选择居中独立直杆/立柱：");
+                pe.SetRejectMessage("\n请选择参数化型钢 Solid3d。");
+                pe.AddAllowedClass(typeof(Solid3d),false);
+                var selected=ed.GetEntity(pe);if(selected.Status!=PromptStatus.OK)return;
+                var id=selected.ObjectId;
+                using(var tr=db.TransactionManager.StartTransaction())
+                {
+                    var ent=tr.GetObject(id,OpenMode.ForRead) as Solid3d;
+                    if(ent==null||!SteelDataStorage.TryReadParams(ent,out var source))
+                        throw new InvalidOperationException("请选择可编辑的参数化独立型钢。");
+                    CheckIndependent(db,tr,ent,source,true);tr.Commit();
+                }
+                var face=ed.GetKeywords(new PromptKeywordOptions("\n选择真实叶片 [腹板(Web)/上翼缘(FlangeTop)/下翼缘(FlangeBottom)/角钢高肢(LegH)/角钢宽肢(LegB)]: ",
+                    "Web FlangeTop FlangeBottom LegH LegB"){AllowNone=false});
+                if(face.Status!=PromptStatus.OK)return;
+                var station=ed.GetDouble(new PromptDoubleOptions("\n沿真实三维杆轴的站位 mm（从毛坯起点）："){AllowNegative=false,AllowZero=false});
+                if(station.Status!=PromptStatus.OK)return;
+                var offset=ed.GetDouble(new PromptDoubleOptions("\n横截面偏移 mm（Web/LegH 沿局部 H；翼缘/LegB 沿 B，可为负）："){AllowNegative=true,AllowZero=true});
+                if(offset.Status!=PromptStatus.OK)return;
+                var diameter=ed.GetDouble(new PromptDoubleOptions(slot?"\n长圆孔宽度 mm：":"\n钻孔直径 mm："){AllowNegative=false,AllowZero=false});
+                if(diameter.Status!=PromptStatus.OK)return;
+                double length=diameter.Value,angle=0;
+                if(slot)
+                {
+                    var l=ed.GetDouble(new PromptDoubleOptions("\n长圆孔总长 mm（包含圆弧端部）："){AllowNegative=false,AllowZero=false});
+                    if(l.Status!=PromptStatus.OK)return;length=l.Value;
+                    var a=ed.GetDouble(new PromptDoubleOptions("\n长孔方向 °（从局部轴向 Z 转向横向偏移正方向）："){AllowNegative=true,AllowZero=true});
+                    if(a.Status!=PromptStatus.OK)return;angle=a.Value;
+                }
+                string n(double v)=>v.ToString("R",System.Globalization.CultureInfo.InvariantCulture);
+                string feature=(slot?"S":"H")+","+face.StringResult+","+n(station.Value)+","+n(offset.Value)+","+n(diameter.Value)
+                    +(slot?","+n(length)+","+n(angle):"");
+                using(var dl=doc.LockDocument())
+                using(var tr=db.TransactionManager.StartTransaction())
+                {
+                    var ent=tr.GetObject(id,OpenMode.ForWrite) as Solid3d;
+                    if(ent==null||!SteelDataStorage.TryReadParams(ent,out var p))throw new InvalidOperationException("原参数不存在。");
+                    CheckIndependent(db,tr,ent,p,true);
+                    var edited=p.Clone();
+                    edited.MemberMachining=string.IsNullOrWhiteSpace(p.MemberMachining)?feature:p.MemberMachining+";"+feature;
+                    edited.GeometryOnlyUnreviewed=true;
+                    bool column=p.StructureType==ParametricStructureType.SteelColumn;
+                    double stock=column?p.Height:Math.Sqrt(p.Span*p.Span+p.EndPointOffsetZ*p.EndPointOffsetZ);
+                    if(!MemberMachiningGeometry.TryPlan(edited.MemberMachining,SectionCatalogService.TryFindByName(p.ColumnSection),stock,
+                        p.StartCutYawDeg,p.StartCutPitchDeg,p.EndCutYawDeg,p.EndCutPitchDeg,out var fs,out var error))
+                        throw new InvalidOperationException(error);
+                    using(var baseline=SteelStructureBuilder.BuildCombinedSolid(p))
+                    {
+                        if(baseline==null)throw new InvalidOperationException("原参数重建失败。");
+                        VerifyRebuilt(baseline,ent,Math.Max(.1,ent.MassProperties.Volume*1e-6));
+                    }
+                    using(var rebuilt=SteelStructureBuilder.BuildCombinedSolid(edited))
+                    {
+                        if(rebuilt==null)throw new InvalidOperationException("型钢加工重建失败，原图保持。");
+                        // The new machining must remove its own leaf volume from the current stock,
+                        // independently of the build-time checks.
+                        double actual=ent.MassProperties.Volume-rebuilt.MassProperties.Volume,expected=fs[fs.Count-1].RemovedVolume;
+                        if(double.IsNaN(actual)||double.IsInfinity(actual)||Math.Abs(actual-expected)>Math.Max(.1,expected*1e-6))
+                            throw new InvalidOperationException("原实体与加工后实体体积差不符，原图保持。");
+                        SteelStructureBuilder.CopySolidKeepingLook(ent,rebuilt);
+                        SteelDataStorage.WriteParams(tr,ent,edited,cacheByHandle:false);
+                    }
+                    tr.Commit();
+                    using(var cache=db.TransactionManager.StartOpenCloseTransaction())
+                    {
+                        SteelDataStorage.CacheParamsByHandle(cache.GetObject(id,OpenMode.ForRead),edited);cache.Commit();
+                    }
+                }
+                ed.Regen();ed.WriteMessage("\n[SteelStructureSuite] 型钢真实孔槽已写入并保留可编辑参数；承载尚未复核。\n");
+            }
+            catch(System.Exception ex)
+            {PluginDiagnosticsLog.LogException("MemberMachining",ex);ed.WriteMessage("\n[SteelStructureSuite] 加工失败："+ex.Message+"\n");}
+        }
+
         private static void Run(bool keepBoth)
         {
             var doc=Application.DocumentManager.MdiActiveDocument;if(doc==null)return;
@@ -193,8 +278,10 @@ namespace SteelStructureSuite.Commands
             while(tags.Contains(tag))tag=prefix+i++;
             return tag;
         }
-        private static void CheckIndependent(Database db,Transaction tr,Solid3d ent,SteelStructureParams p)
+        private static void CheckIndependent(Database db,Transaction tr,Solid3d ent,SteelStructureParams p,bool allowMachining=false)
         {
+            if(!allowMachining&&!string.IsNullOrWhiteSpace(p.MemberMachining))
+                throw new InvalidOperationException("带孔槽的杆件尚未支持打断后加工站位自动重映射；请先另存/编辑加工参数。");
             if((p.StructureType!=ParametricStructureType.LinearSteelMember&&p.StructureType!=ParametricStructureType.SteelColumn)||
                p.BaseType!=ColumnBaseType.None||p.HasAssemblyGroup||p.UseCurveFrame||
                p.SectionAlign!=SectionAlignment.Center||p.PlanAlign!=PlanBaselineAlignment.Center||

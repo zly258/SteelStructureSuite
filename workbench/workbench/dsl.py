@@ -62,7 +62,7 @@ def decode(doc):
             raise ValueError("独立杆件跨度必须为 50~1000000 mm；禁止静默放大")
     c=s.get("sections") or {};_keys(c,SECS,"sections")
     o=s.get("options") or {}
-    allowed={**OPTS,**PLATE_OPTIONS} if key=="SteelPlate" else {**OPTS,**CUT_OPTIONS,"sectionRollDeg":"SectionRollDeg"} if key in ("LinearSteelMember","SteelColumn") else OPTS
+    allowed={**OPTS,**PLATE_OPTIONS} if key=="SteelPlate" else {**OPTS,**CUT_OPTIONS,"sectionRollDeg":"SectionRollDeg","memberMachining":"MemberMachining"} if key in ("LinearSteelMember","SteelColumn") else OPTS
     _keys(o,allowed,"options")
     for k in CUT_OPTIONS:
         if k in o and (not isinstance(o[k],(int,float)) or isinstance(o[k],bool) or not math.isfinite(o[k]) or abs(o[k])>60):raise ValueError("end cut angle must be -60..60 degrees")
@@ -70,6 +70,8 @@ def decode(doc):
         v=o["sectionRollDeg"]
         if not isinstance(v,(int,float)) or isinstance(v,bool) or not math.isfinite(v) or abs(v)>360:
             raise ValueError("section roll must be finite within -360..360 degrees")
+    if "memberMachining" in o and (not isinstance(o["memberMachining"],str) or len(o["memberMachining"])>16384):
+        raise ValueError("invalid member machining text")
     native=presets()[key];h=g.get("height",native["HeightMm"])
     params={"Span":native["SpanMm"],"Length":native["WidthMm"],"Height":h,"SubHeight":max(1000.,h*.25),"BayCount":max(1,min(native["GridCountX"],6)),"ColumnSection":"HW200x200x8x12","BeamSection":"HN300x150x6.5x9","BraceSection":"L100x100x8","BaseType":"None","SectionAlign":"Center","SectionOrientation":"Vertical","PlanAlign":"Center","RackTierCount":0,"RackBraceMode":"Both","PlateThickness":12.}
     for a,b in ((g,GEO),(c,SECS),(o,allowed)):
@@ -399,7 +401,10 @@ def build_preview(key, params):
         # Latest main maps PlateThicknessMm to native params.
         accepted=e.defaults(key);model=e.build(key,{k:p[k] for k in accepted if k in p});model.params=p
     cuts=[p.get(name,0.) for name in CUT_OPTIONS.values()]
-    if any(cuts) or nondefault_align or explicit_roll is not None:
+    machining=p.get("MemberMachining","")
+    if machining and (key not in ("LinearSteelMember","SteelColumn") or section_align!="Center" or plan_align!="Center" or p.get("BaseType","None")!="None"):
+        raise ValueError("member machining requires centered base-free independent stock")
+    if any(cuts) or nondefault_align or explicit_roll is not None or machining:
         if key not in ("LinearSteelMember","SteelColumn") or len(model.parts)!=1:
             raise NotImplementedError("截面姿态和端切仅支持独立杆件")
         part=model.parts[0];sec=section(p["ColumnSection"])
@@ -420,6 +425,11 @@ def build_preview(key, params):
         part.start=tuple(a);part.end=tuple(b)
         part.solid=(member_with_end_cuts(sec,a,b,*cuts,preferred=preferred)
                     if any(cuts) else member(sec,a,b,preferred))
+        if machining:
+            from . import machining as machine
+            features=machine.plan(machining,sec,float(np.linalg.norm(b-a)),cuts)
+            part.solid=machine.apply(part.solid,features,a,b,preferred)
+            model.warnings.append(f"真实加工 {len(features)} 个孔槽；几何已核验，承载须独立复核。")
         if any(cuts):
             model.warnings.append("指定型钢端切已在离线 Manifold 重建；原生 CAD 圆角/端切和严格门禁须另行验证。")
     ang=p.get("RotationDeg",0);o=(p.get("OriginX",0),p.get("OriginY",0),p.get("OriginZ",0))

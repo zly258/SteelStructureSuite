@@ -248,7 +248,8 @@ namespace SteelStructureSuite.Services.Dsl
             double? startCutPitchDeg = null,
             double? endCutYawDeg = null,
             double? endCutPitchDeg = null,
-            double? sectionRollDeg = null)
+            double? sectionRollDeg = null,
+            string memberMachining = null)
         {
             return new DslStructureOptionsSpec
             {
@@ -274,6 +275,7 @@ namespace SteelStructureSuite.Services.Dsl
                 EndCutYawDeg = endCutYawDeg,
                 EndCutPitchDeg = endCutPitchDeg,
                 SectionRollDeg = sectionRollDeg,
+                MemberMachining = NormalizeOptionalText(memberMachining),
                 SupportInverted = supportInverted,
                 SkipStartPost = skipStartPost,
                 StairTurnLeft = stairTurnLeft,
@@ -401,7 +403,8 @@ namespace SteelStructureSuite.Services.Dsl
                     spec.StartCutPitchDeg,
                     spec.EndCutYawDeg,
                     spec.EndCutPitchDeg,
-                    spec.SectionRollDeg)
+                    spec.SectionRollDeg,
+                    spec.MemberMachining)
             };
         }
 
