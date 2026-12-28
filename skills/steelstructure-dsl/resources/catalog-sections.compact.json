@@ -1,5 +1,5 @@
 {
-  "totalCount": 544,
+  "totalCount": 546,
   "groups": [
     {
       "shapeType": "Angle",
@@ -262,7 +262,7 @@
     },
     {
       "shapeType": "HBeam",
-      "count": 51,
+      "count": 52,
       "designations": [
         "HW100x100x6x8",
         "HW125x125x6.5x9",
@@ -314,7 +314,8 @@
         "HN792x300x14x22",
         "HN800x300x14x26",
         "HN890x299x15x23",
-        "HN900x300x16x28"
+        "HN900x300x16x28",
+        "W8x18"
       ]
     },
     {
@@ -507,7 +508,7 @@
     },
     {
       "shapeType": "SquareTube",
-      "count": 40,
+      "count": 41,
       "designations": [
         "SHS30x30x2.5",
         "SHS40x40x3",
@@ -548,7 +549,8 @@
         "SHS350x350x12",
         "SHS350x350x16",
         "SHS400x400x14",
-        "SHS400x400x16"
+        "SHS400x400x16",
+        "HSS3x3x3/16"
       ]
     },
     {

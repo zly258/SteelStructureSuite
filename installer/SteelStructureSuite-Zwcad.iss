@@ -79,6 +79,7 @@ Source: "..\docs\images\components\*.png"; DestDir: "{code:ZwCADDir}\SteelStruct
 Source: "..\docs\images\connections\*.png"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\images\connections"; Flags: ignoreversion
 Source: "..\dsl\library-root.txt"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\Library\Dsl"; Flags: ignoreversion
 Source: "..\dsl\*.dsl.json"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\Library\Dsl"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
+Source: "..\dsl\*.png"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\Library\Dsl"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
 Source: "..\images\*.png"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\Library\Dsl\Thumbnails"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "..\LICENSE"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\Help"; DestName: "LICENSE.txt"; Flags: ignoreversion
 

@@ -4,18 +4,18 @@ description: 根据 SteelStructureSuite 原生 DSL 1.0 规范生成、检查和�
 ---
 # SteelStructureSuite DSL
 
-基线：SteelStructureSuite main f54a12088e1b28d00cbc2093883bdaad8efd754c（v2.5.1，及当前真实图纸几何改造）。本目录只包含规范、定义、用法、参考和少量示例；独立 GUI 在仓库根目录 workbench/，精选工程案例库在 dsl/（旧默认案例已清理），四视图在 images/。
+基线：SteelStructureSuite main f54a12088e1b28d00cbc2093883bdaad8efd754c（v2.5.1，及当前真实图纸几何改造）。本目录只包含规范、定义、用法、参考和少量示例；独立 GUI 在仓库根目录 workbench/，精选工程案例库在 dsl/（旧默认案例已清理），每个库案例的同名 PNG 为真实紧凑单轴测图，诊断可另用多视图。
 
 ## 先读
 - resources/dsl-v1.0.schema.json：JSON 结构与字段，来自当前原生能力导出器。
 - resources/capability-index.json：156 种原生构件、51 种深化节点及能力边界。
-- resources/catalog-sections.compact.json：544 条标准型钢；resources/catalog-bolts.compact.json：22 条螺栓目录。
+- resources/catalog-sections.compact.json：546 条型钢（含 2 条图纸来源英制截面）；resources/catalog-bolts.compact.json：22 条螺栓目录。
 - resources/example*.dsl.json：原生语法案例。原生语法案例留在 Skills；根目录 dsl/ 仅接收经过验证且允许开源的真实成套案例。能力清单覆盖全部类型，不需要每类型一个默认样例。不要把例子当施工设计。
 
 ## 工作流程
 1. 核对构件类型、实际用途、装配关系、单位（mm、度、kN）和来源尺寸。只用能力清单中已定义类型与真实截面代号。
 2. 按 schema 创建或精确修改 DSL JSON，dslVersion 固定为 1.0.0。默认 strict，enforceConstructionBounds=true，enforceEngineeringReview=true，allowSectionFallback=false。无源依据的荷载和尺寸不要冒充真实工程参数；metadata.units 必须为对象而非字符串。
-3. 用独立 GUI 打开实际 DSL 或目录，直接从 DSL 重建 Manifold，检查几何和四视图。不要把普通原生图库图片或静态示意当作对应 DSL 的验证。
+3. 用独立 GUI 打开实际 DSL 或目录，直接从 DSL 重建 Manifold，检查几何和必要视图；成套库仅保存一张轴测。不要把普通原生图库图片或静态示意当作对应 DSL 的验证。
 4. 检查零件数量/角色、真实孔槽、夹持方向、尺寸包络、正体积实体、分件交叠、按明确构件 ID 校验每个预期连接的实际实体距离、悬空与必要剖切。零干涉不代表装配完整。发现失效或不支持时明确记录；同一 DSL 修正后重建。
 5. CAD 使用 SS_DSL_DRYRUN 检查原生语义和工程门禁；单件使用 SS_DSL_APPLY；批量用 SS_DSL_BATCH_TEST 对 DSL 目录逐份执行并查看 DWG/报告。严格失败不得绕过；缺少真实工程荷载时，可另选明确的几何入口，保留未校核标记。CAD 真机与 Manifold 离线检查相互独立。
 6. 增量改图使用 SS_DSL_EXPORT_SELECTION 导出现状，再修改同一 DSL，用 SS_DSL_APPLY 更新；不直接修改 XData、句柄或旧存储格式。

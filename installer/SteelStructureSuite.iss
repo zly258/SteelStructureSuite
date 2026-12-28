@@ -88,6 +88,7 @@ Source: "..\docs\images\components\*.png"; DestDir: "{#BundleDir}\Contents\image
 Source: "..\docs\images\connections\*.png"; DestDir: "{#BundleDir}\Contents\images\connections"; Flags: ignoreversion
 Source: "..\dsl\library-root.txt"; DestDir: "{#BundleDir}\Contents\Library\Dsl"; Flags: ignoreversion
 Source: "..\dsl\*.dsl.json"; DestDir: "{#BundleDir}\Contents\Library\Dsl"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
+Source: "..\dsl\*.png"; DestDir: "{#BundleDir}\Contents\Library\Dsl"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
 Source: "..\images\*.png"; DestDir: "{#BundleDir}\Contents\Library\Dsl\Thumbnails"; Flags: ignoreversion skipifsourcedoesntexist
 
 ; 使用说明与许可证

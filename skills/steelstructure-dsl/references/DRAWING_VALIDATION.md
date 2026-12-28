@@ -119,3 +119,7 @@ Review welding/detail tolerance from the actual drawing or ask for missing data.
 ## Parametric member break / cut
 
 `SS_BREAK_MEMBER` keeps both stock segments; `SS_CUT_MEMBER` keeps the selected side. Persist segment spans and cut angles rather than a one-time Boolean. Point/distance selects a perpendicular cut; three points specify oblique cuts for independent rectangular/square tubes. Angles follow resized segment ends, not a fixed world plane. Reject linked/grouped/based/unsupported members; compare separately sliced ACIS volumes and extents before committing. SDK and headless tests are not native runtime tests.
+
+## Source table reconciliation
+
+For standardized welded grid units (e.g. FLH 619-1/619-2), distinguish nominal installation width, actual stock length, inter-module clearance, member stations and table weights. Check ambiguous OCR counts against the plan and nominal piece-weight estimate. Keep exact BOM lengths if the summary uses rounded nominal dimensions. Add independently sourced overseas profile dimensions to every native/workbench/skill catalog together; no nearby GB-profile substitution. An intentional clearance between separately installed modules is not a disconnected member failure. Record the nominal material weights separately from the idealized solid volume.

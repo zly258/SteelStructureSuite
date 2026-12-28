@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
+using System.Security.Cryptography;
 using SteelStructureSuite.Domain.Connection;
 using SteelStructureSuite.Domain.Dsl;
 using SteelStructureSuite.Domain.Enums;
@@ -799,7 +801,7 @@ namespace SteelStructureSuite.Tests
         }
 
         [Fact]
-        public void DslLibraryService_BuiltInLibrary_LoadsRootDslAndPassesEngineeringGate()
+        public void DslLibraryService_BuiltInLibrary_ValidatesEachDeclaredReviewScope()
         {
             string dir = AppContext.BaseDirectory;
             string libRoot = null;
@@ -835,6 +837,51 @@ namespace SteelStructureSuite.Tests
                 foreach (DslLibraryEntry entry in entries)
                 {
                     string json = File.ReadAllText(entry.FilePath);
+                    if (entry.Tags.Contains("geometry-reference"))
+                    {
+                        var geometry = DslGeometryGate.DryRun(json, out ModelingExecutionPlan geometryPlan);
+                        Assert.True(geometry.CanExecuteGeometry && geometry.FailCount == 0 && geometryPlan != null,
+                            "Geometry reference failed: " + entry.FilePath);
+                        Assert.False(geometry.CanExecute);
+                        Assert.Equal(DslGeometryGate.Status, geometry.EngineeringReviewStatus);
+                        Assert.True(geometryPlan.GeometryOnlyUnreviewed);
+                        Assert.All(geometryPlan.Operations.OfType<CreateStructureOp>(), o => Assert.Null(o.EngineeringInput));
+                        // Independently run the strict gate as well. A geometry-library reference
+                        // is not claimed to be approved by the engineering gate.
+                        var strict = DslEngineeringGate.DryRun(json, out ModelingExecutionPlan strictPlan);
+                        Assert.Equal("strict", strict.PolicyMode);
+                        Assert.NotNull(strictPlan);
+                        Assert.False(strictPlan.GeometryOnlyUnreviewed);
+                        Assert.Contains("几何参考", entry.Description);
+                        // A tag alone cannot admit an unverified file. Require matching,
+                        // reproducible offline geometry evidence in the curated case docs.
+                        string sha = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(entry.FilePath))).ToLowerInvariant();
+                        string reportsRoot = Path.Combine(Directory.GetParent(libRoot).FullName, "docs", "dsl-cases");
+                        Assert.True(Directory.Exists(reportsRoot), "Missing curated case QA evidence.");
+                        bool evidence = false;
+                        foreach (string evidenceFile in Directory.GetFiles(reportsRoot, "geometry_QA.json", SearchOption.AllDirectories))
+                        {
+                            using var ev = JsonDocument.Parse(File.ReadAllText(evidenceFile));
+                            var root = ev.RootElement;
+                            if (!root.TryGetProperty("dsl_validation", out var validation) ||
+                                !validation.TryGetProperty("source_sha256", out var fileSha) ||
+                                fileSha.GetString() != sha) continue;
+                            Assert.Equal(entry.StructureCount, root.GetProperty("part_count").GetInt32());
+                            Assert.Equal(entry.StructureCount, root.GetProperty("valid_count").GetInt32());
+                            Assert.Equal(0, root.GetProperty("interference_count").GetInt32());
+                            Assert.Equal(0, root.GetProperty("unverified_pairs").GetInt32());
+                            Assert.Equal(0, root.GetProperty("expected_connections").GetProperty("unconnected_pairs").GetArrayLength());
+                            Assert.Equal(0, root.GetProperty("expected_connections").GetProperty("isolated_aabb_parts").GetArrayLength());
+                            string nativeFile = Path.Combine(Path.GetDirectoryName(evidenceFile), "native_gate_report.json");
+                            using var native = JsonDocument.Parse(File.ReadAllText(nativeFile));
+                            Assert.Equal(sha, native.RootElement.GetProperty("sourceSha256").GetString());
+                            Assert.True(native.RootElement.GetProperty("geometry").GetProperty("CanExecuteGeometry").GetBoolean());
+                            evidence = true;
+                            break;
+                        }
+                        Assert.True(evidence, "No matching verified geometry report for " + entry.FilePath);
+                        continue;
+                    }
                     DslValidationReport report = DslEngineeringGate.DryRun(json, out ModelingExecutionPlan plan);
                     if (!report.CanExecute || report.FailCount > 0 || plan == null)
                     {

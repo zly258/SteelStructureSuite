@@ -1,0 +1,585 @@
+{
+  "source": "FHWA_619_14ft_Welded_Grid_Type_A_B.dsl.json",
+  "sourceSha256": "435e045020d7354041d04548a747d035bb55d6e5e85153094e2d321a1b686c7a",
+  "geometry": {
+    "PlanId": "45e1ae6273a64c1a8247c7c062e68633",
+    "PolicyMode": "geometry-only",
+    "EvaluatedAtUtc": "2026-12-28T06:44:25.7822175Z",
+    "CanExecute": false,
+    "CanExecuteGeometry": true,
+    "EngineeringReviewStatus": "NotEvaluated",
+    "PassCount": 0,
+    "WarningCount": 1,
+    "FailCount": 0,
+    "Diagnostics": [
+      {
+        "Code": "DSL-GEOM-NOT-EVALUATED",
+        "Severity": 1,
+        "NodeId": "",
+        "Path": "$",
+        "Message": "\u51E0\u4F55\u8BED\u4E49\u901A\u8FC7\uFF1B\u5C1A\u672A\u6784\u9020\u5E76\u68C0\u67E5 CAD \u5B9E\u4F53\u3002\u7ED3\u6784\u627F\u8F7D\u529B\u3001\u8377\u8F7D\u3001\u89C4\u8303\u53CA\u65BD\u5DE5\u9A8C\u6536\u5747\u672A\u8BC4\u4F30\u3002",
+        "Suggestion": ""
+      }
+    ],
+    "NodeResults": []
+  },
+  "operations": 35,
+  "engineeringInputs": 0,
+  "strictGate": {
+    "CanExecute": false,
+    "FailCount": 78,
+    "WarningCount": 26,
+    "PassCount": 9,
+    "PolicyMode": "strict",
+    "EngineeringReviewStatus": "Evaluated"
+  },
+  "strictFindings": [
+    {
+      "NodeId": "A_R_01",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "1455.81 MPa\uFF08\u5229\u7528\u6BD4 477.3 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_01",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "1716.59 MPa\uFF08\u5229\u7528\u6BD4 562.8 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_02",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "1455.81 MPa\uFF08\u5229\u7528\u6BD4 477.3 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_02",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "1716.59 MPa\uFF08\u5229\u7528\u6BD4 562.8 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_03",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "1455.81 MPa\uFF08\u5229\u7528\u6BD4 477.3 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_03",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "1716.59 MPa\uFF08\u5229\u7528\u6BD4 562.8 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_04",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "1455.81 MPa\uFF08\u5229\u7528\u6BD4 477.3 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_04",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "1716.59 MPa\uFF08\u5229\u7528\u6BD4 562.8 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_05",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "1455.81 MPa\uFF08\u5229\u7528\u6BD4 477.3 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_05",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "1716.59 MPa\uFF08\u5229\u7528\u6BD4 562.8 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_06",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "1455.81 MPa\uFF08\u5229\u7528\u6BD4 477.3 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_06",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "1716.59 MPa\uFF08\u5229\u7528\u6BD4 562.8 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_07",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "1455.81 MPa\uFF08\u5229\u7528\u6BD4 477.3 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_07",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "1716.59 MPa\uFF08\u5229\u7528\u6BD4 562.8 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_08",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "1455.81 MPa\uFF08\u5229\u7528\u6BD4 477.3 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_08",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "1716.59 MPa\uFF08\u5229\u7528\u6BD4 562.8 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_09",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "1455.81 MPa\uFF08\u5229\u7528\u6BD4 477.3 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_09",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "1716.59 MPa\uFF08\u5229\u7528\u6BD4 562.8 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_10",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "1455.81 MPa\uFF08\u5229\u7528\u6BD4 477.3 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_10",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "1716.59 MPa\uFF08\u5229\u7528\u6BD4 562.8 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_11",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "1455.81 MPa\uFF08\u5229\u7528\u6BD4 477.3 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_11",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "1716.59 MPa\uFF08\u5229\u7528\u6BD4 562.8 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_12",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "1455.81 MPa\uFF08\u5229\u7528\u6BD4 477.3 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_12",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "1716.59 MPa\uFF08\u5229\u7528\u6BD4 562.8 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_13",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "1455.81 MPa\uFF08\u5229\u7528\u6BD4 477.3 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "A_R_13",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "1716.59 MPa\uFF08\u5229\u7528\u6BD4 562.8 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_01",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "2035.80 MPa\uFF08\u5229\u7528\u6BD4 667.5 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_01",
+      "FindingId": "CHK-02",
+      "Title": "\u578B\u94A2\u8179\u677F\u6297\u526A\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "179.30 MPa\uFF08\u5229\u7528\u6BD4 102.5 %\uFF09",
+      "RequiredValue": "\u003C= 175.00 MPa"
+    },
+    {
+      "NodeId": "B_R_01",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "2639.37 MPa\uFF08\u5229\u7528\u6BD4 865.4 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_01",
+      "FindingId": "CHK-04",
+      "Title": "\u5355\u6839\u578B\u94A2\u8DE8\u4E2D\u6320\u5EA6\u9A8C\u7B97",
+      "ActualValue": "22.32 mm\uFF08\u5229\u7528\u6BD4 230.6 %\uFF09",
+      "RequiredValue": "\u003C= 9.68 mm"
+    },
+    {
+      "NodeId": "B_R_02",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "2035.80 MPa\uFF08\u5229\u7528\u6BD4 667.5 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_02",
+      "FindingId": "CHK-02",
+      "Title": "\u578B\u94A2\u8179\u677F\u6297\u526A\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "179.30 MPa\uFF08\u5229\u7528\u6BD4 102.5 %\uFF09",
+      "RequiredValue": "\u003C= 175.00 MPa"
+    },
+    {
+      "NodeId": "B_R_02",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "2639.37 MPa\uFF08\u5229\u7528\u6BD4 865.4 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_02",
+      "FindingId": "CHK-04",
+      "Title": "\u5355\u6839\u578B\u94A2\u8DE8\u4E2D\u6320\u5EA6\u9A8C\u7B97",
+      "ActualValue": "22.32 mm\uFF08\u5229\u7528\u6BD4 230.6 %\uFF09",
+      "RequiredValue": "\u003C= 9.68 mm"
+    },
+    {
+      "NodeId": "B_R_03",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "2035.80 MPa\uFF08\u5229\u7528\u6BD4 667.5 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_03",
+      "FindingId": "CHK-02",
+      "Title": "\u578B\u94A2\u8179\u677F\u6297\u526A\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "179.30 MPa\uFF08\u5229\u7528\u6BD4 102.5 %\uFF09",
+      "RequiredValue": "\u003C= 175.00 MPa"
+    },
+    {
+      "NodeId": "B_R_03",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "2639.37 MPa\uFF08\u5229\u7528\u6BD4 865.4 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_03",
+      "FindingId": "CHK-04",
+      "Title": "\u5355\u6839\u578B\u94A2\u8DE8\u4E2D\u6320\u5EA6\u9A8C\u7B97",
+      "ActualValue": "22.32 mm\uFF08\u5229\u7528\u6BD4 230.6 %\uFF09",
+      "RequiredValue": "\u003C= 9.68 mm"
+    },
+    {
+      "NodeId": "B_R_04",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "2035.80 MPa\uFF08\u5229\u7528\u6BD4 667.5 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_04",
+      "FindingId": "CHK-02",
+      "Title": "\u578B\u94A2\u8179\u677F\u6297\u526A\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "179.30 MPa\uFF08\u5229\u7528\u6BD4 102.5 %\uFF09",
+      "RequiredValue": "\u003C= 175.00 MPa"
+    },
+    {
+      "NodeId": "B_R_04",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "2639.37 MPa\uFF08\u5229\u7528\u6BD4 865.4 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_04",
+      "FindingId": "CHK-04",
+      "Title": "\u5355\u6839\u578B\u94A2\u8DE8\u4E2D\u6320\u5EA6\u9A8C\u7B97",
+      "ActualValue": "22.32 mm\uFF08\u5229\u7528\u6BD4 230.6 %\uFF09",
+      "RequiredValue": "\u003C= 9.68 mm"
+    },
+    {
+      "NodeId": "B_R_05",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "2035.80 MPa\uFF08\u5229\u7528\u6BD4 667.5 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_05",
+      "FindingId": "CHK-02",
+      "Title": "\u578B\u94A2\u8179\u677F\u6297\u526A\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "179.30 MPa\uFF08\u5229\u7528\u6BD4 102.5 %\uFF09",
+      "RequiredValue": "\u003C= 175.00 MPa"
+    },
+    {
+      "NodeId": "B_R_05",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "2639.37 MPa\uFF08\u5229\u7528\u6BD4 865.4 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_05",
+      "FindingId": "CHK-04",
+      "Title": "\u5355\u6839\u578B\u94A2\u8DE8\u4E2D\u6320\u5EA6\u9A8C\u7B97",
+      "ActualValue": "22.32 mm\uFF08\u5229\u7528\u6BD4 230.6 %\uFF09",
+      "RequiredValue": "\u003C= 9.68 mm"
+    },
+    {
+      "NodeId": "B_R_06",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "2035.80 MPa\uFF08\u5229\u7528\u6BD4 667.5 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_06",
+      "FindingId": "CHK-02",
+      "Title": "\u578B\u94A2\u8179\u677F\u6297\u526A\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "179.30 MPa\uFF08\u5229\u7528\u6BD4 102.5 %\uFF09",
+      "RequiredValue": "\u003C= 175.00 MPa"
+    },
+    {
+      "NodeId": "B_R_06",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "2639.37 MPa\uFF08\u5229\u7528\u6BD4 865.4 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_06",
+      "FindingId": "CHK-04",
+      "Title": "\u5355\u6839\u578B\u94A2\u8DE8\u4E2D\u6320\u5EA6\u9A8C\u7B97",
+      "ActualValue": "22.32 mm\uFF08\u5229\u7528\u6BD4 230.6 %\uFF09",
+      "RequiredValue": "\u003C= 9.68 mm"
+    },
+    {
+      "NodeId": "B_R_07",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "2035.80 MPa\uFF08\u5229\u7528\u6BD4 667.5 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_07",
+      "FindingId": "CHK-02",
+      "Title": "\u578B\u94A2\u8179\u677F\u6297\u526A\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "179.30 MPa\uFF08\u5229\u7528\u6BD4 102.5 %\uFF09",
+      "RequiredValue": "\u003C= 175.00 MPa"
+    },
+    {
+      "NodeId": "B_R_07",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "2639.37 MPa\uFF08\u5229\u7528\u6BD4 865.4 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_07",
+      "FindingId": "CHK-04",
+      "Title": "\u5355\u6839\u578B\u94A2\u8DE8\u4E2D\u6320\u5EA6\u9A8C\u7B97",
+      "ActualValue": "22.32 mm\uFF08\u5229\u7528\u6BD4 230.6 %\uFF09",
+      "RequiredValue": "\u003C= 9.68 mm"
+    },
+    {
+      "NodeId": "B_R_08",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "2035.80 MPa\uFF08\u5229\u7528\u6BD4 667.5 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_08",
+      "FindingId": "CHK-02",
+      "Title": "\u578B\u94A2\u8179\u677F\u6297\u526A\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "179.30 MPa\uFF08\u5229\u7528\u6BD4 102.5 %\uFF09",
+      "RequiredValue": "\u003C= 175.00 MPa"
+    },
+    {
+      "NodeId": "B_R_08",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "2639.37 MPa\uFF08\u5229\u7528\u6BD4 865.4 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_08",
+      "FindingId": "CHK-04",
+      "Title": "\u5355\u6839\u578B\u94A2\u8DE8\u4E2D\u6320\u5EA6\u9A8C\u7B97",
+      "ActualValue": "22.32 mm\uFF08\u5229\u7528\u6BD4 230.6 %\uFF09",
+      "RequiredValue": "\u003C= 9.68 mm"
+    },
+    {
+      "NodeId": "B_R_09",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "2035.80 MPa\uFF08\u5229\u7528\u6BD4 667.5 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_09",
+      "FindingId": "CHK-02",
+      "Title": "\u578B\u94A2\u8179\u677F\u6297\u526A\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "179.30 MPa\uFF08\u5229\u7528\u6BD4 102.5 %\uFF09",
+      "RequiredValue": "\u003C= 175.00 MPa"
+    },
+    {
+      "NodeId": "B_R_09",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "2639.37 MPa\uFF08\u5229\u7528\u6BD4 865.4 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_09",
+      "FindingId": "CHK-04",
+      "Title": "\u5355\u6839\u578B\u94A2\u8DE8\u4E2D\u6320\u5EA6\u9A8C\u7B97",
+      "ActualValue": "22.32 mm\uFF08\u5229\u7528\u6BD4 230.6 %\uFF09",
+      "RequiredValue": "\u003C= 9.68 mm"
+    },
+    {
+      "NodeId": "B_R_10",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "2035.80 MPa\uFF08\u5229\u7528\u6BD4 667.5 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_10",
+      "FindingId": "CHK-02",
+      "Title": "\u578B\u94A2\u8179\u677F\u6297\u526A\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "179.30 MPa\uFF08\u5229\u7528\u6BD4 102.5 %\uFF09",
+      "RequiredValue": "\u003C= 175.00 MPa"
+    },
+    {
+      "NodeId": "B_R_10",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "2639.37 MPa\uFF08\u5229\u7528\u6BD4 865.4 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_10",
+      "FindingId": "CHK-04",
+      "Title": "\u5355\u6839\u578B\u94A2\u8DE8\u4E2D\u6320\u5EA6\u9A8C\u7B97",
+      "ActualValue": "22.32 mm\uFF08\u5229\u7528\u6BD4 230.6 %\uFF09",
+      "RequiredValue": "\u003C= 9.68 mm"
+    },
+    {
+      "NodeId": "B_R_11",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "2035.80 MPa\uFF08\u5229\u7528\u6BD4 667.5 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_11",
+      "FindingId": "CHK-02",
+      "Title": "\u578B\u94A2\u8179\u677F\u6297\u526A\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "179.30 MPa\uFF08\u5229\u7528\u6BD4 102.5 %\uFF09",
+      "RequiredValue": "\u003C= 175.00 MPa"
+    },
+    {
+      "NodeId": "B_R_11",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "2639.37 MPa\uFF08\u5229\u7528\u6BD4 865.4 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_11",
+      "FindingId": "CHK-04",
+      "Title": "\u5355\u6839\u578B\u94A2\u8DE8\u4E2D\u6320\u5EA6\u9A8C\u7B97",
+      "ActualValue": "22.32 mm\uFF08\u5229\u7528\u6BD4 230.6 %\uFF09",
+      "RequiredValue": "\u003C= 9.68 mm"
+    },
+    {
+      "NodeId": "B_R_12",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "2035.80 MPa\uFF08\u5229\u7528\u6BD4 667.5 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_12",
+      "FindingId": "CHK-02",
+      "Title": "\u578B\u94A2\u8179\u677F\u6297\u526A\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "179.30 MPa\uFF08\u5229\u7528\u6BD4 102.5 %\uFF09",
+      "RequiredValue": "\u003C= 175.00 MPa"
+    },
+    {
+      "NodeId": "B_R_12",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "2639.37 MPa\uFF08\u5229\u7528\u6BD4 865.4 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_12",
+      "FindingId": "CHK-04",
+      "Title": "\u5355\u6839\u578B\u94A2\u8DE8\u4E2D\u6320\u5EA6\u9A8C\u7B97",
+      "ActualValue": "22.32 mm\uFF08\u5229\u7528\u6BD4 230.6 %\uFF09",
+      "RequiredValue": "\u003C= 9.68 mm"
+    },
+    {
+      "NodeId": "B_R_13",
+      "FindingId": "CHK-01",
+      "Title": "\u5355\u6839\u578B\u94A2\u53D7\u5F2F\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "2035.80 MPa\uFF08\u5229\u7528\u6BD4 667.5 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_13",
+      "FindingId": "CHK-02",
+      "Title": "\u578B\u94A2\u8179\u677F\u6297\u526A\u5F3A\u5EA6\u9A8C\u7B97",
+      "ActualValue": "179.30 MPa\uFF08\u5229\u7528\u6BD4 102.5 %\uFF09",
+      "RequiredValue": "\u003C= 175.00 MPa"
+    },
+    {
+      "NodeId": "B_R_13",
+      "FindingId": "CHK-03",
+      "Title": "\u53D7\u5F2F\u6784\u4EF6\u6574\u4F53\u7A33\u5B9A\u9A8C\u7B97\uFF08\u957F\u7EC6\u6BD4\u5206\u6863\uFF09",
+      "ActualValue": "2639.37 MPa\uFF08\u5229\u7528\u6BD4 865.4 %\uFF09",
+      "RequiredValue": "\u003C= 305.00 MPa"
+    },
+    {
+      "NodeId": "B_R_13",
+      "FindingId": "CHK-04",
+      "Title": "\u5355\u6839\u578B\u94A2\u8DE8\u4E2D\u6320\u5EA6\u9A8C\u7B97",
+      "ActualValue": "22.32 mm\uFF08\u5229\u7528\u6BD4 230.6 %\uFF09",
+      "RequiredValue": "\u003C= 9.68 mm"
+    }
+  ],
+  "nativeRuntimeTested": false
+}
