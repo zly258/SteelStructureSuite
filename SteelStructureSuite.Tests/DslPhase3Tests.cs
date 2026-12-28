@@ -800,6 +800,43 @@ namespace SteelStructureSuite.Tests
             finally { if (Directory.Exists(temp)) Directory.Delete(temp, true); }
         }
 
+        private sealed class InlineLibraryProgress : IProgress<DslLibraryScanProgress>
+        {
+            private readonly Action<DslLibraryScanProgress> _report;
+            public InlineLibraryProgress(Action<DslLibraryScanProgress> report) { _report = report; }
+            public void Report(DslLibraryScanProgress value) => _report(value);
+        }
+
+        [Fact]
+        public void DslLibraryService_LargeRecursiveScanReportsProgressAndCanCancel()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "sss-library-loading-" + Guid.NewGuid().ToString("N"));
+            string builtIn = Directory.CreateDirectory(Path.Combine(root, "builtIn")).FullName;
+            string user = Directory.CreateDirectory(Path.Combine(root, "user")).FullName;
+            try
+            {
+                File.WriteAllText(Path.Combine(builtIn, DslLibraryService.BuiltInManifestName), "# empty");
+                const string json = "{\"dslVersion\":\"1.0.0\",\"structures\":[{\"id\":\"P1\",\"structureType\":\"SteelPlate\"}]}";
+                for (int d = 0; d < 8; d++)
+                {
+                    string cat = Directory.CreateDirectory(Path.Combine(user, "Cat" + d)).FullName;
+                    for (int n = 0; n < 80; n++) File.WriteAllText(Path.Combine(cat, "case_" + n + ".dsl.json"), json);
+                }
+                var ticks = new List<DslLibraryScanProgress>();
+                var rows = DslLibraryService.LoadAllCancellable(builtIn, user, TestContext.Current.CancellationToken, new InlineLibraryProgress(ticks.Add));
+                Assert.Equal(640, rows.Count);
+                Assert.All(rows, r => Assert.Equal("用户", r.Source));
+                Assert.Contains(ticks, p => p.Total == -1 && p.Source == "用户");
+                Assert.Contains(ticks, p => p.Completed == 640 && p.Total == 640);
+                Assert.True(ticks.Count < 40, "Progress must be throttled, not one event per file.");
+                using var cts = System.Threading.CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+                Assert.Throws<OperationCanceledException>(() =>
+                    DslLibraryService.LoadAllCancellable(builtIn, user, cts.Token,
+                        new InlineLibraryProgress(p => { if (p.Source == "用户" && p.Completed >= 1) cts.Cancel(); })));
+            }
+            finally { Directory.Delete(root, true); }
+        }
+
         [Fact]
         public void DslLibraryService_BuiltInLibrary_ValidatesEachDeclaredReviewScope()
         {

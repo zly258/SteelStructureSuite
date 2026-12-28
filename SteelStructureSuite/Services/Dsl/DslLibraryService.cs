@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Threading;
 using SteelStructureSuite.Domain.Dsl;
 
 namespace SteelStructureSuite.Services.Dsl
@@ -39,6 +40,13 @@ namespace SteelStructureSuite.Services.Dsl
                 return parts.Count > 0 ? string.Join(" / ", parts) : "空";
             }
         }
+    }
+
+    public sealed class DslLibraryScanProgress
+    {
+        public string Source { get; set; }
+        public int Completed { get; set; }
+        public int Total { get; set; }
     }
 
     /// <summary>
@@ -183,14 +191,20 @@ namespace SteelStructureSuite.Services.Dsl
         }
 
         public static List<DslLibraryEntry> LoadAll(string builtInRootOverride = null, string userRootOverride = null)
+            => LoadAllCancellable(builtInRootOverride, userRootOverride, CancellationToken.None);
+
+        public static List<DslLibraryEntry> LoadAllCancellable(string builtInRootOverride, string userRootOverride,
+            CancellationToken cancellationToken, IProgress<DslLibraryScanProgress> progress = null)
         {
             var entries = new List<DslLibraryEntry>();
             string builtIn = builtInRootOverride ?? GetBuiltInLibraryRoot();
             string user = userRootOverride ?? GetUserLibraryRoot();
 
-            ScanDirectory(builtIn, "内置", entries);
+            cancellationToken.ThrowIfCancellationRequested();
+            ScanDirectory(builtIn, "内置", entries, cancellationToken, progress);
             if (!SameDirectory(builtIn, user))
-                ScanDirectory(user, "用户", entries);
+                ScanDirectory(user, "用户", entries, cancellationToken, progress);
+            cancellationToken.ThrowIfCancellationRequested();
 
             return entries
                 .OrderBy(e => e.Category, StringComparer.CurrentCulture)
@@ -207,11 +221,14 @@ namespace SteelStructureSuite.Services.Dsl
             return 3;
         }
 
-        private static void ScanDirectory(string rootDir, string sourceLabel, List<DslLibraryEntry> target)
+        private static void ScanDirectory(string rootDir, string sourceLabel, List<DslLibraryEntry> target,
+            CancellationToken token, IProgress<DslLibraryScanProgress> progress)
         {
+            token.ThrowIfCancellationRequested();
             if (string.IsNullOrWhiteSpace(rootDir) || !Directory.Exists(rootDir)) return;
+            progress?.Report(new DslLibraryScanProgress { Source=sourceLabel, Total=-1 });
 
-            IEnumerable<string> files;
+            List<string> files;
             try
             {
                 string manifestPath = Path.Combine(rootDir, BuiltInManifestName);
@@ -221,8 +238,9 @@ namespace SteelStructureSuite.Services.Dsl
                     string root = Path.GetFullPath(rootDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
                         + Path.DirectorySeparatorChar;
                     var listed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                    foreach (string raw in File.ReadAllLines(manifestPath, Encoding.UTF8))
+                    foreach (string raw in File.ReadLines(manifestPath, Encoding.UTF8))
                     {
+                        token.ThrowIfCancellationRequested();
                         string relative = raw.Trim();
                         if (relative.Length == 0 || relative.StartsWith("#", StringComparison.Ordinal)
                             || Path.IsPathRooted(relative) || !relative.EndsWith(".dsl.json", StringComparison.OrdinalIgnoreCase))
@@ -234,16 +252,19 @@ namespace SteelStructureSuite.Services.Dsl
                     files = listed.ToList();
                 }
                 else
-                    files = Directory.EnumerateFiles(rootDir, "*.json", SearchOption.AllDirectories)
-                        .Where(IsLibraryFile).ToList();
+                    files = EnumerateLibraryFiles(rootDir, token);
             }
+            catch (OperationCanceledException) { throw; }
             catch
             {
                 return;
             }
 
+            int completed = 0;
+            progress?.Report(new DslLibraryScanProgress { Source=sourceLabel, Total=files.Count });
             foreach (string file in files)
             {
+                token.ThrowIfCancellationRequested();
                 string folderCategory = InferCategoryFromPath(rootDir, file);
                 string stem = Path.GetFileNameWithoutExtension(file).Replace(".dsl", string.Empty);
                 var entry = new DslLibraryEntry
@@ -328,7 +349,48 @@ namespace SteelStructureSuite.Services.Dsl
                 }
 
                 target.Add(entry);
+                completed++;
+                // Do not enqueue one Dispatcher callback for every file in a large library.
+                if (completed == 1 || completed == files.Count || completed % 25 == 0)
+                    progress?.Report(new DslLibraryScanProgress { Source=sourceLabel, Completed=completed, Total=files.Count });
             }
+            token.ThrowIfCancellationRequested();
+        }
+
+        private static List<string> EnumerateLibraryFiles(string root, CancellationToken token)
+        {
+            var files = new List<string>();
+            var dirs = new Stack<string>();
+            dirs.Push(root);
+            while (dirs.Count > 0)
+            {
+                token.ThrowIfCancellationRequested();
+                string dir = dirs.Pop();
+                try
+                {
+                    foreach (string file in Directory.EnumerateFiles(dir, "*.json", SearchOption.TopDirectoryOnly))
+                    {
+                        token.ThrowIfCancellationRequested();
+                        if (IsLibraryFile(file)) files.Add(file);
+                    }
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is System.Security.SecurityException) { }
+                try
+                {
+                    foreach (string sub in Directory.EnumerateDirectories(dir))
+                    {
+                        token.ThrowIfCancellationRequested();
+                        try
+                        {
+                            // Never follow a junction/symlink into a loop or unrelated library.
+                            if ((File.GetAttributes(sub) & FileAttributes.ReparsePoint) == 0) dirs.Push(sub);
+                        }
+                        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is System.Security.SecurityException) { }
+                    }
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is System.Security.SecurityException) { }
+            }
+            return files;
         }
 
         private static string InferCategoryFromPath(string rootDir, string filePath)

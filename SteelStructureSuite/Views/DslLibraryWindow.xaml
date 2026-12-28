@@ -1,7 +1,6 @@
 <Window x:Class="SteelStructureSuite.Views.DslLibraryWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:local="clr-namespace:SteelStructureSuite.Views"
         Title="扩展模型库（DSL）"
         Width="1120"
         Height="680"
@@ -17,7 +16,6 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="pack://application:,,,/SteelStructureSuite;component/Views/Styles/DefaultMetrics.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <local:ImagePathConverter x:Key="ImgConv" />
         </ResourceDictionary>
     </Window.Resources>
 
@@ -98,7 +96,19 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
                 <Border Grid.Row="0" Style="{StaticResource Panel.Header}">
-                    <TextBlock Text="扩展模型库（真实轴测图 + 名称 / 分类 / 标签 / 说明；单击选择、双击或点击下方按钮在图纸选点/旋转放置）" FontWeight="SemiBold" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="扩展模型库（真实轴测图，按分类和标签检索；双击放置）" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="BtnPrevPage" Content="上一页" Click="OnPrevPageClick" IsEnabled="False" MinWidth="58" />
+                            <TextBlock x:Name="TxtPage" Text="0 / 0" VerticalAlignment="Center" Margin="10,0" />
+                            <Button x:Name="BtnNextPage" Content="下一页" Click="OnNextPageClick" IsEnabled="False" MinWidth="58" />
+                        </StackPanel>
+                    </Grid>
                 </Border>
                 <ListBox x:Name="LstEntries"
                          Grid.Row="1"
@@ -148,7 +158,7 @@
                         <DataTemplate>
                             <StackPanel>
                                 <Border Height="160" Background="#FFFFFF" BorderBrush="#EEF2F7" BorderThickness="1">
-                                    <Image Source="{Binding ThumbnailPath, Converter={StaticResource ImgConv}}"
+                                    <Image Loaded="OnThumbnailLoaded"
                                            Stretch="Uniform"
                                            Margin="2"
                                            RenderOptions.BitmapScalingMode="HighQuality" />
@@ -183,6 +193,16 @@
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
+
+                <Border x:Name="LoadingPanel" Grid.Row="1" Visibility="Collapsed"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="#FFFFFF">
+                    <StackPanel Width="300" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock x:Name="TxtLoading" Text="正在加载模型库…" HorizontalAlignment="Center"
+                                   FontWeight="SemiBold" Margin="0,0,0,12" />
+                        <ProgressBar x:Name="LoadingBar" Height="6" IsIndeterminate="True" Margin="0,0,0,12" />
+                        <Button Content="取消加载" Click="OnCancelLoadClick" HorizontalAlignment="Center" MinWidth="86" />
+                    </StackPanel>
+                </Border>
             </Grid>
         </Border>
 

@@ -15,6 +15,7 @@
 | `SS_BATCHDRAW` | Batch detailing: reuse identical members, consolidate grouped assemblies into one sheet, add index + summary BOM, progress bar with cancel |
 | `SS_DRAWCFG` | Configure sheet size, scale, projection views, part-callout target view, and output target (current drawing or new DWG) |
 | `SS_SETTINGS` | Configure 3D modeling and detailing layers, colors, linetypes, text heights, and dimension styles |
+| `SS_DSL_LIBRARY` | Browse built-in and user DSL libraries; switch folders, cancellable background indexing, paged 24-card browsing and asynchronous thumbnail decoding |
 | `SS_DSL_BATCH_TEST` | Strictly validate and natively execute component DSL files in isolated CAD databases; export DWG and CSV/JSON geometry reports without changing the current drawing |
 | `SS_DSL_CHECK_GEOMETRY` / `SS_DSL_APPLY_GEOMETRY` | Explicit drawing-derived geometry check / creation, marked as engineering not evaluated |
 | `SS_DSL_BATCH_GEOMETRY_TEST` | Isolated native geometry regression; marked DWGs and JSON/CSV, separate from strict engineering validation |

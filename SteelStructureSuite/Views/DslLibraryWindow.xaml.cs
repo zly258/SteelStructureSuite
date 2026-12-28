@@ -7,40 +7,14 @@ using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Globalization;
-using System.Windows.Data;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Media.Imaging;
 using SteelStructureSuite.Services.Dsl;
 using SteelStructureSuite.Services.Settings;
 
 namespace SteelStructureSuite.Views
 {
-    /// <summary>将缩略图绝对路径安全转换为 ImageSource（文件不存在或无效时返回 null）。</summary>
-    public sealed class ImagePathConverter : IValueConverter
-    {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            string path = value as string;
-            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return null;
-            try
-            {
-                var bmp = new BitmapImage();
-                bmp.BeginInit();
-                bmp.CacheOption = BitmapCacheOption.OnLoad;
-                bmp.UriSource = new Uri(path, UriKind.Absolute);
-                bmp.EndInit();
-                bmp.Freeze();
-                return bmp;
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => null;
-    }
-
     public enum DslLibraryAction
     {
         None = 0,
@@ -63,52 +37,156 @@ namespace SteelStructureSuite.Views
         private const string UserLibraryPathKey = "DslLibrary.UserDirectory";
         private string _userLibraryRoot;
         private string _unavailableUserLibraryRoot;
+        private string _builtInLibraryRoot;
+        private bool _closed;
+        private bool _hasLoaded;
+        private bool _isLoading;
+        private CancellationTokenSource _reloadCts;
+        private CancellationTokenSource _thumbnailCts;
+        private readonly SemaphoreSlim _thumbnailSlots = new SemaphoreSlim(3);
+        private const int PageSize = 24;
+        private List<DslLibraryEntry> _filteredEntries = new List<DslLibraryEntry>();
+        private int _pageIndex;
+        private int _folderChoiceVersion;
 
         public DslLibraryWindow()
         {
             InitializeComponent();
             UserSettings.RestoreWindowState(this, "DslLibraryWindow");
-            Closed += (s, e) => UserSettings.SaveWindowState(this, "DslLibraryWindow");
-            ReloadEntries();
+            Loaded += async (s, e) =>
+            {
+                if (_hasLoaded || _closed) return;
+                _hasLoaded = true;
+                await ReloadEntriesAsync();
+            };
+            Closed += (s, e) =>
+            {
+                _closed = true;
+                _reloadCts?.Cancel();
+                _thumbnailCts?.Cancel();
+                UserSettings.SaveWindowState(this, "DslLibraryWindow");
+            };
         }
 
-        private void ReloadEntries()
+        private async Task ReloadEntriesAsync()
         {
+            if (_closed) return;
+            var previous = _reloadCts;
+            var current = new CancellationTokenSource();
+            _reloadCts = current;
+            previous?.Cancel();
+            var token = current.Token;
+            string prevCat = CmbCategory?.SelectedItem as string;
+            string configured = UserSettings.GetString(UserLibraryPathKey, string.Empty);
             _updatingFilters = true;
+            _isLoading = true;
+            _allEntries = new List<DslLibraryEntry>();
+            _filteredEntries = new List<DslLibraryEntry>();
+            _pageIndex = 0;
+            _thumbnailCts?.Cancel();
+            LstEntries.ItemsSource = null;
+            TxtCount.Text = "加载中";
+            TxtPage.Text = "0 / 0";
+            TxtLoading.Text = "正在扫描模型库…";
+            TxtStatus.Text = "后台扫描 DSL 文件；可取消或切换目录。";
+            LoadingPanel.Visibility = Visibility.Visible;
+            LoadingBar.IsIndeterminate = true;
+            BtnPrevPage.IsEnabled = BtnNextPage.IsEnabled = false;
+            UpdateButtons();
+            var progress = new Progress<DslLibraryScanProgress>(p =>
+            {
+                if (_closed || !ReferenceEquals(_reloadCts,current) || !_isLoading || token.IsCancellationRequested) return;
+                LoadingBar.IsIndeterminate = p.Total <= 0;
+                if (p.Total > 0)
+                {
+                    LoadingBar.Maximum = p.Total;
+                    LoadingBar.Value = p.Completed;
+                }
+                TxtLoading.Text = p.Total < 0 ? $"正在扫描{p.Source}库目录…"
+                    : $"正在加载{p.Source}库… {p.Completed} / {p.Total}";
+            });
             try
             {
-                string prevCat = CmbCategory?.SelectedItem as string;
-                string configured = UserSettings.GetString(UserLibraryPathKey, string.Empty);
-                _userLibraryRoot = DslLibraryService.ResolveUserLibraryRoot(
-                    configured, DslLibraryService.GetUserLibraryRoot(), out bool fallback);
-                _unavailableUserLibraryRoot = fallback ? configured : null;
+                // No AutoCAD API or WPF objects are touched by the worker.
+                var result = await Task.Run(() =>
+                {
+                    token.ThrowIfCancellationRequested();
+                    string builtIn = DslLibraryService.GetBuiltInLibraryRoot();
+                    string user = DslLibraryService.ResolveUserLibraryRoot(configured,
+                        DslLibraryService.GetUserLibraryRoot(), out bool fallback);
+                    var entries = DslLibraryService.LoadAllCancellable(builtIn, user, token, progress);
+                    return new { BuiltIn = builtIn, User = user, Fallback = fallback, Entries = entries };
+                }, token);
+                if (_closed || token.IsCancellationRequested || !ReferenceEquals(_reloadCts,current)) return;
+                _builtInLibraryRoot = result.BuiltIn;
+                _userLibraryRoot = result.User;
+                _unavailableUserLibraryRoot = result.Fallback ? configured : null;
                 TxtUserLibraryPath.Text = _userLibraryRoot;
-                TxtUserLibraryLabel.Text = fallback ? "用户库目录（临时默认）" : "用户库目录";
-                TxtUserLibraryPath.ToolTip = fallback
-                    ? $"保存的目录不可访问：{configured}\n当前临时目录：{_userLibraryRoot}"
-                    : _userLibraryRoot;
+                TxtUserLibraryLabel.Text = result.Fallback ? "用户库目录（临时默认）" : "用户库目录";
+                TxtUserLibraryPath.ToolTip = result.Fallback
+                    ? $"保存的目录不可访问：{configured}\n当前临时目录：{_userLibraryRoot}" : _userLibraryRoot;
                 BtnResetUserFolder.IsEnabled = !string.IsNullOrWhiteSpace(configured);
-                _allEntries = DslLibraryService.LoadAll(userRootOverride: _userLibraryRoot);
-
+                _allEntries = result.Entries;
                 var cats = new List<string> { "全部分类" };
-                cats.AddRange(_allEntries
-                    .Select(e => e.Category)
-                    .Where(c => !string.IsNullOrWhiteSpace(c))
-                    .Distinct(StringComparer.CurrentCulture)
-                    .OrderBy(c => c, StringComparer.CurrentCulture));
+                cats.AddRange(_allEntries.Select(e => e.Category).Where(c => !string.IsNullOrWhiteSpace(c))
+                    .Distinct(StringComparer.CurrentCulture).OrderBy(c => c, StringComparer.CurrentCulture));
                 CmbCategory.ItemsSource = cats;
-                CmbCategory.SelectedItem = (!string.IsNullOrEmpty(prevCat) && cats.Contains(prevCat)) ? prevCat : "全部分类";
+                CmbCategory.SelectedItem = !string.IsNullOrEmpty(prevCat) && cats.Contains(prevCat) ? prevCat : "全部分类";
+                _updatingFilters = false;
+                _isLoading = false;
+                ApplyFilter();
+            }
+            catch (OperationCanceledException)
+            {
+                if (!_closed && ReferenceEquals(_reloadCts,current))
+                {
+                    TxtStatus.Text = "已取消加载；点击刷新重新扫描。";
+                    TxtCount.Text = "已取消";
+                }
+            }
+            catch (Exception ex)
+            {
+                if (!_closed && ReferenceEquals(_reloadCts,current))
+                {
+                    TxtStatus.Text = "加载模型库失败：" + ex.Message;
+                    TxtCount.Text = "加载失败";
+                }
             }
             finally
             {
-                _updatingFilters = false;
+                if (ReferenceEquals(_reloadCts,current))
+                {
+                    _reloadCts = null;
+                    if (!_closed)
+                    {
+                        _isLoading = false;
+                        _updatingFilters = false;
+                        LoadingPanel.Visibility = Visibility.Collapsed;
+                        UpdateButtons();
+                    }
+                }
+                current.Dispose();
             }
-            ApplyFilter();
+        }
+
+        private void OnCancelLoadClick(object sender, RoutedEventArgs e)
+        {
+            // Detach the old generation immediately even if a remote filesystem
+            // is blocked in an OS read; it can no longer update this window.
+            var cancelled = _reloadCts;
+            _reloadCts = null;
+            cancelled?.Cancel();
+            _isLoading = false;
+            _updatingFilters = false;
+            LoadingPanel.Visibility = Visibility.Collapsed;
+            TxtStatus.Text = "已取消加载；点击刷新重新扫描。";
+            TxtCount.Text = "已取消";
+            UpdateButtons();
         }
 
         private void ApplyFilter()
         {
-            if (_updatingFilters || LstEntries == null) return;
+            if (_updatingFilters || _isLoading || _closed || LstEntries == null) return;
             IEnumerable<DslLibraryEntry> rows = _allEntries;
 
             string cat = CmbCategory?.SelectedItem as string;
@@ -129,15 +207,68 @@ namespace SteelStructureSuite.Views
                     e.Tags.Any(t => Contains(t, key)));
             }
 
-            var list = rows.ToList();
-            LstEntries.ItemsSource = list;
-            TxtCount.Text = $"{list.Count} 项";
+            _filteredEntries = rows.ToList();
+            _pageIndex = 0;
+            TxtCount.Text = $"{_filteredEntries.Count} 项";
+            ShowCurrentPage();
             int bad = _allEntries.Count(e => !string.IsNullOrEmpty(e.LoadError));
             string errTip = bad > 0 ? $"（另有 {bad} 个文件解析失败）" : string.Empty;
             string fallbackTip = _unavailableUserLibraryRoot == null ? string.Empty
                 : "保存的目录不可访问，临时使用默认库 | ";
-            TxtStatus.Text = $"{fallbackTip}内置目录：{DslLibraryService.GetBuiltInLibraryRoot()} | 共 {_allEntries.Count} 项{errTip}";
+            TxtStatus.Text = $"{fallbackTip}内置目录：{_builtInLibraryRoot} | 共 {_allEntries.Count} 项{errTip}";
             UpdateButtons();
+        }
+
+        private void ShowCurrentPage()
+        {
+            if (_isLoading || _closed) return;
+            int pages = Math.Max(1, (_filteredEntries.Count + PageSize - 1) / PageSize);
+            _pageIndex = Math.Max(0, Math.Min(_pageIndex, pages - 1));
+            var old = _thumbnailCts;
+            _thumbnailCts = new CancellationTokenSource();
+            if (old != null) { old.Cancel(); old.Dispose(); }
+            LstEntries.ItemsSource = _filteredEntries.Skip(_pageIndex * PageSize).Take(PageSize).ToList();
+            LstEntries.SelectedIndex = -1;
+            TxtPage.Text = $"{_pageIndex+1} / {pages}";
+            BtnPrevPage.IsEnabled = _pageIndex > 0;
+            BtnNextPage.IsEnabled = _pageIndex + 1 < pages;
+            UpdateButtons();
+        }
+
+        private void OnPrevPageClick(object sender, RoutedEventArgs e) { _pageIndex--; ShowCurrentPage(); }
+        private void OnNextPageClick(object sender, RoutedEventArgs e) { _pageIndex++; ShowCurrentPage(); }
+
+        private async void OnThumbnailLoaded(object sender, RoutedEventArgs e)
+        {
+            if (!(sender is Image image) || !(image.DataContext is DslLibraryEntry entry)
+                || string.IsNullOrWhiteSpace(entry.ThumbnailPath) || _thumbnailCts == null || _closed) return;
+            var token = _thumbnailCts.Token;
+            bool slot = false;
+            try
+            {
+                await _thumbnailSlots.WaitAsync(token);
+                slot = true;
+                var bitmap = await Task.Run(() =>
+                {
+                    token.ThrowIfCancellationRequested();
+                    using (var stream = File.OpenRead(entry.ThumbnailPath))
+                    {
+                        var bmp = new BitmapImage();
+                        bmp.BeginInit();
+                        bmp.CacheOption = BitmapCacheOption.OnLoad;
+                        bmp.DecodePixelWidth = 320;
+                        bmp.StreamSource = stream;
+                        bmp.EndInit();
+                        bmp.Freeze();
+                        return bmp;
+                    }
+                }, token);
+                if (!token.IsCancellationRequested && !_closed && image.IsLoaded &&
+                    ReferenceEquals(image.DataContext,entry)) image.Source = bitmap;
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception) { /* unreadable/missing image gets a blank preview */ }
+            finally { if (slot) _thumbnailSlots.Release(); }
         }
 
         private static bool Contains(string src, string key) =>
@@ -146,7 +277,7 @@ namespace SteelStructureSuite.Views
         private void UpdateButtons()
         {
             var sel = LstEntries?.SelectedItem as DslLibraryEntry;
-            bool ok = sel != null && string.IsNullOrEmpty(sel.LoadError);
+            bool ok = !_isLoading && !_closed && sel != null && string.IsNullOrEmpty(sel.LoadError);
             if (BtnPlaceScatter != null) BtnPlaceScatter.IsEnabled = ok;
             if (BtnPlaceGrouped != null) BtnPlaceGrouped.IsEnabled = ok;
             if (BtnDryRun != null) BtnDryRun.IsEnabled = ok;
@@ -193,6 +324,7 @@ namespace SteelStructureSuite.Views
 
         private void ConfirmAction(DslLibraryEntry sel, DslLibraryAction action)
         {
+            if (_isLoading || _closed) return;
             SelectedEntry = sel;
             ChosenAction = action;
             DialogResult = true;
@@ -231,32 +363,40 @@ namespace SteelStructureSuite.Views
             }
         }
 
-        private void OnChooseUserFolderClick(object sender, RoutedEventArgs e)
+        private async void OnChooseUserFolderClick(object sender, RoutedEventArgs e)
         {
             using (var dlg = new System.Windows.Forms.FolderBrowserDialog())
             {
                 dlg.Description = "选择 DSL 用户模型库目录（含分类子目录）";
                 dlg.ShowNewFolderButton = false;
-                if (Directory.Exists(_userLibraryRoot)) dlg.SelectedPath = _userLibraryRoot;
+                if (!string.IsNullOrWhiteSpace(_userLibraryRoot)) dlg.SelectedPath = _userLibraryRoot;
                 if (dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
-                if (!DslLibraryService.TryGetExistingLibraryRoot(dlg.SelectedPath, out string path))
+                string selected = dlg.SelectedPath;
+                int choiceVersion = ++_folderChoiceVersion;
+                string path = await Task.Run(() =>
+                {
+                    return DslLibraryService.TryGetExistingLibraryRoot(selected, out string normalized) ? normalized : null;
+                });
+                if (_closed || choiceVersion != _folderChoiceVersion) return;
+                if (path == null)
                 {
                     MessageBox.Show(this, "所选目录不存在或不可访问，当前库保持不变。", "DSL 模型库", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
                 UserSettings.SetString(UserLibraryPathKey, path);
                 UserSettings.Save();
-                ResetDirectoryFilters(userOnly: !DslLibraryService.SameDirectory(path, DslLibraryService.GetBuiltInLibraryRoot()));
-                ReloadEntries();
+                ResetDirectoryFilters(userOnly: !DslLibraryService.SameDirectory(path, _builtInLibraryRoot));
+                await ReloadEntriesAsync();
             }
         }
 
-        private void OnResetUserFolderClick(object sender, RoutedEventArgs e)
+        private async void OnResetUserFolderClick(object sender, RoutedEventArgs e)
         {
+            ++_folderChoiceVersion;
             UserSettings.SetString(UserLibraryPathKey, null);
             UserSettings.Save();
             ResetDirectoryFilters(userOnly: false);
-            ReloadEntries();
+            await ReloadEntriesAsync();
         }
 
         private void ResetDirectoryFilters(bool userOnly)
@@ -273,6 +413,7 @@ namespace SteelStructureSuite.Views
 
         private void OnOpenUserFolderClick(object sender, RoutedEventArgs e)
         {
+            if (_isLoading) return;
             try
             {
                 string dir = _userLibraryRoot;
@@ -289,7 +430,7 @@ namespace SteelStructureSuite.Views
             }
         }
 
-        private void OnRefreshClick(object sender, RoutedEventArgs e) => ReloadEntries();
+        private async void OnRefreshClick(object sender, RoutedEventArgs e) => await ReloadEntriesAsync();
 
         private void OnCloseClick(object sender, RoutedEventArgs e) => DialogResult = false;
     }
