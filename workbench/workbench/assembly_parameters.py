@@ -41,6 +41,23 @@ def finite(v):
     return isinstance(v,(float,int)) and not isinstance(v,bool) and math.isfinite(v)
 
 def _explicit_slot(node,target):
+    c=re.fullmatch(r"clippedSteelStock\.(spanMm|deltaZMm|sectionRollDeg|clipPlanes\[(0|[1-7])\]\.point\[(0|1|2)\])",target or "")
+    if c:
+        if node.get("structureType")!="ClippedSteelStock":raise ValueError("clipped stock target type")
+        spec=node["clippedSteelStock"];field,row,col=c.groups()
+        try:
+            if row is not None:return spec["clipPlanes"][int(row)]["point"],int(col)
+            return spec,field
+        except (KeyError,IndexError) as exc:raise ValueError("binding requires explicit stock clip point") from exc
+    t=re.fullmatch(r"circularTubePath\.(outerDiameterMm|wallThicknessMm|startCapMm|endCapMm|points\[(0|[1-9][0-9]?)\]\[(0|1)\]|cornerRadiiMm\[(0|[1-9][0-9]?)\])",target or "")
+    if t:
+        if node.get("structureType")!="CircularTubePath":raise ValueError("path target requires CircularTubePath")
+        spec=node["circularTubePath"];field,row,col,ridx=t.groups()
+        try:
+            if row is not None:return spec["points"][int(row)],int(col)
+            if ridx is not None:return spec["cornerRadiiMm"],int(ridx)
+            return spec,field
+        except (KeyError,IndexError) as exc:raise ValueError("binding requires existing path coordinate") from exc
     m=re.fullmatch(r"(profileExtrusion|profileRevolution)\.(lengthMm|radiusMm|sweepDeg|circularTube\.(?:outerDiameterMm|wallThicknessMm)|(?:profile|holes)\[(0|[1-9][0-9]{0,2})\]\[(0|1|2)\])",target or "")
     if not m:raise ValueError("unsupported target")
     kind,field,row,col=m.groups();extrusion=kind=="profileExtrusion"
@@ -185,6 +202,17 @@ def resolve(source_json,recipe_json,overrides=None):
         key=(ident,target)
         if ident not in nodes or key in slots or ident.casefold() in repeated and (ident not in template_axes or template_axes[ident]==target):raise ValueError("unknown or duplicate target")
         slots.add(key);node=nodes[ident]
+        cs_match=re.fullmatch(r"clippedSteelStock\.memberMachining\[(0|[1-9][0-9]{0,2})\]\.(station|offset)",target or "")
+        if cs_match:
+            if node.get("structureType")!="ClippedSteelStock" or b.get("parameter") or not isinstance(b.get("terms"),list) or any(defs.get(t.get("parameter"),{}).get("type")=="angle" for t in b["terms"]):raise ValueError("clipped stock machining requires affine length")
+            stock=node["clippedSteelStock"];raw=stock.get("memberMachining")
+            if not isinstance(raw,str):raise ValueError("Explicit machining text required")
+            records=raw.split(";");k=int(cs_match.group(1));col=2 if cs_match.group(2)=="station" else 3
+            if k>=len(records):raise ValueError("Machining index absent")
+            f=records[k].split(",")
+            if not ((f[0]=="H" and len(f)==5) or (f[0]=="S" and len(f)==7) or (f[0]=="R" and len(f)==6)):raise ValueError("Only closed H/S/R source records")
+            if abs(float(f[col])-evaluate(b,True))>1e-7:raise ValueError("default does not reproduce original stock machining coordinate")
+            f[col]=format(evaluate(b),".17g");records[k]=",".join(f);stock["memberMachining"]=";".join(records);continue
         station_match=re.fullmatch(r"options\.memberMachining\[(0|[1-9][0-9]{0,2})\]\.station",target)
         if station_match:
             raw=node.get("options",{}).get("memberMachining")
@@ -200,21 +228,25 @@ def resolve(source_json,recipe_json,overrides=None):
             if node.get("structureType")!="LinearSteelMember" or target not in node.get("options",{}):raise ValueError("endPointOffsetZ requires existing independent LinearSteelMember")
             container=node["options"];slot=target
         elif target in ("span","length","height","plateThicknessMm","bayCount"):container=node["geometry"];slot=target
-        elif target in ('gratingLengthMm', 'gratingWidthMm', 'gratingBearingDepthMm', 'gratingBearingThicknessMm', 'gratingBearingPitchMm', 'gratingCrossbarDiameterMm', 'gratingCrossbarDepthMm', 'gratingCrossbarThicknessMm', 'gratingCrossbarPitchMm', 'gratingBandThicknessMm'):
+        elif target in ('gratingLengthMm', 'gratingWidthMm', 'gratingBearingDepthMm', 'gratingBearingThicknessMm', 'gratingBearingPitchMm', 'gratingCrossbarDiameterMm', 'gratingCrossbarDepthMm', 'gratingCrossbarThicknessMm', 'gratingCrossbarPitchMm', 'gratingBandThicknessMm', 'gratingNoseProjectionMm', 'gratingNoseThicknessMm'):
             if node.get("structureType")!="WeldedGratingPanel":raise ValueError("grating target requires actual grating node")
             container=node["weldedGratingPanel"];slot=target[7].lower()+target[8:]
+        elif target=="clippedStockSection":
+            if node.get("structureType")!="ClippedSteelStock":raise ValueError("clipped stock section target")
+            container=node["clippedSteelStock"];slot="section"
         elif target in ("columnSection","beamSection","braceSection"):container=node["sections"];slot=target
         else:container,slot=_explicit_slot(node,target)
         if target.endswith("Section"):
             p=b.get("parameter")
             if p not in defs or defs[p]["type"]!="section" or "terms" in b or b.get("constant",0)!=0 or not isinstance(container[slot],str):raise ValueError("section target requires section parameter")
+            if target=="clippedStockSection" and container[slot]!=defs[p]["defaultValue"]:raise ValueError("default does not reproduce source section")
             container[slot]=values[p]
         else:
             if b.get("parameter") or not finite(container[slot]):raise ValueError("numeric target requires terms")
-            explicit=target.startswith(("profileExtrusion.","profileRevolution.","grating"))
-            angle=target=="profileRevolution.sweepDeg"
+            explicit=target.startswith(("profileExtrusion.","profileRevolution.","grating","circularTubePath.","clippedSteelStock."))
+            angle=target in ("profileRevolution.sweepDeg","clippedSteelStock.sectionRollDeg")
             if not isinstance(b.get("terms"),list) or any((defs.get(t.get("parameter"),{}).get("type")=="angle")!=angle for t in b["terms"]):raise ValueError("binding unit mismatch")
-            if (explicit or target=="endPointOffsetZ" or node.get("structureType") in ("ProfileExtrusion","ProfileRevolution","SphericalJoint","WeldedGratingPanel") and target.startswith("origin")) and abs(container[slot]-evaluate(b,True))>1e-7:raise ValueError("default does not reproduce source coordinate")
+            if (explicit or target=="endPointOffsetZ" or node.get("structureType") in ("ProfileExtrusion","ProfileRevolution","SphericalJoint","WeldedGratingPanel","CircularTubePath","ClippedSteelStock") and target.startswith("origin")) and abs(container[slot]-evaluate(b,True))>1e-7:raise ValueError("default does not reproduce source coordinate")
             n=evaluate(b)
             if target=="bayCount" and n!=math.trunc(n):raise ValueError("bayCount must be integer")
             container[slot]=n

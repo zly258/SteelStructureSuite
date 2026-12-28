@@ -1,0 +1,155 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "Original synthetic continuous tube and cope regression",
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    }
+  },
+  "structures": [
+    {
+      "id": "R",
+      "tag": "R",
+      "structureType": "CircularTubePath",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          270,
+          0
+        ]
+      },
+      "circularTubePath": {
+        "axisX": [
+          1,
+          0,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ],
+        "points": [
+          [
+            120,
+            680
+          ],
+          [
+            -80,
+            680
+          ],
+          [
+            -80,
+            1300
+          ],
+          [
+            1690,
+            2775
+          ],
+          [
+            1690,
+            2050
+          ],
+          [
+            1490,
+            2050
+          ]
+        ],
+        "cornerRadiiMm": [
+          90,
+          90,
+          90,
+          90
+        ],
+        "outerDiameterMm": 48.3,
+        "wallThicknessMm": 3.2,
+        "startCapMm": 3.2,
+        "endCapMm": 3.2,
+        "role": "rail"
+      }
+    },
+    {
+      "id": "POST",
+      "tag": "POST",
+      "structureType": "ProfileExtrusion",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          800,
+          240,
+          910
+        ]
+      },
+      "profileExtrusion": {
+        "role": "rail",
+        "axisX": [
+          1,
+          0,
+          0
+        ],
+        "axisY": [
+          0,
+          1,
+          0
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            60
+          ],
+          [
+            0,
+            60
+          ]
+        ],
+        "lengthMm": 1177.5,
+        "clipPlanes": [
+          {
+            "point": [
+              805,
+              270,
+              2037.5
+            ],
+            "normal": [
+              0,
+              0.7071067811865475,
+              -0.7071067811865475
+            ]
+          },
+          {
+            "point": [
+              805,
+              270,
+              2037.5
+            ],
+            "normal": [
+              0,
+              -0.7071067811865475,
+              -0.7071067811865475
+            ]
+          }
+        ],
+        "trimTubeOuterEnvelopeAgainst": [
+          "R"
+        ]
+      }
+    }
+  ]
+}

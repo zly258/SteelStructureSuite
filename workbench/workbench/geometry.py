@@ -134,6 +134,16 @@ def circle(r,n=None):
     if not math.isfinite(r) or r<=0:raise ValueError("圆半径非法")
     if n is None:n=max(64,math.ceil(math.pi/math.acos(max(-1.,1.-min(.1,r*.5)/r))))
     return poly([(r*math.cos(2*math.pi*i/n),r*math.sin(2*math.pi*i/n)) for i in range(n)])
+def round_stock_circle(r):
+    """Shared lattice for true round stock and nominal circular plate holes.
+    Retain hole chord limit and improve stock precision; matching phase avoids
+    fabricated circumferential gaps at diameter-for-diameter plug-weld joints.
+    """
+    if not math.isfinite(r) or r<=0:raise ValueError("圆半径非法")
+    n=max(128,math.ceil(math.pi/math.acos(1-min(.05,r/2)/r)))
+    if n>2048:raise ValueError("圆孔/圆钢网格超出有界离散数量")
+    return CrossSection.circle(r,n)
+
 def hpoly(h,b,tw,tf,b2=None,tf2=None):
     x=h/2;y=b/2;yb=(b if b2 is None else b2)/2;t=tw/2;t2=tf if tf2 is None else tf2
     if 2*t>=min(b,b if b2 is None else b2) or tf+t2>=h:raise ValueError("H型钢厚度非法")
@@ -169,7 +179,7 @@ def profile(s):
             a=angle(s.Gap/2);return a+a.mirror((0,1))
         return angle(-y)
     if k in ("PipeTube","RoundBar"):
-        if k=="RoundBar":return circle(h/2)
+        if k=="RoundBar":return round_stock_circle(h/2)
         if h<=2*tw:raise ValueError("钢管壁厚超过半径")
         n=circular_stock_segments(h/2)
         return circle(h/2,n)-circle(h/2-tw,n)

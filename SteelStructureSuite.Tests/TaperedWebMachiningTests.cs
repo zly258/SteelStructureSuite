@@ -11,8 +11,11 @@ public class TaperedWebMachiningTests{
   string text="H,Web,120,-25,18;H,Web,120,25,18;S,Web,300,0,14,35,20;R,Web,450,0,12,20";
   Assert.True(MemberMachiningGeometry.TryPlan(text,s,900,0,0,0,0,out var features,out var error),error);
   Assert.Equal(6822.193484472444,features.Sum(f=>f.RemovedVolume),7);
-  foreach(var bad in new[]{"H,Web,120,48,18","S,Web,350,45,14,35,90","R,Web,450,-65,12,20","H,FlangeTop,120,0,18","N,Web,1,0,12,20","H,Web,899,0,18"})
+  foreach(var bad in new[]{"H,Web,120,48,18","S,Web,350,45,14,35,90","R,Web,450,-65,12,20","H,FlangeTop,120,-35,18","N,Web,1,0,12,20","H,Web,899,0,18"})
    Assert.False(MemberMachiningGeometry.TryPlan(bad,s,900,0,0,0,0,out _,out _),bad);
+  Assert.True(MemberMachiningGeometry.TryPlan("H,FlangeTop,120,0,18",s,900,0,0,0,0,out var flange,out _));
+  Assert.True(flange[0].RemovedVolume>0);
+  Assert.False(MemberMachiningGeometry.TryFace(s,"FlangeTop",out _,out _,out _,out _,out _,out _,out _)); // Automatic flat-seat bolt stays rejected.
   const string json="{\"dslVersion\":\"1.0.0\",\"structures\":[{\"id\":\"A\",\"structureType\":\"LinearSteelMember\",\"placement\":{\"mode\":\"world\",\"origin\":[0,0,0]},\"geometry\":{\"span\":900},\"sections\":{\"columnSection\":\"ISMC150\"},\"options\":{\"baseType\":\"None\",\"memberMachining\":\"H,Web,120,-25,18;H,Web,120,25,18\"}}]}";
   Assert.True(DslGeometryGate.DryRun(json,out _).CanExecuteGeometry);
   Assert.False(DslGeometryGate.DryRun(json.Replace("-25,18","48,18"),out _).CanExecuteGeometry);

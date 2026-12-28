@@ -48,20 +48,38 @@ namespace SteelStructureSuite.Services.Dsl
             try { CheckJsonShape(json, raw, report); }
             catch (Exception ex) { Fail(report,null,"$","几何字段校验失败："+ex.Message); }
             var explicitProfileOps=new List<IModelingIrOp>();
-            var explicitNodes=raw.Structures.Where(s=>s?.StructureType==DslProfileExtrusion.Type||s?.StructureType==DslProfileRevolution.Type||s?.StructureType==DslSphericalJoint.Type||s?.StructureType==DslWeldedGrating.Type).ToList();
+            var explicitNodes=raw.Structures.Where(s=>s?.StructureType==DslProfileExtrusion.Type||s?.StructureType==DslProfileRevolution.Type||s?.StructureType==DslSphericalJoint.Type||s?.StructureType==DslWeldedGrating.Type||s?.StructureType==DslCircularTubePath.Type||s?.StructureType==DslClippedSteelStock.Type).ToList();
             if(explicitNodes.Count>0)
             {
                 if(report.Diagnostics.Any(d=>d.Severity==CheckSeverity.Fail))return Finish(report);
                 var preceding=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var tubePaths=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach(var node in raw.Structures)
                 {
                     if(node?.ProfileExtrusion?.TrimAgainst!=null&&node.ProfileExtrusion.TrimAgainst.Any(id=>!preceding.Contains(id)))
                         Fail(report,node.Id,"$.structures","Explicit trim targets must be earlier independent source nodes.");
-                    if(node!=null)preceding.Add(node.Id);
+                    if(node?.ProfileExtrusion?.TrimTubeOuterEnvelopeAgainst!=null&&node.ProfileExtrusion.TrimTubeOuterEnvelopeAgainst.Any(id=>!tubePaths.Contains(id)))
+                        Fail(report,node.Id,"$.structures","An outer-envelope cutter must reference an earlier actual CircularTubePath source, never arbitrary stock.");
+                    if(node?.ProfileExtrusion?.SphereFitAgainst!=null)
+                    {
+                        var ends=new HashSet<int>();
+                        foreach(var fit in node.ProfileExtrusion.SphereFitAgainst)
+                        {
+                            try
+                            {
+                                if(!preceding.Contains(fit))throw new ArgumentException("Sphere fit target must be an earlier actual source.");
+                                var target=raw.Structures.SingleOrDefault(v=>v!=null&&Eq(v.Id,fit));
+                                if(!ends.Add(DslProfileExtrusion.ValidateSphereFit(node,target)))
+                                    throw new ArgumentException("Only one actual sphere fit per tube end.");
+                            }
+                            catch(Exception ex){Fail(report,node?.Id,"$.structures",ex.Message);}
+                        }
+                    }
+                    if(node!=null){preceding.Add(node.Id);if(node.StructureType==DslCircularTubePath.Type)tubePaths.Add(node.Id);}
                 }
                 foreach(var node in explicitNodes)
                 {
-                    try { explicitProfileOps.Add(node.StructureType==DslProfileExtrusion.Type?(IModelingIrOp)DslProfileExtrusion.Plan(node):node.StructureType==DslProfileRevolution.Type?(IModelingIrOp)DslProfileRevolution.Plan(node):node.StructureType==DslSphericalJoint.Type?(IModelingIrOp)DslSphericalJoint.Plan(node):DslWeldedGrating.Plan(node)); }
+                    try { explicitProfileOps.Add(node.StructureType==DslProfileExtrusion.Type?(IModelingIrOp)DslProfileExtrusion.Plan(node):node.StructureType==DslProfileRevolution.Type?(IModelingIrOp)DslProfileRevolution.Plan(node):node.StructureType==DslSphericalJoint.Type?(IModelingIrOp)DslSphericalJoint.Plan(node):node.StructureType==DslCircularTubePath.Type?(IModelingIrOp)DslCircularTubePath.Plan(node):node.StructureType==DslClippedSteelStock.Type?(IModelingIrOp)DslClippedSteelStock.Plan(node):DslWeldedGrating.Plan(node)); }
                     catch(Exception ex) { Fail(report,node?.Id,"$.structures",ex.Message); }
                 }
                 if(report.Diagnostics.Any(d=>d.Severity==CheckSeverity.Fail))return Finish(report);
@@ -264,11 +282,32 @@ namespace SteelStructureSuite.Services.Dsl
                             if(Find(sj,k)==null)Fail(r,s.Id,path+".sphericalJoint."+k,"Explicit spherical joint required field.");
                         continue;
                     }
+                    if(s.StructureType==DslClippedSteelStock.Type)
+                    {
+                        Keys(e,"id tag structureType placement material clippedSteelStock",path,r);
+                        Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
+                        var cs=Find(e,"clippedSteelStock");
+                        Keys(cs,"section spanMm deltaZMm sectionRollDeg memberMachining clipPlanes role",path+".clippedSteelStock",r);
+                        foreach(var plane in Children(Find(cs,"clipPlanes")))Keys(plane,"point normal",path+".clippedSteelStock.clipPlanes",r);
+                        foreach(var k in new[]{"section","spanMm","deltaZMm","sectionRollDeg","memberMachining","clipPlanes","role"})
+                            if(Find(cs,k)==null)Fail(r,s.Id,path+".clippedSteelStock."+k,"Explicit ClippedSteelStock field is required.");
+                        continue;
+                    }
+                    if(s.StructureType==DslCircularTubePath.Type)
+                    {
+                        Keys(e,"id tag structureType placement material circularTubePath",path,r);
+                        Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
+                        var tp=Find(e,"circularTubePath");
+                        Keys(tp,"axisX axisY points cornerRadiiMm outerDiameterMm wallThicknessMm startCapMm endCapMm role",path+".circularTubePath",r);
+                        foreach(var k in new[]{"axisX","axisY","points","cornerRadiiMm","outerDiameterMm","wallThicknessMm","startCapMm","endCapMm","role"})
+                            if(Find(tp,k)==null)Fail(r,s.Id,path+".circularTubePath."+k,"Explicit CircularTubePath field is required.");
+                        continue;
+                    }
                     if(s.StructureType==DslWeldedGrating.Type)
                     {
                         Keys(e,"id tag structureType placement material weldedGratingPanel",path,r);
                         Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
-                        Keys(Find(e,"weldedGratingPanel"),"role lengthMm widthMm bearingDepthMm bearingThicknessMm bearingPitchMm crossbarShape crossbarDiameterMm crossbarDepthMm crossbarThicknessMm crossbarPitchMm bandThicknessMm",path+".weldedGratingPanel",r);
+                        Keys(Find(e,"weldedGratingPanel"),"role lengthMm widthMm bearingDepthMm bearingThicknessMm bearingPitchMm crossbarShape crossbarDiameterMm crossbarDepthMm crossbarThicknessMm crossbarPitchMm bandThicknessMm noseProjectionMm noseThicknessMm bearingCount crossbarCount",path+".weldedGratingPanel",r);
                         continue;
                     }
                     if(s.StructureType==DslProfileRevolution.Type)
@@ -285,7 +324,7 @@ namespace SteelStructureSuite.Services.Dsl
                         Keys(e,"id tag structureType placement material profileExtrusion",path,r);
                         Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
                         var pe=Find(e,"profileExtrusion");
-                        Keys(pe,"profile profileBulges holes trimAgainst clipPlanes transverseBores axisX axisY direction lengthMm role sourceId",path+".profileExtrusion",r);
+                        Keys(pe,"profile profileBulges holes trimAgainst trimTubeOuterEnvelopeAgainst sphereFitAgainst clipPlanes transverseBores axisX axisY direction lengthMm role sourceId",path+".profileExtrusion",r);
                         foreach(var plane in Children(Find(pe,"clipPlanes")))Keys(plane,"point normal",path+".profileExtrusion.clipPlanes",r);
                         foreach(var bore in Children(Find(pe,"transverseBores")))Keys(bore,"center axis diameterMm depthMm expectedRemovedVolumeMm3",path+".profileExtrusion.transverseBores",r);
 

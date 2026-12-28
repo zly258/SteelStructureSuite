@@ -31,14 +31,29 @@ def validate(node):
     half=np.where(r*c<=limit,r,c*limit+np.sqrt(np.maximum(0,1-c*c))*b)
     return dict(Node=node,Origin=o,Axis=a,Volume=volume,Bounds=np.r_[o-half,o+half])
 
+def _segments(r):
+    n=max(128,math.ceil(math.pi / math.acos(1-min(.025,r/2)/r)))
+    n=4*math.ceil(n/4)
+    if n>2048:raise ValueError("Sphere mesh budget exceeded")
+    return n
+
+@lru_cache(maxsize=64)
+def _raw_sphere(r):
+    return Manifold.sphere(r,_segments(r))
+
+def outer_envelope(p):
+    # Exactly the source outside radius and identical mesh lattice/orientation
+    # to the actual earlier spherical shell; never a displayed solid ball.
+    r=p["Node"]["sphericalJoint"]["outerDiameterMm"]/2
+    x,y,z=frame([0,0,0],p["Axis"])
+    return transformed(_raw_sphere(r),p["Origin"],x,y,z)
+
 @lru_cache(maxsize=64)
 def _local_sphere(r,b,w):
     # Manifold sphere facet budget based on declared .025mm radial chord error;
     # each actual net volume is checked against its analytical value.
-    seg=max(128,math.ceil(math.pi / math.acos(1-min(.025,r/2)/r)))
-    seg=4*math.ceil(seg/4)
-    if seg>2048:raise ValueError("Sphere mesh budget exceeded")
-    solid=Manifold.sphere(r,seg)
+    seg=_segments(r)
+    solid=_raw_sphere(r)
     if w:solid=solid-Manifold.sphere(r-w,seg)
     drill=Manifold.cylinder(2*r+2,b,b,seg,True)
     return checked(solid-drill,"Local bored sphere")

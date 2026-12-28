@@ -3219,7 +3219,7 @@ namespace SteelStructureSuite.Services.Modeling
                     Vector3d transverse=feature.NormalAlongX?y:x;
                     Vector3d leaf=feature.NormalAlongX?x:y;
                     var center=part.StartPt+z*feature.Station+transverse*feature.Offset+leaf*feature.NormalCenter;
-                    double depth=feature.Thickness+.2;
+                    double depth=feature.CutterLength>0?feature.CutterLength:feature.Thickness+.2;
                     double theta=feature.AngleDeg*Math.PI/180;
                     Vector3d along=z*Math.Cos(theta)+transverse*Math.Sin(theta);
                     Vector3d across=-z*Math.Sin(theta)+transverse*Math.Cos(theta);

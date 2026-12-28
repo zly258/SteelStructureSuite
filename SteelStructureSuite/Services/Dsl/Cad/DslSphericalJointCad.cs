@@ -61,6 +61,26 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             }
             return source;
         }
+        internal static void CopeAgainstEnvelope(Solid3d solid,DslStructureSpec worldSource)
+        {
+            DslSphericalJoint.Plan(worldSource);
+            double before=solid.MassProperties.Volume;
+            using(var envelope=new Solid3d())
+            {
+                envelope.CreateSphere(worldSource.SphericalJoint.OuterDiameterMm/2);
+                var center=worldSource.Placement.Origin;
+                envelope.TransformBy(Matrix3d.Displacement(new Vector3d(center[0],center[1],center[2])));
+                solid.BooleanOperation(BooleanOperationType.BoolSubtract,envelope);
+            }
+            if(before-solid.MassProperties.Volume<=.001||solid.MassProperties.Volume<=.001)
+                throw new InvalidOperationException("Sphere fit must actually cut and retain valid terminal stock.");
+            using(var probe=(Solid3d)solid.Clone())
+            {
+                var separate=probe.SeparateBody();
+                try { if(separate!=null&&separate.Length>0)throw new InvalidOperationException("Sphere fit must retain a single source solid."); }
+                finally { if(separate!=null)foreach(var item in separate)item?.Dispose(); }
+            }
+        }
         internal static void Persist(Transaction tr,Solid3d solid,CreateSphericalJointOp op,double yaw,Vector3d translation)
         {
             var source=WorldSpec(op,yaw,translation);

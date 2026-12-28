@@ -21,7 +21,7 @@ namespace SteelStructureSuite.Services.Dsl
    if(node==null||node.StructureType!=Type||s==null||p==null||p.Mode!="world"||
     p.Origin==null||p.Origin.Count!=3||p.Origin.Any(v=>!Finite(v)||Math.Abs(v)>1e8)||
     !Finite(p.RotationDeg??0)||Math.Abs(p.RotationDeg??0)>360||string.IsNullOrWhiteSpace(node.Material)||string.IsNullOrWhiteSpace(s.Role)||
-    node.Geometry!=null||node.Options!=null||node.Sections!=null||node.ProfileExtrusion!=null||node.ProfileRevolution!=null||node.SphericalJoint!=null||node.Engineering!=null||node.DecomposeToMembers==true)
+    node.Geometry!=null||node.Options!=null||node.Sections!=null||node.ProfileExtrusion!=null||node.CircularTubePath!=null||node.ClippedSteelStock!=null||node.ProfileRevolution!=null||node.SphericalJoint!=null||node.Engineering!=null||node.DecomposeToMembers==true)
     throw new ArgumentException("WeldedGratingPanel requires explicit world bottom corner, rotation, material, role and its own geometry fields only.");
    double L=s.LengthMm,W=s.WidthMm,H=s.BearingDepthMm,t=s.BearingThicknessMm,pb=s.BearingPitchMm,
     pc=s.CrossbarPitchMm,b=s.BandThicknessMm;
@@ -42,15 +42,20 @@ namespace SteelStructureSuite.Services.Dsl
    else throw new ArgumentException("crossbarShape must explicitly be Round or Flat.");
    if(!Finite(crossWidth)||!Finite(crossDepth)||crossWidth<.5||crossDepth<.5||crossDepth>H||pc<=crossWidth+.1)
     throw new ArgumentException("Crossbars must fit bearing depth and leave positive open cells.");
-   int nb=(int)Math.Floor((L-2*b)/pb),nc=(int)Math.Floor((W-2*b)/pc);
-   // Positive aggregate open-cell area and finite bounded native union cost.
-   if(nb<2||nc<2||nb>512||nc>512||((long)nb*nc)>60000)
-    throw new ArgumentException("Grating requires 2..512 members each way, at most 60,000 intersections.");
-   double[] xb=Enumerable.Range(0,nb).Select(i=>(L-(nb-1)*pb)/2+i*pb).ToArray(),
+   if(s.NoseProjectionMm.HasValue!=s.NoseThicknessMm.HasValue)throw new ArgumentException("Both explicit tread nose dimensions are required.");
+   bool hasNose=s.NoseProjectionMm.HasValue;
+   double nose=s.NoseProjectionMm??b,nt=s.NoseThicknessMm??b,front=nt;
+   if(hasNose&&(s.CrossbarShape!="Flat"||!Finite(nose)||!Finite(nt)||nt<.5||nt>=crossDepth||nose<=nt+.1||nose>=L-b))
+    throw new ArgumentException("Tread nose requires real flat crossbar depth and folded nose projection.");
+   int nb=s.BearingCount??(int)Math.Floor((L-b-nose)/pb),nc=s.CrossbarCount??(int)Math.Floor((W-2*b)/pc);
+   if(nb<(s.BearingCount.HasValue?1:2)||nc<(s.CrossbarCount.HasValue?1:2)||nb>512||nc>512||((long)nb*nc)>60000)
+    throw new ArgumentException("Grating requires bounded explicit member counts or unchanged automatic counts.");
+   double[] xb=Enumerable.Range(0,nb).Select(i=>(nose+L-b-(nb-1)*pb)/2+i*pb).ToArray(),
     yc=Enumerable.Range(0,nc).Select(i=>(W-(nc-1)*pc)/2+i*pc).ToArray();
-   if(xb[0]-t/2<=b||xb[nb-1]+t/2>=L-b||yc[0]-crossWidth/2<=b||yc[nc-1]+crossWidth/2>=W-b)
+   if(xb[0]-t/2<=nose||xb[nb-1]+t/2>=L-b||yc[0]-crossWidth/2<=b||yc[nc-1]+crossWidth/2>=W-b)
     throw new ArgumentException("A member intersects a band outside its intended end weld.");
-   double V=(L*W-(L-2*b)*(W-2*b))*H+nb*t*(W-2*b)*H+nc*crossArea*(L-2*b-nb*t);
+   double V=(front*W+b*W+2*b*(L-front-b))*H+nb*t*(W-2*b)*H+nc*crossArea*(L-b-nose-nb*t);
+   if(hasNose)V+=(nose-front)*(W-2*b)*nt+nc*crossWidth*(nose-front)*(crossDepth-nt);
    if(!Finite(V)||V<=0||V>=L*W*H)throw new ArgumentException("Invalid analytical grating net volume.");
    double ang=(p.RotationDeg??0)*Math.PI/180,c=Math.Cos(ang),sin=Math.Sin(ang);
    var corners=new[]{new[]{0d,0d},new[]{L,0d},new[]{0d,W},new[]{L,W}};

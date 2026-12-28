@@ -48,6 +48,8 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             var shift=new Vector3d(record.X,record.Y,record.Z);
             if(item.Explicit is CreateProfileExtrusionOp ext)DslProfileExtrusionCad.Persist(tr,solid,ext,record.Rotation,shift);
             else if(item.Explicit is CreateProfileRevolutionOp rev)DslProfileRevolutionCad.Persist(tr,solid,rev,record.Rotation,shift);
+            else if(item.Explicit is CreateClippedSteelStockOp clipped)DslClippedSteelStockCad.Persist(tr,solid,clipped,record.Rotation,shift);
+            else if(item.Explicit is CreateCircularTubePathOp tube)DslCircularTubePathCad.Persist(tr,solid,tube,record.Rotation,shift);
             else if(item.Explicit is CreateWeldedGratingOp g)DslWeldedGratingCad.Persist(tr,solid,g,record.Rotation,shift);
             else if(item.Explicit is CreateSphericalJointOp j)DslSphericalJointCad.Persist(tr,solid,j,record.Rotation,shift);
             else throw new InvalidOperationException("Unknown explicit assembly geometry");
@@ -67,6 +69,10 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             {if(!DslProfileExtrusionCad.TryRead(tr,solid,out actual))return false;expected=DslProfileExtrusionCad.WorldSpec(ext,record.Rotation,shift);}
             else if(item.Explicit is CreateProfileRevolutionOp rev)
             {if(!DslProfileRevolutionCad.TryRead(tr,solid,out actual))return false;expected=DslProfileRevolutionCad.WorldSpec(rev,record.Rotation,shift);}
+            else if(item.Explicit is CreateClippedSteelStockOp cs)
+            {if(!DslClippedSteelStockCad.TryRead(tr,solid,out actual))return false;expected=DslClippedSteelStockCad.WorldSpec(cs,record.Rotation,shift);}
+            else if(item.Explicit is CreateCircularTubePathOp tp)
+            {if(!DslCircularTubePathCad.TryRead(tr,solid,out actual))return false;expected=DslCircularTubePathCad.WorldSpec(tp,record.Rotation,shift);}
             else if(item.Explicit is CreateWeldedGratingOp g)
             {if(!DslWeldedGratingCad.TryRead(tr,solid,out actual))return false;expected=DslWeldedGratingCad.WorldSpec(g,record.Rotation,shift);}
             else if(item.Explicit is CreateSphericalJointOp j)
@@ -150,29 +156,43 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                     CheckCancel();meter.MeterProgress();
                     // Explicit geometry stays a separate native solid with its exact source
                     // Xrecord, never a fake ParametricStructureType or default stock member.
-                    if(op is CreateProfileExtrusionOp || op is CreateProfileRevolutionOp || op is CreateWeldedGratingOp || op is CreateSphericalJointOp)
+                    if(op is CreateProfileExtrusionOp || op is CreateProfileRevolutionOp || op is CreateWeldedGratingOp || op is CreateSphericalJointOp || op is CreateCircularTubePathOp || op is CreateClippedSteelStockOp)
                     {
                         var shift=new Vector3d(record.X,record.Y,record.Z);
                         var solid=op is CreateProfileExtrusionOp e?DslProfileExtrusionCad.Build(e,record.Rotation,shift):
                             op is CreateProfileRevolutionOp rev?DslProfileRevolutionCad.Build(rev,record.Rotation,shift):
                             op is CreateWeldedGratingOp grate?DslWeldedGratingCad.Build(grate,record.Rotation,shift):
+                            op is CreateCircularTubePathOp tube?DslCircularTubePathCad.Build(tube,record.Rotation,shift):
+                            op is CreateClippedSteelStockOp clipped?DslClippedSteelStockCad.Build(clipped,record.Rotation,shift):
                             DslSphericalJointCad.Build((CreateSphericalJointOp)op,record.Rotation,shift);
                         var explicitItem=new Prepared{NodeId=op.SourceNodeId,Explicit=op,Solid=solid};prepared.Add(explicitItem);
                         string role=op is CreateProfileExtrusionOp ee?ee.Spec.Role:op is CreateProfileRevolutionOp rr?rr.Source.ProfileRevolution.Role:
-                            op is CreateWeldedGratingOp gg?gg.Source.WeldedGratingPanel.Role:((CreateSphericalJointOp)op).Source.SphericalJoint.Role;
+                            op is CreateWeldedGratingOp gg?gg.Source.WeldedGratingPanel.Role:op is CreateCircularTubePathOp tt?tt.Source.CircularTubePath.Role:op is CreateClippedSteelStockOp cc?cc.Source.ClippedSteelStock.Role:((CreateSphericalJointOp)op).Source.SphericalJoint.Role;
                         switch(role)
                         {
                             case "column":solid.Color=Color.FromRgb(110,143,178);break;
                             case "beam":solid.Color=Color.FromRgb(107,138,168);break;
                             case "plate":solid.Color=Color.FromRgb(184,196,212);break;
                             case "fastener":solid.Color=Color.FromRgb(148,140,125);break;
+                            case "rail":solid.Color=Color.FromRgb(209,173,90);break;
                             default:solid.Color=Color.FromRgb(145,170,191);break;
                         }
                         foreach(string target in op.DependsOn)
                         {
                             var prior=prepared.Take(prepared.Count-1).SingleOrDefault(x=>string.Equals(x.NodeId,target,StringComparison.OrdinalIgnoreCase));
                             if(prior==null)throw new InvalidOperationException("Missing explicit trim target: "+target);
-                            if(solid.CheckInterference(prior.Solid))using(var clone=(Solid3d)prior.Solid.Clone())solid.BooleanOperation(BooleanOperationType.BoolSubtract,clone);
+                            if(op is CreateProfileExtrusionOp sphereFit && sphereFit.Spec.SphereFitAgainst?.Contains(target,StringComparer.OrdinalIgnoreCase)==true)
+                            {
+                                if(!(prior.Explicit is CreateSphericalJointOp ball))throw new InvalidOperationException("Expected earlier actual spherical source.");
+                                DslSphericalJointCad.CopeAgainstEnvelope(solid,DslSphericalJointCad.WorldSpec(ball,record.Rotation,shift));
+                            }
+                            else if(op is CreateProfileExtrusionOp trim && trim.Spec.TrimTubeOuterEnvelopeAgainst?.Contains(target,StringComparer.OrdinalIgnoreCase)==true)
+                            {
+                                if(!(prior.Explicit is CreateCircularTubePathOp targetTube))throw new InvalidOperationException("Expected earlier source tube path.");
+                                var worldTube=DslCircularTubePath.Plan(DslCircularTubePathCad.WorldSpec(targetTube,record.Rotation,shift));
+                                DslCircularTubePathCad.CopeAgainstEnvelope(solid,worldTube);
+                            }
+                            else if(solid.CheckInterference(prior.Solid))using(var clone=(Solid3d)prior.Solid.Clone())solid.BooleanOperation(BooleanOperationType.BoolSubtract,clone);
                         }
                         if(!AssemblyGeometryComparison.ValidVolume(solid.MassProperties.Volume))throw new InvalidOperationException("Invalid explicit solid: "+op.SourceNodeId);
                         continue;

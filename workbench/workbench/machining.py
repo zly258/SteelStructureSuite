@@ -79,6 +79,30 @@ def face_data(s,face):
             return True,h-t/2 if top else -h+t/2,t,-b+tw+root if channel else -width,width,None if channel else (-tw/2-root,tw/2+root)
     raise ValueError("截面没有指定的可加工真实叶片")
 
+def _tapered_flange_hole(sec,face,offset,diameter):
+    # Only circular normal bores within the straight tapered flange portion of a
+    # channel. The local stock X is H and local Y is B. The true inner face is
+    # affine in Y so integration over a centered disk gives t(center)*area.
+    if sec.Shape!="Channel" or face not in ("FlangeTop","FlangeBottom"):
+        raise ValueError("Only tapered Channel circular flange bore is supported")
+    from .tapered_channel import edges
+    sign=1 if face=="FlangeTop" else -1; h=sec.H/2
+    slope=math.tan(math.radians(sec.FlangeSlopeDeg))
+    candidates=[]
+    for a,b,c,r,w in edges(sec):
+        if r or min(sign*a[0],sign*b[0])<=0 or max(sign*a[0],sign*b[0])>=h-1e-8 or abs(b[1]-a[1])<1e-8:continue
+        if abs((b[0]-a[0])/(b[1]-a[1])-sign*slope)>1e-9:continue
+        candidates.append((a,b))
+    if len(candidates)!=1:raise ValueError("Unique analytic flange taper face required")
+    a,b=candidates[0];lo,hi=sorted((float(a[1]),float(b[1])))
+    r=diameter/2
+    if offset-r<=lo+CLEARANCE or offset+r>=hi-CLEARANCE:
+        raise ValueError("Bore crosses true fillet tangent or flange edge")
+    inner=a[0]+(offset-a[1])*(b[0]-a[0])/(b[1]-a[1])
+    t=h-sign*inner; depth=t+2*slope*r+.2
+    if not t>slope*r or depth>=h:raise ValueError("Unsafe flange cutter")
+    return True,sign*(h-t/2),float(t),lo,hi,None,float(depth)
+
 def _endpoints(f):
     angle=math.radians(f.angle);d=np.array([math.cos(angle),math.sin(angle)])*f.half
     c=np.array([f.station,f.offset]);return c-d,c+d
@@ -119,8 +143,12 @@ def plan(raw,sec,length,cuts=(0,0,0,0)):
         station,offset,diam=values[:3]
         total,angle=values[3:] if slot else (values[3],0.) if rectangle else (diam,0.)
         if diam<.1 or (slot and total<=diam) or (rectangle and total<.1) or abs(angle)>360:raise ValueError("invalid machining dimensions")
-        normal,center,t,lo,hi,forbidden=face_data(sec,v[1])
-        f=Feature(v[0],v[1],normal,center,t,station,offset,diam,total,angle)
+        depth=0.
+        if sec.HasTaperedChannel and not sec.HasParallelRolledRootFillets and v[1].startswith("Flange"):
+            if not hole:raise ValueError("Tapered flange only supports circular H bores")
+            normal,center,t,lo,hi,forbidden,depth=_tapered_flange_hole(sec,v[1],offset,diam)
+        else:normal,center,t,lo,hi,forbidden=face_data(sec,v[1])
+        f=Feature(v[0],v[1],normal,center,t,station,offset,diam,total,angle,cutter_length=depth)
         sz,so=f.axial_half,f.trans_half
         zs,ze,os,oe=station-sz,station+sz,offset-so,offset+so
         forbidden_hit=forbidden and os<=forbidden[1]+CLEARANCE and oe>=forbidden[0]-CLEARANCE
@@ -135,7 +163,8 @@ def plan(raw,sec,length,cuts=(0,0,0,0)):
             if actual_z<.1 or actual_o<.1:raise ValueError("缺口未实际切入材料")
             f=Feature(v[0],v[1],normal,center,t,station,offset,diam,total,angle,actual_z*actual_o)
         else:
-            xy=((center-t/2,center+t/2),(os,oe)) if normal else ((os,oe),(center-t/2,center+t/2))
+            extent=(depth or t)/2
+            xy=((center-extent,center+extent),(os,oe)) if normal else ((os,oe),(center-extent,center+extent))
             # Conservative leaf-local cutter box against the true retained half-spaces.
             def plane_margin(yaw,pitch,sign):
                 qy,qx=math.tan(math.radians(yaw)),math.tan(math.radians(pitch))
@@ -227,7 +256,7 @@ def apply(solid,features,a,b,preferred=None):
             r=f.diameter/2; n=max(128,math.ceil(math.pi/math.acos(1-min(.005,r*.5)/r)))
             section=circle(r,n)
             if f.half>0:section=section.translate((-f.half,0))+section.translate((f.half,0))+rect(2*f.half,f.diameter)
-        depth=f.thickness+.2
+        depth=f.cutter_length or f.thickness+.2
         cutter=transformed(section.extrude(depth).translate((0,0,-depth/2)),center,along,across,normal)
         before=solid.volume()
         solid=checked(solid-cutter,f.face+" hole/slot")

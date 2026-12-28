@@ -213,6 +213,25 @@ across an entire leaf. Rectangles use conservative overlap bounds against
 other machining; no coincident or overlapping cutters. Native commands:
 `SS_NOTCH_MEMBER` and `SS_RECT_SLOT_MEMBER`.
 
+### Tapered-channel true flange circular bore
+On explicitly tapered **Channel** stock with a complete analytic nominal profile,
+only `H,FlangeTop,...` and `H,FlangeBottom,...` are additionally supported.
+The bore axis is normal to the outer planar flange face; its full disk projects
+strictly between the exact inner root and toe fillet tangent coordinates. The
+inner face thickness varies linearly across the flange: use the actual thickness
+at the bore center (not the catalog gauge thickness except at the gauge station).
+A centered circular disk has exact average thickness equal to this center
+thickness, so the analytical removed volume is πd²t(center)/4. The cutter
+overshoots the thickest inner face and outer face by an explicit bounded margin,
+and the retained stock/end-cut test uses its full conservative depth envelope.
+Manifold verifies real removal using the tessellated disk area; ACIS separately
+verifies removal against analytic volume. No tapered-flange slots, rectangles,
+notches, fillet intersection, near-edge cuts, tapered I-beam flange, or automatic
+flat-seat ThroughBolt is enabled. A physical bolted tapered seat requires an
+explicit matching tapered washer and true contact validation. Do not substitute
+flat washers, constant flange thickness, or fabricated stock. No engineering,
+DSTV, or true-machine approval is implied.
+
 ### Independent tapered circular pipe
 `options.memberTaperEndDiameterMm` changes only an independent centered,
 base-free circular tube into a true linear-radius hollow frustum. The selected

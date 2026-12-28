@@ -599,6 +599,16 @@ namespace SteelStructureSuite.Domain.Dsl
         [JsonPropertyName("weldedGratingPanel")]
 #endif
         public DslWeldedGratingSpec WeldedGratingPanel { get; set; }
+        [DataMember(Name = "circularTubePath", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("circularTubePath")]
+#endif
+        public DslCircularTubePathSpec CircularTubePath { get; set; }
+        [DataMember(Name = "clippedSteelStock", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("clippedSteelStock")]
+#endif
+        public DslClippedSteelStockSpec ClippedSteelStock { get; set; }
 
 
 
@@ -632,6 +642,96 @@ namespace SteelStructureSuite.Domain.Dsl
         [JsonPropertyName("engineering")]
 #endif
         public DslStructureEngineeringSpec Engineering { get; set; }
+    }
+
+    [DataContract]
+    public sealed class DslClippedSteelStockSpec
+    {
+        [DataMember(Name = "section", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("section")]
+#endif
+        public string Section { get; set; }
+        [DataMember(Name = "spanMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("spanMm")]
+#endif
+        public double SpanMm { get; set; }
+        [DataMember(Name = "deltaZMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("deltaZMm")]
+#endif
+        public double? DeltaZMm { get; set; }
+        [DataMember(Name = "sectionRollDeg", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("sectionRollDeg")]
+#endif
+        public double? SectionRollDeg { get; set; }
+        [DataMember(Name = "memberMachining", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("memberMachining")]
+#endif
+        public string MemberMachining { get; set; }
+        [DataMember(Name = "clipPlanes", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("clipPlanes")]
+#endif
+        public List<DslPlaneClipSpec> ClipPlanes { get; set; }
+        [DataMember(Name = "role", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("role")]
+#endif
+        public string Role { get; set; }
+    }
+
+    [DataContract]
+    public sealed class DslCircularTubePathSpec
+    {
+        [DataMember(Name = "axisX", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("axisX")]
+#endif
+        public List<double> AxisX { get; set; }
+        [DataMember(Name = "axisY", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("axisY")]
+#endif
+        public List<double> AxisY { get; set; }
+        [DataMember(Name = "points", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("points")]
+#endif
+        public List<List<double>> Points { get; set; }
+        [DataMember(Name = "cornerRadiiMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("cornerRadiiMm")]
+#endif
+        public List<double> CornerRadiiMm { get; set; }
+        [DataMember(Name = "outerDiameterMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("outerDiameterMm")]
+#endif
+        public double OuterDiameterMm { get; set; }
+        [DataMember(Name = "wallThicknessMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("wallThicknessMm")]
+#endif
+        public double WallThicknessMm { get; set; }
+        [DataMember(Name = "startCapMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("startCapMm")]
+#endif
+        public double? StartCapMm { get; set; }
+        [DataMember(Name = "endCapMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("endCapMm")]
+#endif
+        public double? EndCapMm { get; set; }
+        [DataMember(Name = "role", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("role")]
+#endif
+        public string Role { get; set; }
     }
 
     [DataContract]
@@ -777,6 +877,26 @@ namespace SteelStructureSuite.Domain.Dsl
     [DataContract]
     public sealed class DslWeldedGratingSpec
     {
+        [DataMember(Name = "noseProjectionMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("noseProjectionMm")]
+#endif
+        public double? NoseProjectionMm { get; set; }
+        [DataMember(Name = "noseThicknessMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("noseThicknessMm")]
+#endif
+        public double? NoseThicknessMm { get; set; }
+        [DataMember(Name = "bearingCount", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("bearingCount")]
+#endif
+        public int? BearingCount { get; set; }
+        [DataMember(Name = "crossbarCount", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("crossbarCount")]
+#endif
+        public int? CrossbarCount { get; set; }
         [DataMember(Name = "lengthMm", EmitDefaultValue = false)]
 #if NET8_0_OR_GREATER
         [JsonPropertyName("lengthMm")]
@@ -862,6 +982,17 @@ namespace SteelStructureSuite.Domain.Dsl
         [JsonPropertyName("trimAgainst")]
 #endif
         public List<string> TrimAgainst { get; set; }
+        [DataMember(Name = "trimTubeOuterEnvelopeAgainst", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("trimTubeOuterEnvelopeAgainst")]
+#endif
+        public List<string> TrimTubeOuterEnvelopeAgainst { get; set; }
+        [DataMember(Name = "sphereFitAgainst", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("sphereFitAgainst")]
+#endif
+        public List<string> SphereFitAgainst { get; set; }
+
         [DataMember(Name = "clipPlanes", EmitDefaultValue = false)]
 #if NET8_0_OR_GREATER
         [JsonPropertyName("clipPlanes")]

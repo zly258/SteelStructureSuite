@@ -1,5 +1,5 @@
 {
-  "totalCount": 583,
+  "totalCount": 584,
   "groups": [
     {
       "shapeType": "Angle",
@@ -77,7 +77,7 @@
     },
     {
       "shapeType": "Channel",
-      "count": 43,
+      "count": 44,
       "designations": [
         "C16a",
         "C5",
@@ -121,7 +121,8 @@
         "UPN220",
         "UPN240",
         "PFC180x70x7x10.9",
-        "PFC200x75x7.5x11.4"
+        "PFC200x75x7.5x11.4",
+        "ISMC100"
       ]
     },
     {

@@ -303,7 +303,10 @@
                 "gratingCrossbarDepthMm",
                 "gratingCrossbarThicknessMm",
                 "gratingCrossbarPitchMm",
-                "gratingBandThicknessMm"
+                "gratingBandThicknessMm",
+                "clippedStockSection",
+                "gratingNoseProjectionMm",
+                "gratingNoseThicknessMm"
               ]
             },
             {
@@ -317,6 +320,18 @@
             {
               "pattern": "^options\\.memberMachining\\[(0|[1-9][0-9]{0,2})\\]\\.station$",
               "type": "string"
+            },
+            {
+              "type": "string",
+              "pattern": "^circularTubePath\\.(?:outerDiameterMm|wallThicknessMm|startCapMm|endCapMm|points\\[(?:0|[1-9][0-9]?)\\]\\[[01]\\]|cornerRadiiMm\\[(?:0|[1-9][0-9]?)\\])$"
+            },
+            {
+              "type": "string",
+              "pattern": "^clippedSteelStock\\.(?:spanMm|deltaZMm|sectionRollDeg|clipPlanes\\[[0-7]\\]\\.point\\[[012]\\])$"
+            },
+            {
+              "type": "string",
+              "pattern": "^clippedSteelStock\\.memberMachining\\[(?:0|[1-9][0-9]{0,2})\\]\\.(?:station|offset)$"
             }
           ]
         },

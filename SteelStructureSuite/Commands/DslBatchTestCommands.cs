@@ -263,6 +263,14 @@ namespace SteelStructureSuite.Commands
                                 (entity==null||!DslSphericalJointCad.TryRead(tr,entity,out var savedJoint)||
                                 DslJsonCodec.SerializeWithDataContract(savedJoint)!=DslJsonCodec.SerializeWithDataContract(joint.Source)))
                                 report.Errors.Add(op.SourceNodeId+": explicit spherical joint source XRecord differs.");
+                            if(op is CreateClippedSteelStockOp clipped &&
+                                (entity==null||!DslClippedSteelStockCad.TryRead(tr,entity,out var savedClipped)||
+                                DslJsonCodec.SerializeWithDataContract(savedClipped)!=DslJsonCodec.SerializeWithDataContract(clipped.Source)))
+                                report.Errors.Add(op.SourceNodeId+": clipped steel stock source XRecord differs.");
+                            if(op is CreateCircularTubePathOp tube &&
+                                (entity==null||!DslCircularTubePathCad.TryRead(tr,entity,out var savedTube)||
+                                DslJsonCodec.SerializeWithDataContract(savedTube)!=DslJsonCodec.SerializeWithDataContract(tube.Source)))
+                                report.Errors.Add(op.SourceNodeId+": circular tube path source XRecord differs.");
                             if(op is CreateWeldedGratingOp grating &&
                                 (entity==null||!DslWeldedGratingCad.TryRead(tr,entity,out var savedGrating)||
                                 DslJsonCodec.SerializeWithDataContract(savedGrating)!=DslJsonCodec.SerializeWithDataContract(grating.Source)))

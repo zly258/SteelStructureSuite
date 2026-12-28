@@ -51,7 +51,7 @@ def decode(doc):
     sts=doc.get("structures")
     if not isinstance(sts,list) or len(sts)!=1:raise ValueError("DSL 必须有且仅有一个 structures 项")
     s=sts[0]
-    _keys(s,["id","tag","structureType","placement","geometry","sections","material","decomposeToMembers","options","engineering","profileExtrusion","profileRevolution","sphericalJoint","weldedGratingPanel"],"structure")
+    _keys(s,["id","tag","structureType","placement","geometry","sections","material","decomposeToMembers","options","engineering","profileExtrusion","profileRevolution","sphericalJoint","weldedGratingPanel","circularTubePath","clippedSteelStock"],"structure")
     if not isinstance(s.get("id"),str) or not s["id"].strip():raise ValueError("缺少构件 id")
     key=s.get("structureType")
     if key=="SphericalJoint":
@@ -59,6 +59,18 @@ def decode(doc):
         if doc.get("validationPolicy",{}).get("mode","strict")!="strict":raise ValueError("Only strict source policy")
         for k,v in STRICT.items():
             if k in doc.get("validationPolicy",{}) and doc["validationPolicy"][k]!=v:raise ValueError(f"Disabled policy: {k}")
+        return key,validate(s)
+    if key=="ClippedSteelStock":
+        from .clipped_stock import validate
+        if doc.get("validationPolicy",{}).get("mode","strict")!="strict":raise ValueError("Only strict source policy")
+        for k,v in STRICT.items():
+            if k in doc.get("validationPolicy",{}) and doc["validationPolicy"][k]!=v:raise ValueError("Disabled geometry policy")
+        return key,validate(s)
+    if key=="CircularTubePath":
+        from .tube_path import validate
+        if doc.get("validationPolicy",{}).get("mode","strict")!="strict":raise ValueError("Only strict source policy")
+        for k,v in STRICT.items():
+            if k in doc.get("validationPolicy",{}) and doc["validationPolicy"][k]!=v:raise ValueError("Disabled geometry policy")
         return key,validate(s)
     if key=="WeldedGratingPanel":
         from .welded_grating import validate
@@ -78,7 +90,7 @@ def decode(doc):
         for k,v in STRICT.items():
             if k in doc.get("validationPolicy",{}) and doc["validationPolicy"][k]!=v:raise ValueError(f"禁止弱化门禁：{k}")
         return key,validate(s)
-    if "profileExtrusion" in s or "profileRevolution" in s or "sphericalJoint" in s or "weldedGratingPanel" in s:raise ValueError("Explicit profile requires its own structure type")
+    if "profileExtrusion" in s or "profileRevolution" in s or "sphericalJoint" in s or "weldedGratingPanel" in s or "circularTubePath" in s or "clippedSteelStock" in s:raise ValueError("Explicit profile requires its own structure type")
     if key not in e.catalog():raise ValueError(f"原生类型不存在：{key}")
     if s.get("decomposeToMembers",False):raise NotImplementedError("不解析拆分为独立 CAD 图元的 DSL 执行方式")
     p=s.get("placement") or {}
@@ -143,7 +155,7 @@ def _decode_nodes(doc):
     nodes=doc.get("structures")
     if not isinstance(nodes,list) or not nodes:raise ValueError("DSL 至少需要一个 structures 项")
 
-    seen=set()
+    seen=set();tube_paths=set();source_nodes={}
     result=[]
     connections=doc.get("connections") or []
     if not isinstance(connections,list) or any(not isinstance(c,dict) or c.get("connectionType")!="ThroughBolt" for c in connections):
@@ -157,13 +169,26 @@ def _decode_nodes(doc):
         if key=="ProfileExtrusion" and any(t.strip().casefold() not in seen for t in node.get("profileExtrusion",{}).get("trimAgainst",[])):
             raise ValueError("Explicit trim target must be an earlier independent source node")
 
+        if key=="ProfileExtrusion" and any(t.strip().casefold() not in tube_paths for t in node.get("profileExtrusion",{}).get("trimTubeOuterEnvelopeAgainst",[])):
+            raise ValueError("Envelope cutter must reference an earlier actual CircularTubePath")
+        if key=="CircularTubePath":tube_paths.add(node_id.strip().casefold())
+        if key=="ProfileExtrusion":
+            from .profile_extrusion import sphere_fit_end
+            ends=set()
+            for target in node.get("profileExtrusion",{}).get("sphereFitAgainst",[]):
+                ident=target.strip().casefold()
+                if ident not in source_nodes:raise ValueError("Sphere fit target must be an earlier actual source node")
+                e=sphere_fit_end(node,source_nodes[ident])
+                if e in ends:raise ValueError("Only one actual sphere fit per tube end")
+                ends.add(e)
+        source_nodes[node_id.strip().casefold()]=node
         seen.add(node_id.strip().casefold())
         result.append((node_id,key,p))
     return result
 
 def load(path):
     nodes=_decode_nodes(read(path))
-    if any(key in ("ProfileExtrusion","ProfileRevolution","SphericalJoint","WeldedGratingPanel") for _,key,_ in nodes):
+    if any(key in ("ProfileExtrusion","ProfileRevolution","SphericalJoint","WeldedGratingPanel","CircularTubePath","ClippedSteelStock") for _,key,_ in nodes):
         if not ap.has_sidecar(path):return ASSEMBLY_KEY,{}
     if ap.has_sidecar(path):
         if any(c.get("connectionType")=="ThroughBolt" for c in read(path).get("connections",[])):raise NotImplementedError("ThroughBolt 暂不支持整体 sidecar 编辑，请修改原 DSL 后完整重建")
@@ -319,9 +344,7 @@ def _plate_holes(value, points):
 def _hole_cross(h):
     x,y,d=h[:3]
     if len(h)==3 or h[3]==d:
-        r=d/2;n=max(128,math.ceil(math.pi/math.acos(1-min(.05,r/2)/r)))
-        if n>2048:raise ValueError("圆孔网格超出有界离散数量")
-        return CrossSection.circle(r,n).translate((x,y))
+        return round_stock_circle(d/2).translate((x,y))
     r=d/2;half=(h[3]-d)/2;t=math.radians(h[4])
     n=max(64,math.ceil(math.pi/(2*math.acos(1-min(.001,r/2)/r))))
     if n>1024:raise ValueError("长圆孔网格超出有界离散数量")
@@ -448,6 +471,12 @@ def build_steel_plate(p):
 
 def build_preview(key, params):
     p=dict(params)
+    if key=="ClippedSteelStock":
+        from .clipped_stock import build
+        return build(p)
+    if key=="CircularTubePath":
+        from .tube_path import build
+        return build(p)
     if key=="SphericalJoint":
         from .spherical_joint import build
         return build(p)
@@ -595,6 +624,17 @@ def build_preview(key, params):
     model.warnings.extend(warnings)
     return model
 
+def checked_overlap(a,b):
+    from manifold3d import Error, MIN_RELATIVE_PRECISION
+    a=a.with_precision(MIN_RELATIVE_PRECISION);b=b.with_precision(MIN_RELATIVE_PRECISION)
+    # Use both operand orders for exact coincident mesh faces; neither
+    # can silently mask a positive-volume residual.
+    values=[]
+    for q in (a^b,b^a):
+        if q.status()!=Error.NoError:raise ValueError("Source-defined trim overlap check failed")
+        values.append(0. if q.is_empty() else float(q.volume()))
+    return max(values)
+
 def build_file(path,overrides=None,progress=None):
     if overrides is not None or ap.has_sidecar(path):
         if any(c.get("connectionType")=="ThroughBolt" for c in read(path).get("connections",[])):raise NotImplementedError("ThroughBolt 暂不支持整体 sidecar 编辑，请修改原 DSL 后完整重建")
@@ -608,25 +648,64 @@ def build_file(path,overrides=None,progress=None):
     else:
         # Keep explicit native geometry for each node (never invent automatic
         # trimming or union across nodes). Part IDs and diagnostics stay traceable.
-        parts=[];warnings=[];source_parts={}
+        parts=[];warnings=[];source_parts={};tube_plans={};last_envelope={};source_params={}
         for i,(nodeid,key,params) in enumerate(nodes):
             if progress:progress("实际构件建模",i+1,len(nodes))
             sub=build_preview(key,params)
             if key=="ProfileExtrusion":
-                tools=[]
+                tools=[];fit_tools=[]
+                from .spherical_joint import outer_envelope
+                for target in params["Node"]["profileExtrusion"].get("sphereFitAgainst",[]):
+                    ident=target.strip().casefold()
+                    envelope=outer_envelope(source_params[ident])
+                    before=sub.parts[0].solid.volume()
+                    sub.parts[0].solid=checked(sub.parts[0].solid-envelope,"Spherical pole fit")
+                    if before-sub.parts[0].solid.volume()<=.001 or len(sub.parts[0].solid.decompose())!=1:
+                        raise ValueError("Spherical fit did not preserve a real connected tube terminal")
+                    fit_tools.append(envelope)
+                    fit_tools.append(source_parts[ident][0].solid)
                 for target in params["Node"]["profileExtrusion"].get("trimAgainst",[]):
                     selected=source_parts[target.strip().casefold()]
                     if len(selected)!=1 or len(sub.parts)!=1:raise ValueError("Explicit trim requires independent real single-solid stock")
                     tools.append(selected[0].solid)
-                if tools:
+                if tools or fit_tools:
                     # One deterministic difference of the source stock against
                     # all explicit target solids, no assembly fusion.
                     from manifold3d import OpType
                     original=sub.parts[0].solid.volume()
-                    after=checked(Manifold.batch_boolean([sub.parts[0].solid]+tools,OpType.Subtract),"Source-defined trim")
+                    after=checked(Manifold.batch_boolean([sub.parts[0].solid]+tools,OpType.Subtract),"Source-defined trim") if tools else sub.parts[0].solid
+                    tools=fit_tools+tools
                     if after.volume()-original>max(.02,original*1e-7):raise ValueError("Source-defined trim volume grew")
+                    # Recheck only source-declared tooling. Mesh booleans at
+                    # a shared curved face can occasionally leave tiny real
+                    # positive-volume residuals. One bounded re-cut against
+                    # the same actual tool (never enlarged) and strict
+                    # residual check, not tolerance inflation or silent deletion.
+                    for attempt in range(2):
+                        affected=[tool for tool in tools if checked_overlap(after,tool)>.001]
+                        if not affected:break
+                        before=after.volume()
+                        from manifold3d import MIN_RELATIVE_PRECISION
+                        after=checked(Manifold.batch_boolean([v.with_precision(MIN_RELATIVE_PRECISION) for v in [after]+affected],OpType.Subtract),"Source-defined residual trim")
+                        if after.volume()>before+max(.001,before*1e-8):
+                            raise ValueError("Source-defined trim volume grew")
+                    if any(checked_overlap(after,tool)>.001 for tool in tools):
+                        raise ValueError("Source-defined trim retains positive interference")
+                    if len(after.decompose())!=1:raise ValueError("Source-defined independent trim leaves disconnected stock; revise actual operations")
                     sub.parts[0].solid=after
+                for target in params["Node"]["profileExtrusion"].get("trimTubeOuterEnvelopeAgainst",[]):
+                    from .tube_path import envelope
+                    name=target.strip().casefold()
+                    if name not in last_envelope:
+                        last_envelope.clear();last_envelope[name]=envelope(tube_plans[name])
+                    if len(sub.parts)!=1:raise ValueError("Tube outer-envelope cope requires independent actual stock")
+                    part=sub.parts[0];before=part.solid.volume()
+                    after=checked(part.solid-last_envelope[name],"Explicit outer-envelope cope")
+                    if before-after.volume()<=.001 or len(after.decompose())!=1:raise ValueError("Tube envelope must remove material and retain one connected stock")
+                    part.solid=after
+            if key=="CircularTubePath":tube_plans[nodeid.strip().casefold()]=params
             source_parts[nodeid.strip().casefold()]=sub.parts
+            source_params[nodeid.strip().casefold()]=params
 
             for part in sub.parts:
                 part.id=f"{nodeid}/{part.id}"

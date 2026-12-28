@@ -73,10 +73,17 @@ namespace SteelStructureSuite.Domain.Models
                 {error="长圆孔总长必须大于孔宽、角度为 ±360°。";return false;}
                 if(rect&&(!Number(a[5],out total)||total<.1))
                 {error="矩形加工轴向长度无效。";return false;}
-                if(!TryFace(section,a[1],out bool normalX,out double center,out double thickness,out double lo,out double hi,out double forbiddenLo,out double forbiddenHi))
+                bool normalX; double center,thickness,lo,hi,forbiddenLo=0,forbiddenHi=0,toolDepth=0;
+                if(section.HasTaperedChannel&&!section.HasParallelRolledRootFillets&&a[1].StartsWith("Flange",StringComparison.Ordinal))
+                {
+                    normalX=true;
+                    if(!hole||!TryTaperedFlangeHole(section,a[1],offset,diameter,out center,out thickness,out lo,out hi,out toolDepth))
+                    {error="变厚翼缘仅支持完全位于真实圆角切点之间的法向圆孔。";return false;}
+                }
+                else if(!TryFace(section,a[1],out normalX,out center,out thickness,out lo,out hi,out forbiddenLo,out forbiddenHi))
                 {error="截面没有指定的可加工真实叶片。";return false;}
                 var f=new MemberMachiningFeature{Kind=a[0],Face=a[1],NormalAlongX=normalX,NormalCenter=center,Thickness=thickness,
-                    Station=station,Offset=offset,Diameter=diameter,TotalLength=total,AngleDeg=angle};
+                    Station=station,Offset=offset,Diameter=diameter,TotalLength=total,AngleDeg=angle,CutterLength=toolDepth};
                 double radius=diameter/2,sz=f.AxialHalfExtent,so=f.TransverseHalfExtent;
                 double zs=station-sz,ze=station+sz,os=offset-so,oe=offset+so;
                 if(notch)
@@ -103,8 +110,9 @@ namespace SteelStructureSuite.Domain.Models
                 {
                     // A mitre retains different axial lengths on opposite leaves.  Test the
                     // conservative box of this leaf-local cutter against the actual retained planes.
-                    double xlo=normalX?center-thickness/2:os, xhi=normalX?center+thickness/2:oe;
-                    double ylo=normalX?os:center-thickness/2, yhi=normalX?oe:center+thickness/2;
+                    double extent=(toolDepth>0?toolDepth:thickness)/2;
+                    double xlo=normalX?center-extent:os, xhi=normalX?center+extent:oe;
+                    double ylo=normalX?os:center-extent, yhi=normalX?oe:center+extent;
                     double smargin=zs+Math.Min(slopes[1]*xlo,slopes[1]*xhi)+Math.Min(slopes[0]*ylo,slopes[0]*yhi)-smax;
                     double emargin=length-ze+Math.Min(slopes[3]*xlo,slopes[3]*xhi)+Math.Min(slopes[2]*ylo,slopes[2]*yhi)-emax;
                     if(smargin<=Clearance||emargin<=Clearance ||
@@ -225,6 +233,40 @@ namespace SteelStructureSuite.Domain.Models
                     CutterLength=toolLength,FishmouthVolume=volume});
             }
             error="";return true;
+        }
+
+        // Keep TryFace conservative for automatic flat-seat through-bolts. The
+        // tapered flange circular drill is a separately validated operation.
+        private static bool TryTaperedFlangeHole(SectionProfile section,string face,double offset,double diameter,
+            out double center,out double thickness,out double lo,out double hi,out double toolDepth)
+        {
+            center=thickness=lo=hi=toolDepth=0;
+            if(section.Shape!=SectionShapeType.Channel||section.HasRoundedTube||
+                (face!="FlangeTop"&&face!="FlangeBottom"))return false;
+            try
+            {
+                double sign=face=="FlangeTop"?1:-1,h=section.H/2,r=diameter/2;
+                double slope=Math.Tan(section.FlangeSlopeDeg*Math.PI/180);
+                TaperedChannelProfile.Edge candidate=null;
+                foreach(var edge in TaperedChannelProfile.Create(section).Edges)
+                {
+                    if(edge.Radius!=0||Math.Min(sign*edge.Start.X,sign*edge.End.X)<=0||
+                        Math.Max(sign*edge.Start.X,sign*edge.End.X)>=h-1e-8||Math.Abs(edge.End.Y-edge.Start.Y)<1e-8)continue;
+                    if(Math.Abs((edge.End.X-edge.Start.X)/(edge.End.Y-edge.Start.Y)-sign*slope)>1e-9)continue;
+                    if(candidate!=null)return false;
+                    candidate=edge;
+                }
+                if(candidate==null)return false;
+                lo=Math.Min(candidate.Start.Y,candidate.End.Y);hi=Math.Max(candidate.Start.Y,candidate.End.Y);
+                if(offset-r<=lo+Clearance||offset+r>=hi-Clearance)return false;
+                double inner=candidate.Start.X+(offset-candidate.Start.Y)*(candidate.End.X-candidate.Start.X)/(candidate.End.Y-candidate.Start.Y);
+                thickness=h-sign*inner;center=sign*(h-thickness/2);
+                // Symmetry of a disk gives exact average thickness equal to its
+                // center thickness. Overshoot both outer and thickest inner face.
+                toolDepth=thickness+2*slope*r+.2;
+                return thickness>slope*r&&toolDepth<h;
+            }
+            catch(ArgumentException){return false;}
         }
 
         internal static bool TryFace(SectionProfile s,string face,out bool normalX,out double center,out double t,

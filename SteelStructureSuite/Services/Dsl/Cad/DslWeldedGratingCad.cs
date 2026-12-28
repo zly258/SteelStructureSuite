@@ -34,19 +34,24 @@ namespace SteelStructureSuite.Services.Dsl.Cad
    var s=op.Source.WeldedGratingPanel;var p=op.Source.Placement;double L=s.LengthMm,W=s.WidthMm,H=s.BearingDepthMm,t=s.BearingThicknessMm,b=s.BandThicknessMm;
    // Tiny overlap solely inside the already solid frame avoids zero-area kernel seams;
    // final material envelope and analytically calculated net volume remain unchanged.
-   double embed=Math.Min(.05,b/4);var panel=new Solid3d();
+   double nose=s.NoseProjectionMm??b,nt=s.NoseThicknessMm??b,front=nt;bool hasNose=s.NoseProjectionMm.HasValue;double embed=Math.Min(.05,Math.Min(b,front)/4);var panel=new Solid3d();
    try{
     using(var frame=RectangleRegion(0,0,L,W))
     {
-     using(var opening=RectangleRegion(b,b,L-b,W-b))frame.BooleanOperation(BooleanOperationType.BoolSubtract,opening);
+     using(var opening=RectangleRegion(front,b,L-b,W-b))frame.BooleanOperation(BooleanOperationType.BoolSubtract,opening);
      foreach(double x in op.BearingCenters)
       using(var member=RectangleRegion(x-t/2,b-embed,x+t/2,W-b+embed))frame.BooleanOperation(BooleanOperationType.BoolUnite,member);
      panel.SetDatabaseDefaults();panel.CreateExtrudedSolid(frame,new Vector3d(0,0,H),new SweepOptions());
     }
+    if(hasNose)
+     using(var lip=Box(front-embed,b-embed,H-nt,nose,W-b+embed,H))panel.BooleanOperation(BooleanOperationType.BoolUnite,lip);
     foreach(double y in op.CrossbarCenters)
     {
+     if(hasNose)
+      using(var lowerBar=Box(front-embed,y-s.CrossbarThicknessMm.Value/2,H-s.CrossbarDepthMm.Value,nose+embed,y+s.CrossbarThicknessMm.Value/2,H-nt))
+       panel.BooleanOperation(BooleanOperationType.BoolUnite,lowerBar);
      using(var member=s.CrossbarShape=="Round"?Round(b-embed,L-b+embed,y,H-s.CrossbarDiameterMm.Value/2,s.CrossbarDiameterMm.Value/2)
-      :Box(b-embed,y-s.CrossbarThicknessMm.Value/2,H-s.CrossbarDepthMm.Value,L-b+embed,y+s.CrossbarThicknessMm.Value/2,H))
+      :Box(nose-embed,y-s.CrossbarThicknessMm.Value/2,H-s.CrossbarDepthMm.Value,L-b+embed,y+s.CrossbarThicknessMm.Value/2,H))
       panel.BooleanOperation(BooleanOperationType.BoolUnite,member);
     }
     double a=(p.RotationDeg??0)*Math.PI/180;

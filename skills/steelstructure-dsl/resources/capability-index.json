@@ -3,13 +3,15 @@
   "suiteVersion": "2.6.0",
   "structureCount": 156,
   "connectionCount": 51,
-  "sectionCount": 583,
+  "sectionCount": 584,
   "boltCount": 22,
   "geometryOnlyStructureTypes": [
     "ProfileExtrusion",
     "ProfileRevolution",
     "SphericalJoint",
-    "WeldedGratingPanel"
+    "WeldedGratingPanel",
+    "CircularTubePath",
+    "ClippedSteelStock"
   ],
   "geometryOnlyConnectionTypes": [
     "ThroughBolt"

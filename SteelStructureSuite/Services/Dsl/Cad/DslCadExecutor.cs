@@ -93,6 +93,14 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                         {
                             ExecuteSphericalJoint(db,joint,primaryObjectIds,nodeObjectIds,createdObjectIds,result,transform);
                         }
+                        else if(op is CreateClippedSteelStockOp clipped)
+                        {
+                            ExecuteClippedSteelStock(db,clipped,primaryObjectIds,nodeObjectIds,createdObjectIds,result,transform);
+                        }
+                        else if(op is CreateCircularTubePathOp tube)
+                        {
+                            ExecuteCircularTubePath(db,tube,primaryObjectIds,nodeObjectIds,createdObjectIds,result,transform);
+                        }
                         else if(op is CreateWeldedGratingOp grating)
                         {
                             ExecuteWeldedGrating(db,grating,primaryObjectIds,nodeObjectIds,createdObjectIds,result,transform);
@@ -173,7 +181,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                 {
                     current = op;
                     if (op is CreateStructureOp st && !st.DecomposeToMembers) continue;
-                    if (op is CreateConnectionOp || op is CreateThroughBoltOp || op is CreateProfileExtrusionOp || op is CreateProfileRevolutionOp || op is CreateSphericalJointOp || op is CreateWeldedGratingOp) continue;
+                    if (op is CreateConnectionOp || op is CreateThroughBoltOp || op is CreateProfileExtrusionOp || op is CreateProfileRevolutionOp || op is CreateSphericalJointOp || op is CreateWeldedGratingOp || op is CreateCircularTubePathOp || op is CreateClippedSteelStockOp) continue;
                     throw new NotSupportedException("构件批量测试仅支持原生构件/节点，不执行轴网、编组或独立杆件分解：" + op?.OpId);
                 }
                 foreach (var op in plan.Operations)
@@ -185,6 +193,10 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                         ExecuteCreateStructure(db, st, primary, nodes, created, result, transform: null, uniqueSuffix: null, detachedTest: true, geometryOnly: plan.GeometryOnlyUnreviewed);
                     else if (op is CreateSphericalJointOp joint)
                         ExecuteSphericalJoint(db,joint,primary,nodes,created,result,null);
+                    else if (op is CreateClippedSteelStockOp clipped)
+                        ExecuteClippedSteelStock(db,clipped,primary,nodes,created,result,null);
+                    else if (op is CreateCircularTubePathOp tube)
+                        ExecuteCircularTubePath(db,tube,primary,nodes,created,result,null);
                     else if (op is CreateWeldedGratingOp grating)
                         ExecuteWeldedGrating(db,grating,primary,nodes,created,result,null);
                     else if (op is CreateProfileRevolutionOp arc)
@@ -468,6 +480,54 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             result.CreatedStructureCount++;result.CreatedEntityCount++;
         }
 
+        private static void ExecuteClippedSteelStock(Database db,CreateClippedSteelStockOp op,Dictionary<string,ObjectId> primary,
+            Dictionary<string,List<ObjectId>> nodes,List<ObjectId> created,DslExecutionResult result,DslPlacementTransform transform)
+        {
+            ObjectId id;
+            using(var tr=db.TransactionManager.StartTransaction())
+            {
+                var bt=(BlockTable)tr.GetObject(db.BlockTableId,OpenMode.ForRead);
+                var ms=(BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace],OpenMode.ForWrite);
+                var shift=new Vector3d(transform?.BaseOriginX??0,transform?.BaseOriginY??0,transform?.BaseOriginZ??0);
+                var yaw=transform?.BaseRotationRad??0;
+                using(var solid=DslClippedSteelStockCad.Build(op,yaw,shift))
+                {
+                    solid.Color=Autodesk.AutoCAD.Colors.Color.FromRgb(115,148,171);
+                    id=ms.AppendEntity(solid);tr.AddNewlyCreatedDBObject(solid,true);
+                    DslClippedSteelStockCad.Persist(tr,solid,op,yaw,shift);tr.Commit();
+                }
+            }
+            primary[op.SourceNodeId]=id;nodes[op.SourceNodeId]=new List<ObjectId>{id};created.Add(id);
+            var handles=new List<string>{id.Handle.ToString().ToUpperInvariant()};
+            result.SymbolTable.RegisterEntities(op.SourceNodeId,"ClippedSteelStock",handles);
+            result.RollbackLedger.RecordEntities(op.OpId,op.SourceNodeId,handles);
+            result.CreatedStructureCount++;result.CreatedEntityCount++;
+        }
+
+        private static void ExecuteCircularTubePath(Database db,CreateCircularTubePathOp op,Dictionary<string,ObjectId> primary,
+            Dictionary<string,List<ObjectId>> nodes,List<ObjectId> created,DslExecutionResult result,DslPlacementTransform transform)
+        {
+            ObjectId id;
+            using(var tr=db.TransactionManager.StartTransaction())
+            {
+                var bt=(BlockTable)tr.GetObject(db.BlockTableId,OpenMode.ForRead);
+                var ms=(BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace],OpenMode.ForWrite);
+                var shift=new Vector3d(transform?.BaseOriginX??0,transform?.BaseOriginY??0,transform?.BaseOriginZ??0);
+                var yaw=transform?.BaseRotationRad??0;
+                using(var solid=DslCircularTubePathCad.Build(op,yaw,shift))
+                {
+                    solid.Color=Autodesk.AutoCAD.Colors.Color.FromRgb(209,173,90);
+                    id=ms.AppendEntity(solid);tr.AddNewlyCreatedDBObject(solid,true);
+                    DslCircularTubePathCad.Persist(tr,solid,op,yaw,shift);tr.Commit();
+                }
+            }
+            primary[op.SourceNodeId]=id;nodes[op.SourceNodeId]=new List<ObjectId>{id};created.Add(id);
+            var handles=new List<string>{id.Handle.ToString().ToUpperInvariant()};
+            result.SymbolTable.RegisterEntities(op.SourceNodeId,"CircularTubePath",handles);
+            result.RollbackLedger.RecordEntities(op.OpId,op.SourceNodeId,handles);
+            result.CreatedStructureCount++;result.CreatedEntityCount++;
+        }
+
         private static void ExecuteProfileExtrusion(Database db,CreateProfileExtrusionOp op,Dictionary<string,ObjectId> primary,
             Dictionary<string,List<ObjectId>> nodes,List<ObjectId> created,DslExecutionResult result,DslPlacementTransform transform)
         {
@@ -480,16 +540,44 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                     new Vector3d(transform?.BaseOriginX??0,transform?.BaseOriginY??0,transform?.BaseOriginZ??0));
                 using(solid)
                 {
-                    foreach(string target in op.DependsOn)
+                    foreach(string target in op.Spec.SphereFitAgainst??new List<string>())
+                    {
+                        if(!primary.TryGetValue(target,out var targetId)||!(tr.GetObject(targetId,OpenMode.ForRead) is Solid3d sphere)||
+                            !DslSphericalJointCad.TryRead(tr,sphere,out var fit))
+                            throw new InvalidOperationException("Sphere fit target is not an actual persisted spherical joint.");
+                        DslSphericalJointCad.CopeAgainstEnvelope(solid,fit);
+                    }
+                    foreach(string target in (op.Spec.TrimAgainst??new List<string>()).Concat(op.Spec.TrimTubeOuterEnvelopeAgainst??new List<string>()))
                     {
                         if(!primary.TryGetValue(target,out var targetId)||!(tr.GetObject(targetId,OpenMode.ForRead) is Solid3d tool))
                             throw new InvalidOperationException("Explicit trim target is not one actual solid: "+target);
-                        if(solid.CheckInterference(tool))
+                        if(op.Spec.TrimTubeOuterEnvelopeAgainst?.Contains(target,StringComparer.OrdinalIgnoreCase)==true)
+                        {
+                            if(!DslCircularTubePathCad.TryRead(tr,tool,out var sourceTube))throw new InvalidOperationException("Source tube envelope requires a prior exact path.");
+                            DslCircularTubePathCad.CopeAgainstEnvelope(solid,DslCircularTubePath.Plan(sourceTube));
+                        }
+                        else if(solid.CheckInterference(tool))
                         {using(var clone=(Solid3d)tool.Clone())solid.BooleanOperation(BooleanOperationType.BoolSubtract,clone);}
                     }
                     double volume=solid.MassProperties.Volume;
                     if(double.IsNaN(volume)||double.IsInfinity(volume)||volume<=0||volume-op.VolumeMm3>Math.Max(.02,op.VolumeMm3*1e-7))
                         throw new InvalidOperationException("Explicit trim did not preserve valid positive remaining stock.");
+                    if((op.Spec.ClipPlanes?.Count??0)>0||(op.Spec.TransverseBores?.Count??0)>0||
+                        (op.Spec.TrimAgainst?.Count??0)>0||(op.Spec.TrimTubeOuterEnvelopeAgainst?.Count??0)>0||(op.Spec.SphereFitAgainst?.Count??0)>0)
+                    {
+                        // Separate only a disposable clone to test root topology;
+                        // never select one returned fragment, never modify source.
+                        using(var clone=(Solid3d)solid.Clone())
+                        {
+                            var separate=clone.SeparateBody();
+                            try
+                            {
+                                if(separate!=null&&separate.Length>0)
+                                    throw new InvalidOperationException("Explicit independent stock has disconnected remaining volumes.");
+                            }
+                            finally{if(separate!=null)foreach(var extra in separate)extra?.Dispose();}
+                        }
+                    }
                     byte[] rgb;
                     switch(op.Spec.Role)
                     {

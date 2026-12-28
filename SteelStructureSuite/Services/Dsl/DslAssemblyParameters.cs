@@ -89,6 +89,24 @@ namespace SteelStructureSuite.Services.Dsl
         // Canonical indices avoid aliases, duplicate binding bypasses and array growth.
         private static XmlElement ExplicitSlot(XmlElement node,string target)
         {
+            var cs=Regex.Match(target??"",@"^clippedSteelStock\.(spanMm|deltaZMm|sectionRollDeg|clipPlanes\[(0|[1-7])\]\.point\[(0|1|2)\])$");
+            if(cs.Success)
+            {
+                if(Child(node,"structureType")?.InnerText!=DslClippedSteelStock.Type)throw Bad("clipped stock target requires actual stock");
+                var stock=Child(node,"clippedSteelStock");
+                if(cs.Groups[2].Success)
+                    return Elements(Child(Elements(Child(stock,"clipPlanes")).ElementAtOrDefault(int.Parse(cs.Groups[2].Value,Inv)),"point")).ElementAtOrDefault(int.Parse(cs.Groups[3].Value,Inv));
+                return Child(stock,cs.Groups[1].Value);
+            }
+            var t=Regex.Match(target??"",@"^circularTubePath\.(outerDiameterMm|wallThicknessMm|startCapMm|endCapMm|points\[(0|[1-9][0-9]?)\]\[(0|1)\]|cornerRadiiMm\[(0|[1-9][0-9]?)\])$");
+            if(t.Success)
+            {
+                if(Child(node,"structureType")?.InnerText!=DslCircularTubePath.Type)throw Bad("path target requires CircularTubePath");
+                var ts=Child(node,"circularTubePath");
+                if(t.Groups[2].Success)return Elements(Elements(Child(ts,"points")).ElementAtOrDefault(int.Parse(t.Groups[2].Value,Inv))).ElementAtOrDefault(int.Parse(t.Groups[3].Value,Inv));
+                if(t.Groups[4].Success)return Elements(Child(ts,"cornerRadiiMm")).ElementAtOrDefault(int.Parse(t.Groups[4].Value,Inv));
+                return Child(ts,t.Groups[1].Value);
+            }
             var m=Regex.Match(target??"",@"^(profileExtrusion|profileRevolution)\.(lengthMm|radiusMm|sweepDeg|circularTube\.(?:outerDiameterMm|wallThicknessMm)|(?:profile|holes)\[(0|[1-9][0-9]{0,2})\]\[(0|1|2)\])$");
             if(!m.Success)throw Bad("unsupported target "+target);
             string kind=m.Groups[1].Value,field=m.Groups[2].Value;
@@ -296,6 +314,21 @@ namespace SteelStructureSuite.Services.Dsl
             {
                 if(b==null||string.IsNullOrEmpty(b.NodeId)||!nodes.TryGetValue(b.NodeId,out var node)||!slots.Add(b.NodeId+"\n"+b.Target)||
                     repeated.Contains(b.NodeId)&&(!templateAxes.TryGetValue(b.NodeId,out var repeatAxis)||repeatAxis==b.Target))throw Bad("unknown or duplicate binding target");
+                var clippedMatch=Regex.Match(b.Target??"",@"^clippedSteelStock\.memberMachining\[(0|[1-9][0-9]{0,2})\]\.(station|offset)$");
+                if(clippedMatch.Success)
+                {
+                    var machining=Child(Child(node,"clippedSteelStock"),"memberMachining");
+                    if(Child(node,"structureType")?.InnerText!=DslClippedSteelStock.Type||machining==null||machining.GetAttribute("type")!="string"||
+                        !string.IsNullOrEmpty(b.Parameter)||b.Terms==null||b.Terms.Any(t=>t==null||!definitions.TryGetValue(t.Parameter??"",out var d)||d.Type=="angle"))
+                        throw Bad("clipped stock machining coordinate requires an affine length");
+                    var records=machining.InnerText.Split(';');int k=int.Parse(clippedMatch.Groups[1].Value,Inv),col=clippedMatch.Groups[2].Value=="station"?2:3;
+                    if(k>=records.Length)throw Bad("clipped stock machining index absent");
+                    var f=records[k].Split(',');
+                    if(!((f[0]=="H"&&f.Length==5)||(f[0]=="S"&&f.Length==7)||(f[0]=="R"&&f.Length==6))||
+                        !double.TryParse(f[col],NumberStyles.Float,Inv,out double original)||Math.Abs(original-Evaluate(b.Constant,b.Terms,true))>1e-7)
+                        throw Bad("default must reproduce original closed stock machining coordinate");
+                    f[col]=Evaluate(b.Constant,b.Terms).ToString("R",Inv);records[k]=string.Join(",",f);machining.InnerText=string.Join(";",records);continue;
+                }
                 var stationMatch=Regex.Match(b.Target??"",@"^options\.memberMachining\[(0|[1-9][0-9]{0,2})\]\.station$");
                 if(stationMatch.Success)
                 {
@@ -312,7 +345,7 @@ namespace SteelStructureSuite.Services.Dsl
                     fields[2]=Evaluate(b.Constant,b.Terms).ToString("R",Inv);records[k]=string.Join(",",fields);machining.InnerText=string.Join(";",records);continue;
                 }
                 XmlElement slot;
-                bool explicitTarget=b.Target.StartsWith("profileExtrusion.",StringComparison.Ordinal)||b.Target.StartsWith("profileRevolution.",StringComparison.Ordinal)||b.Target.StartsWith("grating",StringComparison.Ordinal);
+                bool explicitTarget=b.Target.StartsWith("profileExtrusion.",StringComparison.Ordinal)||b.Target.StartsWith("profileRevolution.",StringComparison.Ordinal)||b.Target.StartsWith("grating",StringComparison.Ordinal)||b.Target.StartsWith("circularTubePath.",StringComparison.Ordinal)||b.Target.StartsWith("clippedSteelStock.",StringComparison.Ordinal);
                 switch(b.Target)
                 {
                     case "originX":case "originY":case "originZ":
@@ -324,9 +357,12 @@ namespace SteelStructureSuite.Services.Dsl
                         slot=Child(Child(node,"options"),b.Target);break;
                     case "span":case "length":case "height":case "plateThicknessMm":case "bayCount":
                         slot=Child(Child(node,"geometry"),b.Target);break;
-                    case "gratingLengthMm": case "gratingWidthMm": case "gratingBearingDepthMm": case "gratingBearingThicknessMm": case "gratingBearingPitchMm": case "gratingCrossbarDiameterMm": case "gratingCrossbarDepthMm": case "gratingCrossbarThicknessMm": case "gratingCrossbarPitchMm": case "gratingBandThicknessMm":
+                    case "gratingLengthMm": case "gratingWidthMm": case "gratingBearingDepthMm": case "gratingBearingThicknessMm": case "gratingBearingPitchMm": case "gratingCrossbarDiameterMm": case "gratingCrossbarDepthMm": case "gratingCrossbarThicknessMm": case "gratingCrossbarPitchMm": case "gratingBandThicknessMm": case "gratingNoseProjectionMm": case "gratingNoseThicknessMm":
                         if(Child(node,"structureType")?.InnerText!=DslWeldedGrating.Type)throw Bad("grating target requires grating node");
                         slot=Child(Child(node,"weldedGratingPanel"),char.ToLowerInvariant(b.Target[7])+b.Target.Substring(8));break;
+                    case "clippedStockSection":
+                        if(Child(node,"structureType")?.InnerText!=DslClippedSteelStock.Type)throw Bad("clipped stock section target");
+                        slot=Child(Child(node,"clippedSteelStock"),"section");break;
                     case "columnSection":case "beamSection":case "braceSection":
                         slot=Child(Child(node,"sections"),b.Target);break;
                     default:slot=ExplicitSlot(node,b.Target);break;
@@ -337,15 +373,16 @@ namespace SteelStructureSuite.Services.Dsl
                 {
                     if(string.IsNullOrEmpty(b.Parameter)||!definitions.TryGetValue(b.Parameter,out var d)||d.Type!="section"||
                         b.Terms!=null||b.Constant!=0||slot.GetAttribute("type")!="string")throw Bad("section target requires section parameter");
+                    if(b.Target=="clippedStockSection"&&slot.InnerText!=d.DefaultValue)throw Bad("default does not reproduce source section");
                     slot.InnerText=values[b.Parameter];
                 }
                 else
                 {
                     if(!string.IsNullOrEmpty(b.Parameter)||slot.GetAttribute("type")!="number")throw Bad("number target requires terms");
-                    bool explicitNode=Child(node,"structureType")?.InnerText==DslProfileExtrusion.Type||Child(node,"structureType")?.InnerText==DslProfileRevolution.Type||Child(node,"structureType")?.InnerText==DslSphericalJoint.Type||Child(node,"structureType")?.InnerText==DslWeldedGrating.Type;
+                    bool explicitNode=Child(node,"structureType")?.InnerText==DslProfileExtrusion.Type||Child(node,"structureType")?.InnerText==DslProfileRevolution.Type||Child(node,"structureType")?.InnerText==DslSphericalJoint.Type||Child(node,"structureType")?.InnerText==DslWeldedGrating.Type||Child(node,"structureType")?.InnerText==DslCircularTubePath.Type||Child(node,"structureType")?.InnerText==DslClippedSteelStock.Type;
                     if(explicitTarget||b.Target=="endPointOffsetZ"||explicitNode&&b.Target.StartsWith("origin",StringComparison.Ordinal))
                     {
-                        bool angle=b.Target=="profileRevolution.sweepDeg";
+                        bool angle=b.Target=="profileRevolution.sweepDeg"||b.Target=="clippedSteelStock.sectionRollDeg";
                         if(b.Terms==null||b.Terms.Any(t=>t==null||!definitions.TryGetValue(t.Parameter??"",out var def)||
                             (angle?def.Type!="angle":def.Type=="angle")))throw Bad("explicit binding unit mismatch");
                         if(!double.TryParse(slot.InnerText,NumberStyles.Float,Inv,out double original)||
