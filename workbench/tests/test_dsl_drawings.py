@@ -20,6 +20,44 @@ def inspect(s):
     return engine.inspect_model(dsl.build_preview(key,params))
 
 class ExactDrawingGeometry(unittest.TestCase):
+    def test_complementary_arbitrary_station_cut_conserves_geometry(self):
+        import math
+        from workbench.geometry import P,section,member_with_end_cuts
+        sec=section("SHS80x80x4")
+        full=member_with_end_cuts(sec,P(0,0,0),P(1000,0,0),0,0,0,0)
+        # x=pitch, y=yaw, local axes as native. A and B stock overlap only
+        # before complementary oblique trimming; after trimming no positive overlap.
+        px=1.;py=.5;off=(px*sec.H+py*sec.B)/2;station=400.
+        yaw=math.degrees(math.atan(py));pitch=math.degrees(math.atan(px))
+        a=member_with_end_cuts(sec,P(0,0,0),P(station+off,0,0),0,0,-yaw,-pitch)
+        b=member_with_end_cuts(sec,P(station-off,0,0),P(1000,0,0),yaw,pitch,0,0)
+        self.assertAlmostEqual(a.volume()+b.volume(),full.volume(),places=4)
+        self.assertLess((a^b).volume(),.001)
+        self.assertEqual((a+b).bounding_box(),full.bounding_box())
+
+    def test_short_linear_stock_keeps_exact_source_length(self):
+        for length in (50,70,249,250,400):
+            node={"id":"rod","structureType":"LinearSteelMember","geometry":{"span":length},
+                  "sections":{"columnSection":"D16"}}
+            r=inspect(node)
+            self.assertEqual(r["bounds_mm"][3]-r["bounds_mm"][0],length)
+            self.assertEqual(r["valid_count"],1)
+        with self.assertRaises(ValueError):
+            inspect({"id":"rod","structureType":"LinearSteelMember","geometry":{"span":49},"sections":{"columnSection":"D16"}})
+
+    def test_explicit_miter_preserves_nominal_envelope(self):
+        from workbench.geometry import section,member_with_end_cuts,P
+        s=section("SHS80x80x4")
+        a=member_with_end_cuts(s,P(-40,0,0),P(1000,0,0),45,0,0,0)
+        self.assertEqual(tuple(a.bounding_box()),(-40.,-40.,-40.,1000.,40.,40.))
+        # Inscribed single 45-degree end cut subtracts half of the 80 mm x constant wall area.
+        self.assertAlmostEqual(a.volume(),s.H*s.B*1040-(s.H-2*s.Tw)*(s.B-2*s.Tw)*1040-40*(s.H*s.B-(s.H-2*s.Tw)*(s.B-2*s.Tw)),places=4)
+        with self.assertRaises(ValueError):member_with_end_cuts(s,P(0,0,0),P(100,0,0),45,0,45,0)
+        with self.assertRaises(ValueError):member_with_end_cuts(s,P(0,0,0),P(1000,0,0),float("nan"))
+        node={"id":"m","structureType":"LinearSteelMember","geometry":{"span":1000},"sections":{"columnSection":"SHS80x80x4"},"options":{"startCutYawDeg":45}}
+        key,p=dsl.decode(doc(node));m=dsl.build_preview(key,p)
+        self.assertEqual(1,engine.inspect_model(m)["valid_count"])
+
     def test_curated_manifest_excludes_unlisted_and_outside_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             base=Path(tmp); root=base/"dsl"; root.mkdir()
@@ -54,6 +92,47 @@ class ExactDrawingGeometry(unittest.TestCase):
             self.assertAlmostEqual(r["total_part_volume_mm3"],(120+100)/2*80*3.2)
             self.assertEqual(r["valid_count"],1)
 
+    def test_compact_arc_and_pitched_hole_row(self):
+        import math
+        # 270 degree annular plate cut with nominal source radii.
+        arc="A:0,0,106.35,-45,270;A:0,0,100,225,-270"
+        r=inspect(plate(geometry={"span":220,"length":220,"height":220,"plateThicknessMm":50.8},
+            options={"plateShapeMode":"Polygon","plateOrientation":"Horizontal","plateContourSerialized":arc}))
+        expected=.75*math.pi*(106.35**2-100**2)*50.8
+        self.assertAlmostEqual(r["total_part_volume_mm3"],expected,delta=expected*.002)
+        raw="0,0;63.5,0;63.5,6337.3;0,6337.3|R:31.75,203.2,22.225,0,304.8,21"
+        r=inspect(plate(geometry={"span":63.5,"length":6337.3,"height":6337.3,"plateThicknessMm":9.525},
+            options={"plateShapeMode":"Polygon","plateOrientation":"Vertical","plateContourSerialized":raw}))
+        expected=(63.5*6337.3-21*math.pi*(22.225/2)**2)*9.525
+        self.assertAlmostEqual(r["total_part_volume_mm3"],expected,delta=100)
+        for raw in ("A:0,0,106.35,-45,360;A:0,0,100,225,-270","0,0;100,0;100,100;0,100|R:30,30,10,0,0,2","0,0;100,0;100,100;0,100|R:30,30,10,0,20,129","0,0;100,0;100,100;0,100|R:30,30,10,0,50,3"):
+            with self.assertRaises(ValueError):
+                inspect(plate(options={"plateShapeMode":"Polygon","plateContourSerialized":raw}))
+
+    def test_bent_plate_arc_and_machined_straight_face(self):
+        import math
+        path="0,0;0,100;100,100|F:1,50,25,10,18,0"
+        r=inspect(plate(geometry={"span":200,"length":100,"height":50,"plateThicknessMm":8},
+            options={"plateShapeMode":"PathExtruded","plateOrientation":"Vertical","plateContourSerialized":path}))
+        exp=200*50*8-(math.pi*25+8*10)*8
+        self.assertAlmostEqual(r["total_part_volume_mm3"],exp,delta=15)
+        xz=inspect(plate(geometry={"span":200,"length":50,"height":50,"plateThicknessMm":8},
+            options={"plateShapeMode":"PathExtruded","plateOrientation":"Vertical","plateContourSerialized":"XZ:0,0;0,100;100,100"}))
+        self.assertEqual(xz["valid_count"],1)
+        self.assertAlmostEqual(xz["bounds_mm"][4]-xz["bounds_mm"][1],50,places=6)
+        self.assertAlmostEqual(xz["total_part_volume_mm3"],200*50*8,places=4)
+        ring="A:0,0,100,-45,270"
+        r=inspect(plate(geometry={"span":470,"length":210,"height":50,"plateThicknessMm":6},
+            options={"plateShapeMode":"PathExtruded","plateOrientation":"Vertical","plateContourSerialized":ring}))
+        self.assertAlmostEqual(r["total_part_volume_mm3"],1.5*math.pi*100*6*50,delta=100)
+        for raw in ("0,0;0,100;100,100|F:1,4,25,10,18,0",
+                    "0,0;0,100;100,100|F:8,50,25,10,18,0",
+                    "A:0,0,100,-45,270|F:1,50,25,10,18,0",
+                    "0,0;0,100;0,20"):
+            with self.assertRaises(ValueError):
+                inspect(plate(geometry={"span":200,"length":100,"height":50,"plateThicknessMm":8},
+                    options={"plateShapeMode":"PathExtruded","plateOrientation":"Vertical","plateContourSerialized":raw}))
+
     def test_exact_circular_holes_in_both_planes(self):
         import math
         raw="0,0;120,0;120,80;0,80|C:20,20,12;80,50,18"
@@ -70,7 +149,7 @@ class ExactDrawingGeometry(unittest.TestCase):
                     "plateContourSerialized":"0,0;120,0;120,80;0,80|"+holes}))
 
     def test_reject_unimplemented_and_invalid(self):
-        for opts,typ in (({"plateShapeMode":"PathExtruded"},NotImplementedError),
+        for opts,typ in (({"plateShapeMode":"PathExtruded"},ValueError),
                          ({"plateBoltEnabled":True},NotImplementedError),
                          ({"plateShapeMode":"Polygon","plateContourSerialized":"0,0;120,80;0,80;100,0"},ValueError)):
             with self.assertRaises(typ):inspect(plate(options=opts))

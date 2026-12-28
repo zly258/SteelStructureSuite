@@ -15,6 +15,7 @@ def exclusions():return set(json.loads((ROOT/"section-override-exclusions.json")
 GEO={"span":"Span","length":"Length","height":"Height","subHeight":"SubHeight","bayCount":"BayCount","wallThicknessMm":"WallThicknessMm","diameterMm":"DiameterMm","plateThicknessMm":"PlateThickness"}
 SECS={"columnSection":"ColumnSection","beamSection":"BeamSection","braceSection":"BraceSection"}
 OPTS={"rackTierCount":"RackTierCount","rackBraceMode":"RackBraceMode","baseType":"BaseType","sectionAlign":"SectionAlign","sectionOrientation":"SectionOrientation","planAlign":"PlanAlign","stairLayout":"StairLayout","supportRoot":"SupportRoot","supportInverted":"SupportInverted","pipeClamp":"PipeClamp","pipeNominalDia":"PipeNominalDia","pipeCount":"PipeCount","zoneBaysXText":"ZoneBaysXText","zoneBaysYText":"ZoneBaysYText","rackBaySpacingsText":"RackBaySpacingsText","pipeSpecsText":"PipeSpecsText","pipeSpacingsText":"PipeSpacingsText","stairTurnLeft":"StairTurnLeft","stairWellGap":"StairWellGap","skipStartPost":"SkipStartPost","endPointOffsetZ":"EndPointOffsetZ"}
+CUT_OPTIONS={"startCutYawDeg":"StartCutYawDeg","startCutPitchDeg":"StartCutPitchDeg","endCutYawDeg":"EndCutYawDeg","endCutPitchDeg":"EndCutPitchDeg"}
 PLATE_OPTIONS={"plateShapeMode":"PlateShapeMode","plateOrientation":"PlateOrientation","plateSurfaceType":"PlateSurfaceType","plateContourSerialized":"PlateContourSerialized","plateBoltEnabled":"PlateBoltEnabled"}
 STRICT={"mode":"strict","enforceConstructionBounds":True,"enforceEngineeringReview":True,"allowSectionFallback":False}
 
@@ -55,11 +56,19 @@ def decode(doc):
     origin=p.get("origin",[0,0,0]); rot=p.get("rotationDeg",0)
     if not isinstance(origin,list) or len(origin)!=3 or any(not isinstance(v,(float,int)) or isinstance(v,bool) or not math.isfinite(v) for v in origin+[rot]):raise ValueError("origin/rotationDeg 无效")
     g=s.get("geometry") or {};_keys(g,GEO,"geometry")
+    if key=="LinearSteelMember" and "span" in g:
+        v=g["span"]
+        if not isinstance(v,(float,int)) or isinstance(v,bool) or not math.isfinite(v) or not 50<=v<=1e6:
+            raise ValueError("独立杆件跨度必须为 50~1000000 mm；禁止静默放大")
     c=s.get("sections") or {};_keys(c,SECS,"sections")
-    o=s.get("options") or {};_keys(o,{**OPTS,**PLATE_OPTIONS} if key=="SteelPlate" else OPTS,"options")
+    o=s.get("options") or {}
+    allowed={**OPTS,**PLATE_OPTIONS} if key=="SteelPlate" else {**OPTS,**CUT_OPTIONS} if key in ("LinearSteelMember","SteelColumn") else OPTS
+    _keys(o,allowed,"options")
+    for k in CUT_OPTIONS:
+        if k in o and (not isinstance(o[k],(int,float)) or isinstance(o[k],bool) or not math.isfinite(o[k]) or abs(o[k])>60):raise ValueError("end cut angle must be -60..60 degrees")
     native=presets()[key];h=g.get("height",native["HeightMm"])
     params={"Span":native["SpanMm"],"Length":native["WidthMm"],"Height":h,"SubHeight":max(1000.,h*.25),"BayCount":max(1,min(native["GridCountX"],6)),"ColumnSection":"HW200x200x8x12","BeamSection":"HN300x150x6.5x9","BraceSection":"L100x100x8","BaseType":"None","SectionAlign":"Center","SectionOrientation":"Vertical","PlanAlign":"Center","RackTierCount":0,"RackBraceMode":"Both","PlateThickness":12.}
-    for a,b in ((g,GEO),(c,SECS),(o,{**OPTS,**PLATE_OPTIONS} if key=="SteelPlate" else OPTS)):
+    for a,b in ((g,GEO),(c,SECS),(o,allowed)):
         for k,v in a.items():
             if v is not None:params[b[k]]=v
     params["OriginX"],params["OriginY"],params["OriginZ"]=origin;params["RotationDeg"]=rot
@@ -104,12 +113,38 @@ def list_folder(path):
         return sorted(paths)
     return sorted(p for p in root.rglob("*.json") if p.is_file() and p.name.lower().endswith(".dsl.json"))
 
-def _plate_contour(value):
+def _plate_points(value):
     if not isinstance(value,str):raise ValueError("钢板轮廓须为 x,y;... 文本")
+    raw=value.split("|",1)[0]
+    if raw.startswith("XZ:"):raw=raw[3:]
+    if "A:" in raw and len(raw)>250:raise ValueError("紧凑圆弧轮廓长度超限")
+    points=[]
     try:
-        points=[tuple(map(float,t.split(","))) for t in value.split("|",1)[0].split(";") if t.strip()]
-    except (TypeError,ValueError) as exc:raise ValueError("钢板轮廓坐标格式无效") from exc
-    if len(points)>3 and points[0]==points[-1]:points.pop()
+        for token in raw.split(";"):
+            if not token.strip():continue
+            if token.startswith("A:"):
+                cx,cy,r,start,sweep=map(float,token[2:].split(","))
+                if not all(math.isfinite(v) and abs(v)<=1e6 for v in (cx,cy,r,start,sweep)) or r<.1 or abs(start)>360 or not 1e-6<=abs(sweep)<360:raise ValueError("圆弧参数非法")
+                step=2*math.acos(1-min(.05,r/2)/r)
+                n=max(math.ceil(abs(sweep)/10),math.ceil(math.radians(abs(sweep))/step))
+                if n>2048 or len(points)+n+1>2048:raise ValueError("圆弧采样点过多")
+                for i in range(n+1):
+                    theta=math.radians(start+sweep*i/n)
+                    q=(cx+r*math.cos(theta),cy+r*math.sin(theta))
+                    if max(map(abs,q))>1e6:raise ValueError("圆弧坐标超限")
+                    if i==0 and points and math.dist(q,points[-1])<=1e-8:continue
+                    points.append(q)
+            else:
+                q=tuple(map(float,token.split(",")))
+                if len(q)!=2 or any(not math.isfinite(v) or abs(v)>1e6 for v in q):raise ValueError("轮廓点非法")
+                if len(points)>=2048:raise ValueError("轮廓点过多")
+                points.append(q)
+    except (TypeError,ValueError) as exc:raise ValueError("钢板轮廓坐标/圆弧格式无效") from exc
+    if len(points)>3 and math.dist(points[0],points[-1])<=1e-8:points.pop()
+    return points
+
+def _plate_contour(value):
+    points=_plate_points(value)
     if len(points)<3 or any(len(p)!=2 or not all(math.isfinite(v) for v in p) for p in points):
         raise ValueError("钢板轮廓至少需三个有效点")
     if len(set(points))!=len(points):raise ValueError("钢板轮廓含重复点")
@@ -134,32 +169,122 @@ def _plate_holes(value, points):
     if "|" not in value:return []
     if len(value)>250 or value.count("|")!=1:raise ValueError("带孔轮廓格式或长度无效")
     suffix=value.split("|",1)[1]
-    if not suffix.startswith("C:"):raise ValueError("孔位格式应为 |C:x,y,d;...")
     holes=[]
-    for tok in suffix[2:].split(";"):
-        try:x,y,d=map(float,tok.split(","))
-        except (ValueError,TypeError):raise ValueError("孔位需要 x,y,直径")
+    if suffix.startswith("C:"):
+        try:candidates=[tuple(map(float,tok.split(","))) for tok in suffix[2:].split(";")]
+        except (ValueError,TypeError) as exc:raise ValueError("孔位需要 x,y,直径") from exc
+    elif suffix.startswith("R:"):
+        try:x,y,d,dx,dy,n=map(float,suffix[2:].split(","))
+        except (ValueError,TypeError) as exc:raise ValueError("整列孔需要 x,y,d,dx,dy,n") from exc
+        if not all(math.isfinite(v) and abs(v)<=1e6 for v in (x,y,d,dx,dy,n)) or n!=int(n) or not 1<=n<=128:raise ValueError("整列孔参数非法")
+        candidates=[(x+i*dx,y+i*dy,d) for i in range(int(n))]
+    elif suffix.startswith("S:"):
+        try:candidates=[tuple(map(float,tok.split(","))) for tok in suffix[2:].split(";")]
+        except (ValueError,TypeError) as exc:raise ValueError("长圆孔需要 x,y,width,length,angle") from exc
+        for h in candidates:
+            if len(h)!=5 or not all(math.isfinite(v) and abs(v)<=1e6 for v in h) or not .1<=h[2]<h[3]<=10000 or abs(h[4])>360:raise ValueError("长圆孔参数非法")
+    else:raise ValueError("孔位格式应为 |C:x,y,d;...、|R:x,y,d,dx,dy,n 或 |S:x,y,width,length,angle")
+    if not 1<=len(candidates)<=128:raise ValueError("孔数量非法")
+    def capsule(h):
+        x,y,w=h[:3]
+        half=(h[3]-w)/2 if len(h)==5 else 0
+        t=math.radians(h[4]) if len(h)==5 else 0
+        v=np.array([half*math.cos(t),half*math.sin(t)])
+        q=np.array([x,y]);return q-v,q+v
+    def pointseg(p,a,b):
+        d=b-a;n=float(np.dot(d,d));t=0 if n<1e-20 else max(0,min(1,float(np.dot(p-a,d))/n))
+        return float(np.linalg.norm(p-a-t*d))
+    def segdist(a,b,c,d):
+        def cross(x,y,z):
+            u=y-x;v=z-x;return u[0]*v[1]-u[1]*v[0]
+        if cross(a,b,c)*cross(a,b,d)<0 and cross(c,d,a)*cross(c,d,b)<0:return 0
+        return min(pointseg(a,c,d),pointseg(b,c,d),pointseg(c,a,b),pointseg(d,a,b))
+    for h in candidates:
+        if len(h) not in (3,5):raise ValueError("孔位参数数目非法")
+        x,y,d=h[:3]
         if not all(math.isfinite(v) and abs(v)<=1e6 for v in (x,y,d)) or d<=0:raise ValueError("孔位或直径非法")
-        r=d/2
-        ins=False
-        q=np.array([x,y])
-        for i,a in enumerate(points):
-            b=points[(i+1)%len(points)]
-            av,bv=np.array(a),np.array(b);edge=bv-av
-            along=float(np.dot(q-av,edge)/np.dot(edge,edge))
-            dist=float(np.linalg.norm(q-(av+max(0,min(1,along))*edge)))
-            if dist<=r+1e-7:raise ValueError("孔必须完整位于板内且不接触边缘")
-            if (a[1]>y)!=(b[1]>y) and x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]:ins=not ins
+        r=d/2; a,b=capsule(h);ins=False
+        for i,u in enumerate(points):
+            v=points[(i+1)%len(points)]
+            uv,vv=np.array(u),np.array(v)
+            if segdist(a,b,uv,vv)<=r+1e-7:raise ValueError("孔必须完整位于板内且不接触边缘")
+            if (u[1]>y)!=(v[1]>y) and x<(v[0]-u[0])*(y-u[1])/(v[1]-u[1])+u[0]:ins=not ins
         if not ins:raise ValueError("孔心位于板外")
-        if any(math.hypot(x-u,y-v)<=r+dd/2+1e-7 for u,v,dd in holes):raise ValueError("孔之间不允许重叠或相切")
-        holes.append((x,y,d))
+        if any(segdist(a,b,*capsule(old))<=r+old[2]/2+1e-7 for old in holes):raise ValueError("孔之间不允许重叠或相切")
+        holes.append(h)
     return holes
+
+def _hole_cross(h):
+    x,y,d=h[:3]
+    if len(h)==3 or h[3]==d:return CrossSection.circle(d/2,128).translate((x,y))
+    r=d/2;half=(h[3]-d)/2;t=math.radians(h[4])
+    n=max(18,math.ceil(math.pi/(2*math.acos(1-min(.05,r/2)/r))))
+    pts=[]
+    for side,start in [(1,t-math.pi/2),(-1,t+math.pi/2)]:
+        cx=x+side*half*math.cos(t);cy=y+side*half*math.sin(t)
+        for i in range(n+1):
+            q=start+math.pi*i/n;pts.append((cx+r*math.cos(q),cy+r*math.sin(q)))
+    return poly(pts)
+
+def _path_plate(raw,th,h):
+    path=np.array(_plate_points(raw),float)
+    if len(path)<2 or not 10<=h<=1e6 or not 2<=th<=1e6:raise ValueError("弯板路径/高度非法")
+    dif=np.diff(path,axis=0);length=np.linalg.norm(dif,axis=1)
+    if min(length)<=.5:raise ValueError("弯板路径含退化边")
+    tang=dif/length[:,None];norm=np.array([-tang[:,1],tang[:,0]]).T
+    left=[];right=[]
+    for i,p in enumerate(path):
+        if i==0:v=norm[0]
+        elif i==len(path)-1:v=norm[-1]
+        else:
+            q=norm[i-1]+norm[i];l=np.linalg.norm(q)
+            if l<1e-4:raise ValueError("弯板路径反向")
+            v=q/l;den=np.dot(v,norm[i-1])
+            if den<=.5:raise ValueError("弯板折角超限")
+            v=v/den
+        left.append(p+v*th/2);right.append(p-v*th/2)
+    footprint=[tuple(p) for p in left+list(reversed(right))]
+    # Check footprint self-intersection without serializing an expanded arc or rounding points.
+    def dist(p,a,b):
+        p,a,b=np.array(p),np.array(a),np.array(b);d=b-a;n=float(np.dot(d,d));u=0 if n<1e-20 else max(0,min(1,float(np.dot(p-a,d))/n));return float(np.linalg.norm(p-a-u*d))
+    def sd(a,b,c,d):
+        a,b,c,d=map(np.array,(a,b,c,d))
+        def cross(x,y,z):
+            u=y-x;v=z-x;return u[0]*v[1]-u[1]*v[0]
+        if cross(a,b,c)*cross(a,b,d)<0 and cross(c,d,a)*cross(c,d,b)<0:return 0
+        return min(dist(a,c,d),dist(b,c,d),dist(c,a,b),dist(d,a,b))
+    n=len(footprint)
+    for i in range(n):
+        for j in range(i+2,n):
+            if i==0 and j==n-1:continue
+            if sd(footprint[i],footprint[(i+1)%n],footprint[j],footprint[(j+1)%n])<=1e-8:raise ValueError("弯板轮廓自交")
+    solid=checked(poly(footprint).extrude(h),"弯板")
+    faces=[]
+    if "|" in raw:
+        if raw.startswith("XZ:"):raise ValueError("XZ弯板暂不支持直段面孔")
+        outer,feature=raw.split("|",1)
+        if len(raw)>250 or "A:" in outer or not feature.startswith("F:"):raise ValueError("仅明确直段弯板面孔 F")
+        for row in feature[2:].split(";"):
+            f=tuple(map(float,row.split(",")))
+            if len(f)!=6 or any(not math.isfinite(v) or abs(v)>1e6 for v in f):raise ValueError("面孔参数非法")
+            k,u,z,w,l,a=f
+            if k!=int(k) or not 0<=k<len(path)-1 or not .1<=w<=l<=10000 or abs(a)>360 or len(faces)>=128:raise ValueError("面孔尺寸、直段编号非法")
+            k=int(k);r=w/2;half=(l-w)/2;t=math.radians(a);v=np.array([half*math.cos(t),half*math.sin(t)]);q=np.array([u,z]);pa=q-v;pb=q+v
+            if min(pa[0],pb[0])-r<=th or max(pa[0],pb[0])+r>=length[k]-th or min(pa[1],pb[1])-r<=0 or max(pa[1],pb[1])+r>=h:raise ValueError("面孔超界或过近折角")
+            if any(old[0]==k and sd(pa,pb,old[1],old[2])<=r+old[3]+1e-7 for old in faces):raise ValueError("面孔重叠")
+            faces.append((k,pa,pb,r))
+            cut=_hole_cross((u,z,w,l,a)).extrude(th+4).translate((0,0,-(th+4)/2))
+            x=(*tang[k],0);y=(0,0,1);zz=np.cross(x,y)
+            cut=transformed(cut,P(*path[k],0),x,y,zz)
+            solid=checked(solid-cut,"弯板直段面孔")
+    if raw.startswith("XZ:"):solid=transformed(solid.translate((0,0,-h/2)),P.Origin,(1,0,0),(0,0,1),(0,-1,0))
+    return solid
 
 def build_steel_plate(p):
     mode=p.get("PlateShapeMode","Rectangle")
     ori=p.get("PlateOrientation","Horizontal")
     surf=p.get("PlateSurfaceType","Plain")
-    if mode not in ("Rectangle","Polygon"):
+    if mode not in ("Rectangle","Polygon","PathExtruded"):
         raise NotImplementedError(f"钢板形态 {mode} 尚未移植，不生成矩形替代")
     if ori not in ("Horizontal","Vertical"):raise ValueError("钢板方向无效")
     if surf not in ("Plain","Checkered"):raise ValueError("钢板表面无效")
@@ -172,7 +297,11 @@ def build_steel_plate(p):
     th=p["PlateThickness"]
     if th<2:raise ValueError("板厚小于原生几何最小值 2 mm")
     parts=[]
-    if mode=="Rectangle":
+    if mode=="PathExtruded":
+        if ori!="Vertical" or p.get("PlanAlign","Center")!="Center":raise ValueError("弯板必须是竖向居中路径")
+        h=p["Height"];solid=_path_plate(p.get("PlateContourSerialized",""),th,h)
+        add(parts,role,f"PL{th:g}x{h:g} bent plate",solid,P.Origin,P(p["Span"],0,0),"plate")
+    elif mode=="Rectangle":
         if p.get("PlateContourSerialized","").strip():raise ValueError("矩形钢板不应携带多边形轮廓")
         sx=p["Span"];sy=p["Height"] if ori=="Vertical" else p["Length"]
         if min(sx,sy)<10:raise ValueError("矩形钢板平面尺寸小于原生几何最小值 10 mm")
@@ -180,11 +309,12 @@ def build_steel_plate(p):
         add(parts,role,f"PL{th:g}x{sy:g}x{sx:g}",solid,P.Origin,P(sx,0,0) if ori=="Vertical" else P(0,0,th),"plate")
     else:
         raw=p.get("PlateContourSerialized","")
+        if raw.startswith("XZ:"):raise ValueError("XZ路径仅可用于PathExtruded")
         points=_plate_contour(raw);holes=_plate_holes(raw,points)
         if holes:
             # 128-segment circular cross-section, exact requested nominal diameter.
             cs=poly(points)
-            for x,y,d in holes:cs=cs-CrossSection.circle(d/2,128).translate((x,y))
+            for hole in holes:cs=cs-_hole_cross(hole)
             if ori=="Vertical":
                 solid=checked(transformed(cs.extrude(th).translate((0,0,-th/2)),P.Origin,(1,0,0),(0,0,1),(0,-1,0)),"异形带孔竖板")
             else:solid=checked(cs.extrude(th),"异形带孔水平板")
@@ -245,6 +375,12 @@ def build_preview(key, params):
     else:
         # Latest main maps PlateThicknessMm to native params.
         accepted=e.defaults(key);model=e.build(key,{k:p[k] for k in accepted if k in p});model.params=p
+    cuts=[p.get(name,0.) for name in CUT_OPTIONS.values()]
+    if any(cuts):
+        if key not in ("LinearSteelMember","SteelColumn") or len(model.parts)!=1:raise NotImplementedError("miter preview only for independent rectangular tube members")
+        part=model.parts[0]
+        part.solid=member_with_end_cuts(section(p["ColumnSection"]),part.start,part.end,*cuts)
+        model.warnings.append("指定型钢端切已在离线 Manifold 重建；原生 CAD 圆角/端切和严格门禁须另行验证。")
     ang=p.get("RotationDeg",0);o=(p.get("OriginX",0),p.get("OriginY",0),p.get("OriginZ",0))
     if any(o) or ang:
         ca=math.cos(math.radians(ang));sa=math.sin(math.radians(ang));mat=np.array([[ca,-sa,0,o[0]],[sa,ca,0,o[1]],[0,0,1,o[2]]])

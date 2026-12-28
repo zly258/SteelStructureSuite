@@ -645,6 +645,11 @@ namespace SteelStructureSuite.Services.Templates
             [DataMember(Name = "plateBoltColumns", Order = 73, EmitDefaultValue = false)] public int? PlateBoltColumns { get; set; }
             [DataMember(Name = "plateBoltEdgeMargin", Order = 74, EmitDefaultValue = false)] public double? PlateBoltEdgeMargin { get; set; }
             [DataMember(Name = "plateBoltLength", Order = 75, EmitDefaultValue = false)] public double? PlateBoltLength { get; set; }
+            [DataMember(Name = "startCutYawDeg", Order = 76, EmitDefaultValue = false)] public double StartCutYawDeg { get; set; }
+            [DataMember(Name = "startCutPitchDeg", Order = 77, EmitDefaultValue = false)] public double StartCutPitchDeg { get; set; }
+            [DataMember(Name = "endCutYawDeg", Order = 78, EmitDefaultValue = false)] public double EndCutYawDeg { get; set; }
+            [DataMember(Name = "endCutPitchDeg", Order = 79, EmitDefaultValue = false)] public double EndCutPitchDeg { get; set; }
+            [DataMember(Name = "geometryOnlyUnreviewed", Order = 80, EmitDefaultValue = false)] public bool GeometryOnlyUnreviewed { get; set; }
         }
 
         private static string NullIfEmpty(string value)
@@ -677,6 +682,11 @@ namespace SteelStructureSuite.Services.Templates
                 BraceSection = p.BraceSection,
                 Material = p.Material,
                 EndPointOffsetZ = p.EndPointOffsetZ,
+                StartCutYawDeg = p.StartCutYawDeg,
+                StartCutPitchDeg = p.StartCutPitchDeg,
+                EndCutYawDeg = p.EndCutYawDeg,
+                EndCutPitchDeg = p.EndCutPitchDeg,
+                GeometryOnlyUnreviewed = p.GeometryOnlyUnreviewed,
                 TopRadius = p.TopRadius,
                 HelixCounterClockwise = p.HelixCounterClockwise,
                 ColumnSectionType = colType?.ToString(),
@@ -779,6 +789,11 @@ namespace SteelStructureSuite.Services.Templates
                 BraceSection = d.BraceSection ?? "L100x100x8",
                 Material = d.Material ?? "Q355B",
                 EndPointOffsetZ = d.EndPointOffsetZ,
+                StartCutYawDeg = d.StartCutYawDeg,
+                StartCutPitchDeg = d.StartCutPitchDeg,
+                EndCutYawDeg = d.EndCutYawDeg,
+                EndCutPitchDeg = d.EndCutPitchDeg,
+                GeometryOnlyUnreviewed = d.GeometryOnlyUnreviewed,
                 TopRadius = d.TopRadius,
                 HelixCounterClockwise = d.HelixCounterClockwise,
                 LockBaseElevation = d.LockBaseElevation ?? false,

@@ -1,6 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Xml.Serialization;
 using Autodesk.AutoCAD.Geometry;
 using SteelStructureSuite.Domain.Enums;
@@ -63,6 +64,11 @@ namespace SteelStructureSuite.Domain.Models
         public string Material { get; set; } = "Q355B";
         public double RotationRad { get; set; } = 0.0;
         public double EndPointOffsetZ { get; set; } = 0.0;
+        public double StartCutYawDeg { get; set; }
+        public double StartCutPitchDeg { get; set; }
+        public double EndCutYawDeg { get; set; }
+        public double EndCutPitchDeg { get; set; }
+        public bool GeometryOnlyUnreviewed { get; set; }
         public int BayCount { get; set; } = 2;
         public bool UseCurveFrame { get; set; }
         public bool HelixCounterClockwise { get; set; } = true;
@@ -1144,6 +1150,11 @@ namespace SteelStructureSuite.Domain.Models
             Material = source.Material;
             RotationRad = source.RotationRad;
             EndPointOffsetZ = source.EndPointOffsetZ;
+            StartCutYawDeg = source.StartCutYawDeg;
+            StartCutPitchDeg = source.StartCutPitchDeg;
+            EndCutYawDeg = source.EndCutYawDeg;
+            EndCutPitchDeg = source.EndCutPitchDeg;
+            GeometryOnlyUnreviewed = source.GeometryOnlyUnreviewed;
             BayCount = source.BayCount;
             UseCurveFrame = source.UseCurveFrame;
             HelixCounterClockwise = source.HelixCounterClockwise;
@@ -1232,6 +1243,11 @@ namespace SteelStructureSuite.Domain.Models
                 Material = Material,
                 RotationRad = RotationRad,
                 EndPointOffsetZ = EndPointOffsetZ,
+                StartCutYawDeg = StartCutYawDeg,
+                StartCutPitchDeg = StartCutPitchDeg,
+                EndCutYawDeg = EndCutYawDeg,
+                EndCutPitchDeg = EndCutPitchDeg,
+                GeometryOnlyUnreviewed = GeometryOnlyUnreviewed,
                 BayCount = BayCount,
                 UseCurveFrame = UseCurveFrame,
                 HelixCounterClockwise = HelixCounterClockwise,
@@ -1341,17 +1357,8 @@ namespace SteelStructureSuite.Domain.Models
         {
             var pts = new List<Point2d>();
             if (string.IsNullOrWhiteSpace(PlateContourSerialized)) return pts;
-            var inv = System.Globalization.CultureInfo.InvariantCulture;
-            foreach (string seg in PlateContourHoles.Outer(PlateContourSerialized).Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
-            {
-                string[] xy = seg.Split(',');
-                if (xy.Length >= 2 &&
-                    double.TryParse(xy[0], System.Globalization.NumberStyles.Float, inv, out double x) &&
-                    double.TryParse(xy[1], System.Globalization.NumberStyles.Float, inv, out double y))
-                {
-                    pts.Add(new Point2d(x, y));
-                }
-            }
+            if (PlateContourHoles.TryReadOutline(PlateContourSerialized, out var decoded))
+                foreach (var pt in decoded) pts.Add(new Point2d(pt[0], pt[1]));
             return pts;
         }
 
@@ -1363,6 +1370,16 @@ namespace SteelStructureSuite.Domain.Models
                 PlateContourSerialized = string.Empty;
                 return;
             }
+            // Keep the compact source definition when the UI has not changed it.
+            // Explicit edits must not silently expand a compact arc beyond Xrecord storage.
+            var incoming = points.ToList();
+            if (((PlateContourSerialized ?? string.Empty).Contains("A:") || (PlateContourSerialized ?? string.Empty).Contains("|F:") || PlateContourHoles.IsXzPath(PlateContourSerialized)))
+            {
+                var prior = GetPlateContourPoints();
+                if (incoming.Count == prior.Count && incoming.Zip(prior, (a,b) => Math.Abs(a.X-b.X)<=1e-8 && Math.Abs(a.Y-b.Y)<=1e-8).All(x => x)) return;
+                throw new InvalidOperationException("紧凑圆弧轮廓请修改原始 DSL 定义；禁止通过顶点编辑损失圆弧精度。");
+            }
+            points = incoming;
             var inv = System.Globalization.CultureInfo.InvariantCulture;
             var tokens = new List<string>();
             foreach (Point2d pt in points)
@@ -1395,7 +1412,7 @@ namespace SteelStructureSuite.Domain.Models
             double area = Math.Abs(sum) * 0.5;
             if (!PlateContourHoles.TryRead(PlateContourSerialized, out var holes))
                 throw new InvalidOperationException("钢板圆孔轮廓无效。");
-            foreach (var hole in holes) area -= Math.PI * hole[2] * hole[2] / 4;
+            foreach (var hole in holes) area -= PlateContourHoles.HoleArea(hole);
             return area > 1.0 ? area : Math.Max(10.0, Span) * Math.Max(10.0, Length);
         }
 

@@ -19,6 +19,8 @@
     <Compile Include="..\SteelStructureSuite\Domain\Enums\SectionCutPlaneKind.cs" Link="Linked\SectionCutPlaneKind.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\SectionProfile.cs" Link="Linked\SectionProfile.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\PlateContourHoles.cs" Link="Linked\PlateContourHoles.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\MemberEndCutGeometry.cs" Link="Linked\MemberEndCutGeometry.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\MemberStationCutMath.cs" Link="Linked\MemberStationCutMath.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\AssemblyBoundingCalculator.cs" Link="Linked\AssemblyBoundingCalculator.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\MemberPartBillItem.cs" Link="Linked\MemberPartBillItem.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\DrawingGenerationOptions.cs" Link="Linked\DrawingGenerationOptions.cs" />
@@ -80,6 +82,7 @@
 <Compile Include="..\SteelStructureSuite\Domain\Enums\SectionPlacementOrientation.cs" Link="Linked\SectionPlacementOrientation.cs" />
 <Compile Include="..\SteelStructureSuite\Domain\Enums\SupportRootType.cs" Link="Linked\SupportRootType.cs" />
 <Compile Include="..\SteelStructureSuite\Domain\Models\SteelStructureParams.cs" Link="Linked\SteelStructureParams.cs" />
+<Compile Include="..\SteelStructureSuite\Services\Drawing\BatchDrawingPlan.cs" Link="Linked\BatchDrawingPlan.cs" />
 <Compile Include="..\SteelStructureSuite\Services\Templates\StructureTemplate.cs" Link="Linked\Templates\StructureTemplate.cs" />
 <Compile Include="..\SteelStructureSuite\Services\Templates\StructureTemplateStore.cs" Link="Linked\Templates\StructureTemplateStore.cs" />
 <Compile Include="..\SteelStructureSuite\Services\Templates\AssemblyTemplate.cs" Link="Linked\Templates\AssemblyTemplate.cs" />
@@ -100,6 +103,7 @@
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslIrCompiler.cs" Link="Linked\Dsl\DslIrCompiler.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslValidationReport.cs" Link="Linked\Dsl\DslValidationReport.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslEngineeringGate.cs" Link="Linked\Dsl\DslEngineeringGate.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslGeometryGate.cs" Link="Linked\Dsl\DslGeometryGate.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslCapabilityCatalogExporter.cs" Link="Linked\Dsl\DslCapabilityCatalogExporter.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslLibraryService.cs" Link="Linked\Dsl\DslLibraryService.cs" />
     <!-- AI Modeling DSL Phase 2 (Headless Execution Context) -->

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Autodesk.AutoCAD.ApplicationServices;
@@ -87,7 +87,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                         }
                         else if (op is CreateStructureOp stOp)
                         {
-                            ExecuteCreateStructure(db, stOp, primaryObjectIds, nodeObjectIds, createdObjectIds, result, transform, uniqueSuffix);
+                            ExecuteCreateStructure(db, stOp, primaryObjectIds, nodeObjectIds, createdObjectIds, result, transform, uniqueSuffix, geometryOnly: plan.GeometryOnlyUnreviewed);
                         }
                         else if (op is CreateConnectionOp cnOp)
                         {
@@ -102,7 +102,10 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                         result.ExecutedOpCount++;
                     }
 
-                    // 写入只读 NOD 溯源（SS_DSL_TRACE_V1），绝不修改既有实体 XData
+                    if (plan.GeometryOnlyUnreviewed)
+                        AppendGeometryNotice(db, createdObjectIds, result);
+
+                    // 写入只读 NOD 溯源（SS_DSL_TRACE_V1）
                     DslTraceRecord trace = DslTraceSerializer.BuildTraceRecord(plan, result.SymbolTable, sourceDslJson);
                     WriteReadOnlyNodTrace(db, trace);
                     result.TraceRecord = trace;
@@ -162,7 +165,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                     SteelStructureBuilder.LastBuildWarnings.Clear();
                     ZoneAssemblyBuilder.LastBuildWarnings.Clear();
                     if (op is CreateStructureOp st)
-                        ExecuteCreateStructure(db, st, primary, nodes, created, result, transform: null, uniqueSuffix: null, detachedTest: true);
+                        ExecuteCreateStructure(db, st, primary, nodes, created, result, transform: null, uniqueSuffix: null, detachedTest: true, geometryOnly: plan.GeometryOnlyUnreviewed);
                     else if (op is CreateConnectionOp cn)
                         ExecuteCreateConnection(db, cn, primary, nodes, created, result, transform: null);
                     foreach (string warning in SteelStructureBuilder.LastBuildWarnings.Concat(ZoneAssemblyBuilder.LastBuildWarnings).Distinct())
@@ -171,6 +174,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                         throw new InvalidOperationException("原生布尔并存在明确构件丢失。");
                     result.ExecutedOpCount++;
                 }
+                if (plan.GeometryOnlyUnreviewed) AppendGeometryNotice(db, created, result);
                 var trace = DslTraceSerializer.BuildTraceRecord(plan, result.SymbolTable, sourceDslJson);
                 WriteReadOnlyNodTrace(db, trace);
                 result.TraceRecord = trace;
@@ -185,6 +189,35 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                 // rollback (which deliberately handles application-wide drawing resources).
             }
             return result;
+        }
+
+        private static void AppendGeometryNotice(Database db, List<ObjectId> created, DslExecutionResult result)
+        {
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                Extents3d? bounds = null;
+                foreach (var id in created)
+                {
+                    if (!(tr.GetObject(id, OpenMode.ForRead) is Solid3d solid)) continue;
+                    var ext = solid.GeometricExtents;
+                    if (!bounds.HasValue) bounds=ext;
+                    else { var b=bounds.Value; b.AddExtents(ext); bounds=b; }
+                }
+                if (!bounds.HasValue) throw new InvalidOperationException("无法标记未审几何：没有实体。");
+                var box=bounds.Value;
+                double height=Math.Max(20, Math.Min(250, box.MaxPoint.DistanceTo(box.MinPoint)*0.015));
+                var bt=(BlockTable)tr.GetObject(db.BlockTableId,OpenMode.ForRead);
+                var ms=(BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace],OpenMode.ForWrite);
+                var label=new DBText();
+                label.SetDatabaseDefaults(db);
+                label.TextString=DslGeometryGate.Notice;
+                label.Height=height; label.ColorIndex=1;
+                label.Position=new Point3d(box.MinPoint.X,box.MinPoint.Y-2*height,box.MinPoint.Z);
+                var idLabel=ms.AppendEntity(label);tr.AddNewlyCreatedDBObject(label,true);
+                created.Add(idLabel);
+                tr.Commit();
+                result.CreatedEntityCount++;
+            }
         }
 
         private static void ExecuteCreateAxisGrid(
@@ -271,9 +304,10 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             DslExecutionResult result,
             DslPlacementTransform transform,
             string uniqueSuffix,
-            bool detachedTest = false)
+            bool detachedTest = false, bool geometryOnly = false)
         {
             SteelStructureParams p = MapBuildSpecToSteelStructureParams(op.BuildSpec);
+            p.GeometryOnlyUnreviewed = geometryOnly;
             if (transform != null)
             {
                 TransformPoint(p.Origin.X, p.Origin.Y, p.Origin.Z, transform, out double tx, out double ty, out double tz);
@@ -338,6 +372,22 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             primaryObjectIds[op.SourceNodeId] = ids[0];
             nodeObjectIds[op.SourceNodeId] = ids;
             createdObjectIds.AddRange(ids);
+            if (geometryOnly)
+            {
+                if (SteelStructureBuilder.LastBuildWarnings.Count > 0)
+                    throw new InvalidOperationException("几何建模警告，禁止宣称成功：" + string.Join("; ", SteelStructureBuilder.LastBuildWarnings));
+                using (var verify = db.TransactionManager.StartOpenCloseTransaction())
+                {
+                    foreach (var id in ids)
+                    {
+                        var solid = verify.GetObject(id, OpenMode.ForRead) as Solid3d;
+                        if (solid == null || solid.MassProperties.Volume <= 0 ||
+                            double.IsNaN(solid.MassProperties.Volume) || double.IsInfinity(solid.MassProperties.Volume))
+                            throw new InvalidOperationException("几何建模未生成有效正体积实体。");
+                    }
+                    verify.Commit();
+                }
+            }
 
             List<string> handles = ids.Select(id => id.Handle.ToString().ToUpperInvariant()).ToList();
             result.SymbolTable.RegisterEntities(
@@ -660,6 +710,10 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             p.PipeSpacingsText = spec.PipeSpacingsText ?? string.Empty;
 
             if (spec.EndPointOffsetZ.HasValue) p.EndPointOffsetZ = spec.EndPointOffsetZ.Value;
+            p.StartCutYawDeg = spec.StartCutYawDeg ?? 0.0;
+            p.StartCutPitchDeg = spec.StartCutPitchDeg ?? 0.0;
+            p.EndCutYawDeg = spec.EndCutYawDeg ?? 0.0;
+            p.EndCutPitchDeg = spec.EndCutPitchDeg ?? 0.0;
             if (spec.SupportInverted.HasValue) p.SupportInverted = spec.SupportInverted.Value;
             if (spec.SkipStartPost.HasValue) p.SkipStartPost = spec.SkipStartPost.Value;
             if (spec.StairTurnLeft.HasValue) p.StairTurnLeft = spec.StairTurnLeft.Value;

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Autodesk.AutoCAD.Colors;
@@ -1767,7 +1767,8 @@ namespace SteelStructureSuite.Services.Modeling
             SectionProfile beamProf = SectionCatalogService.GetByName(p.BeamSection);
             SectionProfile braceProf = SectionCatalogService.GetByName(p.BraceSection);
 
-            double span = Math.Max(p.Span, 250.0);
+            double span = p.StructureType == ParametricStructureType.LinearSteelMember
+                ? Math.Max(p.Span, 50.0) : Math.Max(p.Span, 250.0);
             double len = Math.Max(p.Length, 200.0);
             double h = Math.Max(p.Height, 250.0);
             double subH = Math.Max(p.SubHeight, 80.0);
@@ -2882,6 +2883,7 @@ namespace SteelStructureSuite.Services.Modeling
             Point3d pEnd = new Point3d(Math.Max(horizontalProjLen, 50.0), alignY, deltaZ + alignZ);
             Vector3d? preferredXDir = SectionSolidBuilder.GetPreferredXDirForOrientation(pEnd - pStart, p.SectionOrientation);
             AddMember(parts, "主型钢杆件", mainProf, pStart, pEnd, preferredXDir);
+            ApplyExplicitEndCuts(parts[parts.Count - 1], mainProf, p, preferredXDir);
 
             if (p.BaseType != ColumnBaseType.None)
             {
@@ -2900,10 +2902,35 @@ namespace SteelStructureSuite.Services.Modeling
             double top = Math.Max(height, plateT + 100.0);
             AddMember(parts, "型钢立柱", mainProf,
                 new Point3d(0, 0, plateT), new Point3d(0, 0, top));
+            ApplyExplicitEndCuts(parts[parts.Count - 1], mainProf, p, null);
 
             if (p.BaseType != ColumnBaseType.None)
             {
                 ColumnBaseBuilder.AddColumnBase(parts, Point3d.Origin, mainProf, p);
+            }
+        }
+
+        // Explicit inscribed end cuts: do not alter part axes or nominal BOM length.
+        private static void ApplyExplicitEndCuts(SolidMemberPart part, SectionProfile section, SteelStructureParams p, Vector3d? preferredXDir)
+        {
+            if (p.StartCutYawDeg == 0 && p.StartCutPitchDeg == 0 && p.EndCutYawDeg == 0 && p.EndCutPitchDeg == 0) return;
+            var axis = part.EndPt - part.StartPt;
+            if (p.BaseType != ColumnBaseType.None ||
+                !MemberEndCutGeometry.TryPlan(section, axis.Length, p.StartCutYawDeg, p.StartCutPitchDeg,
+                    p.EndCutYawDeg, p.EndCutPitchDeg, out var slopes, out var shifts))
+                throw new InvalidOperationException("端部斜切参数无效或剩余材料不足。");
+            SectionSolidBuilder.GetMemberAxes(axis, preferredXDir, out var x, out var y, out var z);
+            for (int i=0;i<2;i++)
+            {
+                if (shifts[i] == 0) continue;
+                var point = i == 0 ? part.StartPt + z * shifts[i] : part.EndPt - z * shifts[i];
+                var normal = x*slopes[2*i+1] + y*slopes[2*i] + z*(i == 0 ? 1 : -1);
+                double before=part.Solid.MassProperties.Volume;
+                if (!SteelJointService.TrimMemberToPlane(part, point, normal, LastBuildWarnings))
+                    throw new InvalidOperationException("指定端部斜切失败，禁止保留未切原始几何。");
+                double after=part.Solid.MassProperties.Volume;
+                if (after <= 0 || before-after <= 0.001)
+                    throw new InvalidOperationException("端部斜切未实际去除材料。");
             }
         }
 
@@ -3199,22 +3226,62 @@ namespace SteelStructureSuite.Services.Modeling
             double th = Math.Max(2.0, p.PlateThickness);
             string roleName = p.PlateSurfaceType == SteelPlateSurfaceType.Checkered ? "花纹钢板" : "钢板";
             string prefix = p.PlateSurfaceType == SteelPlateSurfaceType.Checkered ? "花纹钢板" : "PL";
-            if (!PlateContourHoles.TryRead(p.PlateContourSerialized, out var explicitHoles) ||
+            bool faceMachined = p.PlateShapeMode == SteelPlateShapeMode.PathExtruded && (p.PlateContourSerialized ?? "").Contains("|F:");
+            var explicitHoles = new List<double[]>();
+            if ((!faceMachined && !PlateContourHoles.TryRead(p.PlateContourSerialized, out explicitHoles)) ||
                 (explicitHoles.Count > 0 && (p.PlateShapeMode != SteelPlateShapeMode.Polygon || p.PlateBoltEnabled)))
-                throw new InvalidOperationException("钢板圆孔轮廓无效，或与螺栓阵列冲突。");
-
+                throw new InvalidOperationException("钢板孔轮廓无效，或与螺栓阵列冲突。");
 
             if (p.PlateShapeMode == SteelPlateShapeMode.PathExtruded)
             {
                 double plateH = Math.Max(10.0, p.Height);
-                List<Point2d> foot = BuildPathExtrudedPlateFootprint(
-                    ResolvePathExtrudedBasePath(p), th, p.PlanAlign, p.PlateWaveHeight, p.PlateWaveLength, out double expLen);
+                bool xzPath=PlateContourHoles.IsXzPath(p.PlateContourSerialized);
+                bool explicitPath=(p.PlateContourSerialized ?? "").Contains("A:") || faceMachined || xzPath || p.GeometryOnlyUnreviewed;
+                List<Point2d> foot;
+                double expLen;
+                if(explicitPath)
+                {
+                    if(p.PlateOrientation!=SteelPlateOrientation.Vertical||p.PlanAlign!=PlanBaselineAlignment.Center||p.PlateWaveHeight>1.0||p.PlateBoltEnabled||
+                        !PlateContourHoles.TryPathFootprint(p.PlateContourSerialized,th,out var outline))
+                        throw new InvalidOperationException("紧凑弯板路径/姿态无效，不允许退回矩形。");
+                    foot=outline.Select(v=>new Point2d(v[0],v[1])).ToList();
+                    if(!PlateContourHoles.TryPathLength(p.PlateContourSerialized,out expLen))throw new InvalidOperationException("弯板展开长度无效。");
+                }
+                else foot=BuildPathExtrudedPlateFootprint(ResolvePathExtrudedBasePath(p),th,p.PlanAlign,p.PlateWaveHeight,p.PlateWaveLength,out expLen);
                 if (foot.Count >= 4)
                 {
                     Solid3d pathSolid = SectionSolidBuilder.CreateExtrudedPolygonPlate(
-                        foot, plateH, new Point3d(0, 0, plateH * 0.5), Vector3d.XAxis, Vector3d.YAxis);
+                        foot, plateH, xzPath ? Point3d.Origin : new Point3d(0, 0, plateH * 0.5), Vector3d.XAxis, xzPath ? Vector3d.ZAxis : Vector3d.YAxis);
                     if (pathSolid != null)
                     {
+                        if(faceMachined)
+                        {
+                            if(!PlateContourHoles.TryReadFaceHoles(p.PlateContourSerialized,th,plateH,out var faces))
+                            { pathSolid.Dispose(); throw new InvalidOperationException("弯板直段面孔无效。"); }
+                            var path=p.GetPlateContourPoints();
+                            try
+                            {
+                                foreach(var face in faces)
+                                {
+                                    int k=(int)face[0];var a=path[k];var b=path[k+1];
+                                    var t=(b-a).GetNormal();var x=new Vector3d(t.X,t.Y,0);var origin=new Point3d(a.X,a.Y,0);
+                                    // The hole polygon is in (station,z) on the straight face centerplane.
+                                    List<double[]> holeOutline;
+                                    if(face[3]==face[4])
+                                    {
+                                        holeOutline=new List<double[]>();
+                                        for(int j=0;j<128;j++){ double angle=2*Math.PI*j/128;holeOutline.Add(new[]{face[1]+face[3]/2*Math.Cos(angle),face[2]+face[3]/2*Math.Sin(angle)}); }
+                                    }
+                                    else holeOutline=PlateContourHoles.SlotOutline(new[]{face[1],face[2],face[3],face[4],face[5]});
+                                    using (Solid3d cutter=SectionSolidBuilder.CreateExtrudedPolygonPlate(holeOutline.Select(v=>new Point2d(v[0],v[1])).ToList(),th+4,origin,x,Vector3d.ZAxis,minimumThickness:2))
+                                    {
+                                        if(cutter==null)throw new InvalidOperationException("弯板直段孔切割体失败。");
+                                        pathSolid.BooleanOperation(BooleanOperationType.BoolSubtract,cutter);
+                                    }
+                                }
+                            }
+                            catch {pathSolid.Dispose();throw;}
+                        }
                         bool isWave = p.PlateWaveHeight > 1.0 && p.PlateWaveLength > 5.0;
                         string waveTag = isWave ? $" 瓦楞(H{p.PlateWaveHeight:0.#}/L{p.PlateWaveLength:0.#})" : "";
                         parts.Add(new SolidMemberPart
@@ -3230,6 +3297,10 @@ namespace SteelStructureSuite.Services.Modeling
                     }
                 }
             }
+
+            if (p.PlateShapeMode==SteelPlateShapeMode.PathExtruded &&
+                ((p.PlateContourSerialized ?? "").Contains("A:") || faceMachined || PlateContourHoles.IsXzPath(p.PlateContourSerialized) || p.GeometryOnlyUnreviewed))
+                throw new InvalidOperationException("紧凑弯板造型失败，禁止回退。");
 
             if (p.PlateShapeMode == SteelPlateShapeMode.TriangularWeir)
             {
@@ -3420,17 +3491,29 @@ namespace SteelStructureSuite.Services.Modeling
                         {
                             foreach (var hole in explicitHoles)
                             {
-                                double radius = hole[2] / 2.0;
                                 bool vertical = p.PlateOrientation == SteelPlateOrientation.Vertical;
-                                using (var cutter = new Solid3d())
+                                if (hole.Length == 5)
                                 {
-                                    cutter.SetDatabaseDefaults();
-                                    cutter.CreateFrustum(th + 4.0, radius, radius, radius);
-                                    if (vertical) cutter.TransformBy(Matrix3d.Rotation(Math.PI/2, Vector3d.XAxis, Point3d.Origin));
-                                    cutter.TransformBy(Matrix3d.Displacement(vertical
-                                        ? new Vector3d(hole[0], 0, hole[1])
-                                        : new Vector3d(hole[0], hole[1], th/2)));
-                                    polySolid.BooleanOperation(BooleanOperationType.BoolSubtract, cutter);
+                                    var outline = PlateContourHoles.SlotOutline(hole).Select(v => new Point2d(v[0],v[1])).ToList();
+                                    using (Solid3d cutter = SectionSolidBuilder.CreateExtrudedPolygonPlate(outline, th+4.0, polyOrigin, xAxis, yAxis, minimumThickness:2.0))
+                                    {
+                                        if(cutter==null)throw new InvalidOperationException("长圆孔切割体生成失败。");
+                                        polySolid.BooleanOperation(BooleanOperationType.BoolSubtract,cutter);
+                                    }
+                                }
+                                else
+                                {
+                                    double radius = hole[2] / 2.0;
+                                    using (var cutter = new Solid3d())
+                                    {
+                                        cutter.SetDatabaseDefaults();
+                                        cutter.CreateFrustum(th + 4.0, radius, radius, radius);
+                                        if (vertical) cutter.TransformBy(Matrix3d.Rotation(Math.PI/2, Vector3d.XAxis, Point3d.Origin));
+                                        cutter.TransformBy(Matrix3d.Displacement(vertical
+                                            ? new Vector3d(hole[0], 0, hole[1])
+                                            : new Vector3d(hole[0], hole[1], th/2)));
+                                        polySolid.BooleanOperation(BooleanOperationType.BoolSubtract, cutter);
+                                    }
                                 }
                             }
                         }
@@ -3462,8 +3545,8 @@ namespace SteelStructureSuite.Services.Modeling
                 }
             }
 
-            if (explicitHoles.Count > 0)
-                throw new InvalidOperationException("带孔异形钢板建模失败；禁止退回矩形。");
+            if (explicitHoles.Count > 0 || (p.PlateContourSerialized ?? string.Empty).Contains("A:"))
+                throw new InvalidOperationException("带孔或紧凑圆弧异形钢板建模失败；禁止退回矩形。");
 
             if (p.PlateOrientation == SteelPlateOrientation.Vertical)
             {
@@ -5295,7 +5378,8 @@ namespace SteelStructureSuite.Services.Modeling
             SectionProfile brace = SectionCatalogService.GetByName(p.BraceSection);
             SectionProfile pipe = SectionCatalogService.GetByName("P42x3.5");
 
-            double span = Math.Max(p.Span, 250.0);
+            double span = p.StructureType == ParametricStructureType.LinearSteelMember
+                ? Math.Max(p.Span, 50.0) : Math.Max(p.Span, 250.0);
             double len = Math.Max(p.Length, 200.0);
             double h = Math.Max(p.Height, 250.0);
             double subH = Math.Max(p.SubHeight, 80.0);
@@ -5580,27 +5664,39 @@ namespace SteelStructureSuite.Services.Modeling
                     }
                     else if (p.PlateShapeMode == SteelPlateShapeMode.PathExtruded)
                     {
-                        double plateH = Math.Max(50.0, p.Height);
+                        double plateH = Math.Max(10.0, p.Height);
                         double wh = Math.Max(0.0, p.PlateWaveHeight);
                         double wl = Math.Max(20.0, p.PlateWaveLength);
                         bool isWave = wh > 1.0 && wl > 5.0;
                         double expLen = 0.0;
-                        List<Point2d> pathPts = ResolvePathExtrudedBasePath(p);
-                        if (pathPts.Count >= 2)
+                        bool explicitPath=(p.PlateContourSerialized??"").Contains("A:")||(p.PlateContourSerialized??"").Contains("|F:")||
+                            PlateContourHoles.IsXzPath(p.PlateContourSerialized)||p.GeometryOnlyUnreviewed;
+                        if(explicitPath)
                         {
-                            BuildPathExtrudedPlateFootprint(pathPts, t, p.PlanAlign, wh, wl, out expLen);
+                            if(!PlateContourHoles.TryPathLength(p.PlateContourSerialized,out expLen))
+                                throw new InvalidOperationException("弯板展开长度无效；禁止默认算量。");
                         }
-                        if (expLen < 10.0)
+                        else
                         {
-                            double baseLen = Math.Max(10.0, p.Span);
-                            double waveFactor = isWave ? Math.Sqrt(1.0 + Math.Pow(4.0 * wh / wl, 2.0)) : 1.0;
-                            expLen = baseLen * waveFactor;
+                            List<Point2d> pathPts = ResolvePathExtrudedBasePath(p);
+                            if (pathPts.Count >= 2) BuildPathExtrudedPlateFootprint(pathPts, t, p.PlanAlign, wh, wl, out expLen);
+                            if (expLen < 10.0)
+                            {
+                                double baseLen = Math.Max(10.0, p.Span);
+                                double waveFactor = isWave ? Math.Sqrt(1.0 + Math.Pow(4.0 * wh / wl, 2.0)) : 1.0;
+                                expLen = baseLen * waveFactor;
+                            }
                         }
-                        string waveTag = isWave ? $" 瓦楞(H{wh:0.#}/L{wl:0.#})" : string.Empty;
-                        addPlateRow(
-                            isWave ? "瓦楞/折板钢板" : roleName,
-                            $"{prefix}{t:0.#}x{plateH:0.#}x{expLen:0}{waveTag}",
-                            1, expLen, (expLen * plateH) / 1e6);
+                        double area=expLen*plateH;
+                        if((p.PlateContourSerialized??"").Contains("|F:"))
+                        {
+                            if(!PlateContourHoles.TryReadFaceHoles(p.PlateContourSerialized,t,plateH,out var faces))
+                                throw new InvalidOperationException("弯板面孔无效；禁止默认算量。");
+                            area-=faces.Sum(f=>PlateContourHoles.HoleArea(new[]{f[1],f[2],f[3],f[4],f[5]}));
+                        }
+                        string waveTag = isWave ? $" 瓦楞(H{wh:0.#}/L{wl:0.#})" : "";
+                        addPlateRow(isWave ? "瓦楞/折板钢板" : roleName,
+                            $"{prefix}{t:0.#}x{plateH:0.#}x{expLen:0}{waveTag}",1,expLen,area/1e6);
                     }
                     else if (p.PlateShapeMode == SteelPlateShapeMode.Polygon && p.GetPlateContourPoints().Count >= 3)
                     {

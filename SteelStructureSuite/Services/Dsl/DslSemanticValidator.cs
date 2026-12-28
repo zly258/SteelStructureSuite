@@ -166,6 +166,13 @@ namespace SteelStructureSuite.Services.Dsl
                     });
                 }
 
+                if (stType == ParametricStructureType.LinearSteelMember &&
+                    st.Geometry?.Span is double memberSpan &&
+                    (double.IsNaN(memberSpan) || double.IsInfinity(memberSpan) || memberSpan < 50 || memberSpan > 1000000))
+                    result.Diagnostics.Add(new DslDiagnostic { Code = "DSL-MEMBER-001", Severity = CheckSeverity.Fail,
+                        NodeId = st.Id, Path = path + ".geometry.span",
+                        Message = "独立杆件水平投影长度必须为 50~1000000 mm；禁止静默放大。" });
+
                 if (st.Sections != null)
                 {
                     ValidateSectionIfPresent(st.Sections.ColumnSection, st.Id, path + ".sections.columnSection", allowSectionFallback, result.Diagnostics);
@@ -176,6 +183,21 @@ namespace SteelStructureSuite.Services.Dsl
                 if (st.Options != null)
                 {
                     ValidateStructureOptions(st.Options, st.Id, path + ".options", allowSectionFallback, result.Diagnostics);
+                    var angles = new double?[] { st.Options.StartCutYawDeg, st.Options.StartCutPitchDeg, st.Options.EndCutYawDeg, st.Options.EndCutPitchDeg };
+                    if (angles.Any(x => x.HasValue))
+                    {
+                        bool column = stType == ParametricStructureType.SteelColumn;
+                        bool linear = stType == ParametricStructureType.LinearSteelMember;
+                        double length = column ? st.Geometry?.Height ?? 0 : Math.Sqrt(Math.Pow(st.Geometry?.Span ?? 0, 2) + Math.Pow(st.Options.EndPointOffsetZ ?? 0,2));
+                        var section = SectionCatalogService.TryFindByName(st.Sections?.ColumnSection);
+                        bool baseFree = string.IsNullOrWhiteSpace(st.Options.BaseType) || string.Equals(st.Options.BaseType, "None", StringComparison.OrdinalIgnoreCase);
+                        bool stockDimensions = column ? (st.Geometry?.Height ?? 0) >= 250 : (st.Geometry?.Span ?? 0) >= 50;
+                        bool supported = (column || linear) && baseFree && stockDimensions &&
+                            MemberEndCutGeometry.TryPlan(section, length, angles[0] ?? 0, angles[1] ?? 0, angles[2] ?? 0, angles[3] ?? 0, out _, out _);
+                        if (!supported)
+                            result.Diagnostics.Add(new DslDiagnostic { Code="DSL-MITER-001", Severity=CheckSeverity.Fail, NodeId=st.Id,
+                                Path=path+".options", Message="端部斜切仅适用于无柱脚独立矩形/方形管杆件，角度须有限且在 ±60°，保留原始毛坯长度；必须有足够剩余材料。" });
+                    }
                 }
 
                 if (stType == ParametricStructureType.SteelPlate)
@@ -196,6 +218,15 @@ namespace SteelStructureSuite.Services.Dsl
                         result.Diagnostics.Add(new DslDiagnostic { Code = "DSL-PLATE-002", Severity = CheckSeverity.Fail,
                             NodeId = st.Id, Path = path + ".geometry",
                             Message = "矩形钢板平面尺寸必须至少为 10 mm；不允许原生建模静默放大。" });
+                    bool pathPlate = string.Equals(st.Options?.PlateShapeMode,"PathExtruded",StringComparison.OrdinalIgnoreCase);
+                    if(pathPlate && ((st.Options?.PlateContourSerialized ?? "").Contains("A:") || (st.Options?.PlateContourSerialized ?? "").Contains("|F:") || PlateContourHoles.IsXzPath(st.Options?.PlateContourSerialized)))
+                    {
+                        if (!vertical || !string.Equals(st.Options?.PlanAlign,"Center",StringComparison.OrdinalIgnoreCase) ||
+                            !st.Geometry.PlateThicknessMm.HasValue || !st.Geometry.Height.HasValue || st.Geometry.Height.Value<10 ||
+                            !PlateContourHoles.TryPathFootprint(st.Options.PlateContourSerialized,st.Geometry.PlateThicknessMm.Value,out _) ||
+                            !PlateContourHoles.TryReadFaceHoles(st.Options.PlateContourSerialized,st.Geometry.PlateThicknessMm.Value,st.Geometry.Height.Value,out _))
+                            result.Diagnostics.Add(new DslDiagnostic { Code="DSL-PATH-001",Severity=CheckSeverity.Fail,NodeId=st.Id,Path=path+".options.plateContourSerialized",Message="紧凑弯板必须为明确竖向、居中、有效开口路径和合法直段面孔；禁止放大或回退。" });
+                    }
                     if (polygon && !TryGetSimplePlateOutline(st.Options.PlateContourSerialized, out _, out _))
                         result.Diagnostics.Add(new DslDiagnostic { Code = "DSL-PLATE-003", Severity = CheckSeverity.Fail,
                             NodeId = st.Id, Path = path + ".options.plateContourSerialized",
@@ -452,20 +483,7 @@ namespace SteelStructureSuite.Services.Dsl
         {
             width = height = 0;
             if (string.IsNullOrWhiteSpace(contour)) return false;
-            var points = new List<double[]>();
-            foreach (string token in PlateContourHoles.Outer(contour).Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
-            {
-                string[] xy = token.Split(',');
-                if (xy.Length != 2 ||
-                    !double.TryParse(xy[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double x) ||
-                    !double.TryParse(xy[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double y) ||
-                    double.IsNaN(x) || double.IsInfinity(x) || double.IsNaN(y) || double.IsInfinity(y))
-                    return false;
-                points.Add(new[] { x, y });
-            }
-            if (points.Count > 3 && points[0][0] == points[points.Count - 1][0] &&
-                points[0][1] == points[points.Count - 1][1])
-                points.RemoveAt(points.Count - 1);
+            if (!PlateContourHoles.TryReadOutline(contour, out var points)) return false;
             if (points.Count < 3 || points.Select(p => Tuple.Create(p[0], p[1])).Distinct().Count() != points.Count)
                 return false;
             double Cross(double[] a, double[] b, double[] c) =>
@@ -697,27 +715,18 @@ namespace SteelStructureSuite.Services.Dsl
             }
             if (!string.IsNullOrWhiteSpace(options.PlateContourSerialized))
             {
-                int validPts = 0;
-                bool badToken = false;
-                foreach (string seg in PlateContourHoles.Outer(options.PlateContourSerialized).Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
-                {
-                    string[] xy = seg.Split(',');
-                    if (xy.Length >= 2 &&
-                        double.TryParse(xy[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double px) &&
-                        double.TryParse(xy[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double py) &&
-                        !double.IsNaN(px) && !double.IsInfinity(px) && !double.IsNaN(py) && !double.IsInfinity(py))
-                    {
-                        validPts++;
-                    }
-                    else
-                    {
-                        badToken = true;
-                        break;
-                    }
-                }
-                if (badToken || validPts < 3 || !PlateContourHoles.TryRead(options.PlateContourSerialized, out _) ||
-                    (options.PlateContourSerialized.Contains("|") &&
-                     (!string.Equals(options.PlateShapeMode, "Polygon", StringComparison.OrdinalIgnoreCase) || options.PlateBoltEnabled == true)))
+                bool badToken = !PlateContourHoles.TryReadOutline(options.PlateContourSerialized, out var points);
+                int validPts = points.Count;
+                bool pathMode=string.Equals(options.PlateShapeMode,"PathExtruded",StringComparison.OrdinalIgnoreCase);
+                bool compactArc = PlateContourHoles.Outer(options.PlateContourSerialized).Contains("A:");
+                bool faceSuffix=options.PlateContourSerialized.Contains("|F:");
+                bool xzPath=PlateContourHoles.IsXzPath(options.PlateContourSerialized);
+                if (badToken || validPts < (pathMode?2:3) || (!faceSuffix && !PlateContourHoles.TryRead(options.PlateContourSerialized,out _)) ||
+                    (xzPath && !pathMode) ||
+                    (compactArc && !pathMode && !string.Equals(options.PlateShapeMode,"Polygon",StringComparison.OrdinalIgnoreCase)) ||
+                    (faceSuffix && (!pathMode || options.PlateBoltEnabled==true)) ||
+                    (!faceSuffix && options.PlateContourSerialized.Contains("|") &&
+                    (!string.Equals(options.PlateShapeMode,"Polygon",StringComparison.OrdinalIgnoreCase)||options.PlateBoltEnabled==true)))
                 {
                     diagnostics.Add(new DslDiagnostic
                     {

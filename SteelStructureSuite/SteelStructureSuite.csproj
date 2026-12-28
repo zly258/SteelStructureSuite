@@ -47,6 +47,7 @@
 
     <!-- 2. Commands (AutoCAD 命令层) -->
     <Compile Include="Commands\ModelingCommands.cs" />
+    <Compile Include="Commands\MemberStationCutCommands.cs" />
     <Compile Include="Commands\LayoutCommands.cs" />
     <Compile Include="Commands\DrawingExchangeCommands.cs" />
     <Compile Include="Commands\ConnectionDetailingCommands.cs" />
@@ -72,6 +73,8 @@
     <Compile Include="Domain\Models\HandrailChainMath.cs" />
     <Compile Include="Domain\Models\SteelStructureParams.cs" />
     <Compile Include="Domain\Models\PlateContourHoles.cs" />
+    <Compile Include="Domain\Models\MemberEndCutGeometry.cs" />
+    <Compile Include="Domain\Models\MemberStationCutMath.cs" />
     <Compile Include="Domain\Models\ZoneBaySpec.cs" />
     <Compile Include="Domain\Models\ZoneAssemblyTakeoffRules.cs" />
     <Compile Include="Domain\Models\MemberPartBillItem.cs" />
@@ -194,6 +197,7 @@
     <Compile Include="Services\Dsl\DslIrCompiler.cs" />
     <Compile Include="Services\Dsl\DslValidationReport.cs" />
     <Compile Include="Services\Dsl\DslEngineeringGate.cs" />
+    <Compile Include="Services\Dsl\DslGeometryGate.cs" />
     <Compile Include="Services\Dsl\DslCapabilityCatalogExporter.cs" />
     <Compile Include="Services\Dsl\DslLibraryService.cs" />
     <None Include="..\dsl\library-root.txt">

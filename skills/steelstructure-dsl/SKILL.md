@@ -4,7 +4,7 @@ description: 根据 SteelStructureSuite 原生 DSL 1.0 规范生成、检查和�
 ---
 # SteelStructureSuite DSL
 
-基线：SteelStructureSuite main 78f69a4cb56a4b5f725d666c63188fdd1cb7a2a2（v2.5.1，含本次真实图纸回归修复）。本目录只包含规范、定义、用法、参考和少量示例；独立 GUI 在仓库根目录 workbench/，精选工程案例库在 dsl/（旧默认案例已清理），四视图在 images/。
+基线：SteelStructureSuite main f54a12088e1b28d00cbc2093883bdaad8efd754c（v2.5.1，及当前真实图纸几何改造）。本目录只包含规范、定义、用法、参考和少量示例；独立 GUI 在仓库根目录 workbench/，精选工程案例库在 dsl/（旧默认案例已清理），四视图在 images/。
 
 ## 先读
 - resources/dsl-v1.0.schema.json：JSON 结构与字段，来自当前原生能力导出器。
@@ -17,13 +17,13 @@ description: 根据 SteelStructureSuite 原生 DSL 1.0 规范生成、检查和�
 2. 按 schema 创建或精确修改 DSL JSON，dslVersion 固定为 1.0.0。默认 strict，enforceConstructionBounds=true，enforceEngineeringReview=true，allowSectionFallback=false。无源依据的荷载和尺寸不要冒充真实工程参数；metadata.units 必须为对象而非字符串。
 3. 用独立 GUI 打开实际 DSL 或目录，直接从 DSL 重建 Manifold，检查几何和四视图。不要把普通原生图库图片或静态示意当作对应 DSL 的验证。
 4. 检查零件数量/角色、真实孔槽、夹持方向、尺寸包络、正体积实体、分件交叠、按明确构件 ID 校验每个预期连接的实际实体距离、悬空与必要剖切。零干涉不代表装配完整。发现失效或不支持时明确记录；同一 DSL 修正后重建。
-5. CAD 使用 SS_DSL_DRYRUN 检查原生语义和工程门禁；单件使用 SS_DSL_APPLY；批量用 SS_DSL_BATCH_TEST 对 DSL 目录逐份执行并查看 DWG/报告。严格失败不得绕过；CAD 真机与 Manifold 离线检查相互独立。
+5. CAD 使用 SS_DSL_DRYRUN 检查原生语义和工程门禁；单件使用 SS_DSL_APPLY；批量用 SS_DSL_BATCH_TEST 对 DSL 目录逐份执行并查看 DWG/报告。严格失败不得绕过；缺少真实工程荷载时，可另选明确的几何入口，保留未校核标记。CAD 真机与 Manifold 离线检查相互独立。
 6. 增量改图使用 SS_DSL_EXPORT_SELECTION 导出现状，再修改同一 DSL，用 SS_DSL_APPLY 更新；不直接修改 XData、句柄或旧存储格式。
 
 ## 约束
 - 禁止虚构类型、截面、螺栓或尺寸，禁止用默认模型代替出错 DSL。
 - 真实图纸先建立来源清单（出版社/ URL、文件 SHA256、页号或 DXF 实体、零件标记、原文尺寸、单位换算、适用范围）。源资料的平面标注和材料表必须交叉核对；只有 BOM 尺寸时只称下料毛坯，不能当作带孔槽、斜切、弯折或节点的成品。国外 AISC/EN 型钢规格无同等截面时明确缺失，勿用尺寸接近的国标截面代替。
-- 钢板精确几何：`geometry.span`、`geometry.length`、`geometry.plateThicknessMm` 对应水平矩形平面长宽厚；垂直矩形以 `geometry.height` 为竖向高度。异形钢板用 `options.plateShapeMode=Polygon`、`plateContourSerialized="x,y;..." `，必须是无自交简单封闭轮廓，水平板按 XY，垂直按 XZ。原生语义与工作台均检查最小平面尺寸10 mm、板厚2 mm和多边形有效性；工程复核采用实际板厚及平面尺寸，薄板几何通过不等于工程门禁通过。工作台支持精确矩形/多边形（不帮用户放大）；其他板形、螺栓阵列仍会明确拒绝离线预览。圆形贯穿孔使用已验证的 Polygon 轮廓后缀 `|C:x,y,d;...`（具体限制见 DRAWING_VALIDATION）；原生 CAD 圆孔造型仍需真机测试。其他独立不规则孔位不用 bolt grid 或实心板冒充。
+- 钢板精确几何：`geometry.span`、`geometry.length`、`geometry.plateThicknessMm` 对应水平矩形平面长宽厚；垂直矩形以 `geometry.height` 为竖向高度。异形钢板用 `options.plateShapeMode=Polygon`、`plateContourSerialized="x,y;..." `，必须是无自交简单封闭轮廓，水平板按 XY，垂直按 XZ。原生语义与工作台均检查最小平面尺寸10 mm、板厚2 mm和多边形有效性；工程复核采用实际板厚及平面尺寸，薄板几何通过不等于工程门禁通过。工作台支持精确矩形/多边形及明确中心线折弯板 PathExtruded（不帮用户放大）；未实现板形、螺栓阵列仍明确拒绝离线预览。圆形贯穿孔使用已验证的 Polygon 轮廓后缀 `|C:x,y,d;...`（具体限制见 DRAWING_VALIDATION）；原生 CAD 圆孔造型仍需真机测试。长孔、重复圆孔、圆弧边界及直折面孔语法见 DRAWING_VALIDATION。其他独立不规则孔位不用 bolt grid 或实心板冒充。
 - 未公开原图工程荷载时，保留 strict 门禁，不构造假荷载用于过门禁；记录原 native 默认复核与源工程设计条件不同，不作承载力认证。公开可下载但无开放许可的原图及其忠实复刻仅内部研究，不放进公开项目。
 - 工程门禁失败时先读原始诊断，修改有工程依据的真实输入，不降低荷载或关闭策略只为通过。
 - 只有实际原生门禁允许执行、且真机造型和几何/视觉复核通过，才能报告对应层级结果。Manifold 网格有效不等于 ACIS 几何或工程认证。
@@ -31,6 +31,9 @@ description: 根据 SteelStructureSuite 原生 DSL 1.0 规范生成、检查和�
 - 输出着色、不透明、白底、可见特征边/轮廓线、2×抗锯齿。极长薄构件端视图若统一比例下无法辨认，可用标注 DETAIL (FIT) 的独立细部比例；不得悄悄修改物理尺寸。不得显示无意义的三角网格线；不得降低几何精度换取出图速度。
 - 原生严格校验与源版本、DSL 文件 SHA256 相关。任一修改必须重新核验；旧报告不是新的证明。
 
+- 独立矩形管端部斜切使用字段 startCutYawDeg/startCutPitchDeg/endCutYawDeg/endCutPitchDeg（详见 DRAWING_VALIDATION）；保持真实毛坯长度，明确校验搭接、方向和切割体积；原生 CAD 真机验证仍单独执行。
+
 ## CAD 命令
-SS_DSL_APPLY（落图/增量更新）、SS_DSL_DRYRUN（只检查）、SS_DSL_EXPORT_CAP（导出能力）、SS_DSL_EXPORT_SELECTION（导出选中模型）、SS_DSL_BATCH_TEST（应用本交付的插件补丁后可用，隔离数据库批量原生测试）。
+SS_DSL_APPLY（落图/增量更新）、SS_DSL_DRYRUN（只检查）、SS_DSL_EXPORT_CAP（导出能力）、SS_DSL_EXPORT_SELECTION（导出选中模型）、SS_DSL_BATCH_TEST（严格隔离批量测试）；SS_DSL_CHECK_GEOMETRY / SS_DSL_APPLY_GEOMETRY / SS_DSL_BATCH_GEOMETRY_TEST（真实图纸几何入口，未经工程校核）。
+独立型钢打断/切割：SS_BREAK_MEMBER / SS_CUT_MEMBER；参数化端切重建后保留。斜切仅支持独立矩形/方管，关联件拒绝操作。
 完整语法、限制和真机操作见 references/USAGE.md；图纸建模踩坑及分层校验见 references/DRAWING_VALIDATION.md。离线视觉核验使用仓库根目录 workbench/ 的 Python + Manifold 复刻；原生落图与批量真机核验使用 CAD 命令 SS_DSL_BATCH_TEST，不依赖独立命令行工具。

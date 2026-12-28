@@ -196,6 +196,30 @@ def member(s,a,b,preferred=None,extend=0.):
                     if local.volume()>=before-1e-6:raise ValueError("蜂窝梁开孔未去除材料")
     return checked(transformed(local,a-z*extend,x,y,z),s.Name)
 
+def member_with_end_cuts(sec,a,b,start_yaw=0.,start_pitch=0.,end_yaw=0.,end_pitch=0.):
+    """Offline candidate: inscribed end cut in exact stock envelope.
+    Positive angle retains the outermost tip on positive local B/H.
+    Native C# end-cut support and round trip are a separate required task.
+    """
+    if sec.Shape not in ("RectTube","SquareTube"):
+        raise NotImplementedError("explicit miter currently limited to rectangular/square tubes")
+    a=vec(a);b=vec(b);x,y,z=frame(a,b);length=float(np.linalg.norm(b-a))
+    angles=(start_yaw,start_pitch,end_yaw,end_pitch)
+    if any(not isinstance(v,(int,float)) or isinstance(v,bool) or not math.isfinite(v) or abs(v)>60 for v in angles):
+        raise ValueError("end cut angles must be finite degrees within -60..60")
+    values=[(math.tan(math.radians(yaw)), math.tan(math.radians(pitch))) for yaw,pitch in ((start_yaw,start_pitch),(end_yaw,end_pitch))]
+    half_dimensions=(sec.B/2,sec.H/2)
+    shifts=[abs(y)*half_dimensions[0]+abs(p)*half_dimensions[1] for y,p in values]
+    if any(0<v<0.5 for v in shifts):raise ValueError("native trim discard depth below 1 mm is unsupported")
+    if 2*sum(shifts)>=length:raise ValueError("end cuts leave no guaranteed central material")
+    solid=profile(sec).extrude(length)
+    for i,((yaw,pitch),shift) in enumerate(zip(values,shifts)):
+        if not yaw and not pitch:continue
+        normal=np.array([pitch,yaw,1. if i==0 else -1.])
+        offset=shift if i==0 else -(length-shift)
+        solid=checked(solid.trim_by_plane(normal.tolist(),offset/np.linalg.norm(normal)),sec.Name+" end cut")
+    return checked(transformed(solid,a,x,y,z),sec.Name)
+
 def box(bottom,x,y,z):
     if min(x,y,z)<=0:raise ValueError("板件尺寸非法")
     return checked(Manifold.cube((x,y,z),True).translate(tuple(vec(bottom)+np.array([0,0,z/2]))),"plate")

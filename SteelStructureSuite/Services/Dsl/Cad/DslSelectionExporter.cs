@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Autodesk.AutoCAD.DatabaseServices;
 using SteelStructureSuite.Domain.Dsl;
@@ -121,6 +121,8 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                         string handleHex = ent.Handle.ToString().ToUpperInvariant();
                         handleToNodeId[handleHex] = nodeId;
 
+                        if (sp.GeometryOnlyUnreviewed)
+                            doc.Metadata.Description = DslGeometryGate.Notice + "; selection contains geometry-only source entities; review actual loads separately.";
                         doc.Structures.Add(MapSteelParamsToDslStructure(nodeId, sp));
                         res.ExportedStructureCount++;
                         continue;
@@ -244,7 +246,11 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                     sp.PlateShapeMode == SteelPlateShapeMode.ConicalSludgeHopper ? (double?)sp.PlateBottomLength : null,
                     sp.PlateShapeMode == SteelPlateShapeMode.TriangularWeir ? (double?)sp.PlateWeirNotchWidth : null,
                     sp.PlateShapeMode == SteelPlateShapeMode.TriangularWeir ? (double?)sp.PlateWeirNotchDepth : null,
-                    sp.PlateShapeMode == SteelPlateShapeMode.TriangularWeir ? (int?)sp.PlateWeirNotchCount : null)
+                    sp.PlateShapeMode == SteelPlateShapeMode.TriangularWeir ? (int?)sp.PlateWeirNotchCount : null,
+                    Math.Abs(sp.StartCutYawDeg) > 1e-9 ? (double?)sp.StartCutYawDeg : null,
+                    Math.Abs(sp.StartCutPitchDeg) > 1e-9 ? (double?)sp.StartCutPitchDeg : null,
+                    Math.Abs(sp.EndCutYawDeg) > 1e-9 ? (double?)sp.EndCutYawDeg : null,
+                    Math.Abs(sp.EndCutPitchDeg) > 1e-9 ? (double?)sp.EndCutPitchDeg : null)
             };
         }
     }

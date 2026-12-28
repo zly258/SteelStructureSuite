@@ -5,7 +5,7 @@
         Title="扩展模型库（DSL）"
         Width="1120"
         Height="680"
-        MinWidth="860"
+        MinWidth="980"
         MinHeight="480"
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanResize"
@@ -196,7 +196,9 @@
             <StackPanel Grid.Column="0" Orientation="Horizontal">
                 <Button x:Name="BtnPlaceScatter" Content="放置(散件)" Style="{StaticResource Button.Primary}" MinWidth="92" Margin="0,0,8,0" IsEnabled="False" Click="OnPlaceScatterClick" ToolTip="将成员作为独立可编辑的单个构件放置（不写编组）" />
                 <Button x:Name="BtnPlaceGrouped" Content="放置(编组)" MinWidth="92" Margin="0,0,8,0" IsEnabled="False" Click="OnPlaceGroupedClick" ToolTip="按 DSL 内 assemblyGroups 自动编组放置" />
-                <Button x:Name="BtnDryRun" Content="预检" Margin="0,0,8,0" IsEnabled="False" Click="OnDryRunClick" />
+                <Button x:Name="BtnDryRun" Content="工程预检" Margin="0,0,8,0" IsEnabled="False" Click="OnDryRunClick" />
+                <Button x:Name="BtnGeometryCheck" Content="几何预检" Margin="0,0,8,0" IsEnabled="False" Click="OnGeometryCheckClick" />
+                <Button x:Name="BtnPlaceGeometry" Content="仅几何放置" Margin="0,0,8,0" IsEnabled="False" Click="OnPlaceGeometryClick" ToolTip="只建立几何，未执行工程校核" />
                 <Button Content="刷新" Margin="0,0,8,0" Click="OnRefreshClick" />
             </StackPanel>
 

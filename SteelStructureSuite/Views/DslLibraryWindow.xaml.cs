@@ -45,7 +45,8 @@ namespace SteelStructureSuite.Views
     {
         None = 0,
         PlaceScatter = 1,
-        PlaceGrouped = 2
+        PlaceGrouped = 2,
+        PlaceGeometry = 3
     }
 
     /// <summary>
@@ -149,6 +150,8 @@ namespace SteelStructureSuite.Views
             if (BtnPlaceScatter != null) BtnPlaceScatter.IsEnabled = ok;
             if (BtnPlaceGrouped != null) BtnPlaceGrouped.IsEnabled = ok;
             if (BtnDryRun != null) BtnDryRun.IsEnabled = ok;
+            if (BtnGeometryCheck != null) BtnGeometryCheck.IsEnabled = ok;
+            if (BtnPlaceGeometry != null) BtnPlaceGeometry.IsEnabled = ok;
         }
 
         private void OnFilterChanged(object sender, EventArgs e) => ApplyFilter();
@@ -195,21 +198,32 @@ namespace SteelStructureSuite.Views
             DialogResult = true;
         }
 
-        private void OnDryRunClick(object sender, RoutedEventArgs e)
+        private void OnPlaceGeometryClick(object sender, RoutedEventArgs e)
+        {
+            if (LstEntries?.SelectedItem is DslLibraryEntry sel && string.IsNullOrEmpty(sel.LoadError))
+                ConfirmAction(sel, DslLibraryAction.PlaceGeometry);
+        }
+
+        private void OnDryRunClick(object sender, RoutedEventArgs e) => ShowGate(false);
+        private void OnGeometryCheckClick(object sender, RoutedEventArgs e) => ShowGate(true);
+
+        private void ShowGate(bool geometryOnly)
         {
             if (!(LstEntries?.SelectedItem is DslLibraryEntry sel) || !File.Exists(sel.FilePath)) return;
             try
             {
                 string json = File.ReadAllText(sel.FilePath, Encoding.UTF8);
-                DslValidationReport report = DslEngineeringGate.DryRun(json, out ModelingExecutionPlan plan);
+                ModelingExecutionPlan plan;
+                DslValidationReport report = geometryOnly ? DslGeometryGate.DryRun(json, out plan) : DslEngineeringGate.DryRun(json, out plan);
+                bool pass = geometryOnly ? report.CanExecuteGeometry : report.CanExecute;
                 var sb = new StringBuilder();
                 sb.AppendLine($"条目：{sel.Name}");
-                sb.AppendLine($"可执行：{(report.CanExecute ? "是" : "否")} | 策略：{report.PolicyMode}");
+                sb.AppendLine($"可执行：{(pass ? "是" : "否")} | 策略：{report.PolicyMode} | 工程审查：{report.EngineeringReviewStatus}");
                 sb.AppendLine($"统计：Pass={report.PassCount}, Warning={report.WarningCount}, Fail={report.FailCount}, 指令数={plan?.Operations.Count ?? 0}");
                 foreach (var d in report.Diagnostics.Take(10))
                     sb.AppendLine($"- [{d.Severity}] {d.Code}: {d.Message}");
                 MessageBox.Show(this, sb.ToString().TrimEnd(), "DSL 预检结果", MessageBoxButton.OK,
-                    report.CanExecute ? MessageBoxImage.Information : MessageBoxImage.Warning);
+                    pass ? MessageBoxImage.Information : MessageBoxImage.Warning);
             }
             catch (Exception ex)
             {

@@ -20,6 +20,7 @@ namespace SteelStructureSuite.Services.Dsl
         public static DslValidationReport Evaluate(ModelingExecutionPlan plan)
         {
             if (plan == null) throw new ArgumentNullException(nameof(plan));
+            if (plan.GeometryOnlyUnreviewed) throw new InvalidOperationException("几何执行计划不得作为工程校核输入；须从包含工程输入的原始 DSL 重新编译。");
 
             string mode = string.IsNullOrWhiteSpace(plan.Policy?.Mode) ? "strict" : plan.Policy.Mode.Trim();
             bool enforceBounds = plan.Policy?.EnforceConstructionBounds ?? true;
@@ -28,7 +29,8 @@ namespace SteelStructureSuite.Services.Dsl
             var report = new DslValidationReport
             {
                 PlanId = plan.PlanId,
-                PolicyMode = mode
+                PolicyMode = mode,
+                EngineeringReviewStatus = enforceReview ? "Evaluated" : "NotEvaluated"
             };
 
             for (int i = 0; i < plan.Operations.Count; i++)

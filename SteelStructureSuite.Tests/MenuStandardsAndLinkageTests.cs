@@ -88,7 +88,7 @@ namespace SteelStructureSuite.Tests
             Assert.True(connPanel.CompactDropdowns, "节点深化面板应启用紧凑多列下拉，避免功能区横向溢出。");
             Assert.Equal(new[] { "SS_CONN_CATALOG" }, connPanel.RibbonLargeCommands);
             Assert.Equal(
-                new[] { "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_CORNER_JOINT", "SS_CONN_SYNC", "SS_CONN_RENUMBER", "SS_CONN_REPORT", "SS_CONN_DXF" },
+                new[] { "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_BREAK_MEMBER", "SS_CUT_MEMBER", "SS_CORNER_JOINT", "SS_CONN_SYNC", "SS_CONN_RENUMBER", "SS_CONN_REPORT", "SS_CONN_DXF" },
                 connPanel.RibbonSmallCommands);
             var connGroupCommands = connPanel.Groups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
             Assert.Contains("SS_CONN_CATALOG", connGroupCommands);
@@ -96,6 +96,8 @@ namespace SteelStructureSuite.Tests
             Assert.Contains("SS_CONN_RENUMBER", connGroupCommands);
             Assert.Contains("SS_ADDBASE", connGroupCommands);
             Assert.Contains("SS_TRIM_MEMBER", connGroupCommands);
+            Assert.Contains("SS_BREAK_MEMBER", connGroupCommands);
+            Assert.Contains("SS_CUT_MEMBER", connGroupCommands);
             var connDropdownTitles = connPanel.Groups
                 .Where(g => g.DisplayStyle == RibbonGroupDisplayStyle.DropdownMenu)
                 .Select(g => g.Title)

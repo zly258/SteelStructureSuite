@@ -156,6 +156,35 @@ namespace SteelStructureSuite.Services.Drawing
             sb.Append(N(p.EndPointOffsetZ)).Append('|');
             sb.Append(N(p.TopRadius)).Append('|');
             sb.Append(p.HelixCounterClockwise ? '1' : '0');
+            // Do not merge an unreviewed geometry-reference sheet with a regular detail.
+            sb.Append('|').Append(p.GeometryOnlyUnreviewed ? "GEOMETRY_UNREVIEWED" : "NORMAL");
+            if (p.StructureType == ParametricStructureType.LinearSteelMember || p.StructureType == ParametricStructureType.SteelColumn)
+            {
+                sb.Append('|').Append(p.StartCutYawDeg.ToString("R", CultureInfo.InvariantCulture))
+                  .Append('|').Append(p.StartCutPitchDeg.ToString("R", CultureInfo.InvariantCulture))
+                  .Append('|').Append(p.EndCutYawDeg.ToString("R", CultureInfo.InvariantCulture))
+                  .Append('|').Append(p.EndCutPitchDeg.ToString("R", CultureInfo.InvariantCulture))
+                  .Append('|').Append(p.SectionAlign).Append('|').Append(p.SectionOrientation).Append('|').Append(p.PlanAlign);
+            }
+            if (p.StructureType == ParametricStructureType.SteelPlate)
+            {
+                // Contours include the through-hole list. Same stock size alone is not
+                // the same fabricated shape. Preserve exact text instead of rounding.
+                sb.Append('|').Append(p.PlateShapeMode).Append('|').Append(p.PlateOrientation)
+                  .Append('|').Append(p.PlateSurfaceType).Append('|').Append(p.PlateThickness.ToString("R",CultureInfo.InvariantCulture))
+                  .Append('|').Append(p.PlateContourSerialized ?? string.Empty).Append('|').Append(p.PlateBoltEnabled)
+                  .Append('|').Append(p.PlateWeirNotchWidth.ToString("R",CultureInfo.InvariantCulture))
+                  .Append('|').Append(p.PlateWeirNotchDepth.ToString("R",CultureInfo.InvariantCulture))
+                  .Append('|').Append(p.PlateWeirNotchCount)
+                  .Append('|').Append(p.PlateBottomWidth.ToString("R",CultureInfo.InvariantCulture))
+                  .Append('|').Append(p.PlateBottomLength.ToString("R",CultureInfo.InvariantCulture));
+                if (p.PlateBoltEnabled)
+                    sb.Append('|').Append(p.PlateBoltDiameter.ToString("R",CultureInfo.InvariantCulture))
+                      .Append('|').Append(p.PlateBoltDesignation).Append('|').Append(p.PlateBoltGrade)
+                      .Append('|').Append(p.PlateBoltRows).Append('|').Append(p.PlateBoltColumns)
+                      .Append('|').Append(p.PlateBoltEdgeMargin.ToString("R",CultureInfo.InvariantCulture))
+                      .Append('|').Append(p.PlateBoltLength.ToString("R",CultureInfo.InvariantCulture));
+            }
             return sb.ToString();
         }
 

@@ -34,7 +34,12 @@ namespace SteelStructureSuite.Commands
         private static bool _running;
 
         [CommandMethod("SS_DSL_BATCH_TEST", CommandFlags.Modal)]
-        public static void Run()
+        public static void Run() => RunMode(false);
+
+        [CommandMethod("SS_DSL_BATCH_GEOMETRY_TEST", CommandFlags.Modal)]
+        public static void RunGeometry() => RunMode(true);
+
+        private static void RunMode(bool geometryOnly)
         {
             Document doc = Application.DocumentManager.MdiActiveDocument;
             if (doc == null || _running) return;
@@ -73,10 +78,10 @@ namespace SteelStructureSuite.Commands
                 : Path.Combine(parent, "DslNativeTest_" +
                     DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture) +
                     "_" + Guid.NewGuid().ToString("N").Substring(0, 6));
-            RunTests(ed, source, root);
+            RunTests(ed, source, root, geometryOnly);
         }
 
-        private static void RunTests(Editor ed, string source, string root)
+        private static void RunTests(Editor ed, string source, string root, bool geometryOnly)
         {
             bool oldStrict = SectionCatalogService.ThrowOnMissingSection;
             var oldBuildWarnings = SteelStructureBuilder.LastBuildWarnings.ToArray();
@@ -101,7 +106,7 @@ namespace SteelStructureSuite.Commands
                     string name = Path.GetFileNameWithoutExtension(files[i]);
                     if (name.Length > 80) name = name.Substring(0, 80);
                     string id = (i + 1).ToString("D4", CultureInfo.InvariantCulture) + "_" + name;
-                    CaseReport report = ExecuteCase(files[i], relative, id, root);
+                    CaseReport report = ExecuteCase(files[i], relative, id, root, geometryOnly);
                     reports.Add(report);
                     WriteJson(Path.Combine(root, "reports", id + ".json"), report);
                     WriteSummary(root, files.Length, reports);
@@ -125,7 +130,7 @@ namespace SteelStructureSuite.Commands
             }
         }
 
-        private static CaseReport ExecuteCase(string file, string relative, string id, string root)
+        private static CaseReport ExecuteCase(string file, string relative, string id, string root, bool geometryOnly)
         {
             var report = new CaseReport { Id = id, File = relative };
             var sw = Stopwatch.StartNew();
@@ -135,8 +140,10 @@ namespace SteelStructureSuite.Commands
                 report.Sha256 = DslTraceSerializer.ComputeSha256Hex(json);
                 // Production parser, schema semantics/hydration, compiler and engineering gate.
                 // No rewrite, auto-repair, or policy weakening of the source file.
-                DslValidationReport gate = DslEngineeringGate.DryRun(json, out ModelingExecutionPlan plan);
+                ModelingExecutionPlan plan;
+                DslValidationReport gate = geometryOnly ? DslGeometryGate.DryRun(json, out plan) : DslEngineeringGate.DryRun(json, out plan);
                 report.Policy = gate.PolicyMode;
+                report.EngineeringReviewStatus = gate.EngineeringReviewStatus;
                 report.GatePass = gate.PassCount;
                 report.GateWarning = gate.WarningCount + (plan == null ? 0 : gate.Diagnostics.Count(d => d.Severity == CheckSeverity.Warning));
                 report.GateFail = gate.FailCount;
@@ -146,12 +153,12 @@ namespace SteelStructureSuite.Commands
                 foreach (var node in gate.NodeResults)
                     report.GateFindings.AddRange(node.Findings.Where(f => f.Severity != CheckSeverity.Pass)
                         .Select(f => $"{node.NodeId}:{f.Severity}:{f.FindingId}:{f.Title}:{f.ActualValue}:{f.RequiredValue}"));
-                if (!gate.CanExecute || gate.FailCount > 0 || plan == null ||
+                if (!(geometryOnly ? gate.CanExecuteGeometry : gate.CanExecute) || gate.FailCount > 0 || plan == null ||
                     gate.Diagnostics.Any(d => d.Severity == CheckSeverity.Fail))
-                    throw new InvalidOperationException("原生 DSL 校验/工程门禁未通过。");
-                if (!string.Equals(plan.Policy?.Mode ?? "strict", "strict", StringComparison.OrdinalIgnoreCase) ||
+                    throw new InvalidOperationException(geometryOnly ? "原生 DSL 几何门禁未通过。" : "原生 DSL 校验/工程门禁未通过。");
+                if (!geometryOnly && (!string.Equals(plan.Policy?.Mode ?? "strict", "strict", StringComparison.OrdinalIgnoreCase) ||
                     plan.Policy?.EnforceConstructionBounds == false || plan.Policy?.EnforceEngineeringReview == false ||
-                    plan.Policy?.AllowSectionFallback == true)
+                    plan.Policy?.AllowSectionFallback == true))
                     throw new InvalidOperationException("测试要求 strict 完整构造及工程复核门禁，且禁止截面回退。");
 
                 using (var db = new Database(true, true))
@@ -193,7 +200,7 @@ namespace SteelStructureSuite.Commands
                 ZoneAssemblyBuilder.LastBuildWarnings.Clear();
                 report.ElapsedMs = sw.ElapsedMilliseconds;
                 report.Status = report.Errors.Count > 0 ? "fail"
-                    : (report.GateWarning > 0 || report.BuildWarnings.Count > 0 || report.NonSolidCount > 0 ||
+                    : (geometryOnly || report.GateWarning > 0 || report.BuildWarnings.Count > 0 || report.NonSolidCount > 0 ||
                        report.InterferenceCount > 0 || report.InterferenceErrors > 0 || report.InterferenceTruncated)
                         ? "review" : "pass";
             }
@@ -215,6 +222,7 @@ namespace SteelStructureSuite.Commands
                     {
                         if (id.IsNull || id.IsErased) continue;
                         top[id.Handle.ToString()] = id;
+                        if (plan.GeometryOnlyUnreviewed && tr.GetObject(id, OpenMode.ForRead) is DBText text && text.TextString == DslGeometryGate.Notice) continue;
                         int before = measured.Count;
                         CollectSolids(tr, id, Matrix3d.Identity, id.Handle.ToString(), new HashSet<ObjectId>(),
                             measured, clones, report, 0);
@@ -236,7 +244,7 @@ namespace SteelStructureSuite.Commands
                             var entity = tr.GetObject(id, OpenMode.ForRead) as Entity;
                             if (op is CreateStructureOp st &&
                                 (entity == null || !SteelDataStorage.TryReadPersistedParams(tr, entity, out var saved) ||
-                                 saved.StructureType != st.StructureType || saved.Tag != (st.BuildSpec.Tag ?? "ST-01")))
+                                 saved.StructureType != st.StructureType || saved.Tag != (st.BuildSpec.Tag ?? "ST-01") || saved.GeometryOnlyUnreviewed != plan.GeometryOnlyUnreviewed))
                                 report.Errors.Add(op.SourceNodeId + ": 原生构件参数回读不一致。");
                             if (op is CreateConnectionOp cn &&
                                 (entity == null || !ConnectionDataStorage.TryReadConnectionData(tr, entity, out var savedConnection) ||
@@ -417,10 +425,10 @@ namespace SteelStructureSuite.Commands
 
         private static void WriteSummary(string root, int planned, List<CaseReport> reports)
         {
-            var sb = new StringBuilder("id,file,sha256,status,policy,gatePass,gateWarning,gateFail,planOps,executedOps,structures,connections,entityCount,modelSpaceEntities,solids,invalidSolids,nonSolids,volumeMm3,boundsMm,pairs,interferences,interferenceErrors,interferenceTruncated,elapsedMs,dwg,failedOp,errors,warnings\n");
+            var sb = new StringBuilder("id,file,sha256,status,policy,engineeringReviewStatus,gatePass,gateWarning,gateFail,planOps,executedOps,structures,connections,entityCount,modelSpaceEntities,solids,invalidSolids,nonSolids,volumeMm3,boundsMm,pairs,interferences,interferenceErrors,interferenceTruncated,elapsedMs,dwg,failedOp,errors,warnings\n");
             foreach (var r in reports)
             {
-                object[] fields = {r.Id,r.File,r.Sha256,r.Status,r.Policy,r.GatePass,r.GateWarning,r.GateFail,r.PlanOps,r.ExecutedOps,
+                object[] fields = {r.Id,r.File,r.Sha256,r.Status,r.Policy,r.EngineeringReviewStatus,r.GatePass,r.GateWarning,r.GateFail,r.PlanOps,r.ExecutedOps,
                     r.CreatedStructureCount,r.CreatedConnectionCount,r.EntityCount,r.ModelSpaceEntityCount,r.SolidCount,
                     r.InvalidSolidCount,r.NonSolidCount,r.VolumeMm3,
                     r.Bounds == null ? "" : string.Join(";", r.Bounds.Select(x => x.ToString("R", CultureInfo.InvariantCulture))),
@@ -447,6 +455,7 @@ namespace SteelStructureSuite.Commands
             [DataMember] public string File {get;set;}
             [DataMember] public string Sha256 {get;set;}
             [DataMember] public string Policy {get;set;}
+            [DataMember] public string EngineeringReviewStatus {get;set;}
             [DataMember] public string Status {get;set;}
             [DataMember] public string FailedOpId {get;set;}
             [DataMember] public int GatePass {get;set;}

@@ -60,7 +60,7 @@ fixtures or source-derived assets with verified public redistribution rights.
   Each record is centerX,centerY,diameter in mm; full-through only. The full
   serialized string is at most 250 characters. Reject boundary-touching,
   overlapping, nonfinite or nonpositive circles, nonpolygon shapes and concurrent
-  bolt arrays. No unsupported slot, taper, curved cut or end condition may be
+  bolt arrays. No unsupported taper or other cut/end condition may be
   replaced with solid stock. Offline hole tessellation uses 128 segments; native
   patch uses cylindrical cutters and needs Windows CAD verification.
 - `metadata.units` is an object (e.g. `{"length":"mm","angle":"deg","force":"kN","moment":"kN*m"}`),
@@ -73,3 +73,49 @@ fixtures or source-derived assets with verified public redistribution rights.
   stock member, flat plate or cosmetic variation. Keep minimal syntax fixtures
   separate from user-facing examples. Drawings with no verified reuse rights
   stay private; reference provenance and uncertainty in every deliverable.
+
+## Independent rectangular tube end cuts (candidate native support)
+
+For real welded frames, retain the original stock length and express explicit
+miter cuts, not a shortened or displaced whole tube. Optional
+`startCutYawDeg`, `startCutPitchDeg`, `endCutYawDeg`, `endCutPitchDeg`
+apply to independent LinearSteelMember and SteelColumn rectangular/square
+tubes without column bases. Angles are finite signed degrees within ±60°.
+Local axes are X=section H, Y=section B, Z=member direction. For yaw y and
+pitch p, each end's inset is |tan(y)| B/2 + |tan(p)| H/2. The two cuts retain
+actual stock extreme points; reject too-short central material and native
+discard depths below 1 mm. A positive angle retains the original extreme
+on the positive local B/H side. Use actual cutting planes, not boolean union
+or gaps created by changing member spans. Verify both end faces, each
+source-declared mating interface, exact BOM length and section orientation.
+The native schema, IR, Xrecord tail and round-trip must retain all four
+angles. Any ACIS cut failure must fail the operation rather than retain
+uncut stock. Headless and offline checks do not imply Windows execution.
+
+When source stock lengths differ by 1 mm, retain the drawing length; identify
+which member and mating interfaces are intended. Do not silently extend it.
+Review welding/detail tolerance from the actual drawing or ask for missing data.
+
+### 几何建模与工程校核分离（真实图纸复建）
+
+- 原命令 `SS_DSL_APPLY`、`SS_DSL_DRYRUN`、`SS_DSL_BATCH_TEST` 保持工程门禁，不改变源文件 strict 策略。
+- 真实加工图经常不提供荷载。使用 `SS_DSL_CHECK_GEOMETRY` / `SS_DSL_APPLY_GEOMETRY`（库中「几何预检 / 仅几何放置」）以及 `SS_DSL_BATCH_GEOMETRY_TEST`。此工作流只执行实际图纸几何，**不作承载力或规范合格结论**；CAD 图保留未经工程校核标记与溯源，批量报告为 review，不宣称工程通过。
+- 首版此独立入口只支持明确的世界坐标 `LinearSteelMember`、`SteelColumn`、`SteelPlate` 组装，未实现的自动节点、轴网、编组及未知字段必须拒绝；不得用默认构件覆盖真正外形。显式截面、杆长、高度、板厚、轮廓、坐标必须有图纸证据。缺材质时保留 UNSPECIFIED，不为计算虚构钢号。
+- **短杆件陷阱**：独立直杆水平跨度的实际建模下限为 50 mm，不是组装件通用的 250 mm。若 70 mm 圆杆变成 250 mm，装配可能出现大量交叠、超出包络；CAD 实体、下料表、预览和 Python 必须一致。低于 50 mm 拒绝并报告待增强，不增大尺寸。
+- **孔和杆件的关系**：有贯穿杆必须先按真实孔位切板，分别查碰撞以及明确的连接距离；零干涉不代表连接正确。图纸同页单位制若标注冲突，应比较官方对应公制页并记录冲突，不自行猜测；尺寸链中的四舍五入保留证据。
+- 根 dsl 库只收录真实工程图纸的有用完整成套案例（平台、楼梯、桥梁、屋架/空间桁架、管廊等），且公开复用许可已经核实。孤立板、短杆、毛坯、原生默认构件只允许内部复建或独立回归测试，不进入用户库。没有荷载的几何图、仅根据视觉猜测的孔位、缺构造细节的骨架不能冒称完整制造图或结构合格案例。
+
+- 批量出图不能仅按外包络归并同尺寸构件：孔位、板厚、板轮廓与端切角不同就是不同零件。几何未校核状态不同的件也不得复用同一无标记详图。
+
+
+## Compact machining and bent plates
+
+- Polygon boundary: explicit points and circular arc tokens `A:cx,cy,r,startDeg,sweepDeg`; successive tokens joined by straight segments; polygon closure implicit. Arc maximum chord deviation 0.05 mm.
+- Round holes: `|C:x,y,d;...`; repeated round holes: `|R:x,y,d,dx,dy,n`; obround through slots: `|S:x,y,width,totalLength,angleDeg;...`. One suffix family per contour, maximum 250 characters and 128 expanded holes. Reject overlaps and invalid boundaries.
+- `PathExtruded` uses an open centerline with thickness `geometry.plateThicknessMm` and breadth `geometry.height`. Centerline in XY, or prefix `XZ:` for rising bends extruded symmetrically along Y. Use one valid offset footprint, not overlapping boxes. Do not invent bend allowances. `|F:face,u,z,width,totalLength,angle` cuts a straight XY path face (zero-based segment, station u, height z); width=length means circular hole. No face machining on curved or XZ paths.
+- Cage ladders: distinguish nominal rod diameter, actual larger through hole and documented weld clearance; check flat strip edges against the curved hoop rather than checking centerlines alone. Record gaps, don't silently resize parts.
+- Library thumbnails use one actual opaque, colored, edged, antialiased isometric view with little whitespace. Multiple views serve QA only.
+
+## Parametric member break / cut
+
+`SS_BREAK_MEMBER` keeps both stock segments; `SS_CUT_MEMBER` keeps the selected side. Persist segment spans and cut angles rather than a one-time Boolean. Point/distance selects a perpendicular cut; three points specify oblique cuts for independent rectangular/square tubes. Angles follow resized segment ends, not a fixed world plane. Reject linked/grouped/based/unsupported members; compare separately sliced ACIS volumes and extents before committing. SDK and headless tests are not native runtime tests.

@@ -243,7 +243,11 @@ namespace SteelStructureSuite.Services.Dsl
             double? plateBottomLength = null,
             double? plateWeirNotchWidth = null,
             double? plateWeirNotchDepth = null,
-            int? plateWeirNotchCount = null)
+            int? plateWeirNotchCount = null,
+            double? startCutYawDeg = null,
+            double? startCutPitchDeg = null,
+            double? endCutYawDeg = null,
+            double? endCutPitchDeg = null)
         {
             return new DslStructureOptionsSpec
             {
@@ -264,6 +268,10 @@ namespace SteelStructureSuite.Services.Dsl
                 PipeSpecsText = NormalizeOptionalText(pipeSpecsText),
                 PipeSpacingsText = NormalizeOptionalText(pipeSpacingsText),
                 EndPointOffsetZ = endPointOffsetZ,
+                StartCutYawDeg = startCutYawDeg,
+                StartCutPitchDeg = startCutPitchDeg,
+                EndCutYawDeg = endCutYawDeg,
+                EndCutPitchDeg = endCutPitchDeg,
                 SupportInverted = supportInverted,
                 SkipStartPost = skipStartPost,
                 StairTurnLeft = stairTurnLeft,
@@ -386,7 +394,11 @@ namespace SteelStructureSuite.Services.Dsl
                     spec.PlateBottomLength,
                     spec.PlateWeirNotchWidth,
                     spec.PlateWeirNotchDepth,
-                    spec.PlateWeirNotchCount)
+                    spec.PlateWeirNotchCount,
+                    spec.StartCutYawDeg,
+                    spec.StartCutPitchDeg,
+                    spec.EndCutYawDeg,
+                    spec.EndCutPitchDeg)
             };
         }
 

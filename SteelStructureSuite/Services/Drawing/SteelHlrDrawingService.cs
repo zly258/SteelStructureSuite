@@ -754,6 +754,8 @@ namespace SteelStructureSuite.Services.Drawing
                         ? $"图名: 组合详图 ({structures.Count}件)"
                         : $"图名: {resolvedGroupName} 组合详图 ({structures.Count}件)")
                     : $"图名: {p.StructureTypeDisplayName} 详图 ({p.Tag})");
+            if (structures.Any(item => item != null && item.GeometryOnlyUnreviewed))
+                sheetCaption = "【未经工程校核 / 几何参考】 " + sheetCaption;
             string bomCaptionTag = groupSheet
                 ? (string.IsNullOrWhiteSpace(resolvedGroupName) ? $"组合详图 {structures.Count}件" : resolvedGroupName)
                 : p.Tag;

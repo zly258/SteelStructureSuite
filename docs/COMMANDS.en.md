@@ -16,6 +16,10 @@
 | `SS_DRAWCFG` | Configure sheet size, scale, projection views, part-callout target view, and output target (current drawing or new DWG) |
 | `SS_SETTINGS` | Configure 3D modeling and detailing layers, colors, linetypes, text heights, and dimension styles |
 | `SS_DSL_BATCH_TEST` | Strictly validate and natively execute component DSL files in isolated CAD databases; export DWG and CSV/JSON geometry reports without changing the current drawing |
+| `SS_DSL_CHECK_GEOMETRY` / `SS_DSL_APPLY_GEOMETRY` | Explicit drawing-derived geometry check / creation, marked as engineering not evaluated |
+| `SS_DSL_BATCH_GEOMETRY_TEST` | Isolated native geometry regression; marked DWGs and JSON/CSV, separate from strict engineering validation |
+| `SS_BREAK_MEMBER` | Split independent parametric members/columns; keep both stock segments (oblique rectangular/square tubes only) |
+| `SS_CUT_MEMBER` | Keep the chosen side of the cut; persistent end cuts survive rebuild, linked objects rejected |
 | `SS_HELP` | Open the built-in user manual window |
 | `SS_ABOUT` | Display suite version, copyright, and GNU GPL v3.0 license information |
 

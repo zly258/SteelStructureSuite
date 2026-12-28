@@ -444,6 +444,10 @@ namespace SteelStructureSuite.Services.Dsl
             sb.AppendLine("              \"pipeSpecsText\": { \"type\": \"string\" },");
             sb.AppendLine("              \"pipeSpacingsText\": { \"type\": \"string\" },");
             sb.AppendLine("              \"endPointOffsetZ\": { \"type\": \"number\" },");
+            sb.AppendLine("              \"startCutYawDeg\": { \"type\": \"number\", \"minimum\": -60, \"maximum\": 60 },");
+            sb.AppendLine("              \"startCutPitchDeg\": { \"type\": \"number\", \"minimum\": -60, \"maximum\": 60 },");
+            sb.AppendLine("              \"endCutYawDeg\": { \"type\": \"number\", \"minimum\": -60, \"maximum\": 60 },");
+            sb.AppendLine("              \"endCutPitchDeg\": { \"type\": \"number\", \"minimum\": -60, \"maximum\": 60 },");
             sb.AppendLine("              \"supportInverted\": { \"type\": \"boolean\" },");
             sb.AppendLine("              \"skipStartPost\": { \"type\": \"boolean\" },");
             sb.AppendLine("              \"stairTurnLeft\": { \"type\": \"boolean\" },");

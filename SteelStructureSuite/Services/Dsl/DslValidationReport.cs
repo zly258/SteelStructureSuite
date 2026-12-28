@@ -24,6 +24,8 @@ namespace SteelStructureSuite.Services.Dsl
         public string PolicyMode { get; set; } = "strict";
         public DateTime EvaluatedAtUtc { get; set; } = DateTime.UtcNow;
         public bool CanExecute { get; set; }
+        public bool CanExecuteGeometry { get; set; }
+        public string EngineeringReviewStatus { get; set; } = "NotEvaluated";
         public int PassCount { get; set; }
         public int WarningCount { get; set; }
         public int FailCount { get; set; }

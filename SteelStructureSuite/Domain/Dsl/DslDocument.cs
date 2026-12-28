@@ -789,6 +789,31 @@ namespace SteelStructureSuite.Domain.Dsl
 #endif
         public double? EndPointOffsetZ { get; set; }
 
+        [DataMember(Name = "startCutYawDeg", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("startCutYawDeg")]
+#endif
+        public double? StartCutYawDeg { get; set; }
+
+        [DataMember(Name = "startCutPitchDeg", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("startCutPitchDeg")]
+#endif
+        public double? StartCutPitchDeg { get; set; }
+
+        [DataMember(Name = "endCutYawDeg", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("endCutYawDeg")]
+#endif
+        public double? EndCutYawDeg { get; set; }
+
+        [DataMember(Name = "endCutPitchDeg", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("endCutPitchDeg")]
+#endif
+        public double? EndCutPitchDeg { get; set; }
+
+
         [DataMember(Name = "supportInverted", EmitDefaultValue = false)]
 #if NET8_0_OR_GREATER
         [JsonPropertyName("supportInverted")]

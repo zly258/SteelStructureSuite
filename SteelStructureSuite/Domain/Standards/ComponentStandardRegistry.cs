@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -675,7 +675,7 @@ namespace SteelStructureSuite.Domain.Standards
                     RibbonLargeCommands = new List<string> { "SS_CONN_CATALOG" },
                     RibbonSmallCommands = new List<string>
                     {
-                        "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_CORNER_JOINT",
+                        "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_BREAK_MEMBER", "SS_CUT_MEMBER", "SS_CORNER_JOINT",
                         "SS_CONN_SYNC", "SS_CONN_RENUMBER", "SS_CONN_REPORT", "SS_CONN_DXF"
                     },
                     Groups = new List<RibbonMenuGroupSpec>
@@ -794,6 +794,8 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireCmd("SS_CONN_EDIT"),
                                 RequireCmd("SS_ADDBASE"),
                                 RequireCmd("SS_TRIM_MEMBER"),
+                                RequireCmd("SS_BREAK_MEMBER"),
+                                RequireCmd("SS_CUT_MEMBER"),
                                 RequireCmd("SS_CORNER_JOINT"),
                                 RequireCmd("SS_CONN_SYNC"),
                                 RequireCmd("SS_CONN_RENUMBER"),
@@ -2286,6 +2288,16 @@ namespace SteelStructureSuite.Domain.Standards
                     "GB 50205-2020", "第7.2节 / 16G519",
                     "按工程构造对相交型钢执行贴面平切、对角斜切、单杆斜切或水平切平。",
                     false, false, null, null, "16G519"),
+
+                Entry("CMD_BREAK_MEMBER", "构件打断", "节点深化", "节点切平与向导", "SS_BREAK_MEMBER", "edit",
+                    "GB 50205-2020", "几何编辑（不作工程审查）",
+                    "在独立杆件任意轴向位置打断为两件；保留截面、材质、端切参数和位号来源。",
+                    false, false, null, null, "GB 50205-2020"),
+
+                Entry("CMD_CUT_MEMBER", "构件切割", "节点深化", "节点切平与向导", "SS_CUT_MEMBER", "edit",
+                    "GB 50205-2020", "几何编辑（不作工程审查）",
+                    "在独立杆件任意轴向位置切割保留一侧，方矩管支持三点平面斜切；修改参数后保留端部造型。",
+                    false, false, null, null, "GB 50205-2020"),
 
                 Entry("CMD_CORNER_JOINT", "转角圆弧", "节点深化", "节点切平与向导", "SS_CORNER_JOINT", "edit",
                     "GB 50205-2020", "第7.2节",

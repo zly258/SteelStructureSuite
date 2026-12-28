@@ -1,0 +1,166 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Runtime.Serialization.Json;
+using System.Xml;
+using SteelStructureSuite.Domain.Connection;
+using SteelStructureSuite.Domain.Dsl;
+using SteelStructureSuite.Domain.Enums;
+using SteelStructureSuite.Services.Catalog;
+
+namespace SteelStructureSuite.Services.Dsl
+{
+    /// <summary>
+    /// Explicit geometry-only workflow for drawing reconstruction. It never invokes
+    /// load/capacity review, never changes the source policy, and does not certify
+    /// geometry or engineering before the CAD solids are built and inspected.
+    /// Only currently deterministic, independent stock/plate geometry is enabled.
+    /// </summary>
+    public static class DslGeometryGate
+    {
+        public const string Status = "NotEvaluated";
+        public const string Mode = "geometry-only";
+        public const string Notice = "GEOMETRY ONLY / ENGINEERING NOT EVALUATED";
+        private static bool Finite(double x) => !double.IsNaN(x) && !double.IsInfinity(x);
+        private static bool Size(double? x, double min) => x.HasValue && Finite(x.Value) && x.Value >= min && x.Value <= 1000000;
+        private static bool Eq(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+        private static void Fail(DslValidationReport r, string id, string path, string text)
+        {
+            r.Diagnostics.Add(new DslDiagnostic { Code="DSL-GEOM-001", Severity=CheckSeverity.Fail, NodeId=id ?? "", Path=path, Message=text });
+        }
+
+        public static DslValidationReport DryRun(string json, out ModelingExecutionPlan plan)
+        {
+            plan = null;
+            var report = new DslValidationReport { PolicyMode=Mode, EngineeringReviewStatus=Status };
+            var parse = DslDocumentParser.Parse(json);
+            report.Diagnostics.AddRange(parse.Diagnostics);
+            if (!parse.IsSuccess) return Finish(report);
+            var raw = parse.Document;
+            if (raw.ValidationPolicy?.AllowSectionFallback == true ||
+                raw.ValidationPolicy?.EnforceConstructionBounds == false ||
+                raw.ValidationPolicy?.EnforceEngineeringReview == false ||
+                (!string.IsNullOrWhiteSpace(raw.ValidationPolicy?.Mode) && !Eq(raw.ValidationPolicy.Mode,"strict")))
+                Fail(report,null,"$.validationPolicy","几何入口不接受弱化 strict 的源文件策略；ENGINEERING NOT EVALUATED 由独立命令标识。");
+            if (raw.Structures.Count == 0 || raw.AxisGrids.Count>0 || raw.GridModelings.Count>0 || raw.Connections.Count>0 || raw.AssemblyGroups.Count>0)
+                Fail(report,null,"$","几何入口首版仅接受明确独立钢板与单根钢构件组装，不执行轴网、自动节点或编组。");
+            try { CheckJsonShape(json, raw, report); }
+            catch (Exception ex) { Fail(report,null,"$","几何字段校验失败："+ex.Message); }
+            for (int i=0;i<raw.Structures.Count;i++)
+            {
+                var s=raw.Structures[i]; if(s==null) continue;
+                string path=$"$.structures[{i}]";
+                bool linear=Eq(s.StructureType,"LinearSteelMember"), column=Eq(s.StructureType,"SteelColumn"), plate=Eq(s.StructureType,"SteelPlate");
+                if (!linear && !column && !plate)
+                { Fail(report,s.Id,path+".structureType","仅支持 LinearSteelMember、SteelColumn、SteelPlate 的明确图纸几何。"); continue; }
+                if (s.DecomposeToMembers==true || (!string.IsNullOrWhiteSpace(s.Options?.BaseType) && !Eq(s.Options.BaseType,"None")))
+                    Fail(report,s.Id,path+".options","禁止自动柱脚及拆分生成未提供几何。");
+                var p=s.Placement;
+                if (p==null || !Eq(p.Mode,"world") || p.Origin==null || p.Origin.Count!=3 ||
+                    p.Origin.Any(v=>!Finite(v) || Math.Abs(v)>100000000) || !Finite(p.RotationDeg ?? 0) ||
+                    Math.Abs(p.RotationDeg ?? 0)>360000)
+                    Fail(report,s.Id,path+".placement","必须提供 3 个有限世界坐标与有效旋转。");
+                var g=s.Geometry;
+                if (linear && (!Size(g?.Span,50) || !Finite(s.Options?.EndPointOffsetZ ?? 0) || Math.Abs(s.Options?.EndPointOffsetZ ?? 0)>1000000))
+                    Fail(report,s.Id,path+".geometry","独立杆件必须提供 50~1000000 mm 的实际水平跨度及有限高差。");
+                if (column && !Size(g?.Height,250))
+                    Fail(report,s.Id,path+".geometry.height","独立立柱必须提供 250~1000000 mm 的实际高度，不允许自动加长。");
+                if ((linear||column) && (string.IsNullOrWhiteSpace(s.Sections?.ColumnSection) ||
+                    SectionCatalogService.TryFindByName(s.Sections.ColumnSection)==null))
+                    Fail(report,s.Id,path+".sections.columnSection","必须提供存在的实际截面；禁止默认替代。");
+                if (plate)
+                {
+                    bool polygon=Eq(s.Options?.PlateShapeMode,"Polygon");
+                    bool pathPlate=Eq(s.Options?.PlateShapeMode,"PathExtruded");
+                    if (!polygon && !pathPlate && !Eq(s.Options?.PlateShapeMode,"Rectangle"))
+                        Fail(report,s.Id,path+".options.plateShapeMode","必须明确 Rectangle、Polygon 或有效 PathExtruded；不自动替代其他轮廓。");
+                    if (!Eq(s.Options?.PlateOrientation,"Horizontal") && !Eq(s.Options?.PlateOrientation,"Vertical"))
+                        Fail(report,s.Id,path+".options.plateOrientation","必须明确钢板水平或竖直方向。");
+                    if (!Size(g?.PlateThicknessMm,2) || (!polygon && !pathPlate && (!Size(g?.Span,10) || !Size(Eq(s.Options?.PlateOrientation,"Vertical")?g?.Height:g?.Length,10))))
+                        Fail(report,s.Id,path+".geometry","必须给出实际板厚及矩形平面尺寸。");
+                    if(pathPlate && (!Eq(s.Options?.PlateOrientation,"Vertical") ||
+                        (!string.IsNullOrWhiteSpace(s.Options?.PlanAlign)&&!Eq(s.Options.PlanAlign,"Center")) ||
+                        !Size(g?.Height,10) || !Size(g?.PlateThicknessMm,2) ||
+                        !SteelStructureSuite.Domain.Models.PlateContourHoles.TryPathFootprint(s.Options.PlateContourSerialized,g.PlateThicknessMm.Value,out _) ||
+                        !SteelStructureSuite.Domain.Models.PlateContourHoles.TryReadFaceHoles(s.Options.PlateContourSerialized,g.PlateThicknessMm.Value,g.Height.Value,out _)))
+                        Fail(report,s.Id,path+".options","明确弯板须为有效中心路径和实际板厚、高度、合法面孔。");
+                    if (s.Options?.PlateBoltEnabled==true || (!string.IsNullOrWhiteSpace(s.Options?.PlateSurfaceType) && !Eq(s.Options.PlateSurfaceType,"Plain")))
+                        Fail(report,s.Id,path+".options","本入口不将自动螺栓或花纹简化表示为实际加工几何。");
+                }
+                // Geometry-only may store an unspecified source material, never an invented grade.
+                if (string.IsNullOrWhiteSpace(s.Material)) s.Material="UNSPECIFIED";
+            }
+            if (report.Diagnostics.Any(d=>d.Severity==CheckSeverity.Fail)) return Finish(report);
+            var semantic=DslSemanticValidator.ValidateAndHydrate(raw);
+            report.Diagnostics.AddRange(semantic.Diagnostics);
+            if (!semantic.IsValid) return Finish(report);
+            var compiled=DslIrCompiler.Compile(semantic);
+            if (compiled.Operations.Count!=raw.Structures.Count ||
+                compiled.Operations.Any(x=>!(x is CreateStructureOp st) || st.IsZoneAssembly || st.DecomposeToMembers))
+            { Fail(report,null,"$","几何执行计划包含未获支持的操作。"); return Finish(report); }
+            foreach(var st in compiled.Operations.OfType<CreateStructureOp>()) st.EngineeringInput=null;
+            compiled.GeometryOnlyUnreviewed=true;
+            plan=compiled;
+            report.PlanId=plan.PlanId;
+            report.CanExecuteGeometry=true;
+            report.Diagnostics.Add(new DslDiagnostic { Code="DSL-GEOM-NOT-EVALUATED", Severity=CheckSeverity.Warning,
+                Path="$", Message="几何语义通过；尚未构造并检查 CAD 实体。结构承载力、荷载、规范及施工验收均未评估。" });
+            return Finish(report);
+        }
+
+        private static DslValidationReport Finish(DslValidationReport r)
+        {
+            r.FailCount=r.Diagnostics.Count(d=>d.Severity==CheckSeverity.Fail);
+            r.WarningCount=r.Diagnostics.Count(d=>d.Severity==CheckSeverity.Warning);
+            r.CanExecute=false; // never mistaken for the strict engineering gate
+            if(r.FailCount>0) r.CanExecuteGeometry=false;
+            return r;
+        }
+
+        // Zero third-party dependencies, identical net48/net8 JSON-key checks.
+        // Metadata is provenance, not geometry; all actual geometry keys are explicit.
+        private static IEnumerable<XmlElement> Children(XmlElement e) =>
+            e==null?Enumerable.Empty<XmlElement>():e.ChildNodes.OfType<XmlElement>();
+        private static string Name(XmlElement e) => e.HasAttribute("item")?e.GetAttribute("item"):e.LocalName;
+        private static XmlElement Find(XmlElement e,string key)=>Children(e).FirstOrDefault(x=>Name(x)==key);
+        private static void Keys(XmlElement e, string allowed, string path, DslValidationReport r)
+        {
+            var names=new HashSet<string>(StringComparer.Ordinal);
+            var legal=new HashSet<string>(allowed.Split(' '),StringComparer.Ordinal);
+            foreach(var child in Children(e))
+            {
+                string n=Name(child);
+                if(!names.Add(n) || !legal.Contains(n))
+                    Fail(r,null,path+"."+n,"未知、重复或本几何模式不支持的字段。");
+            }
+        }
+        private static void CheckJsonShape(string json,DslDocument raw,DslValidationReport r)
+        {
+            var bytes=Encoding.UTF8.GetBytes(json);
+            if(bytes.Length>20000000)throw new ArgumentException("几何文件超过 20 MB");
+            using(var reader=JsonReaderWriterFactory.CreateJsonReader(bytes,new XmlDictionaryReaderQuotas { MaxDepth=64, MaxArrayLength=1000000, MaxStringContentLength=20000000, MaxBytesPerRead=4096, MaxNameTableCharCount=1000000 }))
+            {
+                var xml=new XmlDocument { XmlResolver=null };
+                xml.Load(reader);var root=xml.DocumentElement;
+                Keys(root,"$schema dslVersion minSuiteVersion metadata validationPolicy axisGrids gridModelings structures connections assemblyGroups","$",r);
+                Keys(Find(root,"validationPolicy"),"mode enforceConstructionBounds enforceEngineeringReview allowSectionFallback","$.validationPolicy",r);
+                var items=Children(Find(root,"structures")).ToList();
+                if(items.Count!=raw.Structures.Count)throw new ArgumentException("structures 数量不一致");
+                for(int i=0;i<items.Count;i++)
+                {
+                    var e=items[i];var s=raw.Structures[i];string path=$"$.structures[{i}]";
+                    if(s==null)continue;
+                    Keys(e,"id tag structureType placement geometry sections material decomposeToMembers options engineering",path,r);
+                    Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
+                    Keys(Find(e,"geometry"),Eq(s.StructureType,"SteelPlate")?"span length height plateThicknessMm":Eq(s.StructureType,"SteelColumn")?"height":"span",path+".geometry",r);
+                    Keys(Find(e,"sections"),"columnSection beamSection braceSection",path+".sections",r);
+                    string o="baseType sectionAlign sectionOrientation planAlign";
+                    o+=Eq(s.StructureType,"SteelPlate")?" plateShapeMode plateOrientation plateContourSerialized plateSurfaceType plateBoltEnabled":" startCutYawDeg startCutPitchDeg endCutYawDeg endCutPitchDeg";
+                    if(Eq(s.StructureType,"LinearSteelMember"))o+=" endPointOffsetZ";
+                    Keys(Find(e,"options"),o,path+".options",r);
+                }
+            }
+        }
+    }
+}

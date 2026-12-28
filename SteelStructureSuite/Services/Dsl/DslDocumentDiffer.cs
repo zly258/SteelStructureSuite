@@ -404,6 +404,10 @@ namespace SteelStructureSuite.Services.Dsl
             DiffStr("options.pipeSpecsText", a?.Options?.PipeSpecsText, b?.Options?.PipeSpecsText, f);
             DiffStr("options.pipeSpacingsText", a?.Options?.PipeSpacingsText, b?.Options?.PipeSpacingsText, f);
             DiffDouble("options.endPointOffsetZ", a?.Options?.EndPointOffsetZ, b?.Options?.EndPointOffsetZ, f);
+            DiffDouble("options.startCutYawDeg", a?.Options?.StartCutYawDeg, b?.Options?.StartCutYawDeg, f);
+            DiffDouble("options.startCutPitchDeg", a?.Options?.StartCutPitchDeg, b?.Options?.StartCutPitchDeg, f);
+            DiffDouble("options.endCutYawDeg", a?.Options?.EndCutYawDeg, b?.Options?.EndCutYawDeg, f);
+            DiffDouble("options.endCutPitchDeg", a?.Options?.EndCutPitchDeg, b?.Options?.EndCutPitchDeg, f);
             DiffBool("options.supportInverted", a?.Options?.SupportInverted, b?.Options?.SupportInverted, f);
             DiffBool("options.skipStartPost", a?.Options?.SkipStartPost, b?.Options?.SkipStartPost, f);
             DiffBool("options.stairTurnLeft", a?.Options?.StairTurnLeft, b?.Options?.StairTurnLeft, f);

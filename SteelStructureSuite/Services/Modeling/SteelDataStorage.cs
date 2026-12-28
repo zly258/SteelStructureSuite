@@ -498,7 +498,12 @@ namespace SteelStructureSuite.Services.Modeling
                 new TypedValue((int)DxfCode.Int32, (int)p.RackBraceMode),
                 // 第三批末尾追加：通用分段规格链（索引 76, 77）
                 new TypedValue((int)DxfCode.Text, p.ZoneBaysXText ?? string.Empty),
-                new TypedValue((int)DxfCode.Text, p.ZoneBaysYText ?? string.Empty)
+                new TypedValue((int)DxfCode.Text, p.ZoneBaysYText ?? string.Empty),
+                new TypedValue((int)DxfCode.Real, p.StartCutYawDeg),
+                new TypedValue((int)DxfCode.Real, p.StartCutPitchDeg),
+                new TypedValue((int)DxfCode.Real, p.EndCutYawDeg),
+                new TypedValue((int)DxfCode.Real, p.EndCutPitchDeg),
+                new TypedValue((int)DxfCode.Int32, p.GeometryOnlyUnreviewed ? 1 : 0)
             );
 
             xrec.Data = rb;
@@ -956,6 +961,11 @@ namespace SteelStructureSuite.Services.Modeling
                 p.ZoneBaysXText = vals[76].Value as string ?? string.Empty;
             if (vals.Length >= 78)
                 p.ZoneBaysYText = vals[77].Value as string ?? string.Empty;
+            if (vals.Length >= 79) p.StartCutYawDeg = Convert.ToDouble(vals[78].Value);
+            if (vals.Length >= 80) p.StartCutPitchDeg = Convert.ToDouble(vals[79].Value);
+            if (vals.Length >= 81) p.EndCutYawDeg = Convert.ToDouble(vals[80].Value);
+            if (vals.Length >= 82) p.EndCutPitchDeg = Convert.ToDouble(vals[81].Value);
+            if (vals.Length >= 83) p.GeometryOnlyUnreviewed = Convert.ToInt32(vals[82].Value) != 0;
             return true;
         }
     }

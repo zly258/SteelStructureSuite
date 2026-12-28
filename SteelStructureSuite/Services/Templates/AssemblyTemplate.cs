@@ -83,6 +83,11 @@ namespace SteelStructureSuite.Services.Templates
         [DataMember(Order = 66, EmitDefaultValue = false)] public string PlateBoltGrade { get; set; }
         [DataMember(Order = 67, EmitDefaultValue = false)] public double PlateBoltEdgeMargin { get; set; }
         [DataMember(Order = 68, EmitDefaultValue = false)] public bool LockBaseElevation { get; set; }
+        [DataMember(Order = 69, EmitDefaultValue = false)] public double StartCutYawDeg { get; set; }
+        [DataMember(Order = 70, EmitDefaultValue = false)] public double StartCutPitchDeg { get; set; }
+        [DataMember(Order = 71, EmitDefaultValue = false)] public double EndCutYawDeg { get; set; }
+        [DataMember(Order = 72, EmitDefaultValue = false)] public double EndCutPitchDeg { get; set; }
+        [DataMember(Order = 73, EmitDefaultValue = false)] public bool GeometryOnlyUnreviewed { get; set; }
 
         public static AssemblyTemplateMember FromParams(SteelStructureParams p, Point3d baseOrigin)
         {
@@ -98,6 +103,11 @@ namespace SteelStructureSuite.Services.Templates
                 Height = p.Height,
                 SubHeight = p.SubHeight,
                 EndPointOffsetZ = p.EndPointOffsetZ,
+                StartCutYawDeg = p.StartCutYawDeg,
+                StartCutPitchDeg = p.StartCutPitchDeg,
+                EndCutYawDeg = p.EndCutYawDeg,
+                EndCutPitchDeg = p.EndCutPitchDeg,
+                GeometryOnlyUnreviewed = p.GeometryOnlyUnreviewed,
                 BayCount = p.BayCount,
                 ColumnSection = p.ColumnSection,
                 BeamSection = p.BeamSection,
@@ -181,6 +191,11 @@ namespace SteelStructureSuite.Services.Templates
                 Height = Height,
                 SubHeight = SubHeight,
                 EndPointOffsetZ = EndPointOffsetZ,
+                StartCutYawDeg = StartCutYawDeg,
+                StartCutPitchDeg = StartCutPitchDeg,
+                EndCutYawDeg = EndCutYawDeg,
+                EndCutPitchDeg = EndCutPitchDeg,
+                GeometryOnlyUnreviewed = GeometryOnlyUnreviewed,
                 BayCount = BayCount,
                 ColumnSection = ColumnSection ?? "HW200x200x8x12",
                 BeamSection = BeamSection ?? "HW200x200x8x12",

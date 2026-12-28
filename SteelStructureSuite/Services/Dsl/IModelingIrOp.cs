@@ -89,6 +89,10 @@ namespace SteelStructureSuite.Services.Dsl
         public string PipeSpecsText { get; set; } = string.Empty;
         public string PipeSpacingsText { get; set; } = string.Empty;
         public double? EndPointOffsetZ { get; set; }
+        public double? StartCutYawDeg { get; set; }
+        public double? StartCutPitchDeg { get; set; }
+        public double? EndCutYawDeg { get; set; }
+        public double? EndCutPitchDeg { get; set; }
         public bool? SupportInverted { get; set; }
         public bool? SkipStartPost { get; set; }
         public bool? StairTurnLeft { get; set; }

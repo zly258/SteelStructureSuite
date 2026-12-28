@@ -179,7 +179,7 @@ def build(key,params=None):
     full=dict(catalog()[key]["params"]);full.update(extras);full.update(p);full["StructureType"]=key
     ns=SimpleNamespace(**full)
     # Same local-coordinate limits as native BuildDetailedParts.
-    s=max(float(full["Span"]),250.);l=max(float(full["Length"]),200.);h=max(float(full["Height"]),250.);u=max(float(full["SubHeight"]),80.)
+    s=max(float(full["Span"]),50. if key=="LinearSteelMember" else 250.);l=max(float(full["Length"]),200.);h=max(float(full["Height"]),250.);u=max(float(full["SubHeight"]),80.)
     if key=="SteelPlate":s,l=float(full["Span"]),float(full["Length"])
     args={"s":s,"l":l,"h":h,"u":u,"sub":full["SubHeight"],"rawu":full["SubHeight"],"n0":max(0,int(full["BayCount"])),"n1":max(1,full["BayCount"]),"n2":max(2,full["BayCount"]),"n4":max(4,full["BayCount"]),"n5":max(5,full["BayCount"]),"n8":max(8,int(full["BayCount"])),"skip":full["SkipStartPost"],"tiers":full["RackTierCount"],"brace_mode":full["RackBraceMode"],"endz":full["EndPointOffsetZ"],"plate":full["PlateThickness"],"layout":full["StairLayout"],"turn":bool(full["StairTurnLeft"]),"gap":float(full["StairWellGap"]),"zbx":full["ZoneBaysXText"],"zby":full["ZoneBaysYText"],"p":section("P42x3.5")}
     if key in PIPE_SUPPORT:

@@ -12,6 +12,7 @@ namespace SteelStructureSuite.Services.Dsl
         public string PlanId { get; set; } = Guid.NewGuid().ToString("N");
         public string DslVersion { get; set; } = "1.0.0";
         public string ProjectName { get; set; } = string.Empty;
+        public bool GeometryOnlyUnreviewed { get; internal set; }
         public DslValidationPolicy Policy { get; set; } = new DslValidationPolicy();
         public List<IModelingIrOp> Operations { get; } = new List<IModelingIrOp>();
     }

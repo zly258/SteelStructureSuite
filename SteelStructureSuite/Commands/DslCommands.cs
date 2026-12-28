@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -74,6 +74,40 @@ namespace SteelStructureSuite.Commands
             }
         }
 
+        [CommandMethod(DslCommandNames.CheckGeometry, CommandFlags.Modal)]
+        public void CheckGeometryDsl() => RunGeometryDsl(false);
+
+        [CommandMethod(DslCommandNames.ApplyGeometry, CommandFlags.Modal)]
+        public void ApplyGeometryDsl() => RunGeometryDsl(true);
+
+        private static void RunGeometryDsl(bool apply)
+        {
+            Document doc=Application.DocumentManager.MdiActiveDocument;
+            if(doc==null)return;
+            Editor ed=doc.Editor;
+            try
+            {
+                string file=PickOpenDslFile(apply?"选择真实图纸 DSL（几何建模，未经工程校核）":"选择 DSL 几何预检");
+                if(string.IsNullOrWhiteSpace(file))return;
+                string json=File.ReadAllText(file,Encoding.UTF8);
+                var report=DslGeometryGate.DryRun(json,out var plan);
+                PrintValidationSummary(ed,file,report,plan);
+                if(!report.CanExecuteGeometry||plan==null||!apply)return;
+                var confirm=new PromptKeywordOptions("\n仅建立几何，未执行任何荷载、承载力或结构规范审查。继续 [Yes/No] <No>: ","Yes No"){AllowNone=true};
+                var selected=ed.GetKeywords(confirm);
+                if(selected.Status!=PromptStatus.OK||!string.Equals(selected.StringResult,"Yes",StringComparison.OrdinalIgnoreCase))return;
+                var exec=DslCadExecutor.Execute(doc,plan,json);
+                ed.WriteMessage(exec.Success
+                    ? $"\n[SteelStructureSuite] 已创建 {exec.CreatedStructureCount} 个未经工程校核的几何构件；图纸和溯源已标记，待独立审查。\n"
+                    : $"\n[SteelStructureSuite] 几何建模失败：{exec.ErrorMessage}（回滚：{exec.RolledBack}）。\n");
+            }
+            catch(System.Exception ex)
+            {
+                PluginDiagnosticsLog.LogException("DslCommands.Geometry",ex);
+                ed.WriteMessage($"\n[SteelStructureSuite] 几何命令异常：{ex.Message}\n");
+            }
+        }
+
         [CommandMethod(DslCommandNames.DryRun, CommandFlags.Modal)]
         public void DryRunDsl()
         {
@@ -141,7 +175,7 @@ namespace SteelStructureSuite.Commands
                     return;
 
                 bool assignGroups = win.ChosenAction == DslLibraryAction.PlaceGrouped;
-                PlaceDslFileInteractive(doc, ed, win.SelectedEntry.FilePath, assignGroups);
+                PlaceDslFileInteractive(doc, ed, win.SelectedEntry.FilePath, assignGroups, win.ChosenAction == DslLibraryAction.PlaceGeometry);
             }
             catch (System.Exception ex)
             {
@@ -180,7 +214,7 @@ namespace SteelStructureSuite.Commands
             }
         }
 
-        private static void PlaceDslFileInteractive(Document doc, Editor ed, string filePath, bool assignGroups)
+        private static void PlaceDslFileInteractive(Document doc, Editor ed, string filePath, bool assignGroups, bool geometryOnly = false)
         {
             if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
             {
@@ -189,15 +223,22 @@ namespace SteelStructureSuite.Commands
             }
 
             string json = File.ReadAllText(filePath, Encoding.UTF8);
-            DslValidationReport report = DslEngineeringGate.DryRun(json, out ModelingExecutionPlan plan);
+            ModelingExecutionPlan plan;
+            DslValidationReport report = geometryOnly ? DslGeometryGate.DryRun(json, out plan) : DslEngineeringGate.DryRun(json, out plan);
             PrintValidationSummary(ed, filePath, report, plan);
 
-            if (!report.CanExecute || plan == null)
+            if (!(geometryOnly ? report.CanExecuteGeometry : report.CanExecute) || plan == null)
             {
                 ed.WriteMessage("\n[SteelStructureSuite] 工程门禁未通过，已阻止放置。\n");
                 return;
             }
 
+            if (geometryOnly)
+            {
+                var confirm = new PromptKeywordOptions("\n仅几何建模，未经工程校核。继续 [Yes/No] <No>: ", "Yes No"){AllowNone=true};
+                var answer=ed.GetKeywords(confirm);
+                if(answer.Status!=PromptStatus.OK||!string.Equals(answer.StringResult,"Yes",StringComparison.OrdinalIgnoreCase))return;
+            }
             PromptPointResult ptRes = ed.GetPoint("\n请指定插入基点: ");
             if (ptRes.Status != PromptStatus.OK) return;
 
@@ -227,7 +268,7 @@ namespace SteelStructureSuite.Commands
             {
                 string grpText = assignGroups ? $"编组 {exec.AssignedGroupCount} 组" : "散件模式（未编组）";
                 ed.WriteMessage(
-                    $"\n[SteelStructureSuite] DSL 放置完成（{grpText}）：构件 {exec.CreatedStructureCount} 个、节点 {exec.CreatedConnectionCount} 个、轴网 {exec.CreatedGridCount} 套（共 {exec.CreatedEntityCount} 个图元）。\n");
+                    $"\n[SteelStructureSuite] DSL 放置完成（{grpText}，{(geometryOnly ? "未经工程校核" : "工程门禁已执行")}）：构件 {exec.CreatedStructureCount} 个、节点 {exec.CreatedConnectionCount} 个、轴网 {exec.CreatedGridCount} 套（共 {exec.CreatedEntityCount} 个图元）。\n");
             }
             else
             {
@@ -459,7 +500,7 @@ namespace SteelStructureSuite.Commands
         {
             ed.WriteMessage(
                 $"\n[SteelStructureSuite] DSL 文件：{filePath}\n" +
-                $"  策略模式：{report.PolicyMode} | 可执行：{(report.CanExecute ? "是" : "否")} | " +
+                $"  策略模式：{report.PolicyMode} | 工程门禁可执行：{(report.CanExecute ? "是" : "否")} | 几何入口可执行：{(report.CanExecuteGeometry ? "是" : "否")} | 工程审查：{report.EngineeringReviewStatus} | " +
                 $"Pass={report.PassCount}, Warning={report.WarningCount}, Fail={report.FailCount} | " +
                 $"IR 指令数={(plan?.Operations.Count ?? 0)}\n");
 

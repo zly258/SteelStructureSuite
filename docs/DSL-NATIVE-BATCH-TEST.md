@@ -29,3 +29,7 @@ Run `SS_DSL_BATCH_TEST` in CAD, select the folder containing component/connectio
 - `SSS_DSL_BATCH_TEST_OUT`：可选，指定独立输出根目录；不设置时仍按规则在源目录同级生成 `DslNativeTest_时间戳_随机号`。
 
 每个文件仍使用隔离侧数据库，不修改当前图纸；`accoreconsole` 下插件自动跳过 Ribbon/UI 初始化，仅注册原生命令。
+
+## 真实图纸几何批量测试 / Drawing geometry regression
+
+`SS_DSL_BATCH_GEOMETRY_TEST` 使用相同文件夹与隔离 CAD 几何执行路径；仅接受独立且明确的世界坐标钢板、线性杆及柱，拒绝默认替代和不支持的自动节点。保留源 strict 策略，报告 `EngineeringReviewStatus=NotEvaluated`，即使纯几何通过也为 review。DWG、实体参数、溯源以及后续详图保留未校核标记。原 `SS_DSL_BATCH_TEST` 的门禁逻辑不变。

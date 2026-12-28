@@ -15,6 +15,8 @@ namespace SteelStructureSuite.Services.Dsl
     public static class DslCommandNames
     {
         public const string Apply = "SS_DSL_APPLY";
+        public const string ApplyGeometry = "SS_DSL_APPLY_GEOMETRY";
+        public const string CheckGeometry = "SS_DSL_CHECK_GEOMETRY";
         public const string DryRun = "SS_DSL_DRYRUN";
         public const string ExportCapability = "SS_DSL_EXPORT_CAP";
         public const string Place = "SS_DSL_PLACE";
@@ -337,6 +339,12 @@ namespace SteelStructureSuite.Services.Dsl
 #endif
         public string ExecutedAtUtc { get; set; } = string.Empty;
 
+        [DataMember(Name = "engineeringReviewStatus", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("engineeringReviewStatus")]
+#endif
+        public string EngineeringReviewStatus { get; set; } = "Unknown";
+
         [DataMember(Name = "mappings")]
 #if NET8_0_OR_GREATER
         [JsonPropertyName("mappings")]
@@ -371,6 +379,7 @@ namespace SteelStructureSuite.Services.Dsl
                 Schema = DslCommandNames.NodTraceDictionaryName,
                 PlanId = plan?.PlanId ?? Guid.NewGuid().ToString("N"),
                 DslVersion = plan?.DslVersion ?? "1.0.0",
+                EngineeringReviewStatus = plan?.GeometryOnlyUnreviewed == true ? DslGeometryGate.Status : "Unknown",
                 DslSha256 = ComputeSha256Hex(sourceDslJson ?? string.Empty),
                 ExecutedAtUtc = (executedAtUtc ?? DateTime.UtcNow).ToString("O", CultureInfo.InvariantCulture)
             };
@@ -399,7 +408,7 @@ namespace SteelStructureSuite.Services.Dsl
             var rows = new List<string>();
             if (record == null) return rows;
 
-            rows.Add($"META\t{record.Schema}\t{record.PlanId}\t{record.DslVersion}\t{record.DslSha256}\t{record.ExecutedAtUtc}");
+            rows.Add($"META\t{record.Schema}\t{record.PlanId}\t{record.DslVersion}\t{record.DslSha256}\t{record.ExecutedAtUtc}\t{record.EngineeringReviewStatus}");
             if (record.Mappings != null)
             {
                 for (int i = 0; i < record.Mappings.Count; i++)
@@ -440,6 +449,7 @@ namespace SteelStructureSuite.Services.Dsl
                         PlanId = parts[2],
                         DslVersion = parts[3],
                         DslSha256 = parts[4],
+                        EngineeringReviewStatus = parts.Length >= 7 ? parts[6] : "Unknown",
                         ExecutedAtUtc = parts[5]
                     };
                 }

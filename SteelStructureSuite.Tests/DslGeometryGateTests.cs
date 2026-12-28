@@ -1,0 +1,123 @@
+using System;
+using System.Linq;
+using SteelStructureSuite.Services.Dsl;
+using SteelStructureSuite.Services.Drawing;
+using SteelStructureSuite.Domain.Models;
+using SteelStructureSuite.Domain.Enums;
+using SteelStructureSuite.Domain.Connection;
+using Xunit;
+
+namespace SteelStructureSuite.Tests
+{
+    public sealed class DslGeometryGateTests
+    {
+        private const string Rod = "{\"dslVersion\":\"1.0.0\",\"structures\":[{\"id\":\"R\",\"structureType\":\"LinearSteelMember\",\"placement\":{\"mode\":\"world\",\"origin\":[0,0,0]},\"geometry\":{\"span\":70},\"sections\":{\"columnSection\":\"D16\"},\"options\":{\"baseType\":\"None\"}}]}";
+        [Fact]
+        public void GeometryGate_NeverMakesEngineeredApprovalOrDefaultLoads()
+        {
+            var r=DslGeometryGate.DryRun(Rod,out var p);
+            Assert.True(r.CanExecuteGeometry,string.Join(";",r.Diagnostics.Select(x=>x.Message)));
+            Assert.False(r.CanExecute);
+            Assert.Equal("NotEvaluated",r.EngineeringReviewStatus);
+            Assert.Equal(0,r.FailCount);
+            Assert.True(p.GeometryOnlyUnreviewed);
+            Assert.Equal("strict",p.Policy.Mode);
+            var op=Assert.IsType<CreateStructureOp>(Assert.Single(p.Operations));
+            Assert.Equal(70,op.BuildSpec.Span);
+            Assert.Null(op.EngineeringInput);
+            Assert.Equal("UNSPECIFIED",op.BuildSpec.Material);
+            Assert.Throws<InvalidOperationException>(()=>DslEngineeringGate.Evaluate(p));
+            var strictBefore = DslEngineeringGate.DryRun(Rod,out var strictPlanBefore);
+            Assert.True(strictPlanBefore!=null);
+            Assert.False(strictPlanBefore.GeometryOnlyUnreviewed);
+            Assert.NotNull(Assert.IsType<CreateStructureOp>(Assert.Single(strictPlanBefore.Operations)).EngineeringInput);
+            var again = DslEngineeringGate.DryRun(Rod,out _);
+            Assert.Equal(strictBefore.FailCount,again.FailCount);
+            Assert.Equal(strictBefore.CanExecute,again.CanExecute);
+            var trace=DslTraceSerializer.BuildTraceRecord(p,new DslExecutionSymbolTable(),Rod);
+            Assert.Equal("NotEvaluated",DslTraceSerializer.ParseNodRows(DslTraceSerializer.FormatNodRows(trace)).EngineeringReviewStatus);
+        }
+
+        [Fact]
+        public void GeometryMarkerSurvivesCloneAndPreventsMixedDrawingReuse()
+        {
+            var p=new SteelStructureParams { StructureType=ParametricStructureType.LinearSteelMember, GeometryOnlyUnreviewed=true };
+            var copy=p.Clone();
+            Assert.True(copy.GeometryOnlyUnreviewed);
+            var reviewed=p.Clone(); reviewed.GeometryOnlyUnreviewed=false;
+            Assert.NotEqual(BatchDrawingPlan.SignatureOf(p),BatchDrawingPlan.SignatureOf(reviewed));
+            Assert.Equal(2,BatchDrawingPlan.Build(new[]{p,reviewed}).SheetCount);
+            copy.EndCutYawDeg=45;
+            Assert.NotEqual(BatchDrawingPlan.SignatureOf(p),BatchDrawingPlan.SignatureOf(copy));
+        }
+
+        [Fact]
+        public void BatchDrawingSignatureSeparatesPlateHolesAndThickness()
+        {
+            var p=new SteelStructureParams{StructureType=ParametricStructureType.SteelPlate,
+                PlateThickness=8, PlateContourSerialized="0,0;100,0;100,80;0,80|C:20,20,12"};
+            var q=p.Clone();q.PlateContourSerialized="0,0;100,0;100,80;0,80|C:60,20,12";
+            var t=p.Clone();t.PlateThickness=10;
+            Assert.Equal(3,BatchDrawingPlan.Build(new[]{p,q,t}).SheetCount);
+            Assert.Equal(1,BatchDrawingPlan.Build(new[]{p,p.Clone()}).SheetCount);
+        }
+        [Fact]
+        public void CompactArcsAndPitchedHolesPreserveGeometryAndRejectBadRows()
+        {
+            string arc="A:0,0,106.35,-45,270;A:0,0,100,225,-270";
+            Assert.True(DslSemanticValidator.TryGetSimplePlateOutline(arc,out var w,out var h));
+            Assert.InRange(w,212.5,212.71);
+            Assert.InRange(h,181.5,212.71);
+            string row="0,0;63.5,0;63.5,6337.3;0,6337.3|R:31.75,203.2,22.225,0,304.8,21";
+            Assert.True(DslSemanticValidator.TryGetSimplePlateOutline(row,out _,out _));
+            Assert.True(PlateContourHoles.TryRead(row,out var holes));
+            Assert.Equal(21,holes.Count);
+            Assert.Equal(6299.2,holes[20][1],5);
+            Assert.False(PlateContourHoles.TryRead("0,0;100,0;100,100;0,100|R:30,30,10,0,0,2",out _));
+            Assert.False(DslSemanticValidator.TryGetSimplePlateOutline("A:0,0,106.35,0,360;A:0,0,100,225,-270",out _,out _));
+        }
+        [Fact]
+        public void BentPlateFaceMachiningAndArcHaveExplicitGeometryContract()
+        {
+            const string raw="0,0;0,100;100,100|F:1,50,25,10,18,0";
+            Assert.True(PlateContourHoles.TryPathFootprint(raw,8,out var outline));
+            Assert.Equal(6,outline.Count);
+            Assert.True(PlateContourHoles.TryReadFaceHoles(raw,8,50,out var faces));
+            Assert.Single(faces);
+            Assert.False(PlateContourHoles.TryReadFaceHoles("0,0;0,100;100,100|F:1,4,25,10,18,0",8,50,out _));
+            Assert.False(PlateContourHoles.TryReadFaceHoles("A:0,0,100,-45,270|F:1,50,25,10,18,0",8,50,out _));
+            Assert.True(PlateContourHoles.TryPathFootprint("A:0,0,100,-45,270",6,out _));
+            Assert.True(PlateContourHoles.TryPathLength("A:0,0,100,-45,270",out double developed));
+            Assert.Equal(150*Math.PI,developed,8);
+            Assert.True(PlateContourHoles.TryPathFootprint("XZ:0,0;0,100;100,100",8,out _));
+            Assert.True(PlateContourHoles.TryRead("0,0;100,0;100,100;0,100|S:50,50,10,18,0",out var slots));
+            Assert.Equal(Math.PI*25+80,PlateContourHoles.HoleArea(Assert.Single(slots)),6);
+            Assert.False(PlateContourHoles.TryRead("0,0;100,0;100,100;0,100|S:95,50,10,18,0",out _));
+        }
+        [Theory]
+        [InlineData("\"span\":70","\"span\":49")]
+        [InlineData("\"span\":70","\"span\":70,\"span\":90")]
+        [InlineData("\"span\":70","\"span\":70,\"fakeLength\":1")]
+        [InlineData("\"span\":70","")]
+        [InlineData("\"columnSection\":\"D16\"","\"columnSection\":\"NONEXISTENT\"")]
+        [InlineData("\"baseType\":\"None\"","\"baseType\":\"None\",\"plateBoltEnabled\":true")]
+        [InlineData("\"baseType\":\"None\"","\"baseType\":\"None\",\"plateHoleByGuess\":8")]
+        [InlineData("\"origin\":[0,0,0]","\"origin\":[0,0]")]
+        [InlineData("LinearSteelMember","PortalFrame")]
+        public void GeometryGate_RejectsUnsupportedOrImplicitGeometry(string from,string to)
+        {
+            var r=DslGeometryGate.DryRun(Rod.Replace(from,to),out var plan);
+            Assert.False(r.CanExecuteGeometry);
+            Assert.False(r.CanExecute);
+            Assert.Null(plan);
+            Assert.True(r.FailCount>0);
+        }
+
+        [Fact]
+        public void GeometryGate_RejectsWeakPolicy()
+        {
+            var raw=Rod.Replace("\"structures\"","\"validationPolicy\":{\"mode\":\"warn\",\"allowSectionFallback\":true},\"structures\"");
+            Assert.False(DslGeometryGate.DryRun(raw,out _).CanExecuteGeometry);
+        }
+    }
+}
