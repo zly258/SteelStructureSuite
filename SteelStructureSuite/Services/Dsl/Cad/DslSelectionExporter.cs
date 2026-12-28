@@ -259,7 +259,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                     sp.StructureType == ParametricStructureType.SpiralStair ? (double?)sp.SpiralTreadThickness : null,
                     sp.StructureType == ParametricStructureType.SpiralStair ? (double?)sp.SpiralTreadLipHeight : null,
                     sp.StructureType == ParametricStructureType.SpiralStair ? (double?)sp.SpiralAngleLeg : null,
-                    sp.StructureType == ParametricStructureType.SpiralStair ? (double?)sp.SpiralAngleThickness : null)
+                    sp.StructureType == ParametricStructureType.SpiralStair ? (double?)sp.SpiralAngleThickness : null, sp.MemberTaperEndDiameterMm)
             };
         }
     }

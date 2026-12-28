@@ -124,6 +124,91 @@ namespace SteelStructureSuite.Domain.Models
             }
             return discarded < length;
         }
+        // Linear-radius, radial-wall circular tube. Length is the uncut axial
+        // stock length; the inscribed plane uses each stock end's actual radius.
+        // Both angles may be specified at a given end, independently of the other.
+        internal static bool TryPlanTaperedPipe(SectionProfile sec,double length,double endDia,
+            double sy,double sp,double ey,double ep,out double[] slopes,out double[] shifts,out double volume)
+        {
+            slopes=new double[4];shifts=new double[2];volume=0;
+            if(sec==null||sec.Shape!=SectionShapeType.PipeTube||!Finite(length)||length<1||length>Math.Sqrt(2)*1000000||
+                !Finite(sec.H)||!Finite(sec.B)||Math.Abs(sec.H-sec.B)>1e-6||
+                !Finite(sec.Tw)||sec.Tw<1||!Finite(endDia)||endDia>100000||sec.H>100000||
+                Math.Min(sec.H,endDia)/2-sec.Tw<=1.5)return false;
+            double r0=sec.H/2,r1=endDia/2,k=(r1-r0)/length;
+            var angles=new[]{sy,sp,ey,ep};
+            for(int i=0;i<4;i++)
+            {
+                if(!Finite(angles[i])||Math.Abs(angles[i])>60)return false;
+                slopes[i]=Math.Tan(angles[i]*Math.PI/180);
+            }
+            double discard=0;
+            for(int i=0;i<2;i++)
+            {
+                double q=Math.Sqrt(slopes[2*i]*slopes[2*i]+slopes[2*i+1]*slopes[2*i+1]);
+                double endR=i==0?r0:r1,endK=i==0?k:-k;
+                if(q*Math.Abs(endK)>=1)return false;
+                shifts[i]=q*endR;
+                double depth=2*q*endR/(1-q*endK);
+                if(depth>0&&depth/Math.Sqrt(1+q*q)<1)return false;
+                discard+=depth;
+            }
+            volume=Math.PI*length*sec.Tw*(r0+r1-sec.Tw);
+            return discard<length&&Finite(volume)&&volume>0;
+        }
+        // Independent continuous disk-segment integral. The cut plane support
+        // shifts use the outer end radius. Integrate actual hollow cross sections
+        // rather than infer removal from an AABB or simply checking "volume fell".
+        internal static double TaperedEndRemovedVolume(double endRadius,double radialWall,double inwardSlope,double q)
+        {
+            if(q==0)return 0;
+            double shift=q*endRadius,outerDepth=2*shift/(1-q*inwardSlope);
+            double innerRadius=endRadius-radialWall;
+            double innerFull=q*radialWall/(1+q*inwardSlope);
+            double innerEmpty=q*(endRadius+innerRadius)/(1-q*inwardSlope);
+            double diskBelow(double r,double a)
+            {
+                if(a>=r)return Math.PI*r*r;
+                if(a<=-r)return 0;
+                double v=Math.Max(-1,Math.Min(1,a/r));
+                return r*r*(Math.Acos(-v)+v*Math.Sqrt(Math.Max(0,1-v*v)));
+            }
+            double slice(double z)
+            {
+                double a=(shift-z)/q,r=endRadius+inwardSlope*z;
+                return Math.Max(0,diskBelow(r,a)-diskBelow(r-radialWall,a));
+            }
+            // Break at each inner circular segment transition; the square-root
+            // endpoint behaviour converges deterministically with adaptive Simpson.
+            double simpson(double a,double b,double fa,double fm,double fb)=>(b-a)*(fa+4*fm+fb)/6;
+            double integral(double a,double b,double fa,double fm,double fb,double old,double tol,int depth)
+            {
+                double mid=(a+b)/2,f1=slice((a+mid)/2),f2=slice((mid+b)/2);
+                double left=simpson(a,mid,fa,f1,fm),right=simpson(mid,b,fm,f2,fb),delta=left+right-old;
+                if(Math.Abs(delta)<=15*tol)return left+right+delta/15;
+                if(depth==0)throw new InvalidOperationException("圆锥管端切体积积分未收敛。");
+                return integral(a,mid,fa,f1,fm,left,tol/2,depth-1)+integral(mid,b,fm,f2,fb,right,tol/2,depth-1);
+            }
+            double total=0,tolAbs=Math.Max(1e-5,Math.PI*radialWall*(2*endRadius-radialWall)*outerDepth*1e-10);
+            var breaks=new[]{0d,innerFull,innerEmpty,outerDepth};
+            for(int i=0;i<3;i++)
+            {
+                double a=breaks[i],b=breaks[i+1];if(b<=a)continue;
+                double fa=slice(a),fm=slice((a+b)/2),fb=slice(b);
+                total+=integral(a,b,fa,fm,fb,simpson(a,b,fa,fm,fb),tolAbs/3,32);
+            }
+            return total;
+        }
+        internal static bool TryTaperedPipeBill(SectionProfile sec,double length,double endDia,
+            out double grossKg,out double kgPerM,out double outsideAreaM2)
+        {
+            grossKg=kgPerM=outsideAreaM2=0;
+            if(!TryPlanTaperedPipe(sec,length,endDia,0,0,0,0,out _,out _,out double v))return false;
+            double r0=sec.H/2,r1=endDia/2;
+            grossKg=v*7.85e-6;kgPerM=v/length*.00785;
+            outsideAreaM2=Math.PI*(r0+r1)*Math.Sqrt(length*length+(r1-r0)*(r1-r0))*1e-6;
+            return Finite(grossKg)&&Finite(kgPerM)&&Finite(outsideAreaM2);
+        }
         private static bool Finite(double d) => !double.IsNaN(d) && !double.IsInfinity(d);
     }
 }

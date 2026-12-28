@@ -101,6 +101,7 @@ namespace SteelStructureSuite.Tests
                 SectionOrientation = SectionPlacementOrientation.Flat90,
                 SectionRollDeg = 37.625,
                 MemberMachining = "H,LegH,100,0,10",
+                MemberTaperEndDiameterMm = 60.0,
                 PlanAlign = PlanBaselineAlignment.Right,
                 SkipStartPost = true,
                 StairLayout = StairLayoutMode.DoubleFlightParallel,
@@ -175,6 +176,7 @@ namespace SteelStructureSuite.Tests
             Assert.Equal(expected.SectionOrientation, actual.SectionOrientation);
             Assert.Equal(expected.SectionRollDeg,actual.SectionRollDeg);
             Assert.Equal(expected.MemberMachining,actual.MemberMachining);
+            Assert.Equal(expected.MemberTaperEndDiameterMm,actual.MemberTaperEndDiameterMm);
             Assert.Equal(expected.PlanAlign, actual.PlanAlign);
             Assert.Equal(expected.SkipStartPost, actual.SkipStartPost);
 

@@ -1295,7 +1295,8 @@ namespace SteelStructureSuite.Services.Modeling
         {
             result = null;
             failReason = null;
-            if (first?.SectionRollDeg.HasValue == true || second?.SectionRollDeg.HasValue == true ||
+            if (first?.MemberTaperEndDiameterMm.HasValue == true || second?.MemberTaperEndDiameterMm.HasValue == true ||
+                first?.SectionRollDeg.HasValue == true || second?.SectionRollDeg.HasValue == true ||
                 !string.IsNullOrWhiteSpace(first?.MemberMachining)||!string.IsNullOrWhiteSpace(second?.MemberMachining))
             {
                 failReason="带任意截面旋转或加工特征的杆件暂不支持自动转角插段，避免丢失姿态及孔位。";
@@ -1565,7 +1566,8 @@ namespace SteelStructureSuite.Services.Modeling
         {
             result = null;
             failReason = null;
-            if (first?.SectionRollDeg.HasValue == true || second?.SectionRollDeg.HasValue == true ||
+            if (first?.MemberTaperEndDiameterMm.HasValue == true || second?.MemberTaperEndDiameterMm.HasValue == true ||
+                first?.SectionRollDeg.HasValue == true || second?.SectionRollDeg.HasValue == true ||
                 !string.IsNullOrWhiteSpace(first?.MemberMachining)||!string.IsNullOrWhiteSpace(second?.MemberMachining))
             {
                 failReason="带任意截面旋转或加工特征的杆件暂不支持自动转角插段，避免丢失姿态及孔位。";

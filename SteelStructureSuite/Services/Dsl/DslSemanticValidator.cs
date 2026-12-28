@@ -245,7 +245,20 @@ namespace SteelStructureSuite.Services.Dsl
                         if(!machiningValid)result.Diagnostics.Add(new DslDiagnostic{Code="DSL-MACHINING-001",Severity=CheckSeverity.Fail,
                             NodeId=st.Id,Path=path+".options.memberMachining",Message=machiningError});
                     }
-                    if (angles.Any(x => x.HasValue))
+                    if(st.Options.MemberTaperEndDiameterMm.HasValue)
+                    {
+                        bool col=stType==ParametricStructureType.SteelColumn,lin=stType==ParametricStructureType.LinearSteelMember;
+                        double len=col?st.Geometry?.Height??0:Math.Sqrt(Math.Pow(st.Geometry?.Span??0,2)+Math.Pow(st.Options.EndPointOffsetZ??0,2));
+                        bool Def(string v,string d)=>string.IsNullOrWhiteSpace(v)||string.Equals(v,d,StringComparison.OrdinalIgnoreCase);
+                        if(!(col||lin)||(!col&&(st.Geometry?.Span??0)<50)||st.DecomposeToMembers==true||
+                            !Def(st.Options.BaseType,"None")||!Def(st.Options.SectionAlign,"Center")||!Def(st.Options.PlanAlign,"Center")||(col&&!Def(st.Options.SectionOrientation,"Vertical"))||
+                            !string.IsNullOrWhiteSpace(st.Options.MemberMachining)||
+                            !MemberEndCutGeometry.TryPlanTaperedPipe(SectionCatalogService.TryFindByName(st.Sections?.ColumnSection),len,
+                                st.Options.MemberTaperEndDiameterMm.Value,angles[0]??0,angles[1]??0,angles[2]??0,angles[3]??0,out _,out _,out _))
+                            result.Diagnostics.Add(new DslDiagnostic{Code="DSL-TAPER-001",Severity=CheckSeverity.Fail,NodeId=st.Id,
+                                Path=path+".options.memberTaperEndDiameterMm",Message="仅居中、无柱脚、无附加孔槽的独立圆锥空心管可使用有效端径。"});
+                    }
+                    else if (angles.Any(x => x.HasValue))
                     {
                         bool column = stType == ParametricStructureType.SteelColumn;
                         bool linear = stType == ParametricStructureType.LinearSteelMember;

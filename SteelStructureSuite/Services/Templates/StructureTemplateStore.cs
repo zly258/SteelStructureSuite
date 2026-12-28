@@ -659,6 +659,7 @@ namespace SteelStructureSuite.Services.Templates
             [DataMember(Name = "geometryOnlyUnreviewed", Order = 80, EmitDefaultValue = false)] public bool GeometryOnlyUnreviewed { get; set; }
             [DataMember(Name = "sectionRollDeg", Order = 81, EmitDefaultValue = false)] public double? SectionRollDeg { get; set; }
             [DataMember(Name = "memberMachining", Order = 82, EmitDefaultValue = false)] public string MemberMachining { get; set; }
+            [DataMember(Name = "memberTaperEndDiameterMm", Order = 90, EmitDefaultValue = false)] public double? MemberTaperEndDiameterMm { get; set; }
         }
 
         private static string NullIfEmpty(string value)
@@ -706,6 +707,7 @@ namespace SteelStructureSuite.Services.Templates
                 SectionOrientation = p.SectionOrientation.ToString(),
                 SectionRollDeg = p.SectionRollDeg,
                 MemberMachining = p.MemberMachining,
+                MemberTaperEndDiameterMm=p.MemberTaperEndDiameterMm,
                 PlanAlign = p.PlanAlign.ToString(),
                 SkipStartPost = p.SkipStartPost,
                 StairLayout = p.StairLayout.ToString(),
@@ -820,6 +822,7 @@ namespace SteelStructureSuite.Services.Templates
                 SectionOrientation = ParseEnum(d.SectionOrientation, SectionPlacementOrientation.Vertical),
                 SectionRollDeg = d.SectionRollDeg,
                 MemberMachining = d.MemberMachining??string.Empty,
+                MemberTaperEndDiameterMm=d.MemberTaperEndDiameterMm,
                 PlanAlign = ParseEnum(d.PlanAlign, PlanBaselineAlignment.Center),
                 SkipStartPost = d.SkipStartPost ?? false,
                 StairLayout = ParseEnum(d.StairLayout, StairLayoutMode.SingleFlight),

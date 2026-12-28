@@ -41,6 +41,22 @@ namespace SteelStructureSuite.Services.Engineering
                 }
             };
 
+            if(input.MemberTaperEndDiameterMm.HasValue)
+            {
+                result.ComponentTypeName="变截面圆锥管";
+                result.GoverningCode="未评估";
+                result.IsSafe=false;
+                result.Review.OverallStatus=CheckSeverity.Fail;
+                result.Review.FailCount=1;
+                result.SummaryConclusion="变截面圆锥管工程承载、局部屈曲与实际连接尚未评估；不执行等截面代替校核。";
+                result.Review.ExecutiveSummary=result.SummaryConclusion;
+                result.Review.Findings.Add(new ReviewFinding{FindingId="TAPER-REVIEW-001",Domain="变截面",Severity=CheckSeverity.Fail,
+                    Title="工程承载未评估",ActualValue=input.MemberTaperEndDiameterMm.Value.ToString("R",CultureInfo.InvariantCulture),
+                    RequiredValue="实际变截面专项校核",Recommendation="只保留几何模型，不生成替代工程施工详图。"});
+                result.MarkdownReport=result.SummaryConclusion;
+                result.HtmlReport="<html><meta charset=\"utf-8\"><body><p>"+WebUtility.HtmlEncode(result.SummaryConclusion)+"</p></body></html>";
+                return result;
+            }
             switch (input.ComponentType)
             {
                 case ParametricStructureType.SpaceGridTruss:

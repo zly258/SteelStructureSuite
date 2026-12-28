@@ -48,6 +48,7 @@
               "pipeSpecsText": { "type": "string" },
               "pipeSpacingsText": { "type": "string" },
               "endPointOffsetZ": { "type": "number" },
+              "memberTaperEndDiameterMm": { "type": "number", "exclusiveMinimum": 0, "maximum": 100000 },
               "startCutYawDeg": { "type": "number", "minimum": -60, "maximum": 60 },
               "startCutPitchDeg": { "type": "number", "minimum": -60, "maximum": 60 },
               "endCutYawDeg": { "type": "number", "minimum": -60, "maximum": 60 },

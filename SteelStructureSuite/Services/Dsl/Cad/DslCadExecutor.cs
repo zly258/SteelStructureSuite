@@ -652,6 +652,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                 p.SectionOrientation = secOrient;
             p.SectionRollDeg = spec.SectionRollDeg;
             p.MemberMachining = spec.MemberMachining ?? string.Empty;
+            p.MemberTaperEndDiameterMm=spec.MemberTaperEndDiameterMm;
             if (Enum.TryParse(spec.PlanAlign ?? string.Empty, true, out PlanBaselineAlignment planAlign))
                 p.PlanAlign = planAlign;
 

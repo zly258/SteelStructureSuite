@@ -268,6 +268,7 @@ namespace SteelStructureSuite.Services.Dsl
                 SectionOrientation = st.Options?.SectionOrientation ?? "Vertical",
                 SectionRollDeg = st.Options?.SectionRollDeg,
                 MemberMachining = st.Options?.MemberMachining,
+                MemberTaperEndDiameterMm=st.Options?.MemberTaperEndDiameterMm,
                 PlanAlign = st.Options?.PlanAlign ?? "Center",
                 PlateThicknessMm = st.Geometry?.PlateThicknessMm ?? 12.0,
                 BaseType = string.IsNullOrWhiteSpace(st.Options?.BaseType) ? null : st.Options.BaseType.Trim(),
@@ -342,6 +343,7 @@ namespace SteelStructureSuite.Services.Dsl
 
             input.ComponentId = buildSpec.Tag;
             input.ComponentType = stType;
+            input.MemberTaperEndDiameterMm=buildSpec.MemberTaperEndDiameterMm;
             if (!string.IsNullOrWhiteSpace(doc.Metadata?.ProjectName)) input.ProjectName = doc.Metadata.ProjectName;
             if (!string.IsNullOrWhiteSpace(doc.Metadata?.Designer)) input.Designer = doc.Metadata.Designer;
 

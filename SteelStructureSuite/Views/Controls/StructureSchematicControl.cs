@@ -246,7 +246,7 @@ namespace SteelStructureSuite.Views.Controls
                 : string.Empty;
             string mainSpec = p.PrimarySectionDisplayName;
             string linearKey = p.StructureType == ParametricStructureType.LinearSteelMember || p.StructureType == ParametricStructureType.SteelColumn
-                ? $"|{(int)p.SectionAlign}|{(int)p.SectionOrientation}|{(int)p.PlanAlign}|{p.SectionRollDeg:R}"
+                ? $"|{(int)p.SectionAlign}|{(int)p.SectionOrientation}|{(int)p.PlanAlign}|{p.SectionRollDeg:R}|{p.MemberTaperEndDiameterMm:R}"
                 : "";
             string stairKey = p.StructureType == ParametricStructureType.StairAssembly
                 ? $"|{(int)p.StairLayout}|{p.StairTurnLeft}|{p.StairWellGap:F0}"
@@ -258,6 +258,16 @@ namespace SteelStructureSuite.Views.Controls
             if (string.Equals(_lastRenderKey, renderKey, StringComparison.Ordinal))
                 return;
             _lastRenderKey = renderKey;
+            if(p.MemberTaperEndDiameterMm.HasValue)
+            {
+                _canvas.Children.Clear();
+                _canvas.Children.Add(new System.Windows.Controls.TextBlock
+                {
+                    Text="圆锥管以真实三维/线框预览为准；此简图不显示等截面替代。",TextWrapping=System.Windows.TextWrapping.Wrap,
+                    MaxWidth=Math.Max(120,w-32),Margin=new System.Windows.Thickness(16)
+                });
+                return;
+            }
 
             _canvas.Children.Clear();
 

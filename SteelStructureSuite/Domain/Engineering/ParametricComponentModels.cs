@@ -21,6 +21,8 @@ namespace SteelStructureSuite.Domain.Engineering
         public string Reviewer { get; set; } = "规范复核引擎";
         public ParametricStructureType ComponentType { get; set; } = ParametricStructureType.BoxGirderBeam;
         public SteelGrade SteelGrade { get; set; } = SteelGrade.Q355;
+        // Explicit geometry-only taper; never interpret as a prismatic stock check.
+        public double? MemberTaperEndDiameterMm { get; set; }
 
         /// <summary>结构重要性系数 γ0（GB 50017-2017 第 3.2.1 条）</summary>
         public double ImportanceFactorGamma0 { get; set; } = 1.0;

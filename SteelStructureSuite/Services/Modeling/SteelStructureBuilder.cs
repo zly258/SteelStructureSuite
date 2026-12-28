@@ -221,6 +221,43 @@ namespace SteelStructureSuite.Services.Modeling
                 lines.Add(Tuple.Create(a.TransformBy(worldMat), b.TransformBy(worldMat)));
             };
 
+            // Display-only analytical cone/plane intersections. CAD solids are
+            // independently generated with ACIS exact frusta, never these segments.
+            if(p.MemberTaperEndDiameterMm.HasValue)
+            {
+                bool col=p.StructureType==ParametricStructureType.SteelColumn;
+                if(!col&&p.StructureType!=ParametricStructureType.LinearSteelMember||p.BaseType!=ColumnBaseType.None||
+                    (col?p.Height<1:p.Span<50)||p.UseCurveFrame||(p.TrimRecords!=null&&p.TrimRecords.Count>0)||
+                    p.SectionAlign!=SectionAlignment.Center||p.PlanAlign!=PlanBaselineAlignment.Center||!string.IsNullOrWhiteSpace(p.MemberMachining))
+                    throw new InvalidOperationException("圆锥管线框仅支持居中独立构件。");
+                Point3d a=Point3d.Origin,b=col?new Point3d(0,0,h):new Point3d(span,0,p.EndPointOffsetZ);
+                var axis=b-a;double length=axis.Length,r0=colSec.H/2,r1=p.MemberTaperEndDiameterMm.Value/2,k=(r1-r0)/length;
+                if(!MemberEndCutGeometry.TryPlanTaperedPipe(colSec,length,r1*2,p.StartCutYawDeg,p.StartCutPitchDeg,
+                    p.EndCutYawDeg,p.EndCutPitchDeg,out var slopes,out var shifts,out _))
+                    throw new InvalidOperationException("圆锥管线框输入无效。");
+                SectionSolidBuilder.GetMemberAxes(axis,SectionSolidBuilder.GetPreferredXDirForParams(axis,p),out var x,out var y,out var z);
+                Point3d RingPoint(double r,double theta,bool end)
+                {
+                    double c=Math.Cos(theta),si=Math.Sin(theta);
+                    double q=slopes[end?3:1]*c+slopes[end?2:0]*si;
+                    double axial=end?(length-shifts[1]+q*r)/(1-q*k):(shifts[0]-q*r)/(1+q*k);
+                    var radial=x*c+y*si;
+                    return a+z*axial+radial*(r+k*axial);
+                }
+                const int steps=96;
+                foreach(double radius in new[]{r0,r0-colSec.Tw})
+                {
+                    for(int j=0;j<steps;j++)
+                    {
+                        double u=2*Math.PI*j/steps,v=2*Math.PI*(j+1)/steps;
+                        addSeg(RingPoint(radius,u,false),RingPoint(radius,v,false));
+                        addSeg(RingPoint(radius,u,true),RingPoint(radius,v,true));
+                        if(j%(steps/4)==0)addSeg(RingPoint(radius,u,false),RingPoint(radius,u,true));
+                    }
+                }
+                return lines;
+            }
+
             // 辅助函数：绘制带截面厚度的双线杆件轮廓，使预览与实际三维实体外形完全吻合
             Action<Point3d, Point3d, double> addThickMemberXZ = (p0, p1, halfW) =>
             {
@@ -1790,6 +1827,18 @@ namespace SteelStructureSuite.Services.Modeling
             if (!p.HasValidExplicitSectionRoll())
                 throw new InvalidOperationException("任意截面旋转仅支持居中无柱脚的独立直杆/立柱，角度 ±360°，不得和旧方向混用。");
             var parts = new List<SolidMemberPart>();
+            if(p.MemberTaperEndDiameterMm.HasValue)
+            {
+                bool col=p.StructureType==ParametricStructureType.SteelColumn,lin=p.StructureType==ParametricStructureType.LinearSteelMember;
+                double taperStockLength=col?p.Height:Math.Sqrt(p.Span*p.Span+p.EndPointOffsetZ*p.EndPointOffsetZ);
+                if(!(col||lin)||p.BaseType!=ColumnBaseType.None||p.UseCurveFrame||p.SectionAlign!=SectionAlignment.Center||
+                    p.PlanAlign!=PlanBaselineAlignment.Center||(!col&&p.Span<50)||(col&&p.SectionOrientation!=SectionPlacementOrientation.Vertical)||
+                    (p.TrimRecords!=null&&p.TrimRecords.Count>0)||!string.IsNullOrWhiteSpace(p.MemberMachining)||
+                    !MemberEndCutGeometry.TryPlanTaperedPipe(SectionCatalogService.TryFindByName(p.ColumnSection),taperStockLength,
+                        p.MemberTaperEndDiameterMm.Value,p.StartCutYawDeg,p.StartCutPitchDeg,p.EndCutYawDeg,p.EndCutPitchDeg,out _,out _,out _))
+                    throw new InvalidOperationException("无效圆锥空心管；只支持居中无柱脚、无额外孔槽/联动切割的独立构件。");
+                p.GeometryOnlyUnreviewed=true;
+            }
             if(!string.IsNullOrWhiteSpace(p.MemberMachining))
             {
                 bool column=p.StructureType==ParametricStructureType.SteelColumn;
@@ -2957,9 +3006,13 @@ namespace SteelStructureSuite.Services.Modeling
             Point3d pStart = new Point3d(0, alignY, alignZ);
             Point3d pEnd = new Point3d(Math.Max(horizontalProjLen, 50.0), alignY, deltaZ + alignZ);
             Vector3d? preferredXDir = SectionSolidBuilder.GetPreferredXDirForParams(pEnd - pStart, p);
-            AddMember(parts, "主型钢杆件", mainProf, pStart, pEnd, preferredXDir);
-            ApplyExplicitEndCuts(parts[parts.Count - 1], mainProf, p, preferredXDir);
-            ApplyMemberMachining(parts[parts.Count - 1], mainProf,p,preferredXDir);
+            if(p.MemberTaperEndDiameterMm.HasValue)AddTaperedPipe(parts,"主型钢杆件",mainProf,pStart,pEnd,p,preferredXDir);
+            else
+            {
+                AddMember(parts, "主型钢杆件", mainProf, pStart, pEnd, preferredXDir);
+                ApplyExplicitEndCuts(parts[parts.Count - 1], mainProf, p, preferredXDir);
+                ApplyMemberMachining(parts[parts.Count - 1], mainProf,p,preferredXDir);
+            }
 
             if (p.BaseType != ColumnBaseType.None)
             {
@@ -2977,15 +3030,64 @@ namespace SteelStructureSuite.Services.Modeling
             double plateT = p.BaseType == ColumnBaseType.None ? 0.0 : ColumnBaseBuilder.GetEffectivePlateThickness(p);
             double top = p.BaseType == ColumnBaseType.None ? height : Math.Max(height, plateT + 100.0);
             var preferred=SectionSolidBuilder.GetPreferredXDirForParams(Vector3d.ZAxis,p);
-            AddMember(parts, "型钢立柱", mainProf,
-                new Point3d(0, 0, plateT), new Point3d(0, 0, top),preferred);
-            ApplyExplicitEndCuts(parts[parts.Count - 1], mainProf, p, preferred);
-            ApplyMemberMachining(parts[parts.Count - 1], mainProf,p,preferred);
+            if(p.MemberTaperEndDiameterMm.HasValue)AddTaperedPipe(parts,"型钢立柱",mainProf,new Point3d(0,0,plateT),new Point3d(0,0,top),p,preferred);
+            else
+            {
+                AddMember(parts, "型钢立柱", mainProf,new Point3d(0, 0, plateT), new Point3d(0, 0, top),preferred);
+                ApplyExplicitEndCuts(parts[parts.Count - 1], mainProf, p, preferred);
+                ApplyMemberMachining(parts[parts.Count - 1], mainProf,p,preferred);
+            }
 
             if (p.BaseType != ColumnBaseType.None)
             {
                 ColumnBaseBuilder.AddColumnBase(parts, Point3d.Origin, mainProf, p);
             }
+        }
+
+        // Actual ACIS circular frusta, with extended inner cutter at the identical taper.
+        private static void AddTaperedPipe(List<SolidMemberPart> parts,string role,SectionProfile sec,
+            Point3d a,Point3d b,SteelStructureParams p,Vector3d? preferred)
+        {
+            var axis=b-a;double l=axis.Length,r0=sec.H/2,r1=p.MemberTaperEndDiameterMm.Value/2,t=sec.Tw;
+            if(!MemberEndCutGeometry.TryPlanTaperedPipe(sec,l,r1*2,p.StartCutYawDeg,p.StartCutPitchDeg,p.EndCutYawDeg,p.EndCutPitchDeg,
+                out var slopes,out var shifts,out double expected))
+                throw new InvalidOperationException("圆锥管形状或斜切无效。");
+            SectionSolidBuilder.GetMemberAxes(axis,preferred,out var x,out var y,out var z);
+            double k=(r1-r0)/l;
+            double ext=.1/(1+Math.Abs(k)); // outside stock faces only, same line slope
+            var outer=new Solid3d();
+            try
+            {
+                outer.SetDatabaseDefaults();outer.CreateFrustum(l,r0,r0,r1);
+                using(var inner=new Solid3d())
+                {
+                    inner.SetDatabaseDefaults();inner.CreateFrustum(l+2*ext,r0-t-k*ext,r0-t-k*ext,r1-t+k*ext);
+                    outer.BooleanOperation(BooleanOperationType.BoolSubtract,inner);
+                }
+                double actual=outer.MassProperties.Volume;
+                if(double.IsNaN(actual)||double.IsInfinity(actual)||Math.Abs(actual-expected)>Math.Max(.1,expected*1e-6))
+                    throw new InvalidOperationException("圆锥管空心切除体积错误。");
+                outer.TransformBy(Matrix3d.AlignCoordinateSystem(Point3d.Origin,Vector3d.XAxis,Vector3d.YAxis,Vector3d.ZAxis,a+z*l/2,x,y,z));
+                var part=new SolidMemberPart{Solid=outer,RoleName=role,SectionName=TaperedPipeDisplayName(sec,r1*2),Section=sec,StartPt=a,EndPt=b,PreferredXDir=preferred};
+                for(int i=0;i<2;i++)
+                {
+                    if(slopes[2*i]==0&&slopes[2*i+1]==0)continue;
+                    var point=i==0?a+z*shifts[i]:b-z*shifts[i];
+                    var normal=x*slopes[2*i+1]+y*slopes[2*i]+z*(i==0?1:-1);
+                    double q=Math.Sqrt(slopes[2*i]*slopes[2*i]+slopes[2*i+1]*slopes[2*i+1]);
+                    double expectedRemoval=MemberEndCutGeometry.TaperedEndRemovedVolume(i==0?r0:r1,t,i==0?k:-k,q);
+                    double before=outer.MassProperties.Volume;
+                    if(!SteelJointService.TrimMemberToPlane(part,point,normal,LastBuildWarnings))
+                        throw new InvalidOperationException("圆锥管实际斜切失败。");
+                    outer=part.Solid; // trim replaces/disposes the previous stock
+                    double after=outer.MassProperties.Volume;
+                    if(double.IsNaN(after)||double.IsInfinity(after)||after<=0||before-after<=.001||
+                        Math.Abs((before-after)-expectedRemoval)>Math.Max(.1,expectedRemoval*1e-6))
+                        throw new InvalidOperationException("圆锥管斜切实际切除体积与圆环截面积分不符。");
+                }
+                parts.Add(part);
+            }
+            catch {outer.Dispose();throw;}
         }
 
         // Explicit inscribed end cuts: do not alter part axes or nominal BOM length.
@@ -5540,12 +5642,31 @@ namespace SteelStructureSuite.Services.Modeling
         /// <summary>
         /// 计算构件下料零件明细表（纯数学计算，耗时 < 0.1ms，且 PartNo #1, #2... 与轴测图引线编号 100% 对应）
         /// </summary>
+        private static string TaperedPipeDisplayName(SectionProfile sec,double endDia)
+            => FormattableString.Invariant($"P{sec.H:R}/{endDia:R}x{sec.Tw:R}");
         private static void ApplyMemberFabricationBill(SteelStructureParams p,MemberPartBillItem row)
         {
-            if(p.SectionRollDeg.HasValue || p.StartCutYawDeg!=0 || p.StartCutPitchDeg!=0 ||
+            if(p.SectionRollDeg.HasValue || p.MemberTaperEndDiameterMm.HasValue || p.StartCutYawDeg!=0 || p.StartCutPitchDeg!=0 ||
                 p.EndCutYawDeg!=0 || p.EndCutPitchDeg!=0 || !string.IsNullOrWhiteSpace(p.MemberMachining))
                 row.FabricationKey=FormattableString.Invariant($"{p.SectionRollDeg:R}|{p.SectionOrientation}|{p.StartCutYawDeg:R}|{p.StartCutPitchDeg:R}|{p.EndCutYawDeg:R}|{p.EndCutPitchDeg:R}|{p.MemberMachining}");
+            if(p.MemberTaperEndDiameterMm.HasValue)row.FabricationKey+=FormattableString.Invariant($"|TAPER:{p.MemberTaperEndDiameterMm.Value:R}");
             row.MachiningInstructions=p.MemberMachining??string.Empty;
+            if(p.MemberTaperEndDiameterMm.HasValue)
+            {
+                var sec=SectionCatalogService.TryFindByName(p.ColumnSection);
+                double length=p.StructureType==ParametricStructureType.SteelColumn?p.Height:Math.Sqrt(p.Span*p.Span+p.EndPointOffsetZ*p.EndPointOffsetZ);
+                if(!MemberEndCutGeometry.TryPlanTaperedPipe(sec,length,p.MemberTaperEndDiameterMm.Value,
+                   p.StartCutYawDeg,p.StartCutPitchDeg,p.EndCutYawDeg,p.EndCutPitchDeg,out _,out _,out _)||
+                    !MemberEndCutGeometry.TryTaperedPipeBill(sec,length,p.MemberTaperEndDiameterMm.Value,out double grossKg,out double kgPerM,out double surface))
+                    throw new InvalidOperationException("圆锥管下料几何无效。");
+                // Gross uncut tapered stock (not exact post-miter mass).
+                row.SectionName=TaperedPipeDisplayName(sec,p.MemberTaperEndDiameterMm.Value);
+                row.ShapeTypeName="变截面圆管";
+                row.UnitWeightKgPerM=kgPerM;
+                row.TotalWeightKg=Math.Round(grossKg*row.Count,2);
+                row.TotalSurfaceAreaM2=Math.Round(surface*row.Count,2);
+                row.MachiningInstructions=FormattableString.Invariant($"Tapered pipe OD {sec.H:R} -> {p.MemberTaperEndDiameterMm.Value:R}; radial wall {sec.Tw:R}; gross stock.");
+            }
         }
 
         public static List<MemberPartBillItem> CalculatePartBillItems(SteelStructureParams p)
@@ -7886,6 +8007,7 @@ namespace SteelStructureSuite.Services.Modeling
         {
             var result = new List<SteelStructureParams>();
             if (zoneParams == null) return result;
+            if(zoneParams.MemberTaperEndDiameterMm.HasValue)throw new InvalidOperationException("圆锥管为独立原生实体，不支持等截面拆解。");
 
             double baseOffsetZ = GetBaseOffsetZ(zoneParams);
             Matrix3d worldMat = GetPlacementMatrix(zoneParams) *
@@ -8290,6 +8412,7 @@ namespace SteelStructureSuite.Services.Modeling
         private static bool RewriteWireframe(Transaction tr, BlockReference br, SteelStructureParams p)
         {
             if (tr == null || br == null || p == null || br.Database == null) return false;
+            if(p.MemberTaperEndDiameterMm.HasValue)throw new InvalidOperationException("圆锥空心管必须保存为真实三维实体；不允许持久化预览线段替代。");
             var cadCfg = UserSettings.GetCadDisplaySettings();
             EnsureLayerExists(tr, br.Database, cadCfg.LayerModelWire, cadCfg.ColorModelWire);
             if (!br.IsWriteEnabled) br.UpgradeOpen();
@@ -8313,6 +8436,7 @@ namespace SteelStructureSuite.Services.Modeling
 
         private static ObjectId AppendWireframe(Database db, SteelStructureParams p)
         {
+            if(p.MemberTaperEndDiameterMm.HasValue)throw new InvalidOperationException("圆锥空心管必须保存为真实三维实体。");
             var cadCfg = UserSettings.GetCadDisplaySettings();
             EnsureLayerExists(db, cadCfg.LayerModelWire, cadCfg.ColorModelWire);
             using (Transaction tr = db.TransactionManager.StartTransaction())

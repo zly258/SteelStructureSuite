@@ -121,7 +121,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                 a.ColumnSection==b.ColumnSection&&a.BeamSection==b.BeamSection&&a.BraceSection==b.BraceSection&&a.Material==b.Material&&
                 a.Origin.DistanceTo(b.Origin)<0.01&&Near(a.RotationRad,b.RotationRad)&&Near(a.Span,b.Span)&&Near(a.Height,b.Height)&&Near(a.Length,b.Length)&&
                 a.SectionOrientation==b.SectionOrientation&&a.SectionAlign==b.SectionAlign&&a.PlanAlign==b.PlanAlign&&Near(a.PlateThickness,b.PlateThickness)&&
-                a.SectionRollDeg==b.SectionRollDeg&&a.BaseType==b.BaseType&&a.PlateShapeMode==b.PlateShapeMode&&a.PlateOrientation==b.PlateOrientation&&
+                a.SectionRollDeg==b.SectionRollDeg&&a.MemberTaperEndDiameterMm==b.MemberTaperEndDiameterMm&&a.BaseType==b.BaseType&&a.PlateShapeMode==b.PlateShapeMode&&a.PlateOrientation==b.PlateOrientation&&
                 string.Equals(a.PlateContourSerialized??"",b.PlateContourSerialized??"",StringComparison.Ordinal)&&
                 Near(a.StartCutYawDeg,b.StartCutYawDeg)&&Near(a.StartCutPitchDeg,b.StartCutPitchDeg)&&Near(a.EndCutYawDeg,b.EndCutYawDeg)&&Near(a.EndCutPitchDeg,b.EndCutPitchDeg)&&
                 (a.TrimRecords?.Count??0)==(b.TrimRecords?.Count??0)&&string.Equals(a.MemberMachining??"",b.MemberMachining??"",StringComparison.Ordinal);

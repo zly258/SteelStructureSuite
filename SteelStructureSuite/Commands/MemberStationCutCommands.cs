@@ -289,6 +289,7 @@ namespace SteelStructureSuite.Commands
         }
         private static void CheckIndependent(Database db,Transaction tr,Solid3d ent,SteelStructureParams p,bool allowMachining=false)
         {
+            if(p.MemberTaperEndDiameterMm.HasValue)throw new InvalidOperationException("圆锥管暂不支持分割/加工重映射。");
             if(!allowMachining&&!string.IsNullOrWhiteSpace(p.MemberMachining))
                 throw new InvalidOperationException("带孔槽的杆件尚未支持打断后加工站位自动重映射；请先另存/编辑加工参数。");
             if((p.StructureType!=ParametricStructureType.LinearSteelMember&&p.StructureType!=ParametricStructureType.SteelColumn)||

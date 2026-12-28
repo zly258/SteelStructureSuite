@@ -522,6 +522,8 @@ namespace SteelStructureSuite.Services.Modeling
             rb.Add(new TypedValue((int)DxfCode.Real, p.SpiralTreadLipHeight));
             rb.Add(new TypedValue((int)DxfCode.Real, p.SpiralAngleLeg));
             rb.Add(new TypedValue((int)DxfCode.Real, p.SpiralAngleThickness));
+            rb.Add(new TypedValue((int)DxfCode.Int32,p.MemberTaperEndDiameterMm.HasValue?1:0));
+            rb.Add(new TypedValue((int)DxfCode.Real,p.MemberTaperEndDiameterMm??0));
             xrec.Data = rb;
         }
 
@@ -1006,6 +1008,15 @@ namespace SteelStructureSuite.Services.Modeling
                     p.SpiralTreadLipHeight=Convert.ToDouble(vals[spiralStart+4].Value);
                     p.SpiralAngleLeg=Convert.ToDouble(vals[spiralStart+5].Value);
                     p.SpiralAngleThickness=Convert.ToDouble(vals[spiralStart+6].Value);
+                    if(vals.Length==spiralStart+8)return false; // incomplete new flag/value pair
+                    if(vals.Length>=spiralStart+9)
+                    {
+                        int taperFlag=Convert.ToInt32(vals[spiralStart+7].Value);
+                        double taperDia=Convert.ToDouble(vals[spiralStart+8].Value);
+                        if(taperFlag!=0&&taperFlag!=1 || double.IsNaN(taperDia)||double.IsInfinity(taperDia)||
+                            (taperFlag==1?(taperDia<=0||taperDia>100000):taperDia!=0))return false;
+                        if(taperFlag==1)p.MemberTaperEndDiameterMm=taperDia;
+                    }
                 }
             }
             return true;

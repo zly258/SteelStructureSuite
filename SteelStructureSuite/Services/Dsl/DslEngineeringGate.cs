@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using SteelStructureSuite.Domain.Connection;
 using SteelStructureSuite.Domain.Dsl;
 using SteelStructureSuite.Domain.Engineering;
@@ -59,7 +60,11 @@ namespace SteelStructureSuite.Services.Dsl
             }
 
             bool isWarnMode = string.Equals(mode, "warn", StringComparison.OrdinalIgnoreCase);
-            report.CanExecute = isWarnMode || report.FailCount == 0;
+            bool hasTaper=plan.Operations.OfType<CreateStructureOp>().Any(op=>op.BuildSpec?.MemberTaperEndDiameterMm.HasValue==true);
+            // Warn/disabled review cannot be repurposed to approve an unsupported taper:
+            // the caller must use the explicitly separate geometry-only entrypoint.
+            if(hasTaper)report.EngineeringReviewStatus="NotEvaluated";
+            report.CanExecute = !hasTaper&&(isWarnMode || report.FailCount == 0);
             return report;
         }
 
@@ -127,6 +132,13 @@ namespace SteelStructureSuite.Services.Dsl
                 TypeName = op.StructureType.ToString()
             };
 
+            if(op.BuildSpec?.MemberTaperEndDiameterMm.HasValue==true)
+            {
+                nodeResult.Findings.Add(new ReviewFinding{FindingId="TAPER-REVIEW-001",Domain="变截面",Severity=CheckSeverity.Fail,
+                    Title="变截面圆管局部屈曲与承载尚须独立校核",ActualValue=op.BuildSpec.MemberTaperEndDiameterMm.Value.ToString("R",CultureInfo.InvariantCulture),
+                    RequiredValue="实际局部截面与荷载",Recommendation="仅几何建模，不得使用等截面校核替代。"});
+                nodeResult.Status=CheckSeverity.Fail;report.NodeResults.Add(nodeResult);return;
+            }
             if(enforceReview&&!string.IsNullOrWhiteSpace(op.BuildSpec?.MemberMachining))
             {
                 nodeResult.Findings.Add(new ReviewFinding

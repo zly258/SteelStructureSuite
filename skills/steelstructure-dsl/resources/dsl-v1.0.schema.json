@@ -34,6 +34,7 @@
               "sectionAlign": { "type": "string" },
               "sectionOrientation": { "type": "string" },
               "sectionRollDeg": { "type": "number", "minimum": -360, "maximum": 360 },
+              "memberTaperEndDiameterMm": { "type": "number", "exclusiveMinimum": 0, "maximum": 100000 },
               "memberMachining": { "type": "string", "maxLength": 16384 },
               "planAlign": { "type": "string" },
               "baseType": { "type": "string", "enum": ["None", "SimplePadPlate", "HingedBasePlate", "RigidStiffenedBase", "ShoeBoxBase", "ConcretePedestalBase"] },

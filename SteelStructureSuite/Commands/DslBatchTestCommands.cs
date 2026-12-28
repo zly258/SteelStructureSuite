@@ -244,7 +244,12 @@ namespace SteelStructureSuite.Commands
                             var entity = tr.GetObject(id, OpenMode.ForRead) as Entity;
                             if (op is CreateStructureOp st &&
                                 (entity == null || !SteelDataStorage.TryReadPersistedParams(tr, entity, out var saved) ||
-                                 saved.StructureType != st.StructureType || saved.Tag != (st.BuildSpec.Tag ?? "ST-01") || saved.GeometryOnlyUnreviewed != plan.GeometryOnlyUnreviewed))
+                                 saved.StructureType != st.StructureType || saved.Tag != (st.BuildSpec.Tag ?? "ST-01") || saved.GeometryOnlyUnreviewed != plan.GeometryOnlyUnreviewed ||
+                                 saved.MemberTaperEndDiameterMm != st.BuildSpec.MemberTaperEndDiameterMm ||
+                                 (saved.MemberTaperEndDiameterMm.HasValue &&
+                                  (saved.StartCutYawDeg!=(st.BuildSpec.StartCutYawDeg??0)||saved.StartCutPitchDeg!=(st.BuildSpec.StartCutPitchDeg??0)||
+                                   saved.EndCutYawDeg!=(st.BuildSpec.EndCutYawDeg??0)||saved.EndCutPitchDeg!=(st.BuildSpec.EndCutPitchDeg??0)||
+                                   saved.SectionRollDeg!=st.BuildSpec.SectionRollDeg))))
                                 report.Errors.Add(op.SourceNodeId + ": 原生构件参数回读不一致。");
                             if (op is CreateConnectionOp cn &&
                                 (entity == null || !ConnectionDataStorage.TryReadConnectionData(tr, entity, out var savedConnection) ||

@@ -172,7 +172,7 @@ namespace SteelStructureSuite.Services.Dsl
                     string o="baseType sectionAlign sectionOrientation planAlign";
                     o+=Eq(s.StructureType,"SteelPlate")?" plateShapeMode plateOrientation plateContourSerialized plateSurfaceType plateBoltEnabled":
                         Eq(s.StructureType,"SpiralStair")?" spiralStepCount spiralTreadMode spiralTreadDepth spiralTreadThickness spiralTreadLipHeight spiralAngleLeg spiralAngleThickness":
-                        " startCutYawDeg startCutPitchDeg endCutYawDeg endCutPitchDeg sectionRollDeg memberMachining";
+                        " startCutYawDeg startCutPitchDeg endCutYawDeg endCutPitchDeg sectionRollDeg memberMachining memberTaperEndDiameterMm";
                     if(Eq(s.StructureType,"LinearSteelMember"))o+=" endPointOffsetZ";
                     Keys(Find(e,"options"),o,path+".options",r);
                 }

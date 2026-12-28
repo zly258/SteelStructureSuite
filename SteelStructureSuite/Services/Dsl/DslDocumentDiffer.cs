@@ -387,6 +387,7 @@ namespace SteelStructureSuite.Services.Dsl
             DiffStr("options.sectionOrientation", a?.Options?.SectionOrientation, b?.Options?.SectionOrientation, f);
             DiffDouble("options.sectionRollDeg", a?.Options?.SectionRollDeg, b?.Options?.SectionRollDeg, f);
             DiffStr("options.memberMachining", a?.Options?.MemberMachining, b?.Options?.MemberMachining, f);
+            DiffDouble("options.memberTaperEndDiameterMm",a?.Options?.MemberTaperEndDiameterMm,b?.Options?.MemberTaperEndDiameterMm,f);
             DiffStr("options.planAlign", a?.Options?.PlanAlign, b?.Options?.PlanAlign, f);
             DiffStr("options.baseType", a?.Options?.BaseType, b?.Options?.BaseType, f);
             DiffStr("options.stairLayout", a?.Options?.StairLayout, b?.Options?.StairLayout, f);

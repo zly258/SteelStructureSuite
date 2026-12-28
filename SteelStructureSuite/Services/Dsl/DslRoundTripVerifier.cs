@@ -256,7 +256,7 @@ namespace SteelStructureSuite.Services.Dsl
             double? spiralTreadThickness = null,
             double? spiralTreadLipHeight = null,
             double? spiralAngleLeg = null,
-            double? spiralAngleThickness = null)
+            double? spiralAngleThickness = null, double? memberTaperEndDiameterMm = null)
         {
             return new DslStructureOptionsSpec
             {
@@ -283,6 +283,7 @@ namespace SteelStructureSuite.Services.Dsl
                 EndCutPitchDeg = endCutPitchDeg,
                 SectionRollDeg = sectionRollDeg,
                 MemberMachining = NormalizeOptionalText(memberMachining),
+                MemberTaperEndDiameterMm=memberTaperEndDiameterMm,
                 SupportInverted = supportInverted,
                 SkipStartPost = skipStartPost,
                 StairTurnLeft = stairTurnLeft,
@@ -426,7 +427,7 @@ namespace SteelStructureSuite.Services.Dsl
                     spec.SpiralTreadThickness,
                     spec.SpiralTreadLipHeight,
                     spec.SpiralAngleLeg,
-                    spec.SpiralAngleThickness)
+                    spec.SpiralAngleThickness, spec.MemberTaperEndDiameterMm)
             };
         }
 

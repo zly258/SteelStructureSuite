@@ -212,3 +212,29 @@ Do not use a notch across a cut end with an existing oblique plane, or
 across an entire leaf. Rectangles use conservative overlap bounds against
 other machining; no coincident or overlapping cutters. Native commands:
 `SS_NOTCH_MEMBER` and `SS_RECT_SLOT_MEMBER`.
+
+### Independent tapered circular pipe
+`options.memberTaperEndDiameterMm` changes only an independent centered,
+base-free circular tube into a true linear-radius hollow frustum. The selected
+PipeTube section is its uncut START outer diameter and radial thickness;
+the option is the uncut END outer diameter. The member axis length remains
+the uncut stock length. Existing end-cut angles are inscribed using each
+end's actual diameter. Convert a dimension specified at an oblique cut's
+axis intersection into its uncut stock radius before authoring. No other
+machining, splitting, joints or engineering checks are supported for this
+new tapered geometry. The nominal radial thickness is not a normal-wall
+offset for steep cones; do not substitute it without source confirmation.
+Render offline from the true Manifold hollow taper. Native ACIS volume and
+end-cut checks exist, but CAD execution and topology must be verified in
+the installed CAD. Do not treat a schematic or a source-traced undimensioned
+curve as fabrication proof.
+
+Supported stock end OD: positive, <=100000 mm; wall >=1 mm; smallest
+inner radius >1.5 mm. Both yaw/pitch at each end are within ±60°, and
+the cone generators must not be parallel to either cut plane; positive
+central material must remain. Native engineering gate refuses taper even
+in warn/disabled-review mode. Procurement BOM is gross tapered stock
+(not post-cut mass); its label distinguishes the two diameters and radial
+thickness. Workbench Save As preserves the taper and all four angles and
+rebuilds before writing. The native property editor offers 0 to disable
+taper; this is omitted rather than written as an explicit zero to DSL.

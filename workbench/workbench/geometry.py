@@ -248,6 +248,67 @@ def member_with_end_cuts(sec,a,b,start_yaw=0.,start_pitch=0.,end_yaw=0.,end_pitc
         if before-solid.volume()<=.001:raise ValueError("end cut did not remove actual material")
     return checked(transformed(solid,a,x,y,z),sec.Name)
 
+def tapered_end_removed_volume(r,t,k,q):
+    """Independent Gaussian quadrature of real ring disk segments at each z.
+    Integration intervals split at inner/outer transitions. No mesh volumes
+    or bounding boxes are used to determine expected cut volume.
+    """
+    if q==0:return 0.
+    stops=(0.,q*t/(1+q*k),q*(2*r-t)/(1-q*k),2*q*r/(1-q*k))
+    # Disk area on the discarded side of the plane, clipped to each circle.
+    def disk(rad,offset):
+        ratio=np.clip(offset/rad,-1.,1.)
+        return rad*rad*(np.arccos(-ratio)+ratio*np.sqrt(np.maximum(0.,1-ratio*ratio)))
+    x,w=np.polynomial.legendre.leggauss(96);total=0.
+    for a,b in zip(stops,stops[1:]):
+        if b<=a:continue
+        z=(a+b)/2+(b-a)*x/2;rad=r+k*z;off=r-z/q
+        total+=(b-a)/2*float(np.dot(w,disk(rad,off)-disk(rad-t,off)))
+    return total
+
+def tapered_pipe_member(sec,a,b,end_diameter,start_yaw=0.,start_pitch=0.,end_yaw=0.,end_pitch=0.,*,preferred=None):
+    """Strict radial-wall circular frustum, actual inscribed end planes."""
+    a=vec(a);b=vec(b);x,y,z=frame(a,b,preferred);length=float(np.linalg.norm(b-a))
+    if not math.isfinite(length) or not 1<=length<=math.sqrt(2)*1e6 or sec.Shape!="PipeTube" or not math.isfinite(sec.B) or abs(sec.H-sec.B)>1e-6:
+        raise ValueError("taper requires independent circular pipe")
+    if isinstance(end_diameter,bool) or not isinstance(end_diameter,(float,int)) or not math.isfinite(end_diameter) or max(sec.H,end_diameter)>100000:
+        raise ValueError("invalid taper diameter")
+    r0,r1,t=sec.H/2,end_diameter/2,sec.Tw
+    if not all(math.isfinite(v) for v in (r0,r1,t)) or t<1 or min(r0,r1)-t<=1.5:
+        raise ValueError("invalid radial wall or taper")
+    angles=(start_yaw,start_pitch,end_yaw,end_pitch)
+    if any(not isinstance(v,(int,float)) or isinstance(v,bool) or not math.isfinite(v) or abs(v)>60 for v in angles):
+        raise ValueError("invalid cut angle")
+    k=(r1-r0)/length;values=[(math.tan(math.radians(yaw)),math.tan(math.radians(pitch))) for yaw,pitch in ((start_yaw,start_pitch),(end_yaw,end_pitch))]
+    shifts=[];discard=0.
+    for i,(yaw,pitch) in enumerate(values):
+        q=math.hypot(yaw,pitch);slope=k if i==0 else -k
+        if q*abs(slope)>=1:raise ValueError("end plane parallel to cone generator")
+        shift=q*(r0 if i==0 else r1);shifts.append(shift)
+        depth=2*shift/(1-q*slope)
+        if 0<depth/math.sqrt(1+q*q)<1:raise ValueError("native trim less than 1 mm")
+        discard+=depth
+    if discard>=length:raise ValueError("end planes eliminate central material")
+    # 0.001mm maximum circular sag; use consistent inner/outer polygon sampling.
+    n=max(128,math.ceil(math.pi/math.acos(1-min(.001,max(r0,r1)*.5)/max(r0,r1))))
+    if n>20000:raise ValueError("taper profile exceeds preview tessellation limit")
+    ext=.1/(1+abs(k))
+    outer=Manifold.cylinder(length,r0,r1,n)
+    inner=Manifold.cylinder(length+2*ext,r0-t-k*ext,r1-t+k*ext,n).translate((0,0,-ext))
+    solid=checked(outer-inner,"hollow taper")
+    expected=math.pi*length*t*(r0+r1-t)
+    if abs(solid.volume()-expected)>max(.1,expected*0.0001):raise ValueError("taper stock volume mismatch")
+    for i,((yaw,pitch),shift) in enumerate(zip(values,shifts)):
+        if not yaw and not pitch:continue
+        normal=np.array([pitch,yaw,1. if i==0 else -1.]);offset=shift if i==0 else -(length-shift)
+        before=solid.volume()
+        expected_cut=tapered_end_removed_volume(r0 if i==0 else r1,t,k if i==0 else -k,math.hypot(yaw,pitch))
+        solid=checked(solid.trim_by_plane(normal.tolist(),offset/np.linalg.norm(normal)),"taper end plane")
+        removed=before-solid.volume()
+        if removed<=.001 or abs(removed-expected_cut)>max(.1,expected_cut*.0002):
+            raise ValueError("taper end plane volume differs from independent circular-ring integral")
+    return checked(transformed(solid,a,x,y,z),"tapered circular pipe")
+
 def box(bottom,x,y,z):
     if min(x,y,z)<=0:raise ValueError("板件尺寸非法")
     return checked(Manifold.cube((x,y,z),True).translate(tuple(vec(bottom)+np.array([0,0,z/2]))),"plate")

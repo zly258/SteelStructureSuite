@@ -83,6 +83,7 @@ namespace SteelStructureSuite.Domain.Models
         public double? SectionRollDeg { get; set; }
         /// <summary>Explicit independent stock machining features, validated in the local H/B/Z frame.</summary>
         public string MemberMachining { get; set; } = string.Empty;
+        public double? MemberTaperEndDiameterMm { get; set; }
         public bool HasValidExplicitSectionRoll() => !SectionRollDeg.HasValue ||
             ((StructureType == ParametricStructureType.LinearSteelMember || StructureType == ParametricStructureType.SteelColumn) &&
              !double.IsNaN(SectionRollDeg.Value) && !double.IsInfinity(SectionRollDeg.Value) && Math.Abs(SectionRollDeg.Value) <= 360 &&
@@ -1181,6 +1182,7 @@ namespace SteelStructureSuite.Domain.Models
             SectionOrientation = source.SectionOrientation;
             SectionRollDeg = source.SectionRollDeg;
             MemberMachining=source.MemberMachining;
+            MemberTaperEndDiameterMm=source.MemberTaperEndDiameterMm;
             PlanAlign = source.PlanAlign;
             SkipStartPost = source.SkipStartPost;
             StairLayout = source.StairLayout;
@@ -1284,6 +1286,7 @@ namespace SteelStructureSuite.Domain.Models
                 SectionOrientation = SectionOrientation,
                 SectionRollDeg = SectionRollDeg,
                 MemberMachining=MemberMachining,
+                MemberTaperEndDiameterMm=MemberTaperEndDiameterMm,
                 PlanAlign = PlanAlign,
                 SkipStartPost = SkipStartPost,
                 StairLayout = StairLayout,

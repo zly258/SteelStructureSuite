@@ -189,6 +189,25 @@ class ExactDrawingGeometry(unittest.TestCase):
                     "N,FlangeTop,200,0,200,50","N,FlangeTop,15,65,30,60;H,FlangeTop,40,62,10"):
             with self.assertRaises(ValueError):machining.plan(bad,w,1000)
 
+    def test_taper_pipe_actual_hollow_geometry_and_dsl(self):
+        import math
+        from workbench.geometry import section,tapered_pipe_member
+        sec=section("P140x6");length=2400
+        stock=tapered_pipe_member(sec,(0,0,0),(0,0,length),60)
+        expected=math.pi*length*6*(70+30-6)
+        self.assertAlmostEqual(stock.volume(),expected,delta=expected*.0001)
+        self.assertEqual(len(stock.decompose()),1)
+        cut=tapered_pipe_member(sec,(0,0,0),(0,0,length),60,15)
+        self.assertLess(cut.volume(),stock.volume())
+        self.assertLess((cut-stock).volume(),.001)
+        node={"id":"T","structureType":"SteelColumn","geometry":{"height":length},
+              "sections":{"columnSection":sec.Name},"options":{"baseType":"None","memberTaperEndDiameterMm":60,"startCutYawDeg":15}}
+        key,p=dsl.decode(doc(node));actual=dsl.build_preview(key,p).parts[0].solid
+        self.assertLess((actual-cut).volume()+(cut-actual).volume(),.005)
+        for d in (10,-1,math.nan):
+            with self.assertRaises(ValueError):tapered_pipe_member(sec,(0,0,0),(0,0,length),d)
+        with self.assertRaises(ValueError):tapered_pipe_member(section("L75x50x6"),(0,0,0),(0,0,length),60)
+
     def test_curated_manifest_excludes_unlisted_and_outside_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             base=Path(tmp); root=base/"dsl"; root.mkdir()

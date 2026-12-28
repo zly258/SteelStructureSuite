@@ -11,6 +11,35 @@ namespace SteelStructureSuite.Tests
     public class MemberMachiningTests
     {
         [Fact]
+        public void TaperedPipeUsesActualEndRadiusAndRejectsInvalidStock()
+        {
+            var sec=new SectionProfile("P",SectionShapeType.PipeTube,140,140,5,5);
+            Assert.True(MemberEndCutGeometry.TryPlanTaperedPipe(sec,2400,60,0,0,0,0,out _,out var shift,out double v));
+            Assert.Equal(Math.PI*2400*5*(70+30-5),v,7);Assert.Equal(0,shift[0]);Assert.Equal(0,shift[1]);
+            double ang=Math.Atan(.65)*180/Math.PI;
+            Assert.True(MemberEndCutGeometry.TryPlanTaperedPipe(sec,2000,60,-ang,0,ang,0,out _,out shift,out _));
+            Assert.Equal(45.5,shift[0],8);Assert.Equal(19.5,shift[1],8);
+            Assert.False(MemberEndCutGeometry.TryPlanTaperedPipe(sec,100,10,0,0,0,0,out _,out _,out _));
+            Assert.False(MemberEndCutGeometry.TryPlanTaperedPipe(sec,80,60,ang,0,ang,0,out _,out _,out _));
+            Assert.False(MemberEndCutGeometry.TryPlanTaperedPipe(new SectionProfile("W",SectionShapeType.HBeam,140,140,5,5),2400,60,0,0,0,0,out _,out _,out _));
+        }
+        [Fact]
+        public void TaperedPipeDslRoundTripRejectsEngineeringAndBadOptions()
+        {
+            const string json="{\"dslVersion\":\"1.0.0\",\"structures\":[{\"id\":\"T\",\"structureType\":\"SteelColumn\",\"placement\":{\"mode\":\"world\",\"origin\":[0,0,0]},\"geometry\":{\"height\":2400},\"sections\":{\"columnSection\":\"P140x6\"},\"options\":{\"baseType\":\"None\",\"memberTaperEndDiameterMm\":60,\"startCutYawDeg\":15}}]}";
+            var gate=DslGeometryGate.DryRun(json,out var plan);
+            Assert.True(gate.CanExecuteGeometry,string.Join(";",gate.Diagnostics.Select(x=>x.Message)));
+            var spec=Assert.IsType<CreateStructureOp>(Assert.Single(plan.Operations)).BuildSpec;
+            Assert.Equal(60,spec.MemberTaperEndDiameterMm);
+            Assert.True(DslRoundTripVerifier.Verify(DslDocumentParser.Parse(json).Document).IsLossless);
+            Assert.Contains(DslEngineeringGate.DryRun(json,out _).NodeResults.SelectMany(n=>n.Findings),f=>f.FindingId=="TAPER-REVIEW-001");
+            Assert.False(DslGeometryGate.DryRun(json.Replace("P140x6","L75x50x6"),out _).CanExecuteGeometry);
+            Assert.False(DslGeometryGate.DryRun(json.Replace("60,\"startCut","10,\"startCut"),out _).CanExecuteGeometry);
+            var p=new SteelStructureParams{MemberTaperEndDiameterMm=60};
+            Assert.Equal(60,p.Clone().MemberTaperEndDiameterMm);
+            var copy=new SteelStructureParams();copy.CopyFrom(p);Assert.Equal(60,copy.MemberTaperEndDiameterMm);
+        }
+        [Fact]
         public void HBeamWebAndFlangeMachiningTargetsOnlyActualLeaf()
         {
             var section=new SectionProfile("W",SectionShapeType.HBeam,200,150,8,12);

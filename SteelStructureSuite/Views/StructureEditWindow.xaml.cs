@@ -450,6 +450,61 @@ namespace SteelStructureSuite.Views
                 },
                 new StructureParameterModel.FieldSpec
                 {
+                    Label="圆锥管末端外径 (mm)",Category=catGeo,ValueType=typeof(double),
+                    Description="0 为普通等截面管；选用起始毛坯外径和壁厚的圆管截面，末端径独立输入。斜切按实际毛坯端径计算。",
+                    Visible=(Data.StructureType==ParametricStructureType.LinearSteelMember||Data.StructureType==ParametricStructureType.SteelColumn),
+                    Get=()=>Data.MemberTaperEndDiameterMm??0,
+                    Set=v=>{
+                        double d=Convert.ToDouble(v);
+                        if(double.IsNaN(d)||double.IsInfinity(d)||d<0)throw new ArgumentException("无效圆锥管末端外径。");
+                        if(d>0)
+                        {
+                            var sec=SectionCatalogService.TryFindByName(Data.ColumnSection);
+                            double stock=Data.StructureType==ParametricStructureType.SteelColumn?Data.Height:Math.Sqrt(Data.Span*Data.Span+Data.EndPointOffsetZ*Data.EndPointOffsetZ);
+                            if(Data.BaseType!=ColumnBaseType.None||Data.SectionAlign!=SectionAlignment.Center||Data.PlanAlign!=PlanBaselineAlignment.Center||
+                                !string.IsNullOrWhiteSpace(Data.MemberMachining)||Data.UseCurveFrame||
+                                !MemberEndCutGeometry.TryPlanTaperedPipe(sec,stock,d,Data.StartCutYawDeg,Data.StartCutPitchDeg,
+                                    Data.EndCutYawDeg,Data.EndCutPitchDeg,out _,out _,out _))
+                                throw new ArgumentException("需要真实圆管截面、居中无柱脚、有效径厚比和端切余量。");
+                        }
+                        Data.MemberTaperEndDiameterMm=d==0?(double?)null:d;
+                        if(d>0)Data.GeometryOnlyUnreviewed=true;
+                    }
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Label="起端偏航 (°)",Category=catGeo,ValueType=typeof(double),
+                    Description="圆锥管本地截面轴方向的实际毛坯内接斜切，范围 ±60°；保留毛坯基准长度。",
+                    Visible=(Data.StructureType==ParametricStructureType.LinearSteelMember||Data.StructureType==ParametricStructureType.SteelColumn)&&
+                        (Data.MemberTaperEndDiameterMm.HasValue||SectionCatalogService.TryFindByName(Data.ColumnSection)?.Shape==SectionShapeType.PipeTube),
+                    Get=()=>Data.StartCutYawDeg,Set=v=>SetIndependentCutAngle(0,Convert.ToDouble(v))
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Label="起端俯仰 (°)",Category=catGeo,ValueType=typeof(double),
+                    Description="圆锥管本地截面轴方向的实际毛坯内接斜切，范围 ±60°；保留毛坯基准长度。",
+                    Visible=(Data.StructureType==ParametricStructureType.LinearSteelMember||Data.StructureType==ParametricStructureType.SteelColumn)&&
+                        (Data.MemberTaperEndDiameterMm.HasValue||SectionCatalogService.TryFindByName(Data.ColumnSection)?.Shape==SectionShapeType.PipeTube),
+                    Get=()=>Data.StartCutPitchDeg,Set=v=>SetIndependentCutAngle(1,Convert.ToDouble(v))
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Label="末端偏航 (°)",Category=catGeo,ValueType=typeof(double),
+                    Description="圆锥管本地截面轴方向的实际毛坯内接斜切，范围 ±60°；保留毛坯基准长度。",
+                    Visible=(Data.StructureType==ParametricStructureType.LinearSteelMember||Data.StructureType==ParametricStructureType.SteelColumn)&&
+                        (Data.MemberTaperEndDiameterMm.HasValue||SectionCatalogService.TryFindByName(Data.ColumnSection)?.Shape==SectionShapeType.PipeTube),
+                    Get=()=>Data.EndCutYawDeg,Set=v=>SetIndependentCutAngle(2,Convert.ToDouble(v))
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Label="末端俯仰 (°)",Category=catGeo,ValueType=typeof(double),
+                    Description="圆锥管本地截面轴方向的实际毛坯内接斜切，范围 ±60°；保留毛坯基准长度。",
+                    Visible=(Data.StructureType==ParametricStructureType.LinearSteelMember||Data.StructureType==ParametricStructureType.SteelColumn)&&
+                        (Data.MemberTaperEndDiameterMm.HasValue||SectionCatalogService.TryFindByName(Data.ColumnSection)?.Shape==SectionShapeType.PipeTube),
+                    Get=()=>Data.EndCutPitchDeg,Set=v=>SetIndependentCutAngle(3,Convert.ToDouble(v))
+                },
+                new StructureParameterModel.FieldSpec
+                {
                     Label = "型钢加工孔槽", Category = catGeo, ValueType = typeof(string),
                     Description = "H,Web,轴向站位,横向偏移,直径；S,FlangeTop,站位,偏移,宽,总长,角度。N/R,Face,站位,偏移,横宽,轴长 为开口缺口/矩形槽；分号分隔；角钢 LegH/LegB。",
                     Visible = Data.StructureType == ParametricStructureType.LinearSteelMember || Data.StructureType == ParametricStructureType.SteelColumn,
@@ -2574,6 +2629,21 @@ namespace SteelStructureSuite.Views
         {
             // 主题样式已移除，统一使用 WPF 默认按钮外观。
         }
+        private void SetIndependentCutAngle(int index,double val)
+        {
+            var angles=new[]{Data.StartCutYawDeg,Data.StartCutPitchDeg,Data.EndCutYawDeg,Data.EndCutPitchDeg};
+            angles[index]=val;
+            var sec=SectionCatalogService.TryFindByName(Data.ColumnSection);
+            double length=Data.StructureType==ParametricStructureType.SteelColumn?Data.Height:Math.Sqrt(Data.Span*Data.Span+Data.EndPointOffsetZ*Data.EndPointOffsetZ);
+            bool valid=Data.MemberTaperEndDiameterMm.HasValue
+                ? MemberEndCutGeometry.TryPlanTaperedPipe(sec,length,Data.MemberTaperEndDiameterMm.Value,angles[0],angles[1],angles[2],angles[3],out _,out _,out _)
+                : MemberEndCutGeometry.TryPlan(sec,length,angles[0],angles[1],angles[2],angles[3],out _,out _);
+            if(!valid||Data.BaseType!=ColumnBaseType.None||Data.SectionAlign!=SectionAlignment.Center||Data.PlanAlign!=PlanBaselineAlignment.Center)
+                throw new ArgumentException("独立管件端切须符合实际截面、±60° 与剩余材料限制。");
+            Data.StartCutYawDeg=angles[0];Data.StartCutPitchDeg=angles[1];Data.EndCutYawDeg=angles[2];Data.EndCutPitchDeg=angles[3];
+            Data.GeometryOnlyUnreviewed=true;
+        }
+
         internal static ParametricComponentDesignInput BuildDesignInputFromParams(SteelStructureParams p)
         {
             if (p == null)
@@ -2582,6 +2652,7 @@ namespace SteelStructureSuite.Views
             ParametricComponentDesignInput input = ParametricComponentDesignInput.CreateDefaultFor(p.StructureType);
             input.ComponentId = string.IsNullOrWhiteSpace(p.Tag) ? input.ComponentId : p.Tag.Trim();
             input.ComponentType = p.StructureType;
+            input.MemberTaperEndDiameterMm=p.MemberTaperEndDiameterMm;
             input.SteelGrade = ParseSteelGradeFromMaterial(p.Material);
 
             if (p.Span > 10.0) input.SpanMm = p.Span;

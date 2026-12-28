@@ -167,6 +167,7 @@ namespace SteelStructureSuite.Services.Drawing
                   .Append('|').Append(p.SectionAlign).Append('|').Append(p.SectionOrientation).Append('|').Append(p.PlanAlign)
                   .Append('|').Append(p.SectionRollDeg?.ToString("R", CultureInfo.InvariantCulture) ?? "LEGACY")
                   .Append('|').Append(p.MemberMachining??string.Empty);
+                if(p.MemberTaperEndDiameterMm.HasValue)sb.Append("|TAPER:").Append(p.MemberTaperEndDiameterMm.Value.ToString("R",CultureInfo.InvariantCulture));
             }
             if (p.StructureType == ParametricStructureType.SteelPlate)
             {

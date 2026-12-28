@@ -710,6 +710,11 @@ namespace SteelStructureSuite.Domain.Dsl
         [JsonPropertyName("memberMachining")]
 #endif
         public string MemberMachining { get; set; }
+        [DataMember(Name = "memberTaperEndDiameterMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("memberTaperEndDiameterMm")]
+#endif
+        public double? MemberTaperEndDiameterMm { get; set; }
 
         [DataMember(Name = "planAlign", EmitDefaultValue = false)]
 #if NET8_0_OR_GREATER

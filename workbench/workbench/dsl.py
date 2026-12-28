@@ -17,6 +17,7 @@ GEO={"span":"Span","length":"Length","height":"Height","subHeight":"SubHeight","
 SECS={"columnSection":"ColumnSection","beamSection":"BeamSection","braceSection":"BraceSection"}
 OPTS={"spiralStepCount":"SpiralStepCount","spiralTreadMode":"SpiralTreadMode","spiralTreadDepth":"SpiralTreadDepth","spiralTreadThickness":"SpiralTreadThickness","spiralTreadLipHeight":"SpiralTreadLipHeight","spiralAngleLeg":"SpiralAngleLeg","spiralAngleThickness":"SpiralAngleThickness","rackTierCount":"RackTierCount","rackBraceMode":"RackBraceMode","baseType":"BaseType","sectionAlign":"SectionAlign","sectionOrientation":"SectionOrientation","planAlign":"PlanAlign","stairLayout":"StairLayout","supportRoot":"SupportRoot","supportInverted":"SupportInverted","pipeClamp":"PipeClamp","pipeNominalDia":"PipeNominalDia","pipeCount":"PipeCount","zoneBaysXText":"ZoneBaysXText","zoneBaysYText":"ZoneBaysYText","rackBaySpacingsText":"RackBaySpacingsText","pipeSpecsText":"PipeSpecsText","pipeSpacingsText":"PipeSpacingsText","stairTurnLeft":"StairTurnLeft","stairWellGap":"StairWellGap","skipStartPost":"SkipStartPost","endPointOffsetZ":"EndPointOffsetZ"}
 CUT_OPTIONS={"startCutYawDeg":"StartCutYawDeg","startCutPitchDeg":"StartCutPitchDeg","endCutYawDeg":"EndCutYawDeg","endCutPitchDeg":"EndCutPitchDeg"}
+MEMBER_OPTIONS={**CUT_OPTIONS,"sectionRollDeg":"SectionRollDeg","memberMachining":"MemberMachining","memberTaperEndDiameterMm":"MemberTaperEndDiameterMm"}
 PLATE_OPTIONS={"plateShapeMode":"PlateShapeMode","plateOrientation":"PlateOrientation","plateSurfaceType":"PlateSurfaceType","plateContourSerialized":"PlateContourSerialized","plateBoltEnabled":"PlateBoltEnabled"}
 STRICT={"mode":"strict","enforceConstructionBounds":True,"enforceEngineeringReview":True,"allowSectionFallback":False}
 
@@ -63,7 +64,7 @@ def decode(doc):
             raise ValueError("独立杆件跨度必须为 50~1000000 mm；禁止静默放大")
     c=s.get("sections") or {};_keys(c,SECS,"sections")
     o=s.get("options") or {}
-    allowed={**OPTS,**PLATE_OPTIONS} if key=="SteelPlate" else {**OPTS,**CUT_OPTIONS,"sectionRollDeg":"SectionRollDeg","memberMachining":"MemberMachining"} if key in ("LinearSteelMember","SteelColumn") else OPTS
+    allowed={**OPTS,**PLATE_OPTIONS} if key=="SteelPlate" else {**OPTS,**MEMBER_OPTIONS} if key in ("LinearSteelMember","SteelColumn") else OPTS
     _keys(o,allowed,"options")
     for k in CUT_OPTIONS:
         if k in o and (not isinstance(o[k],(int,float)) or isinstance(o[k],bool) or not math.isfinite(o[k]) or abs(o[k])>60):raise ValueError("end cut angle must be -60..60 degrees")
@@ -71,6 +72,10 @@ def decode(doc):
         v=o["sectionRollDeg"]
         if not isinstance(v,(int,float)) or isinstance(v,bool) or not math.isfinite(v) or abs(v)>360:
             raise ValueError("section roll must be finite within -360..360 degrees")
+    if "memberTaperEndDiameterMm" in o:
+        v=o["memberTaperEndDiameterMm"]
+        if not isinstance(v,(int,float)) or isinstance(v,bool) or not math.isfinite(v) or not 0<v<=100000:
+            raise ValueError("memberTaperEndDiameterMm requires positive finite stock end OD")
     if "memberMachining" in o and (not isinstance(o["memberMachining"],str) or len(o["memberMachining"])>16384):
         raise ValueError("invalid member machining text")
     native=presets()[key];h=g.get("height",native["HeightMm"])
@@ -78,6 +83,12 @@ def decode(doc):
     for a,b in ((g,GEO),(c,SECS),(o,allowed)):
         for k,v in a.items():
             if v is not None:params[b[k]]=v
+    # Editable native optional fields: zero in the editor means disabled,
+    # never serialized as an explicit zero taper in the DSL.
+    if key in ("LinearSteelMember","SteelColumn") and section(params["ColumnSection"]).Shape=="PipeTube":
+        params["MemberTaperEndDiameterMm"]=float(params.get("MemberTaperEndDiameterMm",0.))
+        for v in CUT_OPTIONS.values():params[v]=float(params.get(v,0.))
+        if "SectionRollDeg" in params:params["SectionRollDeg"]=float(params["SectionRollDeg"])
     params["OriginX"],params["OriginY"],params["OriginZ"]=origin;params["RotationDeg"]=rot
     params["Material"]=s.get("material","Q355B")
     # User-supplied engineering loads are not boiled into preview geometry.
@@ -408,9 +419,13 @@ def build_preview(key, params):
         accepted=e.defaults(key);model=e.build(key,{k:p[k] for k in accepted if k in p});model.params=p
     cuts=[p.get(name,0.) for name in CUT_OPTIONS.values()]
     machining=p.get("MemberMachining","")
+    taper=p.get("MemberTaperEndDiameterMm")
+    if taper is not None and not isinstance(taper,bool) and taper==0:taper=None
+    if taper is not None and (key not in ("LinearSteelMember","SteelColumn") or section_align!="Center" or plan_align!="Center" or machining):
+        raise ValueError("taper requires centered independent base-free pipe stock without extra machining")
     if machining and (key not in ("LinearSteelMember","SteelColumn") or section_align!="Center" or plan_align!="Center" or p.get("BaseType","None")!="None"):
         raise ValueError("member machining requires centered base-free independent stock")
-    if any(cuts) or nondefault_align or explicit_roll is not None or machining:
+    if any(cuts) or nondefault_align or explicit_roll is not None or machining or taper is not None:
         if key not in ("LinearSteelMember","SteelColumn") or len(model.parts)!=1:
             raise NotImplementedError("截面姿态和端切仅支持独立杆件")
         part=model.parts[0];sec=section(p["ColumnSection"])
@@ -429,8 +444,12 @@ def build_preview(key, params):
             roll=math.radians(roll_by_orientation[section_orientation] if explicit_roll is None else explicit_roll)
             preferred=x0*math.cos(roll)+y0*math.sin(roll)
         part.start=tuple(a);part.end=tuple(b)
-        part.solid=(member_with_end_cuts(sec,a,b,*cuts,preferred=preferred)
+        part.solid=(tapered_pipe_member(sec,a,b,taper,*cuts,preferred=preferred)
+                    if taper is not None else member_with_end_cuts(sec,a,b,*cuts,preferred=preferred)
                     if any(cuts) else member(sec,a,b,preferred))
+        if taper is not None:
+            part.section=f"P{sec.H:g}/{taper:g}x{sec.Tw:g}"
+            model.warnings.append("真实线性径变圆管；几何检验不等于变截面工程验收。")
         if machining:
             from . import machining as machine
             features=machine.plan(machining,sec,float(np.linalg.norm(b-a)),cuts)
@@ -509,13 +528,27 @@ def save_copy(source_path,params,target_path):
         return target
     doc=read(source);key,_=decode(doc);p=dict(params)
     s=doc["structures"][0]
-    for dog,m in (("geometry",GEO),("sections",SECS),("options",{**OPTS,**PLATE_OPTIONS} if key=="SteelPlate" else OPTS)):
+    if key in ("LinearSteelMember","SteelColumn"):
+        # Only actual independent-member geometry fields, not default values
+        # inherited from other parametric families (which fail CAD geometry gate).
+        geo={"span":"Span"} if key=="LinearSteelMember" else {"height":"Height"}
+        opt={**MEMBER_OPTIONS,**{k:OPTS[k] for k in ("baseType","sectionAlign","sectionOrientation","planAlign")}}
+        if key=="LinearSteelMember":opt["endPointOffsetZ"]="EndPointOffsetZ"
+        # Keep any original optional fields, but never inject unrelated defaults.
+        opt.update({k:v for k,v in OPTS.items() if k in (s.get("options") or {})})
+        maps=(("geometry",geo),("sections",SECS),("options",opt))
+    else:
+        maps=(("geometry",GEO),("sections",SECS),("options",{**OPTS,**PLATE_OPTIONS} if key=="SteelPlate" else OPTS))
+    for dog,m in maps:
         obj=s.setdefault(dog,{})
         for k,v in m.items():
-            if v in p:obj[k]=p[v]
+            if v in p:
+                if k=="memberTaperEndDiameterMm" and p[v]==0 and not isinstance(p[v],bool):obj.pop(k,None)
+                else:obj[k]=p[v]
     s["placement"]={"mode":"world","origin":[p["OriginX"],p["OriginY"],p["OriginZ"]],"rotationDeg":p["RotationDeg"]}
     s["material"]=p.get("Material",s.get("material","Q355B"))
     doc["validationPolicy"]=STRICT.copy()
-    decode(doc)
+    decoded_key,decoded=decode(doc)
+    build_preview(decoded_key,decoded) # invalid geometry never becomes a saved DSL copy
     target.write_text(json.dumps(doc,ensure_ascii=False,indent=2,allow_nan=False)+"\n",encoding="utf-8")
     return target
