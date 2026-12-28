@@ -83,8 +83,9 @@
                                   Checked="OnFilterChanged"
                                   Unchecked="OnFilterChanged" />
                         <TextBox x:Name="TxtSearch"
-                                 ToolTip="按构件名称、规范号或关键字搜索"
-                                 TextChanged="OnSearchTextChanged" />
+                                 InputMethod.IsInputMethodEnabled="True"
+                                 ToolTip="按构件名称、规范号或关键字搜索，按 Enter 触发搜索"
+                                 PreviewKeyDown="OnSearchPreviewKeyDown" />
                     </DockPanel>
                     <TextBlock x:Name="TxtCatalogStats"
                                DockPanel.Dock="Bottom"

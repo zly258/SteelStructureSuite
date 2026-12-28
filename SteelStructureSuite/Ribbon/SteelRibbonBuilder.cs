@@ -137,44 +137,12 @@ namespace SteelStructureSuite.Ribbon
                     }
                 }
 
-                // PANEL_PARAMETRIC：将 8 个行业分类合并为 1 个「行业分类」小号级联下拉
-                if (string.Equals(panelSpec.PanelId, "PANEL_PARAMETRIC", StringComparison.OrdinalIgnoreCase) &&
+                // 「行业分类」（PANEL_PARAMETRIC）与「节点分类」（PANEL_CONNECTION）下拉已从 Ribbon 去除；
+                // 全部构件与节点分类仍保留在「构件库」「节点库」大按钮窗口内的树形目录中。
+                if (!string.Equals(panelSpec.PanelId, "PANEL_PARAMETRIC", StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(panelSpec.PanelId, "PANEL_CONNECTION", StringComparison.OrdinalIgnoreCase) &&
+                    panelSpec.CompactDropdowns &&
                     panelSpec.Groups != null)
-                {
-                    List<RibbonMenuGroupSpec> industryGroups = panelSpec.Groups
-                        .Where(g => g != null
-                                    && g.Items != null
-                                    && g.Items.Count > 0
-                                    && (string.IsNullOrWhiteSpace(g.GroupId) || !renderedDropdownIds.Contains(g.GroupId)))
-                        .ToList();
-                    if (industryGroups.Count > 0)
-                    {
-                        compactItems.Add(CreateMergedIndustryDropdown(industryGroups));
-                    }
-                }
-                // PANEL_CONNECTION：将 5 个节点分类下拉合并为 1 个「节点分类」小号级联下拉
-                else if (string.Equals(panelSpec.PanelId, "PANEL_CONNECTION", StringComparison.OrdinalIgnoreCase) &&
-                         panelSpec.Groups != null)
-                {
-                    List<RibbonMenuGroupSpec> nodeGroups = panelSpec.Groups
-                        .Where(g => g != null
-                                    && g.DisplayStyle == RibbonGroupDisplayStyle.DropdownMenu
-                                    && g.Items != null
-                                    && g.Items.Count > 0
-                                    && (string.IsNullOrWhiteSpace(g.GroupId) || !renderedDropdownIds.Contains(g.GroupId)))
-                        .ToList();
-                    if (nodeGroups.Count > 0)
-                    {
-                        int totalEntries = nodeGroups.Sum(g => g.Items.Count);
-                        compactItems.Add(CreateMergedCascadeDropdown(
-                            nodeGroups,
-                            "节点分类",
-                            "catalog",
-                            "节点分类（全部节点深化）",
-                            $"按 {nodeGroups.Count} 个分类快速调用全部 {totalEntries} 类节点深化命令。"));
-                    }
-                }
-                else if (panelSpec.CompactDropdowns && panelSpec.Groups != null)
                 {
                     List<RibbonMenuGroupSpec> dropdownGroups = panelSpec.Groups
                         .Where(g => g != null

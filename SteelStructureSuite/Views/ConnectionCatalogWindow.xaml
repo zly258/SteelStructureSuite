@@ -73,8 +73,9 @@
                     <TextBlock DockPanel.Dock="Top" Text="节点分类目录" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
                     <TextBox x:Name="TxtSearch"
                              DockPanel.Dock="Top"
-                             ToolTip="按节点名称、规范号、命令或关键字搜索"
-                             TextChanged="OnSearchTextChanged"
+                             InputMethod.IsInputMethodEnabled="True"
+                             ToolTip="按节点名称、规范号、命令或关键字搜索，按 Enter 触发搜索"
+                             PreviewKeyDown="OnSearchPreviewKeyDown"
                              Margin="0,0,0,6" />
                     <CheckBox x:Name="ChkFavoritesOnly"
                               DockPanel.Dock="Top"

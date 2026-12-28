@@ -278,6 +278,15 @@ namespace SteelStructureSuite.Views
 
         private void OnFilterChanged(object sender, EventArgs e) => ApplyFilter();
 
+        private void OnFilterPreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                e.Handled = true;
+                ApplyFilter();
+            }
+        }
+
         private void OnSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             UpdateButtons();

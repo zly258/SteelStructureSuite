@@ -129,9 +129,11 @@ namespace SteelStructureSuite.Views
             TxtCatalogStats.Text = $"共 {allMatched.Count} 类节点 · 收藏 {_favorites.Count} 类";
 
             if (nodeToSelect == null) nodeToSelect = allNode;
+            bool searchFocused = TxtSearch != null && TxtSearch.IsKeyboardFocusWithin;
             nodeToSelect.IsSelected = true;
-            nodeToSelect.BringIntoView();
+            if (!searchFocused) nodeToSelect.BringIntoView();
             RefreshCardsForActiveGroup();
+            if (searchFocused) TxtSearch.Focus();
         }
 
         private void RefreshCardsForActiveGroup()
@@ -295,7 +297,14 @@ namespace SteelStructureSuite.Views
             return candidates.FirstOrDefault(File.Exists);
         }
 
-        private void OnSearchTextChanged(object sender, TextChangedEventArgs e) => RebuildTreeAndCards();
+        private void OnSearchPreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                e.Handled = true;
+                RebuildTreeAndCards();
+            }
+        }
 
         private void OnFavoritesFilterChanged(object sender, RoutedEventArgs e)
         {

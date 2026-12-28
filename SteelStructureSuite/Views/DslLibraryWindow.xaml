@@ -57,8 +57,9 @@
 
                     <TextBlock Grid.Column="8" Text="检索" VerticalAlignment="Center" />
                     <TextBox x:Name="TxtFilter" Grid.Column="10"
-                             ToolTip="按名称、分类、标签或说明模糊检索"
-                             TextChanged="OnFilterChanged" />
+                             InputMethod.IsInputMethodEnabled="True"
+                             ToolTip="按名称、分类、标签或说明模糊检索，按 Enter 触发搜索"
+                             PreviewKeyDown="OnFilterPreviewKeyDown" />
                     <Border Grid.Column="12" Style="{StaticResource Panel.Badge}">
                         <TextBlock x:Name="TxtCount" Text="0 项" />
                     </Border>
