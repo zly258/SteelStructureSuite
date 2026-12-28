@@ -57,4 +57,4 @@ SS_DSL_APPLY（落图/增量更新）、SS_DSL_DRYRUN（只检查）、SS_DSL_EX
 - 不把多构件静态坐标或整体缩放称为参数化。已支持 recipe 的案例才提供整体参数编辑。
 - 保留原始真实图纸 DSL；同名 `.parameters.json` 用 sourceSha256 绑定其原始几何，独立定义具名 length/integer/section 参数、边界、真实型钢 choices、每个节点字段的显式仿射绑定和声明接触。不得写任意计算表达式或伪造程序可解释字段。
 - 必须至少验证默认配置、修改尺寸与型钢配置、边界配置，实体完整、无非意图干涉并实际接触。仅在轮廓/截面及真实装配接口均通过时收录；不引入工程荷载。
-- CAD 使用 `SS_DSL_PLACE_PARAMETRIC` / `SS_DSL_EDIT_PARAMETRIC`，保持组 ID 与成员身份；原生 CAD 实测状态与离线 Manifold 状态分别记录。规范见 `docs/DSL_PARAMETRIC_ASSEMBLY.md`。当前只验证 FHWA 格栅 recipe，其他案例不可宣称具备该能力。
+- CAD 使用 `SS_DSL_PLACE_PARAMETRIC` / `SS_DSL_EDIT_PARAMETRIC`，保持组 ID 与成员身份；原生 CAD 实测状态与离线 Manifold 状态分别记录。规范见 `docs/DSL_PARAMETRIC_ASSEMBLY.md`。当前已离线验证 FHWA 格栅和 L2001 工业直梯 recipe。固定拓扑、真机状态和可修改参数范围以对应文档为准；其他案例不可宣称具备该能力。

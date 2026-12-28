@@ -18,3 +18,7 @@
 - [Geometry QA](geometry_QA.json)
 - [Native gate](native_gate_report.json)
 - [Stock list](BOM.csv)
+
+## 整体参数化编辑（固定拓扑）
+
+同名 [参数定义侧车](../../../dsl/industrial_access/Industrial_Access_Ladder_L2001.parameters.json) 增加梯棍净跨 420–650 mm、节距 260–300 mm、圆钢 D25/D28/D30/D32、上下安装中心位置。整体左右件对称平移、梯棍实际重建，不拉伸带孔侧板；梯身高度3292 mm、折弯几何和8根梯棍固定。原图 DSL 不变，修改后属于派生几何而非原图标准配置。默认和四种变型经真实 Manifold 16件/22接触验证，0 正体积干涉（容差0.001 mm³）。原生 CAD 真机放置和编辑仍待验证，不代表工业梯道规范合格。使用原图库放置或 SS_DSL_PLACE_PARAMETRIC / SS_DSL_EDIT_PARAMETRIC。
