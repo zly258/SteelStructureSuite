@@ -11,6 +11,18 @@ CASES=[
  ("industrial_access/Caged_Access_Ladder_149A","caged-access-ladder-149a",51,2),
  ("bridge_steel/Ponderosa_USFS_R16001_nominal_primary_steel","Ponderosa-R16001",147,0)]
 class CuratedReferences(unittest.TestCase):
+    def test_short_vertical_stock_is_not_silently_enlarged(self):
+        from workbench.dsl import build_preview
+        from workbench.engine import catalog
+        for height in (1.,14.3966,19.05,250.):
+            p=dict(catalog()["SteelColumn"]["params"])
+            p.update(Height=height,ColumnSection="D16",BaseType="None")
+            part=build_preview("SteelColumn",p).parts[0]
+            bounds=part.solid.bounding_box()
+            self.assertAlmostEqual(height,bounds[5]-bounds[2],places=7)
+        p["Height"]=.5
+        with self.assertRaises(ValueError):build_preview("SteelColumn",p)
+
     def test_independent_source_geometry(self):
         for path,case,count,review in CASES:
             with self.subTest(case=case):

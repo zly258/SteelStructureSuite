@@ -173,6 +173,14 @@ namespace SteelStructureSuite.Services.Dsl
                         NodeId = st.Id, Path = path + ".geometry.span",
                         Message = "独立杆件水平投影长度必须为 50~1000000 mm；禁止静默放大。" });
 
+                if (stType == ParametricStructureType.SteelColumn &&
+                    st.Geometry?.Height is double verticalHeight &&
+                    (double.IsNaN(verticalHeight) || double.IsInfinity(verticalHeight) ||
+                    verticalHeight < (string.IsNullOrWhiteSpace(st.Options?.BaseType) || string.Equals(st.Options.BaseType, "None", StringComparison.OrdinalIgnoreCase) ? 1 : 250) || verticalHeight > 1000000))
+                    result.Diagnostics.Add(new DslDiagnostic { Code = "DSL-COLUMN-001", Severity = CheckSeverity.Fail,
+                        NodeId = st.Id, Path = path + ".geometry.height",
+                        Message = "无柱脚竖向型钢实际高度须为1~1000000 mm；带柱脚仍须至少250 mm，禁止静默放大。" });
+
                 if (st.Sections != null)
                 {
                     ValidateSectionIfPresent(st.Sections.ColumnSection, st.Id, path + ".sections.columnSection", allowSectionFallback, result.Diagnostics);
@@ -244,7 +252,7 @@ namespace SteelStructureSuite.Services.Dsl
                         double length = column ? st.Geometry?.Height ?? 0 : Math.Sqrt(Math.Pow(st.Geometry?.Span ?? 0, 2) + Math.Pow(st.Options.EndPointOffsetZ ?? 0,2));
                         var section = SectionCatalogService.TryFindByName(st.Sections?.ColumnSection);
                         bool baseFree = string.IsNullOrWhiteSpace(st.Options.BaseType) || string.Equals(st.Options.BaseType, "None", StringComparison.OrdinalIgnoreCase);
-                        bool stockDimensions = column ? (st.Geometry?.Height ?? 0) >= 250 : (st.Geometry?.Span ?? 0) >= 50;
+                        bool stockDimensions = column ? (st.Geometry?.Height ?? 0) >= 1 : (st.Geometry?.Span ?? 0) >= 50;
                         bool supported = (column || linear) && baseFree && stockDimensions &&
                             MemberEndCutGeometry.TryPlan(section, length, angles[0] ?? 0, angles[1] ?? 0, angles[2] ?? 0, angles[3] ?? 0, out _, out _);
                         if (!supported)

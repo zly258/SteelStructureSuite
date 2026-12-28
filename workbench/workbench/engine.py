@@ -103,7 +103,7 @@ def PipeRack(parts,c,b,r,s,l,h,u,n,tier_count,brace_mode):
             AddMember(parts,"柱间支撑",r,P(xs[i],y,z0),P(xs[i+1],y,z1))
             AddMember(parts,"柱间支撑",r,P(xs[i+1],y,z0),P(xs[i],y,z1))
 
-def SteelColumn(parts,c,h):AddMember(parts,"型钢立柱",c,P.Origin,P(0,0,max(h,100)))
+def SteelColumn(parts,c,h):AddMember(parts,"型钢立柱",c,P.Origin,P(0,0,h))
 def LinearMember(parts,c,s,delta):AddMember(parts,"主型钢杆件",c,P.Origin,P(max(s,50),0,delta))
 def SteelPlate(parts,s,l,t):
     if min(s,l)<10 or t<2:raise ValueError("钢板尺寸小于原生几何最小值")
@@ -180,6 +180,9 @@ def build(key,params=None):
     ns=SimpleNamespace(**full)
     # Same local-coordinate limits as native BuildDetailedParts.
     s=max(float(full["Span"]),50. if key=="LinearSteelMember" else 250.);l=max(float(full["Length"]),200.);h=max(float(full["Height"]),250.);u=max(float(full["SubHeight"]),80.)
+    if key=="SteelColumn" and full.get("BaseType","None")=="None":
+        if not 1<=float(full["Height"])<=1e6:raise ValueError("无柱脚竖向型钢高度必须为1~1000000 mm，禁止自动放大")
+        h=float(full["Height"])
     if key=="SteelPlate":s,l=float(full["Span"]),float(full["Length"])
     if key=="SpiralStair":s,l,h=float(full["Span"]),float(full["Length"]),float(full["Height"])
     args={"sc":full["SpiralStepCount"],"sm":full["SpiralTreadMode"],"sd":full["SpiralTreadDepth"],"st":full["SpiralTreadThickness"],"sl":full["SpiralTreadLipHeight"],"sa":full["SpiralAngleLeg"],"sat":full["SpiralAngleThickness"],"s":s,"l":l,"h":h,"u":u,"sub":full["SubHeight"],"rawu":full["SubHeight"],"n0":max(0,int(full["BayCount"])),"n1":max(1,full["BayCount"]),"n2":max(2,full["BayCount"]),"n4":max(4,full["BayCount"]),"n5":max(5,full["BayCount"]),"n8":max(8,int(full["BayCount"])),"skip":full["SkipStartPost"],"tiers":full["RackTierCount"],"brace_mode":full["RackBraceMode"],"endz":full["EndPointOffsetZ"],"plate":full["PlateThickness"],"layout":full["StairLayout"],"turn":bool(full["StairTurnLeft"]),"gap":float(full["StairWellGap"]),"zbx":full["ZoneBaysXText"],"zby":full["ZoneBaysYText"],"p":section("P42x3.5")}

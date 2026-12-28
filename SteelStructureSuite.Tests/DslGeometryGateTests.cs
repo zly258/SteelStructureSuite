@@ -14,6 +14,18 @@ namespace SteelStructureSuite.Tests
     {
         private const string Rod = "{\"dslVersion\":\"1.0.0\",\"structures\":[{\"id\":\"R\",\"structureType\":\"LinearSteelMember\",\"placement\":{\"mode\":\"world\",\"origin\":[0,0,0]},\"geometry\":{\"span\":70},\"sections\":{\"columnSection\":\"D16\"},\"options\":{\"baseType\":\"None\"}}]}";
         [Theory]
+        [InlineData(19.05, true)]
+        [InlineData(1, true)]
+        [InlineData(0.5, false)]
+        public void GeometryGate_PreservesExplicitShortVerticalStock(double height, bool expected)
+        {
+            string json=Rod.Replace("LinearSteelMember","SteelColumn").Replace("\"span\":70","\"height\":"+height.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            var report=DslGeometryGate.DryRun(json,out var plan);
+            Assert.Equal(expected,report.CanExecuteGeometry);
+            if(expected) Assert.Equal(height,Assert.IsType<CreateStructureOp>(Assert.Single(plan.Operations)).BuildSpec.Height);
+        }
+
+        [Theory]
         [InlineData(-1450.5, 2492.0, 5250.75, 42.5)]
         [InlineData(8000, -9900, -500, -90.0)]
         [InlineData(0, 0, 0, 0)]

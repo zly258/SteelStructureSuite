@@ -69,8 +69,8 @@ namespace SteelStructureSuite.Services.Dsl
                 var g=s.Geometry;
                 if (linear && (!Size(g?.Span,50) || !Finite(s.Options?.EndPointOffsetZ ?? 0) || Math.Abs(s.Options?.EndPointOffsetZ ?? 0)>1000000))
                     Fail(report,s.Id,path+".geometry","独立杆件必须提供 50~1000000 mm 的实际水平跨度及有限高差。");
-                if (column && !Size(g?.Height,250))
-                    Fail(report,s.Id,path+".geometry.height","独立立柱必须提供 250~1000000 mm 的实际高度，不允许自动加长。");
+                if (column && !Size(g?.Height,1))
+                    Fail(report,s.Id,path+".geometry.height","无柱脚独立竖向型钢必须提供 1~1000000 mm 的实际高度，不允许自动加长。");
                 if ((linear||column) && (string.IsNullOrWhiteSpace(s.Sections?.ColumnSection) ||
                     SectionCatalogService.TryFindByName(s.Sections.ColumnSection)==null))
                     Fail(report,s.Id,path+".sections.columnSection","必须提供存在的实际截面；禁止默认替代。");

@@ -94,6 +94,16 @@ namespace SteelStructureSuite.Services.Modeling
         /// <summary>最近一次建模过程中的告警（例如布尔合并失败导致构件缺失）。</summary>
         public static readonly List<string> LastBuildWarnings = new List<string>();
 
+        // Bare vertical stock retains its explicit length; structural components keep their existing lower limits.
+        private static double VerticalStockOrDefaultHeight(SteelStructureParams p, double otherMinimum)
+        {
+            if (p.StructureType != ParametricStructureType.SteelColumn || p.BaseType != ColumnBaseType.None)
+                return Math.Max(p.Height, otherMinimum);
+            if (double.IsNaN(p.Height) || double.IsInfinity(p.Height) || p.Height < 1.0 || p.Height > 1000000)
+                throw new InvalidOperationException("无柱脚竖向型钢高度必须为 1~1000000 mm，禁止自动放大。");
+            return p.Height;
+        }
+
         /// <summary>
         /// 构件局部最低点相对参数原点的偏移（用于让插入基点落在结构实际底面，而不是悬空的绝对标高）。
         /// 目前仅悬挑走道需要：模型中走道位于安装标高，基点上移到最下牛腿斜撑底部。
@@ -155,7 +165,7 @@ namespace SteelStructureSuite.Services.Modeling
 
             if (p.StructureType == ParametricStructureType.SteelColumn)
             {
-                double h = Math.Max(p.Height, 200.0);
+                double h = VerticalStockOrDefaultHeight(p, 200.0);
                 Point3d bot = new Point3d(0, 0, 0).TransformBy(worldMat);
                 Point3d top = new Point3d(0, 0, h).TransformBy(worldMat);
                 Point3d mid = new Point3d(0, 0, h * 0.5).TransformBy(worldMat);
@@ -195,7 +205,7 @@ namespace SteelStructureSuite.Services.Modeling
                 ? Math.Max(p.Span, 50.0)
                 : Math.Max(p.Span, 200.0);
             double len = Math.Max(p.Length, 150.0);
-            double h = Math.Max(p.Height, 200.0);
+            double h = VerticalStockOrDefaultHeight(p, 200.0);
             double subH = Math.Max(p.SubHeight, 80.0);
             double baseOffsetZ = GetBaseOffsetZ(p);
 
@@ -747,7 +757,7 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.SteelColumn:
                 {
                     double th = p.BaseType == ColumnBaseType.None ? 0.0 : ColumnBaseBuilder.GetEffectivePlateThickness(p);
-                    double top = Math.Max(h, th + 100.0);
+                    double top = p.BaseType == ColumnBaseType.None ? h : Math.Max(h, th + 100.0);
                     // 底部与顶部真实截面轮廓 + 中心轴线 + 4 条竖向包络棱线
                     SectionSolidBuilder.GetMemberAxes(Vector3d.ZAxis,SectionSolidBuilder.GetPreferredXDirForParams(Vector3d.ZAxis,p),out var colX,out var colY,out _);
                     AddProfileLoopWireframe(addSeg, colSec, new Point3d(0, 0, th), colX,colY);
@@ -1788,7 +1798,7 @@ namespace SteelStructureSuite.Services.Modeling
                 string error="仅支持居中无柱脚的独立直杆/立柱。";
                 if((!column&&!linear)||p.BaseType!=ColumnBaseType.None||p.UseCurveFrame||
                     p.SectionAlign!=SectionAlignment.Center||p.PlanAlign!=PlanBaselineAlignment.Center||
-                    (column?p.Height<250:p.Span<50)||
+                    (column?p.Height<1:p.Span<50)||
                     !MemberMachiningGeometry.TryPlan(p.MemberMachining,SectionCatalogService.TryFindByName(p.ColumnSection),machiningLength,
                         p.StartCutYawDeg,p.StartCutPitchDeg,p.EndCutYawDeg,p.EndCutPitchDeg,out _,out error))
                     throw new InvalidOperationException("型钢加工无效："+error);
@@ -1800,7 +1810,7 @@ namespace SteelStructureSuite.Services.Modeling
             double span = p.StructureType == ParametricStructureType.LinearSteelMember
                 ? Math.Max(p.Span, 50.0) : Math.Max(p.Span, 250.0);
             double len = Math.Max(p.Length, 200.0);
-            double h = Math.Max(p.Height, 250.0);
+            double h = VerticalStockOrDefaultHeight(p, 250.0);
             double subH = Math.Max(p.SubHeight, 80.0);
 
             switch (p.StructureType)
@@ -2965,7 +2975,7 @@ namespace SteelStructureSuite.Services.Modeling
             SteelStructureParams p)
         {
             double plateT = p.BaseType == ColumnBaseType.None ? 0.0 : ColumnBaseBuilder.GetEffectivePlateThickness(p);
-            double top = Math.Max(height, plateT + 100.0);
+            double top = p.BaseType == ColumnBaseType.None ? height : Math.Max(height, plateT + 100.0);
             var preferred=SectionSolidBuilder.GetPreferredXDirForParams(Vector3d.ZAxis,p);
             AddMember(parts, "型钢立柱", mainProf,
                 new Point3d(0, 0, plateT), new Point3d(0, 0, top),preferred);
@@ -5549,7 +5559,7 @@ namespace SteelStructureSuite.Services.Modeling
             double span = p.StructureType == ParametricStructureType.LinearSteelMember
                 ? Math.Max(p.Span, 50.0) : Math.Max(p.Span, 250.0);
             double len = Math.Max(p.Length, 200.0);
-            double h = Math.Max(p.Height, 250.0);
+            double h = VerticalStockOrDefaultHeight(p, 250.0);
             double subH = Math.Max(p.SubHeight, 80.0);
 
             int seq = 1;
