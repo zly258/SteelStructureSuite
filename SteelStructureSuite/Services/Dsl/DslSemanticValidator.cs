@@ -564,6 +564,24 @@ namespace SteelStructureSuite.Services.Dsl
                 });
             }
 
+            // These three values are consumed by the CAD executor. Reject invalid
+            // enum names (including integer strings) before it can default them.
+            foreach (var field in new[]
+            {
+                new { Name = "sectionAlign", Value = options.SectionAlign,
+                    Valid = string.IsNullOrWhiteSpace(options.SectionAlign) || TryParseEnumStrict(options.SectionAlign, out SectionAlignment _) },
+                new { Name = "sectionOrientation", Value = options.SectionOrientation,
+                    Valid = string.IsNullOrWhiteSpace(options.SectionOrientation) || TryParseEnumStrict(options.SectionOrientation, out SectionPlacementOrientation _) },
+                new { Name = "planAlign", Value = options.PlanAlign,
+                    Valid = string.IsNullOrWhiteSpace(options.PlanAlign) || TryParseEnumStrict(options.PlanAlign, out PlanBaselineAlignment _) }
+            })
+            {
+                if (!field.Valid)
+                    diagnostics.Add(new DslDiagnostic { Code = "DSL-ORIENT-001", Severity = CheckSeverity.Fail,
+                        NodeId = nodeId ?? string.Empty, Path = optionsPath + "." + field.Name,
+                        Message = "无法识别的截面方向/对齐参数：" + field.Value });
+            }
+
             if (!string.IsNullOrWhiteSpace(options.BaseType) &&
                 !TryParseEnumStrict(options.BaseType, out ColumnBaseType _))
             {

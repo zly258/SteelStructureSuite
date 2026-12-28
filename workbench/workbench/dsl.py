@@ -335,8 +335,20 @@ def build_preview(key, params):
     if any(str(p.get(k,"")).strip() for k in ("ZoneBaysXText","ZoneBaysYText","RackBaySpacingsText","PipeSpecsText","PipeSpacingsText")):
         raise NotImplementedError("自定义逐段跨距/规格暂不支持；不会静默回退到均分跨距")
     if p.get("BaseType","None")!="None":raise NotImplementedError("此离线核验范围仅单原生构件；额外柱脚选项未移植")
-    if (p.get("SectionAlign","Center"),p.get("SectionOrientation","Vertical"),p.get("PlanAlign","Center"))!=("Center","Vertical","Center"):
-        raise NotImplementedError("指定非默认型钢对齐/方向尚未移植")
+    roll_by_orientation={"Vertical":0.,"Flat90":90.,"Vertical180":180.,"Flat270":270.}
+    def canonical(name, choices, default):
+        val=p.get(name,default)
+        if isinstance(val,str) and not val.strip():val=default
+        if not isinstance(val,str):raise ValueError(f"{name} 必须为枚举名称")
+        match=next((v for v in choices if v.casefold()==val.strip().casefold()),None)
+        if match is None:raise ValueError(f"{name}: 无效截面方向或基线对齐")
+        return match
+    section_align=canonical("SectionAlign",("Center","Top","Bottom"),"Center")
+    section_orientation=canonical("SectionOrientation",roll_by_orientation,"Vertical")
+    plan_align=canonical("PlanAlign",("Center","Left","Right"),"Center")
+    nondefault_align=(section_align,section_orientation,plan_align)!=("Center","Vertical","Center")
+    if nondefault_align and key!="LinearSteelMember":
+        raise NotImplementedError("非默认截面姿态当前仅支持独立线性型钢；不生成近似其他构件")
     warnings=[]
     if key == "SteelPlate":
         # Native BuildSteelPlateParts uses its own 10 mm planar / 2 mm thickness
@@ -376,11 +388,28 @@ def build_preview(key, params):
         # Latest main maps PlateThicknessMm to native params.
         accepted=e.defaults(key);model=e.build(key,{k:p[k] for k in accepted if k in p});model.params=p
     cuts=[p.get(name,0.) for name in CUT_OPTIONS.values()]
-    if any(cuts):
-        if key not in ("LinearSteelMember","SteelColumn") or len(model.parts)!=1:raise NotImplementedError("miter preview only for independent rectangular tube members")
-        part=model.parts[0]
-        part.solid=member_with_end_cuts(section(p["ColumnSection"]),part.start,part.end,*cuts)
-        model.warnings.append("指定型钢端切已在离线 Manifold 重建；原生 CAD 圆角/端切和严格门禁须另行验证。")
+    if any(cuts) or nondefault_align:
+        if key not in ("LinearSteelMember","SteelColumn") or len(model.parts)!=1:
+            raise NotImplementedError("截面姿态和端切仅支持独立杆件")
+        part=model.parts[0];sec=section(p["ColumnSection"])
+        a=vec(part.start);b=vec(part.end);preferred=None
+        if key=="LinearSteelMember":
+            # Exact independent-member baseline convention in native
+            # SteelStructureBuilder.GetSectionAlignOffset/GetPlanBaselineOffset.
+            # The shift occurs in the local placement XYZ before the world rotation.
+            flat=section_orientation in ("Flat90","Flat270")
+            eff_h=sec.B if flat else sec.H;eff_b=sec.H if flat else sec.B
+            dy={"Center":0.,"Left":-eff_b/2,"Right":eff_b/2}[plan_align]
+            dz={"Center":0.,"Top":-eff_h/2,"Bottom":eff_h/2}[section_align]
+            a=a+np.array([0.,dy,dz]);b=b+np.array([0.,dy,dz])
+            x0,y0,_=frame(a,b)
+            roll=math.radians(roll_by_orientation[section_orientation])
+            preferred=x0*math.cos(roll)+y0*math.sin(roll)
+        part.start=tuple(a);part.end=tuple(b)
+        part.solid=(member_with_end_cuts(sec,a,b,*cuts,preferred=preferred)
+                    if any(cuts) else member(sec,a,b,preferred))
+        if any(cuts):
+            model.warnings.append("指定型钢端切已在离线 Manifold 重建；原生 CAD 圆角/端切和严格门禁须另行验证。")
     ang=p.get("RotationDeg",0);o=(p.get("OriginX",0),p.get("OriginY",0),p.get("OriginZ",0))
     if any(o) or ang:
         ca=math.cos(math.radians(ang));sa=math.sin(math.radians(ang));mat=np.array([[ca,-sa,0,o[0]],[sa,ca,0,o[1]],[0,0,1,o[2]]])

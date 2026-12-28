@@ -61,6 +61,11 @@ namespace SteelStructureSuite.Services.Dsl
                     p.Origin.Any(v=>!Finite(v) || Math.Abs(v)>100000000) || !Finite(p.RotationDeg ?? 0) ||
                     Math.Abs(p.RotationDeg ?? 0)>360000)
                     Fail(report,s.Id,path+".placement","必须提供 3 个有限世界坐标与有效旋转。");
+                if (!linear &&
+                    ((!string.IsNullOrWhiteSpace(s.Options?.SectionOrientation) && !Eq(s.Options.SectionOrientation, "Vertical")) ||
+                     (!string.IsNullOrWhiteSpace(s.Options?.SectionAlign) && !Eq(s.Options.SectionAlign, "Center")) ||
+                     (!string.IsNullOrWhiteSpace(s.Options?.PlanAlign) && !Eq(s.Options.PlanAlign, "Center"))))
+                    Fail(report,s.Id,path+".options","本几何入口非默认型钢方向与基线对齐仅适用于独立线性杆件。");
                 var g=s.Geometry;
                 if (linear && (!Size(g?.Span,50) || !Finite(s.Options?.EndPointOffsetZ ?? 0) || Math.Abs(s.Options?.EndPointOffsetZ ?? 0)>1000000))
                     Fail(report,s.Id,path+".geometry","独立杆件必须提供 50~1000000 mm 的实际水平跨度及有限高差。");

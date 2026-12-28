@@ -113,6 +113,34 @@ namespace SteelStructureSuite.Tests
             Assert.True(r.FailCount>0);
         }
 
+        [Theory]
+        [InlineData("Vertical")]
+        [InlineData("Flat90")]
+        [InlineData("Vertical180")]
+        [InlineData("Flat270")]
+        public void GeometryGate_PreservesIndependentMemberOrientationAndAlignment(string orientation)
+        {
+            string raw = Rod.Replace("\"baseType\":\"None\"", "\"baseType\":\"None\",\"sectionOrientation\":\"" + orientation + "\",\"sectionAlign\":\"Top\",\"planAlign\":\"Left\"");
+            var gate = DslGeometryGate.DryRun(raw, out var plan);
+            Assert.True(gate.CanExecuteGeometry);
+            var spec = Assert.IsType<CreateStructureOp>(Assert.Single(plan.Operations)).BuildSpec;
+            Assert.Equal(orientation, spec.SectionOrientation);
+            Assert.Equal("Top", spec.SectionAlign);
+            Assert.Equal("Left", spec.PlanAlign);
+        }
+
+        [Theory]
+        [InlineData("sectionOrientation", "NotAnOrientation")]
+        [InlineData("sectionOrientation", "1")]
+        [InlineData("sectionAlign", "Invalid")]
+        [InlineData("planAlign", "Invalid")]
+        public void NativeGate_RejectsInvalidPlacementEnumInsteadOfFallingBack(string field, string value)
+        {
+            string raw = Rod.Replace("\"baseType\":\"None\"", "\"baseType\":\"None\",\"" + field + "\":\"" + value + "\"");
+            Assert.False(DslGeometryGate.DryRun(raw, out _).CanExecuteGeometry);
+            Assert.False(DslEngineeringGate.DryRun(raw, out _).CanExecute);
+        }
+
         [Fact]
         public void GeometryGate_RejectsWeakPolicy()
         {

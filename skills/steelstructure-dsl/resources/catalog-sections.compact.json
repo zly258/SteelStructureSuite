@@ -1,5 +1,5 @@
 {
-  "totalCount": 546,
+  "totalCount": 549,
   "groups": [
     {
       "shapeType": "Angle",
@@ -422,7 +422,7 @@
     },
     {
       "shapeType": "RectTube",
-      "count": 41,
+      "count": 42,
       "designations": [
         "RHS40x20x2.5",
         "RHS50x30x3",
@@ -464,12 +464,13 @@
         "RHS300x200x12",
         "RHS350x200x10",
         "RHS400x200x10",
-        "RHS400x200x12"
+        "RHS400x200x12",
+        "RHS140x80x4"
       ]
     },
     {
       "shapeType": "RoundBar",
-      "count": 16,
+      "count": 17,
       "designations": [
         "D8",
         "D10",
@@ -486,7 +487,8 @@
         "D36",
         "D40",
         "D45",
-        "D50"
+        "D50",
+        "RE6_A706"
       ]
     },
     {
@@ -578,7 +580,7 @@
     },
     {
       "shapeType": "UnequalAngle",
-      "count": 35,
+      "count": 36,
       "designations": [
         "L45x28x4",
         "L56x36x4",
@@ -614,7 +616,8 @@
         "L180x110x14",
         "L200x125x12",
         "L200x125x14",
-        "L200x125x16"
+        "L200x125x16",
+        "L80x40x6"
       ]
     },
     {

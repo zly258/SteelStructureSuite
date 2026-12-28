@@ -35,6 +35,40 @@ class ExactDrawingGeometry(unittest.TestCase):
         self.assertLess((a^b).volume(),.001)
         self.assertEqual((a+b).bounding_box(),full.bounding_box())
 
+    def test_linear_orientation_and_baseline_match_native(self):
+        import numpy as np
+        from workbench.geometry import section,member
+        sec=section("L75x50x6")
+        node={"id":"angle","structureType":"LinearSteelMember","geometry":{"span":500},
+              "sections":{"columnSection":sec.Name},"options":{"sectionAlign":"Top","planAlign":"Left","sectionOrientation":"Flat90","endPointOffsetZ":100}}
+        k,p=dsl.decode(doc(node));part=dsl.build_preview(k,p).parts[0]
+        a=np.array([0.,-sec.H/2,-sec.B/2]);b=a+np.array([500.,0.,100.])
+        np.testing.assert_allclose(part.start,a,atol=1e-8);np.testing.assert_allclose(part.end,b,atol=1e-8)
+        # Native flat90 has preferred cross-section height along local lateral -Y
+        # for positive X direction. Test true oriented geometry, not only its AABB.
+        expected=member(sec,a,b,(0.,-1.,0.))
+        self.assertAlmostEqual(part.solid.volume(),expected.volume(),places=5)
+        self.assertLess((part.solid-expected).volume()+(expected-part.solid).volume(),.001)
+        for orientation in ("Vertical","Flat90","Vertical180","Flat270"):
+            node["options"]={"sectionOrientation":orientation}
+            k,p=dsl.decode(doc(node));q=dsl.build_preview(k,p).parts[0]
+            self.assertGreater(q.solid.volume(),0)
+        node["options"]={"sectionOrientation":"NotARealOrientation"}
+        with self.assertRaises(ValueError):
+            k,p=dsl.decode(doc(node));dsl.build_preview(k,p)
+
+    def test_flat_member_miter_rotates_with_local_section_axes(self):
+        import numpy as np
+        from workbench.geometry import section,member_with_end_cuts
+        sec=section("RHS100x50x4")
+        node={"id":"tube","structureType":"LinearSteelMember","geometry":{"span":500},
+              "sections":{"columnSection":sec.Name},
+              "options":{"sectionOrientation":"Flat90","startCutYawDeg":30,"endCutPitchDeg":40}}
+        k,p=dsl.decode(doc(node));part=dsl.build_preview(k,p).parts[0]
+        expected=member_with_end_cuts(sec,(0,0,0),(500,0,0),30,0,0,40,preferred=(0,-1,0))
+        self.assertLess((part.solid-expected).volume()+(expected-part.solid).volume(),.001)
+        np.testing.assert_allclose(part.solid.bounding_box(),expected.bounding_box(),atol=1e-8)
+
     def test_short_linear_stock_keeps_exact_source_length(self):
         for length in (50,70,249,250,400):
             node={"id":"rod","structureType":"LinearSteelMember","geometry":{"span":length},

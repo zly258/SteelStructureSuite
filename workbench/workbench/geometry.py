@@ -196,14 +196,14 @@ def member(s,a,b,preferred=None,extend=0.):
                     if local.volume()>=before-1e-6:raise ValueError("蜂窝梁开孔未去除材料")
     return checked(transformed(local,a-z*extend,x,y,z),s.Name)
 
-def member_with_end_cuts(sec,a,b,start_yaw=0.,start_pitch=0.,end_yaw=0.,end_pitch=0.):
+def member_with_end_cuts(sec,a,b,start_yaw=0.,start_pitch=0.,end_yaw=0.,end_pitch=0.,*,preferred=None):
     """Offline candidate: inscribed end cut in exact stock envelope.
     Positive angle retains the outermost tip on positive local B/H.
     Native C# end-cut support and round trip are a separate required task.
     """
     if sec.Shape not in ("RectTube","SquareTube"):
         raise NotImplementedError("explicit miter currently limited to rectangular/square tubes")
-    a=vec(a);b=vec(b);x,y,z=frame(a,b);length=float(np.linalg.norm(b-a))
+    a=vec(a);b=vec(b);x,y,z=frame(a,b,preferred);length=float(np.linalg.norm(b-a))
     angles=(start_yaw,start_pitch,end_yaw,end_pitch)
     if any(not isinstance(v,(int,float)) or isinstance(v,bool) or not math.isfinite(v) or abs(v)>60 for v in angles):
         raise ValueError("end cut angles must be finite degrees within -60..60")
