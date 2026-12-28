@@ -1,10 +1,10 @@
 {
   "source": "Ponderosa_USFS_R16001_nominal_primary_steel.dsl.json",
-  "sourceSha256": "1d438d11e849faa45e45ee6d34f5f65ac9b846c521e7b7857b918a9c35d79ecd",
+  "sourceSha256": "2c2d1d2c4f5db2607563815f247d5af1d07e8526882aa13cff54470a49187fb4",
   "geometry": {
-    "PlanId": "e82640a622dc41a08aae0bb2ab67c6b2",
+    "PlanId": "b12714e4c0144287a8cc34db9783654f",
     "PolicyMode": "geometry-only",
-    "EvaluatedAtUtc": "2026-12-28T07:55:19.1359149Z",
+    "EvaluatedAtUtc": "2026-12-28T10:43:31.8453588Z",
     "CanExecute": false,
     "CanExecuteGeometry": true,
     "EngineeringReviewStatus": "NotEvaluated",
@@ -33,6 +33,15 @@
     "PolicyMode": "strict",
     "EngineeringReviewStatus": "NotEvaluated"
   },
-  "strictFindings": [],
+  "strictFindings": [
+    {
+      "Code": "DSL-ENGINEERING-INPUT-MISSING",
+      "Severity": 1,
+      "NodeId": "",
+      "Path": "$.structures[*].engineering",
+      "Message": "\u51E0\u4F55\u53C2\u8003\u672A\u63D0\u4F9B\u5B8C\u6574\u771F\u5B9E\u5DE5\u7A0B\u8377\u8F7D\uFF1B\u672A\u6267\u884C\u5DE5\u7A0B\u6821\u6838\uFF0C\u4E0D\u751F\u6210\u9ED8\u8BA4\u8377\u8F7D\u3002\u8BF7\u4F7F\u7528\u72EC\u7ACB\u51E0\u4F55\u5165\u53E3\uFF1B\u786E\u6709\u5B9E\u9645\u8377\u8F7D\u65F6\u5355\u72EC\u586B\u5199\uFF08\u65E0\u8BE5\u8377\u8F7D\u9879\u663E\u5F0F\u51990\uFF09\u3002",
+      "Suggestion": ""
+    }
+  ],
   "nativeRuntimeTested": false
 }

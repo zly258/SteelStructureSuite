@@ -4515,7 +4515,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": -90,
+      "start_cut_yaw_deg": -51.75053946217897,
+      "start_cut_pitch_deg": 0,
+      "end_cut_yaw_deg": -38.24946053782103,
+      "end_cut_pitch_deg": 0,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "S_IK_01_2",
@@ -4560,7 +4570,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": 90,
+      "start_cut_yaw_deg": 51.75053946217897,
+      "start_cut_pitch_deg": 0,
+      "end_cut_yaw_deg": 38.24946053782103,
+      "end_cut_pitch_deg": 0,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "S_IK_02_1",
@@ -4605,7 +4625,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": -90,
+      "start_cut_yaw_deg": -51.75053946217897,
+      "start_cut_pitch_deg": 0,
+      "end_cut_yaw_deg": -38.24946053782103,
+      "end_cut_pitch_deg": 0,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "S_IK_02_2",
@@ -4650,7 +4680,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": 90,
+      "start_cut_yaw_deg": 51.75053946217897,
+      "start_cut_pitch_deg": 0,
+      "end_cut_yaw_deg": 38.24946053782103,
+      "end_cut_pitch_deg": 0,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "S_IK_03_1",
@@ -4695,7 +4735,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": -90,
+      "start_cut_yaw_deg": -51.75053946217897,
+      "start_cut_pitch_deg": 0,
+      "end_cut_yaw_deg": -38.24946053782103,
+      "end_cut_pitch_deg": 0,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "S_IK_03_2",
@@ -4740,7 +4790,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": 90,
+      "start_cut_yaw_deg": 51.75053946217897,
+      "start_cut_pitch_deg": 0,
+      "end_cut_yaw_deg": 38.24946053782103,
+      "end_cut_pitch_deg": 0,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "S_IK_04_1",
@@ -4785,7 +4845,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": -90,
+      "start_cut_yaw_deg": -51.75053946217897,
+      "start_cut_pitch_deg": 0,
+      "end_cut_yaw_deg": -38.24946053782103,
+      "end_cut_pitch_deg": 0,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "S_IK_04_2",
@@ -4830,7 +4900,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": 90,
+      "start_cut_yaw_deg": 51.75053946217897,
+      "start_cut_pitch_deg": 0,
+      "end_cut_yaw_deg": 38.24946053782103,
+      "end_cut_pitch_deg": 0,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "S_IK_05_1",
@@ -4875,7 +4955,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": -90,
+      "start_cut_yaw_deg": -51.75053946217897,
+      "start_cut_pitch_deg": 0,
+      "end_cut_yaw_deg": -38.24946053782103,
+      "end_cut_pitch_deg": 0,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "S_IK_05_2",
@@ -4920,7 +5010,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": 90,
+      "start_cut_yaw_deg": 51.75053946217897,
+      "start_cut_pitch_deg": 0,
+      "end_cut_yaw_deg": 38.24946053782103,
+      "end_cut_pitch_deg": 0,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "S_IK_06_1",
@@ -4965,7 +5065,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": -90,
+      "start_cut_yaw_deg": -51.75053946217897,
+      "start_cut_pitch_deg": 0,
+      "end_cut_yaw_deg": -38.24946053782103,
+      "end_cut_pitch_deg": 0,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "S_IK_06_2",
@@ -5010,7 +5120,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": 90,
+      "start_cut_yaw_deg": 51.75053946217897,
+      "start_cut_pitch_deg": 0,
+      "end_cut_yaw_deg": 38.24946053782103,
+      "end_cut_pitch_deg": 0,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "N_EC_01_L",
@@ -5817,7 +5937,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": 0,
+      "start_cut_yaw_deg": 0,
+      "start_cut_pitch_deg": -51.75053946217897,
+      "end_cut_yaw_deg": 0,
+      "end_cut_pitch_deg": -38.24946053782103,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "N_IK_01_2",
@@ -5862,7 +5992,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": 180,
+      "start_cut_yaw_deg": 0,
+      "start_cut_pitch_deg": 51.75053946217897,
+      "end_cut_yaw_deg": 0,
+      "end_cut_pitch_deg": 38.24946053782103,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "N_IK_02_1",
@@ -5907,7 +6047,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": 0,
+      "start_cut_yaw_deg": 0,
+      "start_cut_pitch_deg": -51.75053946217897,
+      "end_cut_yaw_deg": 0,
+      "end_cut_pitch_deg": -38.24946053782103,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "N_IK_02_2",
@@ -5952,7 +6102,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": 180,
+      "start_cut_yaw_deg": 0,
+      "start_cut_pitch_deg": 51.75053946217897,
+      "end_cut_yaw_deg": 0,
+      "end_cut_pitch_deg": 38.24946053782103,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "N_IK_03_1",
@@ -5997,7 +6157,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": 0,
+      "start_cut_yaw_deg": 0,
+      "start_cut_pitch_deg": -51.75053946217897,
+      "end_cut_yaw_deg": 0,
+      "end_cut_pitch_deg": -38.24946053782103,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "N_IK_03_2",
@@ -6042,7 +6212,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": 180,
+      "start_cut_yaw_deg": 0,
+      "start_cut_pitch_deg": 51.75053946217897,
+      "end_cut_yaw_deg": 0,
+      "end_cut_pitch_deg": 38.24946053782103,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "N_IK_04_1",
@@ -6087,7 +6267,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": 0,
+      "start_cut_yaw_deg": 0,
+      "start_cut_pitch_deg": -51.75053946217897,
+      "end_cut_yaw_deg": 0,
+      "end_cut_pitch_deg": -38.24946053782103,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "N_IK_04_2",
@@ -6132,7 +6322,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": 180,
+      "start_cut_yaw_deg": 0,
+      "start_cut_pitch_deg": 51.75053946217897,
+      "end_cut_yaw_deg": 0,
+      "end_cut_pitch_deg": 38.24946053782103,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "N_IK_05_1",
@@ -6177,7 +6377,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": 0,
+      "start_cut_yaw_deg": 0,
+      "start_cut_pitch_deg": -51.75053946217897,
+      "end_cut_yaw_deg": 0,
+      "end_cut_pitch_deg": -38.24946053782103,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "N_IK_05_2",
@@ -6222,7 +6432,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": 180,
+      "start_cut_yaw_deg": 0,
+      "start_cut_pitch_deg": 51.75053946217897,
+      "end_cut_yaw_deg": 0,
+      "end_cut_pitch_deg": 38.24946053782103,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "N_IK_06_1",
@@ -6267,7 +6487,17 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": 0,
+      "start_cut_yaw_deg": 0,
+      "start_cut_pitch_deg": -51.75053946217897,
+      "end_cut_yaw_deg": 0,
+      "end_cut_pitch_deg": -38.24946053782103,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   },
   {
     "id": "N_IK_06_2",
@@ -6312,6 +6542,16 @@
           "underside of transverse floor beam"
         ]
       }
-    ]
+    ],
+    "orientation_audit": {
+      "central_gap_mm": 7.9375,
+      "potential_plate_facing_leg_mm": 88.9,
+      "section_roll_deg": 180,
+      "start_cut_yaw_deg": 0,
+      "start_cut_pitch_deg": 51.75053946217897,
+      "end_cut_yaw_deg": 0,
+      "end_cut_pitch_deg": 38.24946053782103,
+      "note": "Whole angle leg faces absent central gusset. N counterpart is exact world-Y mirror of S solid. End-cut planes remain unchanged in world coordinates; no gusset geometry or contact implied."
+    }
   }
 ]

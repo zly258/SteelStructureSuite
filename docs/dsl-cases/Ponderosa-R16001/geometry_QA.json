@@ -1,9 +1,10 @@
 {
   "key": "DslMultiStructure",
-  "status": "geometry-reference",
+  "status": "review",
   "dsl_validation": {
-    "source_sha256": "1d438d11e849faa45e45ee6d34f5f65ac9b846c521e7b7857b918a9c35d79ecd",
-    "strict_gate": "NotEvaluated: no actual engineering loads"
+    "source_sha256": "2c2d1d2c4f5db2607563815f247d5af1d07e8526882aa13cff54470a49187fb4",
+    "geometry_sha256": "2c2d1d2c4f5db2607563815f247d5af1d07e8526882aa13cff54470a49187fb4",
+    "strict_gate": "unknown/edit not verified"
   },
   "parts": [
     {
@@ -2305,11 +2306,11 @@
       "id": "N_IK_01_1/P0001",
       "role": "N_IK_01_1 · 主型钢杆件",
       "section": "L3.5x3.5x5/16_HIST",
-      "volume_mm3": 1547084.5145873334,
+      "volume_mm3": 1547084.5145872394,
       "bounds_mm": [
         5545.93125,
         1264.1990681639531,
-        -71.79933019942986,
+        -71.79933019942987,
         5634.831249999999,
         2006.6000000000001,
         869.9499999999999
@@ -2322,7 +2323,7 @@
       "id": "N_IK_01_2/P0001",
       "role": "N_IK_01_2 · 主型钢杆件",
       "section": "L3.5x3.5x5/16_HIST",
-      "volume_mm3": 1440067.7044451218,
+      "volume_mm3": 1440067.7044452738,
       "bounds_mm": [
         5642.768749999999,
         1264.1990681639531,
@@ -2339,11 +2340,11 @@
       "id": "N_IK_02_1/P0001",
       "role": "N_IK_02_1 · 主型钢杆件",
       "section": "L3.5x3.5x5/16_HIST",
-      "volume_mm3": 1547084.5145873625,
+      "volume_mm3": 1547084.5145871402,
       "bounds_mm": [
         11184.731249999997,
         1264.1990681639531,
-        -71.79933019942986,
+        -71.79933019942987,
         11273.631249999999,
         2006.6000000000001,
         869.9499999999999
@@ -2356,7 +2357,7 @@
       "id": "N_IK_02_2/P0001",
       "role": "N_IK_02_2 · 主型钢杆件",
       "section": "L3.5x3.5x5/16_HIST",
-      "volume_mm3": 1440067.7044450485,
+      "volume_mm3": 1440067.7044453607,
       "bounds_mm": [
         11281.568749999999,
         1264.1990681639531,
@@ -2373,11 +2374,11 @@
       "id": "N_IK_03_1/P0001",
       "role": "N_IK_03_1 · 主型钢杆件",
       "section": "L3.5x3.5x5/16_HIST",
-      "volume_mm3": 1547084.5145872927,
+      "volume_mm3": 1547084.5145869895,
       "bounds_mm": [
         16823.531249999996,
         1264.1990681639531,
-        -71.79933019942986,
+        -71.79933019942987,
         16912.431249999998,
         2006.6000000000001,
         869.9499999999999
@@ -2390,7 +2391,7 @@
       "id": "N_IK_03_2/P0001",
       "role": "N_IK_03_2 · 主型钢杆件",
       "section": "L3.5x3.5x5/16_HIST",
-      "volume_mm3": 1440067.704444901,
+      "volume_mm3": 1440067.7044454475,
       "bounds_mm": [
         16920.368749999998,
         1264.1990681639531,
@@ -2407,11 +2408,11 @@
       "id": "N_IK_04_1/P0001",
       "role": "N_IK_04_1 · 主型钢杆件",
       "section": "L3.5x3.5x5/16_HIST",
-      "volume_mm3": 1547084.5145872594,
+      "volume_mm3": 1547084.514586878,
       "bounds_mm": [
         22462.331249999996,
         1264.1990681639531,
-        -71.79933019942986,
+        -71.79933019942987,
         22551.231249999997,
         2006.6000000000001,
         869.9499999999999
@@ -2424,7 +2425,7 @@
       "id": "N_IK_04_2/P0001",
       "role": "N_IK_04_2 · 主型钢杆件",
       "section": "L3.5x3.5x5/16_HIST",
-      "volume_mm3": 1440067.7044448955,
+      "volume_mm3": 1440067.7044455474,
       "bounds_mm": [
         22559.168749999997,
         1264.1990681639531,
@@ -2441,11 +2442,11 @@
       "id": "N_IK_05_1/P0001",
       "role": "N_IK_05_1 · 主型钢杆件",
       "section": "L3.5x3.5x5/16_HIST",
-      "volume_mm3": 1547084.5145872491,
+      "volume_mm3": 1547084.514586636,
       "bounds_mm": [
         28101.131249999995,
         1264.1990681639531,
-        -71.79933019942986,
+        -71.79933019942987,
         28190.031249999996,
         2006.6000000000001,
         869.9499999999999
@@ -2458,7 +2459,7 @@
       "id": "N_IK_05_2/P0001",
       "role": "N_IK_05_2 · 主型钢杆件",
       "section": "L3.5x3.5x5/16_HIST",
-      "volume_mm3": 1440067.7044448338,
+      "volume_mm3": 1440067.704445606,
       "bounds_mm": [
         28197.968749999996,
         1264.1990681639531,
@@ -2475,11 +2476,11 @@
       "id": "N_IK_06_1/P0001",
       "role": "N_IK_06_1 · 主型钢杆件",
       "section": "L3.5x3.5x5/16_HIST",
-      "volume_mm3": 1547084.514587196,
+      "volume_mm3": 1547084.5145865055,
       "bounds_mm": [
         33739.93125,
         1264.1990681639531,
-        -71.79933019942986,
+        -71.79933019942987,
         33828.831249999996,
         2006.6000000000001,
         869.9499999999999
@@ -2492,7 +2493,7 @@
       "id": "N_IK_06_2/P0001",
       "role": "N_IK_06_2 · 主型钢杆件",
       "section": "L3.5x3.5x5/16_HIST",
-      "volume_mm3": 1440067.704444629,
+      "volume_mm3": 1440067.704445685,
       "bounds_mm": [
         33836.768749999996,
         1264.1990681639531,
@@ -2516,7 +2517,7 @@
     3327.400000000034,
     5003.799999999999
   ],
-  "total_part_volume_mm3": 2444725897.57228,
+  "total_part_volume_mm3": 2444725897.572281,
   "triangles": 4716,
   "broad_phase_pairs": 148,
   "intersection_tested": 148,
@@ -4797,7 +4798,7 @@
     "unconnected_pairs": [],
     "isolated_aabb_parts": [],
     "tolerance_mm": 0.05,
-    "scope": "Regression of actual nominal contact graph; not fabricated/source-confirmed connections or structural approval."
+    "scope": "Declared interfaces only; gap/contact is not load transfer or weld/bolt engineering certification."
   },
   "sourceDrawings": [
     {
@@ -4812,12 +4813,7 @@
       "sha256": "059d6e794d6235fb245ed0fcb6d818e8cd01bbec6c5c8c9f9825d6ae3c5b97d8"
     }
   ],
-  "sourceLimitations": [
-    "Cross sections sharp-corner nominal historical profiles using named WFB / U dimensions, not modern substitute. Material grade not specified.",
-    "Top/bottom chord panel segmentation, center X-crossing split, end cut interfaces reconstructed from nominal node planes and true profile envelopes only; source fabrication lengths and actual joints require unavailable shop plans. Top chord camber instruction not incorporated.",
-    "External bent channels shown with two straight reference segments; bend radii and exact upper connection details unavailable. Exact tie angle pair arrangement indistinct. Upper mounting axis and inside knee attachment position derived from drawing scale: approximately 8 inches below upper plate top and 32 inches inward of truss centerline. These two items intentionally approximate; not fabricated dimensions.",
-    "Bottom lateral angle centerlines set back from each truss flange by the true projected long-leg half-width in bay-station cut plane, fitting actual profile on the floorbeam underside. Timber decking, wood railing, support shoe/rocker pin, weld beads, gusset plates, stiffening angles at primary joints, drilled/rivet patterns omitted; bridge approach spans and civils excluded. Do not infer installed counts or standard load approval."
-  ],
+  "sourceLimitations": "Primary steel system reference of 129ft6 main span: both trusses, 8 floor beam centerlines, 7 panels of bottom laterals, external brace frames and inner knee angle reference. Not as-built or fabrication model; no design assurance.",
   "referenceContactGraph": {
     "contactToleranceMm": 0.05,
     "nearRangeMm": 200,
@@ -4974,5 +4970,196 @@
       ]
     ],
     "note": "Reference envelope fitting; joints not certified. No collision clearance added; gaps from absent shop connections are not falsely converted to weld/contact."
+  },
+  "referenceAllPairCheck": {
+    "tested": 10731,
+    "maxOverlapMm3": 0,
+    "positiveOverlap": []
+  },
+  "kneeAngleMatingFaceAudit": {
+    "scope": "Source C-C potential mating geometry; central plate missing and never claimed touching",
+    "method": "Actual mid-member Manifold cross section, 0.05mm strip area divided by thickness at inward X face; mirror symmetric difference compares actual trimmed solid with actual opposite-side reflected solid",
+    "members": [
+      {
+        "id": "S_IK_01_1",
+        "actual_potential_mating_face_width_mm": 88.89999999999988,
+        "actual_inner_face_signed_offset_mm": -3.9687500000009095,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true
+      },
+      {
+        "id": "S_IK_01_2",
+        "actual_potential_mating_face_width_mm": 88.89999999999989,
+        "actual_inner_face_signed_offset_mm": 3.9687499999990905,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true
+      },
+      {
+        "id": "S_IK_02_1",
+        "actual_potential_mating_face_width_mm": 88.89999999999988,
+        "actual_inner_face_signed_offset_mm": -3.968750000001819,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true
+      },
+      {
+        "id": "S_IK_02_2",
+        "actual_potential_mating_face_width_mm": 88.89999999999989,
+        "actual_inner_face_signed_offset_mm": 3.968749999998181,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true
+      },
+      {
+        "id": "S_IK_03_1",
+        "actual_potential_mating_face_width_mm": 88.89999999999988,
+        "actual_inner_face_signed_offset_mm": -3.968750000003638,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true
+      },
+      {
+        "id": "S_IK_03_2",
+        "actual_potential_mating_face_width_mm": 88.89999999999989,
+        "actual_inner_face_signed_offset_mm": 3.968749999996362,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true
+      },
+      {
+        "id": "S_IK_04_1",
+        "actual_potential_mating_face_width_mm": 88.89999999999988,
+        "actual_inner_face_signed_offset_mm": -3.968750000003638,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true
+      },
+      {
+        "id": "S_IK_04_2",
+        "actual_potential_mating_face_width_mm": 88.89999999999989,
+        "actual_inner_face_signed_offset_mm": 3.968749999996362,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true
+      },
+      {
+        "id": "S_IK_05_1",
+        "actual_potential_mating_face_width_mm": 88.89999999999988,
+        "actual_inner_face_signed_offset_mm": -3.968750000003638,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true
+      },
+      {
+        "id": "S_IK_05_2",
+        "actual_potential_mating_face_width_mm": 88.89999999999989,
+        "actual_inner_face_signed_offset_mm": 3.968749999996362,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true
+      },
+      {
+        "id": "S_IK_06_1",
+        "actual_potential_mating_face_width_mm": 88.89999999999988,
+        "actual_inner_face_signed_offset_mm": -3.968750000007276,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true
+      },
+      {
+        "id": "S_IK_06_2",
+        "actual_potential_mating_face_width_mm": 88.89999999999989,
+        "actual_inner_face_signed_offset_mm": 3.968749999992724,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true
+      },
+      {
+        "id": "N_IK_01_1",
+        "actual_potential_mating_face_width_mm": 88.89999999999988,
+        "actual_inner_face_signed_offset_mm": -3.9687500000009095,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true,
+        "exact_south_mirror_symmetric_difference_mm3": 0.0
+      },
+      {
+        "id": "N_IK_01_2",
+        "actual_potential_mating_face_width_mm": 88.89999999999989,
+        "actual_inner_face_signed_offset_mm": 3.9687499999990905,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true,
+        "exact_south_mirror_symmetric_difference_mm3": 0.0
+      },
+      {
+        "id": "N_IK_02_1",
+        "actual_potential_mating_face_width_mm": 88.89999999999988,
+        "actual_inner_face_signed_offset_mm": -3.968750000001819,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true,
+        "exact_south_mirror_symmetric_difference_mm3": 0.0
+      },
+      {
+        "id": "N_IK_02_2",
+        "actual_potential_mating_face_width_mm": 88.89999999999989,
+        "actual_inner_face_signed_offset_mm": 3.968749999998181,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true,
+        "exact_south_mirror_symmetric_difference_mm3": 0.0
+      },
+      {
+        "id": "N_IK_03_1",
+        "actual_potential_mating_face_width_mm": 88.89999999999988,
+        "actual_inner_face_signed_offset_mm": -3.968750000003638,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true,
+        "exact_south_mirror_symmetric_difference_mm3": 0.0
+      },
+      {
+        "id": "N_IK_03_2",
+        "actual_potential_mating_face_width_mm": 88.89999999999989,
+        "actual_inner_face_signed_offset_mm": 3.968749999996362,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true,
+        "exact_south_mirror_symmetric_difference_mm3": 0.0
+      },
+      {
+        "id": "N_IK_04_1",
+        "actual_potential_mating_face_width_mm": 88.89999999999988,
+        "actual_inner_face_signed_offset_mm": -3.968750000003638,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true,
+        "exact_south_mirror_symmetric_difference_mm3": 0.0
+      },
+      {
+        "id": "N_IK_04_2",
+        "actual_potential_mating_face_width_mm": 88.89999999999989,
+        "actual_inner_face_signed_offset_mm": 3.968749999996362,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true,
+        "exact_south_mirror_symmetric_difference_mm3": 0.0
+      },
+      {
+        "id": "N_IK_05_1",
+        "actual_potential_mating_face_width_mm": 88.89999999999988,
+        "actual_inner_face_signed_offset_mm": -3.968750000003638,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true,
+        "exact_south_mirror_symmetric_difference_mm3": 0.0
+      },
+      {
+        "id": "N_IK_05_2",
+        "actual_potential_mating_face_width_mm": 88.89999999999989,
+        "actual_inner_face_signed_offset_mm": 3.968749999996362,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true,
+        "exact_south_mirror_symmetric_difference_mm3": 0.0
+      },
+      {
+        "id": "N_IK_06_1",
+        "actual_potential_mating_face_width_mm": 88.89999999999988,
+        "actual_inner_face_signed_offset_mm": -3.968750000007276,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true,
+        "exact_south_mirror_symmetric_difference_mm3": 0.0
+      },
+      {
+        "id": "N_IK_06_2",
+        "actual_potential_mating_face_width_mm": 88.89999999999989,
+        "actual_inner_face_signed_offset_mm": 3.968749999992724,
+        "nominal_plate_gap_mm": 7.9375,
+        "central_plate_is_not_modeled": true,
+        "exact_south_mirror_symmetric_difference_mm3": 0.0
+      }
+    ]
   }
 }

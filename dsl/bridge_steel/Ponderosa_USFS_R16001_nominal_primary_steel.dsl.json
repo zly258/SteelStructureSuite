@@ -57,7 +57,8 @@
       "Cross sections sharp-corner nominal historical profiles using named WFB / U dimensions, not modern substitute. Material grade not specified.",
       "Top/bottom chord panel segmentation, center X-crossing split, end cut interfaces reconstructed from nominal node planes and true profile envelopes only; source fabrication lengths and actual joints require unavailable shop plans. Top chord camber instruction not incorporated.",
       "External bent channels shown with two straight reference segments; bend radii and exact upper connection details unavailable. Exact tie angle pair arrangement indistinct. Upper mounting axis and inside knee attachment position derived from drawing scale: approximately 8 inches below upper plate top and 32 inches inward of truss centerline. These two items intentionally approximate; not fabricated dimensions.",
-      "Bottom lateral angle centerlines set back from each truss flange by the true projected long-leg half-width in bay-station cut plane, fitting actual profile on the floorbeam underside. Timber decking, wood railing, support shoe/rocker pin, weld beads, gusset plates, stiffening angles at primary joints, drilled/rivet patterns omitted; bridge approach spans and civils excluded. Do not infer installed counts or standard load approval."
+      "Bottom lateral angle centerlines set back from each truss flange by the true projected long-leg half-width in bay-station cut plane, fitting actual profile on the floorbeam underside. Timber decking, wood railing, support shoe/rocker pin, weld beads, gusset plates, stiffening angles at primary joints, drilled/rivet patterns omitted; bridge approach spans and civils excluded. Do not infer installed counts or standard load approval.",
+      "C-C 2L knee angles: each complete 88.9 mm leg faces the source 7.9375 mm central plate gap; north geometry is a true Y=0 mirror of the south geometry, with end cuts transformed into the rotated local section axes. The central gusset itself is not modeled or claimed as an actual contact."
     ],
     "expectedConnections": [
       [
@@ -5379,10 +5380,10 @@
         "sectionAlign": "Center",
         "sectionOrientation": "Vertical",
         "planAlign": "Center",
-        "sectionRollDeg": -90,
-        "startCutYawDeg": -51.75053946217897,
-        "endCutYawDeg": -38.24946053782103,
-        "endPointOffsetZ": 941.7493301994299
+        "sectionRollDeg": 0,
+        "endPointOffsetZ": 941.7493301994299,
+        "startCutPitchDeg": -51.75053946217897,
+        "endCutPitchDeg": -38.24946053782103
       }
     },
     {
@@ -5410,10 +5411,10 @@
         "sectionAlign": "Center",
         "sectionOrientation": "Vertical",
         "planAlign": "Center",
-        "sectionRollDeg": 90,
-        "startCutYawDeg": 51.75053946217897,
-        "endCutYawDeg": 38.24946053782103,
-        "endPointOffsetZ": 941.7493301994299
+        "sectionRollDeg": 180,
+        "endPointOffsetZ": 941.7493301994299,
+        "startCutPitchDeg": 51.75053946217897,
+        "endCutPitchDeg": 38.24946053782103
       }
     },
     {
@@ -5441,10 +5442,10 @@
         "sectionAlign": "Center",
         "sectionOrientation": "Vertical",
         "planAlign": "Center",
-        "sectionRollDeg": -90,
-        "startCutYawDeg": -51.75053946217897,
-        "endCutYawDeg": -38.24946053782103,
-        "endPointOffsetZ": 941.7493301994299
+        "sectionRollDeg": 0,
+        "endPointOffsetZ": 941.7493301994299,
+        "startCutPitchDeg": -51.75053946217897,
+        "endCutPitchDeg": -38.24946053782103
       }
     },
     {
@@ -5472,10 +5473,10 @@
         "sectionAlign": "Center",
         "sectionOrientation": "Vertical",
         "planAlign": "Center",
-        "sectionRollDeg": 90,
-        "startCutYawDeg": 51.75053946217897,
-        "endCutYawDeg": 38.24946053782103,
-        "endPointOffsetZ": 941.7493301994299
+        "sectionRollDeg": 180,
+        "endPointOffsetZ": 941.7493301994299,
+        "startCutPitchDeg": 51.75053946217897,
+        "endCutPitchDeg": 38.24946053782103
       }
     },
     {
@@ -5503,10 +5504,10 @@
         "sectionAlign": "Center",
         "sectionOrientation": "Vertical",
         "planAlign": "Center",
-        "sectionRollDeg": -90,
-        "startCutYawDeg": -51.75053946217897,
-        "endCutYawDeg": -38.24946053782103,
-        "endPointOffsetZ": 941.7493301994299
+        "sectionRollDeg": 0,
+        "endPointOffsetZ": 941.7493301994299,
+        "startCutPitchDeg": -51.75053946217897,
+        "endCutPitchDeg": -38.24946053782103
       }
     },
     {
@@ -5534,10 +5535,10 @@
         "sectionAlign": "Center",
         "sectionOrientation": "Vertical",
         "planAlign": "Center",
-        "sectionRollDeg": 90,
-        "startCutYawDeg": 51.75053946217897,
-        "endCutYawDeg": 38.24946053782103,
-        "endPointOffsetZ": 941.7493301994299
+        "sectionRollDeg": 180,
+        "endPointOffsetZ": 941.7493301994299,
+        "startCutPitchDeg": 51.75053946217897,
+        "endCutPitchDeg": 38.24946053782103
       }
     },
     {
@@ -5565,10 +5566,10 @@
         "sectionAlign": "Center",
         "sectionOrientation": "Vertical",
         "planAlign": "Center",
-        "sectionRollDeg": -90,
-        "startCutYawDeg": -51.75053946217897,
-        "endCutYawDeg": -38.24946053782103,
-        "endPointOffsetZ": 941.7493301994299
+        "sectionRollDeg": 0,
+        "endPointOffsetZ": 941.7493301994299,
+        "startCutPitchDeg": -51.75053946217897,
+        "endCutPitchDeg": -38.24946053782103
       }
     },
     {
@@ -5596,10 +5597,10 @@
         "sectionAlign": "Center",
         "sectionOrientation": "Vertical",
         "planAlign": "Center",
-        "sectionRollDeg": 90,
-        "startCutYawDeg": 51.75053946217897,
-        "endCutYawDeg": 38.24946053782103,
-        "endPointOffsetZ": 941.7493301994299
+        "sectionRollDeg": 180,
+        "endPointOffsetZ": 941.7493301994299,
+        "startCutPitchDeg": 51.75053946217897,
+        "endCutPitchDeg": 38.24946053782103
       }
     },
     {
@@ -5627,10 +5628,10 @@
         "sectionAlign": "Center",
         "sectionOrientation": "Vertical",
         "planAlign": "Center",
-        "sectionRollDeg": -90,
-        "startCutYawDeg": -51.75053946217897,
-        "endCutYawDeg": -38.24946053782103,
-        "endPointOffsetZ": 941.7493301994299
+        "sectionRollDeg": 0,
+        "endPointOffsetZ": 941.7493301994299,
+        "startCutPitchDeg": -51.75053946217897,
+        "endCutPitchDeg": -38.24946053782103
       }
     },
     {
@@ -5658,10 +5659,10 @@
         "sectionAlign": "Center",
         "sectionOrientation": "Vertical",
         "planAlign": "Center",
-        "sectionRollDeg": 90,
-        "startCutYawDeg": 51.75053946217897,
-        "endCutYawDeg": 38.24946053782103,
-        "endPointOffsetZ": 941.7493301994299
+        "sectionRollDeg": 180,
+        "endPointOffsetZ": 941.7493301994299,
+        "startCutPitchDeg": 51.75053946217897,
+        "endCutPitchDeg": 38.24946053782103
       }
     },
     {
@@ -5689,10 +5690,10 @@
         "sectionAlign": "Center",
         "sectionOrientation": "Vertical",
         "planAlign": "Center",
-        "sectionRollDeg": -90,
-        "startCutYawDeg": -51.75053946217897,
-        "endCutYawDeg": -38.24946053782103,
-        "endPointOffsetZ": 941.7493301994299
+        "sectionRollDeg": 0,
+        "endPointOffsetZ": 941.7493301994299,
+        "startCutPitchDeg": -51.75053946217897,
+        "endCutPitchDeg": -38.24946053782103
       }
     },
     {
@@ -5720,10 +5721,10 @@
         "sectionAlign": "Center",
         "sectionOrientation": "Vertical",
         "planAlign": "Center",
-        "sectionRollDeg": 90,
-        "startCutYawDeg": 51.75053946217897,
-        "endCutYawDeg": 38.24946053782103,
-        "endPointOffsetZ": 941.7493301994299
+        "sectionRollDeg": 180,
+        "endPointOffsetZ": 941.7493301994299,
+        "startCutPitchDeg": 51.75053946217897,
+        "endCutPitchDeg": 38.24946053782103
       }
     }
   ]
