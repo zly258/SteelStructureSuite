@@ -142,7 +142,7 @@ Review welding/detail tolerance from the actual drawing or ask for missing data.
 
 ## Compact machining and bent plates
 
-- Polygon boundary: explicit points and circular arc tokens `A:cx,cy,r,startDeg,sweepDeg`; successive tokens joined by straight segments; polygon closure implicit. Arc maximum chord deviation 0.05 mm; Polygon arc outlines are currently tessellated in both backends, not exact native curves.
+- Polygon boundary: explicit points and circular arc tokens `A:cx,cy,r,startDeg,sweepDeg`; successive tokens joined by straight segments; polygon closure implicit. Polygon arc outlines use exact native bulged polylines and ACIS region extrusion, with analytic curve crossings, cardinal bounds, area, and hole boundaries. Workbench uses tolerance mesh (0.005 mm arc chord deviation; bounded hole discretization); mesh is not exact BRep. Reject nonadjacent tangential/self intersections, overlap, invalid holes, automatic bolt grid on curved polygon, and line/closure segments <=0.5 mm.
 - Round holes: `|C:x,y,d;...`; repeated round holes: `|R:x,y,d,dx,dy,n`; obround through slots: `|S:x,y,width,totalLength,angleDeg;...`. Mixed round/obround holes: `|M:20,20,12;80,50,12,28,30` — each record has exactly three or five values; circles and slots may coexist in one suffix. One suffix family per contour, maximum 250 characters and 128 expanded holes. Reject overlaps, tangent or outside boundaries, no automatic bolt grid.
 - `PathExtruded` uses an open centerline with thickness `geometry.plateThicknessMm` and breadth `geometry.height`. Centerline in XY, or prefix `XZ:` for rising bends extruded symmetrically along Y. Use one valid offset footprint, not overlapping boxes. Native CAD uses exact line/arc offset curves, miter joins, bulged closed polylines and region extrusion for supported circular-arc centerlines; failure rejects the model, rather than replacing arcs with faceted solids. Manifold uses a bounded-tolerance mesh for visual QA, not exact BRep. Do not invent bend allowances. `|F:face,u,z,width,totalLength,angle` cuts a straight XY path face (zero-based segment, station u, height z); width=length means circular hole. No face machining on curved or XZ paths.
 - Cage ladders: distinguish nominal rod diameter, actual larger through hole and documented weld clearance; check flat strip edges against the curved hoop rather than checking centerlines alone. Record gaps, don't silently resize parts.
@@ -252,3 +252,17 @@ Compact `plateContourSerialized`, ASCII numeric text ≤250 characters:
 - Native CAD receives exact concentric arcs (bulge/closed region/extrusion) and exact circular hole cutters; both wings and bend join at true tangent faces, with actual volume and additional disconnected body checks. Offline Manifold uses an inscribed mesh, sag ≤0.001 mm, and verifies body connectivity/analytic volume. Native Windows/ACIS runtime and engineering/manufacturing not implied by compilation or Manifold.
 - Use the explicit geometric-only command, never a strict engineering pass. Material volume and net theoretical weight are not formed-sheet allowance, K-factor, springback, flat-pattern, tooling or weld calculation. Do not invent any of them.
 - The exact compact text is retained through DSL, template, Xrecord and Save As. Native parameter editor exposes B90 text (set both wing tangent lengths together); generic outline point edits, wireframe persisted substitute and incompatible modifiers are refused. Only use original fully verified, rights-cleared source dimensions.
+
+## Circular branch fishmouth (explicit geometry only)
+For independent constant-diameter circular hollow PipeTube stock, use
+memberMachining: "F,Start,140,0,0,0,1,0,0;F,End,160,0,0,800,0,1,0".
+A record is F,Start/End, actual host OD, point on host axis X,Y,Z,
+host-axis direction dX,dY,dZ, all in rolled branch local H/B/Z frame
+(Z from uncut branch start). Direction is normalized. Stock endpoints
+are explicit; no automatic relocation, default host, inferred wall or weld.
+One per end only, without other machining, mitres or taper. Entire terminal
+disk must be strictly inside host cylinder; nonparallel axes and nonoverlapping
+conservative cut intervals must leave central annular tube. Reject uncertain cases.
+Real ACIS cylinder subtraction or Manifold tolerance mesh is independently
+checked against annular exit-depth integration. Actual host and engineering
+connection remain caller responsibilities.

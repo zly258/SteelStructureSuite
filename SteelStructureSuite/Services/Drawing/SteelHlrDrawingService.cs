@@ -1734,14 +1734,14 @@ namespace SteelStructureSuite.Services.Drawing
                 return;
             }
 
-            if(part.Section!=null && part.Section.HasTaperedChannel)
+            if(part.Section!=null && (part.Section.HasTaperedChannel||part.Section.HasRoundedTube))
             {
                 // This service is a schematic hull-based HLR, not an ACIS hidden-line kernel.
                 // Real end-view profile is supported below; other views must not use a false Tf feature line.
                 var a=part.EndPt-part.StartPt;
                 var a2=proj2d(part.EndPt)-proj2d(part.StartPt);
                 if((part.PathPoints!=null&&part.PathPoints.Count>=2)||a.Length<1||a2.Length>=4)
-                    throw new NotSupportedException("斜翼缘槽钢当前仅支持真实截面端视；侧视/斜视需实体消隐，禁止平翼缘示意替代。");
+                    throw new NotSupportedException("显式曲线截面仅支持真实截面端视；侧视/斜视需实体消隐，禁止直边示意替代。");
             }
 
             // 0. 旋转弧形卡箍/抱箍/弧形托板：正投影生成原生圆弧/整圆，侧视/斜视按真实三维弧面投影
@@ -1799,6 +1799,13 @@ namespace SteelStructureSuite.Services.Drawing
                         endProfile2d.Add(proj2d(worldPt));
                     }
                     batch.AddPolyline(endProfile2d, true);
+                    if(part.Section.HasRoundedTube)
+                    {
+                        var inner=SectionSolidBuilder.GetProfilePreviewLoops(part.Section)[1];
+                        var hole=new List<Point2d>();
+                        foreach(var point in inner)hole.Add(proj2d(part.StartPt+xDir*point.X+yDir*point.Y));
+                        batch.AddPolyline(hole,true);
+                    }
                     return;
                 }
 

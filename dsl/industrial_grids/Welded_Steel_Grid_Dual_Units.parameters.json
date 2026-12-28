@@ -1,0 +1,599 @@
+{
+  "version": 2,
+  "sourceSha256": "7696b97d684b6812ef3629a3699d98f8cbff596600fe07e9978afaefc2b17f2b",
+  "parameters": [
+    {
+      "name": "AWidth",
+      "type": "length",
+      "defaultValue": "1828.8",
+      "min": 1600,
+      "max": 2400
+    },
+    {
+      "name": "BWidth",
+      "type": "length",
+      "defaultValue": "2438.4",
+      "min": 2200,
+      "max": 3000
+    },
+    {
+      "name": "BeamLength",
+      "type": "length",
+      "defaultValue": "1955.8",
+      "min": 1900,
+      "max": 2600
+    },
+    {
+      "name": "BeamSection",
+      "type": "section",
+      "defaultValue": "W8x18",
+      "choices": [
+        "W8x18",
+        "HN300x150x6.5x9"
+      ]
+    },
+    {
+      "name": "RailSection",
+      "type": "section",
+      "defaultValue": "HSS3x3x3/16",
+      "choices": [
+        "HSS3x3x3/16",
+        "SHS80x80x5"
+      ]
+    },
+    {
+      "name": "RailCount",
+      "type": "integer",
+      "defaultValue": "13",
+      "min": 10,
+      "max": 16
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "A_W_01",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "AWidth",
+          "coefficient": 0.0
+        }
+      ],
+      "constant": 152.4
+    },
+    {
+      "nodeId": "A_W_01",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "BeamSection",
+          "coefficient": 0.5,
+          "dimension": "H"
+        }
+      ],
+      "constant": 0
+    },
+    {
+      "nodeId": "A_W_01",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BeamLength",
+          "coefficient": 1
+        }
+      ],
+      "constant": 0
+    },
+    {
+      "nodeId": "A_W_01",
+      "target": "columnSection",
+      "parameter": "BeamSection"
+    },
+    {
+      "nodeId": "A_W_02",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "AWidth",
+          "coefficient": 0.3333333333333333
+        }
+      ],
+      "constant": 50.800000000000004
+    },
+    {
+      "nodeId": "A_W_02",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "BeamSection",
+          "coefficient": 0.5,
+          "dimension": "H"
+        }
+      ],
+      "constant": 0
+    },
+    {
+      "nodeId": "A_W_02",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BeamLength",
+          "coefficient": 1
+        }
+      ],
+      "constant": 0
+    },
+    {
+      "nodeId": "A_W_02",
+      "target": "columnSection",
+      "parameter": "BeamSection"
+    },
+    {
+      "nodeId": "A_W_03",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "AWidth",
+          "coefficient": 0.6666666666666666
+        }
+      ],
+      "constant": -50.79999999999999
+    },
+    {
+      "nodeId": "A_W_03",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "BeamSection",
+          "coefficient": 0.5,
+          "dimension": "H"
+        }
+      ],
+      "constant": 0
+    },
+    {
+      "nodeId": "A_W_03",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BeamLength",
+          "coefficient": 1
+        }
+      ],
+      "constant": 0
+    },
+    {
+      "nodeId": "A_W_03",
+      "target": "columnSection",
+      "parameter": "BeamSection"
+    },
+    {
+      "nodeId": "A_W_04",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "AWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -152.4
+    },
+    {
+      "nodeId": "A_W_04",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "BeamSection",
+          "coefficient": 0.5,
+          "dimension": "H"
+        }
+      ],
+      "constant": 0
+    },
+    {
+      "nodeId": "A_W_04",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BeamLength",
+          "coefficient": 1
+        }
+      ],
+      "constant": 0
+    },
+    {
+      "nodeId": "A_W_04",
+      "target": "columnSection",
+      "parameter": "BeamSection"
+    },
+    {
+      "nodeId": "A_R_01",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "BeamSection",
+          "coefficient": 1,
+          "dimension": "H"
+        },
+        {
+          "parameter": "RailSection",
+          "coefficient": 0.5,
+          "dimension": "H"
+        }
+      ],
+      "constant": 0
+    },
+    {
+      "nodeId": "A_R_01",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "AWidth",
+          "coefficient": 1
+        }
+      ],
+      "constant": -19.05
+    },
+    {
+      "nodeId": "A_R_01",
+      "target": "columnSection",
+      "parameter": "RailSection"
+    },
+    {
+      "nodeId": "B_W_01",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "BWidth",
+          "coefficient": 0.0
+        },
+        {
+          "parameter": "AWidth",
+          "coefficient": 1
+        }
+      ],
+      "constant": 152.4
+    },
+    {
+      "nodeId": "B_W_01",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "BeamSection",
+          "coefficient": 0.5,
+          "dimension": "H"
+        }
+      ],
+      "constant": 0
+    },
+    {
+      "nodeId": "B_W_01",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BeamLength",
+          "coefficient": 1
+        }
+      ],
+      "constant": 0
+    },
+    {
+      "nodeId": "B_W_01",
+      "target": "columnSection",
+      "parameter": "BeamSection"
+    },
+    {
+      "nodeId": "B_W_02",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "BWidth",
+          "coefficient": 0.25
+        },
+        {
+          "parameter": "AWidth",
+          "coefficient": 1
+        }
+      ],
+      "constant": 76.2
+    },
+    {
+      "nodeId": "B_W_02",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "BeamSection",
+          "coefficient": 0.5,
+          "dimension": "H"
+        }
+      ],
+      "constant": 0
+    },
+    {
+      "nodeId": "B_W_02",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BeamLength",
+          "coefficient": 1
+        }
+      ],
+      "constant": 0
+    },
+    {
+      "nodeId": "B_W_02",
+      "target": "columnSection",
+      "parameter": "BeamSection"
+    },
+    {
+      "nodeId": "B_W_03",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "BWidth",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "AWidth",
+          "coefficient": 1
+        }
+      ],
+      "constant": 0.0
+    },
+    {
+      "nodeId": "B_W_03",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "BeamSection",
+          "coefficient": 0.5,
+          "dimension": "H"
+        }
+      ],
+      "constant": 0
+    },
+    {
+      "nodeId": "B_W_03",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BeamLength",
+          "coefficient": 1
+        }
+      ],
+      "constant": 0
+    },
+    {
+      "nodeId": "B_W_03",
+      "target": "columnSection",
+      "parameter": "BeamSection"
+    },
+    {
+      "nodeId": "B_W_04",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "BWidth",
+          "coefficient": 0.75
+        },
+        {
+          "parameter": "AWidth",
+          "coefficient": 1
+        }
+      ],
+      "constant": -76.2
+    },
+    {
+      "nodeId": "B_W_04",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "BeamSection",
+          "coefficient": 0.5,
+          "dimension": "H"
+        }
+      ],
+      "constant": 0
+    },
+    {
+      "nodeId": "B_W_04",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BeamLength",
+          "coefficient": 1
+        }
+      ],
+      "constant": 0
+    },
+    {
+      "nodeId": "B_W_04",
+      "target": "columnSection",
+      "parameter": "BeamSection"
+    },
+    {
+      "nodeId": "B_W_05",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "BWidth",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "AWidth",
+          "coefficient": 1
+        }
+      ],
+      "constant": -152.4
+    },
+    {
+      "nodeId": "B_W_05",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "BeamSection",
+          "coefficient": 0.5,
+          "dimension": "H"
+        }
+      ],
+      "constant": 0
+    },
+    {
+      "nodeId": "B_W_05",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BeamLength",
+          "coefficient": 1
+        }
+      ],
+      "constant": 0
+    },
+    {
+      "nodeId": "B_W_05",
+      "target": "columnSection",
+      "parameter": "BeamSection"
+    },
+    {
+      "nodeId": "B_R_01",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "AWidth",
+          "coefficient": 1
+        }
+      ],
+      "constant": 9.525
+    },
+    {
+      "nodeId": "B_R_01",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "BeamSection",
+          "coefficient": 1,
+          "dimension": "H"
+        },
+        {
+          "parameter": "RailSection",
+          "coefficient": 0.5,
+          "dimension": "H"
+        }
+      ],
+      "constant": 0
+    },
+    {
+      "nodeId": "B_R_01",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BWidth",
+          "coefficient": 1
+        }
+      ],
+      "constant": -19.05
+    },
+    {
+      "nodeId": "B_R_01",
+      "target": "columnSection",
+      "parameter": "RailSection"
+    }
+  ],
+  "constraints": [],
+  "contacts": [],
+  "repeats": [
+    {
+      "nodePrefix": "A_R_",
+      "idDigits": 2,
+      "countParameter": "RailCount",
+      "axis": "Y",
+      "start": {
+        "constant": 25.4,
+        "terms": [
+          {
+            "parameter": "RailSection",
+            "coefficient": 0.5,
+            "dimension": "B"
+          }
+        ]
+      },
+      "end": {
+        "constant": -25.4,
+        "terms": [
+          {
+            "parameter": "BeamLength",
+            "coefficient": 1
+          },
+          {
+            "parameter": "RailSection",
+            "coefficient": -0.5,
+            "dimension": "B"
+          }
+        ]
+      },
+      "minimumSpacing": {
+        "constant": 50,
+        "terms": [
+          {
+            "parameter": "RailSection",
+            "coefficient": 1,
+            "dimension": "B"
+          }
+        ]
+      },
+      "contactTargets": [
+        "A_W_01",
+        "A_W_02",
+        "A_W_03",
+        "A_W_04"
+      ]
+    },
+    {
+      "nodePrefix": "B_R_",
+      "idDigits": 2,
+      "countParameter": "RailCount",
+      "axis": "Y",
+      "start": {
+        "constant": 25.4,
+        "terms": [
+          {
+            "parameter": "RailSection",
+            "coefficient": 0.5,
+            "dimension": "B"
+          }
+        ]
+      },
+      "end": {
+        "constant": -25.4,
+        "terms": [
+          {
+            "parameter": "BeamLength",
+            "coefficient": 1
+          },
+          {
+            "parameter": "RailSection",
+            "coefficient": -0.5,
+            "dimension": "B"
+          }
+        ]
+      },
+      "minimumSpacing": {
+        "constant": 50,
+        "terms": [
+          {
+            "parameter": "RailSection",
+            "coefficient": 1,
+            "dimension": "B"
+          }
+        ]
+      },
+      "contactTargets": [
+        "B_W_01",
+        "B_W_02",
+        "B_W_03",
+        "B_W_04",
+        "B_W_05"
+      ]
+    }
+  ]
+}

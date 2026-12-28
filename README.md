@@ -44,9 +44,9 @@
 
 使用开源 [steelstructure-dsl Skill](./skills/steelstructure-dsl/SKILL.md)，让兼容 Agent 根据图纸和尺寸生成 JSON，不会编程也能开始。独立 PySide6 + Manifold 工作台实际重建和检查，最后在 CAD 中验证与落图。[五分钟快速上手](./docs/QUICKSTART.md) · [AI 建模指南](./docs/AI-MODELING.md)
 
-[<img src="./dsl/bridge_steel/Ponderosa_USFS_R16001_nominal_primary_steel.png" width="420" alt="Ponderosa 桥名义主钢体系 DSL 实际渲染">](./dsl/README.md)
+[<img src="./dsl/bridge_steel/Parker_Pony_Truss_Primary_Steel.png" width="420" alt="钢桁架桥名义主钢体系 DSL 实际渲染">](./dsl/README.md)
 
-精选 DSL 库当前含 6 套真实图纸几何参考（324 件），支持外部库，不用重复默认构件填充。图示桥梁仅覆盖名义主钢体系，几何检查不代替结构承载力校核。
+精选案例库当前含 6 套真实图纸几何参考（324 件），支持外部库，不用重复默认构件填充。图示桥梁仅覆盖名义主钢体系，几何检查不代替结构承载力校核。
 
 ## 核心亮点
 

@@ -317,6 +317,167 @@ namespace SteelStructureSuite.Domain.Models
             }
             return Math.Abs(sum)/2;
         }
+        // Exact closed line/circle-arc polygon. This uses the same tokens as
+        // open paths but closes once and checks actual supporting curves,
+        // not intersections of sampled chords.
+        private const double CurveTol=1e-7;
+        private static bool IsOnArc(PathEdge e,double[] p,bool interior=false)
+        {
+            if(Math.Abs(Distance(e.Center,p)-e.Radius)>CurveTol)return false;
+            double a=Math.Atan2(e.Start[1]-e.Center[1],e.Start[0]-e.Center[0]);
+            double b=Math.Atan2(p[1]-e.Center[1],p[0]-e.Center[0]);
+            double tau=2*Math.PI,d=(Math.Sign(e.Sweep)*(b-a)+2*tau)%tau;
+            if(d>tau-1e-10)d=0;
+            return interior?d>CurveTol/e.Radius&&d<Math.Abs(e.Sweep)-CurveTol/e.Radius:d<=Math.Abs(e.Sweep)+CurveTol/e.Radius;
+        }
+        private static double[] ArcMid(PathEdge e)
+        {
+            double a=Math.Atan2(e.Start[1]-e.Center[1],e.Start[0]-e.Center[0])+e.Sweep/2;
+            return CirclePoint(e.Center,e.Radius,a);
+        }
+        private static bool InSegment(double[] p,PathEdge e)=>PointSegment(p,e.Start,e.End)<=CurveTol;
+        // Return exact intersection points. An interval overlap is separately
+        // reported to reject even an adjacent reversed/coincident boundary.
+        private static List<double[]> CurveCrossings(PathEdge a,PathEdge b,out bool overlap)
+        {
+            overlap=false;var r=new List<double[]>();
+            if(a.Center==null&&b.Center==null)
+            {
+                var u=Sub(a.End,a.Start);var v=Sub(b.End,b.Start);double den=Cross(u,v);
+                if(Math.Abs(den)<=1e-12*Math.Sqrt(Dot(u,u)*Dot(v,v)))
+                {
+                    if(Math.Abs(Cross(Sub(b.Start,a.Start),u))>CurveTol*Math.Sqrt(Dot(u,u)))return r;
+                    double length=Distance(a.Start,a.End);
+                    var d=Scale(u,1/length);double t0=Dot(Sub(b.Start,a.Start),d),t1=Dot(Sub(b.End,a.Start),d);
+                    double lo=Math.Max(0,Math.Min(t0,t1)),hi=Math.Min(length,Math.Max(t0,t1));
+                    if(hi-lo>CurveTol)overlap=true;
+                    else if(hi>=lo-CurveTol)r.Add(Add(a.Start,Scale(d,(hi+lo)/2)));
+                }
+                else
+                {
+                    var p=Add(a.Start,Scale(u,Cross(Sub(b.Start,a.Start),v)/den));
+                    if(InSegment(p,a)&&InSegment(p,b))r.Add(p);
+                }
+            }
+            else if(a.Center==null||b.Center==null)
+            {
+                var l=a.Center==null?a:b;var c=a.Center==null?b:a;
+                var u=Unit(Sub(l.End,l.Start));var foot=Add(l.Start,Scale(u,Dot(Sub(c.Center,l.Start),u)));
+                double d=Distance(foot,c.Center);
+                if(d<=c.Radius+CurveTol)
+                {
+                    double k=Math.Sqrt(Math.Max(0,c.Radius*c.Radius-d*d));
+                    foreach(var p in new[]{Add(foot,Scale(u,k)),Add(foot,Scale(u,-k))})
+                        if(InSegment(p,l)&&IsOnArc(c,p))r.Add(p);
+                }
+            }
+            else
+            {
+                double d=Distance(a.Center,b.Center),ra=a.Radius,rb=b.Radius;
+                if(d<=CurveTol&&Math.Abs(ra-rb)<=CurveTol)
+                {
+                    overlap=IsOnArc(a,b.Start,true)||IsOnArc(a,b.End,true)||IsOnArc(b,a.Start,true)||IsOnArc(b,a.End,true)||IsOnArc(a,ArcMid(b),true)||IsOnArc(b,ArcMid(a),true);
+                    foreach(var p in new[]{a.Start,a.End,b.Start,b.End})if(IsOnArc(a,p)&&IsOnArc(b,p))r.Add(p);
+                }
+                else if(d>CurveTol&&d<=ra+rb+CurveTol&&d>=Math.Abs(ra-rb)-CurveTol)
+                {
+                    var u=Scale(Sub(b.Center,a.Center),1/d);double t=(ra*ra-rb*rb+d*d)/(2*d);
+                    double k=Math.Sqrt(Math.Max(0,ra*ra-t*t));var f=Add(a.Center,Scale(u,t));
+                    foreach(var p in new[]{Add(f,Scale(Perp(u),k)),Add(f,Scale(Perp(u),-k))})
+                        if(IsOnArc(a,p)&&IsOnArc(b,p))r.Add(p);
+                }
+            }
+            return r;
+        }
+        internal static bool TryExactPolygonOutline(string raw,out List<PathEdge> edges,out double width,out double height)
+        {
+            width=height=0;edges=new List<PathEdge>();
+            if(IsXzPath(raw)||!TryReadPathEdges(raw,out edges)||edges.Count==0)return false;
+            double close=Distance(edges[edges.Count-1].End,edges[0].Start);
+            if(close>1e-8)
+            {
+                if(close<=.5)return false;
+                edges.Add(new PathEdge(edges[edges.Count-1].End,edges[0].Start));
+            }
+            if(edges.Count<2||ExactArea(edges)<=1e-6)return false;
+            // Exact cardinal extents, not tessellation bounds.
+            var pts=new List<double[]>();
+            for(int i=0;i<edges.Count;i++)
+            {
+                var a=edges[i];pts.Add(a.Start);pts.Add(a.End);
+                if(Distance(a.End,edges[(i+1)%edges.Count].Start)>CurveTol)return false;
+                if(a.Center!=null)
+                    for(int k=0;k<4;k++){var p=CirclePoint(a.Center,a.Radius,k*Math.PI/2);if(IsOnArc(a,p))pts.Add(p);}
+                for(int j=i+1;j<edges.Count;j++)
+                {
+                    var b=edges[j];bool next=j==i+1,closePair=i==0&&j==edges.Count-1;
+                    var hits=CurveCrossings(a,b,out bool overlap);if(overlap)return false;
+                    foreach(var p in hits)
+                        if(!(next&&Distance(p,a.End)<=CurveTol*10)&&!(closePair&&Distance(p,a.Start)<=CurveTol*10))return false;
+                }
+            }
+            double minx=double.PositiveInfinity,miny=minx,maxx=double.NegativeInfinity,maxy=maxx;
+            foreach(var p in pts)
+            {
+                if(Math.Abs(p[0])>1e6||Math.Abs(p[1])>1e6)return false;
+                minx=Math.Min(minx,p[0]);maxx=Math.Max(maxx,p[0]);miny=Math.Min(miny,p[1]);maxy=Math.Max(maxy,p[1]);
+            }
+            width=maxx-minx;height=maxy-miny;return width>0&&height>0;
+        }
+        private static double SegmentArcDistance(double[] a,double[] b,PathEdge e)
+        {
+            if(e.Center==null)return SegmentDistance(a,b,e.Start,e.End);
+            double best=Math.Min(PointSegment(e.Start,a,b),PointSegment(e.End,a,b));
+            foreach(var p in new[]{a,b})
+            {
+                var v=Sub(p,e.Center);double n=Math.Sqrt(Dot(v,v));
+                if(n>CurveTol&&IsOnArc(e,Add(e.Center,Scale(v,e.Radius/n))))best=Math.Min(best,Math.Abs(n-e.Radius));
+            }
+            if(Distance(a,b)<=CurveTol)return best;
+            var line=new PathEdge(a,b);
+            if(CurveCrossings(line,e,out _).Count>0)return 0;
+            var normal=Perp(Unit(Sub(b,a)));
+            foreach(var s in new[]{-1,1})
+            {
+                var p=Add(e.Center,Scale(normal,s*e.Radius));
+                if(IsOnArc(e,p))best=Math.Min(best,PointSegment(p,a,b));
+            }
+            return best;
+        }
+        private static bool ExactInside(List<PathEdge> edges,double x,double y,double clearance)
+        {
+            // Avoid horizontal ray precisely through vertices/tangent extrema.
+            // A perturbation less than known boundary distance cannot change containment.
+            double delta=Math.Min(clearance/8,.0001);bool suitable=false;
+            for(int i=1;i<=16;i++)
+            {
+                double test=y+delta*i/16; suitable=true;
+                foreach(var e in edges)
+                    if(Math.Abs(test-e.Start[1])<1e-10||Math.Abs(test-e.End[1])<1e-10||
+                       (e.Center!=null&&(Math.Abs(test-e.Center[1]-e.Radius)<1e-10||Math.Abs(test-e.Center[1]+e.Radius)<1e-10)))
+                    {suitable=false;break;}
+                if(suitable){y=test;break;}
+            }
+            if(!suitable)return false;
+            bool inside=false;
+            foreach(var e in edges)
+            {
+                if(e.Center==null)
+                {
+                    var a=e.Start;var b=e.End;
+                    if((a[1]>y)!=(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+                }
+                else
+                {
+                    double dy=y-e.Center[1];if(Math.Abs(dy)>=e.Radius)continue;
+                    double dx=Math.Sqrt(e.Radius*e.Radius-dy*dy);
+                    foreach(var xx in new[]{e.Center[0]-dx,e.Center[0]+dx})
+                        if(xx>x&&IsOnArc(e,new[]{xx,y}))inside=!inside;
+                }
+            }
+            return inside;
+        }
+
         internal static bool TryExactPathOutline(string raw,double thickness,out List<PathEdge> outline)
         {
             outline=new List<PathEdge>();
@@ -379,6 +540,9 @@ namespace SteelStructureSuite.Domain.Models
             if(value==null||value.IndexOf('|')<0)return true;
             string[] regions=value.Split('|');
             if(regions.Length!=2||value.Length>250||!TryReadOutline(value,out var pts)||pts.Count<3)return false;
+            bool curved=regions[0].Contains("A:");
+            List<PathEdge> exact=null;
+            if(curved&&!TryExactPolygonOutline(value,out exact,out _,out _))return false;
             var candidates=new List<double[]>();
             // R: x,y,d,dx,dy,n encodes a regularly pitched row in the local plane.
             // Same exact source diameter and coordinates as an expanded C: list.
@@ -413,7 +577,14 @@ namespace SteelStructureSuite.Domain.Models
                 double x=hole[0],y=hole[1],r=hole[2]/2;
                 Capsule(hole,out var sa,out var sb);
                 bool inside=false;
-                for(int i=0;i<pts.Count;i++)
+                if(curved)
+                {
+                    double clearance=double.PositiveInfinity;
+                    foreach(var edge in exact)clearance=Math.Min(clearance,SegmentArcDistance(sa,sb,edge));
+                    if(clearance<=r+CurveTol||!ExactInside(exact,x,y,clearance))return false;
+                    inside=true;
+                }
+                for(int i=0;!curved&&i<pts.Count;i++)
                 {
                     var a=pts[i];var b=pts[(i+1)%pts.Count];double dx=b[0]-a[0],dy=b[1]-a[1],len2=dx*dx+dy*dy;
                     if(len2<=0||SegmentDistance(sa,sb,a,b)<=r+1e-7)return false;

@@ -69,6 +69,7 @@
     <Compile Include="Domain\Enums\CalculationFamily.cs" />
     <Compile Include="Domain\Models\SectionProfile.cs" />
     <Compile Include="Domain\Models\TaperedChannelProfile.cs" />
+    <Compile Include="Domain\Models\RoundedTubeProfile.cs" />
     <Compile Include="Domain\Models\AssemblyBoundingCalculator.cs" />
     <Compile Include="Domain\Models\AssemblyPlacementMath.cs" />
     <Compile Include="Domain\Models\SectionOrientationMath.cs" />

@@ -48,6 +48,10 @@ namespace SteelStructureSuite.Domain.Models
         public double RootRadiusMm { get; set; }
         public double ToeRadiusMm { get; set; }
         public double FlangeThicknessGaugeMm { get; set; }
+        public double OuterCornerRadiusMm { get; set; }
+        public double InnerCornerRadiusMm { get; set; }
+        public bool HasRoundedTube => OuterCornerRadiusMm != 0 || InnerCornerRadiusMm != 0;
+        /// <summary>Legacy property name: explicit tapered-flange fields on channels or symmetric IBeam.</summary>
         public bool HasTaperedChannel => FlangeSlopeDeg != 0 || RootRadiusMm != 0 || ToeRadiusMm != 0 || FlangeThicknessGaugeMm != 0;
 
         /// <summary>手册/自定义截面积覆盖值 (cm²)，为空或 ≤0 时按几何公式自动计算</summary>
@@ -117,6 +121,7 @@ namespace SteelStructureSuite.Domain.Models
         {
             get
             {
+                if (HasRoundedTube) return FormattableString.Invariant($"ro={OuterCornerRadiusMm:G}, ri={InnerCornerRadiusMm:G}");
                 if (HasTaperedChannel) return FormattableString.Invariant($"slope={FlangeSlopeDeg:G}°, R={RootRadiusMm:G}/{ToeRadiusMm:G}, gauge={FlangeThicknessGaugeMm:G}");
                 switch (Shape)
                 {
@@ -154,6 +159,7 @@ namespace SteelStructureSuite.Domain.Models
         /// </summary>
         public double GetAreaMm2()
         {
+            if(HasRoundedTube) return RoundedTubeProfile.Create(this).AreaMm2;
             if(HasTaperedChannel) return TaperedChannelProfile.Create(this).AreaMm2;
             double h = Math.Max(1.0, H);
             double b = Math.Max(1.0, B);
@@ -288,6 +294,7 @@ namespace SteelStructureSuite.Domain.Models
         /// </summary>
         public double GetCalculatedUnitSurfaceM2PerM()
         {
+            if(HasRoundedTube)return Math.Round(RoundedTubeProfile.Create(this).OuterPerimeterMm*.001,3);
             if(HasTaperedChannel) return Math.Round(TaperedChannelProfile.Create(this).PerimeterMm*.001,3);
             double h = Math.Max(1.0, H);
             double b = Math.Max(1.0, B);
@@ -381,6 +388,7 @@ namespace SteelStructureSuite.Domain.Models
         {
             return new SectionProfile(Name, Shape, H, B, Tw, Tf, B2, Tf2, Lip, Gap)
             {
+                OuterCornerRadiusMm=OuterCornerRadiusMm, InnerCornerRadiusMm=InnerCornerRadiusMm,
                 FlangeSlopeDeg=FlangeSlopeDeg, RootRadiusMm=RootRadiusMm, ToeRadiusMm=ToeRadiusMm, FlangeThicknessGaugeMm=FlangeThicknessGaugeMm,
                 ManualAreaCm2 = ManualAreaCm2,
                 ManualUnitWeightKgPerM = ManualUnitWeightKgPerM,

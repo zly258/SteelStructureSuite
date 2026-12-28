@@ -1,0 +1,48 @@
+{
+  "source": "Longitudinal_DoubleAngle_Truss.dsl.json",
+  "sourceSha256": "7a4dea540f2667caf6a2c37724347ddd65b2f6213dad483bec69321df73a7e5c",
+  "geometry": {
+    "PlanId": "1c5e2d4944994e49872d6a63a71a9e99",
+    "PolicyMode": "geometry-only",
+    "EvaluatedAtUtc": "2026-12-28T09:47:02.6705713Z",
+    "CanExecute": false,
+    "CanExecuteGeometry": true,
+    "EngineeringReviewStatus": "NotEvaluated",
+    "PassCount": 0,
+    "WarningCount": 1,
+    "FailCount": 0,
+    "Diagnostics": [
+      {
+        "Code": "DSL-GEOM-NOT-EVALUATED",
+        "Severity": 1,
+        "NodeId": "",
+        "Path": "$",
+        "Message": "\u51E0\u4F55\u8BED\u4E49\u901A\u8FC7\uFF1B\u5C1A\u672A\u6784\u9020\u5E76\u68C0\u67E5 CAD \u5B9E\u4F53\u3002\u7ED3\u6784\u627F\u8F7D\u529B\u3001\u8377\u8F7D\u3001\u89C4\u8303\u53CA\u65BD\u5DE5\u9A8C\u6536\u5747\u672A\u8BC4\u4F30\u3002",
+        "Suggestion": ""
+      }
+    ],
+    "NodeResults": []
+  },
+  "operations": 17,
+  "engineeringInputs": 0,
+  "strictGate": {
+    "CanExecute": false,
+    "FailCount": 0,
+    "WarningCount": 1,
+    "PassCount": 0,
+    "PolicyMode": "strict",
+    "EngineeringReviewStatus": "NotEvaluated"
+  },
+  "strictFindings": [
+    {
+      "Code": "DSL-ENGINEERING-INPUT-MISSING",
+      "Severity": 1,
+      "NodeId": "",
+      "Path": "$.structures[*].engineering",
+      "Message": "\u51E0\u4F55\u53C2\u8003\u672A\u63D0\u4F9B\u5B8C\u6574\u771F\u5B9E\u5DE5\u7A0B\u8377\u8F7D\uFF1B\u672A\u6267\u884C\u5DE5\u7A0B\u6821\u6838\uFF0C\u4E0D\u751F\u6210\u9ED8\u8BA4\u8377\u8F7D\u3002\u8BF7\u4F7F\u7528\u72EC\u7ACB\u51E0\u4F55\u5165\u53E3\uFF1B\u786E\u6709\u5B9E\u9645\u8377\u8F7D\u65F6\u5355\u72EC\u586B\u5199\uFF08\u65E0\u8BE5\u8377\u8F7D\u9879\u663E\u5F0F\u51990\uFF09\u3002",
+      "Suggestion": ""
+    }
+  ],
+  "nativeRuntimeTested": false,
+  "metadataRenameEvidence": {"previousSourceSha256": "a7fe4745b34d2c97a132170d5d33756b3eb4294ee0f1eaa15de26bade201d745", "scope": "Only case metadata display/project names and source-specific browse tags changed; geometry and source attribution retained; rerun repository geometry gate regression."}
+}

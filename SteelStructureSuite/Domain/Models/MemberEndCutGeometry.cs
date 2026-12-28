@@ -14,6 +14,11 @@ namespace SteelStructureSuite.Domain.Models
                 || section.H <= 0 || section.B <= 0) return false;
             double h = section.H, b = section.B, tw = section.Tw, tf = section.Tf > 0 ? section.Tf : tw;
             double x = h / 2, y = b / 2;
+            if(section.HasRoundedTube)
+            {
+                try{max=RoundedTubeProfile.Create(section).Support(qx,qy);}catch(ArgumentException){return false;}
+                min=-max;return Finite(max);
+            }
             if(section.HasTaperedChannel)
             {
                 try{TaperedChannelProfile.Create(section);}catch(ArgumentException){return false;}
@@ -82,6 +87,7 @@ namespace SteelStructureSuite.Domain.Models
         {
             area=0;
             if (!TrySupport(section,0,0,out _,out _)) return false;
+            if(section.HasRoundedTube){area=RoundedTubeProfile.Create(section).AreaMm2;return Finite(area)&&area>0;}
             if(section.HasTaperedChannel){area=TaperedChannelProfile.Create(section).AreaMm2;return Finite(area)&&area>0;}
             double h=section.H,b=section.B,tw=section.Tw,tf=section.Tf>0?section.Tf:tw;
             switch(section.Shape)

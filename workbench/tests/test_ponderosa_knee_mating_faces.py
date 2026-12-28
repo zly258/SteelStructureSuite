@@ -8,7 +8,7 @@ from workbench.engine import inspect_expected_connections
 from workbench.geometry import section
 
 ROOT=Path(__file__).resolve().parents[2]
-CASE=ROOT/'dsl/bridge_steel/Ponderosa_USFS_R16001_nominal_primary_steel.dsl.json'
+CASE=ROOT/'dsl/bridge_steel/Parker_Pony_Truss_Primary_Steel.dsl.json'
 
 def knee_width(part,eps):
     # True section cut normal to the member centerline at mid-stock, in a

@@ -17,12 +17,12 @@ class BrowseFeedbackTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def test_normal_browse_and_edit_are_quiet_but_keep_review_and_json(self):
-        source = Path(__file__).resolve().parents[2] / "dsl" / "industrial_access" / "Industrial_Access_Ladder_L2001.dsl.json"
+        source = Path(__file__).resolve().parents[2] / "dsl" / "industrial_access" / "Vertical_Access_Ladder_16Parts.dsl.json"
         before = source.read_bytes()
         w = WorkbenchWindow()
         try:
             w.open_dsl(source)
-            self.assertEqual(w.model_title.text(), "Industrial_Access_Ladder_L2001")
+            self.assertEqual(w.model_title.text(), "Vertical_Access_Ladder_16Parts")
             self.assertIn(str(source), w.model_title.toolTip())
             self.assertIn("未经工程校核", w.model_info.text())
             self.assertEqual(w.statusBar().currentMessage(), "")

@@ -26,6 +26,11 @@ class Section:
     RootRadiusMm: float = 0
     ToeRadiusMm: float = 0
     FlangeThicknessGaugeMm: float = 0
+    OuterCornerRadiusMm: float = 0
+    InnerCornerRadiusMm: float = 0
+
+    @property
+    def HasRoundedTube(self):return any((self.OuterCornerRadiusMm,self.InnerCornerRadiusMm))
 
     @property
     def HasTaperedChannel(self):
@@ -34,7 +39,7 @@ class Section:
 @lru_cache(maxsize=1)
 def sections():
     with (ROOT / "sections.csv").open(encoding="utf-8-sig", newline="") as f:
-        return {r[0].casefold():Section(r[0],r[1],*(float(v or 0) for v in r[2:10]),*(float(v or 0) for v in r[14:18])) for r in list(csv.reader(f))[1:]}
+        return {r[0].casefold():Section(r[0],r[1],*(float(v or 0) for v in r[2:10]),*(float(v or 0) for v in r[14:20])) for r in list(csv.reader(f))[1:]}
 
 def section(name):
     if name.casefold() not in sections():
@@ -103,6 +108,18 @@ def poly(points):
     return cs
 
 def rect(h,b):return poly([(-h/2,-b/2),(h/2,-b/2),(h/2,b/2),(-h/2,b/2)])
+def circular_stock_segments(r):
+    """Common high-accuracy angular lattice for circular mating surfaces.
+    Only cylindrical stock/explicit exact arc faces use this; generic render
+    circles retain their existing segment policy. Multiples of four preserve
+    quarter-turn symmetry across normal CAD frames.
+    """
+    if not math.isfinite(r) or r<=0:raise ValueError("invalid circular stock radius")
+    n=max(64,math.ceil(math.pi/math.acos(1-min(.005,r*.5)/r)))
+    n=(n+3)//4*4
+    if n>2048:raise ValueError("circular stock mesh beyond bounded .005mm tolerance")
+    return n
+
 def circle(r,n=None):
     # Curvature is preserved by a declared 0.10 mm maximum radial chord error,
     # independent of the renderer. At least 64 segments on small catalogue pipes.
@@ -116,6 +133,9 @@ def hpoly(h,b,tw,tf,b2=None,tf2=None):
 
 @lru_cache(maxsize=1024)
 def profile(s):
+    if s.HasRoundedTube:
+        from .rounded_tube import sample
+        return poly(sample(s))-poly(sample(s,True))
     if s.HasTaperedChannel:
         from .tapered_channel import sample
         return poly(sample(s))
@@ -143,7 +163,8 @@ def profile(s):
     if k in ("PipeTube","RoundBar"):
         if k=="RoundBar":return circle(h/2)
         if h<=2*tw:raise ValueError("钢管壁厚超过半径")
-        return circle(h/2)-circle(h/2-tw)
+        n=circular_stock_segments(h/2)
+        return circle(h/2,n)-circle(h/2-tw,n)
     if k in ("RectTube","SquareTube","WeldedBox"):
         if h<=2*tf or b<=2*tw:raise ValueError("空心截面尺寸非法")
         return rect(h,b)-rect(h-2*tf,b-2*tw)
@@ -213,6 +234,9 @@ def member_profile_support(sec,qx,qy):
     tw=sec.Tw;tf=sec.Tf or tw
     if not all(math.isfinite(v) for v in (h,b,qx,qy)) or min(h,b)<=0:
         raise ValueError("invalid section dimensions")
+    if sec.HasRoundedTube:
+        from .rounded_tube import support
+        extent=support(sec,qx,qy);return -extent,extent
     if k in ("RoundBar","PipeTube"):
         if h<6 or (k=="PipeTube" and (not math.isfinite(tw) or tw<1 or h/2-tw<=1.5)):
             raise ValueError("invalid circular stock")
@@ -554,8 +578,32 @@ def _fit_circle_path(points,closed):
     if not closed:n=max(n,len(pts)-1)
     return [P(*(center+ r*math.cos(start+sweep*i/n)*e1 + r*math.sin(start+sweep*i/n)*e2)) for i in range(n+1)]
 
+def circular_tapered_channel(sec,radius,sweep_deg,radial_sign=1):
+    """Level constant-radius tapered channel; exact analytic section arcs are
+    tessellated only for Manifold. Radial path sagitta <= 0.02 mm at outer edge."""
+    if (sec.Shape!="Channel" or not sec.HasTaperedChannel or radial_sign not in (-1,1) or
+        not math.isfinite(radius) or radius<=sec.B/2 or
+        not math.isfinite(sweep_deg) or not 1<=sweep_deg<=360):
+        raise ValueError("Circular tapered channel requires radius > half width, 1..360 degrees and vertical section")
+    from .tapered_channel import sample,properties
+    pts=np.array(sample(sec,sagitta=.001))
+    xy=np.column_stack((radius+radial_sign*pts[:,1],radial_sign*pts[:,0]))
+    width=radius+sec.B/2
+    segments=max(64,math.ceil(math.pi/math.acos(max(-1,1-.02/width))))
+    if segments>32768:raise ValueError("Circular channel exceeds tessellation budget")
+    solid=checked(poly(xy).revolve(segments,revolve_degrees=sweep_deg),"level circular tapered channel")
+    # Polygon centroid/radial moment independently predicts the revolution volume.
+    nxt=np.roll(pts,-1,axis=0)
+    cross=pts[:,0]*nxt[:,1]-pts[:,1]*nxt[:,0]
+    area=float(cross.sum()/2)
+    moment=float(((pts[:,1]+nxt[:,1])*cross).sum()/6)
+    expected=math.radians(sweep_deg)*(radius*area+radial_sign*moment)
+    if abs(solid.volume()-expected)>max(.01,expected*2e-4):
+        raise ValueError("Circular channel revolution volume mismatch")
+    return solid
+
 def sweep_profile(sec,path,closed=False):
-    if sec.HasTaperedChannel:raise NotImplementedError("Tapered channel curved sweep not validated")
+    if sec.HasTaperedChannel or sec.HasRoundedTube:raise NotImplementedError("Explicit curved section sweep not validated")
     """Manifold swept mesh using exact section loops, tangent frames and end caps.
     Curved path is tessellated, not claimed as analytic ACIS sweep.
     """

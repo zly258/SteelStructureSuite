@@ -6,7 +6,7 @@ from workbench import assembly_parameters as ap, dsl, engine
 
 class LadderParametricTests(unittest.TestCase):
     def test_original_and_variants(self):
-        p=Path(__file__).resolve().parents[2]/"dsl/industrial_access/Industrial_Access_Ladder_L2001.dsl.json"
+        p=Path(__file__).resolve().parents[2]/"dsl/industrial_access/Vertical_Access_Ladder_16Parts.dsl.json"
         source=p.read_bytes()
         baseline=json.loads(source)
         derived=ap.materialize(p)

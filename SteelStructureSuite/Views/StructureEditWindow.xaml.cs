@@ -505,11 +505,24 @@ namespace SteelStructureSuite.Views
                 },
                 new StructureParameterModel.FieldSpec
                 {
-                    Label = "型钢加工孔槽", Category = catGeo, ValueType = typeof(string),
-                    Description = "H,Web,轴向站位,横向偏移,直径；S,FlangeTop,站位,偏移,宽,总长,角度。N/R,Face,站位,偏移,横宽,轴长 为开口缺口/矩形槽；分号分隔；角钢 LegH/LegB。",
+                    Label = "型钢加工", Category = catGeo, ValueType = typeof(string),
+                    Description = "H,Web,轴向站位,横向偏移,直径；S,FlangeTop,站位,偏移,宽,总长,角度。N/R,Face,站位,偏移,横宽,轴长 为开口缺口/矩形槽；分号分隔；角钢 LegH/LegB。圆管相贯 F,Start/End,主外径,支管局部轴线点X,Y,Z,方向dX,dY,dZ；每端一条，不混用斜切/其他孔槽。",
                     Visible = Data.StructureType == ParametricStructureType.LinearSteelMember || Data.StructureType == ParametricStructureType.SteelColumn,
                     Get = () => Data.MemberMachining, Set = v => {
-                        Data.MemberMachining=(v as string)??string.Empty; Data.GeometryOnlyUnreviewed=true;
+                        string raw=(v as string)??string.Empty;
+                        if(raw.Split(';').Any(t=>t.StartsWith("F,",StringComparison.Ordinal)))
+                        {
+                            double length=Data.StructureType==ParametricStructureType.SteelColumn?Data.Height:
+                                Math.Sqrt(Data.Span*Data.Span+Data.EndPointOffsetZ*Data.EndPointOffsetZ);
+                            string err="相贯仅支持无柱脚、无附加切割的独立直圆管。";
+                            if(Data.MemberTaperEndDiameterMm.HasValue||Data.BaseType!=ColumnBaseType.None||Data.UseCurveFrame||
+                               Data.SectionAlign!=SectionAlignment.Center||Data.PlanAlign!=PlanBaselineAlignment.Center||
+                               (Data.TrimRecords!=null&&Data.TrimRecords.Count>0)||
+                               !MemberMachiningGeometry.TryPlan(raw,SectionCatalogService.TryFindByName(Data.ColumnSection),length,
+                                   Data.StartCutYawDeg,Data.StartCutPitchDeg,Data.EndCutYawDeg,Data.EndCutPitchDeg,out _,out err))
+                                throw new ArgumentException(err);
+                        }
+                        Data.MemberMachining=raw; Data.GeometryOnlyUnreviewed=true;
                     }
                 },
                 new StructureParameterModel.FieldSpec

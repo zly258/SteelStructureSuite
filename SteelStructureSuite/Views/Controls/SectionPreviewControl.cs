@@ -95,7 +95,15 @@ namespace SteelStructureSuite.Views.Controls
             Pen outlinePen = new Pen(strokeBrush, 1.5) { LineJoin = PenLineJoin.Miter };
 
             // 特殊圆形截面直接用 Ellipse 绘制（含圆管镂空）
-            if (sec.Shape == SectionShapeType.PipeTube || sec.Shape == SectionShapeType.RoundBar)
+            if(sec.HasRoundedTube)
+            {
+                var rounded=RoundedTubeProfile.Create(sec);
+                var outer=new RectangleGeometry(new Rect(cx-secB*scale/2,cy-secH*scale/2,secB*scale,secH*scale),rounded.OuterRadius*scale,rounded.OuterRadius*scale);
+                double ib=(rounded.B-2*rounded.Thickness)*scale,ih=(rounded.H-2*rounded.Thickness)*scale;
+                var inner=new RectangleGeometry(new Rect(cx-ib/2,cy-ih/2,ib,ih),rounded.InnerRadius*scale,rounded.InnerRadius*scale);
+                dc.DrawGeometry(fillBrush,outlinePen,new CombinedGeometry(GeometryCombineMode.Exclude,outer,inner));
+            }
+            else if (sec.Shape == SectionShapeType.PipeTube || sec.Shape == SectionShapeType.RoundBar)
             {
                 double rOut = secH * 0.5 * scale;
                 if (sec.Shape == SectionShapeType.PipeTube)

@@ -38,6 +38,47 @@ public class TaperedChannelTests
         Assert.False(MemberMachiningGeometry.TryFace(s,"FlangeTop",out _,out _,out _,out _,out _,out _,out _));
     }
 
+    [Theory]
+    [InlineData(75.0)]
+    [InlineData(95.0)]
+    [InlineData(360.0)]
+    public void CircularRevolutionAnalyticMomentAndVolume(double sweep)
+    {
+        var sec=SectionCatalogService.GetByName("ISMC125");
+        var p=TaperedChannelProfile.Create(sec);
+        var pts=p.Sample(1e-6);
+        double area=0,moment=0;
+        for(int i=0;i<pts.Count;i++)
+        {
+            var a=pts[i];var b=pts[(i+1)%pts.Count];double cross=a.Cross(b);
+            area+=cross/2;moment+=(a.Y+b.Y)*cross/6;
+        }
+        Assert.InRange(Math.Abs(area-p.AreaMm2),0,1e-3);
+        Assert.InRange(Math.Abs(moment-p.FirstMomentY),0,.02);
+        foreach(int sign in new[]{1,-1})
+        {
+            double v=p.CircularVolumeMm3(1479.55,sweep,sec.B,sign);
+            double expected=(1479.55*area+sign*moment)*sweep*Math.PI/180;
+            Assert.InRange(Math.Abs(v-expected),0,2.0);
+        }
+        Assert.Throws<ArgumentException>(()=>p.CircularVolumeMm3(sec.B/2,sweep,sec.B,1));
+        Assert.Throws<ArgumentException>(()=>p.CircularVolumeMm3(1000,361,sec.B,1));
+        Assert.Throws<ArgumentException>(()=>p.CircularVolumeMm3(1000,90,sec.B,0));
+    }
+
+    [Fact]
+    public void CircularChannelDslGeometryGateRequiresExactExplicitInputs()
+    {
+        const string json="{\"dslVersion\":\"1.0.0\",\"structures\":[{\"id\":\"A\",\"structureType\":\"ArcSteelMember\",\"placement\":{\"mode\":\"world\",\"origin\":[300,400,500],\"rotationDeg\":20},\"geometry\":{\"span\":1479.55,\"subHeight\":75},\"sections\":{\"columnSection\":\"ISMC125\"},\"options\":{\"baseType\":\"None\",\"sectionOrientation\":\"Vertical180\"}}]}";
+        var r=SteelStructureSuite.Services.Dsl.DslGeometryGate.DryRun(json,out var plan);
+        Assert.True(r.CanExecuteGeometry,string.Join(";",r.Diagnostics.Select(d=>d.Message)));
+        Assert.False(r.CanExecute);
+        var spec=((SteelStructureSuite.Services.Dsl.CreateStructureOp)plan.Operations.Single()).BuildSpec;
+        Assert.Equal(1479.55,spec.Span);Assert.Equal(75,spec.SubHeight);Assert.Equal("Vertical180",spec.SectionOrientation);
+        foreach(var invalid in new[]{json.Replace("1479.55","30"),json.Replace("75}","361}"),json.Replace("Vertical180","Flat90"),json.Replace("ISMC125","HW200x200x8x12")})
+            Assert.False(SteelStructureSuite.Services.Dsl.DslGeometryGate.DryRun(invalid,out _).CanExecuteGeometry);
+    }
+
     [Fact]
     public void InvalidExplicitFieldsNeverBecomeLegacyStock()
     {

@@ -8,7 +8,7 @@ from workbench.engine import inspect_expected_connections
 from workbench.geometry import section
 
 ROOT=Path(__file__).resolve().parents[2]
-CASE=ROOT/'dsl/industrial_trusses/GeneralFoundry_E2684_LS1_nominal.dsl.json'
+CASE=ROOT/'dsl/industrial_trusses/Longitudinal_DoubleAngle_Truss.dsl.json'
 
 def mating_width(solid,a,b,eps):
     # The inner face of every LS1 independent angle lies on the same central

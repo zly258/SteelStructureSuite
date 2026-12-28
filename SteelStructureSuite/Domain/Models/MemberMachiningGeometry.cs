@@ -22,7 +22,12 @@ namespace SteelStructureSuite.Domain.Models
         public double AngleDeg { get; set; }
         public bool IsRectangle => Kind=="N"||Kind=="R";
         public double ClippedArea { get; set; }
-        public double RemovedVolume => (IsRectangle?ClippedArea:Math.PI*Diameter*Diameter/4+(TotalLength-Diameter)*Diameter)*Thickness;
+        public bool IsFishmouth => Kind=="F";
+        public double[] CutterCenter { get; set; }
+        public double[] CutterAxis { get; set; }
+        public double CutterLength { get; set; }
+        public double FishmouthVolume { get; set; }
+        public double RemovedVolume => IsFishmouth?FishmouthVolume:(IsRectangle?ClippedArea:Math.PI*Diameter*Diameter/4+(TotalLength-Diameter)*Diameter)*Thickness;
         public double HalfCenterline => (TotalLength-Diameter)/2;
         public double AxialHalfExtent => IsRectangle?TotalLength/2:Math.Abs(Math.Cos(AngleDeg*Math.PI/180))*HalfCenterline+Diameter/2;
         public double TransverseHalfExtent => IsRectangle?Diameter/2:Math.Abs(Math.Sin(AngleDeg*Math.PI/180))*HalfCenterline+Diameter/2;
@@ -51,6 +56,8 @@ namespace SteelStructureSuite.Domain.Models
             MemberEndCutGeometry.TrySupport(section,slopes[3],slopes[2],out double emin,out double emax);
             double startDepth=smax-smin,endDepth=emax-emin;
             var tokens=raw.Split(';');
+            if(Array.Exists(tokens,t=>t.StartsWith("F,",StringComparison.Ordinal)))
+                return TryFishmouth(tokens,section,length,slopes,out features,out error);
             if(tokens.Length>MaxFeatures){error="加工特征数量超过128。";return false;}
             foreach(var token in tokens)
             {
@@ -128,12 +135,80 @@ namespace SteelStructureSuite.Domain.Models
             return true;
         }
 
+        // Explicit infinite host cylinder, finite tool covering branch stock;
+        // whole terminal disk inside cylinder gives each axial ray one exit.
+        private static bool TryFishmouth(string[] records,SectionProfile section,double length,double[] slopes,
+            out List<MemberMachiningFeature> features,out string error)
+        {
+            features=new List<MemberMachiningFeature>();
+            error="F 相贯加工仅支持独立等径圆形空心管，两端每端最多一条；禁止混用其他孔槽及斜切。";
+            if(section.Shape!=SectionShapeType.PipeTube||section.H!=section.B||records.Length>2||
+               Array.Exists(slopes,v=>v!=0))return false;
+            double r=section.H/2,inner=r-section.Tw;
+            if(!(section.Tw>=1&&inner>1.5&&r<=500000))return false;
+            double totalExtent=0;
+            var ends=new HashSet<string>();
+            foreach(string record in records)
+            {
+                string[] a=record.Split(',');
+                error="相贯格式 F,Start/End,主圆管外径,支管局部轴线上一点X,Y,Z,轴向量dX,dY,dZ。";
+                if(a.Length!=9||a[0]!="F"||(a[1]!="Start"&&a[1]!="End")||!ends.Add(a[1]))return false;
+                var values=new double[7];
+                for(int i=0;i<7;i++)if(!Number(a[i+2],out values[i]))return false;
+                double R=values[0]/2,cx=values[1],cy=values[2],cz=values[3];
+                double dx=values[4],dy=values[5],dz=values[6];
+                double dn=Math.Sqrt(dx*dx+dy*dy+dz*dz);
+                if(dn<=1e-9)return false;
+                dx/=dn;dy/=dn;dz/=dn;
+                double sin2=dx*dx+dy*dy;
+                error="主、支管轴线过于平行，或主外径/支管端面接入不合法；整端面必须被主圆管外径严格包住。";
+                if(!(R>r+Clearance)||sin2<.01)return false;
+                bool atStart=a[1]=="Start";double z0=atStart?0:length,sign=atStart?1:-1;
+                double px=-cx,py=-cy,pz=z0-cz,proj=px*dx+py*dy+pz*dz;
+                double distance=Math.Sqrt(Math.Pow(px-proj*dx,2)+Math.Pow(py-proj*dy,2)+Math.Pow(pz-proj*dz,2));
+                if(!(distance+r<R-Clearance))return false;
+                totalExtent+=(R+distance+r)/Math.Sqrt(sin2);
+                error="相贯切除端区重叠或会切去整个毛坯，保留原实体。";
+                if(totalExtent>=length-Clearance)return false;
+                // Integrate axial exit depth over original annulus; converge
+                // at two independently sampled angular/radial resolutions.
+                double Integrate(int nr,int nt)
+                {
+                    double sum=0,dr=(r-inner)/nr,da=2*Math.PI/nt;
+                    for(int i=0;i<=nr;i++)
+                    {
+                        double rr=inner+i*dr,w=i==0||i==nr?1:i%2==0?2:4,circ=0;
+                        for(int j=0;j<nt;j++)
+                        {
+                            double angle=(j+.5)*da,ux=rr*Math.Cos(angle)-cx,uy=rr*Math.Sin(angle)-cy,uz=z0-cz;
+                            double dot=ux*dx+uy*dy+uz*dz,b=sign*(uz-dot*dz);
+                            // Use perpendicular components to avoid subtractive cancellation.
+                            double c=Math.Pow(ux-dot*dx,2)+Math.Pow(uy-dot*dy,2)+Math.Pow(uz-dot*dz,2)-R*R;
+                            circ+=(-b+Math.Sqrt(b*b-sin2*c))/sin2;
+                        }
+                        sum+=w*rr*circ*da;
+                    }
+                    return sum*dr/3;
+                }
+                double coarse=Integrate(16,128),volume=Integrate(32,256);
+                error="相贯切除量积分未收敛，拒绝不确定几何。";
+                if(double.IsNaN(volume)||double.IsInfinity(volume)||volume<=.001||
+                   Math.Abs(volume-coarse)>Math.Max(.01,volume*1e-6))return false;
+                double t0=-cx*dx-cy*dy-cz*dz,t1=t0+length*dz;
+                double tmid=(t0+t1)/2,toolLength=Math.Abs(t1-t0)+2*r*Math.Sqrt(sin2)+4;
+                features.Add(new MemberMachiningFeature{Kind="F",Face=a[1],Diameter=2*R,
+                    CutterAxis=new[]{dx,dy,dz},CutterCenter=new[]{cx+tmid*dx,cy+tmid*dy,cz+tmid*dz},
+                    CutterLength=toolLength,FishmouthVolume=volume});
+            }
+            error="";return true;
+        }
+
         internal static bool TryFace(SectionProfile s,string face,out bool normalX,out double center,out double t,
             out double lo,out double hi,out double forbiddenLo,out double forbiddenHi)
         {
             normalX=false;center=t=lo=hi=forbiddenLo=forbiddenHi=0;
             // Face machining assumes constant thickness and planar attachment faces.
-            if(s.HasTaperedChannel)return false;
+            if(s.HasTaperedChannel||s.HasRoundedTube)return false;
             double h=s.H/2,b=s.B/2,tw=s.Tw,tf=s.Tf>0?s.Tf:tw,tf2=s.Tf2>0?s.Tf2:tf,b2=s.B2>0?s.B2/2:b;
             bool angle=s.Shape==SectionShapeType.Angle||s.Shape==SectionShapeType.UnequalAngle;
             bool tee=s.Shape==SectionShapeType.TBeam||s.Shape==SectionShapeType.WeldedTBeam;

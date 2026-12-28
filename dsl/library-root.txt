@@ -1,8 +1,8 @@
 # SteelStructureSuite built-in library v1
 # One relative .dsl.json path per line; geometry status and provenance in each case.
-industrial_grids/FHWA_619_14ft_Welded_Grid_Type_A_B.dsl.json
-industrial_access/Industrial_Access_Ladder_L2001.dsl.json
-industrial_access/Caged_Access_Ladder_149A.dsl.json
-industrial_frames/Welded_Equipment_Frame_FR531.dsl.json
-bridge_steel/Ponderosa_USFS_R16001_nominal_primary_steel.dsl.json
-industrial_trusses/GeneralFoundry_E2684_LS1_nominal.dsl.json
+industrial_grids/Welded_Steel_Grid_Dual_Units.dsl.json
+industrial_access/Vertical_Access_Ladder_16Parts.dsl.json
+industrial_access/Caged_Access_Ladder_51Parts.dsl.json
+industrial_frames/Welded_Equipment_Frame_58Parts.dsl.json
+bridge_steel/Parker_Pony_Truss_Primary_Steel.dsl.json
+industrial_trusses/Longitudinal_DoubleAngle_Truss.dsl.json

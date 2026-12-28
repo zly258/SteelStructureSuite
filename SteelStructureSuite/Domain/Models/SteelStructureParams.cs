@@ -1444,6 +1444,16 @@ namespace SteelStructureSuite.Domain.Models
         public double ComputePolygonPlateAreaMm2()
         {
             if(FoldedPlate90Geometry.IsFold(PlateContourSerialized))throw new InvalidOperationException("B90 为连续三维折板，非单一平面投影。");
+            if(PlateContourHoles.Outer(PlateContourSerialized).Contains("A:"))
+            {
+                if(!PlateContourHoles.TryExactPolygonOutline(PlateContourSerialized,out var outline,out _,out _)||
+                   !PlateContourHoles.TryRead(PlateContourSerialized,out var cutouts))
+                    throw new InvalidOperationException("解析圆弧钢板轮廓或孔槽无效。");
+                double net=PlateContourHoles.ExactArea(outline);
+                foreach(var cut in cutouts)net-=PlateContourHoles.HoleArea(cut);
+                if(net<=1e-6)throw new InvalidOperationException("解析圆弧钢板净面积无效。");
+                return net;
+            }
             List<Point2d> pts = GetPlateContourPoints();
             if (pts.Count < 3) return Math.Max(10.0, Span) * Math.Max(10.0, Length);
             double sum = 0.0;

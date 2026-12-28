@@ -264,15 +264,17 @@ namespace SteelStructureSuite.Views
             _isSuppressingEvents = true;
             SelectEditComboShape(sec.Shape);
             TxtName.Text = sec.Name;
-            TxtH.Text = sec.H.ToString("0.##", CultureInfo.InvariantCulture);
-            TxtB.Text = sec.B.ToString("0.##", CultureInfo.InvariantCulture);
-            TxtTw.Text = sec.Tw.ToString("0.##", CultureInfo.InvariantCulture);
-            TxtTf.Text = sec.Tf.ToString("0.##", CultureInfo.InvariantCulture);
+            TxtH.Text = sec.H.ToString(sec.HasRoundedTube?"R":"0.##", CultureInfo.InvariantCulture);
+            TxtB.Text = sec.B.ToString(sec.HasRoundedTube?"R":"0.##", CultureInfo.InvariantCulture);
+            TxtTw.Text = sec.Tw.ToString(sec.HasRoundedTube?"R":"0.##", CultureInfo.InvariantCulture);
+            TxtTf.Text = sec.Tf.ToString(sec.HasRoundedTube?"R":"0.##", CultureInfo.InvariantCulture);
             TxtB2.Text = (sec.B2 > 0 ? sec.B2 : sec.B).ToString("0.##", CultureInfo.InvariantCulture);
             TxtTf2.Text = (sec.Tf2 > 0 ? sec.Tf2 : sec.Tf).ToString("0.##", CultureInfo.InvariantCulture);
             TxtLip.Text = (sec.Lip > 0 ? sec.Lip : 20.0).ToString("0.##", CultureInfo.InvariantCulture);
             TxtGap.Text = (sec.Gap > 0 ? sec.Gap : 10.0).ToString("0.##", CultureInfo.InvariantCulture);
 
+            TxtOuterCorner.Text=sec.OuterCornerRadiusMm.ToString("R",CultureInfo.InvariantCulture);
+            TxtInnerCorner.Text=sec.InnerCornerRadiusMm.ToString("R",CultureInfo.InvariantCulture);
             TxtSlope.Text=sec.FlangeSlopeDeg.ToString("R",CultureInfo.InvariantCulture);
             TxtRoot.Text=sec.RootRadiusMm.ToString("R",CultureInfo.InvariantCulture);
             TxtToe.Text=sec.ToeRadiusMm.ToString("R",CultureInfo.InvariantCulture);
@@ -328,8 +330,9 @@ namespace SteelStructureSuite.Views
             PanelTf2.Visibility = Visibility.Collapsed;
             PanelLip.Visibility = Visibility.Collapsed;
             PanelGap.Visibility = Visibility.Collapsed;
+            PanelOuterCorner.Visibility=PanelInnerCorner.Visibility=(shape==SectionShapeType.RectTube||shape==SectionShapeType.SquareTube)?Visibility.Visible:Visibility.Collapsed;
             PanelSlope.Visibility=PanelRoot.Visibility=PanelToe.Visibility=PanelGauge.Visibility=
-                shape==SectionShapeType.Channel?Visibility.Visible:Visibility.Collapsed;
+                (shape==SectionShapeType.Channel||shape==SectionShapeType.IBeam)?Visibility.Visible:Visibility.Collapsed;
 
             LblH.Text = "高度 H";
             LblB.Text = "宽度 B";
@@ -505,7 +508,13 @@ namespace SteelStructureSuite.Views
                 string.IsNullOrEmpty(name) ? "PREVIEW" : name,
                 shape, h, b, tw, tf, b2, tf2, lip, gap);
 
-            if(shape==SectionShapeType.Channel)
+            if(shape==SectionShapeType.RectTube||shape==SectionShapeType.SquareTube)
+            {
+                if(!TryParseVal(TxtOuterCorner.Text,out double ro)||!TryParseVal(TxtInnerCorner.Text,out double ri))return false;
+                profile.OuterCornerRadiusMm=ro;profile.InnerCornerRadiusMm=ri;
+                try{if(profile.HasRoundedTube)RoundedTubeProfile.Create(profile);}catch(ArgumentException){return false;}
+            }
+            if(shape==SectionShapeType.Channel||shape==SectionShapeType.IBeam)
             {
                 if(!TryParseVal(TxtSlope.Text,out double slope)||!TryParseVal(TxtRoot.Text,out double root)
                     ||!TryParseVal(TxtToe.Text,out double toe)||!TryParseVal(TxtGauge.Text,out double gauge))return false;

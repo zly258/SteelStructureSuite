@@ -1,0 +1,39 @@
+{
+  "source": "Welded_Steel_Grid_Dual_Units.dsl.json",
+  "sourceSha256": "7696b97d684b6812ef3629a3699d98f8cbff596600fe07e9978afaefc2b17f2b",
+  "geometry": {
+    "PlanId": "eea5f6c5d22b4be38eda523ffb80d0b2",
+    "PolicyMode": "geometry-only",
+    "EvaluatedAtUtc": "2026-12-28T07:46:59.9681123Z",
+    "CanExecute": false,
+    "CanExecuteGeometry": true,
+    "EngineeringReviewStatus": "NotEvaluated",
+    "PassCount": 0,
+    "WarningCount": 1,
+    "FailCount": 0,
+    "Diagnostics": [
+      {
+        "Code": "DSL-GEOM-NOT-EVALUATED",
+        "Severity": 1,
+        "NodeId": "",
+        "Path": "$",
+        "Message": "\u51E0\u4F55\u8BED\u4E49\u901A\u8FC7\uFF1B\u5C1A\u672A\u6784\u9020\u5E76\u68C0\u67E5 CAD \u5B9E\u4F53\u3002\u7ED3\u6784\u627F\u8F7D\u529B\u3001\u8377\u8F7D\u3001\u89C4\u8303\u53CA\u65BD\u5DE5\u9A8C\u6536\u5747\u672A\u8BC4\u4F30\u3002",
+        "Suggestion": ""
+      }
+    ],
+    "NodeResults": []
+  },
+  "operations": 35,
+  "engineeringInputs": 0,
+  "strictGate": {
+    "CanExecute": false,
+    "FailCount": 0,
+    "WarningCount": 1,
+    "PassCount": 0,
+    "PolicyMode": "strict",
+    "EngineeringReviewStatus": "NotEvaluated"
+  },
+  "strictFindings": [],
+  "nativeRuntimeTested": false,
+  "metadataRenameEvidence": {"previousSourceSha256": "435e045020d7354041d04548a747d035bb55d6e5e85153094e2d321a1b686c7a", "scope": "Only case metadata display/project names and source-specific browse tags changed; geometry and source attribution retained; rerun repository geometry gate regression."}
+}

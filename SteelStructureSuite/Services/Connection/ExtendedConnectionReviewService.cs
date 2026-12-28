@@ -31,8 +31,8 @@ namespace SteelStructureSuite.Services.Connection
         {
             if (input == null)
                 throw new ArgumentNullException(nameof(input));
-            if(input.MainSection?.HasTaperedChannel==true||input.SecondarySection?.HasTaperedChannel==true)
-                throw new NotSupportedException("斜翼缘槽钢连接需专用接触/厚度规则，禁止按平行翼缘校核或出节点。");
+            if(input.MainSection?.HasTaperedChannel==true||input.SecondarySection?.HasTaperedChannel==true||input.MainSection?.HasRoundedTube==true||input.SecondarySection?.HasRoundedTube==true)
+                throw new NotSupportedException("显式曲线截面连接需专用接触/厚度规则，禁止按平行翼缘校核或出节点。");
 
             SectionProfile main = EnsureSection(input.MainSection, 350, 350, 12, 18);
             SectionProfile sec = EnsureSection(input.SecondarySection, 400, 200, 8, 13);

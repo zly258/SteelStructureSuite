@@ -15,7 +15,7 @@ namespace SteelStructureSuite.Tests
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
             while (dir != null && !Directory.Exists(Path.Combine(dir.FullName,"dsl","industrial_access"))) dir=dir.Parent;
             if (dir==null) throw new DirectoryNotFoundException("dsl/industrial_access");
-            return Path.Combine(dir.FullName,"dsl","industrial_access","Industrial_Access_Ladder_L2001.dsl.json");
+            return Path.Combine(dir.FullName,"dsl","industrial_access","Vertical_Access_Ladder_16Parts.dsl.json");
         }
         [Fact]
         public void L2001DefaultAndEditedWidthRegenerateFixedTopology()

@@ -354,6 +354,10 @@ namespace SteelStructureSuite.Services.Catalog
                 return false;
             }
 
+            if(profile.HasRoundedTube)
+            {
+                try{RoundedTubeProfile.Create(profile);}catch(ArgumentException ex){errorMsg=ex.Message;return false;}
+            }
             if(profile.HasTaperedChannel)
             {
                 try{TaperedChannelProfile.Create(profile);}catch(ArgumentException ex){errorMsg=ex.Message;return false;}
@@ -362,6 +366,7 @@ namespace SteelStructureSuite.Services.Catalog
             string origName = string.IsNullOrWhiteSpace(editingOriginalName) ? null : editingOriginalName.Trim();
 
             SectionProfile conflict = TryFindByName(newName);
+            if(conflict?.HasRoundedTube==true&&!profile.HasRoundedTube){errorMsg="该代号已有真实圆角，不能覆盖为尖角。";return false;}
             if(conflict?.HasTaperedChannel==true&&!profile.HasTaperedChannel)
             {
                 errorMsg="该代号已有斜翼缘真实截面；不能用无坡度版本覆盖。";
@@ -410,10 +415,12 @@ namespace SteelStructureSuite.Services.Catalog
         private static void AddOrUpdateInto(Dictionary<SectionShapeType, List<SectionProfile>> tables, SectionProfile profile)
         {
             if (profile == null || string.IsNullOrWhiteSpace(profile.Name)) return;
+            if(profile.HasRoundedTube) RoundedTubeProfile.Create(profile);
             if(profile.HasTaperedChannel) TaperedChannelProfile.Create(profile);
             string name = profile.Name.Trim();
             // Old local CSV files predate the quartet. Keep the verified section rather
             // than replacing it with a same-name parallel sketch.
+            if(!profile.HasRoundedTube&&tables.Values.Any(l=>l.Any(x=>x.HasRoundedTube&&string.Equals(x.Name,name,StringComparison.OrdinalIgnoreCase))))return;
             if(!profile.HasTaperedChannel && tables.Values.Any(l=>l.Any(x=>x.HasTaperedChannel&&string.Equals(x.Name,name,StringComparison.OrdinalIgnoreCase))))
                 return;
 
@@ -488,7 +495,7 @@ namespace SteelStructureSuite.Services.Catalog
         private static void ExportTablesToCsv(Dictionary<SectionShapeType, List<SectionProfile>> tables, string filePath)
         {
             var sb = new StringBuilder();
-            sb.AppendLine("截面代号(Name),截面类型(ShapeType),高度H(mm),宽度B(mm),腹板厚Tw(mm),翼缘厚Tf(mm),下翼缘宽B2(mm),下翼缘厚Tf2(mm),卷边C(mm),双拼间隙Gap(mm),截面积(cm2),理论单重(kg/m),表面积(m2/m),数值来源(PropSource),FlangeSlopeDeg,RootRadiusMm,ToeRadiusMm,FlangeThicknessGaugeMm");
+            sb.AppendLine("截面代号(Name),截面类型(ShapeType),高度H(mm),宽度B(mm),腹板厚Tw(mm),翼缘厚Tf(mm),下翼缘宽B2(mm),下翼缘厚Tf2(mm),卷边C(mm),双拼间隙Gap(mm),截面积(cm2),理论单重(kg/m),表面积(m2/m),数值来源(PropSource),FlangeSlopeDeg,RootRadiusMm,ToeRadiusMm,FlangeThicknessGaugeMm,OuterCornerRadiusMm,InnerCornerRadiusMm");
             foreach (SectionShapeType t in OrderedShapeTypes)
             {
                 if (!tables.TryGetValue(t, out var list)) continue;
@@ -496,10 +503,10 @@ namespace SteelStructureSuite.Services.Catalog
                 {
                     sb.AppendFormat(
                         CultureInfo.InvariantCulture,
-                        "{0},{1},{2:0.##},{3:0.##},{4:0.##},{5:0.##},{6:0.##},{7:0.##},{8:0.##},{9:0.##},{10:0.00},{11:0.00},{12:0.000},{13},{14:R},{15:R},{16:R},{17:R}\r\n",
+                        "{0},{1},{2:R},{3:R},{4:R},{5:R},{6:0.##},{7:0.##},{8:0.##},{9:0.##},{10:0.00},{11:0.00},{12:0.000},{13},{14:R},{15:R},{16:R},{17:R},{18:R},{19:R}\r\n",
                         s.Name, s.Shape, s.H, s.B, s.Tw, s.Tf, s.B2, s.Tf2, s.Lip, s.Gap,
                         s.AreaCm2, s.UnitWeightKgPerM, s.PerimeterMPerM,
-                        s.HasManualProperties ? "Manual" : "Auto", s.FlangeSlopeDeg,s.RootRadiusMm,s.ToeRadiusMm,s.FlangeThicknessGaugeMm);
+                        s.HasManualProperties ? "Manual" : "Auto", s.FlangeSlopeDeg,s.RootRadiusMm,s.ToeRadiusMm,s.FlangeThicknessGaugeMm,s.OuterCornerRadiusMm,s.InnerCornerRadiusMm);
                 }
             }
             File.WriteAllText(filePath, sb.ToString(), new UTF8Encoding(true));
@@ -664,7 +671,7 @@ namespace SteelStructureSuite.Services.Catalog
                                     }
                                 if(col>0)
                                 {
-                                    if(col>18)continue;
+                                    if(col>20)continue;
                                     while(cellVals.Count<col)cellVals.Add("");
                                     cellVals[col-1]=val.Trim();
                                 }
@@ -784,13 +791,15 @@ namespace SteelStructureSuite.Services.Catalog
         /// </summary>
         private static void ApplyTaperedGeometry(SectionProfile profile,IList<string> fields)
         {
-            double[] v=new double[4];
-            for(int i=0;i<4;i++)
+            double[] v=new double[6];
+            for(int i=0;i<6;i++)
             {
                 if(fields.Count<=14+i||string.IsNullOrWhiteSpace(fields[14+i])) continue;
-                if(!TryParseNonNegative(fields[14+i],out v[i])) throw new FormatException("Invalid tapered channel field: "+profile.Name);
+                if(!TryParseNonNegative(fields[14+i],out v[i])) throw new FormatException("Invalid explicit section geometry field: "+profile.Name);
             }
             profile.FlangeSlopeDeg=v[0];profile.RootRadiusMm=v[1];profile.ToeRadiusMm=v[2];profile.FlangeThicknessGaugeMm=v[3];
+            profile.OuterCornerRadiusMm=v[4];profile.InnerCornerRadiusMm=v[5];
+            if(profile.HasRoundedTube)RoundedTubeProfile.Create(profile);
             if(profile.HasTaperedChannel) TaperedChannelProfile.Create(profile);
         }
 
@@ -853,7 +862,7 @@ namespace SteelStructureSuite.Services.Catalog
                 "截面积(cm2)",
                 "理论米重(kg/m)",
                 "表面积(m2/m)",
-                "数值来源(PropSource)", "FlangeSlopeDeg", "RootRadiusMm", "ToeRadiusMm", "FlangeThicknessGaugeMm"
+                "数值来源(PropSource)", "FlangeSlopeDeg", "RootRadiusMm", "ToeRadiusMm", "FlangeThicknessGaugeMm", "OuterCornerRadiusMm", "InnerCornerRadiusMm"
             };
             for (int c = 0; c < cols.Length; c++)
             {
@@ -885,6 +894,8 @@ namespace SteelStructureSuite.Services.Catalog
                 sb.Append($@"<c r=""P{r}""><v>{s.RootRadiusMm.ToString(CultureInfo.InvariantCulture)}</v></c>");
                 sb.Append($@"<c r=""Q{r}""><v>{s.ToeRadiusMm.ToString(CultureInfo.InvariantCulture)}</v></c>");
                 sb.Append($@"<c r=""R{r}""><v>{s.FlangeThicknessGaugeMm.ToString(CultureInfo.InvariantCulture)}</v></c>");
+                sb.Append($@"<c r=""S{r}""><v>{s.OuterCornerRadiusMm.ToString(CultureInfo.InvariantCulture)}</v></c>");
+                sb.Append($@"<c r=""T{r}""><v>{s.InnerCornerRadiusMm.ToString(CultureInfo.InvariantCulture)}</v></c>");
                 sb.Append(@"</row>");
             }
 

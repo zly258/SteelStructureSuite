@@ -19,6 +19,7 @@
     <Compile Include="..\SteelStructureSuite\Domain\Enums\SectionCutPlaneKind.cs" Link="Linked\SectionCutPlaneKind.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\SectionProfile.cs" Link="Linked\SectionProfile.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\TaperedChannelProfile.cs" Link="Linked\TaperedChannelProfile.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\RoundedTubeProfile.cs" Link="Linked\RoundedTubeProfile.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\PlateContourHoles.cs" Link="Linked\PlateContourHoles.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\FoldedPlate90Geometry.cs" Link="Linked\FoldedPlate90Geometry.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\MemberEndCutGeometry.cs" Link="Linked\MemberEndCutGeometry.cs" />

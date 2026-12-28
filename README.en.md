@@ -44,9 +44,9 @@ This is a modeling and detailing tool; structural calculations and project-speci
 
 Use the open [steelstructure-dsl Skill](./skills/steelstructure-dsl/SKILL.md) with a compatible AI agent to generate JSON from drawings and dimensions, inspect in the independent PySide6 + Manifold workbench, and verify in CAD. No programming is needed to start. See [quick start](./docs/QUICKSTART.en.md) and [AI modeling guide](./docs/AI-MODELING.en.md).
 
-[<img src="./dsl/bridge_steel/Ponderosa_USFS_R16001_nominal_primary_steel.png" width="420" alt="Ponderosa nominal primary bridge steel, actual DSL render">](./dsl/README.md)
+[<img src="./dsl/bridge_steel/Parker_Pony_Truss_Primary_Steel.png" width="420" alt="Nominal primary bridge steel, actual DSL render">](./dsl/README.md)
 
-The curated DSL library currently has six drawing-derived geometry references (324 parts). Geometry verification does not certify structural design; the bridge shown covers nominal primary steel only.
+The curated case library currently has six drawing-derived geometry references (324 parts). Geometry verification does not certify structural design; the bridge shown covers nominal primary steel only.
 
 ## Highlights
 

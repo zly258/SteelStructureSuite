@@ -14,7 +14,7 @@ using SteelStructureSuite.Services.Settings;
 namespace SteelStructureSuite.Views
 {
     /// <summary>
-    /// 扩展模型库（DSL）浏览与放置窗口（SS_DSL_LIBRARY）：轴测图与名称卡片；其余元数据移至提示，检索不变。
+    /// 案例库浏览与放置窗口（SS_DSL_LIBRARY）：轴测图与名称卡片；其余元数据移至提示，检索不变。
     /// 保持纯文字、白底 #FFFFFF / 边框 #E2E8F0 / 强调色 #2F6F9F 既有规范。
     /// </summary>
     public partial class DslLibraryWindow : Window
@@ -78,7 +78,7 @@ namespace SteelStructureSuite.Views
             LstEntries.ItemsSource = null;
             TxtCount.Text = "加载中";
             TxtPage.Text = "0 / 0";
-            TxtLoading.Text = "正在扫描模型库…";
+            TxtLoading.Text = "正在扫描案例库…";
             _scanNotice = string.Empty;
             TxtStatus.Text = string.Empty;
             LoadingPanel.Visibility = Visibility.Visible;
@@ -141,7 +141,7 @@ namespace SteelStructureSuite.Views
             {
                 if (!_closed && ReferenceEquals(_reloadCts,current))
                 {
-                    _scanNotice = "加载模型库失败：" + ex.Message;
+                    _scanNotice = "加载案例库失败：" + ex.Message;
                     TxtStatus.Text = _scanNotice;
                     TxtCount.Text = "加载失败";
                 }
@@ -205,7 +205,7 @@ namespace SteelStructureSuite.Views
             _filteredEntries = rows.ToList();
             _pageIndex = 0;
             TxtCount.Text = $"{_filteredEntries.Count} 项";
-            TxtCount.ToolTip = $"模型库共 {_allEntries.Count} 项";
+            TxtCount.ToolTip = $"案例库共 {_allEntries.Count} 项";
             ShowCurrentPage();
         }
 
@@ -325,7 +325,7 @@ namespace SteelStructureSuite.Views
         {
             using (var dlg = new System.Windows.Forms.FolderBrowserDialog())
             {
-                dlg.Description = "选择 DSL 用户模型库目录（含分类子目录）";
+                dlg.Description = "选择 用户案例库目录（含分类子目录）";
                 dlg.ShowNewFolderButton = false;
                 if (!string.IsNullOrWhiteSpace(_userLibraryRoot)) dlg.SelectedPath = _userLibraryRoot;
                 if (dlg.ShowDialog(SteelStructureSuite.Services.Settings.UserSettings.GetWin32Owner(this)) != System.Windows.Forms.DialogResult.OK) return;
@@ -338,7 +338,7 @@ namespace SteelStructureSuite.Views
                 if (_closed || choiceVersion != _folderChoiceVersion) return;
                 if (path == null)
                 {
-                    MessageBox.Show(this, "所选目录不存在或不可访问，当前库保持不变。", "DSL 模型库", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(this, "所选目录不存在或不可访问，当前库保持不变。", "案例库", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
                 UserSettings.SetString(UserLibraryPathKey, path);

@@ -1336,6 +1336,10 @@ def BuildSafetyCagedLadderParts(parts,stileProf,hoopProf,rungProf,ladderWidth,ca
         AddMember(parts,"护笼纵向立杆",pipeRung,P(x,y,startZ),P(x,y,h+topExt))
 
 def BuildArcLocal(parts,sec,radius,sweepDeg):
+    if sec.HasTaperedChannel:
+        a=math.radians(sweepDeg)
+        add(parts,"弧形型钢",sec.Name,circular_tapered_channel(sec,radius,sweepDeg),P(radius,0,0),P(radius*math.cos(a),radius*math.sin(a),0),"sweep")
+        return
     r=max(radius,20.);a=math.radians(min(360,max(1,sweepDeg)))
     n=max(12,math.ceil(a/(2*math.acos(1-min(.1,r/2)/r))))
     path=[P(r*math.cos(a*i/n),r*math.sin(a*i/n),0) for i in range(n+1)]

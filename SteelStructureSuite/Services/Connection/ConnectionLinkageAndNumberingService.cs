@@ -244,8 +244,8 @@ namespace SteelStructureSuite.Services.Connection
         internal void ApplyToSectionProfile(SectionProfile target)
         {
             if (target == null) return;
-            if (target.HasTaperedChannel||SteelStructureSuite.Services.Catalog.SectionCatalogService.TryFindByName(SectionName)?.HasTaperedChannel==true)
-                throw new NotSupportedException("斜翼缘槽钢连接联动尚不支持，不得从H/B/Tw/Tf快照恢复平翼缘。");
+            if (target.HasRoundedTube||SteelStructureSuite.Services.Catalog.SectionCatalogService.TryFindByName(SectionName)?.HasRoundedTube==true||target.HasTaperedChannel||SteelStructureSuite.Services.Catalog.SectionCatalogService.TryFindByName(SectionName)?.HasTaperedChannel==true)
+                throw new NotSupportedException("显式曲线截面连接联动尚不支持，不得从H/B/Tw/Tf快照恢复直边几何。");
             if (!string.IsNullOrWhiteSpace(SectionName))
                 target.Name = SectionName;
             if (H > 0) target.H = H;

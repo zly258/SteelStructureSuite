@@ -1,0 +1,728 @@
+{
+  "key": "DslMultiStructure",
+  "status": "review",
+  "dsl_validation": {
+    "source_sha256": "7a4dea540f2667caf6a2c37724347ddd65b2f6213dad483bec69321df73a7e5c",
+    "geometry_sha256": "7a4dea540f2667caf6a2c37724347ddd65b2f6213dad483bec69321df73a7e5c",
+    "strict_gate": "unknown/edit not verified"
+  },
+  "parts": [
+    {
+      "id": "S7_TOP_L/P0001",
+      "role": "S7_TOP_L · 主型钢杆件",
+      "section": "L4x3x3/8_HIST",
+      "volume_mm3": 9628296.267562483,
+      "bounds_mm": [
+        44.449999999999996,
+        3.968749999999986,
+        2590.7999999999997,
+        6051.549999999999,
+        80.16875,
+        2692.4
+      ],
+      "triangles": 20,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "S7_TOP_R/P0001",
+      "role": "S7_TOP_R · 主型钢杆件",
+      "section": "L4x3x3/8_HIST",
+      "volume_mm3": 9628296.26756246,
+      "bounds_mm": [
+        44.44999999999982,
+        -80.16875,
+        2590.7999999999997,
+        6051.549999999999,
+        -3.968749999999247,
+        2692.4
+      ],
+      "triangles": 20,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "T7_BOT_L/P0001",
+      "role": "T7_BOT_L · 主型钢杆件",
+      "section": "L4x3x3/8_HIST",
+      "volume_mm3": 9404382.400874997,
+      "bounds_mm": [
+        114.3,
+        -80.16874999999999,
+        0.0,
+        5981.7,
+        -3.968749999999993,
+        101.6
+      ],
+      "triangles": 20,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "T7_BOT_R/P0001",
+      "role": "T7_BOT_R · 主型钢杆件",
+      "section": "L4x3x3/8_HIST",
+      "volume_mm3": 9404382.400874997,
+      "bounds_mm": [
+        114.30000000000018,
+        3.968749999999993,
+        0.0,
+        5981.7,
+        80.16875000000071,
+        101.6
+      ],
+      "triangles": 20,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "M7_D1_L/P0001",
+      "role": "M7_D1_L · 主型钢杆件",
+      "section": "L3x2.5x5/16_HIST",
+      "volume_mm3": 2935428.8569531,
+      "bounds_mm": [
+        82.81477222759179,
+        -67.46875,
+        112.74532608843765,
+        1555.4852277724083,
+        -3.96875,
+        2579.6546739115624
+      ],
+      "triangles": 20,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "M7_D1_R/P0001",
+      "role": "M7_D1_R · 主型钢杆件",
+      "section": "L3x2.5x5/16_HIST",
+      "volume_mm3": 2935428.8569531194,
+      "bounds_mm": [
+        82.81477222759167,
+        3.9687499999999964,
+        112.74532608843779,
+        1555.4852277724083,
+        67.46875000000017,
+        2579.6546739115624
+      ],
+      "triangles": 20,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "M7_D2_L/P0001",
+      "role": "M7_D2_L · 主型钢杆件",
+      "section": "L3x2.5x5/16_HIST",
+      "volume_mm3": 2935428.8569531264,
+      "bounds_mm": [
+        1568.7147722275915,
+        -67.46875,
+        112.74532608843779,
+        3041.385227772408,
+        -3.96875,
+        2579.6546739115624
+      ],
+      "triangles": 20,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "M7_D2_R/P0001",
+      "role": "M7_D2_R · 主型钢杆件",
+      "section": "L3x2.5x5/16_HIST",
+      "volume_mm3": 2935428.856953115,
+      "bounds_mm": [
+        1568.7147722275915,
+        3.9687499999999964,
+        112.74532608843765,
+        3041.385227772408,
+        67.46875000000017,
+        2579.6546739115624
+      ],
+      "triangles": 20,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "M7_D3_L/P0001",
+      "role": "M7_D3_L · 主型钢杆件",
+      "section": "L3x2.5x5/16_HIST",
+      "volume_mm3": 2935428.856953062,
+      "bounds_mm": [
+        3054.6147722275914,
+        -67.46875,
+        112.74532608843765,
+        4527.285227772408,
+        -3.96875,
+        2579.6546739115624
+      ],
+      "triangles": 20,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "M7_D3_R/P0001",
+      "role": "M7_D3_R · 主型钢杆件",
+      "section": "L3x2.5x5/16_HIST",
+      "volume_mm3": 2935428.856953047,
+      "bounds_mm": [
+        3054.614772227592,
+        3.9687499999999964,
+        112.74532608843779,
+        4527.285227772408,
+        67.46875000000017,
+        2579.6546739115624
+      ],
+      "triangles": 20,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "M7_D4_L/P0001",
+      "role": "M7_D4_L · 主型钢杆件",
+      "section": "L3x2.5x5/16_HIST",
+      "volume_mm3": 2935428.8569530863,
+      "bounds_mm": [
+        4540.5147722275915,
+        -67.46875,
+        112.74532608843779,
+        6013.185227772407,
+        -3.96875,
+        2579.6546739115624
+      ],
+      "triangles": 20,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "M7_D4_R/P0001",
+      "role": "M7_D4_R · 主型钢杆件",
+      "section": "L3x2.5x5/16_HIST",
+      "volume_mm3": 2935428.8569530677,
+      "bounds_mm": [
+        4540.5147722275915,
+        3.9687499999999964,
+        112.74532608843765,
+        6013.185227772407,
+        67.46875000000017,
+        2579.6546739115624
+      ],
+      "triangles": 20,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "AN7_LEFT/P0001",
+      "role": "AN7_LEFT · 钢板",
+      "section": "PL7.9375 异形",
+      "volume_mm3": 835996.3118750008,
+      "bounds_mm": [
+        12.7,
+        -3.96875,
+        2260.6,
+        368.3,
+        3.96875,
+        2692.4
+      ],
+      "triangles": 16,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "P7_LOWER_1/P0001",
+      "role": "P7_LOWER_1 · 钢板",
+      "section": "PL7.9375 异形",
+      "volume_mm3": 675966.3899999999,
+      "bounds_mm": [
+        1409.6999999999998,
+        -3.96875,
+        0.0,
+        1714.4999999999998,
+        3.96875,
+        279.4
+      ],
+      "triangles": 12,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "P7_UPPER_MID/P0001",
+      "role": "P7_UPPER_MID · 钢板",
+      "section": "PL7.9375 异形",
+      "volume_mm3": 675966.3900000002,
+      "bounds_mm": [
+        2895.6,
+        -3.96875,
+        2413.0,
+        3200.4,
+        3.96875,
+        2692.4
+      ],
+      "triangles": 12,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "P7_LOWER_2/P0001",
+      "role": "P7_LOWER_2 · 钢板",
+      "section": "PL7.9375 异形",
+      "volume_mm3": 675966.39,
+      "bounds_mm": [
+        4381.5,
+        -3.96875,
+        0.0,
+        4686.3,
+        3.96875,
+        279.4
+      ],
+      "triangles": 12,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "AN7_RIGHT/P0001",
+      "role": "AN7_RIGHT · 钢板",
+      "section": "PL7.9375 异形",
+      "volume_mm3": 835996.3118750008,
+      "bounds_mm": [
+        5727.7,
+        -3.96875,
+        2260.6,
+        6083.3,
+        3.96875,
+        2692.4
+      ],
+      "triangles": 16,
+      "shells": 1,
+      "valid": true
+    }
+  ],
+  "part_count": 17,
+  "valid_count": 17,
+  "bounds_mm": [
+    12.7,
+    -80.16875,
+    0.0,
+    6083.3,
+    80.16875000000071,
+    2692.4
+  ],
+  "total_part_volume_mm3": 65248679.98624966,
+  "triangles": 308,
+  "broad_phase_pairs": 0,
+  "intersection_tested": 0,
+  "unverified_pairs": 0,
+  "interferences": [],
+  "interference_count": 0,
+  "issues": [],
+  "warnings": [
+    "多构件原始 DSL 只读预览；各构件按原始世界坐标放置，不自动添加节点、切割或合并。",
+    "当前 DSL 内容尚无原生严格门禁匹配记录（可能已编辑），需 CAD 重新校验。",
+    "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+  ],
+  "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明",
+  "expected_connections": {
+    "expected_pairs": [
+      {
+        "a": "AN7_LEFT",
+        "b": "S7_TOP_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "AN7_LEFT",
+        "b": "S7_TOP_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "AN7_LEFT",
+        "b": "M7_D1_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "AN7_LEFT",
+        "b": "M7_D1_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "P7_LOWER_1",
+        "b": "T7_BOT_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "P7_LOWER_1",
+        "b": "T7_BOT_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "P7_LOWER_1",
+        "b": "M7_D1_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "P7_LOWER_1",
+        "b": "M7_D1_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "P7_LOWER_1",
+        "b": "M7_D2_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "P7_LOWER_1",
+        "b": "M7_D2_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "P7_UPPER_MID",
+        "b": "S7_TOP_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "P7_UPPER_MID",
+        "b": "S7_TOP_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "P7_UPPER_MID",
+        "b": "M7_D2_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "P7_UPPER_MID",
+        "b": "M7_D2_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "P7_UPPER_MID",
+        "b": "M7_D3_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "P7_UPPER_MID",
+        "b": "M7_D3_R",
+        "gap_or_lower_bound_mm": 1.5720758028692217e-13,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "P7_LOWER_2",
+        "b": "T7_BOT_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "P7_LOWER_2",
+        "b": "T7_BOT_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "P7_LOWER_2",
+        "b": "M7_D3_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "P7_LOWER_2",
+        "b": "M7_D3_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "P7_LOWER_2",
+        "b": "M7_D4_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "P7_LOWER_2",
+        "b": "M7_D4_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "AN7_RIGHT",
+        "b": "S7_TOP_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "AN7_RIGHT",
+        "b": "S7_TOP_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "AN7_RIGHT",
+        "b": "M7_D4_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "AN7_RIGHT",
+        "b": "M7_D4_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      }
+    ],
+    "unconnected_pairs": [],
+    "isolated_aabb_parts": [],
+    "tolerance_mm": 0.05,
+    "scope": "Declared interfaces only; gap/contact is not load transfer or weld/bolt engineering certification."
+  },
+  "referenceAllPairCheck": {
+    "tested": 136,
+    "positiveOverlap": [],
+    "maxOverlapMm3": 0
+  },
+  "sourceDrawings": [
+    {
+      "file": "030696.tif",
+      "drawing": "E2684 sheet 7 LS1",
+      "url": "https://tile.loc.gov/storage-services/master/pnp/habshaer/dc/dc0500/dc0570/photos/030696pu.tif",
+      "sha256": "76d0d5b9a03d5cf819ea63c7e24197adb6a14f216520eb342569a7b428db2814",
+      "date": "1918"
+    }
+  ],
+  "sourceLimitations": "Full LS1 nominal steel strut alone, not entire factory. 20ft center to center, 8ft10in outside depth. Original fabrication detail shows angle pairs, gusset plates and rivets. No actual rivet patterns, washers, holes or bearing connections generated.",
+  "referenceMatingFaceAudit": {
+    "method": "Actual Manifold inner-face thin layer 0.05mm: strip volume / thickness / actual stock length gives member face width; plate-contact area via equivalent plate expansion 0.05mm each face, no overlap before expansion. Geometric scope only, not weld/rivet or load certification.",
+    "members": [
+      {
+        "member": "S7_TOP_L",
+        "expected_long_leg_mm": 101.6,
+        "measured_mating_face_mm": 101.59999999998537
+      },
+      {
+        "member": "S7_TOP_R",
+        "expected_long_leg_mm": 101.6,
+        "measured_mating_face_mm": 101.59999999923514
+      },
+      {
+        "member": "T7_BOT_L",
+        "expected_long_leg_mm": 101.6,
+        "measured_mating_face_mm": 101.59999999999964
+      },
+      {
+        "member": "T7_BOT_R",
+        "expected_long_leg_mm": 101.6,
+        "measured_mating_face_mm": 101.59999999927008
+      },
+      {
+        "member": "M7_D1_L",
+        "expected_long_leg_mm": 76.19999999999999,
+        "measured_mating_face_mm": 76.19999999999953
+      },
+      {
+        "member": "M7_D1_R",
+        "expected_long_leg_mm": 76.19999999999999,
+        "measured_mating_face_mm": 76.19999999986356
+      },
+      {
+        "member": "M7_D2_L",
+        "expected_long_leg_mm": 76.19999999999999,
+        "measured_mating_face_mm": 76.20000000000019
+      },
+      {
+        "member": "M7_D2_R",
+        "expected_long_leg_mm": 76.19999999999999,
+        "measured_mating_face_mm": 76.19999999986383
+      },
+      {
+        "member": "M7_D3_L",
+        "expected_long_leg_mm": 76.19999999999999,
+        "measured_mating_face_mm": 76.19999999999958
+      },
+      {
+        "member": "M7_D3_R",
+        "expected_long_leg_mm": 76.19999999999999,
+        "measured_mating_face_mm": 76.19999999986344
+      },
+      {
+        "member": "M7_D4_L",
+        "expected_long_leg_mm": 76.19999999999999,
+        "measured_mating_face_mm": 76.20000000000044
+      },
+      {
+        "member": "M7_D4_R",
+        "expected_long_leg_mm": 76.19999999999999,
+        "measured_mating_face_mm": 76.1999999998637
+      }
+    ],
+    "declared_contact_areas": [
+      {
+        "plate": "AN7_LEFT",
+        "angle": "S7_TOP_L",
+        "nominal_contact_area_mm2": 32903.16000000454
+      },
+      {
+        "plate": "AN7_LEFT",
+        "angle": "S7_TOP_R",
+        "nominal_contact_area_mm2": 32903.160000477794
+      },
+      {
+        "plate": "AN7_LEFT",
+        "angle": "M7_D1_L",
+        "nominal_contact_area_mm2": 13581.278565125249
+      },
+      {
+        "plate": "AN7_LEFT",
+        "angle": "M7_D1_R",
+        "nominal_contact_area_mm2": 13581.278565079974
+      },
+      {
+        "plate": "P7_LOWER_1",
+        "angle": "T7_BOT_L",
+        "nominal_contact_area_mm2": 30967.680000004384
+      },
+      {
+        "plate": "P7_LOWER_1",
+        "angle": "T7_BOT_R",
+        "nominal_contact_area_mm2": 30967.679999669606
+      },
+      {
+        "plate": "P7_LOWER_1",
+        "angle": "M7_D1_L",
+        "nominal_contact_area_mm2": 12753.693432432965
+      },
+      {
+        "plate": "P7_LOWER_1",
+        "angle": "M7_D1_R",
+        "nominal_contact_area_mm2": 12753.693432431624
+      },
+      {
+        "plate": "P7_LOWER_1",
+        "angle": "M7_D2_L",
+        "nominal_contact_area_mm2": 12753.693432432952
+      },
+      {
+        "plate": "P7_LOWER_1",
+        "angle": "M7_D2_R",
+        "nominal_contact_area_mm2": 12753.69343239034
+      },
+      {
+        "plate": "P7_UPPER_MID",
+        "angle": "S7_TOP_L",
+        "nominal_contact_area_mm2": 30967.6800000043
+      },
+      {
+        "plate": "P7_UPPER_MID",
+        "angle": "S7_TOP_R",
+        "nominal_contact_area_mm2": 30967.68000023324
+      },
+      {
+        "plate": "P7_UPPER_MID",
+        "angle": "M7_D2_L",
+        "nominal_contact_area_mm2": 12753.693432432976
+      },
+      {
+        "plate": "P7_UPPER_MID",
+        "angle": "M7_D2_R",
+        "nominal_contact_area_mm2": 12753.69343243165
+      },
+      {
+        "plate": "P7_UPPER_MID",
+        "angle": "M7_D3_L",
+        "nominal_contact_area_mm2": 12753.693432432889
+      },
+      {
+        "plate": "P7_UPPER_MID",
+        "angle": "M7_D3_R",
+        "nominal_contact_area_mm2": 12753.693432390386
+      },
+      {
+        "plate": "P7_LOWER_2",
+        "angle": "T7_BOT_L",
+        "nominal_contact_area_mm2": 30967.68000000425
+      },
+      {
+        "plate": "P7_LOWER_2",
+        "angle": "T7_BOT_R",
+        "nominal_contact_area_mm2": 30967.67999989449
+      },
+      {
+        "plate": "P7_LOWER_2",
+        "angle": "M7_D3_L",
+        "nominal_contact_area_mm2": 12753.693432432901
+      },
+      {
+        "plate": "P7_LOWER_2",
+        "angle": "M7_D3_R",
+        "nominal_contact_area_mm2": 12753.693432431584
+      },
+      {
+        "plate": "P7_LOWER_2",
+        "angle": "M7_D4_L",
+        "nominal_contact_area_mm2": 12753.693432432956
+      },
+      {
+        "plate": "P7_LOWER_2",
+        "angle": "M7_D4_R",
+        "nominal_contact_area_mm2": 12753.693432390366
+      },
+      {
+        "plate": "AN7_RIGHT",
+        "angle": "S7_TOP_L",
+        "nominal_contact_area_mm2": 32903.16000000448
+      },
+      {
+        "plate": "AN7_RIGHT",
+        "angle": "S7_TOP_R",
+        "nominal_contact_area_mm2": 32903.16000001763
+      },
+      {
+        "plate": "AN7_RIGHT",
+        "angle": "M7_D4_L",
+        "nominal_contact_area_mm2": 13581.278565125085
+      },
+      {
+        "plate": "AN7_RIGHT",
+        "angle": "M7_D4_R",
+        "nominal_contact_area_mm2": 13581.278565123785
+      }
+    ],
+    "total_nominal_contact_area_mm2": 524788.1554498324
+  },
+  "metadata_rename_evidence": {"previous_source_sha256": "a7fe4745b34d2c97a132170d5d33756b3eb4294ee0f1eaa15de26bade201d745", "scope": "Case display name and tags only; unchanged structures; rerun Manifold regression."}
+}

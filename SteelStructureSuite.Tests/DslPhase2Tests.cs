@@ -299,10 +299,11 @@ namespace SteelStructureSuite.Tests
             Assert.DoesNotContain(helpPanel.Groups, g => string.Equals(g.GroupId, "GRP_HELP_DSL", StringComparison.OrdinalIgnoreCase));
             Assert.DoesNotContain(helpPanel.Groups, g => string.Equals(g.GroupId, "GRP_HELP_DSL_REVERSE", StringComparison.OrdinalIgnoreCase));
 
-            // 仅「扩展模型库」和「打开 DSL」允许作为 Ribbon 入口（位于「库与管理」面板）；
+            // 仅「案例库」和「打开 DSL」允许作为 Ribbon 入口（位于「库与管理」面板）；
             // 其余 DSL 命令（Apply/DryRun/Export 等）仍不直接在 Ribbon 暴露。
             var mgrPanel = panels.First(p => p.PanelId == "PANEL_MODEL_MGR");
             Assert.Contains("SS_DSL_LIBRARY", mgrPanel.RibbonSmallCommands);
+            Assert.Equal("案例库", ComponentStandardRegistry.GetByCommand(DslCommandNames.Library).DisplayName);
             Assert.Contains(DslCommandNames.Build, mgrPanel.RibbonLargeCommands);
             var ribbonDslCommands = panels
                 .SelectMany(p => p.Groups)

@@ -30,7 +30,7 @@ namespace SteelStructureSuite.Services.Modeling
         public static Solid3d SweepAlongPath(SectionProfile sec, IList<Point3d> path, bool smooth, bool closed)
         {
             if (sec == null || path == null || path.Count < 2) return null;
-            if(sec.HasTaperedChannel)throw new NotSupportedException("斜翼缘槽钢曲线扫掠尚未验证。");
+            if(sec.HasTaperedChannel||sec.HasRoundedTube)throw new NotSupportedException("显式曲线截面扫掠尚未验证。");
             List<Point3d> pts = Clean(path, closed);
             if (pts.Count < 2) return null;
             if (!closed && pts.Count == 2)
@@ -67,7 +67,7 @@ namespace SteelStructureSuite.Services.Modeling
         {
             LastSweepError = null;
             if (sec == null || path == null) return null;
-            if(sec.HasTaperedChannel)throw new NotSupportedException("斜翼缘槽钢曲线扫掠尚未验证。");
+            if(sec.HasTaperedChannel||sec.HasRoundedTube)throw new NotSupportedException("显式曲线截面扫掠尚未验证。");
             Curve pathClone = null;
             Region profile = null;
             Solid3d dbSolid = null;

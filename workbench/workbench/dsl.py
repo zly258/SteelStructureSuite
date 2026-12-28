@@ -180,7 +180,8 @@ def _plate_points(value):
     return points
 
 def _plate_contour(value):
-    points=_plate_points(value)
+    from . import curved_polygon
+    points=curved_polygon.sample(curved_polygon.parse(value)) if "A:" in value.split("|")[0] else _plate_points(value)
     if len(points)<3 or any(len(p)!=2 or not all(math.isfinite(v) for v in p) for p in points):
         raise ValueError("钢板轮廓至少需三个有效点")
     if len(set(points))!=len(points):raise ValueError("钢板轮廓含重复点")
@@ -205,6 +206,8 @@ def _plate_holes(value, points):
     if "|" not in value:return []
     if len(value)>250 or value.count("|")!=1:raise ValueError("带孔轮廓格式或长度无效")
     suffix=value.split("|",1)[1]
+    from . import curved_polygon
+    exact=curved_polygon.parse(value) if "A:" in value.split("|")[0] else None
     holes=[]
     if suffix.startswith("C:"):
         try:candidates=[tuple(map(float,tok.split(","))) for tok in suffix[2:].split(";")]
@@ -243,7 +246,10 @@ def _plate_holes(value, points):
         x,y,d=h[:3]
         if not all(math.isfinite(v) and abs(v)<=1e6 for v in (x,y,d)) or d<=0:raise ValueError("孔位或直径非法")
         r=d/2; a,b=capsule(h);ins=False
-        for i,u in enumerate(points):
+        if exact is not None:
+            if not curved_polygon.validate_hole(exact,a,b,x,y,r):raise ValueError("孔必须完整位于解析圆弧板内且不接触边缘")
+            ins=True
+        for i,u in enumerate(points if exact is None else []):
             v=points[(i+1)%len(points)]
             uv,vv=np.array(u),np.array(v)
             if segdist(a,b,uv,vv)<=r+1e-7:raise ValueError("孔必须完整位于板内且不接触边缘")
@@ -255,9 +261,13 @@ def _plate_holes(value, points):
 
 def _hole_cross(h):
     x,y,d=h[:3]
-    if len(h)==3 or h[3]==d:return CrossSection.circle(d/2,128).translate((x,y))
+    if len(h)==3 or h[3]==d:
+        r=d/2;n=max(128,math.ceil(math.pi/math.acos(1-min(.05,r/2)/r)))
+        if n>2048:raise ValueError("圆孔网格超出有界离散数量")
+        return CrossSection.circle(r,n).translate((x,y))
     r=d/2;half=(h[3]-d)/2;t=math.radians(h[4])
-    n=max(18,math.ceil(math.pi/(2*math.acos(1-min(.05,r/2)/r))))
+    n=max(64,math.ceil(math.pi/(2*math.acos(1-min(.005,r/2)/r))))
+    if n>1024:raise ValueError("长圆孔网格超出有界离散数量")
     pts=[]
     for side,start in [(1,t-math.pi/2),(-1,t+math.pi/2)]:
         cx=x+side*half*math.cos(t);cy=y+side*half*math.sin(t)
@@ -365,6 +375,16 @@ def build_steel_plate(p):
                 solid=checked(transformed(cs.extrude(th).translate((0,0,-th/2)),P.Origin,(1,0,0),(0,0,1),(0,-1,0)),"异形带孔竖板")
             else:solid=checked(cs.extrude(th),"异形带孔水平板")
         else:solid=plate_xz(points,th,P.Origin) if ori=="Vertical" else checked(poly(points).extrude(th),"钢板轮廓")
+        if "A:" in raw.split("|")[0]:
+            from . import curved_polygon
+            edges=curved_polygon.parse(raw)
+            exact_area=curved_polygon.area(edges)-sum(math.pi*h[2]**2/4+((h[3]-h[2])*h[2] if len(h)==5 else 0) for h in holes)
+            # Compare actual mesh volume to analytic area with a conservative
+            # chordal area error bound independently of the mesh volumes.
+            bound=sum(e.radius*abs(e.sweep)*.005 for e in edges if e.c is not None)
+            bound+=sum(math.pi*h[2]*.05 for h in holes)
+            if exact_area<=0 or abs(solid.volume()-exact_area*th)>max(.01,bound*th):
+                raise ValueError("曲板实际网格净体积超出解析弦差界")
         add(parts,role,f"PL{th:g} 异形",solid,P.Origin,P(p["Span"],0,0) if ori=="Vertical" else P(0,0,th),"plate")
     return Model("SteelPlate",p,parts,["花纹表面未建模（CAD 同样只标识表面类型）"] if surf=="Checkered" else [])
 
@@ -400,10 +420,20 @@ def build_preview(key, params):
             not isinstance(explicit_roll,(int,float)) or isinstance(explicit_roll,bool) or
             not math.isfinite(explicit_roll) or abs(explicit_roll)>360):
             raise ValueError("explicit roll requires centered independent base-free stock and legacy Vertical")
-    if nondefault_align and key!="LinearSteelMember":
+    circular_channel = key=="ArcSteelMember" and section(p["ColumnSection"]).HasTaperedChannel
+    if circular_channel and (section_align!="Center" or plan_align!="Center" or section_orientation not in ("Vertical","Vertical180") or p.get("EndPointOffsetZ",0)!=0):
+        raise NotImplementedError("斜翼缘槽钢仅支持中心对齐、直立或反向直立、等标高定半径圆弧")
+    if nondefault_align and key!="LinearSteelMember" and not circular_channel:
         raise NotImplementedError("非默认截面姿态当前仅支持独立线性型钢；不生成近似其他构件")
     warnings=[]
-    if key == "SteelPlate":
+    if circular_channel:
+        from .geometry import circular_tapered_channel
+        sec=section(p["ColumnSection"]);r=p["Span"];sweep=p["SubHeight"];a=math.radians(sweep)
+        parts=[]
+        add(parts,"弧形型钢",sec.Name,circular_tapered_channel(sec,r,sweep,1 if section_orientation=="Vertical" else -1),P(r,0,0),P(r*math.cos(a),r*math.sin(a),0),"sweep")
+        model=Model(key,p,parts,[])
+        warnings.append("等标高定半径斜翼缘槽钢真实旋转截面；Manifold 圆弧离散，原生 ACIS 与工程门禁独立验证。")
+    elif key == "SteelPlate":
         # Native BuildSteelPlateParts uses its own 10 mm planar / 2 mm thickness
         # minima, not the generic structural span 250 / length 200 constraints.
         # Source drawing dimensions below native minima are rejected, not enlarged.
@@ -448,7 +478,7 @@ def build_preview(key, params):
         raise ValueError("taper requires centered independent base-free pipe stock without extra machining")
     if machining and (key not in ("LinearSteelMember","SteelColumn") or section_align!="Center" or plan_align!="Center" or p.get("BaseType","None")!="None"):
         raise ValueError("member machining requires centered base-free independent stock")
-    if any(cuts) or nondefault_align or explicit_roll is not None or machining or taper is not None:
+    if any(cuts) or (nondefault_align and not circular_channel) or explicit_roll is not None or machining or taper is not None:
         if key not in ("LinearSteelMember","SteelColumn") or len(model.parts)!=1:
             raise NotImplementedError("截面姿态和端切仅支持独立杆件")
         part=model.parts[0];sec=section(p["ColumnSection"])
@@ -568,6 +598,10 @@ def save_copy(source_path,params,target_path):
         # Keep any original optional fields, but never inject unrelated defaults.
         opt.update({k:v for k,v in OPTS.items() if k in (s.get("options") or {})})
         maps=(("geometry",geo),("sections",SECS),("options",opt))
+    elif key=="ArcSteelMember" and section(p["ColumnSection"]).HasTaperedChannel:
+        maps=(("geometry",{"span":"Span","subHeight":"SubHeight"}),
+              ("sections",{"columnSection":"ColumnSection"}),
+              ("options",{k:OPTS[k] for k in ("baseType","sectionAlign","sectionOrientation","planAlign","endPointOffsetZ")}))
     elif key=="SteelPlate" and str(p.get("PlateContourSerialized","")).startswith("B90:"):
         maps=(("geometry",{"height":"Height","plateThicknessMm":"PlateThickness"}),
               ("options",{**PLATE_OPTIONS,"planAlign":"PlanAlign"}))

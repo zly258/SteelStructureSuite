@@ -3,7 +3,7 @@
 import math
 from dataclasses import dataclass
 import numpy as np
-from .geometry import member_profile_support, frame, vec, circle, rect, transformed, checked
+from .geometry import member_profile_support, frame, vec, circle, rect, transformed, checked, circular_stock_segments
 
 CLEARANCE=.05
 
@@ -20,6 +20,10 @@ class Feature:
     length: float
     angle: float
     clipped_area: float=0.
+    cutter_center: tuple=()
+    cutter_axis: tuple=()
+    cutter_length: float=0.
+    fishmouth_volume: float=0.
 
     @property
     def rectangle(self):return self.kind in ("R","N")
@@ -30,10 +34,10 @@ class Feature:
     @property
     def half(self):return (self.length-self.diameter)/2
     @property
-    def volume(self):return (self.clipped_area if self.rectangle else math.pi*self.diameter**2/4+(self.length-self.diameter)*self.diameter)*self.thickness
+    def volume(self):return self.fishmouth_volume if self.kind=="F" else (self.clipped_area if self.rectangle else math.pi*self.diameter**2/4+(self.length-self.diameter)*self.diameter)*self.thickness
 
 def face_data(s,face):
-    if s.HasTaperedChannel:raise ValueError("Tapered channel face machining requires variable thickness/fillet validation")
+    if s.HasTaperedChannel or s.HasRoundedTube:raise ValueError("Tapered channel face machining requires variable thickness/fillet validation")
     h,b,tw,tf=s.H/2,s.B/2,s.Tw,s.Tf or s.Tw
     tf2,b2=s.Tf2 or tf,s.B2/2 or b
     angle=s.Shape in ("Angle","UnequalAngle")
@@ -79,6 +83,7 @@ def plan(raw,sec,length,cuts=(0,0,0,0)):
     start,end=depth(*cuts[:2]),depth(*cuts[2:])
     if start+end>=length:raise ValueError("invalid stock")
     tokens=raw.split(';')
+    if any(t.startswith("F,") for t in tokens):return _fishmouth(tokens,sec,length,cuts)
     if len(tokens)>128:raise ValueError("加工特征数量超过128")
     features=[]
     for token in tokens:
@@ -126,9 +131,58 @@ def plan(raw,sec,length,cuts=(0,0,0,0)):
         features.append(f)
     return features
 
+def _fishmouth(records,sec,length,cuts):
+    if sec.Shape!="PipeTube" or sec.H!=sec.B or len(records)>2 or any(cuts):
+        raise ValueError("F requires prismatic circular hollow branch; no mixed machining/end mitres")
+    r=sec.H/2;inner=r-sec.Tw
+    if not (sec.Tw>=1 and inner>1.5 and r<=500000):raise ValueError("invalid branch wall")
+    result=[];ends=set();total_extent=0.
+    for record in records:
+        t=record.split(',')
+        if len(t)!=9 or t[0]!="F" or t[1] not in ("Start","End") or t[1] in ends:raise ValueError("invalid fishmouth format/duplicate end")
+        ends.add(t[1]);v=np.array([float(x) for x in t[2:]])
+        if not np.isfinite(v).all() or np.max(np.abs(v))>1e6:raise ValueError("invalid fishmouth number")
+        R=v[0]/2;c=v[1:4];d=v[4:7];dn=float(np.linalg.norm(d))
+        if dn<=1e-9:raise ValueError("zero host axis")
+        d=d/dn;sin2=float(d[:2]@d[:2])
+        z0=0 if t[1]=="Start" else length;sign=1 if t[1]=="Start" else -1
+        p=np.array([0.,0.,z0])-c;distance=float(np.linalg.norm(p-d*float(p@d)))
+        if not (R>r+CLEARANCE and distance+r<R-CLEARANCE) or sin2<.01:
+            raise ValueError("host axis too parallel or host OD cannot enclose the branch terminal disk")
+        total_extent+=(R+distance+r)/math.sqrt(sin2)
+        if total_extent>=length-CLEARANCE:raise ValueError("fishmouth end zones intersect or remove all stock")
+        def integrate(nr,nt):
+            rr=np.linspace(inner,r,nr+1);angle=(np.arange(nt)+.5)*2*math.pi/nt
+            u=np.stack(np.broadcast_arrays(rr[:,None]*np.cos(angle)-c[0],rr[:,None]*np.sin(angle)-c[1],
+                                          np.full((nr+1,nt),z0-c[2])),axis=-1)
+            dot=u@d;perp=u-dot[:,:,None]*d;b=sign*perp[:,:,2];cf=np.sum(perp*perp,axis=-1)-R*R
+            ex=(-b+np.sqrt(b*b-sin2*cf))/sin2
+            weights=np.ones(nr+1);weights[1:-1:2]=4;weights[2:-1:2]=2
+            return float(np.sum(rr*weights*np.sum(ex,axis=1))*(2*math.pi/nt)*(r-inner)/nr/3)
+        coarse=integrate(16,128);volume=integrate(32,256)
+        if not math.isfinite(volume) or volume<=.001 or abs(volume-coarse)>max(.01,volume*1e-6):
+            raise ValueError("fishmouth volume integral failed convergence")
+        t0=float(-c@d);t1=t0+length*d[2]
+        center=c+(t0+t1)/2*d;tool_length=abs(t1-t0)+2*r*math.sqrt(sin2)+4
+        result.append(Feature("F",t[1],False,0,0,0,0,2*R,2*R,0,cutter_center=tuple(center),
+                       cutter_axis=tuple(d),cutter_length=tool_length,fishmouth_volume=volume))
+    return result
+
 def apply(solid,features,a,b,preferred=None):
     x,y,z=frame(a,b,preferred);a=vec(a)
     for f in features:
+        if f.kind=="F":
+            c=f.cutter_center;d=f.cutter_axis
+            center=a+x*c[0]+y*c[1]+z*c[2];axis=x*d[0]+y*d[1]+z*d[2]
+            tx,ty,tz=frame(center,center+axis)
+            cutter=transformed(circle(f.diameter/2,circular_stock_segments(f.diameter/2)).extrude(f.cutter_length).translate((0,0,-f.cutter_length/2)),
+                               center,tx,ty,tz)
+            before=solid.volume();solid=checked(solid-cutter,"fishmouth")
+            removed=before-solid.volume()
+            if removed<=.001 or abs(removed-f.volume)>max(.1,f.volume*.004) or len(solid.decompose())!=1:
+                raise ValueError("fishmouth volume or connected stock differs from annular integral")
+            if (solid^cutter).volume()>.001:raise ValueError("residual host-OD interference")
+            continue
         transverse=y if f.normal_x else x;leaf=x if f.normal_x else y
         center=a+z*f.station+transverse*f.offset+leaf*f.center
         theta=math.radians(f.angle);along=z*math.cos(theta)+transverse*math.sin(theta)

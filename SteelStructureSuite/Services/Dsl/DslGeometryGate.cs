@@ -51,9 +51,9 @@ namespace SteelStructureSuite.Services.Dsl
             {
                 var s=raw.Structures[i]; if(s==null) continue;
                 string path=$"$.structures[{i}]";
-                bool linear=Eq(s.StructureType,"LinearSteelMember"), column=Eq(s.StructureType,"SteelColumn"), plate=Eq(s.StructureType,"SteelPlate"),spiral=Eq(s.StructureType,"SpiralStair");
-                if (!linear && !column && !plate && !spiral)
-                { Fail(report,s.Id,path+".structureType","支持明确直杆、立柱、钢板和储罐螺旋盘梯几何。"); continue; }
+                bool linear=Eq(s.StructureType,"LinearSteelMember"), column=Eq(s.StructureType,"SteelColumn"), plate=Eq(s.StructureType,"SteelPlate"),spiral=Eq(s.StructureType,"SpiralStair"), circular=Eq(s.StructureType,"ArcSteelMember");
+                if (!linear && !column && !plate && !spiral && !circular)
+                { Fail(report,s.Id,path+".structureType","支持明确直杆、立柱、钢板、储罐螺旋盘梯和经过验证的水平圆弧斜翼缘槽钢几何。"); continue; }
                 if (s.DecomposeToMembers==true || (!string.IsNullOrWhiteSpace(s.Options?.BaseType) && !Eq(s.Options.BaseType,"None")))
                     Fail(report,s.Id,path+".options","禁止自动柱脚及拆分生成未提供几何。");
                 var p=s.Placement;
@@ -61,7 +61,7 @@ namespace SteelStructureSuite.Services.Dsl
                     p.Origin.Any(v=>!Finite(v) || Math.Abs(v)>100000000) || !Finite(p.RotationDeg ?? 0) ||
                     Math.Abs(p.RotationDeg ?? 0)>360000)
                     Fail(report,s.Id,path+".placement","必须提供 3 个有限世界坐标与有效旋转。");
-                if (!linear &&
+                if (!linear && !circular &&
                     ((!string.IsNullOrWhiteSpace(s.Options?.SectionOrientation) && !Eq(s.Options.SectionOrientation, "Vertical")) ||
                      (!string.IsNullOrWhiteSpace(s.Options?.SectionAlign) && !Eq(s.Options.SectionAlign, "Center")) ||
                      (!string.IsNullOrWhiteSpace(s.Options?.PlanAlign) && !Eq(s.Options.PlanAlign, "Center"))))
@@ -74,6 +74,24 @@ namespace SteelStructureSuite.Services.Dsl
                 if ((linear||column) && (string.IsNullOrWhiteSpace(s.Sections?.ColumnSection) ||
                     SectionCatalogService.TryFindByName(s.Sections.ColumnSection)==null))
                     Fail(report,s.Id,path+".sections.columnSection","必须提供存在的实际截面；禁止默认替代。");
+                if(circular)
+                {
+                    var sec=string.IsNullOrWhiteSpace(s.Sections?.ColumnSection)?null:SectionCatalogService.TryFindByName(s.Sections.ColumnSection);
+                    bool vertical=string.IsNullOrWhiteSpace(s.Options?.SectionOrientation)||Eq(s.Options.SectionOrientation,"Vertical");
+                    bool flipped=Eq(s.Options?.SectionOrientation,"Vertical180");
+                    bool centered=(string.IsNullOrWhiteSpace(s.Options?.SectionAlign)||Eq(s.Options.SectionAlign,"Center"))&&
+                        (string.IsNullOrWhiteSpace(s.Options?.PlanAlign)||Eq(s.Options.PlanAlign,"Center"));
+                    if(sec==null||sec.Shape!=SectionShapeType.Channel||!sec.HasTaperedChannel||!Size(g?.Span,20)||g.Span.Value<=sec.B/2||
+                        !Size(g?.SubHeight,1)||g.SubHeight.Value>360||!(vertical||flipped)||!centered||
+                        !Finite(s.Options?.EndPointOffsetZ??0)||(s.Options?.EndPointOffsetZ??0)!=0)
+                        Fail(report,s.Id,path+".geometry","圆弧槽钢需明确有效斜翼缘截面、中心对齐、直立/反向直立、水平定半径及1~360°角。");
+                    else
+                    {
+                        try { SteelStructureSuite.Domain.Models.TaperedChannelProfile.Create(sec).CircularVolumeMm3(
+                            g.Span.Value,g.SubHeight.Value,sec.B,vertical?1:-1); }
+                        catch(Exception ex) { Fail(report,s.Id,path+".sections.columnSection",ex.Message); }
+                    }
+                }
                 if(spiral)
                 {
                     if(!Size(g?.Span,2)||!Size(g?.Length,1)||!Size(g?.Height,1)||
@@ -199,11 +217,12 @@ namespace SteelStructureSuite.Services.Dsl
                     if(s==null)continue;
                     Keys(e,"id tag structureType placement geometry sections material decomposeToMembers options engineering",path,r);
                     Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
-                    Keys(Find(e,"geometry"),Eq(s.StructureType,"SteelPlate")?"span length height plateThicknessMm":Eq(s.StructureType,"SteelColumn")?"height":Eq(s.StructureType,"SpiralStair")?"span length height subHeight":"span",path+".geometry",r);
+                    Keys(Find(e,"geometry"),Eq(s.StructureType,"SteelPlate")?"span length height plateThicknessMm":Eq(s.StructureType,"SteelColumn")?"height":Eq(s.StructureType,"SpiralStair")?"span length height subHeight":Eq(s.StructureType,"ArcSteelMember")?"span subHeight":"span",path+".geometry",r);
                     Keys(Find(e,"sections"),"columnSection beamSection braceSection",path+".sections",r);
                     string o="baseType sectionAlign sectionOrientation planAlign";
                     o+=Eq(s.StructureType,"SteelPlate")?" plateShapeMode plateOrientation plateContourSerialized plateSurfaceType plateBoltEnabled":
                         Eq(s.StructureType,"SpiralStair")?" spiralStepCount spiralTreadMode spiralTreadDepth spiralTreadThickness spiralTreadLipHeight spiralAngleLeg spiralAngleThickness":
+                        Eq(s.StructureType,"ArcSteelMember")?" endPointOffsetZ":
                         " startCutYawDeg startCutPitchDeg endCutYawDeg endCutPitchDeg sectionRollDeg memberMachining memberTaperEndDiameterMm";
                     if(Eq(s.StructureType,"LinearSteelMember"))o+=" endPointOffsetZ";
                     Keys(Find(e,"options"),o,path+".options",r);

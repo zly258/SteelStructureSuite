@@ -4,7 +4,7 @@ using SteelStructureSuite.Domain.Enums;
 
 namespace SteelStructureSuite.Domain.Models
 {
-    /// <summary>Nominal hot-rolled channel with four analytic tangent fillets. H=X, B=Y.</summary>
+    /// <summary>Nominal tapered-flange channel or symmetrical I-section with analytic tangent fillets. Historical class name is retained for source compatibility. H=X, B=Y.</summary>
     public sealed class TaperedChannelProfile
     {
         public struct Point
@@ -37,22 +37,30 @@ namespace SteelStructureSuite.Domain.Models
         }
         public static TaperedChannelProfile Create(SectionProfile s)
         {
-            if(s.Shape!=SectionShapeType.Channel) throw new ArgumentException("Tapered channel parameters require Channel.");
+            bool symmetricI=s.Shape==SectionShapeType.IBeam;
+            if((s.Shape!=SectionShapeType.Channel&&!symmetricI)||s.HasRoundedTube) throw new ArgumentException("Tapered flange parameters require Channel or symmetric IBeam.");
             foreach(double v in new[]{s.H,s.B,s.Tw,s.Tf,s.FlangeSlopeDeg,s.RootRadiusMm,s.ToeRadiusMm,s.FlangeThicknessGaugeMm})
-                if(double.IsNaN(v)||double.IsInfinity(v)||v<=0) throw new ArgumentException("All tapered channel dimensions must be finite and positive.");
-            double h=s.H/2,b=s.B/2,g=s.FlangeThicknessGaugeMm,t=s.Tw;
-            if(!(t<g && g<s.B && s.FlangeSlopeDeg<30)) throw new ArgumentException("Gauge is measured from web back; require Tw < gauge < B and 0 < slope < 30 degrees.");
+                if(double.IsNaN(v)||double.IsInfinity(v)||v<=0) throw new ArgumentException("All tapered flange dimensions must be finite and positive.");
+            double h=s.H/2,b=s.B/2,g=s.FlangeThicknessGaugeMm,t=symmetricI?s.Tw/2:s.Tw;
+            double free=symmetricI?b:s.B;
+            if(!(t<g && g<free && s.FlangeSlopeDeg<30)) throw new ArgumentException("Gauge is measured from channel web back or I web center; require web-face < gauge < flange toe and 0 < slope < 30 degrees.");
             double q=Math.Tan(s.FlangeSlopeDeg*Math.PI/180);
-            double root=s.Tf+(g-t)*q,toe=s.Tf+(g-s.B)*q;
+            double root=s.Tf+(g-t)*q,toe=s.Tf+(g-free)*q;
             if(toe<=0||root>=h) throw new ArgumentException("Tapered flange thickness or clear web invalid.");
-            var p=new[]{new Point(-h,-b),new Point(h,-b),new Point(h,b),new Point(h-toe,b),
+            var p=symmetricI?new[]{new Point(-h,-b),new Point(-h+toe,-b),new Point(-h+root,-t),new Point(h-root,-t),
+                new Point(h-toe,-b),new Point(h,-b),new Point(h,b),new Point(h-toe,b),new Point(h-root,t),
+                new Point(-h+root,t),new Point(-h+toe,b),new Point(-h,b)}
+                :new[]{new Point(-h,-b),new Point(h,-b),new Point(h,b),new Point(h-toe,b),
                 new Point(h-root,-b+t),new Point(-h+root,-b+t),new Point(-h+toe,b),new Point(-h,b)};
-            var arcs=new Edge[8]; var trim=new double[8];
-            for(int i=0;i<8;i++)
+            int n=p.Length;
+            var radii=symmetricI?new[]{0,s.ToeRadiusMm,s.RootRadiusMm,s.RootRadiusMm,s.ToeRadiusMm,0,0,s.ToeRadiusMm,s.RootRadiusMm,s.RootRadiusMm,s.ToeRadiusMm,0}
+                :new[]{0,0,0,s.ToeRadiusMm,s.RootRadiusMm,s.RootRadiusMm,s.ToeRadiusMm,0};
+            var arcs=new Edge[n]; var trim=new double[n];
+            for(int i=0;i<n;i++)
             {
-                double r=i==3||i==6?s.ToeRadiusMm:i==4||i==5?s.RootRadiusMm:0;
+                double r=radii[i];
                 if(r==0){arcs[i]=new Edge{Start=p[i],End=p[i]};continue;}
-                Point u=(p[(i+7)%8]-p[i]).Unit,v=(p[(i+1)%8]-p[i]).Unit;
+                Point u=(p[(i+n-1)%n]-p[i]).Unit,v=(p[(i+1)%n]-p[i]).Unit;
                 double theta=Math.Acos(Math.Max(-1,Math.Min(1,u.Dot(v))));
                 trim[i]=r/Math.Tan(theta/2);
                 arcs[i]=new Edge{Start=p[i]+u*trim[i],End=p[i]+v*trim[i],
@@ -60,15 +68,55 @@ namespace SteelStructureSuite.Domain.Models
                     Sweep=Math.Sign((u*(-1)).Cross(v))*(Math.PI-theta)};
             }
             var edges=new List<Edge>();
-            for(int i=0;i<8;i++)
+            for(int i=0;i<n;i++)
             {
-                int j=(i+1)%8;
-                if(trim[i]+trim[j]>=(p[j]-p[i]).Length-1e-8) throw new ArgumentException("Tapered channel fillets overlap or consume an edge.");
+                int j=(i+1)%n;
+                if(trim[i]+trim[j]>=(p[j]-p[i]).Length-1e-8) throw new ArgumentException("Tapered flange fillets overlap or consume an edge.");
                 if(arcs[i].Radius>0) edges.Add(arcs[i]);
                 edges.Add(new Edge{Start=arcs[i].End,End=arcs[j].Start});
             }
             return new TaperedChannelProfile(edges);
         }
+        // First moment about the local height axis, from Green's theorem.
+        // Integrate each line/analytic fillet exactly; no sampled centroid.
+        public double FirstMomentY
+        {
+            get
+            {
+                double m=0;
+                foreach(var e in Edges)
+                {
+                    if(e.Radius==0)
+                    {
+                        double a=e.Start.Y,b=e.End.Y;
+                        m -= (e.End.X-e.Start.X)*(a*a+a*b+b*b)/6;
+                    }
+                    else
+                    {
+                        double a=Math.Atan2(e.Start.Y-e.Center.Y,e.Start.X-e.Center.X);
+                        m += e.Radius*(ArcIntegral(e.Center.Y,e.Radius,a+e.Sweep)-ArcIntegral(e.Center.Y,e.Radius,a))/2;
+                    }
+                }
+                return m;
+            }
+        }
+        private static double ArcIntegral(double c,double r,double t)
+        {
+            double co=Math.Cos(t);
+            return -c*c*co+2*c*r*(t/2-Math.Sin(2*t)/4)+r*r*(-co+co*co*co/3);
+        }
+
+        /// <summary>Exact Pappus volume for a centered vertical channel on a level circular path.
+        /// radialSign +1 opens outward, -1 inward; no helix/spline or axis intersection.</summary>
+        public double CircularVolumeMm3(double radius,double sweepDeg,double sectionWidth,int radialSign)
+        {
+            if(double.IsNaN(radius)||double.IsInfinity(radius)||radius<=sectionWidth/2||
+               double.IsNaN(sweepDeg)||double.IsInfinity(sweepDeg)||sweepDeg<1||sweepDeg>360||
+               (radialSign!=1&&radialSign!=-1))
+                throw new ArgumentException("Circular channel requires radius > half width, 1..360 degrees and a vertical section.");
+            return (radius*AreaMm2+radialSign*FirstMomentY)*sweepDeg*Math.PI/180;
+        }
+
         public List<Point> Sample(double sagitta=0.001)
         {
             if(sagitta<=0||double.IsNaN(sagitta)||double.IsInfinity(sagitta)) throw new ArgumentOutOfRangeException(nameof(sagitta));

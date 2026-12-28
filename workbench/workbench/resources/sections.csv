@@ -1,4 +1,4 @@
-﻿截面代号(Name),截面类型(ShapeType),高度H(mm),宽度B(mm),腹板厚Tw(mm),翼缘厚Tf(mm),下翼缘宽B2(mm),下翼缘厚Tf2(mm),卷边C(mm),双拼间隙Gap(mm),截面积(cm2),理论单重(kg/m),表面积(m2/m),数值来源(PropSource),FlangeSlopeDeg,RootRadiusMm,ToeRadiusMm,FlangeThicknessGaugeMm
+﻿截面代号(Name),截面类型(ShapeType),高度H(mm),宽度B(mm),腹板厚Tw(mm),翼缘厚Tf(mm),下翼缘宽B2(mm),下翼缘厚Tf2(mm),卷边C(mm),双拼间隙Gap(mm),截面积(cm2),理论单重(kg/m),表面积(m2/m),数值来源(PropSource),FlangeSlopeDeg,RootRadiusMm,ToeRadiusMm,FlangeThicknessGaugeMm,OuterCornerRadiusMm,InnerCornerRadiusMm
 HW100x100x6x8,HBeam,100,100,6,8,0,0,0,0,21.59,16.90,0.567,Manual
 HW125x125x6.5x9,HBeam,125,125,6.5,9,0,0,0,0,30.00,23.60,0.715,Manual
 HW150x150x7x10,HBeam,150,150,7,10,0,0,0,0,39.65,31.10,0.861,Manual
@@ -450,6 +450,7 @@ P76x4,PipeTube,76,76,4,4,0,0,0,0,9.05,7.10,0.239,Auto
 P76x5,PipeTube,76,76,5,5,0,0,0,0,11.15,8.75,0.239,Auto
 P89x4,PipeTube,89,89,4,4,0,0,0,0,10.68,8.38,0.280,Auto
 P89x5,PipeTube,89,89,5,5,0,0,0,0,13.19,10.36,0.280,Auto
+P102x4,PipeTube,102,102,4,4,0,0,0,0,12.32,9.67,0.320,Auto
 P102x4.5,PipeTube,102,102,4.5,4.5,0,0,0,0,13.78,10.82,0.320,Auto
 P108x5,PipeTube,108,108,5,5,0,0,0,0,16.18,12.70,0.339,Auto
 P114x5,PipeTube,114,114,5,5,0,0,0,0,17.12,13.44,0.358,Auto
@@ -457,6 +458,7 @@ P114x6,PipeTube,114,114,6,6,0,0,0,0,20.36,15.98,0.358,Auto
 P127x5,PipeTube,127,127,5,5,0,0,0,0,19.16,15.04,0.399,Auto
 P133x6,PipeTube,133,133,6,6,0,0,0,0,23.94,18.79,0.418,Auto
 P140x6,PipeTube,140,140,6,6,0,0,0,0,25.26,19.83,0.440,Auto
+P146x4.5,PipeTube,146,146,4.5,4.5,0,0,0,0,20.00,15.70,0.459,Auto
 P159x6,PipeTube,159,159,6,6,0,0,0,0,28.84,22.64,0.500,Auto
 P159x8,PipeTube,159,159,8,8,0,0,0,0,37.95,29.79,0.500,Auto
 P168x6,PipeTube,168,168,6,6,0,0,0,0,30.54,23.97,0.528,Auto
@@ -563,3 +565,5 @@ L3.5x3.5x5/16_HIST,Angle,88.9,88.9,7.9375,7.9375,0,0,0,0,13.4828359375,10.582741
 L3x2.5x5/16_HIST,UnequalAngle,76.19999999999999,63.5,7.9375,7.9375,0,0,0,0,10.458648437499999,8.2100390234375,0.2794,Auto
 ISMC125,Channel,125,65,5.3,8.2,0,0,0,0,16.7,13.10,,Manual,6,9.5,2.4,35.15
 ISMC150,Channel,150,75,5.7,9,0,0,0,0,21.3,16.80,,Manual,6,10,2.4,40.35
+ISMB200,IBeam,200,100,5.7,10,0,0,0,0,30.8,24.2,,Manual,8,11,5.5,26.425
+ISMB250,IBeam,250,125,6.9,12.5,0,0,0,0,47.5,37.3,,Manual,8,13,6.5,32.975

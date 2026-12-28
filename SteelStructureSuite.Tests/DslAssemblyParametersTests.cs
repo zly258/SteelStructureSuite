@@ -15,7 +15,7 @@ namespace SteelStructureSuite.Tests
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
             while(dir!=null&&!Directory.Exists(Path.Combine(dir.FullName,"dsl","industrial_grids")))dir=dir.Parent;
             if(dir==null)throw new DirectoryNotFoundException("dsl/industrial_grids");
-            return Directory.GetFiles(Path.Combine(dir.FullName,"dsl","industrial_grids"),"FHWA*.dsl.json").Single();
+            return Directory.GetFiles(Path.Combine(dir.FullName,"dsl","industrial_grids"),"Welded_Steel_Grid_Dual_Units.dsl.json").Single();
         }
         [Fact] public void FhwaDefaultsAndEditedSizesGenerateRealMembers()
         {

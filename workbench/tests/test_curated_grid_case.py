@@ -5,7 +5,7 @@ import numpy as np
 from workbench import dsl,engine
 
 ROOT=Path(__file__).resolve().parents[2]
-FILE=ROOT/'dsl/industrial_grids/FHWA_619_14ft_Welded_Grid_Type_A_B.dsl.json'
+FILE=ROOT/'dsl/industrial_grids/Welded_Steel_Grid_Dual_Units.dsl.json'
 
 class FhwaGridCase(unittest.TestCase):
     def test_source_count_stock_contact_and_module_clearances(self):

@@ -46,7 +46,7 @@ class DrawingRenderTests(unittest.TestCase):
             self.assertTrue(window.rebuild.isEnabled())
             window.close()
     def test_fhwa_recipe_gui_edit_rebuild_reset(self):
-        path=next((Path(__file__).resolve().parents[2]/"dsl/industrial_grids").glob("FHWA*.dsl.json"))
+        path=next((Path(__file__).resolve().parents[2]/"dsl/industrial_grids").glob("Welded_Steel_Grid_Dual_Units.dsl.json"))
         source=path.read_bytes()
         window=WorkbenchWindow()
         try:

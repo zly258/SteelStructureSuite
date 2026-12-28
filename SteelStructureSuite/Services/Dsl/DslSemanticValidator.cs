@@ -238,7 +238,8 @@ namespace SteelStructureSuite.Services.Dsl
                         double stockLength=columnMach?st.Geometry?.Height??0:Math.Sqrt(Math.Pow(st.Geometry?.Span??0,2)+Math.Pow(st.Options.EndPointOffsetZ??0,2));
                         bool DefaultOption(string value,string expected)=>string.IsNullOrWhiteSpace(value)||string.Equals(value,expected,StringComparison.OrdinalIgnoreCase);
                         string machiningError="仅支持无柱脚居中独立直杆/立柱。";
-                        bool machiningValid=(columnMach||linearMach)&&DefaultOption(st.Options.BaseType,"None")&&
+                        bool fishmouth=st.Options.MemberMachining.Split(';').Any(t=>t.StartsWith("F,",StringComparison.Ordinal));
+                        bool machiningValid=(columnMach||linearMach)&&(!fishmouth||st.DecomposeToMembers!=true&&(!linearMach||(st.Geometry?.Span??0)>=50))&&DefaultOption(st.Options.BaseType,"None")&&
                             DefaultOption(st.Options.SectionAlign,"Center")&&DefaultOption(st.Options.PlanAlign,"Center")&&
                             MemberMachiningGeometry.TryPlan(st.Options.MemberMachining,SectionCatalogService.TryFindByName(st.Sections?.ColumnSection),
                                  stockLength,angles[0]??0,angles[1]??0,angles[2]??0,angles[3]??0,out _,out machiningError);
@@ -566,6 +567,8 @@ namespace SteelStructureSuite.Services.Dsl
         {
             width = height = 0;
             if (string.IsNullOrWhiteSpace(contour)) return false;
+            if(PlateContourHoles.Outer(contour).Contains("A:"))
+                return PlateContourHoles.TryExactPolygonOutline(contour,out _,out width,out height)&&PlateContourHoles.TryRead(contour,out _);
             if (!PlateContourHoles.TryReadOutline(contour, out var points)) return false;
             if (points.Count < 3 || points.Select(p => Tuple.Create(p[0], p[1])).Distinct().Count() != points.Count)
                 return false;
@@ -832,7 +835,7 @@ namespace SteelStructureSuite.Services.Dsl
                 bool xzPath=PlateContourHoles.IsXzPath(options.PlateContourSerialized);
                 if (badToken || validPts < (pathMode?2:3) || (!faceSuffix && !PlateContourHoles.TryRead(options.PlateContourSerialized,out _)) ||
                     (xzPath && !pathMode) ||
-                    (compactArc && !pathMode && !string.Equals(options.PlateShapeMode,"Polygon",StringComparison.OrdinalIgnoreCase)) ||
+                    (compactArc && !pathMode && (!string.Equals(options.PlateShapeMode,"Polygon",StringComparison.OrdinalIgnoreCase)||options.PlateBoltEnabled==true)) ||
                     (faceSuffix && (!pathMode || options.PlateBoltEnabled==true)) ||
                     (!faceSuffix && options.PlateContourSerialized.Contains("|") &&
                     (!string.Equals(options.PlateShapeMode,"Polygon",StringComparison.OrdinalIgnoreCase)||options.PlateBoltEnabled==true)))

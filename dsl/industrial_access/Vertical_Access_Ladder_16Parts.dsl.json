@@ -1,0 +1,557 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "工业直梯（16件） / Industrial access ladder (16 parts)",
+    "displayName": "工业直梯（16件） / Industrial access ladder (16 parts)",
+    "description": "16件完整厂制直梯，含带孔安装板和八根真实梯棍。几何参考；不含焊缝实体、非承载或制造认证。",
+    "category": "工业梯道 / Industrial access",
+    "complexity": "复杂",
+    "tags": [
+      "geometry-reference",
+      "real-drawing",
+      "industrial-access"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "sourceDrawings": [
+      {
+        "title": "Ladder Drawing, L2001, page 1",
+        "sourcePage": "https://www.jmsteeleng.com/projects.php",
+        "sourcePdfSha256": "4bde9616af214317df40b2b14fa75d81164acedf5e30a9e1d24be3c18b800dab"
+      }
+    ],
+    "sourceRights": "Public technical sample offered by its publisher. This repository distributes independently authored parametric geometry and its own Manifold thumbnail from functional dimensions, not the source drawing, logos, layout or publisher images. No original drawing licence or endorsement is implied.",
+    "designReview": "NotEvaluated; no actual loads supplied. Independent geometry reference, not a manufacturing or structural approval.",
+    "sourceScope": "Complete fabricated 16-part vertical ladder, steel geometry only; welds and undeclared fabrication detail excluded.",
+    "expectedConnections": [
+      [
+        "lm2002_01",
+        "plm2028_R"
+      ],
+      [
+        "lm2002_01",
+        "plm2029_L"
+      ],
+      [
+        "lm2002_02",
+        "plm2028_R"
+      ],
+      [
+        "lm2002_02",
+        "plm2029_L"
+      ],
+      [
+        "lm2002_03",
+        "plm2028_R"
+      ],
+      [
+        "lm2002_03",
+        "plm2029_L"
+      ],
+      [
+        "lm2002_04",
+        "plm2028_R"
+      ],
+      [
+        "lm2002_04",
+        "plm2029_L"
+      ],
+      [
+        "lm2002_05",
+        "plm2028_R"
+      ],
+      [
+        "lm2002_05",
+        "plm2029_L"
+      ],
+      [
+        "lm2002_06",
+        "plm2028_R"
+      ],
+      [
+        "lm2002_06",
+        "plm2029_L"
+      ],
+      [
+        "lm2002_07",
+        "plm2028_R"
+      ],
+      [
+        "lm2002_07",
+        "plm2029_L"
+      ],
+      [
+        "lm2002_08",
+        "plm2028_R"
+      ],
+      [
+        "lm2002_08",
+        "plm2029_L"
+      ],
+      [
+        "plm2031_R_200",
+        "plm2028_R"
+      ],
+      [
+        "plm2031_R_2000",
+        "plm2028_R"
+      ],
+      [
+        "plm2031_L_200",
+        "plm2029_L"
+      ],
+      [
+        "plm2031_L_2000",
+        "plm2029_L"
+      ],
+      [
+        "plm2041_R",
+        "plm2028_R"
+      ],
+      [
+        "plm2039_L",
+        "plm2029_L"
+      ]
+    ],
+    "sourceLimitations": [
+      "No actual engineering load inputs; source weld details omitted; CAD native Windows runtime pending."
+    ],
+    "reviewInterfaces": []
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "plm2028_R",
+      "tag": "plm2028 STRIP20*60",
+      "structureType": "SteelPlate",
+      "material": "S235JR",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 120,
+        "length": 2415,
+        "height": 2415,
+        "plateThicknessMm": 60
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "245,0;265,0;265,2161;365,2415;345,2415;245,2164.8",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "plm2029_L",
+      "tag": "plm2029 STRIP20*60",
+      "structureType": "SteelPlate",
+      "material": "S235JR",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 120,
+        "length": 2415,
+        "height": 2415,
+        "plateThicknessMm": 60
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-245,2164.8;-345,2415;-365,2415;-265,2161;-265,0;-245,0",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "lm2002_01",
+      "tag": "lm2002 REBAR30 S235JR",
+      "structureType": "LinearSteelMember",
+      "material": "S235JR",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -245,
+          0,
+          50
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 490
+      },
+      "sections": {
+        "columnSection": "D30"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "lm2002_02",
+      "tag": "lm2002 REBAR30 S235JR",
+      "structureType": "LinearSteelMember",
+      "material": "S235JR",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -245,
+          0,
+          350
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 490
+      },
+      "sections": {
+        "columnSection": "D30"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "lm2002_03",
+      "tag": "lm2002 REBAR30 S235JR",
+      "structureType": "LinearSteelMember",
+      "material": "S235JR",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -245,
+          0,
+          650
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 490
+      },
+      "sections": {
+        "columnSection": "D30"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "lm2002_04",
+      "tag": "lm2002 REBAR30 S235JR",
+      "structureType": "LinearSteelMember",
+      "material": "S235JR",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -245,
+          0,
+          950
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 490
+      },
+      "sections": {
+        "columnSection": "D30"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "lm2002_05",
+      "tag": "lm2002 REBAR30 S235JR",
+      "structureType": "LinearSteelMember",
+      "material": "S235JR",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -245,
+          0,
+          1250
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 490
+      },
+      "sections": {
+        "columnSection": "D30"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "lm2002_06",
+      "tag": "lm2002 REBAR30 S235JR",
+      "structureType": "LinearSteelMember",
+      "material": "S235JR",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -245,
+          0,
+          1550
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 490
+      },
+      "sections": {
+        "columnSection": "D30"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "lm2002_07",
+      "tag": "lm2002 REBAR30 S235JR",
+      "structureType": "LinearSteelMember",
+      "material": "S235JR",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -245,
+          0,
+          1850
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 490
+      },
+      "sections": {
+        "columnSection": "D30"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "lm2002_08",
+      "tag": "lm2002 REBAR30 S235JR",
+      "structureType": "LinearSteelMember",
+      "material": "S235JR",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -245,
+          0,
+          2150
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 490
+      },
+      "sections": {
+        "columnSection": "D30"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "plm2031_R_200",
+      "tag": "plm2031 STRIP20*100 L130, 1-Ø18",
+      "structureType": "SteelPlate",
+      "material": "S235JR",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          275,
+          -130,
+          150
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 130,
+        "length": 100,
+        "height": 100,
+        "plateThicknessMm": 20
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "0,0;130,0;130,100;0,100|C:50,50,18",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "plm2031_R_2000",
+      "tag": "plm2031 STRIP20*100 L130, 1-Ø18",
+      "structureType": "SteelPlate",
+      "material": "S235JR",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          275,
+          -130,
+          1950
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 130,
+        "length": 100,
+        "height": 100,
+        "plateThicknessMm": 20
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "0,0;130,0;130,100;0,100|C:50,50,18",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "plm2031_L_200",
+      "tag": "plm2031 STRIP20*100 L130, 1-Ø18",
+      "structureType": "SteelPlate",
+      "material": "S235JR",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -275,
+          -130,
+          150
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 130,
+        "length": 100,
+        "height": 100,
+        "plateThicknessMm": 20
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "0,0;130,0;130,100;0,100|C:50,50,18",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "plm2031_L_2000",
+      "tag": "plm2031 STRIP20*100 L130, 1-Ø18",
+      "structureType": "SteelPlate",
+      "material": "S235JR",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -275,
+          -130,
+          1950
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 130,
+        "length": 100,
+        "height": 100,
+        "plateThicknessMm": 20
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "0,0;130,0;130,100;0,100|C:50,50,18",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "plm2041_R",
+      "tag": "plm2041 STRIP20*60, 1-Ø18",
+      "structureType": "SteelPlate",
+      "material": "S235JR",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          355,
+          0,
+          2415
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 228.83,
+        "length": 877,
+        "height": 877,
+        "plateThicknessMm": 20
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "30,0;-139.983,852.883;-144.473,863.693;-152.759,871.962;-163.578,876.43;-169.4,877;-175.283,876.417;-186.093,871.927;-194.362,863.641;-198.83,852.822;-198.817,841.117;-30,0|C:-156,780,18",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "plm2039_L",
+      "tag": "plm2039 STRIP20*60, 1-Ø18",
+      "structureType": "SteelPlate",
+      "material": "S235JR",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -355,
+          0,
+          2415
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 228.83,
+        "length": 877,
+        "height": 877,
+        "plateThicknessMm": 20
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "30,0;-139.983,852.883;-144.473,863.693;-152.759,871.962;-163.578,876.43;-169.4,877;-175.283,876.417;-186.093,871.927;-194.362,863.641;-198.83,852.822;-198.817,841.117;-30,0|C:-156,780,18",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    }
+  ]
+}

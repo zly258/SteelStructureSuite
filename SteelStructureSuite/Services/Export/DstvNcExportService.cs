@@ -67,7 +67,7 @@ namespace SteelStructureSuite.Services.Export
             IEnumerable<DstvScribeLineSpec> scribeLines = null)
         {
             SectionProfile sec = section ?? new SectionProfile("HN300x150x6.5x9", SectionShapeType.HBeam, 300, 150, 6.5, 9);
-            if(sec.HasTaperedChannel) throw new NotSupportedException("DSTV export for tapered channel needs actual variable-thickness face machining geometry.");
+            if(sec.HasTaperedChannel||sec.HasRoundedTube) throw new NotSupportedException("DSTV export for explicit curved sections requires validated actual face machining geometry.");
             double len = Math.Max(50.0, lengthMm);
             double h = Math.Max(10.0, sec.H);
             double b = Math.Max(10.0, sec.B);

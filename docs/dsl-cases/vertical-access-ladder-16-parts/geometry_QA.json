@@ -1,0 +1,565 @@
+{
+  "key": "DslMultiStructure",
+  "status": "geometry-reference",
+  "dsl_validation": {
+    "source_sha256": "22e0fa464d8ff2bb77c4231f364c3900eeb5945d74654683a3402fc9ec4ff721",
+    "strict_gate": "not evaluated: no actual engineering loads supplied"
+  },
+  "parts": [
+    {
+      "id": "plm2028_R/P0001",
+      "role": "plm2028_R · 钢板",
+      "section": "PL60 异形",
+      "volume_mm3": 2909399.9999999995,
+      "bounds_mm": [
+        245.0,
+        -30.0,
+        0.0,
+        365.0,
+        30.0,
+        2415.0
+      ],
+      "triangles": 20,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm2029_L/P0001",
+      "role": "plm2029_L · 钢板",
+      "section": "PL60 异形",
+      "volume_mm3": 2909400.0,
+      "bounds_mm": [
+        -365.0,
+        -30.0,
+        0.0,
+        -245.0,
+        30.0,
+        2415.0
+      ],
+      "triangles": 20,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "lm2002_01/P0001",
+      "role": "lm2002_01 · 主型钢杆件",
+      "section": "D30",
+      "volume_mm3": 345804.4710826898,
+      "bounds_mm": [
+        -245.0,
+        -15.0,
+        35.0,
+        245.0,
+        15.0,
+        65.0
+      ],
+      "triangles": 252,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "lm2002_02/P0001",
+      "role": "lm2002_02 · 主型钢杆件",
+      "section": "D30",
+      "volume_mm3": 345804.4710826898,
+      "bounds_mm": [
+        -245.0,
+        -15.0,
+        335.0,
+        245.0,
+        15.0,
+        365.0
+      ],
+      "triangles": 252,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "lm2002_03/P0001",
+      "role": "lm2002_03 · 主型钢杆件",
+      "section": "D30",
+      "volume_mm3": 345804.47108268976,
+      "bounds_mm": [
+        -245.0,
+        -15.0,
+        635.0,
+        245.0,
+        15.0,
+        665.0
+      ],
+      "triangles": 252,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "lm2002_04/P0001",
+      "role": "lm2002_04 · 主型钢杆件",
+      "section": "D30",
+      "volume_mm3": 345804.4710826897,
+      "bounds_mm": [
+        -245.0,
+        -15.0,
+        935.0,
+        245.0,
+        15.0,
+        965.0
+      ],
+      "triangles": 252,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "lm2002_05/P0001",
+      "role": "lm2002_05 · 主型钢杆件",
+      "section": "D30",
+      "volume_mm3": 345804.47108269035,
+      "bounds_mm": [
+        -245.0,
+        -15.0,
+        1235.0,
+        245.0,
+        15.0,
+        1265.0
+      ],
+      "triangles": 252,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "lm2002_06/P0001",
+      "role": "lm2002_06 · 主型钢杆件",
+      "section": "D30",
+      "volume_mm3": 345804.47108269075,
+      "bounds_mm": [
+        -245.0,
+        -15.0,
+        1535.0,
+        245.0,
+        15.0,
+        1565.0
+      ],
+      "triangles": 252,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "lm2002_07/P0001",
+      "role": "lm2002_07 · 主型钢杆件",
+      "section": "D30",
+      "volume_mm3": 345804.4710826906,
+      "bounds_mm": [
+        -245.0,
+        -15.0,
+        1835.0,
+        245.0,
+        15.0,
+        1865.0
+      ],
+      "triangles": 252,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "lm2002_08/P0001",
+      "role": "lm2002_08 · 主型钢杆件",
+      "section": "D30",
+      "volume_mm3": 345804.47108268994,
+      "bounds_mm": [
+        -245.0,
+        -15.0,
+        2135.0,
+        245.0,
+        15.0,
+        2165.0
+      ],
+      "triangles": 252,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm2031_R_200/P0001",
+      "role": "plm2031_R_200 · 钢板",
+      "section": "PL20 异形",
+      "volume_mm3": 254912.66352573328,
+      "bounds_mm": [
+        265.0,
+        -130.0,
+        150.0,
+        285.0,
+        0.0,
+        250.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm2031_R_2000/P0001",
+      "role": "plm2031_R_2000 · 钢板",
+      "section": "PL20 异形",
+      "volume_mm3": 254912.66352573337,
+      "bounds_mm": [
+        265.0,
+        -130.0,
+        1950.0,
+        285.0,
+        0.0,
+        2050.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm2031_L_200/P0001",
+      "role": "plm2031_L_200 · 钢板",
+      "section": "PL20 异形",
+      "volume_mm3": 254912.66352573328,
+      "bounds_mm": [
+        -285.0,
+        -130.0,
+        150.0,
+        -265.0,
+        0.0,
+        250.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm2031_L_2000/P0001",
+      "role": "plm2031_L_2000 · 钢板",
+      "section": "PL20 异形",
+      "volume_mm3": 254912.66352573346,
+      "bounds_mm": [
+        -285.0,
+        -130.0,
+        1950.0,
+        -265.0,
+        0.0,
+        2050.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm2041_R/P0001",
+      "role": "plm2041_R · 钢板",
+      "section": "PL20 异形",
+      "volume_mm3": 1048989.1295057326,
+      "bounds_mm": [
+        345.0,
+        -198.83,
+        2415.0,
+        365.0,
+        30.0,
+        3292.0
+      ],
+      "triangles": 560,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm2039_L/P0001",
+      "role": "plm2039_L · 钢板",
+      "section": "PL20 异形",
+      "volume_mm3": 1048989.1295057326,
+      "bounds_mm": [
+        -365.0,
+        -198.83,
+        2415.0,
+        -345.0,
+        30.0,
+        3292.0
+      ],
+      "triangles": 560,
+      "shells": 1,
+      "valid": true
+    }
+  ],
+  "part_count": 16,
+  "valid_count": 16,
+  "bounds_mm": [
+    -365.0,
+    -198.83,
+    0.0,
+    365.0,
+    30.0,
+    3292.0
+  ],
+  "total_part_volume_mm3": 11702864.681775918,
+  "triangles": 5288,
+  "broad_phase_pairs": 4,
+  "intersection_tested": 4,
+  "unverified_pairs": 0,
+  "interferences": [],
+  "interference_count": 0,
+  "issues": [],
+  "warnings": [
+    "多构件原始 DSL 只读预览；各构件按原始世界坐标放置，不自动添加节点、切割或合并。",
+    "当前 DSL 内容尚无原生严格门禁匹配记录（可能已编辑），需 CAD 重新校验。",
+    "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+  ],
+  "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明",
+  "expected_connections": {
+    "expected_pairs": [
+      {
+        "a": "lm2002_01",
+        "b": "plm2028_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "lm2002_01",
+        "b": "plm2029_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "lm2002_02",
+        "b": "plm2028_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "lm2002_02",
+        "b": "plm2029_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "lm2002_03",
+        "b": "plm2028_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "lm2002_03",
+        "b": "plm2029_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "lm2002_04",
+        "b": "plm2028_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "lm2002_04",
+        "b": "plm2029_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "lm2002_05",
+        "b": "plm2028_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "lm2002_05",
+        "b": "plm2029_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "lm2002_06",
+        "b": "plm2028_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "lm2002_06",
+        "b": "plm2029_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "lm2002_07",
+        "b": "plm2028_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "lm2002_07",
+        "b": "plm2029_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "lm2002_08",
+        "b": "plm2028_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "lm2002_08",
+        "b": "plm2029_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "plm2031_R_200",
+        "b": "plm2028_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "plm2031_R_2000",
+        "b": "plm2028_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "plm2031_L_200",
+        "b": "plm2029_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "plm2031_L_2000",
+        "b": "plm2029_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "plm2041_R",
+        "b": "plm2028_R",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "plm2039_L",
+        "b": "plm2029_L",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      }
+    ],
+    "unconnected_pairs": [],
+    "isolated_aabb_parts": [],
+    "tolerance_mm": 0.05,
+    "scope": "Declared interfaces only; gap/contact is not load transfer or weld/bolt engineering certification."
+  },
+  "reviewInterfaces": [],
+  "geometryStatus": "Reference geometry: all stock parts valid, no unexpected positive-volume overlap; nominal interface review listed separately, no structural calculation.",
+  "sourceDrawings": [
+    {
+      "title": "Ladder Drawing, L2001, page 1",
+      "sourcePage": "https://www.jmsteeleng.com/projects.php",
+      "sourcePdfSha256": "4bde9616af214317df40b2b14fa75d81164acedf5e30a9e1d24be3c18b800dab"
+    }
+  ],
+  "sourceLimitations": [
+    "No actual engineering load inputs; source weld details omitted; CAD native Windows runtime pending."
+  ],
+  "nearest_actual_solid_distances": [
+    {
+      "part": "plm2028_R/P0001",
+      "nearest": "lm2002_01/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm2029_L/P0001",
+      "nearest": "lm2002_01/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "lm2002_01/P0001",
+      "nearest": "plm2028_R/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "lm2002_02/P0001",
+      "nearest": "plm2028_R/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "lm2002_03/P0001",
+      "nearest": "plm2028_R/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "lm2002_04/P0001",
+      "nearest": "plm2028_R/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "lm2002_05/P0001",
+      "nearest": "plm2028_R/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "lm2002_06/P0001",
+      "nearest": "plm2028_R/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "lm2002_07/P0001",
+      "nearest": "plm2028_R/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "lm2002_08/P0001",
+      "nearest": "plm2028_R/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm2031_R_200/P0001",
+      "nearest": "plm2028_R/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm2031_R_2000/P0001",
+      "nearest": "plm2028_R/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm2031_L_200/P0001",
+      "nearest": "plm2029_L/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm2031_L_2000/P0001",
+      "nearest": "plm2029_L/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm2041_R/P0001",
+      "nearest": "plm2028_R/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm2039_L/P0001",
+      "nearest": "plm2029_L/P0001",
+      "gap_mm": 0.0
+    }
+  ],
+  "all_parts_have_nearby_geometry": true,
+  "sourceScope": "Complete fabricated 16-part vertical ladder, steel geometry only; welds and undeclared fabrication detail excluded.",
+  "metadata_rename_evidence": {"previous_source_sha256": "cad732d1306aff104bbf649daaae5ea049f7e143d5fb3c6868eafcde91671a45", "scope": "Case display name and tags only; unchanged structures; rerun Manifold regression."}
+}

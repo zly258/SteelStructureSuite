@@ -1,5 +1,5 @@
 {
-  "totalCount": 564,
+  "totalCount": 568,
   "groups": [
     {
       "shapeType": "Angle",
@@ -343,7 +343,7 @@
     },
     {
       "shapeType": "IBeam",
-      "count": 31,
+      "count": 33,
       "designations": [
         "I10",
         "I12.6",
@@ -375,12 +375,14 @@
         "I56a",
         "I56b",
         "I63a",
-        "I63b"
+        "I63b",
+        "ISMB200",
+        "ISMB250"
       ]
     },
     {
       "shapeType": "PipeTube",
-      "count": 47,
+      "count": 49,
       "designations": [
         "P20x2.5",
         "P25x2.5",
@@ -394,6 +396,7 @@
         "P76x5",
         "P89x4",
         "P89x5",
+        "P102x4",
         "P102x4.5",
         "P108x5",
         "P114x5",
@@ -401,6 +404,7 @@
         "P127x5",
         "P133x6",
         "P140x6",
+        "P146x4.5",
         "P159x6",
         "P159x8",
         "P168x6",

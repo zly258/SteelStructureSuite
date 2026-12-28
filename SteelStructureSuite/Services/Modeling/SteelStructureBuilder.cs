@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Autodesk.AutoCAD.Colors;
@@ -1853,6 +1853,9 @@ namespace SteelStructureSuite.Services.Modeling
                 bool linear=p.StructureType==ParametricStructureType.LinearSteelMember;
                 double machiningLength=column?p.Height:Math.Sqrt(p.Span*p.Span+p.EndPointOffsetZ*p.EndPointOffsetZ);
                 string error="仅支持居中无柱脚的独立直杆/立柱。";
+                if(p.MemberMachining.Split(';').Any(t=>t.StartsWith("F,",StringComparison.Ordinal)) &&
+                   (p.TrimRecords!=null&&p.TrimRecords.Count>0))
+                    throw new InvalidOperationException("相贯加工不支持附加关联裁剪。");
                 if((!column&&!linear)||p.BaseType!=ColumnBaseType.None||p.UseCurveFrame||
                     p.SectionAlign!=SectionAlignment.Center||p.PlanAlign!=PlanBaselineAlignment.Center||
                     (column?p.Height<1:p.Span<50)||
@@ -3153,6 +3156,27 @@ namespace SteelStructureSuite.Services.Modeling
             {
                 foreach(var feature in features)
                 {
+                    if(feature.IsFishmouth)
+                    {
+                        var c=feature.CutterCenter;var d=feature.CutterAxis;
+                        var centerFish=part.StartPt+x*c[0]+y*c[1]+z*c[2];
+                        var toolAxis=x*d[0]+y*d[1]+z*d[2];
+                        SectionSolidBuilder.GetMemberAxes(toolAxis,out var tx,out var ty,out var tz);
+                        double beforeFish=part.Solid.MassProperties.Volume;
+                        using(var tool=new Solid3d())
+                        {
+                            tool.SetDatabaseDefaults();
+                            tool.CreateFrustum(feature.CutterLength,feature.Diameter/2,feature.Diameter/2,feature.Diameter/2);
+                            tool.TransformBy(Matrix3d.AlignCoordinateSystem(Point3d.Origin,Vector3d.XAxis,Vector3d.YAxis,Vector3d.ZAxis,
+                                centerFish,tx,ty,tz));
+                            part.Solid.BooleanOperation(BooleanOperationType.BoolSubtract,tool);
+                        }
+                        double afterFish=part.Solid.MassProperties.Volume,removedFish=beforeFish-afterFish;
+                        if(double.IsNaN(afterFish)||double.IsInfinity(afterFish)||afterFish<=0||removedFish<=.001||
+                           Math.Abs(removedFish-feature.RemovedVolume)>Math.Max(.1,feature.RemovedVolume*1e-5))
+                            throw new InvalidOperationException("圆管相贯实际切除体积与环形截面积分不符。");
+                        continue;
+                    }
                     Vector3d transverse=feature.NormalAlongX?y:x;
                     Vector3d leaf=feature.NormalAlongX?x:y;
                     var center=part.StartPt+z*feature.Station+transverse*feature.Offset+leaf*feature.NormalCenter;
@@ -3846,7 +3870,16 @@ namespace SteelStructureSuite.Services.Modeling
                         ? Vector3d.ZAxis
                         : Vector3d.YAxis;
 
-                    Solid3d polySolid = SectionSolidBuilder.CreateExtrudedPolygonPlate(
+                    bool curved=PlateContourHoles.Outer(p.PlateContourSerialized).Contains("A:");
+                    Solid3d polySolid;
+                    if(curved)
+                    {
+                        if(p.PlateThickness<2||p.PlateBoltEnabled||
+                           !PlateContourHoles.TryExactPolygonOutline(p.PlateContourSerialized,out var exact,out _,out _))
+                            throw new InvalidOperationException("解析圆弧钢板轮廓、厚度无效或使用了自动螺栓阵列。");
+                        polySolid=SectionSolidBuilder.CreateExtrudedCurvedPlate(exact,th,polyOrigin,xAxis,yAxis);
+                    }
+                    else polySolid = SectionSolidBuilder.CreateExtrudedPolygonPlate(
                         contour, th, polyOrigin, xAxis, yAxis, minimumThickness: 2.0);
                     if (polySolid != null)
                     {
@@ -3878,6 +3911,13 @@ namespace SteelStructureSuite.Services.Modeling
                                         polySolid.BooleanOperation(BooleanOperationType.BoolSubtract, cutter);
                                     }
                                 }
+                            }
+                            if(curved)
+                            {
+                                double expected=p.ComputePolygonPlateAreaMm2()*th;
+                                double actual=polySolid.MassProperties.Volume;
+                                if(double.IsNaN(actual)||double.IsInfinity(actual)||Math.Abs(actual-expected)>Math.Max(.01,expected*1e-7))
+                                    throw new InvalidOperationException("解析圆弧钢板实际净体积不符。");
                             }
                         }
                         catch
@@ -8641,6 +8681,40 @@ namespace SteelStructureSuite.Services.Modeling
             double endRise,
             double rollRad = 0.0)
         {
+            if (sec.HasTaperedChannel)
+            {
+                // Only a level, constant-radius circle is permitted for the tapered
+                // section. Build an exact surface of revolution, never a segmented
+                // fallback (nor the unverified generic tapered spline sweep).
+                if (sec.Shape!=SectionShapeType.Channel||Math.Abs(endRise)>1e-8)
+                    throw new NotSupportedException("仅斜翼缘槽钢支持等标高定半径圆弧；工字钢斜翼缘扫掠未经验证。");
+                int radialSign=Math.Abs(rollRad)<1e-8?1:Math.Abs(rollRad-Math.PI)<1e-8?-1:0;
+                var profile=TaperedChannelProfile.Create(sec);
+                double expected=profile.CircularVolumeMm3(radius,sweepDeg,sec.B,radialSign);
+                using(Region region=SectionSolidBuilder.CreateProfileRegion(sec))
+                {
+                    if(region==null) throw new InvalidOperationException("斜翼缘槽钢截面面域失败。");
+                    region.TransformBy(Matrix3d.AlignCoordinateSystem(Point3d.Origin,Vector3d.XAxis,Vector3d.YAxis,Vector3d.ZAxis,
+                        new Point3d(radius,0,0),Vector3d.ZAxis*radialSign,Vector3d.XAxis*radialSign,Vector3d.YAxis));
+                    var solid=new Solid3d();
+                    try
+                    {
+                        solid.CreateRevolvedSolid(region,Point3d.Origin,Vector3d.ZAxis,sweepDeg*Math.PI/180,0,new RevolveOptions());
+                        if(Math.Abs(solid.MassProperties.Volume-expected)>Math.Max(.01,expected*1e-7))
+                            throw new InvalidOperationException("斜翼缘槽钢圆弧解析体积不符。");
+                        using(Curve circlePath=sweepDeg==360
+                            ?(Curve)new Circle(Point3d.Origin,Vector3d.ZAxis,radius)
+                            :new Arc(Point3d.Origin,radius,0,sweepDeg*Math.PI/180))
+                        {
+                            var circularSamples=CurveSweepService.SampleCurve(circlePath,Math.Max(12,(int)Math.Ceiling(sweepDeg/6)));
+                            parts.Add(new SolidMemberPart{Solid=solid,RoleName="弧形型钢",SectionName=sec.Name,Section=sec,
+                                IsPlate=false,StartPt=circularSamples[0],EndPt=circularSamples[circularSamples.Count-1],PathPoints=circularSamples});
+                        }
+                    }
+                    catch {solid.Dispose();throw;}
+                }
+                return;
+            }
             Curve path = CurveSweepService.CreateArcMemberPath(radius, sweepDeg, endRise);
             if (path == null) return;
             int samples = Math.Max(12, (int)Math.Ceiling(Math.Min(360.0, Math.Max(1.0, sweepDeg)) / 6.0));
@@ -8675,7 +8749,7 @@ namespace SteelStructureSuite.Services.Modeling
             double radius, double height, double totalRad, double z0)
         {
             if (prof == null) throw new InvalidOperationException(role + " 缺少截面。");
-            if(prof.HasTaperedChannel)throw new NotSupportedException("斜翼缘槽钢连续曲线扫掠尚未验证。");
+            if(prof.HasTaperedChannel||prof.HasRoundedTube)throw new NotSupportedException("显式曲线截面连续扫掠尚未验证。");
             double turns = Math.Abs(totalRad) / (2 * Math.PI);
             using (Curve path = CurveSweepService.CreateVerticalHelix(radius, radius, height, turns, totalRad >= 0))
             {
@@ -8705,10 +8779,10 @@ namespace SteelStructureSuite.Services.Modeling
             bool closed,
             double rollRad = 0.0)
         {
-            if(prof?.HasTaperedChannel==true)
+            if(prof?.HasTaperedChannel==true||prof?.HasRoundedTube==true)
             {
                 path?.Dispose();
-                throw new NotSupportedException("斜翼缘槽钢连续曲线扫掠尚未验证。");
+                throw new NotSupportedException("显式曲线截面连续扫掠尚未验证。");
             }
             Solid3d solid = null;
             try
@@ -8768,7 +8842,7 @@ namespace SteelStructureSuite.Services.Modeling
         {
             if (prof == null || path == null || path.Count < 2) return;
 
-            if(prof.HasTaperedChannel) throw new NotSupportedException("斜翼缘槽钢连续曲线扫掠尚未验证，禁止分段替代。");
+            if(prof.HasTaperedChannel||prof.HasRoundedTube) throw new NotSupportedException("显式曲线截面连续扫掠尚未验证，禁止分段替代。");
 
             // 折线闭合框（如平台栏杆）直接走折点搭接，不生成 24 段微小圆角，速度提升 5 倍
             List<Point3d> used = CleanPath(path, closed);

@@ -2395,9 +2395,9 @@ namespace SteelStructureSuite.Domain.Standards
                     "选择 DSL 文件，几何预检通过后按文件定义的绝对世界坐标与方向直接创建，不弹放置设置、不需拾取或工程校核。",
                     false, false, null, null, "SteelStructureDSL v1.0"),
 
-                Entry("CMD_DSL_LIBRARY", "扩展模型库", "模型管理", "模型库", "SS_DSL_LIBRARY", "catalog",
-                    "GB 50017-2017", "SteelStructureDSL v1.0 / 扩展模型库",
-                    "打开扩展模型库：按分类与关键字检索全部内置及用户 DSL 模型，以真实着色轴测图卡片展示名称、标签与说明，可一键放置到图纸或预检。",
+                Entry("CMD_DSL_LIBRARY", "案例库", "模型管理", "模型库", "SS_DSL_LIBRARY", "catalog",
+                    "GB 50017-2017", "SteelStructureDSL v1.0 / 案例库",
+                    "打开案例库：按分类与关键字检索全部内置及用户 DSL 模型，以真实着色轴测图卡片展示名称、标签与说明，可一键放置到图纸或预检。",
                     false, false, null, null, "SteelStructureDSL v1.0"),
 
                 Entry("CMD_SAVETEMPLATE", "存为模板", "模型管理", "模板与编辑", "SS_SAVETEMPLATE", "tplsave",

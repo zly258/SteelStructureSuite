@@ -38,6 +38,7 @@ namespace SteelStructureSuite.Services.Modeling
                 return CreateOrientedBox(100.0, 100.0, len, new Vector3d(0, 0, len * 0.5));
             }
 
+            if(sec.HasRoundedTube) return BuildRoundedTubeSolid(sec,len);
             if (sec.HasTaperedChannel) TaperedChannelProfile.Create(sec);
 
             // 1. 圆钢管（空心，扣除内腔）/ 实心圆钢
@@ -368,6 +369,59 @@ namespace SteelStructureSuite.Services.Modeling
         /// <summary>
         /// 创建截面封闭面域（XY 平面，Z=0），供直杆挤出与曲线扫掠使用。
         /// </summary>
+        private static Region CreateRoundedTubeRegion(SectionProfile sec)
+        {
+            var profile=RoundedTubeProfile.Create(sec);
+            Region Loop(bool inner)
+            {
+                var contour=profile.Loop(inner);var pl=new Polyline();
+                pl.SetDatabaseDefaults();
+                for(int i=0;i<contour.Count;i++)
+                {
+                    var e=contour[i];pl.AddVertexAt(i,new Point2d(e.Start.X,e.Start.Y),e.Bulge,0,0);
+                }
+                pl.Closed=true;
+                return CreateRegionFromCurves(new List<Curve>{pl});
+            }
+            Region outer=Loop(false);
+            if(outer==null)throw new InvalidOperationException("Rounded tube outer contour failed.");
+            try
+            {
+                using(Region inner=Loop(true))
+                {
+                    if(inner==null)throw new InvalidOperationException("Rounded tube inner contour failed.");
+                    outer.BooleanOperation(BooleanOperationType.BoolSubtract,inner);
+                }
+                if(Math.Abs(outer.Area-profile.AreaMm2)>Math.Max(.001,profile.AreaMm2*1e-7))
+                    throw new InvalidOperationException("Rounded tube region area mismatch.");
+                return outer;
+            }
+            catch{outer.Dispose();throw;}
+        }
+        private static Solid3d BuildRoundedTubeSolid(SectionProfile sec,double len)
+        {
+            using(Region region=CreateRoundedTubeRegion(sec))
+            {
+                var solid=new Solid3d();
+                try
+                {
+                    solid.SetDatabaseDefaults();
+                    solid.CreateExtrudedSolid(region,new Vector3d(0,0,len),new SweepOptions());
+                    double volume=RoundedTubeProfile.Create(sec).AreaMm2*len;
+                    if(Math.Abs(solid.MassProperties.Volume-volume)>Math.Max(.01,volume*1e-7))
+                        throw new InvalidOperationException("Rounded tube volume mismatch.");
+                    return solid;
+                }
+                catch{solid.Dispose();throw;}
+            }
+        }
+        private static List<Point2d> RoundedLoop(SectionProfile sec,bool inner)
+        {
+            var result=new List<Point2d>();
+            foreach(var p in RoundedTubeProfile.Create(sec).Sample(inner))result.Add(new Point2d(p.X,p.Y));
+            return result;
+        }
+
         private static Region CreateTaperedChannelRegion(SectionProfile sec)
         {
             var profile=TaperedChannelProfile.Create(sec);
@@ -391,6 +445,7 @@ namespace SteelStructureSuite.Services.Modeling
         internal static Region CreateProfileRegion(SectionProfile sec)
         {
             if (sec == null) return null;
+            if(sec.HasRoundedTube)return CreateRoundedTubeRegion(sec);
             if (sec.HasTaperedChannel) return CreateTaperedChannelRegion(sec);
 
             if (sec.Shape == SectionShapeType.PipeTube || sec.Shape == SectionShapeType.RoundBar)
@@ -472,6 +527,7 @@ namespace SteelStructureSuite.Services.Modeling
         public static List<Point2d> GetProfileOuterPoints(SectionProfile sec)
         {
             if (sec == null) return new List<Point2d>();
+            if(sec.HasRoundedTube)return RoundedLoop(sec,false);
             if(sec.HasTaperedChannel) return GetProfilePolygons(sec)[0];
 
             if (sec.Shape == SectionShapeType.PipeTube || sec.Shape == SectionShapeType.RoundBar)
@@ -525,6 +581,7 @@ namespace SteelStructureSuite.Services.Modeling
         /// </summary>
         public static List<List<Point2d>> GetProfilePreviewLoops(SectionProfile sec)
         {
+            if(sec!=null&&sec.HasRoundedTube)return new List<List<Point2d>>{RoundedLoop(sec,false),RoundedLoop(sec,true)};
             if(sec!=null&&sec.HasTaperedChannel) return GetProfilePolygons(sec);
             var loops = new List<List<Point2d>>();
             if (sec == null) return loops;
@@ -617,6 +674,7 @@ namespace SteelStructureSuite.Services.Modeling
         internal static List<List<Point2d>> GetProfilePolygons(SectionProfile sec)
         {
             if (sec == null) return new List<List<Point2d>>();
+            if(sec.HasRoundedTube)return SinglePoly(RoundedLoop(sec,false));
             if (sec.HasTaperedChannel)
             {
                 var points=new List<Point2d>();
@@ -1333,7 +1391,7 @@ namespace SteelStructureSuite.Services.Modeling
 
         private static Solid3d BuildFallbackMember(SectionProfile sec, double len)
         {
-            if(sec.HasTaperedChannel) throw new InvalidOperationException("Tapered channel fallback is prohibited.");
+            if(sec.HasTaperedChannel||sec.HasRoundedTube) throw new InvalidOperationException("Explicit curved section fallback is prohibited.");
             double h = Math.Max(10.0, sec.H);
             double b = (sec.Shape == SectionShapeType.SquareTube || sec.Shape == SectionShapeType.SquareBar)
                 ? h

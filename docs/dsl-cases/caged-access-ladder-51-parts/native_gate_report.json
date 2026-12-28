@@ -1,0 +1,39 @@
+{
+  "source": "Caged_Access_Ladder_51Parts.dsl.json",
+  "sourceSha256": "1e50bb561871a943febd776c7798334cbf11e0b0dee0db5f26e2cca3b85e8b19",
+  "geometry": {
+    "PlanId": "bb2ac72d4c37439694bb00978ca875d0",
+    "PolicyMode": "geometry-only",
+    "EvaluatedAtUtc": "2026-12-28T07:46:59.0202121Z",
+    "CanExecute": false,
+    "CanExecuteGeometry": true,
+    "EngineeringReviewStatus": "NotEvaluated",
+    "PassCount": 0,
+    "WarningCount": 1,
+    "FailCount": 0,
+    "Diagnostics": [
+      {
+        "Code": "DSL-GEOM-NOT-EVALUATED",
+        "Severity": 1,
+        "NodeId": "",
+        "Path": "$",
+        "Message": "\u51E0\u4F55\u8BED\u4E49\u901A\u8FC7\uFF1B\u5C1A\u672A\u6784\u9020\u5E76\u68C0\u67E5 CAD \u5B9E\u4F53\u3002\u7ED3\u6784\u627F\u8F7D\u529B\u3001\u8377\u8F7D\u3001\u89C4\u8303\u53CA\u65BD\u5DE5\u9A8C\u6536\u5747\u672A\u8BC4\u4F30\u3002",
+        "Suggestion": ""
+      }
+    ],
+    "NodeResults": []
+  },
+  "operations": 51,
+  "engineeringInputs": 0,
+  "strictGate": {
+    "CanExecute": false,
+    "FailCount": 0,
+    "WarningCount": 1,
+    "PassCount": 0,
+    "PolicyMode": "strict",
+    "EngineeringReviewStatus": "NotEvaluated"
+  },
+  "strictFindings": [],
+  "nativeRuntimeTested": false,
+  "metadataRenameEvidence": {"previousSourceSha256": "2d09aa826d6ada81027526ca57aeb81e6461a588c2f80862a65b324049707c37", "scope": "Only case metadata display/project names and source-specific browse tags changed; geometry and source attribution retained; rerun repository geometry gate regression."}
+}

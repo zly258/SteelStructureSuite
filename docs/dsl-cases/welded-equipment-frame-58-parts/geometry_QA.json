@@ -1,0 +1,1646 @@
+{
+  "key": "DslMultiStructure",
+  "status": "geometry-reference",
+  "dsl_validation": {
+    "source_sha256": "959b1559161232cf0294b096b0027eb3f7af0628ba6a9f649e8c07b7efcd646e",
+    "strict_gate": "not evaluated: no actual engineering loads supplied"
+  },
+  "parts": [
+    {
+      "id": "FR531/P0001",
+      "role": "FR531 · 主型钢杆件",
+      "section": "RHS140x80x4",
+      "volume_mm3": 7442048.000000001,
+      "bounds_mm": [
+        -40.0,
+        -40.0,
+        0.0,
+        4428.0,
+        40.0,
+        140.0
+      ],
+      "triangles": 32,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "bm501/P0001",
+      "role": "bm501 · 主型钢杆件",
+      "section": "RHS140x80x4",
+      "volume_mm3": 1526400.0000000002,
+      "bounds_mm": [
+        -40.0,
+        -40.0,
+        0.0,
+        40.00000000000006,
+        940.0,
+        140.0
+      ],
+      "triangles": 32,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "bm500/P0001",
+      "role": "bm500 · 主型钢杆件",
+      "section": "RHS140x80x4",
+      "volume_mm3": 6220927.999999997,
+      "bounds_mm": [
+        -40.0,
+        860.0,
+        0.0,
+        3668.0,
+        940.0,
+        140.0
+      ],
+      "triangles": 32,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "bm504/P0001",
+      "role": "bm504 · 主型钢杆件",
+      "section": "RHS140x80x4",
+      "volume_mm3": 1865600.0000000047,
+      "bounds_mm": [
+        3668.0,
+        40.0,
+        0.0,
+        3748.0,
+        1180.0,
+        140.0
+      ],
+      "triangles": 32,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "bm502/P0001",
+      "role": "bm502 · 主型钢杆件",
+      "section": "RHS140x80x4",
+      "volume_mm3": 1933440.0000000142,
+      "bounds_mm": [
+        4348.0,
+        -40.0,
+        0.0,
+        4428.0,
+        1180.0,
+        140.0
+      ],
+      "triangles": 32,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "bm503/P0001",
+      "role": "bm503 · 主型钢杆件",
+      "section": "RHS140x80x4",
+      "volume_mm3": 1153279.9999999984,
+      "bounds_mm": [
+        3668.0,
+        1100.0,
+        0.0,
+        4428.0,
+        1180.0,
+        140.0
+      ],
+      "triangles": 32,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "bm542/P0001",
+      "role": "bm542 · 主型钢杆件",
+      "section": "SHS80x80x4",
+      "volume_mm3": 997119.9999999976,
+      "bounds_mm": [
+        1218.0,
+        40.0,
+        60.0,
+        1298.0,
+        860.0,
+        140.0
+      ],
+      "triangles": 32,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "bm528/P0001",
+      "role": "bm528 · 型钢立柱",
+      "section": "SHS80x80x4",
+      "volume_mm3": 620160.0,
+      "bounds_mm": [
+        -40.0,
+        -40.0,
+        140.0,
+        40.0,
+        40.0,
+        690.0
+      ],
+      "triangles": 32,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "bm538/P0001",
+      "role": "bm538 · 型钢立柱",
+      "section": "SHS80x80x4",
+      "volume_mm3": 2079360.0000000084,
+      "bounds_mm": [
+        1748.0,
+        -40.0,
+        140.0,
+        1828.0,
+        40.0,
+        1890.0
+      ],
+      "triangles": 32,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "bm539_1/P0001",
+      "role": "bm539_1 · 型钢立柱",
+      "section": "SHS80x80x4",
+      "volume_mm3": 2030720.0000000044,
+      "bounds_mm": [
+        3668.0,
+        -40.0,
+        140.0,
+        3748.0,
+        40.0,
+        1810.0
+      ],
+      "triangles": 32,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "bm539_2/P0001",
+      "role": "bm539_2 · 型钢立柱",
+      "section": "SHS80x80x4",
+      "volume_mm3": 2030719.9999999756,
+      "bounds_mm": [
+        4348.0,
+        -40.0,
+        140.0,
+        4428.0,
+        40.0,
+        1810.0
+      ],
+      "triangles": 32,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "bm539_3/P0001",
+      "role": "bm539_3 · 型钢立柱",
+      "section": "SHS80x80x4",
+      "volume_mm3": 2030720.0000000068,
+      "bounds_mm": [
+        2898.0,
+        860.0,
+        140.0,
+        2978.0,
+        940.0,
+        1810.0
+      ],
+      "triangles": 32,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "bm539_4/P0001",
+      "role": "bm539_4 · 型钢立柱",
+      "section": "SHS80x80x4",
+      "volume_mm3": 2030720.0000000235,
+      "bounds_mm": [
+        3668.0,
+        1100.0,
+        140.0,
+        3748.0,
+        1180.0,
+        1810.0
+      ],
+      "triangles": 32,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "bm539_5/P0001",
+      "role": "bm539_5 · 型钢立柱",
+      "section": "SHS80x80x4",
+      "volume_mm3": 2029504.000000013,
+      "bounds_mm": [
+        4348.0,
+        1100.0,
+        140.0,
+        4428.0,
+        1180.0,
+        1809.0
+      ],
+      "triangles": 32,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "bm545/P0001",
+      "role": "bm545 · 主型钢杆件",
+      "section": "SHS80x80x4",
+      "volume_mm3": 2125568.0,
+      "bounds_mm": [
+        -40.0,
+        -40.0,
+        610.0,
+        1748.0,
+        40.0,
+        690.0
+      ],
+      "triangles": 32,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "bm549/P0001",
+      "role": "bm549 · 主型钢杆件",
+      "section": "SHS80x80x4",
+      "volume_mm3": 3161599.999999999,
+      "bounds_mm": [
+        1748.0,
+        -40.0,
+        1810.0,
+        4428.0,
+        40.0,
+        1890.0
+      ],
+      "triangles": 32,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "bm541/P0001",
+      "role": "bm541 · 主型钢杆件",
+      "section": "SHS80x80x4",
+      "volume_mm3": 1045760.0000000072,
+      "bounds_mm": [
+        2898.0,
+        40.0,
+        1810.0,
+        2978.0,
+        940.0,
+        1890.0
+      ],
+      "triangles": 32,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "bm553/P0001",
+      "role": "bm553 · 主型钢杆件",
+      "section": "SHS80x80x4",
+      "volume_mm3": 887679.9999999985,
+      "bounds_mm": [
+        2898.0,
+        860.0,
+        1810.0,
+        3668.0,
+        940.0,
+        1890.0
+      ],
+      "triangles": 32,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "bm543/P0001",
+      "role": "bm543 · 主型钢杆件",
+      "section": "SHS80x80x4",
+      "volume_mm3": 1337600.0000000047,
+      "bounds_mm": [
+        3668.0,
+        40.0,
+        1810.0,
+        3748.0,
+        1180.0,
+        1890.0
+      ],
+      "triangles": 32,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "bm532/P0001",
+      "role": "bm532 · 主型钢杆件",
+      "section": "SHS80x80x4",
+      "volume_mm3": 1386239.9999999923,
+      "bounds_mm": [
+        4348.0,
+        -40.0,
+        1810.0,
+        4428.0,
+        1180.0,
+        1890.0
+      ],
+      "triangles": 32,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "bm548/P0001",
+      "role": "bm548 · 主型钢杆件",
+      "section": "SHS80x80x4",
+      "volume_mm3": 826880.000000002,
+      "bounds_mm": [
+        3668.0,
+        1100.0,
+        1810.0,
+        4428.0,
+        1180.0,
+        1890.0
+      ],
+      "triangles": 32,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "a500_bot/P0001",
+      "role": "a500_bot · 主型钢杆件",
+      "section": "L80x40x6",
+      "volume_mm3": 410400.0,
+      "bounds_mm": [
+        3748.0,
+        195.0,
+        60.0,
+        4348.0,
+        235.0,
+        140.0
+      ],
+      "triangles": 20,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "a500_top/P0001",
+      "role": "a500_top · 主型钢杆件",
+      "section": "L80x40x6",
+      "volume_mm3": 410400.0,
+      "bounds_mm": [
+        3748.0,
+        195.0,
+        1810.0,
+        4348.0,
+        235.0,
+        1890.0
+      ],
+      "triangles": 20,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm551/P0001",
+      "role": "plm551 · 钢板",
+      "section": "PL10x140x980",
+      "volume_mm3": 1371999.9999999972,
+      "bounds_mm": [
+        2898.0,
+        -40.0,
+        1890.0,
+        2908.0,
+        940.0,
+        2030.0
+      ],
+      "triangles": 12,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm543_1/P0001",
+      "role": "plm543_1 · 钢板",
+      "section": "PL10 异形",
+      "volume_mm3": 473844.9509323687,
+      "bounds_mm": [
+        -50.0,
+        210.0,
+        -50.0,
+        -39.999999999999986,
+        410.0,
+        190.0
+      ],
+      "triangles": 2076,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm543_2/P0001",
+      "role": "plm543_2 · 钢板",
+      "section": "PL10 异形",
+      "volume_mm3": 473844.9509323684,
+      "bounds_mm": [
+        110.0,
+        940.0,
+        -50.0,
+        310.0,
+        950.0,
+        190.0
+      ],
+      "triangles": 2076,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm543_3/P0001",
+      "role": "plm543_3 · 钢板",
+      "section": "PL10 异形",
+      "volume_mm3": 473844.950932369,
+      "bounds_mm": [
+        3110.0,
+        940.0,
+        -50.0,
+        3310.0,
+        950.0,
+        190.0
+      ],
+      "triangles": 2076,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm530/P0001",
+      "role": "plm530 · 钢板",
+      "section": "PL10 异形",
+      "volume_mm3": 109956.33176286658,
+      "bounds_mm": [
+        40.0,
+        405.0,
+        40.0,
+        90.0,
+        415.0,
+        265.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm534_1/P0001",
+      "role": "plm534_1 · 钢板",
+      "section": "PL10 异形",
+      "volume_mm3": 59956.331762866634,
+      "bounds_mm": [
+        1233.0,
+        458.0,
+        140.0,
+        1283.0,
+        468.0,
+        265.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm534_2/P0001",
+      "role": "plm534_2 · 钢板",
+      "section": "PL10 异形",
+      "volume_mm3": 59956.331762866634,
+      "bounds_mm": [
+        1233.0,
+        895.0,
+        140.0,
+        1283.0,
+        905.0,
+        265.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm658_1/P0001",
+      "role": "plm658_1 · 钢板",
+      "section": "PL10 异形",
+      "volume_mm3": 59956.331762866685,
+      "bounds_mm": [
+        50.0,
+        875.0,
+        140.0,
+        60.0,
+        925.0,
+        265.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm658_2/P0001",
+      "role": "plm658_2 · 钢板",
+      "section": "PL10 异形",
+      "volume_mm3": 59956.33176286652,
+      "bounds_mm": [
+        1905.0,
+        875.0,
+        140.0,
+        1915.0,
+        925.0,
+        265.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm716_1/P0001",
+      "role": "plm716_1 · 钢板",
+      "section": "PL12 异形",
+      "volume_mm3": 99840.23916010169,
+      "bounds_mm": [
+        -37.5,
+        593.0,
+        140.0,
+        37.5,
+        605.0,
+        256.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm716_2/P0001",
+      "role": "plm716_2 · 钢板",
+      "section": "PL12 异形",
+      "volume_mm3": 99840.23916010192,
+      "bounds_mm": [
+        -37.5,
+        891.0,
+        140.0,
+        37.5,
+        903.0,
+        256.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm541_1/P0001",
+      "role": "plm541_1 · 钢板",
+      "section": "PL10 异形",
+      "volume_mm3": 187156.33176286594,
+      "bounds_mm": [
+        3843.0,
+        1014.5,
+        140.0,
+        3853.0,
+        1180.0,
+        313.0
+      ],
+      "triangles": 536,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm541_2/P0001",
+      "role": "plm541_2 · 钢板",
+      "section": "PL10 异形",
+      "volume_mm3": 187156.33176286562,
+      "bounds_mm": [
+        4253.0,
+        1014.5,
+        140.0,
+        4263.0,
+        1180.0,
+        313.0
+      ],
+      "triangles": 536,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm589_1/P0001",
+      "role": "plm589_1 · 钢板",
+      "section": "PL10 异形",
+      "volume_mm3": 103056.33176286632,
+      "bounds_mm": [
+        3843.0,
+        1004.0,
+        -60.0,
+        3853.0,
+        1180.0,
+        0.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm589_2/P0001",
+      "role": "plm589_2 · 钢板",
+      "section": "PL10 异形",
+      "volume_mm3": 103056.33176286684,
+      "bounds_mm": [
+        4253.0,
+        1004.0,
+        -60.0,
+        4263.0,
+        1180.0,
+        0.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm589_3/P0001",
+      "role": "plm589_3 · 钢板",
+      "section": "PL10 异形",
+      "volume_mm3": 103056.33176286663,
+      "bounds_mm": [
+        3844.0,
+        1004.0,
+        1750.0,
+        3854.0,
+        1180.0,
+        1810.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm589_4/P0001",
+      "role": "plm589_4 · 钢板",
+      "section": "PL10 异形",
+      "volume_mm3": 103056.33176286673,
+      "bounds_mm": [
+        4254.0,
+        1004.0,
+        1750.0,
+        4264.0,
+        1180.0,
+        1810.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm700_1/P0001",
+      "role": "plm700_1 · 钢板",
+      "section": "PL22x22x25",
+      "volume_mm3": 12099.99999999992,
+      "bounds_mm": [
+        3748.0,
+        957.0,
+        112.0,
+        3773.0,
+        979.0,
+        134.0
+      ],
+      "triangles": 12,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm700_2/P0001",
+      "role": "plm700_2 · 钢板",
+      "section": "PL22x22x25",
+      "volume_mm3": 12100.000000000036,
+      "bounds_mm": [
+        4323.0,
+        957.0,
+        112.0,
+        4348.0,
+        979.0,
+        134.0
+      ],
+      "triangles": 12,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm700_3/P0001",
+      "role": "plm700_3 · 钢板",
+      "section": "PL22x22x25",
+      "volume_mm3": 12099.999999999884,
+      "bounds_mm": [
+        3748.0,
+        957.0,
+        1862.0,
+        3773.0,
+        979.0,
+        1884.0
+      ],
+      "triangles": 12,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm700_4/P0001",
+      "role": "plm700_4 · 钢板",
+      "section": "PL22x22x25",
+      "volume_mm3": 12100.0,
+      "bounds_mm": [
+        4323.0,
+        957.0,
+        1862.0,
+        4348.0,
+        979.0,
+        1884.0
+      ],
+      "triangles": 12,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm679_1/P0001",
+      "role": "plm679_1 · 钢板",
+      "section": "PL8 异形",
+      "volume_mm3": 22742.665410293583,
+      "bounds_mm": [
+        3766.0,
+        200.0,
+        140.0,
+        3774.0,
+        253.4,
+        198.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm679_2/P0001",
+      "role": "plm679_2 · 钢板",
+      "section": "PL8 异形",
+      "volume_mm3": 22742.665410293415,
+      "bounds_mm": [
+        3796.0,
+        200.0,
+        140.0,
+        3804.0,
+        253.4,
+        198.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm679_3/P0001",
+      "role": "plm679_3 · 钢板",
+      "section": "PL8 异形",
+      "volume_mm3": 22742.665410293364,
+      "bounds_mm": [
+        4292.0,
+        200.0,
+        140.0,
+        4300.0,
+        253.4,
+        198.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm679_4/P0001",
+      "role": "plm679_4 · 钢板",
+      "section": "PL8 异形",
+      "volume_mm3": 22742.66541029329,
+      "bounds_mm": [
+        4322.0,
+        200.0,
+        140.0,
+        4330.0,
+        253.4,
+        198.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm679_5/P0001",
+      "role": "plm679_5 · 钢板",
+      "section": "PL8 异形",
+      "volume_mm3": 22742.665410293575,
+      "bounds_mm": [
+        3766.0,
+        200.0,
+        1890.0,
+        3774.0,
+        253.4,
+        1948.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm679_6/P0001",
+      "role": "plm679_6 · 钢板",
+      "section": "PL8 异形",
+      "volume_mm3": 22742.665410293288,
+      "bounds_mm": [
+        3796.0,
+        200.0,
+        1890.0,
+        3804.0,
+        253.4,
+        1948.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm679_7/P0001",
+      "role": "plm679_7 · 钢板",
+      "section": "PL8 异形",
+      "volume_mm3": 22742.665410293437,
+      "bounds_mm": [
+        4292.0,
+        200.0,
+        1890.0,
+        4300.0,
+        253.4,
+        1948.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm679_8/P0001",
+      "role": "plm679_8 · 钢板",
+      "section": "PL8 异形",
+      "volume_mm3": 22742.66541029317,
+      "bounds_mm": [
+        4322.0,
+        200.0,
+        1890.0,
+        4330.0,
+        253.4,
+        1948.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm704_bot/P0001",
+      "role": "plm704_bot · 钢板",
+      "section": "PL6 异形",
+      "volume_mm3": 39218.44976442983,
+      "bounds_mm": [
+        3789.0,
+        235.0,
+        20.0,
+        3795.0,
+        290.0,
+        140.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm704_top/P0001",
+      "role": "plm704_top · 钢板",
+      "section": "PL6 异形",
+      "volume_mm3": 39218.449764429904,
+      "bounds_mm": [
+        3789.0,
+        235.0,
+        1770.0,
+        3795.0,
+        290.0,
+        1890.0
+      ],
+      "triangles": 528,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm706_1/P0001",
+      "role": "plm706_1 · 钢板",
+      "section": "PL6x26x90",
+      "volume_mm3": 14040.0,
+      "bounds_mm": [
+        3748.0,
+        174.0,
+        140.0,
+        3838.0,
+        200.0,
+        146.0
+      ],
+      "triangles": 12,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm706_2/P0001",
+      "role": "plm706_2 · 钢板",
+      "section": "PL6x26x90",
+      "volume_mm3": 14040.0,
+      "bounds_mm": [
+        4258.0,
+        174.0,
+        140.0,
+        4348.0,
+        200.0,
+        146.0
+      ],
+      "triangles": 12,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm706_3/P0001",
+      "role": "plm706_3 · 钢板",
+      "section": "PL6x26x90",
+      "volume_mm3": 14040.0,
+      "bounds_mm": [
+        3748.0,
+        174.0,
+        1890.0,
+        3838.0,
+        200.0,
+        1896.0
+      ],
+      "triangles": 12,
+      "shells": 1,
+      "valid": true
+    },
+    {
+      "id": "plm706_4/P0001",
+      "role": "plm706_4 · 钢板",
+      "section": "PL6x26x90",
+      "volume_mm3": 14040.0,
+      "bounds_mm": [
+        4258.0,
+        174.0,
+        1890.0,
+        4348.0,
+        200.0,
+        1896.0
+      ],
+      "triangles": 12,
+      "shells": 1,
+      "valid": true
+    }
+  ],
+  "part_count": 58,
+  "valid_count": 58,
+  "bounds_mm": [
+    -50.0,
+    -40.0,
+    -60.0,
+    4428.0,
+    1180.0,
+    2030.0
+  ],
+  "total_part_volume_mm3": 50077321.20332009,
+  "triangles": 19208,
+  "broad_phase_pairs": 11,
+  "intersection_tested": 11,
+  "unverified_pairs": 0,
+  "interferences": [],
+  "interference_count": 0,
+  "issues": [],
+  "warnings": [
+    "FR531: 指定型钢端切已在离线 Manifold 重建；原生 CAD 圆角/端切和严格门禁须另行验证。",
+    "bm501: 指定型钢端切已在离线 Manifold 重建；原生 CAD 圆角/端切和严格门禁须另行验证。",
+    "bm500: 指定型钢端切已在离线 Manifold 重建；原生 CAD 圆角/端切和严格门禁须另行验证。",
+    "bm504: 指定型钢端切已在离线 Manifold 重建；原生 CAD 圆角/端切和严格门禁须另行验证。",
+    "bm502: 指定型钢端切已在离线 Manifold 重建；原生 CAD 圆角/端切和严格门禁须另行验证。",
+    "bm503: 指定型钢端切已在离线 Manifold 重建；原生 CAD 圆角/端切和严格门禁须另行验证。",
+    "bm528: 指定型钢端切已在离线 Manifold 重建；原生 CAD 圆角/端切和严格门禁须另行验证。",
+    "bm538: 指定型钢端切已在离线 Manifold 重建；原生 CAD 圆角/端切和严格门禁须另行验证。",
+    "bm545: 指定型钢端切已在离线 Manifold 重建；原生 CAD 圆角/端切和严格门禁须另行验证。",
+    "bm549: 指定型钢端切已在离线 Manifold 重建；原生 CAD 圆角/端切和严格门禁须另行验证。",
+    "bm541: 指定型钢端切已在离线 Manifold 重建；原生 CAD 圆角/端切和严格门禁须另行验证。",
+    "bm553: 指定型钢端切已在离线 Manifold 重建；原生 CAD 圆角/端切和严格门禁须另行验证。",
+    "bm543: 指定型钢端切已在离线 Manifold 重建；原生 CAD 圆角/端切和严格门禁须另行验证。",
+    "bm532: 指定型钢端切已在离线 Manifold 重建；原生 CAD 圆角/端切和严格门禁须另行验证。",
+    "bm548: 指定型钢端切已在离线 Manifold 重建；原生 CAD 圆角/端切和严格门禁须另行验证。",
+    "多构件原始 DSL 只读预览；各构件按原始世界坐标放置，不自动添加节点、切割或合并。",
+    "当前 DSL 内容尚无原生严格门禁匹配记录（可能已编辑），需 CAD 重新校验。",
+    "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
+  ],
+  "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明",
+  "expected_connections": {
+    "expected_pairs": [
+      {
+        "a": "FR531",
+        "b": "bm501",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "FR531",
+        "b": "bm502",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "FR531",
+        "b": "bm504",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm501",
+        "b": "bm500",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm500",
+        "b": "bm504",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm504",
+        "b": "bm503",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm503",
+        "b": "bm502",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm542",
+        "b": "FR531",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm542",
+        "b": "bm500",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm528",
+        "b": "FR531",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm528",
+        "b": "bm545",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm538",
+        "b": "FR531",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm538",
+        "b": "bm545",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm538",
+        "b": "bm549",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm539_1",
+        "b": "FR531",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm539_1",
+        "b": "bm549",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm539_2",
+        "b": "FR531",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm539_2",
+        "b": "bm549",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm539_3",
+        "b": "bm500",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm539_3",
+        "b": "bm541",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm539_3",
+        "b": "bm553",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm539_4",
+        "b": "bm503",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm539_4",
+        "b": "bm543",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm539_4",
+        "b": "bm548",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm539_5",
+        "b": "bm502",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm539_5",
+        "b": "bm532",
+        "gap_or_lower_bound_mm": 1.0,
+        "search_mm": 5.0,
+        "touching_within_tolerance": false
+      },
+      {
+        "a": "bm539_5",
+        "b": "bm548",
+        "gap_or_lower_bound_mm": 1.0,
+        "search_mm": 5.0,
+        "touching_within_tolerance": false
+      },
+      {
+        "a": "bm541",
+        "b": "bm549",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm541",
+        "b": "bm553",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm553",
+        "b": "bm543",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm543",
+        "b": "bm549",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm543",
+        "b": "bm548",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm549",
+        "b": "bm532",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "bm532",
+        "b": "bm548",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "a500_bot",
+        "b": "bm504",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "a500_bot",
+        "b": "bm502",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "a500_top",
+        "b": "bm543",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      },
+      {
+        "a": "a500_top",
+        "b": "bm532",
+        "gap_or_lower_bound_mm": 0.0,
+        "search_mm": 1.0,
+        "touching_within_tolerance": true
+      }
+    ],
+    "unconnected_pairs": [
+      {
+        "a": "bm539_5",
+        "b": "bm532",
+        "gap_or_lower_bound_mm": 1.0,
+        "search_mm": 5.0,
+        "touching_within_tolerance": false
+      },
+      {
+        "a": "bm539_5",
+        "b": "bm548",
+        "gap_or_lower_bound_mm": 1.0,
+        "search_mm": 5.0,
+        "touching_within_tolerance": false
+      }
+    ],
+    "isolated_aabb_parts": [],
+    "tolerance_mm": 0.05,
+    "scope": "Declared interfaces only; gap/contact is not load transfer or weld/bolt engineering certification."
+  },
+  "reviewInterfaces": [
+    {
+      "a": "bm539_5",
+      "b": "bm532",
+      "measuredGapMm": 1.0,
+      "reason": "Source nominal dimension-chain/undetailed weld gap; engineering and fabrication fit-up not verified. Do not modify stock dimensions just to close it."
+    },
+    {
+      "a": "bm539_5",
+      "b": "bm548",
+      "measuredGapMm": 1.0,
+      "reason": "Source nominal dimension-chain/undetailed weld gap; engineering and fabrication fit-up not verified. Do not modify stock dimensions just to close it."
+    }
+  ],
+  "geometryStatus": "Reference geometry: all stock parts valid, no unexpected positive-volume overlap; nominal interface review listed separately, no structural calculation.",
+  "sourceDrawings": [
+    {
+      "title": "Frame Drawing, A[FR.531], page 1",
+      "sourcePage": "https://www.jmsteeleng.com/projects.php",
+      "sourcePdfSha256": "49b44af77fa9275f2c313b5979e64537b06b60fa95477405f2ed8d8a7c5c07a8"
+    }
+  ],
+  "sourceLimitations": [
+    "图纸无荷载工况与内力组合，未假填荷载，承载力未验",
+    "角焊缝/坡口焊缝实体及倒圆过渡未单独建实体（按原生杆件与板件净几何建模）",
+    "No actual engineering load inputs; source weld details omitted; CAD native Windows runtime pending."
+  ],
+  "nearest_actual_solid_distances": [
+    {
+      "part": "FR531/P0001",
+      "nearest": "bm501/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "bm501/P0001",
+      "nearest": "FR531/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "bm500/P0001",
+      "nearest": "bm501/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "bm504/P0001",
+      "nearest": "FR531/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "bm502/P0001",
+      "nearest": "FR531/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "bm503/P0001",
+      "nearest": "bm502/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "bm542/P0001",
+      "nearest": "FR531/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "bm528/P0001",
+      "nearest": "FR531/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "bm538/P0001",
+      "nearest": "FR531/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "bm539_1/P0001",
+      "nearest": "FR531/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "bm539_2/P0001",
+      "nearest": "FR531/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "bm539_3/P0001",
+      "nearest": "bm500/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "bm539_4/P0001",
+      "nearest": "bm503/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "bm539_5/P0001",
+      "nearest": "bm502/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "bm545/P0001",
+      "nearest": "bm528/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "bm549/P0001",
+      "nearest": "bm532/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "bm541/P0001",
+      "nearest": "bm539_3/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "bm553/P0001",
+      "nearest": "bm539_3/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "bm543/P0001",
+      "nearest": "a500_top/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "bm532/P0001",
+      "nearest": "a500_top/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "bm548/P0001",
+      "nearest": "bm532/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "a500_bot/P0001",
+      "nearest": "bm502/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "a500_top/P0001",
+      "nearest": "bm532/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm551/P0001",
+      "nearest": "bm541/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm543_1/P0001",
+      "nearest": "bm501/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm543_2/P0001",
+      "nearest": "bm500/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm543_3/P0001",
+      "nearest": "bm500/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm530/P0001",
+      "nearest": "bm501/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm534_1/P0001",
+      "nearest": "bm542/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm534_2/P0001",
+      "nearest": "bm500/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm658_1/P0001",
+      "nearest": "bm500/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm658_2/P0001",
+      "nearest": "bm500/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm716_1/P0001",
+      "nearest": "bm501/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm716_2/P0001",
+      "nearest": "bm500/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm541_1/P0001",
+      "nearest": "bm503/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm541_2/P0001",
+      "nearest": "bm503/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm589_1/P0001",
+      "nearest": "bm503/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm589_2/P0001",
+      "nearest": "bm503/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm589_3/P0001",
+      "nearest": "bm548/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm589_4/P0001",
+      "nearest": "bm548/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm700_1/P0001",
+      "nearest": "bm504/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm700_2/P0001",
+      "nearest": "bm502/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm700_3/P0001",
+      "nearest": "bm543/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm700_4/P0001",
+      "nearest": "bm532/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm679_1/P0001",
+      "nearest": "a500_bot/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm679_2/P0001",
+      "nearest": "a500_bot/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm679_3/P0001",
+      "nearest": "a500_bot/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm679_4/P0001",
+      "nearest": "a500_bot/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm679_5/P0001",
+      "nearest": "a500_top/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm679_6/P0001",
+      "nearest": "a500_top/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm679_7/P0001",
+      "nearest": "a500_top/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm679_8/P0001",
+      "nearest": "a500_top/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm704_bot/P0001",
+      "nearest": "a500_bot/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm704_top/P0001",
+      "nearest": "a500_top/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm706_1/P0001",
+      "nearest": "bm504/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm706_2/P0001",
+      "nearest": "bm502/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm706_3/P0001",
+      "nearest": "bm543/P0001",
+      "gap_mm": 0.0
+    },
+    {
+      "part": "plm706_4/P0001",
+      "nearest": "bm532/P0001",
+      "gap_mm": 0.0
+    }
+  ],
+  "all_parts_have_nearby_geometry": true,
+  "sourceScope": "Complete source 58-part welded equipment frame geometry; join fit-up, welding and manufacturing approval excluded.",
+  "metadata_rename_evidence": {"previous_source_sha256": "5ee27c0dd73f82f7e99f7e3beb2954bdda3719779e34f4875e1c0782fc37b757", "scope": "Case display name and tags only; unchanged structures; rerun Manifold regression."}
+}

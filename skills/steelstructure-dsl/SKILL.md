@@ -9,7 +9,7 @@ description: 根据 SteelStructureSuite 原生 DSL 1.0 规范生成、检查和�
 ## 先读
 - resources/dsl-v1.0.schema.json：JSON 结构与字段，来自当前原生能力导出器。
 - resources/capability-index.json：156 种原生构件、51 种深化节点及能力边界。
-- resources/catalog-sections.compact.json：564 条型钢（含图纸来源名义截面）；resources/catalog-bolts.compact.json：22 条螺栓目录。
+- resources/catalog-sections.compact.json：568 条型钢（含图纸来源名义截面）；resources/catalog-bolts.compact.json：22 条螺栓目录。
 - resources/example*.dsl.json：原生语法案例。原生语法案例留在 Skills；根目录 dsl/ 仅接收经过验证且允许开源的真实成套案例。能力清单覆盖全部类型，不需要每类型一个默认样例。不要把例子当施工设计。
 
 ## 工作流程
@@ -23,7 +23,7 @@ description: 根据 SteelStructureSuite 原生 DSL 1.0 规范生成、检查和�
 ## 约束
 - 禁止虚构类型、截面、螺栓或尺寸，禁止用默认模型代替出错 DSL。
 - 真实图纸先建立来源清单（出版社/ URL、文件 SHA256、页号或 DXF 实体、零件标记、原文尺寸、单位换算、适用范围）。源资料的平面标注和材料表必须交叉核对；只有 BOM 尺寸时只称下料毛坯，不能当作带孔槽、斜切、弯折或节点的成品。国外 AISC/EN 型钢规格无同等截面时明确缺失，勿用尺寸接近的国标截面代替。
-- 钢板精确几何：`geometry.span`、`geometry.length`、`geometry.plateThicknessMm` 对应水平矩形平面长宽厚；垂直矩形以 `geometry.height` 为竖向高度。异形钢板用 `options.plateShapeMode=Polygon`、`plateContourSerialized="x,y;..." `，必须是无自交简单封闭轮廓，水平板按 XY，垂直按 XZ。原生语义与工作台均检查最小平面尺寸10 mm、板厚2 mm和多边形有效性；工程复核采用实际板厚及平面尺寸，薄板几何通过不等于工程门禁通过。工作台支持精确矩形/多边形及明确中心线折弯板 PathExtruded（不帮用户放大）；未实现板形、螺栓阵列仍明确拒绝离线预览。圆形贯穿孔使用已验证的 Polygon 轮廓后缀 `|C:x,y,d;...`（具体限制见 DRAWING_VALIDATION）；原生 CAD 圆孔造型仍需真机测试。长孔、重复圆孔、混合圆孔/长圆孔 `|M:x,y,d;x,y,width,totalLength,angleDeg`、圆弧边界及直折面孔语法见 DRAWING_VALIDATION。其他独立不规则孔位不用 bolt grid 或实心板冒充。
+- 钢板精确几何：`geometry.span`、`geometry.length`、`geometry.plateThicknessMm` 对应水平矩形平面长宽厚；垂直矩形以 `geometry.height` 为竖向高度。异形钢板用 `options.plateShapeMode=Polygon`、`plateContourSerialized="x,y;..." `，必须是无自交简单封闭轮廓，水平板按 XY，垂直按 XZ。原生语义与工作台均检查最小平面尺寸10 mm、板厚2 mm和多边形有效性；工程复核采用实际板厚及平面尺寸，薄板几何通过不等于工程门禁通过。工作台支持精确矩形/多边形及明确中心线折弯板 PathExtruded（不帮用户放大）；未实现板形、螺栓阵列仍明确拒绝离线预览。圆形贯穿孔使用已验证的 Polygon 轮廓后缀 `|C:x,y,d;...`（具体限制见 DRAWING_VALIDATION）；原生 CAD 圆孔造型仍需真机测试。原生 Polygon 的 A: 圆弧轮廓使用解析圆弧和精确净面积，工作台仅有界网格；禁止自交与相切。长孔、重复圆孔、混合圆孔/长圆孔 `|M:x,y,d;x,y,width,totalLength,angleDeg`、圆弧边界及直折面孔语法见 DRAWING_VALIDATION。其他独立不规则孔位不用 bolt grid 或实心板冒充。
 - 未公开原图工程荷载时，保留 strict 门禁，不构造假荷载用于过门禁；记录原 native 默认复核与源工程设计条件不同，不作承载力认证。公开可下载但无开放许可的原图及其忠实复刻仅内部研究，不放进公开项目。
 - 工程门禁失败时先读原始诊断，修改有工程依据的真实输入，不降低荷载或关闭策略只为通过。
 - 只有实际原生门禁允许执行、且真机造型和几何/视觉复核通过，才能报告对应层级结果。Manifold 网格有效不等于 ACIS 几何或工程认证。
@@ -55,7 +55,7 @@ SS_DSL_APPLY（落图/增量更新）、SS_DSL_DRYRUN（只检查）、SS_DSL_EX
 
 - CAD 原生盘梯斜梁与栏杆仅允许 Helix + ACIS 连续扫掠；扫掠失败明确报错并清理所有已生成的临时踏步和梁，禁止以折线、分段杆件或样条近似替代。原生接口角度最小18°、高度最小1mm。Python Manifold 仅提供独立离线离散渲染校验，不证明原生曲面精度。
 
-- `PathExtruded` 中支持的圆弧中心线在原生 CAD 中使用精确偏移弧、闭合 bulge 轮廓、面域拉伸，不得用折线替代；离线 Manifold 仍为有误差界的网格验证。Polygon 圆弧外边界尚为离散轮廓，不能宣称解析精确。
+- `PathExtruded` 中支持的圆弧中心线在原生 CAD 中使用精确偏移弧、闭合 bulge 轮廓、面域拉伸，不得用折线替代；离线 Manifold 仍为有误差界的网格验证。Polygon `A:` 圆弧边界在原生CAD为解析圆弧（离线仅有界网格）；不得将网格精度等同原生解析精度。
 - `SS_DSL_BUILD` 仅选择单个 DSL 文件，使用其绝对世界坐标与旋转，几何预检后直接创建，不拾点、不弹坐标或角度窗口、不插入红色未校核文字；未经工程校核的状态保留在元数据中。
 ## 整体参数化 DSL（固定拓扑或有界线性重复）
 - 不把多构件静态坐标或整体缩放称为参数化。已支持 recipe 的案例才提供整体参数编辑。
@@ -66,4 +66,9 @@ SS_DSL_APPLY（落图/增量更新）、SS_DSL_DRYRUN（只检查）、SS_DSL_EX
 
 - B90：真实单道90°钢板折弯（明确内半径、厚度、共同弯轴长度、两翼独立多边形轮廓、独立贯孔及三轴空间旋转），具体契约和拒绝条件见 DRAWING_VALIDATION。只用明确几何入口，禁止用拼板、直角/折线近似、任意假弯曲半径或平板承载代替。此契约不支持变宽斜裁弯区、多折或弯区穿孔，不生成下料展开或工程合格证明。
 
-斜翼缘槽钢：目录 ISMC125/ISMC150 使用真实坡度及圆角；自定义规格须同时提供 FlangeSlopeDeg、RootRadiusMm、ToeRadiusMm、FlangeThicknessGaugeMm（见 resources/tapered-channel.md）。不能用平翼缘替代有坡度的槽钢，也不能从单位质量反推未经证实的圆角。
+案例库展示名称、文件名与标签只用功能/规格描述；真实项目、设计单位、客户、厂家与图号不作展示标题。来源、许可及尺寸依据仍独立准确记录，不得藉脱敏篡改来源。
+
+斜翼缘型钢：目录 ISMC125/ISMC150 槽钢与 ISMB200/ISMB250 工字钢使用真实坡度及圆角；自定义规格须同时提供 FlangeSlopeDeg、RootRadiusMm、ToeRadiusMm、FlangeThicknessGaugeMm（见 resources/tapered-channel.md）。不能用平翼缘替代有坡度的实际型钢，也不能从单位质量反推未经证实的圆角。
+
+圆角矩形/方管：支持明确的内外角半径（同心均匀壁厚），不根据标准最大公差推断实际半径；详见 resources/rounded-tube.md。
+- 圆管端部相贯：独立等径圆形空心支管可用 memberMachining="F,Start,主OD,x,y,z,dx,dy,dz"（支管自身截面滚转后局部 H/B/Z），每端至多一条，仅明确输入，不混用其他孔槽或斜切；见 DRAWING_VALIDATION。

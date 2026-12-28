@@ -353,7 +353,25 @@
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="测厚距 g" VerticalAlignment="Center" />
-                                            <TextBox x:Name="TxtGauge" Grid.Column="1" Text="0" ToolTip="Tf 测量线距腹板背面 (mm)；四项全零为旧平翼缘" TextChanged="OnParamInputChanged" />
+                                            <TextBox x:Name="TxtGauge" Grid.Column="1" Text="0" ToolTip="Tf 测量线距槽钢腹板背面或工字钢腹板中心 (mm)；四项全零为旧平翼缘" TextChanged="OnParamInputChanged" />
+                                        </Grid>
+
+                                        <Grid x:Name="PanelOuterCorner" Grid.Row="2" Grid.Column="0" Visibility="Collapsed" Margin="0,6,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" MinWidth="82" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="外圆角 Ro" VerticalAlignment="Center" />
+                                            <TextBox x:Name="TxtOuterCorner" Grid.Column="1" Text="0" ToolTip="明确图纸或标准名义圆角(mm)；两值均0代表旧尖角几何" TextChanged="OnParamInputChanged" />
+                                        </Grid>
+
+                                        <Grid x:Name="PanelInnerCorner" Grid.Row="2" Grid.Column="2" Visibility="Collapsed" Margin="0,6,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" MinWidth="82" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="内圆角 Ri" VerticalAlignment="Center" />
+                                            <TextBox x:Name="TxtInnerCorner" Grid.Column="1" Text="0" ToolTip="明确图纸或标准名义圆角(mm)；两值均0代表旧尖角几何" TextChanged="OnParamInputChanged" />
                                         </Grid>
 
                                     </Grid>

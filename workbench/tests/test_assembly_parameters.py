@@ -6,7 +6,7 @@ from workbench import dsl, assembly_parameters as ap, engine
 
 class ParametricAssemblyTests(unittest.TestCase):
     def test_defaults_and_edited_fhwa_actual_manifold_geometry(self):
-        path=next((Path(__file__).resolve().parents[2]/"dsl/industrial_grids").glob("FHWA*.dsl.json"))
+        path=next((Path(__file__).resolve().parents[2]/"dsl/industrial_grids").glob("Welded_Steel_Grid_Dual_Units.dsl.json"))
         source=path.read_bytes()
         data=ap.materialize(path)
         self.assertEqual(dsl.load(path)[0],dsl.PARAMETRIC_ASSEMBLY_KEY)
@@ -43,7 +43,7 @@ class ParametricAssemblyTests(unittest.TestCase):
 
     def test_optional_schema_key_parity(self):
         import hashlib
-        path=next((Path(__file__).resolve().parents[2]/"dsl/industrial_grids").glob("FHWA*.dsl.json"))
+        path=next((Path(__file__).resolve().parents[2]/"dsl/industrial_grids").glob("Welded_Steel_Grid_Dual_Units.dsl.json"))
         source=json.loads(path.read_text())
         recipe=json.loads(ap.sidecar_path(path).read_text())
         source["$schema"]="https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json"
@@ -58,7 +58,7 @@ class ParametricAssemblyTests(unittest.TestCase):
             with self.assertRaises(ValueError):resolve(bad)
 
     def test_repeat_count_geometry_interfaces_and_ordinals(self):
-        path=next((Path(__file__).resolve().parents[2]/"dsl/industrial_grids").glob("FHWA*.dsl.json"))
+        path=next((Path(__file__).resolve().parents[2]/"dsl/industrial_grids").glob("Welded_Steel_Grid_Dual_Units.dsl.json"))
         source=path.read_bytes()
         baseline={s["id"] for s in json.loads(source)["structures"]}
         recipe=ap._parse(ap.sidecar_path(path).read_text())
@@ -92,7 +92,7 @@ class ParametricAssemblyTests(unittest.TestCase):
 
     def test_repeat_rejects_incompatible_source_and_repeated_direct_bindings(self):
         import copy,hashlib
-        path=next((Path(__file__).resolve().parents[2]/"dsl/industrial_grids").glob("FHWA*.dsl.json"))
+        path=next((Path(__file__).resolve().parents[2]/"dsl/industrial_grids").glob("Welded_Steel_Grid_Dual_Units.dsl.json"))
         raw=path.read_bytes();recipe=ap._parse(ap.sidecar_path(path).read_text())
         source=json.loads(raw)
         next(s for s in source["structures"] if s["id"]=="A_R_02")["geometry"]["span"]+=1
@@ -106,7 +106,7 @@ class ParametricAssemblyTests(unittest.TestCase):
     def test_independent_fhwa_actual_mating_areas_and_original_geometry(self):
         # Read and build the immutable original with NO adjacent sidecar; comparing a
         # materialized recipe against itself cannot establish source fidelity.
-        path=next((Path(__file__).resolve().parents[2]/"dsl/industrial_grids").glob("FHWA*.dsl.json"))
+        path=next((Path(__file__).resolve().parents[2]/"dsl/industrial_grids").glob("Welded_Steel_Grid_Dual_Units.dsl.json"))
         with tempfile.TemporaryDirectory() as tmp:
             raw_path=Path(tmp)/path.name
             raw_path.write_bytes(path.read_bytes())

@@ -29,5 +29,5 @@ The Ponderosa main-span reference uses six historical WFB profiles (10WF49,
 deliberately suffixed `_HIST` to distinguish them from modern rolled shapes.
 Historical nominal mass and area values come from historic AISC section
 facts and the original drawing's angle designations; sharp-corner modeled
-contours are retained without inventing root radii. See the [original case](Ponderosa-R16001/README.md)
-and [the exact section records](Ponderosa-R16001/historic_sections.csv).
+contours are retained without inventing root radii. See the [original case](parker-pony-truss-primary-steel/README.md)
+and [the exact section records](parker-pony-truss-primary-steel/historic_sections.csv).

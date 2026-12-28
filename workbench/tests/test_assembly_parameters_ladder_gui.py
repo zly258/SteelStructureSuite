@@ -11,7 +11,7 @@ class LadderRecipeGuiTests(unittest.TestCase):
     def setUpClass(cls):
         cls.app=QApplication.instance() or QApplication([])
     def test_edit_whole_ladder_recipe(self):
-        p=Path(__file__).resolve().parents[2]/"dsl/industrial_access/Industrial_Access_Ladder_L2001.dsl.json"
+        p=Path(__file__).resolve().parents[2]/"dsl/industrial_access/Vertical_Access_Ladder_16Parts.dsl.json"
         original=p.read_bytes()
         window=WorkbenchWindow()
         try:
