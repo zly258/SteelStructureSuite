@@ -5,6 +5,7 @@ from . import native_builders as nb, native_zone as nz, native_segments as nsgen
 from types import SimpleNamespace
 import json, math
 from itertools import combinations
+from bisect import bisect_left
 
 @lru_cache(maxsize=1)
 def catalog():
@@ -219,9 +220,47 @@ def build(key,params=None):
     # Preserve native independent solids; never merge everything into one opaque object.
     return Model(key,p,parts,warn)
 
+def _sweep_order(boxes, preserve_x_order=False):
+    """Choose the spatial axis with fewest projected interval candidates.
+
+    Input is already sorted on X. Count projected pairs in O(n log n) without
+    constructing them. An explicit validation budget keeps the historical X
+    order so the same subset receives exact Boolean tests. Ties prefer X/Y/Z.
+    """
+    n=len(boxes)
+    if preserve_x_order or n<64:
+        return range(n),0
+    best=None
+    for axis in range(3):
+        order=range(n) if axis==0 else sorted(range(n),key=lambda i:boxes[i][1][axis])
+        starts=[boxes[i][1][axis] for i in order]
+        candidates=sum(bisect_left(starts,boxes[i][1][axis+3],lo=k+1)-k-1
+                       for k,i in enumerate(order))
+        if best is None or candidates<best[0]:
+            best=(candidates,order,axis)
+            if candidates==0:break
+    return best[1],best[2]
+
+def _positive_aabb_pairs(boxes, preserve_x_order=False):
+    # Preserve the original >1e-6 mm overlap criterion on *every* axis.
+    # Never approximate the actual Manifold boolean or discard a candidate
+    # based on role, section, adjacency or likely intended contact.
+    order,axis=_sweep_order(boxes,preserve_x_order)
+    n=len(order);end_axis=axis+3
+    for k,i in enumerate(order):
+        a=boxes[i][1]
+        for l in range(k+1,n):
+            j=order[l];b=boxes[j][1]
+            if b[axis]>=a[end_axis]:break
+            if (min(a[3],b[3])-max(a[0],b[0])<=1e-6 or
+                min(a[4],b[4])-max(a[1],b[1])<=1e-6 or
+                min(a[5],b[5])-max(a[2],b[2])<=1e-6):continue
+            # Exact evaluation and reports keep each pair in legacy X order.
+            yield (i,j) if i<j else (j,i)
+
 def inspect_model(model,max_pairs=None,overlap_tol=1.0):
     # AABB broad phase followed by exact Manifold intersection of candidates.
-    records=[];issues=[];collisions=[];boxes=[]
+    records=[];issues=[];boxes=[]
     for p in model.parts:
         try:
             checked(p.solid,p.id)
@@ -233,36 +272,39 @@ def inspect_model(model,max_pairs=None,overlap_tol=1.0):
                 expected=2 if p.section.casefold() in sections() and section(p.section).Shape in ("DoubleAngle","DoubleChannel") and section(p.section).Gap>0 else 1
                 if roots!=expected:issues.append({"severity":"review","part":p.id,"message":f"连通实体数 {roots}，期望 {expected}"})
             records.append({"id":p.id,"role":p.role,"section":p.section,"volume_mm3":v,"bounds_mm":list(bb),"triangles":p.solid.num_tri(),"shells":roots,"valid":True})
-            boxes.append((p,np.array(bb).reshape(2,3)))
+            boxes.append((p,bb))
         except Exception as exc:
             records.append({"id":p.id,"role":p.role,"section":p.section,"valid":False,"error":str(exc)})
             issues.append({"severity":"error","part":p.id,"message":str(exc)})
     broad=0;tested=0;unverified=0
-    # sweep-and-prune along X makes large racks far cheaper than O(n^2) complete checks.
-    boxes.sort(key=lambda z:z[1][0,0])
-    for i,(p,a) in enumerate(boxes):
-        for q,b in boxes[i+1:]:
-            if b[0,0]>=a[1,0]:break
-            if np.any(np.minimum(a[1],b[1])-np.maximum(a[0],b[0])<=1e-6):continue
-            broad+=1
-            if max_pairs is not None and tested>=max_pairs:unverified+=1;continue
-            tested+=1
-            try:
-                inter=p.solid^q.solid
-                if inter.status()!=Error.NoError:raise ValueError(str(inter.status()))
-                volume=0. if inter.is_empty() else float(inter.volume())
-                if volume>overlap_tol:
-                    fraction=volume/min(p.solid.volume(),q.solid.volume())
-                    # Report every positive-volume intersection, including native joint embed.
-                    # Minor contact may be intentional; never discard it automatically.
-                    collisions.append({"part_a":p.id,"part_b":q.id,"role_a":p.role,"role_b":q.role,"intersection_mm3":volume,"smaller_volume_ratio":fraction,"classification":"review" if fraction<.1 else "high"})
-            except Exception as exc:
-                issues.append({"severity":"error","part":p.id,"other":q.id,"message":f"求交失败: {exc}"})
+    # Choose a sparse spatial direction, but preserve the historical selection
+    # order when max_pairs is set. No suffix-list copies; no NumPy allocation
+    # per pair. Only report records are sorted, not all (potentially O(n²))
+    # candidates, so the usual sparse model does not need a large pair buffer.
+    boxes.sort(key=lambda z:z[1][0])
+    collision_records=[];intersection_errors=[]
+    for i,j in _positive_aabb_pairs(boxes,max_pairs is not None):
+        p=boxes[i][0];q=boxes[j][0];broad+=1
+        if max_pairs is not None and tested>=max_pairs:unverified+=1;continue
+        tested+=1
+        try:
+            inter=p.solid^q.solid
+            if inter.status()!=Error.NoError:raise ValueError(str(inter.status()))
+            volume=0. if inter.is_empty() else float(inter.volume())
+            if volume>overlap_tol:
+                fraction=volume/min(p.solid.volume(),q.solid.volume())
+                # Report every positive-volume intersection, including native joint embed.
+                # Minor contact may be intentional; never discard it automatically.
+                collision_records.append((i,j,{"part_a":p.id,"part_b":q.id,"role_a":p.role,"role_b":q.role,"intersection_mm3":volume,"smaller_volume_ratio":fraction,"classification":"review" if fraction<.1 else "high"}))
+        except Exception as exc:
+            intersection_errors.append((i,j,{"severity":"error","part":p.id,"other":q.id,"message":f"求交失败: {exc}"}))
+    collisions=[r for _,_,r in sorted(collision_records,key=lambda x:x[:2])]
+    issues.extend(r for _,_,r in sorted(intersection_errors,key=lambda x:x[:2]))
     if unverified:issues.append({"severity":"review","message":f"{unverified} 对候选未验证，不能判定无干涉"})
     warnings=list(model.warnings)
     status="error" if any(i["severity"]=="error" for i in issues) else "review" if issues or collisions or warnings else "pass"
     bounds=None
-    if boxes:bounds=np.concatenate([np.min([b[0] for p,b in boxes],axis=0),np.max([b[1] for p,b in boxes],axis=0)]).tolist()
+    if boxes:bounds=[min(b[i] for _,b in boxes) for i in range(3)]+[max(b[i] for _,b in boxes) for i in range(3,6)]
     return {"key":model.key,"status":status,"dsl_validation":getattr(model,"dsl_validation",None),"parts":records,"part_count":len(records),"valid_count":sum(p["valid"] for p in records),"bounds_mm":bounds,"total_part_volume_mm3":sum(p.get("volume_mm3",0) for p in records),"triangles":sum(p.get("triangles",0) for p in records),"broad_phase_pairs":broad,"intersection_tested":tested,"unverified_pairs":unverified,"interferences":collisions,"interference_count":len(collisions),"issues":issues,"warnings":warnings,"scope":"Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"}
 
 def export_glb(model,path):
