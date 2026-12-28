@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -112,7 +112,7 @@ namespace SteelStructureSuite.Views
             if (string.Equals(lastKey, "ASM_TPL", StringComparison.OrdinalIgnoreCase))
                 lastKey = "ALL";
             ReloadAll(lastKey);
-            SetStatus($"共 {_allRows.Count} 个单构件自定义模板（组合体请前往「组合库」SS_ASSEMBLY_LIBRARY）");
+            SetStatus(string.Empty);
         }
 
         private void SetStatus(string text)
@@ -281,16 +281,17 @@ namespace SteelStructureSuite.Views
 
         private void OnTemplateSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            DgTemplates.ToolTip = null;
             if (!(DgTemplates.SelectedItem is TemplateRow row))
                 return;
 
             SteelStructureParams p = row.Template.Parameters;
             if (p == null) return;
 
-            SetStatus($"{row.TypeDisplay}｜跨度 {p.Span:0.#}　高 {p.Height:0.#}　" +
+            DgTemplates.ToolTip = $"{row.TypeDisplay}｜跨度 {p.Span:0.#}　高 {p.Height:0.#}　" +
                       (p.StructureType == ParametricStructureType.SteelPlate
                           ? $"{p.PrimarySectionDisplayName}　{p.Material}"
-                          : $"柱 {p.ColumnSection}　梁 {p.BeamSection}　{p.Material}"));
+                          : $"柱 {p.ColumnSection}　梁 {p.BeamSection}　{p.Material}");
         }
 
         /// <summary>表格内编辑结束：写回存储。</summary>

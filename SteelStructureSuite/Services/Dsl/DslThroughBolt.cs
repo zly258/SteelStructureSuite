@@ -102,7 +102,7 @@ namespace SteelStructureSuite.Services.Dsl
             if(Norm(Cross(normal,plateNormal))>1e-8)throw Bad("母材与板孔轴不平行。");
             var raw=plate.Options.PlateContourSerialized;
             if(string.IsNullOrEmpty(raw)||raw.Contains("A:")||!PlateContourHoles.TryRead(raw,out var holes)||!PlateContourHoles.TryReadOutline(raw,out var outline))
-                throw Bad("平板须明确直线外轮廓及实际 C/R 圆孔。");
+                throw Bad("平板须明确直线外轮廓及实际 C/R/M 中的圆孔。");
             var matched=new List<Tuple<double[],double[]>>();
             foreach(var h in holes.Where(h=>h.Length==3))
             {

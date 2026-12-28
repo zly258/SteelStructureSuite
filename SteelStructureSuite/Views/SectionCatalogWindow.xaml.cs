@@ -273,6 +273,11 @@ namespace SteelStructureSuite.Views
             TxtLip.Text = (sec.Lip > 0 ? sec.Lip : 20.0).ToString("0.##", CultureInfo.InvariantCulture);
             TxtGap.Text = (sec.Gap > 0 ? sec.Gap : 10.0).ToString("0.##", CultureInfo.InvariantCulture);
 
+            TxtSlope.Text=sec.FlangeSlopeDeg.ToString("R",CultureInfo.InvariantCulture);
+            TxtRoot.Text=sec.RootRadiusMm.ToString("R",CultureInfo.InvariantCulture);
+            TxtToe.Text=sec.ToeRadiusMm.ToString("R",CultureInfo.InvariantCulture);
+            TxtGauge.Text=sec.FlangeThicknessGaugeMm.ToString("R",CultureInfo.InvariantCulture);
+
             _isManualMetricsActive = sec.HasManualProperties;
             TxtArea.Text = sec.AreaCm2.ToString("0.00", CultureInfo.InvariantCulture);
             TxtWeight.Text = sec.UnitWeightKgPerM.ToString("0.00", CultureInfo.InvariantCulture);
@@ -323,6 +328,8 @@ namespace SteelStructureSuite.Views
             PanelTf2.Visibility = Visibility.Collapsed;
             PanelLip.Visibility = Visibility.Collapsed;
             PanelGap.Visibility = Visibility.Collapsed;
+            PanelSlope.Visibility=PanelRoot.Visibility=PanelToe.Visibility=PanelGauge.Visibility=
+                shape==SectionShapeType.Channel?Visibility.Visible:Visibility.Collapsed;
 
             LblH.Text = "高度 H";
             LblB.Text = "宽度 B";
@@ -497,6 +504,14 @@ namespace SteelStructureSuite.Views
             profile = new SectionProfile(
                 string.IsNullOrEmpty(name) ? "PREVIEW" : name,
                 shape, h, b, tw, tf, b2, tf2, lip, gap);
+
+            if(shape==SectionShapeType.Channel)
+            {
+                if(!TryParseVal(TxtSlope.Text,out double slope)||!TryParseVal(TxtRoot.Text,out double root)
+                    ||!TryParseVal(TxtToe.Text,out double toe)||!TryParseVal(TxtGauge.Text,out double gauge))return false;
+                profile.FlangeSlopeDeg=slope;profile.RootRadiusMm=root;profile.ToeRadiusMm=toe;profile.FlangeThicknessGaugeMm=gauge;
+                try{if(profile.HasTaperedChannel)TaperedChannelProfile.Create(profile);}catch(ArgumentException){return false;}
+            }
 
             if (_isManualMetricsActive)
             {

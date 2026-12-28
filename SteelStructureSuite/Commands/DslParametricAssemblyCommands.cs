@@ -7,6 +7,7 @@ using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Runtime;
 using Microsoft.Win32;
 using SteelStructureSuite.Services.Dsl;
+using SteelStructureSuite.Services.Diagnostics;
 using SteelStructureSuite.Services.Dsl.Cad;
 using Application=Autodesk.AutoCAD.ApplicationServices.Application;
 
@@ -25,7 +26,7 @@ namespace SteelStructureSuite.Commands
                 if(f.ShowDialog()!=true)return;
             }
             try{PlaceInteractive(doc,doc.Editor,f.FileName);}
-            catch(System.Exception ex){doc.Editor.WriteMessage("\n整体参数化放置失败："+ex.Message+"\n");}
+            catch(System.Exception ex){PluginDiagnosticsLog.LogException("DslParametricAssembly.Place",ex);doc.Editor.WriteMessage("\n整体参数化放置失败："+DslDisplayText.OneLine(ex.Message)+"\n");}
         }
         [CommandMethod("SS_DSL_EDIT_PARAMETRIC",CommandFlags.Modal)]
         public void Edit()
@@ -48,9 +49,9 @@ namespace SteelStructureSuite.Commands
                 }
                 // Source values and ALL previous members are checked again before the atomic update.
                 using(doc.LockDocument())DslParametricAssemblyCad.Edit(doc.Database,rec,values,delta.Removed.ToArray());
-                ed.Regen();ed.WriteMessage($"\nDSL 整体已参数重建；保留 {delta.Retained.Count} 件的句柄与位号，新增 {delta.Added.Count} 件，移除 {delta.Removed.Count} 件；组 ID 不变。声明接口仅完成包围盒分离筛选，原生实际贴合待核验。未经工程校核。\n");
+                ed.Regen();ed.WriteMessage($"\n整体重建完成（保留 {delta.Retained.Count}、新增 {delta.Added.Count}、移除 {delta.Removed.Count}；接口实际贴合待核验；未经工程校核）。\n");
             }
-            catch(System.Exception ex){ed.WriteMessage("\n整体重建失败，原模型保留："+ex.Message+"\n");}
+            catch(System.Exception ex){PluginDiagnosticsLog.LogException("DslParametricAssembly.Edit",ex);ed.WriteMessage("\n整体重建失败，原模型保留："+DslDisplayText.OneLine(ex.Message)+"\n");}
         }
         internal static void PlaceInteractive(Document doc,Editor ed,string path)
         {
@@ -65,7 +66,7 @@ namespace SteelStructureSuite.Commands
             var angle=ed.GetAngle(new PromptAngleOptions("\n整体转角 (度) <0>: "){BasePoint=point.Value,UseBasePoint=true,AllowNone=true,DefaultValue=0});
             if(angle.Status!=PromptStatus.OK&&angle.Status!=PromptStatus.None)return;
             using(doc.LockDocument())DslParametricAssemblyCad.Place(doc.Database,source,recipe,values,point.Value,angle.Status==PromptStatus.None?0:angle.Value);
-            ed.Regen();ed.WriteMessage("\n整体已放置。使用 SS_DSL_EDIT_PARAMETRIC 修改整体尺寸/型钢与受支持数量。声明接口仅完成包围盒分离筛选，原生实际贴合待核验；未经工程校核。\n");
+            ed.Regen();ed.WriteMessage("\n整体放置完成（可编辑；接口仅包围盒筛选，实际贴合待核验；未经工程校核）。\n");
         }
         private static Dictionary<string,string> PromptValues(Editor ed,string recipe,Dictionary<string,string> previous)
         {

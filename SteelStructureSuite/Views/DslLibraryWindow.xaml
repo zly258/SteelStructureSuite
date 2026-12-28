@@ -155,7 +155,12 @@
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <StackPanel>
-                                <Border Height="160" Background="#FFFFFF" BorderBrush="#EEF2F7" BorderThickness="1">
+                                <StackPanel.ToolTip>
+                                    <ToolTip DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                        <TextBlock Text="{Binding BrowseToolTip}" TextWrapping="Wrap" MaxWidth="440" />
+                                    </ToolTip>
+                                </StackPanel.ToolTip>
+                                <Border Height="184" Background="#FFFFFF" BorderBrush="#EEF2F7" BorderThickness="1">
                                     <Image Loaded="OnThumbnailLoaded"
                                            Stretch="Uniform"
                                            Margin="2"
@@ -163,31 +168,23 @@
                                 </Border>
                                 <TextBlock Text="{Binding Name}"
                                            FontWeight="SemiBold"
+                                           FontSize="14"
                                            TextWrapping="Wrap"
-                                           Margin="0,6,0,2"
-                                           MaxHeight="42"
+                                           Margin="0,6,0,0"
+                                           Height="38"
                                            TextTrimming="CharacterEllipsis" />
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
-                                    <TextBlock Text="{Binding Category}" Foreground="#64748B" FontSize="11" />
-                                    <TextBlock Text="  ·  " Foreground="#94A3B8" FontSize="11" />
-                                    <TextBlock Text="{Binding Complexity}" Foreground="#64748B" FontSize="11" />
-                                    <TextBlock Text="  ·  " Foreground="#94A3B8" FontSize="11" />
-                                    <TextBlock Text="{Binding Source}" Foreground="#64748B" FontSize="11" />
-                                </StackPanel>
-                                <TextBlock Text="{Binding ReviewScopeText}" FontSize="11" FontWeight="SemiBold" Foreground="#2F6F9F" Margin="0,2,0,2" />
-                                <TextBlock Text="{Binding Description}"
-                                           TextWrapping="Wrap"
-                                           FontSize="11"
-                                           Foreground="#334155"
-                                           MaxHeight="50"
-                                           TextTrimming="CharacterEllipsis"
-                                           ToolTip="{Binding Description}" />
-                                <TextBlock Text="{Binding TagsText}"
-                                           FontSize="11"
-                                           Foreground="#2F6F9F"
-                                           Margin="0,4,0,0"
-                                           TextTrimming="CharacterEllipsis"
-                                           ToolTip="{Binding TagsText}" />
+                                <TextBlock Text="解析失败" Foreground="#9A3412" Margin="0,2,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding LoadError}" Value="">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
                             </StackPanel>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
@@ -212,8 +209,8 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <Button x:Name="BtnPlace" Grid.Column="0" Content="放置" Style="{StaticResource Button.Primary}"
-                    MinWidth="84" IsEnabled="False" Click="OnPlaceClick" ToolTip="自动几何预检，通过后放置；不自动进行工程验算" />
+            <Button x:Name="BtnPlace" Grid.Column="0" Content="几何放置" Style="{StaticResource Button.Primary}"
+                    MinWidth="84" IsEnabled="False" Click="OnPlaceClick" ToolTip="自动几何预检，通过后放置；未经工程校核" />
 
             <TextBlock x:Name="TxtStatus"
                        Grid.Column="1"

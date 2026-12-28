@@ -50,6 +50,31 @@ namespace SteelStructureSuite.Tests
             Assert.Contains("DerivedGeometryOnly",changed);
             Assert.Equal(source,File.ReadAllText(path));
         }
+        [Fact] public void OptionalSchemaAcceptsMappedJsonKeyButRejectsUnknownOrDuplicateKeys()
+        {
+            string path=SourcePath(), source=File.ReadAllText(path), recipe=File.ReadAllText(DslAssemblyParameters.SidecarPath(path));
+            var doc=System.Text.Json.Nodes.JsonNode.Parse(source);
+            doc["$schema"]="https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json";
+            string WithFingerprint(string input)
+            {
+                var r=System.Text.Json.Nodes.JsonNode.Parse(recipe);
+                r["sourceSha256"]=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(input))).ToLowerInvariant();
+                return r.ToJsonString();
+            }
+            string valid=doc.ToJsonString();
+            string compiled=DslAssemblyParameters.Resolve(valid,WithFingerprint(valid));
+            Assert.Equal(doc["$schema"].GetValue<string>(),System.Text.Json.Nodes.JsonNode.Parse(compiled)["$schema"].GetValue<string>());
+            Assert.True(DslGeometryGate.DryRun(compiled,out var plan).CanExecuteGeometry);
+            Assert.Equal(35,plan.Operations.Count);
+            foreach(string invalid in new[]{
+                valid.Insert(1,"\"$schema\":\"other\","),
+                valid.Insert(1,"\"$schemA\":\"other\","),
+                valid.Insert(1,"\"item\":\"other\","),
+                valid.Replace("\"https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json\"","123")
+            })
+                Assert.Throws<ArgumentException>(()=>DslAssemblyParameters.Resolve(invalid,WithFingerprint(invalid)));
+        }
+
         [Fact] public void FhwaRepeatCountChangesTopologyAndRetainsOrdinalIdentity()
         {
             string path=SourcePath(), source=File.ReadAllText(path), recipe=File.ReadAllText(DslAssemblyParameters.SidecarPath(path));

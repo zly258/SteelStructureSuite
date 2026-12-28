@@ -8675,6 +8675,7 @@ namespace SteelStructureSuite.Services.Modeling
             double radius, double height, double totalRad, double z0)
         {
             if (prof == null) throw new InvalidOperationException(role + " 缺少截面。");
+            if(prof.HasTaperedChannel)throw new NotSupportedException("斜翼缘槽钢连续曲线扫掠尚未验证。");
             double turns = Math.Abs(totalRad) / (2 * Math.PI);
             using (Curve path = CurveSweepService.CreateVerticalHelix(radius, radius, height, turns, totalRad >= 0))
             {
@@ -8704,6 +8705,11 @@ namespace SteelStructureSuite.Services.Modeling
             bool closed,
             double rollRad = 0.0)
         {
+            if(prof?.HasTaperedChannel==true)
+            {
+                path?.Dispose();
+                throw new NotSupportedException("斜翼缘槽钢连续曲线扫掠尚未验证。");
+            }
             Solid3d solid = null;
             try
             {
@@ -8761,6 +8767,8 @@ namespace SteelStructureSuite.Services.Modeling
             bool closed)
         {
             if (prof == null || path == null || path.Count < 2) return;
+
+            if(prof.HasTaperedChannel) throw new NotSupportedException("斜翼缘槽钢连续曲线扫掠尚未验证，禁止分段替代。");
 
             // 折线闭合框（如平台栏杆）直接走折点搭接，不生成 24 段微小圆角，速度提升 5 倍
             List<Point3d> used = CleanPath(path, closed);

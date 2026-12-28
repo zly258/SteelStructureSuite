@@ -354,10 +354,19 @@ namespace SteelStructureSuite.Services.Catalog
                 return false;
             }
 
+            if(profile.HasTaperedChannel)
+            {
+                try{TaperedChannelProfile.Create(profile);}catch(ArgumentException ex){errorMsg=ex.Message;return false;}
+            }
             string newName = profile.Name.Trim();
             string origName = string.IsNullOrWhiteSpace(editingOriginalName) ? null : editingOriginalName.Trim();
 
             SectionProfile conflict = TryFindByName(newName);
+            if(conflict?.HasTaperedChannel==true&&!profile.HasTaperedChannel)
+            {
+                errorMsg="该代号已有斜翼缘真实截面；不能用无坡度版本覆盖。";
+                return false;
+            }
             bool isSameRecord = origName != null &&
                                 string.Equals(origName, newName, StringComparison.OrdinalIgnoreCase);
 
@@ -401,7 +410,12 @@ namespace SteelStructureSuite.Services.Catalog
         private static void AddOrUpdateInto(Dictionary<SectionShapeType, List<SectionProfile>> tables, SectionProfile profile)
         {
             if (profile == null || string.IsNullOrWhiteSpace(profile.Name)) return;
+            if(profile.HasTaperedChannel) TaperedChannelProfile.Create(profile);
             string name = profile.Name.Trim();
+            // Old local CSV files predate the quartet. Keep the verified section rather
+            // than replacing it with a same-name parallel sketch.
+            if(!profile.HasTaperedChannel && tables.Values.Any(l=>l.Any(x=>x.HasTaperedChannel&&string.Equals(x.Name,name,StringComparison.OrdinalIgnoreCase))))
+                return;
 
             // 确保全局名称唯一：若同名截面在其它类型下存在，必须先移除，防止跨类型重名
             foreach (var kv in tables)
@@ -474,7 +488,7 @@ namespace SteelStructureSuite.Services.Catalog
         private static void ExportTablesToCsv(Dictionary<SectionShapeType, List<SectionProfile>> tables, string filePath)
         {
             var sb = new StringBuilder();
-            sb.AppendLine("截面代号(Name),截面类型(ShapeType),高度H(mm),宽度B(mm),腹板厚Tw(mm),翼缘厚Tf(mm),下翼缘宽B2(mm),下翼缘厚Tf2(mm),卷边C(mm),双拼间隙Gap(mm),截面积(cm2),理论单重(kg/m),表面积(m2/m),数值来源(PropSource)");
+            sb.AppendLine("截面代号(Name),截面类型(ShapeType),高度H(mm),宽度B(mm),腹板厚Tw(mm),翼缘厚Tf(mm),下翼缘宽B2(mm),下翼缘厚Tf2(mm),卷边C(mm),双拼间隙Gap(mm),截面积(cm2),理论单重(kg/m),表面积(m2/m),数值来源(PropSource),FlangeSlopeDeg,RootRadiusMm,ToeRadiusMm,FlangeThicknessGaugeMm");
             foreach (SectionShapeType t in OrderedShapeTypes)
             {
                 if (!tables.TryGetValue(t, out var list)) continue;
@@ -482,10 +496,10 @@ namespace SteelStructureSuite.Services.Catalog
                 {
                     sb.AppendFormat(
                         CultureInfo.InvariantCulture,
-                        "{0},{1},{2:0.##},{3:0.##},{4:0.##},{5:0.##},{6:0.##},{7:0.##},{8:0.##},{9:0.##},{10:0.00},{11:0.00},{12:0.000},{13}\r\n",
+                        "{0},{1},{2:0.##},{3:0.##},{4:0.##},{5:0.##},{6:0.##},{7:0.##},{8:0.##},{9:0.##},{10:0.00},{11:0.00},{12:0.000},{13},{14:R},{15:R},{16:R},{17:R}\r\n",
                         s.Name, s.Shape, s.H, s.B, s.Tw, s.Tf, s.B2, s.Tf2, s.Lip, s.Gap,
                         s.AreaCm2, s.UnitWeightKgPerM, s.PerimeterMPerM,
-                        s.HasManualProperties ? "Manual" : "Auto");
+                        s.HasManualProperties ? "Manual" : "Auto", s.FlangeSlopeDeg,s.RootRadiusMm,s.ToeRadiusMm,s.FlangeThicknessGaugeMm);
                 }
             }
             File.WriteAllText(filePath, sb.ToString(), new UTF8Encoding(true));
@@ -640,7 +654,21 @@ namespace SteelStructureSuite.Services.Catalog
                                 {
                                     val = cNode.InnerText;
                                 }
-                                cellVals.Add(val.Trim());
+                                string addr=cNode.Attributes?["r"]?.Value;
+                                int col=0;
+                                if(!string.IsNullOrWhiteSpace(addr))
+                                    foreach(char letter in addr)
+                                    {
+                                        if(letter<'A'||letter>'Z')break;
+                                        col=col*26+letter-'A'+1;
+                                    }
+                                if(col>0)
+                                {
+                                    if(col>18)continue;
+                                    while(cellVals.Count<col)cellVals.Add("");
+                                    cellVals[col-1]=val.Trim();
+                                }
+                                else cellVals.Add(val.Trim());
                             }
 
                             if (cellVals.Count < 5 || string.IsNullOrWhiteSpace(cellVals[0])) continue;
@@ -658,6 +686,7 @@ namespace SteelStructureSuite.Services.Catalog
                                 double gap = cellVals.Count > 9 && TryParseNonNegative(cellVals[9], out double vGap) ? vGap : 0.0;
 
                                 var prof = new SectionProfile(cellVals[0], parsedShape, nh, nb, ntw, ntf, b2, tf2, lip, gap);
+                                ApplyTaperedGeometry(prof,cellVals);
                                 ApplyImportedPhysicalOverrides(
                                     prof,
                                     cellVals.Count > 10 ? cellVals[10] : null,
@@ -729,6 +758,7 @@ namespace SteelStructureSuite.Services.Catalog
                     }
 
                     var prof = new SectionProfile(parts[0].Trim(), shape, h, b, tw, tf, b2, tf2, lip, gap);
+                    if (isNewFormat) ApplyTaperedGeometry(prof,parts);
                     if (isNewFormat && parts.Length >= 13)
                     {
                         ApplyImportedPhysicalOverrides(
@@ -752,6 +782,18 @@ namespace SteelStructureSuite.Services.Catalog
         /// 导入时保留手册/用户手工修改过的截面积、单重、表面积：
         /// 若显式标记为 Manual，或导入值与几何公式计算值存在差异（说明用户/手册已修正），则作为覆盖值保存。
         /// </summary>
+        private static void ApplyTaperedGeometry(SectionProfile profile,IList<string> fields)
+        {
+            double[] v=new double[4];
+            for(int i=0;i<4;i++)
+            {
+                if(fields.Count<=14+i||string.IsNullOrWhiteSpace(fields[14+i])) continue;
+                if(!TryParseNonNegative(fields[14+i],out v[i])) throw new FormatException("Invalid tapered channel field: "+profile.Name);
+            }
+            profile.FlangeSlopeDeg=v[0];profile.RootRadiusMm=v[1];profile.ToeRadiusMm=v[2];profile.FlangeThicknessGaugeMm=v[3];
+            if(profile.HasTaperedChannel) TaperedChannelProfile.Create(profile);
+        }
+
         private static void ApplyImportedPhysicalOverrides(
             SectionProfile prof,
             string areaText,
@@ -811,7 +853,7 @@ namespace SteelStructureSuite.Services.Catalog
                 "截面积(cm2)",
                 "理论米重(kg/m)",
                 "表面积(m2/m)",
-                "数值来源(PropSource)"
+                "数值来源(PropSource)", "FlangeSlopeDeg", "RootRadiusMm", "ToeRadiusMm", "FlangeThicknessGaugeMm"
             };
             for (int c = 0; c < cols.Length; c++)
             {
@@ -839,6 +881,10 @@ namespace SteelStructureSuite.Services.Catalog
                 sb.Append($@"<c r=""L{r}""><v>{s.UnitWeightKgPerM.ToString(CultureInfo.InvariantCulture)}</v></c>");
                 sb.Append($@"<c r=""M{r}""><v>{s.PerimeterMPerM.ToString(CultureInfo.InvariantCulture)}</v></c>");
                 sb.Append($@"<c r=""N{r}"" t=""inlineStr""><is><t>{(s.HasManualProperties ? "Manual" : "Auto")}</t></is></c>");
+                sb.Append($@"<c r=""O{r}""><v>{s.FlangeSlopeDeg.ToString(CultureInfo.InvariantCulture)}</v></c>");
+                sb.Append($@"<c r=""P{r}""><v>{s.RootRadiusMm.ToString(CultureInfo.InvariantCulture)}</v></c>");
+                sb.Append($@"<c r=""Q{r}""><v>{s.ToeRadiusMm.ToString(CultureInfo.InvariantCulture)}</v></c>");
+                sb.Append($@"<c r=""R{r}""><v>{s.FlangeThicknessGaugeMm.ToString(CultureInfo.InvariantCulture)}</v></c>");
                 sb.Append(@"</row>");
             }
 

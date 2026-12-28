@@ -88,6 +88,7 @@ def resolve(source_json,recipe_json,overrides=None):
         if not finite(c.get("minimum")) or evaluate(c)<c["minimum"]-1e-7:raise ValueError("constraint failed: "+str(c.get("description")))
     source=_parse(source_json)
     _keys(source,"$schema dslVersion minSuiteVersion metadata validationPolicy axisGrids gridModelings structures connections assemblyGroups")
+    if "$schema" in source and not isinstance(source["$schema"],str):raise ValueError("$schema must be a string")
     nodes={};original_ids=set()
     for node in source["structures"]:
         ident=node.get("id")

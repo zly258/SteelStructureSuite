@@ -1435,7 +1435,7 @@ namespace SteelStructureSuite.Domain.Models
             {
                 serialized += PlateContourSerialized.Substring(suffix);
                 if (!PlateContourHoles.TryRead(serialized, out _))
-                    throw new InvalidOperationException("修改轮廓会使已有圆孔失效，请先修正孔位。");
+                    throw new InvalidOperationException("修改轮廓会使已有孔/槽失效，请先修正孔位。");
             }
             PlateContourSerialized = serialized;
         }
@@ -1455,7 +1455,7 @@ namespace SteelStructureSuite.Domain.Models
             }
             double area = Math.Abs(sum) * 0.5;
             if (!PlateContourHoles.TryRead(PlateContourSerialized, out var holes))
-                throw new InvalidOperationException("钢板圆孔轮廓无效。");
+                throw new InvalidOperationException("钢板孔/槽轮廓无效。");
             foreach (var hole in holes) area -= PlateContourHoles.HoleArea(hole);
             return area > 1.0 ? area : Math.Max(10.0, Span) * Math.Max(10.0, Length);
         }

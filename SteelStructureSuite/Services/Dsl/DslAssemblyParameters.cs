@@ -63,13 +63,24 @@ namespace SteelStructureSuite.Services.Dsl
             }
         }
         private static IEnumerable<XmlElement> Elements(XmlElement e)=>e==null?Enumerable.Empty<XmlElement>():e.ChildNodes.OfType<XmlElement>();
-        private static XmlElement Child(XmlElement e,string name)=>Elements(e).SingleOrDefault(x=>x.LocalName==name);
+        // JsonReaderWriterFactory represents JSON properties that are not XML names
+        // (notably "$schema") as <a:item xmlns:a="item" item="$schema">.
+        // Use the original JSON key for allowlists and identity checks; a plain
+        // property named "item" must never be mistaken for the mapped property.
+        private static string PropertyName(XmlElement e) =>
+            e.NamespaceURI=="item" && e.LocalName=="item" && e.HasAttribute("item")
+                ? e.GetAttribute("item") : e.LocalName;
+        private static XmlElement Child(XmlElement e,string name)=>Elements(e).SingleOrDefault(x=>PropertyName(x)==name);
         private static void Keys(XmlElement obj,string allowed)
         {
             if(obj==null||obj.GetAttribute("type")!="object")throw Bad("expected object");
             var seen=new HashSet<string>(StringComparer.Ordinal);
             var names=allowed.Split(' ');
-            foreach(var e in Elements(obj))if(!names.Contains(e.LocalName)||!seen.Add(e.LocalName))throw Bad("unexpected or duplicate field "+e.LocalName);
+            foreach(var e in Elements(obj))
+            {
+                string name=PropertyName(e);
+                if(!names.Contains(name)||!seen.Add(name))throw Bad("unexpected or duplicate field "+name);
+            }
         }
         public static string Resolve(string sourceJson,string recipeJson,IReadOnlyDictionary<string,string> overrides=null)
             =>Resolve(sourceJson, recipeJson, overrides, out _);
@@ -140,6 +151,8 @@ namespace SteelStructureSuite.Services.Dsl
                 if(c==null||!Finite(c.Minimum)||Evaluate(c.Constant,c.Terms)<c.Minimum-1e-7)throw Bad("constraint failed: "+c?.Description);
             var source=ParseXml(sourceJson); var root=source.DocumentElement;
             Keys(root,"$schema dslVersion minSuiteVersion metadata validationPolicy axisGrids gridModelings structures connections assemblyGroups");
+            var schema=Child(root,"$schema");
+            if(schema!=null && schema.GetAttribute("type")!="string")throw Bad("$schema must be a string");
             var nodes=new Dictionary<string,XmlElement>(StringComparer.Ordinal);
             var originalIds=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach(var node in Elements(Child(root,"structures")))
@@ -174,10 +187,10 @@ namespace SteelStructureSuite.Services.Dsl
                     if(aa.Count!=bb.Count)return false;
                     if(type=="object")
                     {
-                        aa=aa.OrderBy(e=>e.LocalName,StringComparer.Ordinal).ToList();
-                        bb=bb.OrderBy(e=>e.LocalName,StringComparer.Ordinal).ToList();
+                        aa=aa.OrderBy(e=>PropertyName(e),StringComparer.Ordinal).ToList();
+                        bb=bb.OrderBy(e=>PropertyName(e),StringComparer.Ordinal).ToList();
                     }
-                    return aa.Zip(bb,(x,y)=>x.LocalName==y.LocalName&&SameJson(x,y)).All(x=>x);
+                    return aa.Zip(bb,(x,y)=>PropertyName(x)==PropertyName(y)&&SameJson(x,y)).All(x=>x);
                 }
                 return a.InnerText==b.InnerText;
             }

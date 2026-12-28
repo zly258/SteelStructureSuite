@@ -143,7 +143,7 @@ Review welding/detail tolerance from the actual drawing or ask for missing data.
 ## Compact machining and bent plates
 
 - Polygon boundary: explicit points and circular arc tokens `A:cx,cy,r,startDeg,sweepDeg`; successive tokens joined by straight segments; polygon closure implicit. Arc maximum chord deviation 0.05 mm; Polygon arc outlines are currently tessellated in both backends, not exact native curves.
-- Round holes: `|C:x,y,d;...`; repeated round holes: `|R:x,y,d,dx,dy,n`; obround through slots: `|S:x,y,width,totalLength,angleDeg;...`. One suffix family per contour, maximum 250 characters and 128 expanded holes. Reject overlaps and invalid boundaries.
+- Round holes: `|C:x,y,d;...`; repeated round holes: `|R:x,y,d,dx,dy,n`; obround through slots: `|S:x,y,width,totalLength,angleDeg;...`. Mixed round/obround holes: `|M:20,20,12;80,50,12,28,30` — each record has exactly three or five values; circles and slots may coexist in one suffix. One suffix family per contour, maximum 250 characters and 128 expanded holes. Reject overlaps, tangent or outside boundaries, no automatic bolt grid.
 - `PathExtruded` uses an open centerline with thickness `geometry.plateThicknessMm` and breadth `geometry.height`. Centerline in XY, or prefix `XZ:` for rising bends extruded symmetrically along Y. Use one valid offset footprint, not overlapping boxes. Native CAD uses exact line/arc offset curves, miter joins, bulged closed polylines and region extrusion for supported circular-arc centerlines; failure rejects the model, rather than replacing arcs with faceted solids. Manifold uses a bounded-tolerance mesh for visual QA, not exact BRep. Do not invent bend allowances. `|F:face,u,z,width,totalLength,angle` cuts a straight XY path face (zero-based segment, station u, height z); width=length means circular hole. No face machining on curved or XZ paths.
 - Cage ladders: distinguish nominal rod diameter, actual larger through hole and documented weld clearance; check flat strip edges against the curved hoop rather than checking centerlines alone. Record gaps, don't silently resize parts.
 - Library thumbnails use one actual opaque, colored, edged, antialiased isometric view with little whitespace. Multiple views serve QA only.
@@ -189,7 +189,7 @@ for flange/LegB. Slot angle is from +Z towards positive offset. The
 specified hole/slot penetrates only the named leaf. Every operation is checked
 against the actual cut volume (native analytic, Manifold with bounded circular
 discretization). Reject overlapping holes, intersecting adjacent leaves and
-end-cut envelopes. Up to 128 explicit features in 16,384 characters.
+actual retained end-cut half-spaces using the conservative leaf-local cutter box (opened notches retain stricter whole-stock envelope). Up to 128 explicit features in 16,384 characters.
 The `SS_DRILL_MEMBER` and `SS_SLOT_MEMBER` commands append machining and
 rebuild the original parameterized object only after verified subtraction.
 Do not use these features to invent bolts/rivets or assume engineering edge

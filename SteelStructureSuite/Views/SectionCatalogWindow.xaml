@@ -320,6 +320,42 @@
                                             <TextBox x:Name="TxtGap" Grid.Column="1" Text="10" ToolTip="双拼截面中间节点板间隙 (mm)" TextChanged="OnParamInputChanged" />
                                         </Grid>
 
+                                        <Grid x:Name="PanelSlope" Grid.Row="2" Grid.Column="0" Visibility="Collapsed" Margin="0,6,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" MinWidth="82" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="翼缘坡度 °" VerticalAlignment="Center" />
+                                            <TextBox x:Name="TxtSlope" Grid.Column="1" Text="0" ToolTip="内翼缘相对外翼缘的偏角 θ，非腹板夹角" TextChanged="OnParamInputChanged" />
+                                        </Grid>
+
+                                        <Grid x:Name="PanelRoot" Grid.Row="2" Grid.Column="2" Visibility="Collapsed" Margin="0,6,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" MinWidth="82" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="根圆角 R" VerticalAlignment="Center" />
+                                            <TextBox x:Name="TxtRoot" Grid.Column="1" Text="0" ToolTip="腹板与内翼缘相切半径 (mm)" TextChanged="OnParamInputChanged" />
+                                        </Grid>
+
+                                        <Grid x:Name="PanelToe" Grid.Row="3" Grid.Column="0" Visibility="Collapsed" Margin="0,6,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" MinWidth="82" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="趾圆角 r" VerticalAlignment="Center" />
+                                            <TextBox x:Name="TxtToe" Grid.Column="1" Text="0" ToolTip="翼缘内面与趾部相切半径 (mm)" TextChanged="OnParamInputChanged" />
+                                        </Grid>
+
+                                        <Grid x:Name="PanelGauge" Grid.Row="3" Grid.Column="2" Visibility="Collapsed" Margin="0,6,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" MinWidth="82" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="测厚距 g" VerticalAlignment="Center" />
+                                            <TextBox x:Name="TxtGauge" Grid.Column="1" Text="0" ToolTip="Tf 测量线距腹板背面 (mm)；四项全零为旧平翼缘" TextChanged="OnParamInputChanged" />
+                                        </Grid>
+
                                     </Grid>
 
                                     <!-- 分组：物理特性（支持国标手册值/手工修正，或一键按公式重算） -->

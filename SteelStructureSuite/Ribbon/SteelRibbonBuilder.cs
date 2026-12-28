@@ -229,7 +229,7 @@ namespace SteelStructureSuite.Ribbon
                 string catCmd = ComponentStandardRegistry.ResolveCatalogCommandForGroup(group.GroupId);
                 var catItem = new RibbonMenuItem
                 {
-                    Text = $"{group.Title} ({group.Items.Count})",
+                    Text = group.Title,
                     Image = RibbonIconFactory.Create(16, group.Glyph),
                     ShowImage = true,
                     CommandParameter = FormatCommandParameter(catCmd),
@@ -244,7 +244,7 @@ namespace SteelStructureSuite.Ribbon
                 // 子菜单首项提供显式「打开该行业构件库」入口，规避部分 AutoCAD 版本点击父级子菜单头不触发命令的问题
                 catItem.Items.Add(new RibbonMenuItem
                 {
-                    Text = $"打开「{group.Title}」构件库...",
+                    Text = "打开构件库",
                     Image = RibbonIconFactory.Create(16, "catalog"),
                     ShowImage = true,
                     CommandParameter = FormatCommandParameter(catCmd),

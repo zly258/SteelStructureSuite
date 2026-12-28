@@ -395,10 +395,12 @@ namespace SteelStructureSuite.Domain.Models
                 if(!Parse(regions[1].Substring(2),6,out var row) || row[5] != Math.Truncate(row[5]) || row[5]<1 || row[5]>128)return false;
                 for(int i=0;i<(int)row[5];i++)candidates.Add(new[]{row[0]+i*row[3],row[1]+i*row[4],row[2]});
             }
-            else if(regions[1].StartsWith("S:",StringComparison.Ordinal))
+            else if(regions[1].StartsWith("S:",StringComparison.Ordinal)||regions[1].StartsWith("M:",StringComparison.Ordinal))
             {
+                bool mixed=regions[1].StartsWith("M:",StringComparison.Ordinal);
                 foreach(string row in regions[1].Substring(2).Split(';'))
                 {
+                    if(mixed&&Parse(row,3,out var circle)){candidates.Add(circle);continue;}
                     if(!Parse(row,5,out var h)||h[3]<=h[2]||Math.Abs(h[4])>360||h[2]<.1||h[3]>10000)return false;
                     candidates.Add(h);
                 }

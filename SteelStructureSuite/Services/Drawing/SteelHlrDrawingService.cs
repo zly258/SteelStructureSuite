@@ -1734,6 +1734,16 @@ namespace SteelStructureSuite.Services.Drawing
                 return;
             }
 
+            if(part.Section!=null && part.Section.HasTaperedChannel)
+            {
+                // This service is a schematic hull-based HLR, not an ACIS hidden-line kernel.
+                // Real end-view profile is supported below; other views must not use a false Tf feature line.
+                var a=part.EndPt-part.StartPt;
+                var a2=proj2d(part.EndPt)-proj2d(part.StartPt);
+                if((part.PathPoints!=null&&part.PathPoints.Count>=2)||a.Length<1||a2.Length>=4)
+                    throw new NotSupportedException("斜翼缘槽钢当前仅支持真实截面端视；侧视/斜视需实体消隐，禁止平翼缘示意替代。");
+            }
+
             // 0. 旋转弧形卡箍/抱箍/弧形托板：正投影生成原生圆弧/整圆，侧视/斜视按真实三维弧面投影
             if (part.ArcMeta != null)
             {

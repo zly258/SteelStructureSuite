@@ -843,8 +843,8 @@ namespace SteelStructureSuite.Services.Dsl
                         Severity = CheckSeverity.Fail,
                         NodeId = nodeId ?? string.Empty,
                         Path = optionsPath + ".plateContourSerialized",
-                        Message = "异形钢板轮廓 plateContourSerialized 格式无效（至少需 3 个有效 x,y 点，分号分隔）。",
-                        Suggestion = "示例：\"0,0;500,0;500,300;150,300;150,600;0,600\"。"
+                        Message = "异形钢板轮廓或孔位 plateContourSerialized 无效；孔须完整位于板内、不得相切或重叠，且不得与螺栓阵列共存。",
+                        Suggestion = "示例：\"0,0;120,0;120,80;0,80|M:20,20,12;80,50,12,28,30\"；C/R/S/M 只能选一种后缀。"
                     });
                 }
             }

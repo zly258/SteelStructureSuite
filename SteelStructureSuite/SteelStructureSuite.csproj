@@ -68,6 +68,7 @@
     <Compile Include="Domain\Enums\SectionCutPlaneKind.cs" />
     <Compile Include="Domain\Enums\CalculationFamily.cs" />
     <Compile Include="Domain\Models\SectionProfile.cs" />
+    <Compile Include="Domain\Models\TaperedChannelProfile.cs" />
     <Compile Include="Domain\Models\AssemblyBoundingCalculator.cs" />
     <Compile Include="Domain\Models\AssemblyPlacementMath.cs" />
     <Compile Include="Domain\Models\SectionOrientationMath.cs" />
@@ -202,6 +203,7 @@
     <Compile Include="Services\Dsl\ModelingExecutionPlan.cs" />
     <Compile Include="Services\Dsl\DslIrCompiler.cs" />
     <Compile Include="Services\Dsl\DslValidationReport.cs" />
+    <Compile Include="Services\Dsl\DslDisplayText.cs" />
     <Compile Include="Services\Dsl\DslEngineeringGate.cs" />
     <Compile Include="Services\Dsl\DslGeometryGate.cs" />
     <Compile Include="Services\Dsl\DslThroughBolt.cs" />

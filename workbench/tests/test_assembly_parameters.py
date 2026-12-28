@@ -41,6 +41,22 @@ class ParametricAssemblyTests(unittest.TestCase):
             with self.assertRaises(ValueError):ap.materialize(path,overrides)
         with self.assertRaises(ValueError):ap.resolve(source.decode()+" ",ap.sidecar_path(path).read_text())
 
+    def test_optional_schema_key_parity(self):
+        import hashlib
+        path=next((Path(__file__).resolve().parents[2]/"dsl/industrial_grids").glob("FHWA*.dsl.json"))
+        source=json.loads(path.read_text())
+        recipe=json.loads(ap.sidecar_path(path).read_text())
+        source["$schema"]="https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json"
+        valid=json.dumps(source,separators=(",",":"))
+        def resolve(text):
+            return ap.resolve(text,json.dumps({**recipe,"sourceSha256":hashlib.sha256(text.encode()).hexdigest()}))
+        result=resolve(valid)
+        self.assertEqual(result["$schema"],source["$schema"])
+        self.assertEqual(len(result["structures"]),35)
+        for bad in (valid[:1]+'"$schema":"other",'+valid[1:],valid[:1]+'"$schemA":"other",'+valid[1:],
+                    valid[:1]+'"item":"other",'+valid[1:], valid.replace(json.dumps(source["$schema"]),"123")):
+            with self.assertRaises(ValueError):resolve(bad)
+
     def test_repeat_count_geometry_interfaces_and_ordinals(self):
         path=next((Path(__file__).resolve().parents[2]/"dsl/industrial_grids").glob("FHWA*.dsl.json"))
         source=path.read_bytes()

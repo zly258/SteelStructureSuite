@@ -2554,6 +2554,7 @@ namespace SteelStructureSuite.Commands
 
         private static MemberSnapshot CreateMemberSnapshot(string handle, SectionProfile section, SteelGrade grade, double elevationMm)
         {
+            if(section?.HasTaperedChannel==true) throw new NotSupportedException("斜翼缘槽钢连接联动未支持。");
             return new MemberSnapshot
             {
                 Handle = handle,

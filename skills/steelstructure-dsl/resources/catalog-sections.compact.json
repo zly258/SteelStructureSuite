@@ -1,5 +1,5 @@
 {
-  "totalCount": 562,
+  "totalCount": 564,
   "groups": [
     {
       "shapeType": "Angle",
@@ -77,11 +77,8 @@
     },
     {
       "shapeType": "Channel",
-      "count": 34,
+      "count": 36,
       "designations": [
-        "C5",
-        "C6.3",
-        "C8",
         "C10",
         "C12.6",
         "C14a",
@@ -111,6 +108,11 @@
         "C40a",
         "C40b",
         "C40c",
+        "C5",
+        "C6.3",
+        "C8",
+        "ISMC125",
+        "ISMC150",
         "U6x15.3_HIST",
         "U8x18.7_HIST"
       ]

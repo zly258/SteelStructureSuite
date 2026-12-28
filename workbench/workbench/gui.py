@@ -16,7 +16,7 @@ from PySide6.QtGui import QColor, QBrush, QAction, QPixmap
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QFormLayout,
     QSplitter, QTreeWidget, QTreeWidgetItem, QLineEdit, QPushButton, QLabel,
-    QComboBox, QScrollArea, QTabWidget, QPlainTextEdit, QFileDialog,
+    QComboBox, QScrollArea, QTabWidget, QStackedWidget, QPlainTextEdit, QFileDialog,
     QMessageBox, QStatusBar, QProgressBar, QCheckBox, QSlider, QMenu, QSizePolicy,
     QTableWidget, QTableWidgetItem, QHeaderView, QGroupBox, QDialog, QCompleter,
 )
@@ -213,7 +213,7 @@ class WorkbenchWindow(QMainWindow):
                         return
                 except Exception:
                     continue
-        self.statusBar().showMessage("打开单个 DSL 或 DSL 目录开始检查；构件库仅作原生类型索引。")
+        self.statusBar().clearMessage()
 
     def _setup(self):
         splitter = QSplitter(Qt.Orientation.Horizontal)
@@ -234,7 +234,7 @@ class WorkbenchWindow(QMainWindow):
         source_buttons.addWidget(self.open_dsl_dir_button)
         left.addLayout(source_buttons)
 
-        self.source_tabs=QTabWidget()
+        self.source_tabs=QStackedWidget()
         dsl_page=QWidget()
         dsl_box=QVBoxLayout(dsl_page)
         dsl_box.setContentsMargins(2,4,2,2)
@@ -256,7 +256,7 @@ class WorkbenchWindow(QMainWindow):
         self.dsl_tree.header().setSectionResizeMode(1,QHeaderView.ResizeMode.ResizeToContents)
         self.dsl_tree.currentItemChanged.connect(self._select_dsl_item)
         dsl_box.addWidget(self.dsl_tree,1)
-        self.source_tabs.addTab(dsl_page,"DSL 文件")
+        self.source_tabs.addWidget(dsl_page)
 
         catalog_page=QWidget()
         catalog_box=QVBoxLayout(catalog_page)
@@ -279,7 +279,7 @@ class WorkbenchWindow(QMainWindow):
         self.tree.currentItemChanged.connect(self._select_type)
         self.tree.itemDoubleClicked.connect(self._on_catalog_double_click)
         catalog_box.addWidget(self.tree,1)
-        self.source_tabs.addTab(catalog_page,"原生索引")
+        self.source_tabs.addWidget(catalog_page)
         left.addWidget(self.source_tabs,1)
         batch_line=QHBoxLayout()
         self.batch_choice=QComboBox()
@@ -290,9 +290,6 @@ class WorkbenchWindow(QMainWindow):
         batch_line.addWidget(self.batch_choice,1)
         batch_line.addWidget(self.batch_button)
         left.addLayout(batch_line)
-        self.open_results=QPushButton("浏览批量结果")
-        self.open_results.clicked.connect(self._open_results)
-        left.addWidget(self.open_results)
         splitter.addWidget(catalog)
 
         middle = QWidget()
@@ -318,7 +315,8 @@ class WorkbenchWindow(QMainWindow):
         self.edge_toggle.toggled.connect(lambda checked: self.viewport.set_edges(checked))
         self.edge_toggle.setToolTip("显示真实三角网格的边，并非 CAD 隐线消除")
         toolbar.addWidget(self.edge_toggle)
-        toolbar.addWidget(QLabel("分解"))
+        self.explode_label = QLabel("分解")
+        toolbar.addWidget(self.explode_label)
         self.explode = QSlider(Qt.Orientation.Horizontal)
         self.explode.setRange(0, 100)
         self.explode.setFixedWidth(80)
@@ -335,7 +333,8 @@ class WorkbenchWindow(QMainWindow):
         self.viewport.render_error.connect(lambda message: self.statusBar().showMessage("视口渲染失败：" + message))
         self.viewport.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         center.addWidget(self.viewport, 1)
-        self.model_info = QLabel("Z 向上 · mm · 拖动旋转 / 中键平移 / 滚轮缩放")
+        self.model_info = QLabel("")
+        self.model_info.setToolTip("Z 向上 · mm · 拖动旋转 / 中键平移 / 滚轮缩放；离线模型不代替 CAD 真机与工程审查。")
         below = QHBoxLayout()
         below.addWidget(self.model_info, 1)
         self.clip_axis = QComboBox()
@@ -471,25 +470,48 @@ class WorkbenchWindow(QMainWindow):
             self.save_dsl_action.triggered.connect(self._save_dsl_copy)
             file_menu.addAction(self.save_dsl_action)
         file_menu.addSeparator()
-        action = QAction("导出四视图 PNG", self)
-        action.triggered.connect(self._save_png)
-        file_menu.addAction(action)
+        self.export_png_action = QAction("导出四视图 PNG", self)
+        self.export_png_action.triggered.connect(self._save_png)
+        file_menu.addAction(self.export_png_action)
         if callable(getattr(engine, "export_glb", None)):
             self.glb_action = QAction("导出 GLB", self)
             self.glb_action.triggered.connect(self._export_glb)
             file_menu.addAction(self.glb_action)
-        action = QAction("打开批量结果", self)
-        action.triggered.connect(self._open_results)
-        file_menu.addAction(action)
+        self.open_results = QAction("打开批量结果", self)
+        self.open_results.triggered.connect(self._open_results)
+        file_menu.addAction(self.open_results)
         file_menu.addSeparator()
         action = QAction("退出", self)
         action.triggered.connect(self.close)
         file_menu.addAction(action)
+        view_menu = self.menuBar().addMenu("视图")
+        self.dsl_view_action = QAction("DSL 文件", self)
+        self.dsl_view_action.triggered.connect(lambda: self.source_tabs.setCurrentIndex(0))
+        view_menu.addAction(self.dsl_view_action)
+        self.catalog_view_action = QAction("原生构件索引", self)
+        self.catalog_view_action.triggered.connect(lambda: self.source_tabs.setCurrentIndex(1))
+        view_menu.addAction(self.catalog_view_action)
+        view_menu.addSeparator()
+        self.advanced_view_action = QAction("高级视图工具", self)
+        self.advanced_view_action.setCheckable(True)
+        self.advanced_view_action.toggled.connect(self._set_advanced_view)
+        view_menu.addAction(self.advanced_view_action)
+        self._set_advanced_view(False)
         self._set_controls(False)
-        self.statusBar().showMessage("独立离线模型检查工具；不代替 AutoCAD / ZWCAD 真机、结构计算或工程审查。")
+        self.statusBar().clearMessage()
+
+    def _set_advanced_view(self, enabled):
+        if not enabled:
+            self.edge_toggle.setChecked(True)
+            self.explode.setValue(0)
+            self.clip_axis.setCurrentIndex(0)
+        for widget in (self.edge_toggle, self.explode_label, self.explode,
+                       self.clip_axis, self.clip_position):
+            widget.setVisible(bool(enabled))
 
     def _set_controls(self, model_ready):
         self.save_png.setEnabled(bool(model_ready))
+        self.export_png_action.setEnabled(bool(model_ready))
         if hasattr(self, "glb_action"):
             self.glb_action.setEnabled(bool(model_ready))
         supported = bool(self.active_key and (
@@ -497,7 +519,10 @@ class WorkbenchWindow(QMainWindow):
             else self._by_key.get(self.active_key, {}).get("supported")
         ))
         self.reset.setText("恢复原参数" if self.active_file is not None else "恢复默认")
-        self.reset.setEnabled(supported and self.active_key!=dsl.ASSEMBLY_KEY and not self._batch_running)
+        editable = supported and self.active_key != dsl.ASSEMBLY_KEY
+        self.reset.setVisible(editable)
+        self.reset.setEnabled(editable and not self._batch_running)
+        self.rebuild.setText("应用参数" if editable else "重新检查")
         self.rebuild.setEnabled(supported and not self._batch_running)
         self.batch_button.setEnabled(bool(self.dsl_paths or self.active_file) and not self._batch_running)
         self.open_results.setEnabled(not self._batch_running)
@@ -600,6 +625,7 @@ class WorkbenchWindow(QMainWindow):
         self._clear_model()
         self.parameters.load({})
         self.model_title.setText(path.name)
+        self.model_title.setToolTip(str(path))
         self.param_title.setText("DSL 检查中…")
         self.dsl_search.clear()
         self._populate_dsl_tree()
@@ -611,8 +637,10 @@ class WorkbenchWindow(QMainWindow):
             self.active_key=str(key)
             self._source_params=dict(params)
             info=self._by_key.get(self.active_key,{})
-            self.model_title.setText(f"{path.name} · {'多构件原始 DSL' if key==dsl.ASSEMBLY_KEY else info.get('name',key)}")
-            self.param_title.setText("整体参数化 DSL：修改尺寸或截面后重建全部构件；源图不变。" if key==dsl.PARAMETRIC_ASSEMBLY_KEY else "多构件原始 DSL 只读检查；逐构件修改请编辑原 DSL 的 structures。" if key==dsl.ASSEMBLY_KEY else "当前 DSL 原始参数。可修改预览，原文件不会被覆盖；修改后的预览不等于原文件验证。")
+            self.model_title.setText(path.name.removesuffix(".json").removesuffix(".dsl"))
+            self.model_title.setToolTip(f"{path}\n{info.get('name',key)}")
+            self.param_title.setText("整体参数" if key==dsl.PARAMETRIC_ASSEMBLY_KEY else "只读模型" if key==dsl.ASSEMBLY_KEY else "原始参数")
+            self.param_title.setToolTip("参数修改仅用于预览；原文件不变。多构件只读模型请编辑 DSL 的 structures。")
             self.parameters.load(dict(params),self._assembly_parameter_definitions())
             # The CAD DSL executor can route an extended structure differently
             # from the ordinary interactive native placement path. Only the
@@ -746,18 +774,21 @@ class WorkbenchWindow(QMainWindow):
         self._focus_catalog_type(key)
         self._clear_model()
         title = str(info.get("name") or key)
-        self.model_title.setText(f"原生索引预览 · {title} · {key}")
+        self.model_title.setText(title)
+        self.model_title.setToolTip(f"原生索引 · {key}（非 DSL 检查）")
         if not info.get("supported"):
             self.parameters.load({})
-            self.param_title.setText("该原生类型尚未实现离线几何，禁止用近似外形代替。")
+            self.param_title.setText("离线几何待实现")
+            self.param_title.setToolTip("该原生类型尚未实现离线几何，禁止用近似外形代替。")
             self.report_status.setText("待实现")
             self.report_text.setPlainText("该类型保留了原生类型索引，Manifold 实体复刻尚未完成。")
             self._set_controls(False)
-            self.statusBar().showMessage(f"{key}：待实现")
+            self.model_info.setText("待实现 · 未生成模型")
+            self.statusBar().clearMessage()
             return
         try:
             self.parameters.load(dict(engine.defaults(key)))
-            self.param_title.setText("修改原生参数后重新建模；长度单位 mm。")
+            self.param_title.setText("原生参数（mm）")
             self._set_controls(False)
             if build_now:
                 self._build_active()
@@ -780,12 +811,13 @@ class WorkbenchWindow(QMainWindow):
         with QSignalBlocker(self.clip_position):
             self.clip_position.setValue(50)
             self.clip_position.setEnabled(False)
-        self.model_info.setText("Z 向上 · mm · 拖动旋转 / 中键平移 / 滚轮缩放")
+        self.model_info.clear()
+        self.statusBar().clearMessage()
 
     def _show_failure(self, exc):
         self.report_status.setText("建模或检查失败")
         self.report_text.setPlainText(str(exc))
-        self.statusBar().showMessage(f"失败：{exc}")
+        self.statusBar().clearMessage()
         self.tabs.setCurrentIndex(2)
 
     def _assembly_parameter_definitions(self):
@@ -830,7 +862,8 @@ class WorkbenchWindow(QMainWindow):
             self._apply_model(model, report)
             if self._source_modified:
                 self.report_status.setText("参数修改预览 · "+self.report_status.text())
-                self.statusBar().showMessage("仅预览修改后参数，原 DSL 保持不变；批量检查仍使用原文件。")
+                self.model_info.setText(self.model_info.text()+" · 参数预览")
+                self.model_info.setToolTip("仅预览修改后参数，原 DSL 保持不变；批量检查仍使用原文件。")
         except Exception as exc:
             self._clear_model()
             self._show_failure(exc)
@@ -864,8 +897,9 @@ class WorkbenchWindow(QMainWindow):
         prefix="DSL 几何检查" if self.active_file else "构件索引预览（非 DSL 测试）"
         self.report_status.setText(f"{prefix}：{status} ｜ {len(model.parts)} 个零件（非原生工程门禁）")
         self.report_text.setPlainText(report_json)
-        self.model_info.setText(f"{len(model.parts)} 个零件 · Z 向上 · mm · {self.viewport.renderer_name}")
-        self.statusBar().showMessage(f"{model.key}：生成实际 Manifold 几何；{status}")
+        self.model_info.setText(f"{len(model.parts)} 个零件 · 未经工程校核" + (f" · {status}" if status not in ("通过", "待检查") else ""))
+        self.model_info.setToolTip(f"Z 向上 · mm · {self.viewport.renderer_name}；离线模型不代替 CAD 真机与工程审查。")
+        self.statusBar().clearMessage()
 
     def _change_view(self):
         self.viewport.set_view(self.view_choice.currentData())

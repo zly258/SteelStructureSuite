@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -643,6 +643,29 @@ namespace SteelStructureSuite.Views
                     Get = () => Data.PlateOrientation,
                     Set = v => Data.PlateOrientation = v is SteelPlateOrientation o ? o : SteelPlateOrientation.Horizontal
                 });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label="显式孔/槽", Category=catPlate, ValueType=typeof(string),
+                    Description="仅异形多边形板；C:x,y,d；R:x,y,d,dx,dy,n；S:x,y,width,length,angle；M:圆孔三值;长圆孔五值。逐条用分号分隔（不含前导竖线）。",
+                    Visible=Data.PlateShapeMode==SteelPlateShapeMode.Polygon,
+                    Get=()=>
+                    {
+                        string raw=Data.PlateContourSerialized??"";int i=raw.IndexOf('|');
+                        return i<0?"":raw.Substring(i+1);
+                    },
+                    Set=v=>
+                    {
+                        string suffix=(v as string??"").Trim();
+                        string outer=PlateContourHoles.Outer(Data.PlateContourSerialized??"");
+                        if(suffix.Contains("|") || (suffix.Length>0 && Data.PlateBoltEnabled))
+                            throw new ArgumentException("孔位不能含竖线或与自动螺栓阵列并用。");
+                        string candidate=outer+(suffix.Length==0?"":"|"+suffix);
+                        if(!PlateContourHoles.TryReadOutline(candidate,out var points)||points.Count<3||
+                            !PlateContourHoles.TryRead(candidate,out _))
+                            throw new ArgumentException("孔/槽格式或板边界无效；保留原参数。");
+                        Data.PlateContourSerialized=candidate;
+                    }
+                });
                 bool isPathWave = Data.PlateShapeMode == SteelPlateShapeMode.PathExtruded && !fold90;
                 list.Add(new StructureParameterModel.FieldSpec
                 {
@@ -1232,7 +1255,7 @@ namespace SteelStructureSuite.Views
                                 AssemblyTemplateStore.SaveOrUpdate(asmTpl);
                                 _pendingSaveAsAssembly = false;
                                 GridTemplateSave.Visibility = Visibility.Collapsed;
-                                SetInlineHint($"已将整组「{Data.AssemblyGroupName}」（{members.Count}件）存为自由组合体模板「{asmTpl.Name}」，请在「模板管理」(SS_TEMPLATES) 中跨图放置");
+                                SetInlineHint($"已将整组「{Data.AssemblyGroupName}」（{members.Count}件）存为自由组合体模板「{asmTpl.Name}」，可在「组合库」(SS_ASSEMBLY_LIBRARY) 中放置");
                                 return;
                             }
                         }

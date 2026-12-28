@@ -197,6 +197,12 @@ namespace SteelStructureSuite.Views.Controls
         /// </summary>
         private static List<List<Point>> BuildPreviewPolygons(SectionProfile sec)
         {
+            if(sec.HasTaperedChannel)
+            {
+                var pts=new List<Point>();
+                foreach(var p in TaperedChannelProfile.Create(sec).Sample()) pts.Add(new Point(p.Y,p.X));
+                return new List<List<Point>>{pts};
+            }
             double h = Math.Max(4.0, sec.H);
             double b = GetEffectiveWidth(sec);
             double tw = Math.Max(1.0, Math.Min(sec.Tw > 0 ? sec.Tw : 4.0, Math.Min(h, b) * 0.42));

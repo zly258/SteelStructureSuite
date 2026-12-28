@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -90,7 +90,7 @@ namespace SteelStructureSuite.Views
             Closed += (s, e) => UserSettings.SaveWindowState(this, "AssemblyLibraryWindow");
 
             ReloadList();
-            SetStatus($"共 {_allRows.Count} 个组合体模板（存储于 AssemblyTemplates.json）");
+            SetStatus(string.Empty);
         }
 
         private void SetStatus(string text)
@@ -168,9 +168,10 @@ namespace SteelStructureSuite.Views
         private void OnSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             UpdateActionButtons();
+            DgAssemblies.ToolTip = null;
             if (DgAssemblies.SelectedItem is AssemblyRow row)
             {
-                SetStatus($"组合「{row.Name}」｜{row.MemberCountText}｜外形 {row.DimensionsText}｜{row.MainSection}｜{row.MaterialSummary}");
+                DgAssemblies.ToolTip = $"组合「{row.Name}」｜{row.MemberCountText}｜外形 {row.DimensionsText}｜{row.MainSection}｜{row.MaterialSummary}";
             }
         }
 

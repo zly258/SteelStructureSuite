@@ -43,6 +43,13 @@ namespace SteelStructureSuite.Domain.Models
         /// <summary>双拼间隙 Gap（用于双角钢 2L、双槽钢 2C，mm）</summary>
         public double Gap { get; set; } = 0.0;
 
+        // Explicit geometry only; zero quartet preserves the legacy parallel-flange channel.
+        public double FlangeSlopeDeg { get; set; }
+        public double RootRadiusMm { get; set; }
+        public double ToeRadiusMm { get; set; }
+        public double FlangeThicknessGaugeMm { get; set; }
+        public bool HasTaperedChannel => FlangeSlopeDeg != 0 || RootRadiusMm != 0 || ToeRadiusMm != 0 || FlangeThicknessGaugeMm != 0;
+
         /// <summary>手册/自定义截面积覆盖值 (cm²)，为空或 ≤0 时按几何公式自动计算</summary>
         public double? ManualAreaCm2 { get; set; }
 
@@ -110,6 +117,7 @@ namespace SteelStructureSuite.Domain.Models
         {
             get
             {
+                if (HasTaperedChannel) return FormattableString.Invariant($"slope={FlangeSlopeDeg:G}°, R={RootRadiusMm:G}/{ToeRadiusMm:G}, gauge={FlangeThicknessGaugeMm:G}");
                 switch (Shape)
                 {
                     case SectionShapeType.WeldedHBeamUnequal:
@@ -146,6 +154,7 @@ namespace SteelStructureSuite.Domain.Models
         /// </summary>
         public double GetAreaMm2()
         {
+            if(HasTaperedChannel) return TaperedChannelProfile.Create(this).AreaMm2;
             double h = Math.Max(1.0, H);
             double b = Math.Max(1.0, B);
             double tw = Math.Max(0.5, Tw);
@@ -279,6 +288,7 @@ namespace SteelStructureSuite.Domain.Models
         /// </summary>
         public double GetCalculatedUnitSurfaceM2PerM()
         {
+            if(HasTaperedChannel) return Math.Round(TaperedChannelProfile.Create(this).PerimeterMm*.001,3);
             double h = Math.Max(1.0, H);
             double b = Math.Max(1.0, B);
             double tw = Math.Max(0.5, Tw);
@@ -371,6 +381,7 @@ namespace SteelStructureSuite.Domain.Models
         {
             return new SectionProfile(Name, Shape, H, B, Tw, Tf, B2, Tf2, Lip, Gap)
             {
+                FlangeSlopeDeg=FlangeSlopeDeg, RootRadiusMm=RootRadiusMm, ToeRadiusMm=ToeRadiusMm, FlangeThicknessGaugeMm=FlangeThicknessGaugeMm,
                 ManualAreaCm2 = ManualAreaCm2,
                 ManualUnitWeightKgPerM = ManualUnitWeightKgPerM,
                 ManualUnitSurfaceM2PerM = ManualUnitSurfaceM2PerM

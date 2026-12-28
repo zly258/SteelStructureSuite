@@ -209,17 +209,20 @@ def _plate_holes(value, points):
     if suffix.startswith("C:"):
         try:candidates=[tuple(map(float,tok.split(","))) for tok in suffix[2:].split(";")]
         except (ValueError,TypeError) as exc:raise ValueError("孔位需要 x,y,直径") from exc
+        if any(len(h)!=3 for h in candidates):raise ValueError("C: 仅支持圆孔 x,y,d")
     elif suffix.startswith("R:"):
         try:x,y,d,dx,dy,n=map(float,suffix[2:].split(","))
         except (ValueError,TypeError) as exc:raise ValueError("整列孔需要 x,y,d,dx,dy,n") from exc
         if not all(math.isfinite(v) and abs(v)<=1e6 for v in (x,y,d,dx,dy,n)) or n!=int(n) or not 1<=n<=128:raise ValueError("整列孔参数非法")
         candidates=[(x+i*dx,y+i*dy,d) for i in range(int(n))]
-    elif suffix.startswith("S:"):
+    elif suffix.startswith(("S:","M:")):
+        mixed=suffix.startswith("M:")
         try:candidates=[tuple(map(float,tok.split(","))) for tok in suffix[2:].split(";")]
-        except (ValueError,TypeError) as exc:raise ValueError("长圆孔需要 x,y,width,length,angle") from exc
+        except (ValueError,TypeError) as exc:raise ValueError("孔位需要圆孔 x,y,d 或长圆孔 x,y,width,length,angle（仅 M 可混合）") from exc
         for h in candidates:
+            if mixed and len(h)==3:continue
             if len(h)!=5 or not all(math.isfinite(v) and abs(v)<=1e6 for v in h) or not .1<=h[2]<h[3]<=10000 or abs(h[4])>360:raise ValueError("长圆孔参数非法")
-    else:raise ValueError("孔位格式应为 |C:x,y,d;...、|R:x,y,d,dx,dy,n 或 |S:x,y,width,length,angle")
+    else:raise ValueError("孔位格式应为 |C:x,y,d;...、|R:x,y,d,dx,dy,n 、|S:x,y,width,length,angle 或 |M:圆孔/长圆孔记录")
     if not 1<=len(candidates)<=128:raise ValueError("孔数量非法")
     def capsule(h):
         x,y,w=h[:3]

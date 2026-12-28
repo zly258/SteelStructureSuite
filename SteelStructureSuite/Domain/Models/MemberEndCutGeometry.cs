@@ -14,6 +14,11 @@ namespace SteelStructureSuite.Domain.Models
                 || section.H <= 0 || section.B <= 0) return false;
             double h = section.H, b = section.B, tw = section.Tw, tf = section.Tf > 0 ? section.Tf : tw;
             double x = h / 2, y = b / 2;
+            if(section.HasTaperedChannel)
+            {
+                try{TaperedChannelProfile.Create(section);}catch(ArgumentException){return false;}
+                max=Math.Abs(qx)*x+Math.Abs(qy)*y;min=-max;return Finite(max);
+            }
             // Four corners are genuinely present in these profiles, not just in their bounding box.
             switch (section.Shape)
             {
@@ -77,6 +82,7 @@ namespace SteelStructureSuite.Domain.Models
         {
             area=0;
             if (!TrySupport(section,0,0,out _,out _)) return false;
+            if(section.HasTaperedChannel){area=TaperedChannelProfile.Create(section).AreaMm2;return Finite(area)&&area>0;}
             double h=section.H,b=section.B,tw=section.Tw,tf=section.Tf>0?section.Tf:tw;
             switch(section.Shape)
             {

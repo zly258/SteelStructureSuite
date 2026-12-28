@@ -29,6 +29,8 @@ namespace SteelStructureSuite.Views
         {
             public StandardCatalogEntry Entry { get; set; }
             public string DisplayName => Entry?.DisplayName ?? string.Empty;
+            public string BrowseToolTip => Entry == null ? string.Empty :
+                $"{DisplayName}\n{Entry.PrimaryStandardCode}（{Entry.ClauseOrAtlasRef}）\n{Entry.EngineeringSummary}";
             public ImageSource Thumbnail { get; set; }
             public bool IsFavorite { get; set; }
             public System.Windows.Visibility HasImageVisibility => Thumbnail != null ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
@@ -276,8 +278,7 @@ namespace SteelStructureSuite.Views
             if (entry == null)
             {
                 TxtSelectedTitle.Text = "请选择构件卡片";
-                TxtStandardLine.Text = string.Empty;
-                TxtSummary.Text = string.Empty;
+                TxtSelectedTitle.ToolTip = null;
                 BtnToggleFavorite.IsEnabled = false;
                 BtnNextParams.IsEnabled = false;
                 return;
@@ -286,14 +287,13 @@ namespace SteelStructureSuite.Views
             BtnToggleFavorite.IsEnabled = true;
             BtnNextParams.IsEnabled = true;
             BtnToggleFavorite.Content = IsFavorite(entry) ? "取消收藏" : "收藏";
-            BtnNextParams.Content = entry.StructureType.HasValue ? "下一步：配置参数并建模" : "执行绘图命令";
+            BtnNextParams.Content = entry.StructureType.HasValue ? "配置参数" : "绘图";
 
             TxtSelectedTitle.Text = entry.DisplayName;
             string secondary = (entry.SecondaryStandardCodes != null && entry.SecondaryStandardCodes.Count > 0)
                 ? " | " + string.Join(" / ", entry.SecondaryStandardCodes)
                 : string.Empty;
-            TxtStandardLine.Text = $"{entry.PrimaryStandardCode}（{entry.ClauseOrAtlasRef}）{secondary}";
-            TxtSummary.Text = entry.EngineeringSummary;
+            TxtSelectedTitle.ToolTip = $"{entry.DisplayName}\n{entry.PrimaryStandardCode}（{entry.ClauseOrAtlasRef}）{secondary}\n{entry.EngineeringSummary}";
         }
 
         private static ImageSource LoadCachedThumbnail(StandardCatalogEntry entry)

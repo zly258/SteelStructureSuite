@@ -33,6 +33,7 @@ class Feature:
     def volume(self):return (self.clipped_area if self.rectangle else math.pi*self.diameter**2/4+(self.length-self.diameter)*self.diameter)*self.thickness
 
 def face_data(s,face):
+    if s.HasTaperedChannel:raise ValueError("Tapered channel face machining requires variable thickness/fillet validation")
     h,b,tw,tf=s.H/2,s.B/2,s.Tw,s.Tf or s.Tw
     tf2,b2=s.Tf2 or tf,s.B2/2 or b
     angle=s.Shape in ("Angle","UnequalAngle")
@@ -105,7 +106,14 @@ def plan(raw,sec,length,cuts=(0,0,0,0)):
             if actual_z<.1 or actual_o<.1:raise ValueError("缺口未实际切入材料")
             f=Feature(v[0],v[1],normal,center,t,station,offset,diam,total,angle,actual_z*actual_o)
         else:
-            if zs<=start+CLEARANCE or ze>=length-end-CLEARANCE or os<=lo+CLEARANCE or oe>=hi-CLEARANCE or forbidden_hit:
+            xy=((center-t/2,center+t/2),(os,oe)) if normal else ((os,oe),(center-t/2,center+t/2))
+            # Conservative leaf-local cutter box against the true retained half-spaces.
+            def plane_margin(yaw,pitch,sign):
+                qy,qx=math.tan(math.radians(yaw)),math.tan(math.radians(pitch))
+                _,hi_cut=member_profile_support(sec,qx,qy)
+                axial=zs if sign==1 else length-ze
+                return axial+min(qx*xy[0][0],qx*xy[0][1])+min(qy*xy[1][0],qy*xy[1][1])-hi_cut
+            if plane_margin(*cuts[:2],1)<=CLEARANCE or plane_margin(*cuts[2:],-1)<=CLEARANCE or os<=lo+CLEARANCE or oe>=hi-CLEARANCE or forbidden_hit:
                 raise ValueError("孔/槽超出实际叶片、穿越腹板/翼缘交界或与端切相交")
             if rectangle:f=Feature(v[0],v[1],normal,center,t,station,offset,diam,total,angle,total*diam)
         for old in features:

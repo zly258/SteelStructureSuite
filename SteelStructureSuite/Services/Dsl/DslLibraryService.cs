@@ -32,6 +32,18 @@ namespace SteelStructureSuite.Services.Dsl
         public bool HasNominalInterfaceReview => Tags.Any(t=>string.Equals(t?.Trim(),"nominal-interface-review",StringComparison.OrdinalIgnoreCase));
         public string ReviewScopeText => IsGeometryReference ? (HasNominalInterfaceReview?"几何参考 · 接口待复核 · 未校核":"几何参考 · 未经工程校核") : "几何放置 · 不自动工程校核";
 
+        public string BrowseToolTip
+        {
+            get
+            {
+                var lines = new List<string> { Name, $"{Category} · {Complexity} · {Source}", ReviewScopeText };
+                if (!string.IsNullOrWhiteSpace(Description)) lines.Add(Description);
+                if (!string.IsNullOrWhiteSpace(TagsText)) lines.Add("标签：" + TagsText);
+                if (!string.IsNullOrWhiteSpace(LoadError)) lines.Add("解析失败：" + LoadError);
+                return string.Join(Environment.NewLine, lines);
+            }
+        }
+
         public string CompositionText
         {
             get

@@ -93,7 +93,13 @@ namespace SteelStructureSuite.Domain.Models
                 }
                 else
                 {
-                    if(zs<=startDepth+Clearance||ze>=length-endDepth-Clearance ||
+                    // A mitre retains different axial lengths on opposite leaves.  Test the
+                    // conservative box of this leaf-local cutter against the actual retained planes.
+                    double xlo=normalX?center-thickness/2:os, xhi=normalX?center+thickness/2:oe;
+                    double ylo=normalX?os:center-thickness/2, yhi=normalX?oe:center+thickness/2;
+                    double smargin=zs+Math.Min(slopes[1]*xlo,slopes[1]*xhi)+Math.Min(slopes[0]*ylo,slopes[0]*yhi)-smax;
+                    double emargin=length-ze+Math.Min(slopes[3]*xlo,slopes[3]*xhi)+Math.Min(slopes[2]*ylo,slopes[2]*yhi)-emax;
+                    if(smargin<=Clearance||emargin<=Clearance ||
                         os<=lo+Clearance||oe>=hi-Clearance ||
                         (forbiddenLo<forbiddenHi&&os<=forbiddenHi+Clearance&&oe>=forbiddenLo-Clearance))
                     {error="孔/槽超出实际叶片、穿越腹板/翼缘交界或与端切相交。";return false;}
@@ -126,6 +132,8 @@ namespace SteelStructureSuite.Domain.Models
             out double lo,out double hi,out double forbiddenLo,out double forbiddenHi)
         {
             normalX=false;center=t=lo=hi=forbiddenLo=forbiddenHi=0;
+            // Face machining assumes constant thickness and planar attachment faces.
+            if(s.HasTaperedChannel)return false;
             double h=s.H/2,b=s.B/2,tw=s.Tw,tf=s.Tf>0?s.Tf:tw,tf2=s.Tf2>0?s.Tf2:tf,b2=s.B2>0?s.B2/2:b;
             bool angle=s.Shape==SectionShapeType.Angle||s.Shape==SectionShapeType.UnequalAngle;
             bool tee=s.Shape==SectionShapeType.TBeam||s.Shape==SectionShapeType.WeldedTBeam;

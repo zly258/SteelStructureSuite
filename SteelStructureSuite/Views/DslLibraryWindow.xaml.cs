@@ -14,7 +14,7 @@ using SteelStructureSuite.Services.Settings;
 namespace SteelStructureSuite.Views
 {
     /// <summary>
-    /// 扩展模型库（DSL）浏览与放置窗口（SS_DSL_LIBRARY）：轴测图卡片 + 名称/分类/标签/说明 + 检索。
+    /// 扩展模型库（DSL）浏览与放置窗口（SS_DSL_LIBRARY）：轴测图与名称卡片；其余元数据移至提示，检索不变。
     /// 保持纯文字、白底 #FFFFFF / 边框 #E2E8F0 / 强调色 #2F6F9F 既有规范。
     /// </summary>
     public partial class DslLibraryWindow : Window
@@ -37,6 +37,7 @@ namespace SteelStructureSuite.Views
         private List<DslLibraryEntry> _filteredEntries = new List<DslLibraryEntry>();
         private int _pageIndex;
         private int _folderChoiceVersion;
+        private string _scanNotice = string.Empty;
 
         public DslLibraryWindow()
         {
@@ -78,7 +79,8 @@ namespace SteelStructureSuite.Views
             TxtCount.Text = "加载中";
             TxtPage.Text = "0 / 0";
             TxtLoading.Text = "正在扫描模型库…";
-            TxtStatus.Text = "后台扫描 DSL 文件；可取消或切换目录。";
+            _scanNotice = string.Empty;
+            TxtStatus.Text = string.Empty;
             LoadingPanel.Visibility = Visibility.Visible;
             LoadingBar.IsIndeterminate = true;
             BtnPrevPage.IsEnabled = BtnNextPage.IsEnabled = false;
@@ -130,7 +132,8 @@ namespace SteelStructureSuite.Views
             {
                 if (!_closed && ReferenceEquals(_reloadCts,current))
                 {
-                    TxtStatus.Text = "已取消加载；点击刷新重新扫描。";
+                    _scanNotice = "已取消加载；点击刷新重新扫描。";
+                    TxtStatus.Text = _scanNotice;
                     TxtCount.Text = "已取消";
                 }
             }
@@ -138,7 +141,8 @@ namespace SteelStructureSuite.Views
             {
                 if (!_closed && ReferenceEquals(_reloadCts,current))
                 {
-                    TxtStatus.Text = "加载模型库失败：" + ex.Message;
+                    _scanNotice = "加载模型库失败：" + ex.Message;
+                    TxtStatus.Text = _scanNotice;
                     TxtCount.Text = "加载失败";
                 }
             }
@@ -169,7 +173,8 @@ namespace SteelStructureSuite.Views
             _isLoading = false;
             _updatingFilters = false;
             LoadingPanel.Visibility = Visibility.Collapsed;
-            TxtStatus.Text = "已取消加载；点击刷新重新扫描。";
+            _scanNotice = "已取消加载；点击刷新重新扫描。";
+            TxtStatus.Text = _scanNotice;
             TxtCount.Text = "已取消";
             UpdateButtons();
         }
@@ -200,13 +205,8 @@ namespace SteelStructureSuite.Views
             _filteredEntries = rows.ToList();
             _pageIndex = 0;
             TxtCount.Text = $"{_filteredEntries.Count} 项";
+            TxtCount.ToolTip = $"模型库共 {_allEntries.Count} 项";
             ShowCurrentPage();
-            int bad = _allEntries.Count(e => !string.IsNullOrEmpty(e.LoadError));
-            string errTip = bad > 0 ? $"（另有 {bad} 个文件解析失败）" : string.Empty;
-            string fallbackTip = _unavailableUserLibraryRoot == null ? string.Empty
-                : "用户目录不可访问，使用默认库。";
-            TxtStatus.Text = $"{fallbackTip}共 {_allEntries.Count} 项{errTip}";
-            UpdateButtons();
         }
 
         private void ShowCurrentPage()
@@ -270,10 +270,28 @@ namespace SteelStructureSuite.Views
             var sel = LstEntries?.SelectedItem as DslLibraryEntry;
             bool ok = !_isLoading && !_closed && sel != null && string.IsNullOrEmpty(sel.LoadError);
             if (BtnPlace != null) BtnPlace.IsEnabled = ok;
-            if (ok && TxtStatus != null)
-                TxtStatus.Text = sel.HasNominalInterfaceReview
-                    ? "几何参考：图纸名义接口待复核；未计算承载力。"
-                    : "几何放置：自动检查模型，未计算承载力。";
+            UpdateStatus();
+        }
+
+        private void UpdateStatus()
+        {
+            if (TxtStatus == null || _isLoading || _closed) return;
+            var selected = LstEntries?.SelectedItem as DslLibraryEntry;
+            var notices = new List<string>();
+            if (!string.IsNullOrEmpty(_scanNotice)) notices.Add(_scanNotice);
+            if (_unavailableUserLibraryRoot != null) notices.Add("用户目录不可访问，使用默认库。");
+            if (selected != null && !string.IsNullOrEmpty(selected.LoadError))
+                notices.Add("解析失败：" + selected.LoadError);
+            else
+            {
+                int bad = _allEntries.Count(e => !string.IsNullOrEmpty(e.LoadError));
+                if (bad > 0) notices.Add($"{bad} 个文件解析失败");
+                if (_filteredEntries.Count == 0 && string.IsNullOrEmpty(_scanNotice))
+                    notices.Add("没有匹配模型");
+                notices.Add(selected?.HasNominalInterfaceReview == true
+                    ? "接口待复核；未经工程校核" : "未经工程校核");
+            }
+            TxtStatus.Text = string.Join(" · ", notices);
         }
 
         private void OnFilterChanged(object sender, EventArgs e) => ApplyFilter();
@@ -290,8 +308,6 @@ namespace SteelStructureSuite.Views
         private void OnSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             UpdateButtons();
-            if (LstEntries?.SelectedItem is DslLibraryEntry sel && !string.IsNullOrEmpty(sel.LoadError))
-                TxtStatus.Text = $"解析失败：{sel.LoadError}";
         }
 
         private void OnGridMouseDoubleClick(object sender, MouseButtonEventArgs e) => SelectForPlacement();

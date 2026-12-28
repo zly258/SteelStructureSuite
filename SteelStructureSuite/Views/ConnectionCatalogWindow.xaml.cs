@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
@@ -25,6 +25,8 @@ namespace SteelStructureSuite.Views
         {
             public StandardCatalogEntry Entry { get; set; }
             public string DisplayName => Entry?.DisplayName ?? string.Empty;
+            public string BrowseToolTip => Entry == null ? string.Empty :
+                $"{DisplayName}\n{Entry.PrimaryStandardCode}（{Entry.ClauseOrAtlasRef}）\n{Entry.EngineeringSummary}";
             public ImageSource Thumbnail { get; set; }
             public Visibility HasImageVisibility => Thumbnail != null ? Visibility.Visible : Visibility.Collapsed;
             public Visibility MissingImageVisibility => Thumbnail == null ? Visibility.Visible : Visibility.Collapsed;
@@ -212,8 +214,7 @@ namespace SteelStructureSuite.Views
             if (entry == null)
             {
                 TxtSelectedTitle.Text = "请选择节点卡片";
-                TxtStandardLine.Text = string.Empty;
-                TxtSummary.Text = string.Empty;
+                TxtSelectedTitle.ToolTip = null;
                 TxtApplicableMembers.Text = string.Empty;
                 TxtOrientationRule.Text = string.Empty;
                 TxtCodeBasis.Text = string.Empty;
@@ -231,8 +232,7 @@ namespace SteelStructureSuite.Views
             string secondary = (entry.SecondaryStandardCodes != null && entry.SecondaryStandardCodes.Count > 0)
                 ? " | " + string.Join(" / ", entry.SecondaryStandardCodes)
                 : string.Empty;
-            TxtStandardLine.Text = $"{entry.PrimaryStandardCode}（{entry.ClauseOrAtlasRef}）{secondary}";
-            TxtSummary.Text = entry.EngineeringSummary;
+            TxtSelectedTitle.ToolTip = $"{entry.DisplayName}\n{entry.PrimaryStandardCode}（{entry.ClauseOrAtlasRef}）{secondary}\n{entry.EngineeringSummary}";
 
             if (entry.ConnectionType.HasValue)
             {

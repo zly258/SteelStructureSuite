@@ -22,11 +22,19 @@ class Section:
     Tf2: float = 0
     Lip: float = 0
     Gap: float = 0
+    FlangeSlopeDeg: float = 0
+    RootRadiusMm: float = 0
+    ToeRadiusMm: float = 0
+    FlangeThicknessGaugeMm: float = 0
+
+    @property
+    def HasTaperedChannel(self):
+        return any((self.FlangeSlopeDeg,self.RootRadiusMm,self.ToeRadiusMm,self.FlangeThicknessGaugeMm))
 
 @lru_cache(maxsize=1)
 def sections():
     with (ROOT / "sections.csv").open(encoding="utf-8-sig", newline="") as f:
-        return {r[0].casefold():Section(r[0],r[1],*(float(v or 0) for v in r[2:10])) for r in list(csv.reader(f))[1:]}
+        return {r[0].casefold():Section(r[0],r[1],*(float(v or 0) for v in r[2:10]),*(float(v or 0) for v in r[14:18])) for r in list(csv.reader(f))[1:]}
 
 def section(name):
     if name.casefold() not in sections():
@@ -108,6 +116,9 @@ def hpoly(h,b,tw,tf,b2=None,tf2=None):
 
 @lru_cache(maxsize=1024)
 def profile(s):
+    if s.HasTaperedChannel:
+        from .tapered_channel import sample
+        return poly(sample(s))
     h=s.H;b=s.H if s.Shape in ("SquareTube","SquareBar") else s.B;tw=s.Tw;tf=s.Tf or tw
     x=h/2;y=b/2;t=tw/2;k=s.Shape
     if min(h,b,tw,tf)<=0:raise ValueError(f"截面参数无效：{s.Name}")
@@ -544,6 +555,7 @@ def _fit_circle_path(points,closed):
     return [P(*(center+ r*math.cos(start+sweep*i/n)*e1 + r*math.sin(start+sweep*i/n)*e2)) for i in range(n+1)]
 
 def sweep_profile(sec,path,closed=False):
+    if sec.HasTaperedChannel:raise NotImplementedError("Tapered channel curved sweep not validated")
     """Manifold swept mesh using exact section loops, tangent frames and end caps.
     Curved path is tessellated, not claimed as analytic ACIS sweep.
     """

@@ -12,6 +12,7 @@ using SteelStructureSuite.Domain.Dsl;
 using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Services.Modeling;
 using SteelStructureSuite.Services.Settings;
+using SteelStructureSuite.Services.Diagnostics;
 
 namespace SteelStructureSuite.Services.Dsl.Cad
 {
@@ -81,7 +82,11 @@ namespace SteelStructureSuite.Services.Dsl.Cad
         {
             string json=DslAssemblyParameters.Resolve(record.Source,record.Recipe,values,out var contacts);
             var report=DslGeometryGate.DryRun(json,out var plan);
-            if(!report.CanExecuteGeometry||plan==null)throw new InvalidOperationException(string.Join("; ",report.Diagnostics.Select(x=>x.Message)));
+            if(!report.CanExecuteGeometry||plan==null)
+            {
+                PluginDiagnosticsLog.LogWarning("DslParametricAssembly.Validation",DslDisplayText.ValidationDetails("整体参数化 DSL",report,plan));
+                throw new InvalidOperationException(DslDisplayText.FailureSummary(report,true));
+            }
             var prepared=new List<Prepared>();
             try
             {
