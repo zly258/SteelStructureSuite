@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -15,14 +13,6 @@ using SteelStructureSuite.Services.Settings;
 
 namespace SteelStructureSuite.Views
 {
-    public enum DslLibraryAction
-    {
-        None = 0,
-        PlaceScatter = 1,
-        PlaceGrouped = 2,
-        PlaceGeometry = 3
-    }
-
     /// <summary>
     /// 扩展模型库（DSL）浏览与放置窗口（SS_DSL_LIBRARY）：轴测图卡片 + 名称/分类/标签/说明 + 检索。
     /// 保持纯文字、白底 #FFFFFF / 边框 #E2E8F0 / 强调色 #2F6F9F 既有规范。
@@ -30,7 +20,6 @@ namespace SteelStructureSuite.Views
     public partial class DslLibraryWindow : Window
     {
         public DslLibraryEntry SelectedEntry { get; private set; }
-        public DslLibraryAction ChosenAction { get; private set; } = DslLibraryAction.None;
 
         private List<DslLibraryEntry> _allEntries = new List<DslLibraryEntry>();
         private bool _updatingFilters;
@@ -83,6 +72,7 @@ namespace SteelStructureSuite.Views
             _allEntries = new List<DslLibraryEntry>();
             _filteredEntries = new List<DslLibraryEntry>();
             _pageIndex = 0;
+            if(PaginationPanel!=null)PaginationPanel.Visibility=Visibility.Collapsed;
             _thumbnailCts?.Cancel();
             LstEntries.ItemsSource = null;
             TxtCount.Text = "加载中";
@@ -214,8 +204,8 @@ namespace SteelStructureSuite.Views
             int bad = _allEntries.Count(e => !string.IsNullOrEmpty(e.LoadError));
             string errTip = bad > 0 ? $"（另有 {bad} 个文件解析失败）" : string.Empty;
             string fallbackTip = _unavailableUserLibraryRoot == null ? string.Empty
-                : "保存的目录不可访问，临时使用默认库 | ";
-            TxtStatus.Text = $"{fallbackTip}内置目录：{_builtInLibraryRoot} | 共 {_allEntries.Count} 项{errTip}";
+                : "用户目录不可访问，使用默认库。";
+            TxtStatus.Text = $"{fallbackTip}共 {_allEntries.Count} 项{errTip}";
             UpdateButtons();
         }
 
@@ -232,6 +222,7 @@ namespace SteelStructureSuite.Views
             TxtPage.Text = $"{_pageIndex+1} / {pages}";
             BtnPrevPage.IsEnabled = _pageIndex > 0;
             BtnNextPage.IsEnabled = _pageIndex + 1 < pages;
+            PaginationPanel.Visibility = pages>1?Visibility.Visible:Visibility.Collapsed;
             UpdateButtons();
         }
 
@@ -278,27 +269,14 @@ namespace SteelStructureSuite.Views
         {
             var sel = LstEntries?.SelectedItem as DslLibraryEntry;
             bool ok = !_isLoading && !_closed && sel != null && string.IsNullOrEmpty(sel.LoadError);
-            bool reference=ok&&sel.IsGeometryReference;
-            if (BtnPlaceScatter != null) BtnPlaceScatter.IsEnabled = ok&&!reference;
-            if (BtnPlaceGrouped != null) BtnPlaceGrouped.IsEnabled = ok&&!reference;
-            if(ok&&TxtStatus!=null)
-                TxtStatus.Text=reference?"几何参考：双击或直接选择几何放置，工程校核独立。":"工程模式：双击进行工程门禁放置，也可独立几何预检。";
-            if (BtnDryRun != null) BtnDryRun.IsEnabled = ok;
-            if (BtnGeometryCheck != null) BtnGeometryCheck.IsEnabled = ok;
-            if (BtnPlaceGeometry != null) BtnPlaceGeometry.IsEnabled = ok;
+            if (BtnPlace != null) BtnPlace.IsEnabled = ok;
+            if (ok && TxtStatus != null)
+                TxtStatus.Text = sel.HasNominalInterfaceReview
+                    ? "几何参考：图纸名义接口待复核；未计算承载力。"
+                    : "几何放置：自动检查模型，未计算承载力。";
         }
 
         private void OnFilterChanged(object sender, EventArgs e) => ApplyFilter();
-
-        private void OnClearFilterClick(object sender, RoutedEventArgs e)
-        {
-            _updatingFilters = true;
-            CmbCategory.SelectedIndex = 0;
-            CmbSource.SelectedIndex = 0;
-            TxtFilter.Text = string.Empty;
-            _updatingFilters = false;
-            ApplyFilter();
-        }
 
         private void OnSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
@@ -307,63 +285,15 @@ namespace SteelStructureSuite.Views
                 TxtStatus.Text = $"解析失败：{sel.LoadError}";
         }
 
-        private void OnGridMouseDoubleClick(object sender, MouseButtonEventArgs e)
-        {
-            if (LstEntries?.SelectedItem is DslLibraryEntry sel && string.IsNullOrEmpty(sel.LoadError))
-                ConfirmAction(sel,sel.IsGeometryReference?DslLibraryAction.PlaceGeometry:DslLibraryAction.PlaceScatter);
-        }
+        private void OnGridMouseDoubleClick(object sender, MouseButtonEventArgs e) => SelectForPlacement();
 
-        private void OnPlaceScatterClick(object sender, RoutedEventArgs e)
-        {
-            if (LstEntries?.SelectedItem is DslLibraryEntry sel && string.IsNullOrEmpty(sel.LoadError))
-                ConfirmAction(sel, DslLibraryAction.PlaceScatter);
-        }
+        private void OnPlaceClick(object sender, RoutedEventArgs e) => SelectForPlacement();
 
-        private void OnPlaceGroupedClick(object sender, RoutedEventArgs e)
+        private void SelectForPlacement()
         {
-            if (LstEntries?.SelectedItem is DslLibraryEntry sel && string.IsNullOrEmpty(sel.LoadError))
-                ConfirmAction(sel, DslLibraryAction.PlaceGrouped);
-        }
-
-        private void ConfirmAction(DslLibraryEntry sel, DslLibraryAction action)
-        {
-            if (_isLoading || _closed || (sel.IsGeometryReference&&action!=DslLibraryAction.PlaceGeometry)) return;
+            if (_isLoading || _closed || !(LstEntries?.SelectedItem is DslLibraryEntry sel) || !string.IsNullOrEmpty(sel.LoadError))return;
             SelectedEntry = sel;
-            ChosenAction = action;
             DialogResult = true;
-        }
-
-        private void OnPlaceGeometryClick(object sender, RoutedEventArgs e)
-        {
-            if (LstEntries?.SelectedItem is DslLibraryEntry sel && string.IsNullOrEmpty(sel.LoadError))
-                ConfirmAction(sel, DslLibraryAction.PlaceGeometry);
-        }
-
-        private void OnDryRunClick(object sender, RoutedEventArgs e) => ShowGate(false);
-        private void OnGeometryCheckClick(object sender, RoutedEventArgs e) => ShowGate(true);
-
-        private void ShowGate(bool geometryOnly)
-        {
-            if (!(LstEntries?.SelectedItem is DslLibraryEntry sel) || !File.Exists(sel.FilePath)) return;
-            try
-            {
-                string json = File.ReadAllText(sel.FilePath, Encoding.UTF8);
-                ModelingExecutionPlan plan;
-                DslValidationReport report = geometryOnly ? DslGeometryGate.DryRun(json, out plan) : DslEngineeringGate.DryRun(json, out plan);
-                bool pass = geometryOnly ? report.CanExecuteGeometry : report.CanExecute;
-                var sb = new StringBuilder();
-                sb.AppendLine($"条目：{sel.Name}");
-                sb.AppendLine($"可执行：{(pass ? "是" : "否")} | 策略：{report.PolicyMode} | 工程审查：{report.EngineeringReviewStatus}");
-                sb.AppendLine($"统计：Pass={report.PassCount}, Warning={report.WarningCount}, Fail={report.FailCount}, 指令数={plan?.Operations.Count ?? 0}");
-                foreach (var d in report.Diagnostics.Take(10))
-                    sb.AppendLine($"- [{d.Severity}] {d.Code}: {d.Message}");
-                MessageBox.Show(this, sb.ToString().TrimEnd(), "DSL 预检结果", MessageBoxButton.OK,
-                    pass ? MessageBoxImage.Information : MessageBoxImage.Warning);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(this, ex.Message, "DSL 预检失败", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
         }
 
         private async void OnChooseUserFolderClick(object sender, RoutedEventArgs e)
@@ -412,25 +342,6 @@ namespace SteelStructureSuite.Views
                 TxtFilter.Text = string.Empty;
             }
             finally { _updatingFilters = false; }
-        }
-
-        private void OnOpenUserFolderClick(object sender, RoutedEventArgs e)
-        {
-            if (_isLoading) return;
-            try
-            {
-                string dir = _userLibraryRoot;
-                if (!Directory.Exists(dir))
-                {
-                    TxtStatus.Text = "当前用户库目录不存在或不可访问，请刷新或选择目录。";
-                    return;
-                }
-                Process.Start(new ProcessStartInfo { FileName = dir, UseShellExecute = true });
-            }
-            catch (Exception ex)
-            {
-                TxtStatus.Text = "打开用户目录失败：" + ex.Message;
-            }
         }
 
         private async void OnRefreshClick(object sender, RoutedEventArgs e) => await ReloadEntriesAsync();

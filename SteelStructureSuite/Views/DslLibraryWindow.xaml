@@ -43,8 +43,6 @@
                         <ColumnDefinition Width="*" MinWidth="180" />
                         <ColumnDefinition Width="8" />
                         <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="12" />
-                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
                     <TextBlock Grid.Column="0" Text="分类" VerticalAlignment="Center" />
@@ -61,8 +59,7 @@
                     <TextBox x:Name="TxtFilter" Grid.Column="10"
                              ToolTip="按名称、分类、标签或说明模糊检索"
                              TextChanged="OnFilterChanged" />
-                    <Button Grid.Column="12" Content="清除" Click="OnClearFilterClick" />
-                    <Border Grid.Column="14" Style="{StaticResource Panel.Badge}">
+                    <Border Grid.Column="12" Style="{StaticResource Panel.Badge}">
                         <TextBlock x:Name="TxtCount" Text="0 项" />
                     </Border>
                 </Grid>
@@ -84,7 +81,7 @@
                     <Button Grid.Column="4" Content="选择目录" Click="OnChooseUserFolderClick" />
                     <Button Grid.Column="6" x:Name="BtnResetUserFolder" Content="恢复默认" Click="OnResetUserFolderClick"
                             ToolTip="恢复默认用户库路径，不删除任何 DSL 或图片" />
-                    <Button Grid.Column="8" Content="打开目录" Click="OnOpenUserFolderClick" />
+                    <Button Grid.Column="8" Content="刷新" Click="OnRefreshClick" />
                 </Grid>
             </StackPanel>
         </Border>
@@ -101,9 +98,9 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="扩展模型库（双击按条目标记选择几何或工程放置）" FontWeight="SemiBold"
+                        <TextBlock Text="模型列表（双击放置）" FontWeight="SemiBold"
                                    TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <StackPanel x:Name="PaginationPanel" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
                             <Button x:Name="BtnPrevPage" Content="上一页" Click="OnPrevPageClick" IsEnabled="False" MinWidth="58" />
                             <TextBlock x:Name="TxtPage" Text="0 / 0" VerticalAlignment="Center" Margin="10,0" />
                             <Button x:Name="BtnNextPage" Content="下一页" Click="OnNextPageClick" IsEnabled="False" MinWidth="58" />
@@ -214,14 +211,8 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="0" Orientation="Horizontal">
-                <Button x:Name="BtnPlaceScatter" Content="工程放置(散件)" MinWidth="92" Margin="0,0,8,0" IsEnabled="False" Click="OnPlaceScatterClick" ToolTip="严格工程门禁通过后放置散件；几何参考条目请使用几何放置" />
-                <Button x:Name="BtnPlaceGrouped" Content="工程放置(编组)" MinWidth="92" Margin="0,0,8,0" IsEnabled="False" Click="OnPlaceGroupedClick" ToolTip="严格工程门禁通过后按 DSL 内 assemblyGroups 自动编组放置" />
-                <Button x:Name="BtnDryRun" Content="工程预检" Margin="0,0,8,0" IsEnabled="False" Click="OnDryRunClick" />
-                <Button x:Name="BtnGeometryCheck" Content="几何预检" Margin="0,0,8,0" IsEnabled="False" Click="OnGeometryCheckClick" />
-                <Button x:Name="BtnPlaceGeometry" Content="几何放置" Style="{StaticResource Button.Primary}" Margin="0,0,8,0" IsEnabled="False" Click="OnPlaceGeometryClick" ToolTip="只建立几何，未执行工程校核" />
-                <Button Content="刷新" Margin="0,0,8,0" Click="OnRefreshClick" />
-            </StackPanel>
+            <Button x:Name="BtnPlace" Grid.Column="0" Content="放置" Style="{StaticResource Button.Primary}"
+                    MinWidth="84" IsEnabled="False" Click="OnPlaceClick" ToolTip="自动几何预检，通过后放置；不自动进行工程验算" />
 
             <TextBlock x:Name="TxtStatus"
                        Grid.Column="1"

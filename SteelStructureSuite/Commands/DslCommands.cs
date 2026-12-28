@@ -159,7 +159,7 @@ namespace SteelStructureSuite.Commands
             }
         }
 
-        /// <summary>打开分类 DSL 扩展构件库浏览窗口，选中后交互式选点/旋转放置（散件或编组）。</summary>
+        /// <summary>打开分类 DSL 扩展构件库浏览窗口，选中后独立几何预检、交互选点/旋转放置；不自动工程验算。</summary>
         [CommandMethod(DslCommandNames.Library, CommandFlags.Modal)]
         public void OpenDslLibrary()
         {
@@ -171,11 +171,12 @@ namespace SteelStructureSuite.Commands
             {
                 var win = new DslLibraryWindow();
                 bool? ok = UserSettings.ShowModalWindowOnAutoCad(win);
-                if (ok != true || win.SelectedEntry == null || win.ChosenAction == DslLibraryAction.None)
+                if (ok != true || win.SelectedEntry == null)
                     return;
 
-                bool assignGroups = win.ChosenAction == DslLibraryAction.PlaceGrouped;
-                PlaceDslFileInteractive(doc, ed, win.SelectedEntry.FilePath, assignGroups, win.ChosenAction == DslLibraryAction.PlaceGeometry);
+                // The gallery is solely for geometry placement. Structural verification
+                // remains an explicit separate command using actual design inputs.
+                PlaceDslFileInteractive(doc, ed, win.SelectedEntry.FilePath, assignGroups:false, geometryOnly:true);
             }
             catch (System.Exception ex)
             {
@@ -231,16 +232,12 @@ namespace SteelStructureSuite.Commands
             {
                 ed.WriteMessage(geometryOnly
                     ? "\n[SteelStructureSuite] 几何预检未通过，已阻止放置；请修正实际几何或参数。\n"
-                    : "\n[SteelStructureSuite] 工程门禁未通过，已阻止工程放置。若仅需真实几何，请选择图库的“几何放置”或 SS_DSL_APPLY_GEOMETRY 单独核验。\n");
+                    : "\n[SteelStructureSuite] 工程门禁未通过，已阻止工程放置。若仅需真实几何，请使用图库的“放置”或 SS_DSL_APPLY_GEOMETRY 单独核验。\n");
                 return;
             }
 
             if (geometryOnly)
-            {
-                var confirm = new PromptKeywordOptions("\n仅几何建模，未经工程校核。继续 [Yes/No] <No>: ", "Yes No"){AllowNone=true};
-                var answer=ed.GetKeywords(confirm);
-                if(answer.Status!=PromptStatus.OK||!string.Equals(answer.StringResult,"Yes",StringComparison.OrdinalIgnoreCase))return;
-            }
+                ed.WriteMessage("\n[SteelStructureSuite] 几何预检通过，未计算工程承载力。\n");
             PromptPointResult ptRes = ed.GetPoint("\n请指定插入基点: ");
             if (ptRes.Status != PromptStatus.OK) return;
 

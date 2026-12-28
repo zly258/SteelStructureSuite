@@ -1,0 +1,38 @@
+{
+  "source": "Industrial_Access_Ladder_L2001.dsl.json",
+  "sourceSha256": "cad732d1306aff104bbf649daaae5ea049f7e143d5fb3c6868eafcde91671a45",
+  "geometry": {
+    "PlanId": "7f045a06ad7a4e8d87aecea2ecaf543a",
+    "PolicyMode": "geometry-only",
+    "EvaluatedAtUtc": "2026-12-28T07:46:58.1515043Z",
+    "CanExecute": false,
+    "CanExecuteGeometry": true,
+    "EngineeringReviewStatus": "NotEvaluated",
+    "PassCount": 0,
+    "WarningCount": 1,
+    "FailCount": 0,
+    "Diagnostics": [
+      {
+        "Code": "DSL-GEOM-NOT-EVALUATED",
+        "Severity": 1,
+        "NodeId": "",
+        "Path": "$",
+        "Message": "\u51E0\u4F55\u8BED\u4E49\u901A\u8FC7\uFF1B\u5C1A\u672A\u6784\u9020\u5E76\u68C0\u67E5 CAD \u5B9E\u4F53\u3002\u7ED3\u6784\u627F\u8F7D\u529B\u3001\u8377\u8F7D\u3001\u89C4\u8303\u53CA\u65BD\u5DE5\u9A8C\u6536\u5747\u672A\u8BC4\u4F30\u3002",
+        "Suggestion": ""
+      }
+    ],
+    "NodeResults": []
+  },
+  "operations": 16,
+  "engineeringInputs": 0,
+  "strictGate": {
+    "CanExecute": false,
+    "FailCount": 0,
+    "WarningCount": 1,
+    "PassCount": 0,
+    "PolicyMode": "strict",
+    "EngineeringReviewStatus": "NotEvaluated"
+  },
+  "strictFindings": [],
+  "nativeRuntimeTested": false
+}

@@ -842,7 +842,7 @@ namespace SteelStructureSuite.Tests
         {
             var e=new DslLibraryEntry();
             Assert.False(e.IsGeometryReference);
-            Assert.Contains("工程模式",e.ReviewScopeText);
+            Assert.Contains("几何放置",e.ReviewScopeText);
             e.Tags.Add("geometry-reference-other");
             Assert.False(e.IsGeometryReference);
             e.Tags.Add(" Geometry-Reference ");
@@ -900,8 +900,10 @@ namespace SteelStructureSuite.Tests
                         // is not claimed to be approved by the engineering gate.
                         var strict = DslEngineeringGate.DryRun(json, out ModelingExecutionPlan strictPlan);
                         Assert.Equal("strict", strict.PolicyMode);
-                        Assert.NotNull(strictPlan);
-                        Assert.False(strictPlan.GeometryOnlyUnreviewed);
+                        Assert.Null(strictPlan);
+                        Assert.False(strict.CanExecute);
+                        Assert.Equal("NotEvaluated",strict.EngineeringReviewStatus);
+                        Assert.Contains(strict.Diagnostics,d=>d.Code=="DSL-ENGINEERING-INPUT-MISSING");
                         Assert.Contains("几何参考", entry.Description);
                         // A tag alone cannot admit an unverified file. Require matching,
                         // reproducible offline geometry evidence in the curated case docs.
@@ -920,7 +922,27 @@ namespace SteelStructureSuite.Tests
                             Assert.Equal(entry.StructureCount, root.GetProperty("valid_count").GetInt32());
                             Assert.Equal(0, root.GetProperty("interference_count").GetInt32());
                             Assert.Equal(0, root.GetProperty("unverified_pairs").GetInt32());
-                            Assert.Equal(0, root.GetProperty("expected_connections").GetProperty("unconnected_pairs").GetArrayLength());
+                            var pending=root.GetProperty("expected_connections").GetProperty("unconnected_pairs");
+                            if(entry.HasNominalInterfaceReview)
+                            {
+                                // Source-specific fit-up issues are deliberately not reclassified
+                                // as contact. Exactly the documented pending interfaces are visible
+                                // to the user and there are no isolated or unverified members.
+                                Assert.True(pending.GetArrayLength()>0);
+                                var annotations=root.GetProperty("reviewInterfaces");
+                                Assert.Equal(pending.GetArrayLength(),annotations.GetArrayLength());
+                                foreach(var gap in pending.EnumerateArray())
+                                {
+                                    double measured=gap.GetProperty("gap_or_lower_bound_mm").GetDouble();
+                                    Assert.True(measured>.05 && measured<gap.GetProperty("search_mm").GetDouble());
+                                    Assert.False(gap.GetProperty("touching_within_tolerance").GetBoolean());
+                                    var ann=Assert.Single(annotations.EnumerateArray(),x=>x.GetProperty("a").GetString()==gap.GetProperty("a").GetString()&&x.GetProperty("b").GetString()==gap.GetProperty("b").GetString());
+                                    Assert.Equal(measured,ann.GetProperty("measuredGapMm").GetDouble(),8);
+                                    Assert.False(string.IsNullOrWhiteSpace(ann.GetProperty("reason").GetString()));
+                                }
+                                Assert.Contains("接口间隙待",entry.Description);
+                            }
+                            else Assert.Equal(0,pending.GetArrayLength());
                             Assert.Equal(0, root.GetProperty("expected_connections").GetProperty("isolated_aabb_parts").GetArrayLength());
                             string nativeFile = Path.Combine(Path.GetDirectoryName(evidenceFile), "native_gate_report.json");
                             using var native = JsonDocument.Parse(File.ReadAllText(nativeFile));

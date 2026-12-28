@@ -189,6 +189,20 @@ namespace SteelStructureSuite.Tests
         }
 
         [Fact]
+        public void GeometryReferenceDoesNotHydrateMissingEngineeringLoads()
+        {
+            string raw=Rod.Replace("\"dslVersion\":\"1.0.0\"","\"dslVersion\":\"1.0.0\",\"metadata\":{\"tags\":[\"geometry-reference\"]}");
+            foreach(var input in new[]{raw,raw.Replace("\"id\":\"R\"","\"id\":\"R\",\"engineering\":{\"uniformLoadKnPerM\":0}")})
+            {
+                var strict=DslEngineeringGate.DryRun(input,out var plan);
+                Assert.Null(plan);Assert.False(strict.CanExecute);Assert.Equal("NotEvaluated",strict.EngineeringReviewStatus);
+                Assert.Contains(strict.Diagnostics,d=>d.Code=="DSL-ENGINEERING-INPUT-MISSING");
+            }
+            Assert.True(DslGeometryGate.DryRun(raw,out var geometry).CanExecuteGeometry);
+            Assert.All(geometry.Operations.OfType<CreateStructureOp>(),o=>Assert.Null(o.EngineeringInput));
+        }
+
+        [Fact]
         public void GeometryGate_RejectsWeakPolicy()
         {
             var raw=Rod.Replace("\"structures\"","\"validationPolicy\":{\"mode\":\"warn\",\"allowSectionFallback\":true},\"structures\"");

@@ -76,6 +76,20 @@ namespace SteelStructureSuite.Services.Dsl
                 return failReport;
             }
 
+            // A curated source drawing is geometry data, not a load case.
+            // Check before hydration can fill legacy/default engineering presets.
+            if (parse.Document.Metadata?.Tags?.Exists(t=>string.Equals(t?.Trim(),"geometry-reference",StringComparison.OrdinalIgnoreCase))==true &&
+                (parse.Document.Structures==null||parse.Document.Structures.Count==0||parse.Document.Structures.Exists(st=>st==null||st.Engineering==null||
+                    !st.Engineering.UniformLoadKnPerM.HasValue||!st.Engineering.AreaLoadKnPerM2.HasValue||
+                    !st.Engineering.ConcentratedLoadKn.HasValue||!st.Engineering.WindPressureKnPerM2.HasValue)))
+            {
+                var unavailable=new DslValidationReport{CanExecute=false,CanExecuteGeometry=false,PolicyMode="strict",
+                    EngineeringReviewStatus="NotEvaluated",WarningCount=1};
+                unavailable.Diagnostics.Add(new DslDiagnostic{Code="DSL-ENGINEERING-INPUT-MISSING",Severity=CheckSeverity.Warning,
+                    Path="$.structures[*].engineering",Message="几何参考未提供完整真实工程荷载；未执行工程校核，不生成默认荷载。请使用独立几何入口；确有实际荷载时单独填写（无该荷载项显式写0）。"});
+                return unavailable;
+            }
+
             var semantic = DslSemanticValidator.ValidateAndHydrate(parse.Document);
             if (!semantic.IsValid)
             {

@@ -3,14 +3,7 @@
   "status": "geometry-reference",
   "dsl_validation": {
     "source_sha256": "435e045020d7354041d04548a747d035bb55d6e5e85153094e2d321a1b686c7a",
-    "strict_gate": {
-      "CanExecute": false,
-      "FailCount": 78,
-      "WarningCount": 26,
-      "PassCount": 9,
-      "PolicyMode": "strict",
-      "EngineeringReviewStatus": "Evaluated"
-    },
+    "strict_gate": "not evaluated: no actual engineering loads supplied",
     "geometry_gate": {
       "can_execute_geometry": true,
       "engineering_review_status": "NotEvaluated",

@@ -1,3 +1,6 @@
 # SteelStructureSuite built-in library v1
 # One relative .dsl.json path per line; geometry status and provenance in each case.
 industrial_grids/FHWA_619_14ft_Welded_Grid_Type_A_B.dsl.json
+industrial_access/Industrial_Access_Ladder_L2001.dsl.json
+industrial_access/Caged_Access_Ladder_149A.dsl.json
+industrial_frames/Welded_Equipment_Frame_FR531.dsl.json
