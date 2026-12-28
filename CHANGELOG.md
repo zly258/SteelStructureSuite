@@ -2,6 +2,26 @@
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.6.0] - 2026-12-28
+
+### 新增
+- **型钢加工与编辑**：新增独立型钢任意有效位置打断与切割（保留参数化属性）；端部双向斜切支持 H 型钢、工字钢、槽钢、角钢、方矩管、圆管等多类截面；新增腹板、翼缘、角钢肢上的真实钻孔、长圆孔、矩形槽及边缘缺口（`SS_BREAK_MEMBER`、`SS_CUT_MEMBER`、`SS_DRILL_MEMBER`、`SS_SLOT_MEMBER`、`SS_NOTCH_MEMBER`、`SS_RECT_SLOT_MEMBER`）；支持任意空间截面旋转角度；加工特征随参数保存、修改和重建，并输出到零件下料明细表避免错误合并；增强任意工作面钢板、轮廓孔洞及精确圆弧板件建模能力。
+- **AI 与 DSL 参数化建模**：新增直接打开 DSL 文件并创建模型（`SS_DSL_BUILD`），支持绝对坐标、方向与成套构件；新增整体参数化模型放置与编辑（`SS_DSL_PLACE_PARAMETRIC`、`SS_DSL_EDIT_PARAMETRIC`），支持已定义尺寸与截面参数联动修改；几何建模与工程校核分离，不再强制填写虚构荷载或生成红色警告文字；新增 CAD 内批量 DSL 几何测试（`SS_DSL_BATCH_GEOMETRY_TEST`），支持隔离建模、DWG 与验证报告输出。
+- **扩展模型库**：新增可配置的外部 DSL 库（选择目录、记忆路径、恢复默认）；`SS_DSL_LIBRARY` 支持后台加载、进度显示、取消、分类检索、分页及异步缩略图；清理旧版重复/简陋的默认 DSL；新增 18 种型钢规格（截面库由 544 条扩展至 **562 条**）；新增 **6 套**真实图纸来源的几何参考案例（共 **324 个构件**：焊接钢格栅、工业直梯 L2001、护笼直梯 149A、焊接设备框架 FR531、Ponderosa 桥梁主钢体系、LS1 双角钢桁架）。
+- **独立建模工作台（`workbench/`）**：新增 Python + PySide6 + Manifold 离线工作台（不使用 VTK），支持单文件与目录浏览、模型预览、参数修改、几何检查、多视图与图片导出，不依赖 AutoCAD 即可进行离线几何验证。
+
+### 修复
+- **储罐螺旋梯（`SpiralStair`）**：修复踏步固定为 12 步的问题，支持自动计算及手动设置踏步数量；增加折弯钢板、角钢焊接钢板两种真实构造及相关尺寸参数；修复螺旋构件近似建模及参数持久化问题。
+- **保冷管托（`PipeCryogenicInsulatedSupport`）**：修复 Issue #1 外形、管道安装位置及几何不完整问题，重建保冷瓦、外护壳、钢夹、耳板、支撑板及紧固件并同步算量逻辑。
+- **DSL 库与图纸来源案例**：修复旧安装目录残留导致新版 DSL 模型库无法正确加载的问题；修复图纸来源 DSL 的板厚、截面方向、短竖杆尺寸及部分几何验证问题；修复加工件修改参数后特征丢失、下料明细错误合并等问题。
+
+### 变更
+- 全面更新中英文 README、用户手册、快速入门、AI 建模指南及命令参考；强化 Skills 语法规范、建模约束、真实图纸转换与视觉验证流程；独立工作台与 Skills 分目录维护，移除旧版 `SteelStructureSuite.DslCli` 项目与 `tools/Publish-DslCli.ps1`。
+- 统一升级版本号至 `2.6.0`（`SteelStructureSuite.csproj`、`SteelStructureSuite.Tests.csproj`、`installer/PackageContents.xml`、`installer/SteelStructureSuite.iss`、`installer/SteelStructureSuite-Zwcad.iss`、`tools/Publish.ps1`、`DslCapabilityCatalogExporter.cs`）。
+- 6 套案例为几何参考，并非结构承载力认证；XData 存储格式向后兼容。
+
+---
+
 ## [2.5.1] - 2026-12-25
 
 ### 新增
