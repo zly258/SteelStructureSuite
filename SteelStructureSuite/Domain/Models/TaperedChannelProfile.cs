@@ -37,6 +37,7 @@ namespace SteelStructureSuite.Domain.Models
         }
         public static TaperedChannelProfile Create(SectionProfile s)
         {
+            if(s.HasRoundedColdFormedProfile)return CreateColdFormed(s);
             bool parallelI=s.HasParallelRolledRootFillets;
             bool symmetricI=s.Shape==SectionShapeType.IBeam||(parallelI&&s.Shape==SectionShapeType.HBeam);
             if((s.Shape!=SectionShapeType.Channel&&!symmetricI)||s.HasRoundedTube) throw new ArgumentException("Explicit flange geometry requires Channel or symmetrical IBeam/HBeam.");
@@ -62,9 +63,44 @@ namespace SteelStructureSuite.Domain.Models
                 new Point(-h+root,t),new Point(-h+toe,b),new Point(-h,b)}
                 :new[]{new Point(-h,-b),new Point(h,-b),new Point(h,b),new Point(h-toe,b),
                 new Point(h-root,-b+t),new Point(-h+root,-b+t),new Point(-h+toe,b),new Point(-h,b)};
-            int n=p.Length;
             var radii=symmetricI?new[]{0,s.ToeRadiusMm,s.RootRadiusMm,s.RootRadiusMm,s.ToeRadiusMm,0,0,s.ToeRadiusMm,s.RootRadiusMm,s.RootRadiusMm,s.ToeRadiusMm,0}
                 :new[]{0,0,0,s.ToeRadiusMm,s.RootRadiusMm,s.RootRadiusMm,s.ToeRadiusMm,0};
+            return CreateFilletedContour(p,radii);
+        }
+
+        // Manufacturer outer dimensions D, E, F, L and thickness t. Z:
+        // wider/lower flange E=B, upper flange F=B2, centred on web mid-plane.
+        // C: equal B flanges, B2=0 and envelope-centred.
+        private static TaperedChannelProfile CreateColdFormed(SectionProfile s)
+        {
+            bool z=s.Shape==SectionShapeType.ColdFormedZ;
+            if(s.HasRoundedTube||s.Tf!=s.Tw||s.Tf2!=0||s.Gap!=0||(!z&&s.B2!=0))
+                throw new ArgumentException("Rounded cold-formed profile requires one uniform sheet thickness; unequal widths only for Z.");
+            foreach(double v in z?new[]{s.H,s.B,s.B2,s.Tw,s.Lip,s.RootRadiusMm}:new[]{s.H,s.B,s.Tw,s.Lip,s.RootRadiusMm})
+                if(double.IsNaN(v)||double.IsInfinity(v)||v<=0)throw new ArgumentException("All rounded cold-formed dimensions must be explicit, finite and positive.");
+            double x=s.H/2,y=s.B/2,t=s.Tw,l=s.Lip,ri=s.RootRadiusMm,ro=ri+t;
+            if(l<=t||2*l>=s.H||t>=s.B||z&&(s.B2<=t||s.B2>s.B))
+                throw new ArgumentException("Invalid sheet lip, thickness, or Z wide/narrow ordering.");
+            Point[] p;double[] r;
+            if(z)
+            {
+                double lo=-s.B+t/2,hi=s.B2-t/2,f=t/2;
+                p=new[]{new Point(-x+l,lo),new Point(-x,lo),new Point(-x,f),new Point(x-t,f),new Point(x-t,hi-t),new Point(x-l,hi-t),
+                    new Point(x-l,hi),new Point(x,hi),new Point(x,-f),new Point(-x+t,-f),new Point(-x+t,lo+t),new Point(-x+l,lo+t)};
+                r=new[]{0,ro,ro,ri,ri,0,0,ro,ro,ri,ri,0};
+                Array.Reverse(p);Array.Reverse(r);
+            }
+            else
+            {
+                p=new[]{new Point(-x,-y),new Point(x,-y),new Point(x,y),new Point(x-l,y),new Point(x-l,y-t),
+                    new Point(x-t,y-t),new Point(x-t,-y+t),new Point(-x+t,-y+t),new Point(-x+t,y-t),new Point(-x+l,y-t),new Point(-x+l,y),new Point(-x,y)};
+                r=new[]{ro,ro,ro,0,0,ri,ri,ri,ri,0,0,ro};
+            }
+            return CreateFilletedContour(p,r);
+        }
+        private static TaperedChannelProfile CreateFilletedContour(Point[] p,double[] radii)
+        {
+            int n=p.Length;
             var arcs=new Edge[n]; var trim=new double[n];
             for(int i=0;i<n;i++)
             {
@@ -81,7 +117,7 @@ namespace SteelStructureSuite.Domain.Models
             for(int i=0;i<n;i++)
             {
                 int j=(i+1)%n;
-                if(trim[i]+trim[j]>=(p[j]-p[i]).Length-1e-8) throw new ArgumentException("Tapered flange fillets overlap or consume an edge.");
+                if(trim[i]+trim[j]>=(p[j]-p[i]).Length-1e-8) throw new ArgumentException("Profile fillets overlap or consume an edge.");
                 if(arcs[i].Radius>0) edges.Add(arcs[i]);
                 edges.Add(new Edge{Start=arcs[i].End,End=arcs[j].Start});
             }

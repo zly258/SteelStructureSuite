@@ -1234,7 +1234,7 @@
         "baseType": "None",
         "plateShapeMode": "PathExtruded",
         "plateOrientation": "Vertical",
-        "plateContourSerialized": "241.3,-26.956582;A:0,349.25,409.575,-53.90348,287.806959;-241.3,-26.956582",
+        "plateContourSerialized": "241.3,-26.956582;A:0,349.25,409.575,-53.903479588254243,287.806959176508485;-241.3,-26.956582",
         "plateSurfaceType": "Plain",
         "plateBoltEnabled": false
       }

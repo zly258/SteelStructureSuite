@@ -369,7 +369,7 @@ namespace SteelStructureSuite.Services.Catalog
             if(conflict?.HasRoundedTube==true&&!profile.HasRoundedTube){errorMsg="该代号已有真实圆角，不能覆盖为尖角。";return false;}
             if(conflict?.HasTaperedChannel==true&&!profile.HasTaperedChannel)
             {
-                errorMsg="该代号已有斜翼缘真实截面；不能用无坡度版本覆盖。";
+                errorMsg="该代号已有明确圆角或翼缘坡度；不能用旧尖角版本覆盖。";
                 return false;
             }
             bool isSameRecord = origName != null &&

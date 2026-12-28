@@ -5,6 +5,7 @@
 - 来源：[Structural Platform Sample, sheet 8, ladder 149A](https://summit-sd.com/)；原 PDF SHA256: `4b1339ded91a2adf4b6f401e1ce032630b8bf557b204432cc44e223a5af7270e`。
 - 本仓库仅发布独立创建的参数化几何和实际渲染，未复制原图、原厂图片、图框或客户资料，不声称原厂授权或制造/承载认证。
 - 51 / 51 个实际 Manifold 零件有效；零明显正体积干涉、零未检对、无孤立零件。
+- 护笼圆弧角度按原半径和端点提高数值精度，设计尺寸不变；最精实体布尔复核零正体积干涉、零未检。
 - 60 个来源接口，2 个名义间隙待复核。
 - 工程荷载缺失，未填入默认荷载；结构承载力未评估。
 - Windows AutoCAD 实体真机未验证；独立原生 C# 语义几何门禁见 native_gate_report.json。

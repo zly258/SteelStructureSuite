@@ -69,7 +69,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
         {
             double c=Math.Cos(theta),s=Math.Sin(theta);return new List<double>{a[0]*c-a[1]*s,a[0]*s+a[1]*c,a[2]};
         }
-        internal static void Persist(Transaction tr,Solid3d solid,CreateProfileRevolutionOp op,double yaw,Vector3d translation)
+        internal static DslStructureSpec WorldSpec(CreateProfileRevolutionOp op,double yaw,Vector3d translation)
         {
             var source=DslJsonCodec.DeserializeWithDataContract<DslStructureSpec>(DslJsonCodec.SerializeWithDataContract(op.Source));
             if(yaw!=0||translation.Length!=0)
@@ -79,12 +79,17 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                 source.ProfileRevolution.Axis=Rotate(source.ProfileRevolution.Axis,yaw);
                 source.ProfileRevolution.RadialDirection=Rotate(source.ProfileRevolution.RadialDirection,yaw);
             }
+            return source;
+        }
+        internal static void Persist(Transaction tr,Solid3d solid,CreateProfileRevolutionOp op,double yaw,Vector3d translation)
+        {
+            var source=WorldSpec(op,yaw,translation);
             var payload=Convert.ToBase64String(Encoding.UTF8.GetBytes(DslJsonCodec.SerializeWithDataContract(source)));
             var values=new List<TypedValue>();
             for(int i=0;i<payload.Length;i+=200)values.Add(new TypedValue((int)DxfCode.Text,payload.Substring(i,Math.Min(200,payload.Length-i))));
-            solid.CreateExtensionDictionary();var dict=(DBDictionary)tr.GetObject(solid.ExtensionDictionary,OpenMode.ForWrite);
+            if(solid.ExtensionDictionary.IsNull)solid.CreateExtensionDictionary();var dict=(DBDictionary)tr.GetObject(solid.ExtensionDictionary,OpenMode.ForWrite);
             using(var buffer=new ResultBuffer(values.ToArray()))
-            {var rec=new Xrecord{Data=buffer};dict.SetAt(Record,rec);tr.AddNewlyCreatedDBObject(rec,true);}
+            {Xrecord rec;if(dict.Contains(Record))rec=(Xrecord)tr.GetObject(dict.GetAt(Record),OpenMode.ForWrite);else{rec=new Xrecord();dict.SetAt(Record,rec);tr.AddNewlyCreatedDBObject(rec,true);}rec.Data=buffer;}
         }
         internal static bool TryRead(Transaction tr,Entity e,out DslStructureSpec source)
         {

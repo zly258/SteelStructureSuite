@@ -39,7 +39,7 @@ namespace SteelStructureSuite.Services.Dsl
             var p=node?.ProfileExtrusion; var q=node?.Placement;
             if(node==null||node.StructureType!=Type||p==null||q==null||q.Mode!="world"||
                 q.RotationDeg.GetValueOrDefault()!=0||!Vec(q.Origin,3,1e8)||node.DecomposeToMembers==true||
-                node.Sections!=null||node.Geometry!=null||node.Options!=null||node.Engineering!=null||node.ProfileRevolution!=null)
+                node.Sections!=null||node.Geometry!=null||node.Options!=null||node.SphericalJoint!=null||node.WeldedGratingPanel!=null||node.Engineering!=null||node.ProfileRevolution!=null)
                 throw new ArgumentException("ProfileExtrusion requires explicit world origin and profileExtrusion only; no default native type or extra machining.");
             if(string.IsNullOrWhiteSpace(p.Role)||string.IsNullOrWhiteSpace(node.Material)||
                 p.Profile==null||p.Profile.Count<3||p.Profile.Count>128||p.Profile.Any(v=>!Vec(v,2,1e6))||
@@ -64,6 +64,36 @@ namespace SteelStructureSuite.Services.Dsl
             {
                 double a=q.Origin[k]+xy[0]*p.AxisX[k]+xy[1]*p.AxisY[k], b=a+p.Direction[k]*p.LengthMm;
                 bounds[0][k]=Math.Min(bounds[0][k],Math.Min(a,b));bounds[1][k]=Math.Max(bounds[1][k],Math.Max(a,b));
+            }
+            if(p.ClipPlanes!=null)
+            {
+                if(p.ClipPlanes.Count>8)throw new ArgumentException("At most eight explicit plane clips.");
+                foreach(var cut in p.ClipPlanes)
+                {
+                    if(cut==null||!Vec(cut.Point,3,1e8)||!Vec(cut.Normal,3,1.00000001)||Math.Abs(Dot(cut.Normal,cut.Normal)-1)>1e-9)
+                        throw new ArgumentException("Clip plane requires finite world point and unit inward normal.");
+                    double offset=Dot(cut.Point,cut.Normal),lo=0,hi=0;
+                    for(int k=0;k<3;k++)
+                    {lo+=Math.Min(bounds[0][k]*cut.Normal[k],bounds[1][k]*cut.Normal[k]);hi+=Math.Max(bounds[0][k]*cut.Normal[k],bounds[1][k]*cut.Normal[k]);}
+                    if(!(lo+1e-5<offset&&offset<hi-1e-5))
+                        throw new ArgumentException("Clip plane must cross source stock bounds, not silently no-op or discard all.");
+                }
+            }
+            if(p.TransverseBores!=null)
+            {
+                if(p.TransverseBores.Count>128)throw new ArgumentException("At most 128 explicit through bores.");
+                foreach(var bore in p.TransverseBores)
+                {
+                    if(bore==null||!Vec(bore.Center,3,1e8)||!Vec(bore.Axis,3,1.00000001)||Math.Abs(Dot(bore.Axis,bore.Axis)-1)>1e-9||
+                        !Finite(bore.DiameterMm)||bore.DiameterMm<.1||bore.DiameterMm>200||!Finite(bore.DepthMm)||bore.DepthMm<.5||bore.DepthMm>100||
+                        !Finite(bore.ExpectedRemovedVolumeMm3)||bore.ExpectedRemovedVolumeMm3<=0||
+                        Math.Abs(bore.ExpectedRemovedVolumeMm3-Math.PI*bore.DiameterMm*bore.DiameterMm*bore.DepthMm/4)>Math.Max(.001,bore.ExpectedRemovedVolumeMm3*1e-8))
+                        throw new ArgumentException("Explicit transverse bore requires actual unit axis, finite stock center, diameter 0.1-200mm, leaf depth .5-100mm, and independently matching exact cylindrical volume.");
+                    if(Enumerable.Range(0,3).Any(k=>bore.Center[k]<bounds[0][k]||bore.Center[k]>bounds[1][k]))
+                        throw new ArgumentException("Bore center outside source stock bounds.");
+                    if(Math.Abs(Dot(bore.Axis,p.Direction))>.001)
+                        throw new ArgumentException("Transverse bore axis must be normal to source extrusion direction; use contour holes for axial bores.");
+                }
             }
             return new CreateProfileExtrusionOp{OpId="OP-PROFILE-"+node.Id, SourceNodeId=node.Id, Spec=p, Source=node,
                 Origin=q.Origin, Material=node.Material, DependsOn=trim, Bounds=bounds, VolumeMm3=area*p.LengthMm*normal};

@@ -55,6 +55,8 @@ namespace SteelStructureSuite.Domain.Models
         /// <summary>Legacy property name: explicit tapered-flange fields on channels or symmetric IBeam.</summary>
         public bool HasParallelRolledRootFillets => (Shape==SectionShapeType.HBeam||Shape==SectionShapeType.IBeam||Shape==SectionShapeType.Channel) &&
             RootRadiusMm>0&&FlangeSlopeDeg==0&&ToeRadiusMm==0&&FlangeThicknessGaugeMm==0;
+        public bool HasRoundedColdFormedProfile => (Shape==SectionShapeType.ColdFormedC||Shape==SectionShapeType.ColdFormedZ) &&
+            RootRadiusMm>0&&FlangeSlopeDeg==0&&ToeRadiusMm==0&&FlangeThicknessGaugeMm==0;
         public bool HasTaperedChannel => FlangeSlopeDeg != 0 || RootRadiusMm != 0 || ToeRadiusMm != 0 || FlangeThicknessGaugeMm != 0;
 
         /// <summary>手册/自定义截面积覆盖值 (cm²)，为空或 ≤0 时按几何公式自动计算</summary>
@@ -125,6 +127,7 @@ namespace SteelStructureSuite.Domain.Models
             get
             {
                 if (HasRoundedTube) return FormattableString.Invariant($"ro={OuterCornerRadiusMm:G}, ri={InnerCornerRadiusMm:G}");
+                if (HasRoundedColdFormedProfile) return (Shape==SectionShapeType.ColdFormedZ?FormattableString.Invariant($"R={RootRadiusMm:G}, L={Lip:G}, B2={B2:G}"):FormattableString.Invariant($"R={RootRadiusMm:G}, L={Lip:G}"));
                 if (HasParallelRolledRootFillets) return FormattableString.Invariant($"R={RootRadiusMm:G}");
                 if (HasTaperedChannel) return FormattableString.Invariant($"slope={FlangeSlopeDeg:G}°, R={RootRadiusMm:G}/{ToeRadiusMm:G}, gauge={FlangeThicknessGaugeMm:G}");
                 switch (Shape)

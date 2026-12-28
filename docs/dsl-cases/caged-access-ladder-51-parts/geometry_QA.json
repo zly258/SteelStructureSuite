@@ -1,8 +1,9 @@
 {
   "key": "DslMultiStructure",
-  "status": "geometry-reference",
+  "status": "review",
   "dsl_validation": {
-    "source_sha256": "1e50bb561871a943febd776c7798334cbf11e0b0dee0db5f26e2cca3b85e8b19",
+    "source_sha256": "c0ffa5b04292dc2210f392f71d7d5ca86b6a4bbf941127ff1947269471245155",
+    "geometry_sha256": "c0ffa5b04292dc2210f392f71d7d5ca86b6a4bbf941127ff1947269471245155",
     "strict_gate": "not evaluated: no actual engineering loads supplied"
   },
   "parts": [
@@ -605,13 +606,13 @@
       "id": "p151_1/P0001",
       "role": "p151_1 · 钢板",
       "section": "PL6.35x50.8 bent plate",
-      "volume_mm3": 692838.6316668977,
+      "volume_mm3": 692838.6318340737,
       "bounds_mm": [
-        -412.74563725510416,
-        -26.956582238361044,
+        -412.7456372359126,
+        -26.956582000000008,
         2184.4,
-        412.74563722054666,
-        761.9501643966688,
+        412.7456372359126,
+        761.9501643404201,
         2235.2000000000003
       ],
       "triangles": 1308,
@@ -860,7 +861,7 @@
       "id": "a139/P0001",
       "role": "a139 · 钢板",
       "section": "PL4.7625x1206.5 bent plate",
-      "volume_mm3": 408093.2296883354,
+      "volume_mm3": 408085.7727426742,
       "bounds_mm": [
         381.0,
         711.1999999999999,
@@ -869,7 +870,7 @@
         749.3,
         6337.299999999999
       ],
-      "triangles": 332,
+      "triangles": 1548,
       "shells": 1,
       "valid": true
     }
@@ -877,15 +878,15 @@
   "part_count": 51,
   "valid_count": 51,
   "bounds_mm": [
-    -412.74563725510416,
+    -412.7456372359126,
     -177.79999999999998,
     0.0,
     419.1,
-    761.9501643966688,
+    761.9501643404201,
     6337.569407999999
   ],
-  "total_part_volume_mm3": 24879857.135316808,
-  "triangles": 39348,
+  "total_part_volume_mm3": 24879849.678538322,
+  "triangles": 40564,
   "broad_phase_pairs": 90,
   "intersection_tested": 90,
   "unverified_pairs": 0,
@@ -898,6 +899,41 @@
     "DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。"
   ],
   "scope": "Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明",
+  "reviewInterfaces": [
+    {
+      "a": "p150_1",
+      "b": "p165_4",
+      "measuredGapMm": 0.9592329999999265,
+      "reason": "Source nominal dimension-chain/undetailed weld gap; engineering and fabrication fit-up not verified. Do not modify stock dimensions just to close it."
+    },
+    {
+      "a": "p150_2",
+      "b": "p165_4",
+      "measuredGapMm": 0.9592329999999265,
+      "reason": "Source nominal dimension-chain/undetailed weld gap; engineering and fabrication fit-up not verified. Do not modify stock dimensions just to close it."
+    }
+  ],
+  "geometryStatus": "Reference geometry: all stock parts valid, no unexpected positive-volume overlap; nominal interface review listed separately, no structural calculation.",
+  "sourceDrawings": [
+    {
+      "title": "Structural Platform Sample, sheet 8, ladder 149A",
+      "sourcePage": "https://summit-sd.com/",
+      "sourcePdfSha256": "4b1339ded91a2adf4b6f401e1ce032630b8bf557b204432cc44e223a5af7270e"
+    }
+  ],
+  "sourceLimitations": [
+    "R14/R16 interpreted at inside hoop surface from radius leader. Exact rail outer width and outer cage clearance determine joined angle; source nominal 47.81/54 differ slightly (record computed angles), fillet weld beads and bend radius not detailed",
+    "Bracket flange length and bend allowance not dimensioned; developed centerline inferred from 10.5in BOM and source 7in projection, verify manufactured bend",
+    "Cage seam/fillet welds omitted, rung nominal #6 in 7/8in hole with weld clearance, not missing connections",
+    "1/16in dimension-chain rounding at upper hoop; rail physical 249.5in retained",
+    "Site anchor bolts 12x 1/2in Hilti KH-EZ are installation hardware, not part of 51 shop BOM; no proprietary anchors or unknown insertion geometry fabricated",
+    "No actual engineering load inputs; source weld details omitted; CAD native Windows runtime pending."
+  ],
+  "sourceScope": "Complete fabricated 51-part caged access ladder steel geometry; field anchors, welding and manufacturing approval excluded.",
+  "metadata_rename_evidence": {
+    "previous_source_sha256": "2d09aa826d6ada81027526ca57aeb81e6461a588c2f80862a65b324049707c37",
+    "scope": "Case display name and tags only; unchanged structures; rerun Manifold regression."
+  },
   "expected_connections": {
     "expected_pairs": [
       {
@@ -987,14 +1023,14 @@
       {
         "a": "p151_1",
         "b": "rail_left",
-        "gap_or_lower_bound_mm": 5.684341886080802e-14,
+        "gap_or_lower_bound_mm": 0.0,
         "search_mm": 1.0,
         "touching_within_tolerance": true
       },
       {
         "a": "p151_1",
         "b": "rail_right",
-        "gap_or_lower_bound_mm": 0.0,
+        "gap_or_lower_bound_mm": 2.842170943040401e-14,
         "search_mm": 1.0,
         "touching_within_tolerance": true
       },
@@ -1050,7 +1086,7 @@
       {
         "a": "p132_1",
         "b": "p151_1",
-        "gap_or_lower_bound_mm": 0.02826739487077554,
+        "gap_or_lower_bound_mm": 0.028267428610105793,
         "search_mm": 1.0,
         "touching_within_tolerance": true
       },
@@ -1078,7 +1114,7 @@
       {
         "a": "p132_2",
         "b": "p151_1",
-        "gap_or_lower_bound_mm": 0.04195471502031365,
+        "gap_or_lower_bound_mm": 0.04195467103609047,
         "search_mm": 1.0,
         "touching_within_tolerance": true
       },
@@ -1106,7 +1142,7 @@
       {
         "a": "p132_3",
         "b": "p151_1",
-        "gap_or_lower_bound_mm": 0.014192361511792033,
+        "gap_or_lower_bound_mm": 0.014192338853754715,
         "search_mm": 1.0,
         "touching_within_tolerance": true
       },
@@ -1134,7 +1170,7 @@
       {
         "a": "p165_4",
         "b": "p151_1",
-        "gap_or_lower_bound_mm": 0.0052134500422525345,
+        "gap_or_lower_bound_mm": 0.005213450508839693,
         "search_mm": 1.0,
         "touching_within_tolerance": true
       },
@@ -1169,7 +1205,7 @@
       {
         "a": "p164_5",
         "b": "p151_1",
-        "gap_or_lower_bound_mm": 0.014192314353508092,
+        "gap_or_lower_bound_mm": 0.01419233885391252,
         "search_mm": 1.0,
         "touching_within_tolerance": true
       },
@@ -1204,7 +1240,7 @@
       {
         "a": "p164_6",
         "b": "p151_1",
-        "gap_or_lower_bound_mm": 0.04195461964556938,
+        "gap_or_lower_bound_mm": 0.04195467103609047,
         "search_mm": 1.0,
         "touching_within_tolerance": true
       },
@@ -1239,7 +1275,7 @@
       {
         "a": "p164_7",
         "b": "p151_1",
-        "gap_or_lower_bound_mm": 0.028267470423371854,
+        "gap_or_lower_bound_mm": 0.028267428610105793,
         "search_mm": 1.0,
         "touching_within_tolerance": true
       },
@@ -1282,7 +1318,7 @@
         "a": "p150_1",
         "b": "p165_4",
         "gap_or_lower_bound_mm": 0.9592329999999265,
-        "search_mm": 5.0,
+        "search_mm": 1.0,
         "touching_within_tolerance": false
       },
       {
@@ -1296,7 +1332,7 @@
         "a": "p150_2",
         "b": "p165_4",
         "gap_or_lower_bound_mm": 0.9592329999999265,
-        "search_mm": 5.0,
+        "search_mm": 1.0,
         "touching_within_tolerance": false
       },
       {
@@ -1326,14 +1362,14 @@
         "a": "p150_1",
         "b": "p165_4",
         "gap_or_lower_bound_mm": 0.9592329999999265,
-        "search_mm": 5.0,
+        "search_mm": 1.0,
         "touching_within_tolerance": false
       },
       {
         "a": "p150_2",
         "b": "p165_4",
         "gap_or_lower_bound_mm": 0.9592329999999265,
-        "search_mm": 5.0,
+        "search_mm": 1.0,
         "touching_within_tolerance": false
       }
     ],
@@ -1341,45 +1377,15 @@
     "tolerance_mm": 0.05,
     "scope": "Declared interfaces only; gap/contact is not load transfer or weld/bolt engineering certification."
   },
-  "reviewInterfaces": [
-    {
-      "a": "p150_1",
-      "b": "p165_4",
-      "measuredGapMm": 0.9592329999999265,
-      "reason": "Source nominal dimension-chain/undetailed weld gap; engineering and fabrication fit-up not verified. Do not modify stock dimensions just to close it."
-    },
-    {
-      "a": "p150_2",
-      "b": "p165_4",
-      "measuredGapMm": 0.9592329999999265,
-      "reason": "Source nominal dimension-chain/undetailed weld gap; engineering and fabrication fit-up not verified. Do not modify stock dimensions just to close it."
-    }
-  ],
-  "geometryStatus": "Reference geometry: all stock parts valid, no unexpected positive-volume overlap; nominal interface review listed separately, no structural calculation.",
-  "sourceDrawings": [
-    {
-      "title": "Structural Platform Sample, sheet 8, ladder 149A",
-      "sourcePage": "https://summit-sd.com/",
-      "sourcePdfSha256": "4b1339ded91a2adf4b6f401e1ce032630b8bf557b204432cc44e223a5af7270e"
-    }
-  ],
-  "sourceLimitations": [
-    "R14/R16 interpreted at inside hoop surface from radius leader. Exact rail outer width and outer cage clearance determine joined angle; source nominal 47.81/54 differ slightly (record computed angles), fillet weld beads and bend radius not detailed",
-    "Bracket flange length and bend allowance not dimensioned; developed centerline inferred from 10.5in BOM and source 7in projection, verify manufactured bend",
-    "Cage seam/fillet welds omitted, rung nominal #6 in 7/8in hole with weld clearance, not missing connections",
-    "1/16in dimension-chain rounding at upper hoop; rail physical 249.5in retained",
-    "Site anchor bolts 12x 1/2in Hilti KH-EZ are installation hardware, not part of 51 shop BOM; no proprietary anchors or unknown insertion geometry fabricated",
-    "No actual engineering load inputs; source weld details omitted; CAD native Windows runtime pending."
-  ],
   "nearest_actual_solid_distances": [
     {
       "part": "rail_left/P0001",
-      "nearest": "p148/P0001",
+      "nearest": "pb101_L_1/P0001",
       "gap_mm": 0.0
     },
     {
       "part": "rail_right/P0001",
-      "nearest": "p151_1/P0001",
+      "nearest": "pb101_R_1/P0001",
       "gap_mm": 0.0
     },
     {
@@ -1549,7 +1555,7 @@
     },
     {
       "part": "p151_1/P0001",
-      "nearest": "rail_right/P0001",
+      "nearest": "rail_left/P0001",
       "gap_mm": 0.0
     },
     {
@@ -1569,7 +1575,7 @@
     },
     {
       "part": "p148/P0001",
-      "nearest": "a139/P0001",
+      "nearest": "rail_left/P0001",
       "gap_mm": 0.0
     },
     {
@@ -1590,7 +1596,7 @@
     {
       "part": "p165_4/P0001",
       "nearest": "p151_1/P0001",
-      "gap_mm": 0.0052134500422525345
+      "gap_mm": 0.005213450508839693
     },
     {
       "part": "p164_5/P0001",
@@ -1629,6 +1635,17 @@
     }
   ],
   "all_parts_have_nearby_geometry": true,
-  "sourceScope": "Complete fabricated 51-part caged access ladder steel geometry; field anchors, welding and manufacturing approval excluded.",
-  "metadata_rename_evidence": {"previous_source_sha256": "2d09aa826d6ada81027526ca57aeb81e6461a588c2f80862a65b324049707c37", "scope": "Case display name and tags only; unchanged structures; rerun Manifold regression."}
+  "precisionRepairEvidence": {
+    "previousSourceSha256": "1e50bb561871a943febd776c7798334cbf11e0b0dee0db5f26e2cca3b85e8b19",
+    "previousFineOverlapMm3": 0.0029287011416262647,
+    "scope": "Only p151_1 mathematical arc start/sweep recalculated at full precision from original R409.575 and x241.3; source dimensions and identities unchanged. Comparison uses identical current engine, before/after source only.",
+    "shapeDifferences": [
+      {
+        "id": "p151_1/P0001",
+        "volumeDifferenceMm3": 0.00016717601101845503,
+        "maxBoundsDifferenceMm": 2.3836103579810697e-07
+      }
+    ],
+    "sourceSHA256": "c0ffa5b04292dc2210f392f71d7d5ca86b6a4bbf941127ff1947269471245155"
+  }
 }

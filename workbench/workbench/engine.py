@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import json, math
 from itertools import combinations
 from bisect import bisect_left
+from manifold3d import MIN_RELATIVE_PRECISION
 
 @lru_cache(maxsize=1)
 def catalog():
@@ -241,10 +242,11 @@ def _sweep_order(boxes, preserve_x_order=False):
             if candidates==0:break
     return best[1],best[2]
 
-def _positive_aabb_pairs(boxes, preserve_x_order=False):
-    # Preserve the original >1e-6 mm overlap criterion on *every* axis.
-    # Never approximate the actual Manifold boolean or discard a candidate
-    # based on role, section, adjacency or likely intended contact.
+def _positive_aabb_pairs(boxes, preserve_x_order=False, overlap_tol=0.0):
+    # A thin overlap on a large face can exceed the allowed *volume*. Only a
+    # nonpositive extent or provable bounding intersection volume strictly
+    # below the requested threshold permits a skip. Keep a floating-point
+    # safety margin at the threshold and check all borderline cases exactly.
     order,axis=_sweep_order(boxes,preserve_x_order)
     n=len(order);end_axis=axis+3
     for k,i in enumerate(order):
@@ -252,16 +254,18 @@ def _positive_aabb_pairs(boxes, preserve_x_order=False):
         for l in range(k+1,n):
             j=order[l];b=boxes[j][1]
             if b[axis]>=a[end_axis]:break
-            if (min(a[3],b[3])-max(a[0],b[0])<=1e-6 or
-                min(a[4],b[4])-max(a[1],b[1])<=1e-6 or
-                min(a[5],b[5])-max(a[2],b[2])<=1e-6):continue
+            dx=min(a[3],b[3])-max(a[0],b[0]);dy=min(a[4],b[4])-max(a[1],b[1]);dz=min(a[5],b[5])-max(a[2],b[2])
+            if min(dx,dy,dz)<=0:continue
+            if overlap_tol>0 and dx*dy*dz < overlap_tol*(1-1e-12):continue
             # Exact evaluation and reports keep each pair in legacy X order.
             yield (i,j) if i<j else (j,i)
 
-def inspect_model(model,max_pairs=None,overlap_tol=1.0):
+def inspect_model(model,max_pairs=None,overlap_tol=1.0,progress=None):
     # AABB broad phase followed by exact Manifold intersection of candidates.
+    if not math.isfinite(overlap_tol) or overlap_tol<0:raise ValueError("干涉体积阈值必须为有限非负数")
     records=[];issues=[];boxes=[]
-    for p in model.parts:
+    for i,p in enumerate(model.parts):
+        if progress and (i%16==0 or i+1==len(model.parts)):progress("实体完整性",i+1,len(model.parts))
         try:
             checked(p.solid,p.id)
             bb=tuple(p.solid.bounding_box());v=float(p.solid.volume())
@@ -283,20 +287,33 @@ def inspect_model(model,max_pairs=None,overlap_tol=1.0):
     # candidates, so the usual sparse model does not need a large pair buffer.
     boxes.sort(key=lambda z:z[1][0])
     collision_records=[];intersection_errors=[]
-    for i,j in _positive_aabb_pairs(boxes,max_pairs is not None):
-        p=boxes[i][0];q=boxes[j][0];broad+=1
+    for i,j in _positive_aabb_pairs(boxes,max_pairs is not None,overlap_tol):
+        p,pa=boxes[i];q,pb=boxes[j];broad+=1
         if max_pairs is not None and tested>=max_pairs:unverified+=1;continue
         tested+=1
+        if progress and tested%32==1:progress("真实干涉求交",tested,0)
         try:
-            inter=p.solid^q.solid
+            # Manifold's float-relative default can silently treat ultra-thin
+            # intersections as coplanar. Use the finest supported relative
+            # precision for the Boolean only; original source geometry is intact.
+            ps=p.solid;qs=q.solid
+            inter=ps.with_precision(MIN_RELATIVE_PRECISION)^qs.with_precision(MIN_RELATIVE_PRECISION)
             if inter.status()!=Error.NoError:raise ValueError(str(inter.status()))
             volume=0. if inter.is_empty() else float(inter.volume())
+            if not math.isfinite(volume) or volume<0:raise ValueError("nonfinite or negative intersection volume")
             if volume>overlap_tol:
-                fraction=volume/min(p.solid.volume(),q.solid.volume())
+                fraction=volume/min(ps.volume(),qs.volume())
                 # Report every positive-volume intersection, including native joint embed.
                 # Minor contact may be intentional; never discard it automatically.
                 collision_records.append((i,j,{"part_a":p.id,"part_b":q.id,"role_a":p.role,"role_b":q.role,"intersection_mm3":volume,"smaller_volume_ratio":fraction,"classification":"review" if fraction<.1 else "high"}))
+            else:
+                widths=[min(pa[k+3],pb[k+3])-max(pa[k],pb[k]) for k in range(3)]
+                scale=max(max(pa[k+3]-pa[k],pb[k+3]-pb[k]) for k in range(3))
+                if min(widths)<=scale*MIN_RELATIVE_PRECISION and math.prod(widths)>overlap_tol:
+                    unverified+=1
+                    intersection_errors.append((i,j,{"severity":"error","part":p.id,"other":q.id,"message":"实际重叠上界超阈值，但最精内核分辨率无法排除；结果未知"}))
         except Exception as exc:
+            unverified+=1
             intersection_errors.append((i,j,{"severity":"error","part":p.id,"other":q.id,"message":f"求交失败: {exc}"}))
     collisions=[r for _,_,r in sorted(collision_records,key=lambda x:x[:2])]
     issues.extend(r for _,_,r in sorted(intersection_errors,key=lambda x:x[:2]))
@@ -331,7 +348,7 @@ def export_glb(model,path):
     j+=b" "*((-len(j))%4);blob+=b"\0"*((-len(blob))%4)
     with open(path,"wb") as f:f.write(struct.pack("<4sII",b"glTF",2,12+8+len(j)+8+len(blob)));f.write(struct.pack("<I4s",len(j),b"JSON"));f.write(j);f.write(struct.pack("<I4s",len(blob),b"BIN\0"));f.write(blob)
 
-def inspect_expected_connections(model, expected, tolerance_mm=0.05):
+def inspect_expected_connections(model, expected, tolerance_mm=0.05,progress=None):
     """Check declared assembly pairs using real surface distances, not overlap.
     Expected node identifiers are explicit; proximity never invents a joint.
     An AABB separation scan additionally detects completely isolated parts.
@@ -343,7 +360,8 @@ def inspect_expected_connections(model, expected, tolerance_mm=0.05):
         key=part.id.split("/",1)[0]
         by_id.setdefault(key,[]).append(part)
     pairs=[];seen=set()
-    for pair in expected:
+    for i,pair in enumerate(expected):
+        if progress and (i%16==0 or i+1==len(expected)):progress("真实接口间距",i+1,len(expected))
         if not isinstance(pair,(list,tuple)) or len(pair)!=2 or any(not isinstance(k,str) for k in pair):
             raise ValueError("连接必须包含两个明确构件 ID")
         a,b=pair
@@ -353,12 +371,14 @@ def inspect_expected_connections(model, expected, tolerance_mm=0.05):
         # Search radius is intentionally bounded; equality is a lower bound.
         search=max(1.,tolerance_mm*2)
         val=min(p.solid.min_gap(q.solid,search) for p in by_id[a] for q in by_id[b])
+        if not math.isfinite(val) or val<0:raise ValueError("接口距离结果无效")
         pairs.append({"a":a,"b":b,"gap_or_lower_bound_mm":float(val),"search_mm":search,
                       "touching_within_tolerance":val<=tolerance_mm})
     boxes=np.array([p.solid.bounding_box() for p in model.parts],dtype=float)
     isolated=[]
     # Compute one row at a time so genuine large models do not allocate NxNx3.
     for i,part in enumerate(model.parts):
+        if progress and (i%16==0 or i+1==len(model.parts)):progress("孤立构件检查",i+1,len(model.parts))
         d=np.maximum(np.maximum(boxes[i,:3]-boxes[:,3:],boxes[:,:3]-boxes[i,3:]),0)
         d=np.linalg.norm(d,axis=1);d[i]=np.inf
         if len(d)>1:

@@ -26,7 +26,7 @@ namespace SteelStructureSuite.Services.Dsl
             var s=node?.ProfileRevolution;var p=node?.Placement;
             if(node==null||node.StructureType!=Type||s==null||p==null||p.Mode!="world"||p.RotationDeg.GetValueOrDefault()!=0||
                 !Vec(p.Origin,3,1e8)||string.IsNullOrWhiteSpace(node.Material)||string.IsNullOrWhiteSpace(s.Role)||
-                node.Geometry!=null||node.Options!=null||node.Sections!=null||node.ProfileExtrusion!=null||node.Engineering!=null||
+                node.Geometry!=null||node.Options!=null||node.Sections!=null||node.ProfileExtrusion!=null||node.SphericalJoint!=null||node.WeldedGratingPanel!=null||node.Engineering!=null||
                 node.DecomposeToMembers==true)
                 throw new ArgumentException("ProfileRevolution requires explicit geometry-only world placement, material and role.");
             if(!Vec(s.Axis,3,1.00000001)||!Vec(s.RadialDirection,3,1.00000001)||Math.Abs(Dot(s.Axis,s.Axis)-1)>1e-9||

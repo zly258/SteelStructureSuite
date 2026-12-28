@@ -589,6 +589,17 @@ namespace SteelStructureSuite.Domain.Dsl
         [JsonPropertyName("profileRevolution")]
 #endif
         public DslProfileRevolutionSpec ProfileRevolution { get; set; }
+        [DataMember(Name = "sphericalJoint", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("sphericalJoint")]
+#endif
+        public DslSphericalJointSpec SphericalJoint { get; set; }
+        [DataMember(Name = "weldedGratingPanel", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("weldedGratingPanel")]
+#endif
+        public DslWeldedGratingSpec WeldedGratingPanel { get; set; }
+
 
 
 
@@ -621,6 +632,86 @@ namespace SteelStructureSuite.Domain.Dsl
         [JsonPropertyName("engineering")]
 #endif
         public DslStructureEngineeringSpec Engineering { get; set; }
+    }
+
+    [DataContract]
+    public sealed class DslTransverseBoreSpec
+    {
+        [DataMember(Name = "center")]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("center")]
+#endif
+        public List<double> Center { get; set; }
+        [DataMember(Name = "axis")]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("axis")]
+#endif
+        public List<double> Axis { get; set; }
+        [DataMember(Name = "diameterMm")]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("diameterMm")]
+#endif
+        public double DiameterMm { get; set; }
+        [DataMember(Name = "depthMm")]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("depthMm")]
+#endif
+        public double DepthMm { get; set; }
+        [DataMember(Name = "expectedRemovedVolumeMm3")]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("expectedRemovedVolumeMm3")]
+#endif
+        public double ExpectedRemovedVolumeMm3 { get; set; }
+    }
+
+    [DataContract]
+    public sealed class DslPlaneClipSpec
+    {
+        [DataMember(Name = "point")]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("point")]
+#endif
+        public List<double> Point { get; set; }
+        [DataMember(Name = "normal")]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("normal")]
+#endif
+        public List<double> Normal { get; set; }
+    }
+
+    [DataContract]
+    public sealed class DslSphericalJointSpec
+    {
+        [DataMember(Name = "outerDiameterMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("outerDiameterMm")]
+#endif
+        public double OuterDiameterMm { get; set; }
+        [DataMember(Name = "wallThicknessMm")]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("wallThicknessMm")]
+#endif
+        public double WallThicknessMm { get; set; }
+        [DataMember(Name = "boreDiameterMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("boreDiameterMm")]
+#endif
+        public double BoreDiameterMm { get; set; }
+        [DataMember(Name = "boreAxis", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("boreAxis")]
+#endif
+        public List<double> BoreAxis { get; set; }
+        [DataMember(Name = "role", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("role")]
+#endif
+        public string Role { get; set; }
+        [DataMember(Name = "sourceId", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("sourceId")]
+#endif
+        public string SourceId { get; set; }
     }
 
     [DataContract]
@@ -684,6 +775,71 @@ namespace SteelStructureSuite.Domain.Dsl
     }
 
     [DataContract]
+    public sealed class DslWeldedGratingSpec
+    {
+        [DataMember(Name = "lengthMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("lengthMm")]
+#endif
+        public double LengthMm { get; set; }
+        [DataMember(Name = "widthMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("widthMm")]
+#endif
+        public double WidthMm { get; set; }
+        [DataMember(Name = "bearingDepthMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("bearingDepthMm")]
+#endif
+        public double BearingDepthMm { get; set; }
+        [DataMember(Name = "bearingThicknessMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("bearingThicknessMm")]
+#endif
+        public double BearingThicknessMm { get; set; }
+        [DataMember(Name = "bearingPitchMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("bearingPitchMm")]
+#endif
+        public double BearingPitchMm { get; set; }
+        [DataMember(Name = "crossbarShape", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("crossbarShape")]
+#endif
+        public string CrossbarShape { get; set; }
+        [DataMember(Name = "crossbarDiameterMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("crossbarDiameterMm")]
+#endif
+        public double? CrossbarDiameterMm { get; set; }
+        [DataMember(Name = "crossbarDepthMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("crossbarDepthMm")]
+#endif
+        public double? CrossbarDepthMm { get; set; }
+        [DataMember(Name = "crossbarThicknessMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("crossbarThicknessMm")]
+#endif
+        public double? CrossbarThicknessMm { get; set; }
+        [DataMember(Name = "crossbarPitchMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("crossbarPitchMm")]
+#endif
+        public double CrossbarPitchMm { get; set; }
+        [DataMember(Name = "bandThicknessMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("bandThicknessMm")]
+#endif
+        public double BandThicknessMm { get; set; }
+        [DataMember(Name = "role", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("role")]
+#endif
+        public string Role { get; set; }
+    }
+
+    [DataContract]
     public sealed class DslProfileExtrusionSpec
     {
         [DataMember(Name = "profile", EmitDefaultValue = false)]
@@ -706,6 +862,18 @@ namespace SteelStructureSuite.Domain.Dsl
         [JsonPropertyName("trimAgainst")]
 #endif
         public List<string> TrimAgainst { get; set; }
+        [DataMember(Name = "clipPlanes", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("clipPlanes")]
+#endif
+        public List<DslPlaneClipSpec> ClipPlanes { get; set; }
+        [DataMember(Name = "transverseBores", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("transverseBores")]
+#endif
+        public List<DslTransverseBoreSpec> TransverseBores { get; set; }
+
+
 
 
         [DataMember(Name = "axisX", EmitDefaultValue = false)]

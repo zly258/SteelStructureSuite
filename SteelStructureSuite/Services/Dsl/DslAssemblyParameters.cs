@@ -20,6 +20,9 @@ namespace SteelStructureSuite.Services.Dsl
     /// </summary>
     public static class DslAssemblyParameters
     {
+        public const int FixedMemberLimit=1000;
+        public const int RepeatedMemberLimit=500;
+        public static int MemberLimit(int version)=>version==1?FixedMemberLimit:RepeatedMemberLimit;
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         private static readonly Regex Name = new Regex("^[A-Za-z][A-Za-z0-9_]{0,63}$");
         public static string SidecarPath(string source) => source.EndsWith(".dsl.json", StringComparison.OrdinalIgnoreCase)
@@ -82,6 +85,28 @@ namespace SteelStructureSuite.Services.Dsl
                 if(!names.Contains(name)||!seen.Add(name))throw Bad("unexpected or duplicate field "+name);
             }
         }
+        // Only explicitly documented source profile slots, never generic JSON paths.
+        // Canonical indices avoid aliases, duplicate binding bypasses and array growth.
+        private static XmlElement ExplicitSlot(XmlElement node,string target)
+        {
+            var m=Regex.Match(target??"",@"^(profileExtrusion|profileRevolution)\.(lengthMm|radiusMm|sweepDeg|circularTube\.(?:outerDiameterMm|wallThicknessMm)|(?:profile|holes)\[(0|[1-9][0-9]{0,2})\]\[(0|1|2)\])$");
+            if(!m.Success)throw Bad("unsupported target "+target);
+            string kind=m.Groups[1].Value,field=m.Groups[2].Value;
+            bool extrusion=kind=="profileExtrusion";
+            if(Child(node,"structureType")?.InnerText!=(extrusion?DslProfileExtrusion.Type:DslProfileRevolution.Type))throw Bad("explicit binding must match source type");
+            var spec=Child(node,kind);
+            if(field=="lengthMm"&&extrusion||!extrusion&&(field=="radiusMm"||field=="sweepDeg"))return Child(spec,field);
+            if(!extrusion&&field.StartsWith("circularTube.",StringComparison.Ordinal))return Child(Child(spec,"circularTube"),field.Substring(13));
+            if(m.Groups[3].Success)
+            {
+                bool holes=field.StartsWith("holes[",StringComparison.Ordinal);
+                int r=int.Parse(m.Groups[3].Value,Inv),c=int.Parse(m.Groups[4].Value,Inv);
+                if(holes&&!extrusion||!holes&&c>1)throw Bad("invalid explicit array coordinate");
+                return Elements(Elements(Child(spec,holes?"holes":"profile")).ElementAtOrDefault(r)).ElementAtOrDefault(c);
+            }
+            throw Bad("unsupported target "+target);
+        }
+
         public static string Resolve(string sourceJson,string recipeJson,IReadOnlyDictionary<string,string> overrides=null)
             =>Resolve(sourceJson, recipeJson, overrides, out _);
 
@@ -112,7 +137,7 @@ namespace SteelStructureSuite.Services.Dsl
                 }
                 else
                 {
-                    if((p.Type!="length"&&p.Type!="integer")||!p.Min.HasValue||!p.Max.HasValue||!Finite(p.Min.Value)||!Finite(p.Max.Value)||p.Min<0||p.Max>1000000||p.Min>p.Max)
+                    if((p.Type!="length"&&p.Type!="integer"&&p.Type!="angle")||!p.Min.HasValue||!p.Max.HasValue||!Finite(p.Min.Value)||!Finite(p.Max.Value)||p.Min<(p.Type=="angle"?-359.999:0)||p.Max>(p.Type=="angle"?359.999:1000000)||p.Min>p.Max)
                         throw Bad("invalid numeric definition for "+p.Name);
                     foreach(string item in new[]{p.DefaultValue,v})
                     {
@@ -151,6 +176,7 @@ namespace SteelStructureSuite.Services.Dsl
                 if(c==null||!Finite(c.Minimum)||Evaluate(c.Constant,c.Terms)<c.Minimum-1e-7)throw Bad("constraint failed: "+c?.Description);
             var source=ParseXml(sourceJson); var root=source.DocumentElement;
             Keys(root,"$schema dslVersion minSuiteVersion metadata validationPolicy axisGrids gridModelings structures connections assemblyGroups");
+            if(Elements(Child(root,"connections")).Any())throw Bad("sidecar connection editing is not supported");
             var schema=Child(root,"$schema");
             if(schema!=null && schema.GetAttribute("type")!="string")throw Bad("$schema must be a string");
             var nodes=new Dictionary<string,XmlElement>(StringComparer.Ordinal);
@@ -243,13 +269,13 @@ namespace SteelStructureSuite.Services.Dsl
             }
             var fixedTags=new HashSet<string>(nodes.Where(p=>!repeated.Contains(p.Key)).Select(p=>Child(p.Value,"tag")?.InnerText).Where(t=>!string.IsNullOrWhiteSpace(t)),StringComparer.OrdinalIgnoreCase);
             if(generatedIds.Any(id=>originalIds.Contains(id)&&!repeated.Contains(id)||fixedTags.Contains(id)))throw Bad("generated repeat identity or tag collides with fixed source node");
-            if(recipe.Version==2&&nodes.Count-repeated.Count+generatedIds.Count>500)throw Bad("assembly exceeds 500 members");
+            if(nodes.Count-repeated.Count+generatedIds.Count>MemberLimit(recipe.Version))throw Bad("assembly exceeds fixed/repeat member budget");
             var slots=new HashSet<string>(StringComparer.Ordinal);
             var contactKeys=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var contacts=new List<List<string>>();
             void DeclareContact(string a,string b)
             {
-                if(recipe.Version==2&&contacts.Count>=20000)throw Bad("repeat contact count exceeds 20000");
+                if(contacts.Count>=20000)throw Bad("repeat contact count exceeds 20000");
                 if(a==null||b==null||a==b||!contactKeys.Add(string.Join("\n",new[]{a,b}.OrderBy(x=>x,StringComparer.OrdinalIgnoreCase))))throw Bad("invalid or duplicate declared contact");
                 // out variables cannot be captured by local methods; assign the list at the end.
                 contacts.Add(new List<string>{a,b});
@@ -270,18 +296,40 @@ namespace SteelStructureSuite.Services.Dsl
             {
                 if(b==null||string.IsNullOrEmpty(b.NodeId)||!nodes.TryGetValue(b.NodeId,out var node)||!slots.Add(b.NodeId+"\n"+b.Target)||
                     repeated.Contains(b.NodeId)&&(!templateAxes.TryGetValue(b.NodeId,out var repeatAxis)||repeatAxis==b.Target))throw Bad("unknown or duplicate binding target");
+                var stationMatch=Regex.Match(b.Target??"",@"^options\.memberMachining\[(0|[1-9][0-9]{0,2})\]\.station$");
+                if(stationMatch.Success)
+                {
+                    string typ=Child(node,"structureType")?.InnerText;
+                    var machining=Child(Child(node,"options"),"memberMachining");
+                    if((typ!="LinearSteelMember"&&typ!="SteelColumn")||machining==null||machining.GetAttribute("type")!="string"||
+                       !string.IsNullOrEmpty(b.Parameter)||b.Terms==null||b.Terms.Any(t=>t==null||!definitions.TryGetValue(t.Parameter??"",out var d)||d.Type=="angle"))throw Bad("machining station requires explicit ordinary stock and affine length");
+                    var records=machining.InnerText.Split(';');int k=int.Parse(stationMatch.Groups[1].Value,Inv);
+                    if(k>=records.Length||records.Any(t=>t.StartsWith("F,",StringComparison.Ordinal)))throw Bad("station index absent or fishmouth unsupported");
+                    var fields=records[k].Split(',');
+                    if(!((fields[0]=="H"&&fields.Length==5)||(fields[0]=="S"&&fields.Length==7)||((fields[0]=="R"||fields[0]=="N")&&fields.Length==6))||
+                        !double.TryParse(fields[2],NumberStyles.Float,Inv,out double originalStation)||
+                        Math.Abs(originalStation-Evaluate(b.Constant,b.Terms,true))>1e-7)throw Bad("default station must reproduce existing H/S/R/N machining station");
+                    fields[2]=Evaluate(b.Constant,b.Terms).ToString("R",Inv);records[k]=string.Join(",",fields);machining.InnerText=string.Join(";",records);continue;
+                }
                 XmlElement slot;
+                bool explicitTarget=b.Target.StartsWith("profileExtrusion.",StringComparison.Ordinal)||b.Target.StartsWith("profileRevolution.",StringComparison.Ordinal)||b.Target.StartsWith("grating",StringComparison.Ordinal);
                 switch(b.Target)
                 {
                     case "originX":case "originY":case "originZ":
                         var xyz=Elements(Child(Child(node,"placement"),"origin")).ToList();
                         if(xyz.Count!=3)throw Bad("source placement lacks explicit origin");
                         slot=xyz[b.Target=="originX"?0:b.Target=="originY"?1:2];break;
+                    case "endPointOffsetZ":
+                        if(Child(node,"structureType")?.InnerText!="LinearSteelMember")throw Bad("endPointOffsetZ requires existing independent LinearSteelMember");
+                        slot=Child(Child(node,"options"),b.Target);break;
                     case "span":case "length":case "height":case "plateThicknessMm":case "bayCount":
                         slot=Child(Child(node,"geometry"),b.Target);break;
+                    case "gratingLengthMm": case "gratingWidthMm": case "gratingBearingDepthMm": case "gratingBearingThicknessMm": case "gratingBearingPitchMm": case "gratingCrossbarDiameterMm": case "gratingCrossbarDepthMm": case "gratingCrossbarThicknessMm": case "gratingCrossbarPitchMm": case "gratingBandThicknessMm":
+                        if(Child(node,"structureType")?.InnerText!=DslWeldedGrating.Type)throw Bad("grating target requires grating node");
+                        slot=Child(Child(node,"weldedGratingPanel"),char.ToLowerInvariant(b.Target[7])+b.Target.Substring(8));break;
                     case "columnSection":case "beamSection":case "braceSection":
                         slot=Child(Child(node,"sections"),b.Target);break;
-                    default:throw Bad("unsupported target "+b.Target);
+                    default:slot=ExplicitSlot(node,b.Target);break;
                 }
                 if(slot==null)throw Bad("binding requires explicitly defined source field "+b.Target);
                 bool sectionTarget=b.Target.EndsWith("Section",StringComparison.Ordinal);
@@ -294,6 +342,16 @@ namespace SteelStructureSuite.Services.Dsl
                 else
                 {
                     if(!string.IsNullOrEmpty(b.Parameter)||slot.GetAttribute("type")!="number")throw Bad("number target requires terms");
+                    bool explicitNode=Child(node,"structureType")?.InnerText==DslProfileExtrusion.Type||Child(node,"structureType")?.InnerText==DslProfileRevolution.Type||Child(node,"structureType")?.InnerText==DslSphericalJoint.Type||Child(node,"structureType")?.InnerText==DslWeldedGrating.Type;
+                    if(explicitTarget||b.Target=="endPointOffsetZ"||explicitNode&&b.Target.StartsWith("origin",StringComparison.Ordinal))
+                    {
+                        bool angle=b.Target=="profileRevolution.sweepDeg";
+                        if(b.Terms==null||b.Terms.Any(t=>t==null||!definitions.TryGetValue(t.Parameter??"",out var def)||
+                            (angle?def.Type!="angle":def.Type=="angle")))throw Bad("explicit binding unit mismatch");
+                        if(!double.TryParse(slot.InnerText,NumberStyles.Float,Inv,out double original)||
+                            Math.Abs(original-Evaluate(b.Constant,b.Terms,true))>1e-7)throw Bad("default binding does not reproduce source coordinate: "+b.Target);
+                    }
+                    else if(b.Terms!=null&&b.Terms.Any(t=>t!=null&&definitions.TryGetValue(t.Parameter??"",out var def)&&def.Type=="angle"))throw Bad("angle cannot bind length or count");
                     double n=Evaluate(b.Constant,b.Terms);
                     if(b.Target=="bayCount"&&n!=Math.Truncate(n))throw Bad("bayCount must be integer");
                     slot.InnerText=n.ToString("R",Inv);
@@ -350,6 +408,19 @@ namespace SteelStructureSuite.Services.Dsl
     {
         private static bool Finite(double n)=>!double.IsNaN(n)&&!double.IsInfinity(n);
         public static bool ValidVolume(double n)=>Finite(n)&&n>0;
+        // The bounding-box intersection is an upper bound on actual volume.
+        // No per-axis epsilon: a very thin overlap on a large face can be
+        // significant. At a threshold, retain a conservative numeric margin.
+        public static bool PotentialOverlap(double dx,double dy,double dz,double volumeLimit)
+        {
+            if(!Finite(dx)||!Finite(dy)||!Finite(dz)||!Finite(volumeLimit)||volumeLimit<0)
+                throw new ArgumentException("Nonfinite AABB overlap or volume threshold");
+            if(dx<=0||dy<=0||dz<=0)return false;
+            if(volumeLimit==0)return true;
+            double bound=dx*dy*dz;
+            return !Finite(bound)||bound>=volumeLimit*(1-1e-12);
+        }
+
         public static double Tolerance(double a,double b)
         {
             if(!ValidVolume(a)||!ValidVolume(b))return double.NaN;

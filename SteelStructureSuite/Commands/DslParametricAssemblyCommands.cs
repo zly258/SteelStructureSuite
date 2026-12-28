@@ -74,7 +74,7 @@ namespace SteelStructureSuite.Commands
             foreach(var p in DslAssemblyParameters.ReadRecipe(recipe).Parameters)
             {
                 string current=previous!=null&&previous.TryGetValue(p.Name,out var old)?old:p.DefaultValue;
-                string range=p.Type=="section"?string.Join(" / ",p.Choices):$"{p.Min}~{p.Max}"+(p.Type=="length"?" mm":"");
+                string range=p.Type=="section"?string.Join(" / ",p.Choices):$"{p.Min}~{p.Max}"+(p.Type=="length"?" mm":p.Type=="angle"?" deg":"");
                 var prompt=new PromptStringOptions($"\n{p.Name} ({range}) <{current}>: "){AllowSpaces=true};
                 var result=ed.GetString(prompt);
                 if(result.Status==PromptStatus.Cancel||result.Status==PromptStatus.Error)return null;

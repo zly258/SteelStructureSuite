@@ -6,6 +6,10 @@ from .geometry import poly
 from manifold3d import CrossSection, OpType
 from . import curved_polygon as cp
 TOL=.001
+def circle_lattice(r):
+    # Identical full-circle station phase for explicit nominal circle outlines and holes.
+    # Preserve .001mm chord bound; a multiple of four matches quarter-turn CAD frames.
+    n=max(64,math.ceil(math.pi/math.acos(1-min(TOL,r/2)/r)));return (n+3)//4*4
 def edge(a,b,bulge):
     d=b-a;length=float(np.linalg.norm(d))
     if length<1e-8:raise ValueError("Duplicate vertex")
@@ -22,9 +26,11 @@ def contour(points,bulges=None,holes=None):
         if any(cp.length(v[i],v[j])<1e-8 for j in range(i+1,n)):raise ValueError("Duplicate profile vertex")
         e=edge(v[i],v[(i+1)%n],bulges[i]);edges.append(e)
         if e.c is not None:
-            k=max(4,math.ceil(abs(e.sweep)/(2*math.acos(1-min(TOL,e.radius/2)/e.radius))))
-            if k>4096 or len(sample)+k>8192:raise ValueError("Profile sample budget exceeded")
-            sample.extend(cp.point(e.c,e.radius,e.start+e.sweep*j/k) for j in range(k))
+            common=circle_lattice(e.radius);sign=math.copysign(1,e.sweep);sweep=abs(e.sweep)
+            if common>16384:raise ValueError("Profile sample budget exceeded")
+            offsets=[0.]+[d for k in range(common) if 1e-9<(d:=(sign*(k*2*math.pi/common-e.start))%(2*math.pi))<sweep-1e-9]
+            if len(sample)+len(offsets)>8192:raise ValueError("Profile sample budget exceeded")
+            sample.extend(cp.point(e.c,e.radius,e.start+sign*d) for d in sorted(offsets))
         else:sample.append(e.a)
     for i in range(n):
         for j in range(i+1,n):
@@ -41,7 +47,7 @@ def contour(points,bulges=None,holes=None):
         p=np.array(h[:2]);r=h[2]/2;clearance=min(cp.segment_arc_distance(p,p,e) for e in edges)
         if clearance<=r+.005 or not cp.inside(edges,p[0],p[1],clearance):raise ValueError("Hole touches/outside exterior")
         if any(cp.length(p,np.array(x[:2]))<=r+x[2]/2+.005 for x in holes[:i]):raise ValueError("Overlapping holes")
-        m=max(64,math.ceil(math.pi/math.acos(1-min(TOL,r/2)/r)))
+        m=circle_lattice(r)
         cuts.append(poly([(p[0]+r*math.cos(2*math.pi*j/m),p[1]+r*math.sin(2*math.pi*j/m)) for j in range(m)]))
         area-=math.pi*r*r
     if area<=1e-8:raise ValueError("No remaining section")

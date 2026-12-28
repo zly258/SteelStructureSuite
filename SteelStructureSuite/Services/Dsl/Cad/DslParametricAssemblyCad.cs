@@ -22,12 +22,57 @@ namespace SteelStructureSuite.Services.Dsl.Cad
     public static class DslParametricAssemblyCad
     {
         public const string DictionaryName="SS_DSL_PARAMETRIC_ASSEMBLY_V1";
+        private const string ExplicitGroupRecord="SS_DSL_EXPLICIT_ASSEMBLY_MEMBER_V1";
         private sealed class Prepared : IDisposable
         {
             public string NodeId;
             public SteelStructureParams Params;
+            public IModelingIrOp Explicit;
             public Solid3d Solid;
             public void Dispose()=>Solid?.Dispose();
+        }
+
+        private static string ReadExplicitGroup(Transaction tr, Solid3d solid)
+        {
+            if(solid.ExtensionDictionary.IsNull)return null;
+            var dict=(DBDictionary)tr.GetObject(solid.ExtensionDictionary,OpenMode.ForRead);
+            if(!dict.Contains(ExplicitGroupRecord))return null;
+            var rec=(Xrecord)tr.GetObject(dict.GetAt(ExplicitGroupRecord),OpenMode.ForRead);
+            using(var b=rec.Data)return b.AsArray().Single().Value as string;
+        }
+        private static string ReadGroup(Transaction tr,Solid3d solid)
+            =>ReadExplicitGroup(tr,solid)??(SteelDataStorage.TryReadParams(solid,out var p)?p.AssemblyGroupId:null);
+        private static void PersistMember(Transaction tr,Solid3d solid,Prepared item,ParametricAssemblyRecord record)
+        {
+            if(item.Explicit==null){SteelDataStorage.WriteParams(tr,solid,item.Params,cacheByHandle:false);return;}
+            var shift=new Vector3d(record.X,record.Y,record.Z);
+            if(item.Explicit is CreateProfileExtrusionOp ext)DslProfileExtrusionCad.Persist(tr,solid,ext,record.Rotation,shift);
+            else if(item.Explicit is CreateProfileRevolutionOp rev)DslProfileRevolutionCad.Persist(tr,solid,rev,record.Rotation,shift);
+            else if(item.Explicit is CreateWeldedGratingOp g)DslWeldedGratingCad.Persist(tr,solid,g,record.Rotation,shift);
+            else if(item.Explicit is CreateSphericalJointOp j)DslSphericalJointCad.Persist(tr,solid,j,record.Rotation,shift);
+            else throw new InvalidOperationException("Unknown explicit assembly geometry");
+            var dict=(DBDictionary)tr.GetObject(solid.ExtensionDictionary,OpenMode.ForWrite);
+            Xrecord xr;
+            if(dict.Contains(ExplicitGroupRecord))xr=(Xrecord)tr.GetObject(dict.GetAt(ExplicitGroupRecord),OpenMode.ForWrite);
+            else{xr=new Xrecord();dict.SetAt(ExplicitGroupRecord,xr);tr.AddNewlyCreatedDBObject(xr,true);}
+            using(var rb=new ResultBuffer(new TypedValue((int)DxfCode.Text,record.GroupId)))xr.Data=rb;
+        }
+        private static bool MetadataMatches(Transaction tr,Solid3d solid,Prepared item,ParametricAssemblyRecord record)
+        {
+            if(item.Explicit==null)return SteelDataStorage.TryReadParams(solid,out var p)&&Equivalent(p,item.Params)&&ReadExplicitGroup(tr,solid)==null;
+            if(ReadExplicitGroup(tr,solid)!=record.GroupId)return false;
+            var shift=new Vector3d(record.X,record.Y,record.Z);
+            DslStructureSpec actual,expected;
+            if(item.Explicit is CreateProfileExtrusionOp ext)
+            {if(!DslProfileExtrusionCad.TryRead(tr,solid,out actual))return false;expected=DslProfileExtrusionCad.WorldSpec(ext,record.Rotation,shift);}
+            else if(item.Explicit is CreateProfileRevolutionOp rev)
+            {if(!DslProfileRevolutionCad.TryRead(tr,solid,out actual))return false;expected=DslProfileRevolutionCad.WorldSpec(rev,record.Rotation,shift);}
+            else if(item.Explicit is CreateWeldedGratingOp g)
+            {if(!DslWeldedGratingCad.TryRead(tr,solid,out actual))return false;expected=DslWeldedGratingCad.WorldSpec(g,record.Rotation,shift);}
+            else if(item.Explicit is CreateSphericalJointOp j)
+            {if(!DslSphericalJointCad.TryRead(tr,solid,out actual))return false;expected=DslSphericalJointCad.WorldSpec(j,record.Rotation,shift);}
+            else return false;
+            return DslJsonCodec.SerializeWithDataContract(actual)==DslJsonCodec.SerializeWithDataContract(expected);
         }
 
         public static ParametricAssemblyRecord Read(Database db,ObjectId selected)
@@ -35,17 +80,18 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             using(var tr=db.TransactionManager.StartTransaction())
             {
                 var solid=tr.GetObject(selected,OpenMode.ForRead) as Solid3d;
-                if(solid==null||!SteelDataStorage.TryReadParams(solid,out var p)||string.IsNullOrWhiteSpace(p.AssemblyGroupId))
+                string groupId=solid==null?null:ReadGroup(tr,solid);
+                if(string.IsNullOrWhiteSpace(groupId))
                     throw new InvalidOperationException("请选择可整体参数编辑的 DSL 实体。");
                 var nod=(DBDictionary)tr.GetObject(db.NamedObjectsDictionaryId,OpenMode.ForRead);
                 if(!nod.Contains(DictionaryName))throw new InvalidOperationException("该图元不是参数化 DSL 整体。");
                 var dict=(DBDictionary)tr.GetObject(nod.GetAt(DictionaryName),OpenMode.ForRead);
-                if(!dict.Contains(p.AssemblyGroupId))throw new InvalidOperationException("该组合未保存 DSL 参数定义。");
-                var rec=(Xrecord)tr.GetObject(dict.GetAt(p.AssemblyGroupId),OpenMode.ForRead);
+                if(!dict.Contains(groupId))throw new InvalidOperationException("该组合未保存 DSL 参数定义。");
+                var rec=(Xrecord)tr.GetObject(dict.GetAt(groupId),OpenMode.ForRead);
                 ParametricAssemblyRecord value;
                 using(var data=rec.Data)
                     value=DslJsonCodec.DeserializeWithDataContract<ParametricAssemblyRecord>(Encoding.UTF8.GetString(Convert.FromBase64String(string.Concat(data.AsArray().Select(x=>(string)x.Value)))));
-                if(value==null||value.GroupId!=p.AssemblyGroupId||value.Handles==null||!value.Handles.Values.Contains(selected.Handle.ToString()))throw new InvalidOperationException("实体不属于原参数化整体（可能是复制件）。");
+                if(value==null||value.GroupId!=groupId||value.Handles==null||!value.Handles.Values.Contains(selected.Handle.ToString()))throw new InvalidOperationException("实体不属于原参数化整体（可能是复制件）。");
                 tr.Commit();return value;
             }
         }
@@ -78,6 +124,10 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             return AssemblyMembershipChange.Compare(rec.Handles.Keys,parse.Document.Structures.Select(s=>s.Id));
         }
 
+        private static void CheckCancel()
+        {
+            if(HostApplicationServices.Current.UserBreak())throw new OperationCanceledException("已取消整个参数化建模；原图保持不变。");
+        }
         private static List<Prepared> Prepare(ParametricAssemblyRecord record,Dictionary<string,string> values)
         {
             string json=DslAssemblyParameters.Resolve(record.Source,record.Recipe,values,out var contacts);
@@ -88,10 +138,45 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                 throw new InvalidOperationException(DslDisplayText.FailureSummary(report,true));
             }
             var prepared=new List<Prepared>();
+            int limit=DslAssemblyParameters.MemberLimit(DslAssemblyParameters.ReadRecipe(record.Recipe).Version);
+            if(plan.Operations.Count<1||plan.Operations.Count>limit)throw new InvalidOperationException("参数整体超过固定拓扑/重复构件预算。");
+            using(var meter=new Autodesk.AutoCAD.Runtime.ProgressMeter())
             try
             {
+                meter.Start("整体参数化：构造及检查几何（Esc 取消）");
+                meter.SetLimit(plan.Operations.Count*2+contacts.Count);
                 foreach(var op in plan.Operations)
                 {
+                    CheckCancel();meter.MeterProgress();
+                    // Explicit geometry stays a separate native solid with its exact source
+                    // Xrecord, never a fake ParametricStructureType or default stock member.
+                    if(op is CreateProfileExtrusionOp || op is CreateProfileRevolutionOp || op is CreateWeldedGratingOp || op is CreateSphericalJointOp)
+                    {
+                        var shift=new Vector3d(record.X,record.Y,record.Z);
+                        var solid=op is CreateProfileExtrusionOp e?DslProfileExtrusionCad.Build(e,record.Rotation,shift):
+                            op is CreateProfileRevolutionOp rev?DslProfileRevolutionCad.Build(rev,record.Rotation,shift):
+                            op is CreateWeldedGratingOp grate?DslWeldedGratingCad.Build(grate,record.Rotation,shift):
+                            DslSphericalJointCad.Build((CreateSphericalJointOp)op,record.Rotation,shift);
+                        var explicitItem=new Prepared{NodeId=op.SourceNodeId,Explicit=op,Solid=solid};prepared.Add(explicitItem);
+                        string role=op is CreateProfileExtrusionOp ee?ee.Spec.Role:op is CreateProfileRevolutionOp rr?rr.Source.ProfileRevolution.Role:
+                            op is CreateWeldedGratingOp gg?gg.Source.WeldedGratingPanel.Role:((CreateSphericalJointOp)op).Source.SphericalJoint.Role;
+                        switch(role)
+                        {
+                            case "column":solid.Color=Color.FromRgb(110,143,178);break;
+                            case "beam":solid.Color=Color.FromRgb(107,138,168);break;
+                            case "plate":solid.Color=Color.FromRgb(184,196,212);break;
+                            case "fastener":solid.Color=Color.FromRgb(148,140,125);break;
+                            default:solid.Color=Color.FromRgb(145,170,191);break;
+                        }
+                        foreach(string target in op.DependsOn)
+                        {
+                            var prior=prepared.Take(prepared.Count-1).SingleOrDefault(x=>string.Equals(x.NodeId,target,StringComparison.OrdinalIgnoreCase));
+                            if(prior==null)throw new InvalidOperationException("Missing explicit trim target: "+target);
+                            if(solid.CheckInterference(prior.Solid))using(var clone=(Solid3d)prior.Solid.Clone())solid.BooleanOperation(BooleanOperationType.BoolSubtract,clone);
+                        }
+                        if(!AssemblyGeometryComparison.ValidVolume(solid.MassProperties.Volume))throw new InvalidOperationException("Invalid explicit solid: "+op.SourceNodeId);
+                        continue;
+                    }
                     // Fixed explicit individual stock geometry; no auto-connections/loads.
                     if(!(op is CreateStructureOp st)||st.DecomposeToMembers||st.IsZoneAssembly||st.EngineeringInput!=null||
                         !new[]{ParametricStructureType.LinearSteelMember,ParametricStructureType.SteelColumn,ParametricStructureType.SteelPlate}.Contains(st.StructureType))
@@ -111,19 +196,34 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                     if(v<=0||double.IsNaN(v)||double.IsInfinity(v)||SteelStructureBuilder.LastBuildWarnings.Count>0)
                         throw new InvalidOperationException("无效实体或建模警告："+st.SourceNodeId);
                 }
-                if(prepared.Count==0||prepared.Count>500)throw new InvalidOperationException("参数整体要求 1~500 明确构件。");
-                var ids=prepared.ToDictionary(x=>x.NodeId,StringComparer.Ordinal);
+                if(prepared.Count==0||prepared.Count>limit)throw new InvalidOperationException("参数整体超过明确构件预算。");
                 // Native ACIS interference is evaluated before touching the drawing.
                 // Touching faces alone must not be treated as positive volume clash.
-                for(int i=0;i<prepared.Count;i++)
-                for(int j=i+1;j<prepared.Count;j++)
+                // Cache each expensive ACIS extent once. Sweep the widest global axis;
+                // still test every pair with positive 3D overlap (no unverified budget).
+                var boxMap=prepared.ToDictionary(x=>x.NodeId,x=>x.Solid.GeometricExtents,StringComparer.Ordinal);
+                double Min(Extents3d b,int k)=>k==0?b.MinPoint.X:k==1?b.MinPoint.Y:b.MinPoint.Z;
+                double Max(Extents3d b,int k)=>k==0?b.MaxPoint.X:k==1?b.MaxPoint.Y:b.MaxPoint.Z;
+                foreach(var box in boxMap.Values)
+                    for(int k=0;k<3;k++)if(double.IsNaN(Min(box,k))||double.IsInfinity(Min(box,k))||double.IsNaN(Max(box,k))||double.IsInfinity(Max(box,k))||Max(box,k)<=Min(box,k))
+                        throw new InvalidOperationException("整体几何边界无效，禁止跳过干涉检查。");
+                int axis=Enumerable.Range(0,3).OrderByDescending(k=>boxMap.Values.Max(b=>Max(b,k))-boxMap.Values.Min(b=>Min(b,k))).First();
+                var sorted=prepared.OrderBy(x=>Min(boxMap[x.NodeId],axis)).ToList();
+                for(int i=0;i<sorted.Count;i++)
                 {
-                    var a=prepared[i];var b=prepared[j];
-                    var ba=a.Solid.GeometricExtents;var bb=b.Solid.GeometricExtents;
-                    if(Math.Min(ba.MaxPoint.X,bb.MaxPoint.X)-Math.Max(ba.MinPoint.X,bb.MinPoint.X)<=1e-7||
-                        Math.Min(ba.MaxPoint.Y,bb.MaxPoint.Y)-Math.Max(ba.MinPoint.Y,bb.MinPoint.Y)<=1e-7||
-                        Math.Min(ba.MaxPoint.Z,bb.MaxPoint.Z)-Math.Max(ba.MinPoint.Z,bb.MinPoint.Z)<=1e-7)continue;
-                    if(a.Solid.CheckInterference(b.Solid))throw new InvalidOperationException("构件实体干涉："+a.NodeId+" / "+b.NodeId);
+                    CheckCancel();meter.MeterProgress();var a=sorted[i];var ba=boxMap[a.NodeId];
+                    for(int j=i+1;j<sorted.Count;j++)
+                    {
+                        if((j&63)==0)CheckCancel();var b=sorted[j];var bb=boxMap[b.NodeId];
+                        if(Min(bb,axis)>=Max(ba,axis))break;
+                        double dx=Math.Min(Max(ba,0),Max(bb,0))-Math.Max(Min(ba,0),Min(bb,0));
+                        double dy=Math.Min(Max(ba,1),Max(bb,1))-Math.Max(Min(ba,1),Min(bb,1));
+                        double dz=Math.Min(Max(ba,2),Max(bb,2))-Math.Max(Min(ba,2),Min(bb,2));
+                        // Native assembly keeps its stricter any-positive-volume
+                        // ACIS interference gate: no positive AABB width skipped.
+                        if(!AssemblyGeometryComparison.PotentialOverlap(dx,dy,dz,0))continue;
+                        if(a.Solid.CheckInterference(b.Solid))throw new InvalidOperationException("构件实体干涉："+a.NodeId+" / "+b.NodeId);
+                    }
                 }
                 // AABB clearance is only a necessary broad-phase rejection test.
                 // Near/overlapping extents are NOT evidence of actual trimmed-face
@@ -131,7 +231,8 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                 // requires separate true-machine surface/contact verification.
                 foreach(var pair in contacts)
                 {
-                    var a=ids[pair[0]].Solid.GeometricExtents;var b=ids[pair[1]].Solid.GeometricExtents;
+                    CheckCancel();meter.MeterProgress();
+                    var a=boxMap[pair[0]];var b=boxMap[pair[1]];
                     double dx=Math.Max(0,Math.Max(a.MinPoint.X-b.MaxPoint.X,b.MinPoint.X-a.MaxPoint.X));
                     double dy=Math.Max(0,Math.Max(a.MinPoint.Y-b.MaxPoint.Y,b.MinPoint.Y-a.MaxPoint.Y));
                     double dz=Math.Max(0,Math.Max(a.MinPoint.Z-b.MaxPoint.Z,b.MinPoint.Z-a.MaxPoint.Z));
@@ -142,6 +243,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                 return prepared;
             }
             catch{foreach(var item in prepared)item.Dispose();throw;}
+            finally{meter.Stop();}
         }
 
         private static bool Equivalent(SteelStructureParams a,SteelStructureParams b)
@@ -183,7 +285,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                 throw new InvalidOperationException("ACIS 形体交集验证未知，禁止覆盖或删除整体构件，事务已取消。",ex);
             }
         }
-        private static ObjectId AppendMember(Database db,Transaction tr,Group group,Prepared item)
+        private static ObjectId AppendMember(Database db,Transaction tr,Group group,Prepared item,ParametricAssemblyRecord record)
         {
             var bt=(BlockTable)tr.GetObject(db.BlockTableId,OpenMode.ForRead);
             var ms=(BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace],OpenMode.ForWrite);
@@ -198,7 +300,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             var obj=(Solid3d)item.Solid.Clone();
             obj.Layer=settings.LayerModel3D;
             var id=ms.AppendEntity(obj);tr.AddNewlyCreatedDBObject(obj,true);
-            SteelDataStorage.WriteParams(tr,obj,item.Params,cacheByHandle:false);
+            PersistMember(tr,obj,item,record);
             group.Append(id);
             return id;
         }
@@ -216,6 +318,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             try
             {
                 if(edit)previous=Prepare(rec,rec.Values);
+                CheckCancel();
                 using(var tr=db.TransactionManager.StartTransaction())
                 {
                     var groupDict=(DBDictionary)tr.GetObject(db.GroupDictionaryId,OpenMode.ForWrite);
@@ -240,22 +343,24 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                         var logical=new HashSet<string>(StringComparer.Ordinal);
                         foreach(ObjectId id in model)
                             if(!id.IsErased&&tr.GetObject(id,OpenMode.ForRead) is Solid3d solid&&
-                                SteelDataStorage.TryReadParams(solid,out var pp)&&pp.AssemblyGroupId==rec.GroupId)
+                                ReadGroup(tr,solid)==rec.GroupId)
                                 logical.Add(id.Handle.ToString());
                         if(!logical.SetEquals(rec.Handles.Values))throw new InvalidOperationException("逻辑组成员与记录不一致（可能存在复制件）；禁止覆盖。");
                         // Validate ALL previous members, including planned removals, before any mutation.
                         foreach(var old in previous)
                         {
+                            CheckCancel();
                             var id=FindId(db,rec.Handles[old.NodeId]);
                             var obj=tr.GetObject(id,OpenMode.ForRead) as Solid3d;
-                            if(obj==null||!SteelDataStorage.TryReadParams(obj,out var current)||!Equivalent(current,old.Params)||!SameShape(obj,old.Solid))
+                            if(obj==null||!MetadataMatches(tr,obj,old,rec)||!SameShape(obj,old.Solid))
                                 throw new InvalidOperationException("构件 "+old.NodeId+" 已被独立修改、移动或删除；整体更新已取消。");
                         }
                         foreach(var item in items)
                         {
+                            CheckCancel();
                             if(!rec.Handles.TryGetValue(item.NodeId,out string h))
                             {
-                                var added=AppendMember(db,tr,group,item);
+                                var added=AppendMember(db,tr,group,item,rec);
                                 assigned.Add(item.NodeId,added.Handle.ToString());
                                 continue;
                             }
@@ -263,11 +368,12 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                             var obj=(Solid3d)tr.GetObject(id,OpenMode.ForWrite);
                             SteelStructureBuilder.CopySolidKeepingLook(obj,item.Solid);
                             if(!SameShape(obj,item.Solid))throw new InvalidOperationException("实体复制校验失败："+item.NodeId);
-                            SteelDataStorage.WriteParams(tr,obj,item.Params,cacheByHandle:false);
+                            PersistMember(tr,obj,item,rec);
                             assigned.Add(item.NodeId,h);
                         }
                         foreach(string removed in delta.Removed)
                         {
+                            CheckCancel();
                             var id=FindId(db,rec.Handles[removed]);
                             group.Remove(id);
                             ((Solid3d)tr.GetObject(id,OpenMode.ForWrite)).Erase();
@@ -279,7 +385,8 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                         groupDict.SetAt(key,group);tr.AddNewlyCreatedDBObject(group,true);
                         foreach(var item in items)
                         {
-                            var id=AppendMember(db,tr,group,item);
+                            CheckCancel();
+                            var id=AppendMember(db,tr,group,item,rec);
                             assigned.Add(item.NodeId,id.Handle.ToString());
                         }
                     }
@@ -295,6 +402,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                     else{xr=new Xrecord();dict.SetAt(rec.GroupId,xr);tr.AddNewlyCreatedDBObject(xr,true);}
                     string encoded=Convert.ToBase64String(Encoding.UTF8.GetBytes(DslJsonCodec.SerializeWithDataContract(next)));
                     using(var rb=new ResultBuffer(Enumerable.Range(0,(encoded.Length+199)/200).Select(i=>new TypedValue((int)DxfCode.Text,encoded.Substring(i*200,Math.Min(200,encoded.Length-i*200)))).ToArray()))xr.Data=rb;
+                    CheckCancel();
                     tr.Commit();SteelDataStorage.ClearShortLivedCache(db);return next;
                 }
             }

@@ -4,6 +4,7 @@ import math
 import numpy as np
 
 def edges(s):
+    if s.HasRoundedColdFormedProfile:return _coldformed(s)
     parallel=s.HasParallelRolledRootFillets
     symmetric=s.Shape=="IBeam" or (parallel and s.Shape=="HBeam")
     vals=(s.H,s.B,s.Tw,s.Tf,s.FlangeSlopeDeg,s.RootRadiusMm,s.ToeRadiusMm,s.FlangeThicknessGaugeMm)
@@ -28,6 +29,29 @@ def edges(s):
     h/=2;b/=2
     p=np.array([(-h,-b),(-h+toe,-b),(-h+root,-t),(h-root,-t),(h-toe,-b),(h,-b),(h,b),(h-toe,b),(h-root,t),(-h+root,t),(-h+toe,b),(-h,b)] if symmetric else [(-h,-b),(h,-b),(h,b),(h-toe,b),(h-root,-b+t),(-h+root,-b+t),(-h+toe,b),(-h,b)])
     radii=[0,rt,rr,rr,rt,0,0,rt,rr,rr,rt,0] if symmetric else [0,0,0,rt,rr,rr,rt,0]
+    return _filleted_contour(p,radii)
+
+def _coldformed(s):
+    z=s.Shape=="ColdFormedZ"
+    if s.HasRoundedTube or s.Tf!=s.Tw or s.Tf2!=0 or s.Gap!=0 or (not z and s.B2!=0):
+        raise ValueError("Rounded cold-formed profile requires uniform sheet thickness and only Z unequal widths")
+    vals=(s.H,s.B,s.Tw,s.Lip,s.RootRadiusMm)+( (s.B2,) if z else () )
+    if not all(math.isfinite(v) and v>0 for v in vals):raise ValueError("All cold-formed dimensions must be explicit and positive")
+    x,y,t,l,ri=s.H/2,s.B/2,s.Tw,s.Lip,s.RootRadiusMm;ro=ri+t
+    if l<=t or 2*l>=s.H or t>=s.B or (z and (s.B2<=t or s.B2>s.B)):
+        raise ValueError("Invalid sheet lip, thickness or Z wide/narrow ordering")
+    if z:
+        lo,hi,f=-s.B+t/2,s.B2-t/2,t/2
+        p=np.array([(-x+l,lo),(-x,lo),(-x,f),(x-t,f),(x-t,hi-t),(x-l,hi-t),
+                    (x-l,hi),(x,hi),(x,-f),(-x+t,-f),(-x+t,lo+t),(-x+l,lo+t)])[::-1]
+        radii=[0,ro,ro,ri,ri,0,0,ro,ro,ri,ri,0][::-1]
+    else:
+        p=np.array([(-x,-y),(x,-y),(x,y),(x-l,y),(x-l,y-t),(x-t,y-t),(x-t,-y+t),
+                    (-x+t,-y+t),(-x+t,y-t),(-x+l,y-t),(-x+l,y),(-x,y)])
+        radii=[ro,ro,ro,0,0,ri,ri,ri,ri,0,0,ro]
+    return _filleted_contour(p,radii)
+
+def _filleted_contour(p,radii):
     n=len(p)
     def unit(v):return v/np.linalg.norm(v)
     def cross(u,v):return u[0]*v[1]-u[1]*v[0]
@@ -41,7 +65,7 @@ def edges(s):
     result=[]
     for i in range(n):
         j=(i+1)%n
-        if trims[i]+trims[j]>=np.linalg.norm(p[j]-p[i])-1e-8:raise ValueError("Tapered flange fillets overlap or consume an edge")
+        if trims[i]+trims[j]>=np.linalg.norm(p[j]-p[i])-1e-8:raise ValueError("Profile fillets overlap or consume an edge")
         if fillets[i][3]:result.append(fillets[i])
         result.append((fillets[i][1],fillets[j][0],None,0,0))
     return result

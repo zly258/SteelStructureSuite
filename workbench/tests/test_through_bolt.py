@@ -60,6 +60,18 @@ class ThroughBoltTests(unittest.TestCase):
         doc["connections"][0]["members"]["secondaryRef"]="F"
         with self.assertRaises(ValueError):self._build(doc)
 
+    def test_explicit_stock_coexists_with_valid_ordinary_bolted_hosts(self):
+        doc=json.loads(FIXTURE.read_text())
+        x={"id":"X","structureType":"ProfileExtrusion","material":"Q355B","placement":{"mode":"world","origin":[10000,10000,0]},"profileExtrusion":{"profile":[[0,0],[40,0],[40,20],[0,20]],"axisX":[1,0,0],"axisY":[0,1,0],"direction":[0,0,1],"lengthMm":10,"role":"plate"}}
+        doc['structures'].append(x)
+        m=self._build(doc);r=inspect_model(m,overlap_tol=.001)
+        self.assertEqual((13,13,0,0),(r['part_count'],r['valid_count'],r['interference_count'],r['unverified_pairs']))
+        self.assertEqual(10,sum(p.kind=='bolt' for p in m.parts))
+        x['placement']['origin']=[90,18,5] # actual adjacent bolt head volume
+        with self.assertRaises(ValueError):self._build(doc)
+        x['placement']['origin']=[10000,10000,0];doc['connections'][0]['members']['secondaryRef']='X'
+        with self.assertRaises(ValueError):self._build(doc)
+
     def test_gui_entry(self):
         from PySide6.QtWidgets import QApplication
         from workbench.gui import WorkbenchWindow

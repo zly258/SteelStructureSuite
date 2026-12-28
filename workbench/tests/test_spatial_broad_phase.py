@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Compare adaptive broad phase to the previous exact candidate and report semantics."""
+"""Compare adaptive broad phase to an independent conservative exact candidate predicate."""
 import random
 import unittest
 from pathlib import Path
@@ -13,15 +13,16 @@ from workbench.geometry import Manifold, Model, Part
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def legacy_pairs(boxes, preserve_x_order=False):
-    """Independent copy of the previous X-sweep and NumPy overlap predicate."""
+def legacy_pairs(boxes, preserve_x_order=False, overlap_tol=0.0):
+    """Independent X-sweep and conservative intersection-volume upper bound."""
     legacy = [np.array(bb).reshape(2, 3) for _, bb in boxes]
     for i, a in enumerate(legacy):
         for j, b in enumerate(legacy[i+1:], i+1):
             if b[0, 0] >= a[1, 0]:
                 break
-            if np.any(np.minimum(a[1], b[1])-np.maximum(a[0], b[0]) <= 1e-6):
-                continue
+            widths=np.minimum(a[1],b[1])-np.maximum(a[0],b[0])
+            if np.any(widths<=0):continue
+            if overlap_tol>0 and np.prod(widths)<overlap_tol*(1-1e-12):continue
             yield i, j
 
 
@@ -49,6 +50,23 @@ class SpatialBroadPhaseTests(unittest.TestCase):
             self.assertEqual(len(current), len(set(current)))
             self.assertEqual(legacy, list(engine._positive_aabb_pairs(boxes, True)))
 
+    def test_thin_large_overlap_is_never_discarded_by_axis_tolerance(self):
+        a=(0,0,0,1000,1000,10)
+        # 0.0000005 mm overlap on a million mm² face is 0.5 mm³.
+        b=(0,0,10-5e-7,1000,1000,20)
+        self.assertEqual([(0,1)],list(engine._positive_aabb_pairs(boxes_of([a,b]),overlap_tol=.001)))
+        # 0.0000000005 mm overlap bounds total volume below .001 mm³.
+        c=(0,0,10-5e-10,1000,1000,20)
+        self.assertEqual([],list(engine._positive_aabb_pairs(boxes_of([a,c]),overlap_tol=.001)))
+        self.assertEqual([(0,1)],list(engine._positive_aabb_pairs(boxes_of([a,c]),overlap_tol=0)))
+        d=(0,0,10,1000,1000,20)
+        self.assertEqual([],list(engine._positive_aabb_pairs(boxes_of([a,d]),overlap_tol=0)))
+        # Actual kernel, not only boxes: this previously skipped overlap is detectable.
+        parts=[Part('A','test','',Manifold.cube((1000,1000,10)),(.5,.5,.5)),Part('B','test','',Manifold.cube((1000,1000,10)).translate((0,0,10-5e-7)),(.5,.5,.5))]
+        r=engine.inspect_model(Model('regression-only',{},parts,[]),overlap_tol=.001)
+        self.assertEqual(1,r['intersection_tested']);self.assertEqual(1,r['interference_count']);self.assertEqual(0,r['unverified_pairs'])
+        self.assertAlmostEqual(r['interferences'][0]['intersection_mm3'],.5,delta=.05)
+
     def test_sparse_axis_chosen_without_quadratic_suffix_materialization(self):
         # 2000 long stock-like AABBs along X, separated along Y; this
         # exercises the formerly densely projected sweep direction.
@@ -58,7 +76,7 @@ class SpatialBroadPhaseTests(unittest.TestCase):
         self.assertEqual(len(order),2000)
         self.assertEqual([], list(engine._positive_aabb_pairs(boxes)))
 
-    def test_all_curated_geometry_reports_exactly_match_previous_sweep(self):
+    def test_all_curated_geometry_reports_exactly_match_conservative_reference(self):
         paths = [ROOT/'dsl'/p for p in (ROOT/'dsl/library-root.txt').read_text().splitlines()
                  if p and not p.startswith('#')]
         paths.extend(sorted((ROOT/'workbench/tests/fixtures/archived_cases').rglob('*.dsl.json')))

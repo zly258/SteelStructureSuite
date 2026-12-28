@@ -51,9 +51,21 @@ def decode(doc):
     sts=doc.get("structures")
     if not isinstance(sts,list) or len(sts)!=1:raise ValueError("DSL 必须有且仅有一个 structures 项")
     s=sts[0]
-    _keys(s,["id","tag","structureType","placement","geometry","sections","material","decomposeToMembers","options","engineering","profileExtrusion","profileRevolution"],"structure")
+    _keys(s,["id","tag","structureType","placement","geometry","sections","material","decomposeToMembers","options","engineering","profileExtrusion","profileRevolution","sphericalJoint","weldedGratingPanel"],"structure")
     if not isinstance(s.get("id"),str) or not s["id"].strip():raise ValueError("缺少构件 id")
     key=s.get("structureType")
+    if key=="SphericalJoint":
+        from .spherical_joint import validate
+        if doc.get("validationPolicy",{}).get("mode","strict")!="strict":raise ValueError("Only strict source policy")
+        for k,v in STRICT.items():
+            if k in doc.get("validationPolicy",{}) and doc["validationPolicy"][k]!=v:raise ValueError(f"Disabled policy: {k}")
+        return key,validate(s)
+    if key=="WeldedGratingPanel":
+        from .welded_grating import validate
+        if doc.get("validationPolicy",{}).get("mode","strict")!="strict":raise ValueError("仅允许 strict 源策略")
+        for k,v in STRICT.items():
+            if k in doc.get("validationPolicy",{}) and doc["validationPolicy"][k]!=v:raise ValueError(f"禁止弱化门禁：{k}")
+        return key,validate(s)
     if key=="ProfileRevolution":
         from .profile_revolution import validate
         if doc.get("validationPolicy",{}).get("mode","strict")!="strict":raise ValueError("仅允许 strict 源策略")
@@ -66,7 +78,7 @@ def decode(doc):
         for k,v in STRICT.items():
             if k in doc.get("validationPolicy",{}) and doc["validationPolicy"][k]!=v:raise ValueError(f"禁止弱化门禁：{k}")
         return key,validate(s)
-    if "profileExtrusion" in s or "profileRevolution" in s:raise ValueError("Explicit profile requires its own structure type")
+    if "profileExtrusion" in s or "profileRevolution" in s or "sphericalJoint" in s or "weldedGratingPanel" in s:raise ValueError("Explicit profile requires its own structure type")
     if key not in e.catalog():raise ValueError(f"原生类型不存在：{key}")
     if s.get("decomposeToMembers",False):raise NotImplementedError("不解析拆分为独立 CAD 图元的 DSL 执行方式")
     p=s.get("placement") or {}
@@ -130,9 +142,6 @@ def _decode_nodes(doc):
     if not isinstance(doc,dict):raise ValueError("DSL 必须是对象")
     nodes=doc.get("structures")
     if not isinstance(nodes,list) or not nodes:raise ValueError("DSL 至少需要一个 structures 项")
-    explicit=any(isinstance(n,dict) and n.get("structureType") in ("ProfileExtrusion","ProfileRevolution") for n in nodes)
-    if explicit and doc.get("connections"):
-        raise ValueError("Explicit profile geometry does not permit automatic connection operations")
 
     seen=set()
     result=[]
@@ -154,16 +163,14 @@ def _decode_nodes(doc):
 
 def load(path):
     nodes=_decode_nodes(read(path))
-    if any(key in ("ProfileExtrusion","ProfileRevolution") for _,key,_ in nodes):
-        if ap.has_sidecar(path):raise NotImplementedError("Explicit profile documents are editable through their source JSON; assembly sidecar not supported")
-        # Explicit source profiles are browsable, but editable source remains the JSON.
-        return ASSEMBLY_KEY,{}
+    if any(key in ("ProfileExtrusion","ProfileRevolution","SphericalJoint","WeldedGratingPanel") for _,key,_ in nodes):
+        if not ap.has_sidecar(path):return ASSEMBLY_KEY,{}
     if ap.has_sidecar(path):
         if any(c.get("connectionType")=="ThroughBolt" for c in read(path).get("connections",[])):raise NotImplementedError("ThroughBolt 暂不支持整体 sidecar 编辑，请修改原 DSL 后完整重建")
         ap.materialize(path)  # rejects a stale fingerprint or invalid recipe before UI activation
         recipe=ap._parse(ap.sidecar_path(path).read_text(encoding="utf-8"))
         return PARAMETRIC_ASSEMBLY_KEY,{p["name"]:p["defaultValue"] for p in recipe["parameters"]}
-    return (nodes[0][1],nodes[0][2]) if len(nodes)==1 else (ASSEMBLY_KEY,{})
+    return (nodes[0][1],nodes[0][2]) if len(nodes)==1 and nodes[0][1]!="WeldedGratingPanel" else (ASSEMBLY_KEY,{})
 def list_folder(path):
     root=Path(path).resolve()
     manifest=root/"library-root.txt"
@@ -441,6 +448,12 @@ def build_steel_plate(p):
 
 def build_preview(key, params):
     p=dict(params)
+    if key=="SphericalJoint":
+        from .spherical_joint import build
+        return build(p)
+    if key=="WeldedGratingPanel":
+        from .welded_grating import build
+        return build(p)
     if key=="ProfileRevolution":
         from .profile_revolution import build
         return build(p)
@@ -477,6 +490,11 @@ def build_preview(key, params):
             not isinstance(explicit_roll,(int,float)) or isinstance(explicit_roll,bool) or
             not math.isfinite(explicit_roll) or abs(explicit_roll)>360):
             raise ValueError("explicit roll requires centered independent base-free stock and legacy Vertical")
+    from .geometry import sections
+    _rounded_cold_names={x.Name.casefold() for x in sections().values() if x.HasRoundedColdFormedProfile}
+    explicit_cold=any(name in p and str(p[name]).casefold() in _rounded_cold_names for name in ("ColumnSection","BeamSection","BraceSection"))
+    if explicit_cold and (key not in ("LinearSteelMember","SteelColumn") or section_align!="Center" or plan_align!="Center"):
+        raise NotImplementedError("显式圆角 C/Z 仅支持以真实基准居中的独立直杆/立柱，禁止自动装配及偏边基线")
     circular_channel = key=="ArcSteelMember" and section(p["ColumnSection"]).HasTaperedChannel
     if circular_channel and (section_align!="Center" or plan_align!="Center" or section_orientation not in ("Vertical","Vertical180") or p.get("EndPointOffsetZ",0)!=0):
         raise NotImplementedError("斜翼缘槽钢仅支持中心对齐、直立或反向直立、等标高定半径圆弧")
@@ -577,7 +595,7 @@ def build_preview(key, params):
     model.warnings.extend(warnings)
     return model
 
-def build_file(path,overrides=None):
+def build_file(path,overrides=None,progress=None):
     if overrides is not None or ap.has_sidecar(path):
         if any(c.get("connectionType")=="ThroughBolt" for c in read(path).get("connections",[])):raise NotImplementedError("ThroughBolt 暂不支持整体 sidecar 编辑，请修改原 DSL 后完整重建")
         doc=ap.materialize(path,overrides)
@@ -591,7 +609,8 @@ def build_file(path,overrides=None):
         # Keep explicit native geometry for each node (never invent automatic
         # trimming or union across nodes). Part IDs and diagnostics stay traceable.
         parts=[];warnings=[];source_parts={}
-        for nodeid,key,params in nodes:
+        for i,(nodeid,key,params) in enumerate(nodes):
+            if progress:progress("实际构件建模",i+1,len(nodes))
             sub=build_preview(key,params)
             if key=="ProfileExtrusion":
                 tools=[]
@@ -629,9 +648,9 @@ def build_file(path,overrides=None):
                 m.warnings.append("多构件 ThroughBolt 原始 DSL；仅生成明确连接，不自动钻孔或合并。")
             else:m.warnings.append("多构件原始 DSL 只读预览；各构件按原始世界坐标放置，不自动添加节点、切割或合并。")
     if ap.has_sidecar(path):
-        audit=e.inspect_model(m,overlap_tol=0.001)
-        if audit["valid_count"]!=audit["part_count"] or audit["interference_count"]:raise ValueError("参数化整体出现无效实体或干涉")
-        interfaces=e.inspect_expected_connections(m,doc["metadata"]["parameterization"]["expectedConnections"])
+        audit=e.inspect_model(m,overlap_tol=0.001,progress=progress)
+        if audit["valid_count"]!=audit["part_count"] or audit["interference_count"] or audit["unverified_pairs"] or audit["issues"]:raise ValueError("参数化整体出现无效实体、求交未知、残缺或干涉")
+        interfaces=e.inspect_expected_connections(m,doc["metadata"]["parameterization"]["expectedConnections"],progress=progress)
         if interfaces["unconnected_pairs"] or interfaces["isolated_aabb_parts"]:raise ValueError("参数化整体声明的接触未满足")
     # Verified strict gate sidecar is immutable validation context, not inferred from rendering.
     # Reports are supplied separately; CAD batch always revalidates the input.
@@ -650,6 +669,10 @@ def build_file(path,overrides=None):
         if key in ("SpaceGridTruss","TriangularPipeTruss","TrapezoidalPipeTruss","SteelTiedArchBridge"):
             m.warnings.append(prefix+"原生 DSL 入口部分名义钢管用实心圆杆/矩形杆表达，几何体积不可直接用于算量。")
     m.warnings.append("DSL 工程门禁与 ACIS 真机结果由 CAD 批量命令重新校验；离线图仅几何预览。")
+    if ap.has_sidecar(path):
+        audit["dsl_validation"]=m.dsl_validation
+        audit["warnings"]=list(m.warnings)
+        m.assembly_inspection=audit;m.assembly_contacts=interfaces
     return m
 
 def save_copy(source_path,params,target_path):

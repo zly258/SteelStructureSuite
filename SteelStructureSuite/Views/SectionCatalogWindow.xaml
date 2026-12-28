@@ -289,8 +289,8 @@
                                                 <ColumnDefinition Width="Auto" MinWidth="82" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="下翼缘宽 B2" VerticalAlignment="Center" />
-                                            <TextBox x:Name="TxtB2" Grid.Column="1" Text="240" ToolTip="不等翼缘焊接H型钢下翼缘宽度 (mm)" TextChanged="OnParamInputChanged" />
+                                            <TextBlock Text="第二翼缘宽 B2" VerticalAlignment="Center" />
+                                            <TextBox x:Name="TxtB2" Grid.Column="1" Text="240" ToolTip="不等翼缘焊接H型钢第二翼缘宽度；圆角冷弯Z型钢此项为窄翼缘 F (mm)" TextChanged="OnParamInputChanged" />
                                         </Grid>
 
                                         <Grid x:Name="PanelTf2" Grid.Row="2" Grid.Column="2" Visibility="Collapsed" Margin="0,6,0,0">
@@ -335,7 +335,7 @@
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="根圆角 R" VerticalAlignment="Center" />
-                                            <TextBox x:Name="TxtRoot" Grid.Column="1" Text="0" ToolTip="腹板与内翼缘相切半径 (mm)" TextChanged="OnParamInputChanged" />
+                                            <TextBox x:Name="TxtRoot" Grid.Column="1" Text="0" ToolTip="热轧根圆角或冷弯内弯半径 (mm)" TextChanged="OnParamInputChanged" />
                                         </Grid>
 
                                         <Grid x:Name="PanelToe" Grid.Row="3" Grid.Column="0" Visibility="Collapsed" Margin="0,6,0,0">

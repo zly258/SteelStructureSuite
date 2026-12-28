@@ -88,7 +88,7 @@ namespace SteelStructureSuite.Views.Controls
             }
             else if (sec.Shape == SectionShapeType.ZBeam || sec.Shape == SectionShapeType.ColdFormedZ)
             {
-                envW = Math.Max(secB, 2.0 * secB - secTw);
+                envW = sec.HasRoundedColdFormedProfile?Math.Max(secB,2*Math.Max(sec.B,sec.B2)-sec.Tw):Math.Max(secB, 2.0 * secB - secTw);
             }
 
             double scale = Math.Min(drawW / Math.Max(1.0, envW), drawH / Math.Max(1.0, envH)) * 0.86;

@@ -11,6 +11,8 @@ import re
 from pathlib import Path
 
 from .geometry import section
+FIXED_MEMBER_LIMIT=1000
+REPEATED_MEMBER_LIMIT=500
 
 def _keys(obj, allowed):
     if not isinstance(obj, dict) or set(obj) - set(allowed.split()):
@@ -38,6 +40,21 @@ def has_sidecar(source):
 def finite(v):
     return isinstance(v,(float,int)) and not isinstance(v,bool) and math.isfinite(v)
 
+def _explicit_slot(node,target):
+    m=re.fullmatch(r"(profileExtrusion|profileRevolution)\.(lengthMm|radiusMm|sweepDeg|circularTube\.(?:outerDiameterMm|wallThicknessMm)|(?:profile|holes)\[(0|[1-9][0-9]{0,2})\]\[(0|1|2)\])",target or "")
+    if not m:raise ValueError("unsupported target")
+    kind,field,row,col=m.groups();extrusion=kind=="profileExtrusion"
+    if node["structureType"]!=("ProfileExtrusion" if extrusion else "ProfileRevolution"):raise ValueError("source type mismatch")
+    spec=node[kind]
+    if extrusion and field=="lengthMm" or not extrusion and field in ("radiusMm","sweepDeg"):return spec,field
+    if not extrusion and field.startswith("circularTube."):return spec["circularTube"],field.split(".")[1]
+    if row is not None:
+        holes=field.startswith("holes[");r=int(row);c=int(col)
+        if holes and not extrusion or not holes and c>1:raise ValueError("invalid coordinate")
+        try:return spec["holes" if holes else "profile"][r],c
+        except (IndexError,KeyError) as exc:raise ValueError("binding requires existing source coordinate") from exc
+    raise ValueError("unsupported target")
+
 def resolve(source_json,recipe_json,overrides=None):
     recipe=_parse(recipe_json)
     _keys(recipe,"version sourceSha256 parameters bindings constraints contacts repeats")
@@ -59,7 +76,7 @@ def resolve(source_json,recipe_json,overrides=None):
             for c in choices:section(c)
         else:
             lo=p.get("min");hi=p.get("max")
-            if kind not in ("length","integer") or not finite(lo) or not finite(hi) or not 0<=lo<=hi<=1e6:raise ValueError("invalid numeric definition")
+            if kind not in ("length","integer","angle") or not finite(lo) or not finite(hi) or not (-359.999 if kind=="angle" else 0)<=lo<=hi<=(359.999 if kind=="angle" else 1e6):raise ValueError("invalid numeric definition")
             for x in (default,value):
                 if not re.fullmatch(r"\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?\s*",x):raise ValueError("invalid numeric value")
                 n=float(x)
@@ -88,6 +105,7 @@ def resolve(source_json,recipe_json,overrides=None):
         if not finite(c.get("minimum")) or evaluate(c)<c["minimum"]-1e-7:raise ValueError("constraint failed: "+str(c.get("description")))
     source=_parse(source_json)
     _keys(source,"$schema dslVersion minSuiteVersion metadata validationPolicy axisGrids gridModelings structures connections assemblyGroups")
+    if source.get("connections"):raise ValueError("sidecar connection editing is not supported")
     if "$schema" in source and not isinstance(source["$schema"],str):raise ValueError("$schema must be a string")
     nodes={};original_ids=set()
     for node in source["structures"]:
@@ -145,10 +163,10 @@ def resolve(source_json,recipe_json,overrides=None):
         repeat_plans.append((r,members,axis,count,start,end))
     fixed_tags={n["tag"].casefold() for ident,n in nodes.items() if ident.casefold() not in repeated and isinstance(n.get("tag"),str)}
     if generated_ids & ((original_ids-repeated)|fixed_tags):raise ValueError("generated repeat identity or tag collides with fixed source node")
-    if recipe["version"]==2 and len(nodes)-len(repeated)+len(generated_ids)>500:raise ValueError("assembly exceeds 500 members")
+    if len(nodes)-len(repeated)+len(generated_ids)>(FIXED_MEMBER_LIMIT if recipe["version"]==1 else REPEATED_MEMBER_LIMIT):raise ValueError("assembly exceeds fixed/repeat member budget")
     contacts=[];contact_keys=set()
     def declare(a,b):
-        if recipe["version"]==2 and len(contacts)>=20000:raise ValueError("repeat contact count exceeds 20000")
+        if len(contacts)>=20000:raise ValueError("repeat contact count exceeds 20000")
         key=tuple(sorted((a.casefold(),b.casefold())))
         if a==b or key in contact_keys:raise ValueError("invalid or duplicate declared contact")
         contact_keys.add(key);contacts.append([a,b])
@@ -167,16 +185,36 @@ def resolve(source_json,recipe_json,overrides=None):
         key=(ident,target)
         if ident not in nodes or key in slots or ident.casefold() in repeated and (ident not in template_axes or template_axes[ident]==target):raise ValueError("unknown or duplicate target")
         slots.add(key);node=nodes[ident]
+        station_match=re.fullmatch(r"options\.memberMachining\[(0|[1-9][0-9]{0,2})\]\.station",target)
+        if station_match:
+            raw=node.get("options",{}).get("memberMachining")
+            if node.get("structureType") not in ("LinearSteelMember","SteelColumn") or not isinstance(raw,str) or b.get("parameter") or not isinstance(b.get("terms"),list) or any(defs.get(t.get("parameter"),{}).get("type")=="angle" for t in b["terms"]):raise ValueError("machining station requires affine length")
+            records=raw.split(";");k=int(station_match.group(1))
+            if k>=len(records) or any(t.startswith("F,") for t in records):raise ValueError("station absent or F unsupported")
+            fields=records[k].split(",")
+            if not ((fields[0]=="H" and len(fields)==5) or (fields[0]=="S" and len(fields)==7) or (fields[0] in ("R","N") and len(fields)==6)):raise ValueError("invalid H/S/R/N record")
+            if abs(float(fields[2])-evaluate(b,True))>1e-7:raise ValueError("default does not reproduce source station")
+            fields[2]=format(evaluate(b),".17g");records[k]=",".join(fields);node["options"]["memberMachining"]=";".join(records);continue
         if target in ("originX","originY","originZ"):container=node["placement"]["origin"];slot="XYZ".index(target[-1])
+        elif target=="endPointOffsetZ":
+            if node.get("structureType")!="LinearSteelMember" or target not in node.get("options",{}):raise ValueError("endPointOffsetZ requires existing independent LinearSteelMember")
+            container=node["options"];slot=target
         elif target in ("span","length","height","plateThicknessMm","bayCount"):container=node["geometry"];slot=target
+        elif target in ('gratingLengthMm', 'gratingWidthMm', 'gratingBearingDepthMm', 'gratingBearingThicknessMm', 'gratingBearingPitchMm', 'gratingCrossbarDiameterMm', 'gratingCrossbarDepthMm', 'gratingCrossbarThicknessMm', 'gratingCrossbarPitchMm', 'gratingBandThicknessMm'):
+            if node.get("structureType")!="WeldedGratingPanel":raise ValueError("grating target requires actual grating node")
+            container=node["weldedGratingPanel"];slot=target[7].lower()+target[8:]
         elif target in ("columnSection","beamSection","braceSection"):container=node["sections"];slot=target
-        else:raise ValueError("unsupported target")
+        else:container,slot=_explicit_slot(node,target)
         if target.endswith("Section"):
             p=b.get("parameter")
             if p not in defs or defs[p]["type"]!="section" or "terms" in b or b.get("constant",0)!=0 or not isinstance(container[slot],str):raise ValueError("section target requires section parameter")
             container[slot]=values[p]
         else:
             if b.get("parameter") or not finite(container[slot]):raise ValueError("numeric target requires terms")
+            explicit=target.startswith(("profileExtrusion.","profileRevolution.","grating"))
+            angle=target=="profileRevolution.sweepDeg"
+            if not isinstance(b.get("terms"),list) or any((defs.get(t.get("parameter"),{}).get("type")=="angle")!=angle for t in b["terms"]):raise ValueError("binding unit mismatch")
+            if (explicit or target=="endPointOffsetZ" or node.get("structureType") in ("ProfileExtrusion","ProfileRevolution","SphericalJoint","WeldedGratingPanel") and target.startswith("origin")) and abs(container[slot]-evaluate(b,True))>1e-7:raise ValueError("default does not reproduce source coordinate")
             n=evaluate(b)
             if target=="bayCount" and n!=math.trunc(n):raise ValueError("bayCount must be integer")
             container[slot]=n

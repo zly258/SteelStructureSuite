@@ -142,12 +142,16 @@ namespace SteelStructureSuite.Domain.Models
             out List<MemberMachiningFeature> features,out string error)
         {
             features=new List<MemberMachiningFeature>();
-            error="F 相贯加工仅支持独立等径圆形空心管，两端每端最多一条；禁止混用其他孔槽及斜切。";
+            error="F 相贯加工仅支持独立等径圆形空心管，两端每端最多一条；禁止混用其他孔槽；仅允许一条 F 与相反端独立斜切。";
             if(section.Shape!=SectionShapeType.PipeTube||section.H!=section.B||records.Length>2||
-               Array.Exists(slopes,v=>v!=0))return false;
+               (Array.Exists(slopes,v=>v!=0)&&records.Length!=1))return false;
             double r=section.H/2,inner=r-section.Tw;
             if(!(section.Tw>=1&&inner>1.5&&r<=500000))return false;
             double totalExtent=0;
+            if(Array.Exists(slopes,v=>v!=0))
+            {
+                for(int i=0;i<4;i+=2){if(!MemberEndCutGeometry.TrySupport(section,slopes[i+1],slopes[i],out double l,out double h))return false;totalExtent+=h-l;}
+            }
             var ends=new HashSet<string>();
             foreach(string record in records)
             {
@@ -165,12 +169,13 @@ namespace SteelStructureSuite.Domain.Models
                 error="主、支管轴线过于平行，或主外径/支管端面接入不合法；整端面必须被主圆管外径严格包住。";
                 if(sin2<.01)return false;
                 bool atStart=a[1]=="Start";double z0=atStart?0:length,sign=atStart?1:-1;
+                if(slopes[atStart?0:2]!=0||slopes[atStart?1:3]!=0){error="F 相贯端不可再普通斜切，仅可斜切相反端。";return false;}
                 double px=-cx,py=-cy,pz=z0-cz,proj=px*dx+py*dy+pz*dz;
                 double distance=Math.Sqrt(Math.Pow(px-proj*dx,2)+Math.Pow(py-proj*dy,2)+Math.Pow(pz-proj*dz,2));
-                // Exact limiting case for equal-OD, perpendicular, truly concentric
-                // T-joints: two terminal rim tangent points, no interior offset.
-                bool equalOrthogonal=Math.Abs(R-r)<=1e-9&&Math.Abs(dz)<=1e-9&&distance<=1e-9;
-                if(!equalOrthogonal&&(!(R>r+Clearance)||!(distance+r<R-Clearance)))return false;
+                // Exact limiting case for equal-OD, intersecting centered axes
+                // joints: terminal rim tangent points, no interior offset. Oblique Steinmetz volume scales by 1/sin(angle).
+                bool equalCentered=Math.Abs(R-r)<=1e-9&&distance<=1e-9;
+                if(!equalCentered&&(!(R>r+Clearance)||!(distance+r<R-Clearance)))return false;
                 totalExtent+=(R+distance+r)/Math.Sqrt(sin2);
                 error="相贯切除端区重叠或会切去整个毛坯，保留原实体。";
                 if(totalExtent>=length-Clearance)return false;
@@ -206,10 +211,10 @@ namespace SteelStructureSuite.Domain.Models
                         double v=c*c*Math.Sqrt(r*r-inner*inner*ss*ss);
                         sum+=(j==0||j==n?1:j%2==0?2:4)*v;
                     }
-                    return 8*r*r*r/3-4*inner*inner*sum*step/3;
+                    return (8*r*r*r/3-4*inner*inner*sum*step/3)/Math.Sqrt(sin2);
                 }
-                double coarse=equalOrthogonal?EqualVolume(128):Integrate(16,128);
-                double volume=equalOrthogonal?EqualVolume(256):Integrate(32,256);
+                double coarse=equalCentered?EqualVolume(128):Integrate(16,128);
+                double volume=equalCentered?EqualVolume(256):Integrate(32,256);
                 error="相贯切除量积分未收敛，拒绝不确定几何。";
                 if(double.IsNaN(volume)||double.IsInfinity(volume)||volume<=.001||
                    Math.Abs(volume-coarse)>Math.Max(.01,volume*1e-6))return false;
@@ -226,6 +231,13 @@ namespace SteelStructureSuite.Domain.Models
             out double lo,out double hi,out double forbiddenLo,out double forbiddenHi)
         {
             normalX=false;center=t=lo=hi=forbiddenLo=forbiddenHi=0;
+            if(s.HasRoundedColdFormedProfile)
+            {
+                try{TaperedChannelProfile.Create(s);}catch(ArgumentException){return false;}
+                if(face!="Web")return false;
+                t=s.Tw;center=s.Shape==SectionShapeType.ColdFormedC?-s.B/2+t/2:0;
+                lo=-s.H/2+t+s.RootRadiusMm;hi=-lo;return true;
+            }
             // Face machining assumes constant thickness and planar attachment faces.
             if(s.HasRoundedTube)return false;
             if(s.HasTaperedChannel&&!s.HasParallelRolledRootFillets)

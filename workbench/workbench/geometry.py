@@ -37,6 +37,10 @@ class Section:
         return self.Shape in ("HBeam","IBeam","Channel") and self.RootRadiusMm>0 and self.FlangeSlopeDeg==self.ToeRadiusMm==self.FlangeThicknessGaugeMm==0
 
     @property
+    def HasRoundedColdFormedProfile(self):
+        return self.Shape in ("ColdFormedC","ColdFormedZ") and self.RootRadiusMm>0 and self.FlangeSlopeDeg==self.ToeRadiusMm==self.FlangeThicknessGaugeMm==0
+
+    @property
     def HasTaperedChannel(self):
         return any((self.FlangeSlopeDeg,self.RootRadiusMm,self.ToeRadiusMm,self.FlangeThicknessGaugeMm))
 
@@ -238,6 +242,11 @@ def member_profile_support(sec,qx,qy):
     tw=sec.Tw;tf=sec.Tf or tw
     if not all(math.isfinite(v) for v in (h,b,qx,qy)) or min(h,b)<=0:
         raise ValueError("invalid section dimensions")
+    if sec.HasRoundedColdFormedProfile:
+        from .tapered_channel import edges
+        edges(sec)
+        if qx!=0 or qy!=0:raise ValueError("斜切真实冷弯卷边截面尚未验证")
+        return 0.,0.
     if sec.HasRoundedTube:
         from .rounded_tube import support
         extent=support(sec,qx,qy);return -extent,extent
@@ -278,7 +287,7 @@ def member_with_end_cuts(sec,a,b,start_yaw=0.,start_pitch=0.,end_yaw=0.,end_pitc
     for i,(depth,(yaw,pitch),(lo,hi)) in enumerate(zip(depths,values,supports)):
         norm=math.sqrt(1+yaw*yaw+pitch*pitch);normal_depth=depth/norm
         if 0<normal_depth<1:
-            if sec.Shape not in ("RectTube","SquareTube","WeldedBox","PipeTube","RoundBar","SquareBar","FlatBar") or sec.HasTaperedChannel or normal_depth<.001 or abs(lo+hi)>1e-7:
+            if sec.Shape not in ("RectTube","SquareTube","WeldedBox","PipeTube","RoundBar","SquareBar","FlatBar","HBeam","IBeam","WeldedHBeam") or (sec.HasTaperedChannel and not sec.HasParallelRolledRootFillets) or any((sec.B2,sec.Tf2,sec.Lip,sec.Gap)) or normal_depth<.001 or abs(lo+hi)>1e-7:
                 raise ValueError("native trim normal discard depth below 1 mm requires a supported symmetric prismatic shape")
             allowance[i]=2*norm
     if sum(depths)>=length:raise ValueError("end cuts leave no guaranteed central material")

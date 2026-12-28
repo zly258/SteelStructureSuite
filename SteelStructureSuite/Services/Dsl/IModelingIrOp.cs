@@ -16,7 +16,9 @@ namespace SteelStructureSuite.Services.Dsl
         CreateConnection = 4,
         AssignAssemblyGroup = 5,
         CreateProfileExtrusion = 6,
-        CreateProfileRevolution = 7
+        CreateProfileRevolution = 7,
+        CreateSphericalJoint = 8,
+        CreateWeldedGrating = 9
     }
 
     /// <summary>无头建模 IR 单步指令接口。</summary>

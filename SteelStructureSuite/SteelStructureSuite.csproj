@@ -210,6 +210,8 @@
     <Compile Include="Services\Dsl\DslProfileExtrusion.cs" />
     <Compile Include="Services\Dsl\DslExplicitContour.cs" />
     <Compile Include="Services\Dsl\DslProfileRevolution.cs" />
+    <Compile Include="Services\Dsl\DslSphericalJoint.cs" />
+    <Compile Include="Services\Dsl\DslWeldedGrating.cs" />
     <Compile Include="Services\Dsl\DslThroughBolt.cs" />
     <Compile Include="Services\Dsl\DslCapabilityCatalogExporter.cs" />
     <Compile Include="Services\Dsl\DslLibraryService.cs" />
@@ -238,6 +240,8 @@
     <Compile Include="Services\Dsl\Cad\DslCadExecutor.cs" />
     <Compile Include="Services\Dsl\Cad\DslProfileExtrusionCad.cs" />
     <Compile Include="Services\Dsl\Cad\DslProfileRevolutionCad.cs" />
+    <Compile Include="Services\Dsl\Cad\DslSphericalJointCad.cs" />
+    <Compile Include="Services\Dsl\Cad\DslWeldedGratingCad.cs" />
     <Compile Include="Services\Dsl\Cad\DslThroughBoltCad.cs" />
     <Compile Include="Services\Dsl\Cad\DslParametricAssemblyCad.cs" />
     <Compile Include="Commands\DslCommands.cs" />

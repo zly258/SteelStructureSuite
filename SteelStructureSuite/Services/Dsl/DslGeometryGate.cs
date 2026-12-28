@@ -48,11 +48,9 @@ namespace SteelStructureSuite.Services.Dsl
             try { CheckJsonShape(json, raw, report); }
             catch (Exception ex) { Fail(report,null,"$","几何字段校验失败："+ex.Message); }
             var explicitProfileOps=new List<IModelingIrOp>();
-            var explicitNodes=raw.Structures.Where(s=>s?.StructureType==DslProfileExtrusion.Type||s?.StructureType==DslProfileRevolution.Type).ToList();
+            var explicitNodes=raw.Structures.Where(s=>s?.StructureType==DslProfileExtrusion.Type||s?.StructureType==DslProfileRevolution.Type||s?.StructureType==DslSphericalJoint.Type||s?.StructureType==DslWeldedGrating.Type).ToList();
             if(explicitNodes.Count>0)
             {
-                if(raw.Connections.Count>0)
-                    Fail(report,null,"$","Explicit source profile extrusion/revolution cannot use automatic connection operations.");
                 if(report.Diagnostics.Any(d=>d.Severity==CheckSeverity.Fail))return Finish(report);
                 var preceding=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach(var node in raw.Structures)
@@ -63,7 +61,7 @@ namespace SteelStructureSuite.Services.Dsl
                 }
                 foreach(var node in explicitNodes)
                 {
-                    try { explicitProfileOps.Add(node.StructureType==DslProfileExtrusion.Type?(IModelingIrOp)DslProfileExtrusion.Plan(node):DslProfileRevolution.Plan(node)); }
+                    try { explicitProfileOps.Add(node.StructureType==DslProfileExtrusion.Type?(IModelingIrOp)DslProfileExtrusion.Plan(node):node.StructureType==DslProfileRevolution.Type?(IModelingIrOp)DslProfileRevolution.Plan(node):node.StructureType==DslSphericalJoint.Type?(IModelingIrOp)DslSphericalJoint.Plan(node):DslWeldedGrating.Plan(node)); }
                     catch(Exception ex) { Fail(report,node?.Id,"$.structures",ex.Message); }
                 }
                 if(report.Diagnostics.Any(d=>d.Severity==CheckSeverity.Fail))return Finish(report);
@@ -72,6 +70,8 @@ namespace SteelStructureSuite.Services.Dsl
                 raw.Structures=raw.Structures.Except(explicitNodes).ToList();
                 if(raw.Structures.Count==0)
                 {
+                    if(raw.Connections.Count>0)
+                    {Fail(report,null,"$.connections","ThroughBolt requires validated ordinary stock and flat polygon plate hosts; explicit profile geometry cannot be a host.");return Finish(report);}
                     var result=new ModelingExecutionPlan{DslVersion=raw.DslVersion,ProjectName=raw.Metadata?.ProjectName,GeometryOnlyUnreviewed=true};
                     result.Operations.AddRange(explicitProfileOps);
                     plan=result;report.PlanId=result.PlanId;report.CanExecuteGeometry=true;
@@ -107,6 +107,11 @@ namespace SteelStructureSuite.Services.Dsl
                 if ((linear||column) && (string.IsNullOrWhiteSpace(s.Sections?.ColumnSection) ||
                     SectionCatalogService.TryFindByName(s.Sections.ColumnSection)==null))
                     Fail(report,s.Id,path+".sections.columnSection","必须提供存在的实际截面；禁止默认替代。");
+                if ((linear||column)&&!string.IsNullOrWhiteSpace(s.Sections?.ColumnSection)&&
+                    SectionCatalogService.TryFindByName(s.Sections.ColumnSection)?.HasRoundedColdFormedProfile==true&&
+                    ((!string.IsNullOrWhiteSpace(s.Options?.SectionAlign)&&!Eq(s.Options.SectionAlign,"Center"))||
+                     (!string.IsNullOrWhiteSpace(s.Options?.PlanAlign)&&!Eq(s.Options.PlanAlign,"Center"))))
+                    Fail(report,s.Id,path+".options","显式圆角 C/Z 以真实基准居中定位；禁止使用未经验证的偏边基线。");
                 if(circular)
                 {
                     var sec=string.IsNullOrWhiteSpace(s.Sections?.ColumnSection)?null:SectionCatalogService.TryFindByName(s.Sections.ColumnSection);
@@ -249,6 +254,23 @@ namespace SteelStructureSuite.Services.Dsl
                 {
                     var e=items[i];var s=raw.Structures[i];string path=$"$.structures[{i}]";
                     if(s==null)continue;
+                    if(s.StructureType==DslSphericalJoint.Type)
+                    {
+                        Keys(e,"id tag structureType placement material sphericalJoint",path,r);
+                        Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
+                        var sj=Find(e,"sphericalJoint");
+                        Keys(sj,"outerDiameterMm wallThicknessMm boreDiameterMm boreAxis role sourceId",path+".sphericalJoint",r);
+                        foreach(var k in new[]{"outerDiameterMm","wallThicknessMm","boreDiameterMm","boreAxis","role"})
+                            if(Find(sj,k)==null)Fail(r,s.Id,path+".sphericalJoint."+k,"Explicit spherical joint required field.");
+                        continue;
+                    }
+                    if(s.StructureType==DslWeldedGrating.Type)
+                    {
+                        Keys(e,"id tag structureType placement material weldedGratingPanel",path,r);
+                        Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
+                        Keys(Find(e,"weldedGratingPanel"),"role lengthMm widthMm bearingDepthMm bearingThicknessMm bearingPitchMm crossbarShape crossbarDiameterMm crossbarDepthMm crossbarThicknessMm crossbarPitchMm bandThicknessMm",path+".weldedGratingPanel",r);
+                        continue;
+                    }
                     if(s.StructureType==DslProfileRevolution.Type)
                     {
                         Keys(e,"id tag structureType placement material profileRevolution",path,r);
@@ -262,7 +284,11 @@ namespace SteelStructureSuite.Services.Dsl
                     {
                         Keys(e,"id tag structureType placement material profileExtrusion",path,r);
                         Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
-                        Keys(Find(e,"profileExtrusion"),"profile profileBulges holes trimAgainst axisX axisY direction lengthMm role sourceId",path+".profileExtrusion",r);
+                        var pe=Find(e,"profileExtrusion");
+                        Keys(pe,"profile profileBulges holes trimAgainst clipPlanes transverseBores axisX axisY direction lengthMm role sourceId",path+".profileExtrusion",r);
+                        foreach(var plane in Children(Find(pe,"clipPlanes")))Keys(plane,"point normal",path+".profileExtrusion.clipPlanes",r);
+                        foreach(var bore in Children(Find(pe,"transverseBores")))Keys(bore,"center axis diameterMm depthMm expectedRemovedVolumeMm3",path+".profileExtrusion.transverseBores",r);
+
                         continue;
                     }
                     Keys(e,"id tag structureType placement geometry sections material decomposeToMembers options engineering",path,r);

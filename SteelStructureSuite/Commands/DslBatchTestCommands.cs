@@ -259,6 +259,14 @@ namespace SteelStructureSuite.Commands
                                 (entity == null || !ConnectionDataStorage.TryReadConnectionData(tr, entity, out var savedConnection) ||
                                  savedConnection.Input.ConnectionType != cn.ConnectionType))
                                 report.Errors.Add(op.SourceNodeId + ": 原生节点 XRecord 回读不一致。");
+                            if(op is CreateSphericalJointOp joint &&
+                                (entity==null||!DslSphericalJointCad.TryRead(tr,entity,out var savedJoint)||
+                                DslJsonCodec.SerializeWithDataContract(savedJoint)!=DslJsonCodec.SerializeWithDataContract(joint.Source)))
+                                report.Errors.Add(op.SourceNodeId+": explicit spherical joint source XRecord differs.");
+                            if(op is CreateWeldedGratingOp grating &&
+                                (entity==null||!DslWeldedGratingCad.TryRead(tr,entity,out var savedGrating)||
+                                DslJsonCodec.SerializeWithDataContract(savedGrating)!=DslJsonCodec.SerializeWithDataContract(grating.Source)))
+                                report.Errors.Add(op.SourceNodeId+": explicit grating source XRecord differs.");
                             if(op is CreateProfileRevolutionOp arc &&
                                 (entity==null||!DslProfileRevolutionCad.TryRead(tr,entity,out var savedArc)||
                                 DslJsonCodec.SerializeWithDataContract(savedArc)!=DslJsonCodec.SerializeWithDataContract(arc.Source)))

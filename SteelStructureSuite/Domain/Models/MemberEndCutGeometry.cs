@@ -19,6 +19,11 @@ namespace SteelStructureSuite.Domain.Models
                 try{max=RoundedTubeProfile.Create(section).Support(qx,qy);}catch(ArgumentException){return false;}
                 min=-max;return Finite(max);
             }
+            if(section.HasRoundedColdFormedProfile)
+            {
+                try{TaperedChannelProfile.Create(section);}catch(ArgumentException){return false;}
+                return qx==0&&qy==0;
+            }
             if(section.HasTaperedChannel)
             {
                 try{TaperedChannelProfile.Create(section);}catch(ArgumentException){return false;}
@@ -124,13 +129,14 @@ namespace SteelStructureSuite.Domain.Models
         // Tapered, asymmetric and unknown shapes retain their original rejection.
         internal static bool SupportsShallowAllowance(SectionProfile section)
         {
-            if(section==null || section.HasTaperedChannel)return false;
+            if(section==null || (section.HasTaperedChannel&&!section.HasParallelRolledRootFillets) || section.B2!=0 || section.Tf2!=0 || section.Lip!=0 || section.Gap!=0)return false;
             switch(section.Shape)
             {
                 case SectionShapeType.RectTube: case SectionShapeType.SquareTube:
                 case SectionShapeType.WeldedBox: case SectionShapeType.PipeTube:
                 case SectionShapeType.RoundBar: case SectionShapeType.SquareBar:
-                case SectionShapeType.FlatBar: return true;
+                case SectionShapeType.FlatBar:
+                case SectionShapeType.HBeam: case SectionShapeType.IBeam: case SectionShapeType.WeldedHBeam: return true;
                 default: return false;
             }
         }

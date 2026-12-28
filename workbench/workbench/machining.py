@@ -37,6 +37,12 @@ class Feature:
     def volume(self):return self.fishmouth_volume if self.kind=="F" else (self.clipped_area if self.rectangle else math.pi*self.diameter**2/4+(self.length-self.diameter)*self.diameter)*self.thickness
 
 def face_data(s,face):
+    if s.HasRoundedColdFormedProfile:
+        from .tapered_channel import edges
+        edges(s)
+        if face!="Web":raise ValueError("真实冷弯卷边截面仅支持平面腹板加工")
+        a=s.H/2-s.Tw-s.RootRadiusMm
+        return False,(-s.B/2+s.Tw/2 if s.Shape=="ColdFormedC" else 0.),s.Tw,-a,a,None
     if s.HasRoundedTube:raise ValueError("Rounded tube face machining is not yet validated")
     if s.HasTaperedChannel and not s.HasParallelRolledRootFillets:
         if face!="Web":raise ValueError("Only exact constant-thickness tapered-section web may be machined")
@@ -150,11 +156,14 @@ def plan(raw,sec,length,cuts=(0,0,0,0)):
     return features
 
 def _fishmouth(records,sec,length,cuts):
-    if sec.Shape!="PipeTube" or sec.H!=sec.B or len(records)>2 or any(cuts):
+    if sec.Shape!="PipeTube" or sec.H!=sec.B or len(records)>2 or (any(cuts) and len(records)!=1):
         raise ValueError("F requires prismatic circular hollow branch; no mixed machining/end mitres")
     r=sec.H/2;inner=r-sec.Tw
     if not (sec.Tw>=1 and inner>1.5 and r<=500000):raise ValueError("invalid branch wall")
     result=[];ends=set();total_extent=0.
+    if any(cuts):
+        for i in (0,2):
+            lo,hi=member_profile_support(sec,math.tan(math.radians(cuts[i+1])),math.tan(math.radians(cuts[i])));total_extent+=hi-lo
     for record in records:
         t=record.split(',')
         if len(t)!=9 or t[0]!="F" or t[1] not in ("Start","End") or t[1] in ends:raise ValueError("invalid fishmouth format/duplicate end")
@@ -164,9 +173,11 @@ def _fishmouth(records,sec,length,cuts):
         if dn<=1e-9:raise ValueError("zero host axis")
         d=d/dn;sin2=float(d[:2]@d[:2])
         z0=0 if t[1]=="Start" else length;sign=1 if t[1]=="Start" else -1
+        i=0 if t[1]=="Start" else 2
+        if cuts[i] or cuts[i+1]:raise ValueError("fishmouth end cannot also be miter cut")
         p=np.array([0.,0.,z0])-c;distance=float(np.linalg.norm(p-d*float(p@d)))
-        equal_orthogonal=abs(R-r)<=1e-9 and abs(d[2])<=1e-9 and distance<=1e-9
-        if (not equal_orthogonal and not (R>r+CLEARANCE and distance+r<R-CLEARANCE)) or sin2<.01:
+        equal_centered=abs(R-r)<=1e-9 and distance<=1e-9
+        if (not equal_centered and not (R>r+CLEARANCE and distance+r<R-CLEARANCE)) or sin2<.01:
             raise ValueError("host axis too parallel or host OD cannot enclose the branch terminal disk")
         total_extent+=(R+distance+r)/math.sqrt(sin2)
         if total_extent>=length-CLEARANCE:raise ValueError("fishmouth end zones intersect or remove all stock")
@@ -181,9 +192,9 @@ def _fishmouth(records,sec,length,cuts):
         def equal_volume(n):
             t=np.linspace(0,math.pi/2,n+1);v=np.cos(t)**2*np.sqrt(r*r-inner*inner*np.sin(t)**2)
             w=np.ones(n+1);w[1:-1:2]=4;w[2:-1:2]=2
-            return 8*r**3/3-4*inner**2*float(w@v)*(math.pi/2/n)/3
-        coarse=equal_volume(128) if equal_orthogonal else integrate(16,128)
-        volume=equal_volume(256) if equal_orthogonal else integrate(32,256)
+            return (8*r**3/3-4*inner**2*float(w@v)*(math.pi/2/n)/3)/math.sqrt(sin2)
+        coarse=equal_volume(128) if equal_centered else integrate(16,128)
+        volume=equal_volume(256) if equal_centered else integrate(32,256)
         if not math.isfinite(volume) or volume<=.001 or abs(volume-coarse)>max(.01,volume*1e-6):
             raise ValueError("fishmouth volume integral failed convergence")
         t0=float(-c@d);t1=t0+length*d[2]

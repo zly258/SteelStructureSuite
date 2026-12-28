@@ -333,7 +333,7 @@ namespace SteelStructureSuite.Views
             PanelOuterCorner.Visibility=PanelInnerCorner.Visibility=(shape==SectionShapeType.RectTube||shape==SectionShapeType.SquareTube)?Visibility.Visible:Visibility.Collapsed;
             PanelSlope.Visibility=PanelToe.Visibility=PanelGauge.Visibility=
                 (shape==SectionShapeType.Channel||shape==SectionShapeType.IBeam)?Visibility.Visible:Visibility.Collapsed;
-            PanelRoot.Visibility=(shape==SectionShapeType.HBeam||shape==SectionShapeType.Channel||shape==SectionShapeType.IBeam)?Visibility.Visible:Visibility.Collapsed;
+            PanelRoot.Visibility=(shape==SectionShapeType.HBeam||shape==SectionShapeType.Channel||shape==SectionShapeType.IBeam||shape==SectionShapeType.ColdFormedC||shape==SectionShapeType.ColdFormedZ)?Visibility.Visible:Visibility.Collapsed;
 
             LblH.Text = "高度 H";
             LblB.Text = "宽度 B";
@@ -375,6 +375,7 @@ namespace SteelStructureSuite.Views
                     PanelTf.Visibility = Visibility.Collapsed;
                     LblLip.Text = "卷边高度 C";
                     PanelLip.Visibility = Visibility.Visible;
+                    if(shape==SectionShapeType.ColdFormedZ) PanelB2.Visibility=Visibility.Visible;
                     break;
 
                 case SectionShapeType.HatSection:
@@ -490,7 +491,7 @@ namespace SteelStructureSuite.Views
             double b2 = 0.0, tf2 = 0.0, lip = 0.0, gap = 0.0;
             if (PanelB2.Visibility == Visibility.Visible)
             {
-                if (!TryParseVal(TxtB2.Text, out b2) || b2 <= 0) return false;
+                if (!TryParseVal(TxtB2.Text, out b2) || b2 < 0 || (b2==0&&shape!=SectionShapeType.ColdFormedZ)) return false;
             }
             if (PanelTf2.Visibility == Visibility.Visible)
             {
@@ -515,7 +516,7 @@ namespace SteelStructureSuite.Views
                 profile.OuterCornerRadiusMm=ro;profile.InnerCornerRadiusMm=ri;
                 try{if(profile.HasRoundedTube)RoundedTubeProfile.Create(profile);}catch(ArgumentException){return false;}
             }
-            if(shape==SectionShapeType.HBeam)
+            if(shape==SectionShapeType.HBeam||shape==SectionShapeType.ColdFormedC||shape==SectionShapeType.ColdFormedZ)
             {
                 if(!TryParseVal(TxtRoot.Text,out double root))return false;
                 profile.RootRadiusMm=root;

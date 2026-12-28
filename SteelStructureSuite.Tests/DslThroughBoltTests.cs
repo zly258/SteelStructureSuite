@@ -80,6 +80,23 @@ namespace SteelStructureSuite.Tests
             Assert.False(DslGeometryGate.DryRun(DslJsonCodec.SerializeDocument(d),out _).CanExecuteGeometry);
         }
 
+        [Fact] public void ExplicitProfilesAndOrdinaryThroughBoltHostsMayCoexist()
+        {
+            var d=DslDocumentParser.Parse(Sample).Document;
+            const string explicitStock="""
+              {"dslVersion":"1.0.0","structures":[{"id":"X","structureType":"ProfileExtrusion","material":"Q355B","placement":{"mode":"world","origin":[10000,10000,0]},"profileExtrusion":{"profile":[[0,0],[40,0],[40,20],[0,20]],"axisX":[1,0,0],"axisY":[0,1,0],"direction":[0,0,1],"lengthMm":10,"role":"plate"}}]}
+              """;
+            var x=DslDocumentParser.Parse(explicitStock).Document.Structures.Single();d.Structures.Add(x);
+            var r=DslGeometryGate.DryRun(DslJsonCodec.SerializeDocument(d),out var plan);
+            Assert.True(r.CanExecuteGeometry,string.Join(";",r.Diagnostics.Select(q=>q.Message)));
+            Assert.Equal(new[]{"A","P","X","B1","B2"},plan.Operations.Select(o=>o.SourceNodeId));
+            Assert.False(r.CanExecute);Assert.Equal("NotEvaluated",r.EngineeringReviewStatus);
+            d.Connections[0].Members.SecondaryRef="X";
+            Assert.False(DslGeometryGate.DryRun(DslJsonCodec.SerializeDocument(d),out _).CanExecuteGeometry);
+            d.Structures=new List<DslStructureSpec>{x};
+            Assert.False(DslGeometryGate.DryRun(DslJsonCodec.SerializeDocument(d),out _).CanExecuteGeometry);
+        }
+
         [Fact] public void WorldRotationRemainsCoaxial()
         {
             var d=DslDocumentParser.Parse(Sample).Document;

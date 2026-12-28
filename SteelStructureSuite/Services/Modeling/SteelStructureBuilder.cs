@@ -1866,6 +1866,15 @@ namespace SteelStructureSuite.Services.Modeling
             SectionProfile colProf = SectionCatalogService.GetByName(p.ColumnSection);
             SectionProfile beamProf = SectionCatalogService.GetByName(p.BeamSection);
             SectionProfile braceProf = SectionCatalogService.GetByName(p.BraceSection);
+            if(colProf.HasRoundedColdFormedProfile||beamProf.HasRoundedColdFormedProfile||braceProf.HasRoundedColdFormedProfile)
+            {
+                bool independent=p.StructureType==ParametricStructureType.LinearSteelMember||p.StructureType==ParametricStructureType.SteelColumn;
+                if(!independent||p.BaseType!=ColumnBaseType.None||p.UseCurveFrame||
+                   p.SectionAlign!=SectionAlignment.Center||p.PlanAlign!=PlanBaselineAlignment.Center||
+                   (p.TrimRecords!=null&&p.TrimRecords.Count>0))
+                    throw new NotSupportedException("显式圆角 C/Z 目前仅支持按真实基准居中定位的独立直杆/立柱，不支持自动装配或附加裁剪。");
+            }
+
 
             double span = p.StructureType == ParametricStructureType.LinearSteelMember
                 ? Math.Max(p.Span, 50.0) : Math.Max(p.Span, 250.0);

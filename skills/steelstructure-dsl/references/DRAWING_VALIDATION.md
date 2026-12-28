@@ -260,11 +260,13 @@ A record is F,Start/End, actual host OD, point on host axis X,Y,Z,
 host-axis direction dX,dY,dZ, all in rolled branch local H/B/Z frame
 (Z from uncut branch start). Direction is normalized. Stock endpoints
 are explicit; no automatic relocation, default host, inferred wall or weld.
-One per end only, without other machining, mitres or taper. Entire terminal
+One per end only, without other machining or taper. A single F may be paired with a normal miter exclusively on the opposite end, with conservatively disjoint removal intervals. Entire terminal
 disk must be strictly inside host cylinder; nonparallel axes and nonoverlapping
 conservative cut intervals must leave central annular tube. Reject uncertain cases.
 Real ACIS cylinder subtraction or Manifold tolerance mesh is independently
 checked against annular exit-depth integration. Actual host and engineering
 connection remain caller responsibilities.
 
-The strict equal-OD limit is also permitted only for truly centered perpendicular circular host/branch axes (OD difference, axial component and endpoint-to-host axis distance ≤1e-9 in local millimetres/unit frame). Two terminal rim tangent points are intentional; exact annular exit volume uses a smooth one-dimensional integral. Every offset, non-perpendicular or smaller-host case retains the prior rejection. Actual host contact still must be independently verified.
+The strict equal-OD limit is also permitted only for truly centered intersecting circular host/branch axes (OD difference and endpoint-to-host axis distance ≤1e-9 in local millimetres/unit frame; sin²(angle)≥.01). Two terminal rim tangent points are intentional; exact annular exit volume uses a smooth one-dimensional integral, divided by sin(angle) for oblique centered axes. Every offset, almost parallel or smaller-host case retains rejection. Actual host contact still must be independently verified.
+
+Shallow prismatic allowance also permits strictly symmetric H/I and welded H with no unequal flange/unrelated dimensions, including explicit real parallel-root fillets. Original finish planes and length remain immutable; the same exact stock/removed/final volume checks apply. Tapered variable-thickness/asymmetric sections remain rejected in this extension.

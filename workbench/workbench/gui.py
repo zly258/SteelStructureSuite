@@ -18,10 +18,10 @@ from PySide6.QtWidgets import (
     QSplitter, QTreeWidget, QTreeWidgetItem, QLineEdit, QPushButton, QLabel,
     QComboBox, QScrollArea, QTabWidget, QStackedWidget, QPlainTextEdit, QFileDialog,
     QMessageBox, QStatusBar, QProgressBar, QCheckBox, QSlider, QMenu, QSizePolicy,
-    QTableWidget, QTableWidgetItem, QHeaderView, QGroupBox, QDialog, QCompleter,
+    QTableWidget, QTableWidgetItem, QHeaderView, QGroupBox, QDialog, QCompleter, QProgressDialog,
 )
 
-from . import engine, dsl
+from . import engine, dsl, assembly_parameters as ap
 from .viewport import ModelViewport, render_png
 
 ROLE = Qt.ItemDataRole.UserRole
@@ -611,7 +611,7 @@ class WorkbenchWindow(QMainWindow):
     def open_dsl(self,filename,register=True):
         """Open the specific on-disk DSL, parse strictly, and preview its own
         geometry rather than silently replacing it by a catalog default."""
-        if self._batch_running:return
+        if self._batch_running or self._building:return
         path=Path(filename).expanduser().resolve()
         if register and path not in self.dsl_paths:
             self.dsl_paths.append(path)
@@ -645,8 +645,8 @@ class WorkbenchWindow(QMainWindow):
             # The CAD DSL executor can route an extended structure differently
             # from the ordinary interactive native placement path. Only the
             # DSL-specific builder may decide whether the source is supported.
-            model=dsl.build_file(path)
-            report=engine.inspect_model(model)
+            model=self._build_dsl_with_progress(path)
+            report=getattr(model,"assembly_inspection",None) or engine.inspect_model(model,overlap_tol=.001)
             if hashlib.sha256(path.read_bytes()).hexdigest()!=self._source_sha256:
                 raise ValueError("DSL 文件在读取或建模期间发生变化，请重新打开。")
             self._apply_model(model,report)
@@ -833,6 +833,27 @@ class WorkbenchWindow(QMainWindow):
                 self.parameters.load(dict(engine.defaults(self.active_key)))
             self._build_active()
 
+    def _build_dsl_with_progress(self,path,values=None):
+        # The temporary modal dialog exists only for genuinely large assemblies;
+        # no persistent log/button clutter. Source files remain immutable.
+        if len(dsl.read(path).get("structures",[]))<100:
+            return dsl.build_file(path,values)
+        progress=QProgressDialog("准备整体建模…","取消",0,0,self)
+        progress.setWindowModality(Qt.WindowModality.ApplicationModal)
+        progress.setMinimumDuration(0);progress.setAutoReset(False);progress.setAutoClose(False)
+        last=[None]
+        def update(phase,done,total):
+            if last[0]!=phase:
+                progress.setRange(0,total);last[0]=phase
+            progress.setLabelText(f"{phase} {done}/{total}" if total else f"{phase} · 已检查 {done} 对")
+            if total:progress.setValue(done)
+            QApplication.processEvents()
+            if progress.wasCanceled():raise InterruptedError("已取消整体模型生成，源 DSL 未改变。")
+        prior_building=self._building;self._building=True
+        progress.show()
+        try:return dsl.build_file(path,values,progress=update)
+        finally:progress.close();self._building=prior_building
+
     def _build_active(self):
         if self._building or self._batch_running or not self.active_key:
             return
@@ -850,20 +871,22 @@ class WorkbenchWindow(QMainWindow):
                 current_sha=hashlib.sha256(self.active_file.read_bytes()).hexdigest()
                 if current_sha!=self._source_sha256:
                     raise ValueError("原 DSL 文件已被外部修改，请重新打开后检查。")
-                model=dsl.build_file(self.active_file)
+                model=self._build_dsl_with_progress(self.active_file)
             elif self.active_file is not None and self.active_key == dsl.PARAMETRIC_ASSEMBLY_KEY:
                 if hashlib.sha256(self.active_file.read_bytes()).hexdigest()!=self._source_sha256:raise ValueError('原 DSL 文件已被外部修改，请重新打开。')
-                model=dsl.build_file(self.active_file,values)
+                model=self._build_dsl_with_progress(self.active_file,values)
             elif self.active_file is not None:
                 model=dsl.build_preview(self.active_key,values)
             else:
                 model = engine.build(self.active_key, values)
-            report = engine.inspect_model(model)
+            report = getattr(model,"assembly_inspection",None) or engine.inspect_model(model,overlap_tol=.001)
             self._apply_model(model, report)
             if self._source_modified:
                 self.report_status.setText("参数修改预览 · "+self.report_status.text())
                 self.model_info.setText(self.model_info.text()+" · 参数预览")
                 self.model_info.setToolTip("仅预览修改后参数，原 DSL 保持不变；批量检查仍使用原文件。")
+        except InterruptedError as exc:
+            self.statusBar().showMessage(str(exc)+" 当前仍为上次成功预览。")
         except Exception as exc:
             self._clear_model()
             self._show_failure(exc)
@@ -1056,7 +1079,7 @@ class WorkbenchWindow(QMainWindow):
         row={"key":source.stem,"name":source.name,"category":"","supported":None,"status":"待检查",
              "part_count":0,"params":None,"report":None,"image":None,
              "error":None,"built":False,"image_ok":False,
-             "source_file":self._dsl_display_name(source),"source_sha256":None,"dsl_snapshot":None,"parse_ok":None}
+             "source_file":self._dsl_display_name(source),"source_sha256":None,"dsl_snapshot":None,"parameter_snapshot":None,"parameter_sha256":None,"parse_ok":None}
         ordinal=len(self._batch_rows)+1
         self.batch_label.setText(f"{ordinal}/{self._batch_total} 正在检查 {source.name}")
         try:
@@ -1068,17 +1091,21 @@ class WorkbenchWindow(QMainWindow):
             snapshot=Path("dsl")/filename
             (self._batch_dir/snapshot).write_bytes(raw)
             row["dsl_snapshot"]=snapshot.as_posix()
+            if ap.has_sidecar(source):
+                raw_recipe=ap.sidecar_path(source).read_bytes();recipe_snapshot=ap.sidecar_path(snapshot)
+                (self._batch_dir/recipe_snapshot).write_bytes(raw_recipe)
+                row["parameter_snapshot"]=recipe_snapshot.as_posix();row["parameter_sha256"]=hashlib.sha256(raw_recipe).hexdigest()
             key,params=dsl.load(self._batch_dir/snapshot)
             row["parse_ok"]=True
             row["key"]=str(key)
             row["params"]=dict(params)
             native=self._by_key.get(str(key),{})
             row["category"]=str(native.get("category") or "")
-            model=dsl.build_file(self._batch_dir/snapshot)
+            model=self._build_dsl_with_progress(self._batch_dir/snapshot)
             row["supported"]=True
             row["built"]=True
             row["part_count"]=len(model.parts)
-            report=engine.inspect_model(model)
+            report=getattr(model,"assembly_inspection",None) or engine.inspect_model(model,overlap_tol=.001)
             _json(report)
             row["report"]=report
             row["status"]=_validation_status(report)
@@ -1087,6 +1114,9 @@ class WorkbenchWindow(QMainWindow):
             render_png(model,self._batch_dir/image)
             row["image"]=image.as_posix()
             row["image_ok"]=True
+        except InterruptedError as exc:
+            self._batch_cancelled=True
+            row["status"]="取消";row["error"]=str(exc)
         except NotImplementedError as exc:
             row["supported"]=False
             row["status"]="待实现"
@@ -1129,7 +1159,7 @@ class WorkbenchWindow(QMainWindow):
         tmp_csv = self._batch_dir / "results.csv.tmp"
         with tmp_csv.open("w", encoding="utf-8-sig", newline="") as f:
             fields = ["key", "name", "category", "supported", "status", "part_count",
-                      "source_file","source_sha256","dsl_snapshot","parse_ok","built","image_ok","image","error"]
+                      "source_file","source_sha256","dsl_snapshot","parameter_snapshot","parameter_sha256","parse_ok","built","image_ok","image","error"]
             writer = csv.DictWriter(f, fields, extrasaction="ignore")
             writer.writeheader()
             writer.writerows(rows)
