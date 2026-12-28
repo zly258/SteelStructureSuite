@@ -170,6 +170,7 @@
     <Compile Include="Services\Drawing\ConnectionDxfExporter.cs" />
     <Compile Include="Domain\Engineering\PipeSupportModels.cs" />
     <Compile Include="Domain\Engineering\CryogenicSupportGeometry.cs" />
+    <Compile Include="Domain\Engineering\SpiralStairGeometry.cs" />
     <Compile Include="Domain\Engineering\PipeSupportPanelRules.cs" />
     <Compile Include="Domain\Engineering\ParametricComponentModels.cs" />
     <Compile Include="Domain\Engineering\SteelBridgeGeometryHelper.cs" />

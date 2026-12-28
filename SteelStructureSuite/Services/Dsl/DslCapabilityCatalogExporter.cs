@@ -453,6 +453,13 @@ namespace SteelStructureSuite.Services.Dsl
             sb.AppendLine("              \"supportInverted\": { \"type\": \"boolean\" },");
             sb.AppendLine("              \"skipStartPost\": { \"type\": \"boolean\" },");
             sb.AppendLine("              \"stairTurnLeft\": { \"type\": \"boolean\" },");
+            sb.AppendLine("              \"spiralStepCount\": {\"type\": \"integer\", \"minimum\": 0, \"maximum\": 2000},");
+            sb.AppendLine("              \"spiralTreadMode\": {\"type\": \"string\", \"enum\": [\"FoldedPlate\", \"WeldedAngle\"]},");
+            sb.AppendLine("              \"spiralTreadDepth\": {\"type\": \"number\", \"exclusiveMinimum\": 0},");
+            sb.AppendLine("              \"spiralTreadThickness\": {\"type\": \"number\", \"exclusiveMinimum\": 0},");
+            sb.AppendLine("              \"spiralTreadLipHeight\": {\"type\": \"number\", \"exclusiveMinimum\": 0},");
+            sb.AppendLine("              \"spiralAngleLeg\": {\"type\": \"number\", \"exclusiveMinimum\": 0},");
+            sb.AppendLine("              \"spiralAngleThickness\": {\"type\": \"number\", \"exclusiveMinimum\": 0},");
             sb.AppendLine("              \"stairWellGap\": { \"type\": \"number\", \"minimum\": 0, \"maximum\": 2000 },");
             sb.Append("              \"plateShapeMode\": { \"type\": \"string\", \"enum\": [");
             AppendJsonStringArray(sb, Enum.GetNames(typeof(SteelPlateShapeMode)));

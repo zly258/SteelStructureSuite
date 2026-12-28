@@ -189,33 +189,44 @@ def BuildPipeBridgeTrussParts(parts, chordProf, beamProf, webProf, bridgeSpan, b
             AddMemberExtended(parts, "侧面斜腹杆", webProf, P(x, 0, zBot), P(nextX, 0, zTop), 20.0)
             AddMemberExtended(parts, "侧面斜腹杆", webProf, P(x, bridgeWidth, zBot), P(nextX, bridgeWidth, zTop), 20.0)
 
-def BuildSpiralStairParts(parts, stringerProf, handrailProf, stepProf, outerDia, stepWidth, totalHeight, sweepDeg):
-    outerR = max((outerDia * 0.5), 900.0)
-    innerR = max((outerR - stepWidth), 350.0)
-    totalRad = ((max(sweepDeg, 90.0) * math.pi) / 180.0)
-    stepCount = max(8, int(round((totalHeight / 220.0))))
-    handrailH = 1050.0
-    AddHelixChords(parts, "内螺旋斜梁", stringerProf, innerR, totalHeight, totalRad, 0.0)
-    AddHelixChords(parts, "外螺旋斜梁", stringerProf, outerR, totalHeight, totalRad, 0.0)
-    AddHelixChords(parts, "外侧螺旋扶手", handrailProf, outerR, totalHeight, totalRad, handrailH)
-    AddHelixChords(parts, "螺旋中栏杆", handrailProf, outerR, totalHeight, totalRad, (handrailH * 0.5))
-    solidSteps = min(stepCount, 12)
-    postStride = max(1, int(solidSteps / 6))
-    stepRadial = max(((outerR - innerR) - (stringerProf.B * 0.5)), 160.0)
-    for i in range(int(0), int(solidSteps), 1):
-        t1 = (float(((i + 1))) / solidSteps)
-        aStep = (t1 * totalRad)
-        zStep = (t1 * totalHeight)
-        rMid = (((innerR + outerR)) * 0.5)
-        stepCenter = P((rMid * math.cos(aStep)), (rMid * math.sin(aStep)), zStep)
-        AddRotatedPlate(parts, "防滑踏步板", stepCenter, stepRadial, 250.0, 8.0, aStep)
-        if (((i % postStride) == 0) or (i == (solidSteps - 1))):
-            postBot = P((outerR * math.cos(aStep)), (outerR * math.sin(aStep)), zStep)
-            postTop = P((outerR * math.cos(aStep)), (outerR * math.sin(aStep)), (zStep + handrailH))
-            AddMember(parts, "栏杆立柱", handrailProf, postBot, postTop)
-    firstBot = P(outerR, 0, 0)
-    firstTop = P(outerR, 0, handrailH)
-    AddMember(parts, "起始栏杆立柱", handrailProf, firstBot, firstTop)
+def BuildSpiralStairParts(parts, stringerProf, handrailProf, outerDia, stepWidth, totalHeight, sweepDeg,
+                          count, mode, depth, t, lip, leg, at):
+    if (not isinstance(count,int) or isinstance(count,bool) or not 0<=count<=2000 or
+        mode not in ("FoldedPlate","WeldedAngle") or
+        any(not isinstance(v,(int,float)) or isinstance(v,bool) or not math.isfinite(v) or v<=0 for v in
+            (outerDia,stepWidth,totalHeight,sweepDeg,depth,t,lip,leg,at)) or sweepDeg<18 or totalHeight<1 or sweepDeg>36000 or
+        outerDia/2-stepWidth<1 or depth<=max(3*max(t,at),2*leg) or lip<=t or leg<=2*at):
+        raise ValueError("盘梯尺寸、踏步形式或踏步数非法")
+    outerR=outerDia/2; innerR=outerR-stepWidth; totalRad=math.radians(sweepDeg)
+    steps=count or max(1,math.ceil(totalHeight/180),math.ceil(outerR*totalRad/(depth-3*max(t,at if mode=="WeldedAngle" else t))))
+    if steps>2000:raise ValueError("自动踏步数超过2000，请分段")
+    railH=1050
+    for role,r,z,prof in [("内螺旋斜梁",innerR,0,stringerProf),("外螺旋斜梁",outerR,0,stringerProf),
+                         ("外侧螺旋扶手",outerR,railH,handrailProf),("螺旋中栏杆",outerR,railH/2,handrailProf)]:
+        AddHelixChords(parts,role,prof,r,totalHeight,totalRad,z)
+    rMid=(outerR+innerR)/2; d=depth/2
+    for i in range(1,steps+1):
+        angle=i*totalRad/steps; z=i*totalHeight/steps
+        radial=np.array([math.cos(angle),math.sin(angle),0.])
+        tangent=np.array([-math.sin(angle),math.cos(angle),0.])
+        center=radial*rMid+np.array([0,0,z])
+        def add_profile(role,spec,profile):
+            solid=transformed(poly(profile).extrude(stepWidth).translate((0,0,-stepWidth/2)),center,tangent,np.array([0.,0.,1.]),radial)
+            add(parts,role,spec,solid,center,center,"plate")
+        if mode=="FoldedPlate":
+            add_profile("折弯花纹踏步板",f"Z-PL{t:g}x{depth:g}x{lip:g}",
+                        [(-d,-lip),(-d+t,-lip),(-d+t,-t),(d,-t),(d,lip),(d-t,lip),(d-t,0),(-d,0)])
+        else:
+            add_profile("焊接花纹踏步板",f"PL{t:g}x{depth-at:g}",[(-d,-t),(d-at,-t),(d-at,0),(-d,0)])
+            add_profile("下翻踏步角钢",f"L{leg:g}x{leg:g}x{at:g}",
+                        [(-d,-t-leg),(-d+at,-t-leg),(-d+at,-t-at),(-d+leg,-t-at),(-d+leg,-t),(-d,-t)])
+            add_profile("上翻踏步角钢",f"L{leg:g}x{leg:g}x{at:g}",
+                        [(d-leg,-t-at),(d,-t-at),(d,-t-at+leg),(d-at,-t-at+leg),(d-at,-t),(d-leg,-t)])
+    intervals=max(1,math.ceil(math.hypot(outerR*totalRad,totalHeight)/1100))
+    for i in range(intervals+1):
+        u=i/intervals; angle=u*totalRad; z=u*totalHeight
+        p0=P(outerR*math.cos(angle),outerR*math.sin(angle),z)
+        AddMember(parts,"栏杆立柱",handrailProf,p0,P(p0.X,p0.Y,z+railH))
 
 def BuildStraightStairParts(parts, stringerProf, handrailProf, stepProf, horizontalRun, stairWidth, riseHeight, handrailHeight):
     run = max(horizontalRun, 800.0)

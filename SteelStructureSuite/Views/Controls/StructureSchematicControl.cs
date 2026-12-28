@@ -251,6 +251,7 @@ namespace SteelStructureSuite.Views.Controls
             string stairKey = p.StructureType == ParametricStructureType.StairAssembly
                 ? $"|{(int)p.StairLayout}|{p.StairTurnLeft}|{p.StairWellGap:F0}"
                 : "";
+            if (p.StructureType == ParametricStructureType.SpiralStair) stairKey = $"|{p.SpiralStepCount}|{p.SpiralTreadDepth:R}|{p.SpiralTreadMode}";
             string cryoKey = p.StructureType == ParametricStructureType.PipeCryogenicInsulatedSupport
                 ? $"|{p.PipeNominalDia:F1}|{p.PlateThickness:F1}" : "";
             string renderKey = $"{(int)p.StructureType}|{p.Span:F1}|{p.Length:F1}|{p.Height:F1}|{p.SubHeight:F1}|{p.BayCount}|{(int)p.BaseType}|{mainSpec}|{p.Material}{plateKey}{linearKey}{stairKey}{cryoKey}|{w:F0}x{h:F0}|{FocusOnColumnBase}|{ShowBadge}";
@@ -383,7 +384,14 @@ namespace SteelStructureSuite.Views.Controls
                 BraceH = braceSec != null && braceSec.H > 1.0 ? braceSec.H : 100.0,
                 BraceB = braceSec != null && braceSec.B > 1.0 ? braceSec.B : 100.0,
                 PipeNominalDia = p.PipeNominalDia,
-                PlateThickness = p.PlateThickness
+                PlateThickness = p.PlateThickness,
+                SpiralStepCount = p.SpiralStepCount,
+                SpiralTreadMode = p.SpiralTreadMode,
+                SpiralTreadDepth = p.SpiralTreadDepth,
+                SpiralTreadThickness = p.SpiralTreadThickness,
+                SpiralTreadLipHeight = p.SpiralTreadLipHeight,
+                SpiralAngleLeg = p.SpiralAngleLeg,
+                SpiralAngleThickness = p.SpiralAngleThickness,
             };
         }
 
@@ -805,18 +813,20 @@ namespace SteelStructureSuite.Views.Controls
                 // ==================== 11. 储罐连续螺旋盘梯 ====================
                 case ParametricStructureType.SpiralStair:
                 {
-                    double rIn = 0.72;
+                    SpiralStairGeometry g;
+                    try { g = new SpiralStairGeometry(p); } catch (ArgumentException) { break; }
+                    double rIn = 1.08 * g.InnerRadius / g.OuterRadius;
                     double rOut = 1.08;
-                    double hTot = 1.85;
-                    double sweepDeg = Math.Min(360.0, Math.Max(90.0, p.SubHeight));
+                    double hTot = 1.08 * g.Height / g.OuterRadius;
+                    double sweepDeg = p.SubHeight;
                     // 储罐虚线圆柱
                     s.ArcXY(0, 0, 0, rIn, 0, 360, RefLineBrush, 1.2, true, 0);
                     s.ArcXY(0, 0, hTot, rIn, 0, 360, RefLineBrush, 1.2, true, 0);
                     s.Ref(-rIn, 0, 0, -rIn, 0, hTot);
                     s.Ref(rIn, 0, 0, rIn, 0, hTot);
 
-                    int steps = 14;
-                    double railH = 0.34;
+                    int steps = g.Steps;
+                    double railH = 1.08 * 1050 / g.OuterRadius;
                     for (int i = 0; i < steps; i++)
                     {
                         double t0 = (double)i / steps, t1 = (double)(i + 1) / steps;
@@ -828,14 +838,16 @@ namespace SteelStructureSuite.Views.Controls
                                   rOut * Math.Cos(a1), rOut * Math.Sin(a1), z1, 2.6);
                         s.Sub(rOut * Math.Cos(a0), rOut * Math.Sin(a0), z0 + railH,
                               rOut * Math.Cos(a1), rOut * Math.Sin(a1), z1 + railH, 1.8);
-                        if (i % 2 == 0 || i == steps - 1)
-                        {
-                            s.Sub(rOut * Math.Cos(a0), rOut * Math.Sin(a0), z0,
-                                  rOut * Math.Cos(a0), rOut * Math.Sin(a0), z0 + railH, 1.4);
-                        }
+                        s.Primary(rIn*Math.Cos(a0),rIn*Math.Sin(a0),z0,rIn*Math.Cos(a1),rIn*Math.Sin(a1),z1,1.8);
+                        s.Sub(rOut*Math.Cos(a0),rOut*Math.Sin(a0),z0+railH/2,rOut*Math.Cos(a1),rOut*Math.Sin(a1),z1+railH/2,1.2);
                         // 踏步板
-                        s.Plate(rIn * Math.Cos(a0), rIn * Math.Sin(a0), z0,
-                                rOut * Math.Cos(a0), rOut * Math.Sin(a0), z0, 1.8);
+                        s.Plate(rIn * Math.Cos(a1), rIn * Math.Sin(a1), z1,
+                                rOut * Math.Cos(a1), rOut * Math.Sin(a1), z1, 1.2);
+                    }
+                    for(int i=0;i<=g.PostIntervals;i++)
+                    {
+                        double u=(double)i/g.PostIntervals, a=u*g.SweepRad,z=u*hTot;
+                        s.Sub(rOut*Math.Cos(a),rOut*Math.Sin(a),z,rOut*Math.Cos(a),rOut*Math.Sin(a),z+railH,1.4);
                     }
                     s.Dim(-rOut, 0, 0, rOut, 0, 0, 0, -0.45, 0, $"D={p.Span:0} ({p.SubHeight:0}°)");
                     s.Dim(rOut, 0, 0, rOut, 0, hTot, 0.32, 0, 0, $"H={p.Height:0}");

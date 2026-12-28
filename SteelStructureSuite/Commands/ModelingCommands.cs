@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -5190,6 +5190,14 @@ namespace SteelStructureSuite.Commands
                 StairLayout = p.StairLayout,
                 StairTurnLeft = p.StairTurnLeft,
                 StairWellGap = p.StairWellGap,
+                SpiralStepCount = p.SpiralStepCount,
+                SpiralTreadMode = p.SpiralTreadMode,
+                SpiralTreadDepth = p.SpiralTreadDepth,
+                SpiralTreadThickness = p.SpiralTreadThickness,
+                SpiralTreadLipHeight = p.SpiralTreadLipHeight,
+                SpiralAngleLeg = p.SpiralAngleLeg,
+                SpiralAngleThickness = p.SpiralAngleThickness,
+
                 SkipStartPost = p.SkipStartPost
             });
 
@@ -5338,6 +5346,14 @@ namespace SteelStructureSuite.Commands
                 StairLayout = target.StairLayout,
                 StairTurnLeft = target.StairTurnLeft,
                 StairWellGap = target.StairWellGap,
+                SpiralStepCount = target.SpiralStepCount,
+                SpiralTreadMode = target.SpiralTreadMode,
+                SpiralTreadDepth = target.SpiralTreadDepth,
+                SpiralTreadThickness = target.SpiralTreadThickness,
+                SpiralTreadLipHeight = target.SpiralTreadLipHeight,
+                SpiralAngleLeg = target.SpiralAngleLeg,
+                SpiralAngleThickness = target.SpiralAngleThickness,
+
                 SkipStartPost = target.SkipStartPost
             };
             PlacementMemoryStore.ApplyExtendedFields(saved, ext);
@@ -5349,6 +5365,14 @@ namespace SteelStructureSuite.Commands
             target.StairLayout = ext.StairLayout;
             target.StairTurnLeft = ext.StairTurnLeft;
             target.StairWellGap = ext.StairWellGap;
+            target.SpiralStepCount = ext.SpiralStepCount;
+            target.SpiralTreadMode = ext.SpiralTreadMode;
+            target.SpiralTreadDepth = ext.SpiralTreadDepth;
+            target.SpiralTreadThickness = ext.SpiralTreadThickness;
+            target.SpiralTreadLipHeight = ext.SpiralTreadLipHeight;
+            target.SpiralAngleLeg = ext.SpiralAngleLeg;
+            target.SpiralAngleThickness = ext.SpiralAngleThickness;
+
             target.SkipStartPost = ext.SkipStartPost;
 
             if (PlacementMemoryStore.TryParseBool(saved, "UseTwoPointLinearDraw", out bool savedLinear))

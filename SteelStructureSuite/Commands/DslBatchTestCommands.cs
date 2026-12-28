@@ -222,7 +222,6 @@ namespace SteelStructureSuite.Commands
                     {
                         if (id.IsNull || id.IsErased) continue;
                         top[id.Handle.ToString()] = id;
-                        if (plan.GeometryOnlyUnreviewed && tr.GetObject(id, OpenMode.ForRead) is DBText text && text.TextString == DslGeometryGate.Notice) continue;
                         int before = measured.Count;
                         CollectSolids(tr, id, Matrix3d.Identity, id.Handle.ToString(), new HashSet<ObjectId>(),
                             measured, clones, report, 0);

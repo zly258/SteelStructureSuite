@@ -41,3 +41,12 @@ SS_DSL_APPLY（落图/增量更新）、SS_DSL_DRYRUN（只检查）、SS_DSL_EX
 
 独立型钢打断/切割：SS_BREAK_MEMBER / SS_CUT_MEMBER；参数化端切重建后保留。斜切支持 H/I、槽钢、角钢、T、圆/方/矩形管及实心型材等受支持等截面（详见 DRAWING_VALIDATION）；关联件、非等截面及未验截面拒绝操作。
 完整语法、限制和真机操作见 references/USAGE.md；图纸建模踩坑及分层校验见 references/DRAWING_VALIDATION.md。离线视觉核验使用仓库根目录 workbench/ 的 Python + Manifold 复刻；原生落图与批量真机核验使用 CAD 命令 SS_DSL_BATCH_TEST，不依赖独立命令行工具。
+
+### 储罐连续螺旋盘梯（SpiralStair）
+
+- `geometry.span` = 盘梯外侧斜梁中心直径（mm），`length` = 内外斜梁中心距/踏板径向尺寸（mm），`height` = 总升高，`subHeight` = 旋转角度（°，可大于360）。不能把任意角度换算成360或固定12级。
+- `options.spiralStepCount` 为 0 自动计算，否则明确指定整数 1~2000。自动按目标步高180mm及外侧弧长/踏面深度（预留3倍板厚/角钢厚搭接余量）取较大数量。不自动代替工程设计；给定直径、高度和转角可能产生不符合常规的人机尺寸。
+- `spiralTreadMode`: `FoldedPlate`（Z形花纹钢板，默认）或 `WeldedAngle`（花纹板+相对上翻/下翻等边角钢）。`spiralTreadDepth` 默认280，`spiralTreadThickness` 默认4，`spiralTreadLipHeight` 默认40，`spiralAngleLeg` 默认50，`spiralAngleThickness` 默认5，均为毫米。禁止把 H/I/C 型钢当作踏板材料；梯梁/扶手规格仍由 columnSection/beamSection 控制。
+- 自动/手动踏步数在实体、骨架、BOM 和离线预览一致。针对10m、D7000、径向宽850、720°实例默认折弯165级、焊接166级，步高约60mm，几何能建立但工程合理性须复核，不能宣称符合标准。轮廓采用名义矩形折弯/角钢，不虚构花纹、折弯半径、焊缝和支架承载。
+
+- CAD 原生盘梯斜梁与栏杆仅允许 Helix + ACIS 连续扫掠；扫掠失败明确报错并清理所有已生成的临时踏步和梁，禁止以折线、分段杆件或样条近似替代。原生接口角度最小18°、高度最小1mm。Python Manifold 仅提供独立离线离散渲染校验，不证明原生曲面精度。

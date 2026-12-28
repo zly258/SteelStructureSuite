@@ -299,6 +299,7 @@ namespace SteelStructureSuite.Views
                 RefreshParamGrid();
             }
 
+            if (Data.StructureType == ParametricStructureType.SpiralStair) RefreshParamGrid();
             RefreshLivePreview();
         }
 
@@ -481,6 +482,21 @@ namespace SteelStructureSuite.Views
                 }
             };
 
+            if (Data.StructureType == ParametricStructureType.SpiralStair)
+            {
+                const string cat = "盘梯踏步参数";
+                list.Add(new StructureParameterModel.FieldSpec { Label="踏步数（0=自动）", Category=cat, ValueType=typeof(int), Visible=true,
+                    Get=()=>Data.SpiralStepCount, Set=v=>Data.SpiralStepCount=Convert.ToInt32(v) });
+                list.Add(new StructureParameterModel.FieldSpec { Label="踏步制作形式", Category=cat, ValueType=typeof(string), ConverterType=typeof(SpiralTreadModeConverter), Visible=true,
+                    Get=()=>Data.SpiralTreadMode, Set=v=>Data.SpiralTreadMode=Convert.ToString(v) });
+                list.Add(new StructureParameterModel.FieldSpec { Label="踏面深度 (mm)", Category=cat, ValueType=typeof(double), Visible=true, Get=()=>Data.SpiralTreadDepth, Set=v=>Data.SpiralTreadDepth=Convert.ToDouble(v) });
+                list.Add(new StructureParameterModel.FieldSpec { Label="花纹板厚 (mm)", Category=cat, ValueType=typeof(double), Visible=true, Get=()=>Data.SpiralTreadThickness, Set=v=>Data.SpiralTreadThickness=Convert.ToDouble(v) });
+                list.Add(new StructureParameterModel.FieldSpec { Label="折弯边高 (mm)", Category=cat, ValueType=typeof(double), Visible=Data.SpiralTreadMode != "WeldedAngle", Get=()=>Data.SpiralTreadLipHeight, Set=v=>Data.SpiralTreadLipHeight=Convert.ToDouble(v) });
+                list.Add(new StructureParameterModel.FieldSpec { Label="角钢边长 (mm)", Category=cat, ValueType=typeof(double), Visible=Data.SpiralTreadMode == "WeldedAngle", Get=()=>Data.SpiralAngleLeg, Set=v=>Data.SpiralAngleLeg=Convert.ToDouble(v) });
+                list.Add(new StructureParameterModel.FieldSpec { Label="角钢厚度 (mm)", Category=cat, ValueType=typeof(double), Visible=Data.SpiralTreadMode == "WeldedAngle", Get=()=>Data.SpiralAngleThickness, Set=v=>Data.SpiralAngleThickness=Convert.ToDouble(v) });
+                list.Add(new StructureParameterModel.FieldSpec { Label="实际步高/步距", Category=cat, ValueType=typeof(string), ReadOnly=true, Visible=true,
+                    Get=()=>SpiralStairGeometry.Describe(Data) });
+            }
             if (Data.StructureType == ParametricStructureType.StairAssembly)
             {
                 bool isDoubleFlight = Data.StairLayout == StairLayoutMode.DoubleFlightParallel ||
@@ -1572,7 +1588,7 @@ namespace SteelStructureSuite.Views
                     LblSubHeight.Text = "旋转角度 (°):";
                     LblColSec.Text = "螺旋斜梁:";
                     LblBeamSec.Text = "栏杆扶手:";
-                    LblBraceSec.Text = "踏步板截面:";
+                    SetSectionRowVisible(LblBraceSec, BraceTypePicker, BraceSpecPicker, false);
                     break;
 
                 case ParametricStructureType.StraightStair:
@@ -2513,13 +2529,18 @@ namespace SteelStructureSuite.Views
             if (!string.IsNullOrWhiteSpace(ColSpecPicker?.SelectedSectionName)) Data.ColumnSection = ColSpecPicker.SelectedSectionName;
             if (!string.IsNullOrWhiteSpace(BeamSpecPicker?.SelectedSectionName)) Data.BeamSection = BeamSpecPicker.SelectedSectionName;
             if (!string.IsNullOrWhiteSpace(BraceSpecPicker?.SelectedSectionName)) Data.BraceSection = BraceSpecPicker.SelectedSectionName;
+            if (Data.StructureType == ParametricStructureType.SpiralStair)
+            {
+                try { var g = new SpiralStairGeometry(Data); }
+                catch (ArgumentException ex) { errorMsg = ex.Message; return false; }
+            }
             return true;
         }
 
         private void RefreshLivePreview()
         {
             if (_isInitializing) return;
-            if (!TryReadFormToData(out _)) return;
+            if (!TryReadFormToData(out string err)) { SetInlineHint(err); DgPreviewBom.ItemsSource = null; return; }
 
             if (SchematicView != null && SchematicView.IsLoaded)
             {

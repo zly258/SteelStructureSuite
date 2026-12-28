@@ -249,7 +249,14 @@ namespace SteelStructureSuite.Services.Dsl
             double? endCutYawDeg = null,
             double? endCutPitchDeg = null,
             double? sectionRollDeg = null,
-            string memberMachining = null)
+            string memberMachining = null,
+            int? spiralStepCount = null,
+            string spiralTreadMode = null,
+            double? spiralTreadDepth = null,
+            double? spiralTreadThickness = null,
+            double? spiralTreadLipHeight = null,
+            double? spiralAngleLeg = null,
+            double? spiralAngleThickness = null)
         {
             return new DslStructureOptionsSpec
             {
@@ -280,6 +287,14 @@ namespace SteelStructureSuite.Services.Dsl
                 SkipStartPost = skipStartPost,
                 StairTurnLeft = stairTurnLeft,
                 StairWellGap = stairWellGap,
+                SpiralStepCount = spiralStepCount,
+                SpiralTreadMode = spiralTreadMode,
+                SpiralTreadDepth = spiralTreadDepth,
+                SpiralTreadThickness = spiralTreadThickness,
+                SpiralTreadLipHeight = spiralTreadLipHeight,
+                SpiralAngleLeg = spiralAngleLeg,
+                SpiralAngleThickness = spiralAngleThickness,
+
                 PlateShapeMode = NormalizeOptionalText(plateShapeMode),
                 PlateOrientation = NormalizeOptionalText(plateOrientation),
                 PlateSurfaceType = NormalizeOptionalText(plateSurfaceType),
@@ -404,7 +419,14 @@ namespace SteelStructureSuite.Services.Dsl
                     spec.EndCutYawDeg,
                     spec.EndCutPitchDeg,
                     spec.SectionRollDeg,
-                    spec.MemberMachining)
+                    spec.MemberMachining,
+                    spec.SpiralStepCount,
+                    spec.SpiralTreadMode,
+                    spec.SpiralTreadDepth,
+                    spec.SpiralTreadThickness,
+                    spec.SpiralTreadLipHeight,
+                    spec.SpiralAngleLeg,
+                    spec.SpiralAngleThickness)
             };
         }
 

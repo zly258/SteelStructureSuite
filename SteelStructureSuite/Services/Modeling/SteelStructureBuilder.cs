@@ -382,27 +382,34 @@ namespace SteelStructureSuite.Services.Modeling
                 }
                 case ParametricStructureType.SpiralStair:
                 {
-                    double outerR = Math.Max(span * 0.5, 900.0);
-                    double innerR = Math.Max(outerR - len, 350.0);
-                    double totalRad = Math.Max(subH, 90.0) * Math.PI / 180.0;
-                    int stepCount = Math.Max(8, (int)Math.Round(h / 220.0));
+                    var g = new SpiralStairGeometry(p);
+                    double outerR = g.OuterRadius;
+                    double innerR = g.InnerRadius;
+                    double totalRad = g.SweepRad;
+                    int stepCount = g.Steps;
                     double handrailH = 1050.0;
                     for (int i = 0; i < stepCount; i++)
                     {
                         double t0 = (double)i / stepCount;
                         double t1 = (double)(i + 1) / stepCount;
                         double a0 = t0 * totalRad, a1 = t1 * totalRad;
-                        double z0 = t0 * h, z1 = t1 * h;
+                        double z0 = t0 * g.Height, z1 = t1 * g.Height;
                         addSeg(new Point3d(innerR * Math.Cos(a0), innerR * Math.Sin(a0), z0),
                                new Point3d(innerR * Math.Cos(a1), innerR * Math.Sin(a1), z1));
                         addSeg(new Point3d(outerR * Math.Cos(a0), outerR * Math.Sin(a0), z0),
                                new Point3d(outerR * Math.Cos(a1), outerR * Math.Sin(a1), z1));
                         addSeg(new Point3d(innerR * Math.Cos(a1), innerR * Math.Sin(a1), z1),
                                new Point3d(outerR * Math.Cos(a1), outerR * Math.Sin(a1), z1));
-                        addSeg(new Point3d(outerR * Math.Cos(a1), outerR * Math.Sin(a1), z1),
-                               new Point3d(outerR * Math.Cos(a1), outerR * Math.Sin(a1), z1 + handrailH));
                         addSeg(new Point3d(outerR * Math.Cos(a0), outerR * Math.Sin(a0), z0 + handrailH),
                                new Point3d(outerR * Math.Cos(a1), outerR * Math.Sin(a1), z1 + handrailH));
+                        addSeg(new Point3d(outerR * Math.Cos(a0), outerR * Math.Sin(a0), z0 + handrailH/2),
+                               new Point3d(outerR * Math.Cos(a1), outerR * Math.Sin(a1), z1 + handrailH/2));
+                    }
+                    for (int i=0; i<=g.PostIntervals; i++)
+                    {
+                        double u=(double)i/g.PostIntervals, a=u*totalRad, z=u*g.Height;
+                        var pt=new Point3d(outerR*Math.Cos(a),outerR*Math.Sin(a),z);
+                        addSeg(pt,pt+Vector3d.ZAxis*handrailH);
                     }
                     break;
                 }
@@ -1561,7 +1568,14 @@ namespace SteelStructureSuite.Services.Modeling
                 BraceH = braceSec != null && braceSec.H > 1.0 ? braceSec.H : 100.0,
                 BraceB = braceSec != null && braceSec.B > 1.0 ? braceSec.B : 100.0,
                 PipeNominalDia = p.PipeNominalDia,
-                PlateThickness = p.PlateThickness
+                PlateThickness = p.PlateThickness,
+                SpiralStepCount = p.SpiralStepCount,
+                SpiralTreadMode = p.SpiralTreadMode,
+                SpiralTreadDepth = p.SpiralTreadDepth,
+                SpiralTreadThickness = p.SpiralTreadThickness,
+                SpiralTreadLipHeight = p.SpiralTreadLipHeight,
+                SpiralAngleLeg = p.SpiralAngleLeg,
+                SpiralAngleThickness = p.SpiralAngleThickness,
             };
 
             StructureSkeleton skeleton = StructureSkeletonBuilder.BuildStructureSkeleton(input);
@@ -1822,7 +1836,7 @@ namespace SteelStructureSuite.Services.Modeling
                     BuildPipeBridgeTrussParts(parts, colProf, beamProf, braceProf, span, len, h, subH);
                     break;
                 case ParametricStructureType.SpiralStair:
-                    BuildSpiralStairParts(parts, colProf, beamProf, braceProf, span, len, h, Math.Max(p.SubHeight, 30.0));
+                    BuildSpiralStairParts(parts, colProf, beamProf, new SpiralStairGeometry(p));
                     break;
                 case ParametricStructureType.StraightStair:
                     BuildStraightStairParts(parts, colProf, beamProf, braceProf, span, len, h, subH);
@@ -2033,7 +2047,8 @@ namespace SteelStructureSuite.Services.Modeling
             // 对杆件数适中的结构执行真实连接处裁剪（栏杆连续拼接与大跨桁架/塔架/螺旋梯跳过布尔裁剪）
             if (parts.Count <= 24 &&
                 p.StructureType != ParametricStructureType.HandrailGuardrail &&
-                p.StructureType != ParametricStructureType.TankRoofHandrail)
+                p.StructureType != ParametricStructureType.TankRoofHandrail &&
+                p.StructureType != ParametricStructureType.SpiralStair)
                 SteelJointService.ApplyJointTrims(parts, LastBuildWarnings);
 
             double baseOffsetZ = GetBaseOffsetZ(p);
@@ -2149,6 +2164,11 @@ namespace SteelStructureSuite.Services.Modeling
             }
 
             Solid3d master = solids.Count > 0 ? solids[0] : null;
+            if(p.StructureType==ParametricStructureType.SpiralStair&&LastBuildWarnings.Any(w=>w.Contains("未能并入整体实体")))
+            {
+                master?.Dispose();
+                throw new InvalidOperationException("盘梯零件合并失败，禁止保留残缺盘梯。");
+            }
 
             if (master != null)
                 master.TransformBy(GetPlacementMatrix(p));
@@ -2642,51 +2662,69 @@ namespace SteelStructureSuite.Services.Modeling
 
         // ==================== 11. 储罐连续螺旋盘梯 (100% 连续贯通) ====================
         private static void BuildSpiralStairParts(
-            List<SolidMemberPart> parts,
-            SectionProfile stringerProf,
-            SectionProfile handrailProf,
-            SectionProfile stepProf,
-            double outerDia,
-            double stepWidth,
-            double totalHeight,
-            double sweepDeg)
+            List<SolidMemberPart> parts, SectionProfile stringerProf, SectionProfile handrailProf, SpiralStairGeometry g)
         {
-            double outerR = Math.Max(outerDia * 0.5, 900.0);
-            double innerR = Math.Max(outerR - stepWidth, 350.0);
-            double totalRad = Math.Max(sweepDeg, 90.0) * Math.PI / 180.0;
-            int stepCount = Math.Max(8, (int)Math.Round(totalHeight / 220.0));
-            double handrailH = 1050.0;
-
-            AddHelixChords(parts, "内螺旋斜梁", stringerProf, innerR, totalHeight, totalRad, 0.0);
-            AddHelixChords(parts, "外螺旋斜梁", stringerProf, outerR, totalHeight, totalRad, 0.0);
-            AddHelixChords(parts, "外侧螺旋扶手", handrailProf, outerR, totalHeight, totalRad, handrailH);
-            AddHelixChords(parts, "螺旋中栏杆", handrailProf, outerR, totalHeight, totalRad, handrailH * 0.5);
-
-            int solidSteps = Math.Min(stepCount, 12);
-            int postStride = Math.Max(1, solidSteps / 6);
-            double stepRadial = Math.Max(outerR - innerR - stringerProf.B * 0.5, 160.0);
-            for (int i = 0; i < solidSteps; i++)
+            int startIndex = parts.Count;
+            try
             {
-                double t1 = (double)(i + 1) / solidSteps;
-                double aStep = t1 * totalRad;
-                double zStep = t1 * totalHeight;
+                const double railH = 1050;
+                    AddExactStairHelix(parts, "内螺旋斜梁", stringerProf, g.InnerRadius, g.Height, g.SweepRad, 0);
+                AddExactStairHelix(parts, "外螺旋斜梁", stringerProf, g.OuterRadius, g.Height, g.SweepRad, 0);
+                AddExactStairHelix(parts, "外侧螺旋扶手", handrailProf, g.OuterRadius, g.Height, g.SweepRad, railH);
+                AddExactStairHelix(parts, "螺旋中栏杆", handrailProf, g.OuterRadius, g.Height, g.SweepRad, railH / 2);
 
-                // 踏步板按真实钢板（花纹板）建模，沿径向铺设于内外斜梁之间、绕竖轴跟随踏步角度旋转
-                double rMid = (innerR + outerR) * 0.5;
-                Point3d stepCenter = new Point3d(rMid * Math.Cos(aStep), rMid * Math.Sin(aStep), zStep);
-                AddRotatedPlate(parts, "防滑踏步板", stepCenter, stepRadial, 250.0, 8.0, aStep);
-
-                if (i % postStride == 0 || i == solidSteps - 1)
+                double rMid = (g.InnerRadius + g.OuterRadius) / 2;
+                double d = g.Depth / 2, t = g.Thickness, f = g.Lip;
+                double a = g.AngleLeg, at = g.AngleThickness;
+                for (int i = 1; i <= g.Steps; i++)
                 {
-                    Point3d postBot = new Point3d(outerR * Math.Cos(aStep), outerR * Math.Sin(aStep), zStep);
-                    Point3d postTop = new Point3d(outerR * Math.Cos(aStep), outerR * Math.Sin(aStep), zStep + handrailH);
-                    AddMember(parts, "栏杆立柱", handrailProf, postBot, postTop);
+                    double angle = i * g.AngleIncrement, z = g.Rise * i;
+                    var center = new Point3d(rMid * Math.Cos(angle), rMid * Math.Sin(angle), z);
+                    var tangent = new Vector3d(-Math.Sin(angle), Math.Cos(angle), 0);
+                    // Cross-section lies in tangent/Z; extruded radially. Lower leading lip, raised rear lip.
+                    void addProfile(string role, string spec, params Point2d[] profile)
+                    {
+                        var solid = SectionSolidBuilder.CreateExtrudedPolygonPlate(profile, g.Width, center, tangent, Vector3d.ZAxis, 0);
+                        if (solid == null) throw new InvalidOperationException("盘梯踏步截面生成失败：" + role);
+                        parts.Add(new SolidMemberPart { Solid = solid, RoleName = role, SectionName = spec,
+                            IsPlate = true, StartPt = center, EndPt = center });
+                    }
+                    if (!g.Welded)
+                    {
+                        addProfile("折弯花纹踏步板", $"Z-PL{t:g}x{g.Depth:g}x{f:g}",
+                            new Point2d(-d,-f), new Point2d(-d+t,-f), new Point2d(-d+t,-t),
+                            new Point2d(d,-t), new Point2d(d,f), new Point2d(d-t,f),
+                            new Point2d(d-t,0), new Point2d(-d,0));
+                    }
+                    else
+                    {
+                        addProfile("焊接花纹踏步板", $"PL{t:g}x{g.Depth-at:g}",
+                            new Point2d(-d,-t), new Point2d(d-at,-t), new Point2d(d-at,0), new Point2d(-d,0));
+                        addProfile("下翻踏步角钢", $"L{a:g}x{a:g}x{at:g}",
+                            new Point2d(-d,-t-a), new Point2d(-d+at,-t-a), new Point2d(-d+at,-t-at),
+                            new Point2d(-d+a,-t-at), new Point2d(-d+a,-t), new Point2d(-d,-t));
+                        addProfile("上翻踏步角钢", $"L{a:g}x{a:g}x{at:g}",
+                            new Point2d(d-a,-t-at), new Point2d(d,-t-at), new Point2d(d,-t-at+a),
+                            new Point2d(d-at,-t-at+a), new Point2d(d-at,-t), new Point2d(d-a,-t));
+                    }
+                }
+
+                for (int i = 0; i <= g.PostIntervals; i++)
+                {
+                    double u = (double)i / g.PostIntervals, angle = u * g.SweepRad, z = u * g.Height;
+                    var p0 = new Point3d(g.OuterRadius * Math.Cos(angle), g.OuterRadius * Math.Sin(angle), z);
+                    AddMember(parts, "栏杆立柱", handrailProf, p0, p0 + Vector3d.ZAxis * railH);
                 }
             }
-
-            Point3d firstBot = new Point3d(outerR, 0, 0);
-            Point3d firstTop = new Point3d(outerR, 0, handrailH);
-            AddMember(parts, "起始栏杆立柱", handrailProf, firstBot, firstTop);
+            catch
+            {
+                for (int i = parts.Count - 1; i >= startIndex; i--)
+                {
+                    parts[i].Solid?.Dispose();
+                    parts.RemoveAt(i);
+                }
+                throw;
+            }
         }
 
         // ==================== 12. 直跑钢斜梯 + 双侧连续栏杆扶手 (支持两点线性绘制) ====================
@@ -5643,18 +5681,25 @@ namespace SteelStructureSuite.Services.Modeling
                 }
                 case ParametricStructureType.SpiralStair:
                 {
-                    int steps = Math.Max(8, (int)Math.Round(h / 220.0));
-                    double rad = Math.Max(subH, 90.0) * Math.PI / 180.0;
-                    double arcOuter = Math.Sqrt(Math.Pow((span * 0.5) * rad, 2) + h * h);
-                    double stairOuterR = Math.Max(span * 0.5, 900.0);
-                    double stairInnerR = Math.Max(stairOuterR - len, 350.0);
-                    double stepRadial = Math.Max(stairOuterR - stairInnerR + 50.0, 200.0);
-                    int solidSteps = Math.Min(steps, 12);
-                    int helixSeg = Math.Max(6, Math.Min(14, (int)Math.Ceiling(rad / (Math.PI / 7.5))));
-                    int postCount = Math.Max(1, solidSteps / Math.Max(1, solidSteps / 6)) + 2;
-                    addRow("内外螺旋斜梁", col, 2, arcOuter);
-                    addPlate("防滑踏步板", 8, 250, stepRadial, solidSteps);
-                    addRow("螺旋扶手与栏杆柱", beam, helixSeg * 2 + postCount, 1150.0);
+                    var g = new SpiralStairGeometry(p);
+                    addRow("内螺旋斜梁", col, 1, g.InnerHelixLength);
+                    addRow("外螺旋斜梁", col, 1, g.OuterHelixLength);
+                    if (g.Welded)
+                    {
+                        addPlate("焊接花纹踏步板", g.Thickness, g.Depth - g.AngleThickness, g.Width, g.Steps);
+                        // Equal-angle stock may not exist in the catalog for custom sizes: compute the section area.
+                        double area = g.AngleThickness * (2*g.AngleLeg-g.AngleThickness);
+                        double kgm = area * 0.00785;
+                        list.Add(new MemberPartBillItem { ParentTag=p.Tag, PartNo=seq++, PartRole="上/下翻踏步角钢",
+                            SectionName=$"L{g.AngleLeg:g}x{g.AngleLeg:g}x{g.AngleThickness:g}", ShapeTypeName="等边角钢",
+                            Material=p.Material, Count=2*g.Steps, SingleLengthMm=g.Width, UnitWeightKgPerM=kgm,
+                            TotalWeightKg=Math.Round(kgm*g.Width*2*g.Steps/1000,2),
+                            TotalSurfaceAreaM2=Math.Round(4*g.AngleLeg*g.Width*2*g.Steps/1e6,2) });
+                    }
+                    else
+                        addPlate("折弯花纹踏步板（展开估算）", g.Thickness, g.Depth + 2*g.Lip - g.Thickness, g.Width, g.Steps);
+                    addRow("外侧螺旋扶手/中栏杆", beam, 2, g.OuterHelixLength);
+                    addRow("栏杆立柱", beam, g.PostIntervals + 1, 1050);
                     break;
                 }
                 case ParametricStructureType.StraightStair:
@@ -8371,27 +8416,31 @@ namespace SteelStructureSuite.Services.Modeling
             AddSweptCurve(parts, "螺旋型钢", sec, path, pts, false);
         }
 
-        private static void AddHelixChords(
-            List<SolidMemberPart> parts,
-            string role,
-            SectionProfile prof,
-            double radius,
-            double height,
-            double totalRad,
-            double z0)
+        // Tank stairs must contain continuous CAD-native helix sweeps.
+        // Metadata samples are used only for display/dimension queries, never as solid geometry.
+        private static void AddExactStairHelix(
+            List<SolidMemberPart> parts, string role, SectionProfile prof,
+            double radius, double height, double totalRad, double z0)
         {
-            if (prof == null) return;
-            double turns = Math.Abs(totalRad) / (Math.PI * 2.0);
-            Curve path = CurveSweepService.CreateVerticalHelix(radius, radius, Math.Max(Math.Abs(height), 1.0), Math.Max(turns, 0.05), totalRad >= 0.0);
-            if (path == null)
+            if (prof == null) throw new InvalidOperationException(role + " 缺少截面。");
+            double turns = Math.Abs(totalRad) / (2 * Math.PI);
+            using (Curve path = CurveSweepService.CreateVerticalHelix(radius, radius, height, turns, totalRad >= 0))
             {
-                AddContinuousMember(parts, role, prof, SampleHelix(radius, height, totalRad, z0), 0.0, true, false);
-                return;
+                if (path == null)
+                    throw new InvalidOperationException(role + " 无法创建原生螺旋曲线；盘梯未生成（禁止分段近似）。");
+                if (Math.Abs(z0) > 1e-6)
+                    path.TransformBy(Matrix3d.Displacement(new Vector3d(0, 0, z0)));
+                var samples = CurveSweepService.SampleCurve(path, Math.Max(16, (int)Math.Ceiling(Math.Abs(totalRad)*180/Math.PI/8)));
+                Solid3d solid = CurveSweepService.SweepProfileAlongCurve(prof, path);
+                if (solid == null || samples.Count < 2)
+                {
+                    solid?.Dispose();
+                    throw new InvalidOperationException(role + " 原生螺旋扫掠失败；盘梯未生成（禁止分段近似）。" +
+                        (string.IsNullOrEmpty(CurveSweepService.LastSweepError) ? "" : " 原因：" + CurveSweepService.LastSweepError));
+                }
+                parts.Add(new SolidMemberPart { Solid=solid, RoleName=role, SectionName=prof.Name,
+                    Section=prof, IsPlate=false, StartPt=samples[0], EndPt=samples[samples.Count-1], PathPoints=samples });
             }
-            if (Math.Abs(z0) > 1e-6)
-                path.TransformBy(Matrix3d.Displacement(new Vector3d(0, 0, z0)));
-            int samples = Math.Max(16, (int)Math.Ceiling(Math.Abs(totalRad) * 180.0 / Math.PI / 8.0));
-            AddSweptCurve(parts, role, prof, path, CurveSweepService.SampleCurve(path, samples), false);
         }
 
         private static void AddSweptCurve(

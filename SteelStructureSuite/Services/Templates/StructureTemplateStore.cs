@@ -594,6 +594,13 @@ namespace SteelStructureSuite.Services.Templates
             [DataMember(Name = "stairLayout", Order = 30, EmitDefaultValue = false)] public string StairLayout { get; set; }
             [DataMember(Name = "stairTurnLeft", Order = 31, EmitDefaultValue = false)] public bool? StairTurnLeft { get; set; }
             [DataMember(Name = "stairWellGap", Order = 32, EmitDefaultValue = false)] public double? StairWellGap { get; set; }
+            [DataMember(Name = "spiralStepCount", Order = 83, EmitDefaultValue = false)] public int? SpiralStepCount { get; set; }
+            [DataMember(Name = "spiralTreadMode", Order = 84, EmitDefaultValue = false)] public string SpiralTreadMode { get; set; }
+            [DataMember(Name = "spiralTreadDepth", Order = 85, EmitDefaultValue = false)] public double? SpiralTreadDepth { get; set; }
+            [DataMember(Name = "spiralTreadThickness", Order = 86, EmitDefaultValue = false)] public double? SpiralTreadThickness { get; set; }
+            [DataMember(Name = "spiralTreadLipHeight", Order = 87, EmitDefaultValue = false)] public double? SpiralTreadLipHeight { get; set; }
+            [DataMember(Name = "spiralAngleLeg", Order = 88, EmitDefaultValue = false)] public double? SpiralAngleLeg { get; set; }
+            [DataMember(Name = "spiralAngleThickness", Order = 89, EmitDefaultValue = false)] public double? SpiralAngleThickness { get; set; }
 
             // 柱脚/基础
             [DataMember(Name = "baseType", Order = 33, EmitDefaultValue = false)] public string BaseType { get; set; }
@@ -704,6 +711,14 @@ namespace SteelStructureSuite.Services.Templates
                 StairLayout = p.StairLayout.ToString(),
                 StairTurnLeft = p.StairTurnLeft,
                 StairWellGap = p.StairWellGap,
+                SpiralStepCount = p.SpiralStepCount,
+                SpiralTreadMode = p.SpiralTreadMode,
+                SpiralTreadDepth = p.SpiralTreadDepth,
+                SpiralTreadThickness = p.SpiralTreadThickness,
+                SpiralTreadLipHeight = p.SpiralTreadLipHeight,
+                SpiralAngleLeg = p.SpiralAngleLeg,
+                SpiralAngleThickness = p.SpiralAngleThickness,
+
                 BaseType = p.BaseType.ToString(),
                 BasePlateThickness = p.BasePlateThickness,
                 BasePlateMargin = p.BasePlateMargin,
@@ -810,6 +825,14 @@ namespace SteelStructureSuite.Services.Templates
                 StairLayout = ParseEnum(d.StairLayout, StairLayoutMode.SingleFlight),
                 StairTurnLeft = d.StairTurnLeft ?? false,
                 StairWellGap = d.StairWellGap ?? 0.0,
+                SpiralStepCount = d.SpiralStepCount ?? 0,
+                SpiralTreadMode = d.SpiralTreadMode ?? "FoldedPlate",
+                SpiralTreadDepth = d.SpiralTreadDepth ?? 280.0,
+                SpiralTreadThickness = d.SpiralTreadThickness ?? 4.0,
+                SpiralTreadLipHeight = d.SpiralTreadLipHeight ?? 40.0,
+                SpiralAngleLeg = d.SpiralAngleLeg ?? 50.0,
+                SpiralAngleThickness = d.SpiralAngleThickness ?? 5.0,
+
                 BaseType = ParseEnum(d.BaseType, ColumnBaseType.None),
                 BasePlateThickness = d.BasePlateThickness ?? 20.0,
                 BasePlateMargin = d.BasePlateMargin ?? 120.0,

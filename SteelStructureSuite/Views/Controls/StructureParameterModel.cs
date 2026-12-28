@@ -411,6 +411,17 @@ namespace SteelStructureSuite.Views.Controls
         }
     }
 
+    public sealed class SpiralTreadModeConverter : StringConverter
+    {
+        public override bool GetStandardValuesSupported(ITypeDescriptorContext c) => true;
+        public override bool GetStandardValuesExclusive(ITypeDescriptorContext c) => true;
+        public override StandardValuesCollection GetStandardValues(ITypeDescriptorContext c)
+            => new StandardValuesCollection(new[] { "FoldedPlate", "WeldedAngle" });
+        public override object ConvertTo(ITypeDescriptorContext c, CultureInfo ci, object value, Type t)
+            => t == typeof(string) ? ((string)value == "WeldedAngle" ? "角钢+花纹板焊接" : "Z形花纹板折弯") : base.ConvertTo(c,ci,value,t);
+        public override object ConvertFrom(ITypeDescriptorContext c, CultureInfo ci, object value)
+            => value is string s ? (s == "角钢+花纹板焊接" || s == "WeldedAngle" ? "WeldedAngle" : "FoldedPlate") : base.ConvertFrom(c,ci,value);
+    }
     /// <summary>楼梯成套布置形式中文下拉转换器。</summary>
     public sealed class StairLayoutModeConverter : EnumConverter
     {

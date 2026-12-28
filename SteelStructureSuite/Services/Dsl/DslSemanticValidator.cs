@@ -183,6 +183,35 @@ namespace SteelStructureSuite.Services.Dsl
                 if (st.Options != null)
                 {
                     ValidateStructureOptions(st.Options, st.Id, path + ".options", allowSectionFallback, result.Diagnostics);
+                    var opt = st.Options;
+                    bool hasSpiral = opt.SpiralStepCount.HasValue || !string.IsNullOrWhiteSpace(opt.SpiralTreadMode) ||
+                        opt.SpiralTreadDepth.HasValue || opt.SpiralTreadThickness.HasValue || opt.SpiralTreadLipHeight.HasValue ||
+                        opt.SpiralAngleLeg.HasValue || opt.SpiralAngleThickness.HasValue;
+                    if (hasSpiral && stType != ParametricStructureType.SpiralStair)
+                        result.Diagnostics.Add(new DslDiagnostic { Code="DSL-SPIRAL-002", Severity=CheckSeverity.Fail,
+                            NodeId=st.Id, Path=path+".options", Message="盘梯踏步参数仅适用于 SpiralStair。" });
+                    if (stType == ParametricStructureType.SpiralStair && st.Geometry?.Span is double dia &&
+                        st.Geometry.Length is double width && st.Geometry.Height is double height && st.Geometry.SubHeight is double sweep)
+                    {
+                        try
+                        {
+                            var geometry = new SteelStructureSuite.Domain.Engineering.SpiralStairGeometry(new SteelStructureSuite.Domain.Models.SteelStructureParams
+                            {
+                                Span=dia, Length=width, Height=height, SubHeight=sweep, SpiralStepCount=opt.SpiralStepCount??0,
+                                SpiralTreadMode=opt.SpiralTreadMode??"FoldedPlate", SpiralTreadDepth=opt.SpiralTreadDepth??280,
+                                SpiralTreadThickness=opt.SpiralTreadThickness??4, SpiralTreadLipHeight=opt.SpiralTreadLipHeight??40,
+                                SpiralAngleLeg=opt.SpiralAngleLeg??50, SpiralAngleThickness=opt.SpiralAngleThickness??5
+                            });
+                            if(geometry.NeedsReview)
+                                result.Diagnostics.Add(new DslDiagnostic { Code="DSL-SPIRAL-DIM-REVIEW", Severity=CheckSeverity.Warning,
+                                    NodeId=st.Id,Path=path+".geometry",Message="盘梯实际步高/步距或圈间净空需复核；几何建模不等于工程承载验收。" });
+                        }
+                        catch (ArgumentException ex)
+                        {
+                            result.Diagnostics.Add(new DslDiagnostic { Code="DSL-SPIRAL-003", Severity=CheckSeverity.Fail,
+                                NodeId=st.Id, Path=path+".geometry", Message=ex.Message });
+                        }
+                    }
                     if(st.Options.SectionRollDeg.HasValue)
                     {
                         var r=st.Options.SectionRollDeg.Value;
@@ -545,6 +574,14 @@ namespace SteelStructureSuite.Services.Dsl
             List<DslDiagnostic> diagnostics)
         {
             if (options == null) return;
+            if (options.SpiralStepCount.HasValue && (options.SpiralStepCount.Value < 0 || options.SpiralStepCount.Value > 2000)) diagnostics.Add(new DslDiagnostic { Code="DSL-SPIRAL-001", Severity=CheckSeverity.Fail, NodeId=nodeId, Path=optionsPath+".spiralStepCount", Message="盘梯踏步参数非法" });
+            if (options.SpiralTreadMode != null && options.SpiralTreadMode != "FoldedPlate" && options.SpiralTreadMode != "WeldedAngle") diagnostics.Add(new DslDiagnostic { Code="DSL-SPIRAL-001", Severity=CheckSeverity.Fail, NodeId=nodeId, Path=optionsPath+".spiralTreadMode", Message="盘梯踏步参数非法" });
+            if (options.SpiralTreadDepth.HasValue && (options.SpiralTreadDepth.Value <= 0 || double.IsNaN(options.SpiralTreadDepth.Value) || double.IsInfinity(options.SpiralTreadDepth.Value))) diagnostics.Add(new DslDiagnostic { Code="DSL-SPIRAL-001", Severity=CheckSeverity.Fail, NodeId=nodeId, Path=optionsPath+".spiralTreadDepth", Message="盘梯踏步参数非法" });
+            if (options.SpiralTreadThickness.HasValue && (options.SpiralTreadThickness.Value <= 0 || double.IsNaN(options.SpiralTreadThickness.Value) || double.IsInfinity(options.SpiralTreadThickness.Value))) diagnostics.Add(new DslDiagnostic { Code="DSL-SPIRAL-001", Severity=CheckSeverity.Fail, NodeId=nodeId, Path=optionsPath+".spiralTreadThickness", Message="盘梯踏步参数非法" });
+            if (options.SpiralTreadLipHeight.HasValue && (options.SpiralTreadLipHeight.Value <= 0 || double.IsNaN(options.SpiralTreadLipHeight.Value) || double.IsInfinity(options.SpiralTreadLipHeight.Value))) diagnostics.Add(new DslDiagnostic { Code="DSL-SPIRAL-001", Severity=CheckSeverity.Fail, NodeId=nodeId, Path=optionsPath+".spiralTreadLipHeight", Message="盘梯踏步参数非法" });
+            if (options.SpiralAngleLeg.HasValue && (options.SpiralAngleLeg.Value <= 0 || double.IsNaN(options.SpiralAngleLeg.Value) || double.IsInfinity(options.SpiralAngleLeg.Value))) diagnostics.Add(new DslDiagnostic { Code="DSL-SPIRAL-001", Severity=CheckSeverity.Fail, NodeId=nodeId, Path=optionsPath+".spiralAngleLeg", Message="盘梯踏步参数非法" });
+            if (options.SpiralAngleThickness.HasValue && (options.SpiralAngleThickness.Value <= 0 || double.IsNaN(options.SpiralAngleThickness.Value) || double.IsInfinity(options.SpiralAngleThickness.Value))) diagnostics.Add(new DslDiagnostic { Code="DSL-SPIRAL-001", Severity=CheckSeverity.Fail, NodeId=nodeId, Path=optionsPath+".spiralAngleThickness", Message="盘梯踏步参数非法" });
+
 
             if (options.RackTierCount.HasValue)
             {

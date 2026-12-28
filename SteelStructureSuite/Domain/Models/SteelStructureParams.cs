@@ -154,6 +154,14 @@ namespace SteelStructureSuite.Domain.Models
         public bool StairTurnLeft { get; set; } = false;
         /// <summary>双跑平行折返楼梯梯井净距 (mm)，0 表示按梯宽×0.18自动取值(150~300mm)。</summary>
         public double StairWellGap { get; set; } = 0.0;
+        public int SpiralStepCount { get; set; } = 0;
+        public string SpiralTreadMode { get; set; } = "FoldedPlate";
+        public double SpiralTreadDepth { get; set; } = 280.0;
+        public double SpiralTreadThickness { get; set; } = 4.0;
+        public double SpiralTreadLipHeight { get; set; } = 40.0;
+        public double SpiralAngleLeg { get; set; } = 50.0;
+        public double SpiralAngleThickness { get; set; } = 5.0;
+
 
         // ---- 参数化钢板专属属性 ----
         /// <summary>钢板轮廓形态（矩形 / 异形多边形）。</summary>
@@ -1178,6 +1186,14 @@ namespace SteelStructureSuite.Domain.Models
             StairLayout = source.StairLayout;
             StairTurnLeft = source.StairTurnLeft;
             StairWellGap = source.StairWellGap;
+            SpiralStepCount = source.SpiralStepCount;
+            SpiralTreadMode = source.SpiralTreadMode;
+            SpiralTreadDepth = source.SpiralTreadDepth;
+            SpiralTreadThickness = source.SpiralTreadThickness;
+            SpiralTreadLipHeight = source.SpiralTreadLipHeight;
+            SpiralAngleLeg = source.SpiralAngleLeg;
+            SpiralAngleThickness = source.SpiralAngleThickness;
+
             BaseType = source.BaseType;
             BasePlateThickness = source.BasePlateThickness;
             BasePlateMargin = source.BasePlateMargin;
@@ -1273,6 +1289,14 @@ namespace SteelStructureSuite.Domain.Models
                 StairLayout = StairLayout,
                 StairTurnLeft = StairTurnLeft,
                 StairWellGap = StairWellGap,
+                SpiralStepCount = SpiralStepCount,
+                SpiralTreadMode = SpiralTreadMode,
+                SpiralTreadDepth = SpiralTreadDepth,
+                SpiralTreadThickness = SpiralTreadThickness,
+                SpiralTreadLipHeight = SpiralTreadLipHeight,
+                SpiralAngleLeg = SpiralAngleLeg,
+                SpiralAngleThickness = SpiralAngleThickness,
+
                 BaseType = BaseType,
                 BasePlateThickness = BasePlateThickness,
                 BasePlateMargin = BasePlateMargin,

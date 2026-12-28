@@ -850,6 +850,49 @@ namespace SteelStructureSuite.Domain.Dsl
 #endif
         public double? StairWellGap { get; set; }
 
+        [DataMember(Name = "spiralStepCount", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("spiralStepCount")]
+#endif
+        public int? SpiralStepCount { get; set; }
+
+        [DataMember(Name = "spiralTreadMode", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("spiralTreadMode")]
+#endif
+        public string SpiralTreadMode { get; set; }
+
+        [DataMember(Name = "spiralTreadDepth", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("spiralTreadDepth")]
+#endif
+        public double? SpiralTreadDepth { get; set; }
+
+        [DataMember(Name = "spiralTreadThickness", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("spiralTreadThickness")]
+#endif
+        public double? SpiralTreadThickness { get; set; }
+
+        [DataMember(Name = "spiralTreadLipHeight", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("spiralTreadLipHeight")]
+#endif
+        public double? SpiralTreadLipHeight { get; set; }
+
+        [DataMember(Name = "spiralAngleLeg", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("spiralAngleLeg")]
+#endif
+        public double? SpiralAngleLeg { get; set; }
+
+        [DataMember(Name = "spiralAngleThickness", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("spiralAngleThickness")]
+#endif
+        public double? SpiralAngleThickness { get; set; }
+
+
         [DataMember(Name = "plateShapeMode", EmitDefaultValue = false)]
 #if NET8_0_OR_GREATER
         [JsonPropertyName("plateShapeMode")]

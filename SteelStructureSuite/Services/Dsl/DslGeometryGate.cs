@@ -44,16 +44,16 @@ namespace SteelStructureSuite.Services.Dsl
                 (!string.IsNullOrWhiteSpace(raw.ValidationPolicy?.Mode) && !Eq(raw.ValidationPolicy.Mode,"strict")))
                 Fail(report,null,"$.validationPolicy","几何入口不接受弱化 strict 的源文件策略；ENGINEERING NOT EVALUATED 由独立命令标识。");
             if (raw.Structures.Count == 0 || raw.AxisGrids.Count>0 || raw.GridModelings.Count>0 || raw.Connections.Count>0 || raw.AssemblyGroups.Count>0)
-                Fail(report,null,"$","几何入口首版仅接受明确独立钢板与单根钢构件组装，不执行轴网、自动节点或编组。");
+                Fail(report,null,"$","几何入口仅接受明确独立构件或受支持成套结构，不执行轴网、自动节点或编组。");
             try { CheckJsonShape(json, raw, report); }
             catch (Exception ex) { Fail(report,null,"$","几何字段校验失败："+ex.Message); }
             for (int i=0;i<raw.Structures.Count;i++)
             {
                 var s=raw.Structures[i]; if(s==null) continue;
                 string path=$"$.structures[{i}]";
-                bool linear=Eq(s.StructureType,"LinearSteelMember"), column=Eq(s.StructureType,"SteelColumn"), plate=Eq(s.StructureType,"SteelPlate");
-                if (!linear && !column && !plate)
-                { Fail(report,s.Id,path+".structureType","仅支持 LinearSteelMember、SteelColumn、SteelPlate 的明确图纸几何。"); continue; }
+                bool linear=Eq(s.StructureType,"LinearSteelMember"), column=Eq(s.StructureType,"SteelColumn"), plate=Eq(s.StructureType,"SteelPlate"),spiral=Eq(s.StructureType,"SpiralStair");
+                if (!linear && !column && !plate && !spiral)
+                { Fail(report,s.Id,path+".structureType","支持明确直杆、立柱、钢板和储罐螺旋盘梯几何。"); continue; }
                 if (s.DecomposeToMembers==true || (!string.IsNullOrWhiteSpace(s.Options?.BaseType) && !Eq(s.Options.BaseType,"None")))
                     Fail(report,s.Id,path+".options","禁止自动柱脚及拆分生成未提供几何。");
                 var p=s.Placement;
@@ -74,6 +74,15 @@ namespace SteelStructureSuite.Services.Dsl
                 if ((linear||column) && (string.IsNullOrWhiteSpace(s.Sections?.ColumnSection) ||
                     SectionCatalogService.TryFindByName(s.Sections.ColumnSection)==null))
                     Fail(report,s.Id,path+".sections.columnSection","必须提供存在的实际截面；禁止默认替代。");
+                if(spiral)
+                {
+                    if(!Size(g?.Span,2)||!Size(g?.Length,1)||!Size(g?.Height,1)||
+                        !Finite(g?.SubHeight??0)||(g?.SubHeight??0)<18||(g?.SubHeight??0)>36000||
+                        !((g?.Span??0)/2-(g?.Length??0)>=1)||
+                        string.IsNullOrWhiteSpace(s.Sections?.ColumnSection)||SectionCatalogService.TryFindByName(s.Sections.ColumnSection)==null||
+                        string.IsNullOrWhiteSpace(s.Sections?.BeamSection)||SectionCatalogService.TryFindByName(s.Sections.BeamSection)==null)
+                        Fail(report,s.Id,path+".geometry","盘梯必须明确外径、净宽、实际高度、旋转角、斜梁截面和扶手截面，不自动替代。");
+                }
                 if (plate)
                 {
                     bool polygon=Eq(s.Options?.PlateShapeMode,"Polygon");
@@ -158,10 +167,12 @@ namespace SteelStructureSuite.Services.Dsl
                     if(s==null)continue;
                     Keys(e,"id tag structureType placement geometry sections material decomposeToMembers options engineering",path,r);
                     Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
-                    Keys(Find(e,"geometry"),Eq(s.StructureType,"SteelPlate")?"span length height plateThicknessMm":Eq(s.StructureType,"SteelColumn")?"height":"span",path+".geometry",r);
+                    Keys(Find(e,"geometry"),Eq(s.StructureType,"SteelPlate")?"span length height plateThicknessMm":Eq(s.StructureType,"SteelColumn")?"height":Eq(s.StructureType,"SpiralStair")?"span length height subHeight":"span",path+".geometry",r);
                     Keys(Find(e,"sections"),"columnSection beamSection braceSection",path+".sections",r);
                     string o="baseType sectionAlign sectionOrientation planAlign";
-                    o+=Eq(s.StructureType,"SteelPlate")?" plateShapeMode plateOrientation plateContourSerialized plateSurfaceType plateBoltEnabled":" startCutYawDeg startCutPitchDeg endCutYawDeg endCutPitchDeg sectionRollDeg memberMachining";
+                    o+=Eq(s.StructureType,"SteelPlate")?" plateShapeMode plateOrientation plateContourSerialized plateSurfaceType plateBoltEnabled":
+                        Eq(s.StructureType,"SpiralStair")?" spiralStepCount spiralTreadMode spiralTreadDepth spiralTreadThickness spiralTreadLipHeight spiralAngleLeg spiralAngleThickness":
+                        " startCutYawDeg startCutPitchDeg endCutYawDeg endCutPitchDeg sectionRollDeg memberMachining";
                     if(Eq(s.StructureType,"LinearSteelMember"))o+=" endPointOffsetZ";
                     Keys(Find(e,"options"),o,path+".options",r);
                 }

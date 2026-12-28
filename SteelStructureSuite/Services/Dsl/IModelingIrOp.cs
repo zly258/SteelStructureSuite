@@ -99,6 +99,14 @@ namespace SteelStructureSuite.Services.Dsl
         public bool? SkipStartPost { get; set; }
         public bool? StairTurnLeft { get; set; }
         public double? StairWellGap { get; set; }
+        public int? SpiralStepCount { get; set; }
+        public string SpiralTreadMode { get; set; }
+        public double? SpiralTreadDepth { get; set; }
+        public double? SpiralTreadThickness { get; set; }
+        public double? SpiralTreadLipHeight { get; set; }
+        public double? SpiralAngleLeg { get; set; }
+        public double? SpiralAngleThickness { get; set; }
+
         public string PlateShapeMode { get; set; }
         public string PlateOrientation { get; set; }
         public string PlateSurfaceType { get; set; }

@@ -21,7 +21,7 @@ CORE={
 "CantileverWalkway":(nb.BuildCantileverWalkwayParts,"c b r s l h u"),
 "RoofTruss":(nb.BuildRoofTrussParts,"c b r s h u"),
 "PipeBridgeTruss":(nb.BuildPipeBridgeTrussParts,"c b r s l h u"),
-"SpiralStair":(nb.BuildSpiralStairParts,"c b r s l h u"),
+"SpiralStair":(nb.BuildSpiralStairParts,"c b s l h rawu sc sm sd st sl sa sat"),
 "StraightStair":(nb.BuildStraightStairParts,"c b r s l h u"),
 "HandrailGuardrail":(nb.BuildHandrailGuardrailParts,"c b r s h u skip"),
 "SafetyCagedLadder":(nb.BuildSafetyCagedLadderParts,"c b r s l h u"),
@@ -127,8 +127,8 @@ def list_types():
 def is_supported(k):return k not in DISABLED and (k in CORE or k in MANUAL or k in PIPE_SUPPORT or k=="PipeCryogenicInsulatedSupport" or k in nb.ROUND3 or k in nsgen.SEGMENTS or k in EXTENDED)
 def section_names():return sorted(s.Name for s in sections().values())
 
-fields={"c":"ColumnSection","b":"BeamSection","r":"BraceSection","s":"Span","l":"Length","h":"Height","u":"SubHeight","rawu":"SubHeight","n1":"BayCount","n2":"BayCount","n4":"BayCount","n5":"BayCount","n8":"BayCount","n0":"BayCount","skip":"SkipStartPost","tiers":"RackTierCount","brace_mode":"RackBraceMode","endz":"EndPointOffsetZ","plate":"PlateThickness","sub":"SubHeight","layout":"StairLayout","turn":"StairTurnLeft","gap":"StairWellGap","zbx":"ZoneBaysXText","zby":"ZoneBaysYText"}
-extras={"SkipStartPost":False,"RackTierCount":0,"RackBraceMode":"Both","EndPointOffsetZ":0.,"PlateThickness":12.,"SupportRoot":"WallExpansionPlate","SupportInverted":False,"PipeClamp":"UBolt","PipeNominalDia":100.0,"PipeCount":1,"PipeSpacing":0.0,"PipeSpecsText":"","PipeSpacingsText":"","StairLayout":"SingleFlight","StairTurnLeft":False,"StairWellGap":0.0,"ZoneBaysXText":"","ZoneBaysYText":""}
+fields={"sc":"SpiralStepCount","sm":"SpiralTreadMode","sd":"SpiralTreadDepth","st":"SpiralTreadThickness","sl":"SpiralTreadLipHeight","sa":"SpiralAngleLeg","sat":"SpiralAngleThickness","c":"ColumnSection","b":"BeamSection","r":"BraceSection","s":"Span","l":"Length","h":"Height","u":"SubHeight","rawu":"SubHeight","n1":"BayCount","n2":"BayCount","n4":"BayCount","n5":"BayCount","n8":"BayCount","n0":"BayCount","skip":"SkipStartPost","tiers":"RackTierCount","brace_mode":"RackBraceMode","endz":"EndPointOffsetZ","plate":"PlateThickness","sub":"SubHeight","layout":"StairLayout","turn":"StairTurnLeft","gap":"StairWellGap","zbx":"ZoneBaysXText","zby":"ZoneBaysYText"}
+extras={"SpiralStepCount":0,"SpiralTreadMode":"FoldedPlate","SpiralTreadDepth":280.0,"SpiralTreadThickness":4.0,"SpiralTreadLipHeight":40.0,"SpiralAngleLeg":50.0,"SpiralAngleThickness":5.0,"SkipStartPost":False,"RackTierCount":0,"RackBraceMode":"Both","EndPointOffsetZ":0.,"PlateThickness":12.,"SupportRoot":"WallExpansionPlate","SupportInverted":False,"PipeClamp":"UBolt","PipeNominalDia":100.0,"PipeCount":1,"PipeSpacing":0.0,"PipeSpecsText":"","PipeSpacingsText":"","StairLayout":"SingleFlight","StairTurnLeft":False,"StairWellGap":0.0,"ZoneBaysXText":"","ZoneBaysYText":""}
 def defaults(k):
     e=catalog()[k];p=e["params"]
     if k in EXTENDED:return dict(EXTENDED[k])
@@ -181,7 +181,8 @@ def build(key,params=None):
     # Same local-coordinate limits as native BuildDetailedParts.
     s=max(float(full["Span"]),50. if key=="LinearSteelMember" else 250.);l=max(float(full["Length"]),200.);h=max(float(full["Height"]),250.);u=max(float(full["SubHeight"]),80.)
     if key=="SteelPlate":s,l=float(full["Span"]),float(full["Length"])
-    args={"s":s,"l":l,"h":h,"u":u,"sub":full["SubHeight"],"rawu":full["SubHeight"],"n0":max(0,int(full["BayCount"])),"n1":max(1,full["BayCount"]),"n2":max(2,full["BayCount"]),"n4":max(4,full["BayCount"]),"n5":max(5,full["BayCount"]),"n8":max(8,int(full["BayCount"])),"skip":full["SkipStartPost"],"tiers":full["RackTierCount"],"brace_mode":full["RackBraceMode"],"endz":full["EndPointOffsetZ"],"plate":full["PlateThickness"],"layout":full["StairLayout"],"turn":bool(full["StairTurnLeft"]),"gap":float(full["StairWellGap"]),"zbx":full["ZoneBaysXText"],"zby":full["ZoneBaysYText"],"p":section("P42x3.5")}
+    if key=="SpiralStair":s,l,h=float(full["Span"]),float(full["Length"]),float(full["Height"])
+    args={"sc":full["SpiralStepCount"],"sm":full["SpiralTreadMode"],"sd":full["SpiralTreadDepth"],"st":full["SpiralTreadThickness"],"sl":full["SpiralTreadLipHeight"],"sa":full["SpiralAngleLeg"],"sat":full["SpiralAngleThickness"],"s":s,"l":l,"h":h,"u":u,"sub":full["SubHeight"],"rawu":full["SubHeight"],"n0":max(0,int(full["BayCount"])),"n1":max(1,full["BayCount"]),"n2":max(2,full["BayCount"]),"n4":max(4,full["BayCount"]),"n5":max(5,full["BayCount"]),"n8":max(8,int(full["BayCount"])),"skip":full["SkipStartPost"],"tiers":full["RackTierCount"],"brace_mode":full["RackBraceMode"],"endz":full["EndPointOffsetZ"],"plate":full["PlateThickness"],"layout":full["StairLayout"],"turn":bool(full["StairTurnLeft"]),"gap":float(full["StairWellGap"]),"zbx":full["ZoneBaysXText"],"zby":full["ZoneBaysYText"],"p":section("P42x3.5")}
     if key in PIPE_SUPPORT:
         nps.BuildPipeSupportParts(parts,section(full["ColumnSection"]),section(full["BeamSection"]),section(full["BraceSection"]),ns)
     elif key=="PipeCryogenicInsulatedSupport":
@@ -202,7 +203,9 @@ def build(key,params=None):
         else:
             nb.ROUND3[key](parts,ns,section(full["ColumnSection"]),section(full["BeamSection"]),section(full["BraceSection"]),s,l,h,u)
     if not parts:raise ValueError("构件未生成任何实体")
-    if key not in ("HandrailGuardrail","TankRoofHandrail"):apply_joint_trims(parts,warn)
+    if key not in ("HandrailGuardrail","TankRoofHandrail","SpiralStair"):apply_joint_trims(parts,warn)
+    if key=="SpiralStair":
+        warn.append("盘梯踏步由高度与外弧步距计算或手动指定；工程合规、承载、净空及踏步装配独立复核。")
     if key=="CantileverWalkway":
         dz=max(0,h-min(l*.65,max(h*.4,450.)))
         for part in parts:

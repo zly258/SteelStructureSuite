@@ -258,6 +258,14 @@ namespace SteelStructureSuite.Services.Modeling
         public double BraceB { get; set; } = 100.0;
         public double PipeNominalDia { get; set; } = 100.0;
         public double PlateThickness { get; set; } = 12.0;
+        public int SpiralStepCount { get; set; } = 0;
+        public string SpiralTreadMode { get; set; } = "FoldedPlate";
+        public double SpiralTreadDepth { get; set; } = 280.0;
+        public double SpiralTreadThickness { get; set; } = 4.0;
+        public double SpiralTreadLipHeight { get; set; } = 40.0;
+        public double SpiralAngleLeg { get; set; } = 50.0;
+        public double SpiralAngleThickness { get; set; } = 5.0;
+
 
         /// <summary>为指定构件类型生成符合工程常规尺度的默认骨架输入。</summary>
         public static SkeletonInput CreateDefaultFor(ParametricStructureType type)
@@ -845,10 +853,12 @@ namespace SteelStructureSuite.Services.Modeling
             public readonly double PipeDia;
             public readonly double PlateT;
             public readonly StructureSkeleton Skeleton;
+            public readonly SpiralStairGeometry Spiral;
 
             public BuildContext(SkeletonInput src)
             {
                 Type = src.StructureType;
+                if(Type == ParametricStructureType.SpiralStair) Spiral = new SpiralStairGeometry(new SteelStructureSuite.Domain.Models.SteelStructureParams { Span=src.Span, Length=src.Length, Height=src.Height, SubHeight=src.SubHeight, SpiralStepCount=src.SpiralStepCount, SpiralTreadMode=src.SpiralTreadMode, SpiralTreadDepth=src.SpiralTreadDepth, SpiralTreadThickness=src.SpiralTreadThickness, SpiralTreadLipHeight=src.SpiralTreadLipHeight, SpiralAngleLeg=src.SpiralAngleLeg, SpiralAngleThickness=src.SpiralAngleThickness });
                 Span = SafeDim(src.Span, 6000.0, 100.0);
                 Length = SafeDim(src.Length, 3000.0, 100.0);
                 Height = SafeDim(src.Height, 4500.0, 100.0);
@@ -1659,22 +1669,28 @@ namespace SteelStructureSuite.Services.Modeling
                 }
                 case ParametricStructureType.SpiralStair:
                 {
-                    double outerR = Math.Max(span * 0.5, 900.0);
-                    double innerR = Math.Max(outerR - len, 320.0);
-                    double totalRad = Clamp(subH, 90.0, 360.0) * Math.PI / 180.0;
-                    int steps = (int)Clamp(Math.Round(h / 240.0), 8, 24);
+                    var g = c.Spiral;
+                    double outerR = g.OuterRadius;
+                    double innerR = g.InnerRadius;
+                    double totalRad = g.SweepRad;
+                    int steps = g.Steps;
                     double railH = 1050.0;
-                    c.AddCol(0, 0, 0, 0, 0, h + railH);
                     for (int i = 0; i < steps; i++)
                     {
                         double t0 = (double)i / steps;
                         double t1 = (double)(i + 1) / steps;
                         double a0 = t0 * totalRad, a1 = t1 * totalRad;
-                        double z0 = t0 * h, z1 = t1 * h;
+                        double z0 = t0 * g.Height, z1 = t1 * g.Height;
                         c.AddBeam(outerR * Math.Cos(a0), outerR * Math.Sin(a0), z0, outerR * Math.Cos(a1), outerR * Math.Sin(a1), z1);
+                        c.AddBeam(innerR * Math.Cos(a0), innerR * Math.Sin(a0), z0, innerR * Math.Cos(a1), innerR * Math.Sin(a1), z1);
                         c.AddSubBeam(innerR * Math.Cos(a1), innerR * Math.Sin(a1), z1, outerR * Math.Cos(a1), outerR * Math.Sin(a1), z1);
-                        c.AddRail(outerR * Math.Cos(a1), outerR * Math.Sin(a1), z1, outerR * Math.Cos(a1), outerR * Math.Sin(a1), z1 + railH);
                         c.AddRail(outerR * Math.Cos(a0), outerR * Math.Sin(a0), z0 + railH, outerR * Math.Cos(a1), outerR * Math.Sin(a1), z1 + railH);
+                        c.AddRail(outerR*Math.Cos(a0),outerR*Math.Sin(a0),z0+railH/2,outerR*Math.Cos(a1),outerR*Math.Sin(a1),z1+railH/2);
+                    }
+                    for(int i=0;i<=g.PostIntervals;i++)
+                    {
+                        double u=(double)i/g.PostIntervals, a=u*totalRad, z=u*g.Height;
+                        c.AddRail(outerR*Math.Cos(a),outerR*Math.Sin(a),z,outerR*Math.Cos(a),outerR*Math.Sin(a),z+railH);
                     }
                     break;
                 }

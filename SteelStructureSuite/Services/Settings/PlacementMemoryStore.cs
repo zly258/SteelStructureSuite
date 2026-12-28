@@ -63,6 +63,14 @@ namespace SteelStructureSuite.Services.Settings
             "StairLayout",
             "StairTurnLeft",
             "StairWellGap",
+            "SpiralStepCount",
+            "SpiralTreadMode",
+            "SpiralTreadDepth",
+            "SpiralTreadThickness",
+            "SpiralTreadLipHeight",
+            "SpiralAngleLeg",
+            "SpiralAngleThickness",
+
             "SkipStartPost",
             "EndPointOffsetZ",
             "LockBaseElevation",
@@ -508,6 +516,14 @@ namespace SteelStructureSuite.Services.Settings
             dict["StairLayout"] = snapshot.StairLayout.ToString();
             dict["StairTurnLeft"] = snapshot.StairTurnLeft ? "true" : "false";
             dict["StairWellGap"] = snapshot.StairWellGap.ToString("R", inv);
+            dict["SpiralStepCount"] = snapshot.SpiralStepCount.ToString(inv);
+            dict["SpiralTreadMode"] = snapshot.SpiralTreadMode;
+            dict["SpiralTreadDepth"] = snapshot.SpiralTreadDepth.ToString("R", inv);
+            dict["SpiralTreadThickness"] = snapshot.SpiralTreadThickness.ToString("R", inv);
+            dict["SpiralTreadLipHeight"] = snapshot.SpiralTreadLipHeight.ToString("R", inv);
+            dict["SpiralAngleLeg"] = snapshot.SpiralAngleLeg.ToString("R", inv);
+            dict["SpiralAngleThickness"] = snapshot.SpiralAngleThickness.ToString("R", inv);
+
             dict["SkipStartPost"] = snapshot.SkipStartPost ? "true" : "false";
         }
 
@@ -539,6 +555,14 @@ namespace SteelStructureSuite.Services.Settings
                 target.StairTurnLeft = stairTurnLeft;
             if (TryParseBoundedDouble(saved, "StairWellGap", 0.0, 1200.0, out double stairWellGap))
                 target.StairWellGap = stairWellGap;
+            if (saved.TryGetValue("SpiralStepCount", out string spiralStepCountText) && int.TryParse(spiralStepCountText, out int spiralStepCount) && spiralStepCount >= 0 && spiralStepCount <= 2000) target.SpiralStepCount = spiralStepCount;
+            if (saved.TryGetValue("SpiralTreadMode", out string spiralTreadModeText) && (spiralTreadModeText == "FoldedPlate" || spiralTreadModeText == "WeldedAngle")) target.SpiralTreadMode = spiralTreadModeText;
+            if (saved.TryGetValue("SpiralTreadDepth", out string spiralTreadDepthText) && double.TryParse(spiralTreadDepthText, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double spiralTreadDepth) && spiralTreadDepth > 0 && !double.IsInfinity(spiralTreadDepth)) target.SpiralTreadDepth = spiralTreadDepth;
+            if (saved.TryGetValue("SpiralTreadThickness", out string spiralTreadThicknessText) && double.TryParse(spiralTreadThicknessText, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double spiralTreadThickness) && spiralTreadThickness > 0 && !double.IsInfinity(spiralTreadThickness)) target.SpiralTreadThickness = spiralTreadThickness;
+            if (saved.TryGetValue("SpiralTreadLipHeight", out string spiralTreadLipHeightText) && double.TryParse(spiralTreadLipHeightText, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double spiralTreadLipHeight) && spiralTreadLipHeight > 0 && !double.IsInfinity(spiralTreadLipHeight)) target.SpiralTreadLipHeight = spiralTreadLipHeight;
+            if (saved.TryGetValue("SpiralAngleLeg", out string spiralAngleLegText) && double.TryParse(spiralAngleLegText, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double spiralAngleLeg) && spiralAngleLeg > 0 && !double.IsInfinity(spiralAngleLeg)) target.SpiralAngleLeg = spiralAngleLeg;
+            if (saved.TryGetValue("SpiralAngleThickness", out string spiralAngleThicknessText) && double.TryParse(spiralAngleThicknessText, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double spiralAngleThickness) && spiralAngleThickness > 0 && !double.IsInfinity(spiralAngleThickness)) target.SpiralAngleThickness = spiralAngleThickness;
+
             if (TryParseBool(saved, "SkipStartPost", out bool skipStartPost))
                 target.SkipStartPost = skipStartPost;
         }
@@ -774,6 +798,14 @@ namespace SteelStructureSuite.Services.Settings
         public StairLayoutMode StairLayout { get; set; } = StairLayoutMode.SingleFlight;
         public bool StairTurnLeft { get; set; }
         public double StairWellGap { get; set; }
+        public int SpiralStepCount { get; set; } = 0;
+        public string SpiralTreadMode { get; set; } = "FoldedPlate";
+        public double SpiralTreadDepth { get; set; } = 280.0;
+        public double SpiralTreadThickness { get; set; } = 4.0;
+        public double SpiralTreadLipHeight { get; set; } = 40.0;
+        public double SpiralAngleLeg { get; set; } = 50.0;
+        public double SpiralAngleThickness { get; set; } = 5.0;
+
         public bool SkipStartPost { get; set; }
     }
 }

@@ -102,9 +102,6 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                         result.ExecutedOpCount++;
                     }
 
-                    if (plan.GeometryOnlyUnreviewed)
-                        AppendGeometryNotice(db, createdObjectIds, result);
-
                     // 写入只读 NOD 溯源（SS_DSL_TRACE_V1）
                     DslTraceRecord trace = DslTraceSerializer.BuildTraceRecord(plan, result.SymbolTable, sourceDslJson);
                     WriteReadOnlyNodTrace(db, trace);
@@ -174,7 +171,6 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                         throw new InvalidOperationException("原生布尔并存在明确构件丢失。");
                     result.ExecutedOpCount++;
                 }
-                if (plan.GeometryOnlyUnreviewed) AppendGeometryNotice(db, created, result);
                 var trace = DslTraceSerializer.BuildTraceRecord(plan, result.SymbolTable, sourceDslJson);
                 WriteReadOnlyNodTrace(db, trace);
                 result.TraceRecord = trace;
@@ -189,35 +185,6 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                 // rollback (which deliberately handles application-wide drawing resources).
             }
             return result;
-        }
-
-        private static void AppendGeometryNotice(Database db, List<ObjectId> created, DslExecutionResult result)
-        {
-            using (var tr = db.TransactionManager.StartTransaction())
-            {
-                Extents3d? bounds = null;
-                foreach (var id in created)
-                {
-                    if (!(tr.GetObject(id, OpenMode.ForRead) is Solid3d solid)) continue;
-                    var ext = solid.GeometricExtents;
-                    if (!bounds.HasValue) bounds=ext;
-                    else { var b=bounds.Value; b.AddExtents(ext); bounds=b; }
-                }
-                if (!bounds.HasValue) throw new InvalidOperationException("无法标记未审几何：没有实体。");
-                var box=bounds.Value;
-                double height=Math.Max(20, Math.Min(250, box.MaxPoint.DistanceTo(box.MinPoint)*0.015));
-                var bt=(BlockTable)tr.GetObject(db.BlockTableId,OpenMode.ForRead);
-                var ms=(BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace],OpenMode.ForWrite);
-                var label=new DBText();
-                label.SetDatabaseDefaults(db);
-                label.TextString=DslGeometryGate.Notice;
-                label.Height=height; label.ColorIndex=1;
-                label.Position=new Point3d(box.MinPoint.X,box.MinPoint.Y-2*height,box.MinPoint.Z);
-                var idLabel=ms.AppendEntity(label);tr.AddNewlyCreatedDBObject(label,true);
-                created.Add(idLabel);
-                tr.Commit();
-                result.CreatedEntityCount++;
-            }
         }
 
         private static void ExecuteCreateAxisGrid(
@@ -720,6 +687,14 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             if (spec.SkipStartPost.HasValue) p.SkipStartPost = spec.SkipStartPost.Value;
             if (spec.StairTurnLeft.HasValue) p.StairTurnLeft = spec.StairTurnLeft.Value;
             if (spec.StairWellGap.HasValue) p.StairWellGap = spec.StairWellGap.Value;
+            if (spec.SpiralStepCount.HasValue) p.SpiralStepCount = spec.SpiralStepCount.Value;
+            if (spec.SpiralTreadMode != null) p.SpiralTreadMode = spec.SpiralTreadMode;
+            if (spec.SpiralTreadDepth.HasValue) p.SpiralTreadDepth = spec.SpiralTreadDepth.Value;
+            if (spec.SpiralTreadThickness.HasValue) p.SpiralTreadThickness = spec.SpiralTreadThickness.Value;
+            if (spec.SpiralTreadLipHeight.HasValue) p.SpiralTreadLipHeight = spec.SpiralTreadLipHeight.Value;
+            if (spec.SpiralAngleLeg.HasValue) p.SpiralAngleLeg = spec.SpiralAngleLeg.Value;
+            if (spec.SpiralAngleThickness.HasValue) p.SpiralAngleThickness = spec.SpiralAngleThickness.Value;
+
             if (DslSemanticValidator.TryParseEnumStrict(spec.PlateShapeMode, out SteelPlateShapeMode pShape))
                 p.PlateShapeMode = pShape;
             if (DslSemanticValidator.TryParseEnumStrict(spec.PlateOrientation, out SteelPlateOrientation pOrient))

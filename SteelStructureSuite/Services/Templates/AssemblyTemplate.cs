@@ -79,6 +79,13 @@ namespace SteelStructureSuite.Services.Templates
         [DataMember(Order = 62, EmitDefaultValue = false)] public StairLayoutMode StairLayout { get; set; }
         [DataMember(Order = 63, EmitDefaultValue = false)] public bool StairTurnLeft { get; set; }
         [DataMember(Order = 64, EmitDefaultValue = false)] public double StairWellGap { get; set; }
+        [DataMember(Order = 76, EmitDefaultValue = false)] public int? SpiralStepCount { get; set; }
+        [DataMember(Order = 77, EmitDefaultValue = false)] public string SpiralTreadMode { get; set; }
+        [DataMember(Order = 78, EmitDefaultValue = false)] public double? SpiralTreadDepth { get; set; }
+        [DataMember(Order = 79, EmitDefaultValue = false)] public double? SpiralTreadThickness { get; set; }
+        [DataMember(Order = 80, EmitDefaultValue = false)] public double? SpiralTreadLipHeight { get; set; }
+        [DataMember(Order = 81, EmitDefaultValue = false)] public double? SpiralAngleLeg { get; set; }
+        [DataMember(Order = 82, EmitDefaultValue = false)] public double? SpiralAngleThickness { get; set; }
         [DataMember(Order = 65, EmitDefaultValue = false)] public string PlateBoltDesignation { get; set; }
         [DataMember(Order = 66, EmitDefaultValue = false)] public string PlateBoltGrade { get; set; }
         [DataMember(Order = 67, EmitDefaultValue = false)] public double PlateBoltEdgeMargin { get; set; }
@@ -166,6 +173,14 @@ namespace SteelStructureSuite.Services.Templates
                 StairLayout = p.StairLayout,
                 StairTurnLeft = p.StairTurnLeft,
                 StairWellGap = p.StairWellGap,
+                SpiralStepCount = p.SpiralStepCount,
+                SpiralTreadMode = p.SpiralTreadMode,
+                SpiralTreadDepth = p.SpiralTreadDepth,
+                SpiralTreadThickness = p.SpiralTreadThickness,
+                SpiralTreadLipHeight = p.SpiralTreadLipHeight,
+                SpiralAngleLeg = p.SpiralAngleLeg,
+                SpiralAngleThickness = p.SpiralAngleThickness,
+
                 PlateBoltDesignation = p.PlateBoltDesignation,
                 PlateBoltGrade = string.IsNullOrWhiteSpace(p.PlateBoltGrade) ? "10.9S" : p.PlateBoltGrade,
                 PlateBoltEdgeMargin = p.PlateBoltEdgeMargin,
@@ -261,6 +276,14 @@ namespace SteelStructureSuite.Services.Templates
                 StairLayout = SanitizeEnum(StairLayout, StairLayoutMode.SingleFlight),
                 StairTurnLeft = StairTurnLeft,
                 StairWellGap = StairWellGap > 0.0 ? StairWellGap : 0.0,
+                SpiralStepCount = SpiralStepCount ?? 0,
+                SpiralTreadMode = SpiralTreadMode ?? "FoldedPlate",
+                SpiralTreadDepth = SpiralTreadDepth ?? 280.0,
+                SpiralTreadThickness = SpiralTreadThickness ?? 4.0,
+                SpiralTreadLipHeight = SpiralTreadLipHeight ?? 40.0,
+                SpiralAngleLeg = SpiralAngleLeg ?? 50.0,
+                SpiralAngleThickness = SpiralAngleThickness ?? 5.0,
+
                 PlateBoltGrade = string.IsNullOrWhiteSpace(PlateBoltGrade) ? "10.9S" : PlateBoltGrade,
                 PlateBoltEdgeMargin = PlateBoltEdgeMargin > 0.5 ? PlateBoltEdgeMargin : 50.0,
                 LockBaseElevation = LockBaseElevation

@@ -515,6 +515,13 @@ namespace SteelStructureSuite.Services.Modeling
             rb.Add(new TypedValue((int)DxfCode.Int32,chunks));
             for(int i=0;i<chunks;i++)
                 rb.Add(new TypedValue((int)DxfCode.Text,machining.Substring(i*chunkSize,Math.Min(chunkSize,machining.Length-i*chunkSize))));
+            rb.Add(new TypedValue((int)DxfCode.Int32, p.SpiralStepCount));
+            rb.Add(new TypedValue((int)DxfCode.Text, p.SpiralTreadMode));
+            rb.Add(new TypedValue((int)DxfCode.Real, p.SpiralTreadDepth));
+            rb.Add(new TypedValue((int)DxfCode.Real, p.SpiralTreadThickness));
+            rb.Add(new TypedValue((int)DxfCode.Real, p.SpiralTreadLipHeight));
+            rb.Add(new TypedValue((int)DxfCode.Real, p.SpiralAngleLeg));
+            rb.Add(new TypedValue((int)DxfCode.Real, p.SpiralAngleThickness));
             xrec.Data = rb;
         }
 
@@ -989,6 +996,17 @@ namespace SteelStructureSuite.Services.Modeling
                 }
                 if(sb.Length>MemberMachiningGeometry.MaxTextLength)return false;
                 p.MemberMachining=sb.ToString();
+                int spiralStart=86+chunks;
+                if(vals.Length>=spiralStart+7)
+                {
+                    p.SpiralStepCount=Convert.ToInt32(vals[spiralStart+0].Value);
+                    p.SpiralTreadMode=Convert.ToString(vals[spiralStart+1].Value);
+                    p.SpiralTreadDepth=Convert.ToDouble(vals[spiralStart+2].Value);
+                    p.SpiralTreadThickness=Convert.ToDouble(vals[spiralStart+3].Value);
+                    p.SpiralTreadLipHeight=Convert.ToDouble(vals[spiralStart+4].Value);
+                    p.SpiralAngleLeg=Convert.ToDouble(vals[spiralStart+5].Value);
+                    p.SpiralAngleThickness=Convert.ToDouble(vals[spiralStart+6].Value);
+                }
             }
             return true;
         }

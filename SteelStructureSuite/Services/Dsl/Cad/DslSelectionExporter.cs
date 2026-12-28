@@ -252,7 +252,14 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                     Math.Abs(sp.EndCutYawDeg) > 1e-9 ? (double?)sp.EndCutYawDeg : null,
                     Math.Abs(sp.EndCutPitchDeg) > 1e-9 ? (double?)sp.EndCutPitchDeg : null,
                     sp.SectionRollDeg,
-                    sp.MemberMachining)
+                    sp.MemberMachining,
+                    sp.StructureType == ParametricStructureType.SpiralStair ? (int?)sp.SpiralStepCount : null,
+                    sp.StructureType == ParametricStructureType.SpiralStair ? sp.SpiralTreadMode : null,
+                    sp.StructureType == ParametricStructureType.SpiralStair ? (double?)sp.SpiralTreadDepth : null,
+                    sp.StructureType == ParametricStructureType.SpiralStair ? (double?)sp.SpiralTreadThickness : null,
+                    sp.StructureType == ParametricStructureType.SpiralStair ? (double?)sp.SpiralTreadLipHeight : null,
+                    sp.StructureType == ParametricStructureType.SpiralStair ? (double?)sp.SpiralAngleLeg : null,
+                    sp.StructureType == ParametricStructureType.SpiralStair ? (double?)sp.SpiralAngleThickness : null)
             };
         }
     }

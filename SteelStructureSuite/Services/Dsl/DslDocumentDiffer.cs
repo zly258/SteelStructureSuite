@@ -414,6 +414,14 @@ namespace SteelStructureSuite.Services.Dsl
             DiffBool("options.skipStartPost", a?.Options?.SkipStartPost, b?.Options?.SkipStartPost, f);
             DiffBool("options.stairTurnLeft", a?.Options?.StairTurnLeft, b?.Options?.StairTurnLeft, f);
             DiffDouble("options.stairWellGap", a?.Options?.StairWellGap, b?.Options?.StairWellGap, f);
+            DiffInt("options.spiralStepCount", a?.Options?.SpiralStepCount, b?.Options?.SpiralStepCount, f);
+            DiffStr("options.spiralTreadMode", a?.Options?.SpiralTreadMode, b?.Options?.SpiralTreadMode, f);
+            DiffDouble("options.spiralTreadDepth", a?.Options?.SpiralTreadDepth, b?.Options?.SpiralTreadDepth, f);
+            DiffDouble("options.spiralTreadThickness", a?.Options?.SpiralTreadThickness, b?.Options?.SpiralTreadThickness, f);
+            DiffDouble("options.spiralTreadLipHeight", a?.Options?.SpiralTreadLipHeight, b?.Options?.SpiralTreadLipHeight, f);
+            DiffDouble("options.spiralAngleLeg", a?.Options?.SpiralAngleLeg, b?.Options?.SpiralAngleLeg, f);
+            DiffDouble("options.spiralAngleThickness", a?.Options?.SpiralAngleThickness, b?.Options?.SpiralAngleThickness, f);
+
             DiffStr("options.plateShapeMode", a?.Options?.PlateShapeMode, b?.Options?.PlateShapeMode, f);
             DiffStr("options.plateOrientation", a?.Options?.PlateOrientation, b?.Options?.PlateOrientation, f);
             DiffStr("options.plateSurfaceType", a?.Options?.PlateSurfaceType, b?.Options?.PlateSurfaceType, f);
