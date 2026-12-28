@@ -196,28 +196,56 @@ def member(s,a,b,preferred=None,extend=0.):
                     if local.volume()>=before-1e-6:raise ValueError("蜂窝梁开孔未去除材料")
     return checked(transformed(local,a-z*extend,x,y,z),s.Name)
 
+def member_profile_support(sec,qx,qy):
+    """Signed support interval of the actual H/B profile (native end-cut contract)."""
+    k=sec.Shape;h=sec.H;b=sec.H if k in ("SquareTube","SquareBar") else sec.B
+    tw=sec.Tw;tf=sec.Tf or tw
+    if not all(math.isfinite(v) for v in (h,b,qx,qy)) or min(h,b)<=0:
+        raise ValueError("invalid section dimensions")
+    if k in ("RoundBar","PipeTube"):
+        if h<6 or (k=="PipeTube" and (not math.isfinite(tw) or tw<1 or h/2-tw<=1.5)):
+            raise ValueError("invalid circular stock")
+        extent=h/2*math.hypot(qx,qy)
+        return -extent,extent
+    if k in ("SquareTube","RectTube","WeldedBox","FlatBar","SquareBar"):
+        if min(h,b)<4:raise ValueError("invalid rectangular stock")
+        if k not in ("FlatBar","SquareBar") and (not all(math.isfinite(v) for v in (tw,tf)) or tw<1 or tf<=.5 or h-2*tf<=3 or b-2*tw<=3):
+            raise ValueError("invalid hollow section thickness")
+    elif k in ("HBeam","IBeam","WeldedHBeam","Channel","ColdFormedU","Angle","UnequalAngle","TBeam","WeldedTBeam","WeldedHBeamUnequal"):
+        if h<6 or b<4 or not all(math.isfinite(v) for v in (tw,tf)) or min(tw,tf)<1 or tw>min(h,b)*.42 or tf>h*.42:
+            raise ValueError("section requires an unsupported native dimension clamp")
+        if k=="WeldedHBeamUnequal":
+            b2=sec.B2 or b;tf2=sec.Tf2 or tf
+            if not all(math.isfinite(v) for v in (b2,tf2)) or b2<10 or tf2<1 or tf2>h*.42 or tw>=.8*min(b,b2):
+                raise ValueError("invalid unequal flange stock")
+    else:
+        raise NotImplementedError("explicit miter requires a supported single prismatic profile")
+    # Circular native support above is analytic; all polygonal sections use the
+    # generated contour, not a bounding rectangle.
+    contours=profile(sec).to_polygons()
+    values=[float(v[0]*qx+v[1]*qy) for contour in contours for v in contour]
+    return min(values),max(values)
+
 def member_with_end_cuts(sec,a,b,start_yaw=0.,start_pitch=0.,end_yaw=0.,end_pitch=0.,*,preferred=None):
-    """Offline candidate: inscribed end cut in exact stock envelope.
-    Positive angle retains the outermost tip on positive local B/H.
-    Native C# end-cut support and round trip are a separate required task.
-    """
-    if sec.Shape not in ("RectTube","SquareTube"):
-        raise NotImplementedError("explicit miter currently limited to rectangular/square tubes")
+    """End cuts measured from true stock support extremes, in local H/B axes."""
     a=vec(a);b=vec(b);x,y,z=frame(a,b,preferred);length=float(np.linalg.norm(b-a))
     angles=(start_yaw,start_pitch,end_yaw,end_pitch)
     if any(not isinstance(v,(int,float)) or isinstance(v,bool) or not math.isfinite(v) or abs(v)>60 for v in angles):
         raise ValueError("end cut angles must be finite degrees within -60..60")
     values=[(math.tan(math.radians(yaw)), math.tan(math.radians(pitch))) for yaw,pitch in ((start_yaw,start_pitch),(end_yaw,end_pitch))]
-    half_dimensions=(sec.B/2,sec.H/2)
-    shifts=[abs(y)*half_dimensions[0]+abs(p)*half_dimensions[1] for y,p in values]
-    if any(0<v<0.5 for v in shifts):raise ValueError("native trim discard depth below 1 mm is unsupported")
-    if 2*sum(shifts)>=length:raise ValueError("end cuts leave no guaranteed central material")
+    supports=[member_profile_support(sec,pitch,yaw) for yaw,pitch in values]
+    depths=[hi-lo for lo,hi in supports]
+    if any(0<depth/math.sqrt(1+yaw*yaw+pitch*pitch)<1 for depth,(yaw,pitch) in zip(depths,values)):
+        raise ValueError("native trim normal discard depth below 1 mm is unsupported")
+    if sum(depths)>=length:raise ValueError("end cuts leave no guaranteed central material")
     solid=profile(sec).extrude(length)
-    for i,((yaw,pitch),shift) in enumerate(zip(values,shifts)):
+    for i,((yaw,pitch),(_,shift)) in enumerate(zip(values,supports)):
         if not yaw and not pitch:continue
         normal=np.array([pitch,yaw,1. if i==0 else -1.])
         offset=shift if i==0 else -(length-shift)
+        before=solid.volume()
         solid=checked(solid.trim_by_plane(normal.tolist(),offset/np.linalg.norm(normal)),sec.Name+" end cut")
+        if before-solid.volume()<=.001:raise ValueError("end cut did not remove actual material")
     return checked(transformed(solid,a,x,y,z),sec.Name)
 
 def box(bottom,x,y,z):

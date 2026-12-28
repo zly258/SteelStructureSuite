@@ -33,15 +33,15 @@ namespace SteelStructureSuite.Domain.Models
             double length=column?spanOrHeight:Math.Sqrt(spanOrHeight*spanOrHeight+deltaZ*deltaZ);
             bool oblique=Math.Abs(slopeX)>1e-10||Math.Abs(slopeY)>1e-10;
             if(!oblique){slopeX=0;slopeY=0;}
-            if(oblique&&section.Shape!=SectionShapeType.RectTube&&section.Shape!=SectionShapeType.SquareTube)
-            {error="本版三点斜切只支持方/矩形管；其他截面支持任意轴向位置平切。";return false;}
             double pitch=Math.Atan(slopeX)*180/Math.PI,yaw=Math.Atan(slopeY)*180/Math.PI;
             if(Math.Abs(pitch)>60||Math.Abs(yaw)>60)
             {error="切面斜角超出 ±60°；不可生成完整互补端面。";return false;}
-            double shift=oblique?(Math.Abs(slopeX)*section.H+Math.Abs(slopeY)*section.B)/2:0;
-            if(!Finite(shift)||station-shift<=0||station+shift>=length)
+            double min=0,max=0;
+            if(oblique&&!MemberEndCutGeometry.TrySupport(section,slopeX,slopeY,out min,out max))
+            {error="当前截面不支持精确斜切（非等截面、组合或尺寸无效）；仍可进行轴向平切。";return false;}
+            if(station-max<=0||station-min>=length)
             {error="切面必须完整穿过杆件截面且位于轴向内部。";return false;}
-            double a=(station+shift)/length,b=(station-shift)/length;
+            double a=(station-min)/length,b=(station-max)/length;
             double lower=column?250:50;
             if((requireFirst&&spanOrHeight*a<lower)||(requireSecond&&spanOrHeight*(1-b)<lower))
             {error=$"切后独立{(column?"柱":"杆件")}尺寸低于原生实际下限 {lower} mm；禁止自动加长。";return false;}

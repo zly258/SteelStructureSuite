@@ -19,7 +19,7 @@
 | `SS_DSL_BATCH_TEST` | 选择 DSL 目录，逐份严格门禁、原生 CAD 隔离建模、几何检查、DWG 与 CSV/JSON 报告（不修改当前图纸） |
 | `SS_DSL_CHECK_GEOMETRY` / `SS_DSL_APPLY_GEOMETRY` | 真实图纸几何预检 / 建模；明确未执行结构承载力与规范复核，图纸和参数标记未经工程校核 |
 | `SS_DSL_BATCH_GEOMETRY_TEST` | 隔离的原生几何回归测试，输出带未校核标记的 DWG 和 JSON/CSV，严格工程门禁另行执行 |
-| `SS_BREAK_MEMBER` | 独立参数化直杆/柱任意轴向站位打断，保留两段参数；三点斜切仅矩形/方管 |
+| `SS_BREAK_MEMBER` | 独立参数化直杆/柱任意轴向站位打断，保留两段参数；三点斜切支持 H/I、槽钢、角钢、T、圆/方/矩形管、箱型及实心棒材等受支持等截面 |
 | `SS_CUT_MEMBER` | 选择保留起点或终点端，切除另一侧；参数重建保留端切，关联件拒绝操作 |
 | `SS_HELP` | 打开插件内置使用说明窗口 |
 | `SS_ABOUT` | 查看版本、版权与 GNU GPL v3.0 许可证信息 |

@@ -31,9 +31,9 @@ description: 根据 SteelStructureSuite 原生 DSL 1.0 规范生成、检查和�
 - 输出着色、不透明、白底、可见特征边/轮廓线、2×抗锯齿。极长薄构件端视图若统一比例下无法辨认，可用标注 DETAIL (FIT) 的独立细部比例；不得悄悄修改物理尺寸。不得显示无意义的三角网格线；不得降低几何精度换取出图速度。
 - 原生严格校验与源版本、DSL 文件 SHA256 相关。任一修改必须重新核验；旧报告不是新的证明。
 
-- 独立矩形管端部斜切使用字段 startCutYawDeg/startCutPitchDeg/endCutYawDeg/endCutPitchDeg（详见 DRAWING_VALIDATION）；保持真实毛坯长度，明确校验搭接、方向和切割体积；原生 CAD 真机验证仍单独执行。
+- 独立等截面型钢端部斜切使用字段 startCutYawDeg/startCutPitchDeg/endCutYawDeg/endCutPitchDeg（详见 DRAWING_VALIDATION）；保持真实毛坯长度，明确校验搭接、方向和切割体积；原生 CAD 真机验证仍单独执行。
 
 ## CAD 命令
 SS_DSL_APPLY（落图/增量更新）、SS_DSL_DRYRUN（只检查）、SS_DSL_EXPORT_CAP（导出能力）、SS_DSL_EXPORT_SELECTION（导出选中模型）、SS_DSL_BATCH_TEST（严格隔离批量测试）；SS_DSL_CHECK_GEOMETRY / SS_DSL_APPLY_GEOMETRY / SS_DSL_BATCH_GEOMETRY_TEST（真实图纸几何入口，未经工程校核）。
-独立型钢打断/切割：SS_BREAK_MEMBER / SS_CUT_MEMBER；参数化端切重建后保留。斜切仅支持独立矩形/方管，关联件拒绝操作。
+独立型钢打断/切割：SS_BREAK_MEMBER / SS_CUT_MEMBER；参数化端切重建后保留。斜切支持 H/I、槽钢、角钢、T、圆/方/矩形管及实心型材等受支持等截面（详见 DRAWING_VALIDATION）；关联件、非等截面及未验截面拒绝操作。
 完整语法、限制和真机操作见 references/USAGE.md；图纸建模踩坑及分层校验见 references/DRAWING_VALIDATION.md。离线视觉核验使用仓库根目录 workbench/ 的 Python + Manifold 复刻；原生落图与批量真机核验使用 CAD 命令 SS_DSL_BATCH_TEST，不依赖独立命令行工具。

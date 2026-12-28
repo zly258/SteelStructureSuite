@@ -92,6 +92,29 @@ class ExactDrawingGeometry(unittest.TestCase):
         key,p=dsl.decode(doc(node));m=dsl.build_preview(key,p)
         self.assertEqual(1,engine.inspect_model(m)["valid_count"])
 
+    def test_general_prismatic_miter_partitions_actual_stock(self):
+        from workbench.geometry import Section,member,member_with_end_cuts,member_profile_support,section
+        # Local X/Y align with world X/Y for a vertical rod. Exact common plane z=400-x-y.
+        # Include the asymmetric 75x50x6 angle and real catalog wide flange.
+        cases=[section("L75x50x6"),section("W8x18"),
+               Section("CHS","PipeTube",100,100,5,5),
+               Section("T","TBeam",100,80,6,8),
+               Section("BHU","WeldedHBeamUnequal",200,80,6,8,160,10),
+               Section("C","Channel",100,50,6,8),
+               Section("Flat","FlatBar",60,10,10,10)]
+        for s in cases:
+            with self.subTest(section=s.Name):
+                lo,hi=member_profile_support(s,1,1)
+                stock=member(s,(0,0,0),(0,0,1000))
+                first=member_with_end_cuts(s,(0,0,0),(0,0,400-lo),0,0,-45,-45)
+                second=member_with_end_cuts(s,(0,0,400-hi),(0,0,1000),45,45)
+                self.assertAlmostEqual(first.volume()+second.volume(),stock.volume(),places=2)
+                self.assertLess((first^second).volume(),.005)
+                self.assertLess((stock-(first+second)).volume(),.005)
+        self.assertEqual(member_profile_support(cases[0],1,1),(-62.5,18.5))
+        with self.assertRaises(NotImplementedError):
+            member_profile_support(Section("2L","DoubleAngle",75,50,6,6,Gap=10),1,1)
+
     def test_curated_manifest_excludes_unlisted_and_outside_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             base=Path(tmp); root=base/"dsl"; root.mkdir()

@@ -74,18 +74,25 @@ fixtures or source-derived assets with verified public redistribution rights.
   separate from user-facing examples. Drawings with no verified reuse rights
   stay private; reference provenance and uncertainty in every deliverable.
 
-## Independent rectangular tube end cuts (candidate native support)
+## Independent prismatic member end cuts
 
 For real welded frames, retain the original stock length and express explicit
 miter cuts, not a shortened or displaced whole tube. Optional
 `startCutYawDeg`, `startCutPitchDeg`, `endCutYawDeg`, `endCutPitchDeg`
-apply to independent LinearSteelMember and SteelColumn rectangular/square
-tubes without column bases. Angles are finite signed degrees within ±60°.
-Local axes are X=section H, Y=section B, Z=member direction. For yaw y and
-pitch p, each end's inset is |tan(y)| B/2 + |tan(p)| H/2. The two cuts retain
-actual stock extreme points; reject too-short central material and native
-discard depths below 1 mm. A positive angle retains the original extreme
-on the positive local B/H side. Use actual cutting planes, not boolean union
+apply to independent LinearSteelMember and SteelColumn stock without column
+bases. Supported sections: H/I/welded H (including unequal flanges), channel,
+cold-formed U, equal/unequal angles, T/welded T, round/rectangular/square tubes,
+welded box, round/flat/square bars. Other sections, including double sections,
+castellated/corrugated stock, are not yet accepted for explicit oblique cuts.
+Angles are finite signed degrees within ±60°. Local axes are X=section H,
+Y=section B, Z=member direction. Let q=(tan(pitch),tan(yaw)). Each end's inset
+is max(q·r) over the actual modeled profile r, NOT the enclosing rectangle.
+Depth is max(q·r)-min(q·r). Circular stock uses analytic radius support;
+asymmetric angles/T/unequal-flange stock use actual contour extremes.
+For a plane z=s-q·r, the first segment stock ends at s-min(q·r), the second
+starts at s-max(q·r). The two complementary cuts preserve material without
+inventing clearance. Reject overlapping cuts, invalid profile dimensions,
+or discard depth measured normal to the cut below 1 mm. Use actual cutting planes, not boolean union
 or gaps created by changing member spans. Verify both end faces, each
 source-declared mating interface, exact BOM length and section orientation.
 The native schema, IR, Xrecord tail and round-trip must retain all four
@@ -118,7 +125,7 @@ Review welding/detail tolerance from the actual drawing or ask for missing data.
 
 ## Parametric member break / cut
 
-`SS_BREAK_MEMBER` keeps both stock segments; `SS_CUT_MEMBER` keeps the selected side. Persist segment spans and cut angles rather than a one-time Boolean. Point/distance selects a perpendicular cut; three points specify oblique cuts for independent rectangular/square tubes. Angles follow resized segment ends, not a fixed world plane. Reject linked/grouped/based/unsupported members; compare separately sliced ACIS volumes and extents before committing. SDK and headless tests are not native runtime tests.
+`SS_BREAK_MEMBER` keeps both stock segments; `SS_CUT_MEMBER` keeps the selected side. Persist segment spans and cut angles rather than a one-time Boolean. Point/distance selects a perpendicular cut; three points specify oblique cuts for the supported independent prismatic sections listed above. Angles follow resized segment ends, not a fixed world plane. Reject linked/grouped/based/unsupported members; compare separately sliced ACIS volumes and extents before committing. SDK and headless tests are not native runtime tests.
 
 ## Source table reconciliation
 

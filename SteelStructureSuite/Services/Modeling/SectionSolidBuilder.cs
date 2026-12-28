@@ -58,8 +58,8 @@ namespace SteelStructureSuite.Services.Modeling
             if (_templateCache == null)
                 _templateCache = new Dictionary<string, Solid3d>(StringComparer.Ordinal);
 
-            double qLen = Math.Round(len, 1);
-            string cacheKey = $"{(int)sec.Shape}_{sec.H:0.#}_{sec.B:0.#}_{sec.Tw:0.#}_{sec.Tf:0.#}_{sec.B2:0.#}_{sec.Tf2:0.#}_{sec.Lip:0.#}_{sec.Gap:0.#}_{qLen:0.0}";
+            double qLen = len;
+            string cacheKey = FormattableString.Invariant($"{(int)sec.Shape}_{sec.H:R}_{sec.B:R}_{sec.Tw:R}_{sec.Tf:R}_{sec.B2:R}_{sec.Tf2:R}_{sec.Lip:R}_{sec.Gap:R}_{qLen:R}");
             if (_templateCache.TryGetValue(cacheKey, out Solid3d cached) && cached != null && !cached.IsDisposed)
             {
                 try

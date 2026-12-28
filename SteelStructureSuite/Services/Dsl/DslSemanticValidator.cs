@@ -196,7 +196,7 @@ namespace SteelStructureSuite.Services.Dsl
                             MemberEndCutGeometry.TryPlan(section, length, angles[0] ?? 0, angles[1] ?? 0, angles[2] ?? 0, angles[3] ?? 0, out _, out _);
                         if (!supported)
                             result.Diagnostics.Add(new DslDiagnostic { Code="DSL-MITER-001", Severity=CheckSeverity.Fail, NodeId=st.Id,
-                                Path=path+".options", Message="端部斜切仅适用于无柱脚独立矩形/方形管杆件，角度须有限且在 ±60°，保留原始毛坯长度；必须有足够剩余材料。" });
+                                Path=path+".options", Message="端部斜切仅适用于无柱脚独立受支持等截面杆件，角度须有限且在 ±60°，保留原始毛坯长度；必须有足够剩余材料。" });
                     }
                 }
 

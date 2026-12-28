@@ -2919,10 +2919,16 @@ namespace SteelStructureSuite.Services.Modeling
                 !MemberEndCutGeometry.TryPlan(section, axis.Length, p.StartCutYawDeg, p.StartCutPitchDeg,
                     p.EndCutYawDeg, p.EndCutPitchDeg, out var slopes, out var shifts))
                 throw new InvalidOperationException("端部斜切参数无效或剩余材料不足。");
+            if (!MemberEndCutGeometry.TryModelArea(section,out double area))
+                throw new InvalidOperationException("端切原始截面面积无法验证。");
+            double expectedStockVolume=area*axis.Length, actualStockVolume=part.Solid.MassProperties.Volume;
+            if (double.IsNaN(actualStockVolume)||double.IsInfinity(actualStockVolume)||
+                Math.Abs(expectedStockVolume-actualStockVolume)>Math.Max(.1,expectedStockVolume*1e-6))
+                throw new InvalidOperationException("端切原始型钢实际体积与精确轮廓不符，禁止切割替代几何。");
             SectionSolidBuilder.GetMemberAxes(axis, preferredXDir, out var x, out var y, out var z);
             for (int i=0;i<2;i++)
             {
-                if (shifts[i] == 0) continue;
+                if (slopes[2*i] == 0 && slopes[2*i+1] == 0) continue;
                 var point = i == 0 ? part.StartPt + z * shifts[i] : part.EndPt - z * shifts[i];
                 var normal = x*slopes[2*i+1] + y*slopes[2*i] + z*(i == 0 ? 1 : -1);
                 double before=part.Solid.MassProperties.Volume;
