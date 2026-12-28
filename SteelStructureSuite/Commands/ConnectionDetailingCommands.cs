@@ -976,7 +976,7 @@ namespace SteelStructureSuite.Commands
                 EnsureSessionConnectionsInitialized();
 
                 var win = new ConnectionLinkageSyncWindow(LinkageManager, SessionMemberSnapshots);
-                Application.ShowModalWindow(win);
+                UserSettings.ShowModalWindowOnAutoCad(win);
 
                 SyncSessionPackagesFromLinkageManager();
 
@@ -1008,7 +1008,7 @@ namespace SteelStructureSuite.Commands
                 EnsureSessionConnectionsInitialized();
 
                 var win = new ConnectionLinkageSyncWindow(LinkageManager, SessionMemberSnapshots, initialTabIndex: 1);
-                Application.ShowModalWindow(win);
+                UserSettings.ShowModalWindowOnAutoCad(win);
 
                 SyncSessionPackagesFromLinkageManager();
 
@@ -1580,7 +1580,7 @@ namespace SteelStructureSuite.Commands
             if (doc == null) return;
             try
             {
-                Application.ShowModalWindow(new HelpManualWindow());
+                UserSettings.ShowModalWindowOnAutoCad(new HelpManualWindow());
             }
             catch (System.Exception ex)
             {

@@ -20,7 +20,10 @@ namespace SteelStructureSuite.Commands
         {
             var doc=Application.DocumentManager.MdiActiveDocument;if(doc==null)return;
             var f=new OpenFileDialog{Title="选择具有整体参数定义的 DSL",Filter="SteelStructure DSL (*.dsl.json)|*.dsl.json"};
-            if(f.ShowDialog()!=true)return;
+            using (SteelStructureSuite.Services.Settings.UserSettings.BeginHostModalScope())
+            {
+                if(f.ShowDialog()!=true)return;
+            }
             try{PlaceInteractive(doc,doc.Editor,f.FileName);}
             catch(System.Exception ex){doc.Editor.WriteMessage("\n整体参数化放置失败："+ex.Message+"\n");}
         }

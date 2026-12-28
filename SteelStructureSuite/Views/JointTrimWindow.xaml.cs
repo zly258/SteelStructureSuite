@@ -225,7 +225,7 @@ namespace SteelStructureSuite.Views
                 if (!double.TryParse(TxtWeldGap.Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double gap) ||
                     gap < -5.0 || gap > 50.0)
                 {
-                    MessageBox.Show("端面间隙请输入 -5 ~ 50 之间的有效数值 (mm)。", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(this, "端面间隙请输入 -5 ~ 50 之间的有效数值 (mm)。", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
                 WeldGapMm = gap;
@@ -240,7 +240,7 @@ namespace SteelStructureSuite.Views
                 if (!double.TryParse(TxtBevelAngle.Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double ang) ||
                     Math.Abs(ang) < 15.0 || Math.Abs(ang) > 75.0)
                 {
-                    MessageBox.Show("斜切角度绝对值应在 15° ~ 75° 之间（支持负值反向斜切）。", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(this, "斜切角度绝对值应在 15° ~ 75° 之间（支持负值反向斜切）。", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
                 BevelAngleDeg = ang;
@@ -254,7 +254,7 @@ namespace SteelStructureSuite.Views
                 {
                     if (!double.TryParse(TxtTargetZ.Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double zVal))
                     {
-                        MessageBox.Show("请输入有效的标高 Z 数值 (mm)。", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        MessageBox.Show(this, "请输入有效的标高 Z 数值 (mm)。", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
                         return;
                     }
                     CustomTargetZ = zVal;

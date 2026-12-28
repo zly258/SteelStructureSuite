@@ -173,7 +173,7 @@ namespace SteelStructureSuite.Views
                 FileName = $"钢结构材料统计表_{DateTime.Now:yyyyMMdd_HHmm}.xlsx"
             };
 
-            if (sfd.ShowDialog() == true)
+            if (sfd.ShowDialog(this) == true)
             {
                 try
                 {

@@ -63,7 +63,7 @@ namespace SteelStructureSuite.Commands
                     ShowNewFolderButton = false
                 })
                 {
-                    if (folder.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
+                    if (folder.ShowDialog(SteelStructureSuite.Services.Settings.UserSettings.GetWin32Owner()) != System.Windows.Forms.DialogResult.OK) return;
                     source = Path.GetFullPath(folder.SelectedPath);
                 }
             }

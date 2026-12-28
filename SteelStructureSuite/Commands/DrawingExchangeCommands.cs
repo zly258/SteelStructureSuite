@@ -88,7 +88,10 @@ namespace SteelStructureSuite.Commands
                     DefaultExt = "pdf",
                     FileName = Path.GetFileNameWithoutExtension(string.IsNullOrWhiteSpace(doc.Name) ? "SteelDrawing" : doc.Name) + ".pdf"
                 };
-                if (dlg.ShowDialog() != true) return;
+                using (SteelStructureSuite.Services.Settings.UserSettings.BeginHostModalScope())
+                {
+                    if (dlg.ShowDialog() != true) return;
+                }
 
                 var splitOpt = new PromptKeywordOptions("\n多图输出方式 [合并单文件(M)/逐图拆分(S)] <M>: ", "Merge Split")
                 {

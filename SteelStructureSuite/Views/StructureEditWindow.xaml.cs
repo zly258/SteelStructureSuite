@@ -1189,8 +1189,8 @@ namespace SteelStructureSuite.Views
         /// <summary>打开模板管理窗口（管理窗口内部不弹提示，全部走状态栏）。</summary>
         private void OnManageTemplatesClick(object sender, RoutedEventArgs e)
         {
-            var win = new TemplateManagerWindow() { Owner = this };
-            win.ShowDialog();
+            var win = new TemplateManagerWindow();
+            UserSettings.ShowModalChildWindow(this, win);
 
             StructureTemplateStore.Reload();
             AssemblyTemplateStore.Reload();

@@ -126,7 +126,7 @@
 
         <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button x:Name="BtnRun" Content="开始合并" Margin="0,0,8,0" Click="OnMergeClick" />
-            <Button Content="关闭" Click="OnCloseClick" />
+            <Button Content="关闭" IsCancel="True" Click="OnCloseClick" />
         </StackPanel>
     </Grid>
 </Window>

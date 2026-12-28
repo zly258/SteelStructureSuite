@@ -80,7 +80,8 @@ namespace SteelStructureSuite.Commands
                 FileName = "exported_model.dsl.json",
                 OverwritePrompt = true
             };
-            return dlg.ShowDialog() == true ? dlg.FileName : null;
+            using (SteelStructureSuite.Services.Settings.UserSettings.BeginHostModalScope())
+                return dlg.ShowDialog() == true ? dlg.FileName : null;
         }
     }
 }

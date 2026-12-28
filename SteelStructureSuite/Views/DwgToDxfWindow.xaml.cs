@@ -114,7 +114,7 @@ namespace SteelStructureSuite.Views
             {
                 dlg.Description = "选择 DXF 输出目录";
                 if (Directory.Exists(TxtOutput.Text)) dlg.SelectedPath = TxtOutput.Text;
-                if (dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+                if (dlg.ShowDialog(SteelStructureSuite.Services.Settings.UserSettings.GetWin32Owner(this)) == System.Windows.Forms.DialogResult.OK)
                     TxtOutput.Text = dlg.SelectedPath;
             }
         }

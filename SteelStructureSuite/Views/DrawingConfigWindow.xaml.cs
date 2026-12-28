@@ -229,7 +229,7 @@ namespace SteelStructureSuite.Views
                 Filter = "AutoCAD 图形 (*.dwg)|*.dwg",
                 FileName = Path.GetFileName(TxtNewDwgPath.Text)
             };
-            if (sfd.ShowDialog() == true)
+            if (sfd.ShowDialog(this) == true)
             {
                 TxtNewDwgPath.Text = sfd.FileName;
             }

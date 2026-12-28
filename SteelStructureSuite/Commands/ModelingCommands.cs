@@ -131,11 +131,15 @@ namespace SteelStructureSuite.Commands
             try
             {
                 Document doc = Application.DocumentManager.MdiActiveDocument;
-                MessageBoxResult answer = MessageBox.Show(
-                    "将清除界面记忆，包括窗口位置、各构件上次使用的截面、出图选项和图纸工具选项。\n各构件恢复自己的初始预设。截面库不会改动。\n\n是否继续？",
-                    "重置设置",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Warning);
+                MessageBoxResult answer;
+                using (UserSettings.BeginHostModalScope())
+                {
+                    answer = MessageBox.Show(
+                        "将清除界面记忆，包括窗口位置、各构件上次使用的截面、出图选项和图纸工具选项。\n各构件恢复自己的初始预设。截面库不会改动。\n\n是否继续？",
+                        "重置设置",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Warning);
+                }
                 if (answer != MessageBoxResult.Yes) return;
                 UserSettings.Reset();
                 doc?.Editor.WriteMessage("\n[SteelStructureSuite] 界面设置已初始化。下次打开对话框时使用各构件的初始预设。\n");

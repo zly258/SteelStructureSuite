@@ -456,6 +456,7 @@ namespace SteelStructureSuite.Services.Settings
             var later = new Button
             {
                 Content = zh ? "稍后" : "Later", MinWidth = 72,
+                IsCancel = true,
                 Style = (Style)win.FindResource("SoftSecondaryButton"),
                 HorizontalAlignment = HorizontalAlignment.Right,
             };

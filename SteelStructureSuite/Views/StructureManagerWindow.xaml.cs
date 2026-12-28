@@ -458,7 +458,7 @@ namespace SteelStructureSuite.Views
             }
 
             var editWin = new StructureEditWindow(rec.Params, isEditMode: true, lockStructureType: true);
-            if (editWin.ShowDialog() == true)
+            if (UserSettings.ShowModalChildWindow(this, editWin) == true)
             {
                 using (DocumentLock dl = doc.LockDocument())
                 {
@@ -609,7 +609,7 @@ namespace SteelStructureSuite.Views
             dlg.Content = root;
             tb.Focus();
 
-            return dlg.ShowDialog() == true ? tb.Text : null;
+            return UserSettings.ShowModalChildWindow(this, dlg) == true ? tb.Text : null;
         }
 
         private void OnDeleteSelectedClick(object sender, RoutedEventArgs e)
@@ -617,7 +617,7 @@ namespace SteelStructureSuite.Views
             StructureRecordItem rec = GetSelectedRecord();
             if (rec == null) return;
 
-            if (MessageBox.Show($"确定删除 [{rec.Tag}] ({rec.TypeName}) 吗？", "确认删除", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            if (MessageBox.Show(this, $"确定删除 [{rec.Tag}] ({rec.TypeName}) 吗？", "确认删除", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
                 return;
 
             Document doc = Application.DocumentManager.MdiActiveDocument;

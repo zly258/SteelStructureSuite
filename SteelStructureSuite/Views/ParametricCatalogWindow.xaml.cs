@@ -398,7 +398,7 @@ namespace SteelStructureSuite.Views
         private void OnOpenHelpClick(object sender, RoutedEventArgs e)
         {
             var help = new HelpManualWindow();
-            help.ShowDialog();
+            UserSettings.ShowModalChildWindow(this, help);
         }
 
         private void OnConfirmClick(object sender, RoutedEventArgs e) => ConfirmSelection();

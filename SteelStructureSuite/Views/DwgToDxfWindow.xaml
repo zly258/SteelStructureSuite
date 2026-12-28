@@ -110,7 +110,7 @@
         <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Content="打开目录" Margin="0,0,8,0" Click="OnOpenFolderClick" />
             <Button x:Name="BtnRun" Content="开始转换" Margin="0,0,8,0" Click="OnConvertClick" />
-            <Button Content="关闭" Click="OnCloseClick" />
+            <Button Content="关闭" IsCancel="True" Click="OnCloseClick" />
         </StackPanel>
     </Grid>
 </Window>

@@ -303,7 +303,7 @@ namespace SteelStructureSuite.Views
                 dlg.Description = "选择 DSL 用户模型库目录（含分类子目录）";
                 dlg.ShowNewFolderButton = false;
                 if (!string.IsNullOrWhiteSpace(_userLibraryRoot)) dlg.SelectedPath = _userLibraryRoot;
-                if (dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
+                if (dlg.ShowDialog(SteelStructureSuite.Services.Settings.UserSettings.GetWin32Owner(this)) != System.Windows.Forms.DialogResult.OK) return;
                 string selected = dlg.SelectedPath;
                 int choiceVersion = ++_folderChoiceVersion;
                 string path = await Task.Run(() =>

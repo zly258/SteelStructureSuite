@@ -310,7 +310,10 @@ namespace SteelStructureSuite.Views
             }
             finally
             {
+                if (this.WindowState == WindowState.Minimized)
+                    this.WindowState = WindowState.Normal;
                 this.Show();
+                this.Activate();
             }
 
             if (!picked)

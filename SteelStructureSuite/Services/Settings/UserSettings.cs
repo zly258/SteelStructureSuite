@@ -418,8 +418,332 @@ namespace SteelStructureSuite.Services.Settings
             int X, int Y, int cx, int cy, uint uFlags);
 
         private const uint SwpNoSize = 0x0001;
+        private const uint SwpNoMove = 0x0002;
         private const uint SwpNoZOrder = 0x0004;
         private const uint SwpNoActivate = 0x0010;
+        private const uint SwpShowWindow = 0x0040;
+        private const uint EventSystemForeground = 0x0003;
+        private const uint EventSystemMinimizeEnd = 0x0017;
+        private const uint WinEventOutOfContext = 0x0000;
+        private const int SwRestore = 9;
+
+        private delegate void WinEventDelegate(
+            IntPtr hWinEventHook, uint eventType, IntPtr hwnd,
+            int idObject, int idChild, uint dwEventThread, uint dwmsEventTime);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SetWinEventHook(
+            uint eventMin, uint eventMax, IntPtr hmodWinEventProc,
+            WinEventDelegate lpfnWinEventProc, uint idProcess, uint idThread, uint dwFlags);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool UnhookWinEvent(IntPtr hWinEventHook);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetLastActivePopup(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool IsIconic(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool IsWindow(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool BringWindowToTop(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+        [DllImport("kernel32.dll")]
+        private static extern uint GetCurrentProcessId();
+
+        // 仅监听当前宿主进程的窗口激活/还原事件，在 Win+D 恢复后将插件窗口拉回宿主前方，
+        // 避免使用全局 Topmost 遮挡其他软件，并在无活动插件窗口时自动卸载钩子。
+        private static readonly object _guardSync = new object();
+        private static readonly List<Window> _activeModalWindows = new List<Window>();
+        private static readonly List<Window> _activeModelessWindows = new List<Window>();
+        private static int _activeHostModalScopeCount;
+        private static IntPtr _foregroundHook;
+        private static IntPtr _minimizeEndHook;
+        private static int _guardReentry;
+        // 必须保存为静态字段，防止委托被 GC 回收导致 Win32 回调崩溃。
+        private static readonly WinEventDelegate _winEventProc = OnHostWinEvent;
+
+        private sealed class DelegateDisposable : IDisposable
+        {
+            private Action _onDispose;
+            public DelegateDisposable(Action onDispose) { _onDispose = onDispose; }
+            public void Dispose()
+            {
+                Action action = System.Threading.Interlocked.Exchange(ref _onDispose, null);
+                action?.Invoke();
+            }
+        }
+
+        private sealed class Win32WindowOwner : System.Windows.Forms.IWin32Window
+        {
+            public IntPtr Handle { get; }
+            public Win32WindowOwner(IntPtr handle) { Handle = handle; }
+        }
+
+        /// <summary>获取可供 WinForms 对话框（如 FolderBrowserDialog）绑定的 Owner 句柄包装。</summary>
+        public static System.Windows.Forms.IWin32Window GetWin32Owner(Window window = null)
+        {
+            IntPtr hwnd = IntPtr.Zero;
+            if (window != null)
+            {
+                try { hwnd = new WindowInteropHelper(window).Handle; } catch { }
+            }
+            if (hwnd == IntPtr.Zero) hwnd = GetAutoCadMainWindowHandle();
+            return hwnd != IntPtr.Zero ? new Win32WindowOwner(hwnd) : null;
+        }
+
+        /// <summary>为命令层直接打开的系统模态对话框（如 OpenFileDialog/MessageBox）启用 Win+D 恢复守卫。</summary>
+        public static IDisposable BeginHostModalScope()
+        {
+            lock (_guardSync)
+            {
+                _activeHostModalScopeCount++;
+                EnsureGuardHooksLocked();
+            }
+            return new DelegateDisposable(() =>
+            {
+                lock (_guardSync)
+                {
+                    if (_activeHostModalScopeCount > 0) _activeHostModalScopeCount--;
+                    ReleaseGuardHooksIfIdleLocked();
+                }
+            });
+        }
+
+        private static IDisposable RegisterActiveWindow(Window window, bool isModal)
+        {
+            lock (_guardSync)
+            {
+                List<Window> list = isModal ? _activeModalWindows : _activeModelessWindows;
+                if (!list.Contains(window)) list.Add(window);
+                EnsureGuardHooksLocked();
+            }
+
+            // 统一兜底支持按 Esc 退出（冒泡阶段：仅在控件与窗口自带 IsCancel/KeyDown 未处理时触发，
+            // 且焦点位于已展开的 ComboBox 下拉框内时不抢占收起操作）。
+            System.Windows.Input.KeyEventHandler escHandler = null;
+            escHandler = (s, e) =>
+            {
+                if (e.Handled || e.Key != System.Windows.Input.Key.Escape ||
+                    System.Windows.Input.Keyboard.Modifiers != System.Windows.Input.ModifierKeys.None)
+                    return;
+
+                if (e.OriginalSource is DependencyObject dep && IsInsideOpenComboBox(dep))
+                    return;
+
+                e.Handled = true;
+                try
+                {
+                    if (isModal)
+                    {
+                        try { window.DialogResult = false; }
+                        catch (InvalidOperationException) { window.Close(); }
+                    }
+                    else
+                    {
+                        window.Close();
+                    }
+                }
+                catch { }
+            };
+            window.KeyDown += escHandler;
+
+            return new DelegateDisposable(() =>
+            {
+                try { window.KeyDown -= escHandler; } catch { }
+                lock (_guardSync)
+                {
+                    if (isModal) _activeModalWindows.Remove(window);
+                    else _activeModelessWindows.Remove(window);
+                    ReleaseGuardHooksIfIdleLocked();
+                }
+            });
+        }
+
+        private static bool IsInsideOpenComboBox(DependencyObject source)
+        {
+            DependencyObject cur = source;
+            while (cur != null)
+            {
+                if (cur is System.Windows.Controls.ComboBox cb && cb.IsDropDownOpen)
+                    return true;
+                try
+                {
+                    cur = cur is System.Windows.Media.Visual || cur is System.Windows.Media.Media3D.Visual3D
+                        ? System.Windows.Media.VisualTreeHelper.GetParent(cur)
+                        : LogicalTreeHelper.GetParent(cur);
+                }
+                catch
+                {
+                    break;
+                }
+            }
+            return false;
+        }
+
+        private static void EnsureGuardHooksLocked()
+        {
+            if (_foregroundHook != IntPtr.Zero && _minimizeEndHook != IntPtr.Zero) return;
+            uint pid;
+            try { pid = GetCurrentProcessId(); }
+            catch { return; }
+
+            if (_foregroundHook == IntPtr.Zero)
+            {
+                _foregroundHook = SetWinEventHook(
+                    EventSystemForeground, EventSystemForeground,
+                    IntPtr.Zero, _winEventProc, pid, 0, WinEventOutOfContext);
+            }
+            if (_minimizeEndHook == IntPtr.Zero)
+            {
+                _minimizeEndHook = SetWinEventHook(
+                    EventSystemMinimizeEnd, EventSystemMinimizeEnd,
+                    IntPtr.Zero, _winEventProc, pid, 0, WinEventOutOfContext);
+            }
+        }
+
+        private static void ReleaseGuardHooksIfIdleLocked()
+        {
+            if (_activeModalWindows.Count > 0 || _activeModelessWindows.Count > 0 || _activeHostModalScopeCount > 0)
+                return;
+
+            if (_foregroundHook != IntPtr.Zero)
+            {
+                try { UnhookWinEvent(_foregroundHook); } catch { }
+                _foregroundHook = IntPtr.Zero;
+            }
+            if (_minimizeEndHook != IntPtr.Zero)
+            {
+                try { UnhookWinEvent(_minimizeEndHook); } catch { }
+                _minimizeEndHook = IntPtr.Zero;
+            }
+        }
+
+        private static void OnHostWinEvent(
+            IntPtr hWinEventHook, uint eventType, IntPtr hwnd,
+            int idObject, int idChild, uint dwEventThread, uint dwmsEventTime)
+        {
+            // 仅处理顶层窗口事件（OBJID_WINDOW == 0）
+            if (idObject != 0 || hwnd == IntPtr.Zero) return;
+            if (System.Threading.Interlocked.Exchange(ref _guardReentry, 1) != 0) return;
+
+            try
+            {
+                IntPtr acadHwnd = GetAutoCadMainWindowHandle();
+                if (eventType == EventSystemForeground && acadHwnd != IntPtr.Zero && hwnd != acadHwnd)
+                    return;
+
+                Window topModal = null;
+                Window[] modelessSnapshot = null;
+                bool hasHostModalScope;
+
+                lock (_guardSync)
+                {
+                    // 清理已关闭的窗口引用，避免滞留
+                    for (int i = _activeModalWindows.Count - 1; i >= 0; i--)
+                    {
+                        if (_activeModalWindows[i] == null) _activeModalWindows.RemoveAt(i);
+                    }
+                    for (int i = _activeModelessWindows.Count - 1; i >= 0; i--)
+                    {
+                        if (_activeModelessWindows[i] == null) _activeModelessWindows.RemoveAt(i);
+                    }
+
+                    if (_activeModalWindows.Count > 0)
+                        topModal = _activeModalWindows[_activeModalWindows.Count - 1];
+                    if (_activeModelessWindows.Count > 0)
+                        modelessSnapshot = _activeModelessWindows.ToArray();
+                    hasHostModalScope = _activeHostModalScopeCount > 0;
+                    ReleaseGuardHooksIfIdleLocked();
+                }
+
+                if (topModal != null)
+                {
+                    RestoreAndRaiseWindow(topModal, activate: true);
+                    // Windows 11 的 Win+D 动画结束常晚于首次前景切换，异步复核一次可避免 Z-order 再次被压回宿主背后。
+                    try
+                    {
+                        topModal.Dispatcher.BeginInvoke(
+                            System.Windows.Threading.DispatcherPriority.Background,
+                            new Action(() => RestoreAndRaiseWindow(topModal, activate: true)));
+                    }
+                    catch { }
+                    return;
+                }
+
+                if (hasHostModalScope && acadHwnd != IntPtr.Zero)
+                {
+                    IntPtr popup = GetLastActivePopup(acadHwnd);
+                    if (popup != IntPtr.Zero && popup != acadHwnd && IsWindow(popup))
+                        RestoreAndRaiseHandle(popup, activate: true);
+                }
+
+                if (modelessSnapshot != null)
+                {
+                    foreach (Window win in modelessSnapshot)
+                    {
+                        RestoreAndRaiseWindow(win, activate: false);
+                    }
+                }
+            }
+            catch
+            {
+                // 守卫回调异常不得影响 AutoCAD 主消息循环
+            }
+            finally
+            {
+                System.Threading.Interlocked.Exchange(ref _guardReentry, 0);
+            }
+        }
+
+        private static void RestoreAndRaiseWindow(Window window, bool activate)
+        {
+            if (window == null || !window.IsLoaded) return;
+            try
+            {
+                IntPtr hwnd = new WindowInteropHelper(window).Handle;
+                if (hwnd == IntPtr.Zero || !IsWindow(hwnd)) return;
+
+                if (IsIconic(hwnd)) ShowWindow(hwnd, SwRestore);
+                if (window.WindowState == WindowState.Minimized)
+                    window.WindowState = WindowState.Normal;
+
+                // 若该窗口自身打开了 MessageBox/文件对话框等子模态弹窗，优先置顶最顶层弹窗而非父窗口。
+                IntPtr popup = GetLastActivePopup(hwnd);
+                IntPtr target = (popup != IntPtr.Zero && IsWindow(popup)) ? popup : hwnd;
+                RestoreAndRaiseHandle(target, activate);
+            }
+            catch { }
+        }
+
+        private static void RestoreAndRaiseHandle(IntPtr hwnd, bool activate)
+        {
+            if (hwnd == IntPtr.Zero || !IsWindow(hwnd)) return;
+            if (IsIconic(hwnd)) ShowWindow(hwnd, SwRestore);
+
+            uint flags = SwpNoMove | SwpNoSize | SwpShowWindow | (activate ? 0u : SwpNoActivate);
+            SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0, flags);
+            if (activate)
+            {
+                BringWindowToTop(hwnd);
+                SetForegroundWindow(hwnd);
+            }
+        }
 
         /// <summary>获取 AutoCAD 主窗口句柄，供双屏定位使用。</summary>
         private static IntPtr GetAutoCadMainWindowHandle()
@@ -442,21 +766,69 @@ namespace SteelStructureSuite.Services.Settings
         }
 
         /// <summary>
-        /// 在 AutoCAD 主窗口所在屏幕上以模态方式打开 WPF 窗口（显式禁用 AutoCAD 自身的注册表位置覆写）。
+        /// 在 AutoCAD 主窗口所在屏幕上以模态方式打开 WPF 窗口（显式禁用 AutoCAD 自身的注册表位置覆写），
+        /// 并挂载 Win+D 恢复守卫防止窗口隐藏到宿主背后。
         /// </summary>
         public static bool? ShowModalWindowOnAutoCad(Window window)
         {
             if (window == null) return false;
-            return AcadApp.ShowModalWindow(GetAutoCadMainWindowHandle(), window, false);
+            IntPtr acadHwnd = GetAutoCadMainWindowHandle();
+            using (RegisterActiveWindow(window, isModal: true))
+            {
+                return AcadApp.ShowModalWindow(acadHwnd, window, false);
+            }
         }
 
         /// <summary>
-        /// 在 AutoCAD 主窗口所在屏幕上以非模态方式打开 WPF 窗口（显式禁用 AutoCAD 自身的注册表位置覆写）。
+        /// 在父 WPF 窗口之上打开模态子窗口，确保绑定正确 Owner 并纳入 Win+D 恢复守卫。
+        /// </summary>
+        public static bool? ShowModalChildWindow(Window owner, Window child)
+        {
+            if (child == null) return false;
+            if (owner != null && owner.IsLoaded && owner.IsVisible)
+            {
+                try { child.Owner = owner; } catch { }
+            }
+            else
+            {
+                IntPtr acadHwnd = GetAutoCadMainWindowHandle();
+                if (acadHwnd != IntPtr.Zero)
+                {
+                    try { new WindowInteropHelper(child).Owner = acadHwnd; } catch { }
+                }
+            }
+
+            using (RegisterActiveWindow(child, isModal: true))
+            {
+                return child.ShowDialog();
+            }
+        }
+
+        /// <summary>
+        /// 在 AutoCAD 主窗口所在屏幕上以非模态方式打开 WPF 窗口（显式禁用 AutoCAD 自身的注册表位置覆写），
+        /// 并在关闭前纳入 Win+D 恢复守卫。
         /// </summary>
         public static void ShowModelessWindowOnAutoCad(Window window)
         {
             if (window == null) return;
-            AcadApp.ShowModelessWindow(GetAutoCadMainWindowHandle(), window, false);
+            IDisposable registration = RegisterActiveWindow(window, isModal: false);
+            EventHandler closedHandler = null;
+            closedHandler = (s, e) =>
+            {
+                window.Closed -= closedHandler;
+                registration.Dispose();
+            };
+            window.Closed += closedHandler;
+            try
+            {
+                AcadApp.ShowModelessWindow(GetAutoCadMainWindowHandle(), window, false);
+            }
+            catch
+            {
+                window.Closed -= closedHandler;
+                registration.Dispose();
+                throw;
+            }
         }
 
         /// <summary>

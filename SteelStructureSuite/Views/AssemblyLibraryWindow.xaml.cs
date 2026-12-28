@@ -278,7 +278,7 @@ namespace SteelStructureSuite.Views
             dlg.Content = grid;
             dlg.Loaded += (s, ev) => txt.Focus();
 
-            return dlg.ShowDialog() == true ? txt.Text : null;
+            return UserSettings.ShowModalChildWindow(this, dlg) == true ? txt.Text : null;
         }
 
         private void OnCellEditEnding(object sender, DataGridCellEditEndingEventArgs e)

@@ -131,7 +131,7 @@ namespace SteelStructureSuite.Views
                         {
                             UpdateCheckStatus(zh ? "发现新版本 v" + info.Version : "New version v" + info.Version + " found");
                             Window win = StartupNotice.BuildNoticeWindow(info, false, zh);
-                            UserSettings.ShowModelessWindowOnAutoCad(win);
+                            UserSettings.ShowModalChildWindow(this, win);
                         }
                         else if (ok)
                         {

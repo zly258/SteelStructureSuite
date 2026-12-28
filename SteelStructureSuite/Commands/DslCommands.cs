@@ -341,7 +341,8 @@ namespace SteelStructureSuite.Commands
                 CheckFileExists = true,
                 Multiselect = false
             };
-            return dlg.ShowDialog() == true ? dlg.FileName : null;
+            using (SteelStructureSuite.Services.Settings.UserSettings.BeginHostModalScope())
+                return dlg.ShowDialog() == true ? dlg.FileName : null;
         }
 
         private static string PickExportDirectory()
@@ -353,7 +354,8 @@ namespace SteelStructureSuite.Commands
                 FileName = "capability-index.json",
                 OverwritePrompt = false
             };
-            return dlg.ShowDialog() == true ? Path.GetDirectoryName(dlg.FileName) : null;
+            using (SteelStructureSuite.Services.Settings.UserSettings.BeginHostModalScope())
+                return dlg.ShowDialog() == true ? Path.GetDirectoryName(dlg.FileName) : null;
         }
 
         /// <summary>

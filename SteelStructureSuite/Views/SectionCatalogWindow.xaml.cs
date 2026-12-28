@@ -544,7 +544,7 @@ namespace SteelStructureSuite.Views
             if (string.IsNullOrEmpty(name))
             {
                 SetStatus("请输入截面代号。");
-                MessageBox.Show("请输入截面代号！", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(this, "请输入截面代号！", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
                 TxtName.Focus();
                 return;
             }
@@ -552,7 +552,7 @@ namespace SteelStructureSuite.Views
             if (!TryBuildProfileFromForm(out SectionProfile profile, requireName: true))
             {
                 SetStatus("截面尺寸参数必须为有效数值。");
-                MessageBox.Show("截面尺寸参数必须为有效数值！", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(this, "截面尺寸参数必须为有效数值！", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -565,7 +565,7 @@ namespace SteelStructureSuite.Views
             if (!SectionCatalogService.TryAddOrUpdate(profile, editingKey, out string dupErr))
             {
                 SetStatus(dupErr);
-                MessageBox.Show(dupErr, "截面名称重复", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(this, dupErr, "截面名称重复", MessageBoxButton.OK, MessageBoxImage.Warning);
                 TxtName.Focus();
                 TxtName.SelectAll();
                 return;
@@ -633,7 +633,7 @@ namespace SteelStructureSuite.Views
                 DefaultExt = ".xlsx",
                 FileName = $"钢结构型钢截面库_{DateTime.Now:yyyyMMdd_HHmm}"
             };
-            if (sfd.ShowDialog() != true) return;
+            if (sfd.ShowDialog(this) != true) return;
 
             bool csv = sfd.FilterIndex == 2 ||
                        sfd.FileName.EndsWith(".csv", StringComparison.OrdinalIgnoreCase);
@@ -664,7 +664,7 @@ namespace SteelStructureSuite.Views
                 Filter = "Excel 或 CSV (*.xlsx;*.csv)|*.xlsx;*.csv"
             };
 
-            if (ofd.ShowDialog() == true)
+            if (ofd.ShowDialog(this) == true)
             {
                 try
                 {
@@ -682,7 +682,7 @@ namespace SteelStructureSuite.Views
 
         private void OnResetDefaultClick(object sender, RoutedEventArgs e)
         {
-            if (MessageBox.Show("确定恢复默认国标与工程截面库吗？当前自定义修改将被覆盖。", "确认", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+            if (MessageBox.Show(this, "确定恢复默认国标与工程截面库吗？当前自定义修改将被覆盖。", "确认", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
             {
                 SectionCatalogService.ResetToDefaults();
                 RebuildCategoryTree(_currentFilter?.Key ?? "ALL");

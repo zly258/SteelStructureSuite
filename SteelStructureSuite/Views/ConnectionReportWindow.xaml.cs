@@ -182,13 +182,13 @@ namespace SteelStructureSuite.Views
         {
             if (SelectedRecords.Count == 0)
             {
-                MessageBox.Show("请至少选择一个节点。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(this, "请至少选择一个节点。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
             if (ExportHtml && string.IsNullOrWhiteSpace(HtmlFilePath))
             {
-                MessageBox.Show("请指定 HTML 报告保存路径。", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(this, "请指定 HTML 报告保存路径。", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 

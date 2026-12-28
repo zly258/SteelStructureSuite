@@ -469,7 +469,7 @@ namespace SteelStructureSuite.Views
         private void OnSavePresetsOnlyClick(object sender, RoutedEventArgs e)
         {
             SaveCurrentRuleSettings();
-            MessageBox.Show("已保存各类型编号前缀预设、编号位数与连接符设置。\n后续新建构件与顺号重排均会自动采用此配置。", "已保存", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, "已保存各类型编号前缀预设、编号位数与连接符设置。\n后续新建构件与顺号重排均会自动采用此配置。", "已保存", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void SaveCurrentRuleSettings()
@@ -492,7 +492,7 @@ namespace SteelStructureSuite.Views
             var targets = _previewRows.Where(r => r.IsSelected && r.IsChanged).ToList();
             if (targets.Count == 0)
             {
-                MessageBox.Show("当前没有勾选需要变更位号的构件。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(this, "当前没有勾选需要变更位号的构件。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -530,7 +530,7 @@ namespace SteelStructureSuite.Views
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"顺号更新失败：{ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(this, $"顺号更新失败：{ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

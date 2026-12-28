@@ -92,12 +92,12 @@ namespace SteelStructureSuite.Views
             {
                 if (!double.TryParse(TxtBottomOffset.Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double bot) || bot < 0)
                 {
-                    MessageBox.Show("下端偏移请输入非负数值 (mm)。", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(this, "下端偏移请输入非负数值 (mm)。", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
                 if (!double.TryParse(TxtTopOffset.Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double top) || top < 0)
                 {
-                    MessageBox.Show("上端偏移请输入非负数值 (mm)。", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(this, "上端偏移请输入非负数值 (mm)。", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
                 BottomOffsetMm = bot;
