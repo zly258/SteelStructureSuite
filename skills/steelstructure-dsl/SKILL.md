@@ -16,7 +16,7 @@ description: 根据 SteelStructureSuite 原生 DSL 1.0 规范生成、检查和�
 1. 核对构件类型、实际用途、装配关系、单位（mm、度、kN）和来源尺寸。只用能力清单中已定义类型与真实截面代号。
 2. 按 schema 创建或精确修改 DSL JSON，dslVersion 固定为 1.0.0。默认 strict，enforceConstructionBounds=true，enforceEngineeringReview=true，allowSectionFallback=false。无源依据的荷载和尺寸不要冒充真实工程参数；metadata.units 必须为对象而非字符串。
 3. 用独立 GUI 打开实际 DSL 或目录，直接从 DSL 重建 Manifold，检查几何和必要视图；成套库仅保存一张轴测。不要把普通原生图库图片或静态示意当作对应 DSL 的验证。
-4. 检查零件数量/角色、真实孔槽、夹持方向、尺寸包络、正体积实体、分件交叠、按明确构件 ID 校验每个预期连接的实际实体距离、悬空与必要剖切。零干涉不代表装配完整。发现失效或不支持时明确记录；同一 DSL 修正后重建。
+4. 检查零件数量/角色、真实孔槽、夹持方向、尺寸包络、正体积实体、分件交叠、按明确构件 ID 校验每个预期连接的实际距离、贴合叶面及有效接触宽度/面积、悬空与必要剖切。零干涉、零间隙均不代表贴合方向正确（见 DRAWING_VALIDATION 中 LS1 长腿/短腿反例）。发现失效或不支持时明确记录；同一 DSL 修正后重建。
 5. CAD 使用 SS_DSL_DRYRUN 检查原生语义和工程门禁；单件使用 SS_DSL_APPLY；批量用 SS_DSL_BATCH_TEST 对 DSL 目录逐份执行并查看 DWG/报告。严格失败不得绕过；缺少真实工程荷载时，可另选明确的几何入口，保留未校核标记。CAD 真机与 Manifold 离线检查相互独立。
 6. 增量改图使用 SS_DSL_EXPORT_SELECTION 导出现状，再修改同一 DSL，用 SS_DSL_APPLY 更新；不直接修改 XData、句柄或旧存储格式。
 

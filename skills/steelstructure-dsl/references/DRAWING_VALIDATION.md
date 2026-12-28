@@ -20,14 +20,16 @@ missing AISC/EN section with an approximately equal GB section.
 | Long thin stock produces an invisible end view | Retain original mesh, use a separately labelled DETAIL (FIT) pane if needed. Never change the geometry or pretend that all drawing views use the same scale. |
 | Built-in library disappears after moving samples | The source of truth is root dsl/ plus images/. Build output and the installer copy the files to Library/Dsl and Library/Dsl/Thumbnails. The root library is verified through the native dry-run, not merely checked for existence. |
 | Unsupported hole/slot, specialized plate shape, connection, or missing source parameter | Record the precise unsupported operation or missing source evidence. A rectangular blank or default component is not a complete model of the detail. |
+| Correct size and zero gap, but wrong profile leaf contacts its mating plate | Confirm the intended local leaf, outward normal and face width/area from the connection detail. A toe-only line or narrow face touching a gusset is not equivalent to a full angle leg. See the mating-face acceptance procedure below. |
 
 ## Verification levels
 
 1. Parse and semantic validation; reject invalid IDs, type, section and shape.
-2. Run native headless strict dry-run with construction and engineering review
-   enabled. Preserve failures and warnings, including assumed default loads when
-   the actual load case is not specified. A passing software gate is not a
-   structural design certificate.
+2. Run native headless strict dry-run when actual engineering inputs are
+   available. For source geometry without loads, use the explicit geometry-only
+   gate and retain the separate engineering status `NotEvaluated`. Preserve
+   all failures and warnings; never invent a load to satisfy the strict gate.
+   A passing software gate is not a structural design certificate.
 3. Reconstruct each supported part through Manifold. Validate positive volume,
    correct bounds and orientation, expected quantities, distinct parts and
    unintended positive-volume intersections.
@@ -51,6 +53,29 @@ fixtures or source-derived assets with verified public redistribution rights.
   tolerance 0.05 mm, not a construction tolerance). AABB separation is only a
   lower bound for screening detached parts. Zero positive-volume intersections
   does not imply adequate connection. Never treat disconnected members as success.
+- **Mating-face acceptance:** From the source connection section, record each
+  interface's expected member/plate ID, actual local leaf (e.g. LegH vs LegB,
+  web, or flange), outward face normal and intended contact extent. Confirm
+  the same face is presented after all world and local rotations. The measured
+  contact width/area must be consistent with the drawing, not simply positive.
+  For an intended planar face, intersect a small diagnostic slab extending from
+  that face with the actual adjacent solid, subtract any original positive
+  overlap, and divide the added volume by slab thickness. Use two small
+  thicknesses with convergent results; also measure the member's exposed face
+  width (thin-layer volume / thickness / actual axial length) when applicable.
+  For curved/point contacts use the appropriate source-declared contact type;
+  do not apply a planar area rule indiscriminately. This is an independent
+  inspection, never a modification of the delivered solid or an engineering
+  weld-area calculation. Unknown or wrong contact faces stay `review`; record
+  the source evidence, method, expected/measured values and failures in the
+  external QA report. Do not invent extra JSON schema fields to store them.
+- Real regression: `workbench/tests/test_ls1_mating_faces.py` verifies the LS1
+  paired angle legs. The previous geometry had 17 valid solids, zero
+  overlaps and all 26 gap checks passed, yet all 12 angles presented only
+  9.525/7.9375 mm toe widths instead of the required 101.6/76.2 mm full legs.
+  The correction retained stock lengths and member axes, and verified the
+  actual face widths at 0.02 and 0.10 mm diagnostic thickness. This is a
+  source-specific example, not a universal required dimension or tolerance.
 - Use a 0.001 mm³ intersection threshold for offline QA; report all remaining
   pairs. An intended welded/bolted interface must be identified individually;
   no blanket exemptions, no arbitrary boolean union to hide errors. A failed
@@ -66,9 +91,9 @@ fixtures or source-derived assets with verified public redistribution rights.
 - `metadata.units` is an object (e.g. `{"length":"mm","angle":"deg","force":"kN","moment":"kN*m"}`),
   not the string "mm". Python decoding alone does not prove C# deserialization.
 - Where a source has no engineering load, record unknown, keep source geometry,
-  and report default design-check failures separately. Never invent smaller
-  loads, change grade/section or disable strict gates to get a passing badge.
-  Geometric preview may be delivered as such, with the failing report attached.
+  and use the independent geometry-only entry, with engineering `NotEvaluated`.
+  Never invent loads, change grade/section or bypass strict gates to get a
+  passing badge. Geometry-reference status is not engineering approval.
 - A library entry must offer a useful system or assembly, not just one default
   stock member, flat plate or cosmetic variation. Keep minimal syntax fixtures
   separate from user-facing examples. Drawings with no verified reuse rights
