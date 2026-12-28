@@ -636,6 +636,73 @@ namespace SteelStructureSuite.Tests
         }
 
         [Fact]
+        public void DslLibraryService_ExternalDirectorySwitchAndReset_PreserveBuiltInLibrary()
+        {
+            string temp = Path.Combine(Path.GetTempPath(), "sss-dsl-dir-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                string builtIn = Directory.CreateDirectory(Path.Combine(temp, "builtin")).FullName;
+                string defaultRoot = Directory.CreateDirectory(Path.Combine(temp, "default")).FullName;
+                string externalRoot = Directory.CreateDirectory(Path.Combine(temp, "custom", "dsl")).FullName;
+                string child = Directory.CreateDirectory(Path.Combine(externalRoot, "钢板分类")).FullName;
+                string images = Directory.CreateDirectory(Path.Combine(temp, "custom", "images", "钢板分类")).FullName;
+                const string dsl = "{\"dslVersion\":\"1.0.0\",\"structures\":[{\"id\":\"P1\",\"structureType\":\"SteelPlate\"}]}";
+                File.WriteAllText(Path.Combine(builtIn, "builtin.dsl.json"), dsl);
+                File.WriteAllText(Path.Combine(defaultRoot, "default.dsl.json"), dsl);
+                File.WriteAllText(Path.Combine(child, "custom.dsl.json"), dsl);
+                File.WriteAllText(Path.Combine(child, "no-image.dsl.json"), dsl);
+                // Real path association tests (the decoder, not the scanner, checks PNG content).
+                string thumbnail = Path.Combine(images, "custom.png");
+                File.WriteAllBytes(thumbnail, new byte[] { 1, 2, 3 });
+                File.WriteAllBytes(Path.Combine(temp, "custom", "images", "SteelPlate.png"), new byte[] { 4, 5, 6 });
+                string chosen = DslLibraryService.ResolveUserLibraryRoot(externalRoot, defaultRoot, out bool fallback);
+                Assert.False(fallback);
+                Assert.Equal(Path.GetFullPath(externalRoot), chosen);
+                var entries = DslLibraryService.LoadAll(builtIn, chosen);
+                Assert.Equal(3, entries.Count);
+                Assert.Single(entries, e => e.Source == "内置");
+                Assert.Equal(2, entries.Count(e => e.Source == "用户"));
+                var user = Assert.Single(entries, e => e.FilePath == Path.Combine(child, "custom.dsl.json"));
+                var noImage = Assert.Single(entries, e => e.FilePath == Path.Combine(child, "no-image.dsl.json"));
+                Assert.True(string.IsNullOrEmpty(noImage.ThumbnailPath));
+                Assert.Equal(Path.Combine(child, "custom.dsl.json"), user.FilePath);
+                Assert.Equal(thumbnail, user.ThumbnailPath);
+                Assert.Empty(user.LoadError);
+                string restored = DslLibraryService.ResolveUserLibraryRoot(null, defaultRoot, out fallback);
+                Assert.False(fallback);
+                Assert.Equal(defaultRoot, restored);
+                var restoredEntries = DslLibraryService.LoadAll(builtIn, restored);
+                Assert.Contains(restoredEntries, e => e.FilePath == Path.Combine(defaultRoot, "default.dsl.json"));
+                Assert.DoesNotContain(restoredEntries, e => e.FilePath == user.FilePath);
+                Assert.True(File.Exists(user.FilePath));
+                Assert.True(File.Exists(thumbnail));
+
+                // Choosing the same directory with a trailing separator must not duplicate entries.
+                Assert.Single(DslLibraryService.LoadAll(builtIn, builtIn + Path.DirectorySeparatorChar));
+            }
+            finally { if (Directory.Exists(temp)) Directory.Delete(temp, true); }
+        }
+
+        [Fact]
+        public void DslLibraryService_UnavailableDirectory_FallsBackWithoutCreatingOrDeleting()
+        {
+            string temp = Path.Combine(Path.GetTempPath(), "sss-dsl-dir-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                string defaultRoot = Directory.CreateDirectory(Path.Combine(temp, "default")).FullName;
+                string missing = Path.Combine(temp, "missing");
+                Assert.False(DslLibraryService.TryGetExistingLibraryRoot(missing, out _));
+                Assert.False(DslLibraryService.TryGetExistingLibraryRoot("relative-directory", out _));
+                Assert.Equal(defaultRoot, DslLibraryService.ResolveUserLibraryRoot(missing, defaultRoot, out bool fallback));
+                Assert.True(fallback);
+                Assert.False(Directory.Exists(missing));
+                Assert.Equal(defaultRoot, DslLibraryService.ResolveUserLibraryRoot(null, defaultRoot, out fallback));
+                Assert.False(fallback);
+            }
+            finally { if (Directory.Exists(temp)) Directory.Delete(temp, true); }
+        }
+
+        [Fact]
         public void DslLibraryService_BuiltInLibrary_LoadsRootDslAndPassesEngineeringGate()
         {
             string dir = AppContext.BaseDirectory;

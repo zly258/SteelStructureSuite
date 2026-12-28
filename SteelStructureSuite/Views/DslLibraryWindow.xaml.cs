@@ -59,6 +59,9 @@ namespace SteelStructureSuite.Views
 
         private List<DslLibraryEntry> _allEntries = new List<DslLibraryEntry>();
         private bool _updatingFilters;
+        private const string UserLibraryPathKey = "DslLibrary.UserDirectory";
+        private string _userLibraryRoot;
+        private string _unavailableUserLibraryRoot;
 
         public DslLibraryWindow()
         {
@@ -74,7 +77,17 @@ namespace SteelStructureSuite.Views
             try
             {
                 string prevCat = CmbCategory?.SelectedItem as string;
-                _allEntries = DslLibraryService.LoadAll();
+                string configured = UserSettings.GetString(UserLibraryPathKey, string.Empty);
+                _userLibraryRoot = DslLibraryService.ResolveUserLibraryRoot(
+                    configured, DslLibraryService.GetUserLibraryRoot(), out bool fallback);
+                _unavailableUserLibraryRoot = fallback ? configured : null;
+                TxtUserLibraryPath.Text = _userLibraryRoot;
+                TxtUserLibraryLabel.Text = fallback ? "用户库目录（临时默认）" : "用户库目录";
+                TxtUserLibraryPath.ToolTip = fallback
+                    ? $"保存的目录不可访问：{configured}\n当前临时目录：{_userLibraryRoot}"
+                    : _userLibraryRoot;
+                BtnResetUserFolder.IsEnabled = !string.IsNullOrWhiteSpace(configured);
+                _allEntries = DslLibraryService.LoadAll(userRootOverride: _userLibraryRoot);
 
                 var cats = new List<string> { "全部分类" };
                 cats.AddRange(_allEntries
@@ -120,7 +133,9 @@ namespace SteelStructureSuite.Views
             TxtCount.Text = $"{list.Count} 项";
             int bad = _allEntries.Count(e => !string.IsNullOrEmpty(e.LoadError));
             string errTip = bad > 0 ? $"（另有 {bad} 个文件解析失败）" : string.Empty;
-            TxtStatus.Text = $"内置目录：{DslLibraryService.GetBuiltInLibraryRoot()} | 共 {_allEntries.Count} 项{errTip}";
+            string fallbackTip = _unavailableUserLibraryRoot == null ? string.Empty
+                : "保存的目录不可访问，临时使用默认库 | ";
+            TxtStatus.Text = $"{fallbackTip}内置目录：{DslLibraryService.GetBuiltInLibraryRoot()} | 共 {_allEntries.Count} 项{errTip}";
             UpdateButtons();
         }
 
@@ -202,12 +217,56 @@ namespace SteelStructureSuite.Views
             }
         }
 
+        private void OnChooseUserFolderClick(object sender, RoutedEventArgs e)
+        {
+            using (var dlg = new System.Windows.Forms.FolderBrowserDialog())
+            {
+                dlg.Description = "选择 DSL 用户模型库目录（含分类子目录）";
+                dlg.ShowNewFolderButton = false;
+                if (Directory.Exists(_userLibraryRoot)) dlg.SelectedPath = _userLibraryRoot;
+                if (dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
+                if (!DslLibraryService.TryGetExistingLibraryRoot(dlg.SelectedPath, out string path))
+                {
+                    MessageBox.Show(this, "所选目录不存在或不可访问，当前库保持不变。", "DSL 模型库", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                UserSettings.SetString(UserLibraryPathKey, path);
+                UserSettings.Save();
+                ResetDirectoryFilters(userOnly: !DslLibraryService.SameDirectory(path, DslLibraryService.GetBuiltInLibraryRoot()));
+                ReloadEntries();
+            }
+        }
+
+        private void OnResetUserFolderClick(object sender, RoutedEventArgs e)
+        {
+            UserSettings.SetString(UserLibraryPathKey, null);
+            UserSettings.Save();
+            ResetDirectoryFilters(userOnly: false);
+            ReloadEntries();
+        }
+
+        private void ResetDirectoryFilters(bool userOnly)
+        {
+            _updatingFilters = true;
+            try
+            {
+                CmbCategory.SelectedIndex = 0;
+                CmbSource.SelectedIndex = userOnly ? 2 : 0;
+                TxtFilter.Text = string.Empty;
+            }
+            finally { _updatingFilters = false; }
+        }
+
         private void OnOpenUserFolderClick(object sender, RoutedEventArgs e)
         {
             try
             {
-                string dir = DslLibraryService.GetUserLibraryRoot();
-                if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+                string dir = _userLibraryRoot;
+                if (!Directory.Exists(dir))
+                {
+                    TxtStatus.Text = "当前用户库目录不存在或不可访问，请刷新或选择目录。";
+                    return;
+                }
                 Process.Start(new ProcessStartInfo { FileName = dir, UseShellExecute = true });
             }
             catch (Exception ex)

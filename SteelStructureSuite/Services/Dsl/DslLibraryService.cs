@@ -44,7 +44,7 @@ namespace SteelStructureSuite.Services.Dsl
     /// <summary>
     /// 分类 DSL 构件库扫描服务：
     /// 1. 内置库：程序集目录下 Library\Dsl\（兼容 ZWCAD 安装布局与 AutoCAD Bundle 布局）；
-    /// 2. 用户扩展库：%LocalAppData%\SteelStructureSuite\DslLibrary\（后续可直接往分类子文件夹丢入新 .dsl.json）。
+    /// 2. 用户扩展库：默认 %LocalAppData%\SteelStructureSuite\DslLibrary\，也可选择其他分类目录。
     /// </summary>
     public static class DslLibraryService
     {
@@ -117,6 +117,48 @@ namespace SteelStructureSuite.Services.Dsl
             return dir;
         }
 
+        /// <summary>解析用户选定的现有目录。无效或暂不可访问时使用默认目录，且不创建用户输入的路径。</summary>
+        public static string ResolveUserLibraryRoot(string configuredRoot, string defaultRoot, out bool usingFallback)
+        {
+            usingFallback = false;
+            if (string.IsNullOrWhiteSpace(configuredRoot)) return defaultRoot;
+            if (TryGetExistingLibraryRoot(configuredRoot, out string normalized))
+                return normalized;
+            usingFallback = true;
+            return defaultRoot;
+        }
+
+        public static bool TryGetExistingLibraryRoot(string path, out string normalized)
+        {
+            normalized = null;
+            if (string.IsNullOrWhiteSpace(path)) return false;
+            try
+            {
+                if (!Path.IsPathRooted(path)) return false;
+                string full = Path.GetFullPath(path);
+                if (!Directory.Exists(full)) return false;
+                // Force the first enumeration to catch an inaccessible root.
+                using (var enumerator = Directory.EnumerateFileSystemEntries(full).GetEnumerator())
+                    enumerator.MoveNext();
+                normalized = full;
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException ||
+                ex is ArgumentException || ex is NotSupportedException || ex is System.Security.SecurityException)
+            {
+                return false;
+            }
+        }
+
+        public static bool SameDirectory(string left, string right)
+        {
+            if (string.IsNullOrWhiteSpace(left) || string.IsNullOrWhiteSpace(right)) return false;
+            return string.Equals(
+                Path.GetFullPath(left).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                Path.GetFullPath(right).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                StringComparison.OrdinalIgnoreCase);
+        }
+
         public static List<DslLibraryEntry> LoadAll(string builtInRootOverride = null, string userRootOverride = null)
         {
             var entries = new List<DslLibraryEntry>();
@@ -124,7 +166,7 @@ namespace SteelStructureSuite.Services.Dsl
             string user = userRootOverride ?? GetUserLibraryRoot();
 
             ScanDirectory(builtIn, "内置", entries);
-            if (!string.Equals(builtIn, user, StringComparison.OrdinalIgnoreCase))
+            if (!SameDirectory(builtIn, user))
                 ScanDirectory(user, "用户", entries);
 
             return entries
@@ -155,7 +197,7 @@ namespace SteelStructureSuite.Services.Dsl
                         string name = Path.GetFileName(f);
                         return !string.Equals(name, "index.json", StringComparison.OrdinalIgnoreCase) &&
                                !name.EndsWith(".schema.json", StringComparison.OrdinalIgnoreCase);
-                    });
+                    }).ToList();
             }
             catch
             {
@@ -180,6 +222,17 @@ namespace SteelStructureSuite.Services.Dsl
                     Path.Combine(Path.GetDirectoryName(file) ?? rootDir, stem + ".png"),
                     Path.Combine(Path.GetDirectoryName(file) ?? rootDir, "Thumbnails", stem + ".png")
                 };
+                // Project / downloaded gallery layout: dsl/<category>/<name>.dsl.json
+                // and images/<category>/<name>.png. Never substitute another model image.
+                if (string.Equals(Path.GetFileName(rootDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)),
+                    "dsl", StringComparison.OrdinalIgnoreCase))
+                {
+                    string fullRoot = Path.GetFullPath(rootDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                    string relFile = Path.GetFullPath(file).Substring(fullRoot.Length + 1);
+                    string sibling = Path.Combine(Path.GetDirectoryName(fullRoot) ?? fullRoot, "images",
+                        Path.GetDirectoryName(relFile) ?? string.Empty, stem + ".png");
+                    thumbCandidates = thumbCandidates.Concat(new[] { sibling }).ToArray();
+                }
                 foreach (string thumb in thumbCandidates)
                 {
                     if (File.Exists(thumb)) { entry.ThumbnailPath = thumb; break; }
@@ -216,7 +269,7 @@ namespace SteelStructureSuite.Services.Dsl
                         }
                         entry.GridCount = doc.AxisGrids?.Count ?? 0;
                         entry.StructureCount = doc.Structures?.Count ?? 0;
-                        if (string.IsNullOrEmpty(entry.ThumbnailPath) && entry.StructureCount == 1 &&
+                        if (sourceLabel == "内置" && string.IsNullOrEmpty(entry.ThumbnailPath) && entry.StructureCount == 1 &&
                             DslSemanticValidator.TryParseEnumStrict(doc.Structures[0]?.StructureType,
                                 out SteelStructureSuite.Domain.Enums.ParametricStructureType type))
                         {
