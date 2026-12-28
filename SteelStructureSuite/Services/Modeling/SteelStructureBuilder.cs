@@ -3199,6 +3199,10 @@ namespace SteelStructureSuite.Services.Modeling
             double th = Math.Max(2.0, p.PlateThickness);
             string roleName = p.PlateSurfaceType == SteelPlateSurfaceType.Checkered ? "花纹钢板" : "钢板";
             string prefix = p.PlateSurfaceType == SteelPlateSurfaceType.Checkered ? "花纹钢板" : "PL";
+            if (!PlateContourHoles.TryRead(p.PlateContourSerialized, out var explicitHoles) ||
+                (explicitHoles.Count > 0 && (p.PlateShapeMode != SteelPlateShapeMode.Polygon || p.PlateBoltEnabled)))
+                throw new InvalidOperationException("钢板圆孔轮廓无效，或与螺栓阵列冲突。");
+
 
             if (p.PlateShapeMode == SteelPlateShapeMode.PathExtruded)
             {
@@ -3409,9 +3413,32 @@ namespace SteelStructureSuite.Services.Modeling
                         : Vector3d.YAxis;
 
                     Solid3d polySolid = SectionSolidBuilder.CreateExtrudedPolygonPlate(
-                        contour, th, polyOrigin, xAxis, yAxis);
+                        contour, th, polyOrigin, xAxis, yAxis, minimumThickness: 2.0);
                     if (polySolid != null)
                     {
+                        try
+                        {
+                            foreach (var hole in explicitHoles)
+                            {
+                                double radius = hole[2] / 2.0;
+                                bool vertical = p.PlateOrientation == SteelPlateOrientation.Vertical;
+                                using (var cutter = new Solid3d())
+                                {
+                                    cutter.SetDatabaseDefaults();
+                                    cutter.CreateFrustum(th + 4.0, radius, radius, radius);
+                                    if (vertical) cutter.TransformBy(Matrix3d.Rotation(Math.PI/2, Vector3d.XAxis, Point3d.Origin));
+                                    cutter.TransformBy(Matrix3d.Displacement(vertical
+                                        ? new Vector3d(hole[0], 0, hole[1])
+                                        : new Vector3d(hole[0], hole[1], th/2)));
+                                    polySolid.BooleanOperation(BooleanOperationType.BoolSubtract, cutter);
+                                }
+                            }
+                        }
+                        catch
+                        {
+                            polySolid.Dispose();
+                            throw;
+                        }
                         double areaM2 = p.ComputePolygonPlateAreaMm2() / 1e6;
                         parts.Add(new SolidMemberPart
                         {
@@ -3434,6 +3461,9 @@ namespace SteelStructureSuite.Services.Modeling
                     }
                 }
             }
+
+            if (explicitHoles.Count > 0)
+                throw new InvalidOperationException("带孔异形钢板建模失败；禁止退回矩形。");
 
             if (p.PlateOrientation == SteelPlateOrientation.Vertical)
             {

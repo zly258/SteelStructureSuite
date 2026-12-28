@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -771,6 +771,34 @@ namespace SteelStructureSuite.Tests
         }
 
         [Fact]
+        public void DslLibraryService_ExplicitEmptyLibraryHidesLegacyButNotUserFiles()
+        {
+            string temp = Path.Combine(Path.GetTempPath(), "sss-dsl-curated-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                string current = Directory.CreateDirectory(Path.Combine(temp, "dsl")).FullName;
+                string legacy = Directory.CreateDirectory(Path.Combine(temp, "SteelStructureSuite", "Library", "Dsl")).FullName;
+                string user = Directory.CreateDirectory(Path.Combine(temp, "user")).FullName;
+                File.WriteAllText(Path.Combine(temp, "SteelStructureSuite.sln"), string.Empty);
+                File.WriteAllText(Path.Combine(current, DslLibraryService.BuiltInManifestName), "# empty");
+                const string json = "{\"dslVersion\":\"1.0.0\",\"structures\":[{\"id\":\"P1\",\"structureType\":\"SteelPlate\"}]}";
+                File.WriteAllText(Path.Combine(current, "stale.dsl.json"), json);
+                File.WriteAllText(Path.Combine(legacy, "legacy.dsl.json"), json);
+                File.WriteAllText(Path.Combine(user, "user.dsl.json"), json);
+                Assert.Equal(current, DslLibraryService.ResolveBuiltInLibraryRoot(temp, temp));
+                var entries = DslLibraryService.LoadAll(current, user);
+                Assert.Single(entries);
+                Assert.Equal(Path.Combine(user, "user.dsl.json"), entries[0].FilePath);
+                File.WriteAllText(Path.Combine(current, DslLibraryService.BuiltInManifestName), "stale.dsl.json\n../user/user.dsl.json\nstale.dsl.json");
+                entries = DslLibraryService.LoadAll(current, user);
+                Assert.Equal(2, entries.Count);
+                Assert.Contains(entries, e => e.Source == "内置" && e.FilePath == Path.Combine(current, "stale.dsl.json"));
+                Assert.True(File.Exists(Path.Combine(legacy, "legacy.dsl.json")));
+            }
+            finally { if (Directory.Exists(temp)) Directory.Delete(temp, true); }
+        }
+
+        [Fact]
         public void DslLibraryService_BuiltInLibrary_LoadsRootDslAndPassesEngineeringGate()
         {
             string dir = AppContext.BaseDirectory;
@@ -793,9 +821,11 @@ namespace SteelStructureSuite.Tests
             try
             {
                 List<DslLibraryEntry> entries = DslLibraryService.LoadAll(libRoot, emptyUserDir);
-                Assert.True(entries.Count >= 156, $"Expected >= 156 built-in DSL entries, got {entries.Count}");
+                int expectedEntries = Directory.EnumerateFiles(libRoot, "*.dsl.json", SearchOption.AllDirectories).Count();
+                Assert.True(File.Exists(Path.Combine(libRoot, DslLibraryService.BuiltInManifestName)));
+                Assert.Equal(expectedEntries, entries.Count);
                 Assert.All(entries, entry => Assert.True(File.Exists(entry.ThumbnailPath), entry.FilePath));
-                Assert.True(entries.Select(e => e.Category).Distinct(StringComparer.CurrentCulture).Count() >= 7);
+                Assert.All(entries, entry => Assert.False(string.IsNullOrWhiteSpace(entry.Category)));
 
                 var loadErrors = entries.Where(e => !string.IsNullOrEmpty(e.LoadError))
                     .Select(e => $"{Path.GetFileName(e.FilePath)}: {e.LoadError}").ToList();

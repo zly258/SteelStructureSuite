@@ -357,11 +357,14 @@ Copy-Item (Join-Path $root 'docs\UserManual.md') (Join-Path $stageDir 'Help') -F
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $stageDir 'Help\UserManual-license.txt') -Force
 New-Item -ItemType Directory -Force -Path (Join-Path $stageDir 'Resources') | Out-Null
 Copy-Item (Join-Path $root 'SteelStructureSuite\Resources\alipay_qr.png') (Join-Path $stageDir 'Resources') -Force
-$dslLibrarySrc = Join-Path $root 'SteelStructureSuite\Library\Dsl'
+$dslLibrarySrc = Join-Path $root 'dsl'
 if (Test-Path -LiteralPath $dslLibrarySrc) {
     $dslLibraryDst = Join-Path $stageDir 'Library\Dsl'
     New-Item -ItemType Directory -Force -Path $dslLibraryDst | Out-Null
     Copy-Item (Join-Path $dslLibrarySrc '*') $dslLibraryDst -Recurse -Force
+    $dslThumbDst = Join-Path $dslLibraryDst 'Thumbnails'
+    New-Item -ItemType Directory -Force -Path $dslThumbDst | Out-Null
+    if (Test-Path (Join-Path $root 'images\*.png')) { Copy-Item (Join-Path $root 'images\*.png') $dslThumbDst -Force }
 }
 Write-Host "已生成产物 dist\zwcad\SteelStructureSuite" -ForegroundColor Green
 

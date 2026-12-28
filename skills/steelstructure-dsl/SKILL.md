@@ -4,26 +4,26 @@ description: 根据 SteelStructureSuite 原生 DSL 1.0 规范生成、检查和�
 ---
 # SteelStructureSuite DSL
 
-基线：SteelStructureSuite main 78f69a4cb56a4b5f725d666c63188fdd1cb7a2a2（v2.5.1，含本次真实图纸回归修复）。本目录只包含规范、定义、用法、参考和少量示例；独立 GUI 在仓库根目录 workbench/，按分类归档的全量样例在 dsl/，四视图在 images/。
+基线：SteelStructureSuite main 78f69a4cb56a4b5f725d666c63188fdd1cb7a2a2（v2.5.1，含本次真实图纸回归修复）。本目录只包含规范、定义、用法、参考和少量示例；独立 GUI 在仓库根目录 workbench/，精选工程案例库在 dsl/（旧默认案例已清理），四视图在 images/。
 
 ## 先读
 - resources/dsl-v1.0.schema.json：JSON 结构与字段，来自当前原生能力导出器。
 - resources/capability-index.json：156 种原生构件、51 种深化节点及能力边界。
 - resources/catalog-sections.compact.json：544 条标准型钢；resources/catalog-bolts.compact.json：22 条螺栓目录。
-- resources/example*.dsl.json：原生语法案例。完整参数化构件集合另见 dsl/。不要把例子当施工设计。
+- resources/example*.dsl.json：原生语法案例。原生语法案例留在 Skills；根目录 dsl/ 仅接收经过验证且允许开源的真实成套案例。能力清单覆盖全部类型，不需要每类型一个默认样例。不要把例子当施工设计。
 
 ## 工作流程
 1. 核对构件类型、实际用途、装配关系、单位（mm、度、kN）和来源尺寸。只用能力清单中已定义类型与真实截面代号。
-2. 按 schema 创建或精确修改 DSL JSON，dslVersion 固定为 1.0.0。默认 strict，enforceConstructionBounds=true，enforceEngineeringReview=true，allowSectionFallback=false。无源依据的荷载和尺寸不要冒充真实工程参数。
+2. 按 schema 创建或精确修改 DSL JSON，dslVersion 固定为 1.0.0。默认 strict，enforceConstructionBounds=true，enforceEngineeringReview=true，allowSectionFallback=false。无源依据的荷载和尺寸不要冒充真实工程参数；metadata.units 必须为对象而非字符串。
 3. 用独立 GUI 打开实际 DSL 或目录，直接从 DSL 重建 Manifold，检查几何和四视图。不要把普通原生图库图片或静态示意当作对应 DSL 的验证。
-4. 检查零件数量/角色、真实孔槽、夹持方向、尺寸包络、正体积实体、分件交叠、装配连接和必要剖切。发现失效或不支持时明确记录；同一 DSL 修正后重建。
+4. 检查零件数量/角色、真实孔槽、夹持方向、尺寸包络、正体积实体、分件交叠、按明确构件 ID 校验每个预期连接的实际实体距离、悬空与必要剖切。零干涉不代表装配完整。发现失效或不支持时明确记录；同一 DSL 修正后重建。
 5. CAD 使用 SS_DSL_DRYRUN 检查原生语义和工程门禁；单件使用 SS_DSL_APPLY；批量用 SS_DSL_BATCH_TEST 对 DSL 目录逐份执行并查看 DWG/报告。严格失败不得绕过；CAD 真机与 Manifold 离线检查相互独立。
 6. 增量改图使用 SS_DSL_EXPORT_SELECTION 导出现状，再修改同一 DSL，用 SS_DSL_APPLY 更新；不直接修改 XData、句柄或旧存储格式。
 
 ## 约束
 - 禁止虚构类型、截面、螺栓或尺寸，禁止用默认模型代替出错 DSL。
 - 真实图纸先建立来源清单（出版社/ URL、文件 SHA256、页号或 DXF 实体、零件标记、原文尺寸、单位换算、适用范围）。源资料的平面标注和材料表必须交叉核对；只有 BOM 尺寸时只称下料毛坯，不能当作带孔槽、斜切、弯折或节点的成品。国外 AISC/EN 型钢规格无同等截面时明确缺失，勿用尺寸接近的国标截面代替。
-- 钢板精确几何：`geometry.span`、`geometry.length`、`geometry.plateThicknessMm` 对应水平矩形平面长宽厚；垂直矩形以 `geometry.height` 为竖向高度。异形钢板用 `options.plateShapeMode=Polygon`、`plateContourSerialized="x,y;..." `，必须是无自交简单封闭轮廓，水平板按 XY，垂直按 XZ。原生语义与工作台均检查最小平面尺寸10 mm、板厚2 mm和多边形有效性；工程复核采用实际板厚及平面尺寸，薄板几何通过不等于工程门禁通过。工作台支持精确矩形/多边形（不帮用户放大）；其他板形、螺栓阵列仍会明确拒绝离线预览。零件图有独立不规则孔位的，不用 bolt grid 或实心板冒充完成孔位。
+- 钢板精确几何：`geometry.span`、`geometry.length`、`geometry.plateThicknessMm` 对应水平矩形平面长宽厚；垂直矩形以 `geometry.height` 为竖向高度。异形钢板用 `options.plateShapeMode=Polygon`、`plateContourSerialized="x,y;..." `，必须是无自交简单封闭轮廓，水平板按 XY，垂直按 XZ。原生语义与工作台均检查最小平面尺寸10 mm、板厚2 mm和多边形有效性；工程复核采用实际板厚及平面尺寸，薄板几何通过不等于工程门禁通过。工作台支持精确矩形/多边形（不帮用户放大）；其他板形、螺栓阵列仍会明确拒绝离线预览。圆形贯穿孔使用已验证的 Polygon 轮廓后缀 `|C:x,y,d;...`（具体限制见 DRAWING_VALIDATION）；原生 CAD 圆孔造型仍需真机测试。其他独立不规则孔位不用 bolt grid 或实心板冒充。
 - 未公开原图工程荷载时，保留 strict 门禁，不构造假荷载用于过门禁；记录原 native 默认复核与源工程设计条件不同，不作承载力认证。公开可下载但无开放许可的原图及其忠实复刻仅内部研究，不放进公开项目。
 - 工程门禁失败时先读原始诊断，修改有工程依据的真实输入，不降低荷载或关闭策略只为通过。
 - 只有实际原生门禁允许执行、且真机造型和几何/视觉复核通过，才能报告对应层级结果。Manifold 网格有效不等于 ACIS 几何或工程认证。

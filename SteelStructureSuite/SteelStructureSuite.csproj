@@ -71,6 +71,7 @@
     <Compile Include="Domain\Models\SectionOrientationMath.cs" />
     <Compile Include="Domain\Models\HandrailChainMath.cs" />
     <Compile Include="Domain\Models\SteelStructureParams.cs" />
+    <Compile Include="Domain\Models\PlateContourHoles.cs" />
     <Compile Include="Domain\Models\ZoneBaySpec.cs" />
     <Compile Include="Domain\Models\ZoneAssemblyTakeoffRules.cs" />
     <Compile Include="Domain\Models\MemberPartBillItem.cs" />
@@ -195,6 +196,10 @@
     <Compile Include="Services\Dsl\DslEngineeringGate.cs" />
     <Compile Include="Services\Dsl\DslCapabilityCatalogExporter.cs" />
     <Compile Include="Services\Dsl\DslLibraryService.cs" />
+    <None Include="..\dsl\library-root.txt">
+      <Link>Library\Dsl\library-root.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Include="..\dsl\**\*.dsl.json">
       <Link>Library\Dsl\%(RecursiveDir)%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

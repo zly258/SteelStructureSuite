@@ -68,6 +68,8 @@ namespace SteelStructureSuite.Services.Dsl
         /// 源码检出使用仓库根 dsl/；已安装插件优先程序集附近 Library/Dsl。
         /// 仅有空目录、索引或缩略图的迁移残留不能遮挡实际构件库。
         /// </summary>
+        public const string BuiltInManifestName = "library-root.txt";
+
         public static string ResolveBuiltInLibraryRoot(string applicationDirectory, string assemblyDirectory)
         {
             var sourceCandidates = new List<string>();
@@ -92,7 +94,8 @@ namespace SteelStructureSuite.Services.Dsl
                 .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             // 第一轮要求实际 JSON 构件文件；即使旧目录非空（只有图片或索引），
             // 也不会挡住有效的源库。第二轮保留旧版本找不到库时的路径回退行为。
-            return candidates.FirstOrDefault(ContainsLibraryFiles)
+            return candidates.FirstOrDefault(p => File.Exists(Path.Combine(p, BuiltInManifestName)))
+                ?? candidates.FirstOrDefault(ContainsLibraryFiles)
                 ?? candidates.FirstOrDefault(Directory.Exists)
                 ?? candidates.FirstOrDefault()
                 ?? Path.Combine(".", "Library", "Dsl");
@@ -211,8 +214,28 @@ namespace SteelStructureSuite.Services.Dsl
             IEnumerable<string> files;
             try
             {
-                files = Directory.EnumerateFiles(rootDir, "*.json", SearchOption.AllDirectories)
-                    .Where(IsLibraryFile).ToList();
+                string manifestPath = Path.Combine(rootDir, BuiltInManifestName);
+                if (sourceLabel == "内置" && File.Exists(manifestPath))
+                {
+                    // Explicit allow-list: legacy installed files cannot reappear in the curated library.
+                    string root = Path.GetFullPath(rootDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                        + Path.DirectorySeparatorChar;
+                    var listed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    foreach (string raw in File.ReadAllLines(manifestPath, Encoding.UTF8))
+                    {
+                        string relative = raw.Trim();
+                        if (relative.Length == 0 || relative.StartsWith("#", StringComparison.Ordinal)
+                            || Path.IsPathRooted(relative) || !relative.EndsWith(".dsl.json", StringComparison.OrdinalIgnoreCase))
+                            continue;
+                        string full = Path.GetFullPath(Path.Combine(root, relative));
+                        if (full.StartsWith(root, StringComparison.OrdinalIgnoreCase) && File.Exists(full))
+                            listed.Add(full);
+                    }
+                    files = listed.ToList();
+                }
+                else
+                    files = Directory.EnumerateFiles(rootDir, "*.json", SearchOption.AllDirectories)
+                        .Where(IsLibraryFile).ToList();
             }
             catch
             {

@@ -77,7 +77,9 @@ Source: "..\docs\UserManual.md"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\H
 Source: "..\docs\UserManual.html"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\Help"; Flags: ignoreversion
 Source: "..\docs\images\components\*.png"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\images\components"; Flags: ignoreversion
 Source: "..\docs\images\connections\*.png"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\images\connections"; Flags: ignoreversion
-Source: "..\SteelStructureSuite\Library\Dsl\*"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\Library\Dsl"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\dsl\library-root.txt"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\Library\Dsl"; Flags: ignoreversion
+Source: "..\dsl\*.dsl.json"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\Library\Dsl"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
+Source: "..\images\*.png"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\Library\Dsl\Thumbnails"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "..\LICENSE"; DestDir: "{code:ZwCADDir}\SteelStructureSuite\Help"; DestName: "LICENSE.txt"; Flags: ignoreversion
 
 [Icons]

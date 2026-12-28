@@ -92,12 +92,22 @@ def load(path):
     nodes=_decode_nodes(read(path))
     return (nodes[0][1],nodes[0][2]) if len(nodes)==1 else (ASSEMBLY_KEY,{})
 def list_folder(path):
-    return sorted(p for p in Path(path).rglob("*.json") if p.is_file() and p.name.lower().endswith(".dsl.json"))
+    root=Path(path).resolve()
+    manifest=root/"library-root.txt"
+    if manifest.is_file():
+        paths=set()
+        for line in manifest.read_text(encoding="utf-8-sig").splitlines():
+            name=line.strip()
+            if not name or name.startswith("#") or Path(name).is_absolute() or not name.lower().endswith(".dsl.json"): continue
+            candidate=(root/name).resolve()
+            if candidate.is_relative_to(root) and candidate.is_file(): paths.add(candidate)
+        return sorted(paths)
+    return sorted(p for p in root.rglob("*.json") if p.is_file() and p.name.lower().endswith(".dsl.json"))
 
 def _plate_contour(value):
     if not isinstance(value,str):raise ValueError("钢板轮廓须为 x,y;... 文本")
     try:
-        points=[tuple(map(float,t.split(","))) for t in value.split(";") if t.strip()]
+        points=[tuple(map(float,t.split(","))) for t in value.split("|",1)[0].split(";") if t.strip()]
     except (TypeError,ValueError) as exc:raise ValueError("钢板轮廓坐标格式无效") from exc
     if len(points)>3 and points[0]==points[-1]:points.pop()
     if len(points)<3 or any(len(p)!=2 or not all(math.isfinite(v) for v in p) for p in points):
@@ -117,6 +127,33 @@ def _plate_contour(value):
             if intersects(points[i],points[(i+1)%n],points[j],points[(j+1)%n]):
                 raise ValueError("钢板轮廓边自交或接触")
     return points
+
+def _plate_holes(value, points):
+    # The existing serialized contour carries optional exact circular holes.
+    # XData stores this string in one Text slot; keep the extended format bounded.
+    if "|" not in value:return []
+    if len(value)>250 or value.count("|")!=1:raise ValueError("带孔轮廓格式或长度无效")
+    suffix=value.split("|",1)[1]
+    if not suffix.startswith("C:"):raise ValueError("孔位格式应为 |C:x,y,d;...")
+    holes=[]
+    for tok in suffix[2:].split(";"):
+        try:x,y,d=map(float,tok.split(","))
+        except (ValueError,TypeError):raise ValueError("孔位需要 x,y,直径")
+        if not all(math.isfinite(v) and abs(v)<=1e6 for v in (x,y,d)) or d<=0:raise ValueError("孔位或直径非法")
+        r=d/2
+        ins=False
+        q=np.array([x,y])
+        for i,a in enumerate(points):
+            b=points[(i+1)%len(points)]
+            av,bv=np.array(a),np.array(b);edge=bv-av
+            along=float(np.dot(q-av,edge)/np.dot(edge,edge))
+            dist=float(np.linalg.norm(q-(av+max(0,min(1,along))*edge)))
+            if dist<=r+1e-7:raise ValueError("孔必须完整位于板内且不接触边缘")
+            if (a[1]>y)!=(b[1]>y) and x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]:ins=not ins
+        if not ins:raise ValueError("孔心位于板外")
+        if any(math.hypot(x-u,y-v)<=r+dd/2+1e-7 for u,v,dd in holes):raise ValueError("孔之间不允许重叠或相切")
+        holes.append((x,y,d))
+    return holes
 
 def build_steel_plate(p):
     mode=p.get("PlateShapeMode","Rectangle")
@@ -142,8 +179,16 @@ def build_steel_plate(p):
         solid=box(P(sx/2,0,0),sx,th,sy) if ori=="Vertical" else box(P.Origin,sx,sy,th)
         add(parts,role,f"PL{th:g}x{sy:g}x{sx:g}",solid,P.Origin,P(sx,0,0) if ori=="Vertical" else P(0,0,th),"plate")
     else:
-        points=_plate_contour(p.get("PlateContourSerialized",""))
-        solid=plate_xz(points,th,P.Origin) if ori=="Vertical" else checked(poly(points).extrude(th),"钢板轮廓")
+        raw=p.get("PlateContourSerialized","")
+        points=_plate_contour(raw);holes=_plate_holes(raw,points)
+        if holes:
+            # 128-segment circular cross-section, exact requested nominal diameter.
+            cs=poly(points)
+            for x,y,d in holes:cs=cs-CrossSection.circle(d/2,128).translate((x,y))
+            if ori=="Vertical":
+                solid=checked(transformed(cs.extrude(th).translate((0,0,-th/2)),P.Origin,(1,0,0),(0,0,1),(0,-1,0)),"异形带孔竖板")
+            else:solid=checked(cs.extrude(th),"异形带孔水平板")
+        else:solid=plate_xz(points,th,P.Origin) if ori=="Vertical" else checked(poly(points).extrude(th),"钢板轮廓")
         add(parts,role,f"PL{th:g} 异形",solid,P.Origin,P(p["Span"],0,0) if ori=="Vertical" else P(0,0,th),"plate")
     return Model("SteelPlate",p,parts,["花纹表面未建模（CAD 同样只标识表面类型）"] if surf=="Checkered" else [])
 

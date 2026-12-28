@@ -453,7 +453,7 @@ namespace SteelStructureSuite.Services.Dsl
             width = height = 0;
             if (string.IsNullOrWhiteSpace(contour)) return false;
             var points = new List<double[]>();
-            foreach (string token in contour.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+            foreach (string token in PlateContourHoles.Outer(contour).Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
             {
                 string[] xy = token.Split(',');
                 if (xy.Length != 2 ||
@@ -492,7 +492,7 @@ namespace SteelStructureSuite.Services.Dsl
             width = points.Max(p => p[0]) - points.Min(p => p[0]);
             height = points.Max(p => p[1]) - points.Min(p => p[1]);
             return !double.IsNaN(area) && !double.IsInfinity(area) && Math.Abs(area) > 1e-9 &&
-                !double.IsInfinity(width) && !double.IsInfinity(height) && width > 0 && height > 0;
+                !double.IsInfinity(width) && !double.IsInfinity(height) && width > 0 && height > 0 && PlateContourHoles.TryRead(contour, out _);
         }
 
         private static void ValidateStructureOptions(
@@ -699,7 +699,7 @@ namespace SteelStructureSuite.Services.Dsl
             {
                 int validPts = 0;
                 bool badToken = false;
-                foreach (string seg in options.PlateContourSerialized.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+                foreach (string seg in PlateContourHoles.Outer(options.PlateContourSerialized).Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
                 {
                     string[] xy = seg.Split(',');
                     if (xy.Length >= 2 &&
@@ -715,7 +715,9 @@ namespace SteelStructureSuite.Services.Dsl
                         break;
                     }
                 }
-                if (badToken || validPts < 3)
+                if (badToken || validPts < 3 || !PlateContourHoles.TryRead(options.PlateContourSerialized, out _) ||
+                    (options.PlateContourSerialized.Contains("|") &&
+                     (!string.Equals(options.PlateShapeMode, "Polygon", StringComparison.OrdinalIgnoreCase) || options.PlateBoltEnabled == true)))
                 {
                     diagnostics.Add(new DslDiagnostic
                     {

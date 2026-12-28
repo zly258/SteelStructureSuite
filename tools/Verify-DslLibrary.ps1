@@ -28,7 +28,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 if ([string]::IsNullOrWhiteSpace($DslDir)) {
-    $DslDir = Join-Path $repoRoot 'SteelStructureSuite\Library\Dsl'
+    $DslDir = Join-Path $repoRoot 'dsl'
 }
 if ([string]::IsNullOrWhiteSpace($OutputDir)) {
     $OutputDir = Join-Path $repoRoot '_gallery\dsl_verify'

@@ -1342,7 +1342,7 @@ namespace SteelStructureSuite.Domain.Models
             var pts = new List<Point2d>();
             if (string.IsNullOrWhiteSpace(PlateContourSerialized)) return pts;
             var inv = System.Globalization.CultureInfo.InvariantCulture;
-            foreach (string seg in PlateContourSerialized.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+            foreach (string seg in PlateContourHoles.Outer(PlateContourSerialized).Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
             {
                 string[] xy = seg.Split(',');
                 if (xy.Length >= 2 &&
@@ -1369,7 +1369,15 @@ namespace SteelStructureSuite.Domain.Models
             {
                 tokens.Add(string.Concat(pt.X.ToString("G17", inv), ",", pt.Y.ToString("G17", inv)));
             }
-            PlateContourSerialized = string.Join(";", tokens);
+            string serialized = string.Join(";", tokens);
+            int suffix = (PlateContourSerialized ?? string.Empty).IndexOf('|');
+            if (suffix >= 0)
+            {
+                serialized += PlateContourSerialized.Substring(suffix);
+                if (!PlateContourHoles.TryRead(serialized, out _))
+                    throw new InvalidOperationException("修改轮廓会使已有圆孔失效，请先修正孔位。");
+            }
+            PlateContourSerialized = serialized;
         }
 
         /// <summary>按鞋带公式计算异形多边形钢板投影净面积（mm²）。</summary>
@@ -1385,6 +1393,9 @@ namespace SteelStructureSuite.Domain.Models
                 sum += a.X * b.Y - b.X * a.Y;
             }
             double area = Math.Abs(sum) * 0.5;
+            if (!PlateContourHoles.TryRead(PlateContourSerialized, out var holes))
+                throw new InvalidOperationException("钢板圆孔轮廓无效。");
+            foreach (var hole in holes) area -= Math.PI * hole[2] * hole[2] / 4;
             return area > 1.0 ? area : Math.Max(10.0, Span) * Math.Max(10.0, Length);
         }
 

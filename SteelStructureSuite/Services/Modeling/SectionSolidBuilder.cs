@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
@@ -267,10 +267,11 @@ namespace SteelStructureSuite.Services.Modeling
             double thickness,
             Point3d origin,
             Vector3d xAxis,
-            Vector3d yAxis)
+            Vector3d yAxis,
+            double minimumThickness = 4.0)
         {
             if (polygon2D == null || polygon2D.Count < 3) return null;
-            double th = Math.Max(4.0, thickness);
+            double th = Math.Max(minimumThickness, thickness);
             Vector3d x = xAxis.GetNormal();
             Vector3d y = (yAxis - x * yAxis.DotProduct(x)).GetNormal();
             Vector3d z = x.CrossProduct(y).GetNormal();

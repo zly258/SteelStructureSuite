@@ -282,3 +282,42 @@ def export_glb(model,path):
     j=json.dumps(doc,separators=(",",":"),ensure_ascii=False).encode("utf8")
     j+=b" "*((-len(j))%4);blob+=b"\0"*((-len(blob))%4)
     with open(path,"wb") as f:f.write(struct.pack("<4sII",b"glTF",2,12+8+len(j)+8+len(blob)));f.write(struct.pack("<I4s",len(j),b"JSON"));f.write(j);f.write(struct.pack("<I4s",len(blob),b"BIN\0"));f.write(blob)
+
+def inspect_expected_connections(model, expected, tolerance_mm=0.05):
+    """Check declared assembly pairs using real surface distances, not overlap.
+    Expected node identifiers are explicit; proximity never invents a joint.
+    An AABB separation scan additionally detects completely isolated parts.
+    """
+    if not math.isfinite(tolerance_mm) or not 0 < tolerance_mm <= 10:
+        raise ValueError("连接距离容差必须为 0..10 mm")
+    by_id={}
+    for part in model.parts:
+        key=part.id.split("/",1)[0]
+        by_id.setdefault(key,[]).append(part)
+    pairs=[];seen=set()
+    for pair in expected:
+        if not isinstance(pair,(list,tuple)) or len(pair)!=2 or any(not isinstance(k,str) for k in pair):
+            raise ValueError("连接必须包含两个明确构件 ID")
+        a,b=pair
+        if a==b or a not in by_id or b not in by_id or tuple(sorted(pair)) in seen:
+            raise ValueError("连接身份无效、重复或缺失")
+        seen.add(tuple(sorted(pair)))
+        # Search radius is intentionally bounded; equality is a lower bound.
+        search=max(1.,tolerance_mm*2)
+        val=min(p.solid.min_gap(q.solid,search) for p in by_id[a] for q in by_id[b])
+        pairs.append({"a":a,"b":b,"gap_or_lower_bound_mm":float(val),"search_mm":search,
+                      "touching_within_tolerance":val<=tolerance_mm})
+    boxes=np.array([p.solid.bounding_box() for p in model.parts],dtype=float)
+    isolated=[]
+    # Compute one row at a time so genuine large models do not allocate NxNx3.
+    for i,part in enumerate(model.parts):
+        d=np.maximum(np.maximum(boxes[i,:3]-boxes[:,3:],boxes[:,:3]-boxes[i,3:]),0)
+        d=np.linalg.norm(d,axis=1);d[i]=np.inf
+        if len(d)>1:
+            nearest=int(np.argmin(d))
+            if d[nearest]>tolerance_mm:
+                isolated.append({"part":part.id,"nearest":model.parts[nearest].id,
+                                 "gap_lower_bound_mm":float(d[nearest])})
+    return {"expected_pairs":pairs,"unconnected_pairs":[p for p in pairs if not p["touching_within_tolerance"]],
+            "isolated_aabb_parts":isolated,"tolerance_mm":tolerance_mm,
+            "scope":"Declared interfaces only; gap/contact is not load transfer or weld/bolt engineering certification."}

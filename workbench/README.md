@@ -3,7 +3,7 @@
 独立 PySide6 + Manifold GUI，基于 main cfeeb8be08fd26c5979998ba60f10fff61a7383d。GUI 不属于 Skills，不需要 CAD、VTK、OCCT、Numba、QtWebEngine、独立 CLI 或 .NET。
 
 ## Windows
-Python 3.12 x64。双击 install.bat 安装到独立虚拟环境；双击 start.bat（入口 main.py）。自动寻找 ../dsl/，支持按分类组织的多级目录，也可以选择外部 DSL 文件或目录。支持参数修改、另存、真实重建、旋转/缩放、选取、隐藏、分解、剖切、ISO/正/俯/右/四视图、批量图片和 CSV/JSON 报告；历史记录支持恢复原始快照。
+Python 3.12 x64。双击 install.bat 安装到独立虚拟环境；双击 start.bat（入口 main.py）。自动寻找 ../dsl/（精选案例库，暂不填充默认示例），支持按分类组织的多级目录，也可以选择外部 DSL 文件或目录。支持参数修改、另存、真实重建、旋转/缩放、选取、隐藏、分解、剖切、ISO/正/俯/右/四视图、批量图片和 CSV/JSON 报告；历史记录支持恢复原始快照。
 
 图像统一着色、不透明、白底、可见几何特征边与轮廓线，2× SSAA，默认 GUI 导出1600×1200；极长薄件端部若统一比例太小，输出相应 DETAIL (FIT) 细节视图，其他视图不变。交付的批量图1000×750。Manifold 按明确弦高控制曲线离散；软件渲染采用可重复的双精度变换与 Z-buffer，交互 Qt OpenGL 可选 GPU 回退。
 

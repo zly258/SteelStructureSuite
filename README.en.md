@@ -108,7 +108,7 @@ Full command list: [docs/COMMANDS.en.md](./docs/COMMANDS.en.md).
 |---|---|---|
 | User manual (Chinese) | Install, UI, commands and FAQ | [docs/UserManual.md](./docs/UserManual.md) / [HTML](./docs/UserManual.html) |
 | Model catalog | 156 structures + 51 connections gallery | [MODEL-CATALOG.en.md](./docs/MODEL-CATALOG.en.md) / [中文](./docs/MODEL-CATALOG.md) |
-| Offline DSL workbench | 156 real DSL cases, standalone PySide6 + Manifold workbench | [workbench/README.md](./workbench/README.md) |
+| Offline DSL workbench | Standalone PySide6 + Manifold workbench; legacy defaults removed, curated engineering cases added after verification | [workbench/README.md](./workbench/README.md) |
 | Gallery index | 245 AutoCAD screenshot index | [SCRIPT-CATALOG.en.md](./docs/SCRIPT-CATALOG.en.md) / [中文](./docs/SCRIPT-CATALOG.md) |
 | Full command reference | Management, templates, batch tools, modeling aids, structures | [docs/COMMANDS.en.md](./docs/COMMANDS.en.md) / [中文](./docs/COMMANDS.md) |
 | Build & packaging | MSBuild, Inno Setup and release scripts | [docs/BUILD.en.md](./docs/BUILD.en.md) / [中文](./docs/BUILD.md) |

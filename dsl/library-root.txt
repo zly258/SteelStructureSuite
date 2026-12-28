@@ -1,0 +1,2 @@
+# SteelStructureSuite built-in library v1
+# One relative .dsl.json path per line; empty until validated open cases are added.
