@@ -1,0 +1,5730 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "Ponderosa Way Bridge — USDA Forest Service R16001 129-ft-6 main span, nominal primary steel geometry",
+    "displayName": "Ponderosa Way 129ft6 主跨钢桁架几何参考 / nominal Parker pony truss steel system",
+    "description": "147个真实历史型钢分件组成的主跨钢桁架主体系，几何参考。依据政府原图重建；未详制造连接板、销轴、木结构及支座不在此范围，两处图读定位为近似值。",
+    "category": "桥梁主钢结构 / Bridge steel reference",
+    "complexity": "复杂",
+    "tags": [
+      "geometry-reference",
+      "real-drawing",
+      "USFS",
+      "Parker-pony-truss",
+      "nominal-steel-system"
+    ],
+    "sourceDrawings": [
+      {
+        "file": "Ponderosa_Way_Bridge_HAER.pdf",
+        "pages": [
+          20,
+          21,
+          22
+        ],
+        "drawing": "R16001, 129ft6 STD THRU TRUSS, Region 5; later revision visible",
+        "url": "https://tile.loc.gov/storage-services/master/pnp/habshaer/ca/ca4400/ca4492/data/ca4492data.pdf",
+        "sha256": "059d6e794d6235fb245ed0fcb6d818e8cd01bbec6c5c8c9f9825d6ae3c5b97d8"
+      }
+    ],
+    "sourceRights": "USDA U.S. Forest Service government plan sheet R16001; federal source drawing government work. Only dimension facts and independently generated geometry. Do not reproduce HDR narrative/photos or unpublished shop drawings.",
+    "sourceScope": "Primary steel system reference of 129ft6 main span: both trusses, 8 floor beam centerlines, 7 panels of bottom laterals, external brace frames and inner knee angle reference. Not as-built or fabrication model; no design assurance.",
+    "designReview": "NotEvaluated. Historical H-15 notation; not mapped to current engineering inputs.",
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    },
+    "sourceDimensions": {
+      "bearing_center_span_in": 1554,
+      "panels": 7,
+      "panel_pitch_in": 222,
+      "truss_center_width_in": 168,
+      "roadway_clear_in": 144,
+      "panel_heights_in": [
+        0,
+        156,
+        179,
+        192,
+        192,
+        179,
+        156,
+        0
+      ],
+      "roadline_ref_in": 72.25,
+      "exterior_overhang_in": 42,
+      "exterior_connection_plate_to_deck_in": 77
+    },
+    "derivedModelConventions": [
+      "Cross sections sharp-corner nominal historical profiles using named WFB / U dimensions, not modern substitute. Material grade not specified.",
+      "Top/bottom chord panel segmentation, center X-crossing split, end cut interfaces reconstructed from nominal node planes and true profile envelopes only; source fabrication lengths and actual joints require unavailable shop plans. Top chord camber instruction not incorporated.",
+      "External bent channels shown with two straight reference segments; bend radii and exact upper connection details unavailable. Exact tie angle pair arrangement indistinct. Upper mounting axis and inside knee attachment position derived from drawing scale: approximately 8 inches below upper plate top and 32 inches inward of truss centerline. These two items intentionally approximate; not fabricated dimensions.",
+      "Bottom lateral angle centerlines set back from each truss flange by the true projected long-leg half-width in bay-station cut plane, fitting actual profile on the floorbeam underside. Timber decking, wood railing, support shoe/rocker pin, weld beads, gusset plates, stiffening angles at primary joints, drilled/rivet patterns omitted; bridge approach spans and civils excluded. Do not infer installed counts or standard load approval."
+    ],
+    "expectedConnections": [
+      [
+        "S_BC_01",
+        "S_BC_02"
+      ],
+      [
+        "S_BC_01",
+        "S_TC_01"
+      ],
+      [
+        "S_BC_01",
+        "S_VP_01"
+      ],
+      [
+        "S_BC_01",
+        "S_EC_01_L"
+      ],
+      [
+        "S_BC_01",
+        "S_IK_01_1"
+      ],
+      [
+        "S_BC_02",
+        "S_BC_03"
+      ],
+      [
+        "S_BC_02",
+        "S_VP_01"
+      ],
+      [
+        "S_BC_02",
+        "S_EC_01_L"
+      ],
+      [
+        "S_BC_02",
+        "S_EC_02_L"
+      ],
+      [
+        "S_BC_02",
+        "S_IK_01_2"
+      ],
+      [
+        "S_BC_02",
+        "S_IK_02_1"
+      ],
+      [
+        "S_BC_03",
+        "S_BC_04"
+      ],
+      [
+        "S_BC_03",
+        "S_VP_02"
+      ],
+      [
+        "S_BC_03",
+        "S_VP_03"
+      ],
+      [
+        "S_BC_03",
+        "S_EC_02_L"
+      ],
+      [
+        "S_BC_03",
+        "S_EC_03_L"
+      ],
+      [
+        "S_BC_03",
+        "S_IK_02_2"
+      ],
+      [
+        "S_BC_03",
+        "S_IK_03_1"
+      ],
+      [
+        "S_BC_04",
+        "S_BC_05"
+      ],
+      [
+        "S_BC_04",
+        "S_VP_03"
+      ],
+      [
+        "S_BC_04",
+        "S_VP_04"
+      ],
+      [
+        "S_BC_04",
+        "S_EC_03_L"
+      ],
+      [
+        "S_BC_04",
+        "S_EC_04_L"
+      ],
+      [
+        "S_BC_04",
+        "S_IK_03_2"
+      ],
+      [
+        "S_BC_04",
+        "S_IK_04_1"
+      ],
+      [
+        "S_BC_05",
+        "S_BC_06"
+      ],
+      [
+        "S_BC_05",
+        "S_VP_04"
+      ],
+      [
+        "S_BC_05",
+        "S_VP_05"
+      ],
+      [
+        "S_BC_05",
+        "S_EC_04_L"
+      ],
+      [
+        "S_BC_05",
+        "S_EC_05_L"
+      ],
+      [
+        "S_BC_05",
+        "S_IK_04_2"
+      ],
+      [
+        "S_BC_05",
+        "S_IK_05_1"
+      ],
+      [
+        "S_BC_06",
+        "S_BC_07"
+      ],
+      [
+        "S_BC_06",
+        "S_VP_06"
+      ],
+      [
+        "S_BC_06",
+        "S_EC_05_L"
+      ],
+      [
+        "S_BC_06",
+        "S_EC_06_L"
+      ],
+      [
+        "S_BC_06",
+        "S_IK_05_2"
+      ],
+      [
+        "S_BC_06",
+        "S_IK_06_1"
+      ],
+      [
+        "S_BC_07",
+        "S_VP_06"
+      ],
+      [
+        "S_BC_07",
+        "S_EC_06_L"
+      ],
+      [
+        "S_BC_07",
+        "S_IK_06_2"
+      ],
+      [
+        "S_TC_01",
+        "S_TC_02"
+      ],
+      [
+        "S_TC_01",
+        "S_VP_00"
+      ],
+      [
+        "S_TC_01",
+        "S_VP_01"
+      ],
+      [
+        "S_TC_02",
+        "S_TC_03"
+      ],
+      [
+        "S_TC_02",
+        "S_VP_02"
+      ],
+      [
+        "S_TC_03",
+        "S_TC_04"
+      ],
+      [
+        "S_TC_03",
+        "S_VP_03"
+      ],
+      [
+        "S_TC_04",
+        "S_TC_05"
+      ],
+      [
+        "S_TC_05",
+        "S_TC_06"
+      ],
+      [
+        "S_TC_05",
+        "S_VP_04"
+      ],
+      [
+        "S_TC_06",
+        "S_TC_07"
+      ],
+      [
+        "S_TC_06",
+        "S_VP_05"
+      ],
+      [
+        "S_TC_06",
+        "S_D_03"
+      ],
+      [
+        "S_TC_07",
+        "S_VP_06"
+      ],
+      [
+        "S_TC_07",
+        "S_VP_07"
+      ],
+      [
+        "S_VP_00",
+        "FB_00"
+      ],
+      [
+        "S_VP_00",
+        "BL_01_01"
+      ],
+      [
+        "S_VP_01",
+        "FB_01"
+      ],
+      [
+        "S_VP_01",
+        "BL_01_03"
+      ],
+      [
+        "S_VP_01",
+        "BL_02_01"
+      ],
+      [
+        "S_VP_01",
+        "S_EC_01_U"
+      ],
+      [
+        "S_VP_01",
+        "S_ET_01"
+      ],
+      [
+        "S_VP_02",
+        "S_D_01"
+      ],
+      [
+        "S_VP_02",
+        "S_D_02"
+      ],
+      [
+        "S_VP_02",
+        "FB_02"
+      ],
+      [
+        "S_VP_02",
+        "BL_03_01"
+      ],
+      [
+        "S_VP_02",
+        "S_EC_02_U"
+      ],
+      [
+        "S_VP_02",
+        "S_ET_02"
+      ],
+      [
+        "S_VP_03",
+        "S_D_02"
+      ],
+      [
+        "S_VP_03",
+        "S_X_01"
+      ],
+      [
+        "S_VP_03",
+        "S_X_02"
+      ],
+      [
+        "S_VP_03",
+        "FB_03"
+      ],
+      [
+        "S_VP_03",
+        "BL_03_03"
+      ],
+      [
+        "S_VP_03",
+        "BL_04_01"
+      ],
+      [
+        "S_VP_03",
+        "S_ET_03"
+      ],
+      [
+        "S_VP_04",
+        "S_D_04"
+      ],
+      [
+        "S_VP_04",
+        "S_X_01"
+      ],
+      [
+        "S_VP_04",
+        "S_X_03"
+      ],
+      [
+        "S_VP_04",
+        "FB_04"
+      ],
+      [
+        "S_VP_04",
+        "BL_04_03"
+      ],
+      [
+        "S_VP_04",
+        "BL_05_01"
+      ],
+      [
+        "S_VP_04",
+        "S_ET_04"
+      ],
+      [
+        "S_VP_05",
+        "S_D_03"
+      ],
+      [
+        "S_VP_05",
+        "S_D_04"
+      ],
+      [
+        "S_VP_05",
+        "FB_05"
+      ],
+      [
+        "S_VP_05",
+        "BL_05_03"
+      ],
+      [
+        "S_VP_05",
+        "BL_06_01"
+      ],
+      [
+        "S_VP_05",
+        "S_EC_05_U"
+      ],
+      [
+        "S_VP_05",
+        "S_ET_05"
+      ],
+      [
+        "S_VP_06",
+        "FB_06"
+      ],
+      [
+        "S_VP_06",
+        "BL_06_03"
+      ],
+      [
+        "S_VP_06",
+        "BL_07_01"
+      ],
+      [
+        "S_VP_06",
+        "S_EC_06_U"
+      ],
+      [
+        "S_VP_06",
+        "S_ET_06"
+      ],
+      [
+        "S_VP_07",
+        "FB_07"
+      ],
+      [
+        "S_X_01",
+        "S_X_02"
+      ],
+      [
+        "S_X_01",
+        "S_X_03"
+      ],
+      [
+        "N_BC_01",
+        "N_BC_02"
+      ],
+      [
+        "N_BC_01",
+        "N_TC_01"
+      ],
+      [
+        "N_BC_01",
+        "N_VP_01"
+      ],
+      [
+        "N_BC_01",
+        "N_EC_01_L"
+      ],
+      [
+        "N_BC_01",
+        "N_IK_01_1"
+      ],
+      [
+        "N_BC_02",
+        "N_BC_03"
+      ],
+      [
+        "N_BC_02",
+        "N_VP_01"
+      ],
+      [
+        "N_BC_02",
+        "N_EC_01_L"
+      ],
+      [
+        "N_BC_02",
+        "N_EC_02_L"
+      ],
+      [
+        "N_BC_02",
+        "N_IK_01_2"
+      ],
+      [
+        "N_BC_02",
+        "N_IK_02_1"
+      ],
+      [
+        "N_BC_03",
+        "N_BC_04"
+      ],
+      [
+        "N_BC_03",
+        "N_VP_02"
+      ],
+      [
+        "N_BC_03",
+        "N_VP_03"
+      ],
+      [
+        "N_BC_03",
+        "N_EC_02_L"
+      ],
+      [
+        "N_BC_03",
+        "N_EC_03_L"
+      ],
+      [
+        "N_BC_03",
+        "N_IK_02_2"
+      ],
+      [
+        "N_BC_03",
+        "N_IK_03_1"
+      ],
+      [
+        "N_BC_04",
+        "N_BC_05"
+      ],
+      [
+        "N_BC_04",
+        "N_VP_03"
+      ],
+      [
+        "N_BC_04",
+        "N_VP_04"
+      ],
+      [
+        "N_BC_04",
+        "N_EC_03_L"
+      ],
+      [
+        "N_BC_04",
+        "N_EC_04_L"
+      ],
+      [
+        "N_BC_04",
+        "N_IK_03_2"
+      ],
+      [
+        "N_BC_04",
+        "N_IK_04_1"
+      ],
+      [
+        "N_BC_05",
+        "N_BC_06"
+      ],
+      [
+        "N_BC_05",
+        "N_VP_04"
+      ],
+      [
+        "N_BC_05",
+        "N_VP_05"
+      ],
+      [
+        "N_BC_05",
+        "N_EC_04_L"
+      ],
+      [
+        "N_BC_05",
+        "N_EC_05_L"
+      ],
+      [
+        "N_BC_05",
+        "N_IK_04_2"
+      ],
+      [
+        "N_BC_05",
+        "N_IK_05_1"
+      ],
+      [
+        "N_BC_06",
+        "N_BC_07"
+      ],
+      [
+        "N_BC_06",
+        "N_VP_06"
+      ],
+      [
+        "N_BC_06",
+        "N_EC_05_L"
+      ],
+      [
+        "N_BC_06",
+        "N_EC_06_L"
+      ],
+      [
+        "N_BC_06",
+        "N_IK_05_2"
+      ],
+      [
+        "N_BC_06",
+        "N_IK_06_1"
+      ],
+      [
+        "N_BC_07",
+        "N_VP_06"
+      ],
+      [
+        "N_BC_07",
+        "N_EC_06_L"
+      ],
+      [
+        "N_BC_07",
+        "N_IK_06_2"
+      ],
+      [
+        "N_TC_01",
+        "N_TC_02"
+      ],
+      [
+        "N_TC_01",
+        "N_VP_00"
+      ],
+      [
+        "N_TC_01",
+        "N_VP_01"
+      ],
+      [
+        "N_TC_02",
+        "N_TC_03"
+      ],
+      [
+        "N_TC_02",
+        "N_VP_02"
+      ],
+      [
+        "N_TC_03",
+        "N_TC_04"
+      ],
+      [
+        "N_TC_03",
+        "N_VP_03"
+      ],
+      [
+        "N_TC_04",
+        "N_TC_05"
+      ],
+      [
+        "N_TC_05",
+        "N_TC_06"
+      ],
+      [
+        "N_TC_05",
+        "N_VP_04"
+      ],
+      [
+        "N_TC_06",
+        "N_TC_07"
+      ],
+      [
+        "N_TC_06",
+        "N_VP_05"
+      ],
+      [
+        "N_TC_06",
+        "N_D_03"
+      ],
+      [
+        "N_TC_07",
+        "N_VP_06"
+      ],
+      [
+        "N_TC_07",
+        "N_VP_07"
+      ],
+      [
+        "N_VP_00",
+        "FB_00"
+      ],
+      [
+        "N_VP_00",
+        "BL_01_02"
+      ],
+      [
+        "N_VP_01",
+        "FB_01"
+      ],
+      [
+        "N_VP_01",
+        "BL_01_01"
+      ],
+      [
+        "N_VP_01",
+        "BL_02_02"
+      ],
+      [
+        "N_VP_01",
+        "N_EC_01_U"
+      ],
+      [
+        "N_VP_01",
+        "N_ET_01"
+      ],
+      [
+        "N_VP_02",
+        "N_D_01"
+      ],
+      [
+        "N_VP_02",
+        "N_D_02"
+      ],
+      [
+        "N_VP_02",
+        "FB_02"
+      ],
+      [
+        "N_VP_02",
+        "BL_02_01"
+      ],
+      [
+        "N_VP_02",
+        "BL_03_02"
+      ],
+      [
+        "N_VP_02",
+        "N_EC_02_U"
+      ],
+      [
+        "N_VP_02",
+        "N_ET_02"
+      ],
+      [
+        "N_VP_03",
+        "N_D_02"
+      ],
+      [
+        "N_VP_03",
+        "N_X_01"
+      ],
+      [
+        "N_VP_03",
+        "N_X_02"
+      ],
+      [
+        "N_VP_03",
+        "FB_03"
+      ],
+      [
+        "N_VP_03",
+        "BL_03_01"
+      ],
+      [
+        "N_VP_03",
+        "BL_04_02"
+      ],
+      [
+        "N_VP_03",
+        "N_ET_03"
+      ],
+      [
+        "N_VP_04",
+        "N_D_04"
+      ],
+      [
+        "N_VP_04",
+        "N_X_01"
+      ],
+      [
+        "N_VP_04",
+        "N_X_03"
+      ],
+      [
+        "N_VP_04",
+        "FB_04"
+      ],
+      [
+        "N_VP_04",
+        "BL_05_02"
+      ],
+      [
+        "N_VP_04",
+        "N_ET_04"
+      ],
+      [
+        "N_VP_05",
+        "N_D_03"
+      ],
+      [
+        "N_VP_05",
+        "N_D_04"
+      ],
+      [
+        "N_VP_05",
+        "FB_05"
+      ],
+      [
+        "N_VP_05",
+        "BL_05_01"
+      ],
+      [
+        "N_VP_05",
+        "BL_06_02"
+      ],
+      [
+        "N_VP_05",
+        "N_EC_05_U"
+      ],
+      [
+        "N_VP_05",
+        "N_ET_05"
+      ],
+      [
+        "N_VP_06",
+        "FB_06"
+      ],
+      [
+        "N_VP_06",
+        "BL_06_01"
+      ],
+      [
+        "N_VP_06",
+        "BL_07_02"
+      ],
+      [
+        "N_VP_06",
+        "N_EC_06_U"
+      ],
+      [
+        "N_VP_06",
+        "N_ET_06"
+      ],
+      [
+        "N_VP_07",
+        "FB_07"
+      ],
+      [
+        "N_X_01",
+        "N_X_02"
+      ],
+      [
+        "N_X_01",
+        "N_X_03"
+      ],
+      [
+        "FB_00",
+        "BL_01_01"
+      ],
+      [
+        "FB_00",
+        "BL_01_02"
+      ],
+      [
+        "FB_01",
+        "BL_01_01"
+      ],
+      [
+        "FB_01",
+        "BL_01_03"
+      ],
+      [
+        "FB_01",
+        "BL_02_01"
+      ],
+      [
+        "FB_01",
+        "BL_02_02"
+      ],
+      [
+        "FB_01",
+        "S_IK_01_1"
+      ],
+      [
+        "FB_01",
+        "S_IK_01_2"
+      ],
+      [
+        "FB_01",
+        "N_IK_01_1"
+      ],
+      [
+        "FB_01",
+        "N_IK_01_2"
+      ],
+      [
+        "FB_02",
+        "BL_02_01"
+      ],
+      [
+        "FB_02",
+        "BL_02_03"
+      ],
+      [
+        "FB_02",
+        "BL_03_01"
+      ],
+      [
+        "FB_02",
+        "BL_03_02"
+      ],
+      [
+        "FB_02",
+        "S_IK_02_1"
+      ],
+      [
+        "FB_02",
+        "S_IK_02_2"
+      ],
+      [
+        "FB_02",
+        "N_IK_02_1"
+      ],
+      [
+        "FB_02",
+        "N_IK_02_2"
+      ],
+      [
+        "FB_03",
+        "BL_03_01"
+      ],
+      [
+        "FB_03",
+        "BL_03_03"
+      ],
+      [
+        "FB_03",
+        "BL_04_01"
+      ],
+      [
+        "FB_03",
+        "BL_04_02"
+      ],
+      [
+        "FB_03",
+        "S_IK_03_1"
+      ],
+      [
+        "FB_03",
+        "S_IK_03_2"
+      ],
+      [
+        "FB_03",
+        "N_IK_03_1"
+      ],
+      [
+        "FB_03",
+        "N_IK_03_2"
+      ],
+      [
+        "FB_04",
+        "BL_04_01"
+      ],
+      [
+        "FB_04",
+        "BL_04_03"
+      ],
+      [
+        "FB_04",
+        "BL_05_01"
+      ],
+      [
+        "FB_04",
+        "BL_05_02"
+      ],
+      [
+        "FB_04",
+        "S_IK_04_1"
+      ],
+      [
+        "FB_04",
+        "S_IK_04_2"
+      ],
+      [
+        "FB_04",
+        "N_IK_04_1"
+      ],
+      [
+        "FB_04",
+        "N_IK_04_2"
+      ],
+      [
+        "FB_05",
+        "BL_05_01"
+      ],
+      [
+        "FB_05",
+        "BL_05_03"
+      ],
+      [
+        "FB_05",
+        "BL_06_01"
+      ],
+      [
+        "FB_05",
+        "BL_06_02"
+      ],
+      [
+        "FB_05",
+        "S_IK_05_1"
+      ],
+      [
+        "FB_05",
+        "S_IK_05_2"
+      ],
+      [
+        "FB_05",
+        "N_IK_05_1"
+      ],
+      [
+        "FB_05",
+        "N_IK_05_2"
+      ],
+      [
+        "FB_06",
+        "BL_06_01"
+      ],
+      [
+        "FB_06",
+        "BL_06_03"
+      ],
+      [
+        "FB_06",
+        "BL_07_01"
+      ],
+      [
+        "FB_06",
+        "BL_07_02"
+      ],
+      [
+        "FB_06",
+        "S_IK_06_1"
+      ],
+      [
+        "FB_06",
+        "S_IK_06_2"
+      ],
+      [
+        "FB_06",
+        "N_IK_06_1"
+      ],
+      [
+        "FB_06",
+        "N_IK_06_2"
+      ],
+      [
+        "FB_07",
+        "BL_07_01"
+      ],
+      [
+        "FB_07",
+        "BL_07_03"
+      ],
+      [
+        "BL_01_01",
+        "BL_01_02"
+      ],
+      [
+        "BL_01_01",
+        "BL_01_03"
+      ],
+      [
+        "BL_01_01",
+        "BL_02_02"
+      ],
+      [
+        "BL_01_03",
+        "BL_02_01"
+      ],
+      [
+        "BL_02_01",
+        "BL_02_02"
+      ],
+      [
+        "BL_02_01",
+        "BL_02_03"
+      ],
+      [
+        "BL_02_01",
+        "BL_03_02"
+      ],
+      [
+        "BL_02_03",
+        "BL_03_01"
+      ],
+      [
+        "BL_03_01",
+        "BL_03_02"
+      ],
+      [
+        "BL_03_01",
+        "BL_03_03"
+      ],
+      [
+        "BL_03_01",
+        "BL_04_02"
+      ],
+      [
+        "BL_03_03",
+        "BL_04_01"
+      ],
+      [
+        "BL_04_01",
+        "BL_04_02"
+      ],
+      [
+        "BL_04_01",
+        "BL_04_03"
+      ],
+      [
+        "BL_04_01",
+        "BL_05_02"
+      ],
+      [
+        "BL_04_03",
+        "BL_05_01"
+      ],
+      [
+        "BL_05_01",
+        "BL_05_02"
+      ],
+      [
+        "BL_05_01",
+        "BL_05_03"
+      ],
+      [
+        "BL_05_01",
+        "BL_06_02"
+      ],
+      [
+        "BL_05_03",
+        "BL_06_01"
+      ],
+      [
+        "BL_06_01",
+        "BL_06_02"
+      ],
+      [
+        "BL_06_01",
+        "BL_06_03"
+      ],
+      [
+        "BL_06_01",
+        "BL_07_02"
+      ],
+      [
+        "BL_06_03",
+        "BL_07_01"
+      ],
+      [
+        "BL_07_01",
+        "BL_07_02"
+      ],
+      [
+        "BL_07_01",
+        "BL_07_03"
+      ],
+      [
+        "S_EC_01_L",
+        "S_EC_01_U"
+      ],
+      [
+        "S_EC_01_L",
+        "S_ET_01"
+      ],
+      [
+        "S_EC_02_L",
+        "S_EC_02_U"
+      ],
+      [
+        "S_EC_03_L",
+        "S_EC_03_U"
+      ],
+      [
+        "S_EC_04_L",
+        "S_EC_04_U"
+      ],
+      [
+        "S_EC_05_L",
+        "S_EC_05_U"
+      ],
+      [
+        "S_EC_06_L",
+        "S_EC_06_U"
+      ],
+      [
+        "S_EC_06_L",
+        "S_ET_06"
+      ],
+      [
+        "N_EC_01_L",
+        "N_EC_01_U"
+      ],
+      [
+        "N_EC_01_L",
+        "N_ET_01"
+      ],
+      [
+        "N_EC_02_L",
+        "N_EC_02_U"
+      ],
+      [
+        "N_EC_03_L",
+        "N_EC_03_U"
+      ],
+      [
+        "N_EC_04_L",
+        "N_EC_04_U"
+      ],
+      [
+        "N_EC_05_L",
+        "N_EC_05_U"
+      ],
+      [
+        "N_EC_06_L",
+        "N_EC_06_U"
+      ],
+      [
+        "N_EC_06_L",
+        "N_ET_06"
+      ],
+      [
+        "S_VP_07",
+        "BL_07_03"
+      ],
+      [
+        "S_EC_02_L",
+        "S_ET_02"
+      ],
+      [
+        "S_EC_03_L",
+        "S_ET_03"
+      ],
+      [
+        "S_EC_04_L",
+        "S_ET_04"
+      ],
+      [
+        "S_EC_05_L",
+        "S_ET_05"
+      ],
+      [
+        "N_EC_02_L",
+        "N_ET_02"
+      ],
+      [
+        "N_EC_03_L",
+        "N_ET_03"
+      ],
+      [
+        "N_EC_04_L",
+        "N_ET_04"
+      ],
+      [
+        "N_EC_05_L",
+        "N_ET_05"
+      ],
+      [
+        "S_VP_02",
+        "BL_02_03"
+      ],
+      [
+        "N_VP_04",
+        "BL_04_01"
+      ],
+      [
+        "S_BC_07",
+        "S_TC_07"
+      ],
+      [
+        "N_BC_07",
+        "N_TC_07"
+      ],
+      [
+        "S_TC_02",
+        "S_D_01"
+      ],
+      [
+        "N_TC_02",
+        "N_D_01"
+      ],
+      [
+        "N_VP_07",
+        "BL_07_01"
+      ]
+    ],
+    "connectionEvidenceScope": "Independent reference geometry contact graph baseline; these are geometric proximity checks only, not source-manufactured or structural connection claims.",
+    "reviewInterfaces": []
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "S_BC_01",
+      "tag": "S_BC_01",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -2133.6,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5638.799999999999
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "S_BC_02",
+      "tag": "S_BC_02",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5638.799999999999,
+          -2133.6,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5638.799999999999
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "S_BC_03",
+      "tag": "S_BC_03",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11277.599999999999,
+          -2133.6,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5638.799999999999
+      },
+      "sections": {
+        "columnSection": "WF10x41_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "S_BC_04",
+      "tag": "S_BC_04",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16916.399999999998,
+          -2133.6,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5638.799999999999
+      },
+      "sections": {
+        "columnSection": "WF10x41_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "S_BC_05",
+      "tag": "S_BC_05",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22555.199999999997,
+          -2133.6,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5638.799999999999
+      },
+      "sections": {
+        "columnSection": "WF10x41_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "S_BC_06",
+      "tag": "S_BC_06",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          28193.999999999996,
+          -2133.6,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5638.799999999999
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "S_BC_07",
+      "tag": "S_BC_07",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          33832.799999999996,
+          -2133.6,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5638.799999999996
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "S_TC_01",
+      "tag": "S_TC_01",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -43.952222444164235,
+          -2133.6,
+          -30.8853455013046
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5709.800317441005
+      },
+      "sections": {
+        "columnSection": "WF10x49_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -54.904183212973884,
+        "endCutYawDeg": -14.590435210297555,
+        "endPointOffsetZ": 4012.292114958544
+      }
+    },
+    {
+      "id": "S_TC_02",
+      "tag": "S_TC_02",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5605.917620247756,
+          -2133.6,
+          3958.993266962605
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5674.508938625115
+      },
+      "sections": {
+        "columnSection": "WF10x49_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -14.590435210297546,
+        "endCutYawDeg": -1.2818076492536297,
+        "endPointOffsetZ": 587.8995747224217
+      }
+    },
+    {
+      "id": "S_TC_03",
+      "tag": "S_TC_03",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11274.763171618355,
+          -2133.6,
+          4546.433879419093
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5645.345760832728
+      },
+      "sections": {
+        "columnSection": "WF10x49_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -1.2818076492536294,
+        "endCutYawDeg": -1.675665533961881,
+        "endPointOffsetZ": 330.58331031903344
+      }
+    },
+    {
+      "id": "S_TC_04",
+      "tag": "S_TC_04",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16912.684713832143,
+          -2133.6,
+          4876.799999999999
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5646.230572335709
+      },
+      "sections": {
+        "columnSection": "WF10x49_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -1.675665533961881,
+        "endCutYawDeg": -1.675665533961881,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "S_TC_05",
+      "tag": "S_TC_05",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22551.49106754891,
+          -2133.6,
+          4877.017189738126
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5645.345760832726
+      },
+      "sections": {
+        "columnSection": "WF10x49_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -1.675665533961881,
+        "endCutYawDeg": -1.2818076492536294,
+        "endPointOffsetZ": -330.58331031903344
+      }
+    },
+    {
+      "id": "S_TC_06",
+      "tag": "S_TC_06",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          28191.173441127125,
+          -2133.6,
+          4546.892841685027
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5674.508938625113
+      },
+      "sections": {
+        "columnSection": "WF10x49_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -1.2818076492536297,
+        "endCutYawDeg": -14.590435210297558,
+        "endPointOffsetZ": -587.8995747224217
+      }
+    },
+    {
+      "id": "S_TC_07",
+      "tag": "S_TC_07",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          33805.751905003155,
+          -2133.6,
+          3981.4067694572395
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5709.800317440997
+      },
+      "sections": {
+        "columnSection": "WF10x49_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -14.590435210297565,
+        "endCutYawDeg": -54.904183212973855,
+        "endPointOffsetZ": -4012.292114958544
+      }
+    },
+    {
+      "id": "S_VP_00",
+      "tag": "S_VP_00",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -2133.6,
+          206.535212965791
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2435.064787034209
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90
+      }
+    },
+    {
+      "id": "S_VP_01",
+      "tag": "S_VP_01",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5638.799999999999,
+          -2133.6,
+          73.02499999999999
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3697.9710933405154
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "endCutYawDeg": -5.914946366431021
+      }
+    },
+    {
+      "id": "S_VP_02",
+      "tag": "S_VP_02",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11277.599999999999,
+          -2133.6,
+          101.6
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 4318.687023467621
+      },
+      "sections": {
+        "columnSection": "WF10x33_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "endCutYawDeg": -3.3513310679237613
+      }
+    },
+    {
+      "id": "S_VP_03",
+      "tag": "S_VP_03",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16916.399999999998,
+          -2133.6,
+          101.6
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 4643.7061994586375
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90
+      }
+    },
+    {
+      "id": "S_VP_04",
+      "tag": "S_VP_04",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22555.199999999997,
+          -2133.6,
+          101.6
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 4643.706199458638
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90
+      }
+    },
+    {
+      "id": "S_VP_05",
+      "tag": "S_VP_05",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          28193.999999999996,
+          -2133.6,
+          101.6
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 4318.687023467621
+      },
+      "sections": {
+        "columnSection": "WF10x33_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "endCutYawDeg": 3.3513310679237613
+      }
+    },
+    {
+      "id": "S_VP_06",
+      "tag": "S_VP_06",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          33832.799999999996,
+          -2133.6,
+          73.02499999999999
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3697.971093340514
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "endCutYawDeg": 5.914946366431021
+      }
+    },
+    {
+      "id": "S_VP_07",
+      "tag": "S_VP_07",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          39471.59999999999,
+          -2133.6,
+          103.90548323606124
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2537.6945167639387
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -35.095816787026145
+      }
+    },
+    {
+      "id": "S_D_01",
+      "tag": "S_D_01",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5822.81686221752,
+          -2133.6,
+          3833.0908535768767
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5311.65494142452
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 19.80836642594776,
+        "endCutYawDeg": -54.904183212973884,
+        "endPointOffsetZ": -3732.5142831631756
+      }
+    },
+    {
+      "id": "S_D_02",
+      "tag": "S_D_02",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11424.579417409557,
+          -2133.6,
+          4428.089568845445
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5372.958965180882
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 45.20560217470381,
+        "endCutYawDeg": -51.12054854113483,
+        "endPointOffsetZ": -4332.250697150349
+      }
+    },
+    {
+      "id": "S_D_03",
+      "tag": "S_D_03",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          33648.78313778248,
+          -2133.6,
+          3833.090853576877
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 5311.65494142452
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 19.808366425947742,
+        "endCutYawDeg": -54.904183212973884,
+        "endPointOffsetZ": -3732.514283163176
+      }
+    },
+    {
+      "id": "S_D_04",
+      "tag": "S_D_04",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          28047.020582590438,
+          -2133.6,
+          4428.089568845447
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 5372.958965180882
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 45.20560217470381,
+        "endCutYawDeg": -51.12054854113483,
+        "endPointOffsetZ": -4332.250697150351
+      }
+    },
+    {
+      "id": "S_X_01",
+      "tag": "S_X_01",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          17037.19444490233,
+          -2133.6,
+          4772.3291287331185
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5397.211110195338
+      },
+      "sections": {
+        "columnSection": "WF10x21_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 45.79329267318054,
+        "endCutYawDeg": -49.1446237411043,
+        "endPointOffsetZ": -4667.858257466237
+      }
+    },
+    {
+      "id": "S_X_02",
+      "tag": "S_X_02",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          17037.19444490233,
+          -2133.6,
+          104.47087126688182
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2650.8361101953415
+      },
+      "sections": {
+        "columnSection": "WF10x21_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -49.144623741104276,
+        "endCutYawDeg": 8.28924748220857,
+        "endPointOffsetZ": 2292.615014222997
+      }
+    },
+    {
+      "id": "S_X_03",
+      "tag": "S_X_03",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22434.405555097666,
+          -2133.6,
+          4772.3291287331185
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 2650.8361101953415
+      },
+      "sections": {
+        "columnSection": "WF10x21_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 45.793292673180545,
+        "endCutYawDeg": -8.289247482208598,
+        "endPointOffsetZ": -2292.615014222996
+      }
+    },
+    {
+      "id": "N_BC_01",
+      "tag": "N_BC_01",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          2133.6,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5638.799999999999
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "N_BC_02",
+      "tag": "N_BC_02",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5638.799999999999,
+          2133.6,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5638.799999999999
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "N_BC_03",
+      "tag": "N_BC_03",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11277.599999999999,
+          2133.6,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5638.799999999999
+      },
+      "sections": {
+        "columnSection": "WF10x41_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "N_BC_04",
+      "tag": "N_BC_04",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16916.399999999998,
+          2133.6,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5638.799999999999
+      },
+      "sections": {
+        "columnSection": "WF10x41_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "N_BC_05",
+      "tag": "N_BC_05",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22555.199999999997,
+          2133.6,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5638.799999999999
+      },
+      "sections": {
+        "columnSection": "WF10x41_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "N_BC_06",
+      "tag": "N_BC_06",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          28193.999999999996,
+          2133.6,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5638.799999999999
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "N_BC_07",
+      "tag": "N_BC_07",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          33832.799999999996,
+          2133.6,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5638.799999999996
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "N_TC_01",
+      "tag": "N_TC_01",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -43.952222444164235,
+          2133.6,
+          -30.8853455013046
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5709.800317441005
+      },
+      "sections": {
+        "columnSection": "WF10x49_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -54.904183212973884,
+        "endCutYawDeg": -14.590435210297555,
+        "endPointOffsetZ": 4012.292114958544
+      }
+    },
+    {
+      "id": "N_TC_02",
+      "tag": "N_TC_02",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5605.917620247756,
+          2133.6,
+          3958.993266962605
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5674.508938625115
+      },
+      "sections": {
+        "columnSection": "WF10x49_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -14.590435210297546,
+        "endCutYawDeg": -1.2818076492536297,
+        "endPointOffsetZ": 587.8995747224217
+      }
+    },
+    {
+      "id": "N_TC_03",
+      "tag": "N_TC_03",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11274.763171618355,
+          2133.6,
+          4546.433879419093
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5645.345760832728
+      },
+      "sections": {
+        "columnSection": "WF10x49_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -1.2818076492536294,
+        "endCutYawDeg": -1.675665533961881,
+        "endPointOffsetZ": 330.58331031903344
+      }
+    },
+    {
+      "id": "N_TC_04",
+      "tag": "N_TC_04",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16912.684713832143,
+          2133.6,
+          4876.799999999999
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5646.230572335709
+      },
+      "sections": {
+        "columnSection": "WF10x49_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -1.675665533961881,
+        "endCutYawDeg": -1.675665533961881,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "N_TC_05",
+      "tag": "N_TC_05",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22551.49106754891,
+          2133.6,
+          4877.017189738126
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5645.345760832726
+      },
+      "sections": {
+        "columnSection": "WF10x49_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -1.675665533961881,
+        "endCutYawDeg": -1.2818076492536294,
+        "endPointOffsetZ": -330.58331031903344
+      }
+    },
+    {
+      "id": "N_TC_06",
+      "tag": "N_TC_06",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          28191.173441127125,
+          2133.6,
+          4546.892841685027
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5674.508938625113
+      },
+      "sections": {
+        "columnSection": "WF10x49_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -1.2818076492536297,
+        "endCutYawDeg": -14.590435210297558,
+        "endPointOffsetZ": -587.8995747224217
+      }
+    },
+    {
+      "id": "N_TC_07",
+      "tag": "N_TC_07",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          33805.751905003155,
+          2133.6,
+          3981.4067694572395
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5709.800317440997
+      },
+      "sections": {
+        "columnSection": "WF10x49_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -14.590435210297565,
+        "endCutYawDeg": -54.904183212973855,
+        "endPointOffsetZ": -4012.292114958544
+      }
+    },
+    {
+      "id": "N_VP_00",
+      "tag": "N_VP_00",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          2133.6,
+          206.535212965791
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2435.064787034209
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90
+      }
+    },
+    {
+      "id": "N_VP_01",
+      "tag": "N_VP_01",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5638.799999999999,
+          2133.6,
+          73.02499999999999
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3697.9710933405154
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "endCutYawDeg": -5.914946366431021
+      }
+    },
+    {
+      "id": "N_VP_02",
+      "tag": "N_VP_02",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11277.599999999999,
+          2133.6,
+          101.6
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 4318.687023467621
+      },
+      "sections": {
+        "columnSection": "WF10x33_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "endCutYawDeg": -3.3513310679237613
+      }
+    },
+    {
+      "id": "N_VP_03",
+      "tag": "N_VP_03",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16916.399999999998,
+          2133.6,
+          101.6
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 4643.7061994586375
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90
+      }
+    },
+    {
+      "id": "N_VP_04",
+      "tag": "N_VP_04",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22555.199999999997,
+          2133.6,
+          101.6
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 4643.706199458638
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90
+      }
+    },
+    {
+      "id": "N_VP_05",
+      "tag": "N_VP_05",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          28193.999999999996,
+          2133.6,
+          101.6
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 4318.687023467621
+      },
+      "sections": {
+        "columnSection": "WF10x33_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "endCutYawDeg": 3.3513310679237613
+      }
+    },
+    {
+      "id": "N_VP_06",
+      "tag": "N_VP_06",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          33832.799999999996,
+          2133.6,
+          73.02499999999999
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3697.971093340514
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "endCutYawDeg": 5.914946366431021
+      }
+    },
+    {
+      "id": "N_VP_07",
+      "tag": "N_VP_07",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          39471.59999999999,
+          2133.6,
+          103.90548323606124
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2537.6945167639387
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -35.095816787026145
+      }
+    },
+    {
+      "id": "N_D_01",
+      "tag": "N_D_01",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5822.81686221752,
+          2133.6,
+          3833.0908535768767
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5311.65494142452
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 19.80836642594776,
+        "endCutYawDeg": -54.904183212973884,
+        "endPointOffsetZ": -3732.5142831631756
+      }
+    },
+    {
+      "id": "N_D_02",
+      "tag": "N_D_02",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11424.579417409557,
+          2133.6,
+          4428.089568845445
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5372.958965180882
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 45.20560217470381,
+        "endCutYawDeg": -51.12054854113483,
+        "endPointOffsetZ": -4332.250697150349
+      }
+    },
+    {
+      "id": "N_D_03",
+      "tag": "N_D_03",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          33648.78313778248,
+          2133.6,
+          3833.090853576877
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 5311.65494142452
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 19.808366425947742,
+        "endCutYawDeg": -54.904183212973884,
+        "endPointOffsetZ": -3732.514283163176
+      }
+    },
+    {
+      "id": "N_D_04",
+      "tag": "N_D_04",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          28047.020582590438,
+          2133.6,
+          4428.089568845447
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 5372.958965180882
+      },
+      "sections": {
+        "columnSection": "WF10x23_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 45.20560217470381,
+        "endCutYawDeg": -51.12054854113483,
+        "endPointOffsetZ": -4332.250697150351
+      }
+    },
+    {
+      "id": "N_X_01",
+      "tag": "N_X_01",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          17037.19444490233,
+          2133.6,
+          4772.3291287331185
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5397.211110195338
+      },
+      "sections": {
+        "columnSection": "WF10x21_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 45.79329267318054,
+        "endCutYawDeg": -49.1446237411043,
+        "endPointOffsetZ": -4667.858257466237
+      }
+    },
+    {
+      "id": "N_X_02",
+      "tag": "N_X_02",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          17037.19444490233,
+          2133.6,
+          104.47087126688182
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2650.8361101953415
+      },
+      "sections": {
+        "columnSection": "WF10x21_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -49.144623741104276,
+        "endCutYawDeg": 8.28924748220857,
+        "endPointOffsetZ": 2292.615014222997
+      }
+    },
+    {
+      "id": "N_X_03",
+      "tag": "N_X_03",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22434.405555097666,
+          2133.6,
+          4772.3291287331185
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 2650.8361101953415
+      },
+      "sections": {
+        "columnSection": "WF10x21_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 45.793292673180545,
+        "endCutYawDeg": -8.289247482208598,
+        "endPointOffsetZ": -2292.615014222996
+      }
+    },
+    {
+      "id": "FB_00",
+      "tag": "FB_00",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -2006.6,
+          1073.1499999999999
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 4013.2
+      },
+      "sections": {
+        "columnSection": "WF16x40_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "FB_01",
+      "tag": "FB_01",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5638.799999999999,
+          -2006.6,
+          1073.1499999999999
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 4013.2
+      },
+      "sections": {
+        "columnSection": "WF16x40_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "FB_02",
+      "tag": "FB_02",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11277.599999999999,
+          -2009.7749999999999,
+          1073.1499999999999
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 4019.5499999999997
+      },
+      "sections": {
+        "columnSection": "WF16x40_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "FB_03",
+      "tag": "FB_03",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16916.399999999998,
+          -2006.6,
+          1073.1499999999999
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 4013.2
+      },
+      "sections": {
+        "columnSection": "WF16x40_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "FB_04",
+      "tag": "FB_04",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22555.199999999997,
+          -2006.6,
+          1073.1499999999999
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 4013.2
+      },
+      "sections": {
+        "columnSection": "WF16x40_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "FB_05",
+      "tag": "FB_05",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          28193.999999999996,
+          -2009.7749999999999,
+          1073.1499999999999
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 4019.5499999999997
+      },
+      "sections": {
+        "columnSection": "WF16x40_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "FB_06",
+      "tag": "FB_06",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          33832.799999999996,
+          -2006.6,
+          1073.1499999999999
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 4013.2
+      },
+      "sections": {
+        "columnSection": "WF16x40_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "FB_07",
+      "tag": "FB_07",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          39471.59999999999,
+          -2006.6,
+          1073.1499999999999
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 4013.2
+      },
+      "sections": {
+        "columnSection": "WF16x40_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BL_01_01",
+      "tag": "BL_01_01",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -35.86487617737366,
+          -1954.198085371032,
+          831.8499999999999
+        ],
+        "rotationDeg": 34.388487397770746
+      },
+      "geometry": {
+        "span": 6919.950193462378
+      },
+      "sections": {
+        "columnSection": "L5x3x7/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutPitchDeg": 34.388487397770746,
+        "endCutPitchDeg": -34.388487397770746,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BL_01_02",
+      "tag": "BL_01_02",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -35.86487617737366,
+          1954.198085371032,
+          831.8499999999999
+        ],
+        "rotationDeg": -34.388487397770746
+      },
+      "geometry": {
+        "span": 3416.5144779086036
+      },
+      "sections": {
+        "columnSection": "L5x3x7/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutPitchDeg": -34.388487397770746,
+        "endCutPitchDeg": -21.223025204458512,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BL_01_03",
+      "tag": "BL_01_03",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2855.264876177373,
+          -24.54660964825263,
+          831.8499999999999
+        ],
+        "rotationDeg": -34.388487397770746
+      },
+      "geometry": {
+        "span": 3416.514477908604
+      },
+      "sections": {
+        "columnSection": "L5x3x7/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutPitchDeg": 21.223025204458512,
+        "endCutPitchDeg": 34.388487397770746,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BL_02_01",
+      "tag": "BL_02_01",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5609.938636885272,
+          -1964.7949558167934,
+          831.8499999999999
+        ],
+        "rotationDeg": 34.620419826130124
+      },
+      "geometry": {
+        "span": 6922.211425594063
+      },
+      "sections": {
+        "columnSection": "L4x3x3/8_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutPitchDeg": 34.62041982613012,
+        "endCutPitchDeg": -34.62041982613012,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BL_02_02",
+      "tag": "BL_02_02",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5609.938636885272,
+          1964.7949558167934,
+          831.8499999999999
+        ],
+        "rotationDeg": -34.6204198261301
+      },
+      "geometry": {
+        "span": 3423.240192725241
+      },
+      "sections": {
+        "columnSection": "L4x3x3/8_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutPitchDeg": -34.6204198261301,
+        "endCutPitchDeg": -20.75916034773978,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BL_02_03",
+      "tag": "BL_02_03",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8484.761904583367,
+          -19.92530559684841,
+          831.8499999999999
+        ],
+        "rotationDeg": -34.620419826130124
+      },
+      "geometry": {
+        "span": 3428.8286328608947
+      },
+      "sections": {
+        "columnSection": "L4x3x3/8_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutPitchDeg": 20.759160347739765,
+        "endCutPitchDeg": 34.62041982613013,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BL_03_01",
+      "tag": "BL_03_01",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11252.279239387217,
+          -1973.2419795665596,
+          838.1999999999999
+        ],
+        "rotationDeg": 34.72553753581706
+      },
+      "geometry": {
+        "span": 6922.386176068552
+      },
+      "sections": {
+        "columnSection": "L3.5x2.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutPitchDeg": 34.72553753581706,
+        "endCutPitchDeg": -34.72553753581706,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BL_03_02",
+      "tag": "BL_03_02",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11252.279239387217,
+          1973.2419795665596,
+          838.1999999999999
+        ],
+        "rotationDeg": -34.725537535817054
+      },
+      "geometry": {
+        "span": 3433.1719475926875
+      },
+      "sections": {
+        "columnSection": "L3.5x2.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutPitchDeg": -34.725537535817054,
+        "endCutPitchDeg": -20.54892492836588,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BL_03_03",
+      "tag": "BL_03_03",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          14124.611219846016,
+          -17.549627991420685,
+          838.1999999999999
+        ],
+        "rotationDeg": -34.725537535817075
+      },
+      "geometry": {
+        "span": 3427.5983097325056
+      },
+      "sections": {
+        "columnSection": "L3.5x2.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutPitchDeg": 20.548924928365867,
+        "endCutPitchDeg": 34.72553753581707,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BL_04_01",
+      "tag": "BL_04_01",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16891.0930165107,
+          -1970.0574345909831,
+          838.1999999999999
+        ],
+        "rotationDeg": 34.703933302038855
+      },
+      "geometry": {
+        "span": 6920.544521206403
+      },
+      "sections": {
+        "columnSection": "L3.5x2.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutPitchDeg": 34.703933302038855,
+        "endCutPitchDeg": -34.703933302038855,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BL_04_02",
+      "tag": "BL_04_02",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16891.0930165107,
+          1970.0574345909831,
+          838.1999999999999
+        ],
+        "rotationDeg": -34.70393330203886
+      },
+      "geometry": {
+        "span": 3429.4891066700116
+      },
+      "sections": {
+        "columnSection": "L3.5x2.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutPitchDeg": -34.70393330203886,
+        "endCutPitchDeg": -20.592133395922282,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BL_04_03",
+      "tag": "BL_04_03",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          19761.106983489295,
+          -17.525956542988226,
+          838.1999999999999
+        ],
+        "rotationDeg": -34.703933302038834
+      },
+      "geometry": {
+        "span": 3429.4891066700147
+      },
+      "sections": {
+        "columnSection": "L3.5x2.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutPitchDeg": 20.59213339592232,
+        "endCutPitchDeg": 34.703933302038834,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BL_05_01",
+      "tag": "BL_05_01",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22529.879239387214,
+          -1970.0669795665597,
+          838.1999999999999
+        ],
+        "rotationDeg": 34.72553753581706
+      },
+      "geometry": {
+        "span": 6922.386176068553
+      },
+      "sections": {
+        "columnSection": "L3.5x2.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutPitchDeg": 34.72553753581706,
+        "endCutPitchDeg": -34.72553753581706,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BL_05_02",
+      "tag": "BL_05_02",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22529.879239387214,
+          1970.0669795665597,
+          838.1999999999999
+        ],
+        "rotationDeg": -34.725537535817075
+      },
+      "geometry": {
+        "span": 3427.5983097325043
+      },
+      "sections": {
+        "columnSection": "L3.5x2.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutPitchDeg": -34.72553753581707,
+        "endCutPitchDeg": -20.548924928365867,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BL_05_03",
+      "tag": "BL_05_03",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          25397.630301379544,
+          -17.549627991420998,
+          838.1999999999999
+        ],
+        "rotationDeg": -34.725537535817054
+      },
+      "geometry": {
+        "span": 3433.171947592687
+      },
+      "sections": {
+        "columnSection": "L3.5x2.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutPitchDeg": 20.54892492836588,
+        "endCutPitchDeg": 34.725537535817054,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BL_06_01",
+      "tag": "BL_06_01",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          28165.13863688527,
+          -1967.9699558167933,
+          831.8499999999999
+        ],
+        "rotationDeg": 34.620419826130124
+      },
+      "geometry": {
+        "span": 6922.211425594065
+      },
+      "sections": {
+        "columnSection": "L4x3x3/8_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutPitchDeg": 34.62041982613012,
+        "endCutPitchDeg": -34.62041982613012,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BL_06_02",
+      "tag": "BL_06_02",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          28165.13863688527,
+          1967.9699558167933,
+          831.8499999999999
+        ],
+        "rotationDeg": -34.62041982613013
+      },
+      "geometry": {
+        "span": 3428.8286328608947
+      },
+      "sections": {
+        "columnSection": "L4x3x3/8_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutPitchDeg": -34.62041982613013,
+        "endCutPitchDeg": -20.759160347739755,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BL_06_03",
+      "tag": "BL_06_03",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          31044.560821646082,
+          -19.925305596848624,
+          831.8499999999999
+        ],
+        "rotationDeg": -34.6204198261301
+      },
+      "geometry": {
+        "span": 3423.240192725246
+      },
+      "sections": {
+        "columnSection": "L4x3x3/8_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutPitchDeg": 20.75916034773978,
+        "endCutPitchDeg": 34.6204198261301,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BL_07_01",
+      "tag": "BL_07_01",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          33796.93512382262,
+          -1954.198085371032,
+          831.8499999999999
+        ],
+        "rotationDeg": 34.38848739777076
+      },
+      "geometry": {
+        "span": 6919.950193462373
+      },
+      "sections": {
+        "columnSection": "L5x3x7/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutPitchDeg": 34.38848739777076,
+        "endCutPitchDeg": -34.38848739777076,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BL_07_02",
+      "tag": "BL_07_02",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          33796.93512382262,
+          1954.198085371032,
+          831.8499999999999
+        ],
+        "rotationDeg": -34.38848739777073
+      },
+      "geometry": {
+        "span": 3416.514477908605
+      },
+      "sections": {
+        "columnSection": "L5x3x7/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutPitchDeg": -34.38848739777073,
+        "endCutPitchDeg": -21.223025204458512,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BL_07_03",
+      "tag": "BL_07_03",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          36688.06487617737,
+          -24.546609648252822,
+          831.8499999999999
+        ],
+        "rotationDeg": -34.388487397770795
+      },
+      "geometry": {
+        "span": 3416.514477908599
+      },
+      "sections": {
+        "columnSection": "L5x3x7/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutPitchDeg": 21.223025204458448,
+        "endCutPitchDeg": 34.3884873977708,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "S_EC_01_L",
+      "tag": "S_EC_01_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5638.799999999999,
+          -2225.8118369610447,
+          -43.73870714958367
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 1066.8000000000338
+      },
+      "sections": {
+        "columnSection": "U6x15.3_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.502547905776645,
+        "endCutYawDeg": 31.340375170814887,
+        "endPointOffsetZ": 1341.2738331405315
+      }
+    },
+    {
+      "id": "S_EC_01_U",
+      "tag": "S_EC_01_U",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5638.799999999999,
+          -3286.850951103867,
+          1251.6566378148086
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 985.7019022077002
+      },
+      "sections": {
+        "columnSection": "U6x15.3_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -31.340375170814855,
+        "endPointOffsetZ": 2194.997248758297
+      }
+    },
+    {
+      "id": "S_ET_01",
+      "tag": "S_ET_01",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5638.799999999999,
+          -2260.6,
+          1276.35
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 923.0128132920295
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "endCutPitchDeg": -24.183298247406384,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "S_EC_02_L",
+      "tag": "S_EC_02_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11277.599999999999,
+          -2231.0808564411946,
+          -36.950168898372844
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 1063.625000000011
+      },
+      "sections": {
+        "columnSection": "U8x18.7_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.37897031868197,
+        "endCutYawDeg": 31.483023478063355,
+        "endPointOffsetZ": 1331.3774946159929
+      }
+    },
+    {
+      "id": "S_EC_02_U",
+      "tag": "S_EC_02_U",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11277.599999999999,
+          -3289.802132418895,
+          1255.2696665493118
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 997.9542648377787
+      },
+      "sections": {
+        "columnSection": "U8x18.7_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -31.483023478063373,
+        "endPointOffsetZ": 2205.6015658042334
+      }
+    },
+    {
+      "id": "S_ET_02",
+      "tag": "S_ET_02",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11277.599999999999,
+          -2257.4249999999997,
+          1276.35
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 938.9693267327334
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "endCutPitchDeg": -24.345017274808697,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "S_EC_03_L",
+      "tag": "S_EC_03_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16916.399999999998,
+          -2231.1164747353296,
+          -36.79160340624492
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 1066.800000000011
+      },
+      "sections": {
+        "columnSection": "U8x18.7_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.29251436981357,
+        "endCutYawDeg": 31.526082415355297,
+        "endPointOffsetZ": 1331.2275978345792
+      }
+    },
+    {
+      "id": "S_EC_03_U",
+      "tag": "S_EC_03_U",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16916.399999999998,
+          -3292.9770405185172,
+          1255.2340225922676
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 997.9540810370231
+      },
+      "sections": {
+        "columnSection": "U8x18.7_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -31.526082415355322,
+        "endPointOffsetZ": 2205.635811387055
+      }
+    },
+    {
+      "id": "S_ET_03",
+      "tag": "S_ET_03",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16916.399999999998,
+          -2260.6,
+          1276.35
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 938.7848235191495
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "endCutPitchDeg": -24.34467920052418,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "S_EC_04_L",
+      "tag": "S_EC_04_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22555.199999999997,
+          -2231.1164747353296,
+          -36.79160340624492
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 1066.800000000011
+      },
+      "sections": {
+        "columnSection": "U8x18.7_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.29251436981357,
+        "endCutYawDeg": 31.526082415355297,
+        "endPointOffsetZ": 1331.2275978345792
+      }
+    },
+    {
+      "id": "S_EC_04_U",
+      "tag": "S_EC_04_U",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22555.199999999997,
+          -3292.9770405185172,
+          1255.2340225922676
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 997.9540810370231
+      },
+      "sections": {
+        "columnSection": "U8x18.7_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -31.526082415355322,
+        "endPointOffsetZ": 2205.635811387055
+      }
+    },
+    {
+      "id": "S_ET_04",
+      "tag": "S_ET_04",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22555.199999999997,
+          -2260.6,
+          1276.35
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 938.7848235191495
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "endCutPitchDeg": -24.34467920052418,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "S_EC_05_L",
+      "tag": "S_EC_05_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          28193.999999999996,
+          -2231.0808564411946,
+          -36.950168898372844
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 1063.625000000011
+      },
+      "sections": {
+        "columnSection": "U8x18.7_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.37897031868197,
+        "endCutYawDeg": 31.483023478063355,
+        "endPointOffsetZ": 1331.3774946159929
+      }
+    },
+    {
+      "id": "S_EC_05_U",
+      "tag": "S_EC_05_U",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          28193.999999999996,
+          -3289.802132418895,
+          1255.2696665493118
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 997.9542648377787
+      },
+      "sections": {
+        "columnSection": "U8x18.7_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -31.483023478063373,
+        "endPointOffsetZ": 2205.6015658042334
+      }
+    },
+    {
+      "id": "S_ET_05",
+      "tag": "S_ET_05",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          28193.999999999996,
+          -2257.4249999999997,
+          1276.35
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 938.9693267327334
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "endCutPitchDeg": -24.345017274808697,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "S_EC_06_L",
+      "tag": "S_EC_06_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          33832.799999999996,
+          -2225.8118369610447,
+          -43.73870714958367
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 1066.8000000000338
+      },
+      "sections": {
+        "columnSection": "U6x15.3_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.502547905776645,
+        "endCutYawDeg": 31.340375170814887,
+        "endPointOffsetZ": 1341.2738331405315
+      }
+    },
+    {
+      "id": "S_EC_06_U",
+      "tag": "S_EC_06_U",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          33832.799999999996,
+          -3286.850951103867,
+          1251.6566378148086
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 985.7019022077002
+      },
+      "sections": {
+        "columnSection": "U6x15.3_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -31.340375170814855,
+        "endPointOffsetZ": 2194.997248758297
+      }
+    },
+    {
+      "id": "S_ET_06",
+      "tag": "S_ET_06",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          33832.799999999996,
+          -2260.6,
+          1276.35
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 923.0128132920295
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "endCutPitchDeg": -24.183298247406384,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "S_IK_01_1",
+      "tag": "S_IK_01_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5590.381249999999,
+          -2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": -90,
+        "startCutYawDeg": -51.75053946217897,
+        "endCutYawDeg": -38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "S_IK_01_2",
+      "tag": "S_IK_01_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5687.218749999999,
+          -2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.75053946217897,
+        "endCutYawDeg": 38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "S_IK_02_1",
+      "tag": "S_IK_02_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11229.181249999998,
+          -2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": -90,
+        "startCutYawDeg": -51.75053946217897,
+        "endCutYawDeg": -38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "S_IK_02_2",
+      "tag": "S_IK_02_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11326.01875,
+          -2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.75053946217897,
+        "endCutYawDeg": 38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "S_IK_03_1",
+      "tag": "S_IK_03_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16867.981249999997,
+          -2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": -90,
+        "startCutYawDeg": -51.75053946217897,
+        "endCutYawDeg": -38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "S_IK_03_2",
+      "tag": "S_IK_03_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16964.81875,
+          -2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.75053946217897,
+        "endCutYawDeg": 38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "S_IK_04_1",
+      "tag": "S_IK_04_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22506.781249999996,
+          -2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": -90,
+        "startCutYawDeg": -51.75053946217897,
+        "endCutYawDeg": -38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "S_IK_04_2",
+      "tag": "S_IK_04_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22603.618749999998,
+          -2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.75053946217897,
+        "endCutYawDeg": 38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "S_IK_05_1",
+      "tag": "S_IK_05_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          28145.581249999996,
+          -2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": -90,
+        "startCutYawDeg": -51.75053946217897,
+        "endCutYawDeg": -38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "S_IK_05_2",
+      "tag": "S_IK_05_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          28242.418749999997,
+          -2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.75053946217897,
+        "endCutYawDeg": 38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "S_IK_06_1",
+      "tag": "S_IK_06_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          33784.38125,
+          -2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": -90,
+        "startCutYawDeg": -51.75053946217897,
+        "endCutYawDeg": -38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "S_IK_06_2",
+      "tag": "S_IK_06_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          33881.21874999999,
+          -2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.75053946217897,
+        "endCutYawDeg": 38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "N_EC_01_L",
+      "tag": "N_EC_01_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5638.799999999999,
+          2225.8118369610447,
+          -43.73870714958367
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1066.8000000000338
+      },
+      "sections": {
+        "columnSection": "U6x15.3_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.502547905776645,
+        "endCutYawDeg": 31.340375170814887,
+        "endPointOffsetZ": 1341.2738331405315
+      }
+    },
+    {
+      "id": "N_EC_01_U",
+      "tag": "N_EC_01_U",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5638.799999999999,
+          3286.850951103867,
+          1251.6566378148086
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 985.7019022077002
+      },
+      "sections": {
+        "columnSection": "U6x15.3_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -31.340375170814855,
+        "endPointOffsetZ": 2194.997248758297
+      }
+    },
+    {
+      "id": "N_ET_01",
+      "tag": "N_ET_01",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5638.799999999999,
+          2260.6,
+          1276.35
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 923.0128132920295
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "endCutPitchDeg": -24.183298247406384,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "N_EC_02_L",
+      "tag": "N_EC_02_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11277.599999999999,
+          2231.0808564411946,
+          -36.950168898372844
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1063.625000000011
+      },
+      "sections": {
+        "columnSection": "U8x18.7_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.37897031868197,
+        "endCutYawDeg": 31.483023478063355,
+        "endPointOffsetZ": 1331.3774946159929
+      }
+    },
+    {
+      "id": "N_EC_02_U",
+      "tag": "N_EC_02_U",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11277.599999999999,
+          3289.802132418895,
+          1255.2696665493118
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 997.9542648377787
+      },
+      "sections": {
+        "columnSection": "U8x18.7_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -31.483023478063373,
+        "endPointOffsetZ": 2205.6015658042334
+      }
+    },
+    {
+      "id": "N_ET_02",
+      "tag": "N_ET_02",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11277.599999999999,
+          2257.4249999999997,
+          1276.35
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 938.9693267327334
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "endCutPitchDeg": -24.345017274808697,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "N_EC_03_L",
+      "tag": "N_EC_03_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16916.399999999998,
+          2231.1164747353296,
+          -36.79160340624492
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1066.800000000011
+      },
+      "sections": {
+        "columnSection": "U8x18.7_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.29251436981357,
+        "endCutYawDeg": 31.526082415355297,
+        "endPointOffsetZ": 1331.2275978345792
+      }
+    },
+    {
+      "id": "N_EC_03_U",
+      "tag": "N_EC_03_U",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16916.399999999998,
+          3292.9770405185172,
+          1255.2340225922676
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 997.9540810370231
+      },
+      "sections": {
+        "columnSection": "U8x18.7_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -31.526082415355322,
+        "endPointOffsetZ": 2205.635811387055
+      }
+    },
+    {
+      "id": "N_ET_03",
+      "tag": "N_ET_03",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16916.399999999998,
+          2260.6,
+          1276.35
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 938.7848235191495
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "endCutPitchDeg": -24.34467920052418,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "N_EC_04_L",
+      "tag": "N_EC_04_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22555.199999999997,
+          2231.1164747353296,
+          -36.79160340624492
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1066.800000000011
+      },
+      "sections": {
+        "columnSection": "U8x18.7_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.29251436981357,
+        "endCutYawDeg": 31.526082415355297,
+        "endPointOffsetZ": 1331.2275978345792
+      }
+    },
+    {
+      "id": "N_EC_04_U",
+      "tag": "N_EC_04_U",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22555.199999999997,
+          3292.9770405185172,
+          1255.2340225922676
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 997.9540810370231
+      },
+      "sections": {
+        "columnSection": "U8x18.7_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -31.526082415355322,
+        "endPointOffsetZ": 2205.635811387055
+      }
+    },
+    {
+      "id": "N_ET_04",
+      "tag": "N_ET_04",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22555.199999999997,
+          2260.6,
+          1276.35
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 938.7848235191495
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "endCutPitchDeg": -24.34467920052418,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "N_EC_05_L",
+      "tag": "N_EC_05_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          28193.999999999996,
+          2231.0808564411946,
+          -36.950168898372844
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1063.625000000011
+      },
+      "sections": {
+        "columnSection": "U8x18.7_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.37897031868197,
+        "endCutYawDeg": 31.483023478063355,
+        "endPointOffsetZ": 1331.3774946159929
+      }
+    },
+    {
+      "id": "N_EC_05_U",
+      "tag": "N_EC_05_U",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          28193.999999999996,
+          3289.802132418895,
+          1255.2696665493118
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 997.9542648377787
+      },
+      "sections": {
+        "columnSection": "U8x18.7_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -31.483023478063373,
+        "endPointOffsetZ": 2205.6015658042334
+      }
+    },
+    {
+      "id": "N_ET_05",
+      "tag": "N_ET_05",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          28193.999999999996,
+          2257.4249999999997,
+          1276.35
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 938.9693267327334
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "endCutPitchDeg": -24.345017274808697,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "N_EC_06_L",
+      "tag": "N_EC_06_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          33832.799999999996,
+          2225.8118369610447,
+          -43.73870714958367
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1066.8000000000338
+      },
+      "sections": {
+        "columnSection": "U6x15.3_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.502547905776645,
+        "endCutYawDeg": 31.340375170814887,
+        "endPointOffsetZ": 1341.2738331405315
+      }
+    },
+    {
+      "id": "N_EC_06_U",
+      "tag": "N_EC_06_U",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          33832.799999999996,
+          3286.850951103867,
+          1251.6566378148086
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 985.7019022077002
+      },
+      "sections": {
+        "columnSection": "U6x15.3_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": -31.340375170814855,
+        "endPointOffsetZ": 2194.997248758297
+      }
+    },
+    {
+      "id": "N_ET_06",
+      "tag": "N_ET_06",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          33832.799999999996,
+          2260.6,
+          1276.35
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 923.0128132920295
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "endCutPitchDeg": -24.183298247406384,
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "N_IK_01_1",
+      "tag": "N_IK_01_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5590.381249999999,
+          2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": -90,
+        "startCutYawDeg": -51.75053946217897,
+        "endCutYawDeg": -38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "N_IK_01_2",
+      "tag": "N_IK_01_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5687.218749999999,
+          2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.75053946217897,
+        "endCutYawDeg": 38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "N_IK_02_1",
+      "tag": "N_IK_02_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11229.181249999998,
+          2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": -90,
+        "startCutYawDeg": -51.75053946217897,
+        "endCutYawDeg": -38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "N_IK_02_2",
+      "tag": "N_IK_02_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11326.01875,
+          2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.75053946217897,
+        "endCutYawDeg": 38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "N_IK_03_1",
+      "tag": "N_IK_03_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16867.981249999997,
+          2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": -90,
+        "startCutYawDeg": -51.75053946217897,
+        "endCutYawDeg": -38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "N_IK_03_2",
+      "tag": "N_IK_03_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          16964.81875,
+          2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.75053946217897,
+        "endCutYawDeg": 38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "N_IK_04_1",
+      "tag": "N_IK_04_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22506.781249999996,
+          2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": -90,
+        "startCutYawDeg": -51.75053946217897,
+        "endCutYawDeg": -38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "N_IK_04_2",
+      "tag": "N_IK_04_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          22603.618749999998,
+          2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.75053946217897,
+        "endCutYawDeg": 38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "N_IK_05_1",
+      "tag": "N_IK_05_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          28145.581249999996,
+          2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": -90,
+        "startCutYawDeg": -51.75053946217897,
+        "endCutYawDeg": -38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "N_IK_05_2",
+      "tag": "N_IK_05_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          28242.418749999997,
+          2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.75053946217897,
+        "endCutYawDeg": 38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "N_IK_06_1",
+      "tag": "N_IK_06_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          33784.38125,
+          2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": -90,
+        "startCutYawDeg": -51.75053946217897,
+        "endCutYawDeg": -38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    },
+    {
+      "id": "N_IK_06_2",
+      "tag": "N_IK_06_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          33881.21874999999,
+          2041.507596675673,
+          -44.280932820067
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 742.4009318360468
+      },
+      "sections": {
+        "columnSection": "L3.5x3.5x5/16_HIST"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "sectionRollDeg": 90,
+        "startCutYawDeg": 51.75053946217897,
+        "endCutYawDeg": 38.24946053782103,
+        "endPointOffsetZ": 941.7493301994299
+      }
+    }
+  ]
+}

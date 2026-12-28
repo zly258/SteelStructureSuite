@@ -21,3 +21,13 @@ assembly reconstructions. Existing precise local catalog definitions can be
 retained. W8×18 and HSS entries retain the source nominal unit mass, separately
 from idealized geometry volume; the three added nominal entries use the native
 section formulas.
+
+### R16001 historical bridge sections
+The Ponderosa main-span reference uses six historical WFB profiles (10WF49,
+10WF23, 10WF33, 10WF41, 10WF21, 16WF40), two historical American U channels
+(U6×15.3, U8×18.7) and four source-dimensioned angle profiles. They are
+deliberately suffixed `_HIST` to distinguish them from modern rolled shapes.
+Historical nominal mass and area values come from historic AISC section
+facts and the original drawing's angle designations; sharp-corner modeled
+contours are retained without inventing root radii. See the [original case](Ponderosa-R16001/README.md)
+and [the exact section records](Ponderosa-R16001/historic_sections.csv).

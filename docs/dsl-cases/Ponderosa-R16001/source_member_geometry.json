@@ -1,0 +1,6317 @@
+[
+  {
+    "id": "S_BC_01",
+    "role": "Lower longitudinal chord",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      0.0,
+      -2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      5638.799999999999,
+      -2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      0.0,
+      -2133.6,
+      0.0
+    ],
+    "stock_end_mm": [
+      5638.799999999999,
+      -2133.6,
+      0.0
+    ],
+    "stock_length_mm": 5638.799999999999,
+    "note": "Panel allocation of nominal bottom-chord centerline, not shop stock splice schedule.",
+    "start_fit": [],
+    "end_fit": []
+  },
+  {
+    "id": "S_BC_02",
+    "role": "Lower longitudinal chord",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      5638.799999999999,
+      -2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      11277.599999999999,
+      -2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      5638.799999999999,
+      -2133.6,
+      0.0
+    ],
+    "stock_end_mm": [
+      11277.599999999999,
+      -2133.6,
+      0.0
+    ],
+    "stock_length_mm": 5638.799999999999,
+    "note": "Panel allocation of nominal bottom-chord centerline, not shop stock splice schedule.",
+    "start_fit": [],
+    "end_fit": []
+  },
+  {
+    "id": "S_BC_03",
+    "role": "Lower longitudinal chord",
+    "section": "WF10x41_HIST",
+    "nominal_start_mm": [
+      11277.599999999999,
+      -2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      16916.399999999998,
+      -2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      11277.599999999999,
+      -2133.6,
+      0.0
+    ],
+    "stock_end_mm": [
+      16916.399999999998,
+      -2133.6,
+      0.0
+    ],
+    "stock_length_mm": 5638.799999999999,
+    "note": "Panel allocation of nominal bottom-chord centerline, not shop stock splice schedule.",
+    "start_fit": [],
+    "end_fit": []
+  },
+  {
+    "id": "S_BC_04",
+    "role": "Lower longitudinal chord",
+    "section": "WF10x41_HIST",
+    "nominal_start_mm": [
+      16916.399999999998,
+      -2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      22555.199999999997,
+      -2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      16916.399999999998,
+      -2133.6,
+      0.0
+    ],
+    "stock_end_mm": [
+      22555.199999999997,
+      -2133.6,
+      0.0
+    ],
+    "stock_length_mm": 5638.799999999999,
+    "note": "Panel allocation of nominal bottom-chord centerline, not shop stock splice schedule.",
+    "start_fit": [],
+    "end_fit": []
+  },
+  {
+    "id": "S_BC_05",
+    "role": "Lower longitudinal chord",
+    "section": "WF10x41_HIST",
+    "nominal_start_mm": [
+      22555.199999999997,
+      -2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      28193.999999999996,
+      -2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      22555.199999999997,
+      -2133.6,
+      0.0
+    ],
+    "stock_end_mm": [
+      28193.999999999996,
+      -2133.6,
+      0.0
+    ],
+    "stock_length_mm": 5638.799999999999,
+    "note": "Panel allocation of nominal bottom-chord centerline, not shop stock splice schedule.",
+    "start_fit": [],
+    "end_fit": []
+  },
+  {
+    "id": "S_BC_06",
+    "role": "Lower longitudinal chord",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      28193.999999999996,
+      -2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      33832.799999999996,
+      -2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      28193.999999999996,
+      -2133.6,
+      0.0
+    ],
+    "stock_end_mm": [
+      33832.799999999996,
+      -2133.6,
+      0.0
+    ],
+    "stock_length_mm": 5638.799999999999,
+    "note": "Panel allocation of nominal bottom-chord centerline, not shop stock splice schedule.",
+    "start_fit": [],
+    "end_fit": []
+  },
+  {
+    "id": "S_BC_07",
+    "role": "Lower longitudinal chord",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      33832.799999999996,
+      -2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      39471.59999999999,
+      -2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      33832.799999999996,
+      -2133.6,
+      0.0
+    ],
+    "stock_end_mm": [
+      39471.59999999999,
+      -2133.6,
+      0.0
+    ],
+    "stock_length_mm": 5638.799999999996,
+    "note": "Panel allocation of nominal bottom-chord centerline, not shop stock splice schedule.",
+    "start_fit": [],
+    "end_fit": []
+  },
+  {
+    "id": "S_TC_01",
+    "role": "Upper polygonal chord",
+    "section": "WF10x49_HIST",
+    "nominal_start_mm": [
+      0.0,
+      -2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      5638.799999999999,
+      -2133.6,
+      3962.3999999999996
+    ],
+    "stock_start_mm": [
+      -43.952222444164235,
+      -2133.6,
+      -30.8853455013046
+    ],
+    "stock_end_mm": [
+      5665.848094996841,
+      -2133.6,
+      3981.4067694572395
+    ],
+    "stock_length_mm": 6978.560573700562,
+    "note": "Top arc camber and actual mill detail require source shop plans; nominal uncambered stress-diagram centerline.",
+    "start_fit": [
+      {
+        "rule": "start nominal fit to lower chord",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "start nominal fit to lower chord"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_TC_02",
+    "role": "Upper polygonal chord",
+    "section": "WF10x49_HIST",
+    "nominal_start_mm": [
+      5638.799999999999,
+      -2133.6,
+      3962.3999999999996
+    ],
+    "nominal_end_mm": [
+      11277.599999999999,
+      -2133.6,
+      4546.599999999999
+    ],
+    "stock_start_mm": [
+      5605.917620247756,
+      -2133.6,
+      3958.993266962605
+    ],
+    "stock_end_mm": [
+      11280.42655887287,
+      -2133.6,
+      4546.892841685027
+    ],
+    "stock_length_mm": 5704.881909776497,
+    "note": "Top arc camber and actual mill detail require source shop plans; nominal uncambered stress-diagram centerline.",
+    "start_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_TC_03",
+    "role": "Upper polygonal chord",
+    "section": "WF10x49_HIST",
+    "nominal_start_mm": [
+      11277.599999999999,
+      -2133.6,
+      4546.599999999999
+    ],
+    "nominal_end_mm": [
+      16916.399999999998,
+      -2133.6,
+      4876.799999999999
+    ],
+    "stock_start_mm": [
+      11274.763171618355,
+      -2133.6,
+      4546.433879419093
+    ],
+    "stock_end_mm": [
+      16920.108932451083,
+      -2133.6,
+      4877.017189738126
+    ],
+    "stock_length_mm": 5655.0167183142385,
+    "note": "Top arc camber and actual mill detail require source shop plans; nominal uncambered stress-diagram centerline.",
+    "start_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_TC_04",
+    "role": "Upper polygonal chord",
+    "section": "WF10x49_HIST",
+    "nominal_start_mm": [
+      16916.399999999998,
+      -2133.6,
+      4876.799999999999
+    ],
+    "nominal_end_mm": [
+      22555.199999999997,
+      -2133.6,
+      4876.799999999999
+    ],
+    "stock_start_mm": [
+      16912.684713832143,
+      -2133.6,
+      4876.799999999999
+    ],
+    "stock_end_mm": [
+      22558.915286167852,
+      -2133.6,
+      4876.799999999999
+    ],
+    "stock_length_mm": 5646.230572335709,
+    "note": "Top arc camber and actual mill detail require source shop plans; nominal uncambered stress-diagram centerline.",
+    "start_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_TC_05",
+    "role": "Upper polygonal chord",
+    "section": "WF10x49_HIST",
+    "nominal_start_mm": [
+      22555.199999999997,
+      -2133.6,
+      4876.799999999999
+    ],
+    "nominal_end_mm": [
+      28193.999999999996,
+      -2133.6,
+      4546.599999999999
+    ],
+    "stock_start_mm": [
+      22551.49106754891,
+      -2133.6,
+      4877.017189738126
+    ],
+    "stock_end_mm": [
+      28196.836828381638,
+      -2133.6,
+      4546.433879419093
+    ],
+    "stock_length_mm": 5655.016718314237,
+    "note": "Top arc camber and actual mill detail require source shop plans; nominal uncambered stress-diagram centerline.",
+    "start_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_TC_06",
+    "role": "Upper polygonal chord",
+    "section": "WF10x49_HIST",
+    "nominal_start_mm": [
+      28193.999999999996,
+      -2133.6,
+      4546.599999999999
+    ],
+    "nominal_end_mm": [
+      33832.799999999996,
+      -2133.6,
+      3962.3999999999996
+    ],
+    "stock_start_mm": [
+      28191.173441127125,
+      -2133.6,
+      4546.892841685027
+    ],
+    "stock_end_mm": [
+      33865.68237975224,
+      -2133.6,
+      3958.993266962605
+    ],
+    "stock_length_mm": 5704.881909776495,
+    "note": "Top arc camber and actual mill detail require source shop plans; nominal uncambered stress-diagram centerline.",
+    "start_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_TC_07",
+    "role": "Upper polygonal chord",
+    "section": "WF10x49_HIST",
+    "nominal_start_mm": [
+      33832.799999999996,
+      -2133.6,
+      3962.3999999999996
+    ],
+    "nominal_end_mm": [
+      39471.59999999999,
+      -2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      33805.751905003155,
+      -2133.6,
+      3981.4067694572395
+    ],
+    "stock_end_mm": [
+      39515.55222244415,
+      -2133.6,
+      -30.885345501304545
+    ],
+    "stock_length_mm": 6978.560573700554,
+    "note": "Top arc camber and actual mill detail require source shop plans; nominal uncambered stress-diagram centerline.",
+    "start_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "end nominal fit to lower chord",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "end nominal fit to lower chord"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_VP_00",
+    "role": "Vertical truss post",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      0.0,
+      -2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      0.0,
+      -2133.6,
+      2641.6
+    ],
+    "stock_start_mm": [
+      0.0,
+      -2133.6,
+      206.535212965791
+    ],
+    "stock_end_mm": [
+      0.0,
+      -2133.6,
+      2641.6
+    ],
+    "stock_length_mm": 2435.064787034209,
+    "note": "End post height 8 ft 8 in in B-B; interior height from stress diagram (nominal connection center).",
+    "start_fit": [
+      {
+        "rule": "above adjacent bottom chord envelope",
+        "fit_envelope_extra_mm": 133.51021296579103,
+        "constraints": [
+          "above adjacent bottom chord envelope",
+          "T1 upper flange envelope"
+        ]
+      }
+    ],
+    "end_fit": []
+  },
+  {
+    "id": "S_VP_01",
+    "role": "Vertical truss post",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      5638.799999999999,
+      -2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      5638.799999999999,
+      -2133.6,
+      3962.3999999999996
+    ],
+    "stock_start_mm": [
+      5638.799999999999,
+      -2133.6,
+      73.02499999999999
+    ],
+    "stock_end_mm": [
+      5638.799999999999,
+      -2133.6,
+      3770.9960933405155
+    ],
+    "stock_length_mm": 3697.9710933405154,
+    "note": "End post height 8 ft 8 in in B-B; interior height from stress diagram (nominal connection center).",
+    "start_fit": [
+      {
+        "rule": "above adjacent bottom chord envelope",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "above adjacent bottom chord envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "T2 lower flange envelope",
+        "fit_envelope_extra_mm": 71.28978868566482,
+        "constraints": [
+          "T1 lower flange envelope",
+          "T2 lower flange envelope"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_VP_02",
+    "role": "Vertical truss post",
+    "section": "WF10x33_HIST",
+    "nominal_start_mm": [
+      11277.599999999999,
+      -2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      11277.599999999999,
+      -2133.6,
+      4546.599999999999
+    ],
+    "stock_start_mm": [
+      11277.599999999999,
+      -2133.6,
+      101.6
+    ],
+    "stock_end_mm": [
+      11277.599999999999,
+      -2133.6,
+      4420.287023467621
+    ],
+    "stock_length_mm": 4318.687023467621,
+    "note": "End post height 8 ft 8 in in B-B; interior height from stress diagram (nominal connection center).",
+    "start_fit": [
+      {
+        "rule": "above adjacent bottom chord envelope",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "above adjacent bottom chord envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "T3 lower flange envelope",
+        "fit_envelope_extra_mm": 5.018191306332969,
+        "constraints": [
+          "T2 lower flange envelope",
+          "T3 lower flange envelope"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_VP_03",
+    "role": "Vertical truss post",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      16916.399999999998,
+      -2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      16916.399999999998,
+      -2133.6,
+      4876.799999999999
+    ],
+    "stock_start_mm": [
+      16916.399999999998,
+      -2133.6,
+      101.6
+    ],
+    "stock_end_mm": [
+      16916.399999999998,
+      -2133.6,
+      4745.306199458638
+    ],
+    "stock_length_mm": 4643.7061994586375,
+    "note": "End post height 8 ft 8 in in B-B; interior height from stress diagram (nominal connection center).",
+    "start_fit": [
+      {
+        "rule": "above adjacent bottom chord envelope",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "above adjacent bottom chord envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "T4 lower flange envelope",
+        "fit_envelope_extra_mm": 4.493800541361031,
+        "constraints": [
+          "T3 lower flange envelope",
+          "T4 lower flange envelope"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_VP_04",
+    "role": "Vertical truss post",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      22555.199999999997,
+      -2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      22555.199999999997,
+      -2133.6,
+      4876.799999999999
+    ],
+    "stock_start_mm": [
+      22555.199999999997,
+      -2133.6,
+      101.6
+    ],
+    "stock_end_mm": [
+      22555.199999999997,
+      -2133.6,
+      4745.306199458639
+    ],
+    "stock_length_mm": 4643.706199458638,
+    "note": "End post height 8 ft 8 in in B-B; interior height from stress diagram (nominal connection center).",
+    "start_fit": [
+      {
+        "rule": "above adjacent bottom chord envelope",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "above adjacent bottom chord envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "T4 lower flange envelope",
+        "fit_envelope_extra_mm": 4.493800541360575,
+        "constraints": [
+          "T4 lower flange envelope",
+          "T5 lower flange envelope"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_VP_05",
+    "role": "Vertical truss post",
+    "section": "WF10x33_HIST",
+    "nominal_start_mm": [
+      28193.999999999996,
+      -2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      28193.999999999996,
+      -2133.6,
+      4546.599999999999
+    ],
+    "stock_start_mm": [
+      28193.999999999996,
+      -2133.6,
+      101.6
+    ],
+    "stock_end_mm": [
+      28193.999999999996,
+      -2133.6,
+      4420.287023467621
+    ],
+    "stock_length_mm": 4318.687023467621,
+    "note": "End post height 8 ft 8 in in B-B; interior height from stress diagram (nominal connection center).",
+    "start_fit": [
+      {
+        "rule": "above adjacent bottom chord envelope",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "above adjacent bottom chord envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "T5 lower flange envelope",
+        "fit_envelope_extra_mm": 5.018191306332969,
+        "constraints": [
+          "T5 lower flange envelope",
+          "T6 lower flange envelope"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_VP_06",
+    "role": "Vertical truss post",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      33832.799999999996,
+      -2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      33832.799999999996,
+      -2133.6,
+      3962.3999999999996
+    ],
+    "stock_start_mm": [
+      33832.799999999996,
+      -2133.6,
+      73.02499999999999
+    ],
+    "stock_end_mm": [
+      33832.799999999996,
+      -2133.6,
+      3770.996093340514
+    ],
+    "stock_length_mm": 3697.971093340514,
+    "note": "End post height 8 ft 8 in in B-B; interior height from stress diagram (nominal connection center).",
+    "start_fit": [
+      {
+        "rule": "above adjacent bottom chord envelope",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "above adjacent bottom chord envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "T6 lower flange envelope",
+        "fit_envelope_extra_mm": 71.28978868566593,
+        "constraints": [
+          "T6 lower flange envelope",
+          "T7 lower flange envelope"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_VP_07",
+    "role": "Vertical truss post",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      39471.59999999999,
+      -2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      39471.59999999999,
+      -2133.6,
+      2641.6
+    ],
+    "stock_start_mm": [
+      39471.59999999999,
+      -2133.6,
+      103.90548323606124
+    ],
+    "stock_end_mm": [
+      39471.59999999999,
+      -2133.6,
+      2641.6
+    ],
+    "stock_length_mm": 2537.6945167639387,
+    "note": "End post height 8 ft 8 in in B-B; interior height from stress diagram (nominal connection center).",
+    "start_fit": [
+      {
+        "rule": "T7 upper flange envelope",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "above adjacent bottom chord envelope",
+          "T7 upper flange envelope"
+        ]
+      }
+    ],
+    "end_fit": []
+  },
+  {
+    "id": "S_D_01",
+    "role": "Truss diagonal (inclined)",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      5638.799999999999,
+      -2133.6,
+      3962.3999999999996
+    ],
+    "nominal_end_mm": [
+      11277.599999999999,
+      -2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      5822.81686221752,
+      -2133.6,
+      3833.0908535768767
+    ],
+    "stock_end_mm": [
+      11134.47180364204,
+      -2133.6,
+      100.57657041370122
+    ],
+    "stock_length_mm": 6491.944322834002,
+    "note": "10-inch 23-pound WF per B-B.",
+    "start_fit": [
+      {
+        "rule": "T1 lower flange envelope",
+        "fit_envelope_extra_mm": 116.22244023908286,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "T1 lower flange envelope",
+          "T2 lower flange envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bottom chord upper edge",
+        "fit_envelope_extra_mm": 102.14014610061874,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "bottom chord upper edge"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_D_02",
+    "role": "Truss diagonal (inclined)",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      11277.599999999999,
+      -2133.6,
+      4546.599999999999
+    ],
+    "nominal_end_mm": [
+      16916.399999999998,
+      -2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      11424.579417409557,
+      -2133.6,
+      4428.089568845445
+    ],
+    "stock_end_mm": [
+      16797.53838259044,
+      -2133.6,
+      95.83887169509555
+    ],
+    "stock_length_mm": 6901.962340123083,
+    "note": "10-inch 23-pound WF per B-B.",
+    "start_fit": [
+      {
+        "rule": "T2 lower flange envelope",
+        "fit_envelope_extra_mm": 82.10378192547941,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "T2 lower flange envelope",
+          "T3 lower flange envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bottom chord upper edge",
+        "fit_envelope_extra_mm": 81.3889274845512,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "bottom chord upper edge"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_D_03",
+    "role": "Truss diagonal (inclined)",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      33832.799999999996,
+      -2133.6,
+      3962.3999999999996
+    ],
+    "nominal_end_mm": [
+      28193.999999999996,
+      -2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      33648.78313778248,
+      -2133.6,
+      3833.090853576877
+    ],
+    "stock_end_mm": [
+      28337.128196357957,
+      -2133.6,
+      100.57657041370122
+    ],
+    "stock_length_mm": 6491.944322834002,
+    "note": "10-inch 23-pound WF per B-B.",
+    "start_fit": [
+      {
+        "rule": "T7 lower flange envelope",
+        "fit_envelope_extra_mm": 116.22244023908218,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "T6 lower flange envelope",
+          "T7 lower flange envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bottom chord upper edge",
+        "fit_envelope_extra_mm": 102.14014610061874,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "bottom chord upper edge"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_D_04",
+    "role": "Truss diagonal (inclined)",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      28193.999999999996,
+      -2133.6,
+      4546.599999999999
+    ],
+    "nominal_end_mm": [
+      22555.199999999997,
+      -2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      28047.020582590438,
+      -2133.6,
+      4428.089568845447
+    ],
+    "stock_end_mm": [
+      22674.061617409556,
+      -2133.6,
+      95.83887169509555
+    ],
+    "stock_length_mm": 6901.962340123084,
+    "note": "10-inch 23-pound WF per B-B.",
+    "start_fit": [
+      {
+        "rule": "T6 lower flange envelope",
+        "fit_envelope_extra_mm": 82.10378192547707,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "T5 lower flange envelope",
+          "T6 lower flange envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bottom chord upper edge",
+        "fit_envelope_extra_mm": 81.3889274845512,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "bottom chord upper edge"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_X_01",
+    "role": "Central crossed diagonal (continuous nominal)",
+    "section": "WF10x21_HIST",
+    "nominal_start_mm": [
+      16916.399999999998,
+      -2133.6,
+      4876.799999999999
+    ],
+    "nominal_end_mm": [
+      22555.199999999997,
+      -2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      17037.19444490233,
+      -2133.6,
+      4772.3291287331185
+    ],
+    "stock_end_mm": [
+      22434.405555097666,
+      -2133.6,
+      104.47087126688179
+    ],
+    "stock_length_mm": 7135.740219473501,
+    "note": "R16001 B-B 10-21 WF, center 3/8 plate. Continuous/split stock allocation nominal; center crossing shop detail not supplied.",
+    "start_fit": [
+      {
+        "rule": "T3 lower flange envelope",
+        "fit_envelope_extra_mm": 52.63556815601179,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "T3 lower flange envelope",
+          "T4 lower flange envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bottom chord upper edge",
+        "fit_envelope_extra_mm": 88.82384811553645,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "bottom chord upper edge"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_X_02",
+    "role": "Central crossed diagonal (split nominal)",
+    "section": "WF10x21_HIST",
+    "nominal_start_mm": [
+      16916.399999999998,
+      -2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      19735.799999999996,
+      -2133.6,
+      2438.3999999999996
+    ],
+    "stock_start_mm": [
+      17037.19444490233,
+      -2133.6,
+      104.47087126688182
+    ],
+    "stock_end_mm": [
+      19688.03055509767,
+      -2133.6,
+      2397.085885489879
+    ],
+    "stock_length_mm": 3504.7133529799953,
+    "note": "R16001 center crossed diagonal; split at other section envelope for nominal no-interference representation.",
+    "start_fit": [
+      {
+        "rule": "bottom chord upper edge",
+        "fit_envelope_extra_mm": 88.82384811553648,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "bottom chord upper edge"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "central diagonal lateral envelope; no invented crossing plate",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "central diagonal lateral envelope; no invented crossing plate"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_X_03",
+    "role": "Central crossed diagonal (split nominal)",
+    "section": "WF10x21_HIST",
+    "nominal_start_mm": [
+      22555.199999999997,
+      -2133.6,
+      4876.799999999999
+    ],
+    "nominal_end_mm": [
+      19735.799999999996,
+      -2133.6,
+      2438.3999999999996
+    ],
+    "stock_start_mm": [
+      22434.405555097666,
+      -2133.6,
+      4772.3291287331185
+    ],
+    "stock_end_mm": [
+      19783.569444902325,
+      -2133.6,
+      2479.7141145101227
+    ],
+    "stock_length_mm": 3504.7133529799944,
+    "note": "R16001 center crossed diagonal; split at other section envelope for nominal no-interference representation.",
+    "start_fit": [
+      {
+        "rule": "T5 lower flange envelope",
+        "fit_envelope_extra_mm": 52.63556815601178,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "T4 lower flange envelope",
+          "T5 lower flange envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "central diagonal lateral envelope; no invented crossing plate",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "central diagonal lateral envelope; no invented crossing plate"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_BC_01",
+    "role": "Lower longitudinal chord",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      0.0,
+      2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      5638.799999999999,
+      2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      0.0,
+      2133.6,
+      0.0
+    ],
+    "stock_end_mm": [
+      5638.799999999999,
+      2133.6,
+      0.0
+    ],
+    "stock_length_mm": 5638.799999999999,
+    "note": "Panel allocation of nominal bottom-chord centerline, not shop stock splice schedule.",
+    "start_fit": [],
+    "end_fit": []
+  },
+  {
+    "id": "N_BC_02",
+    "role": "Lower longitudinal chord",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      5638.799999999999,
+      2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      11277.599999999999,
+      2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      5638.799999999999,
+      2133.6,
+      0.0
+    ],
+    "stock_end_mm": [
+      11277.599999999999,
+      2133.6,
+      0.0
+    ],
+    "stock_length_mm": 5638.799999999999,
+    "note": "Panel allocation of nominal bottom-chord centerline, not shop stock splice schedule.",
+    "start_fit": [],
+    "end_fit": []
+  },
+  {
+    "id": "N_BC_03",
+    "role": "Lower longitudinal chord",
+    "section": "WF10x41_HIST",
+    "nominal_start_mm": [
+      11277.599999999999,
+      2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      16916.399999999998,
+      2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      11277.599999999999,
+      2133.6,
+      0.0
+    ],
+    "stock_end_mm": [
+      16916.399999999998,
+      2133.6,
+      0.0
+    ],
+    "stock_length_mm": 5638.799999999999,
+    "note": "Panel allocation of nominal bottom-chord centerline, not shop stock splice schedule.",
+    "start_fit": [],
+    "end_fit": []
+  },
+  {
+    "id": "N_BC_04",
+    "role": "Lower longitudinal chord",
+    "section": "WF10x41_HIST",
+    "nominal_start_mm": [
+      16916.399999999998,
+      2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      22555.199999999997,
+      2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      16916.399999999998,
+      2133.6,
+      0.0
+    ],
+    "stock_end_mm": [
+      22555.199999999997,
+      2133.6,
+      0.0
+    ],
+    "stock_length_mm": 5638.799999999999,
+    "note": "Panel allocation of nominal bottom-chord centerline, not shop stock splice schedule.",
+    "start_fit": [],
+    "end_fit": []
+  },
+  {
+    "id": "N_BC_05",
+    "role": "Lower longitudinal chord",
+    "section": "WF10x41_HIST",
+    "nominal_start_mm": [
+      22555.199999999997,
+      2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      28193.999999999996,
+      2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      22555.199999999997,
+      2133.6,
+      0.0
+    ],
+    "stock_end_mm": [
+      28193.999999999996,
+      2133.6,
+      0.0
+    ],
+    "stock_length_mm": 5638.799999999999,
+    "note": "Panel allocation of nominal bottom-chord centerline, not shop stock splice schedule.",
+    "start_fit": [],
+    "end_fit": []
+  },
+  {
+    "id": "N_BC_06",
+    "role": "Lower longitudinal chord",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      28193.999999999996,
+      2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      33832.799999999996,
+      2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      28193.999999999996,
+      2133.6,
+      0.0
+    ],
+    "stock_end_mm": [
+      33832.799999999996,
+      2133.6,
+      0.0
+    ],
+    "stock_length_mm": 5638.799999999999,
+    "note": "Panel allocation of nominal bottom-chord centerline, not shop stock splice schedule.",
+    "start_fit": [],
+    "end_fit": []
+  },
+  {
+    "id": "N_BC_07",
+    "role": "Lower longitudinal chord",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      33832.799999999996,
+      2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      39471.59999999999,
+      2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      33832.799999999996,
+      2133.6,
+      0.0
+    ],
+    "stock_end_mm": [
+      39471.59999999999,
+      2133.6,
+      0.0
+    ],
+    "stock_length_mm": 5638.799999999996,
+    "note": "Panel allocation of nominal bottom-chord centerline, not shop stock splice schedule.",
+    "start_fit": [],
+    "end_fit": []
+  },
+  {
+    "id": "N_TC_01",
+    "role": "Upper polygonal chord",
+    "section": "WF10x49_HIST",
+    "nominal_start_mm": [
+      0.0,
+      2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      5638.799999999999,
+      2133.6,
+      3962.3999999999996
+    ],
+    "stock_start_mm": [
+      -43.952222444164235,
+      2133.6,
+      -30.8853455013046
+    ],
+    "stock_end_mm": [
+      5665.848094996841,
+      2133.6,
+      3981.4067694572395
+    ],
+    "stock_length_mm": 6978.560573700562,
+    "note": "Top arc camber and actual mill detail require source shop plans; nominal uncambered stress-diagram centerline.",
+    "start_fit": [
+      {
+        "rule": "start nominal fit to lower chord",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "start nominal fit to lower chord"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_TC_02",
+    "role": "Upper polygonal chord",
+    "section": "WF10x49_HIST",
+    "nominal_start_mm": [
+      5638.799999999999,
+      2133.6,
+      3962.3999999999996
+    ],
+    "nominal_end_mm": [
+      11277.599999999999,
+      2133.6,
+      4546.599999999999
+    ],
+    "stock_start_mm": [
+      5605.917620247756,
+      2133.6,
+      3958.993266962605
+    ],
+    "stock_end_mm": [
+      11280.42655887287,
+      2133.6,
+      4546.892841685027
+    ],
+    "stock_length_mm": 5704.881909776497,
+    "note": "Top arc camber and actual mill detail require source shop plans; nominal uncambered stress-diagram centerline.",
+    "start_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_TC_03",
+    "role": "Upper polygonal chord",
+    "section": "WF10x49_HIST",
+    "nominal_start_mm": [
+      11277.599999999999,
+      2133.6,
+      4546.599999999999
+    ],
+    "nominal_end_mm": [
+      16916.399999999998,
+      2133.6,
+      4876.799999999999
+    ],
+    "stock_start_mm": [
+      11274.763171618355,
+      2133.6,
+      4546.433879419093
+    ],
+    "stock_end_mm": [
+      16920.108932451083,
+      2133.6,
+      4877.017189738126
+    ],
+    "stock_length_mm": 5655.0167183142385,
+    "note": "Top arc camber and actual mill detail require source shop plans; nominal uncambered stress-diagram centerline.",
+    "start_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_TC_04",
+    "role": "Upper polygonal chord",
+    "section": "WF10x49_HIST",
+    "nominal_start_mm": [
+      16916.399999999998,
+      2133.6,
+      4876.799999999999
+    ],
+    "nominal_end_mm": [
+      22555.199999999997,
+      2133.6,
+      4876.799999999999
+    ],
+    "stock_start_mm": [
+      16912.684713832143,
+      2133.6,
+      4876.799999999999
+    ],
+    "stock_end_mm": [
+      22558.915286167852,
+      2133.6,
+      4876.799999999999
+    ],
+    "stock_length_mm": 5646.230572335709,
+    "note": "Top arc camber and actual mill detail require source shop plans; nominal uncambered stress-diagram centerline.",
+    "start_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_TC_05",
+    "role": "Upper polygonal chord",
+    "section": "WF10x49_HIST",
+    "nominal_start_mm": [
+      22555.199999999997,
+      2133.6,
+      4876.799999999999
+    ],
+    "nominal_end_mm": [
+      28193.999999999996,
+      2133.6,
+      4546.599999999999
+    ],
+    "stock_start_mm": [
+      22551.49106754891,
+      2133.6,
+      4877.017189738126
+    ],
+    "stock_end_mm": [
+      28196.836828381638,
+      2133.6,
+      4546.433879419093
+    ],
+    "stock_length_mm": 5655.016718314237,
+    "note": "Top arc camber and actual mill detail require source shop plans; nominal uncambered stress-diagram centerline.",
+    "start_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_TC_06",
+    "role": "Upper polygonal chord",
+    "section": "WF10x49_HIST",
+    "nominal_start_mm": [
+      28193.999999999996,
+      2133.6,
+      4546.599999999999
+    ],
+    "nominal_end_mm": [
+      33832.799999999996,
+      2133.6,
+      3962.3999999999996
+    ],
+    "stock_start_mm": [
+      28191.173441127125,
+      2133.6,
+      4546.892841685027
+    ],
+    "stock_end_mm": [
+      33865.68237975224,
+      2133.6,
+      3958.993266962605
+    ],
+    "stock_length_mm": 5704.881909776495,
+    "note": "Top arc camber and actual mill detail require source shop plans; nominal uncambered stress-diagram centerline.",
+    "start_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_TC_07",
+    "role": "Upper polygonal chord",
+    "section": "WF10x49_HIST",
+    "nominal_start_mm": [
+      33832.799999999996,
+      2133.6,
+      3962.3999999999996
+    ],
+    "nominal_end_mm": [
+      39471.59999999999,
+      2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      33805.751905003155,
+      2133.6,
+      3981.4067694572395
+    ],
+    "stock_end_mm": [
+      39515.55222244415,
+      2133.6,
+      -30.885345501304545
+    ],
+    "stock_length_mm": 6978.560573700554,
+    "note": "Top arc camber and actual mill detail require source shop plans; nominal uncambered stress-diagram centerline.",
+    "start_fit": [
+      {
+        "rule": "milled chord joint nominal bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "milled chord joint nominal bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "end nominal fit to lower chord",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "end nominal fit to lower chord"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_VP_00",
+    "role": "Vertical truss post",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      0.0,
+      2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      0.0,
+      2133.6,
+      2641.6
+    ],
+    "stock_start_mm": [
+      0.0,
+      2133.6,
+      206.535212965791
+    ],
+    "stock_end_mm": [
+      0.0,
+      2133.6,
+      2641.6
+    ],
+    "stock_length_mm": 2435.064787034209,
+    "note": "End post height 8 ft 8 in in B-B; interior height from stress diagram (nominal connection center).",
+    "start_fit": [
+      {
+        "rule": "above adjacent bottom chord envelope",
+        "fit_envelope_extra_mm": 133.51021296579103,
+        "constraints": [
+          "above adjacent bottom chord envelope",
+          "T1 upper flange envelope"
+        ]
+      }
+    ],
+    "end_fit": []
+  },
+  {
+    "id": "N_VP_01",
+    "role": "Vertical truss post",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      5638.799999999999,
+      2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      5638.799999999999,
+      2133.6,
+      3962.3999999999996
+    ],
+    "stock_start_mm": [
+      5638.799999999999,
+      2133.6,
+      73.02499999999999
+    ],
+    "stock_end_mm": [
+      5638.799999999999,
+      2133.6,
+      3770.9960933405155
+    ],
+    "stock_length_mm": 3697.9710933405154,
+    "note": "End post height 8 ft 8 in in B-B; interior height from stress diagram (nominal connection center).",
+    "start_fit": [
+      {
+        "rule": "above adjacent bottom chord envelope",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "above adjacent bottom chord envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "T2 lower flange envelope",
+        "fit_envelope_extra_mm": 71.28978868566482,
+        "constraints": [
+          "T1 lower flange envelope",
+          "T2 lower flange envelope"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_VP_02",
+    "role": "Vertical truss post",
+    "section": "WF10x33_HIST",
+    "nominal_start_mm": [
+      11277.599999999999,
+      2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      11277.599999999999,
+      2133.6,
+      4546.599999999999
+    ],
+    "stock_start_mm": [
+      11277.599999999999,
+      2133.6,
+      101.6
+    ],
+    "stock_end_mm": [
+      11277.599999999999,
+      2133.6,
+      4420.287023467621
+    ],
+    "stock_length_mm": 4318.687023467621,
+    "note": "End post height 8 ft 8 in in B-B; interior height from stress diagram (nominal connection center).",
+    "start_fit": [
+      {
+        "rule": "above adjacent bottom chord envelope",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "above adjacent bottom chord envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "T3 lower flange envelope",
+        "fit_envelope_extra_mm": 5.018191306332969,
+        "constraints": [
+          "T2 lower flange envelope",
+          "T3 lower flange envelope"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_VP_03",
+    "role": "Vertical truss post",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      16916.399999999998,
+      2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      16916.399999999998,
+      2133.6,
+      4876.799999999999
+    ],
+    "stock_start_mm": [
+      16916.399999999998,
+      2133.6,
+      101.6
+    ],
+    "stock_end_mm": [
+      16916.399999999998,
+      2133.6,
+      4745.306199458638
+    ],
+    "stock_length_mm": 4643.7061994586375,
+    "note": "End post height 8 ft 8 in in B-B; interior height from stress diagram (nominal connection center).",
+    "start_fit": [
+      {
+        "rule": "above adjacent bottom chord envelope",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "above adjacent bottom chord envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "T4 lower flange envelope",
+        "fit_envelope_extra_mm": 4.493800541361031,
+        "constraints": [
+          "T3 lower flange envelope",
+          "T4 lower flange envelope"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_VP_04",
+    "role": "Vertical truss post",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      22555.199999999997,
+      2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      22555.199999999997,
+      2133.6,
+      4876.799999999999
+    ],
+    "stock_start_mm": [
+      22555.199999999997,
+      2133.6,
+      101.6
+    ],
+    "stock_end_mm": [
+      22555.199999999997,
+      2133.6,
+      4745.306199458639
+    ],
+    "stock_length_mm": 4643.706199458638,
+    "note": "End post height 8 ft 8 in in B-B; interior height from stress diagram (nominal connection center).",
+    "start_fit": [
+      {
+        "rule": "above adjacent bottom chord envelope",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "above adjacent bottom chord envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "T4 lower flange envelope",
+        "fit_envelope_extra_mm": 4.493800541360575,
+        "constraints": [
+          "T4 lower flange envelope",
+          "T5 lower flange envelope"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_VP_05",
+    "role": "Vertical truss post",
+    "section": "WF10x33_HIST",
+    "nominal_start_mm": [
+      28193.999999999996,
+      2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      28193.999999999996,
+      2133.6,
+      4546.599999999999
+    ],
+    "stock_start_mm": [
+      28193.999999999996,
+      2133.6,
+      101.6
+    ],
+    "stock_end_mm": [
+      28193.999999999996,
+      2133.6,
+      4420.287023467621
+    ],
+    "stock_length_mm": 4318.687023467621,
+    "note": "End post height 8 ft 8 in in B-B; interior height from stress diagram (nominal connection center).",
+    "start_fit": [
+      {
+        "rule": "above adjacent bottom chord envelope",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "above adjacent bottom chord envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "T5 lower flange envelope",
+        "fit_envelope_extra_mm": 5.018191306332969,
+        "constraints": [
+          "T5 lower flange envelope",
+          "T6 lower flange envelope"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_VP_06",
+    "role": "Vertical truss post",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      33832.799999999996,
+      2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      33832.799999999996,
+      2133.6,
+      3962.3999999999996
+    ],
+    "stock_start_mm": [
+      33832.799999999996,
+      2133.6,
+      73.02499999999999
+    ],
+    "stock_end_mm": [
+      33832.799999999996,
+      2133.6,
+      3770.996093340514
+    ],
+    "stock_length_mm": 3697.971093340514,
+    "note": "End post height 8 ft 8 in in B-B; interior height from stress diagram (nominal connection center).",
+    "start_fit": [
+      {
+        "rule": "above adjacent bottom chord envelope",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "above adjacent bottom chord envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "T6 lower flange envelope",
+        "fit_envelope_extra_mm": 71.28978868566593,
+        "constraints": [
+          "T6 lower flange envelope",
+          "T7 lower flange envelope"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_VP_07",
+    "role": "Vertical truss post",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      39471.59999999999,
+      2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      39471.59999999999,
+      2133.6,
+      2641.6
+    ],
+    "stock_start_mm": [
+      39471.59999999999,
+      2133.6,
+      103.90548323606124
+    ],
+    "stock_end_mm": [
+      39471.59999999999,
+      2133.6,
+      2641.6
+    ],
+    "stock_length_mm": 2537.6945167639387,
+    "note": "End post height 8 ft 8 in in B-B; interior height from stress diagram (nominal connection center).",
+    "start_fit": [
+      {
+        "rule": "T7 upper flange envelope",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "above adjacent bottom chord envelope",
+          "T7 upper flange envelope"
+        ]
+      }
+    ],
+    "end_fit": []
+  },
+  {
+    "id": "N_D_01",
+    "role": "Truss diagonal (inclined)",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      5638.799999999999,
+      2133.6,
+      3962.3999999999996
+    ],
+    "nominal_end_mm": [
+      11277.599999999999,
+      2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      5822.81686221752,
+      2133.6,
+      3833.0908535768767
+    ],
+    "stock_end_mm": [
+      11134.47180364204,
+      2133.6,
+      100.57657041370122
+    ],
+    "stock_length_mm": 6491.944322834002,
+    "note": "10-inch 23-pound WF per B-B.",
+    "start_fit": [
+      {
+        "rule": "T1 lower flange envelope",
+        "fit_envelope_extra_mm": 116.22244023908286,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "T1 lower flange envelope",
+          "T2 lower flange envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bottom chord upper edge",
+        "fit_envelope_extra_mm": 102.14014610061874,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "bottom chord upper edge"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_D_02",
+    "role": "Truss diagonal (inclined)",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      11277.599999999999,
+      2133.6,
+      4546.599999999999
+    ],
+    "nominal_end_mm": [
+      16916.399999999998,
+      2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      11424.579417409557,
+      2133.6,
+      4428.089568845445
+    ],
+    "stock_end_mm": [
+      16797.53838259044,
+      2133.6,
+      95.83887169509555
+    ],
+    "stock_length_mm": 6901.962340123083,
+    "note": "10-inch 23-pound WF per B-B.",
+    "start_fit": [
+      {
+        "rule": "T2 lower flange envelope",
+        "fit_envelope_extra_mm": 82.10378192547941,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "T2 lower flange envelope",
+          "T3 lower flange envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bottom chord upper edge",
+        "fit_envelope_extra_mm": 81.3889274845512,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "bottom chord upper edge"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_D_03",
+    "role": "Truss diagonal (inclined)",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      33832.799999999996,
+      2133.6,
+      3962.3999999999996
+    ],
+    "nominal_end_mm": [
+      28193.999999999996,
+      2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      33648.78313778248,
+      2133.6,
+      3833.090853576877
+    ],
+    "stock_end_mm": [
+      28337.128196357957,
+      2133.6,
+      100.57657041370122
+    ],
+    "stock_length_mm": 6491.944322834002,
+    "note": "10-inch 23-pound WF per B-B.",
+    "start_fit": [
+      {
+        "rule": "T7 lower flange envelope",
+        "fit_envelope_extra_mm": 116.22244023908218,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "T6 lower flange envelope",
+          "T7 lower flange envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bottom chord upper edge",
+        "fit_envelope_extra_mm": 102.14014610061874,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "bottom chord upper edge"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_D_04",
+    "role": "Truss diagonal (inclined)",
+    "section": "WF10x23_HIST",
+    "nominal_start_mm": [
+      28193.999999999996,
+      2133.6,
+      4546.599999999999
+    ],
+    "nominal_end_mm": [
+      22555.199999999997,
+      2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      28047.020582590438,
+      2133.6,
+      4428.089568845447
+    ],
+    "stock_end_mm": [
+      22674.061617409556,
+      2133.6,
+      95.83887169509555
+    ],
+    "stock_length_mm": 6901.962340123084,
+    "note": "10-inch 23-pound WF per B-B.",
+    "start_fit": [
+      {
+        "rule": "T6 lower flange envelope",
+        "fit_envelope_extra_mm": 82.10378192547707,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "T5 lower flange envelope",
+          "T6 lower flange envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bottom chord upper edge",
+        "fit_envelope_extra_mm": 81.3889274845512,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "bottom chord upper edge"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_X_01",
+    "role": "Central crossed diagonal (continuous nominal)",
+    "section": "WF10x21_HIST",
+    "nominal_start_mm": [
+      16916.399999999998,
+      2133.6,
+      4876.799999999999
+    ],
+    "nominal_end_mm": [
+      22555.199999999997,
+      2133.6,
+      0.0
+    ],
+    "stock_start_mm": [
+      17037.19444490233,
+      2133.6,
+      4772.3291287331185
+    ],
+    "stock_end_mm": [
+      22434.405555097666,
+      2133.6,
+      104.47087126688179
+    ],
+    "stock_length_mm": 7135.740219473501,
+    "note": "R16001 B-B 10-21 WF, center 3/8 plate. Continuous/split stock allocation nominal; center crossing shop detail not supplied.",
+    "start_fit": [
+      {
+        "rule": "T3 lower flange envelope",
+        "fit_envelope_extra_mm": 52.63556815601179,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "T3 lower flange envelope",
+          "T4 lower flange envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bottom chord upper edge",
+        "fit_envelope_extra_mm": 88.82384811553645,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "bottom chord upper edge"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_X_02",
+    "role": "Central crossed diagonal (split nominal)",
+    "section": "WF10x21_HIST",
+    "nominal_start_mm": [
+      16916.399999999998,
+      2133.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      19735.799999999996,
+      2133.6,
+      2438.3999999999996
+    ],
+    "stock_start_mm": [
+      17037.19444490233,
+      2133.6,
+      104.47087126688182
+    ],
+    "stock_end_mm": [
+      19688.03055509767,
+      2133.6,
+      2397.085885489879
+    ],
+    "stock_length_mm": 3504.7133529799953,
+    "note": "R16001 center crossed diagonal; split at other section envelope for nominal no-interference representation.",
+    "start_fit": [
+      {
+        "rule": "bottom chord upper edge",
+        "fit_envelope_extra_mm": 88.82384811553648,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "bottom chord upper edge"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "central diagonal lateral envelope; no invented crossing plate",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "central diagonal lateral envelope; no invented crossing plate"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_X_03",
+    "role": "Central crossed diagonal (split nominal)",
+    "section": "WF10x21_HIST",
+    "nominal_start_mm": [
+      22555.199999999997,
+      2133.6,
+      4876.799999999999
+    ],
+    "nominal_end_mm": [
+      19735.799999999996,
+      2133.6,
+      2438.3999999999996
+    ],
+    "stock_start_mm": [
+      22434.405555097666,
+      2133.6,
+      4772.3291287331185
+    ],
+    "stock_end_mm": [
+      19783.569444902325,
+      2133.6,
+      2479.7141145101227
+    ],
+    "stock_length_mm": 3504.7133529799944,
+    "note": "R16001 center crossed diagonal; split at other section envelope for nominal no-interference representation.",
+    "start_fit": [
+      {
+        "rule": "T5 lower flange envelope",
+        "fit_envelope_extra_mm": 52.63556815601178,
+        "constraints": [
+          "adjacent vertical post in-plane envelope",
+          "T4 lower flange envelope",
+          "T5 lower flange envelope"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "central diagonal lateral envelope; no invented crossing plate",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "central diagonal lateral envelope; no invented crossing plate"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "FB_00",
+    "role": "Transverse floor beam",
+    "section": "WF16x40_HIST",
+    "nominal_start_mm": [
+      0.0,
+      -2133.6,
+      1073.1499999999999
+    ],
+    "nominal_end_mm": [
+      0.0,
+      2133.6,
+      1073.1499999999999
+    ],
+    "stock_start_mm": [
+      0.0,
+      -2006.6,
+      1073.1499999999999
+    ],
+    "stock_end_mm": [
+      0.0,
+      2006.6,
+      1073.1499999999999
+    ],
+    "stock_length_mm": 4013.2,
+    "note": "R16001 A-A and C-C floor beam 16-40 WF; z from 6 ft 0-1/4 roadline / 2 asphalt / 4 deck / 16 stringer / 16 beam. Beam stock to inside flanges; source shop not specified.",
+    "start_fit": [
+      {
+        "rule": "inside face of south vertical flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside face of south vertical flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "inside face of north vertical flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside face of north vertical flange"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "FB_01",
+    "role": "Transverse floor beam",
+    "section": "WF16x40_HIST",
+    "nominal_start_mm": [
+      5638.799999999999,
+      -2133.6,
+      1073.1499999999999
+    ],
+    "nominal_end_mm": [
+      5638.799999999999,
+      2133.6,
+      1073.1499999999999
+    ],
+    "stock_start_mm": [
+      5638.799999999999,
+      -2006.6,
+      1073.1499999999999
+    ],
+    "stock_end_mm": [
+      5638.799999999999,
+      2006.6,
+      1073.1499999999999
+    ],
+    "stock_length_mm": 4013.2,
+    "note": "R16001 A-A and C-C floor beam 16-40 WF; z from 6 ft 0-1/4 roadline / 2 asphalt / 4 deck / 16 stringer / 16 beam. Beam stock to inside flanges; source shop not specified.",
+    "start_fit": [
+      {
+        "rule": "inside face of south vertical flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside face of south vertical flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "inside face of north vertical flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside face of north vertical flange"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "FB_02",
+    "role": "Transverse floor beam",
+    "section": "WF16x40_HIST",
+    "nominal_start_mm": [
+      11277.599999999999,
+      -2133.6,
+      1073.1499999999999
+    ],
+    "nominal_end_mm": [
+      11277.599999999999,
+      2133.6,
+      1073.1499999999999
+    ],
+    "stock_start_mm": [
+      11277.599999999999,
+      -2009.7749999999999,
+      1073.1499999999999
+    ],
+    "stock_end_mm": [
+      11277.599999999999,
+      2009.7749999999999,
+      1073.1499999999999
+    ],
+    "stock_length_mm": 4019.5499999999997,
+    "note": "R16001 A-A and C-C floor beam 16-40 WF; z from 6 ft 0-1/4 roadline / 2 asphalt / 4 deck / 16 stringer / 16 beam. Beam stock to inside flanges; source shop not specified.",
+    "start_fit": [
+      {
+        "rule": "inside face of south vertical flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside face of south vertical flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "inside face of north vertical flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside face of north vertical flange"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "FB_03",
+    "role": "Transverse floor beam",
+    "section": "WF16x40_HIST",
+    "nominal_start_mm": [
+      16916.399999999998,
+      -2133.6,
+      1073.1499999999999
+    ],
+    "nominal_end_mm": [
+      16916.399999999998,
+      2133.6,
+      1073.1499999999999
+    ],
+    "stock_start_mm": [
+      16916.399999999998,
+      -2006.6,
+      1073.1499999999999
+    ],
+    "stock_end_mm": [
+      16916.399999999998,
+      2006.6,
+      1073.1499999999999
+    ],
+    "stock_length_mm": 4013.2,
+    "note": "R16001 A-A and C-C floor beam 16-40 WF; z from 6 ft 0-1/4 roadline / 2 asphalt / 4 deck / 16 stringer / 16 beam. Beam stock to inside flanges; source shop not specified.",
+    "start_fit": [
+      {
+        "rule": "inside face of south vertical flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside face of south vertical flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "inside face of north vertical flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside face of north vertical flange"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "FB_04",
+    "role": "Transverse floor beam",
+    "section": "WF16x40_HIST",
+    "nominal_start_mm": [
+      22555.199999999997,
+      -2133.6,
+      1073.1499999999999
+    ],
+    "nominal_end_mm": [
+      22555.199999999997,
+      2133.6,
+      1073.1499999999999
+    ],
+    "stock_start_mm": [
+      22555.199999999997,
+      -2006.6,
+      1073.1499999999999
+    ],
+    "stock_end_mm": [
+      22555.199999999997,
+      2006.6,
+      1073.1499999999999
+    ],
+    "stock_length_mm": 4013.2,
+    "note": "R16001 A-A and C-C floor beam 16-40 WF; z from 6 ft 0-1/4 roadline / 2 asphalt / 4 deck / 16 stringer / 16 beam. Beam stock to inside flanges; source shop not specified.",
+    "start_fit": [
+      {
+        "rule": "inside face of south vertical flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside face of south vertical flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "inside face of north vertical flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside face of north vertical flange"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "FB_05",
+    "role": "Transverse floor beam",
+    "section": "WF16x40_HIST",
+    "nominal_start_mm": [
+      28193.999999999996,
+      -2133.6,
+      1073.1499999999999
+    ],
+    "nominal_end_mm": [
+      28193.999999999996,
+      2133.6,
+      1073.1499999999999
+    ],
+    "stock_start_mm": [
+      28193.999999999996,
+      -2009.7749999999999,
+      1073.1499999999999
+    ],
+    "stock_end_mm": [
+      28193.999999999996,
+      2009.7749999999999,
+      1073.1499999999999
+    ],
+    "stock_length_mm": 4019.5499999999997,
+    "note": "R16001 A-A and C-C floor beam 16-40 WF; z from 6 ft 0-1/4 roadline / 2 asphalt / 4 deck / 16 stringer / 16 beam. Beam stock to inside flanges; source shop not specified.",
+    "start_fit": [
+      {
+        "rule": "inside face of south vertical flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside face of south vertical flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "inside face of north vertical flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside face of north vertical flange"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "FB_06",
+    "role": "Transverse floor beam",
+    "section": "WF16x40_HIST",
+    "nominal_start_mm": [
+      33832.799999999996,
+      -2133.6,
+      1073.1499999999999
+    ],
+    "nominal_end_mm": [
+      33832.799999999996,
+      2133.6,
+      1073.1499999999999
+    ],
+    "stock_start_mm": [
+      33832.799999999996,
+      -2006.6,
+      1073.1499999999999
+    ],
+    "stock_end_mm": [
+      33832.799999999996,
+      2006.6,
+      1073.1499999999999
+    ],
+    "stock_length_mm": 4013.2,
+    "note": "R16001 A-A and C-C floor beam 16-40 WF; z from 6 ft 0-1/4 roadline / 2 asphalt / 4 deck / 16 stringer / 16 beam. Beam stock to inside flanges; source shop not specified.",
+    "start_fit": [
+      {
+        "rule": "inside face of south vertical flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside face of south vertical flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "inside face of north vertical flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside face of north vertical flange"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "FB_07",
+    "role": "Transverse floor beam",
+    "section": "WF16x40_HIST",
+    "nominal_start_mm": [
+      39471.59999999999,
+      -2133.6,
+      1073.1499999999999
+    ],
+    "nominal_end_mm": [
+      39471.59999999999,
+      2133.6,
+      1073.1499999999999
+    ],
+    "stock_start_mm": [
+      39471.59999999999,
+      -2006.6,
+      1073.1499999999999
+    ],
+    "stock_end_mm": [
+      39471.59999999999,
+      2006.6,
+      1073.1499999999999
+    ],
+    "stock_length_mm": 4013.2,
+    "note": "R16001 A-A and C-C floor beam 16-40 WF; z from 6 ft 0-1/4 roadline / 2 asphalt / 4 deck / 16 stringer / 16 beam. Beam stock to inside flanges; source shop not specified.",
+    "start_fit": [
+      {
+        "rule": "inside face of south vertical flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside face of south vertical flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "inside face of north vertical flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside face of north vertical flange"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BL_01_01",
+    "role": "Bottom horizontal crossed angle (continuous nominal)",
+    "section": "L5x3x7/16_HIST",
+    "nominal_start_mm": [
+      0.0,
+      -1929.6514757227792,
+      831.8499999999999
+    ],
+    "nominal_end_mm": [
+      5638.799999999999,
+      1929.6514757227792,
+      831.8499999999999
+    ],
+    "stock_start_mm": [
+      -35.86487617737366,
+      -1954.198085371032,
+      831.8499999999999
+    ],
+    "stock_end_mm": [
+      5674.664876177373,
+      1954.198085371032,
+      831.8499999999999
+    ],
+    "stock_length_mm": 6919.950193462378,
+    "note": "A-A bottom lateral angle schedule; actual 5/16 joint plates omitted. Horizontal long leg against floor beam underside; end centerlines inset by the actual mitered long-leg projection from the vertical flange inner face, fitting the section envelope at the nominal bay attachment.",
+    "start_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BL_01_02",
+    "role": "Bottom horizontal crossed angle (split nominal)",
+    "section": "L5x3x7/16_HIST",
+    "nominal_start_mm": [
+      0.0,
+      1929.6514757227792,
+      831.8499999999999
+    ],
+    "nominal_end_mm": [
+      2819.3999999999996,
+      0.0,
+      831.8499999999999
+    ],
+    "stock_start_mm": [
+      -35.86487617737366,
+      1954.198085371032,
+      831.8499999999999
+    ],
+    "stock_end_mm": [
+      2783.535123822626,
+      24.5466096482529,
+      831.8499999999999
+    ],
+    "stock_length_mm": 3416.5144779086036,
+    "note": "A-A nominal crossing geometry; source shop plate/holes unspecified.",
+    "start_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bottom lateral crossing envelope (5/16 plate omitted)",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bottom lateral crossing envelope (5/16 plate omitted)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BL_01_03",
+    "role": "Bottom horizontal crossed angle (split nominal)",
+    "section": "L5x3x7/16_HIST",
+    "nominal_start_mm": [
+      2819.3999999999996,
+      0.0,
+      831.8499999999999
+    ],
+    "nominal_end_mm": [
+      5638.799999999999,
+      -1929.6514757227792,
+      831.8499999999999
+    ],
+    "stock_start_mm": [
+      2855.264876177373,
+      -24.54660964825263,
+      831.8499999999999
+    ],
+    "stock_end_mm": [
+      5674.664876177373,
+      -1954.198085371032,
+      831.8499999999999
+    ],
+    "stock_length_mm": 3416.514477908604,
+    "note": "A-A nominal crossing geometry; source shop plate/holes unspecified.",
+    "start_fit": [
+      {
+        "rule": "bottom lateral crossing envelope (5/16 plate omitted)",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bottom lateral crossing envelope (5/16 plate omitted)"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BL_02_01",
+    "role": "Bottom horizontal crossed angle (continuous nominal)",
+    "section": "L4x3x3/8_HIST",
+    "nominal_start_mm": [
+      5638.799999999999,
+      -1944.8696502199446,
+      831.8499999999999
+    ],
+    "nominal_end_mm": [
+      11277.599999999999,
+      1948.0446502199445,
+      831.8499999999999
+    ],
+    "stock_start_mm": [
+      5609.938636885272,
+      -1964.7949558167934,
+      831.8499999999999
+    ],
+    "stock_end_mm": [
+      11306.461363114726,
+      1967.9699558167933,
+      831.8499999999999
+    ],
+    "stock_length_mm": 6922.211425594063,
+    "note": "A-A bottom lateral angle schedule; actual 5/16 joint plates omitted. Horizontal long leg against floor beam underside; end centerlines inset by the actual mitered long-leg projection from the vertical flange inner face, fitting the section envelope at the nominal bay attachment.",
+    "start_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BL_02_02",
+    "role": "Bottom horizontal crossed angle (split nominal)",
+    "section": "L4x3x3/8_HIST",
+    "nominal_start_mm": [
+      5638.799999999999,
+      1944.8696502199446,
+      831.8499999999999
+    ],
+    "nominal_end_mm": [
+      8455.90054146864,
+      0.0,
+      831.8499999999999
+    ],
+    "stock_start_mm": [
+      5609.938636885272,
+      1964.7949558167934,
+      831.8499999999999
+    ],
+    "stock_end_mm": [
+      8427.03917835391,
+      19.9253055968495,
+      831.8499999999999
+    ],
+    "stock_length_mm": 3423.240192725241,
+    "note": "A-A nominal crossing geometry; source shop plate/holes unspecified.",
+    "start_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bottom lateral crossing envelope (5/16 plate omitted)",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bottom lateral crossing envelope (5/16 plate omitted)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BL_02_03",
+    "role": "Bottom horizontal crossed angle (split nominal)",
+    "section": "L4x3x3/8_HIST",
+    "nominal_start_mm": [
+      8455.90054146864,
+      0.0,
+      831.8499999999999
+    ],
+    "nominal_end_mm": [
+      11277.599999999999,
+      -1948.0446502199445,
+      831.8499999999999
+    ],
+    "stock_start_mm": [
+      8484.761904583367,
+      -19.92530559684841,
+      831.8499999999999
+    ],
+    "stock_end_mm": [
+      11306.461363114726,
+      -1967.9699558167933,
+      831.8499999999999
+    ],
+    "stock_length_mm": 3428.8286328608947,
+    "note": "A-A nominal crossing geometry; source shop plate/holes unspecified.",
+    "start_fit": [
+      {
+        "rule": "bottom lateral crossing envelope (5/16 plate omitted)",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bottom lateral crossing envelope (5/16 plate omitted)"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BL_03_01",
+    "role": "Bottom horizontal crossed angle (continuous nominal)",
+    "section": "L3.5x2.5x5/16_HIST",
+    "nominal_start_mm": [
+      11277.599999999999,
+      -1955.6923515751391,
+      838.1999999999999
+    ],
+    "nominal_end_mm": [
+      16916.399999999998,
+      1952.5173515751392,
+      838.1999999999999
+    ],
+    "stock_start_mm": [
+      11252.279239387217,
+      -1973.2419795665596,
+      838.1999999999999
+    ],
+    "stock_end_mm": [
+      16941.72076061278,
+      1970.0669795665597,
+      838.1999999999999
+    ],
+    "stock_length_mm": 6922.386176068552,
+    "note": "A-A bottom lateral angle schedule; actual 5/16 joint plates omitted. Horizontal long leg against floor beam underside; end centerlines inset by the actual mitered long-leg projection from the vertical flange inner face, fitting the section envelope at the nominal bay attachment.",
+    "start_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BL_03_02",
+    "role": "Bottom horizontal crossed angle (split nominal)",
+    "section": "L3.5x2.5x5/16_HIST",
+    "nominal_start_mm": [
+      11277.599999999999,
+      1955.6923515751391,
+      838.1999999999999
+    ],
+    "nominal_end_mm": [
+      14099.290459233234,
+      -2.2737367544323206e-13,
+      838.1999999999999
+    ],
+    "stock_start_mm": [
+      11252.279239387217,
+      1973.2419795665596,
+      838.1999999999999
+    ],
+    "stock_end_mm": [
+      14073.969698620453,
+      17.549627991420216,
+      838.1999999999999
+    ],
+    "stock_length_mm": 3433.1719475926875,
+    "note": "A-A nominal crossing geometry; source shop plate/holes unspecified.",
+    "start_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bottom lateral crossing envelope (5/16 plate omitted)",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bottom lateral crossing envelope (5/16 plate omitted)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BL_03_03",
+    "role": "Bottom horizontal crossed angle (split nominal)",
+    "section": "L3.5x2.5x5/16_HIST",
+    "nominal_start_mm": [
+      14099.290459233234,
+      -2.2737367544323206e-13,
+      838.1999999999999
+    ],
+    "nominal_end_mm": [
+      16916.399999999998,
+      -1952.5173515751392,
+      838.1999999999999
+    ],
+    "stock_start_mm": [
+      14124.611219846016,
+      -17.549627991420685,
+      838.1999999999999
+    ],
+    "stock_end_mm": [
+      16941.72076061278,
+      -1970.0669795665597,
+      838.1999999999999
+    ],
+    "stock_length_mm": 3427.5983097325056,
+    "note": "A-A nominal crossing geometry; source shop plate/holes unspecified.",
+    "start_fit": [
+      {
+        "rule": "bottom lateral crossing envelope (5/16 plate omitted)",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bottom lateral crossing envelope (5/16 plate omitted)"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BL_04_01",
+    "role": "Bottom horizontal crossed angle (continuous nominal)",
+    "section": "L3.5x2.5x5/16_HIST",
+    "nominal_start_mm": [
+      16916.399999999998,
+      -1952.5314780479953,
+      838.1999999999999
+    ],
+    "nominal_end_mm": [
+      22555.199999999997,
+      1952.5314780479953,
+      838.1999999999999
+    ],
+    "stock_start_mm": [
+      16891.0930165107,
+      -1970.0574345909831,
+      838.1999999999999
+    ],
+    "stock_end_mm": [
+      22580.506983489297,
+      1970.0574345909831,
+      838.1999999999999
+    ],
+    "stock_length_mm": 6920.544521206403,
+    "note": "A-A bottom lateral angle schedule; actual 5/16 joint plates omitted. Horizontal long leg against floor beam underside; end centerlines inset by the actual mitered long-leg projection from the vertical flange inner face, fitting the section envelope at the nominal bay attachment.",
+    "start_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BL_04_02",
+    "role": "Bottom horizontal crossed angle (split nominal)",
+    "section": "L3.5x2.5x5/16_HIST",
+    "nominal_start_mm": [
+      16916.399999999998,
+      1952.5314780479953,
+      838.1999999999999
+    ],
+    "nominal_end_mm": [
+      19735.799999999996,
+      0.0,
+      838.1999999999999
+    ],
+    "stock_start_mm": [
+      16891.0930165107,
+      1970.0574345909831,
+      838.1999999999999
+    ],
+    "stock_end_mm": [
+      19710.493016510696,
+      17.52595654298825,
+      838.1999999999999
+    ],
+    "stock_length_mm": 3429.4891066700116,
+    "note": "A-A nominal crossing geometry; source shop plate/holes unspecified.",
+    "start_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bottom lateral crossing envelope (5/16 plate omitted)",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bottom lateral crossing envelope (5/16 plate omitted)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BL_04_03",
+    "role": "Bottom horizontal crossed angle (split nominal)",
+    "section": "L3.5x2.5x5/16_HIST",
+    "nominal_start_mm": [
+      19735.799999999996,
+      0.0,
+      838.1999999999999
+    ],
+    "nominal_end_mm": [
+      22555.199999999997,
+      -1952.5314780479953,
+      838.1999999999999
+    ],
+    "stock_start_mm": [
+      19761.106983489295,
+      -17.525956542988226,
+      838.1999999999999
+    ],
+    "stock_end_mm": [
+      22580.506983489297,
+      -1970.0574345909831,
+      838.1999999999999
+    ],
+    "stock_length_mm": 3429.4891066700147,
+    "note": "A-A nominal crossing geometry; source shop plate/holes unspecified.",
+    "start_fit": [
+      {
+        "rule": "bottom lateral crossing envelope (5/16 plate omitted)",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bottom lateral crossing envelope (5/16 plate omitted)"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BL_05_01",
+    "role": "Bottom horizontal crossed angle (continuous nominal)",
+    "section": "L3.5x2.5x5/16_HIST",
+    "nominal_start_mm": [
+      22555.199999999997,
+      -1952.5173515751392,
+      838.1999999999999
+    ],
+    "nominal_end_mm": [
+      28193.999999999996,
+      1955.6923515751391,
+      838.1999999999999
+    ],
+    "stock_start_mm": [
+      22529.879239387214,
+      -1970.0669795665597,
+      838.1999999999999
+    ],
+    "stock_end_mm": [
+      28219.32076061278,
+      1973.2419795665596,
+      838.1999999999999
+    ],
+    "stock_length_mm": 6922.386176068553,
+    "note": "A-A bottom lateral angle schedule; actual 5/16 joint plates omitted. Horizontal long leg against floor beam underside; end centerlines inset by the actual mitered long-leg projection from the vertical flange inner face, fitting the section envelope at the nominal bay attachment.",
+    "start_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BL_05_02",
+    "role": "Bottom horizontal crossed angle (split nominal)",
+    "section": "L3.5x2.5x5/16_HIST",
+    "nominal_start_mm": [
+      22555.199999999997,
+      1952.5173515751392,
+      838.1999999999999
+    ],
+    "nominal_end_mm": [
+      25372.30954076676,
+      0.0,
+      838.1999999999999
+    ],
+    "stock_start_mm": [
+      22529.879239387214,
+      1970.0669795665597,
+      838.1999999999999
+    ],
+    "stock_end_mm": [
+      25346.988780153977,
+      17.549627991421012,
+      838.1999999999999
+    ],
+    "stock_length_mm": 3427.5983097325043,
+    "note": "A-A nominal crossing geometry; source shop plate/holes unspecified.",
+    "start_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bottom lateral crossing envelope (5/16 plate omitted)",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bottom lateral crossing envelope (5/16 plate omitted)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BL_05_03",
+    "role": "Bottom horizontal crossed angle (split nominal)",
+    "section": "L3.5x2.5x5/16_HIST",
+    "nominal_start_mm": [
+      25372.30954076676,
+      0.0,
+      838.1999999999999
+    ],
+    "nominal_end_mm": [
+      28193.999999999996,
+      -1955.6923515751391,
+      838.1999999999999
+    ],
+    "stock_start_mm": [
+      25397.630301379544,
+      -17.549627991420998,
+      838.1999999999999
+    ],
+    "stock_end_mm": [
+      28219.32076061278,
+      -1973.2419795665596,
+      838.1999999999999
+    ],
+    "stock_length_mm": 3433.171947592687,
+    "note": "A-A nominal crossing geometry; source shop plate/holes unspecified.",
+    "start_fit": [
+      {
+        "rule": "bottom lateral crossing envelope (5/16 plate omitted)",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bottom lateral crossing envelope (5/16 plate omitted)"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BL_06_01",
+    "role": "Bottom horizontal crossed angle (continuous nominal)",
+    "section": "L4x3x3/8_HIST",
+    "nominal_start_mm": [
+      28193.999999999996,
+      -1948.0446502199445,
+      831.8499999999999
+    ],
+    "nominal_end_mm": [
+      33832.799999999996,
+      1944.8696502199446,
+      831.8499999999999
+    ],
+    "stock_start_mm": [
+      28165.13863688527,
+      -1967.9699558167933,
+      831.8499999999999
+    ],
+    "stock_end_mm": [
+      33861.66136311473,
+      1964.7949558167934,
+      831.8499999999999
+    ],
+    "stock_length_mm": 6922.211425594065,
+    "note": "A-A bottom lateral angle schedule; actual 5/16 joint plates omitted. Horizontal long leg against floor beam underside; end centerlines inset by the actual mitered long-leg projection from the vertical flange inner face, fitting the section envelope at the nominal bay attachment.",
+    "start_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BL_06_02",
+    "role": "Bottom horizontal crossed angle (split nominal)",
+    "section": "L4x3x3/8_HIST",
+    "nominal_start_mm": [
+      28193.999999999996,
+      1948.0446502199445,
+      831.8499999999999
+    ],
+    "nominal_end_mm": [
+      31015.699458531355,
+      -2.2737367544323206e-13,
+      831.8499999999999
+    ],
+    "stock_start_mm": [
+      28165.13863688527,
+      1967.9699558167933,
+      831.8499999999999
+    ],
+    "stock_end_mm": [
+      30986.838095416628,
+      19.925305596848187,
+      831.8499999999999
+    ],
+    "stock_length_mm": 3428.8286328608947,
+    "note": "A-A nominal crossing geometry; source shop plate/holes unspecified.",
+    "start_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bottom lateral crossing envelope (5/16 plate omitted)",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bottom lateral crossing envelope (5/16 plate omitted)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BL_06_03",
+    "role": "Bottom horizontal crossed angle (split nominal)",
+    "section": "L4x3x3/8_HIST",
+    "nominal_start_mm": [
+      31015.699458531355,
+      -2.2737367544323206e-13,
+      831.8499999999999
+    ],
+    "nominal_end_mm": [
+      33832.799999999996,
+      -1944.8696502199446,
+      831.8499999999999
+    ],
+    "stock_start_mm": [
+      31044.560821646082,
+      -19.925305596848624,
+      831.8499999999999
+    ],
+    "stock_end_mm": [
+      33861.66136311473,
+      -1964.7949558167934,
+      831.8499999999999
+    ],
+    "stock_length_mm": 3423.240192725246,
+    "note": "A-A nominal crossing geometry; source shop plate/holes unspecified.",
+    "start_fit": [
+      {
+        "rule": "bottom lateral crossing envelope (5/16 plate omitted)",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bottom lateral crossing envelope (5/16 plate omitted)"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BL_07_01",
+    "role": "Bottom horizontal crossed angle (continuous nominal)",
+    "section": "L5x3x7/16_HIST",
+    "nominal_start_mm": [
+      33832.799999999996,
+      -1929.6514757227792,
+      831.8499999999999
+    ],
+    "nominal_end_mm": [
+      39471.59999999999,
+      1929.6514757227792,
+      831.8499999999999
+    ],
+    "stock_start_mm": [
+      33796.93512382262,
+      -1954.198085371032,
+      831.8499999999999
+    ],
+    "stock_end_mm": [
+      39507.464876177364,
+      1954.198085371032,
+      831.8499999999999
+    ],
+    "stock_length_mm": 6919.950193462373,
+    "note": "A-A bottom lateral angle schedule; actual 5/16 joint plates omitted. Horizontal long leg against floor beam underside; end centerlines inset by the actual mitered long-leg projection from the vertical flange inner face, fitting the section envelope at the nominal bay attachment.",
+    "start_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BL_07_02",
+    "role": "Bottom horizontal crossed angle (split nominal)",
+    "section": "L5x3x7/16_HIST",
+    "nominal_start_mm": [
+      33832.799999999996,
+      1929.6514757227792,
+      831.8499999999999
+    ],
+    "nominal_end_mm": [
+      36652.2,
+      0.0,
+      831.8499999999999
+    ],
+    "stock_start_mm": [
+      33796.93512382262,
+      1954.198085371032,
+      831.8499999999999
+    ],
+    "stock_end_mm": [
+      36616.335123822624,
+      24.546609648252748,
+      831.8499999999999
+    ],
+    "stock_length_mm": 3416.514477908605,
+    "note": "A-A nominal crossing geometry; source shop plate/holes unspecified.",
+    "start_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bottom lateral crossing envelope (5/16 plate omitted)",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bottom lateral crossing envelope (5/16 plate omitted)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BL_07_03",
+    "role": "Bottom horizontal crossed angle (split nominal)",
+    "section": "L5x3x7/16_HIST",
+    "nominal_start_mm": [
+      36652.2,
+      0.0,
+      831.8499999999999
+    ],
+    "nominal_end_mm": [
+      39471.59999999999,
+      -1929.6514757227792,
+      831.8499999999999
+    ],
+    "stock_start_mm": [
+      36688.06487617737,
+      -24.546609648252822,
+      831.8499999999999
+    ],
+    "stock_end_mm": [
+      39507.464876177364,
+      -1954.198085371032,
+      831.8499999999999
+    ],
+    "stock_length_mm": 3416.514477908599,
+    "note": "A-A nominal crossing geometry; source shop plate/holes unspecified.",
+    "start_fit": [
+      {
+        "rule": "bottom lateral crossing envelope (5/16 plate omitted)",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bottom lateral crossing envelope (5/16 plate omitted)"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "bay station plane, nominal lateral attachment",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "bay station plane, nominal lateral attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_EC_01_L",
+    "role": "Exterior bent channel (lower straight reference)",
+    "section": "U6x15.3_HIST",
+    "nominal_start_mm": [
+      5638.799999999999,
+      -2260.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      5638.799999999999,
+      -3275.761964959754,
+      1276.35
+    ],
+    "stock_start_mm": [
+      5638.799999999999,
+      -2225.8118369610447,
+      -43.73870714958367
+    ],
+    "stock_end_mm": [
+      5638.799999999999,
+      -3292.6118369610786,
+      1297.5351259909478
+    ],
+    "stock_length_mm": 1713.7904584480468,
+    "note": "C-C 6-in15.3 at L1/U1; 8-in18.7 others. Actual bend/connection cut detail not dimensioned; two reference miter segments.",
+    "start_fit": [
+      {
+        "rule": "outer flange of lower chord",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "outer flange of lower chord"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_EC_01_U",
+    "role": "Exterior bent channel (upper straight reference)",
+    "section": "U6x15.3_HIST",
+    "nominal_start_mm": [
+      5638.799999999999,
+      -3275.761964959754,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      5638.799999999999,
+      -2260.6,
+      3536.95
+    ],
+    "stock_start_mm": [
+      5638.799999999999,
+      -3286.850951103867,
+      1251.6566378148086
+    ],
+    "stock_end_mm": [
+      5638.799999999999,
+      -2301.1490488961667,
+      3446.6538865731054
+    ],
+    "stock_length_mm": 2406.1631619805776,
+    "note": "C-C overall 3 ft 6 in outer-surface outstand (exact nominal miter profile); top center ~8 in below dimensioned plate top, scaled from diagram.",
+    "start_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "perpendicular profile envelope",
+        "constraints": [
+          "outer vertical flange nominal attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_ET_01",
+    "role": "Exterior horizontal angle tie",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      5638.799999999999,
+      -2260.6,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      5638.799999999999,
+      -3275.761964959754,
+      1276.35
+    ],
+    "stock_start_mm": [
+      5638.799999999999,
+      -2260.6,
+      1276.35
+    ],
+    "stock_end_mm": [
+      5638.799999999999,
+      -3183.6128132920294,
+      1276.35
+    ],
+    "stock_length_mm": 923.0128132920295,
+    "note": "C-C 3-1/2 x 3-1/2 x 5/16 L; tie centerline at floor-top nominal level, shop attachment to 5/16 plate not modelled.",
+    "start_fit": [],
+    "end_fit": [
+      {
+        "rule": "interior face of nominal bent channel",
+        "fit_envelope_extra_mm": 63.3839661839515,
+        "constraints": [
+          "interior face of nominal bent channel",
+          "interior face of nominal bent channel"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_EC_02_L",
+    "role": "Exterior bent channel (lower straight reference)",
+    "section": "U8x18.7_HIST",
+    "nominal_start_mm": [
+      11277.599999999999,
+      -2260.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      11277.599999999999,
+      -3280.264050383826,
+      1276.35
+    ],
+    "stock_start_mm": [
+      11277.599999999999,
+      -2231.0808564411946,
+      -36.950168898372844
+    ],
+    "stock_end_mm": [
+      11277.599999999999,
+      -3294.7058564412055,
+      1294.42732571762
+    ],
+    "stock_length_mm": 1704.0728193932857,
+    "note": "C-C 6-in15.3 at L1/U1; 8-in18.7 others. Actual bend/connection cut detail not dimensioned; two reference miter segments.",
+    "start_fit": [
+      {
+        "rule": "outer flange of lower chord",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "outer flange of lower chord"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_EC_02_U",
+    "role": "Exterior bent channel (upper straight reference)",
+    "section": "U8x18.7_HIST",
+    "nominal_start_mm": [
+      11277.599999999999,
+      -3280.264050383826,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      11277.599999999999,
+      -2257.4249999999997,
+      3536.95
+    ],
+    "stock_start_mm": [
+      11277.599999999999,
+      -3289.802132418895,
+      1255.2696665493118
+    ],
+    "stock_end_mm": [
+      11277.599999999999,
+      -2291.847867581116,
+      3460.871232353545
+    ],
+    "stock_length_mm": 2420.8657504673815,
+    "note": "C-C overall 3 ft 6 in outer-surface outstand (exact nominal miter profile); top center ~8 in below dimensioned plate top, scaled from diagram.",
+    "start_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "perpendicular profile envelope",
+        "constraints": [
+          "outer vertical flange nominal attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_ET_02",
+    "role": "Exterior horizontal angle tie",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      11277.599999999999,
+      -2257.4249999999997,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      11277.599999999999,
+      -3280.264050383826,
+      1276.35
+    ],
+    "stock_start_mm": [
+      11277.599999999999,
+      -2257.4249999999997,
+      1276.35
+    ],
+    "stock_end_mm": [
+      11277.599999999999,
+      -3196.394326732733,
+      1276.35
+    ],
+    "stock_length_mm": 938.9693267327334,
+    "note": "C-C 3-1/2 x 3-1/2 x 5/16 L; tie centerline at floor-top nominal level, shop attachment to 5/16 plate not modelled.",
+    "start_fit": [],
+    "end_fit": [
+      {
+        "rule": "interior face of nominal bent channel",
+        "fit_envelope_extra_mm": 62.5116987587696,
+        "constraints": [
+          "interior face of nominal bent channel",
+          "interior face of nominal bent channel"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_EC_03_L",
+    "role": "Exterior bent channel (lower straight reference)",
+    "section": "U8x18.7_HIST",
+    "nominal_start_mm": [
+      16916.399999999998,
+      -2260.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      16916.399999999998,
+      -3283.4229809950275,
+      1276.35
+    ],
+    "stock_start_mm": [
+      16916.399999999998,
+      -2231.1164747353296,
+      -36.79160340624492
+    ],
+    "stock_end_mm": [
+      16916.399999999998,
+      -3297.9164747353407,
+      1294.4359944283344
+    ],
+    "stock_length_mm": 1705.9393767764575,
+    "note": "C-C 6-in15.3 at L1/U1; 8-in18.7 others. Actual bend/connection cut detail not dimensioned; two reference miter segments.",
+    "start_fit": [
+      {
+        "rule": "outer flange of lower chord",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "outer flange of lower chord"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_EC_03_U",
+    "role": "Exterior bent channel (upper straight reference)",
+    "section": "U8x18.7_HIST",
+    "nominal_start_mm": [
+      16916.399999999998,
+      -3283.4229809950275,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      16916.399999999998,
+      -2260.6,
+      3536.95
+    ],
+    "stock_start_mm": [
+      16916.399999999998,
+      -3292.9770405185172,
+      1255.2340225922676
+    ],
+    "stock_end_mm": [
+      16916.399999999998,
+      -2295.022959481494,
+      3460.8698339793227
+    ],
+    "stock_length_mm": 2420.8968751955304,
+    "note": "C-C overall 3 ft 6 in outer-surface outstand (exact nominal miter profile); top center ~8 in below dimensioned plate top, scaled from diagram.",
+    "start_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "perpendicular profile envelope",
+        "constraints": [
+          "outer vertical flange nominal attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_ET_03",
+    "role": "Exterior horizontal angle tie",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      16916.399999999998,
+      -2260.6,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      16916.399999999998,
+      -3283.4229809950275,
+      1276.35
+    ],
+    "stock_start_mm": [
+      16916.399999999998,
+      -2260.6,
+      1276.35
+    ],
+    "stock_end_mm": [
+      16916.399999999998,
+      -3199.3848235191494,
+      1276.35
+    ],
+    "stock_length_mm": 938.7848235191495,
+    "note": "C-C 3-1/2 x 3-1/2 x 5/16 L; tie centerline at floor-top nominal level, shop attachment to 5/16 plate not modelled.",
+    "start_fit": [],
+    "end_fit": [
+      {
+        "rule": "interior face of nominal bent channel",
+        "fit_envelope_extra_mm": 62.6799273266524,
+        "constraints": [
+          "interior face of nominal bent channel",
+          "interior face of nominal bent channel"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_EC_04_L",
+    "role": "Exterior bent channel (lower straight reference)",
+    "section": "U8x18.7_HIST",
+    "nominal_start_mm": [
+      22555.199999999997,
+      -2260.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      22555.199999999997,
+      -3283.4229809950275,
+      1276.35
+    ],
+    "stock_start_mm": [
+      22555.199999999997,
+      -2231.1164747353296,
+      -36.79160340624492
+    ],
+    "stock_end_mm": [
+      22555.199999999997,
+      -3297.9164747353407,
+      1294.4359944283344
+    ],
+    "stock_length_mm": 1705.9393767764575,
+    "note": "C-C 6-in15.3 at L1/U1; 8-in18.7 others. Actual bend/connection cut detail not dimensioned; two reference miter segments.",
+    "start_fit": [
+      {
+        "rule": "outer flange of lower chord",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "outer flange of lower chord"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_EC_04_U",
+    "role": "Exterior bent channel (upper straight reference)",
+    "section": "U8x18.7_HIST",
+    "nominal_start_mm": [
+      22555.199999999997,
+      -3283.4229809950275,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      22555.199999999997,
+      -2260.6,
+      3536.95
+    ],
+    "stock_start_mm": [
+      22555.199999999997,
+      -3292.9770405185172,
+      1255.2340225922676
+    ],
+    "stock_end_mm": [
+      22555.199999999997,
+      -2295.022959481494,
+      3460.8698339793227
+    ],
+    "stock_length_mm": 2420.8968751955304,
+    "note": "C-C overall 3 ft 6 in outer-surface outstand (exact nominal miter profile); top center ~8 in below dimensioned plate top, scaled from diagram.",
+    "start_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "perpendicular profile envelope",
+        "constraints": [
+          "outer vertical flange nominal attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_ET_04",
+    "role": "Exterior horizontal angle tie",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      22555.199999999997,
+      -2260.6,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      22555.199999999997,
+      -3283.4229809950275,
+      1276.35
+    ],
+    "stock_start_mm": [
+      22555.199999999997,
+      -2260.6,
+      1276.35
+    ],
+    "stock_end_mm": [
+      22555.199999999997,
+      -3199.3848235191494,
+      1276.35
+    ],
+    "stock_length_mm": 938.7848235191495,
+    "note": "C-C 3-1/2 x 3-1/2 x 5/16 L; tie centerline at floor-top nominal level, shop attachment to 5/16 plate not modelled.",
+    "start_fit": [],
+    "end_fit": [
+      {
+        "rule": "interior face of nominal bent channel",
+        "fit_envelope_extra_mm": 62.6799273266524,
+        "constraints": [
+          "interior face of nominal bent channel",
+          "interior face of nominal bent channel"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_EC_05_L",
+    "role": "Exterior bent channel (lower straight reference)",
+    "section": "U8x18.7_HIST",
+    "nominal_start_mm": [
+      28193.999999999996,
+      -2260.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      28193.999999999996,
+      -3280.264050383826,
+      1276.35
+    ],
+    "stock_start_mm": [
+      28193.999999999996,
+      -2231.0808564411946,
+      -36.950168898372844
+    ],
+    "stock_end_mm": [
+      28193.999999999996,
+      -3294.7058564412055,
+      1294.42732571762
+    ],
+    "stock_length_mm": 1704.0728193932857,
+    "note": "C-C 6-in15.3 at L1/U1; 8-in18.7 others. Actual bend/connection cut detail not dimensioned; two reference miter segments.",
+    "start_fit": [
+      {
+        "rule": "outer flange of lower chord",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "outer flange of lower chord"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_EC_05_U",
+    "role": "Exterior bent channel (upper straight reference)",
+    "section": "U8x18.7_HIST",
+    "nominal_start_mm": [
+      28193.999999999996,
+      -3280.264050383826,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      28193.999999999996,
+      -2257.4249999999997,
+      3536.95
+    ],
+    "stock_start_mm": [
+      28193.999999999996,
+      -3289.802132418895,
+      1255.2696665493118
+    ],
+    "stock_end_mm": [
+      28193.999999999996,
+      -2291.847867581116,
+      3460.871232353545
+    ],
+    "stock_length_mm": 2420.8657504673815,
+    "note": "C-C overall 3 ft 6 in outer-surface outstand (exact nominal miter profile); top center ~8 in below dimensioned plate top, scaled from diagram.",
+    "start_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "perpendicular profile envelope",
+        "constraints": [
+          "outer vertical flange nominal attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_ET_05",
+    "role": "Exterior horizontal angle tie",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      28193.999999999996,
+      -2257.4249999999997,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      28193.999999999996,
+      -3280.264050383826,
+      1276.35
+    ],
+    "stock_start_mm": [
+      28193.999999999996,
+      -2257.4249999999997,
+      1276.35
+    ],
+    "stock_end_mm": [
+      28193.999999999996,
+      -3196.394326732733,
+      1276.35
+    ],
+    "stock_length_mm": 938.9693267327334,
+    "note": "C-C 3-1/2 x 3-1/2 x 5/16 L; tie centerline at floor-top nominal level, shop attachment to 5/16 plate not modelled.",
+    "start_fit": [],
+    "end_fit": [
+      {
+        "rule": "interior face of nominal bent channel",
+        "fit_envelope_extra_mm": 62.5116987587696,
+        "constraints": [
+          "interior face of nominal bent channel",
+          "interior face of nominal bent channel"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_EC_06_L",
+    "role": "Exterior bent channel (lower straight reference)",
+    "section": "U6x15.3_HIST",
+    "nominal_start_mm": [
+      33832.799999999996,
+      -2260.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      33832.799999999996,
+      -3275.761964959754,
+      1276.35
+    ],
+    "stock_start_mm": [
+      33832.799999999996,
+      -2225.8118369610447,
+      -43.73870714958367
+    ],
+    "stock_end_mm": [
+      33832.799999999996,
+      -3292.6118369610786,
+      1297.5351259909478
+    ],
+    "stock_length_mm": 1713.7904584480468,
+    "note": "C-C 6-in15.3 at L1/U1; 8-in18.7 others. Actual bend/connection cut detail not dimensioned; two reference miter segments.",
+    "start_fit": [
+      {
+        "rule": "outer flange of lower chord",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "outer flange of lower chord"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_EC_06_U",
+    "role": "Exterior bent channel (upper straight reference)",
+    "section": "U6x15.3_HIST",
+    "nominal_start_mm": [
+      33832.799999999996,
+      -3275.761964959754,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      33832.799999999996,
+      -2260.6,
+      3536.95
+    ],
+    "stock_start_mm": [
+      33832.799999999996,
+      -3286.850951103867,
+      1251.6566378148086
+    ],
+    "stock_end_mm": [
+      33832.799999999996,
+      -2301.1490488961667,
+      3446.6538865731054
+    ],
+    "stock_length_mm": 2406.1631619805776,
+    "note": "C-C overall 3 ft 6 in outer-surface outstand (exact nominal miter profile); top center ~8 in below dimensioned plate top, scaled from diagram.",
+    "start_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "perpendicular profile envelope",
+        "constraints": [
+          "outer vertical flange nominal attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_ET_06",
+    "role": "Exterior horizontal angle tie",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      33832.799999999996,
+      -2260.6,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      33832.799999999996,
+      -3275.761964959754,
+      1276.35
+    ],
+    "stock_start_mm": [
+      33832.799999999996,
+      -2260.6,
+      1276.35
+    ],
+    "stock_end_mm": [
+      33832.799999999996,
+      -3183.6128132920294,
+      1276.35
+    ],
+    "stock_length_mm": 923.0128132920295,
+    "note": "C-C 3-1/2 x 3-1/2 x 5/16 L; tie centerline at floor-top nominal level, shop attachment to 5/16 plate not modelled.",
+    "start_fit": [],
+    "end_fit": [
+      {
+        "rule": "interior face of nominal bent channel",
+        "fit_envelope_extra_mm": 63.3839661839515,
+        "constraints": [
+          "interior face of nominal bent channel",
+          "interior face of nominal bent channel"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_IK_01_1",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      5590.381249999999,
+      -2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      5590.381249999999,
+      -1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      5590.381249999999,
+      -2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      5590.381249999999,
+      -1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_IK_01_2",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      5687.218749999999,
+      -2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      5687.218749999999,
+      -1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      5687.218749999999,
+      -2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      5687.218749999999,
+      -1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_IK_02_1",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      11229.181249999998,
+      -2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      11229.181249999998,
+      -1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      11229.181249999998,
+      -2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      11229.181249999998,
+      -1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_IK_02_2",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      11326.01875,
+      -2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      11326.01875,
+      -1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      11326.01875,
+      -2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      11326.01875,
+      -1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_IK_03_1",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      16867.981249999997,
+      -2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      16867.981249999997,
+      -1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      16867.981249999997,
+      -2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      16867.981249999997,
+      -1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_IK_03_2",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      16964.81875,
+      -2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      16964.81875,
+      -1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      16964.81875,
+      -2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      16964.81875,
+      -1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_IK_04_1",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      22506.781249999996,
+      -2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      22506.781249999996,
+      -1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      22506.781249999996,
+      -2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      22506.781249999996,
+      -1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_IK_04_2",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      22603.618749999998,
+      -2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      22603.618749999998,
+      -1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      22603.618749999998,
+      -2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      22603.618749999998,
+      -1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_IK_05_1",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      28145.581249999996,
+      -2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      28145.581249999996,
+      -1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      28145.581249999996,
+      -2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      28145.581249999996,
+      -1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_IK_05_2",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      28242.418749999997,
+      -2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      28242.418749999997,
+      -1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      28242.418749999997,
+      -2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      28242.418749999997,
+      -1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_IK_06_1",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      33784.38125,
+      -2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      33784.38125,
+      -1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      33784.38125,
+      -2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      33784.38125,
+      -1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S_IK_06_2",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      33881.21874999999,
+      -2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      33881.21874999999,
+      -1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      33881.21874999999,
+      -2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      33881.21874999999,
+      -1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_EC_01_L",
+    "role": "Exterior bent channel (lower straight reference)",
+    "section": "U6x15.3_HIST",
+    "nominal_start_mm": [
+      5638.799999999999,
+      2260.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      5638.799999999999,
+      3275.761964959754,
+      1276.35
+    ],
+    "stock_start_mm": [
+      5638.799999999999,
+      2225.8118369610447,
+      -43.73870714958367
+    ],
+    "stock_end_mm": [
+      5638.799999999999,
+      3292.6118369610786,
+      1297.5351259909478
+    ],
+    "stock_length_mm": 1713.7904584480468,
+    "note": "C-C 6-in15.3 at L1/U1; 8-in18.7 others. Actual bend/connection cut detail not dimensioned; two reference miter segments.",
+    "start_fit": [
+      {
+        "rule": "outer flange of lower chord",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "outer flange of lower chord"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_EC_01_U",
+    "role": "Exterior bent channel (upper straight reference)",
+    "section": "U6x15.3_HIST",
+    "nominal_start_mm": [
+      5638.799999999999,
+      3275.761964959754,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      5638.799999999999,
+      2260.6,
+      3536.95
+    ],
+    "stock_start_mm": [
+      5638.799999999999,
+      3286.850951103867,
+      1251.6566378148086
+    ],
+    "stock_end_mm": [
+      5638.799999999999,
+      2301.1490488961667,
+      3446.6538865731054
+    ],
+    "stock_length_mm": 2406.1631619805776,
+    "note": "C-C overall 3 ft 6 in outer-surface outstand (exact nominal miter profile); top center ~8 in below dimensioned plate top, scaled from diagram.",
+    "start_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "perpendicular profile envelope",
+        "constraints": [
+          "outer vertical flange nominal attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_ET_01",
+    "role": "Exterior horizontal angle tie",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      5638.799999999999,
+      2260.6,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      5638.799999999999,
+      3275.761964959754,
+      1276.35
+    ],
+    "stock_start_mm": [
+      5638.799999999999,
+      2260.6,
+      1276.35
+    ],
+    "stock_end_mm": [
+      5638.799999999999,
+      3183.6128132920294,
+      1276.35
+    ],
+    "stock_length_mm": 923.0128132920295,
+    "note": "C-C 3-1/2 x 3-1/2 x 5/16 L; tie centerline at floor-top nominal level, shop attachment to 5/16 plate not modelled.",
+    "start_fit": [],
+    "end_fit": [
+      {
+        "rule": "interior face of nominal bent channel",
+        "fit_envelope_extra_mm": 63.3839661839515,
+        "constraints": [
+          "interior face of nominal bent channel",
+          "interior face of nominal bent channel"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_EC_02_L",
+    "role": "Exterior bent channel (lower straight reference)",
+    "section": "U8x18.7_HIST",
+    "nominal_start_mm": [
+      11277.599999999999,
+      2260.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      11277.599999999999,
+      3280.264050383826,
+      1276.35
+    ],
+    "stock_start_mm": [
+      11277.599999999999,
+      2231.0808564411946,
+      -36.950168898372844
+    ],
+    "stock_end_mm": [
+      11277.599999999999,
+      3294.7058564412055,
+      1294.42732571762
+    ],
+    "stock_length_mm": 1704.0728193932857,
+    "note": "C-C 6-in15.3 at L1/U1; 8-in18.7 others. Actual bend/connection cut detail not dimensioned; two reference miter segments.",
+    "start_fit": [
+      {
+        "rule": "outer flange of lower chord",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "outer flange of lower chord"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_EC_02_U",
+    "role": "Exterior bent channel (upper straight reference)",
+    "section": "U8x18.7_HIST",
+    "nominal_start_mm": [
+      11277.599999999999,
+      3280.264050383826,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      11277.599999999999,
+      2257.4249999999997,
+      3536.95
+    ],
+    "stock_start_mm": [
+      11277.599999999999,
+      3289.802132418895,
+      1255.2696665493118
+    ],
+    "stock_end_mm": [
+      11277.599999999999,
+      2291.847867581116,
+      3460.871232353545
+    ],
+    "stock_length_mm": 2420.8657504673815,
+    "note": "C-C overall 3 ft 6 in outer-surface outstand (exact nominal miter profile); top center ~8 in below dimensioned plate top, scaled from diagram.",
+    "start_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "perpendicular profile envelope",
+        "constraints": [
+          "outer vertical flange nominal attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_ET_02",
+    "role": "Exterior horizontal angle tie",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      11277.599999999999,
+      2257.4249999999997,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      11277.599999999999,
+      3280.264050383826,
+      1276.35
+    ],
+    "stock_start_mm": [
+      11277.599999999999,
+      2257.4249999999997,
+      1276.35
+    ],
+    "stock_end_mm": [
+      11277.599999999999,
+      3196.394326732733,
+      1276.35
+    ],
+    "stock_length_mm": 938.9693267327334,
+    "note": "C-C 3-1/2 x 3-1/2 x 5/16 L; tie centerline at floor-top nominal level, shop attachment to 5/16 plate not modelled.",
+    "start_fit": [],
+    "end_fit": [
+      {
+        "rule": "interior face of nominal bent channel",
+        "fit_envelope_extra_mm": 62.5116987587696,
+        "constraints": [
+          "interior face of nominal bent channel",
+          "interior face of nominal bent channel"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_EC_03_L",
+    "role": "Exterior bent channel (lower straight reference)",
+    "section": "U8x18.7_HIST",
+    "nominal_start_mm": [
+      16916.399999999998,
+      2260.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      16916.399999999998,
+      3283.4229809950275,
+      1276.35
+    ],
+    "stock_start_mm": [
+      16916.399999999998,
+      2231.1164747353296,
+      -36.79160340624492
+    ],
+    "stock_end_mm": [
+      16916.399999999998,
+      3297.9164747353407,
+      1294.4359944283344
+    ],
+    "stock_length_mm": 1705.9393767764575,
+    "note": "C-C 6-in15.3 at L1/U1; 8-in18.7 others. Actual bend/connection cut detail not dimensioned; two reference miter segments.",
+    "start_fit": [
+      {
+        "rule": "outer flange of lower chord",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "outer flange of lower chord"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_EC_03_U",
+    "role": "Exterior bent channel (upper straight reference)",
+    "section": "U8x18.7_HIST",
+    "nominal_start_mm": [
+      16916.399999999998,
+      3283.4229809950275,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      16916.399999999998,
+      2260.6,
+      3536.95
+    ],
+    "stock_start_mm": [
+      16916.399999999998,
+      3292.9770405185172,
+      1255.2340225922676
+    ],
+    "stock_end_mm": [
+      16916.399999999998,
+      2295.022959481494,
+      3460.8698339793227
+    ],
+    "stock_length_mm": 2420.8968751955304,
+    "note": "C-C overall 3 ft 6 in outer-surface outstand (exact nominal miter profile); top center ~8 in below dimensioned plate top, scaled from diagram.",
+    "start_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "perpendicular profile envelope",
+        "constraints": [
+          "outer vertical flange nominal attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_ET_03",
+    "role": "Exterior horizontal angle tie",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      16916.399999999998,
+      2260.6,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      16916.399999999998,
+      3283.4229809950275,
+      1276.35
+    ],
+    "stock_start_mm": [
+      16916.399999999998,
+      2260.6,
+      1276.35
+    ],
+    "stock_end_mm": [
+      16916.399999999998,
+      3199.3848235191494,
+      1276.35
+    ],
+    "stock_length_mm": 938.7848235191495,
+    "note": "C-C 3-1/2 x 3-1/2 x 5/16 L; tie centerline at floor-top nominal level, shop attachment to 5/16 plate not modelled.",
+    "start_fit": [],
+    "end_fit": [
+      {
+        "rule": "interior face of nominal bent channel",
+        "fit_envelope_extra_mm": 62.6799273266524,
+        "constraints": [
+          "interior face of nominal bent channel",
+          "interior face of nominal bent channel"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_EC_04_L",
+    "role": "Exterior bent channel (lower straight reference)",
+    "section": "U8x18.7_HIST",
+    "nominal_start_mm": [
+      22555.199999999997,
+      2260.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      22555.199999999997,
+      3283.4229809950275,
+      1276.35
+    ],
+    "stock_start_mm": [
+      22555.199999999997,
+      2231.1164747353296,
+      -36.79160340624492
+    ],
+    "stock_end_mm": [
+      22555.199999999997,
+      3297.9164747353407,
+      1294.4359944283344
+    ],
+    "stock_length_mm": 1705.9393767764575,
+    "note": "C-C 6-in15.3 at L1/U1; 8-in18.7 others. Actual bend/connection cut detail not dimensioned; two reference miter segments.",
+    "start_fit": [
+      {
+        "rule": "outer flange of lower chord",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "outer flange of lower chord"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_EC_04_U",
+    "role": "Exterior bent channel (upper straight reference)",
+    "section": "U8x18.7_HIST",
+    "nominal_start_mm": [
+      22555.199999999997,
+      3283.4229809950275,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      22555.199999999997,
+      2260.6,
+      3536.95
+    ],
+    "stock_start_mm": [
+      22555.199999999997,
+      3292.9770405185172,
+      1255.2340225922676
+    ],
+    "stock_end_mm": [
+      22555.199999999997,
+      2295.022959481494,
+      3460.8698339793227
+    ],
+    "stock_length_mm": 2420.8968751955304,
+    "note": "C-C overall 3 ft 6 in outer-surface outstand (exact nominal miter profile); top center ~8 in below dimensioned plate top, scaled from diagram.",
+    "start_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "perpendicular profile envelope",
+        "constraints": [
+          "outer vertical flange nominal attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_ET_04",
+    "role": "Exterior horizontal angle tie",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      22555.199999999997,
+      2260.6,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      22555.199999999997,
+      3283.4229809950275,
+      1276.35
+    ],
+    "stock_start_mm": [
+      22555.199999999997,
+      2260.6,
+      1276.35
+    ],
+    "stock_end_mm": [
+      22555.199999999997,
+      3199.3848235191494,
+      1276.35
+    ],
+    "stock_length_mm": 938.7848235191495,
+    "note": "C-C 3-1/2 x 3-1/2 x 5/16 L; tie centerline at floor-top nominal level, shop attachment to 5/16 plate not modelled.",
+    "start_fit": [],
+    "end_fit": [
+      {
+        "rule": "interior face of nominal bent channel",
+        "fit_envelope_extra_mm": 62.6799273266524,
+        "constraints": [
+          "interior face of nominal bent channel",
+          "interior face of nominal bent channel"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_EC_05_L",
+    "role": "Exterior bent channel (lower straight reference)",
+    "section": "U8x18.7_HIST",
+    "nominal_start_mm": [
+      28193.999999999996,
+      2260.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      28193.999999999996,
+      3280.264050383826,
+      1276.35
+    ],
+    "stock_start_mm": [
+      28193.999999999996,
+      2231.0808564411946,
+      -36.950168898372844
+    ],
+    "stock_end_mm": [
+      28193.999999999996,
+      3294.7058564412055,
+      1294.42732571762
+    ],
+    "stock_length_mm": 1704.0728193932857,
+    "note": "C-C 6-in15.3 at L1/U1; 8-in18.7 others. Actual bend/connection cut detail not dimensioned; two reference miter segments.",
+    "start_fit": [
+      {
+        "rule": "outer flange of lower chord",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "outer flange of lower chord"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_EC_05_U",
+    "role": "Exterior bent channel (upper straight reference)",
+    "section": "U8x18.7_HIST",
+    "nominal_start_mm": [
+      28193.999999999996,
+      3280.264050383826,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      28193.999999999996,
+      2257.4249999999997,
+      3536.95
+    ],
+    "stock_start_mm": [
+      28193.999999999996,
+      3289.802132418895,
+      1255.2696665493118
+    ],
+    "stock_end_mm": [
+      28193.999999999996,
+      2291.847867581116,
+      3460.871232353545
+    ],
+    "stock_length_mm": 2420.8657504673815,
+    "note": "C-C overall 3 ft 6 in outer-surface outstand (exact nominal miter profile); top center ~8 in below dimensioned plate top, scaled from diagram.",
+    "start_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "perpendicular profile envelope",
+        "constraints": [
+          "outer vertical flange nominal attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_ET_05",
+    "role": "Exterior horizontal angle tie",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      28193.999999999996,
+      2257.4249999999997,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      28193.999999999996,
+      3280.264050383826,
+      1276.35
+    ],
+    "stock_start_mm": [
+      28193.999999999996,
+      2257.4249999999997,
+      1276.35
+    ],
+    "stock_end_mm": [
+      28193.999999999996,
+      3196.394326732733,
+      1276.35
+    ],
+    "stock_length_mm": 938.9693267327334,
+    "note": "C-C 3-1/2 x 3-1/2 x 5/16 L; tie centerline at floor-top nominal level, shop attachment to 5/16 plate not modelled.",
+    "start_fit": [],
+    "end_fit": [
+      {
+        "rule": "interior face of nominal bent channel",
+        "fit_envelope_extra_mm": 62.5116987587696,
+        "constraints": [
+          "interior face of nominal bent channel",
+          "interior face of nominal bent channel"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_EC_06_L",
+    "role": "Exterior bent channel (lower straight reference)",
+    "section": "U6x15.3_HIST",
+    "nominal_start_mm": [
+      33832.799999999996,
+      2260.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      33832.799999999996,
+      3275.761964959754,
+      1276.35
+    ],
+    "stock_start_mm": [
+      33832.799999999996,
+      2225.8118369610447,
+      -43.73870714958367
+    ],
+    "stock_end_mm": [
+      33832.799999999996,
+      3292.6118369610786,
+      1297.5351259909478
+    ],
+    "stock_length_mm": 1713.7904584480468,
+    "note": "C-C 6-in15.3 at L1/U1; 8-in18.7 others. Actual bend/connection cut detail not dimensioned; two reference miter segments.",
+    "start_fit": [
+      {
+        "rule": "outer flange of lower chord",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "outer flange of lower chord"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_EC_06_U",
+    "role": "Exterior bent channel (upper straight reference)",
+    "section": "U6x15.3_HIST",
+    "nominal_start_mm": [
+      33832.799999999996,
+      3275.761964959754,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      33832.799999999996,
+      2260.6,
+      3536.95
+    ],
+    "stock_start_mm": [
+      33832.799999999996,
+      3286.850951103867,
+      1251.6566378148086
+    ],
+    "stock_end_mm": [
+      33832.799999999996,
+      2301.1490488961667,
+      3446.6538865731054
+    ],
+    "stock_length_mm": 2406.1631619805776,
+    "note": "C-C overall 3 ft 6 in outer-surface outstand (exact nominal miter profile); top center ~8 in below dimensioned plate top, scaled from diagram.",
+    "start_fit": [
+      {
+        "rule": "nominal bent channel apex bisector",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "nominal bent channel apex bisector"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "perpendicular profile envelope",
+        "constraints": [
+          "outer vertical flange nominal attachment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_ET_06",
+    "role": "Exterior horizontal angle tie",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      33832.799999999996,
+      2260.6,
+      1276.35
+    ],
+    "nominal_end_mm": [
+      33832.799999999996,
+      3275.761964959754,
+      1276.35
+    ],
+    "stock_start_mm": [
+      33832.799999999996,
+      2260.6,
+      1276.35
+    ],
+    "stock_end_mm": [
+      33832.799999999996,
+      3183.6128132920294,
+      1276.35
+    ],
+    "stock_length_mm": 923.0128132920295,
+    "note": "C-C 3-1/2 x 3-1/2 x 5/16 L; tie centerline at floor-top nominal level, shop attachment to 5/16 plate not modelled.",
+    "start_fit": [],
+    "end_fit": [
+      {
+        "rule": "interior face of nominal bent channel",
+        "fit_envelope_extra_mm": 63.3839661839515,
+        "constraints": [
+          "interior face of nominal bent channel",
+          "interior face of nominal bent channel"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_IK_01_1",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      5590.381249999999,
+      2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      5590.381249999999,
+      1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      5590.381249999999,
+      2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      5590.381249999999,
+      1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_IK_01_2",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      5687.218749999999,
+      2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      5687.218749999999,
+      1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      5687.218749999999,
+      2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      5687.218749999999,
+      1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_IK_02_1",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      11229.181249999998,
+      2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      11229.181249999998,
+      1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      11229.181249999998,
+      2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      11229.181249999998,
+      1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_IK_02_2",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      11326.01875,
+      2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      11326.01875,
+      1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      11326.01875,
+      2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      11326.01875,
+      1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_IK_03_1",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      16867.981249999997,
+      2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      16867.981249999997,
+      1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      16867.981249999997,
+      2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      16867.981249999997,
+      1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_IK_03_2",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      16964.81875,
+      2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      16964.81875,
+      1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      16964.81875,
+      2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      16964.81875,
+      1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_IK_04_1",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      22506.781249999996,
+      2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      22506.781249999996,
+      1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      22506.781249999996,
+      2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      22506.781249999996,
+      1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_IK_04_2",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      22603.618749999998,
+      2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      22603.618749999998,
+      1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      22603.618749999998,
+      2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      22603.618749999998,
+      1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_IK_05_1",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      28145.581249999996,
+      2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      28145.581249999996,
+      1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      28145.581249999996,
+      2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      28145.581249999996,
+      1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_IK_05_2",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      28242.418749999997,
+      2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      28242.418749999997,
+      1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      28242.418749999997,
+      2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      28242.418749999997,
+      1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_IK_06_1",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      33784.38125,
+      2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      33784.38125,
+      1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      33784.38125,
+      2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      33784.38125,
+      1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N_IK_06_2",
+    "role": "Paired inner floor knee angle",
+    "section": "L3.5x3.5x5/16_HIST",
+    "nominal_start_mm": [
+      33881.21874999999,
+      2006.6,
+      0.0
+    ],
+    "nominal_end_mm": [
+      33881.21874999999,
+      1320.8,
+      869.9499999999999
+    ],
+    "stock_start_mm": [
+      33881.21874999999,
+      2041.507596675673,
+      -44.280932820067
+    ],
+    "stock_end_mm": [
+      33881.21874999999,
+      1299.1066648396263,
+      897.4683973793628
+    ],
+    "stock_length_mm": 1199.1876185660462,
+    "note": "C-C explicit 2Ls-3-1/2 x3-1/2 x5/16 and 5/16 gusset; y floor-attachment from section scale (~32 in inward).",
+    "start_fit": [
+      {
+        "rule": "inside bottom-chord flange",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "inside bottom-chord flange"
+        ]
+      }
+    ],
+    "end_fit": [
+      {
+        "rule": "underside of transverse floor beam",
+        "fit_envelope_extra_mm": 0.0,
+        "constraints": [
+          "underside of transverse floor beam"
+        ]
+      }
+    ]
+  }
+]

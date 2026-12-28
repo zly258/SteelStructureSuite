@@ -1174,11 +1174,14 @@ namespace SteelStructureSuite.Tests
         }
 
         [Fact]
-        public void CapabilityExporter_ExportsAll549SectionsAnd22Bolts()
+        public void CapabilityExporter_ExportsAll561SectionsAnd22Bolts()
         {
             var sections = DslCapabilityCatalogExporter.BuildSectionsCompact();
-            Assert.Equal(549, sections.TotalCount);
+            Assert.Equal(561, sections.TotalCount);
             Assert.Contains(sections.Groups.SelectMany(g => g.Designations), d => d == "W8x18");
+            Assert.Contains(sections.Groups.SelectMany(g => g.Designations), d => d == "WF10x49_HIST");
+            Assert.Contains(sections.Groups.SelectMany(g => g.Designations), d => d == "U8x18.7_HIST");
+            Assert.Contains(sections.Groups.SelectMany(g => g.Designations), d => d == "L3.5x2.5x5/16_HIST");
             Assert.Contains(sections.Groups.SelectMany(g => g.Designations), d => d == "HSS3x3x3/16");
             Assert.Contains(sections.Groups.SelectMany(g => g.Designations), d => d == "RHS140x80x4");
             Assert.Contains(sections.Groups.SelectMany(g => g.Designations), d => d == "L80x40x6");
@@ -1216,7 +1219,7 @@ namespace SteelStructureSuite.Tests
                 var summary = DslCapabilityCatalogExporter.ExportAllToDirectory(tempDir);
                 Assert.Equal(156, summary.StructureCount);
                 Assert.Equal(51, summary.ConnectionCount);
-                Assert.Equal(549, summary.SectionCount);
+                Assert.Equal(561, summary.SectionCount);
                 Assert.Equal(22, summary.BoltCount);
 
                 foreach (var path in new[]

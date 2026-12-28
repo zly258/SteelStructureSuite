@@ -8,7 +8,8 @@ ROOT=Path(__file__).resolve().parents[2]
 CASES=[
  ("industrial_access/Industrial_Access_Ladder_L2001","industrial-access-l2001",16,0),
  ("industrial_frames/Welded_Equipment_Frame_FR531","welded-equipment-frame-fr531",58,2),
- ("industrial_access/Caged_Access_Ladder_149A","caged-access-ladder-149a",51,2)]
+ ("industrial_access/Caged_Access_Ladder_149A","caged-access-ladder-149a",51,2),
+ ("bridge_steel/Ponderosa_USFS_R16001_nominal_primary_steel","Ponderosa-R16001",147,0)]
 class CuratedReferences(unittest.TestCase):
     def test_independent_source_geometry(self):
         for path,case,count,review in CASES:
@@ -29,3 +30,7 @@ class CuratedReferences(unittest.TestCase):
                     byid={p.id.split('/')[0]:p for p in m.parts}
                     self.assertAlmostEqual(rr["measuredGapMm"],byid[rr["a"]].solid.min_gap(byid[rr["b"]].solid,5),places=5)
                 self.assertTrue(f.with_name(f.name.replace(".dsl.json",".png")).is_file())
+                if case=="Ponderosa-R16001":
+                    self.assertEqual(306,len(connections["expected_pairs"]))
+                    self.assertEqual(1,len(qa["referenceContactGraph"]["connected_components"]))
+                    self.assertAlmostEqual(r["bounds_mm"][4]-r["bounds_mm"][1],6654.8,places=5)

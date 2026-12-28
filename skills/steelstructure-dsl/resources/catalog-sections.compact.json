@@ -1,9 +1,9 @@
 {
-  "totalCount": 549,
+  "totalCount": 561,
   "groups": [
     {
       "shapeType": "Angle",
-      "count": 56,
+      "count": 57,
       "designations": [
         "L25x25x3",
         "L30x30x3",
@@ -60,7 +60,8 @@
         "L180x180x16",
         "L200x200x14",
         "L200x200x16",
-        "L200x200x18"
+        "L200x200x18",
+        "L3.5x3.5x5/16_HIST"
       ]
     },
     {
@@ -76,7 +77,7 @@
     },
     {
       "shapeType": "Channel",
-      "count": 32,
+      "count": 34,
       "designations": [
         "C5",
         "C6.3",
@@ -109,7 +110,9 @@
         "C36c",
         "C40a",
         "C40b",
-        "C40c"
+        "C40c",
+        "U6x15.3_HIST",
+        "U8x18.7_HIST"
       ]
     },
     {
@@ -262,7 +265,7 @@
     },
     {
       "shapeType": "HBeam",
-      "count": 52,
+      "count": 58,
       "designations": [
         "HW100x100x6x8",
         "HW125x125x6.5x9",
@@ -315,7 +318,13 @@
         "HN800x300x14x26",
         "HN890x299x15x23",
         "HN900x300x16x28",
-        "W8x18"
+        "W8x18",
+        "WF10x49_HIST",
+        "WF10x23_HIST",
+        "WF10x33_HIST",
+        "WF10x41_HIST",
+        "WF10x21_HIST",
+        "WF16x40_HIST"
       ]
     },
     {
@@ -580,7 +589,7 @@
     },
     {
       "shapeType": "UnequalAngle",
-      "count": 36,
+      "count": 39,
       "designations": [
         "L45x28x4",
         "L56x36x4",
@@ -617,7 +626,10 @@
         "L200x125x12",
         "L200x125x14",
         "L200x125x16",
-        "L80x40x6"
+        "L80x40x6",
+        "L5x3x7/16_HIST",
+        "L4x3x3/8_HIST",
+        "L3.5x2.5x5/16_HIST"
       ]
     },
     {

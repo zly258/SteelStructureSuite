@@ -4,3 +4,4 @@ industrial_grids/FHWA_619_14ft_Welded_Grid_Type_A_B.dsl.json
 industrial_access/Industrial_Access_Ladder_L2001.dsl.json
 industrial_access/Caged_Access_Ladder_149A.dsl.json
 industrial_frames/Welded_Equipment_Frame_FR531.dsl.json
+bridge_steel/Ponderosa_USFS_R16001_nominal_primary_steel.dsl.json

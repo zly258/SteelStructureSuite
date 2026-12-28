@@ -1,0 +1,38 @@
+{
+  "source": "Ponderosa_USFS_R16001_nominal_primary_steel.dsl.json",
+  "sourceSha256": "1d438d11e849faa45e45ee6d34f5f65ac9b846c521e7b7857b918a9c35d79ecd",
+  "geometry": {
+    "PlanId": "e82640a622dc41a08aae0bb2ab67c6b2",
+    "PolicyMode": "geometry-only",
+    "EvaluatedAtUtc": "2026-12-28T07:55:19.1359149Z",
+    "CanExecute": false,
+    "CanExecuteGeometry": true,
+    "EngineeringReviewStatus": "NotEvaluated",
+    "PassCount": 0,
+    "WarningCount": 1,
+    "FailCount": 0,
+    "Diagnostics": [
+      {
+        "Code": "DSL-GEOM-NOT-EVALUATED",
+        "Severity": 1,
+        "NodeId": "",
+        "Path": "$",
+        "Message": "\u51E0\u4F55\u8BED\u4E49\u901A\u8FC7\uFF1B\u5C1A\u672A\u6784\u9020\u5E76\u68C0\u67E5 CAD \u5B9E\u4F53\u3002\u7ED3\u6784\u627F\u8F7D\u529B\u3001\u8377\u8F7D\u3001\u89C4\u8303\u53CA\u65BD\u5DE5\u9A8C\u6536\u5747\u672A\u8BC4\u4F30\u3002",
+        "Suggestion": ""
+      }
+    ],
+    "NodeResults": []
+  },
+  "operations": 147,
+  "engineeringInputs": 0,
+  "strictGate": {
+    "CanExecute": false,
+    "FailCount": 0,
+    "WarningCount": 1,
+    "PassCount": 0,
+    "PolicyMode": "strict",
+    "EngineeringReviewStatus": "NotEvaluated"
+  },
+  "strictFindings": [],
+  "nativeRuntimeTested": false
+}
