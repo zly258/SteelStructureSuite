@@ -173,6 +173,22 @@ class ExactDrawingGeometry(unittest.TestCase):
         for raw in ("H,FlangeTop,200,0,18","H,Web,200,86,18","H,Web,3,0,18","H,Web,200,0,18;H,Web,209,0,18","S,Web,200,65,18,100,90","H,Web,200,NaN,18"):
             with self.assertRaises(ValueError):machining.plan(raw,w,1000)
 
+    def test_open_notches_clip_actual_free_edges(self):
+        from workbench.geometry import Section,member,section
+        from workbench import machining
+        w=Section("W","HBeam",200,150,8,12)
+        l=section("L75x50x6")
+        for sec,raw,expected in ((w,"N,FlangeTop,15,65,30,60;R,Web,300,0,20,50",45*25*12+20*50*8),
+                                  (l,"N,LegH,400,36,15,40",9*40*6)):
+            a,b=(0,0,0),(0,0,1000);stock=member(sec,a,b)
+            f=machining.plan(raw,sec,1000);actual=machining.apply(stock,f,a,b)
+            self.assertAlmostEqual(stock.volume()-actual.volume(),expected,places=4)
+            self.assertLess((actual-stock).volume(),.001)
+            self.assertEqual(len(actual.decompose()),1)
+        for bad in ("N,Web,200,0,10,20","N,Web,400,85,18,40","N,FlangeTop,15,0,30,60",
+                    "N,FlangeTop,200,0,200,50","N,FlangeTop,15,65,30,60;H,FlangeTop,40,62,10"):
+            with self.assertRaises(ValueError):machining.plan(bad,w,1000)
+
     def test_curated_manifest_excludes_unlisted_and_outside_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             base=Path(tmp); root=base/"dsl"; root.mkdir()

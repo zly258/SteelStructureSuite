@@ -3004,7 +3004,18 @@ namespace SteelStructureSuite.Services.Modeling
                             part.Solid.BooleanOperation(BooleanOperationType.BoolSubtract,cutter);
                         }
                     }
-                    if(feature.HalfCenterline>0)
+                    if(feature.IsRectangle)
+                    {
+                        using(var block=new Solid3d())
+                        {
+                            block.SetDatabaseDefaults();
+                            block.CreateBox(feature.TotalLength,feature.Diameter,depth);
+                            block.TransformBy(Matrix3d.AlignCoordinateSystem(Point3d.Origin,Vector3d.XAxis,Vector3d.YAxis,Vector3d.ZAxis,
+                                center,along,across,normal));
+                            part.Solid.BooleanOperation(BooleanOperationType.BoolSubtract,block);
+                        }
+                    }
+                    else if(feature.HalfCenterline>0)
                     {
                         using(var bridge=new Solid3d())
                         {

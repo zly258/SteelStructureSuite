@@ -174,3 +174,16 @@ actual machining instructions. Different fabrication keys do not share a
 detail part number. Machined members cannot be split until feature remapping
 is implemented, and strict engineering independently rejects unreviewed
 net-section/connection calculations.
+
+Rectangular slot and notch records are `R,Face,Station,Offset,Width,AxialLength`
+(closed in one leaf), and `N,Face,Station,Offset,Width,AxialLength` (opening
+to a genuine free edge). Width is transverse; AxialLength is along stock Z.
+A notch center may lie outside the nominal member; only actual material
+intersecting the specified rectangle is removed. The requested rectangle
+must cross an actual free edge, not a connected web/flange junction.
+For example, `N,FlangeTop,15,65,30,60` on H200x150 with a 12 mm
+flange cuts 45 mm axial x 25 mm transverse x 12 mm at a free corner.
+Do not use a notch across a cut end with an existing oblique plane, or
+across an entire leaf. Rectangles use conservative overlap bounds against
+other machining; no coincident or overlapping cutters. Native commands:
+`SS_NOTCH_MEMBER` and `SS_RECT_SLOT_MEMBER`.

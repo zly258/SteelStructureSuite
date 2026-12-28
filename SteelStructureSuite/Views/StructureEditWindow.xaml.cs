@@ -450,7 +450,7 @@ namespace SteelStructureSuite.Views
                 new StructureParameterModel.FieldSpec
                 {
                     Label = "型钢加工孔槽", Category = catGeo, ValueType = typeof(string),
-                    Description = "H,Web,轴向站位,横向偏移,直径；S,FlangeTop,站位,偏移,宽,总长,角度。分号分隔；角钢 LegH/LegB。",
+                    Description = "H,Web,轴向站位,横向偏移,直径；S,FlangeTop,站位,偏移,宽,总长,角度。N/R,Face,站位,偏移,横宽,轴长 为开口缺口/矩形槽；分号分隔；角钢 LegH/LegB。",
                     Visible = Data.StructureType == ParametricStructureType.LinearSteelMember || Data.StructureType == ParametricStructureType.SteelColumn,
                     Get = () => Data.MemberMachining, Set = v => {
                         Data.MemberMachining=(v as string)??string.Empty; Data.GeometryOnlyUnreviewed=true;

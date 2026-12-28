@@ -37,7 +37,7 @@ description: 根据 SteelStructureSuite 原生 DSL 1.0 规范生成、检查和�
 SS_DSL_APPLY（落图/增量更新）、SS_DSL_DRYRUN（只检查）、SS_DSL_EXPORT_CAP（导出能力）、SS_DSL_EXPORT_SELECTION（导出选中模型）、SS_DSL_BATCH_TEST（严格隔离批量测试）；SS_DSL_CHECK_GEOMETRY / SS_DSL_APPLY_GEOMETRY / SS_DSL_BATCH_GEOMETRY_TEST（真实图纸几何入口，未经工程校核）。
 任意截面旋转：居中无柱脚的独立杆/柱可使用绝对 `sectionRollDeg`（局部纵轴，±360°）；不能混用旧四方向，严格工程校核暂不支持任意旋转。
 
-真实钻孔/长圆孔：`memberMachining` 指定 Web/FlangeTop/FlangeBottom/LegH/LegB 及局部站位、偏移、直径、长度；原生 `SS_DRILL_MEMBER` / `SS_SLOT_MEMBER`。只切指定叶片，不推断紧固件；详见 DRAWING_VALIDATION。
+真实钻孔/长圆孔/矩形槽/开口缺口：`memberMachining` 指定 Web/FlangeTop/FlangeBottom/LegH/LegB 及局部站位、偏移、直径、长度；原生 `SS_DRILL_MEMBER` / `SS_SLOT_MEMBER` / `SS_NOTCH_MEMBER` / `SS_RECT_SLOT_MEMBER`。只切指定叶片，不推断紧固件；详见 DRAWING_VALIDATION。
 
 独立型钢打断/切割：SS_BREAK_MEMBER / SS_CUT_MEMBER；参数化端切重建后保留。斜切支持 H/I、槽钢、角钢、T、圆/方/矩形管及实心型材等受支持等截面（详见 DRAWING_VALIDATION）；关联件、非等截面及未验截面拒绝操作。
 完整语法、限制和真机操作见 references/USAGE.md；图纸建模踩坑及分层校验见 references/DRAWING_VALIDATION.md。离线视觉核验使用仓库根目录 workbench/ 的 Python + Manifold 复刻；原生落图与批量真机核验使用 CAD 命令 SS_DSL_BATCH_TEST，不依赖独立命令行工具。

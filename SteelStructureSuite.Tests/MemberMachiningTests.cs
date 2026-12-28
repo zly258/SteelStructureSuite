@@ -39,6 +39,22 @@ namespace SteelStructureSuite.Tests
             Assert.False(MemberMachiningGeometry.TryPlan(text,section,1000,0,0,0,0,out _,out _));
         }
         [Fact]
+        public void TrueOpenNotchesAndClosedRectangularSlotsHaveExactClippedArea()
+        {
+            var w=new SectionProfile("W",SectionShapeType.HBeam,200,150,8,12);
+            Assert.True(MemberMachiningGeometry.TryPlan("N,FlangeTop,15,65,30,60;R,Web,300,0,20,50",w,1000,0,0,0,0,out var fs,out var error),error);
+            Assert.True(fs[0].IsRectangle);Assert.Equal(45*25*12,fs[0].RemovedVolume,8);
+            Assert.Equal(20*50*8,fs[1].RemovedVolume,8);
+            var l=new SectionProfile("L",SectionShapeType.UnequalAngle,75,50,6,6);
+            Assert.True(MemberMachiningGeometry.TryPlan("N,LegH,400,36,15,40",l,1000,0,0,0,0,out fs,out error),error);
+            Assert.Equal(9*40*6,fs[0].RemovedVolume,8);
+            foreach(var bad in new[]{"N,Web,200,0,10,20","N,Web,400,85,18,40",
+                "N,FlangeTop,15,0,30,60","N,FlangeTop,200,0,200,50",
+                "N,FlangeTop,15,65,30,60;H,FlangeTop,40,62,10"})
+                Assert.False(MemberMachiningGeometry.TryPlan(bad,w,1000,0,0,0,0,out _,out _),bad);
+            Assert.False(MemberMachiningGeometry.TryPlan("N,FlangeTop,15,65,30,60",w,1000,30,0,0,0,out _,out _));
+        }
+        [Fact]
         public void DslRoundTripRetainsMachiningAndEngineeringDoesNotApproveGrossStock()
         {
             const string machining="H,LegH,200,0,10;S,LegB,400,0,10,20,0";

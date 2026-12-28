@@ -10,6 +10,7 @@ namespace SteelStructureSuite.Domain.Models
     /// or local B (X-normal leaf). No other face is drilled implicitly.</summary>
     internal sealed class MemberMachiningFeature
     {
+        public string Kind { get; set; }
         public string Face { get; set; }
         public bool NormalAlongX { get; set; }
         public double NormalCenter { get; set; }
@@ -19,8 +20,12 @@ namespace SteelStructureSuite.Domain.Models
         public double Diameter { get; set; }
         public double TotalLength { get; set; }
         public double AngleDeg { get; set; }
-        public double RemovedVolume => (Math.PI*Diameter*Diameter/4+(TotalLength-Diameter)*Diameter)*Thickness;
+        public bool IsRectangle => Kind=="N"||Kind=="R";
+        public double ClippedArea { get; set; }
+        public double RemovedVolume => (IsRectangle?ClippedArea:Math.PI*Diameter*Diameter/4+(TotalLength-Diameter)*Diameter)*Thickness;
         public double HalfCenterline => (TotalLength-Diameter)/2;
+        public double AxialHalfExtent => IsRectangle?TotalLength/2:Math.Abs(Math.Cos(AngleDeg*Math.PI/180))*HalfCenterline+Diameter/2;
+        public double TransverseHalfExtent => IsRectangle?Diameter/2:Math.Abs(Math.Sin(AngleDeg*Math.PI/180))*HalfCenterline+Diameter/2;
     }
 
     internal static class MemberMachiningGeometry
@@ -50,29 +55,67 @@ namespace SteelStructureSuite.Domain.Models
             foreach(var token in tokens)
             {
                 var a=token.Split(',');
-                bool hole=a.Length==5&&a[0]=="H",slot=a.Length==7&&a[0]=="S";
-                if(!hole&&!slot){error="加工格式必须为 H,Face,Station,Offset,Diameter 或 S,Face,Station,Offset,Width,Length,AngleDeg。";return false;}
+                bool hole=a.Length==5&&a[0]=="H",slot=a.Length==7&&a[0]=="S",
+                    rect=a.Length==6&&(a[0]=="N"||a[0]=="R"),notch=rect&&a[0]=="N";
+                if(!hole&&!slot&&!rect)
+                {error="加工格式必须为 H,Face,Station,Offset,Diameter；S,Face,Station,Offset,Width,Length,AngleDeg；R/N,Face,Station,Offset,Width,AxialLength。";return false;}
                 if(!Number(a[2],out double station)||!Number(a[3],out double offset)||!Number(a[4],out double diameter)||diameter<.1)
-                {error="孔位或直径无效。";return false;}
+                {error="加工位置或宽度无效。";return false;}
                 double total=diameter,angle=0;
                 if(slot&&(!Number(a[5],out total)||!Number(a[6],out angle)||total<=diameter||Math.Abs(angle)>360))
                 {error="长圆孔总长必须大于孔宽、角度为 ±360°。";return false;}
+                if(rect&&(!Number(a[5],out total)||total<.1))
+                {error="矩形加工轴向长度无效。";return false;}
                 if(!TryFace(section,a[1],out bool normalX,out double center,out double thickness,out double lo,out double hi,out double forbiddenLo,out double forbiddenHi))
                 {error="截面没有指定的可加工真实叶片。";return false;}
-                var f=new MemberMachiningFeature{Face=a[1],NormalAlongX=normalX,NormalCenter=center,Thickness=thickness,
+                var f=new MemberMachiningFeature{Kind=a[0],Face=a[1],NormalAlongX=normalX,NormalCenter=center,Thickness=thickness,
                     Station=station,Offset=offset,Diameter=diameter,TotalLength=total,AngleDeg=angle};
-                var theta=angle*Math.PI/180;
-                double radius=diameter/2,sz=Math.Abs(Math.Cos(theta))*f.HalfCenterline+radius,so=Math.Abs(Math.Sin(theta))*f.HalfCenterline+radius;
-                if(station-sz<=startDepth+Clearance||station+sz>=length-endDepth-Clearance ||
-                    offset-so<=lo+Clearance||offset+so>=hi-Clearance ||
-                    (forbiddenLo<forbiddenHi&&offset-so<=forbiddenHi+Clearance&&offset+so>=forbiddenLo-Clearance))
-                {error="孔/槽超出实际叶片、穿越腹板/翼缘交界或与端切相交。";return false;}
+                double radius=diameter/2,sz=f.AxialHalfExtent,so=f.TransverseHalfExtent;
+                double zs=station-sz,ze=station+sz,os=offset-so,oe=offset+so;
+                if(notch)
+                {
+                    // Only a physical free edge may be crossed. The web/flange junction
+                    // is not a free edge and cannot be machined by a leaf-local cutter.
+                    bool lowerFree=(a[1]=="Web"&&(section.Shape==SectionShapeType.TBeam||section.Shape==SectionShapeType.WeldedTBeam))||
+                        (a[1].StartsWith("Flange",StringComparison.Ordinal)&&section.Shape!=SectionShapeType.Channel&&section.Shape!=SectionShapeType.ColdFormedU);
+                    bool upperFree=a[1]!="Web";
+                    bool openStart=zs<=0,openEnd=ze>=length,openLow=os<=lo,openHigh=oe>=hi;
+                    if(!(openStart||openEnd||openLow||openHigh)||
+                        (openStart?startDepth>0:zs<=startDepth+Clearance)||
+                        (openEnd?endDepth>0:ze>=length-endDepth-Clearance)||
+                        (openLow?!lowerFree:os<=lo+Clearance)||(openHigh?!upperFree:oe>=hi-Clearance)||
+                        (openStart&&openEnd)||(openLow&&openHigh)||
+                        (forbiddenLo<forbiddenHi&&os<=forbiddenHi+Clearance&&oe>=forbiddenLo-Clearance))
+                    {error="缺口必须打开真实自由边且不得跨接合边、贯断叶片或与斜切相交。";return false;}
+                    double actualZ=Math.Min(length,ze)-Math.Max(0,zs),actualO=Math.Min(hi,oe)-Math.Max(lo,os);
+                    if(actualZ<.1||actualO<.1){error="缺口未实际切入材料。";return false;}
+                    f.ClippedArea=actualZ*actualO;
+                }
+                else
+                {
+                    if(zs<=startDepth+Clearance||ze>=length-endDepth-Clearance ||
+                        os<=lo+Clearance||oe>=hi-Clearance ||
+                        (forbiddenLo<forbiddenHi&&os<=forbiddenHi+Clearance&&oe>=forbiddenLo-Clearance))
+                    {error="孔/槽超出实际叶片、穿越腹板/翼缘交界或与端切相交。";return false;}
+                    if(rect)f.ClippedArea=total*diameter;
+                }
                 foreach(var other in features)
                 {
                     if(f.Face!=other.Face)continue;
-                    Endpoints(f,out var p,out var q);Endpoints(other,out var r,out var s);
-                    if(SegmentDistance(p,q,r,s)<=radius+other.Diameter/2+Clearance)
-                    {error="同叶片孔槽相交或过于接近。";return false;}
+                    if(f.IsRectangle||other.IsRectangle)
+                    {
+                        // Conservative projected envelopes prevent intersecting cutters;
+                        // capsule-capsule uses exact segment distance below.
+                        if(Math.Abs(f.Station-other.Station)<=f.AxialHalfExtent+other.AxialHalfExtent+Clearance&&
+                           Math.Abs(f.Offset-other.Offset)<=f.TransverseHalfExtent+other.TransverseHalfExtent+Clearance)
+                        {error="同叶片矩形加工与其他加工区域重叠。";return false;}
+                    }
+                    else
+                    {
+                        Endpoints(f,out var p,out var q);Endpoints(other,out var r,out var s);
+                        if(SegmentDistance(p,q,r,s)<=radius+other.Diameter/2+Clearance)
+                        {error="同叶片孔槽相交或过于接近。";return false;}
+                    }
                 }
                 features.Add(f);
             }

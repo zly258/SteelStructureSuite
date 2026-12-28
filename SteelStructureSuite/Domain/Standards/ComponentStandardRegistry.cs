@@ -675,7 +675,7 @@ namespace SteelStructureSuite.Domain.Standards
                     RibbonLargeCommands = new List<string> { "SS_CONN_CATALOG" },
                     RibbonSmallCommands = new List<string>
                     {
-                        "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_BREAK_MEMBER", "SS_CUT_MEMBER", "SS_DRILL_MEMBER", "SS_SLOT_MEMBER", "SS_CORNER_JOINT",
+                        "SS_CONN_EDIT", "SS_ADDBASE", "SS_TRIM_MEMBER", "SS_BREAK_MEMBER", "SS_CUT_MEMBER", "SS_DRILL_MEMBER", "SS_SLOT_MEMBER", "SS_NOTCH_MEMBER", "SS_RECT_SLOT_MEMBER", "SS_CORNER_JOINT",
                         "SS_CONN_SYNC", "SS_CONN_RENUMBER", "SS_CONN_REPORT", "SS_CONN_DXF"
                     },
                     Groups = new List<RibbonMenuGroupSpec>
@@ -798,6 +798,8 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireCmd("SS_CUT_MEMBER"),
                                 RequireCmd("SS_DRILL_MEMBER"),
                                 RequireCmd("SS_SLOT_MEMBER"),
+                                RequireCmd("SS_NOTCH_MEMBER"),
+                                RequireCmd("SS_RECT_SLOT_MEMBER"),
                                 RequireCmd("SS_CORNER_JOINT"),
                                 RequireCmd("SS_CONN_SYNC"),
                                 RequireCmd("SS_CONN_RENUMBER"),
@@ -2309,6 +2311,16 @@ namespace SteelStructureSuite.Domain.Standards
                 Entry("CMD_SLOT_MEMBER", "型钢长圆孔", "节点深化", "节点切平与向导", "SS_SLOT_MEMBER", "edit",
                     "GB 50205-2020", "几何加工（不作工程审查）",
                     "指定真实叶片、局部站位、宽度、总长度和角度，真实切除长圆孔并验证体积。",
+                    false, false, null, null, "GB 50205-2020"),
+
+                Entry("CMD_NOTCH_MEMBER", "型钢缺口", "节点深化", "节点切平与向导", "SS_NOTCH_MEMBER", "edit",
+                    "GB 50205-2020", "几何加工（不作工程审查）",
+                    "在实际叶片自由边切矩形开口缺口；禁止跨接合边和未定义的斜切区。",
+                    false, false, null, null, "GB 50205-2020"),
+
+                Entry("CMD_RECT_SLOT_MEMBER", "型钢矩形槽", "节点深化", "节点切平与向导", "SS_RECT_SLOT_MEMBER", "edit",
+                    "GB 50205-2020", "几何加工（不作工程审查）",
+                    "指定实际叶片上的闭合矩形槽，持久参数化并验证切除体积。",
                     false, false, null, null, "GB 50205-2020"),
 
                 Entry("CMD_CORNER_JOINT", "转角圆弧", "节点深化", "节点切平与向导", "SS_CORNER_JOINT", "edit",

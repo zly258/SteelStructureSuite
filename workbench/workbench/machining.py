@@ -9,6 +9,7 @@ CLEARANCE=.05
 
 @dataclass(frozen=True)
 class Feature:
+    kind: str
     face: str
     normal_x: bool
     center: float
@@ -18,11 +19,18 @@ class Feature:
     diameter: float
     length: float
     angle: float
+    clipped_area: float=0.
 
+    @property
+    def rectangle(self):return self.kind in ("R","N")
+    @property
+    def axial_half(self):return self.length/2 if self.rectangle else abs(math.cos(math.radians(self.angle)))*self.half+self.diameter/2
+    @property
+    def trans_half(self):return self.diameter/2 if self.rectangle else abs(math.sin(math.radians(self.angle)))*self.half+self.diameter/2
     @property
     def half(self):return (self.length-self.diameter)/2
     @property
-    def volume(self):return (math.pi*self.diameter**2/4+(self.length-self.diameter)*self.diameter)*self.thickness
+    def volume(self):return (self.clipped_area if self.rectangle else math.pi*self.diameter**2/4+(self.length-self.diameter)*self.diameter)*self.thickness
 
 def face_data(s,face):
     h,b,tw,tf=s.H/2,s.B/2,s.Tw,s.Tf or s.Tw
@@ -75,20 +83,37 @@ def plan(raw,sec,length,cuts=(0,0,0,0)):
     for token in tokens:
         v=token.split(',')
         hole=len(v)==5 and v[0]=="H";slot=len(v)==7 and v[0]=="S"
-        if not hole and not slot:raise ValueError("invalid machining feature format")
+        rectangle=len(v)==6 and v[0] in ("R","N");notch=rectangle and v[0]=="N"
+        if not hole and not slot and not rectangle:raise ValueError("invalid machining feature format")
         values=list(map(float,v[2:]))
         if any(not math.isfinite(x) or abs(x)>1e6 for x in values):raise ValueError("invalid hole number")
         station,offset,diam=values[:3]
-        total,angle=values[3:] if slot else (diam,0.)
-        if diam<.1 or (slot and total<=diam) or abs(angle)>360:raise ValueError("invalid bore/slot dimensions")
+        total,angle=values[3:] if slot else (values[3],0.) if rectangle else (diam,0.)
+        if diam<.1 or (slot and total<=diam) or (rectangle and total<.1) or abs(angle)>360:raise ValueError("invalid machining dimensions")
         normal,center,t,lo,hi,forbidden=face_data(sec,v[1])
-        f=Feature(v[1],normal,center,t,station,offset,diam,total,angle)
-        theta=math.radians(angle);r=diam/2
-        sz=abs(math.cos(theta))*f.half+r;so=abs(math.sin(theta))*f.half+r
-        if station-sz<=start+CLEARANCE or station+sz>=length-end-CLEARANCE or offset-so<=lo+CLEARANCE or offset+so>=hi-CLEARANCE or (forbidden and offset-so<=forbidden[1]+CLEARANCE and offset+so>=forbidden[0]-CLEARANCE):
-            raise ValueError("孔/槽超出实际叶片、穿越腹板/翼缘交界或与端切相交")
+        f=Feature(v[0],v[1],normal,center,t,station,offset,diam,total,angle)
+        sz,so=f.axial_half,f.trans_half
+        zs,ze,os,oe=station-sz,station+sz,offset-so,offset+so
+        forbidden_hit=forbidden and os<=forbidden[1]+CLEARANCE and oe>=forbidden[0]-CLEARANCE
+        if notch:
+            low_free=(f.face=="Web" and sec.Shape in ("TBeam","WeldedTBeam")) or (f.face.startswith("Flange") and sec.Shape not in ("Channel","ColdFormedU"))
+            high_free=f.face!="Web"
+            opens,opene,openl,openh=zs<=0,ze>=length,os<=lo,oe>=hi
+            if not (opens or opene or openl or openh) or (start>0 if opens else zs<=start+CLEARANCE) or (end>0 if opene else ze>=length-end-CLEARANCE) or (not low_free if openl else os<=lo+CLEARANCE) or (not high_free if openh else oe>=hi-CLEARANCE) or (opens and opene) or (openl and openh) or forbidden_hit:
+                raise ValueError("缺口必须打开真实自由边且不得跨接合边、贯断叶片或与斜切相交")
+            actual_z=min(length,ze)-max(0,zs);actual_o=min(hi,oe)-max(lo,os)
+            if actual_z<.1 or actual_o<.1:raise ValueError("缺口未实际切入材料")
+            f=Feature(v[0],v[1],normal,center,t,station,offset,diam,total,angle,actual_z*actual_o)
+        else:
+            if zs<=start+CLEARANCE or ze>=length-end-CLEARANCE or os<=lo+CLEARANCE or oe>=hi-CLEARANCE or forbidden_hit:
+                raise ValueError("孔/槽超出实际叶片、穿越腹板/翼缘交界或与端切相交")
+            if rectangle:f=Feature(v[0],v[1],normal,center,t,station,offset,diam,total,angle,total*diam)
         for old in features:
-            if f.face==old.face and _segment_distance(*_endpoints(f),*_endpoints(old))<=r+old.diameter/2+CLEARANCE:
+            if f.face!=old.face:continue
+            if f.rectangle or old.rectangle:
+                if abs(f.station-old.station)<=f.axial_half+old.axial_half+CLEARANCE and abs(f.offset-old.offset)<=f.trans_half+old.trans_half+CLEARANCE:
+                    raise ValueError("同叶片矩形加工与其他加工区域重叠")
+            elif _segment_distance(*_endpoints(f),*_endpoints(old))<=diam/2+old.diameter/2+CLEARANCE:
                 raise ValueError("同叶片孔槽相交或过于接近")
         features.append(f)
     return features
@@ -100,14 +125,16 @@ def apply(solid,features,a,b,preferred=None):
         center=a+z*f.station+transverse*f.offset+leaf*f.center
         theta=math.radians(f.angle);along=z*math.cos(theta)+transverse*math.sin(theta)
         across=-z*math.sin(theta)+transverse*math.cos(theta);normal=np.cross(along,across)
-        r=f.diameter/2; n=max(128,math.ceil(math.pi/math.acos(1-min(.005,r*.5)/r)))
-        section=circle(r,n)
-        if f.half>0:section=section.translate((-f.half,0))+section.translate((f.half,0))+rect(2*f.half,f.diameter)
+        if f.rectangle:section=rect(f.length,f.diameter)
+        else:
+            r=f.diameter/2; n=max(128,math.ceil(math.pi/math.acos(1-min(.005,r*.5)/r)))
+            section=circle(r,n)
+            if f.half>0:section=section.translate((-f.half,0))+section.translate((f.half,0))+rect(2*f.half,f.diameter)
         depth=f.thickness+.2
         cutter=transformed(section.extrude(depth).translate((0,0,-depth/2)),center,along,across,normal)
         before=solid.volume()
         solid=checked(solid-cutter,f.face+" hole/slot")
-        removed=before-solid.volume();expected=section.area()*f.thickness
+        removed=before-solid.volume();expected=f.volume if f.rectangle else section.area()*f.thickness
         if removed<=.001 or abs(removed-expected)>max(.1,expected*1e-6):
             raise ValueError("孔槽实际切除体积与指定叶片不符")
         if abs(expected-f.volume)>max(.1,f.volume*.001):

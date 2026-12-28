@@ -27,12 +27,18 @@ namespace SteelStructureSuite.Commands
         public void Cut() => Run(false);
 
         [CommandMethod("SS_DRILL_MEMBER",CommandFlags.Modal)]
-        public void Drill()=>RunMachining(false);
+        public void Drill()=>RunMachining("H");
         [CommandMethod("SS_SLOT_MEMBER",CommandFlags.Modal)]
-        public void Slot()=>RunMachining(true);
+        public void Slot()=>RunMachining("S");
 
-        private static void RunMachining(bool slot)
+        [CommandMethod("SS_NOTCH_MEMBER",CommandFlags.Modal)]
+        public void Notch()=>RunMachining("N");
+        [CommandMethod("SS_RECT_SLOT_MEMBER",CommandFlags.Modal)]
+        public void RectSlot()=>RunMachining("R");
+
+        private static void RunMachining(string kind)
         {
+            bool slot=kind=="S",rect=kind=="R"||kind=="N",notch=kind=="N";
             var doc=Application.DocumentManager.MdiActiveDocument;if(doc==null)return;
             var ed=doc.Editor;var db=doc.Database;
             try
@@ -52,23 +58,26 @@ namespace SteelStructureSuite.Commands
                 var face=ed.GetKeywords(new PromptKeywordOptions("\n选择真实叶片 [腹板(Web)/上翼缘(FlangeTop)/下翼缘(FlangeBottom)/角钢高肢(LegH)/角钢宽肢(LegB)]: ",
                     "Web FlangeTop FlangeBottom LegH LegB"){AllowNone=false});
                 if(face.Status!=PromptStatus.OK)return;
-                var station=ed.GetDouble(new PromptDoubleOptions("\n沿真实三维杆轴的站位 mm（从毛坯起点）："){AllowNegative=false,AllowZero=false});
+                var station=ed.GetDouble(new PromptDoubleOptions(notch?"\n缺口矩形中心站位 mm（可跨毛坯端部）：":"\n沿真实三维杆轴的站位 mm（从毛坯起点）："){AllowNegative=notch,AllowZero=notch});
                 if(station.Status!=PromptStatus.OK)return;
                 var offset=ed.GetDouble(new PromptDoubleOptions("\n横截面偏移 mm（Web/LegH 沿局部 H；翼缘/LegB 沿 B，可为负）："){AllowNegative=true,AllowZero=true});
                 if(offset.Status!=PromptStatus.OK)return;
-                var diameter=ed.GetDouble(new PromptDoubleOptions(slot?"\n长圆孔宽度 mm：":"\n钻孔直径 mm："){AllowNegative=false,AllowZero=false});
+                var diameter=ed.GetDouble(new PromptDoubleOptions(rect?"\n矩形横截面方向宽度 mm：":slot?"\n长圆孔宽度 mm：":"\n钻孔直径 mm："){AllowNegative=false,AllowZero=false});
                 if(diameter.Status!=PromptStatus.OK)return;
                 double length=diameter.Value,angle=0;
-                if(slot)
+                if(slot||rect)
                 {
-                    var l=ed.GetDouble(new PromptDoubleOptions("\n长圆孔总长 mm（包含圆弧端部）："){AllowNegative=false,AllowZero=false});
+                    var l=ed.GetDouble(new PromptDoubleOptions(rect?"\n矩形轴向长度 mm：":"\n长圆孔总长 mm（包含圆弧端部）："){AllowNegative=false,AllowZero=false});
                     if(l.Status!=PromptStatus.OK)return;length=l.Value;
-                    var a=ed.GetDouble(new PromptDoubleOptions("\n长孔方向 °（从局部轴向 Z 转向横向偏移正方向）："){AllowNegative=true,AllowZero=true});
-                    if(a.Status!=PromptStatus.OK)return;angle=a.Value;
+                    if(slot)
+                    {
+                        var a=ed.GetDouble(new PromptDoubleOptions("\n长孔方向 °（从局部轴向 Z 转向横向偏移正方向）："){AllowNegative=true,AllowZero=true});
+                        if(a.Status!=PromptStatus.OK)return;angle=a.Value;
+                    }
                 }
                 string n(double v)=>v.ToString("R",System.Globalization.CultureInfo.InvariantCulture);
-                string feature=(slot?"S":"H")+","+face.StringResult+","+n(station.Value)+","+n(offset.Value)+","+n(diameter.Value)
-                    +(slot?","+n(length)+","+n(angle):"");
+                string feature=kind+","+face.StringResult+","+n(station.Value)+","+n(offset.Value)+","+n(diameter.Value)
+                    +(slot?","+n(length)+","+n(angle):rect?","+n(length):"");
                 using(var dl=doc.LockDocument())
                 using(var tr=db.TransactionManager.StartTransaction())
                 {
