@@ -37,7 +37,8 @@
       "gussetThicknessIn": 0.3125
     },
     "derivedModelConventions": [
-      "Sharp-corner nominal angle profiles; source corner radii unspecified. Symmetric angle pairs on each side of the specified 5/16 central plate. Diagonal stock length centered along fractionally rounded P-P line; not fabrication trim offsets. End an7 plate nominal clipped outline, precise shop cut geometry and rivets not asserted."
+      "Sharp-corner nominal angle profiles; source corner radii unspecified. Symmetric angle pairs on each side of the specified 5/16 central plate. Diagonal stock length centered along fractionally rounded P-P line; not fabrication trim offsets. End an7 plate nominal clipped outline, precise shop cut geometry and rivets not asserted.",
+      "The full long (H) legs of every paired angle face the central 5/16-in gusset; independent actual solid mating-face width is checked, not merely minimum-gap contact."
     ],
     "designReview": "NotEvaluated; no invented engineering inputs.",
     "expectedConnections": [
@@ -163,7 +164,7 @@
         "mode": "world",
         "origin": [
           44.449999999999996,
-          -42.068749999999994,
+          42.068749999999994,
           2641.6
         ],
         "rotationDeg": 0.0
@@ -192,7 +193,7 @@
         "mode": "world",
         "origin": [
           6051.549999999999,
-          42.068749999999994,
+          -42.068749999999994,
           2641.6
         ],
         "rotationDeg": 180.0
@@ -221,7 +222,7 @@
         "mode": "world",
         "origin": [
           114.3,
-          42.068749999999994,
+          -42.068749999999994,
           50.8
         ],
         "rotationDeg": 0.0
@@ -250,7 +251,7 @@
         "mode": "world",
         "origin": [
           5981.7,
-          -42.068749999999994,
+          42.068749999999994,
           50.8
         ],
         "rotationDeg": 180.0
@@ -279,7 +280,7 @@
         "mode": "world",
         "origin": [
           115.78378829985742,
-          35.71875,
+          -35.71875,
           2560.558758661785
         ],
         "rotationDeg": 0.0
@@ -308,7 +309,7 @@
         "mode": "world",
         "origin": [
           1522.5162117001425,
-          -35.71875,
+          35.71875,
           131.8412413382154
         ],
         "rotationDeg": 180.0
@@ -337,7 +338,7 @@
         "mode": "world",
         "origin": [
           1601.6837882998573,
-          35.71875,
+          -35.71875,
           131.8412413382154
         ],
         "rotationDeg": 0.0
@@ -366,7 +367,7 @@
         "mode": "world",
         "origin": [
           3008.4162117001424,
-          -35.71875,
+          35.71875,
           2560.558758661785
         ],
         "rotationDeg": 180.0
@@ -395,7 +396,7 @@
         "mode": "world",
         "origin": [
           3087.583788299857,
-          35.71875,
+          -35.71875,
           2560.558758661785
         ],
         "rotationDeg": 0.0
@@ -424,7 +425,7 @@
         "mode": "world",
         "origin": [
           4494.316211700142,
-          -35.71875,
+          35.71875,
           131.8412413382154
         ],
         "rotationDeg": 180.0
@@ -453,7 +454,7 @@
         "mode": "world",
         "origin": [
           4573.483788299857,
-          35.71875,
+          -35.71875,
           131.8412413382154
         ],
         "rotationDeg": 0.0
@@ -482,7 +483,7 @@
         "mode": "world",
         "origin": [
           5980.216211700142,
-          -35.71875,
+          35.71875,
           2560.558758661785
         ],
         "rotationDeg": 180.0
