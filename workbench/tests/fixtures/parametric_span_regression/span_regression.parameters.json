@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "sourceSha256": "0575cb3c6a7674b172dad5e68d992f46b30a065d93f72b22a0478a6faaab8ee9",
+  "parameters": [
+    {
+      "name": "S",
+      "type": "length",
+      "defaultValue": "400",
+      "min": 300,
+      "max": 500
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "R",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "S",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "F",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "S",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "F",
+      "target": "options.memberMachining[1].fishmouthEndStation",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "S",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "P",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "S",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "P",
+      "target": "profileExtrusion.profile[0][0]",
+      "constant": -40,
+      "terms": [
+        {
+          "parameter": "S",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "P",
+      "target": "profileExtrusion.profile[1][0]",
+      "constant": 40,
+      "terms": [
+        {
+          "parameter": "S",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "P",
+      "target": "profileExtrusion.profile[2][0]",
+      "constant": 40,
+      "terms": [
+        {
+          "parameter": "S",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "P",
+      "target": "profileExtrusion.profile[3][0]",
+      "constant": -40,
+      "terms": [
+        {
+          "parameter": "S",
+          "coefficient": -0.5
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "L",
+      "F"
+    ],
+    [
+      "R",
+      "F"
+    ],
+    [
+      "L",
+      "P"
+    ],
+    [
+      "R",
+      "P"
+    ]
+  ],
+  "holeArrays": [
+    {
+      "nodeId": "P",
+      "diameterMm": 10,
+      "pitchUMm": 100,
+      "pitchVMm": 100,
+      "rowCount": 2,
+      "columnLengthMm": {
+        "constant": 0,
+        "terms": [
+          {
+            "parameter": "S",
+            "coefficient": 1
+          }
+        ]
+      },
+      "exclusions": [
+        {
+          "minU": {
+            "constant": -100,
+            "terms": [
+              {
+                "parameter": "S",
+                "coefficient": 0.5
+              }
+            ]
+          },
+          "maxU": {
+            "constant": 100,
+            "terms": [
+              {
+                "parameter": "S",
+                "coefficient": 0.5
+              }
+            ]
+          },
+          "minV": {
+            "constant": 0,
+            "terms": [
+              {
+                "parameter": "S",
+                "coefficient": 0
+              }
+            ]
+          },
+          "maxV": {
+            "constant": 100,
+            "terms": [
+              {
+                "parameter": "S",
+                "coefficient": 0
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

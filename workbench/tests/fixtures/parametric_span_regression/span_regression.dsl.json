@@ -1,0 +1,177 @@
+{
+  "dslVersion": "1.0.0",
+  "structures": [
+    {
+      "id": "L",
+      "tag": "L",
+      "structureType": "SteelColumn",
+      "material": "S355J0",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 600
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      }
+    },
+    {
+      "id": "R",
+      "tag": "R",
+      "structureType": "SteelColumn",
+      "material": "S355J0",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          400,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 600
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center"
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      }
+    },
+    {
+      "id": "F",
+      "tag": "F",
+      "structureType": "LinearSteelMember",
+      "material": "S355J0",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          300
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 400
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "planAlign": "Center",
+        "memberMachining": "F,Start,42.4,0,0,0,1,0,0;F,End,42.4,0,0,400,1,0,0",
+        "endPointOffsetZ": 0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      }
+    },
+    {
+      "id": "P",
+      "tag": "P",
+      "structureType": "ProfileExtrusion",
+      "material": "S355J0",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          200,
+          0,
+          -8
+        ],
+        "rotationDeg": 0
+      },
+      "profileExtrusion": {
+        "lengthMm": 8,
+        "axisX": [
+          1,
+          0,
+          0
+        ],
+        "axisY": [
+          0,
+          1,
+          0
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "role": "plate",
+        "profile": [
+          [
+            -240,
+            -100
+          ],
+          [
+            240,
+            -100
+          ],
+          [
+            240,
+            100
+          ],
+          [
+            -240,
+            100
+          ]
+        ],
+        "holes": [
+          [
+            -150,
+            -50,
+            10
+          ],
+          [
+            -50,
+            -50,
+            10
+          ],
+          [
+            50,
+            -50,
+            10
+          ],
+          [
+            150,
+            -50,
+            10
+          ],
+          [
+            -150,
+            50,
+            10
+          ],
+          [
+            -50,
+            50,
+            10
+          ],
+          [
+            50,
+            50,
+            10
+          ]
+        ]
+      }
+    }
+  ]
+}

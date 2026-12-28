@@ -41,6 +41,14 @@ def finite(v):
     return isinstance(v,(float,int)) and not isinstance(v,bool) and math.isfinite(v)
 
 def _explicit_slot(node,target):
+    w=re.fullmatch(r"profileExtrusion\.(clipPlanes\[(0|[1-7])\]\.point|transverseBores\[(0|[1-9][0-9]{0,2})\]\.center)\[(0|1|2)\]",target or "")
+    if w:
+        if node.get("structureType")!="ProfileExtrusion":raise ValueError("world coordinate slot requires ProfileExtrusion")
+        _,clip,bore,axis=w.groups()
+        try:
+            row=int(clip if clip is not None else bore)
+            return node["profileExtrusion"]["clipPlanes" if clip is not None else "transverseBores"][row]["point" if clip is not None else "center"],int(axis)
+        except (KeyError,IndexError) as exc:raise ValueError("binding requires explicitly existing world feature") from exc
     c=re.fullmatch(r"clippedSteelStock\.(spanMm|deltaZMm|sectionRollDeg|clipPlanes\[(0|[1-7])\]\.point\[(0|1|2)\])",target or "")
     if c:
         if node.get("structureType")!="ClippedSteelStock":raise ValueError("clipped stock target type")
@@ -74,7 +82,7 @@ def _explicit_slot(node,target):
 
 def resolve(source_json,recipe_json,overrides=None):
     recipe=_parse(recipe_json)
-    _keys(recipe,"version sourceSha256 parameters bindings constraints contacts repeats")
+    _keys(recipe,"version sourceSha256 parameters bindings constraints contacts repeats holeArrays")
     if recipe.get("version") not in (1,2) or recipe.get("sourceSha256")!=hashlib.sha256(source_json.encode()).hexdigest():raise ValueError("recipe source fingerprint/version mismatch")
     repeats=recipe.get("repeats")
     if recipe["version"]==1 and repeats is not None or recipe["version"]==2 and (not isinstance(repeats,list) or not 1<=len(repeats)<=32):
@@ -195,7 +203,68 @@ def resolve(source_json,recipe_json,overrides=None):
             if target not in nodes or target.casefold() in repeated:raise ValueError("repeat contacts require fixed source targets")
         for i in range(1,count+1):
             for target in r["contactTargets"]:declare(repeat_id(r,i),target)
+    hole_arrays=recipe.get("holeArrays")
+    if "holeArrays" in recipe and (recipe["version"]!=1 or not isinstance(hole_arrays,list) or not 1<=len(hole_arrays)<=64):raise ValueError("hole arrays require fixed topology and bounded array count")
+    holes_by_node={}
+    def hole_measure(expr,defaults=False):
+        _keys(expr,"constant terms")
+        if not isinstance(expr.get("terms"),list) or any(defs.get(t.get("parameter"),{}).get("type")=="angle" for t in expr["terms"]):raise ValueError("hole grid expression must be affine length")
+        return evaluate(expr,defaults)
+    for grid in hole_arrays or []:
+        _keys(grid,"nodeId diameterMm pitchUMm pitchVMm rowCount columnLengthMm exclusions")
+        ident=grid.get("nodeId")
+        if not isinstance(ident,str) or ident in holes_by_node or ident not in nodes or nodes[ident].get("structureType")!="ProfileExtrusion":raise ValueError("hole array requires unique source ProfileExtrusion")
+        dia=grid.get("diameterMm");pu=grid.get("pitchUMm");pv=grid.get("pitchVMm");rows=grid.get("rowCount");exclusions=grid.get("exclusions",[])
+        if not all(finite(x) for x in (dia,pu,pv)) or not 0.1<=dia<=200 or not dia<pu<=1000000 or not dia<pv<=1000000 or type(rows) is not int or not 1<=rows<=128 or not isinstance(exclusions,list) or len(exclusions)>8:raise ValueError("invalid explicit hole grid bounds")
+        def pattern(default=False):
+            length=hole_measure(grid["columnLengthMm"],default)
+            if not 0<length<=1000000:raise ValueError("invalid hole grid column length")
+            cols=math.floor(length/pu)
+            if not 1<=cols or cols*rows>128:raise ValueError("hole array candidate budget exceeds 128")
+            rects=[]
+            for r in exclusions:
+                _keys(r,"minU maxU minV maxV")
+                rect=[hole_measure(r[k],default) for k in ("minU","maxU","minV","maxV")]
+                if rect[0]>=rect[1] or rect[2]>=rect[3]:raise ValueError("invalid hole exclusion rectangle")
+                rects.append(rect)
+            out=[]
+            for j in range(rows):
+                v=(j-(rows-1)/2)*pv
+                for i in range(cols):
+                    u=(i-(cols-1)/2)*pu
+                    if any(a<=u<=b and c<=v<=d for a,b,c,d in rects):continue
+                    out.append([u,v,dia])
+            if not out:raise ValueError("hole grid cannot remove every source hole")
+            return out
+        before=nodes[ident].get("profileExtrusion",{}).get("holes");baseline=pattern(True)
+        if not isinstance(before,list) or len(before)!=len(baseline) or any(not isinstance(r,list) or len(r)!=3 or any(not finite(x) or abs(x-y)>1e-7 for x,y in zip(r,q)) for r,q in zip(before,baseline)):raise ValueError("hole grid defaults must reproduce original ordered circle array")
+        holes_by_node[ident]=pattern()
     slots=set()
+    fishmouth_end_slots=[]
+    source_fishmouth_nodes={b.get("nodeId"):copy.deepcopy(nodes[b["nodeId"]]) for b in bindings
+                           if isinstance(b,dict) and b.get("nodeId") in nodes and isinstance(b.get("target"),str)
+                           and b["target"].endswith(".fishmouthEndStation")}
+    def horizontal_end_station(node,index):
+        opts=node.get("options",{});raw=opts.get("memberMachining")
+        span=node.get("geometry",{}).get("span");offset=opts.get("endPointOffsetZ",0)
+        if node.get("structureType")!="LinearSteelMember" or node.get("decomposeToMembers") is True or not finite(span) or span<50 or not finite(offset) or offset!=0 or not isinstance(raw,str):
+            raise ValueError("fishmouth station requires an existing horizontal independent round-tube member")
+        sec=section(node.get("sections",{}).get("columnSection",""))
+        if sec.Shape!="PipeTube" or sec.H!=sec.B:raise ValueError("fishmouth station requires genuine round tube")
+        records=raw.split(";")
+        if not 1<=len(records)<=2 or index>=len(records):raise ValueError("F end station index absent")
+        seen=set()
+        for record in records:
+            f=record.split(",")
+            if len(f)!=9 or f[0]!="F" or f[1] not in ("Start","End") or f[1] in seen:raise ValueError("F end station cannot edit alternate cutting families")
+            seen.add(f[1])
+            try:v=[float(s) for s in f[2:]]
+            except ValueError:raise ValueError("invalid source F record")
+            if not all(map(finite,v)) or abs(v[0]-sec.H)>1e-7 or v[1]!=0 or v[2]!=0 or v[6]!=0 or abs(math.hypot(v[4],v[5])-1)>1e-7 or f[1]=="Start" and v[3]!=0:
+                raise ValueError("only equal diameter perpendicular centered end fishmouth is editable")
+        fields=records[index].split(",")
+        if fields[1]!="End":raise ValueError("only existing End fishmouth station can bind")
+        return span,records,fields
     for b in bindings:
         _keys(b,"nodeId target parameter constant terms")
         ident=b.get("nodeId");target=b.get("target")
@@ -213,6 +282,14 @@ def resolve(source_json,recipe_json,overrides=None):
             if not ((f[0]=="H" and len(f)==5) or (f[0]=="S" and len(f)==7) or (f[0]=="R" and len(f)==6)):raise ValueError("Only closed H/S/R source records")
             if abs(float(f[col])-evaluate(b,True))>1e-7:raise ValueError("default does not reproduce original stock machining coordinate")
             f[col]=format(evaluate(b),".17g");records[k]=",".join(f);stock["memberMachining"]=";".join(records);continue
+        if ident in holes_by_node and isinstance(target,str) and target.startswith("profileExtrusion.holes["):raise ValueError("hole grid cannot mix with individual source hole overrides")
+        fishmatch=re.fullmatch(r"options\.memberMachining\[(0|[1-9][0-9]{0,2})\]\.fishmouthEndStation",target or "")
+        if fishmatch:
+            if recipe["version"]!=1 or b.get("parameter") or not isinstance(b.get("terms"),list) or any(defs.get(t.get("parameter"),{}).get("type")=="angle" for t in b["terms"]):raise ValueError("F end station needs a fixed topology affine length")
+            k=int(fishmatch.group(1));prior=source_fishmouth_nodes[ident]
+            span,_,fields=horizontal_end_station(prior,k)
+            if abs(float(fields[5])-span)>1e-7 or abs(float(fields[5])-evaluate(b,True))>1e-7:raise ValueError("F end station default must reproduce original centered junction")
+            fishmouth_end_slots.append((b,node,k));continue
         station_match=re.fullmatch(r"options\.memberMachining\[(0|[1-9][0-9]{0,2})\]\.station",target)
         if station_match:
             raw=node.get("options",{}).get("memberMachining")
@@ -250,6 +327,27 @@ def resolve(source_json,recipe_json,overrides=None):
             n=evaluate(b)
             if target=="bayCount" and n!=math.trunc(n):raise ValueError("bayCount must be integer")
             container[slot]=n
+    for b,node,k in fishmouth_end_slots:
+        span,records,fields=horizontal_end_station(node,k)
+        n=evaluate(b)
+        if abs(n-span)>1e-7:raise ValueError("F end station must match the final edited true member span")
+        fields[5]=format(n,".17g");records[k]=",".join(fields)
+        node["options"]["memberMachining"]=";".join(records)
+    for ident,holes in holes_by_node.items():nodes[ident]["profileExtrusion"]["holes"]=holes
+    # Moving a source extrusion in an overall recipe must explicitly bind all
+    # affected world-fixed clip points and bore centers. A clip point axis with
+    # zero normal component has no geometric effect and need not be bound.
+    for ident,source_node in nodes.items():
+        if source_node.get("structureType")!="ProfileExtrusion":continue
+        spec=source_node["profileExtrusion"]
+        for j,axis in enumerate("XYZ"):
+            if (ident,"origin"+axis) not in slots:continue
+            for i,c in enumerate(spec.get("clipPlanes",[])):
+                if abs(c["normal"][j])>1e-9 and (ident,f"profileExtrusion.clipPlanes[{i}].point[{j}]") not in slots:
+                    raise ValueError("Moved profile requires explicit associated clip point binding")
+            for i,c in enumerate(spec.get("transverseBores",[])):
+                if (ident,f"profileExtrusion.transverseBores[{i}].center[{j}]") not in slots:
+                    raise ValueError("Moved profile requires explicit associated bore center binding")
     expanded={}
     for r,members,axis,count,start,end in repeat_plans:
         step=(end-start)/(count-1)

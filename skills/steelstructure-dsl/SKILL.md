@@ -9,7 +9,7 @@ description: 根据 SteelStructureSuite 原生 DSL 1.0 规范生成、检查和�
 ## 先读
 - resources/dsl-v1.0.schema.json：JSON 结构与字段，来自当前原生能力导出器。
 - resources/capability-index.json：156 种原生构件、51 种深化节点及能力边界；显式几何类型由 geometryOnlyStructureTypes / geometryOnlyConnectionTypes 独立列明，不算工程原生类型。
-- resources/catalog-sections.compact.json：584 条型钢（含图纸来源名义截面）；resources/catalog-bolts.compact.json：22 条螺栓目录。
+- resources/catalog-sections.compact.json：587 条型钢（含图纸来源名义截面）；resources/catalog-bolts.compact.json：22 条螺栓目录。
 - resources/example*.dsl.json：原生语法案例。原生语法案例留在 Skills；根目录 dsl/ 仅接收经过验证且允许开源的真实成套案例。能力清单覆盖全部类型，不需要每类型一个默认样例。不要把例子当施工设计。
 
 ## 工作流程
@@ -68,7 +68,7 @@ SS_DSL_APPLY（落图/增量更新）、SS_DSL_DRYRUN（只检查）、SS_DSL_EX
 
 案例库展示名称、文件名与标签只用功能/规格描述；真实项目、设计单位、客户、厂家与图号不作展示标题。来源、许可及尺寸依据仍独立准确记录，不得藉脱敏篡改来源。
 
-斜翼缘型钢：目录 ISMC100/ISMC125/ISMC150 槽钢与 ISMB200/ISMB250 工字钢使用真实坡度及圆角；自定义规格须同时提供 FlangeSlopeDeg、RootRadiusMm、ToeRadiusMm、FlangeThicknessGaugeMm（见 resources/tapered-channel.md）。不能用平翼缘替代有坡度的实际型钢，也不能从单位质量反推未经证实的圆角。平翼缘热轧 H/I/C 已支持仅 RootRadiusMm 非零的真实根圆角（其余三参数为 0），可加工远离根圆角的恒厚平面；360UB50.7/44.7、250UB31.4、150PFC 为公开厂家名义规格。圆角冷弯 C/Z 的 LYS-* 系列采用明确R5、非等翼缘与卷边，只允许居中独立直杆及平面腹板孔槽；详见 resources/rounded-coldformed.md。
+斜翼缘型钢：目录 ISMC75/ISMC100/ISMC125/ISMC150/ISMC200 槽钢与 ISMB200/ISMB250 工字钢使用真实坡度及圆角；自定义规格须同时提供 FlangeSlopeDeg、RootRadiusMm、ToeRadiusMm、FlangeThicknessGaugeMm（见 resources/tapered-channel.md）。不能用平翼缘替代有坡度的实际型钢，也不能从单位质量反推未经证实的圆角。平翼缘热轧 H/I/C 已支持仅 RootRadiusMm 非零的真实根圆角（其余三参数为 0），可加工远离根圆角的恒厚平面；360UB50.7/44.7、250UB31.4、150PFC 为公开厂家名义规格。圆角冷弯 C/Z 的 LYS-* 系列采用明确R5、非等翼缘与卷边，只允许居中独立直杆及平面腹板孔槽；详见 resources/rounded-coldformed.md。
 
 圆角矩形/方管：支持明确的内外角半径（同心均匀壁厚），不根据标准最大公差推断实际半径；详见 resources/rounded-tube.md。
 - 圆管端部相贯：独立等径圆形空心支管可用 memberMachining="F,Start,主OD,x,y,z,dx,dy,dz"（支管自身截面滚转后局部 H/B/Z），每端至多一条，仅明确输入，不混用其他孔槽，仅单条F可与相反端不重叠斜切；见 DRAWING_VALIDATION。
@@ -86,7 +86,10 @@ For sourced explicit geometric details, read [PROFILE_EXTRUSION.md](references/P
 For real grating floors and stair treads use [WeldedGratingPanel](resources/welded-grating-panel.md); do not substitute a solid plate for open mesh.
 
 - 固定源整体可使用明确的格栅标量绑定（gratingLengthMm / gratingWidthMm 等）或现有独立直杆/柱加工记录的 options.memberMachining[i].station（零基、无前导零，仅 H/S/R/N 真实既有加工记录，i≤999）。默认严格复现源值；禁止任意字段、插入加工、F 混用，ThroughBolt 侧车仍拒绝。每次真实重建并检查接触/干涉；SphericalJoint 只开放中心坐标绑定，不开放任意球参数。
+- v1 仅可按明确原孔位、固定直径/节距、局部居中格点及有界矩形排除区定义 `holeArrays`（每组最多128候选、默认逐孔复现，禁止与逐孔绑定混搭）；现有独立水平同径垂直中心 `F,End` 可用 `options.memberMachining[i].fishmouthEndStation` 绑定，最终必须与新跨度一致，禁止通用字符串编辑。详见 [整体参数化约定](../../docs/DSL_PARAMETRIC_ASSEMBLY.md)，实际重建/干涉/接口验收均必需。
 
 - 真实连续平面弯管（含显式中心线R、真实切线、开口/封口及虚拟实心外包相贯切体）：`CircularTubePath`，详见 `references/CIRCULAR_TUBE_PATH.md`。只用于真实来源及独立几何校验，不虚构多件、不以静态网格替代原生。
 
 - 显式已裁切型钢：参见 [ClippedSteelStock](references/CLIPPED_STEEL_STOCK.md)。只允许真实目录槽钢和已验证的闭合孔加工；端切必须由真实图纸保留平面提供。
+
+- 受限世界坐标联动：[WORLD_FEATURE_BINDINGS.md](references/WORLD_FEATURE_BINDINGS.md)。移动有显式裁切面/横向钻孔的轮廓时必须为相关真实裁面点/孔中心提供明确毫米绑定；方向和目标身份不被任意改写，默认须复现源坐标，实际重建与干涉/接口验证不可省略。

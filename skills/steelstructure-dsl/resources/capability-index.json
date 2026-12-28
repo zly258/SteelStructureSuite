@@ -3,7 +3,7 @@
   "suiteVersion": "2.6.0",
   "structureCount": 156,
   "connectionCount": 51,
-  "sectionCount": 584,
+  "sectionCount": 587,
   "boltCount": 22,
   "geometryOnlyStructureTypes": [
     "ProfileExtrusion",

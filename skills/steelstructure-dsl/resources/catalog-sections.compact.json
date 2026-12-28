@@ -1,5 +1,5 @@
 {
-  "totalCount": 584,
+  "totalCount": 587,
   "groups": [
     {
       "shapeType": "Angle",
@@ -77,7 +77,7 @@
     },
     {
       "shapeType": "Channel",
-      "count": 44,
+      "count": 46,
       "designations": [
         "C16a",
         "C5",
@@ -122,7 +122,9 @@
         "UPN240",
         "PFC180x70x7x10.9",
         "PFC200x75x7.5x11.4",
-        "ISMC100"
+        "ISMC100",
+        "ISMC75",
+        "ISMC200"
       ]
     },
     {
@@ -397,7 +399,7 @@
     },
     {
       "shapeType": "PipeTube",
-      "count": 50,
+      "count": 51,
       "designations": [
         "P114x6",
         "P20x2.5",
@@ -448,7 +450,8 @@
         "P508x14",
         "P530x14",
         "P610x16",
-        "P630x16"
+        "P630x16",
+        "P26.9x2.6"
       ]
     },
     {

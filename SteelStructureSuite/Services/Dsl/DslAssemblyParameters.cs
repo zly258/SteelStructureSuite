@@ -33,7 +33,7 @@ namespace SteelStructureSuite.Services.Dsl
         {
             // Reject misspelled and duplicated recipe keys rather than silently ignoring them.
             var root = ParseXml(json).DocumentElement;
-            Keys(root,"version sourceSha256 parameters bindings constraints contacts repeats");
+            Keys(root,"version sourceSha256 parameters bindings constraints contacts repeats holeArrays");
             foreach(XmlElement p in Elements(Child(root,"parameters"))) Keys(p,"name type defaultValue min max choices");
             foreach(XmlElement b in Elements(Child(root,"bindings")))
             {
@@ -53,6 +53,25 @@ namespace SteelStructureSuite.Services.Dsl
                     var expression=Child(repeat,field);
                     Keys(expression,"constant terms");
                     foreach(XmlElement t in Elements(Child(expression,"terms"))) Keys(t,"parameter coefficient dimension");
+                }
+            }
+            var holeArraySlot=Child(root,"holeArrays");
+            if(holeArraySlot!=null&&holeArraySlot.GetAttribute("type")!="array")throw Bad("holeArrays must be an array");
+            foreach(var grid in Elements(holeArraySlot))
+            {
+                Keys(grid,"nodeId diameterMm pitchUMm pitchVMm rowCount columnLengthMm exclusions");
+                void ExpressionKeys(XmlElement expression)
+                {
+                    Keys(expression,"constant terms");
+                    foreach(var t in Elements(Child(expression,"terms")))Keys(t,"parameter coefficient dimension");
+                }
+                ExpressionKeys(Child(grid,"columnLengthMm"));
+                var exclusionsSlot=Child(grid,"exclusions");
+                if(exclusionsSlot!=null&&exclusionsSlot.GetAttribute("type")!="array")throw Bad("hole grid exclusions must be an array");
+                foreach(var r in Elements(exclusionsSlot))
+                {
+                    Keys(r,"minU maxU minV maxV");
+                    foreach(string field in new[]{"minU","maxU","minV","maxV"})ExpressionKeys(Child(r,field));
                 }
             }
             return DslJsonCodec.DeserializeWithDataContract<AssemblyParameterRecipe>(json);
@@ -89,6 +108,14 @@ namespace SteelStructureSuite.Services.Dsl
         // Canonical indices avoid aliases, duplicate binding bypasses and array growth.
         private static XmlElement ExplicitSlot(XmlElement node,string target)
         {
+            var w=Regex.Match(target??"", @"^profileExtrusion\.(clipPlanes\[(0|[1-7])\]\.point|transverseBores\[(0|[1-9][0-9]{0,2})\]\.center)\[(0|1|2)\]$");
+            if(w.Success)
+            {
+                if(Child(node,"structureType")?.InnerText!=DslProfileExtrusion.Type)throw Bad("world feature slot requires ProfileExtrusion");
+                var worldSpec=Child(node,"profileExtrusion");bool clip=w.Groups[2].Success;
+                int row=int.Parse(w.Groups[clip?2:3].Value,Inv),axis=int.Parse(w.Groups[4].Value,Inv);
+                return Elements(Child(Elements(Child(worldSpec,clip?"clipPlanes":"transverseBores")).ElementAtOrDefault(row),clip?"point":"center")).ElementAtOrDefault(axis);
+            }
             var cs=Regex.Match(target??"",@"^clippedSteelStock\.(spanMm|deltaZMm|sectionRollDeg|clipPlanes\[(0|[1-7])\]\.point\[(0|1|2)\])$");
             if(cs.Success)
             {
@@ -310,6 +337,94 @@ namespace SteelStructureSuite.Services.Dsl
                 for(int i=1;i<=repeat.count;i++)
                     foreach(string target in repeat.spec.ContactTargets)DeclareContact(RepeatId(repeat.spec,i),target);
             }
+            if(recipe.HoleArrays!=null&&(recipe.Version!=1||recipe.HoleArrays.Count<1||recipe.HoleArrays.Count>64))
+                throw Bad("hole arrays require fixed topology and bounded array count");
+            var holesByNode=new Dictionary<string,List<double[]>>(StringComparer.Ordinal);
+            double HoleMeasure(AssemblyAffineExpression expr,bool defaults=false)
+            {
+                if(expr==null||expr.Terms==null||expr.Terms.Any(t=>t==null||!definitions.TryGetValue(t.Parameter??"",out var def)||def.Type=="angle"))
+                    throw Bad("hole grid expression must be affine length");
+                return Evaluate(expr.Constant,expr.Terms,defaults);
+            }
+            foreach(var grid in recipe.HoleArrays??new List<AssemblyCenteredHoleArray>())
+            {
+                if(grid==null||string.IsNullOrEmpty(grid.NodeId)||holesByNode.ContainsKey(grid.NodeId)||!nodes.TryGetValue(grid.NodeId,out var node)||
+                   Child(node,"structureType")?.InnerText!="ProfileExtrusion")throw Bad("hole array requires unique source ProfileExtrusion");
+                double dia=grid.DiameterMm,pu=grid.PitchUMm,pv=grid.PitchVMm;int rows=grid.RowCount;
+                var exclusions=grid.Exclusions??new List<AssemblyHoleExclusion>();
+                if(!Finite(dia)||!Finite(pu)||!Finite(pv)||dia<.1||dia>200||!(pu>dia)||pu>1000000||!(pv>dia)||pv>1000000||rows<1||rows>128||exclusions.Count>8)
+                    throw Bad("invalid explicit hole grid bounds");
+                List<double[]> Pattern(bool defaults)
+                {
+                    double length=HoleMeasure(grid.ColumnLengthMm,defaults);
+                    if(!(length>0)||length>1000000)throw Bad("invalid hole grid column length");
+                    double colCount=Math.Floor(length/pu);
+                    if(colCount<1||colCount*rows>128)throw Bad("hole array candidate budget exceeds 128");
+                    int cols=(int)colCount;
+                    var rects=new List<double[]>();
+                    foreach(var r in exclusions)
+                    {
+                        if(r==null)throw Bad("invalid hole exclusion rectangle");
+                        double[] rect={HoleMeasure(r.MinU,defaults),HoleMeasure(r.MaxU,defaults),HoleMeasure(r.MinV,defaults),HoleMeasure(r.MaxV,defaults)};
+                        if(rect[0]>=rect[1]||rect[2]>=rect[3])throw Bad("invalid hole exclusion rectangle");
+                        rects.Add(rect);
+                    }
+                    var holes=new List<double[]>();
+                    for(int j=0;j<rows;j++)
+                        for(int i=0;i<cols;i++)
+                        {
+                            double u=(i-(cols-1)/2.0)*pu,v=(j-(rows-1)/2.0)*pv;
+                            if(rects.Any(r=>r[0]<=u&&u<=r[1]&&r[2]<=v&&v<=r[3]))continue;
+                            holes.Add(new[]{u,v,dia});
+                        }
+                    if(holes.Count==0)throw Bad("hole grid cannot remove every source hole");
+                    return holes;
+                }
+                var before=Child(Child(node,"profileExtrusion"),"holes");
+                var existing=Elements(before).ToList();var baseline=Pattern(true);
+                if(before==null||before.GetAttribute("type")!="array"||existing.Count!=baseline.Count)throw Bad("hole grid defaults must reproduce original ordered circle array");
+                for(int i=0;i<existing.Count;i++)
+                {
+                    var row=Elements(existing[i]).ToList();
+                    if(existing[i].GetAttribute("type")!="array"||row.Count!=3)throw Bad("invalid source hole");
+                    for(int j=0;j<3;j++)
+                        if(row[j].GetAttribute("type")!="number"||!double.TryParse(row[j].InnerText,NumberStyles.Float,Inv,out double n)||!Finite(n)||Math.Abs(n-baseline[i][j])>1e-7)
+                            throw Bad("hole grid defaults must reproduce original ordered circle array");
+                }
+                holesByNode.Add(grid.NodeId,Pattern(false));
+            }
+            var fishmouthEndSlots=new List<(AssemblyParameterBinding binding,XmlElement node,int index)>();
+            var sourceFishmouthNodes=new Dictionary<string,XmlElement>(StringComparer.Ordinal);
+            foreach(var b in recipe.Bindings)
+                if(b!=null&&b.NodeId!=null&&b.Target!=null&&b.Target.EndsWith(".fishmouthEndStation",StringComparison.Ordinal)&&nodes.TryGetValue(b.NodeId,out var originalFish))
+                    sourceFishmouthNodes[b.NodeId]=(XmlElement)originalFish.CloneNode(true);
+            (double span,string[] records,string[] fields) HorizontalEndStation(XmlElement node,int index)
+            {
+                var opts=Child(node,"options");var machining=Child(opts,"memberMachining");
+                var spanSlot=Child(Child(node,"geometry"),"span");var offsetSlot=Child(opts,"endPointOffsetZ");
+                if(Child(node,"structureType")?.InnerText!="LinearSteelMember"||Child(node,"decomposeToMembers")?.InnerText=="true"||
+                   spanSlot==null||spanSlot.GetAttribute("type")!="number"||!double.TryParse(spanSlot.InnerText,NumberStyles.Float,Inv,out double span)||!Finite(span)||span<50||
+                   offsetSlot!=null&&(offsetSlot.GetAttribute("type")!="number"||!double.TryParse(offsetSlot.InnerText,NumberStyles.Float,Inv,out double offset)||offset!=0)||
+                   machining==null||machining.GetAttribute("type")!="string")throw Bad("fishmouth station requires horizontal independent round-tube member");
+                var sec=SectionCatalogService.TryFindByName(Child(Child(node,"sections"),"columnSection")?.InnerText);
+                if(sec==null||sec.Shape.ToString()!="PipeTube"||sec.H!=sec.B)throw Bad("fishmouth station requires actual round tube");
+                var records=machining.InnerText.Split(';');
+                if(records.Length<1||records.Length>2||index>=records.Length)throw Bad("F end station index absent");
+                var seen=new HashSet<string>(StringComparer.Ordinal);
+                foreach(var record in records)
+                {
+                    var f=record.Split(',');
+                    if(f.Length!=9||f[0]!="F"||(f[1]!="Start"&&f[1]!="End")||!seen.Add(f[1]))throw Bad("F end station cannot edit alternate cutting families");
+                    var v=new double[7];
+                    for(int i=0;i<7;i++)
+                        if(!double.TryParse(f[i+2],NumberStyles.Float,Inv,out v[i])||!Finite(v[i]))throw Bad("invalid F source record");
+                    if(Math.Abs(v[0]-sec.H)>1e-7||v[1]!=0||v[2]!=0||v[6]!=0||Math.Abs(Math.Sqrt(v[4]*v[4]+v[5]*v[5])-1)>1e-7||f[1]=="Start"&&v[3]!=0)
+                        throw Bad("only equal diameter perpendicular centered fishmouth is editable");
+                }
+                var fields=records[index].Split(',');
+                if(fields[1]!="End")throw Bad("only existing End fishmouth station can bind");
+                return(span,records,fields);
+            }
             foreach(var b in recipe.Bindings)
             {
                 if(b==null||string.IsNullOrEmpty(b.NodeId)||!nodes.TryGetValue(b.NodeId,out var node)||!slots.Add(b.NodeId+"\n"+b.Target)||
@@ -328,6 +443,20 @@ namespace SteelStructureSuite.Services.Dsl
                         !double.TryParse(f[col],NumberStyles.Float,Inv,out double original)||Math.Abs(original-Evaluate(b.Constant,b.Terms,true))>1e-7)
                         throw Bad("default must reproduce original closed stock machining coordinate");
                     f[col]=Evaluate(b.Constant,b.Terms).ToString("R",Inv);records[k]=string.Join(",",f);machining.InnerText=string.Join(";",records);continue;
+                }
+                if(holesByNode.ContainsKey(b.NodeId)&&b.Target!=null&&b.Target.StartsWith("profileExtrusion.holes[",StringComparison.Ordinal))
+                    throw Bad("hole grid cannot mix with individual source hole overrides");
+                var fishmatch=Regex.Match(b.Target??"",@"^options\.memberMachining\[(0|[1-9][0-9]{0,2})\]\.fishmouthEndStation$");
+                if(fishmatch.Success)
+                {
+                    if(recipe.Version!=1||!string.IsNullOrEmpty(b.Parameter)||b.Terms==null||b.Terms.Any(t=>t==null||!definitions.TryGetValue(t.Parameter??"",out var d)||d.Type=="angle"))
+                        throw Bad("F end station needs a fixed-topology affine length");
+                    int k=int.Parse(fishmatch.Groups[1].Value,Inv);
+                    var prior=HorizontalEndStation(sourceFishmouthNodes[b.NodeId],k);
+                    double old=double.Parse(prior.fields[5],Inv);
+                    if(Math.Abs(old-prior.span)>1e-7||Math.Abs(old-Evaluate(b.Constant,b.Terms,true))>1e-7)
+                        throw Bad("F end station default must reproduce original centered junction");
+                    fishmouthEndSlots.Add((b,node,k));continue;
                 }
                 var stationMatch=Regex.Match(b.Target??"",@"^options\.memberMachining\[(0|[1-9][0-9]{0,2})\]\.station$");
                 if(stationMatch.Success)
@@ -392,6 +521,47 @@ namespace SteelStructureSuite.Services.Dsl
                     double n=Evaluate(b.Constant,b.Terms);
                     if(b.Target=="bayCount"&&n!=Math.Truncate(n))throw Bad("bayCount must be integer");
                     slot.InnerText=n.ToString("R",Inv);
+                }
+            }
+            foreach(var grid in holesByNode)
+            {
+                var holes=Child(Child(nodes[grid.Key],"profileExtrusion"),"holes");
+                holes.RemoveAll();holes.SetAttribute("type","array");
+                foreach(var circle in grid.Value)
+                {
+                    var row=source.CreateElement("item");row.SetAttribute("type","array");holes.AppendChild(row);
+                    foreach(double n in circle)
+                    {
+                        var coord=source.CreateElement("item");coord.SetAttribute("type","number");coord.InnerText=n.ToString("R",Inv);row.AppendChild(coord);
+                    }
+                }
+            }
+            foreach(var end in fishmouthEndSlots)
+            {
+                var current=HorizontalEndStation(end.node,end.index);
+                double final=Evaluate(end.binding.Constant,end.binding.Terms);
+                if(Math.Abs(final-current.span)>1e-7)throw Bad("F end station must match final edited true member span");
+                current.fields[5]=final.ToString("R",Inv);current.records[end.index]=string.Join(",",current.fields);
+                Child(Child(end.node,"options"),"memberMachining").InnerText=string.Join(";",current.records);
+            }
+            foreach(var pair in nodes)
+            {
+                if(Child(pair.Value,"structureType")?.InnerText!=DslProfileExtrusion.Type)continue;
+                var spec=Child(pair.Value,"profileExtrusion");
+                var clips=Elements(Child(spec,"clipPlanes")).ToList();var bores=Elements(Child(spec,"transverseBores")).ToList();
+                for(int axis=0;axis<3;axis++)
+                {
+                    if(!slots.Contains(pair.Key+"\norigin"+"XYZ"[axis]))continue;
+                    for(int i=0;i<clips.Count;i++)
+                    {
+                        var component=Elements(Child(clips[i],"normal")).ElementAtOrDefault(axis);
+                        if(component==null||!double.TryParse(component.InnerText,NumberStyles.Float,Inv,out double n))throw Bad("explicit clip normal required");
+                        if(Math.Abs(n)>1e-9&&!slots.Contains(pair.Key+"\nprofileExtrusion.clipPlanes["+i+"].point["+axis+"]"))
+                            throw Bad("Moved profile requires explicit associated clip point binding");
+                    }
+                    for(int i=0;i<bores.Count;i++)
+                        if(!slots.Contains(pair.Key+"\nprofileExtrusion.transverseBores["+i+"].center["+axis+"]"))
+                            throw Bad("Moved profile requires explicit associated bore center binding");
                 }
             }
             foreach(var repeat in repeats)
@@ -504,11 +674,29 @@ namespace SteelStructureSuite.Services.Dsl
         [DataMember(Name="constraints",EmitDefaultValue=false)] public List<AssemblyParameterConstraint> Constraints{get;set;}
         [DataMember(Name="contacts",EmitDefaultValue=false)] public List<List<string>> Contacts{get;set;}
         [DataMember(Name="repeats",EmitDefaultValue=false)] public List<AssemblyLinearRepeat> Repeats{get;set;}
+        [DataMember(Name="holeArrays",EmitDefaultValue=false)] public List<AssemblyCenteredHoleArray> HoleArrays{get;set;}
     }
     [DataContract] public sealed class AssemblyAffineExpression
     {
         [DataMember(Name="constant",EmitDefaultValue=false)] public double Constant{get;set;}
         [DataMember(Name="terms")] public List<AssemblyParameterTerm> Terms{get;set;}
+    }
+    [DataContract] public sealed class AssemblyCenteredHoleArray
+    {
+        [DataMember(Name="nodeId")] public string NodeId{get;set;}
+        [DataMember(Name="diameterMm")] public double DiameterMm{get;set;}
+        [DataMember(Name="pitchUMm")] public double PitchUMm{get;set;}
+        [DataMember(Name="pitchVMm")] public double PitchVMm{get;set;}
+        [DataMember(Name="rowCount")] public int RowCount{get;set;}
+        [DataMember(Name="columnLengthMm")] public AssemblyAffineExpression ColumnLengthMm{get;set;}
+        [DataMember(Name="exclusions",EmitDefaultValue=false)] public List<AssemblyHoleExclusion> Exclusions{get;set;}
+    }
+    [DataContract] public sealed class AssemblyHoleExclusion
+    {
+        [DataMember(Name="minU")] public AssemblyAffineExpression MinU{get;set;}
+        [DataMember(Name="maxU")] public AssemblyAffineExpression MaxU{get;set;}
+        [DataMember(Name="minV")] public AssemblyAffineExpression MinV{get;set;}
+        [DataMember(Name="maxV")] public AssemblyAffineExpression MaxV{get;set;}
     }
     [DataContract] public sealed class AssemblyLinearRepeat
     {

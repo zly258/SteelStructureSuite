@@ -61,6 +61,14 @@
       },
       "minItems": 1,
       "maxItems": 32
+    },
+    "holeArrays": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/centeredHoleArray"
+      },
+      "minItems": 1,
+      "maxItems": 64
     }
   },
   "required": [
@@ -81,7 +89,12 @@
       "then": {
         "required": [
           "repeats"
-        ]
+        ],
+        "not": {
+          "required": [
+            "holeArrays"
+          ]
+        }
       },
       "else": {
         "not": {
@@ -318,7 +331,7 @@
               "pattern": "^profileRevolution\\.(?:radiusMm|sweepDeg|circularTube\\.(?:outerDiameterMm|wallThicknessMm)|profile\\[(?:0|[1-9][0-9]{0,2})\\]\\[[01]\\])$"
             },
             {
-              "pattern": "^options\\.memberMachining\\[(0|[1-9][0-9]{0,2})\\]\\.station$",
+              "pattern": "^options\\.memberMachining\\[(0|[1-9][0-9]{0,2})\\]\\.(?:station|fishmouthEndStation)$",
               "type": "string"
             },
             {
@@ -332,6 +345,10 @@
             {
               "type": "string",
               "pattern": "^clippedSteelStock\\.memberMachining\\[(?:0|[1-9][0-9]{0,2})\\]\\.(?:station|offset)$"
+            },
+            {
+              "type": "string",
+              "pattern": "^profileExtrusion\\.(?:clipPlanes\\[[0-7]\\]\\.point|transverseBores\\[(?:0|[1-9][0-9]{0,2})\\]\\.center)\\[[012]\\]$"
             }
           ]
         },
@@ -447,6 +464,78 @@
         "minimumSpacing",
         "contactTargets"
       ]
+    },
+    "centeredHoleArray": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodeId",
+        "diameterMm",
+        "pitchUMm",
+        "pitchVMm",
+        "rowCount",
+        "columnLengthMm"
+      ],
+      "properties": {
+        "nodeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "diameterMm": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 200
+        },
+        "pitchUMm": {
+          "type": "number",
+          "exclusiveMinimum": 0.1,
+          "maximum": 1000000
+        },
+        "pitchVMm": {
+          "type": "number",
+          "exclusiveMinimum": 0.1,
+          "maximum": 1000000
+        },
+        "rowCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        },
+        "columnLengthMm": {
+          "$ref": "#/$defs/expression"
+        },
+        "exclusions": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/holeExclusion"
+          }
+        }
+      }
+    },
+    "holeExclusion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minU",
+        "maxU",
+        "minV",
+        "maxV"
+      ],
+      "properties": {
+        "minU": {
+          "$ref": "#/$defs/expression"
+        },
+        "maxU": {
+          "$ref": "#/$defs/expression"
+        },
+        "minV": {
+          "$ref": "#/$defs/expression"
+        },
+        "maxV": {
+          "$ref": "#/$defs/expression"
+        }
+      }
     }
   }
 }
