@@ -50,54 +50,74 @@ namespace SteelStructureSuite.Services.Dsl
     {
         public static string GetBuiltInLibraryRoot()
         {
-            var candidates = new List<string>();
-            string baseDir = AppContext.BaseDirectory;
-            if (!string.IsNullOrWhiteSpace(baseDir))
-            {
-                candidates.Add(Path.Combine(baseDir, "Library", "Dsl"));
-                candidates.Add(Path.Combine(baseDir, "SteelStructureSuite", "Library", "Dsl"));
-                DirectoryInfo di = new DirectoryInfo(baseDir);
-                for (int i = 0; i < 4 && di?.Parent != null; i++)
-                {
-                    di = di.Parent;
-                    candidates.Add(Path.Combine(di.FullName, "Library", "Dsl"));
-                    candidates.Add(Path.Combine(di.FullName, "SteelStructureSuite", "Library", "Dsl"));
-                    // Source checkout uses the single root dsl/ library.
-                    if (File.Exists(Path.Combine(di.FullName, "SteelStructureSuite.sln")))
-                        candidates.Add(Path.Combine(di.FullName, "dsl"));
-                }
-            }
-
+            string assemblyDirectory = null;
             try
             {
-                string loc = typeof(DslLibraryService).Assembly.Location;
-                if (!string.IsNullOrWhiteSpace(loc))
-                {
-                    string asmDir = Path.GetDirectoryName(loc);
-                    if (!string.IsNullOrWhiteSpace(asmDir))
-                    {
-                        candidates.Add(Path.Combine(asmDir, "Library", "Dsl"));
-                        candidates.Add(Path.Combine(asmDir, "SteelStructureSuite", "Library", "Dsl"));
-                        DirectoryInfo di = new DirectoryInfo(asmDir);
-                        if (di.Parent != null)
-                        {
-                            candidates.Add(Path.Combine(di.Parent.FullName, "Library", "Dsl"));
-                            if (di.Parent.Parent != null)
-                                candidates.Add(Path.Combine(di.Parent.Parent.FullName, "Library", "Dsl"));
-                        }
-                    }
-                }
+                string location = typeof(DslLibraryService).Assembly.Location;
+                if (!string.IsNullOrWhiteSpace(location))
+                    assemblyDirectory = Path.GetDirectoryName(location);
             }
             catch
             {
                 // 单文件或受限加载环境下忽略 Assembly.Location
             }
+            return ResolveBuiltInLibraryRoot(AppContext.BaseDirectory, assemblyDirectory);
+        }
 
-            foreach (string c in candidates.Distinct(StringComparer.OrdinalIgnoreCase))
+        /// <summary>
+        /// 源码检出使用仓库根 dsl/；已安装插件优先程序集附近 Library/Dsl。
+        /// 仅有空目录、索引或缩略图的迁移残留不能遮挡实际构件库。
+        /// </summary>
+        public static string ResolveBuiltInLibraryRoot(string applicationDirectory, string assemblyDirectory)
+        {
+            var sourceCandidates = new List<string>();
+            var installedCandidates = new List<string>();
+
+            // AutoCAD 的 AppContext.BaseDirectory 指向宿主，不一定是插件位置。
+            // 按程序集所在目录、宿主目录的次序检查，保留原安装布局兼容。
+            foreach (string origin in new[] { assemblyDirectory, applicationDirectory }
+                .Where(p => !string.IsNullOrWhiteSpace(p)).Distinct(StringComparer.OrdinalIgnoreCase))
             {
-                if (Directory.Exists(c)) return c;
+                DirectoryInfo current = new DirectoryInfo(origin);
+                for (int depth = 0; depth < 8 && current != null; depth++, current = current.Parent)
+                {
+                    if (File.Exists(Path.Combine(current.FullName, "SteelStructureSuite.sln")))
+                        sourceCandidates.Add(Path.Combine(current.FullName, "dsl"));
+                    installedCandidates.Add(Path.Combine(current.FullName, "Library", "Dsl"));
+                    installedCandidates.Add(Path.Combine(current.FullName, "SteelStructureSuite", "Library", "Dsl"));
+                }
             }
-            return candidates.FirstOrDefault() ?? Path.Combine(".", "Library", "Dsl");
+
+            var candidates = sourceCandidates.Concat(installedCandidates)
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            // 第一轮要求实际 JSON 构件文件；即使旧目录非空（只有图片或索引），
+            // 也不会挡住有效的源库。第二轮保留旧版本找不到库时的路径回退行为。
+            return candidates.FirstOrDefault(ContainsLibraryFiles)
+                ?? candidates.FirstOrDefault(Directory.Exists)
+                ?? candidates.FirstOrDefault()
+                ?? Path.Combine(".", "Library", "Dsl");
+        }
+
+        private static bool IsLibraryFile(string file)
+        {
+            string name = Path.GetFileName(file);
+            return !string.Equals(name, "index.json", StringComparison.OrdinalIgnoreCase) &&
+                   !name.EndsWith(".schema.json", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool ContainsLibraryFiles(string directory)
+        {
+            if (!Directory.Exists(directory)) return false;
+            try
+            {
+                return Directory.EnumerateFiles(directory, "*.json", SearchOption.AllDirectories)
+                    .Any(IsLibraryFile);
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException ||
+                ex is ArgumentException || ex is NotSupportedException || ex is System.Security.SecurityException)
+            {
+                return false;
+            }
         }
 
         public static string GetUserLibraryRoot()
@@ -192,12 +212,7 @@ namespace SteelStructureSuite.Services.Dsl
             try
             {
                 files = Directory.EnumerateFiles(rootDir, "*.json", SearchOption.AllDirectories)
-                    .Where(f =>
-                    {
-                        string name = Path.GetFileName(f);
-                        return !string.Equals(name, "index.json", StringComparison.OrdinalIgnoreCase) &&
-                               !name.EndsWith(".schema.json", StringComparison.OrdinalIgnoreCase);
-                    }).ToList();
+                    .Where(IsLibraryFile).ToList();
             }
             catch
             {

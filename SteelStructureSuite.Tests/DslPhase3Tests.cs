@@ -703,6 +703,74 @@ namespace SteelStructureSuite.Tests
         }
 
         [Fact]
+        public void DslLibraryService_SourceRootWinsOverStaleLegacyFolder()
+        {
+            string temp = Path.Combine(Path.GetTempPath(), "sss-dsl-migration-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                string project = Directory.CreateDirectory(Path.Combine(temp, "SteelStructureSuite")).FullName;
+                string assembly = Directory.CreateDirectory(Path.Combine(project, "bin", "x64", "Release", "net8.0-windows")).FullName;
+                string stale = Directory.CreateDirectory(Path.Combine(project, "Library", "Dsl")).FullName;
+                string root = Directory.CreateDirectory(Path.Combine(temp, "dsl")).FullName;
+                File.WriteAllText(Path.Combine(temp, "SteelStructureSuite.sln"), string.Empty);
+                string child = Directory.CreateDirectory(Path.Combine(root, "钢板")).FullName;
+                File.WriteAllText(Path.Combine(child, "Plate.dsl.json"),
+                    "{\"dslVersion\":\"1.0.0\",\"structures\":[{\"id\":\"P1\",\"structureType\":\"SteelPlate\"}]}");
+                Assert.Equal(root, DslLibraryService.ResolveBuiltInLibraryRoot(assembly, assembly));
+                // An old index or thumbnails are not a usable library.
+                File.WriteAllText(Path.Combine(stale, "index.json"), "{}");
+                Directory.CreateDirectory(Path.Combine(stale, "Thumbnails"));
+                Assert.Equal(root, DslLibraryService.ResolveBuiltInLibraryRoot(assembly, assembly));
+                // Even a non-empty stale source copy must not override the canonical root.
+                File.WriteAllText(Path.Combine(stale, "Legacy.dsl.json"), "{}");
+                Assert.Equal(root, DslLibraryService.ResolveBuiltInLibraryRoot(assembly, assembly));
+                var entries = DslLibraryService.LoadAll(root, Directory.CreateDirectory(Path.Combine(temp, "user")).FullName);
+                Assert.Contains(entries, e => e.FilePath == Path.Combine(child, "Plate.dsl.json"));
+                Assert.True(Directory.Exists(stale));
+            }
+            finally { if (Directory.Exists(temp)) Directory.Delete(temp, true); }
+        }
+
+        [Fact]
+        public void DslLibraryService_InstallSkipsEmptyPathAndFindsPopulatedBundle()
+        {
+            string temp = Path.Combine(Path.GetTempPath(), "sss-dsl-install-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                string host = Directory.CreateDirectory(Path.Combine(temp, "AutoCAD")).FullName;
+                string parent = Directory.CreateDirectory(Path.Combine(temp, "Plugin.bundle", "Contents")).FullName;
+                string assembly = Directory.CreateDirectory(Path.Combine(parent, "Win64")).FullName;
+                string empty = Directory.CreateDirectory(Path.Combine(assembly, "Library", "Dsl")).FullName;
+                File.WriteAllText(Path.Combine(empty, "index.json"), "{}");
+                File.WriteAllText(Path.Combine(empty, "sample.schema.json"), "{}");
+                string populated = Directory.CreateDirectory(Path.Combine(parent, "Library", "Dsl")).FullName;
+                File.WriteAllText(Path.Combine(populated, "OldLibrary.dsl.json"), "{}");
+                string hostLibrary = Directory.CreateDirectory(Path.Combine(host, "Library", "Dsl")).FullName;
+                File.WriteAllText(Path.Combine(hostLibrary, "Other.dsl.json"), "{}");
+                Assert.Equal(populated, DslLibraryService.ResolveBuiltInLibraryRoot(host, assembly));
+                // The resolver never deletes or modifies any candidate directory.
+                Assert.True(File.Exists(Path.Combine(empty, "index.json")));
+            }
+            finally { if (Directory.Exists(temp)) Directory.Delete(temp, true); }
+        }
+
+        [Fact]
+        public void DslLibraryService_EmptySourceRootCanFallBackToOldLibrary()
+        {
+            string temp = Path.Combine(Path.GetTempPath(), "sss-dsl-old-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                string root = Directory.CreateDirectory(Path.Combine(temp, "dsl")).FullName;
+                string old = Directory.CreateDirectory(Path.Combine(temp, "SteelStructureSuite", "Library", "Dsl")).FullName;
+                File.WriteAllText(Path.Combine(temp, "SteelStructureSuite.sln"), string.Empty);
+                File.WriteAllText(Path.Combine(root, "index.json"), "{}");
+                File.WriteAllText(Path.Combine(old, "legacy.json"), "{}");
+                Assert.Equal(old, DslLibraryService.ResolveBuiltInLibraryRoot(temp, temp));
+            }
+            finally { if (Directory.Exists(temp)) Directory.Delete(temp, true); }
+        }
+
+        [Fact]
         public void DslLibraryService_BuiltInLibrary_LoadsRootDslAndPassesEngineeringGate()
         {
             string dir = AppContext.BaseDirectory;
