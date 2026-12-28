@@ -20,7 +20,8 @@ namespace SteelStructureSuite.Services.Dsl
         CreateSphericalJoint = 8,
         CreateWeldedGrating = 9,
         CreateCircularTubePath = 10,
-        CreateClippedSteelStock = 11
+        CreateClippedSteelStock = 11,
+        CreateSphericalCap = 12
     }
 
     /// <summary>无头建模 IR 单步指令接口。</summary>

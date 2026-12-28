@@ -30,3 +30,8 @@ Do not cut a continuous bent tube into fictitious separately counted members.
   outerDiameterMm, wallThicknessMm, startCapMm/endCapMm and origin coordinates.
   The entire path and source-dependent cope are rebuilt, and whole-assembly
   interference/declared contacts are rechecked. No axis edits or arbitrary JSON keys.
+
+## True spatial helix (exclusive alternative)
+For continuous helical handrail/tube stock use the same `CircularTubePath` type and axisX/axisY world frame. The origin is the centre of the first helical turn, not a point on the tube. AxisX defines start radial direction; axisX × axisY is positive rise direction.
+Use `helixRadiusMm`, `helixRiseMm`, `helixSweepDeg` (signed) **instead of** points/cornerRadiiMm. Do not mix them. Radius is centreline, rise >0, |sweep| 18..1080°; require conservative clearance π·rise/|sweepRad| > OD+0.01 mm and centreline radius > OD/2+0.1 mm. Both cap lengths remain explicit and shorten only inner sweep, never the outer path.
+Native builds a real CAD Helix and continuous circular section sweep; no segmented stock fallback. Offline uses exact parametric centre points and tangent-normal circular slices with ≤0.002mm centreline sagittal bound and independently checks actual volume, connectivity and extents. Preserve original curve in DSL, not mesh vertices. Endpoint fit-ups may use the existing prior-actual-tube `trimTubeOuterEnvelopeAgainst` cutter; no material in the tube void. Sidecar may bind the three explicit helix dimensions, tube dimensions and origin; whole geometry must be rebuilt and checked.

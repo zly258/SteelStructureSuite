@@ -48,7 +48,7 @@ namespace SteelStructureSuite.Services.Dsl
             try { CheckJsonShape(json, raw, report); }
             catch (Exception ex) { Fail(report,null,"$","几何字段校验失败："+ex.Message); }
             var explicitProfileOps=new List<IModelingIrOp>();
-            var explicitNodes=raw.Structures.Where(s=>s?.StructureType==DslProfileExtrusion.Type||s?.StructureType==DslProfileRevolution.Type||s?.StructureType==DslSphericalJoint.Type||s?.StructureType==DslWeldedGrating.Type||s?.StructureType==DslCircularTubePath.Type||s?.StructureType==DslClippedSteelStock.Type).ToList();
+            var explicitNodes=raw.Structures.Where(s=>s?.StructureType==DslProfileExtrusion.Type||s?.StructureType==DslProfileRevolution.Type||s?.StructureType==DslSphericalCap.Type||s?.StructureType==DslSphericalJoint.Type||s?.StructureType==DslWeldedGrating.Type||s?.StructureType==DslCircularTubePath.Type||s?.StructureType==DslClippedSteelStock.Type).ToList();
             if(explicitNodes.Count>0)
             {
                 if(report.Diagnostics.Any(d=>d.Severity==CheckSeverity.Fail))return Finish(report);
@@ -79,7 +79,7 @@ namespace SteelStructureSuite.Services.Dsl
                 }
                 foreach(var node in explicitNodes)
                 {
-                    try { explicitProfileOps.Add(node.StructureType==DslProfileExtrusion.Type?(IModelingIrOp)DslProfileExtrusion.Plan(node):node.StructureType==DslProfileRevolution.Type?(IModelingIrOp)DslProfileRevolution.Plan(node):node.StructureType==DslSphericalJoint.Type?(IModelingIrOp)DslSphericalJoint.Plan(node):node.StructureType==DslCircularTubePath.Type?(IModelingIrOp)DslCircularTubePath.Plan(node):node.StructureType==DslClippedSteelStock.Type?(IModelingIrOp)DslClippedSteelStock.Plan(node):DslWeldedGrating.Plan(node)); }
+                    try { explicitProfileOps.Add(node.StructureType==DslProfileExtrusion.Type?(IModelingIrOp)DslProfileExtrusion.Plan(node):node.StructureType==DslProfileRevolution.Type?(IModelingIrOp)DslProfileRevolution.Plan(node):node.StructureType==DslSphericalCap.Type?(IModelingIrOp)DslSphericalCap.Plan(node):node.StructureType==DslSphericalJoint.Type?(IModelingIrOp)DslSphericalJoint.Plan(node):node.StructureType==DslCircularTubePath.Type?(IModelingIrOp)DslCircularTubePath.Plan(node):node.StructureType==DslClippedSteelStock.Type?(IModelingIrOp)DslClippedSteelStock.Plan(node):DslWeldedGrating.Plan(node)); }
                     catch(Exception ex) { Fail(report,node?.Id,"$.structures",ex.Message); }
                 }
                 if(report.Diagnostics.Any(d=>d.Severity==CheckSeverity.Fail))return Finish(report);
@@ -272,6 +272,16 @@ namespace SteelStructureSuite.Services.Dsl
                 {
                     var e=items[i];var s=raw.Structures[i];string path=$"$.structures[{i}]";
                     if(s==null)continue;
+                    if(s.StructureType==DslSphericalCap.Type)
+                    {
+                        Keys(e,"id tag structureType placement material sphericalCap",path,r);
+                        Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
+                        var cap=Find(e,"sphericalCap");
+                        Keys(cap,"baseDiameterMm riseMm wallThicknessMm axis role",path+".sphericalCap",r);
+                        foreach(var k in new[]{"baseDiameterMm","riseMm","wallThicknessMm","axis","role"})
+                            if(Find(cap,k)==null)Fail(r,s.Id,path+".sphericalCap."+k,"Explicit spherical cap required field.");
+                        continue;
+                    }
                     if(s.StructureType==DslSphericalJoint.Type)
                     {
                         Keys(e,"id tag structureType placement material sphericalJoint",path,r);
@@ -298,8 +308,13 @@ namespace SteelStructureSuite.Services.Dsl
                         Keys(e,"id tag structureType placement material circularTubePath",path,r);
                         Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
                         var tp=Find(e,"circularTubePath");
-                        Keys(tp,"axisX axisY points cornerRadiiMm outerDiameterMm wallThicknessMm startCapMm endCapMm role",path+".circularTubePath",r);
-                        foreach(var k in new[]{"axisX","axisY","points","cornerRadiiMm","outerDiameterMm","wallThicknessMm","startCapMm","endCapMm","role"})
+                        Keys(tp,"axisX axisY points cornerRadiiMm helixRadiusMm helixRiseMm helixSweepDeg outerDiameterMm wallThicknessMm startCapMm endCapMm role",path+".circularTubePath",r);
+                        bool helix=Find(tp,"helixRadiusMm")!=null||Find(tp,"helixRiseMm")!=null||Find(tp,"helixSweepDeg")!=null;
+                        if(helix&&(Find(tp,"points")!=null||Find(tp,"cornerRadiiMm")!=null))
+                            Fail(r,s.Id,path+".circularTubePath","Helix cannot mix planar points and corner radii.");
+                        var required=new[]{"axisX","axisY","outerDiameterMm","wallThicknessMm","startCapMm","endCapMm","role"}.Concat(
+                            helix?new[]{"helixRadiusMm","helixRiseMm","helixSweepDeg"}:new[]{"points","cornerRadiiMm"});
+                        foreach(var k in required)
                             if(Find(tp,k)==null)Fail(r,s.Id,path+".circularTubePath."+k,"Explicit CircularTubePath field is required.");
                         continue;
                     }

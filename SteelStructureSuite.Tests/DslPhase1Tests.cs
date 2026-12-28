@@ -1174,11 +1174,13 @@ namespace SteelStructureSuite.Tests
         }
 
         [Fact]
-        public void CapabilityExporter_ExportsAll587SectionsAnd22Bolts()
+        public void CapabilityExporter_ExportsAll595SectionsAnd22Bolts()
         {
             var sections = DslCapabilityCatalogExporter.BuildSectionsCompact();
-            Assert.Equal(587, sections.TotalCount);
+            Assert.Equal(595, sections.TotalCount);
             Assert.Contains(sections.Groups.SelectMany(g => g.Designations), d => d == "360UB50.7");
+            foreach(var designation in new[]{"IPE360","IPE400","IPE600","HEA700","HEB260","HEB280","HEB320","HEB340"})
+                Assert.Contains(sections.Groups.SelectMany(g => g.Designations), d => d == designation);
             Assert.Contains(sections.Groups.SelectMany(g => g.Designations), d => d == "150PFC");
             Assert.Contains(sections.Groups.SelectMany(g => g.Designations), d => d == "W8x18");
             Assert.Contains(sections.Groups.SelectMany(g => g.Designations), d => d == "WF10x49_HIST");
@@ -1206,8 +1208,8 @@ namespace SteelStructureSuite.Tests
             Assert.Equal("https://json-schema.org/draft/2020-12/schema", root.GetProperty("$schema").GetString());
 
             var structEnum = root.GetProperty("properties").GetProperty("structures").GetProperty("items").GetProperty("properties").GetProperty("structureType").GetProperty("enum");
-            Assert.Equal(162, structEnum.GetArrayLength());
-            Assert.Equal(Enum.GetNames(typeof(ParametricStructureType)).OrderBy(x=>x),structEnum.EnumerateArray().Select(e=>e.GetString()).Where(x=>x!="ProfileExtrusion"&&x!="ProfileRevolution"&&x!="SphericalJoint"&&x!="WeldedGratingPanel"&&x!="CircularTubePath"&&x!="ClippedSteelStock").OrderBy(x=>x));
+            Assert.Equal(163, structEnum.GetArrayLength());
+            Assert.Equal(Enum.GetNames(typeof(ParametricStructureType)).OrderBy(x=>x),structEnum.EnumerateArray().Select(e=>e.GetString()).Where(x=>x!="ProfileExtrusion"&&x!="ProfileRevolution"&&x!="SphericalJoint"&&x!="SphericalCap"&&x!="WeldedGratingPanel"&&x!="CircularTubePath"&&x!="ClippedSteelStock").OrderBy(x=>x));
             Assert.Contains(structEnum.EnumerateArray(),e=>e.GetString()=="ProfileExtrusion");
             Assert.Contains(structEnum.EnumerateArray(),e=>e.GetString()=="ProfileRevolution");
             var explicitProperties = root.GetProperty("properties").GetProperty("structures").GetProperty("items").GetProperty("properties");
@@ -1215,8 +1217,10 @@ namespace SteelStructureSuite.Tests
             Assert.True(explicitProperties.GetProperty("profileExtrusion").GetProperty("properties").TryGetProperty("profileBulges", out _));
             Assert.True(explicitProperties.GetProperty("profileRevolution").GetProperty("properties").TryGetProperty("circularTube", out _));
             Assert.Equal(2, explicitProperties.GetProperty("profileRevolution").GetProperty("oneOf").GetArrayLength());
+            Assert.Equal(2, explicitProperties.GetProperty("circularTubePath").GetProperty("oneOf").GetArrayLength());
+            Assert.True(explicitProperties.GetProperty("sphericalCap").GetProperty("properties").TryGetProperty("wallThicknessMm",out _));
             var index = DslCapabilityCatalogExporter.BuildCapabilityIndex();
-            Assert.Equal(new[]{"ProfileExtrusion","ProfileRevolution","SphericalJoint","WeldedGratingPanel","CircularTubePath","ClippedSteelStock"},index.GeometryOnlyStructureTypes);
+            Assert.Equal(new[]{"ProfileExtrusion","ProfileRevolution","SphericalJoint","SphericalCap","WeldedGratingPanel","CircularTubePath","ClippedSteelStock"},index.GeometryOnlyStructureTypes);
             Assert.Equal(new[]{"ThroughBolt"},index.GeometryOnlyConnectionTypes);
             Assert.Equal(207,index.Entries.Count);
 
@@ -1237,7 +1241,7 @@ namespace SteelStructureSuite.Tests
                 var summary = DslCapabilityCatalogExporter.ExportAllToDirectory(tempDir);
                 Assert.Equal(156, summary.StructureCount);
                 Assert.Equal(51, summary.ConnectionCount);
-                Assert.Equal(587, summary.SectionCount);
+                Assert.Equal(595, summary.SectionCount);
                 Assert.Equal(22, summary.BoltCount);
 
                 foreach (var path in new[]

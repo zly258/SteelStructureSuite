@@ -259,6 +259,10 @@ namespace SteelStructureSuite.Commands
                                 (entity == null || !ConnectionDataStorage.TryReadConnectionData(tr, entity, out var savedConnection) ||
                                  savedConnection.Input.ConnectionType != cn.ConnectionType))
                                 report.Errors.Add(op.SourceNodeId + ": 原生节点 XRecord 回读不一致。");
+                            if(op is CreateSphericalCapOp cap &&
+                                (entity==null||!DslSphericalCapCad.TryRead(tr,entity,out var savedCap)||
+                                DslJsonCodec.SerializeWithDataContract(savedCap)!=DslJsonCodec.SerializeWithDataContract(cap.Source)))
+                                report.Errors.Add(op.SourceNodeId+": explicit spherical cap source XRecord differs.");
                             if(op is CreateSphericalJointOp joint &&
                                 (entity==null||!DslSphericalJointCad.TryRead(tr,entity,out var savedJoint)||
                                 DslJsonCodec.SerializeWithDataContract(savedJoint)!=DslJsonCodec.SerializeWithDataContract(joint.Source)))

@@ -73,7 +73,7 @@ namespace SteelStructureSuite.Services.Dsl
             var p=node?.ProfileExtrusion; var q=node?.Placement;
             if(node==null||node.StructureType!=Type||p==null||q==null||q.Mode!="world"||
                 q.RotationDeg.GetValueOrDefault()!=0||!Vec(q.Origin,3,1e8)||node.DecomposeToMembers==true||
-                node.Sections!=null||node.Geometry!=null||node.Options!=null||node.SphericalJoint!=null||node.WeldedGratingPanel!=null||node.Engineering!=null||node.ProfileRevolution!=null||node.CircularTubePath!=null||node.ClippedSteelStock!=null)
+                node.Sections!=null||node.Geometry!=null||node.Options!=null||node.SphericalCap!=null||node.SphericalJoint!=null||node.WeldedGratingPanel!=null||node.Engineering!=null||node.ProfileRevolution!=null||node.CircularTubePath!=null||node.ClippedSteelStock!=null)
                 throw new ArgumentException("ProfileExtrusion requires explicit world origin and profileExtrusion only; no default native type or extra machining.");
             if(string.IsNullOrWhiteSpace(p.Role)||string.IsNullOrWhiteSpace(node.Material)||
                 p.Profile==null||p.Profile.Count<3||p.Profile.Count>128||p.Profile.Any(v=>!Vec(v,2,1e6))||

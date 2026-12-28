@@ -589,6 +589,11 @@ namespace SteelStructureSuite.Domain.Dsl
         [JsonPropertyName("profileRevolution")]
 #endif
         public DslProfileRevolutionSpec ProfileRevolution { get; set; }
+        [DataMember(Name = "sphericalCap", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("sphericalCap")]
+#endif
+        public DslSphericalCapSpec SphericalCap { get; set; }
         [DataMember(Name = "sphericalJoint", EmitDefaultValue = false)]
 #if NET8_0_OR_GREATER
         [JsonPropertyName("sphericalJoint")]
@@ -687,6 +692,24 @@ namespace SteelStructureSuite.Domain.Dsl
     [DataContract]
     public sealed class DslCircularTubePathSpec
     {
+        [DataMember(Name = "helixRadiusMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("helixRadiusMm")]
+#endif
+        public double? HelixRadiusMm { get; set; }
+
+        [DataMember(Name = "helixRiseMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("helixRiseMm")]
+#endif
+        public double? HelixRiseMm { get; set; }
+
+        [DataMember(Name = "helixSweepDeg", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("helixSweepDeg")]
+#endif
+        public double? HelixSweepDeg { get; set; }
+
         [DataMember(Name = "axisX", EmitDefaultValue = false)]
 #if NET8_0_OR_GREATER
         [JsonPropertyName("axisX")]
@@ -777,6 +800,36 @@ namespace SteelStructureSuite.Domain.Dsl
         [JsonPropertyName("normal")]
 #endif
         public List<double> Normal { get; set; }
+    }
+
+    [DataContract]
+    public sealed class DslSphericalCapSpec
+    {
+        [DataMember(Name = "baseDiameterMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("baseDiameterMm")]
+#endif
+        public double BaseDiameterMm { get; set; }
+        [DataMember(Name = "riseMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("riseMm")]
+#endif
+        public double RiseMm { get; set; }
+        [DataMember(Name = "wallThicknessMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("wallThicknessMm")]
+#endif
+        public double WallThicknessMm { get; set; }
+        [DataMember(Name = "axis", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("axis")]
+#endif
+        public List<double> Axis { get; set; }
+        [DataMember(Name = "role", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("role")]
+#endif
+        public string Role { get; set; }
     }
 
     [DataContract]

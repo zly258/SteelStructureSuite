@@ -72,6 +72,38 @@ namespace SteelStructureSuite.Services.Dsl
             double dy=Math.Max(0,Math.Max(Math.Min(a.Y,b.Y)-Math.Max(c.Y,d.Y),Math.Min(c.Y,d.Y)-Math.Max(a.Y,b.Y)));
             return Math.Sqrt(dx*dx+dy*dy);
         }
+        private static CreateCircularTubePathOp PlanHelix(DslStructureSpec node)
+        {
+            var s=node.CircularTubePath;
+            double D=s.OuterDiameterMm,ro=D/2,ri=ro-s.WallThicknessMm,c0=s.StartCapMm.Value,c1=s.EndCapMm.Value;
+            double R=s.HelixRadiusMm??0,H=s.HelixRiseMm??0,A=s.HelixSweepDeg??0;
+            if(s.Points!=null||s.CornerRadiiMm!=null||!Number(R,ro+.1,1e6)||!Number(H,1,1e6)||!Number(Math.Abs(A),18,1080))
+                throw new ArgumentException("Helix requires exclusive explicit radius, positive rise and signed 18..1080deg sweep.");
+            double a=A*Math.PI/180,b=H/Math.Abs(a),L=Math.Sqrt(R*R*a*a+H*H);
+            // For angular separation below pi squared centreline distance is
+            // strictly increasing; remote portions must be separated by Z.
+            if(Math.PI*b<=D+.01||R<=ro+.1)
+                throw new ArgumentException("Helix close-turn clearance cannot be certified.");
+            if(c0+c1>=L||H*(1-(c0+c1)/L)<1||Math.Abs(A)*(1-(c0+c1)/L)<18)
+                throw new ArgumentException("Helix cap overlap or insufficient inner run.");
+            int n=Math.Max(4,(int)Math.Ceiling(Math.Abs(a)/(2*Math.Acos(1-Sag/(R+ro)))));
+            if(n>4095)throw new ArgumentException("Bounded helix centerline sample budget exceeded.");
+            var x=s.AxisX;var y=s.AxisY;var z=new[]{x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]};
+            var bounds=new[]{new[]{double.PositiveInfinity,double.PositiveInfinity,double.PositiveInfinity},new[]{double.NegativeInfinity,double.NegativeInfinity,double.NegativeInfinity}};
+            for(int i=0;i<=n;i++)
+            {
+                double q=(double)i/n,t=a*q,c=Math.Cos(t),sin=Math.Sin(t);
+                for(int k=0;k<3;k++)
+                {
+                    double p=node.Placement.Origin[k]+R*(c*x[k]+sin*y[k])+H*q*z[k];
+                    double u=(-R*a*sin*x[k]+R*a*c*y[k]+H*z[k])/L;
+                    double d=ro*Math.Sqrt(Math.Max(0,1-u*u));
+                    bounds[0][k]=Math.Min(bounds[0][k],p-d);bounds[1][k]=Math.Max(bounds[1][k],p+d);
+                }
+            }
+            return new CreateCircularTubePathOp{OpId="OP-TUBE-PATH-"+node.Id,SourceNodeId=node.Id,Source=node,Segments=new List<Segment>(),CenterlineLengthMm=L,
+                VolumeMm3=Math.PI*((ro*ro-ri*ri)*L+ri*ri*(c0+c1)),Bounds=bounds};
+        }
         public static CreateCircularTubePathOp Plan(DslStructureSpec node)
         {
             var s=node?.CircularTubePath;var p=node?.Placement;
@@ -79,13 +111,16 @@ namespace SteelStructureSuite.Services.Dsl
                 !Vec(p.Origin,3,1e8)||!Vec(s.AxisX,3,1.00000001)||!Vec(s.AxisY,3,1.00000001)||
                 Math.Abs(Dot(s.AxisX,s.AxisX)-1)>1e-9||Math.Abs(Dot(s.AxisY,s.AxisY)-1)>1e-9||Math.Abs(Dot(s.AxisX,s.AxisY))>1e-9||
                 string.IsNullOrWhiteSpace(s.Role)||string.IsNullOrWhiteSpace(node.Material)||node.DecomposeToMembers==true||
-                node.ClippedSteelStock!=null||node.ProfileExtrusion!=null||node.ProfileRevolution!=null||node.SphericalJoint!=null||node.WeldedGratingPanel!=null||
+                node.ClippedSteelStock!=null||node.ProfileExtrusion!=null||node.ProfileRevolution!=null||node.SphericalCap!=null||node.SphericalJoint!=null||node.WeldedGratingPanel!=null||
                 node.Geometry!=null||node.Sections!=null||node.Options!=null||node.Engineering!=null)
                 throw new ArgumentException("Explicit CircularTubePath world plane and source geometry only.");
             if(!Number(s.OuterDiameterMm,2,2000)||!Number(s.WallThicknessMm,.1,s.OuterDiameterMm/2-.05)||
                 !s.StartCapMm.HasValue||!s.EndCapMm.HasValue||
-                !Number(s.StartCapMm.Value,0,s.OuterDiameterMm)||!Number(s.EndCapMm.Value,0,s.OuterDiameterMm)||
-                s.Points==null||s.Points.Count<2||s.Points.Count>64||s.Points.Any(v=>!Vec(v,2,1e6))||
+                !Number(s.StartCapMm.Value,0,s.OuterDiameterMm)||!Number(s.EndCapMm.Value,0,s.OuterDiameterMm))
+                throw new ArgumentException("Explicit valid tube diameter, wall, and cap lengths are mandatory.");
+            if(s.HelixRadiusMm.HasValue||s.HelixRiseMm.HasValue||s.HelixSweepDeg.HasValue)
+                return PlanHelix(node);
+            if(s.Points==null||s.Points.Count<2||s.Points.Count>64||s.Points.Any(v=>!Vec(v,2,1e6))||
                 s.CornerRadiiMm==null||s.CornerRadiiMm.Count!=s.Points.Count-2)
                 throw new ArgumentException("Explicit valid tube diameter, wall, both cap lengths and every inner bend radius are mandatory.");
             double D=s.OuterDiameterMm,ro=D/2,ri=ro-s.WallThicknessMm,c0=s.StartCapMm.Value,c1=s.EndCapMm.Value;

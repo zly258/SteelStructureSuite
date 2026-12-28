@@ -1,5 +1,5 @@
 {
-  "totalCount": 587,
+  "totalCount": 595,
   "groups": [
     {
       "shapeType": "Angle",
@@ -281,7 +281,7 @@
     },
     {
       "shapeType": "HBeam",
-      "count": 61,
+      "count": 66,
       "designations": [
         "HW200x200x8x12",
         "HW100x100x6x8",
@@ -343,7 +343,12 @@
         "WF16x40_HIST",
         "360UB50.7",
         "360UB44.7",
-        "250UB31.4"
+        "250UB31.4",
+        "HEA700",
+        "HEB260",
+        "HEB280",
+        "HEB320",
+        "HEB340"
       ]
     },
     {
@@ -360,7 +365,7 @@
     },
     {
       "shapeType": "IBeam",
-      "count": 33,
+      "count": 36,
       "designations": [
         "I10",
         "I12.6",
@@ -394,7 +399,10 @@
         "I63a",
         "I63b",
         "ISMB200",
-        "ISMB250"
+        "ISMB250",
+        "IPE360",
+        "IPE400",
+        "IPE600"
       ]
     },
     {

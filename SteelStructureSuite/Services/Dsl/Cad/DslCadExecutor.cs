@@ -89,6 +89,8 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                         {
                             ExecuteCreateStructure(db, stOp, primaryObjectIds, nodeObjectIds, createdObjectIds, result, transform, uniqueSuffix, geometryOnly: plan.GeometryOnlyUnreviewed);
                         }
+                        else if(op is CreateSphericalCapOp cap)
+                            ExecuteSphericalCap(db,cap,primaryObjectIds,nodeObjectIds,createdObjectIds,result,transform);
                         else if(op is CreateSphericalJointOp joint)
                         {
                             ExecuteSphericalJoint(db,joint,primaryObjectIds,nodeObjectIds,createdObjectIds,result,transform);
@@ -181,7 +183,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                 {
                     current = op;
                     if (op is CreateStructureOp st && !st.DecomposeToMembers) continue;
-                    if (op is CreateConnectionOp || op is CreateThroughBoltOp || op is CreateProfileExtrusionOp || op is CreateProfileRevolutionOp || op is CreateSphericalJointOp || op is CreateWeldedGratingOp || op is CreateCircularTubePathOp || op is CreateClippedSteelStockOp) continue;
+                    if (op is CreateConnectionOp || op is CreateThroughBoltOp || op is CreateProfileExtrusionOp || op is CreateProfileRevolutionOp || op is CreateSphericalJointOp || op is CreateSphericalCapOp || op is CreateWeldedGratingOp || op is CreateCircularTubePathOp || op is CreateClippedSteelStockOp) continue;
                     throw new NotSupportedException("构件批量测试仅支持原生构件/节点，不执行轴网、编组或独立杆件分解：" + op?.OpId);
                 }
                 foreach (var op in plan.Operations)
@@ -191,6 +193,8 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                     ZoneAssemblyBuilder.LastBuildWarnings.Clear();
                     if (op is CreateStructureOp st)
                         ExecuteCreateStructure(db, st, primary, nodes, created, result, transform: null, uniqueSuffix: null, detachedTest: true, geometryOnly: plan.GeometryOnlyUnreviewed);
+                    else if(op is CreateSphericalCapOp cap)
+                        ExecuteSphericalCap(db,cap,primary,nodes,created,result,null);
                     else if (op is CreateSphericalJointOp joint)
                         ExecuteSphericalJoint(db,joint,primary,nodes,created,result,null);
                     else if (op is CreateClippedSteelStockOp clipped)
@@ -406,6 +410,30 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             result.RollbackLedger.RecordEntities(op.OpId, op.SourceNodeId, handles);
             result.CreatedStructureCount++;
             result.CreatedEntityCount += ids.Count;
+        }
+
+        private static void ExecuteSphericalCap(Database db,CreateSphericalCapOp op,Dictionary<string,ObjectId> primary,
+            Dictionary<string,List<ObjectId>> nodes,List<ObjectId> created,DslExecutionResult result,DslPlacementTransform transform)
+        {
+            ObjectId id;
+            using(var tr=db.TransactionManager.StartTransaction())
+            {
+                var bt=(BlockTable)tr.GetObject(db.BlockTableId,OpenMode.ForRead);
+                var ms=(BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace],OpenMode.ForWrite);
+                var shift=new Vector3d(transform?.BaseOriginX??0,transform?.BaseOriginY??0,transform?.BaseOriginZ??0);
+                using(var solid=DslSphericalCapCad.Build(op,transform?.BaseRotationRad??0,shift))
+                {
+                    solid.Color=Autodesk.AutoCAD.Colors.Color.FromRgb(184,196,212);
+                    id=ms.AppendEntity(solid);tr.AddNewlyCreatedDBObject(solid,true);
+                    DslSphericalCapCad.Persist(tr,solid,op,transform?.BaseRotationRad??0,shift);
+                    tr.Commit();
+                }
+            }
+            primary[op.SourceNodeId]=id;nodes[op.SourceNodeId]=new List<ObjectId>{id};created.Add(id);
+            var handles=new List<string>{id.Handle.ToString().ToUpperInvariant()};
+            result.SymbolTable.RegisterEntities(op.SourceNodeId,"SphericalCap",handles);
+            result.RollbackLedger.RecordEntities(op.OpId,op.SourceNodeId,handles);
+            result.CreatedStructureCount++;result.CreatedEntityCount++;
         }
 
         private static void ExecuteSphericalJoint(Database db,CreateSphericalJointOp op,Dictionary<string,ObjectId> primary,

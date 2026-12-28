@@ -58,6 +58,27 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                     if(double.IsNaN(volume)||double.IsInfinity(volume)||Math.Abs(volume-op.VolumeMm3)>Math.Max(.02,op.VolumeMm3*1e-7)||
                         Enumerable.Range(0,2).Any(i=>Enumerable.Range(0,3).Any(j=>Math.Abs(actual[i][j]-op.Bounds[i][j])>.02)))
                         throw new InvalidOperationException("Native revolution bounds or analytic volume mismatch.");
+                    if(Math.Abs(s.SweepDeg)==360)
+                    {
+                        // A complete annular turn is a single bored solid. A
+                        // disposable actual coaxial cylinder checks the net hole.
+                        double inner=s.RadiusMm+s.Profile.Min(p=>p[0])-.005;
+                        double low=s.Profile.Min(p=>p[1]),high=s.Profile.Max(p=>p[1]);
+                        using(var probe=new Solid3d())
+                        {
+                            probe.CreateFrustum(high-low+2,inner,inner,inner);
+                            var bx=axis.GetPerpendicularVector().GetNormal();
+                            var c=center+axis*((low+high)/2);
+                            probe.TransformBy(Matrix3d.AlignCoordinateSystem(Point3d.Origin,Vector3d.XAxis,Vector3d.YAxis,Vector3d.ZAxis,c,bx,axis.CrossProduct(bx),axis));
+                            if(solid.CheckInterference(probe))throw new InvalidOperationException("Native full-turn annulus has blocked actual through axis.");
+                        }
+                        using(var clone=(Solid3d)solid.Clone())
+                        {
+                            var parts=clone.SeparateBody();
+                            try { if(parts!=null&&parts.Length>0)throw new InvalidOperationException("Native full-turn annulus contains disconnected solids."); }
+                            finally { if(parts!=null)foreach(var part in parts)part?.Dispose(); }
+                        }
+                    }
                     if(Math.Abs(yaw)>1e-12)solid.TransformBy(Matrix3d.Rotation(yaw,Vector3d.ZAxis,Point3d.Origin));
                     if(translation.Length>1e-12)solid.TransformBy(Matrix3d.Displacement(translation));
                     return solid;

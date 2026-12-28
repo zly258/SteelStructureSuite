@@ -38,7 +38,7 @@ namespace SteelStructureSuite.Services.Dsl
             if(node==null||node.StructureType!=Type||s==null||p==null||p.Mode!="world"||!Vec(p.Origin,1e8)||
                 !Num(p.RotationDeg.GetValueOrDefault(),-360,360)||node.DecomposeToMembers==true||
                 node.Geometry!=null||node.Sections!=null||node.Options!=null||node.Engineering!=null||
-                node.ProfileExtrusion!=null||node.ProfileRevolution!=null||node.SphericalJoint!=null||node.WeldedGratingPanel!=null||node.CircularTubePath!=null||
+                node.ProfileExtrusion!=null||node.ProfileRevolution!=null||node.SphericalCap!=null||node.SphericalJoint!=null||node.WeldedGratingPanel!=null||node.CircularTubePath!=null||
                 string.IsNullOrWhiteSpace(node.Material)||string.IsNullOrWhiteSpace(s.Role)||string.IsNullOrWhiteSpace(s.Section))
                 throw new ArgumentException("Explicit ClippedSteelStock source catalog/geometry only.");
             var section=SectionCatalogService.TryFindByName(s.Section);

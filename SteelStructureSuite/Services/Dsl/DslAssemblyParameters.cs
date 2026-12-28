@@ -20,7 +20,7 @@ namespace SteelStructureSuite.Services.Dsl
     /// </summary>
     public static class DslAssemblyParameters
     {
-        public const int FixedMemberLimit=1000;
+        public const int FixedMemberLimit=2000;
         public const int RepeatedMemberLimit=500;
         public static int MemberLimit(int version)=>version==1?FixedMemberLimit:RepeatedMemberLimit;
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -108,6 +108,12 @@ namespace SteelStructureSuite.Services.Dsl
         // Canonical indices avoid aliases, duplicate binding bypasses and array growth.
         private static XmlElement ExplicitSlot(XmlElement node,string target)
         {
+            var cap=Regex.Match(target??"", @"^sphericalCap\.(baseDiameterMm|riseMm|wallThicknessMm)$");
+            if(cap.Success)
+            {
+                if(Child(node,"structureType")?.InnerText!=DslSphericalCap.Type)throw Bad("spherical cap binding requires actual cap");
+                return Child(Child(node,"sphericalCap"),cap.Groups[1].Value);
+            }
             var w=Regex.Match(target??"", @"^profileExtrusion\.(clipPlanes\[(0|[1-7])\]\.point|transverseBores\[(0|[1-9][0-9]{0,2})\]\.center)\[(0|1|2)\]$");
             if(w.Success)
             {
@@ -125,7 +131,7 @@ namespace SteelStructureSuite.Services.Dsl
                     return Elements(Child(Elements(Child(stock,"clipPlanes")).ElementAtOrDefault(int.Parse(cs.Groups[2].Value,Inv)),"point")).ElementAtOrDefault(int.Parse(cs.Groups[3].Value,Inv));
                 return Child(stock,cs.Groups[1].Value);
             }
-            var t=Regex.Match(target??"",@"^circularTubePath\.(outerDiameterMm|wallThicknessMm|startCapMm|endCapMm|points\[(0|[1-9][0-9]?)\]\[(0|1)\]|cornerRadiiMm\[(0|[1-9][0-9]?)\])$");
+            var t=Regex.Match(target??"",@"^circularTubePath\.(outerDiameterMm|wallThicknessMm|startCapMm|endCapMm|helixRadiusMm|helixRiseMm|helixSweepDeg|points\[(0|[1-9][0-9]?)\]\[(0|1)\]|cornerRadiiMm\[(0|[1-9][0-9]?)\])$");
             if(t.Success)
             {
                 if(Child(node,"structureType")?.InnerText!=DslCircularTubePath.Type)throw Bad("path target requires CircularTubePath");
@@ -474,7 +480,7 @@ namespace SteelStructureSuite.Services.Dsl
                     fields[2]=Evaluate(b.Constant,b.Terms).ToString("R",Inv);records[k]=string.Join(",",fields);machining.InnerText=string.Join(";",records);continue;
                 }
                 XmlElement slot;
-                bool explicitTarget=b.Target.StartsWith("profileExtrusion.",StringComparison.Ordinal)||b.Target.StartsWith("profileRevolution.",StringComparison.Ordinal)||b.Target.StartsWith("grating",StringComparison.Ordinal)||b.Target.StartsWith("circularTubePath.",StringComparison.Ordinal)||b.Target.StartsWith("clippedSteelStock.",StringComparison.Ordinal);
+                bool explicitTarget=b.Target.StartsWith("profileExtrusion.",StringComparison.Ordinal)||b.Target.StartsWith("profileRevolution.",StringComparison.Ordinal)||b.Target.StartsWith("grating",StringComparison.Ordinal)||b.Target.StartsWith("circularTubePath.",StringComparison.Ordinal)||b.Target.StartsWith("clippedSteelStock.",StringComparison.Ordinal)||b.Target.StartsWith("sphericalCap.",StringComparison.Ordinal);
                 switch(b.Target)
                 {
                     case "originX":case "originY":case "originZ":
@@ -508,7 +514,7 @@ namespace SteelStructureSuite.Services.Dsl
                 else
                 {
                     if(!string.IsNullOrEmpty(b.Parameter)||slot.GetAttribute("type")!="number")throw Bad("number target requires terms");
-                    bool explicitNode=Child(node,"structureType")?.InnerText==DslProfileExtrusion.Type||Child(node,"structureType")?.InnerText==DslProfileRevolution.Type||Child(node,"structureType")?.InnerText==DslSphericalJoint.Type||Child(node,"structureType")?.InnerText==DslWeldedGrating.Type||Child(node,"structureType")?.InnerText==DslCircularTubePath.Type||Child(node,"structureType")?.InnerText==DslClippedSteelStock.Type;
+                    bool explicitNode=Child(node,"structureType")?.InnerText==DslProfileExtrusion.Type||Child(node,"structureType")?.InnerText==DslProfileRevolution.Type||Child(node,"structureType")?.InnerText==DslSphericalJoint.Type||Child(node,"structureType")?.InnerText==DslSphericalCap.Type||Child(node,"structureType")?.InnerText==DslWeldedGrating.Type||Child(node,"structureType")?.InnerText==DslCircularTubePath.Type||Child(node,"structureType")?.InnerText==DslClippedSteelStock.Type;
                     if(explicitTarget||b.Target=="endPointOffsetZ"||explicitNode&&b.Target.StartsWith("origin",StringComparison.Ordinal))
                     {
                         bool angle=b.Target=="profileRevolution.sweepDeg"||b.Target=="clippedSteelStock.sectionRollDeg";

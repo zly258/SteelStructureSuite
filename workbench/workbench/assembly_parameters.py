@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 from .geometry import section
-FIXED_MEMBER_LIMIT=1000
+FIXED_MEMBER_LIMIT=2000
 REPEATED_MEMBER_LIMIT=500
 
 def _keys(obj, allowed):
@@ -41,6 +41,10 @@ def finite(v):
     return isinstance(v,(float,int)) and not isinstance(v,bool) and math.isfinite(v)
 
 def _explicit_slot(node,target):
+    cap=re.fullmatch(r"sphericalCap\.(baseDiameterMm|riseMm|wallThicknessMm)",target or "")
+    if cap:
+        if node.get("structureType")!="SphericalCap":raise ValueError("spherical cap binding requires actual cap")
+        return node["sphericalCap"],cap.group(1)
     w=re.fullmatch(r"profileExtrusion\.(clipPlanes\[(0|[1-7])\]\.point|transverseBores\[(0|[1-9][0-9]{0,2})\]\.center)\[(0|1|2)\]",target or "")
     if w:
         if node.get("structureType")!="ProfileExtrusion":raise ValueError("world coordinate slot requires ProfileExtrusion")
@@ -57,7 +61,7 @@ def _explicit_slot(node,target):
             if row is not None:return spec["clipPlanes"][int(row)]["point"],int(col)
             return spec,field
         except (KeyError,IndexError) as exc:raise ValueError("binding requires explicit stock clip point") from exc
-    t=re.fullmatch(r"circularTubePath\.(outerDiameterMm|wallThicknessMm|startCapMm|endCapMm|points\[(0|[1-9][0-9]?)\]\[(0|1)\]|cornerRadiiMm\[(0|[1-9][0-9]?)\])",target or "")
+    t=re.fullmatch(r"circularTubePath\.(outerDiameterMm|wallThicknessMm|startCapMm|endCapMm|helixRadiusMm|helixRiseMm|helixSweepDeg|points\[(0|[1-9][0-9]?)\]\[(0|1)\]|cornerRadiiMm\[(0|[1-9][0-9]?)\])",target or "")
     if t:
         if node.get("structureType")!="CircularTubePath":raise ValueError("path target requires CircularTubePath")
         spec=node["circularTubePath"];field,row,col,ridx=t.groups()
@@ -320,10 +324,10 @@ def resolve(source_json,recipe_json,overrides=None):
             container[slot]=values[p]
         else:
             if b.get("parameter") or not finite(container[slot]):raise ValueError("numeric target requires terms")
-            explicit=target.startswith(("profileExtrusion.","profileRevolution.","grating","circularTubePath.","clippedSteelStock."))
+            explicit=target.startswith(("profileExtrusion.","profileRevolution.","grating","circularTubePath.","clippedSteelStock.","sphericalCap."))
             angle=target in ("profileRevolution.sweepDeg","clippedSteelStock.sectionRollDeg")
             if not isinstance(b.get("terms"),list) or any((defs.get(t.get("parameter"),{}).get("type")=="angle")!=angle for t in b["terms"]):raise ValueError("binding unit mismatch")
-            if (explicit or target=="endPointOffsetZ" or node.get("structureType") in ("ProfileExtrusion","ProfileRevolution","SphericalJoint","WeldedGratingPanel","CircularTubePath","ClippedSteelStock") and target.startswith("origin")) and abs(container[slot]-evaluate(b,True))>1e-7:raise ValueError("default does not reproduce source coordinate")
+            if (explicit or target=="endPointOffsetZ" or node.get("structureType") in ("ProfileExtrusion","ProfileRevolution","SphericalJoint","SphericalCap","WeldedGratingPanel","CircularTubePath","ClippedSteelStock") and target.startswith("origin")) and abs(container[slot]-evaluate(b,True))>1e-7:raise ValueError("default does not reproduce source coordinate")
             n=evaluate(b)
             if target=="bayCount" and n!=math.trunc(n):raise ValueError("bayCount must be integer")
             container[slot]=n

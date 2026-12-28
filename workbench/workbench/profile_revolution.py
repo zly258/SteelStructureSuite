@@ -2,7 +2,7 @@
 """Explicit true circular sweep of polygon or circular tube, arbitrary world plane."""
 import math
 import numpy as np
-from manifold3d import CircularQuality
+from manifold3d import CircularQuality,Manifold,Error
 from .geometry import poly,checked,Part,Model
 from .profile_extrusion import _vec,validate as validate_prism
 KEY="ProfileRevolution"
@@ -16,12 +16,13 @@ def validate(node):
     if max(abs(np.dot(v,v)-1) for v in [axis,radial])>1e-9 or abs(np.dot(axis,radial))>1e-9:raise ValueError("Orthonormal directions required")
     tangent=np.cross(axis,radial)
     radius=spec.get("radiusMm");sweep=spec.get("sweepDeg")
-    if not isinstance(radius,(int,float)) or isinstance(radius,bool) or not math.isfinite(radius) or not 0<radius<=1e7 or not isinstance(sweep,(int,float)) or isinstance(sweep,bool) or not math.isfinite(sweep) or not .001<=abs(sweep)<=359.999:
-        raise ValueError("Explicit radius and nonzero partial sweep required")
+    if not isinstance(radius,(int,float)) or isinstance(radius,bool) or not math.isfinite(radius) or not 0<radius<=1e7 or not isinstance(sweep,(int,float)) or isinstance(sweep,bool) or not math.isfinite(sweep) or not (.001<=abs(sweep)<=359.999 or abs(sweep)==360):
+        raise ValueError("Explicit radius and nonzero partial sweep or exact closed 360-degree polygon revolution required")
     if ("profile" in spec)==("circularTube" in spec):raise ValueError("Exactly one polygon or circular tube required")
     if not isinstance(node.get("material"),str) or not node["material"].strip() or not isinstance(spec.get("role"),str) or not spec["role"].strip():raise ValueError("Explicit material/role required")
     tube=spec.get("circularTube")
     if tube is not None:
+        if abs(sweep)==360:raise ValueError("Full-turn revolution is limited to explicit closed polygon annular stock")
         if set(tube)!={"outerDiameterMm","wallThicknessMm"}:raise ValueError("Circular tube requires exact OD/wall")
         OD,W=tube["outerDiameterMm"],tube["wallThicknessMm"]
         if any(not isinstance(v,(int,float)) or isinstance(v,bool) or not math.isfinite(v) or v<=0 for v in [OD,W]) or W>=OD/2:raise ValueError("Invalid tube OD/wall")
@@ -57,8 +58,17 @@ def build(p):
         ro=t["outerDiameterMm"]/2;ri=ro-t["wallThicknessMm"];cs=poly(_circ(ro,R))-poly(_circ(ri,R))
     else:cs=poly([(R+x,y) for x,y in s["profile"]])
     n=max(3,math.ceil(abs(math.radians(deg))/(2*math.acos(1-TOL/p["RadiusMax"]))))
+    if abs(deg)==360:n=4*math.ceil(n/4)
     if n>100000:raise ValueError("Circular sweep offline segment budget exceeded")
     solid=checked(cs.revolve(CircularQuality.for_divisions(n,deg),deg).transform(p["Frame"]),node["id"])
+    if abs(deg)==360:
+        if len(solid.decompose())!=1 or solid.genus()!=1:raise ValueError("Full-turn annular stock must be one actual closed bored solid")
+        lo=min(y for x,y in s["profile"]);hi=max(y for x,y in s["profile"])
+        r=R+min(x for x,y in s["profile"])-.005
+        probe=Manifold.cylinder(hi-lo+2,r,r,max(64,n)).translate((0,0,lo-1)).transform(p["Frame"])
+        net=probe^solid
+        if net.status()!=Error.NoError or not net.is_empty() and net.volume()>.001:
+            raise ValueError("Full-turn annular stock has blocked actual through axis")
     if abs(solid.volume()-p["Volume"])>max(.02,p["Volume"]*5e-4) or np.max(abs(np.array(solid.bounding_box())-p["Bounds"]))>.01:
         raise ValueError("Arc revolution volume/bounds disagrees with analytic geometry")
     return Model(KEY,p,[Part(node["id"],s["role"],node["material"],solid,(.43,.56,.70))],[])

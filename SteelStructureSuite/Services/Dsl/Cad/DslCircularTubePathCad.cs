@@ -6,6 +6,9 @@ using System.Collections.Generic;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using SteelStructureSuite.Domain.Dsl;
+using SteelStructureSuite.Domain.Models;
+using SteelStructureSuite.Domain.Enums;
+using SteelStructureSuite.Services.Modeling;
 namespace SteelStructureSuite.Services.Dsl.Cad
 {
     internal static class DslCircularTubePathCad
@@ -40,9 +43,33 @@ namespace SteelStructureSuite.Services.Dsl.Cad
         // Build the actual straight and circular portions in the declared world
         // plane. Unite only exact same-source tangent segments; never unite
         // neighboring independent posts, weldment members or substitute meshes.
-        private static Solid3d SweepSolid(CreateCircularTubePathOp op,double r,double cap0,double cap1)
+        private static Solid3d SweepHelixSolid(CreateCircularTubePathOp op,double r,double cap0,double cap1)
         {
             var s=op.Source.CircularTubePath;var ori=op.Source.Placement.Origin;
+            double R=s.HelixRadiusMm.Value,H=s.HelixRiseMm.Value,A=s.HelixSweepDeg.Value;
+            double f0=cap0/op.CenterlineLengthMm,f1=1-cap1/op.CenterlineLengthMm;
+            using(var path=CurveSweepService.CreateVerticalHelix(R,R,H*(f1-f0),Math.Abs(A)*(f1-f0)/360,A>0))
+            {
+                if(path==null)throw new InvalidOperationException("Native analytical helix could not be created.");
+                path.TransformBy(Matrix3d.Rotation(A*f0*Math.PI/180,Vector3d.ZAxis,Point3d.Origin));
+                path.TransformBy(Matrix3d.Displacement(new Vector3d(0,0,H*f0)));
+                var u=V(s.AxisX);var v=V(s.AxisY);var n=u.CrossProduct(v);
+                path.TransformBy(Matrix3d.AlignCoordinateSystem(Point3d.Origin,Vector3d.XAxis,Vector3d.YAxis,Vector3d.ZAxis,
+                    new Point3d(ori[0],ori[1],ori[2]),u,v,n));
+                // Exact circle section on the native CAD helix curve. If this
+                // actual ACIS sweep fails, never substitute straight chords.
+                var profile=new SectionProfile{Shape=SectionShapeType.RoundBar,H=2*r,B=2*r,Name="Explicit helical circular envelope"};
+                var solid=CurveSweepService.SweepProfileAlongCurve(profile,path);
+                if(solid==null)throw new InvalidOperationException("Native continuous helix sweep failed: "+CurveSweepService.LastSweepError);
+                try{VerifySingle(solid,Math.PI*r*r*(op.CenterlineLengthMm-cap0-cap1));return solid;}
+                catch{solid.Dispose();throw;}
+            }
+        }
+        private static Solid3d SweepSolid(CreateCircularTubePathOp op,double r,double cap0,double cap1)
+        {
+            var s=op.Source.CircularTubePath;
+            if(s.HelixRadiusMm.HasValue)return SweepHelixSolid(op,r,cap0,cap1);
+            var ori=op.Source.Placement.Origin;
             var origin=new Point3d(ori[0],ori[1],ori[2]);var u=V(s.AxisX);var v=V(s.AxisY);var normal=u.CrossProduct(v);
             Point3d P(DslCircularTubePath.P p)=>origin+u*p.X+v*p.Y;
             Vector3d Dir(DslCircularTubePath.P p)=>u*p.X+v*p.Y;

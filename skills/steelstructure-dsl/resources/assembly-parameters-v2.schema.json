@@ -317,6 +317,9 @@
                 "gratingCrossbarThicknessMm",
                 "gratingCrossbarPitchMm",
                 "gratingBandThicknessMm",
+                "sphericalCap.baseDiameterMm",
+                "sphericalCap.riseMm",
+                "sphericalCap.wallThicknessMm",
                 "clippedStockSection",
                 "gratingNoseProjectionMm",
                 "gratingNoseThicknessMm"
@@ -336,7 +339,7 @@
             },
             {
               "type": "string",
-              "pattern": "^circularTubePath\\.(?:outerDiameterMm|wallThicknessMm|startCapMm|endCapMm|points\\[(?:0|[1-9][0-9]?)\\]\\[[01]\\]|cornerRadiiMm\\[(?:0|[1-9][0-9]?)\\])$"
+              "pattern": "^circularTubePath\\.(?:outerDiameterMm|wallThicknessMm|startCapMm|endCapMm|helixRadiusMm|helixRiseMm|helixSweepDeg|points\\[(?:0|[1-9][0-9]?)\\]\\[[01]\\]|cornerRadiiMm\\[(?:0|[1-9][0-9]?)\\])$"
             },
             {
               "type": "string",

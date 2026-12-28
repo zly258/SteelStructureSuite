@@ -51,9 +51,15 @@ def decode(doc):
     sts=doc.get("structures")
     if not isinstance(sts,list) or len(sts)!=1:raise ValueError("DSL 必须有且仅有一个 structures 项")
     s=sts[0]
-    _keys(s,["id","tag","structureType","placement","geometry","sections","material","decomposeToMembers","options","engineering","profileExtrusion","profileRevolution","sphericalJoint","weldedGratingPanel","circularTubePath","clippedSteelStock"],"structure")
+    _keys(s,["id","tag","structureType","placement","geometry","sections","material","decomposeToMembers","options","engineering","profileExtrusion","profileRevolution","sphericalJoint","sphericalCap","weldedGratingPanel","circularTubePath","clippedSteelStock"],"structure")
     if not isinstance(s.get("id"),str) or not s["id"].strip():raise ValueError("缺少构件 id")
     key=s.get("structureType")
+    if key=="SphericalCap":
+        from .spherical_cap import validate
+        if doc.get("validationPolicy",{}).get("mode","strict")!="strict":raise ValueError("Only strict source policy")
+        for k,v in STRICT.items():
+            if k in doc.get("validationPolicy",{}) and doc["validationPolicy"][k]!=v:raise ValueError("Disabled policy")
+        return key,validate(s)
     if key=="SphericalJoint":
         from .spherical_joint import validate
         if doc.get("validationPolicy",{}).get("mode","strict")!="strict":raise ValueError("Only strict source policy")
@@ -90,7 +96,7 @@ def decode(doc):
         for k,v in STRICT.items():
             if k in doc.get("validationPolicy",{}) and doc["validationPolicy"][k]!=v:raise ValueError(f"禁止弱化门禁：{k}")
         return key,validate(s)
-    if "profileExtrusion" in s or "profileRevolution" in s or "sphericalJoint" in s or "weldedGratingPanel" in s or "circularTubePath" in s or "clippedSteelStock" in s:raise ValueError("Explicit profile requires its own structure type")
+    if "profileExtrusion" in s or "profileRevolution" in s or "sphericalJoint" in s or "sphericalCap" in s or "weldedGratingPanel" in s or "circularTubePath" in s or "clippedSteelStock" in s:raise ValueError("Explicit profile requires its own structure type")
     if key not in e.catalog():raise ValueError(f"原生类型不存在：{key}")
     if s.get("decomposeToMembers",False):raise NotImplementedError("不解析拆分为独立 CAD 图元的 DSL 执行方式")
     p=s.get("placement") or {}
@@ -188,7 +194,7 @@ def _decode_nodes(doc):
 
 def load(path):
     nodes=_decode_nodes(read(path))
-    if any(key in ("ProfileExtrusion","ProfileRevolution","SphericalJoint","WeldedGratingPanel","CircularTubePath","ClippedSteelStock") for _,key,_ in nodes):
+    if any(key in ("ProfileExtrusion","ProfileRevolution","SphericalJoint","SphericalCap","WeldedGratingPanel","CircularTubePath","ClippedSteelStock") for _,key,_ in nodes):
         if not ap.has_sidecar(path):return ASSEMBLY_KEY,{}
     if ap.has_sidecar(path):
         if any(c.get("connectionType")=="ThroughBolt" for c in read(path).get("connections",[])):raise NotImplementedError("ThroughBolt 暂不支持整体 sidecar 编辑，请修改原 DSL 后完整重建")
@@ -476,6 +482,9 @@ def build_preview(key, params):
         return build(p)
     if key=="CircularTubePath":
         from .tube_path import build
+        return build(p)
+    if key=="SphericalCap":
+        from .spherical_cap import build
         return build(p)
     if key=="SphericalJoint":
         from .spherical_joint import build

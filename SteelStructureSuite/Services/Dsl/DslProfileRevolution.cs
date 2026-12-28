@@ -26,18 +26,19 @@ namespace SteelStructureSuite.Services.Dsl
             var s=node?.ProfileRevolution;var p=node?.Placement;
             if(node==null||node.StructureType!=Type||s==null||p==null||p.Mode!="world"||p.RotationDeg.GetValueOrDefault()!=0||
                 !Vec(p.Origin,3,1e8)||string.IsNullOrWhiteSpace(node.Material)||string.IsNullOrWhiteSpace(s.Role)||
-                node.Geometry!=null||node.Options!=null||node.Sections!=null||node.ProfileExtrusion!=null||node.CircularTubePath!=null||node.ClippedSteelStock!=null||node.SphericalJoint!=null||node.WeldedGratingPanel!=null||node.Engineering!=null||
+                node.Geometry!=null||node.Options!=null||node.Sections!=null||node.ProfileExtrusion!=null||node.CircularTubePath!=null||node.ClippedSteelStock!=null||node.SphericalCap!=null||node.SphericalJoint!=null||node.WeldedGratingPanel!=null||node.Engineering!=null||
                 node.DecomposeToMembers==true)
                 throw new ArgumentException("ProfileRevolution requires explicit geometry-only world placement, material and role.");
             if(!Vec(s.Axis,3,1.00000001)||!Vec(s.RadialDirection,3,1.00000001)||Math.Abs(Dot(s.Axis,s.Axis)-1)>1e-9||
                 Math.Abs(Dot(s.RadialDirection,s.RadialDirection)-1)>1e-9||Math.Abs(Dot(s.Axis,s.RadialDirection))>1e-9||
-                !Finite(s.RadiusMm)||s.RadiusMm<=0||s.RadiusMm>1e7||!Finite(s.SweepDeg)||Math.Abs(s.SweepDeg)<.001||Math.Abs(s.SweepDeg)>359.999)
-                throw new ArgumentException("Explicit orthonormal axis/radial directions, radius and nonzero partial revolution required.");
+                !Finite(s.RadiusMm)||s.RadiusMm<=0||s.RadiusMm>1e7||!Finite(s.SweepDeg)||Math.Abs(s.SweepDeg)<.001||(Math.Abs(s.SweepDeg)>359.999&&Math.Abs(s.SweepDeg)!=360))
+                throw new ArgumentException("Explicit orthonormal axis/radial directions, radius and nonzero partial revolution or exact full-turn polygon stock required.");
             if((s.Profile==null)==(s.CircularTube==null))throw new ArgumentException("Provide exactly one of polygon profile or circular tube section.");
             double area,moment,radialMin;
             double tubeRadius=0;
             if(s.CircularTube!=null)
             {
+                if(Math.Abs(s.SweepDeg)==360)throw new ArgumentException("Full-turn revolution is limited to explicit closed polygon annular stock.");
                 var t=s.CircularTube;
                 if(!Finite(t.OuterDiameterMm)||!Finite(t.WallThicknessMm)||t.OuterDiameterMm<=0||t.WallThicknessMm<=0||
                     t.WallThicknessMm>=t.OuterDiameterMm/2)throw new ArgumentException("Circular tube requires actual OD and positive wall smaller than radius.");

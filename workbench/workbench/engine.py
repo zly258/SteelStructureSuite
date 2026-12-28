@@ -260,6 +260,75 @@ def _positive_aabb_pairs(boxes, preserve_x_order=False, overlap_tol=0.0):
             # Exact evaluation and reports keep each pair in legacy X order.
             yield (i,j) if i<j else (j,i)
 
+def _intersection_signed_volume(inter):
+    if inter.status()!=Error.NoError:raise ValueError(str(inter.status()))
+    value=0. if inter.is_empty() else float(inter.volume())
+    if not math.isfinite(value):raise ValueError("nonfinite intersection volume")
+    return value
+
+def _intersection_root_obb_upper_bound(inter,world_scale):
+    # Mesh coordinates are not a volume estimate. Every actual vertex of
+    # every disconnected output component is enclosed in a padded orthogonal
+    # box; sum of box volumes is an upper bound, with no signed cancellation.
+    if inter.is_empty():return 0.
+    roots=inter.decompose()
+    if not roots:raise ValueError("nonempty intersection has no roots")
+    bound=0.
+    for comp in roots:
+        if comp.status()!=Error.NoError:raise ValueError("intersection component failed")
+        vertices=np.asarray(comp.to_mesh64().vert_properties,dtype=np.float64)[:,:3]
+        if vertices.shape[0]<3 or not np.all(np.isfinite(vertices)):
+            raise ValueError("invalid actual intersection vertices")
+        centered=vertices-vertices.mean(axis=0)
+        _,_,axes=np.linalg.svd(centered,full_matrices=False)
+        determinant=abs(np.linalg.det(axes))
+        if axes.shape!=(3,3) or np.max(abs(axes@axes.T-np.eye(3)))>1e-10 or abs(determinant-1)>1e-10:
+            raise ValueError("invalid orthogonal intersection bound")
+        projected=centered@axes.T
+        # Roundoff protection includes original absolute world-coordinate
+        # magnitude, not just the smaller translated extent.
+        scale=max(1.,world_scale,float(np.max(abs(vertices))))
+        pad=128*np.finfo(float).eps*scale
+        widths=np.ptp(projected,axis=0)+2*pad
+        box=float(np.prod(widths))/determinant
+        if not math.isfinite(box) or box<0:raise ValueError("invalid intersection bound")
+        bound+=box
+    return bound
+
+def _retry_tiny_negative_intersection(a,b,pa,pb,signed_value,threshold):
+    # Trigger only for a genuine NoError first result, negative by trivial
+    # floating-point error. Never convert a general negative to positive.
+    if not math.isfinite(signed_value) or signed_value>=0:
+        raise ValueError("expected a finite negative signed volume")
+    scale=max(1.,max(abs(float(x)) for x in (*pa,*pb)))
+    local_scale=max(1.,max(float(pa[k+3]-pa[k]) for k in range(3)),max(float(pb[k+3]-pb[k]) for k in range(3)))
+    err=min(1e-6,64*np.finfo(float).eps*scale*local_scale*local_scale)
+    if -signed_value>err or -signed_value>=1e-6:
+        raise ValueError("negative intersection exceeds bounded roundoff")
+    maxv=0.
+    x=b.with_precision(MIN_RELATIVE_PRECISION)^a.with_precision(MIN_RELATIVE_PRECISION)
+    reverse=_intersection_signed_volume(x)
+    # A real positive overlap always takes precedence over degeneracy.
+    if reverse>threshold:return reverse,None
+    if reverse<0 or reverse>=1e-6:raise ValueError("negative intersection not independently confirmed")
+    p=np.asarray(pa);q=np.asarray(pb)
+    mid=(np.maximum(p[:3],q[:3])+np.minimum(p[3:],q[3:]))/2
+    aa=a.translate(tuple(-mid)).with_precision(MIN_RELATIVE_PRECISION)
+    bb=b.translate(tuple(-mid)).with_precision(MIN_RELATIVE_PRECISION)
+    retries=[];bounds=[]
+    for first,second in ((aa,bb),(bb,aa)):
+        inter=first^second
+        value=_intersection_signed_volume(inter)
+        if value>threshold:return value,None
+        if value<0 and -value>err:raise ValueError("local negative intersection exceeds bounded roundoff")
+        bound=_intersection_root_obb_upper_bound(inter,scale)
+        if not bound<1e-6 or value>bound+err:raise ValueError("local intersection cannot be certified as degenerate")
+        retries.append(value);bounds.append(bound)
+    if reverse>max(bounds)+err:raise ValueError("intersection retries inconsistent")
+    maxv=max(reverse,*retries,0.)
+    return maxv,{"initial_signed_mm3":signed_value,"reverse_signed_mm3":reverse,"local_signed_mm3":retries,"local_root_obb_upper_bounds_mm3":bounds,
+                 "roundoff_limit_mm3":err,"scope":"same exact source solids, world reverse + shared translation, both finest-precision intersections; each actual output root enclosed by padded orthogonal vertex box"}
+
 def inspect_model(model,max_pairs=None,overlap_tol=1.0,progress=None):
     # AABB broad phase followed by exact Manifold intersection of candidates.
     if not math.isfinite(overlap_tol) or overlap_tol<0:raise ValueError("干涉体积阈值必须为有限非负数")
@@ -286,7 +355,7 @@ def inspect_model(model,max_pairs=None,overlap_tol=1.0,progress=None):
     # per pair. Only report records are sorted, not all (potentially O(n²))
     # candidates, so the usual sparse model does not need a large pair buffer.
     boxes.sort(key=lambda z:z[1][0])
-    collision_records=[];intersection_errors=[]
+    collision_records=[];intersection_errors=[];numerical_retries=[]
     for i,j in _positive_aabb_pairs(boxes,max_pairs is not None,overlap_tol):
         p,pa=boxes[i];q,pb=boxes[j];broad+=1
         if max_pairs is not None and tested>=max_pairs:unverified+=1;continue
@@ -298,9 +367,10 @@ def inspect_model(model,max_pairs=None,overlap_tol=1.0,progress=None):
             # precision for the Boolean only; original source geometry is intact.
             ps=p.solid;qs=q.solid
             inter=ps.with_precision(MIN_RELATIVE_PRECISION)^qs.with_precision(MIN_RELATIVE_PRECISION)
-            if inter.status()!=Error.NoError:raise ValueError(str(inter.status()))
-            volume=0. if inter.is_empty() else float(inter.volume())
-            if not math.isfinite(volume) or volume<0:raise ValueError("nonfinite or negative intersection volume")
+            volume=_intersection_signed_volume(inter)
+            if volume<0:
+                volume,retry=_retry_tiny_negative_intersection(ps,qs,pa,pb,volume,overlap_tol)
+                if retry is not None:numerical_retries.append((i,j,dict(part_a=p.id,part_b=q.id,**retry)))
             if volume>overlap_tol:
                 fraction=volume/min(ps.volume(),qs.volume())
                 # Report every positive-volume intersection, including native joint embed.
@@ -322,7 +392,7 @@ def inspect_model(model,max_pairs=None,overlap_tol=1.0,progress=None):
     status="error" if any(i["severity"]=="error" for i in issues) else "review" if issues or collisions or warnings else "pass"
     bounds=None
     if boxes:bounds=[min(b[i] for _,b in boxes) for i in range(3)]+[max(b[i] for _,b in boxes) for i in range(3,6)]
-    return {"key":model.key,"status":status,"dsl_validation":getattr(model,"dsl_validation",None),"parts":records,"part_count":len(records),"valid_count":sum(p["valid"] for p in records),"bounds_mm":bounds,"total_part_volume_mm3":sum(p.get("volume_mm3",0) for p in records),"triangles":sum(p.get("triangles",0) for p in records),"broad_phase_pairs":broad,"intersection_tested":tested,"unverified_pairs":unverified,"interferences":collisions,"interference_count":len(collisions),"issues":issues,"warnings":warnings,"scope":"Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"}
+    return {"key":model.key,"status":status,"dsl_validation":getattr(model,"dsl_validation",None),"parts":records,"part_count":len(records),"valid_count":sum(p["valid"] for p in records),"bounds_mm":bounds,"total_part_volume_mm3":sum(p.get("volume_mm3",0) for p in records),"triangles":sum(p.get("triangles",0) for p in records),"broad_phase_pairs":broad,"intersection_tested":tested,"unverified_pairs":unverified,"interferences":collisions,"interference_count":len(collisions),"numerical_retries":[r for _,_,r in sorted(numerical_retries,key=lambda x:x[:2])],"issues":issues,"warnings":warnings,"scope":"Manifold 分件网格验证；正体积接触需工程复核；非承载力与 ACIS 真机合格证明"}
 
 def export_glb(model,path):
     # Optional GLB without heavyweight third-party geometry/export dependencies.

@@ -32,7 +32,7 @@ namespace SteelStructureSuite.Services.Dsl
             var s=n?.SphericalJoint;var p=n?.Placement;
             if(s==null||n.StructureType!=Type||p==null||p.Mode!="world"||p.RotationDeg.GetValueOrDefault()!=0||
                 !Vec(p.Origin,1e8)||string.IsNullOrWhiteSpace(n.Material)||string.IsNullOrWhiteSpace(s.Role)||
-                n.Geometry!=null||n.Options!=null||n.Sections!=null||n.ProfileExtrusion!=null||n.ProfileRevolution!=null||n.WeldedGratingPanel!=null||
+                n.Geometry!=null||n.Options!=null||n.Sections!=null||n.ProfileExtrusion!=null||n.ProfileRevolution!=null||n.SphericalCap!=null||n.WeldedGratingPanel!=null||
                 n.Engineering!=null||n.WeldedGratingPanel!=null||n.CircularTubePath!=null||n.DecomposeToMembers==true)
                 throw new ArgumentException("SphericalJoint requires explicit geometry-only world center, role and material.");
             if(!Fin(s.OuterDiameterMm)||!Fin(s.WallThicknessMm)||!Fin(s.BoreDiameterMm)||
