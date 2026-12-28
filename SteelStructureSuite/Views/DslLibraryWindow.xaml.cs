@@ -278,8 +278,11 @@ namespace SteelStructureSuite.Views
         {
             var sel = LstEntries?.SelectedItem as DslLibraryEntry;
             bool ok = !_isLoading && !_closed && sel != null && string.IsNullOrEmpty(sel.LoadError);
-            if (BtnPlaceScatter != null) BtnPlaceScatter.IsEnabled = ok;
-            if (BtnPlaceGrouped != null) BtnPlaceGrouped.IsEnabled = ok;
+            bool reference=ok&&sel.IsGeometryReference;
+            if (BtnPlaceScatter != null) BtnPlaceScatter.IsEnabled = ok&&!reference;
+            if (BtnPlaceGrouped != null) BtnPlaceGrouped.IsEnabled = ok&&!reference;
+            if(ok&&TxtStatus!=null)
+                TxtStatus.Text=reference?"几何参考：双击或直接选择几何放置，工程校核独立。":"工程模式：双击进行工程门禁放置，也可独立几何预检。";
             if (BtnDryRun != null) BtnDryRun.IsEnabled = ok;
             if (BtnGeometryCheck != null) BtnGeometryCheck.IsEnabled = ok;
             if (BtnPlaceGeometry != null) BtnPlaceGeometry.IsEnabled = ok;
@@ -307,7 +310,7 @@ namespace SteelStructureSuite.Views
         private void OnGridMouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             if (LstEntries?.SelectedItem is DslLibraryEntry sel && string.IsNullOrEmpty(sel.LoadError))
-                ConfirmAction(sel, DslLibraryAction.PlaceScatter);
+                ConfirmAction(sel,sel.IsGeometryReference?DslLibraryAction.PlaceGeometry:DslLibraryAction.PlaceScatter);
         }
 
         private void OnPlaceScatterClick(object sender, RoutedEventArgs e)
@@ -324,7 +327,7 @@ namespace SteelStructureSuite.Views
 
         private void ConfirmAction(DslLibraryEntry sel, DslLibraryAction action)
         {
-            if (_isLoading || _closed) return;
+            if (_isLoading || _closed || (sel.IsGeometryReference&&action!=DslLibraryAction.PlaceGeometry)) return;
             SelectedEntry = sel;
             ChosenAction = action;
             DialogResult = true;

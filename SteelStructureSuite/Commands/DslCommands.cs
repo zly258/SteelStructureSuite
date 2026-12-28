@@ -229,7 +229,9 @@ namespace SteelStructureSuite.Commands
 
             if (!(geometryOnly ? report.CanExecuteGeometry : report.CanExecute) || plan == null)
             {
-                ed.WriteMessage("\n[SteelStructureSuite] 工程门禁未通过，已阻止放置。\n");
+                ed.WriteMessage(geometryOnly
+                    ? "\n[SteelStructureSuite] 几何预检未通过，已阻止放置；请修正实际几何或参数。\n"
+                    : "\n[SteelStructureSuite] 工程门禁未通过，已阻止工程放置。若仅需真实几何，请选择图库的“几何放置”或 SS_DSL_APPLY_GEOMETRY 单独核验。\n");
                 return;
             }
 

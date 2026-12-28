@@ -26,6 +26,10 @@ namespace SteelStructureSuite.Services.Dsl
         public string LoadError { get; set; } = string.Empty;
         public string ThumbnailPath { get; set; }
         public string TagsText => Tags == null || Tags.Count == 0 ? string.Empty : string.Join(" · ", Tags);
+        /// <summary>Only an explicit provenance tag chooses the independent geometry route.
+        /// This does not authorize execution; DslGeometryGate must still pass.</summary>
+        public bool IsGeometryReference => Tags.Any(t=>string.Equals(t?.Trim(),"geometry-reference",StringComparison.OrdinalIgnoreCase));
+        public string ReviewScopeText => IsGeometryReference ? "几何参考 · 未经工程校核" : "工程模式 · 放置前校核";
 
         public string CompositionText
         {

@@ -838,6 +838,19 @@ namespace SteelStructureSuite.Tests
         }
 
         [Fact]
+        public void DslLibraryReferenceTagExplicitlyIdentifiesIndependentGeometryPlacement()
+        {
+            var e=new DslLibraryEntry();
+            Assert.False(e.IsGeometryReference);
+            Assert.Contains("工程模式",e.ReviewScopeText);
+            e.Tags.Add("geometry-reference-other");
+            Assert.False(e.IsGeometryReference);
+            e.Tags.Add(" Geometry-Reference ");
+            Assert.True(e.IsGeometryReference);
+            Assert.Contains("未经工程校核",e.ReviewScopeText);
+        }
+
+        [Fact]
         public void DslLibraryService_BuiltInLibrary_ValidatesEachDeclaredReviewScope()
         {
             string dir = AppContext.BaseDirectory;
@@ -874,7 +887,7 @@ namespace SteelStructureSuite.Tests
                 foreach (DslLibraryEntry entry in entries)
                 {
                     string json = File.ReadAllText(entry.FilePath);
-                    if (entry.Tags.Contains("geometry-reference"))
+                    if (entry.IsGeometryReference)
                     {
                         var geometry = DslGeometryGate.DryRun(json, out ModelingExecutionPlan geometryPlan);
                         Assert.True(geometry.CanExecuteGeometry && geometry.FailCount == 0 && geometryPlan != null,

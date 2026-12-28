@@ -101,7 +101,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="扩展模型库（真实轴测图，按分类和标签检索；双击放置）" FontWeight="SemiBold"
+                        <TextBlock Text="扩展模型库（双击按条目标记选择几何或工程放置）" FontWeight="SemiBold"
                                    TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <Button x:Name="BtnPrevPage" Content="上一页" Click="OnPrevPageClick" IsEnabled="False" MinWidth="58" />
@@ -176,6 +176,7 @@
                                     <TextBlock Text="  ·  " Foreground="#94A3B8" FontSize="11" />
                                     <TextBlock Text="{Binding Source}" Foreground="#64748B" FontSize="11" />
                                 </StackPanel>
+                                <TextBlock Text="{Binding ReviewScopeText}" FontSize="11" FontWeight="SemiBold" Foreground="#2F6F9F" Margin="0,2,0,2" />
                                 <TextBlock Text="{Binding Description}"
                                            TextWrapping="Wrap"
                                            FontSize="11"
@@ -214,11 +215,11 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0" Orientation="Horizontal">
-                <Button x:Name="BtnPlaceScatter" Content="放置(散件)" Style="{StaticResource Button.Primary}" MinWidth="92" Margin="0,0,8,0" IsEnabled="False" Click="OnPlaceScatterClick" ToolTip="将成员作为独立可编辑的单个构件放置（不写编组）" />
-                <Button x:Name="BtnPlaceGrouped" Content="放置(编组)" MinWidth="92" Margin="0,0,8,0" IsEnabled="False" Click="OnPlaceGroupedClick" ToolTip="按 DSL 内 assemblyGroups 自动编组放置" />
+                <Button x:Name="BtnPlaceScatter" Content="工程放置(散件)" MinWidth="92" Margin="0,0,8,0" IsEnabled="False" Click="OnPlaceScatterClick" ToolTip="严格工程门禁通过后放置散件；几何参考条目请使用几何放置" />
+                <Button x:Name="BtnPlaceGrouped" Content="工程放置(编组)" MinWidth="92" Margin="0,0,8,0" IsEnabled="False" Click="OnPlaceGroupedClick" ToolTip="严格工程门禁通过后按 DSL 内 assemblyGroups 自动编组放置" />
                 <Button x:Name="BtnDryRun" Content="工程预检" Margin="0,0,8,0" IsEnabled="False" Click="OnDryRunClick" />
                 <Button x:Name="BtnGeometryCheck" Content="几何预检" Margin="0,0,8,0" IsEnabled="False" Click="OnGeometryCheckClick" />
-                <Button x:Name="BtnPlaceGeometry" Content="仅几何放置" Margin="0,0,8,0" IsEnabled="False" Click="OnPlaceGeometryClick" ToolTip="只建立几何，未执行工程校核" />
+                <Button x:Name="BtnPlaceGeometry" Content="几何放置" Style="{StaticResource Button.Primary}" Margin="0,0,8,0" IsEnabled="False" Click="OnPlaceGeometryClick" ToolTip="只建立几何，未执行工程校核" />
                 <Button Content="刷新" Margin="0,0,8,0" Click="OnRefreshClick" />
             </StackPanel>
 
