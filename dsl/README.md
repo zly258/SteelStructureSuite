@@ -16,3 +16,5 @@ All 156 default-generated legacy DSL files have been removed, without removing n
 - [护笼直梯 149A](industrial_access/Caged_Access_Ladder_149A.dsl.json) · [来源、验证与接口复核](../docs/dsl-cases/caged-access-ladder-149a/README.md)
 - [焊接工业框架 FR531](industrial_frames/Welded_Equipment_Frame_FR531.dsl.json) · [来源、验证与接口复核](../docs/dsl-cases/welded-equipment-frame-fr531/README.md)
 - [Ponderosa 公路桥主跨钢桁架（名义主钢体系）](bridge_steel/Ponderosa_USFS_R16001_nominal_primary_steel.dsl.json) · [来源、历史截面与验证](../docs/dsl-cases/Ponderosa-R16001/README.md)
+
+- [General Foundry LS1 纵向双角钢桁架（名义主钢体系）](industrial_trusses/GeneralFoundry_E2684_LS1_nominal.dsl.json) · [来源、历史截面与验证](../docs/dsl-cases/GeneralFoundry-LS1/README.md)

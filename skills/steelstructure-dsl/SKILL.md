@@ -9,7 +9,7 @@ description: 根据 SteelStructureSuite 原生 DSL 1.0 规范生成、检查和�
 ## 先读
 - resources/dsl-v1.0.schema.json：JSON 结构与字段，来自当前原生能力导出器。
 - resources/capability-index.json：156 种原生构件、51 种深化节点及能力边界。
-- resources/catalog-sections.compact.json：561 条型钢（含图纸来源名义截面）；resources/catalog-bolts.compact.json：22 条螺栓目录。
+- resources/catalog-sections.compact.json：562 条型钢（含图纸来源名义截面）；resources/catalog-bolts.compact.json：22 条螺栓目录。
 - resources/example*.dsl.json：原生语法案例。原生语法案例留在 Skills；根目录 dsl/ 仅接收经过验证且允许开源的真实成套案例。能力清单覆盖全部类型，不需要每类型一个默认样例。不要把例子当施工设计。
 
 ## 工作流程

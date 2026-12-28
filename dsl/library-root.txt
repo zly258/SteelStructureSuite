@@ -5,3 +5,4 @@ industrial_access/Industrial_Access_Ladder_L2001.dsl.json
 industrial_access/Caged_Access_Ladder_149A.dsl.json
 industrial_frames/Welded_Equipment_Frame_FR531.dsl.json
 bridge_steel/Ponderosa_USFS_R16001_nominal_primary_steel.dsl.json
+industrial_trusses/GeneralFoundry_E2684_LS1_nominal.dsl.json

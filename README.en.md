@@ -46,7 +46,7 @@ Use the open [steelstructure-dsl Skill](./skills/steelstructure-dsl/SKILL.md) wi
 
 [<img src="./dsl/bridge_steel/Ponderosa_USFS_R16001_nominal_primary_steel.png" width="420" alt="Ponderosa nominal primary bridge steel, actual DSL render">](./dsl/README.md)
 
-The curated DSL library currently has five drawing-derived geometry references (307 parts). Geometry verification does not certify structural design; the bridge shown covers nominal primary steel only.
+The curated DSL library currently has six drawing-derived geometry references (324 parts). Geometry verification does not certify structural design; the bridge shown covers nominal primary steel only.
 
 ## Highlights
 
@@ -54,7 +54,7 @@ The curated DSL library currently has five drawing-derived geometry references (
 |---|---|
 | 156 structures + 51 detailing connections | Pipe supports, power/metallurgy, special structures, zone assemblies, industrial frames, platforms/stairs, chemical equipment, steel members and bridges. |
 | 5 ribbon panels + industry tree catalog | Model management / Parametric Components / Modeling Aids / Takeoff & Drawing / Help; `SS_PARAM_CATALOG` supports category tree, favorites, 3D gallery preview and search. |
-| Section & template libraries | 561 section entries in the current Skills catalog; 3 presets per structure + JSON template library + assembly template library with import/export. |
+| Section & template libraries | 562 section entries in the current Skills catalog; 3 presets per structure + JSON template library + assembly template library with import/export. |
 | Zone bays & segment specs | Platforms / pipe racks / walkways support per-bay spans and sections; rack layers, spans and column bracing; up to 12 pipe codes. |
 | Material takeoff & detailing | `SS_BOM` aggregates by section/material/length and exports `.xlsx`; `SS_DRAWING` / `SS_BATCHDRAW` output GB A1–A4 detail drawings. |
 | Modeling aids | Logical grouping, elevation bracing, member trimming, line-to-steel conversion with corner arcs, 3D arrays and grip editing. |

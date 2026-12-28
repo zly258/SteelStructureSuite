@@ -1,5 +1,5 @@
 {
-  "totalCount": 561,
+  "totalCount": 562,
   "groups": [
     {
       "shapeType": "Angle",
@@ -589,7 +589,7 @@
     },
     {
       "shapeType": "UnequalAngle",
-      "count": 39,
+      "count": 40,
       "designations": [
         "L45x28x4",
         "L56x36x4",
@@ -629,7 +629,8 @@
         "L80x40x6",
         "L5x3x7/16_HIST",
         "L4x3x3/8_HIST",
-        "L3.5x2.5x5/16_HIST"
+        "L3.5x2.5x5/16_HIST",
+        "L3x2.5x5/16_HIST"
       ]
     },
     {
