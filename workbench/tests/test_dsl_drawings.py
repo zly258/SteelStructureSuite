@@ -69,6 +69,38 @@ class ExactDrawingGeometry(unittest.TestCase):
         self.assertLess((part.solid-expected).volume()+(expected-part.solid).volume(),.001)
         np.testing.assert_allclose(part.solid.bounding_box(),expected.bounding_box(),atol=1e-8)
 
+    def test_arbitrary_axis_roll_matches_independent_rotation(self):
+        import math
+        import numpy as np
+        from workbench.geometry import section,member,member_with_end_cuts
+        sec=section("L75x50x6")
+        for kind,a,b,g in [("LinearSteelMember",(0,0,0),(800,0,600),{"span":800}),
+                           ("SteelColumn",(0,0,0),(0,0,1000),{"height":1000})]:
+            axis=np.array(b,dtype=float)-np.array(a,dtype=float);axis/=np.linalg.norm(axis)
+            for roll in (27.5,-63.25,180,0):
+                angle=math.radians(roll);c=math.cos(angle);sin=math.sin(angle)
+                x,y,z=axis;cross=np.array([[0,-z,y],[z,0,-x],[-y,x,0]])
+                matrix=c*np.eye(3)+(1-c)*np.outer(axis,axis)+sin*cross
+                opts={"sectionRollDeg":roll}
+                if kind=="LinearSteelMember":opts["endPointOffsetZ"]=600
+                node={"id":"angle","structureType":kind,"geometry":g,
+                      "sections":{"columnSection":sec.Name},"options":opts}
+                key,p=dsl.decode(doc(node));actual=dsl.build_preview(key,p).parts[0].solid
+                expected=member(sec,a,b).transform(np.column_stack([matrix,np.zeros(3)]).tolist())
+                self.assertLess((actual-expected).volume()+(expected-actual).volume(),.005)
+                np.testing.assert_allclose(actual.bounding_box(),expected.bounding_box(),atol=.00001)
+                self.assertAlmostEqual(actual.volume(),expected.volume(),places=4)
+                node["options"].update({"startCutYawDeg":30,"endCutPitchDeg":-20})
+                key,p=dsl.decode(doc(node));actual=dsl.build_preview(key,p).parts[0].solid
+                expected=member_with_end_cuts(sec,a,b,30,0,0,-20).transform(np.column_stack([matrix,np.zeros(3)]).tolist())
+                self.assertLess((actual-expected).volume()+(expected-actual).volume(),.005)
+        for opts in ({"sectionRollDeg":361},{"sectionRollDeg":45,"sectionOrientation":"Flat90"},
+                     {"sectionRollDeg":45,"sectionAlign":"Top"},{"sectionRollDeg":45,"baseType":"SimplePad"}):
+            node={"id":"angle","structureType":"LinearSteelMember","geometry":{"span":1000},
+                  "sections":{"columnSection":sec.Name},"options":opts}
+            with self.assertRaises((ValueError,NotImplementedError)):
+                key,p=dsl.decode(doc(node));dsl.build_preview(key,p)
+
     def test_short_linear_stock_keeps_exact_source_length(self):
         for length in (50,70,249,250,400):
             node={"id":"rod","structureType":"LinearSteelMember","geometry":{"span":length},

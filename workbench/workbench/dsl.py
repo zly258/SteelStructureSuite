@@ -62,10 +62,14 @@ def decode(doc):
             raise ValueError("独立杆件跨度必须为 50~1000000 mm；禁止静默放大")
     c=s.get("sections") or {};_keys(c,SECS,"sections")
     o=s.get("options") or {}
-    allowed={**OPTS,**PLATE_OPTIONS} if key=="SteelPlate" else {**OPTS,**CUT_OPTIONS} if key in ("LinearSteelMember","SteelColumn") else OPTS
+    allowed={**OPTS,**PLATE_OPTIONS} if key=="SteelPlate" else {**OPTS,**CUT_OPTIONS,"sectionRollDeg":"SectionRollDeg"} if key in ("LinearSteelMember","SteelColumn") else OPTS
     _keys(o,allowed,"options")
     for k in CUT_OPTIONS:
         if k in o and (not isinstance(o[k],(int,float)) or isinstance(o[k],bool) or not math.isfinite(o[k]) or abs(o[k])>60):raise ValueError("end cut angle must be -60..60 degrees")
+    if "sectionRollDeg" in o:
+        v=o["sectionRollDeg"]
+        if not isinstance(v,(int,float)) or isinstance(v,bool) or not math.isfinite(v) or abs(v)>360:
+            raise ValueError("section roll must be finite within -360..360 degrees")
     native=presets()[key];h=g.get("height",native["HeightMm"])
     params={"Span":native["SpanMm"],"Length":native["WidthMm"],"Height":h,"SubHeight":max(1000.,h*.25),"BayCount":max(1,min(native["GridCountX"],6)),"ColumnSection":"HW200x200x8x12","BeamSection":"HN300x150x6.5x9","BraceSection":"L100x100x8","BaseType":"None","SectionAlign":"Center","SectionOrientation":"Vertical","PlanAlign":"Center","RackTierCount":0,"RackBraceMode":"Both","PlateThickness":12.}
     for a,b in ((g,GEO),(c,SECS),(o,allowed)):
@@ -347,6 +351,13 @@ def build_preview(key, params):
     section_orientation=canonical("SectionOrientation",roll_by_orientation,"Vertical")
     plan_align=canonical("PlanAlign",("Center","Left","Right"),"Center")
     nondefault_align=(section_align,section_orientation,plan_align)!=("Center","Vertical","Center")
+    explicit_roll=p.get("SectionRollDeg")
+    if explicit_roll is not None:
+        if (key not in ("LinearSteelMember","SteelColumn") or nondefault_align or
+            str(p.get("BaseType","None")).casefold()!="none" or
+            not isinstance(explicit_roll,(int,float)) or isinstance(explicit_roll,bool) or
+            not math.isfinite(explicit_roll) or abs(explicit_roll)>360):
+            raise ValueError("explicit roll requires centered independent base-free stock and legacy Vertical")
     if nondefault_align and key!="LinearSteelMember":
         raise NotImplementedError("非默认截面姿态当前仅支持独立线性型钢；不生成近似其他构件")
     warnings=[]
@@ -388,7 +399,7 @@ def build_preview(key, params):
         # Latest main maps PlateThicknessMm to native params.
         accepted=e.defaults(key);model=e.build(key,{k:p[k] for k in accepted if k in p});model.params=p
     cuts=[p.get(name,0.) for name in CUT_OPTIONS.values()]
-    if any(cuts) or nondefault_align:
+    if any(cuts) or nondefault_align or explicit_roll is not None:
         if key not in ("LinearSteelMember","SteelColumn") or len(model.parts)!=1:
             raise NotImplementedError("截面姿态和端切仅支持独立杆件")
         part=model.parts[0];sec=section(p["ColumnSection"])
@@ -402,8 +413,9 @@ def build_preview(key, params):
             dy={"Center":0.,"Left":-eff_b/2,"Right":eff_b/2}[plan_align]
             dz={"Center":0.,"Top":-eff_h/2,"Bottom":eff_h/2}[section_align]
             a=a+np.array([0.,dy,dz]);b=b+np.array([0.,dy,dz])
+        if key=="LinearSteelMember" or explicit_roll is not None:
             x0,y0,_=frame(a,b)
-            roll=math.radians(roll_by_orientation[section_orientation])
+            roll=math.radians(roll_by_orientation[section_orientation] if explicit_roll is None else explicit_roll)
             preferred=x0*math.cos(roll)+y0*math.sin(roll)
         part.start=tuple(a);part.end=tuple(b)
         part.solid=(member_with_end_cuts(sec,a,b,*cuts,preferred=preferred)

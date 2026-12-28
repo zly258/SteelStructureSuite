@@ -1,3 +1,4 @@
+using SteelStructureSuite.Domain.Dsl;
 using System;
 using System.Linq;
 using SteelStructureSuite.Services.Dsl;
@@ -127,6 +128,52 @@ namespace SteelStructureSuite.Tests
             Assert.Equal(orientation, spec.SectionOrientation);
             Assert.Equal("Top", spec.SectionAlign);
             Assert.Equal("Left", spec.PlanAlign);
+        }
+
+        [Theory]
+        [InlineData(27.5)]
+        [InlineData(-63.25)]
+        [InlineData(0.0)]
+        public void ArbitraryRollSurvivesGeometryGateIrCloneAndRoundTrip(double angle)
+        {
+            string raw=Rod.Replace("\"baseType\":\"None\"", "\"baseType\":\"None\",\"sectionRollDeg\":"+angle.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            var gate=DslGeometryGate.DryRun(raw,out var plan);
+            Assert.True(gate.CanExecuteGeometry);
+            Assert.Equal(angle,Assert.IsType<CreateStructureOp>(Assert.Single(plan.Operations)).BuildSpec.SectionRollDeg);
+            if(Math.Abs(angle)>1e-9)
+            {
+                var engineering=DslEngineeringGate.DryRun(raw,out _);
+                Assert.False(engineering.CanExecute);
+                Assert.Contains(engineering.NodeResults.SelectMany(n=>n.Findings),f=>f.FindingId=="ROLL-REVIEW-001");
+            }
+            var parsed=DslDocumentParser.Parse(raw);
+            Assert.True(DslRoundTripVerifier.Verify(parsed.Document).IsLossless);
+            var p=new SteelStructureParams{StructureType=ParametricStructureType.LinearSteelMember,SectionRollDeg=angle};
+            Assert.True(p.HasValidExplicitSectionRoll());
+            Assert.Equal(angle,p.Clone().SectionRollDeg);
+            var dst=new SteelStructureParams();dst.CopyFrom(p);Assert.Equal(angle,dst.SectionRollDeg);
+            dst.PlanAlign=PlanBaselineAlignment.Right;Assert.False(dst.HasValidExplicitSectionRoll());
+        }
+        [Fact]
+        public void ColumnRollAndEndCutRetainLocalFrame()
+        {
+            string raw=Rod.Replace("LinearSteelMember","SteelColumn").Replace("\"span\":70","\"height\":1000")
+                .Replace("D16","L75x50x6").Replace("\"baseType\":\"None\"","\"baseType\":\"None\",\"sectionRollDeg\":45,\"startCutYawDeg\":30");
+            Assert.True(DslGeometryGate.DryRun(raw,out var plan).CanExecuteGeometry);
+            var spec=Assert.IsType<CreateStructureOp>(Assert.Single(plan.Operations)).BuildSpec;
+            Assert.Equal(45,spec.SectionRollDeg);Assert.Equal(30,spec.StartCutYawDeg);
+            Assert.True(DslRoundTripVerifier.Verify(DslDocumentParser.Parse(raw).Document).IsLossless);
+        }
+        [Theory]
+        [InlineData("\"sectionRollDeg\":361")]
+        [InlineData("\"sectionRollDeg\":-361")]
+        [InlineData("\"sectionRollDeg\":30,\"sectionOrientation\":\"Flat90\"")]
+        [InlineData("\"sectionRollDeg\":30,\"sectionAlign\":\"Top\"")]
+        public void ArbitraryRollRejectsInvalidOrConflictingFields(string extra)
+        {
+            string raw=Rod.Replace("\"baseType\":\"None\"", "\"baseType\":\"None\","+extra);
+            Assert.False(DslGeometryGate.DryRun(raw,out _).CanExecuteGeometry);
+            Assert.False(DslEngineeringGate.DryRun(raw,out _).CanExecute);
         }
 
         [Theory]

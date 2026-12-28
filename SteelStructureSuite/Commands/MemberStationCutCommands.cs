@@ -74,7 +74,7 @@ namespace SteelStructureSuite.Commands
                     if(Math.Abs(nd)<1e-6)throw new InvalidOperationException("切面平行于构件轴线，不能形成完整两段。");
                     station=(q1.Value-start).DotProduct(normal)/nd;
                     planeNormal=nd<0?-normal:normal;
-                    var preferred=column?(Vector3d?)null:SectionSolidBuilder.GetPreferredXDirForOrientation(axisLocal,p.SectionOrientation);
+                    var preferred=SectionSolidBuilder.GetPreferredXDirForParams(axisLocal,p);
                     SectionSolidBuilder.GetMemberAxes(axisLocal,preferred,out var x,out var y,out var z);
                     slopeX=normal.DotProduct(x.TransformBy(xf).GetNormal())/nd;
                     slopeY=normal.DotProduct(y.TransformBy(xf).GetNormal())/nd;

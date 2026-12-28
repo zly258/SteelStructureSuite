@@ -113,6 +113,21 @@ namespace SteelStructureSuite.Services.Dsl
                 TypeName = op.StructureType.ToString()
             };
 
+            // The current calculation input has no transformed section inertia/load basis.
+            // Do not issue an engineering pass for arbitrary rolled geometry.
+            if (enforceReview && Math.Abs(op.BuildSpec?.SectionRollDeg ?? 0)>1e-9)
+            {
+                nodeResult.Findings.Add(new ReviewFinding
+                {
+                    FindingId="ROLL-REVIEW-001",Domain="截面空间姿态",Severity=CheckSeverity.Fail,
+                    Title="任意截面旋转尚无按旋转后主轴的工程校核",
+                    ActualValue=op.BuildSpec.SectionRollDeg.Value.ToString("R",CultureInfo.InvariantCulture),
+                    RequiredValue="按实际荷载坐标和变换后的截面性质独立复核",
+                    Recommendation="使用独立几何验证入口；不得将建模通过视为承载验收。"
+                });
+                nodeResult.Status=CheckSeverity.Fail;report.NodeResults.Add(nodeResult);return;
+            }
+
             if (op.EngineeringInput != null && ParametricComponentEngineeringService.Supports(op.StructureType))
             {
                 ParametricComponentResult engRes = ParametricComponentEngineeringService.Execute(op.EngineeringInput);

@@ -266,6 +266,7 @@ namespace SteelStructureSuite.Services.Dsl
                 Material = st.Material ?? "Q355B",
                 SectionAlign = st.Options?.SectionAlign ?? "Center",
                 SectionOrientation = st.Options?.SectionOrientation ?? "Vertical",
+                SectionRollDeg = st.Options?.SectionRollDeg,
                 PlanAlign = st.Options?.PlanAlign ?? "Center",
                 PlateThicknessMm = st.Geometry?.PlateThicknessMm ?? 12.0,
                 BaseType = string.IsNullOrWhiteSpace(st.Options?.BaseType) ? null : st.Options.BaseType.Trim(),

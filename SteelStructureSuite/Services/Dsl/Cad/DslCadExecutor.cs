@@ -683,6 +683,7 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                 p.SectionAlign = secAlign;
             if (Enum.TryParse(spec.SectionOrientation ?? string.Empty, true, out SectionPlacementOrientation secOrient))
                 p.SectionOrientation = secOrient;
+            p.SectionRollDeg = spec.SectionRollDeg;
             if (Enum.TryParse(spec.PlanAlign ?? string.Empty, true, out PlanBaselineAlignment planAlign))
                 p.PlanAlign = planAlign;
 

@@ -245,8 +245,8 @@ namespace SteelStructureSuite.Views.Controls
                 ? $"|{(int)p.PlateShapeMode}|{(int)p.PlateOrientation}|{(int)p.PlateSurfaceType}|{p.PlateThickness:F1}|{p.PlateBoltEnabled}|{p.PlateBoltRows}x{p.PlateBoltColumns}|{p.PlateBoltDiameter:F1}|{p.PlateWaveHeight:F1}|{p.PlateWaveLength:F1}|{p.PlateWeirNotchWidth:F1}|{p.PlateWeirNotchDepth:F1}|{p.PlateWeirNotchCount}|{p.PlateBottomWidth:F1}|{p.PlateBottomLength:F1}|{(p.PlateContourSerialized ?? string.Empty).GetHashCode()}"
                 : string.Empty;
             string mainSpec = p.PrimarySectionDisplayName;
-            string linearKey = p.StructureType == ParametricStructureType.LinearSteelMember
-                ? $"|{(int)p.SectionAlign}|{(int)p.SectionOrientation}|{(int)p.PlanAlign}"
+            string linearKey = p.StructureType == ParametricStructureType.LinearSteelMember || p.StructureType == ParametricStructureType.SteelColumn
+                ? $"|{(int)p.SectionAlign}|{(int)p.SectionOrientation}|{(int)p.PlanAlign}|{p.SectionRollDeg:R}"
                 : "";
             string stairKey = p.StructureType == ParametricStructureType.StairAssembly
                 ? $"|{(int)p.StairLayout}|{p.StairTurnLeft}|{p.StairWellGap:F0}"
@@ -928,7 +928,7 @@ namespace SteelStructureSuite.Views.Controls
                     double tz = dz / Math.Max(axLen, 1e-6);
                     double u0x = -tz, u0y = 0.0, u0z = tx;
                     double v0x = 0.0, v0y = -1.0, v0z = 0.0;
-                    double roll = SectionSolidBuilder.GetOrientationRollRad(p.SectionOrientation);
+                    double roll = SectionSolidBuilder.GetEffectiveRollRad(p);
                     double cosR = Math.Cos(roll), sinR = Math.Sin(roll);
                     double ux = u0x * cosR + v0x * sinR, uy = u0y * cosR + v0y * sinR, uz = u0z * cosR + v0z * sinR;
                     double vx = -u0x * sinR + v0x * cosR, vy = -u0y * sinR + v0y * cosR, vz = -u0z * sinR + v0z * cosR;
@@ -981,7 +981,7 @@ namespace SteelStructureSuite.Views.Controls
 
                     string alignTag = p.SectionAlign == SectionAlignment.Top ? " [顶对齐]"
                         : p.SectionAlign == SectionAlignment.Bottom ? " [底对齐]" : "";
-                    string oriTag = p.SectionOrientation == SectionPlacementOrientation.Flat90 ? " [平放90°]"
+                    string oriTag = p.SectionRollDeg.HasValue ? $" [截面{p.SectionRollDeg.Value:F2}°]" : p.SectionOrientation == SectionPlacementOrientation.Flat90 ? " [平放90°]"
                         : p.SectionOrientation == SectionPlacementOrientation.Vertical180 ? " [侧立180°]"
                         : p.SectionOrientation == SectionPlacementOrientation.Flat270 ? " [平放270°]" : "";
                     string planTag = p.PlanAlign == PlanBaselineAlignment.Left ? " [左对齐]"
@@ -1003,14 +1003,14 @@ namespace SteelStructureSuite.Views.Controls
                     double ch = focusBase ? 1.45 : 2.75;
 
                     // 底部与顶部真实截面轮廓（随 RotationRad 旋转）
-                    DrawRealSectionLoop(s, sec, 0, 0, plateThIso, 1, 0, 0, 0, 1, 0, secMax, p.RotationRad, out double secScale);
-                    DrawRealSectionLoop(s, sec, 0, 0, ch, 1, 0, 0, 0, 1, 0, secMax, p.RotationRad, out _);
+                    DrawRealSectionLoop(s, sec, 0, 0, plateThIso, 1, 0, 0, 0, 1, 0, secMax, p.RotationRad+SectionSolidBuilder.GetEffectiveRollRad(p), out double secScale);
+                    DrawRealSectionLoop(s, sec, 0, 0, ch, 1, 0, 0, 0, 1, 0, secMax, p.RotationRad+SectionSolidBuilder.GetEffectiveRollRad(p), out _);
 
                     // 中心轴线 + 4 条竖向包络棱线（随 RotationRad 旋转）
                     s.Ref(0, 0, 0, 0, 0, ch);
                     double halfH = Math.Max(0.04, sec.H * 0.5 * secScale);
                     double halfB = Math.Max(0.03, sec.B * 0.5 * secScale);
-                    double cosR = Math.Cos(p.RotationRad), sinR = Math.Sin(p.RotationRad);
+                    double cosR = Math.Cos(p.RotationRad+SectionSolidBuilder.GetEffectiveRollRad(p)), sinR = Math.Sin(p.RotationRad+SectionSolidBuilder.GetEffectiveRollRad(p));
                     foreach (double lx in new[] { -halfH, halfH })
                     {
                         foreach (double ly in new[] { -halfB, halfB })

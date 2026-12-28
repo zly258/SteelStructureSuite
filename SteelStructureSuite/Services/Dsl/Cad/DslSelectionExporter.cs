@@ -250,7 +250,8 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                     Math.Abs(sp.StartCutYawDeg) > 1e-9 ? (double?)sp.StartCutYawDeg : null,
                     Math.Abs(sp.StartCutPitchDeg) > 1e-9 ? (double?)sp.StartCutPitchDeg : null,
                     Math.Abs(sp.EndCutYawDeg) > 1e-9 ? (double?)sp.EndCutYawDeg : null,
-                    Math.Abs(sp.EndCutPitchDeg) > 1e-9 ? (double?)sp.EndCutPitchDeg : null)
+                    Math.Abs(sp.EndCutPitchDeg) > 1e-9 ? (double?)sp.EndCutPitchDeg : null,
+                    sp.SectionRollDeg)
             };
         }
     }

@@ -503,7 +503,9 @@ namespace SteelStructureSuite.Services.Modeling
                 new TypedValue((int)DxfCode.Real, p.StartCutPitchDeg),
                 new TypedValue((int)DxfCode.Real, p.EndCutYawDeg),
                 new TypedValue((int)DxfCode.Real, p.EndCutPitchDeg),
-                new TypedValue((int)DxfCode.Int32, p.GeometryOnlyUnreviewed ? 1 : 0)
+                new TypedValue((int)DxfCode.Int32, p.GeometryOnlyUnreviewed ? 1 : 0),
+                new TypedValue((int)DxfCode.Int32, p.SectionRollDeg.HasValue ? 1 : 0),
+                new TypedValue((int)DxfCode.Real, p.SectionRollDeg ?? 0)
             );
 
             xrec.Data = rb;
@@ -966,6 +968,7 @@ namespace SteelStructureSuite.Services.Modeling
             if (vals.Length >= 81) p.EndCutYawDeg = Convert.ToDouble(vals[80].Value);
             if (vals.Length >= 82) p.EndCutPitchDeg = Convert.ToDouble(vals[81].Value);
             if (vals.Length >= 83) p.GeometryOnlyUnreviewed = Convert.ToInt32(vals[82].Value) != 0;
+            if (vals.Length >= 85 && Convert.ToInt32(vals[83].Value) != 0) p.SectionRollDeg = Convert.ToDouble(vals[84].Value);
             return true;
         }
     }

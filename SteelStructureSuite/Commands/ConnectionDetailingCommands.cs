@@ -2313,7 +2313,7 @@ namespace SteelStructureSuite.Commands
 
             if (isCol)
             {
-                double totalRot = (p.RotationDeg * Math.PI / 180.0) + SectionSolidBuilder.GetOrientationRollRad(p.SectionOrientation);
+                double totalRot = (p.RotationDeg * Math.PI / 180.0) + SectionSolidBuilder.GetEffectiveRollRad(p);
                 return new Vector3d(Math.Cos(totalRot), Math.Sin(totalRot), 0.0).GetNormal();
             }
 
@@ -2321,14 +2321,14 @@ namespace SteelStructureSuite.Commands
             if (localVec.Length > 1e-6)
             {
                 SectionSolidBuilder.GetMemberAxes(
-                    localVec.GetNormal(), p.SectionOrientation,
+                    localVec.GetNormal(), SectionSolidBuilder.GetPreferredXDirForParams(localVec,p),
                     out Vector3d localX, out _, out _);
                 Vector3d worldX = localX.TransformBy(worldMat);
                 if (worldX.Length > 1e-6)
                     return worldX.GetNormal();
             }
 
-            SectionSolidBuilder.GetMemberAxes(worldAxis, p.SectionOrientation, out Vector3d fallbackX, out _, out _);
+            SectionSolidBuilder.GetMemberAxes(worldAxis, SectionSolidBuilder.GetPreferredXDirForParams(worldAxis,p), out Vector3d fallbackX, out _, out _);
             return fallbackX.Length > 1e-6 ? fallbackX.GetNormal() : Vector3d.XAxis;
         }
 

@@ -79,6 +79,13 @@ namespace SteelStructureSuite.Domain.Models
         public SectionAlignment SectionAlign { get; set; } = SectionAlignment.Center;
         /// <summary>型钢绕纵轴的放置方向（侧立/平放）。</summary>
         public SectionPlacementOrientation SectionOrientation { get; set; } = SectionPlacementOrientation.Vertical;
+        /// <summary>Absolute signed local Z-axis roll, degrees; null uses the legacy four positions.</summary>
+        public double? SectionRollDeg { get; set; }
+        public bool HasValidExplicitSectionRoll() => !SectionRollDeg.HasValue ||
+            ((StructureType == ParametricStructureType.LinearSteelMember || StructureType == ParametricStructureType.SteelColumn) &&
+             !double.IsNaN(SectionRollDeg.Value) && !double.IsInfinity(SectionRollDeg.Value) && Math.Abs(SectionRollDeg.Value) <= 360 &&
+             SectionOrientation == SectionPlacementOrientation.Vertical && SectionAlign == SectionAlignment.Center &&
+             PlanAlign == PlanBaselineAlignment.Center && BaseType == ColumnBaseType.None && !UseCurveFrame);
         /// <summary>平面基线横向对齐方式（中心/左侧/右侧）。</summary>
         public PlanBaselineAlignment PlanAlign { get; set; } = PlanBaselineAlignment.Center;
 
@@ -1162,6 +1169,7 @@ namespace SteelStructureSuite.Domain.Models
             LockBaseElevation = source.LockBaseElevation;
             SectionAlign = source.SectionAlign;
             SectionOrientation = source.SectionOrientation;
+            SectionRollDeg = source.SectionRollDeg;
             PlanAlign = source.PlanAlign;
             SkipStartPost = source.SkipStartPost;
             StairLayout = source.StairLayout;
@@ -1255,6 +1263,7 @@ namespace SteelStructureSuite.Domain.Models
                 LockBaseElevation = LockBaseElevation,
                 SectionAlign = SectionAlign,
                 SectionOrientation = SectionOrientation,
+                SectionRollDeg = SectionRollDeg,
                 PlanAlign = PlanAlign,
                 SkipStartPost = SkipStartPost,
                 StairLayout = StairLayout,

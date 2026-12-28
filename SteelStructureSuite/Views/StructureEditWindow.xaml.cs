@@ -429,7 +429,23 @@ namespace SteelStructureSuite.Views
                     ConverterType = typeof(SectionPlacementOrientationConverter),
                     Description = "控制型钢绕纵轴的放置姿态：侧立 0°、平放 90° 及 180°/270° 翻转。",
                     Visible = Data.StructureType == ParametricStructureType.LinearSteelMember,
-                    Get = () => Data.SectionOrientation, Set = v => Data.SectionOrientation = v is SectionPlacementOrientation o ? o : SectionPlacementOrientation.Vertical
+                    Get = () => Data.SectionOrientation, Set = v => { Data.SectionOrientation = v is SectionPlacementOrientation o ? o : SectionPlacementOrientation.Vertical; Data.SectionRollDeg=null; }
+                },
+                new StructureParameterModel.FieldSpec
+                {
+                    Label = "任意截面旋转 (°)", Category = catGeo, ValueType = typeof(double),
+                    Description = "绕三维杆件自身纵轴的绝对角度 ±360°；居中无柱脚。设置后替代旧四方向，选择旧方向可清除。",
+                    Visible = Data.StructureType == ParametricStructureType.LinearSteelMember || Data.StructureType == ParametricStructureType.SteelColumn,
+                    Get = () => Data.SectionRollDeg ?? SectionSolidBuilder.GetEffectiveRollRad(Data)*180/Math.PI,
+                    Set = v => {
+                        double a=Convert.ToDouble(v);
+                        if(double.IsNaN(a)||double.IsInfinity(a)||Math.Abs(a)>360||Data.BaseType!=ColumnBaseType.None||
+                            Data.SectionAlign!=SectionAlignment.Center||Data.PlanAlign!=PlanBaselineAlignment.Center)
+                            throw new ArgumentException("请使用居中、无柱脚的独立型钢，输入 ±360° 有限角度。");
+                        Data.SectionOrientation=SectionPlacementOrientation.Vertical;
+                        Data.SectionRollDeg=a;
+                        Data.GeometryOnlyUnreviewed=true;
+                    }
                 },
                 new StructureParameterModel.FieldSpec
                 {

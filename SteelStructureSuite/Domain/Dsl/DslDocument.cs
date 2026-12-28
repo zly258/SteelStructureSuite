@@ -699,6 +699,12 @@ namespace SteelStructureSuite.Domain.Dsl
 #endif
         public string SectionOrientation { get; set; }
 
+        [DataMember(Name = "sectionRollDeg", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("sectionRollDeg")]
+#endif
+        public double? SectionRollDeg { get; set; }
+
         [DataMember(Name = "planAlign", EmitDefaultValue = false)]
 #if NET8_0_OR_GREATER
         [JsonPropertyName("planAlign")]

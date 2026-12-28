@@ -203,10 +203,22 @@ namespace SteelStructureSuite.Services.Modeling
         /// <summary>根据型钢放置姿态计算截面高度方向参考向量 preferredXDir；默认侧立 0° 返回 null。</summary>
         public static Vector3d? GetPreferredXDirForOrientation(Vector3d axis, SectionPlacementOrientation orientation)
         {
-            if (orientation == SectionPlacementOrientation.Vertical) return null;
+            return GetPreferredXDirForRoll(axis, GetOrientationRollRad(orientation));
+        }
+
+        public static double GetEffectiveRollRad(SteelStructureParams p)
+            => p.SectionRollDeg.HasValue ? p.SectionRollDeg.Value * Math.PI / 180.0
+                : p.StructureType == ParametricStructureType.SteelColumn ? 0.0 : GetOrientationRollRad(p.SectionOrientation);
+
+        public static Vector3d? GetPreferredXDirForParams(Vector3d axis, SteelStructureParams p)
+            => GetPreferredXDirForRoll(axis, GetEffectiveRollRad(p));
+
+        public static Vector3d? GetPreferredXDirForRoll(Vector3d axis, double roll)
+        {
+            if (roll == 0.0) return null;
+            if (double.IsNaN(roll)||double.IsInfinity(roll)) throw new ArgumentException("Invalid section roll.");
             if (axis.Length < 1e-6) axis = Vector3d.XAxis;
             GetMemberAxes(axis, (Vector3d?)null, out Vector3d x0, out Vector3d y0, out _);
-            double roll = GetOrientationRollRad(orientation);
             return (x0 * Math.Cos(roll) + y0 * Math.Sin(roll)).GetNormal();
         }
 

@@ -133,3 +133,17 @@ For standardized welded grid units (e.g. FLH 619-1/619-2), distinguish nominal i
 
 ### Independent linear-member profile orientation
 The native four profile poses are `Vertical`, `Flat90`, `Vertical180`, and `Flat270`. The workbench now reuses the same roll about the actual 3D member axis, including sloped asymmetric angles and miter cuts. `sectionAlign=Top/Bottom` offsets the native local Z by half effective H; `planAlign=Left/Right` offsets local Y by half effective B; the 90/270-degree poses swap H/B. These are the native baseline conventions (not a guarantee of global top bounds for sloped stock). The geometry-only entry declines non-default placement of other types instead of silently ignoring it. Invalid names or integer strings are errors, not defaults. For tapering towers that need true arbitrary roll or crimped angle/rivet details, do not invent equivalent symmetric stock.
+
+## Arbitrary independent section roll
+
+Use `options.sectionRollDeg` for a finite absolute signed rotation about the
+member's own local +Z axis, within -360..360 degrees. It rotates local H
+towards local B (right-handed). Do not use world Z rotation as a substitute.
+Applicable to centered independent straight `LinearSteelMember` and
+`SteelColumn` without automatic bases. Leave legacy `sectionOrientation`
+at `Vertical` and both alignments at `Center`. Non-centered or based stock,
+curved members and automatic corner transitions are not yet supported.
+Persistent end cuts use the same rolled local H/B frame. Geometry and
+round-trip validation are independent; rotated inertia/load engineering
+analysis is not implemented, so nonzero explicit roll fails strict engineering
+review rather than silently using unrolled section properties.

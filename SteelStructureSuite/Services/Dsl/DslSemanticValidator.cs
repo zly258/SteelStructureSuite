@@ -183,6 +183,17 @@ namespace SteelStructureSuite.Services.Dsl
                 if (st.Options != null)
                 {
                     ValidateStructureOptions(st.Options, st.Id, path + ".options", allowSectionFallback, result.Diagnostics);
+                    if(st.Options.SectionRollDeg.HasValue)
+                    {
+                        var r=st.Options.SectionRollDeg.Value;
+                        bool IsDefault(string value,string expected)=>string.IsNullOrWhiteSpace(value)||string.Equals(value,expected,StringComparison.OrdinalIgnoreCase);
+                        bool valid=(stType==ParametricStructureType.LinearSteelMember||stType==ParametricStructureType.SteelColumn) &&
+                            !double.IsNaN(r)&&!double.IsInfinity(r)&&Math.Abs(r)<=360 &&
+                            IsDefault(st.Options.SectionOrientation,"Vertical")&&IsDefault(st.Options.SectionAlign,"Center")&&
+                            IsDefault(st.Options.PlanAlign,"Center")&&IsDefault(st.Options.BaseType,"None");
+                        if(!valid)result.Diagnostics.Add(new DslDiagnostic { Code="DSL-ROLL-001", Severity=CheckSeverity.Fail,
+                            NodeId=st.Id,Path=path+".options.sectionRollDeg",Message="任意截面旋转须为 ±360° 内有限角度，仅支持居中无柱脚独立直杆/立柱，不得与旧方向枚举混用。" });
+                    }
                     var angles = new double?[] { st.Options.StartCutYawDeg, st.Options.StartCutPitchDeg, st.Options.EndCutYawDeg, st.Options.EndCutPitchDeg };
                     if (angles.Any(x => x.HasValue))
                     {

@@ -1295,6 +1295,11 @@ namespace SteelStructureSuite.Services.Modeling
         {
             result = null;
             failReason = null;
+            if (first?.SectionRollDeg.HasValue == true || second?.SectionRollDeg.HasValue == true)
+            {
+                failReason="带任意截面旋转的杆件暂不支持自动转角插段，避免丢失空间截面姿态。";
+                return false;
+            }
 
             if (!TryComputeLinearCenterlineEndpoints(first, out SectionProfile secA, out Point3d a0, out Point3d a1) ||
                 !TryComputeLinearCenterlineEndpoints(second, out SectionProfile secB, out Point3d b0, out Point3d b1))
@@ -1559,6 +1564,11 @@ namespace SteelStructureSuite.Services.Modeling
         {
             result = null;
             failReason = null;
+            if (first?.SectionRollDeg.HasValue == true || second?.SectionRollDeg.HasValue == true)
+            {
+                failReason="带任意截面旋转的杆件暂不支持自动转角插段，避免丢失空间截面姿态。";
+                return false;
+            }
 
             if (!TryComputeLinearCenterlineEndpoints(first, out SectionProfile secA, out Point3d a0, out Point3d a1) ||
                 !TryComputeLinearCenterlineEndpoints(second, out SectionProfile secB, out Point3d b0, out Point3d b1))

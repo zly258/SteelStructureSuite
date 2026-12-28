@@ -563,7 +563,7 @@ namespace SteelStructureSuite.Services.Modeling
                     // 起点与终点真实截面轮廓（与三维实体局部轴系完全一致，含侧立/平放旋转）
                     Vector3d axisDir = p1 - p0;
                     if (axisDir.Length < 1e-6) axisDir = Vector3d.XAxis;
-                    SectionSolidBuilder.GetMemberAxes(axisDir, p.SectionOrientation, out Vector3d secX, out Vector3d secY, out _);
+                    SectionSolidBuilder.GetMemberAxes(axisDir, SectionSolidBuilder.GetPreferredXDirForParams(axisDir,p), out Vector3d secX, out Vector3d secY, out _);
                     AddProfileLoopWireframe(addSeg, colSec, p0, secX, secY);
                     AddProfileLoopWireframe(addSeg, colSec, p1, secX, secY);
                     // 4 条纵向包络棱线，完整呈现型钢外形
@@ -742,8 +742,9 @@ namespace SteelStructureSuite.Services.Modeling
                     double th = p.BaseType == ColumnBaseType.None ? 0.0 : ColumnBaseBuilder.GetEffectivePlateThickness(p);
                     double top = Math.Max(h, th + 100.0);
                     // 底部与顶部真实截面轮廓 + 中心轴线 + 4 条竖向包络棱线
-                    AddProfileLoopWireframe(addSeg, colSec, new Point3d(0, 0, th), Vector3d.XAxis, Vector3d.YAxis);
-                    AddProfileLoopWireframe(addSeg, colSec, new Point3d(0, 0, top), Vector3d.XAxis, Vector3d.YAxis);
+                    SectionSolidBuilder.GetMemberAxes(Vector3d.ZAxis,SectionSolidBuilder.GetPreferredXDirForParams(Vector3d.ZAxis,p),out var colX,out var colY,out _);
+                    AddProfileLoopWireframe(addSeg, colSec, new Point3d(0, 0, th), colX,colY);
+                    AddProfileLoopWireframe(addSeg, colSec, new Point3d(0, 0, top), colX,colY);
                     addSeg(new Point3d(0, 0, 0), new Point3d(0, 0, top));
                     double hh = Math.Max(15.0, colSec.H * 0.5);
                     double hb = Math.Max(10.0, colSec.B * 0.5);
@@ -751,7 +752,7 @@ namespace SteelStructureSuite.Services.Modeling
                     {
                         foreach (double sy in new[] { -hb, hb })
                         {
-                            addSeg(new Point3d(sx, sy, th), new Point3d(sx, sy, top));
+                            addSeg(new Point3d(0,0,th)+colX*sx+colY*sy, new Point3d(0,0,top)+colX*sx+colY*sy);
                         }
                     }
 
@@ -1762,6 +1763,8 @@ namespace SteelStructureSuite.Services.Modeling
         /// </summary>
         public static List<SolidMemberPart> BuildDetailedParts(SteelStructureParams p)
         {
+            if (!p.HasValidExplicitSectionRoll())
+                throw new InvalidOperationException("任意截面旋转仅支持居中无柱脚的独立直杆/立柱，角度 ±360°，不得和旧方向混用。");
             var parts = new List<SolidMemberPart>();
             SectionProfile colProf = SectionCatalogService.GetByName(p.ColumnSection);
             SectionProfile beamProf = SectionCatalogService.GetByName(p.BeamSection);
@@ -2881,7 +2884,7 @@ namespace SteelStructureSuite.Services.Modeling
             double alignZ = GetSectionAlignOffset(p, mainProf);
             Point3d pStart = new Point3d(0, alignY, alignZ);
             Point3d pEnd = new Point3d(Math.Max(horizontalProjLen, 50.0), alignY, deltaZ + alignZ);
-            Vector3d? preferredXDir = SectionSolidBuilder.GetPreferredXDirForOrientation(pEnd - pStart, p.SectionOrientation);
+            Vector3d? preferredXDir = SectionSolidBuilder.GetPreferredXDirForParams(pEnd - pStart, p);
             AddMember(parts, "主型钢杆件", mainProf, pStart, pEnd, preferredXDir);
             ApplyExplicitEndCuts(parts[parts.Count - 1], mainProf, p, preferredXDir);
 
@@ -2900,9 +2903,10 @@ namespace SteelStructureSuite.Services.Modeling
         {
             double plateT = p.BaseType == ColumnBaseType.None ? 0.0 : ColumnBaseBuilder.GetEffectivePlateThickness(p);
             double top = Math.Max(height, plateT + 100.0);
+            var preferred=SectionSolidBuilder.GetPreferredXDirForParams(Vector3d.ZAxis,p);
             AddMember(parts, "型钢立柱", mainProf,
-                new Point3d(0, 0, plateT), new Point3d(0, 0, top));
-            ApplyExplicitEndCuts(parts[parts.Count - 1], mainProf, p, null);
+                new Point3d(0, 0, plateT), new Point3d(0, 0, top),preferred);
+            ApplyExplicitEndCuts(parts[parts.Count - 1], mainProf, p, preferred);
 
             if (p.BaseType != ColumnBaseType.None)
             {

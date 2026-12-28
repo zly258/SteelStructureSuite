@@ -99,6 +99,7 @@ namespace SteelStructureSuite.Tests
                 LockBaseElevation = true,
                 SectionAlign = SectionAlignment.Top,
                 SectionOrientation = SectionPlacementOrientation.Flat90,
+                SectionRollDeg = 37.625,
                 PlanAlign = PlanBaselineAlignment.Right,
                 SkipStartPost = true,
                 StairLayout = StairLayoutMode.DoubleFlightParallel,
@@ -171,6 +172,7 @@ namespace SteelStructureSuite.Tests
             Assert.Equal(expected.LockBaseElevation, actual.LockBaseElevation);
             Assert.Equal(expected.SectionAlign, actual.SectionAlign);
             Assert.Equal(expected.SectionOrientation, actual.SectionOrientation);
+            Assert.Equal(expected.SectionRollDeg,actual.SectionRollDeg);
             Assert.Equal(expected.PlanAlign, actual.PlanAlign);
             Assert.Equal(expected.SkipStartPost, actual.SkipStartPost);
 
