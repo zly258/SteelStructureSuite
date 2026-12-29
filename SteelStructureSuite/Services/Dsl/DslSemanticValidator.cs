@@ -498,6 +498,31 @@ namespace SteelStructureSuite.Services.Dsl
             return p;
         }
 
+        /// <summary>Validates an inline/document-level custom section spec (metric mm) without polluting SectionCatalogService.</summary>
+        public static bool TryValidateCustomSection(DslCustomSectionSpec spec, string nodeId, string path, List<DslDiagnostic> diagnostics, out SectionProfile profile)
+        {
+            profile = null;
+            if (spec == null) return false;
+            if (!TryParseEnumStrict(spec.ShapeType, out SectionShapeType shape))
+            {
+                diagnostics?.Add(new DslDiagnostic { Code="DSL-CSEC-001", Severity=CheckSeverity.Fail, NodeId=nodeId??"", Path=path+".shapeType", Message=$"无效自定义截面类型: {spec.ShapeType}" });
+                return false;
+            }
+            bool finitePos(double v) => !double.IsNaN(v) && !double.IsInfinity(v) && v > 0 && v <= 10000;
+            if (!finitePos(spec.H) || !finitePos(spec.B) || !finitePos(spec.Tw) || !finitePos(spec.Tf) || spec.Tf * 2 >= spec.H || spec.Tw >= spec.B)
+            {
+                diagnostics?.Add(new DslDiagnostic { Code="DSL-CSEC-002", Severity=CheckSeverity.Fail, NodeId=nodeId??"", Path=path, Message="自定义截面尺寸无效（需 H/B/Tw/Tf > 0，且 2*Tf < H、Tw < B）。" });
+                return false;
+            }
+            profile = new SectionProfile(string.IsNullOrWhiteSpace(spec.Name) ? $"CUSTOM_{spec.ShapeType}_{spec.H}x{spec.B}x{spec.Tw}x{spec.Tf}" : spec.Name.Trim(), shape, spec.H, spec.B, spec.Tw, spec.Tf)
+            {
+                RootRadiusMm = spec.RootRadiusMm ?? 0,
+                OuterCornerRadiusMm = spec.OuterCornerRadiusMm ?? 0,
+                InnerCornerRadiusMm = spec.InnerCornerRadiusMm ?? 0
+            };
+            return true;
+        }
+
         private static void ValidateSectionIfPresent(
             string sectionName,
             string nodeId,

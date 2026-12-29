@@ -1,0 +1,254 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "AI建模演示01-刚接端板门架单元",
+    "displayName": "刚接端板钢柱钢梁单元 / Moment End-Plate Connection Bay (Custom Welded Girder)",
+    "description": "依据 EC3 节点细部参考尺寸独立构建的参数化演示单元：含双柱脚底板、HW300 钢柱、两端端板、内嵌自定义焊接 H450x220x10x16 主梁（customSection 演示橙色高亮）与柱顶加劲肋。",
+    "category": "AI Modeling Demo / Connection Assemblies",
+    "complexity": "中等",
+    "tags": [
+      "ai-demo",
+      "geometry-reference",
+      "connection-bay",
+      "custom-section"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "sourceRef": "Inspired by SCI/NSC Eurocode 3 simple & moment end-plate joint rules (reference_drawings/01_connection_details/)"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BP_L",
+      "tag": "柱脚底板-左",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 520,
+        "length": 520,
+        "plateThicknessMm": 24
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain"
+      }
+    },
+    {
+      "id": "BP_R",
+      "tag": "柱脚底板-右",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 520,
+        "length": 520,
+        "plateThicknessMm": 24
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain"
+      }
+    },
+    {
+      "id": "COL_L",
+      "tag": "左钢柱",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          24
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 4200
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15"
+      }
+    },
+    {
+      "id": "COL_R",
+      "tag": "右钢柱",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000,
+          0,
+          24
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 4200
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15"
+      }
+    },
+    {
+      "id": "EP_L",
+      "tag": "左端板",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          160,
+          0,
+          3450
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 260,
+        "height": 580,
+        "plateThicknessMm": 20
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain"
+      }
+    },
+    {
+      "id": "EP_R",
+      "tag": "右端板",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5840,
+          0,
+          3450
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 260,
+        "height": 580,
+        "plateThicknessMm": 20
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain"
+      }
+    },
+    {
+      "id": "GIRD_MAIN",
+      "tag": "自定义焊接主梁",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          170,
+          0,
+          3750
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 5660
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13",
+        "customSection": {
+          "name": "WH450x220x10x16",
+          "shapeType": "HBeam",
+          "H": 450,
+          "B": 220,
+          "Tw": 10,
+          "Tf": 16,
+          "rootRadiusMm": 0
+        }
+      }
+    },
+    {
+      "id": "STIFF_L",
+      "tag": "左柱腹板加劲肋",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          3525
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 280,
+        "length": 270,
+        "plateThicknessMm": 14
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain"
+      }
+    },
+    {
+      "id": "STIFF_R",
+      "tag": "右柱腹板加劲肋",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000,
+          0,
+          3525
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 280,
+        "length": 270,
+        "plateThicknessMm": 14
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain"
+      }
+    }
+  ]
+}

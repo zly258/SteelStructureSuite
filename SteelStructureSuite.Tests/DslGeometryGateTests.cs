@@ -133,7 +133,7 @@ namespace SteelStructureSuite.Tests
         [InlineData("\"baseType\":\"None\"","\"baseType\":\"None\",\"plateBoltEnabled\":true")]
         [InlineData("\"baseType\":\"None\"","\"baseType\":\"None\",\"plateHoleByGuess\":8")]
         [InlineData("\"origin\":[0,0,0]","\"origin\":[0,0]")]
-        [InlineData("LinearSteelMember","PortalFrame")]
+        [InlineData("LinearSteelMember","UnknownStructureType")]
         public void GeometryGate_RejectsUnsupportedOrImplicitGeometry(string from,string to)
         {
             var r=DslGeometryGate.DryRun(Rod.Replace(from,to),out var plan);
@@ -141,6 +141,18 @@ namespace SteelStructureSuite.Tests
             Assert.False(r.CanExecute);
             Assert.Null(plan);
             Assert.True(r.FailCount>0);
+        }
+
+        [Fact]
+        public void GeometryGate_RegisteredNativeTypeEmitsUnreviewedWarningWithoutApproval()
+        {
+            var r=DslGeometryGate.DryRun(Rod.Replace("LinearSteelMember","PortalFrame"),out var plan);
+            Assert.True(r.CanExecuteGeometry,string.Join(";",r.Diagnostics.Select(d=>d.Message)));
+            Assert.False(r.CanExecute);
+            Assert.Equal("NotEvaluated",r.EngineeringReviewStatus);
+            Assert.NotNull(plan);
+            Assert.True(plan.GeometryOnlyUnreviewed);
+            Assert.Contains(r.Diagnostics,d=>d.Code=="DSL-GEOM-NATIVE-UNREVIEWED"&&d.Severity==CheckSeverity.Warning);
         }
 
         [Theory]

@@ -9,6 +9,7 @@ using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
 using Microsoft.Win32;
 using SteelStructureSuite.Domain.Connection;
+using SteelStructureSuite.Domain.Dsl;
 using SteelStructureSuite.Services.Diagnostics;
 using SteelStructureSuite.Services.Dsl;
 using SteelStructureSuite.Services.Dsl.Cad;
@@ -240,6 +241,18 @@ namespace SteelStructureSuite.Commands
             }
         }
 
+        /// <summary>True when every structure declares mode="world" with 3 explicit origin coordinates.</summary>
+        private static bool IsExplicitAbsoluteWorldDsl(string json)
+        {
+            var parsed = DslDocumentParser.Parse(json);
+            if (!parsed.IsSuccess || parsed.Document?.Structures == null || parsed.Document.Structures.Count == 0)
+                return false;
+            return parsed.Document.Structures.All(s =>
+                s?.Placement != null &&
+                string.Equals(s.Placement.Mode ?? "world", "world", StringComparison.OrdinalIgnoreCase) &&
+                s.Placement.Origin != null && s.Placement.Origin.Count == 3);
+        }
+
         private static void PlaceDslFileInteractive(Document doc, Editor ed, string filePath, bool assignGroups, bool geometryOnly = false)
         {
             if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
@@ -258,6 +271,15 @@ namespace SteelStructureSuite.Commands
             ModelingExecutionPlan plan;
             DslValidationReport report = geometryOnly ? DslGeometryGate.DryRun(json, out plan) : DslEngineeringGate.DryRun(json, out plan);
             if (!CheckForCreation(ed, filePath, report, plan, geometryOnly)) return;
+
+            // 智能分流：非参数化且全部显式声明绝对世界坐标的 DSL 直接按源坐标生成，不再提示选点/转角。
+            bool hasAbsoluteWorldCoords = IsExplicitAbsoluteWorldDsl(json);
+            if (hasAbsoluteWorldCoords && geometryOnly)
+            {
+                var execDirect = DslCadExecutor.Execute(doc, plan, json, transform: null);
+                PrintExecutionResult(ed, execDirect, "DSL 创建", geometryOnly: true, warning: DslDisplayText.HasActionableWarning(report));
+                return;
+            }
 
             PromptPointResult ptRes = ed.GetPoint("\n请指定插入基点: ");
             if (ptRes.Status != PromptStatus.OK) return;

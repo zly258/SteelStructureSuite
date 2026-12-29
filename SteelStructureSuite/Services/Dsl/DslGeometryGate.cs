@@ -98,13 +98,40 @@ namespace SteelStructureSuite.Services.Dsl
                     return Finish(report);
                 }
             }
+            var nativeUnreviewedIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (raw.CustomSections != null)
+            {
+                for (int i = 0; i < raw.CustomSections.Count; i++)
+                    DslSemanticValidator.TryValidateCustomSection(raw.CustomSections[i], null, $"$.customSections[{i}]", report.Diagnostics, out _);
+            }
             for (int i=0;i<raw.Structures.Count;i++)
             {
                 var s=raw.Structures[i]; if(s==null) continue;
                 string path=$"$.structures[{i}]";
                 bool linear=Eq(s.StructureType,"LinearSteelMember"), column=Eq(s.StructureType,"SteelColumn"), plate=Eq(s.StructureType,"SteelPlate"),spiral=Eq(s.StructureType,"SpiralStair"), circular=Eq(s.StructureType,"ArcSteelMember");
+                bool isRegisteredNative = DslSemanticValidator.TryParseEnumStrict(s.StructureType, out ParametricStructureType parsedNativeType)
+                    && Enum.IsDefined(typeof(ParametricStructureType), parsedNativeType);
                 if (!linear && !column && !plate && !spiral && !circular)
-                { Fail(report,s.Id,path+".structureType","支持明确直杆、立柱、钢板、储罐螺旋盘梯和经过验证的水平圆弧斜翼缘槽钢几何。"); continue; }
+                {
+                    if (isRegisteredNative)
+                    {
+                        if (!string.IsNullOrWhiteSpace(s.Id)) nativeUnreviewedIds.Add(s.Id.Trim());
+                        report.Diagnostics.Add(new DslDiagnostic {
+                            Code = "DSL-GEOM-NATIVE-UNREVIEWED",
+                            Severity = CheckSeverity.Warning,
+                            NodeId = s.Id ?? "",
+                            Path = path + ".structureType",
+                            Message = $"原生构件类型 {s.StructureType} 进入仅几何预览/检查路径（未经工程承载力校核）。"
+                        });
+                    }
+                    else
+                    {
+                        Fail(report,s.Id,path+".structureType","支持明确直杆、立柱、钢板、储罐螺旋盘梯、圆弧斜翼缘槽钢及已登记原生构件类型的几何检查。");
+                        continue;
+                    }
+                }
+                if (s.Sections?.CustomSection != null)
+                    DslSemanticValidator.TryValidateCustomSection(s.Sections.CustomSection, s.Id, path + ".sections.customSection", report.Diagnostics, out _);
                 if (s.DecomposeToMembers==true || (!string.IsNullOrWhiteSpace(s.Options?.BaseType) && !Eq(s.Options.BaseType,"None")))
                     Fail(report,s.Id,path+".options","禁止自动柱脚及拆分生成未提供几何。");
                 var p=s.Placement;
@@ -205,7 +232,8 @@ namespace SteelStructureSuite.Services.Dsl
             if (!semantic.IsValid) return Finish(report);
             var compiled=DslIrCompiler.Compile(semantic);
             if (compiled.Operations.Count!=raw.Structures.Count ||
-                compiled.Operations.Any(x=>!(x is CreateStructureOp st) || st.IsZoneAssembly || st.DecomposeToMembers))
+                compiled.Operations.Any(x=>!(x is CreateStructureOp st) || st.DecomposeToMembers ||
+                    (st.IsZoneAssembly && !nativeUnreviewedIds.Contains(st.SourceNodeId ?? string.Empty))))
             { Fail(report,null,"$","几何执行计划包含未获支持的操作。"); return Finish(report); }
             // Geometry-only connection operations never enter load/capacity calculation.
             compiled.Operations.AddRange(explicitProfileOps);
@@ -254,7 +282,7 @@ namespace SteelStructureSuite.Services.Dsl
             {
                 var xml=new XmlDocument { XmlResolver=null };
                 xml.Load(reader);var root=xml.DocumentElement;
-                Keys(root,"$schema dslVersion minSuiteVersion metadata validationPolicy axisGrids gridModelings structures connections assemblyGroups","$",r);
+                Keys(root,"$schema dslVersion minSuiteVersion metadata validationPolicy axisGrids gridModelings structures connections assemblyGroups customSections","$",r);
                 Keys(Find(root,"validationPolicy"),"mode enforceConstructionBounds enforceEngineeringReview allowSectionFallback","$.validationPolicy",r);
                 var conn=Children(Find(root,"connections")).ToList();
                 if(conn.Count!=raw.Connections.Count)throw new ArgumentException("connections 数量不一致");
@@ -347,8 +375,18 @@ namespace SteelStructureSuite.Services.Dsl
                     }
                     Keys(e,"id tag structureType placement geometry sections material decomposeToMembers options engineering",path,r);
                     Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
-                    Keys(Find(e,"geometry"),Eq(s.StructureType,"SteelPlate")?"span length height plateThicknessMm":Eq(s.StructureType,"SteelColumn")?"height":Eq(s.StructureType,"SpiralStair")?"span length height subHeight":Eq(s.StructureType,"ArcSteelMember")?"span subHeight":"span",path+".geometry",r);
-                    Keys(Find(e,"sections"),"columnSection beamSection braceSection",path+".sections",r);
+                    bool nativeOther = !Eq(s.StructureType,"LinearSteelMember") && !Eq(s.StructureType,"SteelColumn") &&
+                        !Eq(s.StructureType,"SteelPlate") && !Eq(s.StructureType,"SpiralStair") && !Eq(s.StructureType,"ArcSteelMember") &&
+                        DslSemanticValidator.TryParseEnumStrict(s.StructureType, out ParametricStructureType nativeEnum) &&
+                        Enum.IsDefined(typeof(ParametricStructureType), nativeEnum);
+                    string geomAllowed = Eq(s.StructureType,"SteelPlate") ? "span length height plateThicknessMm"
+                        : Eq(s.StructureType,"SteelColumn") ? "height"
+                        : Eq(s.StructureType,"SpiralStair") ? "span length height subHeight"
+                        : Eq(s.StructureType,"ArcSteelMember") ? "span subHeight"
+                        : nativeOther ? "span length height subHeight plateThicknessMm bayCount"
+                        : "span";
+                    Keys(Find(e,"geometry"),geomAllowed,path+".geometry",r);
+                    Keys(Find(e,"sections"),"columnSection beamSection braceSection customSection",path+".sections",r);
                     string o="baseType sectionAlign sectionOrientation planAlign";
                     o+=Eq(s.StructureType,"SteelPlate")?" plateShapeMode plateOrientation plateContourSerialized plateSurfaceType plateBoltEnabled":
                         Eq(s.StructureType,"SpiralStair")?" spiralStepCount spiralTreadMode spiralTreadDepth spiralTreadThickness spiralTreadLipHeight spiralAngleLeg spiralAngleThickness":

@@ -73,6 +73,12 @@ namespace SteelStructureSuite.Domain.Dsl
         [JsonPropertyName("assemblyGroups")]
 #endif
         public List<DslAssemblyGroupSpec> AssemblyGroups { get; set; } = new List<DslAssemblyGroupSpec>();
+
+        [DataMember(Name = "customSections", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("customSections")]
+#endif
+        public List<DslCustomSectionSpec> CustomSections { get; set; } = new List<DslCustomSectionSpec>();
     }
 
     [DataContract]
@@ -1164,6 +1170,73 @@ namespace SteelStructureSuite.Domain.Dsl
         [JsonPropertyName("braceSection")]
 #endif
         public string BraceSection { get; set; }
+
+        /// <summary>Optional inline custom welded/built-up section override for this single member instance (does not pollute global catalog).</summary>
+        [DataMember(Name = "customSection", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("customSection")]
+#endif
+        public DslCustomSectionSpec CustomSection { get; set; }
+    }
+
+    /// <summary>Inline or document-level custom steel section profile (metric mm).</summary>
+    [DataContract]
+    public sealed class DslCustomSectionSpec
+    {
+        [DataMember(Name = "name", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("name")]
+#endif
+        public string Name { get; set; }
+
+        /// <summary>HBeam, IBeam, Channel, Angle, BoxTube, PipeTube, RoundBar, FlatBar, TBeam, etc.</summary>
+        [DataMember(Name = "shapeType")]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("shapeType")]
+#endif
+        public string ShapeType { get; set; }
+
+        [DataMember(Name = "H")]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("H")]
+#endif
+        public double H { get; set; }
+
+        [DataMember(Name = "B")]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("B")]
+#endif
+        public double B { get; set; }
+
+        [DataMember(Name = "Tw")]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("Tw")]
+#endif
+        public double Tw { get; set; }
+
+        [DataMember(Name = "Tf")]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("Tf")]
+#endif
+        public double Tf { get; set; }
+
+        [DataMember(Name = "rootRadiusMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("rootRadiusMm")]
+#endif
+        public double? RootRadiusMm { get; set; }
+
+        [DataMember(Name = "outerCornerRadiusMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("outerCornerRadiusMm")]
+#endif
+        public double? OuterCornerRadiusMm { get; set; }
+
+        [DataMember(Name = "innerCornerRadiusMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("innerCornerRadiusMm")]
+#endif
+        public double? InnerCornerRadiusMm { get; set; }
     }
 
     [DataContract]

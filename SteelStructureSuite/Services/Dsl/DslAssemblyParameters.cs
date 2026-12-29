@@ -23,6 +23,33 @@ namespace SteelStructureSuite.Services.Dsl
         public const int FixedMemberLimit=2000;
         public const int RepeatedMemberLimit=500;
         public static int MemberLimit(int version)=>version==1?FixedMemberLimit:RepeatedMemberLimit;
+        public const int MaxExpressionDepth=4;
+        private static readonly HashSet<string> AllowedMathOps=new HashSet<string>(StringComparer.Ordinal){"hypot","atan2","min","max","floor"};
+        /// <summary>Evaluates a bounded, non-Turing-complete math operator expression (depth &lt;= 4, no eval/loops).</summary>
+        public static double EvaluateBoundedOp(string op, IReadOnlyList<double> args)
+        {
+            if(string.IsNullOrEmpty(op)||!AllowedMathOps.Contains(op))throw Bad("unsupported math op: "+op);
+            if(args==null||args.Count==0||args.Count>4||args.Any(a=>!Finite(a)||Math.Abs(a)>1e8))throw Bad("invalid args for op: "+op);
+            double res;
+            switch(op)
+            {
+                case "hypot":
+                    if(args.Count<2||args.Count>3)throw Bad("hypot expects 2 or 3 arguments");
+                    double sumSq=0;foreach(var a in args)sumSq+=a*a;
+                    res=Math.Sqrt(sumSq);break;
+                case "atan2":
+                    if(args.Count!=2)throw Bad("atan2 expects 2 arguments (y, x)");
+                    res=Math.Atan2(args[0],args[1])*180.0/Math.PI;break;
+                case "min": res=args.Min();break;
+                case "max": res=args.Max();break;
+                case "floor":
+                    if(args.Count!=1)throw Bad("floor expects 1 argument");
+                    res=Math.Floor(args[0]);break;
+                default: throw Bad("unsupported math op: "+op);
+            }
+            if(!Finite(res)||Math.Abs(res)>1e8)throw Bad("math op result out of bounds: "+op);
+            return res;
+        }
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         private static readonly Regex Name = new Regex("^[A-Za-z][A-Za-z0-9_]{0,63}$");
         public static string SidecarPath(string source) => source.EndsWith(".dsl.json", StringComparison.OrdinalIgnoreCase)
@@ -37,7 +64,7 @@ namespace SteelStructureSuite.Services.Dsl
             foreach(XmlElement p in Elements(Child(root,"parameters"))) Keys(p,"name type defaultValue min max choices");
             foreach(XmlElement b in Elements(Child(root,"bindings")))
             {
-                Keys(b,"nodeId target parameter constant terms");
+                Keys(b,"nodeId target parameter constant terms op args");
                 foreach(XmlElement t in Elements(Child(b,"terms"))) Keys(t,"parameter coefficient dimension");
             }
             foreach(XmlElement c in Elements(Child(root,"constraints")))
@@ -51,7 +78,7 @@ namespace SteelStructureSuite.Services.Dsl
                 foreach(string field in new[]{"start","end","minimumSpacing"})
                 {
                     var expression=Child(repeat,field);
-                    Keys(expression,"constant terms");
+                    Keys(expression,"constant terms op args");
                     foreach(XmlElement t in Elements(Child(expression,"terms"))) Keys(t,"parameter coefficient dimension");
                 }
             }
@@ -62,7 +89,7 @@ namespace SteelStructureSuite.Services.Dsl
                 Keys(grid,"nodeId diameterMm pitchUMm pitchVMm rowCount columnLengthMm exclusions");
                 void ExpressionKeys(XmlElement expression)
                 {
-                    Keys(expression,"constant terms");
+                    Keys(expression,"constant terms op args");
                     foreach(var t in Elements(Child(expression,"terms")))Keys(t,"parameter coefficient dimension");
                 }
                 ExpressionKeys(Child(grid,"columnLengthMm"));
@@ -226,8 +253,8 @@ namespace SteelStructureSuite.Services.Dsl
             foreach(var c in recipe.Constraints??new List<AssemblyParameterConstraint>())
                 if(c==null||!Finite(c.Minimum)||Evaluate(c.Constant,c.Terms)<c.Minimum-1e-7)throw Bad("constraint failed: "+c?.Description);
             var source=ParseXml(sourceJson); var root=source.DocumentElement;
-            Keys(root,"$schema dslVersion minSuiteVersion metadata validationPolicy axisGrids gridModelings structures connections assemblyGroups");
-            if(Elements(Child(root,"connections")).Any())throw Bad("sidecar connection editing is not supported");
+            Keys(root,"$schema dslVersion minSuiteVersion metadata validationPolicy axisGrids gridModelings structures connections assemblyGroups customSections");
+            if(Elements(Child(root,"connections")).Any())throw Bad("sidecar connection editing is not yet enabled (guarded for safety; Phase 2 follow-up will re-run DslIrCompiler connection sizing after binding)");
             var schema=Child(root,"$schema");
             if(schema!=null && schema.GetAttribute("type")!="string")throw Bad("$schema must be a string");
             var nodes=new Dictionary<string,XmlElement>(StringComparer.Ordinal);
@@ -487,6 +514,18 @@ namespace SteelStructureSuite.Services.Dsl
                         var xyz=Elements(Child(Child(node,"placement"),"origin")).ToList();
                         if(xyz.Count!=3)throw Bad("source placement lacks explicit origin");
                         slot=xyz[b.Target=="originX"?0:b.Target=="originY"?1:2];break;
+                    case "rotationDeg":
+                        var placementEl=Child(node,"placement");
+                        if(placementEl==null)throw Bad("source placement missing");
+                        slot=Child(placementEl,"rotationDeg");break;
+                    case "offsetX":case "offsetY":case "offsetZ":
+                        var offEls=Elements(Child(Child(node,"placement"),"offset")).ToList();
+                        if(offEls.Count!=3)throw Bad("source placement lacks explicit offset");
+                        slot=offEls[b.Target=="offsetX"?0:b.Target=="offsetY"?1:2];break;
+                    case "options.sectionRollDeg":
+                        var optEl=Child(node,"options");
+                        if(optEl==null)throw Bad("source options missing for sectionRollDeg");
+                        slot=Child(optEl,"sectionRollDeg");break;
                     case "endPointOffsetZ":
                         if(Child(node,"structureType")?.InnerText!="LinearSteelMember")throw Bad("endPointOffsetZ requires existing independent LinearSteelMember");
                         slot=Child(Child(node,"options"),b.Target);break;
@@ -515,9 +554,9 @@ namespace SteelStructureSuite.Services.Dsl
                 {
                     if(!string.IsNullOrEmpty(b.Parameter)||slot.GetAttribute("type")!="number")throw Bad("number target requires terms");
                     bool explicitNode=Child(node,"structureType")?.InnerText==DslProfileExtrusion.Type||Child(node,"structureType")?.InnerText==DslProfileRevolution.Type||Child(node,"structureType")?.InnerText==DslSphericalJoint.Type||Child(node,"structureType")?.InnerText==DslSphericalCap.Type||Child(node,"structureType")?.InnerText==DslWeldedGrating.Type||Child(node,"structureType")?.InnerText==DslCircularTubePath.Type||Child(node,"structureType")?.InnerText==DslClippedSteelStock.Type;
-                    if(explicitTarget||b.Target=="endPointOffsetZ"||explicitNode&&b.Target.StartsWith("origin",StringComparison.Ordinal))
+                    if(explicitTarget||b.Target=="endPointOffsetZ"||b.Target=="rotationDeg"||b.Target=="options.sectionRollDeg"||explicitNode&&b.Target.StartsWith("origin",StringComparison.Ordinal))
                     {
-                        bool angle=b.Target=="profileRevolution.sweepDeg"||b.Target=="clippedSteelStock.sectionRollDeg";
+                        bool angle=b.Target=="profileRevolution.sweepDeg"||b.Target=="clippedSteelStock.sectionRollDeg"||b.Target=="rotationDeg"||b.Target=="options.sectionRollDeg";
                         if(b.Terms==null||b.Terms.Any(t=>t==null||!definitions.TryGetValue(t.Parameter??"",out var def)||
                             (angle?def.Type!="angle":def.Type=="angle")))throw Bad("explicit binding unit mismatch");
                         if(!double.TryParse(slot.InnerText,NumberStyles.Float,Inv,out double original)||
@@ -682,10 +721,13 @@ namespace SteelStructureSuite.Services.Dsl
         [DataMember(Name="repeats",EmitDefaultValue=false)] public List<AssemblyLinearRepeat> Repeats{get;set;}
         [DataMember(Name="holeArrays",EmitDefaultValue=false)] public List<AssemblyCenteredHoleArray> HoleArrays{get;set;}
     }
+    /// <summary>Safe, bounded, non-Turing-complete expression: affine (default) or op in {hypot, atan2, min, max, floor}.</summary>
     [DataContract] public sealed class AssemblyAffineExpression
     {
         [DataMember(Name="constant",EmitDefaultValue=false)] public double Constant{get;set;}
-        [DataMember(Name="terms")] public List<AssemblyParameterTerm> Terms{get;set;}
+        [DataMember(Name="terms",EmitDefaultValue=false)] public List<AssemblyParameterTerm> Terms{get;set;}
+        [DataMember(Name="op",EmitDefaultValue=false)] public string Op{get;set;}
+        [DataMember(Name="args",EmitDefaultValue=false)] public List<AssemblyAffineExpression> Args{get;set;}
     }
     [DataContract] public sealed class AssemblyCenteredHoleArray
     {
@@ -737,6 +779,8 @@ namespace SteelStructureSuite.Services.Dsl
         [DataMember(Name="parameter",EmitDefaultValue=false)] public string Parameter{get;set;}
         [DataMember(Name="constant",EmitDefaultValue=false)] public double Constant{get;set;}
         [DataMember(Name="terms",EmitDefaultValue=false)] public List<AssemblyParameterTerm> Terms{get;set;}
+        [DataMember(Name="op",EmitDefaultValue=false)] public string Op{get;set;}
+        [DataMember(Name="args",EmitDefaultValue=false)] public List<AssemblyAffineExpression> Args{get;set;}
     }
     [DataContract] public sealed class AssemblyParameterConstraint
     {

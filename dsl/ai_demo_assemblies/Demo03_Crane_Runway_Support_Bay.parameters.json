@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "BayLength",
+      "type": "length",
+      "defaultValue": "9000",
+      "min": 6000,
+      "max": 12000
+    },
+    {
+      "name": "CraneRailSeatZ",
+      "type": "length",
+      "defaultValue": "6350",
+      "min": 4800,
+      "max": 8500
+    },
+    {
+      "name": "ColSection",
+      "type": "section",
+      "defaultValue": "HW350x350x12x19",
+      "choices": [
+        "HW300x300x10x15",
+        "HW350x350x12x19",
+        "HW400x400x13x21"
+      ]
+    },
+    {
+      "name": "TieSection",
+      "type": "section",
+      "defaultValue": "HN300x150x6.5x9",
+      "choices": [
+        "HN300x150x6.5x9",
+        "HN400x200x8x13"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "CR_BP1",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BayLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CR_COL1",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BayLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CR_COR1",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BayLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CR_GIRDER",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BayLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CR_GIRDER",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "CraneRailSeatZ",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CR_TIE",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BayLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CR_COL0",
+      "target": "columnSection",
+      "parameter": "ColSection"
+    },
+    {
+      "nodeId": "CR_COL1",
+      "target": "columnSection",
+      "parameter": "ColSection"
+    },
+    {
+      "nodeId": "CR_TIE",
+      "target": "columnSection",
+      "parameter": "TieSection"
+    }
+  ],
+  "sourceSha256": "dbe366aa2923766b13c194e937fefb6b4631927ae0aa8fce0faaae3ef97f68a5"
+}

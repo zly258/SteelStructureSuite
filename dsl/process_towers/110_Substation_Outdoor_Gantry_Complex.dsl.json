@@ -725,7 +725,8 @@
         "fence_N_rm5",
         "fence_N_p6"
       ]
-    ]
+    ],
+    "sourceNotes": "Nominal checkered plate thickness represented as Plain plate in geometry-only mode (v2.7 fix)."
   },
   "validationPolicy": {
     "mode": "strict",
@@ -2912,7 +2913,7 @@
       "options": {
         "plateShapeMode": "Rectangle",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Checkered"
+        "plateSurfaceType": "Plain"
       }
     },
     {
@@ -2937,7 +2938,7 @@
       "options": {
         "plateShapeMode": "Rectangle",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Checkered"
+        "plateSurfaceType": "Plain"
       }
     },
     {
@@ -2962,7 +2963,7 @@
       "options": {
         "plateShapeMode": "Rectangle",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Checkered"
+        "plateSurfaceType": "Plain"
       }
     },
     {
@@ -2987,7 +2988,7 @@
       "options": {
         "plateShapeMode": "Rectangle",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Checkered"
+        "plateSurfaceType": "Plain"
       }
     },
     {
@@ -3012,7 +3013,7 @@
       "options": {
         "plateShapeMode": "Rectangle",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Checkered"
+        "plateSurfaceType": "Plain"
       }
     },
     {
@@ -3037,7 +3038,7 @@
       "options": {
         "plateShapeMode": "Rectangle",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Checkered"
+        "plateSurfaceType": "Plain"
       }
     },
     {
@@ -3108,7 +3109,7 @@
       "options": {
         "plateShapeMode": "Rectangle",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Checkered"
+        "plateSurfaceType": "Plain"
       }
     },
     {
@@ -3133,7 +3134,7 @@
       "options": {
         "plateShapeMode": "Rectangle",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Checkered"
+        "plateSurfaceType": "Plain"
       }
     },
     {
@@ -3158,7 +3159,7 @@
       "options": {
         "plateShapeMode": "Rectangle",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Checkered"
+        "plateSurfaceType": "Plain"
       }
     },
     {
@@ -3183,7 +3184,7 @@
       "options": {
         "plateShapeMode": "Rectangle",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Checkered"
+        "plateSurfaceType": "Plain"
       }
     },
     {
@@ -3208,7 +3209,7 @@
       "options": {
         "plateShapeMode": "Rectangle",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Checkered"
+        "plateSurfaceType": "Plain"
       }
     },
     {
@@ -3233,7 +3234,7 @@
       "options": {
         "plateShapeMode": "Rectangle",
         "plateOrientation": "Horizontal",
-        "plateSurfaceType": "Checkered"
+        "plateSurfaceType": "Plain"
       }
     },
     {

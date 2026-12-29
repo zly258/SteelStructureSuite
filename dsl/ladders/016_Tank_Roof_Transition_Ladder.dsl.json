@@ -706,8 +706,6 @@
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 100,
-        "length": 100,
         "height": 1050
       },
       "sections": {
@@ -728,8 +726,6 @@
         "rotationDeg": 0
       },
       "geometry": {
-        "span": 100,
-        "length": 100,
         "height": 1050
       },
       "sections": {

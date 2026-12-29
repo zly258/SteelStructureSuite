@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "ColHeight",
+      "type": "length",
+      "defaultValue": "6326",
+      "min": 4500,
+      "max": 9000
+    },
+    {
+      "name": "Tier1Elev",
+      "type": "length",
+      "defaultValue": "4000",
+      "min": 3000,
+      "max": 5200
+    },
+    {
+      "name": "Tier2Elev",
+      "type": "length",
+      "defaultValue": "5800",
+      "min": 4500,
+      "max": 8200
+    },
+    {
+      "name": "ColumnSection",
+      "type": "section",
+      "defaultValue": "HW300x300x10x15",
+      "choices": [
+        "HW250x250x9x14",
+        "HW300x300x10x15",
+        "HW350x350x12x19"
+      ]
+    },
+    {
+      "name": "BeamSection",
+      "type": "section",
+      "defaultValue": "HN400x200x8x13",
+      "choices": [
+        "HN350x175x7x11",
+        "HN400x200x8x13",
+        "HN450x200x9x14"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "COL_0_0",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "ColHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "COL_0_0",
+      "target": "columnSection",
+      "parameter": "ColumnSection"
+    },
+    {
+      "nodeId": "COL_0_1",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "ColHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "COL_0_1",
+      "target": "columnSection",
+      "parameter": "ColumnSection"
+    },
+    {
+      "nodeId": "TB1_0",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "Tier1Elev",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TB1_0",
+      "target": "columnSection",
+      "parameter": "BeamSection"
+    },
+    {
+      "nodeId": "TB2_0",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "Tier2Elev",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TB2_0",
+      "target": "columnSection",
+      "parameter": "BeamSection"
+    }
+  ],
+  "constraints": [
+    {
+      "description": "Minimum 1200mm clearance between Tier1 and Tier2 beams",
+      "minimum": 1200,
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "Tier2Elev",
+          "coefficient": 1
+        },
+        {
+          "parameter": "Tier1Elev",
+          "coefficient": -1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BP_0_0",
+      "COL_0_0"
+    ],
+    [
+      "BP_0_1",
+      "COL_0_1"
+    ]
+  ],
+  "sourceSha256": "6f6f201cd9a8edd8d08938e578988c536f6ac10d78861f604651c6e2d8eed704"
+}

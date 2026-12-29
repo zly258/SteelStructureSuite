@@ -350,7 +350,8 @@
       },
       "options": {
         "baseType": "None",
-        "plateOrientation": "Horizontal"
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
       }
     },
     {
@@ -374,7 +375,8 @@
       },
       "options": {
         "baseType": "None",
-        "plateOrientation": "Horizontal"
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
       }
     },
     {
@@ -1064,7 +1066,8 @@
       },
       "options": {
         "baseType": "None",
-        "plateOrientation": "Horizontal"
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
       }
     },
     {
@@ -1112,7 +1115,8 @@
       },
       "options": {
         "baseType": "None",
-        "plateOrientation": "Horizontal"
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
       }
     },
     {
@@ -1160,7 +1164,8 @@
       },
       "options": {
         "baseType": "None",
-        "plateOrientation": "Horizontal"
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
       }
     },
     {
@@ -1208,7 +1213,8 @@
       },
       "options": {
         "baseType": "None",
-        "plateOrientation": "Horizontal"
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
       }
     },
     {
@@ -1256,7 +1262,8 @@
       },
       "options": {
         "baseType": "None",
-        "plateOrientation": "Vertical"
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
       }
     },
     {
@@ -1502,7 +1509,8 @@
       },
       "options": {
         "baseType": "None",
-        "plateOrientation": "Vertical"
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
       }
     },
     {
