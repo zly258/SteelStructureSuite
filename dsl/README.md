@@ -21,17 +21,17 @@ All 156 default-generated legacy DSL files have been removed, without removing n
 简单历史几何案例已移至工作台回归测试夹具，不随产品案例库展示或安装。保留原始几何、参数与验证记录；不计入现有可展示案例。
 
 
-## 批次案例（2026-12-29 新增，001–110 + 全厂区总成）
+## 参数化总成案例（共 109 例，已去重并按语义分类）
 
-- [batch1 工业直梯与斜梯 (001–020)](batch1_ladders_001_020/)
-- [batch2 工业钢梯与管桥过街 (021–040)](batch2_stairs_crossovers_021_040/)
-- [batch3 平台与夹层 (041–060)](batch3_platforms_mezzanines_041_060/)
-- [batch4 工业管廊、桁架桥与栈桥 (061–080)](batch4_piperacks_trusses_061_080/)
-- [batch5 门式刚架、化工框架与塔架 (081–100)](batch5_frames_towers_081_100/)
-- [batch6 重工业区域总成 (101–105)](batch6_industrial_zones_101_105/)
-- [batch7 多层工艺塔架 (106–110)](batch7_process_towers_106_110/)
-- [全厂区多子系统总成（870件）](full_plant_zone_complex/)
+- [ladders 工业直梯与斜梯（18例，003–020；001/002 已与 `industrial_access/` 去重合并）](ladders/)
+- [stairs_crossovers 工业钢梯与管桥过街（20例，021–040）](stairs_crossovers/)
+- [platforms_mezzanines 平台与夹层（20例，041–060）](platforms_mezzanines/)
+- [piperacks_trusses 工业管廊、桁架桥与栈桥（20例，061–080）](piperacks_trusses/)
+- [frames_towers 门式刚架、化工框架与塔架（20例，081–100）](frames_towers/)
+- [industrial_zones 重工业区域总成（5例，101–105）](industrial_zones/)
+- [process_towers 多层工艺塔架（5例，106–110）](process_towers/)
+- [plant_complex 全厂区多子系统总成（1例，870件）](plant_complex/)
 
-以上 111 例均为 Manifold 离线重建的参数化 `geometry-reference` 几何参考案例（无真实工程荷载，不自动填充结构验算），已登记 `library-root.txt`，缩略图为各批次交付的真实渲染预览。基线提交 bf6289d、逐案 SHA256 与 v1/v2 参数化配方通过记录见各交付包 manifest（离线验证，不随库分发）。
+以上 109 例均为离线重建的参数化 `geometry-reference` 几何参考案例（无真实工程荷载，不自动填充结构验算），已登记 `library-root.txt`（内置库合计 **112** 套唯一案例），缩略图均由工作台三维渲染器统一生成（1000×750 等轴测实景预览，无标题/图例遮挡）。
 
-AutoCAD 2026 真机验证（v2.6.0 插件）：`SS_DSL_BATCH_TEST` 严格工程门禁 3 pass / 4 review / 107 fail（fail 为无荷载几何参考被按设计拒绝）；`SS_DSL_BATCH_GEOMETRY_TEST` 几何门禁 56 review（产出 63 份原生 DWG）/ 58 fail（plateShapeMode 轮廓未明确、geometry.span 字段不支持，需按能力清单修订参数后复测）。真机报告与 DWG 存于 `_tmptest/DslNativeTest_out`、`_tmptest/DslGeoTest_out`。
+AutoCAD 2026 真机验证（v2.6.0 插件）：`SS_DSL_BATCH_TEST` 严格工程门禁 3 pass / 4 review / 107 fail（fail 为无荷载几何参考被按设计拒绝）；`SS_DSL_BATCH_GEOMETRY_TEST` 几何门禁 56 review（产出 63 份原生 DWG）/ 58 fail（需按能力清单修订参数后复测）。

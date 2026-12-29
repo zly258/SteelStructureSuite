@@ -46,7 +46,7 @@ Use the open [steelstructure-dsl Skill](./skills/steelstructure-dsl/SKILL.md) wi
 
 [<img src="./dsl/bridge_steel/Parker_Pony_Truss_Primary_Steel.png" width="420" alt="Nominal primary bridge steel, actual DSL render">](./dsl/README.md)
 
-The curated case library currently has three drawing-derived geometry references (214 parts). Geometry verification does not certify structural design; the bridge shown covers nominal primary steel only.
+The curated case library currently includes 3 drawing-derived geometry references (214 parts) plus 109 deduplicated parametric assembly geometry references (112 total, organized by category). Geometry verification does not certify structural design; the bridge shown covers nominal primary steel only.
 
 ## Highlights
 
