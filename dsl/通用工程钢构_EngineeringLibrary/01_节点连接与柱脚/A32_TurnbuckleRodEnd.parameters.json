@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "sourceSha256": "4f23e55348683716e7fb6e6746a96a30ced42ee736f72064cfea3d7c21948968",
+  "parameters": [
+    {
+      "name": "RodLength",
+      "type": "length",
+      "defaultValue": "460",
+      "min": 300.0,
+      "max": 1000.0
+    },
+    {
+      "name": "SleeveLength",
+      "type": "length",
+      "defaultValue": "276",
+      "min": 200.0,
+      "max": 450.0
+    },
+    {
+      "name": "RodSection",
+      "type": "section",
+      "defaultValue": "D30",
+      "choices": [
+        "D25",
+        "D28",
+        "D30",
+        "D36"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "rod_L",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "RodLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "rod_R",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "RodLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "tb_body",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "SleeveLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "rod_L",
+      "target": "columnSection",
+      "parameter": "RodSection"
+    },
+    {
+      "nodeId": "rod_R",
+      "target": "columnSection",
+      "parameter": "RodSection"
+    }
+  ],
+  "contacts": [
+    [
+      "rod_L",
+      "tb_nut_L"
+    ],
+    [
+      "tb_nut_L",
+      "tb_body"
+    ],
+    [
+      "rod_R",
+      "tb_nut_R"
+    ],
+    [
+      "tb_nut_R",
+      "tb_body"
+    ]
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "sourceSha256": "59a8078090339812239f8aece625e683a3d2f691bc1b6ccd451967991f376dd8",
+  "parameters": [
+    {
+      "name": "PortalSpan",
+      "type": "length",
+      "defaultValue": "3200",
+      "min": 2400,
+      "max": 4800
+    },
+    {
+      "name": "PortalHeight",
+      "type": "length",
+      "defaultValue": "4400",
+      "min": 3200,
+      "max": 6200
+    },
+    {
+      "name": "GirderSection",
+      "type": "section",
+      "defaultValue": "HN400x200x8x13",
+      "choices": [
+        "HN350x175x7x11",
+        "HN400x200x8x13",
+        "HN450x200x9x14"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "col_L",
+      "target": "height",
+      "constant": -22,
+      "terms": [
+        {
+          "parameter": "PortalHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "col_R",
+      "target": "height",
+      "constant": -22,
+      "terms": [
+        {
+          "parameter": "PortalHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "top_girder",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "PortalSpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "top_girder",
+      "target": "columnSection",
+      "parameter": "GirderSection"
+    }
+  ]
+}

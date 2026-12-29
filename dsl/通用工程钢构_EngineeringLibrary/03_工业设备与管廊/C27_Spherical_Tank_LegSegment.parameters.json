@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "sourceSha256": "526af0b7d42c8ec48a1a527c94ae1b5389ea530e19e32056d3d0dd9d51976a8b",
+  "parameters": [
+    {
+      "name": "LegHeight",
+      "type": "length",
+      "defaultValue": "4400",
+      "min": 3200,
+      "max": 6200
+    },
+    {
+      "name": "LegPipe",
+      "type": "section",
+      "defaultValue": "P325x10",
+      "choices": [
+        "P273x10",
+        "P299x10",
+        "P325x10",
+        "P351x10"
+      ]
+    },
+    {
+      "name": "GirtPipe",
+      "type": "section",
+      "defaultValue": "P114x6",
+      "choices": [
+        "P89x5",
+        "P108x5",
+        "P114x6"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "leg_0",
+      "target": "height",
+      "constant": 80,
+      "terms": [
+        {
+          "parameter": "LegHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "leg_1",
+      "target": "height",
+      "constant": 80,
+      "terms": [
+        {
+          "parameter": "LegHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "leg_2",
+      "target": "height",
+      "constant": 80,
+      "terms": [
+        {
+          "parameter": "LegHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "leg_3",
+      "target": "height",
+      "constant": 80,
+      "terms": [
+        {
+          "parameter": "LegHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "leg_0",
+      "target": "columnSection",
+      "parameter": "LegPipe"
+    },
+    {
+      "nodeId": "girt_0",
+      "target": "columnSection",
+      "parameter": "GirtPipe"
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "version": 1,
+  "sourceSha256": "e0bec041214f10cd1ae3d571beb0f2a792b0fd8891eea3185b825c93fd1826ed",
+  "parameters": [
+    {
+      "name": "bayLength",
+      "type": "length",
+      "defaultValue": "2000",
+      "min": 1200,
+      "max": 2400
+    },
+    {
+      "name": "railHeight",
+      "type": "length",
+      "defaultValue": "1050",
+      "min": 950,
+      "max": 1200
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "bp_2",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "bayLength",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "bp_3",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "bayLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "post_1",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "railHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -52.4
+    },
+    {
+      "nodeId": "post_2",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "bayLength",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "post_2",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "railHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -52.4
+    },
+    {
+      "nodeId": "post_3",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "bayLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "post_3",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "railHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -52.4
+    },
+    {
+      "nodeId": "rail_top",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "railHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -21.2
+    },
+    {
+      "nodeId": "rail_top",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "bayLength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 42.4
+    },
+    {
+      "nodeId": "rail_mid_1",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "railHeight",
+          "coefficient": 0.5
+        }
+      ],
+      "constant": 5.0
+    },
+    {
+      "nodeId": "rail_mid_1",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "bayLength",
+          "coefficient": 0.5
+        }
+      ],
+      "constant": -42.4
+    },
+    {
+      "nodeId": "rail_mid_2",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "bayLength",
+          "coefficient": 0.5
+        }
+      ],
+      "constant": 21.2
+    },
+    {
+      "nodeId": "rail_mid_2",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "railHeight",
+          "coefficient": 0.5
+        }
+      ],
+      "constant": 5.0
+    },
+    {
+      "nodeId": "rail_mid_2",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "bayLength",
+          "coefficient": 0.5
+        }
+      ],
+      "constant": -42.4
+    },
+    {
+      "nodeId": "toe_1",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "bayLength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 42.4
+    }
+  ],
+  "contacts": [
+    [
+      "bp_1",
+      "post_1"
+    ],
+    [
+      "bp_2",
+      "post_2"
+    ],
+    [
+      "bp_3",
+      "post_3"
+    ],
+    [
+      "post_1",
+      "rail_top"
+    ],
+    [
+      "post_2",
+      "rail_top"
+    ],
+    [
+      "post_3",
+      "rail_top"
+    ],
+    [
+      "post_1",
+      "rail_mid_1"
+    ],
+    [
+      "post_2",
+      "rail_mid_1"
+    ],
+    [
+      "post_2",
+      "rail_mid_2"
+    ],
+    [
+      "post_3",
+      "rail_mid_2"
+    ],
+    [
+      "post_1",
+      "toe_1"
+    ],
+    [
+      "post_2",
+      "toe_1"
+    ],
+    [
+      "post_3",
+      "toe_1"
+    ]
+  ]
+}

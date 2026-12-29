@@ -1,0 +1,352 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A27",
+    "projectName": "A27_CHSFlangedRingSplice",
+    "displayName": "A27 CHSFlangedRingSplice / 圆管环形法兰拼接",
+    "description": "圆管环形法兰拼接。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Bolted Splices & Joints",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "bolted-splices-&-joints"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "chs_bot",
+        "ring_bot"
+      ],
+      [
+        "ring_bot",
+        "ring_top"
+      ],
+      [
+        "ring_top",
+        "chs_top"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "chs_bot",
+      "tag": "chs_bot",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "P219x8"
+      },
+      "geometry": {
+        "height": 520.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "ring_bot",
+      "tag": "ring_bot",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          520.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 370.0,
+        "length": 370.0,
+        "plateThicknessMm": 22.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "A:0,0,185,0,180;A:0,0,185,180,180|C:150,0,24;106.07,106.07,24;0,150,24;-106.07,106.07,24;-150,0,24;-106.07,-106.07,24;-0,-150,24;106.07,-106.07,24"
+      }
+    },
+    {
+      "id": "ring_top",
+      "tag": "ring_top",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          542.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 370.0,
+        "length": 370.0,
+        "plateThicknessMm": 22.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "A:0,0,185,0,180;A:0,0,185,180,180|C:150,0,24;106.07,106.07,24;0,150,24;-106.07,106.07,24;-150,0,24;-106.07,-106.07,24;-0,-150,24;106.07,-106.07,24"
+      }
+    },
+    {
+      "id": "chs_top",
+      "tag": "chs_top",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          564.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "P219x8"
+      },
+      "geometry": {
+        "height": 520.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rib_b_1",
+      "tag": "rib_b_1",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          77.42819253992695,
+          77.42819253992695,
+          420.0
+        ],
+        "rotationDeg": 45.0
+      },
+      "geometry": {
+        "span": 70.0,
+        "length": 10.0,
+        "height": 100.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;0,100;70,100"
+      }
+    },
+    {
+      "id": "rib_t_1",
+      "tag": "rib_t_1",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          77.42819253992695,
+          77.42819253992695,
+          564.0
+        ],
+        "rotationDeg": 45.0
+      },
+      "geometry": {
+        "span": 70.0,
+        "length": 10.0,
+        "height": 100.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;70,0;0,100"
+      }
+    },
+    {
+      "id": "rib_b_2",
+      "tag": "rib_b_2",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -77.42819253992695,
+          77.42819253992695,
+          420.0
+        ],
+        "rotationDeg": 135.0
+      },
+      "geometry": {
+        "span": 70.0,
+        "length": 10.0,
+        "height": 100.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;0,100;70,100"
+      }
+    },
+    {
+      "id": "rib_t_2",
+      "tag": "rib_t_2",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -77.42819253992695,
+          77.42819253992695,
+          564.0
+        ],
+        "rotationDeg": 135.0
+      },
+      "geometry": {
+        "span": 70.0,
+        "length": 10.0,
+        "height": 100.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;70,0;0,100"
+      }
+    },
+    {
+      "id": "rib_b_3",
+      "tag": "rib_b_3",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -77.42819253992697,
+          -77.42819253992695,
+          420.0
+        ],
+        "rotationDeg": 225.0
+      },
+      "geometry": {
+        "span": 70.0,
+        "length": 10.0,
+        "height": 100.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;0,100;70,100"
+      }
+    },
+    {
+      "id": "rib_t_3",
+      "tag": "rib_t_3",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -77.42819253992697,
+          -77.42819253992695,
+          564.0
+        ],
+        "rotationDeg": 225.0
+      },
+      "geometry": {
+        "span": 70.0,
+        "length": 10.0,
+        "height": 100.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;70,0;0,100"
+      }
+    },
+    {
+      "id": "rib_b_4",
+      "tag": "rib_b_4",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          77.42819253992694,
+          -77.42819253992697,
+          420.0
+        ],
+        "rotationDeg": 315.0
+      },
+      "geometry": {
+        "span": 70.0,
+        "length": 10.0,
+        "height": 100.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;0,100;70,100"
+      }
+    },
+    {
+      "id": "rib_t_4",
+      "tag": "rib_t_4",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          77.42819253992694,
+          -77.42819253992697,
+          564.0
+        ],
+        "rotationDeg": 315.0
+      },
+      "geometry": {
+        "span": 70.0,
+        "length": 10.0,
+        "height": 100.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;70,0;0,100"
+      }
+    }
+  ]
+}

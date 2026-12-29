@@ -1,0 +1,212 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D04_Bifacial_Vertical_AgroPV",
+    "displayName": "双面垂直农光互补支架 / Bifacial Vertical Agro-PV Frame",
+    "description": "Elevated vertical bifacial agro-PV frame for farm machinery clearance with 3 horizontal rails.",
+    "category": "能源冷弯货架市政与模块化钢构 / Solar & Energy",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "solar",
+      "agro-pv"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D04) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BP1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1600.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 260.0,
+        "length": 260.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BP2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 260.0,
+        "length": 260.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "P1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1600.0,
+          0.0,
+          12.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2800.0
+      },
+      "sections": {
+        "columnSection": "HW100x100x6x8"
+      }
+    },
+    {
+      "id": "P2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600.0,
+          0.0,
+          12.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2800.0
+      },
+      "sections": {
+        "columnSection": "HW100x100x6x8"
+      }
+    },
+    {
+      "id": "RAIL_BOT",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1550.0,
+          0.0,
+          650.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3100.0
+      },
+      "sections": {
+        "columnSection": "RHS60x40x3"
+      }
+    },
+    {
+      "id": "RAIL_MID",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1550.0,
+          0.0,
+          1650.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3100.0
+      },
+      "sections": {
+        "columnSection": "RHS60x40x3"
+      }
+    },
+    {
+      "id": "RAIL_TOP",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1550.0,
+          0.0,
+          2650.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3100.0
+      },
+      "sections": {
+        "columnSection": "RHS60x40x3"
+      }
+    },
+    {
+      "id": "MUL_B",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          680.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 940.0
+      },
+      "sections": {
+        "columnSection": "SHS40x40x3"
+      }
+    },
+    {
+      "id": "MUL_T",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1680.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 940.0
+      },
+      "sections": {
+        "columnSection": "SHS40x40x3"
+      }
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "sourceSha256": "780f9af342f047f5524cc1fb0ba91a55c8e53f7cab6a864fae1969b21155f07e",
+  "parameters": [
+    {
+      "name": "CageHeight",
+      "type": "length",
+      "defaultValue": "2200",
+      "min": 1900,
+      "max": 2800
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "P1",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "CageHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "P2",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "CageHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "P3",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "CageHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "P4",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "CageHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "R_TOP",
+      "target": "originZ",
+      "constant": -20.0,
+      "terms": [
+        {
+          "parameter": "CageHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "SL_T",
+      "target": "originZ",
+      "constant": -20.0,
+      "terms": [
+        {
+          "parameter": "CageHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "SR_T",
+      "target": "originZ",
+      "constant": -20.0,
+      "terms": [
+        {
+          "parameter": "CageHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "F_TOP",
+      "target": "originZ",
+      "constant": -20.0,
+      "terms": [
+        {
+          "parameter": "CageHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BAR_T1",
+      "target": "height",
+      "constant": -1160.0,
+      "terms": [
+        {
+          "parameter": "CageHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BAR_T2",
+      "target": "height",
+      "constant": -1160.0,
+      "terms": [
+        {
+          "parameter": "CageHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BAR_T3",
+      "target": "height",
+      "constant": -1160.0,
+      "terms": [
+        {
+          "parameter": "CageHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BAR_T4",
+      "target": "height",
+      "constant": -1160.0,
+      "terms": [
+        {
+          "parameter": "CageHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BAR_T5",
+      "target": "height",
+      "constant": -1160.0,
+      "terms": [
+        {
+          "parameter": "CageHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BP1",
+      "P1"
+    ],
+    [
+      "P4",
+      "R_BOT"
+    ],
+    [
+      "R_BOT",
+      "BAR_B1"
+    ],
+    [
+      "BAR_B1",
+      "R_MID"
+    ],
+    [
+      "R_MID",
+      "BAR_T1"
+    ],
+    [
+      "BAR_T1",
+      "R_TOP"
+    ]
+  ]
+}

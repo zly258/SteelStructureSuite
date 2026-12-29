@@ -1,0 +1,242 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "03_悬挂单轨轨道接头拼接板节点",
+    "description": "06CG08 悬挂单轨轨道接头拼接板节点（腹板双拼接板+上翼缘拼接板+下翼缘衬板）",
+    "atlas": "06CG08",
+    "dimensionBasis": "名义代表尺寸（基于国标图集典型构造，非逐页照抄；待 Windows AutoCAD 2026 真机验证）",
+    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "tags": [
+      "06CG08",
+      "参数化构件节点",
+      "几何入口"
+    ],
+    "displayName": "03_悬挂单轨轨道接头拼接板节点",
+    "projectName": "03_悬挂单轨轨道接头拼接板节点"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "joint_rail_l",
+      "tag": "左侧单轨工字钢",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -520.0,
+          0.0,
+          125.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 517.0
+      },
+      "sections": {
+        "columnSection": "I25a"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "joint_rail_r",
+      "tag": "右侧单轨工字钢",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3.0,
+          0.0,
+          125.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 517.0
+      },
+      "sections": {
+        "columnSection": "I25a"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "web_splice_f",
+      "tag": "腹板拼接板_前",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -24.0,
+          125.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 360.0,
+        "plateThicknessMm": 12.0,
+        "height": 160.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-180,-80;180,-80;180,80;-180,80|C:-130,-40,20;-50,-40,20;50,-40,20;130,-40,20;-130,40,20;-50,40,20;50,40,20;130,40,20",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "web_splice_b",
+      "tag": "腹板拼接板_后",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          24.0,
+          125.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 360.0,
+        "plateThicknessMm": 12.0,
+        "height": 160.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-180,-80;180,-80;180,80;-180,80|C:-130,-40,20;-50,-40,20;50,-40,20;130,-40,20;-130,40,20;-50,40,20;50,40,20;130,40,20",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "top_flange_splice",
+      "tag": "上翼缘拼接板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          250.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 360.0,
+        "plateThicknessMm": 12.0,
+        "length": 116.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Horizontal",
+        "plateContourSerialized": "-180,-58;180,-58;180,58;-180,58|C:-120,-34,20;-45,-34,20;45,-34,20;120,-34,20;-120,34,20;-45,34,20;45,34,20;120,34,20",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "bot_flange_pad_l",
+      "tag": "下翼缘内侧衬板_左",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -38.0,
+          16.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 320.0,
+        "length": 36.0,
+        "plateThicknessMm": 10.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "bot_flange_pad_r",
+      "tag": "下翼缘内侧衬板_右",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          38.0,
+          16.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 320.0,
+        "length": 36.0,
+        "plateThicknessMm": 10.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

@@ -1,0 +1,517 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "B36 弧形玻璃雨棚点支式钢架 / CurvedGlassCanopySpiderFrame",
+    "displayName": "B36 弧形玻璃雨棚点支式钢架 / CurvedGlassCanopySpiderFrame",
+    "description": "6m wide curved glass-canopy spider support frame with 3 segmented curved CHS cantilever ribs, transverse tie tubes and spider standoffs.",
+    "category": "Canopy",
+    "tags": [
+      "batch-b",
+      "geometry-reference",
+      "canopy",
+      "glass-canopy",
+      "curved",
+      "spider"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    },
+    "designReview": "NotEvaluated. Geometry reference model without design load certification."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "POST_1",
+      "tag": "POST_1",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3200.0
+      },
+      "sections": {
+        "columnSection": "P159x6"
+      }
+    },
+    {
+      "id": "RIB_1_1",
+      "tag": "RIB_1_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1100.0
+      },
+      "sections": {
+        "columnSection": "P114x6"
+      },
+      "options": {
+        "endPointOffsetZ": 350.0
+      }
+    },
+    {
+      "id": "RIB_1_2",
+      "tag": "RIB_1_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1100.0,
+          0.0,
+          3550.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1100.0
+      },
+      "sections": {
+        "columnSection": "P114x6"
+      },
+      "options": {
+        "endPointOffsetZ": 130.0
+      }
+    },
+    {
+      "id": "RIB_1_3",
+      "tag": "RIB_1_3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2200.0,
+          0.0,
+          3680.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1100.0
+      },
+      "sections": {
+        "columnSection": "P114x6"
+      },
+      "options": {
+        "endPointOffsetZ": -180.0
+      }
+    },
+    {
+      "id": "TIE_1",
+      "tag": "TIE_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2500.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2200.0
+      },
+      "sections": {
+        "columnSection": "D25"
+      },
+      "options": {
+        "endPointOffsetZ": 1180.0
+      }
+    },
+    {
+      "id": "BP_1",
+      "tag": "BP_1",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 320.0,
+        "length": 320.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "POST_2",
+      "tag": "POST_2",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          3000.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3200.0
+      },
+      "sections": {
+        "columnSection": "P159x6"
+      }
+    },
+    {
+      "id": "RIB_2_1",
+      "tag": "RIB_2_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          3000.0,
+          3200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1100.0
+      },
+      "sections": {
+        "columnSection": "P114x6"
+      },
+      "options": {
+        "endPointOffsetZ": 350.0
+      }
+    },
+    {
+      "id": "RIB_2_2",
+      "tag": "RIB_2_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1100.0,
+          3000.0,
+          3550.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1100.0
+      },
+      "sections": {
+        "columnSection": "P114x6"
+      },
+      "options": {
+        "endPointOffsetZ": 130.0
+      }
+    },
+    {
+      "id": "RIB_2_3",
+      "tag": "RIB_2_3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2200.0,
+          3000.0,
+          3680.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1100.0
+      },
+      "sections": {
+        "columnSection": "P114x6"
+      },
+      "options": {
+        "endPointOffsetZ": -180.0
+      }
+    },
+    {
+      "id": "TIE_2",
+      "tag": "TIE_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          3000.0,
+          2500.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2200.0
+      },
+      "sections": {
+        "columnSection": "D25"
+      },
+      "options": {
+        "endPointOffsetZ": 1180.0
+      }
+    },
+    {
+      "id": "BP_2",
+      "tag": "BP_2",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          3000.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 320.0,
+        "length": 320.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "POST_3",
+      "tag": "POST_3",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          6000.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3200.0
+      },
+      "sections": {
+        "columnSection": "P159x6"
+      }
+    },
+    {
+      "id": "RIB_3_1",
+      "tag": "RIB_3_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          6000.0,
+          3200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1100.0
+      },
+      "sections": {
+        "columnSection": "P114x6"
+      },
+      "options": {
+        "endPointOffsetZ": 350.0
+      }
+    },
+    {
+      "id": "RIB_3_2",
+      "tag": "RIB_3_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1100.0,
+          6000.0,
+          3550.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1100.0
+      },
+      "sections": {
+        "columnSection": "P114x6"
+      },
+      "options": {
+        "endPointOffsetZ": 130.0
+      }
+    },
+    {
+      "id": "RIB_3_3",
+      "tag": "RIB_3_3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2200.0,
+          6000.0,
+          3680.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1100.0
+      },
+      "sections": {
+        "columnSection": "P114x6"
+      },
+      "options": {
+        "endPointOffsetZ": -180.0
+      }
+    },
+    {
+      "id": "TIE_3",
+      "tag": "TIE_3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          6000.0,
+          2500.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2200.0
+      },
+      "sections": {
+        "columnSection": "D25"
+      },
+      "options": {
+        "endPointOffsetZ": 1180.0
+      }
+    },
+    {
+      "id": "BP_3",
+      "tag": "BP_3",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          6000.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 320.0,
+        "length": 320.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "TR_1",
+      "tag": "TR_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1100.0,
+          0.0,
+          3550.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "P76x4"
+      }
+    },
+    {
+      "id": "TR_2",
+      "tag": "TR_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2200.0,
+          0.0,
+          3680.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "P76x4"
+      }
+    },
+    {
+      "id": "TR_3",
+      "tag": "TR_3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3300.0,
+          0.0,
+          3500.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "P76x4"
+      }
+    }
+  ],
+  "connections": []
+}

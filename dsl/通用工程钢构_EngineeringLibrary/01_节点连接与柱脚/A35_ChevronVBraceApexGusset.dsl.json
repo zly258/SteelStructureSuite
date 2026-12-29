@@ -1,0 +1,234 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A35",
+    "projectName": "A35_ChevronVBraceApexGusset",
+    "displayName": "A35 ChevronVBraceApexGusset / 人字撑顶点节点板",
+    "description": "人字撑顶点节点板。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Bracing & Secondary Brackets",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "bracing-&-secondary-brackets"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "beam_top",
+        "apex_gusset"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "beam_top",
+      "tag": "beam_top",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -750.0,
+          0.0,
+          900.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      },
+      "geometry": {
+        "span": 1500.0
+      },
+      "options": {}
+    },
+    {
+      "id": "apex_gusset",
+      "tag": "apex_gusset",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -320.0,
+          0.0,
+          400.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 640.0,
+        "length": 16.0,
+        "height": 300.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,300;640,300;640,160;480,0;160,0;0,160"
+      }
+    },
+    {
+      "id": "brace_L",
+      "tag": "brace_L",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -680.0,
+          0.0,
+          40.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "SHS140x140x6"
+      },
+      "geometry": {
+        "span": 440.0
+      },
+      "options": {
+        "endPointOffsetZ": 440.0
+      }
+    },
+    {
+      "id": "brace_R",
+      "tag": "brace_R",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          240.0,
+          0.0,
+          480.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "SHS140x140x6"
+      },
+      "geometry": {
+        "span": 440.0
+      },
+      "options": {
+        "endPointOffsetZ": -440.0
+      }
+    },
+    {
+      "id": "stiff_L1",
+      "tag": "stiff_L1",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -300.0,
+          50.0,
+          713.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 12.0,
+        "length": 92.0,
+        "height": 374.0,
+        "plateThicknessMm": 92.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "stiff_L2",
+      "tag": "stiff_L2",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -300.0,
+          -50.0,
+          713.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 12.0,
+        "length": 92.0,
+        "height": 374.0,
+        "plateThicknessMm": 92.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "stiff_R1",
+      "tag": "stiff_R1",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          288.0,
+          50.0,
+          713.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 12.0,
+        "length": 92.0,
+        "height": 374.0,
+        "plateThicknessMm": 92.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "stiff_R2",
+      "tag": "stiff_R2",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          288.0,
+          -50.0,
+          713.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 12.0,
+        "length": 92.0,
+        "height": 374.0,
+        "plateThicknessMm": 92.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

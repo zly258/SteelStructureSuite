@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "sourceSha256": "5510ddad64d5f551531c68c404d55440cf322caf1331683046d9aaec048d3ddb",
+  "parameters": [
+    {
+      "name": "BaseplateThickness",
+      "type": "length",
+      "defaultValue": "24",
+      "min": 16.0,
+      "max": 40.0
+    },
+    {
+      "name": "ColumnHeight",
+      "type": "length",
+      "defaultValue": "650",
+      "min": 400.0,
+      "max": 1400.0
+    },
+    {
+      "name": "PipeSection",
+      "type": "section",
+      "defaultValue": "P219x8",
+      "choices": [
+        "P168x8",
+        "P219x8",
+        "P273x8"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "baseplate",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "BaseplateThickness",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "pipe_stub",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "ColumnHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "pipe_stub",
+      "target": "columnSection",
+      "parameter": "PipeSection"
+    }
+  ],
+  "contacts": [
+    [
+      "baseplate",
+      "pipe_stub"
+    ],
+    [
+      "chair_top_L",
+      "gusset_LF"
+    ]
+  ]
+}

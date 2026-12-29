@@ -1,0 +1,380 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "C43_MultiPipe_Anchor_Portal",
+    "category": "specialized_piping",
+    "description": "Heavy multi-pipe anchor portal frame with knee braces and three fixed anchor stop saddles",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "batch": "C",
+    "engineeringReviewStatus": "unreviewed_geometry_and_parametric_assembly",
+    "displayName": "C43_MultiPipe_Anchor_Portal",
+    "projectName": "C43_MultiPipe_Anchor_Portal"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "bp_L",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 440,
+        "length": 440,
+        "plateThicknessMm": 24
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "bp_R",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3600,
+          0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 440,
+        "length": 440,
+        "plateThicknessMm": 24
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "col_L",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          24
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3376
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "col_R",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3600,
+          0,
+          24
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3376
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "cross_beam",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -200,
+          0,
+          3400
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4000.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "knee_L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          2550
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 850.0
+      },
+      "sections": {
+        "columnSection": "SHS120x120x8"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 750
+      }
+    },
+    {
+      "id": "knee_R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3600,
+          0,
+          2550
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 850.0
+      },
+      "sections": {
+        "columnSection": "SHS120x120x8"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 750
+      }
+    },
+    {
+      "id": "anc_pad_0",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          900.0,
+          0,
+          3600
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 320,
+        "length": 360,
+        "plateThicknessMm": 20
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "stop_L_0",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          760.0,
+          -140,
+          3620
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 280,
+        "height": 140,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "stop_R_0",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1040.0,
+          -140,
+          3620
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 280,
+        "height": 140,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "anc_pad_1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1800.0,
+          0,
+          3600
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 320,
+        "length": 360,
+        "plateThicknessMm": 20
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "stop_L_1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1660.0,
+          -140,
+          3620
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 280,
+        "height": 140,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "stop_R_1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1940.0,
+          -140,
+          3620
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 280,
+        "height": 140,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "anc_pad_2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2700.0,
+          0,
+          3600
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 320,
+        "length": 360,
+        "plateThicknessMm": 20
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "stop_L_2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2560.0,
+          -140,
+          3620
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 280,
+        "height": 140,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "stop_R_2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2840.0,
+          -140,
+          3620
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 280,
+        "height": 140,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

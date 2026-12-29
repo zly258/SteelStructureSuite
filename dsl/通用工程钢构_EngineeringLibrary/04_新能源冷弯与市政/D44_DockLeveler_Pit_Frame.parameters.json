@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "sourceSha256": "a46cf11d57a4ae5d0231a3cedd5c2495ec6b9d588bb687b9e1b2b38deb5c8454",
+  "parameters": [
+    {
+      "name": "PitDepth",
+      "type": "length",
+      "defaultValue": "550",
+      "min": 450,
+      "max": 750
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "TC_B",
+      "target": "originZ",
+      "constant": -50.0,
+      "terms": [
+        {
+          "parameter": "PitDepth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "SL_T",
+      "target": "originZ",
+      "constant": -50.0,
+      "terms": [
+        {
+          "parameter": "PitDepth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "SR_T",
+      "target": "originZ",
+      "constant": -50.0,
+      "terms": [
+        {
+          "parameter": "PitDepth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CP1",
+      "target": "height",
+      "constant": -200.0,
+      "terms": [
+        {
+          "parameter": "PitDepth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CP2",
+      "target": "height",
+      "constant": -200.0,
+      "terms": [
+        {
+          "parameter": "PitDepth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CP3",
+      "target": "height",
+      "constant": -200.0,
+      "terms": [
+        {
+          "parameter": "PitDepth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CP4",
+      "target": "height",
+      "constant": -200.0,
+      "terms": [
+        {
+          "parameter": "PitDepth",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BC_B",
+      "CP3"
+    ],
+    [
+      "CP3",
+      "TC_B"
+    ],
+    [
+      "CP1",
+      "SL_T"
+    ],
+    [
+      "CP2",
+      "SR_T"
+    ]
+  ]
+}

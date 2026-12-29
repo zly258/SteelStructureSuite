@@ -1,0 +1,131 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A34",
+    "projectName": "A34_XBraceCenterGusset",
+    "displayName": "A34 XBraceCenterGusset / X型支撑中心节点板",
+    "description": "X型支撑中心节点板。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Bracing & Secondary Brackets",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "bracing-&-secondary-brackets"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": []
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "center_gusset",
+      "tag": "center_gusset",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -220.0,
+          0.0,
+          480.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 440.0,
+        "length": 14.0,
+        "height": 440.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "120,0;320,0;440,120;440,320;320,440;120,440;0,320;0,120"
+      }
+    },
+    {
+      "id": "diag_cont",
+      "tag": "diag_cont",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -650.0,
+          57.0,
+          50.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "geometry": {
+        "span": 1300.0
+      },
+      "options": {
+        "endPointOffsetZ": 1300.0
+      }
+    },
+    {
+      "id": "diag_sw",
+      "tag": "diag_sw",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -650.0,
+          -57.0,
+          1350.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "geometry": {
+        "span": 460.0
+      },
+      "options": {
+        "endPointOffsetZ": -460.0
+      }
+    },
+    {
+      "id": "diag_ne",
+      "tag": "diag_ne",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          190.0,
+          -57.0,
+          890.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "geometry": {
+        "span": 460.0
+      },
+      "options": {
+        "endPointOffsetZ": 460.0
+      }
+    }
+  ]
+}

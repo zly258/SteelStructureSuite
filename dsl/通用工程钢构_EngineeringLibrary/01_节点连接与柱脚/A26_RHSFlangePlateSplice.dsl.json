@@ -1,0 +1,244 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A26",
+    "projectName": "A26_RHSFlangePlateSplice",
+    "displayName": "A26 RHSFlangePlateSplice / 矩形管端板法兰拼接",
+    "description": "矩形管端板法兰拼接。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Bolted Splices & Joints",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "bolted-splices-&-joints"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "rhs_L",
+        "fl_L"
+      ],
+      [
+        "fl_L",
+        "fl_R"
+      ],
+      [
+        "fl_R",
+        "rhs_R"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "rhs_L",
+      "tag": "rhs_L",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -600.0,
+          0.0,
+          300.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "RHS200x120x8"
+      },
+      "geometry": {
+        "span": 580.0
+      },
+      "options": {}
+    },
+    {
+      "id": "rhs_R",
+      "tag": "rhs_R",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          20.0,
+          0.0,
+          300.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "RHS200x120x8"
+      },
+      "geometry": {
+        "span": 580.0
+      },
+      "options": {}
+    },
+    {
+      "id": "fl_L",
+      "tag": "fl_L",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -20.0,
+          0.0,
+          130.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 20.0,
+        "length": 260.0,
+        "height": 340.0,
+        "plateThicknessMm": 260.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "fl_R",
+      "tag": "fl_R",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          130.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 20.0,
+        "length": 260.0,
+        "height": 340.0,
+        "plateThicknessMm": 260.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "rib_L_top",
+      "tag": "rib_L_top",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -110.0,
+          0.0,
+          400.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 90.0,
+        "length": 10.0,
+        "height": 65.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "90,0;90,65;0,0"
+      }
+    },
+    {
+      "id": "rib_R_top",
+      "tag": "rib_R_top",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          20.0,
+          0.0,
+          400.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 90.0,
+        "length": 10.0,
+        "height": 65.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;0,65;90,0"
+      }
+    },
+    {
+      "id": "rib_L_bot",
+      "tag": "rib_L_bot",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -110.0,
+          0.0,
+          135.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 90.0,
+        "length": 10.0,
+        "height": 65.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "90,0;90,65;0,65"
+      }
+    },
+    {
+      "id": "rib_R_bot",
+      "tag": "rib_R_bot",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          20.0,
+          0.0,
+          135.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 90.0,
+        "length": 10.0,
+        "height": 65.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;0,65;90,65"
+      }
+    }
+  ]
+}

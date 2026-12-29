@@ -287,23 +287,23 @@ namespace SteelStructureSuite.Tests
             Assert.NotNull(repoRoot);
 
             string csproj = File.ReadAllText(Path.Combine(repoRoot, "SteelStructureSuite", "SteelStructureSuite.csproj"));
-            Assert.Contains("<Version>2.6.0</Version>", csproj);
-            Assert.Contains("<AssemblyVersion>2.6.0.0</AssemblyVersion>", csproj);
-            Assert.Contains("<FileVersion>2.6.0.0</FileVersion>", csproj);
+            Assert.Contains("<Version>2.6.2</Version>", csproj);
+            Assert.Contains("<AssemblyVersion>2.6.2.0</AssemblyVersion>", csproj);
+            Assert.Contains("<FileVersion>2.6.2.0</FileVersion>", csproj);
 
             string iss = File.ReadAllText(Path.Combine(repoRoot, "installer", "SteelStructureSuite.iss"));
-            Assert.Contains("#define AppVersion \"2.6.0\"", iss);
+            Assert.Contains("#define AppVersion \"2.6.2\"", iss);
 
             string pkg = File.ReadAllText(Path.Combine(repoRoot, "installer", "PackageContents.xml"));
-            Assert.Contains("AppVersion=\"2.6.0\"", pkg);
-            Assert.Contains("FriendlyVersion=\"2.6.0\"", pkg);
+            Assert.Contains("AppVersion=\"2.6.2\"", pkg);
+            Assert.Contains("FriendlyVersion=\"2.6.2\"", pkg);
             Assert.DoesNotContain("2.3.3", pkg);
 
             string publish = File.ReadAllText(Path.Combine(repoRoot, "tools", "Publish.ps1"));
-            Assert.Contains("SteelStructureSuite-bundle-2.6.0.zip", publish);
+            Assert.Contains("SteelStructureSuite-bundle-2.6.2.zip", publish);
 
             string changelog = File.ReadAllText(Path.Combine(repoRoot, "CHANGELOG.md"));
-            Assert.Contains("## [2.6.0]", changelog);
+            Assert.Contains("## [2.6.2]", changelog);
         }
 
         private static string FindRepoRoot()

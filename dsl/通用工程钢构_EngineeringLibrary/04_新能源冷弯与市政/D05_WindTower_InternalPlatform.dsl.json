@@ -1,0 +1,285 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D05_WindTower_InternalPlatform",
+    "displayName": "风电塔筒内部检修钢平台 / Wind-Tower Internal Steel Platform",
+    "description": "Internal wind-tower landing platform frame with perimeter channels, deck plate, and safety rail.",
+    "category": "能源冷弯货架市政与模块化钢构 / Wind Energy",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "wind",
+      "platform"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D05) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "L1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200.0,
+          -1200.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1200.0
+      },
+      "sections": {
+        "columnSection": "SHS80x80x5"
+      }
+    },
+    {
+      "id": "L2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          -1200.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1200.0
+      },
+      "sections": {
+        "columnSection": "SHS80x80x5"
+      }
+    },
+    {
+      "id": "L3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          1200.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1200.0
+      },
+      "sections": {
+        "columnSection": "SHS80x80x5"
+      }
+    },
+    {
+      "id": "L4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200.0,
+          1200.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1200.0
+      },
+      "sections": {
+        "columnSection": "SHS80x80x5"
+      }
+    },
+    {
+      "id": "BX1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1240.0,
+          -1200.0,
+          1263
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2480.0
+      },
+      "sections": {
+        "columnSection": "C12.6"
+      }
+    },
+    {
+      "id": "BX2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1240.0,
+          1200.0,
+          1263
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2480.0
+      },
+      "sections": {
+        "columnSection": "C12.6"
+      }
+    },
+    {
+      "id": "BY1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200.0,
+          -1173.5,
+          1263.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 2347.0
+      },
+      "sections": {
+        "columnSection": "C12.6"
+      }
+    },
+    {
+      "id": "BY2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          -1173.5,
+          1263.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 2347.0
+      },
+      "sections": {
+        "columnSection": "C12.6"
+      }
+    },
+    {
+      "id": "BMID",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -1173.5,
+          1263.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 2347.0
+      },
+      "sections": {
+        "columnSection": "C12.6"
+      }
+    },
+    {
+      "id": "DECK",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1326.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2480.0,
+        "length": 2453.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "HR1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200.0,
+          1200.0,
+          2326.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2400.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      }
+    },
+    {
+      "id": "HP1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200.0,
+          1200.0,
+          1334.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 968.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      }
+    },
+    {
+      "id": "HP2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          1200.0,
+          1334.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 968.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      }
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "sourceSha256": "a78bb361b728a29e3e00b0ea974238a8a786d0d2ac25f838f1d48b2d3acf22ca",
+  "parameters": [
+    {
+      "name": "ArchHeight",
+      "type": "length",
+      "defaultValue": "3800",
+      "min": 2800,
+      "max": 5000
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "CL1",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ArchHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CL2",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ArchHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CR1",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ArchHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CR2",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ArchHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TB1",
+      "target": "originZ",
+      "constant": 44.0,
+      "terms": [
+        {
+          "parameter": "ArchHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TB2",
+      "target": "originZ",
+      "constant": 44.0,
+      "terms": [
+        {
+          "parameter": "ArchHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TRG1",
+      "target": "originZ",
+      "constant": 44.0,
+      "terms": [
+        {
+          "parameter": "ArchHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TRG2",
+      "target": "originZ",
+      "constant": 44.0,
+      "terms": [
+        {
+          "parameter": "ArchHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TRG3",
+      "target": "originZ",
+      "constant": 44.0,
+      "terms": [
+        {
+          "parameter": "ArchHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TRG4",
+      "target": "originZ",
+      "constant": 44.0,
+      "terms": [
+        {
+          "parameter": "ArchHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TRG5",
+      "target": "originZ",
+      "constant": 44.0,
+      "terms": [
+        {
+          "parameter": "ArchHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BP_L",
+      "CL1"
+    ],
+    [
+      "BP_R",
+      "CR1"
+    ],
+    [
+      "CL1",
+      "TB1"
+    ],
+    [
+      "CR2",
+      "TB2"
+    ],
+    [
+      "TB1",
+      "TRG3"
+    ],
+    [
+      "TRG3",
+      "TB2"
+    ]
+  ]
+}

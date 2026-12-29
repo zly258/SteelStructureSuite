@@ -1,0 +1,954 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "09_管廊检修钢直梯_窄版",
+    "displayName": "09_管廊检修钢直梯_窄版",
+    "description": "15J401管廊检修钢直梯（窄版，H=3500 mm，W=420 mm），配3组管廊立柱抱卡固定支架。",
+    "category": "01_钢直梯",
+    "standard": "15J401 / GB 4053.1-2009",
+    "sourceBaseline": "SteelStructureSuite@23d90f0975a5cb71d9325d8d748765158f09138c",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "tags": [
+      "15J401",
+      "钢直梯",
+      "参数化构件",
+      "几何参考"
+    ],
+    "designReview": "NotEvaluated; representative nominal 15J401 defaults (not copyrighted table dumps). No structural loads supplied.",
+    "dimensionNote": "名义参考尺寸：H=3500 mm，窄版梯宽W=420 mm，抱卡净深140 mm。",
+    "expectedConnections": [
+      [
+        "bp_base_L",
+        "stile_L"
+      ],
+      [
+        "bp_base_R",
+        "stile_R"
+      ],
+      [
+        "rg_rung_01",
+        "stile_L"
+      ],
+      [
+        "rg_rung_01",
+        "stile_R"
+      ],
+      [
+        "rg_rung_02",
+        "stile_L"
+      ],
+      [
+        "rg_rung_02",
+        "stile_R"
+      ],
+      [
+        "rg_rung_03",
+        "stile_L"
+      ],
+      [
+        "rg_rung_03",
+        "stile_R"
+      ],
+      [
+        "rg_rung_04",
+        "stile_L"
+      ],
+      [
+        "rg_rung_04",
+        "stile_R"
+      ],
+      [
+        "rg_rung_05",
+        "stile_L"
+      ],
+      [
+        "rg_rung_05",
+        "stile_R"
+      ],
+      [
+        "rg_rung_06",
+        "stile_L"
+      ],
+      [
+        "rg_rung_06",
+        "stile_R"
+      ],
+      [
+        "rg_rung_07",
+        "stile_L"
+      ],
+      [
+        "rg_rung_07",
+        "stile_R"
+      ],
+      [
+        "rg_rung_08",
+        "stile_L"
+      ],
+      [
+        "rg_rung_08",
+        "stile_R"
+      ],
+      [
+        "rg_rung_09",
+        "stile_L"
+      ],
+      [
+        "rg_rung_09",
+        "stile_R"
+      ],
+      [
+        "rg_rung_10",
+        "stile_L"
+      ],
+      [
+        "rg_rung_10",
+        "stile_R"
+      ],
+      [
+        "rg_rung_11",
+        "stile_L"
+      ],
+      [
+        "rg_rung_11",
+        "stile_R"
+      ],
+      [
+        "pc_arm_L1",
+        "stile_L"
+      ],
+      [
+        "pc_arm_R1",
+        "stile_R"
+      ],
+      [
+        "pc_bar_F1",
+        "pc_arm_L1"
+      ],
+      [
+        "pc_bar_F1",
+        "pc_arm_R1"
+      ],
+      [
+        "pc_arm_L2",
+        "stile_L"
+      ],
+      [
+        "pc_arm_R2",
+        "stile_R"
+      ],
+      [
+        "pc_bar_F2",
+        "pc_arm_L2"
+      ],
+      [
+        "pc_bar_F2",
+        "pc_arm_R2"
+      ],
+      [
+        "pc_arm_L3",
+        "stile_L"
+      ],
+      [
+        "pc_arm_R3",
+        "stile_R"
+      ],
+      [
+        "pc_bar_F3",
+        "pc_arm_L3"
+      ],
+      [
+        "pc_bar_F3",
+        "pc_arm_R3"
+      ],
+      [
+        "top_ret_L",
+        "stile_L"
+      ],
+      [
+        "top_ret_R",
+        "stile_R"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "stile_L",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -210.0,
+          180.0,
+          8
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "height": 4542.0
+      },
+      "sections": {
+        "columnSection": "-50x5"
+      },
+      "material": "Q235B",
+      "tag": "左窄梯梁"
+    },
+    {
+      "id": "stile_R",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          210.0,
+          180.0,
+          8
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "height": 4542.0
+      },
+      "sections": {
+        "columnSection": "-50x5"
+      },
+      "material": "Q235B",
+      "tag": "右窄梯梁"
+    },
+    {
+      "id": "bp_base_L",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -210.0,
+          180.0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 90,
+        "length": 110,
+        "plateThicknessMm": 8
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B",
+      "tag": "梯脚底板"
+    },
+    {
+      "id": "bp_base_R",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          210.0,
+          180.0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 90,
+        "length": 110,
+        "plateThicknessMm": 8
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B",
+      "tag": "梯脚底板"
+    },
+    {
+      "id": "rg_rung_01",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -207.5,
+          180.0,
+          250
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 415.0
+      },
+      "sections": {
+        "columnSection": "D18"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_02",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -207.5,
+          180.0,
+          550
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 415.0
+      },
+      "sections": {
+        "columnSection": "D18"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_03",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -207.5,
+          180.0,
+          850
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 415.0
+      },
+      "sections": {
+        "columnSection": "D18"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_04",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -207.5,
+          180.0,
+          1150
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 415.0
+      },
+      "sections": {
+        "columnSection": "D18"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_05",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -207.5,
+          180.0,
+          1450
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 415.0
+      },
+      "sections": {
+        "columnSection": "D18"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_06",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -207.5,
+          180.0,
+          1750
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 415.0
+      },
+      "sections": {
+        "columnSection": "D18"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_07",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -207.5,
+          180.0,
+          2050
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 415.0
+      },
+      "sections": {
+        "columnSection": "D18"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_08",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -207.5,
+          180.0,
+          2350
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 415.0
+      },
+      "sections": {
+        "columnSection": "D18"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_09",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -207.5,
+          180.0,
+          2650
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 415.0
+      },
+      "sections": {
+        "columnSection": "D18"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_10",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -207.5,
+          180.0,
+          2950
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 415.0
+      },
+      "sections": {
+        "columnSection": "D18"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_11",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -207.5,
+          180.0,
+          3250
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 415.0
+      },
+      "sections": {
+        "columnSection": "D18"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "pc_bar_F1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -245.0,
+          0,
+          425
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 490.0,
+        "length": 490.0,
+        "height": 50,
+        "plateThicknessMm": 6
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "抱卡前压板"
+    },
+    {
+      "id": "pc_bar_B1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -245.0,
+          -140,
+          425
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 490.0,
+        "length": 490.0,
+        "height": 50,
+        "plateThicknessMm": 6
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "抱卡后压板"
+    },
+    {
+      "id": "pc_arm_L1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -210.0,
+          3.0,
+          450
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 152.0
+      },
+      "sections": {
+        "columnSection": "-50x5"
+      },
+      "material": "Q235B",
+      "tag": "管廊抱卡臂"
+    },
+    {
+      "id": "pc_arm_R1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          210.0,
+          3.0,
+          450
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 152.0
+      },
+      "sections": {
+        "columnSection": "-50x5"
+      },
+      "material": "Q235B",
+      "tag": "管廊抱卡臂"
+    },
+    {
+      "id": "pc_rod_L1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -230.0,
+          -137.0,
+          450
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 134.0
+      },
+      "sections": {
+        "columnSection": "D16"
+      },
+      "material": "Q235B",
+      "tag": "抱卡对拉杆"
+    },
+    {
+      "id": "pc_rod_R1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          230.0,
+          -137.0,
+          450
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 134.0
+      },
+      "sections": {
+        "columnSection": "D16"
+      },
+      "material": "Q235B",
+      "tag": "抱卡对拉杆"
+    },
+    {
+      "id": "pc_bar_F2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -245.0,
+          0,
+          1875
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 490.0,
+        "length": 490.0,
+        "height": 50,
+        "plateThicknessMm": 6
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "抱卡前压板"
+    },
+    {
+      "id": "pc_bar_B2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -245.0,
+          -140,
+          1875
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 490.0,
+        "length": 490.0,
+        "height": 50,
+        "plateThicknessMm": 6
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "抱卡后压板"
+    },
+    {
+      "id": "pc_arm_L2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -210.0,
+          3.0,
+          1900
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 152.0
+      },
+      "sections": {
+        "columnSection": "-50x5"
+      },
+      "material": "Q235B",
+      "tag": "管廊抱卡臂"
+    },
+    {
+      "id": "pc_arm_R2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          210.0,
+          3.0,
+          1900
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 152.0
+      },
+      "sections": {
+        "columnSection": "-50x5"
+      },
+      "material": "Q235B",
+      "tag": "管廊抱卡臂"
+    },
+    {
+      "id": "pc_rod_L2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -230.0,
+          -137.0,
+          1900
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 134.0
+      },
+      "sections": {
+        "columnSection": "D16"
+      },
+      "material": "Q235B",
+      "tag": "抱卡对拉杆"
+    },
+    {
+      "id": "pc_rod_R2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          230.0,
+          -137.0,
+          1900
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 134.0
+      },
+      "sections": {
+        "columnSection": "D16"
+      },
+      "material": "Q235B",
+      "tag": "抱卡对拉杆"
+    },
+    {
+      "id": "pc_bar_F3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -245.0,
+          0,
+          3275
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 490.0,
+        "length": 490.0,
+        "height": 50,
+        "plateThicknessMm": 6
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "抱卡前压板"
+    },
+    {
+      "id": "pc_bar_B3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -245.0,
+          -140,
+          3275
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 490.0,
+        "length": 490.0,
+        "height": 50,
+        "plateThicknessMm": 6
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "抱卡后压板"
+    },
+    {
+      "id": "pc_arm_L3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -210.0,
+          3.0,
+          3300
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 152.0
+      },
+      "sections": {
+        "columnSection": "-50x5"
+      },
+      "material": "Q235B",
+      "tag": "管廊抱卡臂"
+    },
+    {
+      "id": "pc_arm_R3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          210.0,
+          3.0,
+          3300
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 152.0
+      },
+      "sections": {
+        "columnSection": "-50x5"
+      },
+      "material": "Q235B",
+      "tag": "管廊抱卡臂"
+    },
+    {
+      "id": "pc_rod_L3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -230.0,
+          -137.0,
+          3300
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 134.0
+      },
+      "sections": {
+        "columnSection": "D16"
+      },
+      "material": "Q235B",
+      "tag": "抱卡对拉杆"
+    },
+    {
+      "id": "pc_rod_R3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          230.0,
+          -137.0,
+          3300
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 134.0
+      },
+      "sections": {
+        "columnSection": "D16"
+      },
+      "material": "Q235B",
+      "tag": "抱卡对拉杆"
+    },
+    {
+      "id": "top_ret_L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -210.0,
+          155.0,
+          4530.0
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 155.0
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "material": "Q235B",
+      "tag": "顶部扶手弯折"
+    },
+    {
+      "id": "top_ret_R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          210.0,
+          155.0,
+          4530.0
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 155.0
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "material": "Q235B",
+      "tag": "顶部扶手弯折"
+    }
+  ],
+  "connections": []
+}

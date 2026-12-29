@@ -1,0 +1,428 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "C06_Monorail_IBeam_Hanger",
+    "category": "crane_hoist_handling",
+    "description": "Suspended monorail I-beam track with three braced drop-hanger frames and end stops",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "batch": "C",
+    "engineeringReviewStatus": "unreviewed_geometry_and_parametric_assembly",
+    "displayName": "C06_Monorail_IBeam_Hanger",
+    "projectName": "C06_Monorail_IBeam_Hanger"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "rail_beam",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5400.0
+      },
+      "sections": {
+        "columnSection": "I28a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "stop_start",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          80,
+          -100,
+          -160
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 200,
+        "height": 320,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "stop_end",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5320,
+          -100,
+          -160
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 200,
+        "height": 320,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "hdr_0",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          900,
+          -700.0,
+          1600
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1400.0
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "hanger_0",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          900,
+          0,
+          140
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1460
+      },
+      "sections": {
+        "columnSection": "SHS80x80x5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "clamp_0",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          900,
+          0,
+          140
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 220,
+        "length": 220,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "sway_0L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          900,
+          -620.0,
+          1600
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 620.0
+      },
+      "sections": {
+        "columnSection": "L63x63x6"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": -1240
+      }
+    },
+    {
+      "id": "sway_0R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          900,
+          620.0,
+          1600
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 620.0
+      },
+      "sections": {
+        "columnSection": "L63x63x6"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": -1240
+      }
+    },
+    {
+      "id": "hdr_1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2700,
+          -700.0,
+          1600
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1400.0
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "hanger_1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2700,
+          0,
+          140
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1460
+      },
+      "sections": {
+        "columnSection": "SHS80x80x5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "clamp_1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2700,
+          0,
+          140
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 220,
+        "length": 220,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "sway_1L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2700,
+          -620.0,
+          1600
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 620.0
+      },
+      "sections": {
+        "columnSection": "L63x63x6"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": -1240
+      }
+    },
+    {
+      "id": "sway_1R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2700,
+          620.0,
+          1600
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 620.0
+      },
+      "sections": {
+        "columnSection": "L63x63x6"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": -1240
+      }
+    },
+    {
+      "id": "hdr_2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4500,
+          -700.0,
+          1600
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1400.0
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "hanger_2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4500,
+          0,
+          140
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1460
+      },
+      "sections": {
+        "columnSection": "SHS80x80x5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "clamp_2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4500,
+          0,
+          140
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 220,
+        "length": 220,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "sway_2L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4500,
+          -620.0,
+          1600
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 620.0
+      },
+      "sections": {
+        "columnSection": "L63x63x6"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": -1240
+      }
+    },
+    {
+      "id": "sway_2R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4500,
+          620.0,
+          1600
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 620.0
+      },
+      "sections": {
+        "columnSection": "L63x63x6"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": -1240
+      }
+    }
+  ]
+}

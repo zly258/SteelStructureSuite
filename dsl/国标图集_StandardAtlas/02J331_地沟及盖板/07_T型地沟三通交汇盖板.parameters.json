@@ -1,0 +1,496 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "MainWidth",
+      "type": "length",
+      "defaultValue": "600",
+      "min": 400,
+      "max": 900
+    },
+    {
+      "name": "BranchWidth",
+      "type": "length",
+      "defaultValue": "500",
+      "min": 350,
+      "max": 700
+    },
+    {
+      "name": "RunLength",
+      "type": "length",
+      "defaultValue": "1200",
+      "min": 900,
+      "max": 1600
+    },
+    {
+      "name": "BranchLength",
+      "type": "length",
+      "defaultValue": "500",
+      "min": 350,
+      "max": 800
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "curb_s",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "RunLength",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_s",
+      "target": "originY",
+      "constant": -25.0,
+      "terms": [
+        {
+          "parameter": "MainWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_s",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "RunLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_nw",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "RunLength",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_nw",
+      "target": "originY",
+      "constant": 25.0,
+      "terms": [
+        {
+          "parameter": "MainWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_nw",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "RunLength",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "BranchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_ne",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BranchWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_ne",
+      "target": "originY",
+      "constant": 25.0,
+      "terms": [
+        {
+          "parameter": "MainWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_ne",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "RunLength",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "BranchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_bw",
+      "target": "originX",
+      "constant": -25.0,
+      "terms": [
+        {
+          "parameter": "BranchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_bw",
+      "target": "originY",
+      "constant": 50.0,
+      "terms": [
+        {
+          "parameter": "MainWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_bw",
+      "target": "span",
+      "constant": -50.0,
+      "terms": [
+        {
+          "parameter": "BranchLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_be",
+      "target": "originX",
+      "constant": 25.0,
+      "terms": [
+        {
+          "parameter": "BranchWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_be",
+      "target": "originY",
+      "constant": 50.0,
+      "terms": [
+        {
+          "parameter": "MainWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_be",
+      "target": "span",
+      "constant": -50.0,
+      "terms": [
+        {
+          "parameter": "BranchLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "cap_w",
+      "target": "originX",
+      "constant": 25.0,
+      "terms": [
+        {
+          "parameter": "RunLength",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "cap_w",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "MainWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "cap_w",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "MainWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "cap_e",
+      "target": "originX",
+      "constant": -25.0,
+      "terms": [
+        {
+          "parameter": "RunLength",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "cap_e",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "MainWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "cap_e",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "MainWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "cap_b",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BranchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "cap_b",
+      "target": "originY",
+      "constant": -25.0,
+      "terms": [
+        {
+          "parameter": "MainWidth",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "BranchLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "cap_b",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BranchWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "grate_main",
+      "target": "originX",
+      "constant": 50.0,
+      "terms": [
+        {
+          "parameter": "RunLength",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "grate_main",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "MainWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "grate_main",
+      "target": "gratingLengthMm",
+      "constant": -100.0,
+      "terms": [
+        {
+          "parameter": "RunLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "grate_main",
+      "target": "gratingWidthMm",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "MainWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "grate_branch",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BranchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "grate_branch",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "MainWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "grate_branch",
+      "target": "gratingLengthMm",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BranchWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "grate_branch",
+      "target": "gratingWidthMm",
+      "constant": -50.0,
+      "terms": [
+        {
+          "parameter": "BranchLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "anc_sw",
+      "target": "originX",
+      "constant": 120.0,
+      "terms": [
+        {
+          "parameter": "RunLength",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "anc_sw",
+      "target": "originY",
+      "constant": -25.0,
+      "terms": [
+        {
+          "parameter": "MainWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "anc_se",
+      "target": "originX",
+      "constant": -120.0,
+      "terms": [
+        {
+          "parameter": "RunLength",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "anc_se",
+      "target": "originY",
+      "constant": -25.0,
+      "terms": [
+        {
+          "parameter": "MainWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "anc_bw",
+      "target": "originX",
+      "constant": -25.0,
+      "terms": [
+        {
+          "parameter": "BranchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "anc_bw",
+      "target": "originY",
+      "constant": -100.0,
+      "terms": [
+        {
+          "parameter": "MainWidth",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "BranchLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "anc_be",
+      "target": "originX",
+      "constant": 25.0,
+      "terms": [
+        {
+          "parameter": "BranchWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "anc_be",
+      "target": "originY",
+      "constant": -100.0,
+      "terms": [
+        {
+          "parameter": "MainWidth",
+          "coefficient": 0.5
+        },
+        {
+          "parameter": "BranchLength",
+          "coefficient": 1.0
+        }
+      ]
+    }
+  ],
+  "sourceSha256": "04748270012325c929ef724686e365013770044cfac2e0363ee3eac08b1df6d4"
+}

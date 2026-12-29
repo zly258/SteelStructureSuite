@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "sourceSha256": "b4148d892bcb2c3f5d792474f24f41c18b28a7e9e333633e8bd205ab34e0e71e",
+  "parameters": [
+    {
+      "name": "StandHeight",
+      "type": "length",
+      "defaultValue": "2600",
+      "min": 1800,
+      "max": 3600
+    },
+    {
+      "name": "ArmSpan",
+      "type": "length",
+      "defaultValue": "2800",
+      "min": 2000,
+      "max": 3800
+    },
+    {
+      "name": "MastSection",
+      "type": "section",
+      "defaultValue": "P219x8",
+      "choices": [
+        "P168x6",
+        "P219x8",
+        "P273x8"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "MAST",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "StandHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "MAST",
+      "target": "columnSection",
+      "parameter": "MastSection"
+    },
+    {
+      "nodeId": "CAP",
+      "target": "originZ",
+      "constant": 20.0,
+      "terms": [
+        {
+          "parameter": "StandHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CROSSARM",
+      "target": "originZ",
+      "constant": 136.0,
+      "terms": [
+        {
+          "parameter": "StandHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CROSSARM",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ArmSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CROSSARM",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ArmSpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "INS1",
+      "target": "originZ",
+      "constant": 236.0,
+      "terms": [
+        {
+          "parameter": "StandHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "INS2",
+      "target": "originZ",
+      "constant": 236.0,
+      "terms": [
+        {
+          "parameter": "StandHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "INS3",
+      "target": "originZ",
+      "constant": 236.0,
+      "terms": [
+        {
+          "parameter": "StandHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BP",
+      "MAST"
+    ],
+    [
+      "MAST",
+      "CAP"
+    ],
+    [
+      "CAP",
+      "CROSSARM"
+    ],
+    [
+      "CROSSARM",
+      "INS1"
+    ],
+    [
+      "CROSSARM",
+      "INS2"
+    ],
+    [
+      "CROSSARM",
+      "INS3"
+    ]
+  ]
+}

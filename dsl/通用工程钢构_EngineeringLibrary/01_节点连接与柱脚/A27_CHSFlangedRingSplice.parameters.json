@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "sourceSha256": "4a5489866a38fdb8f9dad576b333a7f0031743c14ec499fa0e8e03913f5c4243",
+  "parameters": [
+    {
+      "name": "LowerPipeHeight",
+      "type": "length",
+      "defaultValue": "520",
+      "min": 350.0,
+      "max": 1200.0
+    },
+    {
+      "name": "UpperPipeHeight",
+      "type": "length",
+      "defaultValue": "520",
+      "min": 350.0,
+      "max": 1200.0
+    },
+    {
+      "name": "PipeSection",
+      "type": "section",
+      "defaultValue": "P219x8",
+      "choices": [
+        "P168x8",
+        "P219x8",
+        "P245x8"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "chs_bot",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "LowerPipeHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "chs_top",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "UpperPipeHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "chs_bot",
+      "target": "columnSection",
+      "parameter": "PipeSection"
+    },
+    {
+      "nodeId": "chs_top",
+      "target": "columnSection",
+      "parameter": "PipeSection"
+    }
+  ],
+  "contacts": [
+    [
+      "chs_bot",
+      "ring_bot"
+    ],
+    [
+      "ring_bot",
+      "ring_top"
+    ],
+    [
+      "ring_top",
+      "chs_top"
+    ]
+  ]
+}

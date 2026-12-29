@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "sourceSha256": "63a653eb518d14b27676c36f8b81948bc4d15f20185f457a6ab29a1bbb9984c1",
+  "parameters": [
+    {
+      "name": "BollardHeight",
+      "type": "length",
+      "defaultValue": "720",
+      "min": 550,
+      "max": 950
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "POST",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BollardHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CAP",
+      "target": "originZ",
+      "constant": 28.0,
+      "terms": [
+        {
+          "parameter": "BollardHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BASE",
+      "POST"
+    ],
+    [
+      "POST",
+      "CAP"
+    ],
+    [
+      "BASE",
+      "GUS1"
+    ],
+    [
+      "BASE",
+      "GUS2"
+    ]
+  ]
+}

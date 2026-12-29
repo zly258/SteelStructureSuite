@@ -1,0 +1,349 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "B38 双车位光储充一体化雨棚 / EvChargingTwinBayCanopy",
+    "displayName": "B38 双车位光储充一体化雨棚 / EvChargingTwinBayCanopy",
+    "description": "6m wide x 5.4m deep twin-bay EV-charging solar canopy with central twin HW200 columns, tilted roof cantilever arms and 4 solar rail purlins.",
+    "category": "Canopy",
+    "tags": [
+      "batch-b",
+      "geometry-reference",
+      "canopy",
+      "ev-charging",
+      "solar",
+      "twin-bay"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    },
+    "designReview": "NotEvaluated. Geometry reference model without design load certification."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "COL_1",
+      "tag": "COL_1",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3200.0
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12"
+      }
+    },
+    {
+      "id": "ARM_1",
+      "tag": "ARM_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1000.0,
+          -2700.0,
+          2850.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 5400.0
+      },
+      "sections": {
+        "columnSection": "HN300x150x6.5x9"
+      },
+      "options": {
+        "endPointOffsetZ": 700.0
+      }
+    },
+    {
+      "id": "KN1_1",
+      "tag": "KN1_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1000.0,
+          0.0,
+          2200.0
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 1620.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      },
+      "options": {
+        "endPointOffsetZ": 850.0
+      }
+    },
+    {
+      "id": "KN2_1",
+      "tag": "KN2_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1000.0,
+          0.0,
+          2200.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1620.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      },
+      "options": {
+        "endPointOffsetZ": 1150.0
+      }
+    },
+    {
+      "id": "BP_1",
+      "tag": "BP_1",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1000.0,
+          0.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 420.0,
+        "length": 420.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "COL_2",
+      "tag": "COL_2",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3200.0
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12"
+      }
+    },
+    {
+      "id": "ARM_2",
+      "tag": "ARM_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5000.0,
+          -2700.0,
+          2850.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 5400.0
+      },
+      "sections": {
+        "columnSection": "HN300x150x6.5x9"
+      },
+      "options": {
+        "endPointOffsetZ": 700.0
+      }
+    },
+    {
+      "id": "KN1_2",
+      "tag": "KN1_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5000.0,
+          0.0,
+          2200.0
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 1620.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      },
+      "options": {
+        "endPointOffsetZ": 850.0
+      }
+    },
+    {
+      "id": "KN2_2",
+      "tag": "KN2_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5000.0,
+          0.0,
+          2200.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1620.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      },
+      "options": {
+        "endPointOffsetZ": 1150.0
+      }
+    },
+    {
+      "id": "BP_2",
+      "tag": "BP_2",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5000.0,
+          0.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 420.0,
+        "length": 420.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "PRL_1",
+      "tag": "PRL_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -2700.0,
+          3030.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "C160x60x20x2.5"
+      }
+    },
+    {
+      "id": "PRL_2",
+      "tag": "PRL_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -900.0,
+          3263.33
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "C160x60x20x2.5"
+      }
+    },
+    {
+      "id": "PRL_3",
+      "tag": "PRL_3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          900.0,
+          3496.67
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "C160x60x20x2.5"
+      }
+    },
+    {
+      "id": "PRL_4",
+      "tag": "PRL_4",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          2700.0,
+          3730.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "C160x60x20x2.5"
+      }
+    }
+  ],
+  "connections": []
+}

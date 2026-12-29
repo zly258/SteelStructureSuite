@@ -1,0 +1,289 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A47",
+    "projectName": "A47_PipeRackAnchorChair",
+    "displayName": "A47 PipeRackAnchorChair / 管廊柱脚锚栓椅座",
+    "description": "管廊柱脚锚栓椅座。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Anchor & Embedment Assemblies",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "anchor-&-embedment-assemblies"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "baseplate",
+        "pipe_stub"
+      ],
+      [
+        "chair_top_L",
+        "gusset_LF"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "baseplate",
+      "tag": "baseplate",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 440.0,
+        "length": 380.0,
+        "plateThicknessMm": 24.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-220,-190;220,-190;220,190;-220,190|C:-165,0,28;165,0,28"
+      }
+    },
+    {
+      "id": "pipe_stub",
+      "tag": "pipe_stub",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "P219x8"
+      },
+      "geometry": {
+        "height": 650.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "chair_top_L",
+      "tag": "chair_top_L",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -165.0,
+          0.0,
+          230.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 110.0,
+        "length": 150.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-55,-75;55,-75;55,75;-55,75|C:0,0,28"
+      }
+    },
+    {
+      "id": "chair_top_R",
+      "tag": "chair_top_R",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          165.0,
+          0.0,
+          230.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 110.0,
+        "length": 150.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-55,-75;55,-75;55,75;-55,75|C:0,0,28"
+      }
+    },
+    {
+      "id": "gusset_LF",
+      "tag": "gusset_LF",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -210.0,
+          -65.0,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 100.0,
+        "length": 12.0,
+        "height": 206.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "gusset_LB",
+      "tag": "gusset_LB",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -210.0,
+          65.0,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 100.0,
+        "length": 12.0,
+        "height": 206.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "gusset_RF",
+      "tag": "gusset_RF",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          110.0,
+          -65.0,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 100.0,
+        "length": 12.0,
+        "height": 206.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "gusset_RB",
+      "tag": "gusset_RB",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          110.0,
+          65.0,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 100.0,
+        "length": 12.0,
+        "height": 206.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "anc_L",
+      "tag": "anc_L",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -165.0,
+          0.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D25"
+      },
+      "geometry": {
+        "height": 520.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "anc_R",
+      "tag": "anc_R",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          165.0,
+          0.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D25"
+      },
+      "geometry": {
+        "height": 520.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    }
+  ]
+}

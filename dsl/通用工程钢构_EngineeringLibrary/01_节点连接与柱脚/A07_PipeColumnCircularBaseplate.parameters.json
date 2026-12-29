@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "sourceSha256": "ac5e7d0b663e46490685c0f30b45fd9c403389e44f85b591a0160092b57d1c1b",
+  "parameters": [
+    {
+      "name": "BaseplateThickness",
+      "type": "length",
+      "defaultValue": "24",
+      "min": 18.0,
+      "max": 40.0
+    },
+    {
+      "name": "ColumnStubHeight",
+      "type": "length",
+      "defaultValue": "950",
+      "min": 600.0,
+      "max": 1800.0
+    },
+    {
+      "name": "PipeSection",
+      "type": "section",
+      "defaultValue": "P273x8",
+      "choices": [
+        "P219x8",
+        "P245x8",
+        "P273x8",
+        "P299x10"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "baseplate",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "BaseplateThickness",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_pipe",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "ColumnStubHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_pipe",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "BaseplateThickness",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_pipe",
+      "target": "columnSection",
+      "parameter": "PipeSection"
+    }
+  ],
+  "contacts": [
+    [
+      "baseplate",
+      "col_pipe"
+    ]
+  ]
+}

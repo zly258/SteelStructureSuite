@@ -1,0 +1,274 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D06_WindTower_FlangeTransition",
+    "displayName": "风电塔筒法兰过渡环 / Wind-Tower Flanged Transition Ring",
+    "description": "Hollow circular steel transition flange ring with 8 radial vertical stiffener gussets.",
+    "category": "能源冷弯货架市政与模块化钢构 / Wind Energy",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "wind",
+      "flange"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D06) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "FLANGE_BOT",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2200.0,
+        "length": 2200.0,
+        "plateThicknessMm": 40.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "FLANGE_TOP",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          690.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2200.0,
+        "length": 2200.0,
+        "plateThicknessMm": 40.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "CORE_PIPE",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          40.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 650.0
+      },
+      "sections": {
+        "columnSection": "P630x16"
+      }
+    },
+    {
+      "id": "GUS_1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          320.0,
+          0.0,
+          40.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 450.0,
+        "height": 650.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "GUS_2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          226.274,
+          226.274,
+          40.0
+        ],
+        "rotationDeg": 45
+      },
+      "geometry": {
+        "span": 450.0,
+        "height": 650.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "GUS_3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          320.0,
+          40.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 450.0,
+        "height": 650.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "GUS_4",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -226.274,
+          226.274,
+          40.0
+        ],
+        "rotationDeg": 135
+      },
+      "geometry": {
+        "span": 450.0,
+        "height": 650.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "GUS_5",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -320.0,
+          0.0,
+          40.0
+        ],
+        "rotationDeg": 180
+      },
+      "geometry": {
+        "span": 450.0,
+        "height": 650.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "GUS_6",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -226.274,
+          -226.274,
+          40.0
+        ],
+        "rotationDeg": 225
+      },
+      "geometry": {
+        "span": 450.0,
+        "height": 650.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "GUS_7",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -0.0,
+          -320.0,
+          40.0
+        ],
+        "rotationDeg": 270
+      },
+      "geometry": {
+        "span": 450.0,
+        "height": 650.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "GUS_8",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          226.274,
+          -226.274,
+          40.0
+        ],
+        "rotationDeg": 315
+      },
+      "geometry": {
+        "span": 450.0,
+        "height": 650.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

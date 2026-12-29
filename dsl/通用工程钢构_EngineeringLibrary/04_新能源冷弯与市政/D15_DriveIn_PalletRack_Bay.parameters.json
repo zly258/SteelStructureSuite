@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "sourceSha256": "9cab337be9adc7a99a746507bfe0be4041339589e33267e29fe56eb9d8aa11a4",
+  "parameters": [
+    {
+      "name": "LaneDepth",
+      "type": "length",
+      "defaultValue": "2400",
+      "min": 1800,
+      "max": 3400
+    },
+    {
+      "name": "LaneHeight",
+      "type": "length",
+      "defaultValue": "4200",
+      "min": 3600,
+      "max": 5200
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "U1",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "LaneHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "U2",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "LaneHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "U3",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "LaneHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "U4",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "LaneHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TOP_F",
+      "target": "originZ",
+      "constant": -30.0,
+      "terms": [
+        {
+          "parameter": "LaneHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TOP_R",
+      "target": "originZ",
+      "constant": -30.0,
+      "terms": [
+        {
+          "parameter": "LaneHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "RL1",
+      "target": "originY",
+      "constant": 40.0,
+      "terms": [
+        {
+          "parameter": "LaneDepth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "RL2",
+      "target": "originY",
+      "constant": 40.0,
+      "terms": [
+        {
+          "parameter": "LaneDepth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "RL3",
+      "target": "originY",
+      "constant": 40.0,
+      "terms": [
+        {
+          "parameter": "LaneDepth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "RL1",
+      "target": "span",
+      "constant": -80.0,
+      "terms": [
+        {
+          "parameter": "LaneDepth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "RL2",
+      "target": "span",
+      "constant": -80.0,
+      "terms": [
+        {
+          "parameter": "LaneDepth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "RL3",
+      "target": "span",
+      "constant": -80.0,
+      "terms": [
+        {
+          "parameter": "LaneDepth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "RR1",
+      "target": "originY",
+      "constant": 40.0,
+      "terms": [
+        {
+          "parameter": "LaneDepth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "RR2",
+      "target": "originY",
+      "constant": 40.0,
+      "terms": [
+        {
+          "parameter": "LaneDepth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "RR3",
+      "target": "originY",
+      "constant": 40.0,
+      "terms": [
+        {
+          "parameter": "LaneDepth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "RR1",
+      "target": "span",
+      "constant": -80.0,
+      "terms": [
+        {
+          "parameter": "LaneDepth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "RR2",
+      "target": "span",
+      "constant": -80.0,
+      "terms": [
+        {
+          "parameter": "LaneDepth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "RR3",
+      "target": "span",
+      "constant": -80.0,
+      "terms": [
+        {
+          "parameter": "LaneDepth",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BP1",
+      "U1"
+    ],
+    [
+      "U1",
+      "TOP_F"
+    ],
+    [
+      "U1",
+      "RL1"
+    ],
+    [
+      "RL1",
+      "U3"
+    ],
+    [
+      "U2",
+      "RR2"
+    ],
+    [
+      "RR2",
+      "U4"
+    ]
+  ]
+}

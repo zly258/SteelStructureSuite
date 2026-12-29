@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "sourceSha256": "e3010ff8c7e2a9c8fec48000a674489c0db8f5e5091696fa155b5798278c8303",
+  "parameters": [
+    {
+      "name": "HoopHeight",
+      "type": "length",
+      "defaultValue": "750",
+      "min": 650,
+      "max": 900
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "HL1",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "HoopHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "HL2",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "HoopHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "HL3",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "HoopHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "HL4",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "HoopHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "HR1",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "HoopHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "HR2",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "HoopHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "HR3",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "HoopHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "HR4",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "HoopHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "HT1",
+      "target": "originZ",
+      "constant": 74.0,
+      "terms": [
+        {
+          "parameter": "HoopHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "HT2",
+      "target": "originZ",
+      "constant": 74.0,
+      "terms": [
+        {
+          "parameter": "HoopHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "HT3",
+      "target": "originZ",
+      "constant": 74.0,
+      "terms": [
+        {
+          "parameter": "HoopHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "HT4",
+      "target": "originZ",
+      "constant": 74.0,
+      "terms": [
+        {
+          "parameter": "HoopHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "RAIL_F",
+      "HL1"
+    ],
+    [
+      "RAIL_R",
+      "HR1"
+    ],
+    [
+      "HL1",
+      "HT1"
+    ],
+    [
+      "HR1",
+      "HT1"
+    ],
+    [
+      "RAIL_F",
+      "HL4"
+    ]
+  ]
+}

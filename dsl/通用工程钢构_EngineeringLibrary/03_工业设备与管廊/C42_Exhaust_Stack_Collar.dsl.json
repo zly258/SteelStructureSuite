@@ -1,0 +1,523 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "C42_Exhaust_Stack_Collar",
+    "category": "process_skids_hvac",
+    "description": "Braced exhaust-stack steel collar ring with four guy-wire lugs and diagonal tubular struts",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "batch": "C",
+    "engineeringReviewStatus": "unreviewed_geometry_and_parametric_assembly",
+    "displayName": "C42_Exhaust_Stack_Collar",
+    "projectName": "C42_Exhaust_Stack_Collar"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "collar_bot",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          2200
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "radiusMm": 830,
+        "sweepDeg": 360.0,
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            160,
+            0
+          ],
+          [
+            160,
+            24
+          ],
+          [
+            0,
+            24
+          ]
+        ],
+        "role": "collar_bot"
+      }
+    },
+    {
+      "id": "collar_web",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          2224
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "radiusMm": 836,
+        "sweepDeg": 360.0,
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            16,
+            0
+          ],
+          [
+            16,
+            360
+          ],
+          [
+            0,
+            360
+          ]
+        ],
+        "role": "collar_web"
+      }
+    },
+    {
+      "id": "collar_top",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          2584
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "radiusMm": 830,
+        "sweepDeg": 360.0,
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            160,
+            0
+          ],
+          [
+            160,
+            24
+          ],
+          [
+            0,
+            24
+          ]
+        ],
+        "role": "collar_top"
+      }
+    },
+    {
+      "id": "lug_0",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          985.0,
+          0.0,
+          2280
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 220,
+        "height": 260,
+        "plateThicknessMm": 18
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "bp_0",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2400.0,
+          0.0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 340,
+        "length": 340,
+        "plateThicknessMm": 20
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "strut_0",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2400.0,
+          0.0,
+          20
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 1450.0
+      },
+      "sections": {
+        "columnSection": "P140x6"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 2300
+      }
+    },
+    {
+      "id": "base_tie_0",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2400.0,
+          0.0,
+          160
+        ],
+        "rotationDeg": 135.0
+      },
+      "geometry": {
+        "span": 3394.11
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "lug_1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          985.0,
+          2280
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 220,
+        "height": 260,
+        "plateThicknessMm": 18
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "bp_1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          2400.0,
+          0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 340,
+        "length": 340,
+        "plateThicknessMm": 20
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "strut_1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          2400.0,
+          20
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 1450.0
+      },
+      "sections": {
+        "columnSection": "P140x6"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 2300
+      }
+    },
+    {
+      "id": "base_tie_1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          2400.0,
+          160
+        ],
+        "rotationDeg": -135.0
+      },
+      "geometry": {
+        "span": 3394.11
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "lug_2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -985.0,
+          0.0,
+          2280
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 220,
+        "height": 260,
+        "plateThicknessMm": 18
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "bp_2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2400.0,
+          0.0,
+          0
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 340,
+        "length": 340,
+        "plateThicknessMm": 20
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "strut_2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2400.0,
+          0.0,
+          20
+        ],
+        "rotationDeg": -0.0
+      },
+      "geometry": {
+        "span": 1450.0
+      },
+      "sections": {
+        "columnSection": "P140x6"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 2300
+      }
+    },
+    {
+      "id": "base_tie_2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2400.0,
+          0.0,
+          160
+        ],
+        "rotationDeg": -45.0
+      },
+      "geometry": {
+        "span": 3394.11
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "lug_3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -0.0,
+          -985.0,
+          2280
+        ],
+        "rotationDeg": 270.0
+      },
+      "geometry": {
+        "span": 220,
+        "height": 260,
+        "plateThicknessMm": 18
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "bp_3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -0.0,
+          -2400.0,
+          0
+        ],
+        "rotationDeg": 270.0
+      },
+      "geometry": {
+        "span": 340,
+        "length": 340,
+        "plateThicknessMm": 20
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "strut_3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -0.0,
+          -2400.0,
+          20
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1450.0
+      },
+      "sections": {
+        "columnSection": "P140x6"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 2300
+      }
+    },
+    {
+      "id": "base_tie_3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -0.0,
+          -2400.0,
+          160
+        ],
+        "rotationDeg": 45.0
+      },
+      "geometry": {
+        "span": 3394.11
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    }
+  ]
+}

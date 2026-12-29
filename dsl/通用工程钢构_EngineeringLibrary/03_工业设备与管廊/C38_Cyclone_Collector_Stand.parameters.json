@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "sourceSha256": "ac799959992676a77405be3c4e7242112c79fc49b2e7fc9eb43dd479a6bc0c48",
+  "parameters": [
+    {
+      "name": "StandWidth",
+      "type": "length",
+      "defaultValue": "2200",
+      "min": 1600,
+      "max": 3200
+    },
+    {
+      "name": "StandHeight",
+      "type": "length",
+      "defaultValue": "3600",
+      "min": 2600,
+      "max": 4800
+    },
+    {
+      "name": "LegSection",
+      "type": "section",
+      "defaultValue": "SHS150x150x6",
+      "choices": [
+        "SHS120x120x5",
+        "SHS140x140x6",
+        "SHS150x150x6",
+        "SHS160x160x8"
+      ]
+    },
+    {
+      "name": "TopChannel",
+      "type": "section",
+      "defaultValue": "C20a",
+      "choices": [
+        "C16a",
+        "C18a",
+        "C20a"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "leg_00",
+      "target": "height",
+      "constant": -20,
+      "terms": [
+        {
+          "parameter": "StandHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "top_F",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "StandWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "leg_00",
+      "target": "columnSection",
+      "parameter": "LegSection"
+    },
+    {
+      "nodeId": "top_F",
+      "target": "columnSection",
+      "parameter": "TopChannel"
+    }
+  ]
+}

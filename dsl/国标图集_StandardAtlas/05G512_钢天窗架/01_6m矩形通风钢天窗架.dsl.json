@@ -1,0 +1,498 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "name": "6m矩形通风钢天窗架",
+    "atlas": "05G512",
+    "atlasTitle": "钢天窗架",
+    "description": "05G512 名义代表型式：6m跨矩形通风钢天窗架（4节间×1500mm，高2100mm，双角钢上下弦与竖杆、单角钢斜腹杆及支座底板）。",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "dimensionBasis": "国家建筑标准设计图集名义代表尺寸（无荷载几何参考，未经工程承载力校核）",
+    "referenceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "skillBaselineCommit": "bf6289dcd3d340525954c9f245defe83ccf539dc",
+    "windowsAutoCad2026Status": "Pending",
+    "displayName": "6m矩形通风钢天窗架",
+    "projectName": "6m矩形通风钢天窗架"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "TC_01",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2100.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "2L75x75x6"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None"
+      },
+      "material": "Q235B",
+      "tag": "天窗架上弦杆"
+    },
+    {
+      "id": "BC_01",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "2L75x75x6"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None"
+      },
+      "material": "Q235B",
+      "tag": "天窗架下弦杆"
+    },
+    {
+      "id": "VT_01",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2100.0
+      },
+      "sections": {
+        "columnSection": "2L63x63x6"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None"
+      },
+      "material": "Q235B",
+      "tag": "竖腹杆_1"
+    },
+    {
+      "id": "VT_02",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1500.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2100.0
+      },
+      "sections": {
+        "columnSection": "2L63x63x6"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None"
+      },
+      "material": "Q235B",
+      "tag": "竖腹杆_2"
+    },
+    {
+      "id": "VT_03",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2100.0
+      },
+      "sections": {
+        "columnSection": "2L63x63x6"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None"
+      },
+      "material": "Q235B",
+      "tag": "竖腹杆_3"
+    },
+    {
+      "id": "VT_04",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4500.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2100.0
+      },
+      "sections": {
+        "columnSection": "2L63x63x6"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None"
+      },
+      "material": "Q235B",
+      "tag": "竖腹杆_4"
+    },
+    {
+      "id": "VT_05",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2100.0
+      },
+      "sections": {
+        "columnSection": "2L63x63x6"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None"
+      },
+      "material": "Q235B",
+      "tag": "竖腹杆_5"
+    },
+    {
+      "id": "DG_01",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1500.0
+      },
+      "sections": {
+        "columnSection": "L63x63x5"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None",
+        "endPointOffsetZ": 2100.0
+      },
+      "material": "Q235B",
+      "tag": "斜腹杆_1"
+    },
+    {
+      "id": "DG_02",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1500.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1500.0
+      },
+      "sections": {
+        "columnSection": "L63x63x5"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None",
+        "endPointOffsetZ": 2100.0
+      },
+      "material": "Q235B",
+      "tag": "斜腹杆_2"
+    },
+    {
+      "id": "DG_03",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          0.0,
+          2100.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1500.0
+      },
+      "sections": {
+        "columnSection": "L63x63x5"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None",
+        "endPointOffsetZ": -2100.0
+      },
+      "material": "Q235B",
+      "tag": "斜腹杆_3"
+    },
+    {
+      "id": "DG_04",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4500.0,
+          0.0,
+          2100.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1500.0
+      },
+      "sections": {
+        "columnSection": "L63x63x5"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None",
+        "endPointOffsetZ": -2100.0
+      },
+      "material": "Q235B",
+      "tag": "斜腹杆_4"
+    },
+    {
+      "id": "BP_01",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -150.0,
+          -110.0,
+          -16.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "plateThicknessMm": 16.0,
+        "span": 300.0,
+        "length": 220.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "planAlign": "Center",
+        "baseType": "None",
+        "plateShapeMode": "Rectangle"
+      },
+      "material": "Q235B",
+      "tag": "端支座底板_1"
+    },
+    {
+      "id": "BP_02",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5850.0,
+          -110.0,
+          -16.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "plateThicknessMm": 16.0,
+        "span": 300.0,
+        "length": 220.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "planAlign": "Center",
+        "baseType": "None",
+        "plateShapeMode": "Rectangle"
+      },
+      "material": "Q235B",
+      "tag": "端支座底板_2"
+    },
+    {
+      "id": "GS_01",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -6.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "plateThicknessMm": 12.0,
+        "span": 280.0,
+        "height": 240.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "planAlign": "Center",
+        "baseType": "None",
+        "plateShapeMode": "Rectangle"
+      },
+      "material": "Q235B",
+      "tag": "角部节点板_1"
+    },
+    {
+      "id": "GS_02",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5720.0,
+          -6.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "plateThicknessMm": 12.0,
+        "span": 280.0,
+        "height": 240.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "planAlign": "Center",
+        "baseType": "None",
+        "plateShapeMode": "Rectangle"
+      },
+      "material": "Q235B",
+      "tag": "角部节点板_2"
+    },
+    {
+      "id": "GS_03",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -6.0,
+          1860.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "plateThicknessMm": 12.0,
+        "span": 280.0,
+        "height": 240.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "planAlign": "Center",
+        "baseType": "None",
+        "plateShapeMode": "Rectangle"
+      },
+      "material": "Q235B",
+      "tag": "角部节点板_3"
+    },
+    {
+      "id": "GS_04",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5720.0,
+          -6.0,
+          1860.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "plateThicknessMm": 12.0,
+        "span": 280.0,
+        "height": 240.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "planAlign": "Center",
+        "baseType": "None",
+        "plateShapeMode": "Rectangle"
+      },
+      "material": "Q235B",
+      "tag": "角部节点板_4"
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

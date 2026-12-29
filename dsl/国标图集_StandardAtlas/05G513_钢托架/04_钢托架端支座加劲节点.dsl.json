@@ -1,0 +1,282 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "name": "钢托架端支座加劲节点",
+    "atlas": "05G513",
+    "atlasTitle": "钢托架",
+    "description": "05G513 名义代表型式：主柱顶钢托架端支座加劲节点（柱顶带锚栓孔承压板、双侧三角形加劲板、端部加劲肋及隅撑）。",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "dimensionBasis": "国家建筑标准设计图集名义代表尺寸（无荷载几何参考，未经工程承载力校核）",
+    "referenceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "skillBaselineCommit": "bf6289dcd3d340525954c9f245defe83ccf539dc",
+    "windowsAutoCad2026Status": "Pending",
+    "displayName": "钢托架端支座加劲节点",
+    "projectName": "钢托架端支座加劲节点"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "MAIN_COL",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2200.0
+      },
+      "sections": {
+        "columnSection": "HW400x400x13x21"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None"
+      },
+      "material": "Q235B",
+      "tag": "主厂房钢柱段"
+    },
+    {
+      "id": "CAP_PL",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -350.0,
+          -300.0,
+          2200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "plateThicknessMm": 32.0,
+        "span": 700.0,
+        "length": 600.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "planAlign": "Center",
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;700,0;700,600;0,600|C:70,80,30;630,80,30;70,520,30;630,520,30"
+      },
+      "material": "Q235B",
+      "tag": "柱顶支承底板"
+    },
+    {
+      "id": "TR_CHORD",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -100.0,
+          0.0,
+          2407.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1500.0
+      },
+      "sections": {
+        "columnSection": "HW350x350x12x19"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None"
+      },
+      "material": "Q235B",
+      "tag": "托架端弦杆段"
+    },
+    {
+      "id": "SOLE_PL",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -100.0,
+          -220.0,
+          2232.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "plateThicknessMm": 24.0,
+        "span": 560.0,
+        "length": 440.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "planAlign": "Center",
+        "baseType": "None",
+        "plateShapeMode": "Rectangle"
+      },
+      "material": "Q235B",
+      "tag": "托架端底板"
+    },
+    {
+      "id": "STF_F",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          200.0,
+          -140.0,
+          1680.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "plateThicknessMm": 16.0,
+        "span": 460.0,
+        "height": 520.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "planAlign": "Center",
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;460,520;0,520"
+      },
+      "material": "Q235B",
+      "tag": "前侧三角形加劲板"
+    },
+    {
+      "id": "STF_B",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          200.0,
+          124.0,
+          1680.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "plateThicknessMm": 16.0,
+        "span": 460.0,
+        "height": 520.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "planAlign": "Center",
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;460,520;0,520"
+      },
+      "material": "Q235B",
+      "tag": "后侧三角形加劲板"
+    },
+    {
+      "id": "END_RIB",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          120.0,
+          -175.0,
+          2232.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "plateThicknessMm": 18.0,
+        "span": 350.0,
+        "height": 350.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "planAlign": "Center",
+        "baseType": "None",
+        "plateShapeMode": "Rectangle"
+      },
+      "material": "Q235B",
+      "tag": "端部竖向加劲肋"
+    },
+    {
+      "id": "KNEE_BR",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          200.0,
+          0.0,
+          1480.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 750.0
+      },
+      "sections": {
+        "columnSection": "2L100x100x8"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None",
+        "endPointOffsetZ": 752.0
+      },
+      "material": "Q235B",
+      "tag": "斜向加劲隅撑"
+    },
+    {
+      "id": "BASE_PL",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -300.0,
+          -300.0,
+          -24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "plateThicknessMm": 24.0,
+        "span": 600.0,
+        "length": 600.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "planAlign": "Center",
+        "baseType": "None",
+        "plateShapeMode": "Rectangle"
+      },
+      "material": "Q235B",
+      "tag": "柱段底板"
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

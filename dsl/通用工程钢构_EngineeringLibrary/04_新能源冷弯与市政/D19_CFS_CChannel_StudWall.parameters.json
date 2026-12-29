@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "sourceSha256": "23f6632c8092626f1bf02ae8c5f7d4b1d4f13333bc50103d5ee2867f141925aa",
+  "parameters": [
+    {
+      "name": "WallHeight",
+      "type": "length",
+      "defaultValue": "2700",
+      "min": 2400,
+      "max": 3600
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "TRK_TOP",
+      "target": "originZ",
+      "constant": 100.0,
+      "terms": [
+        {
+          "parameter": "WallHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "ST1",
+      "target": "height",
+      "constant": -200.0,
+      "terms": [
+        {
+          "parameter": "WallHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "ST2",
+      "target": "height",
+      "constant": -200.0,
+      "terms": [
+        {
+          "parameter": "WallHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "ST3",
+      "target": "height",
+      "constant": -200.0,
+      "terms": [
+        {
+          "parameter": "WallHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "ST4",
+      "target": "height",
+      "constant": -200.0,
+      "terms": [
+        {
+          "parameter": "WallHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "ST5",
+      "target": "height",
+      "constant": -200.0,
+      "terms": [
+        {
+          "parameter": "WallHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "NOG1",
+      "target": "originZ",
+      "constant": 100.0,
+      "terms": [
+        {
+          "parameter": "WallHeight",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "NOG2",
+      "target": "originZ",
+      "constant": 100.0,
+      "terms": [
+        {
+          "parameter": "WallHeight",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "NOG3",
+      "target": "originZ",
+      "constant": 100.0,
+      "terms": [
+        {
+          "parameter": "WallHeight",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "NOG4",
+      "target": "originZ",
+      "constant": 100.0,
+      "terms": [
+        {
+          "parameter": "WallHeight",
+          "coefficient": 0.5
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "TRK_BOT",
+      "ST1"
+    ],
+    [
+      "ST1",
+      "TRK_TOP"
+    ],
+    [
+      "TRK_BOT",
+      "ST3"
+    ],
+    [
+      "ST3",
+      "NOG2"
+    ],
+    [
+      "ST3",
+      "TRK_TOP"
+    ]
+  ]
+}

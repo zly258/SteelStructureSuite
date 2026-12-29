@@ -1,0 +1,371 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "01_悬挂工字钢单轨直段与吊架",
+    "description": "06CG08 悬挂工字钢单轨直段与双吊杆吊架（I25a轨道、双吊杆、抱箍板与横撑）",
+    "atlas": "06CG08",
+    "dimensionBasis": "名义代表尺寸（基于国标图集典型构造，非逐页照抄；待 Windows AutoCAD 2026 真机验证）",
+    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "tags": [
+      "06CG08",
+      "参数化构件节点",
+      "几何入口"
+    ],
+    "displayName": "01_悬挂工字钢单轨直段与吊架",
+    "projectName": "01_悬挂工字钢单轨直段与吊架"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "monorail_ibeam",
+      "tag": "悬挂单轨工字钢",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -900.0,
+          0.0,
+          125.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1800.0
+      },
+      "sections": {
+        "columnSection": "I25a"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "roof_beam",
+      "tag": "上部支承钢梁",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -900.0,
+          0.0,
+          1055.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1800.0
+      },
+      "sections": {
+        "columnSection": "HN350x175x7x11"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "hanger_rod_l1",
+      "tag": "左侧吊杆_前",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -600.0,
+          -70.0,
+          266.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 598.0
+      },
+      "sections": {
+        "columnSection": "D22"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "hanger_rod_l2",
+      "tag": "左侧吊杆_后",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -600.0,
+          70.0,
+          266.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 598.0
+      },
+      "sections": {
+        "columnSection": "D22"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "hanger_rod_r1",
+      "tag": "右侧吊杆_前",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          600.0,
+          -70.0,
+          266.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 598.0
+      },
+      "sections": {
+        "columnSection": "D22"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "hanger_rod_r2",
+      "tag": "右侧吊杆_后",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          600.0,
+          70.0,
+          266.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 598.0
+      },
+      "sections": {
+        "columnSection": "D22"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "clamp_bot_l",
+      "tag": "下抱箍板_左",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -600.0,
+          0.0,
+          250.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 120.0,
+        "plateThicknessMm": 16.0,
+        "length": 200.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Horizontal",
+        "plateContourSerialized": "-60,-100;60,-100;60,100;-60,100|C:0,-70,24;0,70,24",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "clamp_bot_r",
+      "tag": "下抱箍板_右",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          600.0,
+          0.0,
+          250.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 120.0,
+        "plateThicknessMm": 16.0,
+        "length": 200.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Horizontal",
+        "plateContourSerialized": "-60,-100;60,-100;60,100;-60,100|C:0,-70,24;0,70,24",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "clamp_top_l",
+      "tag": "上吊架板_左",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -600.0,
+          0.0,
+          864.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 120.0,
+        "plateThicknessMm": 16.0,
+        "length": 200.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Horizontal",
+        "plateContourSerialized": "-60,-100;60,-100;60,100;-60,100|C:0,-70,24;0,70,24",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "clamp_top_r",
+      "tag": "上吊架板_右",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          600.0,
+          0.0,
+          864.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 120.0,
+        "plateThicknessMm": 16.0,
+        "length": 200.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Horizontal",
+        "plateContourSerialized": "-60,-100;60,-100;60,100;-60,100|C:0,-70,24;0,70,24",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "tie_cross_l",
+      "tag": "吊杆横撑_左",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -557.5,
+          -85.0,
+          560.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 170.0
+      },
+      "sections": {
+        "columnSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "tie_cross_r",
+      "tag": "吊杆横撑_右",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          557.5,
+          -85.0,
+          560.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 170.0
+      },
+      "sections": {
+        "columnSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center"
+      },
+      "engineering": {}
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

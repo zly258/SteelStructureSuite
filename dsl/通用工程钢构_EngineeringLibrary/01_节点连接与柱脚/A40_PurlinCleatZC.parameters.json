@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "sourceSha256": "959899a22f37f85f93f91c384737c3282a824afb55bf08c06511584ea326cd1c",
+  "parameters": [
+    {
+      "name": "RafterLength",
+      "type": "length",
+      "defaultValue": "800",
+      "min": 500.0,
+      "max": 1500.0
+    },
+    {
+      "name": "PurlinSection",
+      "type": "section",
+      "defaultValue": "C200x70x20x2.5",
+      "choices": [
+        "C180x70x20x2.5",
+        "C200x70x20x2.5",
+        "C220x75x20x3.0"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "rafter_top",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "RafterLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "purlin_L",
+      "target": "columnSection",
+      "parameter": "PurlinSection"
+    },
+    {
+      "nodeId": "purlin_R",
+      "target": "columnSection",
+      "parameter": "PurlinSection"
+    }
+  ],
+  "contacts": [
+    [
+      "rafter_top",
+      "cleat_plate"
+    ],
+    [
+      "cleat_plate",
+      "cleat_stiff"
+    ]
+  ]
+}

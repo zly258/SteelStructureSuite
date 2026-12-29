@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "sourceSha256": "e1d8e08bb57034bb4e379ca061c2140e51f9b6e19910d50796e6e49706eb5b20",
+  "parameters": [
+    {
+      "name": "LowerHeight",
+      "type": "length",
+      "defaultValue": "600",
+      "min": 400.0,
+      "max": 1200.0
+    },
+    {
+      "name": "UpperHeight",
+      "type": "length",
+      "defaultValue": "600",
+      "min": 400.0,
+      "max": 1200.0
+    },
+    {
+      "name": "BoxSection",
+      "type": "section",
+      "defaultValue": "BOX300x300x14x14",
+      "choices": [
+        "BOX250x250x12x12",
+        "BOX300x300x14x14",
+        "BOX350x350x16x16"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "col_bot",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "LowerHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_top",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "UpperHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_bot",
+      "target": "columnSection",
+      "parameter": "BoxSection"
+    },
+    {
+      "nodeId": "col_top",
+      "target": "columnSection",
+      "parameter": "BoxSection"
+    }
+  ],
+  "contacts": [
+    [
+      "col_bot",
+      "cov_px"
+    ],
+    [
+      "col_top",
+      "cov_px"
+    ]
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D49_TrenchCover_Grating_Frame",
+    "displayName": "钢格栅沟盖板边框 / Steel Trench-Cover Grating Frame",
+    "description": "Recessed angle-frame drainage trench cover with 2 removable open-mesh WeldedGratingPanel modules.",
+    "category": "能源冷弯货架市政与模块化钢构 / Site Drainage",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "trench",
+      "grating"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D49) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "CURB1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -325.0,
+          25.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2000.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x4"
+      }
+    },
+    {
+      "id": "CURB2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          325.0,
+          25.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2000.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x4"
+      }
+    },
+    {
+      "id": "END1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -25.0,
+          -300.0,
+          25.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 600.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x4"
+      }
+    },
+    {
+      "id": "END2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2025.0,
+          -300.0,
+          25.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 600.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x4"
+      }
+    },
+    {
+      "id": "GR1",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -300.0,
+          20.0
+        ],
+        "rotationDeg": 0
+      },
+      "weldedGratingPanel": {
+        "role": "Open welded steel grating panel",
+        "lengthMm": 996.0,
+        "widthMm": 600.0,
+        "bearingDepthMm": 30.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 35.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 6.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "GR2",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1004.0,
+          -300.0,
+          20.0
+        ],
+        "rotationDeg": 0
+      },
+      "weldedGratingPanel": {
+        "role": "Open welded steel grating panel",
+        "lengthMm": 996.0,
+        "widthMm": 600.0,
+        "bearingDepthMm": 30.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 35.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 6.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    }
+  ]
+}

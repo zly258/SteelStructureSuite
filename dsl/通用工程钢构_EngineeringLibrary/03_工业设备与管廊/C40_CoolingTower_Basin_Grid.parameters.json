@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "sourceSha256": "cb89d2e9637af730d12f80d7d446fa8f0676ed678e330f12a9593ac4f5e0e355",
+  "parameters": [
+    {
+      "name": "BasinLength",
+      "type": "length",
+      "defaultValue": "6000",
+      "min": 4500,
+      "max": 8400
+    },
+    {
+      "name": "BasinWidth",
+      "type": "length",
+      "defaultValue": "4000",
+      "min": 3000,
+      "max": 5600
+    },
+    {
+      "name": "StubHeight",
+      "type": "length",
+      "defaultValue": "650",
+      "min": 450,
+      "max": 1100
+    },
+    {
+      "name": "MainGirder",
+      "type": "section",
+      "defaultValue": "HN350x175x7x11",
+      "choices": [
+        "HN300x150x6.5x9",
+        "HN350x175x7x11",
+        "HN400x200x8x13"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "perim_F",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BasinLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "perim_B",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BasinLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "grid_Y_0",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BasinWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "perim_F",
+      "target": "columnSection",
+      "parameter": "MainGirder"
+    }
+  ]
+}

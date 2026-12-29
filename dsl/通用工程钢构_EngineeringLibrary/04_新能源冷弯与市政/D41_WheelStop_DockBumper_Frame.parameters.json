@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "sourceSha256": "410ea10234e00d92392f9ea65e50856bc8db728e28892a9e6aa3e2ee292a38ab",
+  "parameters": [
+    {
+      "name": "BumperHeight",
+      "type": "length",
+      "defaultValue": "950",
+      "min": 750,
+      "max": 1200
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "DU1",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BumperHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "DU2",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BumperHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BUMP_TOP",
+      "target": "originZ",
+      "constant": 64.0,
+      "terms": [
+        {
+          "parameter": "BumperHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "SP1",
+      "WS_RAIL"
+    ],
+    [
+      "SP2",
+      "WS_RAIL"
+    ],
+    [
+      "BP1",
+      "DU1"
+    ],
+    [
+      "BP2",
+      "DU2"
+    ],
+    [
+      "DU1",
+      "BUMP_TOP"
+    ],
+    [
+      "DU2",
+      "BUMP_TOP"
+    ]
+  ]
+}

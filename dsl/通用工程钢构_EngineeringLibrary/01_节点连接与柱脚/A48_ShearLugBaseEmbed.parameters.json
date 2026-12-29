@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "sourceSha256": "019e89b9660aedd6cc872355dccbc98e2d0060922bf18b43933f5dd976fdc11b",
+  "parameters": [
+    {
+      "name": "PlateWidth",
+      "type": "length",
+      "defaultValue": "540",
+      "min": 440.0,
+      "max": 720.0
+    },
+    {
+      "name": "PlateLength",
+      "type": "length",
+      "defaultValue": "440",
+      "min": 360.0,
+      "max": 580.0
+    },
+    {
+      "name": "PlateThickness",
+      "type": "length",
+      "defaultValue": "26",
+      "min": 18.0,
+      "max": 42.0
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "embed_plate",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "PlateWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "embed_plate",
+      "target": "length",
+      "terms": [
+        {
+          "parameter": "PlateLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "embed_plate",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "PlateThickness",
+          "coefficient": 1.0
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "embed_plate",
+      "shear_lug_x"
+    ]
+  ]
+}

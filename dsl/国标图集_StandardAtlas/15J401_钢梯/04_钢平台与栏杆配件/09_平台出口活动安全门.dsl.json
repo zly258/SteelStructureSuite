@@ -1,0 +1,297 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "name": "09_平台出口活动安全门",
+    "projectName": "09_平台出口活动安全门",
+    "caseId": "04_钢平台与栏杆配件/09_平台出口活动安全门",
+    "description": "900 mm 宽平台出口活动安全门（双固定P42.4门柱+上下铰链板+P32门扇框架+右侧限位挡块）",
+    "standard": "15J401 / GB 4053.3-2009 / GB 50017-2017",
+    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "geometryOnlyReference": true,
+    "notes": "15J401《钢梯》名义参考尺寸；Windows AutoCAD 2026 真机待复核",
+    "displayName": "09_平台出口活动安全门"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "bp_L",
+      "tag": "门柱底板_左",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 120,
+        "length": 120,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Horizontal",
+        "plateContourSerialized": "-60,-60;60,-60;60,60;-60,60|C:-38,-38,14;38,-38,14;-38,38,14;38,38,14"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "bp_R",
+      "tag": "门柱底板_右",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          900.0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 120,
+        "length": 120,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Horizontal",
+        "plateContourSerialized": "-60,-60;60,-60;60,60;-60,60|C:-38,-38,14;38,-38,14;-38,38,14;38,38,14"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "post_L",
+      "tag": "固定门柱_铰链侧",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          10.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1040.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "post_R",
+      "tag": "固定门柱_挡块侧",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          900.0,
+          0,
+          10.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1040.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "hinge_B",
+      "tag": "下铰链连接板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          21.2,
+          0,
+          260
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 30,
+        "height": 80,
+        "plateThicknessMm": 10
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "hinge_T",
+      "tag": "上铰链连接板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          21.2,
+          0,
+          800
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 30,
+        "height": 80,
+        "plateThicknessMm": 10
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "stile_L",
+      "tag": "门扇竖框_左",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          67.2,
+          0,
+          180.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 780.0
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "stile_R",
+      "tag": "门扇竖框_右",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          842.8,
+          0,
+          180.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 780.0
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "gr_top",
+      "tag": "门扇上横杆",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          83.2,
+          0,
+          944.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 743.6
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "gr_mid",
+      "tag": "门扇中横杆",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          83.2,
+          0,
+          570.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 743.6
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "gr_bot",
+      "tag": "门扇下横杆",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          83.2,
+          0,
+          196.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 743.6
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "stop_1",
+      "tag": "限位挡块板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          858.8,
+          0,
+          520
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 20,
+        "height": 100,
+        "plateThicknessMm": 8
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B"
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "sourceSha256": "db4b1481b715b68eb7263268136450c280c05d36923dd1d91400a8e24fddd28d",
+  "parameters": [
+    {
+      "name": "ColumnHeight",
+      "type": "length",
+      "defaultValue": "3000",
+      "min": 2400,
+      "max": 3600
+    },
+    {
+      "name": "ColumnSection",
+      "type": "section",
+      "defaultValue": "P168x6",
+      "choices": [
+        "P140x6",
+        "P159x6",
+        "P168x6",
+        "P219x8"
+      ]
+    },
+    {
+      "name": "BasePlateSize",
+      "type": "length",
+      "defaultValue": "400",
+      "min": 320,
+      "max": 520
+    },
+    {
+      "name": "BasePlateThickness",
+      "type": "length",
+      "defaultValue": "12",
+      "min": 10,
+      "max": 20
+    },
+    {
+      "name": "TopRailDiameter",
+      "type": "length",
+      "defaultValue": "42",
+      "min": 32,
+      "max": 52
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "sp1_col",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "ColumnHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "sp1_col",
+      "target": "columnSection",
+      "parameter": "ColumnSection"
+    },
+    {
+      "nodeId": "sp1_base",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BasePlateSize",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "sp1_base",
+      "target": "length",
+      "terms": [
+        {
+          "parameter": "BasePlateSize",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "sp1_base",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "BasePlateThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "sp1_col",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BasePlateThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "sp1_rail_top",
+      "target": "circularTubePath.outerDiameterMm",
+      "terms": [
+        {
+          "parameter": "TopRailDiameter",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "sp1_rail_top",
+      "target": "circularTubePath.helixRiseMm",
+      "terms": [
+        {
+          "parameter": "ColumnHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "sp1_rail_mid",
+      "target": "circularTubePath.helixRiseMm",
+      "terms": [
+        {
+          "parameter": "ColumnHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "sp1_base",
+      "sp1_col"
+    ]
+  ]
+}

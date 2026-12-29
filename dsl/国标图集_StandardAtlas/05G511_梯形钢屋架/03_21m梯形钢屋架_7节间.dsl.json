@@ -1,0 +1,913 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "05G511 03_21m梯形钢屋架_7节间",
+    "displayName": "03_21m梯形钢屋架_7节间",
+    "atlasCode": "05G511《梯形钢屋架》",
+    "itemCode": "05G511-21m-7P",
+    "description": "21m跨7节间陡坡梯形钢屋架（坡度约1:8），跨中上下弦分段加强截面。",
+    "category": "梯形钢屋架 / 05G511",
+    "complexity": "复杂",
+    "tags": [
+      "05G511",
+      "梯形钢屋架",
+      "21m",
+      "7节间",
+      "跨中加强"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; nominal representative atlas dimensions only. Pending Windows AutoCAD 2026 SS_DSL_BATCH_GEOMETRY_TEST validation.",
+    "sourceScope": "Full nominal truss geometry",
+    "note": "依据国家建筑标准设计图集 05G511《梯形钢屋架》名义代表性尺寸编写；仅作参数化几何参考，未附实际设计荷载，不含承载力认证及焊缝实体。尚待 Windows AutoCAD 2026 真机验证。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "BC_01",
+      "tag": "下弦杆-1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "2L100x100x8"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BC_02",
+      "tag": "下弦杆-2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "2L100x100x8"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BC_03",
+      "tag": "下弦杆-3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "2L125x125x10"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BC_04",
+      "tag": "下弦杆-4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          9000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "2L125x125x10"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BC_05",
+      "tag": "下弦杆-5",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "2L125x125x10"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BC_06",
+      "tag": "下弦杆-6",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          15000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "2L100x100x8"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "BC_07",
+      "tag": "下弦杆-7",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          18000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "2L100x100x8"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "TC_01",
+      "tag": "上弦杆-1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1990.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "2L125x125x10"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 374.2857142857
+      }
+    },
+    {
+      "id": "TC_02",
+      "tag": "上弦杆-2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          0.0,
+          2364.2857142857
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "2L125x125x10"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 374.2857142857
+      }
+    },
+    {
+      "id": "TC_03",
+      "tag": "上弦杆-3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0.0,
+          2738.5714285714
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "2L140x140x12"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 374.2857142857
+      }
+    },
+    {
+      "id": "TC_04",
+      "tag": "上弦杆-4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          9000.0,
+          0.0,
+          3112.8571428571
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1500.0
+      },
+      "sections": {
+        "columnSection": "2L140x140x12"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 187.1428571429
+      }
+    },
+    {
+      "id": "TC_05",
+      "tag": "上弦杆-5",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          10500.0,
+          0.0,
+          3300.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1500.0
+      },
+      "sections": {
+        "columnSection": "2L140x140x12"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": -187.1428571429
+      }
+    },
+    {
+      "id": "TC_06",
+      "tag": "上弦杆-6",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000.0,
+          0.0,
+          3112.8571428571
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "2L140x140x12"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": -374.2857142857
+      }
+    },
+    {
+      "id": "TC_07",
+      "tag": "上弦杆-7",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          15000.0,
+          0.0,
+          2738.5714285714
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "2L125x125x10"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": -374.2857142857
+      }
+    },
+    {
+      "id": "TC_08",
+      "tag": "上弦杆-8",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          18000.0,
+          0.0,
+          2364.2857142857
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "2L125x125x10"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": -374.2857142857
+      }
+    },
+    {
+      "id": "VT_01",
+      "tag": "端竖杆",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1990.0
+      },
+      "sections": {
+        "columnSection": "2L63x63x6"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center"
+      }
+    },
+    {
+      "id": "VT_02",
+      "tag": "腹杆竖杆-1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2364.2857142857
+      },
+      "sections": {
+        "columnSection": "2L63x63x6"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center"
+      }
+    },
+    {
+      "id": "VT_03",
+      "tag": "腹杆竖杆-2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2738.5714285714
+      },
+      "sections": {
+        "columnSection": "2L63x63x6"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center"
+      }
+    },
+    {
+      "id": "VT_04",
+      "tag": "腹杆竖杆-3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          9000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3112.8571428571
+      },
+      "sections": {
+        "columnSection": "2L63x63x6"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center"
+      }
+    },
+    {
+      "id": "VT_05",
+      "tag": "腹杆竖杆-4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3112.8571428571
+      },
+      "sections": {
+        "columnSection": "2L63x63x6"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center"
+      }
+    },
+    {
+      "id": "VT_06",
+      "tag": "腹杆竖杆-5",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          15000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2738.5714285714
+      },
+      "sections": {
+        "columnSection": "2L63x63x6"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center"
+      }
+    },
+    {
+      "id": "VT_07",
+      "tag": "腹杆竖杆-6",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          18000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2364.2857142857
+      },
+      "sections": {
+        "columnSection": "2L63x63x6"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center"
+      }
+    },
+    {
+      "id": "VT_08",
+      "tag": "端竖杆",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          21000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1990.0
+      },
+      "sections": {
+        "columnSection": "2L63x63x6"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center"
+      }
+    },
+    {
+      "id": "VT_RIDGE",
+      "tag": "跨中屋脊吊杆",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          10500.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3300.0
+      },
+      "sections": {
+        "columnSection": "2L63x63x6"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center"
+      }
+    },
+    {
+      "id": "DG_01",
+      "tag": "斜腹杆-1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1990.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "2L100x100x8"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": -1990.0
+      }
+    },
+    {
+      "id": "DG_02",
+      "tag": "斜腹杆-2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          0.0,
+          2364.2857142857
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "2L80x80x7"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": -2364.2857142857
+      }
+    },
+    {
+      "id": "DG_03",
+      "tag": "斜腹杆-3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0.0,
+          2738.5714285714
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "2L80x80x7"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": -2738.5714285714
+      }
+    },
+    {
+      "id": "DG_04",
+      "tag": "斜腹杆-4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          9000.0,
+          0.0,
+          3112.8571428571
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "2L80x80x7"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": -3112.8571428571
+      }
+    },
+    {
+      "id": "DG_05",
+      "tag": "斜腹杆-5",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "2L80x80x7"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 2738.5714285714
+      }
+    },
+    {
+      "id": "DG_06",
+      "tag": "斜腹杆-6",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          15000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "2L80x80x7"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 2364.2857142857
+      }
+    },
+    {
+      "id": "DG_07",
+      "tag": "斜腹杆-7",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          18000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "2L100x100x8"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 1990.0
+      }
+    },
+    {
+      "id": "BP_L",
+      "tag": "左端支座底板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -210.0,
+          -160.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 420.0,
+        "length": 320.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "BP_R",
+      "tag": "右端支座底板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          20790.0,
+          -160.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 420.0,
+        "length": 320.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "GP_RIDGE",
+      "tag": "屋脊节点板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          10200.0,
+          0.0,
+          3000.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 600.0,
+        "length": 400.0,
+        "plateThicknessMm": 12.0,
+        "height": 400.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

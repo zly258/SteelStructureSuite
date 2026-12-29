@@ -1,0 +1,1094 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "TrussSpan",
+      "type": "length",
+      "defaultValue": "15000",
+      "min": 12000,
+      "max": 18000
+    },
+    {
+      "name": "EaveHeight",
+      "type": "length",
+      "defaultValue": "1800",
+      "min": 1400,
+      "max": 2400
+    },
+    {
+      "name": "RidgeHeight",
+      "type": "length",
+      "defaultValue": "2550",
+      "min": 2100,
+      "max": 3200
+    },
+    {
+      "name": "BearingPlateThickness",
+      "type": "length",
+      "defaultValue": "16",
+      "min": 12,
+      "max": 30
+    },
+    {
+      "name": "TopChordSection",
+      "type": "section",
+      "defaultValue": "2L100x100x8",
+      "choices": [
+        "2L90x90x8",
+        "2L100x100x8",
+        "2L110x110x10"
+      ]
+    },
+    {
+      "name": "BottomChordSection",
+      "type": "section",
+      "defaultValue": "2L90x90x8",
+      "choices": [
+        "2L80x80x7",
+        "2L90x90x8",
+        "2L100x100x8"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "BC_01",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BC_01",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.2
+        }
+      ]
+    },
+    {
+      "nodeId": "BC_01",
+      "target": "columnSection",
+      "parameter": "BottomChordSection"
+    },
+    {
+      "nodeId": "BC_02",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.2
+        }
+      ]
+    },
+    {
+      "nodeId": "BC_02",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.2
+        }
+      ]
+    },
+    {
+      "nodeId": "BC_02",
+      "target": "columnSection",
+      "parameter": "BottomChordSection"
+    },
+    {
+      "nodeId": "BC_03",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.4
+        }
+      ]
+    },
+    {
+      "nodeId": "BC_03",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.2
+        }
+      ]
+    },
+    {
+      "nodeId": "BC_03",
+      "target": "columnSection",
+      "parameter": "BottomChordSection"
+    },
+    {
+      "nodeId": "BC_04",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.6
+        }
+      ]
+    },
+    {
+      "nodeId": "BC_04",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.2
+        }
+      ]
+    },
+    {
+      "nodeId": "BC_04",
+      "target": "columnSection",
+      "parameter": "BottomChordSection"
+    },
+    {
+      "nodeId": "BC_05",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.8
+        }
+      ]
+    },
+    {
+      "nodeId": "BC_05",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.2
+        }
+      ]
+    },
+    {
+      "nodeId": "BC_05",
+      "target": "columnSection",
+      "parameter": "BottomChordSection"
+    },
+    {
+      "nodeId": "TC_01",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_01",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.2
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_01",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 0.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_01",
+      "target": "endPointOffsetZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": -0.4
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 0.4
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_01",
+      "target": "columnSection",
+      "parameter": "TopChordSection"
+    },
+    {
+      "nodeId": "TC_02",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.2
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_02",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.2
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_02",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": 0.6
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 0.4
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_02",
+      "target": "endPointOffsetZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": -0.4
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 0.4
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_02",
+      "target": "columnSection",
+      "parameter": "TopChordSection"
+    },
+    {
+      "nodeId": "TC_03",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.4
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_03",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.1
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_03",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": 0.2
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 0.8
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_03",
+      "target": "endPointOffsetZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": -0.2
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 0.2
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_03",
+      "target": "columnSection",
+      "parameter": "TopChordSection"
+    },
+    {
+      "nodeId": "TC_04",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_04",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.1
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_04",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": 0.0
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_04",
+      "target": "endPointOffsetZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": 0.2
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": -0.2
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_04",
+      "target": "columnSection",
+      "parameter": "TopChordSection"
+    },
+    {
+      "nodeId": "TC_05",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.6
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_05",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.2
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_05",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": 0.2
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 0.8
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_05",
+      "target": "endPointOffsetZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": 0.4
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": -0.4
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_05",
+      "target": "columnSection",
+      "parameter": "TopChordSection"
+    },
+    {
+      "nodeId": "TC_06",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.8
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_06",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.2
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_06",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": 0.6
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 0.4
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_06",
+      "target": "endPointOffsetZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": 0.4
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": -0.4
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_06",
+      "target": "columnSection",
+      "parameter": "TopChordSection"
+    },
+    {
+      "nodeId": "VT_01",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.0
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_01",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 0.0
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_02",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.2
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_02",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": 0.6
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 0.4
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_03",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.4
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_03",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": 0.2
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 0.8
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_04",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.6
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_04",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": 0.2
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 0.8
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_05",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.8
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_05",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": 0.6
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 0.4
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_06",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_06",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 0.0
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_RIDGE",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_RIDGE",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_01",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.0
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_01",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.2
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_01",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 0.0
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_01",
+      "target": "endPointOffsetZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": -1.0
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": -0.0
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_02",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.2
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_02",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.2
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_02",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": 0.6
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 0.4
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_02",
+      "target": "endPointOffsetZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": -0.6
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": -0.4
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_03",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.4
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_03",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.2
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_03",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": 0.2
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 0.8
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_03",
+      "target": "endPointOffsetZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": -0.2
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": -0.8
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_04",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.6
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_04",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.2
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_04",
+      "target": "endPointOffsetZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": 0.6
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 0.4
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_05",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.8
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_05",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.2
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_05",
+      "target": "endPointOffsetZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "EaveHeight",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 0.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BP_R",
+      "target": "originX",
+      "constant": -210.0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BP_L",
+      "target": "plateThicknessMm",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BearingPlateThickness",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BP_R",
+      "target": "plateThicknessMm",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BearingPlateThickness",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "GP_RIDGE",
+      "target": "originX",
+      "constant": -300.0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "GP_RIDGE",
+      "target": "originZ",
+      "constant": -300.0,
+      "terms": [
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 1.0
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BC_01",
+      "BC_02"
+    ],
+    [
+      "BC_02",
+      "BC_03"
+    ],
+    [
+      "BC_03",
+      "BC_04"
+    ],
+    [
+      "BC_04",
+      "BC_05"
+    ],
+    [
+      "TC_01",
+      "TC_02"
+    ],
+    [
+      "TC_02",
+      "TC_03"
+    ],
+    [
+      "TC_03",
+      "TC_04"
+    ],
+    [
+      "TC_04",
+      "TC_05"
+    ],
+    [
+      "TC_05",
+      "TC_06"
+    ],
+    [
+      "VT_01",
+      "BC_01"
+    ],
+    [
+      "VT_01",
+      "TC_01"
+    ],
+    [
+      "VT_02",
+      "BC_01"
+    ],
+    [
+      "VT_03",
+      "BC_02"
+    ],
+    [
+      "VT_04",
+      "BC_03"
+    ],
+    [
+      "VT_05",
+      "BC_04"
+    ],
+    [
+      "VT_06",
+      "BC_05"
+    ],
+    [
+      "VT_06",
+      "TC_06"
+    ],
+    [
+      "DG_01",
+      "BC_01"
+    ],
+    [
+      "DG_02",
+      "BC_02"
+    ],
+    [
+      "DG_03",
+      "BC_03"
+    ],
+    [
+      "DG_04",
+      "BC_04"
+    ],
+    [
+      "DG_05",
+      "BC_05"
+    ],
+    [
+      "BP_L",
+      "BC_01"
+    ],
+    [
+      "BP_R",
+      "BC_05"
+    ]
+  ],
+  "sourceSha256": "1235d2821bb02c36620549216fba7c15c82c14517f6c245259951a862abaca8f"
+}

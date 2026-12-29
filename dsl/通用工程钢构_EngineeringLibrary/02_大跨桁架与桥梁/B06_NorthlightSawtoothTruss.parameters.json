@@ -1,0 +1,660 @@
+{
+  "version": 1,
+  "sourceSha256": "71e18c1756b7ad881bda8899309d4dd2091dc638e64accccdb5cee80920385cb",
+  "parameters": [
+    {
+      "name": "OriginOffsetX",
+      "type": "length",
+      "defaultValue": "0",
+      "min": 0,
+      "max": 50000
+    },
+    {
+      "name": "OriginOffsetY",
+      "type": "length",
+      "defaultValue": "0",
+      "min": 0,
+      "max": 50000
+    },
+    {
+      "name": "ElevationOffsetZ",
+      "type": "length",
+      "defaultValue": "0",
+      "min": 0,
+      "max": 20000
+    },
+    {
+      "name": "ReferenceSpan",
+      "type": "length",
+      "defaultValue": "7800.0",
+      "min": 5460.0,
+      "max": 10530.0
+    },
+    {
+      "name": "ReferenceHeight",
+      "type": "length",
+      "defaultValue": "3200.0",
+      "min": 2240.0,
+      "max": 4480.0
+    },
+    {
+      "name": "BasePlateThickness",
+      "type": "length",
+      "defaultValue": "20.0",
+      "min": 12.0,
+      "max": 36.0
+    },
+    {
+      "name": "ColumnSection",
+      "type": "section",
+      "defaultValue": "SHS90x90x5",
+      "choices": [
+        "SHS90x90x5",
+        "SHS40x40x3",
+        "SHS40x40x4",
+        "SHS50x50x3"
+      ]
+    },
+    {
+      "name": "ChordBeamSection",
+      "type": "section",
+      "defaultValue": "SHS140x140x6",
+      "choices": [
+        "SHS140x140x6",
+        "SHS30x30x2.5",
+        "SHS100x100x4",
+        "SHS100x100x5"
+      ]
+    },
+    {
+      "name": "ChordBeamSectionAlt1",
+      "type": "section",
+      "defaultValue": "SHS120x120x5",
+      "choices": [
+        "SHS120x120x5",
+        "SHS30x30x2.5",
+        "SHS100x100x4",
+        "SHS100x100x5"
+      ]
+    },
+    {
+      "name": "WebBraceSection",
+      "type": "section",
+      "defaultValue": "SHS80x80x4",
+      "choices": [
+        "SHS80x80x4",
+        "SHS40x40x3",
+        "SHS40x40x4",
+        "SHS50x50x3"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "TC_N",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetX",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_N",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetY",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_N",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ElevationOffsetZ",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_S",
+      "target": "originX",
+      "constant": 2200.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetX",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_S",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetY",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_S",
+      "target": "originZ",
+      "constant": 3200.0,
+      "terms": [
+        {
+          "parameter": "ElevationOffsetZ",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BC1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetX",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BC1",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetY",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BC1",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ElevationOffsetZ",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BC2",
+      "target": "originX",
+      "constant": 2200.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetX",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BC2",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetY",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BC2",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ElevationOffsetZ",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BC3",
+      "target": "originX",
+      "constant": 4800.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetX",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BC3",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetY",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BC3",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ElevationOffsetZ",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BC4",
+      "target": "originX",
+      "constant": 7400.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetX",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BC4",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetY",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BC4",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ElevationOffsetZ",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "VT1",
+      "target": "originX",
+      "constant": 2200.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetX",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "VT1",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetY",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "VT1",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ElevationOffsetZ",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "VT2",
+      "target": "originX",
+      "constant": 4800.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetX",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "VT2",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetY",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "VT2",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ElevationOffsetZ",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "VT3",
+      "target": "originX",
+      "constant": 7400.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetX",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "VT3",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetY",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "VT3",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ElevationOffsetZ",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "DG1",
+      "target": "originX",
+      "constant": 2200.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetX",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "DG1",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetY",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "DG1",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ElevationOffsetZ",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "DG2",
+      "target": "originX",
+      "constant": 4800.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetX",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "DG2",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetY",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "DG2",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ElevationOffsetZ",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "DG3",
+      "target": "originX",
+      "constant": 2200.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetX",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "DG3",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetY",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "DG3",
+      "target": "originZ",
+      "constant": 3200.0,
+      "terms": [
+        {
+          "parameter": "ElevationOffsetZ",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BP_L",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetX",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BP_L",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetY",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BP_L",
+      "target": "originZ",
+      "constant": -20.0,
+      "terms": [
+        {
+          "parameter": "ElevationOffsetZ",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BP_R",
+      "target": "originX",
+      "constant": 10000.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetX",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BP_R",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "OriginOffsetY",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BP_R",
+      "target": "originZ",
+      "constant": -20.0,
+      "terms": [
+        {
+          "parameter": "ElevationOffsetZ",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_S",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ReferenceSpan",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "VT1",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ReferenceHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BP_L",
+      "target": "plateThicknessMm",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BasePlateThickness",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BP_R",
+      "target": "plateThicknessMm",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BasePlateThickness",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_N",
+      "target": "columnSection",
+      "parameter": "ChordBeamSection"
+    },
+    {
+      "nodeId": "TC_S",
+      "target": "columnSection",
+      "parameter": "ChordBeamSection"
+    },
+    {
+      "nodeId": "BC1",
+      "target": "columnSection",
+      "parameter": "ChordBeamSectionAlt1"
+    },
+    {
+      "nodeId": "BC2",
+      "target": "columnSection",
+      "parameter": "ChordBeamSectionAlt1"
+    },
+    {
+      "nodeId": "BC3",
+      "target": "columnSection",
+      "parameter": "ChordBeamSectionAlt1"
+    },
+    {
+      "nodeId": "BC4",
+      "target": "columnSection",
+      "parameter": "ChordBeamSectionAlt1"
+    },
+    {
+      "nodeId": "VT1",
+      "target": "columnSection",
+      "parameter": "ColumnSection"
+    },
+    {
+      "nodeId": "VT2",
+      "target": "columnSection",
+      "parameter": "ColumnSection"
+    },
+    {
+      "nodeId": "VT3",
+      "target": "columnSection",
+      "parameter": "ColumnSection"
+    },
+    {
+      "nodeId": "DG1",
+      "target": "columnSection",
+      "parameter": "WebBraceSection"
+    },
+    {
+      "nodeId": "DG2",
+      "target": "columnSection",
+      "parameter": "WebBraceSection"
+    },
+    {
+      "nodeId": "DG3",
+      "target": "columnSection",
+      "parameter": "WebBraceSection"
+    }
+  ]
+}

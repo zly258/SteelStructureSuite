@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "sourceSha256": "129b1638097ab2c5787e00aaba140b51e050afe73980404af3b691ebb79d9056",
+  "parameters": [
+    {
+      "name": "ColumnHeight",
+      "type": "length",
+      "defaultValue": "1400",
+      "min": 1000.0,
+      "max": 2400.0
+    },
+    {
+      "name": "ColumnSection",
+      "type": "section",
+      "defaultValue": "HW300x300x10x15",
+      "choices": [
+        "HW250x250x9x14",
+        "HW300x300x10x15"
+      ]
+    },
+    {
+      "name": "BraceSection",
+      "type": "section",
+      "defaultValue": "SHS120x120x5",
+      "choices": [
+        "SHS100x100x5",
+        "SHS120x120x5",
+        "SHS140x140x6"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "col_main",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "ColumnHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_main",
+      "target": "columnSection",
+      "parameter": "ColumnSection"
+    },
+    {
+      "nodeId": "brace_up",
+      "target": "columnSection",
+      "parameter": "BraceSection"
+    },
+    {
+      "nodeId": "brace_dn",
+      "target": "columnSection",
+      "parameter": "BraceSection"
+    }
+  ],
+  "contacts": [
+    [
+      "col_main",
+      "gusset_mid"
+    ]
+  ]
+}

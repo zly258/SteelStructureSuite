@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "sourceSha256": "5bfb08b690eee5129969fa9b68f4dc6ca033ae505bc70fb1baa4585ffec15812",
+  "parameters": [
+    {
+      "name": "ContinuousBraceSpan",
+      "type": "length",
+      "defaultValue": "1300",
+      "min": 900.0,
+      "max": 2000.0
+    },
+    {
+      "name": "BraceSection",
+      "type": "section",
+      "defaultValue": "L100x100x8",
+      "choices": [
+        "L80x80x8",
+        "L90x90x8",
+        "L100x100x8",
+        "L125x125x10"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "diag_cont",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "ContinuousBraceSpan",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "diag_cont",
+      "target": "columnSection",
+      "parameter": "BraceSection"
+    },
+    {
+      "nodeId": "diag_sw",
+      "target": "columnSection",
+      "parameter": "BraceSection"
+    },
+    {
+      "nodeId": "diag_ne",
+      "target": "columnSection",
+      "parameter": "BraceSection"
+    }
+  ]
+}

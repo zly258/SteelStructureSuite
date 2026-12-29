@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "sourceSha256": "9634e8ee5caef27cbec9c28ec952808294c564f524de3be66db22e4a335f376b",
+  "parameters": [
+    {
+      "name": "RidgeHeight",
+      "type": "length",
+      "defaultValue": "420",
+      "min": 320,
+      "max": 650
+    },
+    {
+      "name": "FrameWidth",
+      "type": "length",
+      "defaultValue": "2400",
+      "min": 1800,
+      "max": 3200
+    },
+    {
+      "name": "BallastSection",
+      "type": "section",
+      "defaultValue": "RHS80x40x4",
+      "choices": [
+        "RHS80x40x4",
+        "RHS80x50x4",
+        "RHS100x50x4"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "LHI1",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "LHI2",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "RRIDGE",
+      "target": "originZ",
+      "constant": 100.0,
+      "terms": [
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "RIDGE_CAP",
+      "target": "originZ",
+      "constant": 120.0,
+      "terms": [
+        {
+          "parameter": "RidgeHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "FrameWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL1",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "FrameWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "FrameWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL2",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "FrameWidth",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BAL1",
+      "LLO1"
+    ],
+    [
+      "BAL1",
+      "LHI1"
+    ],
+    [
+      "BAL1",
+      "LLO3"
+    ],
+    [
+      "BAL2",
+      "LLO2"
+    ],
+    [
+      "BAL2",
+      "LHI2"
+    ],
+    [
+      "BAL2",
+      "LLO4"
+    ],
+    [
+      "LLO1",
+      "RE_LO"
+    ],
+    [
+      "LHI1",
+      "RRIDGE"
+    ],
+    [
+      "LLO3",
+      "RW_LO"
+    ],
+    [
+      "RRIDGE",
+      "RIDGE_CAP"
+    ]
+  ]
+}

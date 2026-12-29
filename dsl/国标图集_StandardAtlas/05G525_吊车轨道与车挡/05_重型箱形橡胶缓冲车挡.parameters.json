@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "BoxHeight",
+      "type": "length",
+      "defaultValue": "760",
+      "min": 600,
+      "max": 1000
+    },
+    {
+      "name": "BaseLength",
+      "type": "length",
+      "defaultValue": "640",
+      "min": 520,
+      "max": 840
+    },
+    {
+      "name": "BufferBlockDepth",
+      "type": "length",
+      "defaultValue": "120",
+      "min": 80,
+      "max": 180
+    },
+    {
+      "name": "BoxSection",
+      "type": "section",
+      "defaultValue": "BOX400x400x16x20",
+      "choices": [
+        "BOX300x300x14x14",
+        "BOX350x350x16x16",
+        "BOX400x400x16x20"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "box_bumper_col",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "BoxHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "box_bumper_col",
+      "target": "columnSection",
+      "parameter": "BoxSection"
+    },
+    {
+      "nodeId": "heavy_base_plate",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BaseLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "box_top_cap",
+      "target": "originZ",
+      "constant": 724,
+      "terms": [
+        {
+          "parameter": "BoxHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rubber_buffer_block",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "BufferBlockDepth",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "sourceSha256": "691f319199ef8a49633e9a8fffdca8af9c884562473ca328efd1bd05728fe74f"
+}

@@ -1,0 +1,323 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "05G511 06_屋架上弦横向水平支撑单元",
+    "displayName": "06_屋架上弦横向水平支撑单元",
+    "atlasCode": "05G511《梯形钢屋架》",
+    "itemCode": "05G511-SC",
+    "description": "相邻钢屋架间双节间上弦横向水平X形支撑单元，含方管系杆与交叉节点板。",
+    "category": "梯形钢屋架 / 05G511",
+    "complexity": "复杂",
+    "tags": [
+      "05G511",
+      "上弦支撑",
+      "横向水平支撑",
+      "X形交叉"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; nominal representative atlas dimensions only. Pending Windows AutoCAD 2026 SS_DSL_BATCH_GEOMETRY_TEST validation.",
+    "sourceScope": "Full nominal bracing bay geometry",
+    "note": "依据国家建筑标准设计图集 05G511《梯形钢屋架》名义代表性尺寸编写；仅作参数化几何参考，未附实际设计荷载，不含承载力认证及焊缝实体。尚待 Windows AutoCAD 2026 真机验证。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "HB_CHORD_1",
+      "tag": "上弦系杆-1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "HB_CHORD_2",
+      "tag": "上弦系杆-2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          6000.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "HB_STRUT_1",
+      "tag": "端横系杆-左",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "HB_STRUT_2",
+      "tag": "中横系杆",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "HB_STRUT_3",
+      "tag": "端横系杆-右",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "HB_DIAG_1A",
+      "tag": "水平交叉斜撑-1A",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          40.0
+        ],
+        "rotationDeg": 63.4349
+      },
+      "geometry": {
+        "span": 6708.2039324994
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "HB_DIAG_1B",
+      "tag": "水平交叉斜撑-1B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          6000.0,
+          -40.0
+        ],
+        "rotationDeg": -63.4349
+      },
+      "geometry": {
+        "span": 6708.2039324994
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "HB_DIAG_2A",
+      "tag": "水平交叉斜撑-2A",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          0.0,
+          40.0
+        ],
+        "rotationDeg": 63.4349
+      },
+      "geometry": {
+        "span": 6708.2039324994
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "HB_DIAG_2B",
+      "tag": "水平交叉斜撑-2B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          6000.0,
+          -40.0
+        ],
+        "rotationDeg": -63.4349
+      },
+      "geometry": {
+        "span": 6708.2039324994
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "HB_GP_1",
+      "tag": "交叉节点板-1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1350.0,
+          2850.0,
+          -6.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 300.0,
+        "length": 300.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "HB_GP_2",
+      "tag": "交叉节点板-2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4350.0,
+          2850.0,
+          -6.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 300.0,
+        "length": 300.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

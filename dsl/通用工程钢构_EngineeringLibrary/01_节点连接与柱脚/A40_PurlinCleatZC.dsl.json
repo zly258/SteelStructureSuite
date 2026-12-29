@@ -1,0 +1,209 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A40",
+    "projectName": "A40_PurlinCleatZC",
+    "displayName": "A40 PurlinCleatZC / Z/C型檩条托板节点",
+    "description": "Z/C型檩条托板节点。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Bracing & Secondary Brackets",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "bracing-&-secondary-brackets"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "rafter_top",
+        "cleat_plate"
+      ],
+      [
+        "cleat_plate",
+        "cleat_stiff"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "rafter_top",
+      "tag": "rafter_top",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -400.0,
+          0.0,
+          200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "HN350x175x7x11"
+      },
+      "geometry": {
+        "span": 800.0
+      },
+      "options": {}
+    },
+    {
+      "id": "cleat_plate",
+      "tag": "cleat_plate",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -8.0,
+          0.0,
+          375.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 16.0,
+        "length": 160.0,
+        "height": 220.0,
+        "plateThicknessMm": 160.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "cleat_stiff",
+      "tag": "cleat_stiff",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -80.0,
+          0.0,
+          375.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 72.0,
+        "length": 10.0,
+        "height": 160.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;72,0;72,160"
+      }
+    },
+    {
+      "id": "purlin_L",
+      "tag": "purlin_L",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -120.0,
+          -420.0,
+          475.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "sections": {
+        "columnSection": "C200x70x20x2.5"
+      },
+      "geometry": {
+        "span": 340.0
+      },
+      "options": {}
+    },
+    {
+      "id": "purlin_R",
+      "tag": "purlin_R",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -120.0,
+          80.0,
+          475.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "sections": {
+        "columnSection": "C200x70x20x2.5"
+      },
+      "geometry": {
+        "span": 340.0
+      },
+      "options": {}
+    },
+    {
+      "id": "b1_cap",
+      "tag": "b1_cap",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8.0,
+          -35.0,
+          420.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 14.0,
+        "length": 24.0,
+        "height": 24.0,
+        "plateThicknessMm": 24.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "b2_cap",
+      "tag": "b2_cap",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8.0,
+          -35.0,
+          520.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 14.0,
+        "length": 24.0,
+        "height": 24.0,
+        "plateThicknessMm": 24.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

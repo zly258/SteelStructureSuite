@@ -1,0 +1,416 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "02J331_地沟及盖板/08_过管开孔地沟盖板_局部加固",
+    "displayName": "08_过管开孔地沟盖板_局部加固",
+    "description": "02J331 过管开孔地沟盖板（局部加固，名义代表性尺寸）：平钢板盖板中部设 Ø160 真实贯穿圆孔（Polygon |C:），孔周板底焊 4 根 -40x5 井字加固扁钢。",
+    "category": "地沟及盖板 / 02J331",
+    "complexity": "标准",
+    "tags": [
+      "02J331",
+      "地沟及盖板",
+      "geometry-reference",
+      "parametric"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "sourceDrawings": [
+      {
+        "title": "国家建筑标准设计图集 02J331《地沟及盖板》（名义代表性尺寸）",
+        "sourceScope": "面板 plateShapeMode=Polygon 含真实贯穿圆孔 |C:0,0,160；参数化绑定外框/板厚/加固筋截面，开孔轮廓保持固定源坐标。"
+      }
+    ],
+    "designReview": "NotEvaluated; nominal atlas representative dimensions only. Pending Windows AutoCAD 2026 native validation.",
+    "sourceScope": "Nominal representative geometry per 02J331 atlas types; steel members and grating/plate covers only."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "curb_s",
+      "tag": "CB-S",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -325.0,
+          25.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1000.0
+      },
+      "sections": {
+        "columnSection": "L50x50x5"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "sectionRollDeg": 270.0
+      },
+      "engineering": {}
+    },
+    {
+      "id": "curb_n",
+      "tag": "CB-N",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          325.0,
+          25.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1000.0
+      },
+      "sections": {
+        "columnSection": "L50x50x5"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "sectionRollDeg": 0.0
+      },
+      "engineering": {}
+    },
+    {
+      "id": "end_w",
+      "tag": "CE-W",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          25.0,
+          -300.0,
+          25.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 600.0
+      },
+      "sections": {
+        "columnSection": "L50x50x5"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "sectionRollDeg": 0.0
+      },
+      "engineering": {}
+    },
+    {
+      "id": "end_e",
+      "tag": "CE-E",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          975.0,
+          -300.0,
+          25.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 600.0
+      },
+      "sections": {
+        "columnSection": "L50x50x5"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "sectionRollDeg": 270.0
+      },
+      "engineering": {}
+    },
+    {
+      "id": "cover_plate",
+      "tag": "PL-08",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          500.0,
+          0.0,
+          45.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 894.0,
+        "length": 594.0,
+        "plateThicknessMm": 10.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateSurfaceType": "Plain",
+        "plateContourSerialized": "-447.0,-297.0;447.0,-297.0;447.0,297.0;-447.0,297.0|C:0.0,0.0,160.0"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "col_s",
+      "tag": "CL-S",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          392.5,
+          -110.0,
+          25.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 215.0
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "sectionRollDeg": 0.0
+      },
+      "engineering": {}
+    },
+    {
+      "id": "col_n",
+      "tag": "CL-N",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          392.5,
+          110.0,
+          25.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 215.0
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "sectionRollDeg": 0.0
+      },
+      "engineering": {}
+    },
+    {
+      "id": "col_w",
+      "tag": "CL-W",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          390.0,
+          -300.0,
+          25.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 600.0
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "sectionRollDeg": 0.0
+      },
+      "engineering": {}
+    },
+    {
+      "id": "col_e",
+      "tag": "CL-E",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          610.0,
+          -300.0,
+          25.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 600.0
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "sectionRollDeg": 0.0
+      },
+      "engineering": {}
+    },
+    {
+      "id": "anc_sw",
+      "tag": "AN-SW",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          150.0,
+          -325.0,
+          -120.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 120.0
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "anc_se",
+      "tag": "AN-SE",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          850.0,
+          -325.0,
+          -120.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 120.0
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "anc_nw",
+      "tag": "AN-NW",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          150.0,
+          325.0,
+          -120.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 120.0
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "anc_ne",
+      "tag": "AN-NE",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          850.0,
+          325.0,
+          -120.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 120.0
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical"
+      },
+      "engineering": {}
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

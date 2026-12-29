@@ -1,0 +1,510 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "B16 四坡金字塔采光顶网格 / PyramidRoofSkylightGrid",
+    "displayName": "B16 四坡金字塔采光顶网格 / PyramidRoofSkylightGrid",
+    "description": "6m x 6m pyramidal steel skylight grid (rise 2.4m) with perimeter SHS150 ring, mid-height tension ring, hip rafters and ridge mullion.",
+    "category": "SpaceGrid",
+    "tags": [
+      "batch-b",
+      "geometry-reference",
+      "skylight",
+      "pyramid",
+      "roof-grid"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    },
+    "designReview": "NotEvaluated. Geometry reference model without design load certification."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "PER1",
+      "tag": "PER1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "SHS150x150x6"
+      }
+    },
+    {
+      "id": "HIP1",
+      "tag": "HIP1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 45.0
+      },
+      "geometry": {
+        "span": 4242.64
+      },
+      "sections": {
+        "columnSection": "RHS150x80x6"
+      },
+      "options": {
+        "endPointOffsetZ": 2400.0
+      }
+    },
+    {
+      "id": "PER2",
+      "tag": "PER2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "SHS150x150x6"
+      }
+    },
+    {
+      "id": "HIP2",
+      "tag": "HIP2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 135.0
+      },
+      "geometry": {
+        "span": 4242.64
+      },
+      "sections": {
+        "columnSection": "RHS150x80x6"
+      },
+      "options": {
+        "endPointOffsetZ": 2400.0
+      }
+    },
+    {
+      "id": "PER3",
+      "tag": "PER3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          6000.0,
+          0.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "SHS150x150x6"
+      }
+    },
+    {
+      "id": "HIP3",
+      "tag": "HIP3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          6000.0,
+          0.0
+        ],
+        "rotationDeg": -135.0
+      },
+      "geometry": {
+        "span": 4242.64
+      },
+      "sections": {
+        "columnSection": "RHS150x80x6"
+      },
+      "options": {
+        "endPointOffsetZ": 2400.0
+      }
+    },
+    {
+      "id": "PER4",
+      "tag": "PER4",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          6000.0,
+          0.0
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "SHS150x150x6"
+      }
+    },
+    {
+      "id": "HIP4",
+      "tag": "HIP4",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          6000.0,
+          0.0
+        ],
+        "rotationDeg": -45.0
+      },
+      "geometry": {
+        "span": 4242.64
+      },
+      "sections": {
+        "columnSection": "RHS150x80x6"
+      },
+      "options": {
+        "endPointOffsetZ": 2400.0
+      }
+    },
+    {
+      "id": "MID1",
+      "tag": "MID1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1500.0,
+          1500.0,
+          1200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "RHS100x60x4"
+      }
+    },
+    {
+      "id": "MID2",
+      "tag": "MID2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4500.0,
+          1500.0,
+          1200.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "RHS100x60x4"
+      }
+    },
+    {
+      "id": "MID3",
+      "tag": "MID3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4500.0,
+          4500.0,
+          1200.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "RHS100x60x4"
+      }
+    },
+    {
+      "id": "MID4",
+      "tag": "MID4",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1500.0,
+          4500.0,
+          1200.0
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "RHS100x60x4"
+      }
+    },
+    {
+      "id": "RL1",
+      "tag": "RL1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1500.0
+      },
+      "sections": {
+        "columnSection": "RHS100x50x4"
+      },
+      "options": {
+        "endPointOffsetZ": 1200.0
+      }
+    },
+    {
+      "id": "RU1",
+      "tag": "RU1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          1500.0,
+          1200.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1500.0
+      },
+      "sections": {
+        "columnSection": "RHS100x50x4"
+      },
+      "options": {
+        "endPointOffsetZ": 1200.0
+      }
+    },
+    {
+      "id": "RL2",
+      "tag": "RL2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          3000.0,
+          0.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 1500.0
+      },
+      "sections": {
+        "columnSection": "RHS100x50x4"
+      },
+      "options": {
+        "endPointOffsetZ": 1200.0
+      }
+    },
+    {
+      "id": "RU2",
+      "tag": "RU2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4500.0,
+          3000.0,
+          1200.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 1500.0
+      },
+      "sections": {
+        "columnSection": "RHS100x50x4"
+      },
+      "options": {
+        "endPointOffsetZ": 1200.0
+      }
+    },
+    {
+      "id": "RL3",
+      "tag": "RL3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          6000.0,
+          0.0
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 1500.0
+      },
+      "sections": {
+        "columnSection": "RHS100x50x4"
+      },
+      "options": {
+        "endPointOffsetZ": 1200.0
+      }
+    },
+    {
+      "id": "RU3",
+      "tag": "RU3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          4500.0,
+          1200.0
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 1500.0
+      },
+      "sections": {
+        "columnSection": "RHS100x50x4"
+      },
+      "options": {
+        "endPointOffsetZ": 1200.0
+      }
+    },
+    {
+      "id": "RL4",
+      "tag": "RL4",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          3000.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1500.0
+      },
+      "sections": {
+        "columnSection": "RHS100x50x4"
+      },
+      "options": {
+        "endPointOffsetZ": 1200.0
+      }
+    },
+    {
+      "id": "RU4",
+      "tag": "RU4",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1500.0,
+          3000.0,
+          1200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1500.0
+      },
+      "sections": {
+        "columnSection": "RHS100x50x4"
+      },
+      "options": {
+        "endPointOffsetZ": 1200.0
+      }
+    },
+    {
+      "id": "CAP",
+      "tag": "CAP",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          3000.0,
+          2385.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 360.0,
+        "length": 360.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    }
+  ],
+  "connections": []
+}

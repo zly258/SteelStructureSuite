@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "sourceSha256": "e326a9efc0b3b85f3a3743c6a135bca39ed790c3029f92b645369e5cdeff7a26",
+  "parameters": [
+    {
+      "name": "WalkwayWidth",
+      "type": "length",
+      "defaultValue": "720",
+      "min": 620,
+      "max": 920
+    },
+    {
+      "name": "TotalRise",
+      "type": "length",
+      "defaultValue": "857.4",
+      "min": 600,
+      "max": 1200
+    },
+    {
+      "name": "StringerSection",
+      "type": "section",
+      "defaultValue": "C10",
+      "choices": [
+        "C8",
+        "C10",
+        "C12.6"
+      ]
+    },
+    {
+      "name": "BracketSection",
+      "type": "section",
+      "defaultValue": "SHS50x50x4",
+      "choices": [
+        "SHS40x40x4",
+        "SHS50x50x4",
+        "SHS60x60x4"
+      ]
+    },
+    {
+      "name": "TreadThickness",
+      "type": "length",
+      "defaultValue": "6",
+      "min": 5,
+      "max": 10
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "sr_str_L",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "WalkwayWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "sr_str_R",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "WalkwayWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "sr_str_L",
+      "target": "endPointOffsetZ",
+      "terms": [
+        {
+          "parameter": "TotalRise",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "sr_str_R",
+      "target": "endPointOffsetZ",
+      "terms": [
+        {
+          "parameter": "TotalRise",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "sr_str_L",
+      "target": "columnSection",
+      "parameter": "StringerSection"
+    },
+    {
+      "nodeId": "sr_str_R",
+      "target": "columnSection",
+      "parameter": "StringerSection"
+    },
+    {
+      "nodeId": "sr_mbrk_L1",
+      "target": "columnSection",
+      "parameter": "BracketSection"
+    },
+    {
+      "nodeId": "sr_mbrk_R1",
+      "target": "columnSection",
+      "parameter": "BracketSection"
+    },
+    {
+      "nodeId": "sr_tr_01",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "TreadThickness",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "sr_mbp_L1",
+      "sr_mbrk_L1"
+    ],
+    [
+      "sr_mbp_R1",
+      "sr_mbrk_R1"
+    ]
+  ]
+}

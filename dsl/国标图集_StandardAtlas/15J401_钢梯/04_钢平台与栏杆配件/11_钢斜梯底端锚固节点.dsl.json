@@ -1,0 +1,174 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "name": "11_钢斜梯底端锚固节点",
+    "projectName": "11_钢斜梯底端锚固节点",
+    "caseId": "04_钢平台与栏杆配件/11_钢斜梯底端锚固节点",
+    "description": "钢斜梯底端锚固节点（220×150×12底板含4×Ø14地脚孔+加劲肋+双耳板+托座垫板+C12.6梯梁）",
+    "standard": "15J401 / GB 4053.3-2009 / GB 50017-2017",
+    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "geometryOnlyReference": true,
+    "notes": "15J401《钢梯》名义参考尺寸；Windows AutoCAD 2026 真机待复核",
+    "displayName": "11_钢斜梯底端锚固节点"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "bp_foot",
+      "tag": "锚固底板_220x150x12",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 220.0,
+        "length": 150.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Horizontal",
+        "plateContourSerialized": "-110,-75;110,-75;110,75;-110,75|C:-75,-45,14;75,-45,14;-75,45,14;75,45,14"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "stiff_1",
+      "tag": "竖向加劲肋板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -60,
+          0,
+          12.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 120,
+        "height": 90,
+        "plateThicknessMm": 10
+      },
+      "options": {
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "0,0;120,0;120,90;0,25"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "seat_1",
+      "tag": "托座垫板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          102.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 120,
+        "length": 53.0,
+        "plateThicknessMm": 8
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "ear_L",
+      "tag": "底端连接耳板_左",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -40,
+          -31.5,
+          12.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 100,
+        "height": 98,
+        "plateThicknessMm": 10
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "ear_R",
+      "tag": "底端连接耳板_右",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -40,
+          31.5,
+          12.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 100,
+        "height": 98,
+        "plateThicknessMm": 10
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "stringer",
+      "tag": "C12.6梯梁底端段",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -30,
+          0,
+          154.5477
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 500
+      },
+      "sections": {
+        "columnSection": "C12.6"
+      },
+      "material": "Q235B",
+      "options": {
+        "endPointOffsetZ": 500
+      }
+    }
+  ]
+}

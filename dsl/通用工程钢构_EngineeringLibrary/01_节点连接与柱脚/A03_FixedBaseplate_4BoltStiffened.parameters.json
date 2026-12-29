@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "sourceSha256": "54135ed3262c77b848487092b13ad4fd451ff1f21de95469f2502ccd35efda03",
+  "parameters": [
+    {
+      "name": "BaseplateWidth",
+      "type": "length",
+      "defaultValue": "480",
+      "min": 420.0,
+      "max": 620.0
+    },
+    {
+      "name": "BaseplateLength",
+      "type": "length",
+      "defaultValue": "400",
+      "min": 340.0,
+      "max": 540.0
+    },
+    {
+      "name": "BaseplateThickness",
+      "type": "length",
+      "defaultValue": "24",
+      "min": 18.0,
+      "max": 40.0
+    },
+    {
+      "name": "ColumnStubHeight",
+      "type": "length",
+      "defaultValue": "900",
+      "min": 600.0,
+      "max": 1600.0
+    },
+    {
+      "name": "ColumnSection",
+      "type": "section",
+      "defaultValue": "HW250x250x9x14",
+      "choices": [
+        "HW200x200x8x12",
+        "HW250x250x9x14",
+        "HW300x300x10x15"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "baseplate",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BaseplateWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "baseplate",
+      "target": "length",
+      "terms": [
+        {
+          "parameter": "BaseplateLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "baseplate",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "BaseplateThickness",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_main",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "ColumnStubHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_main",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "BaseplateThickness",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_main",
+      "target": "columnSection",
+      "parameter": "ColumnSection"
+    }
+  ],
+  "contacts": [
+    [
+      "baseplate",
+      "col_main"
+    ],
+    [
+      "rib_px_f",
+      "baseplate"
+    ]
+  ]
+}

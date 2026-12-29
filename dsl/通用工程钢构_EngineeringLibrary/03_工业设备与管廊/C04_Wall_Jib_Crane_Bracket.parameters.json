@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "sourceSha256": "9514b4cd4053291187a056333a02a1e09d6fa1b25b0eeccc365214b75cc18e09",
+  "parameters": [
+    {
+      "name": "BoomReach",
+      "type": "length",
+      "defaultValue": "3200",
+      "min": 2200,
+      "max": 4500
+    },
+    {
+      "name": "PostHeight",
+      "type": "length",
+      "defaultValue": "2200",
+      "min": 1600,
+      "max": 3200
+    },
+    {
+      "name": "BoomSection",
+      "type": "section",
+      "defaultValue": "I28a",
+      "choices": [
+        "I22a",
+        "I25a",
+        "I28a",
+        "I32a"
+      ]
+    },
+    {
+      "name": "TieSection",
+      "type": "section",
+      "defaultValue": "P114x6",
+      "choices": [
+        "P89x5",
+        "P108x5",
+        "P114x6"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "king_post",
+      "target": "height",
+      "constant": -100,
+      "terms": [
+        {
+          "parameter": "PostHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "jib_boom",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BoomReach",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "jib_boom",
+      "target": "originZ",
+      "constant": -100,
+      "terms": [
+        {
+          "parameter": "PostHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "jib_boom",
+      "target": "columnSection",
+      "parameter": "BoomSection"
+    },
+    {
+      "nodeId": "tie_rod",
+      "target": "columnSection",
+      "parameter": "TieSection"
+    }
+  ]
+}

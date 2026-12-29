@@ -1,0 +1,228 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A41",
+    "projectName": "A41_MezzanineHangerBracket",
+    "displayName": "A41 MezzanineHangerBracket / 夹层吊杆悬吊托架",
+    "description": "夹层吊杆悬吊托架。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Bracing & Secondary Brackets",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "bracing-&-secondary-brackets"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "bot_seat_plate",
+        "lower_beam"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "upper_girder",
+      "tag": "upper_girder",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -500.0,
+          0.0,
+          950.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      },
+      "geometry": {
+        "span": 1000.0
+      },
+      "options": {}
+    },
+    {
+      "id": "top_lug_base",
+      "tag": "top_lug_base",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          738.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 220.0,
+        "length": 200.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "top_ear_1",
+      "tag": "top_ear_1",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -60.0,
+          40.0,
+          620.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 120.0,
+        "length": 12.0,
+        "height": 118.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "top_ear_2",
+      "tag": "top_ear_2",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -60.0,
+          -40.0,
+          620.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 120.0,
+        "length": 12.0,
+        "height": 118.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "hanger_rod",
+      "tag": "hanger_rod",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          336.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D30"
+      },
+      "geometry": {
+        "height": 284.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "bot_seat_plate",
+      "tag": "bot_seat_plate",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          120.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 240.0,
+        "length": 200.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "lower_beam",
+      "tag": "lower_beam",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -400.0,
+          0.0,
+          236.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "geometry": {
+        "span": 800.0
+      },
+      "options": {}
+    },
+    {
+      "id": "bot_washer",
+      "tag": "bot_washer",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          108.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 70.0,
+        "length": 70.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

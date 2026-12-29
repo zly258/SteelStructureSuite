@@ -1,0 +1,554 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "C10_Chute_Hanger_Frame",
+    "category": "crane_hoist_handling",
+    "description": "Suspended chute stiffener ring cage with four corner angles and threaded suspension rods",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "batch": "C",
+    "engineeringReviewStatus": "unreviewed_geometry_and_parametric_assembly",
+    "displayName": "C10_Chute_Hanger_Frame",
+    "projectName": "C10_Chute_Hanger_Frame"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "corner_00",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1800
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "corner_10",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600,
+          0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1800
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "corner_01",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          1200,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1800
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "corner_11",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600,
+          1200,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1800
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "hanger_L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -300,
+          0,
+          1800
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1200.0
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "hanger_R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1900,
+          0,
+          1800
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1200.0
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rod_00",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -300,
+          0,
+          1800
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 900
+      },
+      "sections": {
+        "columnSection": "D30"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rod_01",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -300,
+          1200,
+          1800
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 900
+      },
+      "sections": {
+        "columnSection": "D30"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rod_10",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1900,
+          0,
+          1800
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 900
+      },
+      "sections": {
+        "columnSection": "D30"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rod_11",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1900,
+          1200,
+          1800
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 900
+      },
+      "sections": {
+        "columnSection": "D30"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "ringF_150",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          150
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1600.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "ringB_150",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          1200,
+          150
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1600.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "ringL_150",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          150
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1200.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "ringR_150",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600,
+          0,
+          150
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1200.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "ringF_900",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          900
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1600.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "ringB_900",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          1200,
+          900
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1600.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "ringL_900",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          900
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1200.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "ringR_900",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600,
+          0,
+          900
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1200.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "ringF_1700",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          1700
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1600.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "ringB_1700",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          1200,
+          1700
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1600.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "ringL_1700",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          1700
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1200.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "ringR_1700",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600,
+          0,
+          1700
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1200.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "top_tie_L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -300,
+          0,
+          1800
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 300.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "top_tie_R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600,
+          0,
+          1800
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 300.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    }
+  ]
+}

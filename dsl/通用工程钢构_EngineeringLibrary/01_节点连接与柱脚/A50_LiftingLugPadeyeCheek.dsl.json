@@ -1,0 +1,198 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A50",
+    "projectName": "A50_LiftingLugPadeyeCheek",
+    "displayName": "A50 LiftingLugPadeyeCheek / 带补强贴板吊耳",
+    "description": "带补强贴板吊耳。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Anchor & Embedment Assemblies",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "anchor-&-embedment-assemblies"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "base_plate",
+        "padeye_main"
+      ],
+      [
+        "padeye_main",
+        "cheek_L"
+      ],
+      [
+        "padeye_main",
+        "cheek_R"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "base_plate",
+      "tag": "base_plate",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          150.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 440.0,
+        "length": 260.0,
+        "plateThicknessMm": 24.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "padeye_main",
+      "tag": "padeye_main",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 300.0,
+        "length": 26.0,
+        "height": 340.0,
+        "plateThicknessMm": 26.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;300,0;300,190;A:150,190,150,0,180;0,190|C:150,190,64"
+      }
+    },
+    {
+      "id": "cheek_L",
+      "tag": "cheek_L",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          150.0,
+          20.0,
+          214.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 230.0,
+        "length": 14.0,
+        "height": 230.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "A:0,0,115,0,180;A:0,0,115,180,180|C:0,0,64"
+      }
+    },
+    {
+      "id": "cheek_R",
+      "tag": "cheek_R",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          150.0,
+          -20.0,
+          214.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 230.0,
+        "length": 14.0,
+        "height": 230.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "A:0,0,115,0,180;A:0,0,115,180,180|C:0,0,64"
+      }
+    },
+    {
+      "id": "base_rib_L",
+      "tag": "base_rib_L",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          142.0,
+          65.0,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 16.0,
+        "length": 104.0,
+        "height": 74.0,
+        "plateThicknessMm": 104.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "base_rib_R",
+      "tag": "base_rib_R",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          142.0,
+          -65.0,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 16.0,
+        "length": 104.0,
+        "height": 74.0,
+        "plateThicknessMm": 104.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

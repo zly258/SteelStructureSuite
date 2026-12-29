@@ -1,0 +1,327 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "05_重型箱形橡胶缓冲车挡",
+    "description": "05G525 重型箱形橡胶缓冲车挡（箱形柱本体+竖向加劲肋+橡胶缓冲器安装板）",
+    "atlas": "05G525",
+    "dimensionBasis": "名义代表尺寸（基于国标图集典型构造，非逐页照抄；待 Windows AutoCAD 2026 真机验证）",
+    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "tags": [
+      "05G525",
+      "参数化构件节点",
+      "几何入口"
+    ],
+    "displayName": "05_重型箱形橡胶缓冲车挡",
+    "projectName": "05_重型箱形橡胶缓冲车挡"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "heavy_girder",
+      "tag": "重型吊车梁",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -700.0,
+          0.0,
+          350.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1400.0
+      },
+      "sections": {
+        "columnSection": "BH700x300x12x20"
+      },
+      "material": "Q345B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "heavy_rail",
+      "tag": "QU80轨道段",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -700.0,
+          0.0,
+          765.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 650.0
+      },
+      "sections": {
+        "columnSection": "QU80"
+      },
+      "material": "U71Mn",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "heavy_base_plate",
+      "tag": "重型车挡底板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          280.0,
+          0.0,
+          700.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 640.0,
+        "length": 360.0,
+        "plateThicknessMm": 24.0
+      },
+      "sections": {},
+      "material": "Q345B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "box_bumper_col",
+      "tag": "箱形车挡本体",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          340.0,
+          0.0,
+          724.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 760.0
+      },
+      "sections": {
+        "columnSection": "BOX400x400x16x20"
+      },
+      "material": "Q345B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "side_stiff_fl",
+      "tag": "侧向加劲肋_前左",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          340.0,
+          -208.0,
+          724.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 240.0,
+        "height": 520.0,
+        "plateThicknessMm": 16.0
+      },
+      "sections": {},
+      "material": "Q345B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "side_stiff_fr",
+      "tag": "侧向加劲肋_前右",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          340.0,
+          208.0,
+          724.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 240.0,
+        "height": 520.0,
+        "plateThicknessMm": 16.0
+      },
+      "sections": {},
+      "material": "Q345B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "buffer_mount_plate",
+      "tag": "橡胶缓冲器安装板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          128.0,
+          0.0,
+          1140.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 320.0,
+        "plateThicknessMm": 24.0,
+        "height": 320.0
+      },
+      "sections": {},
+      "material": "Q345B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-160,-160;160,-160;160,160;-160,160|C:-110,-110,24;110,-110,24;-110,110,24;110,110,24",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "rubber_buffer_block",
+      "tag": "橡胶缓冲块(等效)",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          56.0,
+          0.0,
+          1020.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 240.0,
+        "height": 240.0,
+        "plateThicknessMm": 120.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "box_top_cap",
+      "tag": "箱顶封板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          340.0,
+          0.0,
+          1484.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 420.0,
+        "length": 420.0,
+        "plateThicknessMm": 20.0
+      },
+      "sections": {},
+      "material": "Q345B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "rear_gusset",
+      "tag": "后侧斜肋板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          540.0,
+          0.0,
+          724.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 180.0,
+        "plateThicknessMm": 16.0,
+        "height": 480.0
+      },
+      "sections": {},
+      "material": "Q345B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "0,0;180,0;0,480",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

@@ -1,0 +1,558 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "C11_Apron_Feeder_Support",
+    "category": "crane_hoist_handling",
+    "description": "Six-leg apron-feeder support frame with deep longitudinal girders and braced bents",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "batch": "C",
+    "engineeringReviewStatus": "unreviewed_geometry_and_parametric_assembly",
+    "displayName": "C11_Apron_Feeder_Support",
+    "projectName": "C11_Apron_Feeder_Support"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "rail_F",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          1800
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5200.0
+      },
+      "sections": {
+        "columnSection": "HN450x200x9x14"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rail_B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          1800,
+          1800
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5200.0
+      },
+      "sections": {
+        "columnSection": "HN450x200x9x14"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "brace_F1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          250
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2600.0
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 1400
+      }
+    },
+    {
+      "id": "brace_B1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          1800,
+          250
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2600.0
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 1400
+      }
+    },
+    {
+      "id": "brace_F2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2600.0,
+          0,
+          1650
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2600.0
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": -1400
+      }
+    },
+    {
+      "id": "brace_B2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2600.0,
+          1800,
+          1650
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2600.0
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": -1400
+      }
+    },
+    {
+      "id": "bp_0F",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 380,
+        "length": 380,
+        "plateThicknessMm": 22
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "bp_0B",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          1800,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 380,
+        "length": 380,
+        "plateThicknessMm": 22
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "leg_0F",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          22
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1778
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "leg_0B",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          1800,
+          22
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1778
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "xb_0",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          1800
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1800.0
+      },
+      "sections": {
+        "columnSection": "HN300x150x6.5x9"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "tie_0",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          756.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1800.0
+      },
+      "sections": {
+        "columnSection": "C18a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "bp_1F",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2600.0,
+          0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 380,
+        "length": 380,
+        "plateThicknessMm": 22
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "bp_1B",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2600.0,
+          1800,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 380,
+        "length": 380,
+        "plateThicknessMm": 22
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "leg_1F",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2600.0,
+          0,
+          22
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1778
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "leg_1B",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2600.0,
+          1800,
+          22
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1778
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "xb_1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2600.0,
+          0,
+          1800
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1800.0
+      },
+      "sections": {
+        "columnSection": "HN300x150x6.5x9"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "tie_1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2600.0,
+          0,
+          756.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1800.0
+      },
+      "sections": {
+        "columnSection": "C18a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "bp_2F",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5200,
+          0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 380,
+        "length": 380,
+        "plateThicknessMm": 22
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "bp_2B",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5200,
+          1800,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 380,
+        "length": 380,
+        "plateThicknessMm": 22
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "leg_2F",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5200,
+          0,
+          22
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1778
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "leg_2B",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5200,
+          1800,
+          22
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1778
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "xb_2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5200,
+          0,
+          1800
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1800.0
+      },
+      "sections": {
+        "columnSection": "HN300x150x6.5x9"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "tie_2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5200,
+          0,
+          756.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1800.0
+      },
+      "sections": {
+        "columnSection": "C18a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    }
+  ]
+}

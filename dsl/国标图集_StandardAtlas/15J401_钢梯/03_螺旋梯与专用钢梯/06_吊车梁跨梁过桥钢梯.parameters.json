@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "sourceSha256": "76194d89746599e91a14c2e7764cad1669df55e8b097ec6cf9a02be105a6abc4",
+  "parameters": [
+    {
+      "name": "BridgeWidth",
+      "type": "length",
+      "defaultValue": "800",
+      "min": 650,
+      "max": 1000
+    },
+    {
+      "name": "DeckLength",
+      "type": "length",
+      "defaultValue": "1000",
+      "min": 800,
+      "max": 1400
+    },
+    {
+      "name": "ClearHeight",
+      "type": "length",
+      "defaultValue": "1200",
+      "min": 900,
+      "max": 1600
+    },
+    {
+      "name": "LegSection",
+      "type": "section",
+      "defaultValue": "SHS60x60x4",
+      "choices": [
+        "SHS50x50x4",
+        "SHS60x60x4",
+        "SHS80x80x5"
+      ]
+    },
+    {
+      "name": "StringerSection",
+      "type": "section",
+      "defaultValue": "C12.6",
+      "choices": [
+        "C10",
+        "C12.6",
+        "C14a"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "cb_deck",
+      "target": "length",
+      "terms": [
+        {
+          "parameter": "BridgeWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "cb_deck",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "DeckLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "cb_leg1",
+      "target": "columnSection",
+      "parameter": "LegSection"
+    },
+    {
+      "nodeId": "cb_leg2",
+      "target": "columnSection",
+      "parameter": "LegSection"
+    },
+    {
+      "nodeId": "cb_leg3",
+      "target": "columnSection",
+      "parameter": "LegSection"
+    },
+    {
+      "nodeId": "cb_leg4",
+      "target": "columnSection",
+      "parameter": "LegSection"
+    },
+    {
+      "nodeId": "cb_str_L1",
+      "target": "columnSection",
+      "parameter": "StringerSection"
+    },
+    {
+      "nodeId": "cb_str_R1",
+      "target": "columnSection",
+      "parameter": "StringerSection"
+    },
+    {
+      "nodeId": "cb_str_L2",
+      "target": "columnSection",
+      "parameter": "StringerSection"
+    },
+    {
+      "nodeId": "cb_str_R2",
+      "target": "columnSection",
+      "parameter": "StringerSection"
+    },
+    {
+      "nodeId": "cb_deck",
+      "target": "originZ",
+      "constant": -8,
+      "terms": [
+        {
+          "parameter": "ClearHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "cb_bp1",
+      "cb_leg1"
+    ],
+    [
+      "cb_leg1",
+      "cb_deck"
+    ]
+  ]
+}

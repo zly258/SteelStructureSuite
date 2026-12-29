@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "sourceSha256": "062795df7c7ab89ce31d50638c60b628e77dcbaef87dd04e446611d76963be6a",
+  "parameters": [
+    {
+      "name": "PortalSpan",
+      "type": "length",
+      "defaultValue": "9600",
+      "min": 7000,
+      "max": 12000
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "BP1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PortalSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BP2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PortalSpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "COL1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PortalSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "COL2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PortalSpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CH_BOT",
+      "target": "originX",
+      "constant": 162.5,
+      "terms": [
+        {
+          "parameter": "PortalSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CH_BOT",
+      "target": "span",
+      "constant": -325.0,
+      "terms": [
+        {
+          "parameter": "PortalSpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CH_TOP",
+      "target": "originX",
+      "constant": 162.5,
+      "terms": [
+        {
+          "parameter": "PortalSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CH_TOP",
+      "target": "span",
+      "constant": -325.0,
+      "terms": [
+        {
+          "parameter": "PortalSpan",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BP1",
+      "COL1"
+    ],
+    [
+      "BP2",
+      "COL2"
+    ],
+    [
+      "COL1",
+      "CH_BOT"
+    ],
+    [
+      "COL2",
+      "CH_TOP"
+    ],
+    [
+      "CH_BOT",
+      "SP3"
+    ],
+    [
+      "SP3",
+      "CH_TOP"
+    ]
+  ]
+}

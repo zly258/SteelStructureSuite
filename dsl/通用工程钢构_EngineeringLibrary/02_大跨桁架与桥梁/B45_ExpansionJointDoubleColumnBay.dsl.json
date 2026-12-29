@@ -1,0 +1,270 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "B45 伸缩缝双柱连接单元 / ExpansionJointDoubleColumnBay",
+    "displayName": "B45 伸缩缝双柱连接单元 / ExpansionJointDoubleColumnBay",
+    "description": "Expansion-joint double-column steel bay with paired HW250 columns separated by 180mm thermal gap, independent girder stubs and sliding plate.",
+    "category": "SecondaryFraming",
+    "tags": [
+      "batch-b",
+      "geometry-reference",
+      "facade",
+      "expansion-joint",
+      "double-column"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    },
+    "designReview": "NotEvaluated. Geometry reference model without design load certification."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "COL_L",
+      "tag": "COL_L",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -450.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 4800.0
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      }
+    },
+    {
+      "id": "COL_R",
+      "tag": "COL_R",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          450.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 4800.0
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      }
+    },
+    {
+      "id": "G_L",
+      "tag": "G_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -3200.0,
+          0.0,
+          4800.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2750.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      }
+    },
+    {
+      "id": "G_R",
+      "tag": "G_R",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          450.0,
+          0.0,
+          4800.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2750.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      }
+    },
+    {
+      "id": "FL_L",
+      "tag": "FL_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -3200.0,
+          0.0,
+          2400.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2750.0
+      },
+      "sections": {
+        "columnSection": "HN300x150x6.5x9"
+      }
+    },
+    {
+      "id": "FL_R",
+      "tag": "FL_R",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          450.0,
+          0.0,
+          2400.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2750.0
+      },
+      "sections": {
+        "columnSection": "HN300x150x6.5x9"
+      }
+    },
+    {
+      "id": "CL_OUT",
+      "tag": "CL_OUT",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -3200.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 4800.0
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12"
+      }
+    },
+    {
+      "id": "CR_OUT",
+      "tag": "CR_OUT",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3200.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 4800.0
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12"
+      }
+    },
+    {
+      "id": "SLD_TOP",
+      "tag": "SLD_TOP",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          5000.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1200.0,
+        "length": 400.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BPL",
+      "tag": "BPL",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -450.0,
+          0.0,
+          -24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 420.0,
+        "length": 420.0,
+        "plateThicknessMm": 24.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BPR",
+      "tag": "BPR",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          450.0,
+          0.0,
+          -24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 420.0,
+        "length": 420.0,
+        "plateThicknessMm": 24.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    }
+  ],
+  "connections": []
+}

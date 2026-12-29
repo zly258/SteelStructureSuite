@@ -1,0 +1,244 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D26_Modular_PrefabRoom_Chassis",
+    "displayName": "模块化箱房钢底盘框架 / Modular Prefab Room Steel Chassis",
+    "description": "Prefab room channel floor chassis with 5 transverse floor joists and 4 corner stub columns.",
+    "category": "能源冷弯货架市政与模块化钢构 / Modular & Container",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "modular",
+      "chassis"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D26) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "FX1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2900.0,
+          -1400.0,
+          80.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 5800.0
+      },
+      "sections": {
+        "columnSection": "RHS160x80x6"
+      }
+    },
+    {
+      "id": "FX2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2900.0,
+          1400.0,
+          80.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 5800.0
+      },
+      "sections": {
+        "columnSection": "RHS160x80x6"
+      }
+    },
+    {
+      "id": "J1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2700.0,
+          -1360.0,
+          80.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 2720.0
+      },
+      "sections": {
+        "columnSection": "RHS160x80x6"
+      }
+    },
+    {
+      "id": "J2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1400.0,
+          -1360.0,
+          80.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 2720.0
+      },
+      "sections": {
+        "columnSection": "RHS160x80x6"
+      }
+    },
+    {
+      "id": "J3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -1360.0,
+          80.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 2720.0
+      },
+      "sections": {
+        "columnSection": "RHS160x80x6"
+      }
+    },
+    {
+      "id": "J4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1400.0,
+          -1360.0,
+          80.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 2720.0
+      },
+      "sections": {
+        "columnSection": "RHS160x80x6"
+      }
+    },
+    {
+      "id": "J5",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2700.0,
+          -1360.0,
+          80.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 2720.0
+      },
+      "sections": {
+        "columnSection": "RHS160x80x6"
+      }
+    },
+    {
+      "id": "STUB1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2700.0,
+          -1400.0,
+          160.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 320.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      }
+    },
+    {
+      "id": "STUB2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2700.0,
+          -1400.0,
+          160.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 320.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      }
+    },
+    {
+      "id": "STUB3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2700.0,
+          1400.0,
+          160.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 320.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      }
+    },
+    {
+      "id": "STUB4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2700.0,
+          1400.0,
+          160.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 320.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1385 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "11_落地柱支撑室外单跑钢梯",
+    "displayName": "11_落地柱支撑室外单跑钢梯",
+    "description": "15J401落地柱支撑室外单跑45°钢梯，H=3600mm，W=1000mm，跨中X=1800mm设双SHS100x100x5落地支承柱、C16a横梁及L63x63x5斜撑。",
+    "category": "02_钢斜梯 / 15J401钢梯",
+    "complexity": "复杂",
+    "tags": [
+      "15J401",
+      "batch2",
+      "02_钢斜梯",
+      "geometry-reference",
+      "45deg"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "atlasReference": "15J401《钢梯》（名义参考尺寸，非施工图认证）",
+    "nominalSlopeDeg": 45,
+    "nominalRiseMm": 3600,
+    "nominalRunMm": 3600,
+    "nominalWidthMm": 1000,
+    "notes": "Nominal 15J401 reference dimensions. Pending Windows AutoCAD 2026 SS_DSL_BATCH_TEST native verification.",
+    "designReview": "NotEvaluated; no project-specific structural loads supplied. Strict validationPolicy retained. Offline Manifold verified; AutoCAD 2026 native CAD check pending."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "S11_StrL",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          536.5,
+          70.71
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3600.0
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 3600.0
+      }
+    },
+    {
+      "id": "S11_StrR",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -536.5,
+          70.71
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3600.0
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical180",
+        "endPointOffsetZ": 3600.0
+      }
+    },
+    {
+      "id": "S11_BotBpL",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          536.5,
+          -14.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 240.0,
+        "length": 160.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-120.0,-80.0;120.0,-80.0;120.0,80.0;-120.0,80.0|C:-90.0,-50.0,18.0;90.0,-50.0,18.0;90.0,50.0,18.0;-90.0,50.0,18.0"
+      }
+    },
+    {
+      "id": "S11_BotBpR",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -536.5,
+          -14.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 240.0,
+        "length": 160.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-120.0,-80.0;120.0,-80.0;120.0,80.0;-120.0,80.0|C:-90.0,-50.0,18.0;90.0,-50.0,18.0;90.0,50.0,18.0;-90.0,50.0,18.0"
+      }
+    },
+    {
+      "id": "S11_TopBpL",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3781.71,
+          536.5,
+          3585.5
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 220.0,
+        "length": 160.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-110.0,-80.0;110.0,-80.0;110.0,80.0;-110.0,80.0|C:-80.0,-50.0,18.0;80.0,-50.0,18.0;80.0,50.0,18.0;-80.0,50.0,18.0"
+      }
+    },
+    {
+      "id": "S11_TopBpR",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3781.71,
+          -536.5,
+          3585.5
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 220.0,
+        "length": 160.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-110.0,-80.0;110.0,-80.0;110.0,80.0;-110.0,80.0|C:-80.0,-50.0,18.0;80.0,-50.0,18.0;80.0,50.0,18.0;-80.0,50.0,18.0"
+      }
+    },
+    {
+      "id": "S11_Tread01",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          110.0,
+          -498.0,
+          298.71
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #1",
+        "lengthMm": 260.0,
+        "widthMm": 996.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S11_Tread02",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          350.0,
+          -498.0,
+          538.71
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #2",
+        "lengthMm": 260.0,
+        "widthMm": 996.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S11_Tread03",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          590.0,
+          -498.0,
+          778.71
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #3",
+        "lengthMm": 260.0,
+        "widthMm": 996.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S11_Tread04",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          830.0,
+          -498.0,
+          1018.71
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #4",
+        "lengthMm": 260.0,
+        "widthMm": 996.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S11_Tread05",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1070.0,
+          -498.0,
+          1258.71
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #5",
+        "lengthMm": 260.0,
+        "widthMm": 996.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S11_Tread06",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1310.0,
+          -498.0,
+          1498.71
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #6",
+        "lengthMm": 260.0,
+        "widthMm": 996.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S11_Tread07",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1550.0,
+          -498.0,
+          1738.71
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #7",
+        "lengthMm": 260.0,
+        "widthMm": 996.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S11_Tread08",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1790.0,
+          -498.0,
+          1978.71
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #8",
+        "lengthMm": 260.0,
+        "widthMm": 996.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S11_Tread09",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2030.0,
+          -498.0,
+          2218.71
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #9",
+        "lengthMm": 260.0,
+        "widthMm": 996.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S11_Tread10",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2270.0,
+          -498.0,
+          2458.71
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #10",
+        "lengthMm": 260.0,
+        "widthMm": 996.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S11_Tread11",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2510.0,
+          -498.0,
+          2698.71
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #11",
+        "lengthMm": 260.0,
+        "widthMm": 996.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S11_Tread12",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2750.0,
+          -498.0,
+          2938.71
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #12",
+        "lengthMm": 260.0,
+        "widthMm": 996.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S11_Tread13",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2990.0,
+          -498.0,
+          3178.71
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #13",
+        "lengthMm": 260.0,
+        "widthMm": 996.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S11_Tread14",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3230.0,
+          -498.0,
+          3418.71
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #14",
+        "lengthMm": 260.0,
+        "widthMm": 996.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S11_Post_L1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          216.0,
+          536.5,
+          450.33
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1050.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "S11_Cap_L1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          216.0,
+          536.5,
+          1500.83
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 50.4,
+        "length": 50.4,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "S11_Post_L2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1272.0,
+          536.5,
+          1506.33
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1050.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "S11_Cap_L2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1272.0,
+          536.5,
+          2556.83
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 50.4,
+        "length": 50.4,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "S11_Post_L3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2328.0,
+          536.5,
+          2562.33
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1050.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "S11_Cap_L3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2328.0,
+          536.5,
+          3612.83
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 50.4,
+        "length": 50.4,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "S11_Post_L4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3384.0,
+          536.5,
+          3618.33
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1050.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "S11_Cap_L4",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3384.0,
+          536.5,
+          4668.83
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 50.4,
+        "length": 50.4,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "S11_TopRail_L1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          254.19,
+          536.5,
+          1476.12
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 979.62
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 979.62
+      }
+    },
+    {
+      "id": "S11_MidRail_L1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          254.19,
+          536.5,
+          1035.12
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 979.62
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 979.62
+      }
+    },
+    {
+      "id": "S11_TopRail_L2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1310.19,
+          536.5,
+          2532.12
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 979.62
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 979.62
+      }
+    },
+    {
+      "id": "S11_MidRail_L2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1310.19,
+          536.5,
+          2091.12
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 979.62
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 979.62
+      }
+    },
+    {
+      "id": "S11_TopRail_L3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2366.19,
+          536.5,
+          3588.12
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 979.62
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 979.62
+      }
+    },
+    {
+      "id": "S11_MidRail_L3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2366.19,
+          536.5,
+          3147.12
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 979.62
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 979.62
+      }
+    },
+    {
+      "id": "S11_Post_R1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          216.0,
+          -536.5,
+          450.33
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1050.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "S11_Cap_R1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          216.0,
+          -536.5,
+          1500.83
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 50.4,
+        "length": 50.4,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "S11_Post_R2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1272.0,
+          -536.5,
+          1506.33
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1050.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "S11_Cap_R2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1272.0,
+          -536.5,
+          2556.83
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 50.4,
+        "length": 50.4,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "S11_Post_R3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2328.0,
+          -536.5,
+          2562.33
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1050.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "S11_Cap_R3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2328.0,
+          -536.5,
+          3612.83
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 50.4,
+        "length": 50.4,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "S11_Post_R4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3384.0,
+          -536.5,
+          3618.33
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1050.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "S11_Cap_R4",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3384.0,
+          -536.5,
+          4668.83
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 50.4,
+        "length": 50.4,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "S11_TopRail_R1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          254.19,
+          -536.5,
+          1476.12
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 979.62
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 979.62
+      }
+    },
+    {
+      "id": "S11_MidRail_R1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          254.19,
+          -536.5,
+          1035.12
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 979.62
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 979.62
+      }
+    },
+    {
+      "id": "S11_TopRail_R2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1310.19,
+          -536.5,
+          2532.12
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 979.62
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 979.62
+      }
+    },
+    {
+      "id": "S11_MidRail_R2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1310.19,
+          -536.5,
+          2091.12
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 979.62
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 979.62
+      }
+    },
+    {
+      "id": "S11_TopRail_R3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2366.19,
+          -536.5,
+          3588.12
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 979.62
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 979.62
+      }
+    },
+    {
+      "id": "S11_MidRail_R3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2366.19,
+          -536.5,
+          3147.12
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 979.62
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 979.62
+      }
+    },
+    {
+      "id": "S11_SupCol_L",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1800.0,
+          536.5,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1677.29
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "S11_SupBp_L",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1800.0,
+          536.5,
+          -14.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 220.0,
+        "length": 220.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-110.0,-110.0;110.0,-110.0;110.0,110.0;-110.0,110.0|C:-80.0,-80.0,18.0;80.0,-80.0,18.0;80.0,80.0,18.0;-80.0,80.0,18.0"
+      }
+    },
+    {
+      "id": "S11_KneeBrace_L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1882.0,
+          536.5,
+          1100.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 565.0
+      },
+      "sections": {
+        "columnSection": "L63x63x5"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 1130.0
+      }
+    },
+    {
+      "id": "S11_SupCol_R",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1800.0,
+          -536.5,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1677.29
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "S11_SupBp_R",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1800.0,
+          -536.5,
+          -14.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 220.0,
+        "length": 220.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-110.0,-110.0;110.0,-110.0;110.0,110.0;-110.0,110.0|C:-80.0,-80.0,18.0;80.0,-80.0,18.0;80.0,80.0,18.0;-80.0,80.0,18.0"
+      }
+    },
+    {
+      "id": "S11_KneeBrace_R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1882.0,
+          -536.5,
+          1100.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 565.0
+      },
+      "sections": {
+        "columnSection": "L63x63x5"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 1130.0
+      }
+    },
+    {
+      "id": "S11_TieBeam",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1800.0,
+          -484.5,
+          1557.29
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 969.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical"
+      }
+    }
+  ],
+  "connections": [],
+  "axisGrids": [],
+  "gridModelings": [],
+  "assemblyGroups": []
+}

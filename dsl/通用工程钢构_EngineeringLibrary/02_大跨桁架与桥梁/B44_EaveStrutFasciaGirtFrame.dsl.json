@@ -1,0 +1,378 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "B44 檐口系杆与封边檩条架 / EaveStrutFasciaGirtFrame",
+    "displayName": "B44 檐口系杆与封边檩条架 / EaveStrutFasciaGirtFrame",
+    "description": "6m eave-strut and fascia-girt framing bay with twin HW200 columns, continuous C250 eave strut, cantilevered fascia girts and knee braces.",
+    "category": "SecondaryFraming",
+    "tags": [
+      "batch-b",
+      "geometry-reference",
+      "facade",
+      "eave-strut",
+      "fascia-girt"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    },
+    "designReview": "NotEvaluated. Geometry reference model without design load certification."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "COL_1",
+      "tag": "COL_1",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 5200.0
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12"
+      }
+    },
+    {
+      "id": "OUT_1",
+      "tag": "OUT_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          5200.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 600.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      }
+    },
+    {
+      "id": "OUT_L_1",
+      "tag": "OUT_L_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          4000.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 600.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      }
+    },
+    {
+      "id": "FAS_P_1",
+      "tag": "FAS_P_1",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          600.0,
+          3800.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1600.0
+      },
+      "sections": {
+        "columnSection": "SHS80x80x5"
+      }
+    },
+    {
+      "id": "BP_1",
+      "tag": "BP_1",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 360.0,
+        "length": 360.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "COL_2",
+      "tag": "COL_2",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 5200.0
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12"
+      }
+    },
+    {
+      "id": "OUT_2",
+      "tag": "OUT_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0.0,
+          5200.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 600.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      }
+    },
+    {
+      "id": "OUT_L_2",
+      "tag": "OUT_L_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0.0,
+          4000.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 600.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      }
+    },
+    {
+      "id": "FAS_P_2",
+      "tag": "FAS_P_2",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          600.0,
+          3800.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1600.0
+      },
+      "sections": {
+        "columnSection": "SHS80x80x5"
+      }
+    },
+    {
+      "id": "BP_2",
+      "tag": "BP_2",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 360.0,
+        "length": 360.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "EAVE",
+      "tag": "EAVE",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          5200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "C250x75x20x3.0"
+      }
+    },
+    {
+      "id": "FG_TOP",
+      "tag": "FG_TOP",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          600.0,
+          5400.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "C200x70x20x2.5"
+      }
+    },
+    {
+      "id": "FG_MID",
+      "tag": "FG_MID",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          600.0,
+          4600.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "C180x70x20x2.5"
+      }
+    },
+    {
+      "id": "FG_BOT",
+      "tag": "FG_BOT",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          600.0,
+          3800.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "C200x70x20x2.5"
+      }
+    },
+    {
+      "id": "KN1",
+      "tag": "KN1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          4300.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1000.0
+      },
+      "sections": {
+        "columnSection": "L80x80x6"
+      },
+      "options": {
+        "endPointOffsetZ": 900.0
+      }
+    },
+    {
+      "id": "KN2",
+      "tag": "KN2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0.0,
+          4300.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 1000.0
+      },
+      "sections": {
+        "columnSection": "L80x80x6"
+      },
+      "options": {
+        "endPointOffsetZ": 900.0
+      }
+    }
+  ],
+  "connections": []
+}

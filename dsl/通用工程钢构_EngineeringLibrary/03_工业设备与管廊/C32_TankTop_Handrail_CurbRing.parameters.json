@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "sourceSha256": "1973bc77ac9448acba055b5555ebe38707c680e3f9b9d00183474f62f5726586",
+  "parameters": [
+    {
+      "name": "TankRadius",
+      "type": "length",
+      "defaultValue": "2300",
+      "min": 1600,
+      "max": 3600
+    },
+    {
+      "name": "RailHeight",
+      "type": "length",
+      "defaultValue": "1100",
+      "min": 1000,
+      "max": 1300
+    },
+    {
+      "name": "PostPipe",
+      "type": "section",
+      "defaultValue": "P48x3.5",
+      "choices": [
+        "P42x3.5",
+        "P48x3.5",
+        "P57x3.5"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "post_0",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "post_0",
+      "target": "columnSection",
+      "parameter": "PostPipe"
+    },
+    {
+      "nodeId": "top_rail",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ]
+}

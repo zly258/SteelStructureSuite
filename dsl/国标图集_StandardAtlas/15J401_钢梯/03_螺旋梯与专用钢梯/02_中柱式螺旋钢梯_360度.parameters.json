@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "sourceSha256": "47cdd8e174bfc0cf15affb303c148389783bf27dc505754dc7be1a829fb93e65",
+  "parameters": [
+    {
+      "name": "ColumnHeight",
+      "type": "length",
+      "defaultValue": "4650",
+      "min": 4000,
+      "max": 5500
+    },
+    {
+      "name": "ColumnSection",
+      "type": "section",
+      "defaultValue": "P168x6",
+      "choices": [
+        "P159x6",
+        "P168x6",
+        "P219x8"
+      ]
+    },
+    {
+      "name": "BasePlateThickness",
+      "type": "length",
+      "defaultValue": "14",
+      "min": 10,
+      "max": 22
+    },
+    {
+      "name": "LandingThickness",
+      "type": "length",
+      "defaultValue": "8",
+      "min": 6,
+      "max": 12
+    },
+    {
+      "name": "HelixRise",
+      "type": "length",
+      "defaultValue": "3600",
+      "min": 3000,
+      "max": 4400
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "sp2_col",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "ColumnHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "sp2_col",
+      "target": "columnSection",
+      "parameter": "ColumnSection"
+    },
+    {
+      "nodeId": "sp2_base",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "BasePlateThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "sp2_col",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BasePlateThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "sp2_landing",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "LandingThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "sp2_rail_top",
+      "target": "circularTubePath.helixRiseMm",
+      "terms": [
+        {
+          "parameter": "HelixRise",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "sp2_rail_mid",
+      "target": "circularTubePath.helixRiseMm",
+      "terms": [
+        {
+          "parameter": "HelixRise",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "sp2_base",
+      "sp2_col"
+    ]
+  ]
+}

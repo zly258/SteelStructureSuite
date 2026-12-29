@@ -1,0 +1,358 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "02_吊车轨道焊接联结接头",
+    "description": "05G525 吊车轨道焊接联结接头（含衬板、腹板双夹板、座垫板与梁腹加劲肋）",
+    "atlas": "05G525",
+    "dimensionBasis": "名义代表尺寸（基于国标图集典型构造，非逐页照抄；待 Windows AutoCAD 2026 真机验证）",
+    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "tags": [
+      "05G525",
+      "参数化构件节点",
+      "几何入口"
+    ],
+    "displayName": "02_吊车轨道焊接联结接头",
+    "projectName": "02_吊车轨道焊接联结接头"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "girder_seat_beam",
+      "tag": "吊车梁支座段",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -500.0,
+          0.0,
+          300.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1000.0
+      },
+      "sections": {
+        "columnSection": "BH600x250x10x16"
+      },
+      "material": "Q345B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "seat_backing_plate",
+      "tag": "接头座垫板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          600.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 500.0,
+        "length": 220.0,
+        "plateThicknessMm": 16.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "weld_backing_bar",
+      "tag": "焊接衬板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          616.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 200.0,
+        "length": 140.0,
+        "plateThicknessMm": 10.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "rail_left",
+      "tag": "左侧QU70轨道",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -500.0,
+          0.0,
+          686.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 492.0
+      },
+      "sections": {
+        "columnSection": "QU70"
+      },
+      "material": "U71Mn",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "rail_right",
+      "tag": "右侧QU70轨道",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8.0,
+          0.0,
+          686.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 492.0
+      },
+      "sections": {
+        "columnSection": "QU70"
+      },
+      "material": "U71Mn",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "splice_web_front",
+      "tag": "轨道腹板拼接板_前",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -62.0,
+          686.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 320.0,
+        "plateThicknessMm": 14.0,
+        "height": 74.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-160,-37;160,-37;160,37;-160,37|C:-110,0,22;-45,0,22;45,0,22;110,0,22",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "splice_web_back",
+      "tag": "轨道腹板拼接板_后",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          62.0,
+          686.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 320.0,
+        "plateThicknessMm": 14.0,
+        "height": 74.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-160,-37;160,-37;160,37;-160,37|C:-110,0,22;-45,0,22;45,0,22;110,0,22",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "seat_stiff_fl",
+      "tag": "支座加劲肋_前左",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -120.0,
+          -122.0,
+          16.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 116.0,
+        "height": 568.0,
+        "plateThicknessMm": 12.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "seat_stiff_bl",
+      "tag": "支座加劲肋_后左",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -120.0,
+          64.0,
+          16.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 116.0,
+        "height": 568.0,
+        "plateThicknessMm": 12.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "seat_stiff_fr",
+      "tag": "支座加劲肋_前右",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          120.0,
+          -122.0,
+          16.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 116.0,
+        "height": 568.0,
+        "plateThicknessMm": 12.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "seat_stiff_br",
+      "tag": "支座加劲肋_后右",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          120.0,
+          64.0,
+          16.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 116.0,
+        "height": 568.0,
+        "plateThicknessMm": 12.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

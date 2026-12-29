@@ -1,0 +1,261 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "B47 百叶墙支撑副钢架 / LouverWallSupportSubFrame",
+    "displayName": "B47 百叶墙支撑副钢架 / LouverWallSupportSubFrame",
+    "description": "4.0m x 3.2m louver-wall support sub-frame with outer RHS perimeter, 3 vertical C-channel mullions and 5 horizontal louver carrier bars.",
+    "category": "SecondaryFraming",
+    "tags": [
+      "batch-b",
+      "geometry-reference",
+      "facade",
+      "louver-wall",
+      "sub-frame"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    },
+    "designReview": "NotEvaluated. Geometry reference model without design load certification."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "JAMB_L",
+      "tag": "JAMB_L",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3200.0
+      },
+      "sections": {
+        "columnSection": "RHS120x60x5"
+      }
+    },
+    {
+      "id": "JAMB_R",
+      "tag": "JAMB_R",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3200.0
+      },
+      "sections": {
+        "columnSection": "RHS120x60x5"
+      }
+    },
+    {
+      "id": "MUL_1",
+      "tag": "MUL_1",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1333.33,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3200.0
+      },
+      "sections": {
+        "columnSection": "C120x50x20x2.5"
+      }
+    },
+    {
+      "id": "MUL_2",
+      "tag": "MUL_2",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2666.67,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3200.0
+      },
+      "sections": {
+        "columnSection": "C120x50x20x2.5"
+      }
+    },
+    {
+      "id": "SILL",
+      "tag": "SILL",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4000.0
+      },
+      "sections": {
+        "columnSection": "RHS120x60x5"
+      }
+    },
+    {
+      "id": "HEAD",
+      "tag": "HEAD",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4000.0
+      },
+      "sections": {
+        "columnSection": "RHS120x60x5"
+      }
+    },
+    {
+      "id": "LVR_1",
+      "tag": "LVR_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          110.0,
+          530.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4000.0
+      },
+      "sections": {
+        "columnSection": "L63x63x5"
+      }
+    },
+    {
+      "id": "LVR_2",
+      "tag": "LVR_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          110.0,
+          1060.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4000.0
+      },
+      "sections": {
+        "columnSection": "L63x63x5"
+      }
+    },
+    {
+      "id": "LVR_3",
+      "tag": "LVR_3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          110.0,
+          1600.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4000.0
+      },
+      "sections": {
+        "columnSection": "L63x63x5"
+      }
+    },
+    {
+      "id": "LVR_4",
+      "tag": "LVR_4",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          110.0,
+          2130.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4000.0
+      },
+      "sections": {
+        "columnSection": "L63x63x5"
+      }
+    },
+    {
+      "id": "LVR_5",
+      "tag": "LVR_5",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          110.0,
+          2660.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4000.0
+      },
+      "sections": {
+        "columnSection": "L63x63x5"
+      }
+    }
+  ],
+  "connections": []
+}

@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "sourceSha256": "f6121e96f404358c61810c9c8b8b48247f0e719330b959699fbfa2333345c5c7",
+  "parameters": [
+    {
+      "name": "TrussSpan",
+      "type": "length",
+      "defaultValue": "5600",
+      "min": 4400,
+      "max": 7200
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "CH_BOT",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CH_BOT",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PAD_L",
+      "target": "originX",
+      "constant": 120.0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "PAD_R",
+      "target": "originX",
+      "constant": -120.0,
+      "terms": [
+        {
+          "parameter": "TrussSpan",
+          "coefficient": 0.5
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "PAD_L",
+      "CH_BOT"
+    ],
+    [
+      "PAD_R",
+      "CH_BOT"
+    ],
+    [
+      "CH_BOT",
+      "WEB_C"
+    ],
+    [
+      "WEB_C",
+      "RIDGE_CAP"
+    ],
+    [
+      "CH_BOT",
+      "WEB_L"
+    ],
+    [
+      "CH_BOT",
+      "WEB_R"
+    ]
+  ]
+}

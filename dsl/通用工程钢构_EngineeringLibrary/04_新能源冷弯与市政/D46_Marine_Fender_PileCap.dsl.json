@@ -1,0 +1,196 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D46_Marine_Fender_PileCap",
+    "displayName": "码头护舷桩帽钢框架 / Marine Fender Steel Pile-Cap Frame",
+    "description": "Twin marine pipe-pile fender frame with welded pile-cap beam, rubbing rails, and backing plate.",
+    "category": "能源冷弯货架市政与模块化钢构 / Marine Steel",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "marine",
+      "fender"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D46) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "PILE1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1400.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2200.0
+      },
+      "sections": {
+        "columnSection": "P325x10"
+      }
+    },
+    {
+      "id": "PILE2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1400.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2200.0
+      },
+      "sections": {
+        "columnSection": "P325x10"
+      }
+    },
+    {
+      "id": "PCAP1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1400.0,
+          0.0,
+          2200.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 460.0,
+        "length": 460.0,
+        "plateThicknessMm": 24.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "PCAP2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1400.0,
+          0.0,
+          2200.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 460.0,
+        "length": 460.0,
+        "plateThicknessMm": 24.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "CAP_BM",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1600.0,
+          0.0,
+          2374.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3200.0
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15"
+      }
+    },
+    {
+      "id": "RUB1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1500.0,
+          -210.0,
+          1200.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "RHS100x50x5"
+      }
+    },
+    {
+      "id": "RUB2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1500.0,
+          -210.0,
+          1800.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "RHS100x50x5"
+      }
+    },
+    {
+      "id": "FENDER",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -900.0,
+          -242.0,
+          1000.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1800.0,
+        "height": 1000.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

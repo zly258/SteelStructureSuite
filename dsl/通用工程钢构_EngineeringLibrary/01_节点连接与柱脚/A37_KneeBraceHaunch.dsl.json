@@ -1,0 +1,160 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A37",
+    "projectName": "A37_KneeBraceHaunch",
+    "displayName": "A37 KneeBraceHaunch / 隅撑连接节点",
+    "description": "隅撑连接节点。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Bracing & Secondary Brackets",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "bracing-&-secondary-brackets"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "col_main",
+        "tab_col"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "col_main",
+      "tag": "col_main",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12"
+      },
+      "geometry": {
+        "height": 1100.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rafter_top",
+      "tag": "rafter_top",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -300.0,
+          0.0,
+          1270.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "HN300x150x6.5x9"
+      },
+      "geometry": {
+        "span": 1200.0
+      },
+      "options": {
+        "endPointOffsetZ": 120.0
+      }
+    },
+    {
+      "id": "tab_col",
+      "tag": "tab_col",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          100.0,
+          0.0,
+          360.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 120.0,
+        "length": 10.0,
+        "height": 130.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "tab_raf",
+      "tag": "tab_raf",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          580.0,
+          0.0,
+          1020.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 130.0,
+        "length": 10.0,
+        "height": 120.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "knee_brace",
+      "tag": "knee_brace",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          220.0,
+          0.0,
+          460.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      },
+      "geometry": {
+        "span": 420.0
+      },
+      "options": {
+        "endPointOffsetZ": 520.0
+      }
+    }
+  ]
+}

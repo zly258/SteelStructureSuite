@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "sourceSha256": "af96a58e8f4ea0a20bf176ed78555338ac57298142cefc6eb23bd9bf181e196f",
+  "parameters": [
+    {
+      "name": "PitWidth",
+      "type": "length",
+      "defaultValue": "1800",
+      "min": 1200,
+      "max": 2400
+    },
+    {
+      "name": "BearerSection",
+      "type": "section",
+      "defaultValue": "I16",
+      "choices": [
+        "I14",
+        "I16",
+        "I20a"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "FX1",
+      "target": "originY",
+      "constant": -31.5,
+      "terms": [
+        {
+          "parameter": "PitWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "FX2",
+      "target": "originY",
+      "constant": 31.5,
+      "terms": [
+        {
+          "parameter": "PitWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "FY1",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PitWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "FY1",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PitWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "FY2",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PitWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "FY2",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PitWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BM1",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PitWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BM1",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PitWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BM2",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PitWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BM2",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PitWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BM1",
+      "target": "columnSection",
+      "parameter": "BearerSection"
+    },
+    {
+      "nodeId": "BM2",
+      "target": "columnSection",
+      "parameter": "BearerSection"
+    },
+    {
+      "nodeId": "GR1",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PitWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "GR1",
+      "target": "gratingWidthMm",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PitWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "GR2",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PitWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "GR2",
+      "target": "gratingWidthMm",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PitWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "GR3",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PitWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "GR3",
+      "target": "gratingWidthMm",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PitWidth",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "FX1",
+      "BM1"
+    ],
+    [
+      "BM1",
+      "FX2"
+    ],
+    [
+      "FX1",
+      "GR1"
+    ],
+    [
+      "BM1",
+      "GR2"
+    ],
+    [
+      "BM2",
+      "GR3"
+    ]
+  ]
+}

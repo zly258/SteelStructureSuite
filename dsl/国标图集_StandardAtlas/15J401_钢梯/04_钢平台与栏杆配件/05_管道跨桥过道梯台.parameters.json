@@ -1,0 +1,590 @@
+{
+  "version": 1,
+  "sourceSha256": "ba0d4f5d00db7b64790c01c759a207d7492ca58015c3290cf9e69299e8280b95",
+  "parameters": [
+    {
+      "name": "deckLength",
+      "type": "length",
+      "defaultValue": "900",
+      "min": 700,
+      "max": 1400
+    },
+    {
+      "name": "deckWidth",
+      "type": "length",
+      "defaultValue": "700",
+      "min": 600,
+      "max": 1000
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "bp_FR",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "deckLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "bp_BL",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "deckWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "bp_BR",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "deckLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "bp_BR",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "deckWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "leg_FR",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "deckLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "leg_BL",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "deckWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "leg_BR",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "deckLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "leg_BR",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "deckWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "bm_F",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "deckLength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -50.0
+    },
+    {
+      "nodeId": "bm_B",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "deckWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "bm_B",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "deckLength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -50.0
+    },
+    {
+      "nodeId": "bm_L",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "deckWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -50.0
+    },
+    {
+      "nodeId": "bm_R",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "deckLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "bm_R",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "deckWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -50.0
+    },
+    {
+      "nodeId": "deck_top",
+      "target": "gratingLengthMm",
+      "terms": [
+        {
+          "parameter": "deckLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "deck_top",
+      "target": "gratingWidthMm",
+      "terms": [
+        {
+          "parameter": "deckWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "step_L1",
+      "target": "gratingWidthMm",
+      "terms": [
+        {
+          "parameter": "deckWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "step_L2",
+      "target": "gratingWidthMm",
+      "terms": [
+        {
+          "parameter": "deckWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "step_R2",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "deckLength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 25.0
+    },
+    {
+      "nodeId": "step_R2",
+      "target": "gratingWidthMm",
+      "terms": [
+        {
+          "parameter": "deckWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "step_R1",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "deckLength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 265.0
+    },
+    {
+      "nodeId": "step_R1",
+      "target": "gratingWidthMm",
+      "terms": [
+        {
+          "parameter": "deckWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "hp_FR",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "deckLength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -16.0
+    },
+    {
+      "nodeId": "hp_BL",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "deckWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -16.0
+    },
+    {
+      "nodeId": "hp_BR",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "deckLength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -16.0
+    },
+    {
+      "nodeId": "hp_BR",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "deckWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -16.0
+    },
+    {
+      "nodeId": "hr_F",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "deckLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "hr_B",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "deckWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -16.0
+    },
+    {
+      "nodeId": "hr_B",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "deckLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "hm_F",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "deckLength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -64.0
+    },
+    {
+      "nodeId": "hm_B",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "deckWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -16.0
+    },
+    {
+      "nodeId": "hm_B",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "deckLength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -64.0
+    },
+    {
+      "nodeId": "sl_L1B",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "deckWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -20.0
+    },
+    {
+      "nodeId": "sl_L2B",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "deckWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -20.0
+    },
+    {
+      "nodeId": "sl_R2F",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "deckLength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 245.0
+    },
+    {
+      "nodeId": "sl_R2B",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "deckLength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 245.0
+    },
+    {
+      "nodeId": "sl_R2B",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "deckWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -20.0
+    },
+    {
+      "nodeId": "sl_R1F",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "deckLength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 485.0
+    },
+    {
+      "nodeId": "sl_R1B",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "deckLength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 485.0
+    },
+    {
+      "nodeId": "sl_R1B",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "deckWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -20.0
+    }
+  ],
+  "contacts": [
+    [
+      "bp_FL",
+      "leg_FL"
+    ],
+    [
+      "bp_FR",
+      "leg_FR"
+    ],
+    [
+      "bp_BL",
+      "leg_BL"
+    ],
+    [
+      "bp_BR",
+      "leg_BR"
+    ],
+    [
+      "leg_FL",
+      "bm_F"
+    ],
+    [
+      "leg_FR",
+      "bm_F"
+    ],
+    [
+      "leg_BL",
+      "bm_B"
+    ],
+    [
+      "leg_BR",
+      "bm_B"
+    ],
+    [
+      "leg_FL",
+      "bm_L"
+    ],
+    [
+      "leg_BL",
+      "bm_L"
+    ],
+    [
+      "leg_FR",
+      "bm_R"
+    ],
+    [
+      "leg_BR",
+      "bm_R"
+    ],
+    [
+      "bm_F",
+      "deck_top"
+    ],
+    [
+      "bm_B",
+      "deck_top"
+    ],
+    [
+      "bm_L",
+      "deck_top"
+    ],
+    [
+      "bm_R",
+      "deck_top"
+    ],
+    [
+      "deck_top",
+      "hp_FL"
+    ],
+    [
+      "deck_top",
+      "hp_FR"
+    ],
+    [
+      "deck_top",
+      "hp_BL"
+    ],
+    [
+      "deck_top",
+      "hp_BR"
+    ],
+    [
+      "hp_FL",
+      "hr_F"
+    ],
+    [
+      "hp_FR",
+      "hr_F"
+    ],
+    [
+      "hp_BL",
+      "hr_B"
+    ],
+    [
+      "hp_BR",
+      "hr_B"
+    ],
+    [
+      "hp_FL",
+      "hm_F"
+    ],
+    [
+      "hp_FR",
+      "hm_F"
+    ],
+    [
+      "hp_BL",
+      "hm_B"
+    ],
+    [
+      "hp_BR",
+      "hm_B"
+    ],
+    [
+      "step_L1",
+      "sl_L1F"
+    ],
+    [
+      "step_L1",
+      "sl_L1B"
+    ],
+    [
+      "step_L2",
+      "sl_L2F"
+    ],
+    [
+      "step_L2",
+      "sl_L2B"
+    ],
+    [
+      "step_R2",
+      "sl_R2F"
+    ],
+    [
+      "step_R2",
+      "sl_R2B"
+    ],
+    [
+      "step_R1",
+      "sl_R1F"
+    ],
+    [
+      "step_R1",
+      "sl_R1B"
+    ]
+  ]
+}

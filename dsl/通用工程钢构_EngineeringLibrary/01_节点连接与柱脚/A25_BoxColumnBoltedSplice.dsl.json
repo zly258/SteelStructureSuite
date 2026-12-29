@@ -1,0 +1,214 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A25",
+    "projectName": "A25_BoxColumnBoltedSplice",
+    "displayName": "A25 BoxColumnBoltedSplice / 箱形柱螺栓拼接节点",
+    "description": "箱形柱螺栓拼接节点。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Bolted Splices & Joints",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "bolted-splices-&-joints"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "col_bot",
+        "cov_px"
+      ],
+      [
+        "col_top",
+        "cov_px"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "col_bot",
+      "tag": "col_bot",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "BOX300x300x14x14"
+      },
+      "geometry": {
+        "height": 600.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "col_top",
+      "tag": "col_top",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          604.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "BOX300x300x14x14"
+      },
+      "geometry": {
+        "height": 600.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "int_diaph",
+      "tag": "int_diaph",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          590.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 270.0,
+        "length": 270.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "cov_px",
+      "tag": "cov_px",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          150.0,
+          0.0,
+          400.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 14.0,
+        "length": 280.0,
+        "height": 404.0,
+        "plateThicknessMm": 280.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "cov_nx",
+      "tag": "cov_nx",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -164.0,
+          0.0,
+          400.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 14.0,
+        "length": 280.0,
+        "height": 404.0,
+        "plateThicknessMm": 280.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "cov_py",
+      "tag": "cov_py",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -140.0,
+          157.0,
+          400.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 280.0,
+        "length": 14.0,
+        "height": 404.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "cov_ny",
+      "tag": "cov_ny",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -140.0,
+          -157.0,
+          400.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 280.0,
+        "length": 14.0,
+        "height": 404.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

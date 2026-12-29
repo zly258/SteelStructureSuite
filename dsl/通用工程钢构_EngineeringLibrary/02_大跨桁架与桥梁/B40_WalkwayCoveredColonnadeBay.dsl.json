@@ -1,0 +1,570 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "B40 连廊有顶柱廊单元 / WalkwayCoveredColonnadeBay",
+    "displayName": "B40 连廊有顶柱廊单元 / WalkwayCoveredColonnadeBay",
+    "description": "6m long x 3.2m wide covered walkway colonnade bay with paired SHS150 column bents, knee braces, eaves beams and pitched rafters.",
+    "category": "Canopy",
+    "tags": [
+      "batch-b",
+      "geometry-reference",
+      "canopy",
+      "walkway",
+      "colonnade"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    },
+    "designReview": "NotEvaluated. Geometry reference model without design load certification."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "CL_1",
+      "tag": "CL_1",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -1600.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3200.0
+      },
+      "sections": {
+        "columnSection": "SHS150x150x6"
+      }
+    },
+    {
+      "id": "CR_1",
+      "tag": "CR_1",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          1600.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3200.0
+      },
+      "sections": {
+        "columnSection": "SHS150x150x6"
+      }
+    },
+    {
+      "id": "RL_1",
+      "tag": "RL_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -1900.0,
+          3200.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1900.0
+      },
+      "sections": {
+        "columnSection": "RHS140x80x6"
+      },
+      "options": {
+        "endPointOffsetZ": 700.0
+      }
+    },
+    {
+      "id": "RR_1",
+      "tag": "RR_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3900.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1900.0
+      },
+      "sections": {
+        "columnSection": "RHS140x80x6"
+      },
+      "options": {
+        "endPointOffsetZ": -700.0
+      }
+    },
+    {
+      "id": "TIE_1",
+      "tag": "TIE_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -1600.0,
+          3200.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 3200.0
+      },
+      "sections": {
+        "columnSection": "SHS80x80x5"
+      }
+    },
+    {
+      "id": "BPL_1",
+      "tag": "BPL_1",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -1600.0,
+          -16.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 300.0,
+        "length": 300.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BPR_1",
+      "tag": "BPR_1",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          1600.0,
+          -16.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 300.0,
+        "length": 300.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "CL_2",
+      "tag": "CL_2",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          -1600.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3200.0
+      },
+      "sections": {
+        "columnSection": "SHS150x150x6"
+      }
+    },
+    {
+      "id": "CR_2",
+      "tag": "CR_2",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          1600.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3200.0
+      },
+      "sections": {
+        "columnSection": "SHS150x150x6"
+      }
+    },
+    {
+      "id": "RL_2",
+      "tag": "RL_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          -1900.0,
+          3200.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1900.0
+      },
+      "sections": {
+        "columnSection": "RHS140x80x6"
+      },
+      "options": {
+        "endPointOffsetZ": 700.0
+      }
+    },
+    {
+      "id": "RR_2",
+      "tag": "RR_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          0.0,
+          3900.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1900.0
+      },
+      "sections": {
+        "columnSection": "RHS140x80x6"
+      },
+      "options": {
+        "endPointOffsetZ": -700.0
+      }
+    },
+    {
+      "id": "TIE_2",
+      "tag": "TIE_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          -1600.0,
+          3200.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 3200.0
+      },
+      "sections": {
+        "columnSection": "SHS80x80x5"
+      }
+    },
+    {
+      "id": "BPL_2",
+      "tag": "BPL_2",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          -1600.0,
+          -16.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 300.0,
+        "length": 300.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BPR_2",
+      "tag": "BPR_2",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          1600.0,
+          -16.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 300.0,
+        "length": 300.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "CL_3",
+      "tag": "CL_3",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          -1600.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3200.0
+      },
+      "sections": {
+        "columnSection": "SHS150x150x6"
+      }
+    },
+    {
+      "id": "CR_3",
+      "tag": "CR_3",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          1600.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3200.0
+      },
+      "sections": {
+        "columnSection": "SHS150x150x6"
+      }
+    },
+    {
+      "id": "RL_3",
+      "tag": "RL_3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          -1900.0,
+          3200.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1900.0
+      },
+      "sections": {
+        "columnSection": "RHS140x80x6"
+      },
+      "options": {
+        "endPointOffsetZ": 700.0
+      }
+    },
+    {
+      "id": "RR_3",
+      "tag": "RR_3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0.0,
+          3900.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1900.0
+      },
+      "sections": {
+        "columnSection": "RHS140x80x6"
+      },
+      "options": {
+        "endPointOffsetZ": -700.0
+      }
+    },
+    {
+      "id": "TIE_3",
+      "tag": "TIE_3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          -1600.0,
+          3200.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 3200.0
+      },
+      "sections": {
+        "columnSection": "SHS80x80x5"
+      }
+    },
+    {
+      "id": "BPL_3",
+      "tag": "BPL_3",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          -1600.0,
+          -16.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 300.0,
+        "length": 300.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BPR_3",
+      "tag": "BPR_3",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          1600.0,
+          -16.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 300.0,
+        "length": 300.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "EAVE_L",
+      "tag": "EAVE_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -1600.0,
+          3200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "RHS140x80x6"
+      }
+    },
+    {
+      "id": "EAVE_R",
+      "tag": "EAVE_R",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          1600.0,
+          3200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "RHS140x80x6"
+      }
+    },
+    {
+      "id": "RIDGE",
+      "tag": "RIDGE",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3900.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "RHS120x60x5"
+      }
+    }
+  ],
+  "connections": []
+}

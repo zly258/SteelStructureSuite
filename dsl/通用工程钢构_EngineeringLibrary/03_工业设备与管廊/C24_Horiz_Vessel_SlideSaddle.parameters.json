@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "sourceSha256": "98e965f944a1a107782168e3d8b1fffd71a05736fc5ca4f9cb9f971e565046b2",
+  "parameters": [
+    {
+      "name": "SaddleSpacing",
+      "type": "length",
+      "defaultValue": "4200",
+      "min": 2800,
+      "max": 6400
+    },
+    {
+      "name": "SaddleWidth",
+      "type": "length",
+      "defaultValue": "1750",
+      "min": 1300,
+      "max": 2400
+    },
+    {
+      "name": "TiePipe",
+      "type": "section",
+      "defaultValue": "P114x6",
+      "choices": [
+        "P89x5",
+        "P108x5",
+        "P114x6",
+        "P133x6"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "tie_strut",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "SaddleSpacing",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "tie_strut",
+      "target": "columnSection",
+      "parameter": "TiePipe"
+    },
+    {
+      "nodeId": "sole_pl_1",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "SaddleSpacing",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "web_1",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "SaddleSpacing",
+          "coefficient": 1
+        }
+      ]
+    }
+  ]
+}

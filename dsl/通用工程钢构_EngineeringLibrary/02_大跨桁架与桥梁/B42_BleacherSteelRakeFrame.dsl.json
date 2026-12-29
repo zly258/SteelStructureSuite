@@ -1,0 +1,474 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "B42 看台斜梁阶梯钢框架 / BleacherSteelRakeFrame",
+    "displayName": "B42 看台斜梁阶梯钢框架 / BleacherSteelRakeFrame",
+    "description": "6-tier steel bleacher rake frame (depth 5.4m, height 3.2m, width 3.0m) with twin inclined HN350 raker beams, stepped seat angles and columns.",
+    "category": "Canopy",
+    "tags": [
+      "batch-b",
+      "geometry-reference",
+      "bleacher",
+      "rake-frame",
+      "grandstand"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    },
+    "designReview": "NotEvaluated. Geometry reference model without design load certification."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "RAKE_L",
+      "tag": "RAKE_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -1500.0,
+          400.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5400.0
+      },
+      "sections": {
+        "columnSection": "HN350x175x7x11"
+      },
+      "options": {
+        "endPointOffsetZ": 2800.0
+      }
+    },
+    {
+      "id": "CF_L",
+      "tag": "CF_L",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -1500.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 400.0
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12"
+      }
+    },
+    {
+      "id": "CM_L",
+      "tag": "CM_L",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2700.0,
+          -1500.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1800.0
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12"
+      }
+    },
+    {
+      "id": "CR_L",
+      "tag": "CR_L",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5400.0,
+          -1500.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3200.0
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12"
+      }
+    },
+    {
+      "id": "BPF_L",
+      "tag": "BPF_L",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -1500.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 340.0,
+        "length": 340.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BPR_L",
+      "tag": "BPR_L",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5400.0,
+          -1500.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 340.0,
+        "length": 340.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "RAKE_R",
+      "tag": "RAKE_R",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          1500.0,
+          400.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 5400.0
+      },
+      "sections": {
+        "columnSection": "HN350x175x7x11"
+      },
+      "options": {
+        "endPointOffsetZ": 2800.0
+      }
+    },
+    {
+      "id": "CF_R",
+      "tag": "CF_R",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          1500.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 400.0
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12"
+      }
+    },
+    {
+      "id": "CM_R",
+      "tag": "CM_R",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2700.0,
+          1500.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1800.0
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12"
+      }
+    },
+    {
+      "id": "CR_R",
+      "tag": "CR_R",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5400.0,
+          1500.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3200.0
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12"
+      }
+    },
+    {
+      "id": "BPF_R",
+      "tag": "BPF_R",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          1500.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 340.0,
+        "length": 340.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BPR_R",
+      "tag": "BPR_R",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5400.0,
+          1500.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 340.0,
+        "length": 340.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "SEAT_1",
+      "tag": "SEAT_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -1500.0,
+          580.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      }
+    },
+    {
+      "id": "SEAT_2",
+      "tag": "SEAT_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1080.0,
+          -1500.0,
+          1140.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      }
+    },
+    {
+      "id": "SEAT_3",
+      "tag": "SEAT_3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2160.0,
+          -1500.0,
+          1700.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      }
+    },
+    {
+      "id": "SEAT_4",
+      "tag": "SEAT_4",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3240.0,
+          -1500.0,
+          2260.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      }
+    },
+    {
+      "id": "SEAT_5",
+      "tag": "SEAT_5",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4320.0,
+          -1500.0,
+          2820.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      }
+    },
+    {
+      "id": "SEAT_6",
+      "tag": "SEAT_6",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5400.0,
+          -1500.0,
+          3380.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      }
+    },
+    {
+      "id": "BR_1",
+      "tag": "BR_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5400.0,
+          -1500.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "L80x80x6"
+      },
+      "options": {
+        "endPointOffsetZ": 3200.0
+      }
+    },
+    {
+      "id": "BR_2",
+      "tag": "BR_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5400.0,
+          1500.0,
+          0.0
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "L80x80x6"
+      },
+      "options": {
+        "endPointOffsetZ": 3200.0
+      }
+    }
+  ],
+  "connections": []
+}

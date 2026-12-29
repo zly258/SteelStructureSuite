@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "sourceSha256": "ea5bdb320937f7a9adcdf9f84e0aadaf3591aace309fc0228e71bafb73f6c216",
+  "parameters": [
+    {
+      "name": "ColumnLowerHeight",
+      "type": "length",
+      "defaultValue": "620",
+      "min": 400.0,
+      "max": 1200.0
+    },
+    {
+      "name": "ColumnUpperHeight",
+      "type": "length",
+      "defaultValue": "620",
+      "min": 400.0,
+      "max": 1200.0
+    },
+    {
+      "name": "ColumnSection",
+      "type": "section",
+      "defaultValue": "HW300x300x10x15",
+      "choices": [
+        "HW250x250x9x14",
+        "HW300x300x10x15",
+        "HW350x350x12x19"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "col_bot",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "ColumnLowerHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_top",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "ColumnUpperHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_bot",
+      "target": "columnSection",
+      "parameter": "ColumnSection"
+    },
+    {
+      "nodeId": "col_top",
+      "target": "columnSection",
+      "parameter": "ColumnSection"
+    }
+  ],
+  "contacts": [
+    [
+      "col_bot",
+      "bearing_plate"
+    ],
+    [
+      "col_top",
+      "bearing_plate"
+    ]
+  ]
+}

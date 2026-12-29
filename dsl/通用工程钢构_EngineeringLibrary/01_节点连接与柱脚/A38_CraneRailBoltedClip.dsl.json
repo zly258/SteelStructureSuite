@@ -1,0 +1,398 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A38",
+    "projectName": "A38_CraneRailBoltedClip",
+    "displayName": "A38 CraneRailBoltedClip / 吊车轨道螺栓压板",
+    "description": "吊车轨道螺栓压板。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Bracing & Secondary Brackets",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "bracing-&-secondary-brackets"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "crane_girder",
+        "sole_pad"
+      ],
+      [
+        "sole_pad",
+        "rail_qu80"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "crane_girder",
+      "tag": "crane_girder",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -550.0,
+          0.0,
+          300.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "HN600x200x11x17"
+      },
+      "geometry": {
+        "span": 1100.0
+      },
+      "options": {}
+    },
+    {
+      "id": "sole_pad",
+      "tag": "sole_pad",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          600.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1000.0,
+        "length": 180.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "rail_qu80",
+      "tag": "rail_qu80",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -550.0,
+          0.0,
+          675.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "QU80"
+      },
+      "geometry": {
+        "span": 1100.0
+      },
+      "options": {}
+    },
+    {
+      "id": "clip_L1",
+      "tag": "clip_L1",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -360.0,
+          108.0,
+          610.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 80.0,
+        "length": 48.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "clip_R1",
+      "tag": "clip_R1",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -360.0,
+          -108.0,
+          610.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 80.0,
+        "length": 48.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "bolt_L1",
+      "tag": "bolt_L1",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -360.0,
+          116.0,
+          628.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "geometry": {
+        "height": 35.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "bolt_R1",
+      "tag": "bolt_R1",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -360.0,
+          -116.0,
+          628.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "geometry": {
+        "height": 35.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "clip_L2",
+      "tag": "clip_L2",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          108.0,
+          610.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 80.0,
+        "length": 48.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "clip_R2",
+      "tag": "clip_R2",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -108.0,
+          610.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 80.0,
+        "length": 48.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "bolt_L2",
+      "tag": "bolt_L2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          116.0,
+          628.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "geometry": {
+        "height": 35.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "bolt_R2",
+      "tag": "bolt_R2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -116.0,
+          628.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "geometry": {
+        "height": 35.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "clip_L3",
+      "tag": "clip_L3",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          360.0,
+          108.0,
+          610.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 80.0,
+        "length": 48.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "clip_R3",
+      "tag": "clip_R3",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          360.0,
+          -108.0,
+          610.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 80.0,
+        "length": 48.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "bolt_L3",
+      "tag": "bolt_L3",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          360.0,
+          116.0,
+          628.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "geometry": {
+        "height": 35.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "bolt_R3",
+      "tag": "bolt_R3",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          360.0,
+          -116.0,
+          628.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "geometry": {
+        "height": 35.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "sourceSha256": "3944b89d9de3236aed6c3306adc4525f7ab0040aeb720e96df4fb143d164be7a",
+  "parameters": [
+    {
+      "name": "BaySpan",
+      "type": "length",
+      "defaultValue": "2400",
+      "min": 1800,
+      "max": 3200
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "BP1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BP2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "M1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "M2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "TOP",
+      "target": "originX",
+      "constant": -50.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "TOP",
+      "target": "span",
+      "constant": 100.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BOT",
+      "target": "originX",
+      "constant": 50.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BOT",
+      "target": "span",
+      "constant": -100.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "LV1",
+      "target": "span",
+      "constant": -100.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "LV2",
+      "target": "span",
+      "constant": -100.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "LV3",
+      "target": "span",
+      "constant": -100.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "LV4",
+      "target": "span",
+      "constant": -100.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "LV5",
+      "target": "span",
+      "constant": -100.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "LV6",
+      "target": "span",
+      "constant": -100.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BP1",
+      "M1"
+    ],
+    [
+      "BP2",
+      "M2"
+    ],
+    [
+      "M1",
+      "TOP"
+    ],
+    [
+      "M1",
+      "BOT"
+    ],
+    [
+      "M1",
+      "LV1"
+    ],
+    [
+      "M2",
+      "LV6"
+    ]
+  ]
+}

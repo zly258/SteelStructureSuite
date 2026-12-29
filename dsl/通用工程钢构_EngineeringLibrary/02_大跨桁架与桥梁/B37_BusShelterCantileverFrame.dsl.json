@@ -1,0 +1,405 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "B37 公交站台悬臂钢结构架 / BusShelterCantileverFrame",
+    "displayName": "B37 公交站台悬臂钢结构架 / BusShelterCantileverFrame",
+    "description": "4.8m wide x 2.0m deep cantilevered bus shelter steel frame with rear SHS160 columns, roof ring frame, windscreen rails and bench bar.",
+    "category": "Canopy",
+    "tags": [
+      "batch-b",
+      "geometry-reference",
+      "canopy",
+      "bus-shelter",
+      "cantilever"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    },
+    "designReview": "NotEvaluated. Geometry reference model without design load certification."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "COL_1",
+      "tag": "COL_1",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          400.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2650.0
+      },
+      "sections": {
+        "columnSection": "SHS160x160x8"
+      }
+    },
+    {
+      "id": "ARM_1",
+      "tag": "ARM_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          400.0,
+          0.0,
+          2650.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2000.0
+      },
+      "sections": {
+        "columnSection": "RHS150x80x6"
+      },
+      "options": {
+        "endPointOffsetZ": 120.0
+      }
+    },
+    {
+      "id": "BP_1",
+      "tag": "BP_1",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          400.0,
+          0.0,
+          -16.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 320.0,
+        "length": 320.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "COL_2",
+      "tag": "COL_2",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2400.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2650.0
+      },
+      "sections": {
+        "columnSection": "SHS160x160x8"
+      }
+    },
+    {
+      "id": "ARM_2",
+      "tag": "ARM_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2400.0,
+          0.0,
+          2650.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2000.0
+      },
+      "sections": {
+        "columnSection": "RHS150x80x6"
+      },
+      "options": {
+        "endPointOffsetZ": 120.0
+      }
+    },
+    {
+      "id": "BP_2",
+      "tag": "BP_2",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2400.0,
+          0.0,
+          -16.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 320.0,
+        "length": 320.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "COL_3",
+      "tag": "COL_3",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4400.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2650.0
+      },
+      "sections": {
+        "columnSection": "SHS160x160x8"
+      }
+    },
+    {
+      "id": "ARM_3",
+      "tag": "ARM_3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4400.0,
+          0.0,
+          2650.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2000.0
+      },
+      "sections": {
+        "columnSection": "RHS150x80x6"
+      },
+      "options": {
+        "endPointOffsetZ": 120.0
+      }
+    },
+    {
+      "id": "BP_3",
+      "tag": "BP_3",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4400.0,
+          0.0,
+          -16.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 320.0,
+        "length": 320.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "R_BACK",
+      "tag": "R_BACK",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2650.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4800.0
+      },
+      "sections": {
+        "columnSection": "RHS150x80x6"
+      }
+    },
+    {
+      "id": "R_FRONT",
+      "tag": "R_FRONT",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          2000.0,
+          2770.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4800.0
+      },
+      "sections": {
+        "columnSection": "RHS150x80x6"
+      }
+    },
+    {
+      "id": "R_MID",
+      "tag": "R_MID",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          1000.0,
+          2710.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4800.0
+      },
+      "sections": {
+        "columnSection": "RHS100x50x4"
+      }
+    },
+    {
+      "id": "SCR_B",
+      "tag": "SCR_B",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          400.0,
+          0.0,
+          300.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4000.0
+      },
+      "sections": {
+        "columnSection": "RHS80x40x3"
+      }
+    },
+    {
+      "id": "SCR_T",
+      "tag": "SCR_T",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          400.0,
+          0.0,
+          2200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4000.0
+      },
+      "sections": {
+        "columnSection": "RHS80x40x3"
+      }
+    },
+    {
+      "id": "BENCH",
+      "tag": "BENCH",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          800.0,
+          380.0,
+          450.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3200.0
+      },
+      "sections": {
+        "columnSection": "RHS120x60x4"
+      }
+    },
+    {
+      "id": "BS1",
+      "tag": "BS1",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1000.0,
+          380.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 450.0
+      },
+      "sections": {
+        "columnSection": "SHS60x60x4"
+      }
+    },
+    {
+      "id": "BS2",
+      "tag": "BS2",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3800.0,
+          380.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 450.0
+      },
+      "sections": {
+        "columnSection": "SHS60x60x4"
+      }
+    }
+  ],
+  "connections": []
+}

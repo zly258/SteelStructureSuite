@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "sourceSha256": "7241bd0efd8ceec69ecaa411c54538e5799efee09ebf64d21e4a0cb673a9242a",
+  "parameters": [
+    {
+      "name": "PlinthHeight",
+      "type": "length",
+      "defaultValue": "700",
+      "min": 400,
+      "max": 1200
+    },
+    {
+      "name": "PlinthLength",
+      "type": "length",
+      "defaultValue": "3200",
+      "min": 2200,
+      "max": 4400
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "LG1",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PlinthHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "LG2",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PlinthHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "LG3",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PlinthHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "LG4",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PlinthHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "RX1",
+      "target": "originZ",
+      "constant": 94.0,
+      "terms": [
+        {
+          "parameter": "PlinthHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "RX2",
+      "target": "originZ",
+      "constant": 94.0,
+      "terms": [
+        {
+          "parameter": "PlinthHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "RY1",
+      "target": "originZ",
+      "constant": 94.0,
+      "terms": [
+        {
+          "parameter": "PlinthHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "RY2",
+      "target": "originZ",
+      "constant": 94.0,
+      "terms": [
+        {
+          "parameter": "PlinthHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "RY3",
+      "target": "originZ",
+      "constant": 94.0,
+      "terms": [
+        {
+          "parameter": "PlinthHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TOP",
+      "target": "originZ",
+      "constant": 174.0,
+      "terms": [
+        {
+          "parameter": "PlinthHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BP1",
+      "LG1"
+    ],
+    [
+      "BP2",
+      "LG2"
+    ],
+    [
+      "LG1",
+      "RX1"
+    ],
+    [
+      "LG3",
+      "RX2"
+    ],
+    [
+      "RX1",
+      "RY2"
+    ],
+    [
+      "RY2",
+      "RX2"
+    ],
+    [
+      "RX1",
+      "TOP"
+    ]
+  ]
+}

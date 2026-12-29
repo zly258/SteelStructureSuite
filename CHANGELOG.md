@@ -2,6 +2,30 @@
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.6.2] - 2026-12-29
+
+### 新增
+- **全量分类参数化 DSL 案例库（v3.0）**：重构内置案例库为统一两级/三级分类结构，共 **269 对**（538 个 JSON）：
+  - **国标图集系列（92 对）**：`15J401` 钢梯（46）、`22J403-1` 楼梯栏杆栏板（10）、`02J331` 地沟及盖板（8）、`05G511` 梯形钢屋架（8）、`05G512` 钢天窗架（5）、`05G513` 钢托架（5）、`05G525` 吊车轨道与车挡（6）、`06CG08` 悬挂轨道（4）。
+  - **通用参数化钢结构库（177 对）**：`01_节点连接与柱脚`（44）、`02_大跨桁架与桥梁`（46）、`03_工业设备与管廊`（43）、`04_新能源冷弯与市政`（44）。
+  - 新增 `dsl/library-categories.json` 与 `dsl/CATEGORY_INDEX.csv` 并同步打包进发布包。
+- **案例库左侧分类树与智能创建分派**：`SS_DSL_LIBRARY` 升级为左侧可拖拽 `TreeView` 分类树（实时计数、前缀筛选、与检索框联动）+ 右侧卡片列表 + 右下角「创建几何」按钮；按 `#FFFFFF` / `#E2E8F0` / `#2F6F9F` 规范展示「参数化」标识；绝对坐标非参数化 DSL 自动原位生成。
+- **单线动态预览与参数输入对话框**：新增 `DslPlacementJig`（绿色单线实时线框 `DrawJig`，支持 `R` 旋转 90°、`E` 指定标高 Z）与 `DslParameterDialog`（按 `.parameters.json` 动态生成型钢下拉和数值输入框，确认前实时校验约束与范围），全面接入 `SS_DSL_LIBRARY`、`SS_DSL_PLACE_PARAMETRIC`、`SS_DSL_EDIT_PARAMETRIC` 与 `SS_DSL_PLACE`。
+- **Release 新增 Skills 压缩包**：随版发布 `steelstructure-dsl-skills-2.6.2.zip`（含最新 `SKILL.md` 实测避坑规范与能力清单资源）。
+
+### 变更
+- **清理冗余旧案例**：移除 10 个旧版冗余目录（共 113 套案例），保留 `dsl/industrial_access/` 2 个测试夹具（不在 `library-root.txt` 中，不影响界面浏览）。
+- **DSL 引擎增强**：支持文档级 `customSections` 与构件级 `sections.customSection` DTO 及 `TryValidateCustomSection`；`DslAssemblyParameters` 新增 `EvaluateBoundedOp`（`hypot`/`atan2`/`min`/`max`/`floor`）及 `rotationDeg`、`offsetX/Y/Z`、`options.sectionRollDeg` 绑定；`DslGeometryGate` 放行已登记原生构件类型进入仅几何检查路径（`DSL-GEOM-NATIVE-UNREVIEWED` 告警，不放宽 `strict` 策略）。
+- **Python 引擎优化**：`workbench/workbench/dsl.py` 补充常见错误中文提示；`assembly_parameters.py` 对齐 `rotationDeg` / `offset` / `options.sectionRollDeg` 绑定与角度单位校验。
+- **版本号统一同步**：升级至 `2.6.2`（`SteelStructureSuite.csproj`、`SteelStructureSuite.Tests.csproj`、`installer/PackageContents.xml`、`installer/SteelStructureSuite.iss`、`installer/SteelStructureSuite-Zwcad.iss`、`tools/Publish.ps1`、`DslCapabilityCatalogExporter.cs`）。
+
+### 修复
+- **修复 269 对 v3.0 案例全部 103 例门禁失败**：迁移 `LinearSteelMember` 中误写的 `beamSection`（574 处）与 `braceSection`（222 处）至 `columnSection` 并同步 `.parameters.json` 与 `sourceSha256`；清理 `05G512`/`05G513` 未知字段 `name`/`role`（152 处）并补齐 `metadata.displayName`/`projectName`（138 处）；补齐 `SteelPlate` 的 `plateShapeMode`/`plateOrientation`（407 处）。
+- **精修 `15J401_钢梯/02_钢斜梯` 5 例 AutoCAD 2026 真实干涉**：修复 `07`、`08`、`09`、`11`、`12` 全部干涉至 **12 / 12 零干涉**；国标图集 92 例真机实测 `2753/2753` 有效 `Solid3d`、0 错误、0 无效实体（74/92 零干涉）；通用库 177 例真机实测 `2869/2869` 有效 `Solid3d`、0 错误、0 无效实体。
+- **修复 `DslLibraryService.BrowseToolTip` 分类回退**：当 `CategoryPath` 未设置或为默认值 `"未分类"` 时回退显示 `Category`。
+
+---
+
 ## [2.6.1] - 2026-12-29
 
 ### 新增

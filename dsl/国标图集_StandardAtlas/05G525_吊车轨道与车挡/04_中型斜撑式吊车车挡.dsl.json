@@ -1,0 +1,291 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "04_中型斜撑式吊车车挡",
+    "description": "05G525 中型斜撑式吊车车挡（H型钢立柱+双角钢斜撑+缓冲碰头板）",
+    "atlas": "05G525",
+    "dimensionBasis": "名义代表尺寸（基于国标图集典型构造，非逐页照抄；待 Windows AutoCAD 2026 真机验证）",
+    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "tags": [
+      "05G525",
+      "参数化构件节点",
+      "几何入口"
+    ],
+    "displayName": "04_中型斜撑式吊车车挡",
+    "projectName": "04_中型斜撑式吊车车挡"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "med_girder",
+      "tag": "中型吊车梁",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -650.0,
+          0.0,
+          250.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1300.0
+      },
+      "sections": {
+        "columnSection": "BH500x250x10x16"
+      },
+      "material": "Q345B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "med_rail",
+      "tag": "QU70轨道段",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -650.0,
+          0.0,
+          560.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 520.0
+      },
+      "sections": {
+        "columnSection": "QU70"
+      },
+      "material": "U71Mn",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "med_base_plate",
+      "tag": "车挡底板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          220.0,
+          0.0,
+          500.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 680.0,
+        "length": 260.0,
+        "plateThicknessMm": 18.0
+      },
+      "sections": {},
+      "material": "Q345B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "bumper_post",
+      "tag": "车挡立柱",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          440.0,
+          0.0,
+          518.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 620.0
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      },
+      "material": "Q345B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "inclined_brace_l",
+      "tag": "斜撑杆_左",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -60.0,
+          -185.0,
+          570.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 330.0
+      },
+      "sections": {
+        "columnSection": "L100x100x10"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "endPointOffsetZ": 460.0
+      },
+      "engineering": {}
+    },
+    {
+      "id": "inclined_brace_r",
+      "tag": "斜撑杆_右",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -60.0,
+          185.0,
+          570.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 330.0
+      },
+      "sections": {
+        "columnSection": "L100x100x10"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "endPointOffsetZ": 460.0
+      },
+      "engineering": {}
+    },
+    {
+      "id": "med_buffer_plate",
+      "tag": "缓冲碰头钢板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          304.0,
+          -120.0,
+          880.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 240.0,
+        "height": 240.0,
+        "plateThicknessMm": 22.0
+      },
+      "sections": {},
+      "material": "Q345B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "med_top_plate",
+      "tag": "柱顶封板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          440.0,
+          0.0,
+          1138.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 270.0,
+        "length": 270.0,
+        "plateThicknessMm": 14.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "brace_tie_plate",
+      "tag": "斜撑横系板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          110.0,
+          0.0,
+          790.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 14.0,
+        "height": 120.0,
+        "plateThicknessMm": 270.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

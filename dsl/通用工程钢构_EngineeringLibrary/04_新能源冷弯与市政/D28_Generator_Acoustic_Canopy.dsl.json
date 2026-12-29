@@ -1,0 +1,247 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D28_Generator_Acoustic_Canopy",
+    "displayName": "发电机组静音箱钢骨架 / Modular Generator Acoustic Canopy Frame",
+    "description": "Skid-mounted generator acoustic enclosure skeleton with corner posts, top ring, and roof deck.",
+    "category": "能源冷弯货架市政与模块化钢构 / Modular & Equipment",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "generator",
+      "canopy"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D28) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "SK1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2100.0,
+          -900.0,
+          80.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4200.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      }
+    },
+    {
+      "id": "SK2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2100.0,
+          900.0,
+          80.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4200.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      }
+    },
+    {
+      "id": "P1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2050.0,
+          -900.0,
+          160.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2100.0
+      },
+      "sections": {
+        "columnSection": "SHS80x80x5"
+      }
+    },
+    {
+      "id": "P2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2050.0,
+          -900.0,
+          160.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2100.0
+      },
+      "sections": {
+        "columnSection": "SHS80x80x5"
+      }
+    },
+    {
+      "id": "P3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2050.0,
+          900.0,
+          160.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2100.0
+      },
+      "sections": {
+        "columnSection": "SHS80x80x5"
+      }
+    },
+    {
+      "id": "P4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2050.0,
+          900.0,
+          160.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2100.0
+      },
+      "sections": {
+        "columnSection": "SHS80x80x5"
+      }
+    },
+    {
+      "id": "TX1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2090.0,
+          -900.0,
+          2300.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4180.0
+      },
+      "sections": {
+        "columnSection": "RHS80x40x4"
+      }
+    },
+    {
+      "id": "TX2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2090.0,
+          900.0,
+          2300.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4180.0
+      },
+      "sections": {
+        "columnSection": "RHS80x40x4"
+      }
+    },
+    {
+      "id": "TY1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2050.0,
+          -880.0,
+          2300.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1760.0
+      },
+      "sections": {
+        "columnSection": "RHS80x40x4"
+      }
+    },
+    {
+      "id": "TY2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2050.0,
+          -880.0,
+          2300.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1760.0
+      },
+      "sections": {
+        "columnSection": "RHS80x40x4"
+      }
+    },
+    {
+      "id": "ROOF",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2340.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4180.0,
+        "length": 1840.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    }
+  ]
+}

@@ -2,10 +2,10 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="案例库"
-        Width="1120"
-        Height="680"
-        MinWidth="980"
-        MinHeight="480"
+        Width="1260"
+        Height="720"
+        MinWidth="1040"
+        MinHeight="500"
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanResize"
         ShowInTaskbar="False"
@@ -46,7 +46,8 @@
                     </Grid.ColumnDefinitions>
 
                     <TextBlock Grid.Column="0" Text="分类" VerticalAlignment="Center" />
-                    <ComboBox x:Name="CmbCategory" Grid.Column="2" SelectionChanged="OnFilterChanged" />
+                    <ComboBox x:Name="CmbCategory" Grid.Column="2" SelectionChanged="OnFilterChanged"
+                              ToolTip="快捷分类筛选（与左侧分类树联动）" />
 
                     <TextBlock Grid.Column="4" Text="来源" VerticalAlignment="Center" />
                     <ComboBox x:Name="CmbSource" Grid.Column="6" SelectionChanged="OnFilterChanged">
@@ -87,120 +88,198 @@
             </StackPanel>
         </Border>
 
-        <Border Grid.Row="1" Style="{StaticResource Panel.Card}" Padding="0">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-                <Border Grid.Row="0" Style="{StaticResource Panel.Header}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="模型列表（双击放置）" FontWeight="SemiBold"
-                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                        <StackPanel x:Name="PaginationPanel" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
-                            <Button x:Name="BtnPrevPage" Content="上一页" Click="OnPrevPageClick" IsEnabled="False" MinWidth="58" />
-                            <TextBlock x:Name="TxtPage" Text="0 / 0" VerticalAlignment="Center" Margin="10,0" />
-                            <Button x:Name="BtnNextPage" Content="下一页" Click="OnNextPageClick" IsEnabled="False" MinWidth="58" />
-                        </StackPanel>
-                    </Grid>
-                </Border>
-                <ListBox x:Name="LstEntries"
-                         Grid.Row="1"
-                         Background="Transparent"
-                         BorderThickness="0"
-                         SelectionMode="Single"
-                         HorizontalContentAlignment="Stretch"
-                         VerticalContentAlignment="Stretch"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                         ScrollViewer.VerticalScrollBarVisibility="Auto"
-                         SelectionChanged="OnSelectionChanged"
-                         MouseDoubleClick="OnGridMouseDoubleClick">
-                    <ListBox.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel Orientation="Horizontal" />
-                        </ItemsPanelTemplate>
-                    </ListBox.ItemsPanel>
-                    <ListBox.ItemContainerStyle>
-                        <Style TargetType="ListBoxItem">
-                            <Setter Property="Margin" Value="6" />
-                            <Setter Property="Padding" Value="0" />
-                            <Setter Property="Background" Value="Transparent" />
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="ListBoxItem">
-                                        <Border x:Name="CardBorder"
-                                                Width="264"
-                                                Background="#FFFFFF"
-                                                BorderBrush="#E2E8F0"
-                                                BorderThickness="1"
-                                                CornerRadius="3"
-                                                Padding="8">
-                                            <ContentPresenter />
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsSelected" Value="True">
-                                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="#2F6F9F" />
-                                                <Setter TargetName="CardBorder" Property="BorderThickness" Value="2" />
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </ListBox.ItemContainerStyle>
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <StackPanel>
-                                <StackPanel.ToolTip>
-                                    <ToolTip DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
-                                        <TextBlock Text="{Binding BrowseToolTip}" TextWrapping="Wrap" MaxWidth="440" />
-                                    </ToolTip>
-                                </StackPanel.ToolTip>
-                                <Border Height="184" Background="#FFFFFF" BorderBrush="#EEF2F7" BorderThickness="1">
-                                    <Image Loaded="OnThumbnailLoaded"
-                                           Stretch="Uniform"
-                                           Margin="2"
-                                           RenderOptions.BitmapScalingMode="HighQuality" />
-                                </Border>
-                                <TextBlock Text="{Binding Name}"
-                                           FontWeight="SemiBold"
-                                           FontSize="14"
-                                           TextWrapping="Wrap"
-                                           Margin="0,6,0,0"
-                                           Height="38"
-                                           TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="解析失败" Foreground="#9A3412" Margin="0,2,0,0">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Visibility" Value="Visible" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding LoadError}" Value="">
-                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
+        <!-- 主体两栏布局：左侧分类树导航 + 右侧模型卡片列表 -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="248" MinWidth="190" MaxWidth="380" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="*" MinWidth="560" />
+            </Grid.ColumnDefinitions>
 
-                <Border x:Name="LoadingPanel" Grid.Row="1" Visibility="Collapsed"
-                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="#FFFFFF">
-                    <StackPanel Width="300" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock x:Name="TxtLoading" Text="正在加载案例库…" HorizontalAlignment="Center"
-                                   FontWeight="SemiBold" Margin="0,0,0,12" />
-                        <ProgressBar x:Name="LoadingBar" Height="6" IsIndeterminate="True" Margin="0,0,0,12" />
-                        <Button Content="取消加载" Click="OnCancelLoadClick" HorizontalAlignment="Center" MinWidth="86" />
-                    </StackPanel>
-                </Border>
-            </Grid>
-        </Border>
+            <!-- 左侧分类树面板 -->
+            <Border Grid.Column="0" Style="{StaticResource Panel.Card}" Padding="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0" Style="{StaticResource Panel.Header}">
+                        <TextBlock Text="案例分类" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </Border>
+                    <TreeView x:Name="TvCategories"
+                              Grid.Row="1"
+                              Background="#FFFFFF"
+                              BorderThickness="0"
+                              Padding="4"
+                              SelectedItemChanged="OnCategoryTreeSelected">
+                        <TreeView.ItemContainerStyle>
+                            <Style TargetType="TreeViewItem">
+                                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                                <Setter Property="Padding" Value="3,4" />
+                                <Setter Property="Margin" Value="0,1" />
+                            </Style>
+                        </TreeView.ItemContainerStyle>
+                        <TreeView.ItemTemplate>
+                            <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                <TextBlock Text="{Binding Label}"
+                                           FontSize="13"
+                                           TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding Label}" />
+                            </HierarchicalDataTemplate>
+                        </TreeView.ItemTemplate>
+                    </TreeView>
+                </Grid>
+            </Border>
+
+            <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Stretch"
+                          Background="Transparent" ShowsPreview="True" />
+
+            <!-- 右侧模型卡片面板 -->
+            <Border Grid.Column="2" Style="{StaticResource Panel.Card}" Padding="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0" Style="{StaticResource Panel.Header}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="TxtListHeader" Text="模型列表（双击创建）" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <StackPanel x:Name="PaginationPanel" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+                                <Button x:Name="BtnPrevPage" Content="上一页" Click="OnPrevPageClick" IsEnabled="False" MinWidth="58" />
+                                <TextBlock x:Name="TxtPage" Text="0 / 0" VerticalAlignment="Center" Margin="10,0" />
+                                <Button x:Name="BtnNextPage" Content="下一页" Click="OnNextPageClick" IsEnabled="False" MinWidth="58" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <ListBox x:Name="LstEntries"
+                             Grid.Row="1"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             SelectionMode="Single"
+                             HorizontalContentAlignment="Stretch"
+                             VerticalContentAlignment="Stretch"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto"
+                             SelectionChanged="OnSelectionChanged"
+                             MouseDoubleClick="OnGridMouseDoubleClick">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Margin" Value="6" />
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="CardBorder"
+                                                    Width="264"
+                                                    Background="#FFFFFF"
+                                                    BorderBrush="#E2E8F0"
+                                                    BorderThickness="1"
+                                                    CornerRadius="3"
+                                                    Padding="8">
+                                                <ContentPresenter />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="CardBorder" Property="BorderBrush" Value="#2F6F9F" />
+                                                    <Setter TargetName="CardBorder" Property="BorderThickness" Value="2" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <StackPanel.ToolTip>
+                                        <ToolTip DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                            <TextBlock Text="{Binding BrowseToolTip}" TextWrapping="Wrap" MaxWidth="440" />
+                                        </ToolTip>
+                                    </StackPanel.ToolTip>
+                                    <Border Height="176" Background="#FFFFFF" BorderBrush="#EEF2F7" BorderThickness="1">
+                                        <Image Loaded="OnThumbnailLoaded"
+                                               Stretch="Uniform"
+                                               Margin="2"
+                                               RenderOptions.BitmapScalingMode="HighQuality" />
+                                    </Border>
+                                    <TextBlock Text="{Binding Name}"
+                                               FontWeight="SemiBold"
+                                               FontSize="14"
+                                               TextWrapping="Wrap"
+                                               Margin="0,6,0,0"
+                                               Height="38"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <Grid Margin="0,2,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding Category}"
+                                                   Foreground="#64748B"
+                                                   FontSize="11"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   VerticalAlignment="Center" />
+                                        <Border Grid.Column="1"
+                                                Background="{StaticResource Brush.SurfaceWhite}"
+                                                BorderBrush="{StaticResource Brush.BorderLight}"
+                                                BorderThickness="1"
+                                                CornerRadius="2"
+                                                Padding="4,0">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsParametric}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="参数化" Foreground="{StaticResource Brush.Accent}" FontSize="10" />
+                                        </Border>
+                                    </Grid>
+                                    <TextBlock Text="解析失败" Foreground="#9A3412" Margin="0,2,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding LoadError}" Value="">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <Border x:Name="LoadingPanel" Grid.Row="1" Visibility="Collapsed"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="#FFFFFF">
+                        <StackPanel Width="300" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtLoading" Text="正在加载案例库…" HorizontalAlignment="Center"
+                                       FontWeight="SemiBold" Margin="0,0,0,12" />
+                            <ProgressBar x:Name="LoadingBar" Height="6" IsIndeterminate="True" Margin="0,0,0,12" />
+                            <Button Content="取消加载" Click="OnCancelLoadClick" HorizontalAlignment="Center" MinWidth="86" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
 
         <Grid Grid.Row="2" Margin="0,10,0,0">
             <Grid.ColumnDefinitions>

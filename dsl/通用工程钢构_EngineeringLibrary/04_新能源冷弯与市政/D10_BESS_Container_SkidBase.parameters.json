@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "sourceSha256": "5b472f08e6f8564956c94fd87005857eda8a1d140aa095ad14fa27474c4932e7",
+  "parameters": [
+    {
+      "name": "SkidLength",
+      "type": "length",
+      "defaultValue": "6000",
+      "min": 4000,
+      "max": 7500
+    },
+    {
+      "name": "SkidWidth",
+      "type": "length",
+      "defaultValue": "2400",
+      "min": 2000,
+      "max": 2800
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "SKID1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "SkidLength",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "SKID1",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "SkidLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "SKID1",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "SkidWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "SKID2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "SkidLength",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "SKID2",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "SkidLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "SKID2",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "SkidWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CB1",
+      "target": "originY",
+      "constant": 75.0,
+      "terms": [
+        {
+          "parameter": "SkidWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CB1",
+      "target": "span",
+      "constant": -150.0,
+      "terms": [
+        {
+          "parameter": "SkidWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CB2",
+      "target": "originY",
+      "constant": 75.0,
+      "terms": [
+        {
+          "parameter": "SkidWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CB2",
+      "target": "span",
+      "constant": -150.0,
+      "terms": [
+        {
+          "parameter": "SkidWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CB3",
+      "target": "originY",
+      "constant": 75.0,
+      "terms": [
+        {
+          "parameter": "SkidWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CB3",
+      "target": "span",
+      "constant": -150.0,
+      "terms": [
+        {
+          "parameter": "SkidWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CB4",
+      "target": "originY",
+      "constant": 75.0,
+      "terms": [
+        {
+          "parameter": "SkidWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CB4",
+      "target": "span",
+      "constant": -150.0,
+      "terms": [
+        {
+          "parameter": "SkidWidth",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "SKID1",
+      "CB1"
+    ],
+    [
+      "CB1",
+      "SKID2"
+    ],
+    [
+      "SKID1",
+      "PAD1"
+    ],
+    [
+      "SKID2",
+      "PAD3"
+    ],
+    [
+      "SKID1",
+      "PAD2"
+    ],
+    [
+      "SKID2",
+      "PAD4"
+    ]
+  ]
+}

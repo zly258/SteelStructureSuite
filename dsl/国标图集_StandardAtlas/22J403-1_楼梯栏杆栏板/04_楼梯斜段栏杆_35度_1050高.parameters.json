@@ -1,0 +1,352 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "RunSpan",
+      "type": "length",
+      "defaultValue": "1200",
+      "min": 900,
+      "max": 1500
+    },
+    {
+      "name": "RiseHeight",
+      "type": "length",
+      "defaultValue": "840.25",
+      "min": 600,
+      "max": 1100
+    },
+    {
+      "name": "RailHeight",
+      "type": "length",
+      "defaultValue": "1050",
+      "min": 1000,
+      "max": 1150
+    },
+    {
+      "name": "PostSection",
+      "type": "section",
+      "defaultValue": "SHS40x40x3",
+      "choices": [
+        "SHS40x40x3",
+        "SHS40x40x4",
+        "SHS50x50x3"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "BP_2",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RunSpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BP_2",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RiseHeight",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BP_3",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RunSpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BP_3",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RiseHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_1",
+      "target": "height",
+      "constant": -66.59720215163861,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        },
+        {
+          "parameter": "PostSection",
+          "coefficient": -0.35010416666666666,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_2",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RunSpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_2",
+      "target": "originZ",
+      "constant": 8,
+      "terms": [
+        {
+          "parameter": "RiseHeight",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_2",
+      "target": "height",
+      "constant": -66.59720215163861,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        },
+        {
+          "parameter": "PostSection",
+          "coefficient": -0.35010416666666666,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_3",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RunSpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_3",
+      "target": "originZ",
+      "constant": 8,
+      "terms": [
+        {
+          "parameter": "RiseHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_3",
+      "target": "height",
+      "constant": -66.59720215163861,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        },
+        {
+          "parameter": "PostSection",
+          "coefficient": -0.35010416666666666,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_1",
+      "target": "columnSection",
+      "parameter": "PostSection"
+    },
+    {
+      "nodeId": "POST_2",
+      "target": "columnSection",
+      "parameter": "PostSection"
+    },
+    {
+      "nodeId": "POST_3",
+      "target": "columnSection",
+      "parameter": "PostSection"
+    },
+    {
+      "nodeId": "RAIL_TOP",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "PostSection",
+          "coefficient": -1.0,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "RAIL_TOP",
+      "target": "originZ",
+      "constant": -29.298601075819306,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        },
+        {
+          "parameter": "PostSection",
+          "coefficient": -0.7002083333333333,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "RAIL_TOP",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RunSpan",
+          "coefficient": 1
+        },
+        {
+          "parameter": "PostSection",
+          "coefficient": 1.0,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "RAIL_TOP",
+      "target": "endPointOffsetZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RiseHeight",
+          "coefficient": 1
+        },
+        {
+          "parameter": "PostSection",
+          "coefficient": 0.7002083333333333,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "RAIL_MID",
+      "target": "originY",
+      "constant": 12.5,
+      "terms": [
+        {
+          "parameter": "PostSection",
+          "coefficient": 0.5,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "RAIL_MID",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RunSpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "RAIL_MID",
+      "target": "endPointOffsetZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RiseHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "RAIL_BOT",
+      "target": "originY",
+      "constant": 10.0,
+      "terms": [
+        {
+          "parameter": "PostSection",
+          "coefficient": 0.5,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "RAIL_BOT",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RunSpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "RAIL_BOT",
+      "target": "endPointOffsetZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RiseHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "POST_1",
+      "BP_1"
+    ],
+    [
+      "POST_2",
+      "BP_2"
+    ],
+    [
+      "POST_3",
+      "BP_3"
+    ],
+    [
+      "RAIL_TOP",
+      "POST_1"
+    ],
+    [
+      "RAIL_TOP",
+      "POST_2"
+    ],
+    [
+      "RAIL_TOP",
+      "POST_3"
+    ],
+    [
+      "RAIL_MID",
+      "POST_1"
+    ],
+    [
+      "RAIL_BOT",
+      "POST_1"
+    ]
+  ],
+  "sourceSha256": "150d97609c5bb1d72d495669ba9e9de8e00ae753c147d4f5800899948da3184b"
+}

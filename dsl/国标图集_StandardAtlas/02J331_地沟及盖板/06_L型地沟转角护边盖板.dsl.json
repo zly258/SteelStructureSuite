@@ -1,0 +1,354 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "02J331_地沟及盖板/06_L型地沟转角护边盖板",
+    "displayName": "06_L型地沟转角护边盖板",
+    "description": "02J331 L型地沟转角护边盖板（90°转角，名义代表性尺寸）：转角 L50x50x5 护边角钢框配两块正交拼接 G325 钢格板盖板与锚固筋。",
+    "category": "地沟及盖板 / 02J331",
+    "complexity": "标准",
+    "tags": [
+      "02J331",
+      "地沟及盖板",
+      "geometry-reference",
+      "parametric"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "sourceDrawings": [
+      {
+        "title": "国家建筑标准设计图集 02J331《地沟及盖板》（名义代表性尺寸）",
+        "sourceScope": "名义代表性图集尺寸，未包含真实工程荷载与焊缝实体；待 Windows AutoCAD 2026 真机验证。"
+      }
+    ],
+    "designReview": "NotEvaluated; nominal atlas representative dimensions only. Pending Windows AutoCAD 2026 native validation.",
+    "sourceScope": "Nominal representative geometry per 02J331 atlas types; steel members and grating/plate covers only."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "curb_outer_x",
+      "tag": "CB-OX",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -25.0,
+          25.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1100.0
+      },
+      "sections": {
+        "columnSection": "L50x50x5"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "sectionRollDeg": 270.0
+      },
+      "engineering": {}
+    },
+    {
+      "id": "curb_outer_y",
+      "tag": "CB-OY",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -25.0,
+          0.0,
+          25.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1100.0
+      },
+      "sections": {
+        "columnSection": "L50x50x5"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "sectionRollDeg": 0.0
+      },
+      "engineering": {}
+    },
+    {
+      "id": "curb_inner_y",
+      "tag": "CB-IY",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          525.0,
+          500.0,
+          25.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 600.0
+      },
+      "sections": {
+        "columnSection": "L50x50x5"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "sectionRollDeg": 270.0
+      },
+      "engineering": {}
+    },
+    {
+      "id": "curb_inner_x",
+      "tag": "CB-IX",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          550.0,
+          525.0,
+          25.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 550.0
+      },
+      "sections": {
+        "columnSection": "L50x50x5"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "sectionRollDeg": 0.0
+      },
+      "engineering": {}
+    },
+    {
+      "id": "cap_e",
+      "tag": "CC-E",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1075.0,
+          0.0,
+          25.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 500.0
+      },
+      "sections": {
+        "columnSection": "L50x50x5"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "sectionRollDeg": 270.0
+      },
+      "engineering": {}
+    },
+    {
+      "id": "cap_n",
+      "tag": "CC-N",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          1075.0,
+          25.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 500.0
+      },
+      "sections": {
+        "columnSection": "L50x50x5"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical",
+        "sectionRollDeg": 0.0
+      },
+      "engineering": {}
+    },
+    {
+      "id": "grate_x",
+      "tag": "GR-X",
+      "structureType": "WeldedGratingPanel",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          5.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "material": "Q235B",
+      "weldedGratingPanel": {
+        "role": "L型转角主段钢格板盖板",
+        "lengthMm": 1050.0,
+        "widthMm": 500.0,
+        "bearingDepthMm": 32.0,
+        "bearingThicknessMm": 5.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0,
+        "crossbarDiameterMm": 6.0
+      }
+    },
+    {
+      "id": "grate_y",
+      "tag": "GR-Y",
+      "structureType": "WeldedGratingPanel",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          500.0,
+          5.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "material": "Q235B",
+      "weldedGratingPanel": {
+        "role": "L型转角支段钢格板盖板",
+        "lengthMm": 500.0,
+        "widthMm": 550.0,
+        "bearingDepthMm": 32.0,
+        "bearingThicknessMm": 5.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0,
+        "crossbarDiameterMm": 6.0
+      }
+    },
+    {
+      "id": "anc_00",
+      "tag": "AN-00",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          80.0,
+          -25.0,
+          -120.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 120.0
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "anc_e",
+      "tag": "AN-E",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1020.0,
+          -25.0,
+          -120.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 120.0
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "anc_n",
+      "tag": "AN-N",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -25.0,
+          1020.0,
+          -120.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 120.0
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "sectionOrientation": "Vertical"
+      },
+      "engineering": {}
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

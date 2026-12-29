@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "sourceSha256": "f77c1946fca6bf000a5b27238208e988336d0ff2032d1581f08898652dc48560",
+  "parameters": [
+    {
+      "name": "PierSpacing",
+      "type": "length",
+      "defaultValue": "3800",
+      "min": 2400,
+      "max": 5600
+    },
+    {
+      "name": "SaddleWidth",
+      "type": "length",
+      "defaultValue": "1350",
+      "min": 950,
+      "max": 1900
+    },
+    {
+      "name": "SaddleHeight",
+      "type": "length",
+      "defaultValue": "850",
+      "min": 600,
+      "max": 1300
+    },
+    {
+      "name": "TieSection",
+      "type": "section",
+      "defaultValue": "C16a",
+      "choices": [
+        "C14a",
+        "C16a",
+        "C18a"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "tie_rail_L",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "PierSpacing",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "tie_rail_R",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "PierSpacing",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "tie_rail_L",
+      "target": "columnSection",
+      "parameter": "TieSection"
+    },
+    {
+      "nodeId": "sole_1",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "PierSpacing",
+          "coefficient": 1
+        }
+      ]
+    }
+  ]
+}

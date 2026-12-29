@@ -1,0 +1,334 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "name": "天窗侧翼百叶支撑框架",
+    "atlas": "05G512",
+    "atlasTitle": "钢天窗架",
+    "description": "05G512 名义代表型式：天窗侧翼百叶窗及泛水挡雨支撑框架单元（开间6000mm，高2400mm，槽钢立柱、冷弯C型墙梁与斜撑）。",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "dimensionBasis": "国家建筑标准设计图集名义代表尺寸（无荷载几何参考，未经工程承载力校核）",
+    "referenceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "skillBaselineCommit": "bf6289dcd3d340525954c9f245defe83ccf539dc",
+    "windowsAutoCad2026Status": "Pending",
+    "displayName": "天窗侧翼百叶支撑框架",
+    "projectName": "天窗侧翼百叶支撑框架"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "ST_L",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2400.0
+      },
+      "sections": {
+        "columnSection": "C18a"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None"
+      },
+      "material": "Q235B",
+      "tag": "左百叶立柱"
+    },
+    {
+      "id": "ST_M",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2400.0
+      },
+      "sections": {
+        "columnSection": "C18a"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None"
+      },
+      "material": "Q235B",
+      "tag": "中百叶立柱"
+    },
+    {
+      "id": "ST_R",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2400.0
+      },
+      "sections": {
+        "columnSection": "C18a"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None"
+      },
+      "material": "Q235B",
+      "tag": "右百叶立柱"
+    },
+    {
+      "id": "GIRT_01",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          90.0,
+          400.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "C160x60x20x2.5"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None"
+      },
+      "material": "Q235B",
+      "tag": "百叶墙梁_1"
+    },
+    {
+      "id": "GIRT_02",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          90.0,
+          1000.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "C160x60x20x2.5"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None"
+      },
+      "material": "Q235B",
+      "tag": "百叶墙梁_2"
+    },
+    {
+      "id": "GIRT_03",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          90.0,
+          1600.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "C160x60x20x2.5"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None"
+      },
+      "material": "Q235B",
+      "tag": "百叶墙梁_3"
+    },
+    {
+      "id": "GIRT_04",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          90.0,
+          2150.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "C160x60x20x2.5"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None"
+      },
+      "material": "Q235B",
+      "tag": "百叶墙梁_4"
+    },
+    {
+      "id": "FASCIA_TOP",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          120.0,
+          2400.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None"
+      },
+      "material": "Q235B",
+      "tag": "顶部挡雨檐口梁"
+    },
+    {
+      "id": "BR_L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          400.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "L50x50x5"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None",
+        "endPointOffsetZ": 1750.0
+      },
+      "material": "Q235B",
+      "tag": "左斜拉撑杆"
+    },
+    {
+      "id": "BR_R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          0.0,
+          2150.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "L50x50x5"
+      },
+      "options": {
+        "sectionOrientation": "Vertical",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "baseType": "None",
+        "endPointOffsetZ": -1750.0
+      },
+      "material": "Q235B",
+      "tag": "右斜拉撑杆"
+    },
+    {
+      "id": "DRIP_PL",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          180.0,
+          2180.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "plateThicknessMm": 6.0,
+        "span": 6000.0,
+        "height": 220.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "planAlign": "Center",
+        "baseType": "None",
+        "plateShapeMode": "Rectangle"
+      },
+      "material": "Q235B",
+      "tag": "侧翼泛水挡雨板"
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

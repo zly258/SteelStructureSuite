@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "sourceSha256": "87cd5bdcb00605c75e8ad254e3fe7d19153a0b848dce1a2e9718a92fdcc6eef5",
+  "parameters": [
+    {
+      "name": "TrestleLength",
+      "type": "length",
+      "defaultValue": "4800",
+      "min": 3200,
+      "max": 7200
+    },
+    {
+      "name": "TroughWidth",
+      "type": "length",
+      "defaultValue": "900",
+      "min": 650,
+      "max": 1300
+    },
+    {
+      "name": "SupportHeight",
+      "type": "length",
+      "defaultValue": "1700",
+      "min": 1200,
+      "max": 2600
+    },
+    {
+      "name": "StringerSection",
+      "type": "section",
+      "defaultValue": "C18a",
+      "choices": [
+        "C16a",
+        "C18a",
+        "C20a"
+      ]
+    },
+    {
+      "name": "LegSection",
+      "type": "section",
+      "defaultValue": "SHS100x100x5",
+      "choices": [
+        "SHS80x80x5",
+        "SHS100x100x5",
+        "SHS120x120x5"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "stringer_F",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrestleLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "stringer_B",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrestleLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "stringer_F",
+      "target": "columnSection",
+      "parameter": "StringerSection"
+    },
+    {
+      "nodeId": "leg_0F",
+      "target": "columnSection",
+      "parameter": "LegSection"
+    },
+    {
+      "nodeId": "cap_0",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TroughWidth",
+          "coefficient": 1
+        }
+      ]
+    }
+  ]
+}

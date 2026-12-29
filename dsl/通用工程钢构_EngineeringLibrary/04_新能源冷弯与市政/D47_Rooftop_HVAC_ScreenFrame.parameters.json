@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "sourceSha256": "8bcbb4a038afb739d4a518c6e6074eed782baf8fe4577aa75b1e0e7d2a7ec537",
+  "parameters": [
+    {
+      "name": "ScreenHeight",
+      "type": "length",
+      "defaultValue": "2000",
+      "min": 1500,
+      "max": 2800
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "C1",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ScreenHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "C2",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ScreenHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "C3",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ScreenHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "C4",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ScreenHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CM",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ScreenHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BP1",
+      "C1"
+    ],
+    [
+      "BP2",
+      "C2"
+    ],
+    [
+      "C1",
+      "RL1"
+    ],
+    [
+      "C4",
+      "RXL2"
+    ],
+    [
+      "CM",
+      "RXL2"
+    ],
+    [
+      "C2",
+      "RR3"
+    ]
+  ]
+}

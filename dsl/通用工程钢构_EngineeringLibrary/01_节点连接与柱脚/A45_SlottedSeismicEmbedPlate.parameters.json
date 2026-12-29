@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "sourceSha256": "ffe3c76740d7503cffdd825340bdd2a5ca7e5f19c630c889845d82a52d851793",
+  "parameters": [
+    {
+      "name": "PlateWidth",
+      "type": "length",
+      "defaultValue": "480",
+      "min": 400.0,
+      "max": 640.0
+    },
+    {
+      "name": "PlateLength",
+      "type": "length",
+      "defaultValue": "380",
+      "min": 300.0,
+      "max": 520.0
+    },
+    {
+      "name": "PlateThickness",
+      "type": "length",
+      "defaultValue": "22",
+      "min": 16.0,
+      "max": 36.0
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "seismic_plate",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "PlateWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "seismic_plate",
+      "target": "length",
+      "terms": [
+        {
+          "parameter": "PlateLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "seismic_plate",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "PlateThickness",
+          "coefficient": 1.0
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "seismic_plate",
+      "oversize_wsh_1"
+    ]
+  ]
+}

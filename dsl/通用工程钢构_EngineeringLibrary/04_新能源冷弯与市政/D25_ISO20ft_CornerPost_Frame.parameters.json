@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "sourceSha256": "1523514fda8bad06efd4ff5654471f7124c066afb8405c757b105d18195fb03e",
+  "parameters": [
+    {
+      "name": "ContainerHeight",
+      "type": "length",
+      "defaultValue": "2591",
+      "min": 2438,
+      "max": 2896
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "CP11",
+      "target": "height",
+      "constant": -236.0,
+      "terms": [
+        {
+          "parameter": "ContainerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CP12",
+      "target": "height",
+      "constant": -236.0,
+      "terms": [
+        {
+          "parameter": "ContainerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CP21",
+      "target": "height",
+      "constant": -236.0,
+      "terms": [
+        {
+          "parameter": "ContainerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CP22",
+      "target": "height",
+      "constant": -236.0,
+      "terms": [
+        {
+          "parameter": "ContainerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CT11",
+      "target": "originZ",
+      "constant": -118.0,
+      "terms": [
+        {
+          "parameter": "ContainerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CT12",
+      "target": "originZ",
+      "constant": -118.0,
+      "terms": [
+        {
+          "parameter": "ContainerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CT21",
+      "target": "originZ",
+      "constant": -118.0,
+      "terms": [
+        {
+          "parameter": "ContainerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CT22",
+      "target": "originZ",
+      "constant": -118.0,
+      "terms": [
+        {
+          "parameter": "ContainerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TL1",
+      "target": "originZ",
+      "constant": -59.0,
+      "terms": [
+        {
+          "parameter": "ContainerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TL2",
+      "target": "originZ",
+      "constant": -59.0,
+      "terms": [
+        {
+          "parameter": "ContainerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TE1",
+      "target": "originZ",
+      "constant": -59.0,
+      "terms": [
+        {
+          "parameter": "ContainerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TE2",
+      "target": "originZ",
+      "constant": -59.0,
+      "terms": [
+        {
+          "parameter": "ContainerHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "CB11",
+      "CP11"
+    ],
+    [
+      "CP11",
+      "CT11"
+    ],
+    [
+      "CB11",
+      "BL1"
+    ],
+    [
+      "CT11",
+      "TL1"
+    ],
+    [
+      "CB11",
+      "BE1"
+    ],
+    [
+      "CT22",
+      "TE2"
+    ]
+  ]
+}

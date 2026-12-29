@@ -1,0 +1,262 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D40_Safety_Bollard_Cluster",
+    "displayName": "防撞安全立柱组 / Heavy Vehicle Safety Bollard Cluster",
+    "description": "Three-bollard heavy vehicle protection cluster with anchor plates, cap plates, and tie rails.",
+    "category": "能源冷弯货架市政与模块化钢构 / Municipal & Safety",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "bollard",
+      "safety"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D40) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BP1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 320.0,
+        "length": 320.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BOL1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1000.0,
+          0.0,
+          16.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1100.0
+      },
+      "sections": {
+        "columnSection": "P168x8"
+      }
+    },
+    {
+      "id": "CAP1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1000.0,
+          0.0,
+          1116.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 180.0,
+        "length": 180.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BP2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 320.0,
+        "length": 320.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BOL2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1100.0
+      },
+      "sections": {
+        "columnSection": "P168x8"
+      }
+    },
+    {
+      "id": "CAP2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1116.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 180.0,
+        "length": 180.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BP3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 320.0,
+        "length": 320.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BOL3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1000.0,
+          0.0,
+          16.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1100.0
+      },
+      "sections": {
+        "columnSection": "P168x8"
+      }
+    },
+    {
+      "id": "CAP3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1000.0,
+          0.0,
+          1116.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 180.0,
+        "length": 180.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "RAIL1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -916.0,
+          0.0,
+          420.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 832.0
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      }
+    },
+    {
+      "id": "RAIL2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          84.0,
+          0.0,
+          420.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 832.0
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      }
+    }
+  ]
+}

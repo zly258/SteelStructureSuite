@@ -1,0 +1,487 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A06",
+    "projectName": "A06_BoxColumnBaseplate_8Bolt",
+    "displayName": "A06 BoxColumnBaseplate_8Bolt / 箱形柱八锚栓柱脚",
+    "description": "箱形柱八锚栓柱脚。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Column Baseplates",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "column-baseplates"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "baseplate",
+        "col_box"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "baseplate",
+      "tag": "baseplate",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 620.0,
+        "length": 620.0,
+        "plateThicknessMm": 30.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-310,-310;310,-310;310,310;-310,310|C:-245,-245,33;0,-245,33;245,-245,33;245,0,33;245,245,33;0,245,33;-245,245,33;-245,0,33"
+      }
+    },
+    {
+      "id": "col_box",
+      "tag": "col_box",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          30.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "BOX300x300x14x14"
+      },
+      "geometry": {
+        "height": 1000.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rib_px1",
+      "tag": "rib_px1",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          150.0,
+          -85.0,
+          30.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 140.0,
+        "length": 14.0,
+        "height": 280.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;140,0;140,45;25,280;0,280"
+      }
+    },
+    {
+      "id": "rib_px2",
+      "tag": "rib_px2",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          150.0,
+          85.0,
+          30.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 140.0,
+        "length": 14.0,
+        "height": 280.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;140,0;140,45;25,280;0,280"
+      }
+    },
+    {
+      "id": "rib_nx1",
+      "tag": "rib_nx1",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -290.0,
+          -85.0,
+          30.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 140.0,
+        "length": 14.0,
+        "height": 280.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;140,0;140,280;115,280;0,45"
+      }
+    },
+    {
+      "id": "rib_nx2",
+      "tag": "rib_nx2",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -290.0,
+          85.0,
+          30.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 140.0,
+        "length": 14.0,
+        "height": 280.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;140,0;140,280;115,280;0,45"
+      }
+    },
+    {
+      "id": "rib_py1",
+      "tag": "rib_py1",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -85.0,
+          150.0,
+          30.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 140.0,
+        "length": 14.0,
+        "height": 280.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;140,0;140,45;25,280;0,280"
+      }
+    },
+    {
+      "id": "rib_py2",
+      "tag": "rib_py2",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          85.0,
+          150.0,
+          30.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 140.0,
+        "length": 14.0,
+        "height": 280.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;140,0;140,45;25,280;0,280"
+      }
+    },
+    {
+      "id": "rib_ny1",
+      "tag": "rib_ny1",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -85.0,
+          -150.0,
+          30.0
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 140.0,
+        "length": 14.0,
+        "height": 280.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;140,0;140,45;25,280;0,280"
+      }
+    },
+    {
+      "id": "rib_ny2",
+      "tag": "rib_ny2",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          85.0,
+          -150.0,
+          30.0
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 140.0,
+        "length": 14.0,
+        "height": 280.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;140,0;140,45;25,280;0,280"
+      }
+    },
+    {
+      "id": "anc_1",
+      "tag": "anc_1",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -245.0,
+          -245.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D28"
+      },
+      "geometry": {
+        "height": 320.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "anc_2",
+      "tag": "anc_2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -245.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D28"
+      },
+      "geometry": {
+        "height": 320.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "anc_3",
+      "tag": "anc_3",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          245.0,
+          -245.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D28"
+      },
+      "geometry": {
+        "height": 320.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "anc_4",
+      "tag": "anc_4",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          245.0,
+          0.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D28"
+      },
+      "geometry": {
+        "height": 320.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "anc_5",
+      "tag": "anc_5",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          245.0,
+          245.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D28"
+      },
+      "geometry": {
+        "height": 320.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "anc_6",
+      "tag": "anc_6",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          245.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D28"
+      },
+      "geometry": {
+        "height": 320.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "anc_7",
+      "tag": "anc_7",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -245.0,
+          245.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D28"
+      },
+      "geometry": {
+        "height": 320.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "anc_8",
+      "tag": "anc_8",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -245.0,
+          0.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D28"
+      },
+      "geometry": {
+        "height": 320.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    }
+  ]
+}

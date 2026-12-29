@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "sourceSha256": "0b0a0028dc4acee34fc73f74711ec01a763b14408ec03ab4e89a82bd5516992d",
+  "parameters": [
+    {
+      "name": "ColumnHeight",
+      "type": "length",
+      "defaultValue": "3320",
+      "min": 2700,
+      "max": 4100
+    },
+    {
+      "name": "ColumnSection",
+      "type": "section",
+      "defaultValue": "P159x6",
+      "choices": [
+        "P140x6",
+        "P159x6",
+        "P168x6",
+        "P219x8"
+      ]
+    },
+    {
+      "name": "PlatformSize",
+      "type": "length",
+      "defaultValue": "1000",
+      "min": 800,
+      "max": 1200
+    },
+    {
+      "name": "PlatformThickness",
+      "type": "length",
+      "defaultValue": "8",
+      "min": 6,
+      "max": 12
+    },
+    {
+      "name": "BraceSection",
+      "type": "section",
+      "defaultValue": "L63x63x6",
+      "choices": [
+        "L50x50x5",
+        "L63x63x6",
+        "L75x75x6"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "sp3_col",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "ColumnHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "sp3_col",
+      "target": "columnSection",
+      "parameter": "ColumnSection"
+    },
+    {
+      "nodeId": "sp3_plat",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "PlatformSize",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "sp3_plat",
+      "target": "length",
+      "terms": [
+        {
+          "parameter": "PlatformSize",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "sp3_plat",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "PlatformThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "sp3_brace_L",
+      "target": "columnSection",
+      "parameter": "BraceSection"
+    },
+    {
+      "nodeId": "sp3_brace_R",
+      "target": "columnSection",
+      "parameter": "BraceSection"
+    }
+  ],
+  "contacts": [
+    [
+      "sp3_base",
+      "sp3_col"
+    ]
+  ]
+}

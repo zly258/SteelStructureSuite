@@ -1,0 +1,312 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "C35_Centrifugal_Pump_Skid",
+    "category": "process_skids_hvac",
+    "description": "Centrifugal pump baseplate skid with drip pan, channel frame, raised pads, and four lifting lugs",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "batch": "C",
+    "engineeringReviewStatus": "unreviewed_geometry_and_parametric_assembly",
+    "displayName": "C35_Centrifugal_Pump_Skid",
+    "projectName": "C35_Centrifugal_Pump_Skid"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "drip_pan",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          550.0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2460,
+        "length": 1160,
+        "plateThicknessMm": 12
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "side_F",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          122.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2400.0
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "side_B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          1100,
+          122.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2400.0
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "end_L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          122.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1100.0
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "end_R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2400,
+          0,
+          122.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1100.0
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "xb_1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          720.0,
+          0,
+          122.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1100.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "xb_2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1560.0,
+          0,
+          122.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1100.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "pump_pad",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          600.0,
+          550.0,
+          232
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 680,
+        "length": 720,
+        "plateThicknessMm": 26
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "motor_pad",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1728.0,
+          550.0,
+          232
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 820,
+        "length": 760,
+        "plateThicknessMm": 26
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "lug_00",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          140,
+          -60,
+          110
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 160,
+        "height": 180,
+        "plateThicknessMm": 18
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "lug_10",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2100,
+          -60,
+          110
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 160,
+        "height": 180,
+        "plateThicknessMm": 18
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "lug_01",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          140,
+          1160,
+          110
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 160,
+        "height": 180,
+        "plateThicknessMm": 18
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "lug_11",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2100,
+          1160,
+          110
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 160,
+        "height": 180,
+        "plateThicknessMm": 18
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

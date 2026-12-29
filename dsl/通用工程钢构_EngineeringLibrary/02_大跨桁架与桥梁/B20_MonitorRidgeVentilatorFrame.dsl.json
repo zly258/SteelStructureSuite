@@ -1,0 +1,384 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "B20 气楼屋脊通风天窗架 / MonitorRidgeVentilatorFrame",
+    "displayName": "B20 气楼屋脊通风天窗架 / MonitorRidgeVentilatorFrame",
+    "description": "12m gable roof portal bay with raised 3.6m wide ridge ventilator monitor frame, corner posts, pitched cap rafters and purlins.",
+    "category": "SpaceGrid",
+    "tags": [
+      "batch-b",
+      "geometry-reference",
+      "monitor",
+      "ridge-ventilator",
+      "roof-frame"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    },
+    "designReview": "NotEvaluated. Geometry reference model without design load certification."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "COL_L",
+      "tag": "COL_L",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 5000.0
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      }
+    },
+    {
+      "id": "COL_R",
+      "tag": "COL_R",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 5000.0
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      }
+    },
+    {
+      "id": "RAF_L",
+      "tag": "RAF_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          5000.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "HN350x175x7x11"
+      },
+      "options": {
+        "endPointOffsetZ": 1200.0
+      }
+    },
+    {
+      "id": "RAF_R",
+      "tag": "RAF_R",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0.0,
+          6200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "HN350x175x7x11"
+      },
+      "options": {
+        "endPointOffsetZ": -1200.0
+      }
+    },
+    {
+      "id": "MP_L",
+      "tag": "MP_L",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4200.0,
+          0.0,
+          5840.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1600.0
+      },
+      "sections": {
+        "columnSection": "SHS140x140x6"
+      }
+    },
+    {
+      "id": "MP_R",
+      "tag": "MP_R",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          7800.0,
+          0.0,
+          5840.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1600.0
+      },
+      "sections": {
+        "columnSection": "SHS140x140x6"
+      }
+    },
+    {
+      "id": "MR_L",
+      "tag": "MR_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3900.0,
+          0.0,
+          7440.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2100.0
+      },
+      "sections": {
+        "columnSection": "SHS120x120x5"
+      },
+      "options": {
+        "endPointOffsetZ": 700.0
+      }
+    },
+    {
+      "id": "MR_R",
+      "tag": "MR_R",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0.0,
+          8140.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2100.0
+      },
+      "sections": {
+        "columnSection": "SHS120x120x5"
+      },
+      "options": {
+        "endPointOffsetZ": -700.0
+      }
+    },
+    {
+      "id": "M_TIE",
+      "tag": "M_TIE",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4200.0,
+          0.0,
+          7440.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3600.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      }
+    },
+    {
+      "id": "LV_L1",
+      "tag": "LV_L1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4200.0,
+          0.0,
+          6240.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2500.0
+      },
+      "sections": {
+        "columnSection": "C120x50x20x2.5"
+      }
+    },
+    {
+      "id": "LV_L2",
+      "tag": "LV_L2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4200.0,
+          0.0,
+          6740.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2500.0
+      },
+      "sections": {
+        "columnSection": "C120x50x20x2.5"
+      }
+    },
+    {
+      "id": "LV_R1",
+      "tag": "LV_R1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          7800.0,
+          0.0,
+          6240.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2500.0
+      },
+      "sections": {
+        "columnSection": "C120x50x20x2.5"
+      }
+    },
+    {
+      "id": "LV_R2",
+      "tag": "LV_R2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          7800.0,
+          0.0,
+          6740.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2500.0
+      },
+      "sections": {
+        "columnSection": "C120x50x20x2.5"
+      }
+    },
+    {
+      "id": "P_RIDGE",
+      "tag": "P_RIDGE",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0.0,
+          8140.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2500.0
+      },
+      "sections": {
+        "columnSection": "C160x60x20x2.5"
+      }
+    },
+    {
+      "id": "BP_L",
+      "tag": "BP_L",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          -24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 420.0,
+        "length": 420.0,
+        "plateThicknessMm": 24.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BP_R",
+      "tag": "BP_R",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000.0,
+          0.0,
+          -24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 420.0,
+        "length": 420.0,
+        "plateThicknessMm": 24.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    }
+  ],
+  "connections": []
+}

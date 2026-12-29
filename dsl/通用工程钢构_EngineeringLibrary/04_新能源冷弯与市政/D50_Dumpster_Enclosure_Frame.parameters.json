@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "sourceSha256": "8d5177f1bdc4fe4320b8c503118289df7a07f9f00b22d66e1e140fa9a1e7f039",
+  "parameters": [
+    {
+      "name": "EnclosureHeight",
+      "type": "length",
+      "defaultValue": "1900",
+      "min": 1500,
+      "max": 2400
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "C1",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "EnclosureHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "C2",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "EnclosureHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "C3",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "EnclosureHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "C4",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "EnclosureHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "R_TOP",
+      "target": "originZ",
+      "constant": -20.0,
+      "terms": [
+        {
+          "parameter": "EnclosureHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "SL_TOP",
+      "target": "originZ",
+      "constant": -20.0,
+      "terms": [
+        {
+          "parameter": "EnclosureHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "SR_TOP",
+      "target": "originZ",
+      "constant": -20.0,
+      "terms": [
+        {
+          "parameter": "EnclosureHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PNL_R",
+      "target": "height",
+      "constant": -380.0,
+      "terms": [
+        {
+          "parameter": "EnclosureHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BP1",
+      "C1"
+    ],
+    [
+      "BP3",
+      "C3"
+    ],
+    [
+      "C4",
+      "R_BOT"
+    ],
+    [
+      "R_BOT",
+      "PNL_R"
+    ],
+    [
+      "C1",
+      "SL_TOP"
+    ],
+    [
+      "C2",
+      "SR_TOP"
+    ]
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D20_CFS_Joist_FloorCassette",
+    "displayName": "冷弯薄壁C型钢楼盖托梁框 / CFS Joist Floor Cassette",
+    "description": "Cold-formed C200x70x2.5 floor joist cassette with perimeter rim tracks and 5 floor joists.",
+    "category": "能源冷弯货架市政与模块化钢构 / Cold-Formed Steel",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "cfs",
+      "joist"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D20) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "RIM1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1800.0,
+          -1200.0,
+          100.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3600.0
+      },
+      "sections": {
+        "columnSection": "C200x70x20x2.5"
+      }
+    },
+    {
+      "id": "RIM2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1800.0,
+          1200.0,
+          100.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3600.0
+      },
+      "sections": {
+        "columnSection": "C200x70x20x2.5"
+      }
+    },
+    {
+      "id": "J1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1750.0,
+          -1165.0,
+          100.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 2330.0
+      },
+      "sections": {
+        "columnSection": "C200x70x20x2.5"
+      }
+    },
+    {
+      "id": "J2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -875.0,
+          -1165.0,
+          100.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 2330.0
+      },
+      "sections": {
+        "columnSection": "C200x70x20x2.5"
+      }
+    },
+    {
+      "id": "J3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -1165.0,
+          100.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 2330.0
+      },
+      "sections": {
+        "columnSection": "C200x70x20x2.5"
+      }
+    },
+    {
+      "id": "J4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          875.0,
+          -1165.0,
+          100.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 2330.0
+      },
+      "sections": {
+        "columnSection": "C200x70x20x2.5"
+      }
+    },
+    {
+      "id": "J5",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1750.0,
+          -1165.0,
+          100.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 2330.0
+      },
+      "sections": {
+        "columnSection": "C200x70x20x2.5"
+      }
+    }
+  ]
+}

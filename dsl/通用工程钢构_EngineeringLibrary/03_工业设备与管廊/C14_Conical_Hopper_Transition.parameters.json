@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "sourceSha256": "ed265a95aa19389028e8953556be603662201013f860b9a9143f8e41113139f1",
+  "parameters": [
+    {
+      "name": "TopRadius",
+      "type": "length",
+      "defaultValue": "1800",
+      "min": 1400,
+      "max": 2600
+    },
+    {
+      "name": "BottomRadius",
+      "type": "length",
+      "defaultValue": "450",
+      "min": 300,
+      "max": 750
+    },
+    {
+      "name": "ConeHeight",
+      "type": "length",
+      "defaultValue": "2200",
+      "min": 1500,
+      "max": 3200
+    },
+    {
+      "name": "RibSection",
+      "type": "section",
+      "defaultValue": "C16a",
+      "choices": [
+        "C14a",
+        "C16a",
+        "C18a",
+        "C20a"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "rib_0",
+      "target": "columnSection",
+      "parameter": "RibSection"
+    },
+    {
+      "nodeId": "top_ring",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "ConeHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ]
+}

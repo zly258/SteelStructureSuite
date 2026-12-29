@@ -1,0 +1,753 @@
+{
+  "version": 1,
+  "sourceSha256": "a0e892f2427e918d31e40d127dfeebe3cfd0835d54965de93e60d74d924d4eb8",
+  "parameters": [
+    {
+      "name": "platformHeight",
+      "type": "length",
+      "defaultValue": "2200",
+      "min": 1600,
+      "max": 3200
+    },
+    {
+      "name": "wingALength",
+      "type": "length",
+      "defaultValue": "2200",
+      "min": 1800,
+      "max": 3000
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "bp_2",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "wingALength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "bp_3",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "wingALength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_1",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -142.0
+    },
+    {
+      "nodeId": "col_2",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "wingALength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_2",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -142.0
+    },
+    {
+      "nodeId": "col_3",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "wingALength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_3",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -142.0
+    },
+    {
+      "nodeId": "col_4",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -142.0
+    },
+    {
+      "nodeId": "col_5",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -142.0
+    },
+    {
+      "nodeId": "bm_F",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -80.0
+    },
+    {
+      "nodeId": "bm_F",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "wingALength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 48.0
+    },
+    {
+      "nodeId": "bm_R1",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "wingALength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "bm_R1",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -80.0
+    },
+    {
+      "nodeId": "bm_I1",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -80.0
+    },
+    {
+      "nodeId": "bm_I1",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "wingALength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -1048.0
+    },
+    {
+      "nodeId": "bm_I2",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -80.0
+    },
+    {
+      "nodeId": "bm_B2",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -80.0
+    },
+    {
+      "nodeId": "bm_L",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -80.0
+    },
+    {
+      "nodeId": "deck_A",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -30.0
+    },
+    {
+      "nodeId": "deck_A",
+      "target": "gratingLengthMm",
+      "terms": [
+        {
+          "parameter": "wingALength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "deck_B",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -30.0
+    },
+    {
+      "nodeId": "post_1",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "post_2",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "wingALength",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "post_2",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "post_3",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "wingALength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -21.2
+    },
+    {
+      "nodeId": "post_3",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "post_4",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "wingALength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -21.2
+    },
+    {
+      "nodeId": "post_4",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "post_5",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "post_6",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "rt_F",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 1028.8
+    },
+    {
+      "nodeId": "rt_F",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "wingALength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "rt_R1",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "wingALength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -21.2
+    },
+    {
+      "nodeId": "rt_R1",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 1028.8
+    },
+    {
+      "nodeId": "rt_L",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 1028.8
+    },
+    {
+      "nodeId": "rm_F1",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 550.0
+    },
+    {
+      "nodeId": "rm_F1",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "wingALength",
+          "coefficient": 0.5
+        }
+      ],
+      "constant": -63.6
+    },
+    {
+      "nodeId": "rm_F2",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "wingALength",
+          "coefficient": 0.5
+        }
+      ],
+      "constant": 21.2
+    },
+    {
+      "nodeId": "rm_F2",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 550.0
+    },
+    {
+      "nodeId": "rm_F2",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "wingALength",
+          "coefficient": 0.5
+        }
+      ],
+      "constant": -63.6
+    },
+    {
+      "nodeId": "rm_R1",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "wingALength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -21.2
+    },
+    {
+      "nodeId": "rm_R1",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 550.0
+    },
+    {
+      "nodeId": "rm_L1",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 550.0
+    },
+    {
+      "nodeId": "rm_L2",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 550.0
+    },
+    {
+      "nodeId": "toe_F",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "toe_F",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "wingALength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "toe_L",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "toe_R1",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "wingALength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 3.0
+    },
+    {
+      "nodeId": "toe_R1",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "bp_1",
+      "col_1"
+    ],
+    [
+      "bp_2",
+      "col_2"
+    ],
+    [
+      "bp_3",
+      "col_3"
+    ],
+    [
+      "bp_4",
+      "col_4"
+    ],
+    [
+      "bp_5",
+      "col_5"
+    ],
+    [
+      "col_1",
+      "bm_F"
+    ],
+    [
+      "col_2",
+      "bm_F"
+    ],
+    [
+      "col_3",
+      "bm_R1"
+    ],
+    [
+      "col_4",
+      "bm_B2"
+    ],
+    [
+      "col_5",
+      "bm_B2"
+    ],
+    [
+      "bm_F",
+      "bm_R1"
+    ],
+    [
+      "bm_F",
+      "bm_I2"
+    ],
+    [
+      "bm_F",
+      "bm_L"
+    ],
+    [
+      "bm_R1",
+      "bm_I1"
+    ],
+    [
+      "bm_I2",
+      "bm_I1"
+    ],
+    [
+      "bm_B2",
+      "bm_I2"
+    ],
+    [
+      "bm_B2",
+      "bm_L"
+    ],
+    [
+      "bm_F",
+      "deck_A"
+    ],
+    [
+      "bm_R1",
+      "deck_A"
+    ],
+    [
+      "bm_I1",
+      "deck_A"
+    ],
+    [
+      "bm_L",
+      "deck_A"
+    ],
+    [
+      "bm_B2",
+      "deck_B"
+    ],
+    [
+      "bm_I2",
+      "deck_B"
+    ],
+    [
+      "bm_L",
+      "deck_B"
+    ],
+    [
+      "deck_A",
+      "post_1"
+    ],
+    [
+      "deck_A",
+      "post_2"
+    ],
+    [
+      "deck_A",
+      "post_3"
+    ],
+    [
+      "deck_A",
+      "post_4"
+    ],
+    [
+      "deck_B",
+      "post_5"
+    ],
+    [
+      "deck_B",
+      "post_6"
+    ],
+    [
+      "post_1",
+      "rt_F"
+    ],
+    [
+      "post_2",
+      "rt_F"
+    ],
+    [
+      "post_3",
+      "rt_F"
+    ],
+    [
+      "post_3",
+      "rt_R1"
+    ],
+    [
+      "post_4",
+      "rt_R1"
+    ],
+    [
+      "post_1",
+      "rt_L"
+    ],
+    [
+      "post_5",
+      "rt_L"
+    ],
+    [
+      "post_6",
+      "rt_L"
+    ],
+    [
+      "post_1",
+      "rm_F1"
+    ],
+    [
+      "post_2",
+      "rm_F1"
+    ],
+    [
+      "post_2",
+      "rm_F2"
+    ],
+    [
+      "post_3",
+      "rm_F2"
+    ],
+    [
+      "post_3",
+      "rm_R1"
+    ],
+    [
+      "post_4",
+      "rm_R1"
+    ],
+    [
+      "post_1",
+      "rm_L1"
+    ],
+    [
+      "post_5",
+      "rm_L1"
+    ],
+    [
+      "post_5",
+      "rm_L2"
+    ],
+    [
+      "post_6",
+      "rm_L2"
+    ],
+    [
+      "deck_A",
+      "toe_F"
+    ],
+    [
+      "deck_A",
+      "toe_R1"
+    ],
+    [
+      "deck_A",
+      "toe_L"
+    ],
+    [
+      "deck_B",
+      "toe_L"
+    ]
+  ]
+}

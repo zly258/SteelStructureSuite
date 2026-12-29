@@ -9,6 +9,9 @@ using Microsoft.Win32;
 using SteelStructureSuite.Services.Dsl;
 using SteelStructureSuite.Services.Diagnostics;
 using SteelStructureSuite.Services.Dsl.Cad;
+using SteelStructureSuite.Services.Interaction;
+using SteelStructureSuite.Services.Settings;
+using SteelStructureSuite.Views;
 using Application=Autodesk.AutoCAD.ApplicationServices.Application;
 
 [assembly: CommandClass(typeof(SteelStructureSuite.Commands.DslParametricAssemblyCommands))]
@@ -38,7 +41,7 @@ namespace SteelStructureSuite.Commands
                 var selected=ed.GetEntity("\n选择整体参数化 DSL 的任一构件：");
                 if(selected.Status!=PromptStatus.OK)return;
                 var rec=DslParametricAssemblyCad.Read(doc.Database,selected.ObjectId);
-                var values=PromptValues(ed,rec.Recipe,rec.Values);
+                var values=PromptValuesWithDialog(ed,"编辑整体参数",rec.Source,rec.Recipe,rec.Values,isEditMode:true,out _);
                 if(values==null)return;
                 var delta=DslParametricAssemblyCad.DescribeChanges(rec,values);
                 if(delta.Removed.Count>0)
@@ -58,15 +61,31 @@ namespace SteelStructureSuite.Commands
             string recipePath=DslAssemblyParameters.SidecarPath(path);
             if(!File.Exists(recipePath))throw new InvalidOperationException("该 DSL 尚无经过定义的整体参数侧车；不将静态散件误称为参数化整体。");
             string source=File.ReadAllText(path),recipe=File.ReadAllText(recipePath);
-            // Precheck source/recipe before asking the operator for dimensions.
+            // 交互前预校验源文件与参数侧车，避免无效输入弹出窗口。
             DslAssemblyParameters.Resolve(source,recipe);
-            var values=PromptValues(ed,recipe,null);
+            string displayName=Path.GetFileNameWithoutExtension(path).Replace(".dsl",string.Empty);
+            var values=PromptValuesWithDialog(ed,displayName,source,recipe,null,isEditMode:false,out string resolvedJson);
             if(values==null)return;
-            var point=ed.GetPoint("\n请选择整体插入基点：");if(point.Status!=PromptStatus.OK)return;
-            var angle=ed.GetAngle(new PromptAngleOptions("\n整体转角 (度) <0>: "){BasePoint=point.Value,UseBasePoint=true,AllowNone=true,DefaultValue=0});
-            if(angle.Status!=PromptStatus.OK&&angle.Status!=PromptStatus.None)return;
-            using(doc.LockDocument())DslParametricAssemblyCad.Place(doc.Database,source,recipe,values,point.Value,angle.Status==PromptStatus.None?0:angle.Value);
+            // 基于确认后的参数构建单线预览计划，使用 DrawJig 动态放置（支持 R 旋转 90°、E 指定标高）。
+            if(string.IsNullOrEmpty(resolvedJson))
+                resolvedJson=DslAssemblyParameters.Resolve(source,recipe,values);
+            var previewReport=DslGeometryGate.DryRun(resolvedJson,out var previewPlan);
+            if(!previewReport.CanExecuteGeometry||previewPlan==null)
+                throw new InvalidOperationException(DslDisplayText.FailureSummary(previewReport,true));
+            var jig=new DslPlacementJig(previewPlan,displayName);
+            var dragRes=ed.Drag(jig);
+            if(dragRes.Status!=PromptStatus.OK)return;
+            using(doc.LockDocument())DslParametricAssemblyCad.Place(doc.Database,source,recipe,values,jig.PickedOrigin,jig.RotationRad);
             ed.Regen();ed.WriteMessage("\n整体放置完成（可编辑；接口仅包围盒筛选，实际贴合待核验；未经工程校核）。\n");
+        }
+        private static Dictionary<string,string> PromptValuesWithDialog(Editor ed,string modelName,string source,string recipe,Dictionary<string,string> previous,bool isEditMode,out string resolvedJson)
+        {
+            resolvedJson=null;
+            var dlg=new DslParameterDialog(modelName,source,recipe,previous,isEditMode);
+            bool? ok=UserSettings.ShowModalWindowOnAutoCad(dlg);
+            if(ok!=true)return null;
+            resolvedJson=dlg.ResolvedJson;
+            return dlg.SelectedValues;
         }
         private static Dictionary<string,string> PromptValues(Editor ed,string recipe,Dictionary<string,string> previous)
         {

@@ -38,6 +38,7 @@ namespace SteelStructureSuite.Views
         private int _pageIndex;
         private int _folderChoiceVersion;
         private string _scanNotice = string.Empty;
+        private string _selectedCategoryPath = string.Empty;
 
         public DslLibraryWindow()
         {
@@ -76,6 +77,7 @@ namespace SteelStructureSuite.Views
             if(PaginationPanel!=null)PaginationPanel.Visibility=Visibility.Collapsed;
             _thumbnailCts?.Cancel();
             LstEntries.ItemsSource = null;
+            if (TvCategories != null) TvCategories.ItemsSource = null;
             TxtCount.Text = "加载中";
             TxtPage.Text = "0 / 0";
             TxtLoading.Text = "正在扫描案例库…";
@@ -119,11 +121,14 @@ namespace SteelStructureSuite.Views
                     ? $"保存的目录不可访问：{configured}\n当前临时目录：{_userLibraryRoot}" : _userLibraryRoot;
                 BtnResetUserFolder.IsEnabled = !string.IsNullOrWhiteSpace(configured);
                 _allEntries = result.Entries;
+                var treeNodes = DslLibraryService.BuildCategoryTree(_allEntries);
+                if (TvCategories != null) TvCategories.ItemsSource = treeNodes;
                 var cats = new List<string> { "全部分类" };
                 cats.AddRange(_allEntries.Select(e => e.Category).Where(c => !string.IsNullOrWhiteSpace(c))
                     .Distinct(StringComparer.CurrentCulture).OrderBy(c => c, StringComparer.CurrentCulture));
                 CmbCategory.ItemsSource = cats;
                 CmbCategory.SelectedItem = !string.IsNullOrEmpty(prevCat) && cats.Contains(prevCat) ? prevCat : "全部分类";
+                _selectedCategoryPath = string.Empty;
                 _updatingFilters = false;
                 _isLoading = false;
                 ApplyFilter();
@@ -184,6 +189,9 @@ namespace SteelStructureSuite.Views
             if (_updatingFilters || _isLoading || _closed || LstEntries == null) return;
             IEnumerable<DslLibraryEntry> rows = _allEntries;
 
+            if (!string.IsNullOrEmpty(_selectedCategoryPath))
+                rows = rows.Where(e => DslLibraryService.MatchesCategoryPath(e, _selectedCategoryPath));
+
             string cat = CmbCategory?.SelectedItem as string;
             if (!string.IsNullOrEmpty(cat) && cat != "全部分类")
                 rows = rows.Where(e => string.Equals(e.Category, cat, StringComparison.CurrentCulture));
@@ -198,12 +206,20 @@ namespace SteelStructureSuite.Views
                 rows = rows.Where(e =>
                     Contains(e.Name, key) ||
                     Contains(e.Category, key) ||
+                    Contains(e.CategoryPath, key) ||
                     Contains(e.Description, key) ||
                     e.Tags.Any(t => Contains(t, key)));
             }
 
             _filteredEntries = rows.ToList();
             _pageIndex = 0;
+            if (TxtListHeader != null)
+            {
+                string title = string.IsNullOrEmpty(_selectedCategoryPath)
+                    ? "模型列表（双击创建）"
+                    : $"模型列表 · {_selectedCategoryPath.Replace("/", " / ")}（双击创建）";
+                TxtListHeader.Text = title;
+            }
             TxtCount.Text = $"{_filteredEntries.Count} 项";
             TxtCount.ToolTip = $"案例库共 {_allEntries.Count} 项";
             ShowCurrentPage();
@@ -294,7 +310,33 @@ namespace SteelStructureSuite.Views
             TxtStatus.Text = string.Join(" · ", notices);
         }
 
-        private void OnFilterChanged(object sender, EventArgs e) => ApplyFilter();
+        private void OnCategoryTreeSelected(object sender, RoutedPropertyChangedEventArgs<object> e)
+        {
+            if (_updatingFilters || _isLoading || _closed) return;
+            var node = e.NewValue as DslLibraryCategoryNode;
+            _selectedCategoryPath = node == null || node.IsAll ? string.Empty : (node.CategoryPath ?? string.Empty);
+            // 选择树节点时重置顶部扁平分类下拉，避免冲突筛选导致空结果
+            _updatingFilters = true;
+            try
+            {
+                if (CmbCategory != null && CmbCategory.Items.Count > 0)
+                    CmbCategory.SelectedIndex = 0;
+            }
+            finally { _updatingFilters = false; }
+            ApplyFilter();
+        }
+
+        private void OnFilterChanged(object sender, EventArgs e)
+        {
+            if (_updatingFilters) return;
+            if (ReferenceEquals(sender, CmbCategory) && !string.IsNullOrEmpty(_selectedCategoryPath))
+            {
+                string cat = CmbCategory?.SelectedItem as string;
+                if (!string.IsNullOrEmpty(cat) && cat != "全部分类")
+                    _selectedCategoryPath = string.Empty;
+            }
+            ApplyFilter();
+        }
 
         private void OnFilterPreviewKeyDown(object sender, KeyEventArgs e)
         {
@@ -362,6 +404,7 @@ namespace SteelStructureSuite.Views
             _updatingFilters = true;
             try
             {
+                _selectedCategoryPath = string.Empty;
                 CmbCategory.SelectedIndex = 0;
                 CmbSource.SelectedIndex = userOnly ? 2 : 0;
                 TxtFilter.Text = string.Empty;

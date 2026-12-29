@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "sourceSha256": "cc082be37f3e0f71964b07062a2229f1353830f8f3a8f0effeda13e6b83a8994",
+  "parameters": [
+    {
+      "name": "ClearSpan",
+      "type": "length",
+      "defaultValue": "3000",
+      "min": 2000,
+      "max": 4800
+    },
+    {
+      "name": "BridgeWidth",
+      "type": "length",
+      "defaultValue": "1000",
+      "min": 800,
+      "max": 1500
+    },
+    {
+      "name": "BridgeHeight",
+      "type": "length",
+      "defaultValue": "1750",
+      "min": 1300,
+      "max": 2600
+    },
+    {
+      "name": "GirderSection",
+      "type": "section",
+      "defaultValue": "C20a",
+      "choices": [
+        "C16a",
+        "C18a",
+        "C20a"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "top_F",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "ClearSpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "top_B",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "ClearSpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "top_L",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BridgeWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "top_F",
+      "target": "columnSection",
+      "parameter": "GirderSection"
+    }
+  ]
+}

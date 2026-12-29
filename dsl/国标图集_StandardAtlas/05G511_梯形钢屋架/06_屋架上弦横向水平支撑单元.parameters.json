@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "BayLength",
+      "type": "length",
+      "defaultValue": "6000",
+      "min": 4500,
+      "max": 9000
+    },
+    {
+      "name": "BaySpacing",
+      "type": "length",
+      "defaultValue": "6000",
+      "min": 4500,
+      "max": 9000
+    },
+    {
+      "name": "BraceSection",
+      "type": "section",
+      "defaultValue": "L75x75x6",
+      "choices": [
+        "L63x63x6",
+        "L75x75x6",
+        "L80x80x7"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "HB_CHORD_1",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BayLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "HB_CHORD_2",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BayLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "HB_CHORD_2",
+      "target": "originY",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpacing",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "HB_STRUT_1",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpacing",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "HB_STRUT_2",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BayLength",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "HB_STRUT_2",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpacing",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "HB_STRUT_3",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BayLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "HB_STRUT_3",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpacing",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "HB_DIAG_1A",
+      "target": "columnSection",
+      "parameter": "BraceSection"
+    },
+    {
+      "nodeId": "HB_DIAG_1B",
+      "target": "columnSection",
+      "parameter": "BraceSection"
+    },
+    {
+      "nodeId": "HB_DIAG_2A",
+      "target": "columnSection",
+      "parameter": "BraceSection"
+    },
+    {
+      "nodeId": "HB_DIAG_2B",
+      "target": "columnSection",
+      "parameter": "BraceSection"
+    },
+    {
+      "nodeId": "HB_GP_1",
+      "target": "originX",
+      "constant": -150,
+      "terms": [
+        {
+          "parameter": "BayLength",
+          "coefficient": 0.25
+        }
+      ]
+    },
+    {
+      "nodeId": "HB_GP_1",
+      "target": "originY",
+      "constant": -150,
+      "terms": [
+        {
+          "parameter": "BaySpacing",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "HB_GP_2",
+      "target": "originX",
+      "constant": -150,
+      "terms": [
+        {
+          "parameter": "BayLength",
+          "coefficient": 0.75
+        }
+      ]
+    },
+    {
+      "nodeId": "HB_GP_2",
+      "target": "originY",
+      "constant": -150,
+      "terms": [
+        {
+          "parameter": "BaySpacing",
+          "coefficient": 0.5
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "HB_CHORD_1",
+      "HB_STRUT_1"
+    ],
+    [
+      "HB_CHORD_1",
+      "HB_STRUT_2"
+    ],
+    [
+      "HB_CHORD_1",
+      "HB_STRUT_3"
+    ],
+    [
+      "HB_CHORD_2",
+      "HB_STRUT_1"
+    ],
+    [
+      "HB_CHORD_2",
+      "HB_STRUT_2"
+    ],
+    [
+      "HB_CHORD_2",
+      "HB_STRUT_3"
+    ],
+    [
+      "HB_DIAG_1A",
+      "HB_GP_1"
+    ],
+    [
+      "HB_DIAG_1B",
+      "HB_GP_1"
+    ],
+    [
+      "HB_DIAG_2A",
+      "HB_GP_2"
+    ],
+    [
+      "HB_DIAG_2B",
+      "HB_GP_2"
+    ]
+  ],
+  "sourceSha256": "b06a81fe5221a662daccd0aaff0f9d4c9d368accad9d3ad879c28fa3cb263554"
+}

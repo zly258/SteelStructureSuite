@@ -1,0 +1,448 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "08_双层扶手无障碍栏杆_900与700高",
+    "projectName": "22J403-1 楼梯栏杆栏板（一） - 08_双层扶手无障碍栏杆_900与700高",
+    "displayName": "08_双层扶手无障碍栏杆_900与700高",
+    "description": "无障碍双层连续扶手栏杆，设900 mm与700 mm双高度外挑连续圆管扶手、外挑托杆及顶部护栏，零干涉。 尺寸为参照22J403-1《楼梯栏杆栏板（一）》典型构造的名义代表比例；不含焊缝、螺栓、锚栓及正式施工图荷载校核；Windows AutoCAD 2026 真机校验待执行。",
+    "category": "平台梯道与栏杆",
+    "standardAtlas": "22J403-1《楼梯栏杆栏板（一）》",
+    "complexity": "标准单元",
+    "tags": [
+      "22J403-1",
+      "楼梯栏杆栏板",
+      "geometry-reference",
+      "nominal-atlas-proportions",
+      "无障碍",
+      "双层扶手",
+      "900与700"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; nominal atlas proportions, no actual loads supplied. Windows AutoCAD 2026 validation pending.",
+    "validationStatus": {
+      "offlineManifold": "verified",
+      "windowsAutoCAD2026": "pending",
+      "baselineCommit": "23d90f0975a5cb71d9325d8d748765158f09138c"
+    },
+    "expectedConnections": [
+      [
+        "POST_L",
+        "BP_L"
+      ],
+      [
+        "POST_M",
+        "BP_M"
+      ],
+      [
+        "POST_R",
+        "BP_R"
+      ],
+      [
+        "GUARD_TOP",
+        "POST_L"
+      ],
+      [
+        "GUARD_TOP",
+        "POST_M"
+      ],
+      [
+        "GUARD_TOP",
+        "POST_R"
+      ],
+      [
+        "BRK_U_L",
+        "POST_L"
+      ],
+      [
+        "BRK_U_L",
+        "RAIL_UP"
+      ],
+      [
+        "BRK_U_M",
+        "POST_M"
+      ],
+      [
+        "BRK_U_M",
+        "RAIL_UP"
+      ],
+      [
+        "BRK_U_R",
+        "POST_R"
+      ],
+      [
+        "BRK_U_R",
+        "RAIL_UP"
+      ],
+      [
+        "BRK_L_L",
+        "POST_L"
+      ],
+      [
+        "BRK_L_L",
+        "RAIL_LO"
+      ],
+      [
+        "BRK_L_M",
+        "POST_M"
+      ],
+      [
+        "BRK_L_M",
+        "RAIL_LO"
+      ],
+      [
+        "BRK_L_R",
+        "POST_R"
+      ],
+      [
+        "BRK_L_R",
+        "RAIL_LO"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BP_L",
+      "tag": "BP_L",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 130,
+        "length": 130,
+        "plateThicknessMm": 8
+      },
+      "sections": {},
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain"
+      }
+    },
+    {
+      "id": "BP_M",
+      "tag": "BP_M",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          750.0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 130,
+        "length": 130,
+        "plateThicknessMm": 8
+      },
+      "sections": {},
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain"
+      }
+    },
+    {
+      "id": "BP_R",
+      "tag": "BP_R",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1500,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 130,
+        "length": 130,
+        "plateThicknessMm": 8
+      },
+      "sections": {},
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain"
+      }
+    },
+    {
+      "id": "POST_L",
+      "tag": "POST_L",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          8
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 994.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "POST_M",
+      "tag": "POST_M",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          750.0,
+          0,
+          8
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 994.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "POST_R",
+      "tag": "POST_R",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1500,
+          0,
+          8
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 994.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "GUARD_TOP",
+      "tag": "GUARD_TOP",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          1026.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1500
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {}
+    },
+    {
+      "id": "RAIL_UP",
+      "tag": "RAIL_UP",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          -100.2,
+          900
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1500
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {}
+    },
+    {
+      "id": "RAIL_LO",
+      "tag": "RAIL_LO",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          -98.0,
+          700
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1500
+      },
+      "sections": {
+        "columnSection": "P38x3.5"
+      },
+      "options": {}
+    },
+    {
+      "id": "BRK_U_L",
+      "tag": "BRK_U_L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          -79.0,
+          900
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 55.0
+      },
+      "sections": {
+        "columnSection": "D16"
+      },
+      "options": {}
+    },
+    {
+      "id": "BRK_U_M",
+      "tag": "BRK_U_M",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          750.0,
+          -79.0,
+          900
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 55.0
+      },
+      "sections": {
+        "columnSection": "D16"
+      },
+      "options": {}
+    },
+    {
+      "id": "BRK_U_R",
+      "tag": "BRK_U_R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1500,
+          -79.0,
+          900
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 55.0
+      },
+      "sections": {
+        "columnSection": "D16"
+      },
+      "options": {}
+    },
+    {
+      "id": "BRK_L_L",
+      "tag": "BRK_L_L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          -79.0,
+          700
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 55.0
+      },
+      "sections": {
+        "columnSection": "D16"
+      },
+      "options": {}
+    },
+    {
+      "id": "BRK_L_M",
+      "tag": "BRK_L_M",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          750.0,
+          -79.0,
+          700
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 55.0
+      },
+      "sections": {
+        "columnSection": "D16"
+      },
+      "options": {}
+    },
+    {
+      "id": "BRK_L_R",
+      "tag": "BRK_L_R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1500,
+          -79.0,
+          700
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 55.0
+      },
+      "sections": {
+        "columnSection": "D16"
+      },
+      "options": {}
+    }
+  ]
+}

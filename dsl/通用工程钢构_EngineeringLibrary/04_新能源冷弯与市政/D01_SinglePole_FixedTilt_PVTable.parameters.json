@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "sourceSha256": "c10ae0346d756822f5f8804859a30ddbd21c9e00c36afb18974f20e46917a75c",
+  "parameters": [
+    {
+      "name": "PostHeight",
+      "type": "length",
+      "defaultValue": "1800",
+      "min": 1200,
+      "max": 2600
+    },
+    {
+      "name": "TableSpan",
+      "type": "length",
+      "defaultValue": "3000",
+      "min": 2200,
+      "max": 4200
+    },
+    {
+      "name": "PostSection",
+      "type": "section",
+      "defaultValue": "P140x6",
+      "choices": [
+        "P114x6",
+        "P140x6",
+        "P168x6"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "POST",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PostHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "POST",
+      "target": "columnSection",
+      "parameter": "PostSection"
+    },
+    {
+      "nodeId": "CAP",
+      "target": "originZ",
+      "constant": 16.0,
+      "terms": [
+        {
+          "parameter": "PostHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "SPINE",
+      "target": "originZ",
+      "constant": 88.0,
+      "terms": [
+        {
+          "parameter": "PostHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "SPINE",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TableSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "SPINE",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TableSpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "R1",
+      "target": "originZ",
+      "constant": 198.0,
+      "terms": [
+        {
+          "parameter": "PostHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "R2",
+      "target": "originZ",
+      "constant": 198.0,
+      "terms": [
+        {
+          "parameter": "PostHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "R3",
+      "target": "originZ",
+      "constant": 198.0,
+      "terms": [
+        {
+          "parameter": "PostHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BP",
+      "POST"
+    ],
+    [
+      "POST",
+      "CAP"
+    ],
+    [
+      "CAP",
+      "SPINE"
+    ],
+    [
+      "SPINE",
+      "R1"
+    ],
+    [
+      "SPINE",
+      "R2"
+    ],
+    [
+      "SPINE",
+      "R3"
+    ]
+  ]
+}

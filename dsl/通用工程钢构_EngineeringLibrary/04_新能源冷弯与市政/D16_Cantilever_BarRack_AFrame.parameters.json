@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "sourceSha256": "783924799db92147ecea879e27b61ae2f633c99ad64ce616019dcdb9baaa39da",
+  "parameters": [
+    {
+      "name": "ColumnSpan",
+      "type": "length",
+      "defaultValue": "2000",
+      "min": 1500,
+      "max": 2800
+    },
+    {
+      "name": "ArmLength",
+      "type": "length",
+      "defaultValue": "900",
+      "min": 600,
+      "max": 1200
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "SKID1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ColumnSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "SKID2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ColumnSpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "COL1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ColumnSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "COL2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ColumnSpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "SPINE_T",
+      "target": "originX",
+      "constant": 75.0,
+      "terms": [
+        {
+          "parameter": "ColumnSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "SPINE_T",
+      "target": "span",
+      "constant": -150.0,
+      "terms": [
+        {
+          "parameter": "ColumnSpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "SPINE_M",
+      "target": "originX",
+      "constant": 75.0,
+      "terms": [
+        {
+          "parameter": "ColumnSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "SPINE_M",
+      "target": "span",
+      "constant": -150.0,
+      "terms": [
+        {
+          "parameter": "ColumnSpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "AF1_1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ColumnSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "AF1_2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ColumnSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "AF1_3",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ColumnSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "AF2_1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ColumnSpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "AF2_2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ColumnSpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "AF2_3",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ColumnSpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "AB1_1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ColumnSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "AB1_2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ColumnSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "AB1_3",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ColumnSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "AB2_1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ColumnSpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "AB2_2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ColumnSpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "AB2_3",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ColumnSpan",
+          "coefficient": 0.5
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "SKID1",
+      "COL1"
+    ],
+    [
+      "SKID2",
+      "COL2"
+    ],
+    [
+      "COL1",
+      "SPINE_M"
+    ],
+    [
+      "COL2",
+      "SPINE_M"
+    ],
+    [
+      "COL1",
+      "AF1_1"
+    ],
+    [
+      "COL1",
+      "AB1_1"
+    ]
+  ]
+}

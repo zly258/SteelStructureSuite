@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "sourceSha256": "78603cd61117bfa0af1a1ac787b0080df544bef65d7566a0b5899e7b9d3df673",
+  "parameters": [
+    {
+      "name": "StairWidth",
+      "type": "length",
+      "defaultValue": "836",
+      "min": 730,
+      "max": 1030
+    },
+    {
+      "name": "RiseHeight",
+      "type": "length",
+      "defaultValue": "2230",
+      "min": 1700,
+      "max": 2900
+    },
+    {
+      "name": "StringerSection",
+      "type": "section",
+      "defaultValue": "C14a",
+      "choices": [
+        "C12.6",
+        "C14a",
+        "C16a"
+      ]
+    },
+    {
+      "name": "LandingLength",
+      "type": "length",
+      "defaultValue": "800",
+      "min": 650,
+      "max": 1200
+    },
+    {
+      "name": "ColumnSection",
+      "type": "section",
+      "defaultValue": "SHS60x60x4",
+      "choices": [
+        "SHS50x50x4",
+        "SHS60x60x4",
+        "SHS80x80x5"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "rf_str_L",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "rf_str_R",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "rf_str_L",
+      "target": "endPointOffsetZ",
+      "terms": [
+        {
+          "parameter": "RiseHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rf_str_R",
+      "target": "endPointOffsetZ",
+      "terms": [
+        {
+          "parameter": "RiseHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rf_str_L",
+      "target": "columnSection",
+      "parameter": "StringerSection"
+    },
+    {
+      "nodeId": "rf_str_R",
+      "target": "columnSection",
+      "parameter": "StringerSection"
+    },
+    {
+      "nodeId": "rf_land",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "LandingLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rf_col_L",
+      "target": "columnSection",
+      "parameter": "ColumnSection"
+    },
+    {
+      "nodeId": "rf_col_R",
+      "target": "columnSection",
+      "parameter": "ColumnSection"
+    }
+  ],
+  "contacts": [
+    [
+      "rf_cbp_L",
+      "rf_col_L"
+    ],
+    [
+      "rf_cbp_R",
+      "rf_col_R"
+    ]
+  ]
+}

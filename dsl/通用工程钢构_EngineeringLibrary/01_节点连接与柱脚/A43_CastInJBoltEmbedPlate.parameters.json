@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "sourceSha256": "dee3c39e8636d163ad34b948072f36d9503a1d8a810984df57a0a464a958e38d",
+  "parameters": [
+    {
+      "name": "PlateWidth",
+      "type": "length",
+      "defaultValue": "420",
+      "min": 340.0,
+      "max": 600.0
+    },
+    {
+      "name": "PlateLength",
+      "type": "length",
+      "defaultValue": "420",
+      "min": 340.0,
+      "max": 600.0
+    },
+    {
+      "name": "PlateThickness",
+      "type": "length",
+      "defaultValue": "20",
+      "min": 14.0,
+      "max": 36.0
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "embed_plate",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "PlateWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "embed_plate",
+      "target": "length",
+      "terms": [
+        {
+          "parameter": "PlateLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "embed_plate",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "PlateThickness",
+          "coefficient": 1.0
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "jb_1_wsh",
+      "jb_1_nut"
+    ],
+    [
+      "jb_2_wsh",
+      "jb_2_nut"
+    ]
+  ]
+}

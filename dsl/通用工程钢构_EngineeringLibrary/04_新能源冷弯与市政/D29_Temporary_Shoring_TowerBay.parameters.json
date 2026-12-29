@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "sourceSha256": "e8f65c5063e51bc9546b55e62777e2c7b0309cfe7b734f408d89a017afc4ce7c",
+  "parameters": [
+    {
+      "name": "TowerHeight",
+      "type": "length",
+      "defaultValue": "4500",
+      "min": 3600,
+      "max": 6000
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "LEG11",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TowerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "LEG12",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TowerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "LEG21",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TowerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "LEG22",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TowerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "JK11",
+      "target": "originZ",
+      "constant": 12.0,
+      "terms": [
+        {
+          "parameter": "TowerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "JK12",
+      "target": "originZ",
+      "constant": 12.0,
+      "terms": [
+        {
+          "parameter": "TowerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "JK21",
+      "target": "originZ",
+      "constant": 12.0,
+      "terms": [
+        {
+          "parameter": "TowerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "JK22",
+      "target": "originZ",
+      "constant": 12.0,
+      "terms": [
+        {
+          "parameter": "TowerHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BP11",
+      "LEG11"
+    ],
+    [
+      "LEG11",
+      "JK11"
+    ],
+    [
+      "LEG11",
+      "LXF1"
+    ],
+    [
+      "LXF1",
+      "LEG21"
+    ],
+    [
+      "LEG11",
+      "LYL2"
+    ]
+  ]
+}

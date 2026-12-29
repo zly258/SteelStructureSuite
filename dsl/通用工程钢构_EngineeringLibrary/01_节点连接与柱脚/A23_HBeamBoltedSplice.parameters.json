@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "sourceSha256": "6dcba0669c37920bbd4eb72ba69e0d21751d26f34c561256a723abe194d65244",
+  "parameters": [
+    {
+      "name": "BeamSegmentLength",
+      "type": "length",
+      "defaultValue": "645",
+      "min": 400.0,
+      "max": 1200.0
+    },
+    {
+      "name": "FlangeCoverLength",
+      "type": "length",
+      "defaultValue": "460",
+      "min": 360.0,
+      "max": 700.0
+    },
+    {
+      "name": "BeamSection",
+      "type": "section",
+      "defaultValue": "HN400x200x8x13",
+      "choices": [
+        "HN350x175x7x11",
+        "HN400x200x8x13",
+        "HN450x200x9x14"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "beam_L",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BeamSegmentLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "beam_R",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BeamSegmentLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "fl_top_out",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "FlangeCoverLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "fl_bot_out",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "FlangeCoverLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "beam_L",
+      "target": "columnSection",
+      "parameter": "BeamSection"
+    },
+    {
+      "nodeId": "beam_R",
+      "target": "columnSection",
+      "parameter": "BeamSection"
+    }
+  ],
+  "contacts": [
+    [
+      "beam_L",
+      "fl_top_out"
+    ],
+    [
+      "beam_R",
+      "fl_top_out"
+    ]
+  ]
+}

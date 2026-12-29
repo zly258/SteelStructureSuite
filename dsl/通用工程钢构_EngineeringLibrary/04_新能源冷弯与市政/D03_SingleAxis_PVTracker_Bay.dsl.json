@@ -1,0 +1,256 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D03_SingleAxis_PVTracker_Bay",
+    "displayName": "单轴跟踪光伏扭矩管跨间 / Single-Axis PV Tracker Torque-Tube Bay",
+    "description": "Single-axis solar tracker bay with twin H-posts, bearing caps, SHS torque tube, and 4 module rails.",
+    "category": "能源冷弯货架市政与模块化钢构 / Solar & Energy",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "solar",
+      "tracker"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D03) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BP1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2500.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 260.0,
+        "length": 260.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BP2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2500.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 260.0,
+        "length": 260.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "POST1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2500.0,
+          0.0,
+          12.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1600.0
+      },
+      "sections": {
+        "columnSection": "HW125x125x6.5x9"
+      }
+    },
+    {
+      "id": "POST2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2500.0,
+          0.0,
+          12.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1600.0
+      },
+      "sections": {
+        "columnSection": "HW125x125x6.5x9"
+      }
+    },
+    {
+      "id": "BRG1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2500.0,
+          0.0,
+          1612.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 180.0,
+        "length": 180.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BRG2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2500.0,
+          0.0,
+          1612.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 180.0,
+        "length": 180.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "TORQUE",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2900.0,
+          0.0,
+          1684.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 5800.0
+      },
+      "sections": {
+        "columnSection": "SHS120x120x5"
+      }
+    },
+    {
+      "id": "PRL1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2100.0,
+          -1000.0,
+          1784.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 2000.0
+      },
+      "sections": {
+        "columnSection": "C80x40x15x2.0"
+      }
+    },
+    {
+      "id": "PRL2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -700.0,
+          -1000.0,
+          1784.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 2000.0
+      },
+      "sections": {
+        "columnSection": "C80x40x15x2.0"
+      }
+    },
+    {
+      "id": "PRL3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          700.0,
+          -1000.0,
+          1784.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 2000.0
+      },
+      "sections": {
+        "columnSection": "C80x40x15x2.0"
+      }
+    },
+    {
+      "id": "PRL4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2100.0,
+          -1000.0,
+          1784.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 2000.0
+      },
+      "sections": {
+        "columnSection": "C80x40x15x2.0"
+      }
+    }
+  ]
+}

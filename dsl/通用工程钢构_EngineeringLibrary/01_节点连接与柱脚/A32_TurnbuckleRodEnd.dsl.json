@@ -1,0 +1,314 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A32",
+    "projectName": "A32_TurnbuckleRodEnd",
+    "displayName": "A32 TurnbuckleRodEnd / 拉杆花篮螺丝端头",
+    "description": "拉杆花篮螺丝端头。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Bolted Splices & Joints",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "bolted-splices-&-joints"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "rod_L",
+        "tb_nut_L"
+      ],
+      [
+        "tb_nut_L",
+        "tb_body"
+      ],
+      [
+        "rod_R",
+        "tb_nut_R"
+      ],
+      [
+        "tb_nut_R",
+        "tb_body"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "rod_L",
+      "tag": "rod_L",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -620.0,
+          0.0,
+          200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D30"
+      },
+      "geometry": {
+        "span": 460.0
+      },
+      "options": {}
+    },
+    {
+      "id": "rod_R",
+      "tag": "rod_R",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          160.0,
+          0.0,
+          200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D30"
+      },
+      "geometry": {
+        "span": 460.0
+      },
+      "options": {}
+    },
+    {
+      "id": "tb_body",
+      "tag": "tb_body",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -138.0,
+          0.0,
+          200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      },
+      "geometry": {
+        "span": 276.0
+      },
+      "options": {}
+    },
+    {
+      "id": "tb_nut_L",
+      "tag": "tb_nut_L",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -160.0,
+          0.0,
+          165.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 22.0,
+        "length": 70.0,
+        "height": 70.0,
+        "plateThicknessMm": 70.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "tb_nut_R",
+      "tag": "tb_nut_R",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          138.0,
+          0.0,
+          165.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 22.0,
+        "length": 70.0,
+        "height": 70.0,
+        "plateThicknessMm": 70.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "fork_L1",
+      "tag": "fork_L1",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -700.0,
+          22.0,
+          160.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 80.0,
+        "length": 14.0,
+        "height": 80.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "fork_L2",
+      "tag": "fork_L2",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -700.0,
+          -22.0,
+          160.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 80.0,
+        "length": 14.0,
+        "height": 80.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "fork_R1",
+      "tag": "fork_R1",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          620.0,
+          22.0,
+          160.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 80.0,
+        "length": 14.0,
+        "height": 80.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "fork_R2",
+      "tag": "fork_R2",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          620.0,
+          -22.0,
+          160.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 80.0,
+        "length": 14.0,
+        "height": 80.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "pin_L",
+      "tag": "pin_L",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -660.0,
+          0.0,
+          165.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D30"
+      },
+      "geometry": {
+        "height": 70.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "pin_R",
+      "tag": "pin_R",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          660.0,
+          0.0,
+          165.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D30"
+      },
+      "geometry": {
+        "height": 70.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    }
+  ]
+}

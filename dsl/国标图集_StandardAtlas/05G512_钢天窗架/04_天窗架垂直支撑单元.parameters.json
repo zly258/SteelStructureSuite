@@ -1,0 +1,292 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "baySpacingMm",
+      "type": "length",
+      "defaultValue": "6000",
+      "min": 4500,
+      "max": 9000
+    },
+    {
+      "name": "heightMm",
+      "type": "length",
+      "defaultValue": "2100",
+      "min": 1600,
+      "max": 3200
+    },
+    {
+      "name": "postSection",
+      "type": "section",
+      "defaultValue": "2L75x75x6",
+      "choices": [
+        "2L63x63x6",
+        "2L75x75x6",
+        "2L80x80x7"
+      ]
+    },
+    {
+      "name": "strutSection",
+      "type": "section",
+      "defaultValue": "2L63x63x6",
+      "choices": [
+        "2L50x50x5",
+        "2L63x63x6",
+        "2L70x70x6"
+      ]
+    },
+    {
+      "name": "braceSection",
+      "type": "section",
+      "defaultValue": "L63x63x5",
+      "choices": [
+        "L50x50x5",
+        "L63x63x5",
+        "L70x70x6"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "POST_L",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "heightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_L",
+      "target": "columnSection",
+      "parameter": "postSection"
+    },
+    {
+      "nodeId": "POST_R",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "baySpacingMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_R",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "heightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_R",
+      "target": "columnSection",
+      "parameter": "postSection"
+    },
+    {
+      "nodeId": "ST_TOP",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "heightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "ST_TOP",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "baySpacingMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "ST_TOP",
+      "target": "columnSection",
+      "parameter": "strutSection"
+    },
+    {
+      "nodeId": "ST_BOT",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "baySpacingMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "ST_BOT",
+      "target": "columnSection",
+      "parameter": "strutSection"
+    },
+    {
+      "nodeId": "XB_01",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "baySpacingMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "XB_01",
+      "target": "endPointOffsetZ",
+      "terms": [
+        {
+          "parameter": "heightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "XB_01",
+      "target": "columnSection",
+      "parameter": "braceSection"
+    },
+    {
+      "nodeId": "XB_02",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "heightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "XB_02",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "baySpacingMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "XB_02",
+      "target": "endPointOffsetZ",
+      "terms": [
+        {
+          "parameter": "heightMm",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "XB_02",
+      "target": "columnSection",
+      "parameter": "braceSection"
+    },
+    {
+      "nodeId": "GS_MID",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "baySpacingMm",
+          "coefficient": 0.5
+        }
+      ],
+      "constant": -140.0
+    },
+    {
+      "nodeId": "GS_MID",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "heightMm",
+          "coefficient": 0.5
+        }
+      ],
+      "constant": -140.0
+    },
+    {
+      "nodeId": "GS_BR",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "baySpacingMm",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -220.0
+    },
+    {
+      "nodeId": "GS_TL",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "heightMm",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -220.0
+    },
+    {
+      "nodeId": "GS_TR",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "baySpacingMm",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -220.0
+    },
+    {
+      "nodeId": "GS_TR",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "heightMm",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -220.0
+    }
+  ],
+  "contacts": [
+    [
+      "POST_L",
+      "ST_TOP"
+    ],
+    [
+      "POST_L",
+      "ST_BOT"
+    ],
+    [
+      "POST_R",
+      "ST_TOP"
+    ],
+    [
+      "POST_R",
+      "ST_BOT"
+    ],
+    [
+      "XB_01",
+      "GS_MID"
+    ],
+    [
+      "XB_02",
+      "GS_MID"
+    ],
+    [
+      "GS_BL",
+      "POST_L"
+    ],
+    [
+      "GS_BR",
+      "POST_R"
+    ]
+  ],
+  "sourceSha256": "fbe9733f99d01bc28616415fb2fe7ff2e0b71595bef320d5358f112c8b9d88f9"
+}

@@ -1,0 +1,305 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "02_悬挂单轨斜梁抱箍吊挂节点",
+    "description": "06CG08 悬挂单轨斜梁抱箍吊挂节点（含门式刚架斜梁、调坡楔垫与上下抱箍吊架）",
+    "atlas": "06CG08",
+    "dimensionBasis": "名义代表尺寸（基于国标图集典型构造，非逐页照抄；待 Windows AutoCAD 2026 真机验证）",
+    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "tags": [
+      "06CG08",
+      "参数化构件节点",
+      "几何入口"
+    ],
+    "displayName": "02_悬挂单轨斜梁抱箍吊挂节点",
+    "projectName": "02_悬挂单轨斜梁抱箍吊挂节点"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "pitched_rafter",
+      "tag": "门式刚架斜梁",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -450.0,
+          0.0,
+          780.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 900.0
+      },
+      "sections": {
+        "columnSection": "HN300x150x6.5x9"
+      },
+      "material": "Q345B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "endPointOffsetZ": 120.0
+      },
+      "engineering": {}
+    },
+    {
+      "id": "suspended_rail",
+      "tag": "悬挂单轨梁",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -450.0,
+          110.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 900.0
+      },
+      "sections": {
+        "columnSection": "I22a"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "yoke_top_plate",
+      "tag": "斜梁抱箍上托板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          610.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 220.0,
+        "plateThicknessMm": 16.0,
+        "length": 220.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Horizontal",
+        "plateContourSerialized": "-110,-110;110,-110;110,110;-110,110|C:-75,-75,20;75,-75,20;-75,75,20;75,75,20",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "yoke_ear_l",
+      "tag": "抱箍吊耳板_左",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -68.0,
+          0.0,
+          423.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 16.0,
+        "plateThicknessMm": 180.0,
+        "height": 374.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-8,-187;8,-187;8,187;-8,187",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "yoke_ear_r",
+      "tag": "抱箍吊耳板_右",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          68.0,
+          0.0,
+          423.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 16.0,
+        "plateThicknessMm": 180.0,
+        "height": 374.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-8,-187;8,-187;8,187;-8,187",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "yoke_bot_plate",
+      "tag": "单轨上翼缘抱箍板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 200.0,
+        "plateThicknessMm": 16.0,
+        "length": 200.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Horizontal",
+        "plateContourSerialized": "-100,-100;100,-100;100,100;-100,100|C:-65,-65,20;65,-65,20;-65,65,20;65,65,20",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "clip_bot_l",
+      "tag": "下扣压板_左",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -92.0,
+          0.0,
+          236.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 30.0,
+        "length": 160.0,
+        "plateThicknessMm": 12.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "clip_bot_r",
+      "tag": "下扣压板_右",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          92.0,
+          0.0,
+          236.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 30.0,
+        "length": 160.0,
+        "plateThicknessMm": 12.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "slope_wedge",
+      "tag": "调坡楔形垫板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -100.0,
+          0.0,
+          626.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 200.0,
+        "plateThicknessMm": 150.0,
+        "height": 40.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "0,0;200,0;200,26;0,2",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

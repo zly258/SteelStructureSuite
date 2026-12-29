@@ -1,0 +1,183 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D08_Substation_Busbar_TStand",
+    "displayName": "变电站母线T型支架 / Substation Busbar Support T-Stand",
+    "description": "Pipe-column substation busbar support T-stand with 3 insulator pedestal mounting plates.",
+    "category": "能源冷弯货架市政与模块化钢构 / Substation",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "substation",
+      "busbar"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D08) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BP",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 420.0,
+        "length": 420.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "MAST",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          20.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2600.0
+      },
+      "sections": {
+        "columnSection": "P219x8"
+      }
+    },
+    {
+      "id": "CAP",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2620.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 320.0,
+        "length": 320.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "CROSSARM",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1400.0,
+          0.0,
+          2736.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2800.0
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12"
+      }
+    },
+    {
+      "id": "INS1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1150.0,
+          0.0,
+          2836.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 240.0,
+        "length": 240.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "INS2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2836.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 240.0,
+        "length": 240.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "INS3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1150.0,
+          0.0,
+          2836.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 240.0,
+        "length": 240.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    }
+  ]
+}

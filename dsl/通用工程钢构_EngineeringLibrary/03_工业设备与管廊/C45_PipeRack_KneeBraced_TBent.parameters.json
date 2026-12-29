@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "sourceSha256": "96b7cff95ab1288d42c32785c0d58cca98f0d53dcceb3d6a11baff8bd136e855",
+  "parameters": [
+    {
+      "name": "ArmTotalWidth",
+      "type": "length",
+      "defaultValue": "3600",
+      "min": 2400,
+      "max": 5200
+    },
+    {
+      "name": "BentHeight",
+      "type": "length",
+      "defaultValue": "4200",
+      "min": 3000,
+      "max": 6000
+    },
+    {
+      "name": "ColSection",
+      "type": "section",
+      "defaultValue": "HW300x300x10x15",
+      "choices": [
+        "HW250x250x9x14",
+        "HW300x300x10x15",
+        "HW350x350x12x19"
+      ]
+    },
+    {
+      "name": "ArmSection",
+      "type": "section",
+      "defaultValue": "HN350x175x7x11",
+      "choices": [
+        "HN300x150x6.5x9",
+        "HN350x175x7x11",
+        "HN400x200x8x13"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "col_main",
+      "target": "height",
+      "constant": -26,
+      "terms": [
+        {
+          "parameter": "BentHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "arm_top",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "ArmTotalWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "col_main",
+      "target": "columnSection",
+      "parameter": "ColSection"
+    },
+    {
+      "nodeId": "arm_top",
+      "target": "columnSection",
+      "parameter": "ArmSection"
+    }
+  ]
+}

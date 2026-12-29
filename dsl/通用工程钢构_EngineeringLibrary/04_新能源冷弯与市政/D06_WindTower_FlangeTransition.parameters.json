@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "sourceSha256": "94277b64003c07d4cf10ff8b9eb83a60c6164a3dece2a587a2e6b976ad21129f",
+  "parameters": [
+    {
+      "name": "RingHeight",
+      "type": "length",
+      "defaultValue": "650",
+      "min": 400,
+      "max": 1000
+    },
+    {
+      "name": "FlangeThickness",
+      "type": "length",
+      "defaultValue": "40",
+      "min": 25,
+      "max": 60
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "FLANGE_BOT",
+      "target": "plateThicknessMm",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "FlangeThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "FLANGE_TOP",
+      "target": "plateThicknessMm",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "FlangeThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "FLANGE_TOP",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "FlangeThickness",
+          "coefficient": 1
+        },
+        {
+          "parameter": "RingHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "GUS_1",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "FlangeThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "GUS_2",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "FlangeThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "GUS_3",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "FlangeThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "GUS_4",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "FlangeThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "GUS_5",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "FlangeThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "GUS_6",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "FlangeThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "GUS_7",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "FlangeThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "GUS_8",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "FlangeThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "GUS_1",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "RingHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "GUS_2",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "RingHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "GUS_3",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "RingHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "GUS_4",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "RingHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "GUS_5",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "RingHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "GUS_6",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "RingHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "GUS_7",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "RingHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "GUS_8",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "RingHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "FLANGE_BOT",
+      "GUS_1"
+    ],
+    [
+      "GUS_1",
+      "FLANGE_TOP"
+    ],
+    [
+      "FLANGE_BOT",
+      "GUS_5"
+    ],
+    [
+      "GUS_5",
+      "FLANGE_TOP"
+    ]
+  ]
+}

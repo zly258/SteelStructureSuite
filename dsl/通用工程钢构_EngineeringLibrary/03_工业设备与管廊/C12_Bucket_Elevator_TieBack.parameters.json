@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "sourceSha256": "08df7caf413b1c6627b82c85d7fb249dad63ec7912f56eaa2252ba1594fc6135",
+  "parameters": [
+    {
+      "name": "StandOff",
+      "type": "length",
+      "defaultValue": "1800",
+      "min": 1200,
+      "max": 2800
+    },
+    {
+      "name": "CasingWidth",
+      "type": "length",
+      "defaultValue": "1200",
+      "min": 800,
+      "max": 1800
+    },
+    {
+      "name": "CasingDepth",
+      "type": "length",
+      "defaultValue": "700",
+      "min": 500,
+      "max": 1100
+    },
+    {
+      "name": "TieSection",
+      "type": "section",
+      "defaultValue": "C16a",
+      "choices": [
+        "C14a",
+        "C16a",
+        "C18a",
+        "C20a"
+      ]
+    },
+    {
+      "name": "BraceAngle",
+      "type": "section",
+      "defaultValue": "L80x80x7",
+      "choices": [
+        "L63x63x6",
+        "L75x75x6",
+        "L80x80x7"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "tie_L",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "StandOff",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "tie_R",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "StandOff",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "tie_L",
+      "target": "columnSection",
+      "parameter": "TieSection"
+    },
+    {
+      "nodeId": "knee_L",
+      "target": "columnSection",
+      "parameter": "BraceAngle"
+    },
+    {
+      "nodeId": "clamp_back",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "CasingWidth",
+          "coefficient": 1
+        }
+      ]
+    }
+  ]
+}

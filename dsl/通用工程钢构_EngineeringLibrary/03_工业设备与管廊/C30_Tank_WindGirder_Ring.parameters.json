@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sourceSha256": "9adf0667f3d1071ba93b6e94521e03d79bcb9faefd39c7b402d6f1ccacc18c35",
+  "parameters": [
+    {
+      "name": "TankRadius",
+      "type": "length",
+      "defaultValue": "2400",
+      "min": 1600,
+      "max": 3600
+    },
+    {
+      "name": "GirderWidth",
+      "type": "length",
+      "defaultValue": "650",
+      "min": 450,
+      "max": 950
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "wind_flange",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "GirderWidth",
+          "coefficient": 0
+        }
+      ]
+    }
+  ]
+}

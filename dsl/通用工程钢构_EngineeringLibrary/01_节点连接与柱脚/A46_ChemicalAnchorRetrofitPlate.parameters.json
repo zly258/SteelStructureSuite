@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "sourceSha256": "3c9142ed81ee92a1728a832f92a0bb605d326044ec25ed8eb833e527777f15da",
+  "parameters": [
+    {
+      "name": "PlateWidth",
+      "type": "length",
+      "defaultValue": "400",
+      "min": 320.0,
+      "max": 560.0
+    },
+    {
+      "name": "PlateLength",
+      "type": "length",
+      "defaultValue": "320",
+      "min": 260.0,
+      "max": 460.0
+    },
+    {
+      "name": "PlateThickness",
+      "type": "length",
+      "defaultValue": "18",
+      "min": 12.0,
+      "max": 32.0
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "retrofit_plate",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "PlateWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "retrofit_plate",
+      "target": "length",
+      "terms": [
+        {
+          "parameter": "PlateLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "retrofit_plate",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "PlateThickness",
+          "coefficient": 1.0
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "retrofit_plate",
+      "adhesive_collar"
+    ]
+  ]
+}

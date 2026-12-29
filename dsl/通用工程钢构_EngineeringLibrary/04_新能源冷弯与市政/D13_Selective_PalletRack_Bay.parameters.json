@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "sourceSha256": "86054fa5b9c6c809134e8b454561833cddf39a5d195ac7226223b84f49843e8b",
+  "parameters": [
+    {
+      "name": "BaySpan",
+      "type": "length",
+      "defaultValue": "2700",
+      "min": 2100,
+      "max": 3300
+    },
+    {
+      "name": "FrameDepth",
+      "type": "length",
+      "defaultValue": "1000",
+      "min": 800,
+      "max": 1200
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "BP1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BP2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BP3",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BP4",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "U1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "U2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "U3",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "U4",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BF1",
+      "target": "originX",
+      "constant": 40.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BF2",
+      "target": "originX",
+      "constant": 40.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BF3",
+      "target": "originX",
+      "constant": 40.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BF1",
+      "target": "span",
+      "constant": -80.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BF2",
+      "target": "span",
+      "constant": -80.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BF3",
+      "target": "span",
+      "constant": -80.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BR1",
+      "target": "originX",
+      "constant": 40.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BR2",
+      "target": "originX",
+      "constant": 40.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BR3",
+      "target": "originX",
+      "constant": 40.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BR1",
+      "target": "span",
+      "constant": -80.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BR2",
+      "target": "span",
+      "constant": -80.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BR3",
+      "target": "span",
+      "constant": -80.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TL1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "TL2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "TL3",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "TR1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "TR2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "TR3",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.5
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BP1",
+      "U1"
+    ],
+    [
+      "BP2",
+      "U2"
+    ],
+    [
+      "U1",
+      "BF1"
+    ],
+    [
+      "U3",
+      "BF1"
+    ],
+    [
+      "U1",
+      "TL1"
+    ],
+    [
+      "U2",
+      "TL1"
+    ],
+    [
+      "U3",
+      "BF3"
+    ]
+  ]
+}

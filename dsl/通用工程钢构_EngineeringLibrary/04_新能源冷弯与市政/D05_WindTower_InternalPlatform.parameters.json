@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "sourceSha256": "5b1f1d4b258e9827b167d823cf4d38613000b474fdda90cc57bc9424b051f290",
+  "parameters": [
+    {
+      "name": "PlatformHeight",
+      "type": "length",
+      "defaultValue": "1200",
+      "min": 900,
+      "max": 1800
+    },
+    {
+      "name": "PlatformWidth",
+      "type": "length",
+      "defaultValue": "2400",
+      "min": 1800,
+      "max": 3000
+    },
+    {
+      "name": "LegSection",
+      "type": "section",
+      "defaultValue": "SHS80x80x5",
+      "choices": [
+        "SHS70x70x4",
+        "SHS80x80x5",
+        "SHS100x100x5"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "L1",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PlatformHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "L2",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PlatformHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "L3",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PlatformHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "L4",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PlatformHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "L1",
+      "target": "columnSection",
+      "parameter": "LegSection"
+    },
+    {
+      "nodeId": "L2",
+      "target": "columnSection",
+      "parameter": "LegSection"
+    },
+    {
+      "nodeId": "L3",
+      "target": "columnSection",
+      "parameter": "LegSection"
+    },
+    {
+      "nodeId": "L4",
+      "target": "columnSection",
+      "parameter": "LegSection"
+    },
+    {
+      "nodeId": "BX1",
+      "target": "originZ",
+      "constant": 63.0,
+      "terms": [
+        {
+          "parameter": "PlatformHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BX2",
+      "target": "originZ",
+      "constant": 63.0,
+      "terms": [
+        {
+          "parameter": "PlatformHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BY1",
+      "target": "originZ",
+      "constant": 63.0,
+      "terms": [
+        {
+          "parameter": "PlatformHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BY2",
+      "target": "originZ",
+      "constant": 63.0,
+      "terms": [
+        {
+          "parameter": "PlatformHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BMID",
+      "target": "originZ",
+      "constant": 63.0,
+      "terms": [
+        {
+          "parameter": "PlatformHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "DECK",
+      "target": "originZ",
+      "constant": 126.0,
+      "terms": [
+        {
+          "parameter": "PlatformHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "HP1",
+      "target": "originZ",
+      "constant": 134.0,
+      "terms": [
+        {
+          "parameter": "PlatformHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "HP2",
+      "target": "originZ",
+      "constant": 134.0,
+      "terms": [
+        {
+          "parameter": "PlatformHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "HR1",
+      "target": "originZ",
+      "constant": 1126.0,
+      "terms": [
+        {
+          "parameter": "PlatformHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "L1",
+      "BX1"
+    ],
+    [
+      "L2",
+      "BX1"
+    ],
+    [
+      "L3",
+      "BX2"
+    ],
+    [
+      "L4",
+      "BX2"
+    ],
+    [
+      "BX1",
+      "BMID"
+    ],
+    [
+      "BMID",
+      "BX2"
+    ],
+    [
+      "BX1",
+      "DECK"
+    ],
+    [
+      "DECK",
+      "HP1"
+    ],
+    [
+      "HP1",
+      "HR1"
+    ]
+  ]
+}

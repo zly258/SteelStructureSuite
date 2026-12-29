@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "sourceSha256": "35846d5149bd6e2200921b7f137b8b1e1677c1acbc6f300fd8841875e1c7194d",
+  "parameters": [
+    {
+      "name": "ColumnHeight",
+      "type": "length",
+      "defaultValue": "1550",
+      "min": 1200.0,
+      "max": 2400.0
+    },
+    {
+      "name": "BeamStubLength",
+      "type": "length",
+      "defaultValue": "900",
+      "min": 600.0,
+      "max": 1800.0
+    },
+    {
+      "name": "ColumnSection",
+      "type": "section",
+      "defaultValue": "HW300x300x10x15",
+      "choices": [
+        "HW300x300x10x15",
+        "HW350x350x12x19"
+      ]
+    },
+    {
+      "name": "BeamSection",
+      "type": "section",
+      "defaultValue": "HN450x200x9x14",
+      "choices": [
+        "HN400x200x8x13",
+        "HN450x200x9x14"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "col_main",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "ColumnHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "beam_main",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BeamStubLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_main",
+      "target": "columnSection",
+      "parameter": "ColumnSection"
+    },
+    {
+      "nodeId": "beam_main",
+      "target": "columnSection",
+      "parameter": "BeamSection"
+    }
+  ],
+  "contacts": [
+    [
+      "col_main",
+      "endplate"
+    ],
+    [
+      "endplate",
+      "beam_main"
+    ]
+  ]
+}

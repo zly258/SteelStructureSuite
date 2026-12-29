@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "RafterRise",
+      "type": "length",
+      "defaultValue": "120",
+      "min": 60,
+      "max": 200
+    },
+    {
+      "name": "RailSpan",
+      "type": "length",
+      "defaultValue": "900",
+      "min": 700,
+      "max": 1300
+    },
+    {
+      "name": "YokePlateThickness",
+      "type": "length",
+      "defaultValue": "16",
+      "min": 12,
+      "max": 24
+    },
+    {
+      "name": "RafterSection",
+      "type": "section",
+      "defaultValue": "HN300x150x6.5x9",
+      "choices": [
+        "HM244x175x7x11",
+        "HN300x150x6.5x9",
+        "HN350x175x7x11"
+      ]
+    },
+    {
+      "name": "RailSection",
+      "type": "section",
+      "defaultValue": "I22a",
+      "choices": [
+        "I20a",
+        "I22a",
+        "I25a"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "pitched_rafter",
+      "target": "endPointOffsetZ",
+      "terms": [
+        {
+          "parameter": "RafterRise",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "pitched_rafter",
+      "target": "columnSection",
+      "parameter": "RafterSection"
+    },
+    {
+      "nodeId": "suspended_rail",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "RailSpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "suspended_rail",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "RailSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "suspended_rail",
+      "target": "columnSection",
+      "parameter": "RailSection"
+    },
+    {
+      "nodeId": "yoke_top_plate",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "YokePlateThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "yoke_bot_plate",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "YokePlateThickness",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "sourceSha256": "9b21fc4eb0d733ee2405c273a02e9694f4f6c124238f3e6e5d8571bb64228a93"
+}

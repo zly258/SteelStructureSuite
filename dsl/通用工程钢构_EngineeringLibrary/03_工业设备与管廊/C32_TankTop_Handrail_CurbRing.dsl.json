@@ -1,0 +1,478 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "C32_TankTop_Handrail_CurbRing",
+    "category": "vessels_tanks_exchangers",
+    "description": "Circular tank-top handrail curb ring with twelve pipe posts, toe board, and dual ring rails",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "batch": "C",
+    "engineeringReviewStatus": "unreviewed_geometry_and_parametric_assembly",
+    "displayName": "C32_TankTop_Handrail_CurbRing",
+    "projectName": "C32_TankTop_Handrail_CurbRing"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "curb_ring",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "radiusMm": 2180,
+        "sweepDeg": 360.0,
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            180,
+            0
+          ],
+          [
+            180,
+            18
+          ],
+          [
+            0,
+            18
+          ]
+        ],
+        "role": "curb_angle"
+      }
+    },
+    {
+      "id": "toe_board",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          18
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "radiusMm": 2288,
+        "sweepDeg": 360.0,
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            120
+          ],
+          [
+            0,
+            120
+          ]
+        ],
+        "role": "toe_board"
+      }
+    },
+    {
+      "id": "mid_rail",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          572.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "radiusMm": 2280,
+        "sweepDeg": 360.0,
+        "profile": [
+          [
+            0,
+            -20
+          ],
+          [
+            40,
+            -20
+          ],
+          [
+            40,
+            20
+          ],
+          [
+            0,
+            20
+          ]
+        ],
+        "role": "mid_rail"
+      }
+    },
+    {
+      "id": "top_rail",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          1100
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "radiusMm": 2278,
+        "sweepDeg": 360.0,
+        "profile": [
+          [
+            0,
+            -24
+          ],
+          [
+            44,
+            -24
+          ],
+          [
+            44,
+            24
+          ],
+          [
+            0,
+            24
+          ]
+        ],
+        "role": "top_rail"
+      }
+    },
+    {
+      "id": "post_0",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2300.0,
+          0.0,
+          18
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "post_1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1991.86,
+          1150.0,
+          18
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "post_2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1150.0,
+          1991.86,
+          18
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "post_3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          2300.0,
+          18
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "post_4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1150.0,
+          1991.86,
+          18
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "post_5",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1991.86,
+          1150.0,
+          18
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "post_6",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2300.0,
+          0.0,
+          18
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "post_7",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1991.86,
+          -1150.0,
+          18
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "post_8",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1150.0,
+          -1991.86,
+          18
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "post_9",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -0.0,
+          -2300.0,
+          18
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "post_10",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1150.0,
+          -1991.86,
+          18
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "post_11",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1991.86,
+          -1150.0,
+          18
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    }
+  ]
+}

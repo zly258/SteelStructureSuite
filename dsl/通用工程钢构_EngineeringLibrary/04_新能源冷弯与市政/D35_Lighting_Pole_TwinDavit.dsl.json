@@ -1,0 +1,199 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D35_Lighting_Pole_TwinDavit",
+    "displayName": "双臂高杆照明灯柱 / Stepped Lighting Pole with Twin Davit Arms",
+    "description": "Two-stage stepped lighting pole with collar transition, twin davit arms, and luminaire heads.",
+    "category": "能源冷弯货架市政与模块化钢构 / Municipal & Lighting",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "lighting",
+      "davit"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D35) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BP",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 420.0,
+        "length": 420.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "SHAFT_L",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          20.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 4500.0
+      },
+      "sections": {
+        "columnSection": "P168x6"
+      }
+    },
+    {
+      "id": "COLLAR",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          4520.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 220.0,
+        "length": 220.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "SHAFT_U",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          4534.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 3500.0
+      },
+      "sections": {
+        "columnSection": "P114x6"
+      }
+    },
+    {
+      "id": "DAV_R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          57.0,
+          0.0,
+          7934.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1600.0
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      }
+    },
+    {
+      "id": "DAV_L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1657.0,
+          0.0,
+          7934.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1600.0
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      }
+    },
+    {
+      "id": "LUM_R",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1657.0,
+          0.0,
+          7964.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 340.0,
+        "length": 200.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "LUM_L",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1657.0,
+          0.0,
+          7964.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 340.0,
+        "length": 200.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    }
+  ]
+}

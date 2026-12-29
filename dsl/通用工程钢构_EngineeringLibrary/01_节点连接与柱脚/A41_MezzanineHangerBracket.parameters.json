@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "sourceSha256": "d283ecd959b214e9cde079463c8ef66bb71a9b82d8473775198d1c3a265f04dc",
+  "parameters": [
+    {
+      "name": "HangerRodLength",
+      "type": "length",
+      "defaultValue": "284",
+      "min": 180.0,
+      "max": 900.0
+    },
+    {
+      "name": "RodSection",
+      "type": "section",
+      "defaultValue": "D30",
+      "choices": [
+        "D25",
+        "D28",
+        "D30",
+        "D36"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "hanger_rod",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "HangerRodLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "hanger_rod",
+      "target": "columnSection",
+      "parameter": "RodSection"
+    }
+  ],
+  "contacts": [
+    [
+      "bot_seat_plate",
+      "lower_beam"
+    ]
+  ]
+}

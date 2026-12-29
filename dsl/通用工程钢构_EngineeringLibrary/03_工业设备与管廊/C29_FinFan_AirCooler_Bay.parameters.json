@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "sourceSha256": "a859554625e2eaf4be52a453ebcf34b09354cf9821994b350660a9b2e002af6c",
+  "parameters": [
+    {
+      "name": "BayLength",
+      "type": "length",
+      "defaultValue": "6000",
+      "min": 4500,
+      "max": 8400
+    },
+    {
+      "name": "BayWidth",
+      "type": "length",
+      "defaultValue": "3200",
+      "min": 2400,
+      "max": 4400
+    },
+    {
+      "name": "DeckHeight",
+      "type": "length",
+      "defaultValue": "4200",
+      "min": 3200,
+      "max": 5800
+    },
+    {
+      "name": "GirderSection",
+      "type": "section",
+      "defaultValue": "HN400x200x8x13",
+      "choices": [
+        "HN350x175x7x11",
+        "HN400x200x8x13",
+        "HN450x200x9x14"
+      ]
+    },
+    {
+      "name": "ColSection",
+      "type": "section",
+      "defaultValue": "HW250x250x9x14",
+      "choices": [
+        "HW200x200x8x12",
+        "HW250x250x9x14",
+        "HW300x300x10x15"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "girder_F",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BayLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "girder_B",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BayLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "girder_F",
+      "target": "columnSection",
+      "parameter": "GirderSection"
+    },
+    {
+      "nodeId": "col_0F",
+      "target": "columnSection",
+      "parameter": "ColSection"
+    },
+    {
+      "nodeId": "xb_0",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BayWidth",
+          "coefficient": 1
+        }
+      ]
+    }
+  ]
+}

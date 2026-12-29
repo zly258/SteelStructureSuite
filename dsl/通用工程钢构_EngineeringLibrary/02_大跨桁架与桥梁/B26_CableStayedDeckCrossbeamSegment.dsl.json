@@ -1,0 +1,255 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "B26 斜拉桥主梁横梁锚固段 / CableStayedDeckCrossbeamSegment",
+    "displayName": "B26 斜拉桥主梁横梁锚固段 / CableStayedDeckCrossbeamSegment",
+    "description": "8m wide x 4m long cable-stayed bridge deck crossbeam segment with twin BOX600x400 edge girders, crossbeams and inclined stay-cable anchor tubes.",
+    "category": "Bridge",
+    "tags": [
+      "batch-b",
+      "geometry-reference",
+      "bridge",
+      "cable-stayed",
+      "crossbeam"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    },
+    "designReview": "NotEvaluated. Geometry reference model without design load certification."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "EG_L",
+      "tag": "EG_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -4000.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4000.0
+      },
+      "sections": {
+        "columnSection": "BOX600x400x18x24"
+      }
+    },
+    {
+      "id": "EG_R",
+      "tag": "EG_R",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          4000.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4000.0
+      },
+      "sections": {
+        "columnSection": "BOX600x400x18x24"
+      }
+    },
+    {
+      "id": "XB_1",
+      "tag": "XB_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          400.0,
+          -4000.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 8000.0
+      },
+      "sections": {
+        "columnSection": "BH600x250x10x16"
+      }
+    },
+    {
+      "id": "XB_2",
+      "tag": "XB_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2000.0,
+          -4000.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 8000.0
+      },
+      "sections": {
+        "columnSection": "BH600x250x10x16"
+      }
+    },
+    {
+      "id": "XB_3",
+      "tag": "XB_3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3600.0,
+          -4000.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 8000.0
+      },
+      "sections": {
+        "columnSection": "BH600x250x10x16"
+      }
+    },
+    {
+      "id": "DECK",
+      "tag": "DECK",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2000.0,
+          0.0,
+          300.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4000.0,
+        "length": 8400.0,
+        "plateThicknessMm": 24.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "CAB_L",
+      "tag": "CAB_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2000.0,
+          -4350.0,
+          200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2400.0
+      },
+      "sections": {
+        "columnSection": "P273x10"
+      },
+      "options": {
+        "endPointOffsetZ": 2200.0
+      }
+    },
+    {
+      "id": "CAB_R",
+      "tag": "CAB_R",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2000.0,
+          4350.0,
+          200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2400.0
+      },
+      "sections": {
+        "columnSection": "P273x10"
+      },
+      "options": {
+        "endPointOffsetZ": 2200.0
+      }
+    },
+    {
+      "id": "GUS_L",
+      "tag": "GUS_L",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600.0,
+          -4350.0,
+          -250.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 900.0,
+        "height": 750.0,
+        "plateThicknessMm": 26.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "GUS_R",
+      "tag": "GUS_R",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600.0,
+          4350.0,
+          -250.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 900.0,
+        "height": 750.0,
+        "plateThicknessMm": 26.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      }
+    }
+  ],
+  "connections": []
+}

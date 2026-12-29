@@ -1,0 +1,287 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D43_Exterior_Louvre_ScreenBay",
+    "displayName": "建筑外立面百叶格栅单元 / Exterior Steel Louvre Screen Bay",
+    "description": "Architectural steel louvre screen frame with RHS mullions and 6 horizontal louvre blades.",
+    "category": "能源冷弯货架市政与模块化钢构 / Architectural Steel",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "louvre",
+      "facade"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D43) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BP1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 180.0,
+        "length": 180.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BP2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 180.0,
+        "length": 180.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "M1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200.0,
+          0.0,
+          10.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2200.0
+      },
+      "sections": {
+        "columnSection": "RHS100x50x4"
+      }
+    },
+    {
+      "id": "M2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          0.0,
+          10.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2200.0
+      },
+      "sections": {
+        "columnSection": "RHS100x50x4"
+      }
+    },
+    {
+      "id": "TOP",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1250.0,
+          0.0,
+          2240.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2500.0
+      },
+      "sections": {
+        "columnSection": "RHS60x40x3"
+      }
+    },
+    {
+      "id": "BOT",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1150.0,
+          0.0,
+          200.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2300.0
+      },
+      "sections": {
+        "columnSection": "RHS60x40x3"
+      }
+    },
+    {
+      "id": "LV1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          420.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2300.0,
+        "length": 140.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "LV2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          700.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2300.0,
+        "length": 140.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "LV3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          980.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2300.0,
+        "length": 140.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "LV4",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1260.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2300.0,
+        "length": 140.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "LV5",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1540.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2300.0,
+        "length": 140.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "LV6",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1820.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2300.0,
+        "length": 140.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    }
+  ]
+}

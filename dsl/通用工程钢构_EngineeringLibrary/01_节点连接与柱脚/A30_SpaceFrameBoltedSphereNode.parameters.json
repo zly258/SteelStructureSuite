@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "sourceSha256": "a26828932f23e62080a21e7bcf21590be56e9ad87677d972a117a7fe14f31880",
+  "parameters": [
+    {
+      "name": "ChordLength",
+      "type": "length",
+      "defaultValue": "460",
+      "min": 280.0,
+      "max": 950.0
+    },
+    {
+      "name": "ChordSection",
+      "type": "section",
+      "defaultValue": "P76x4",
+      "choices": [
+        "P60x4",
+        "P76x4",
+        "P89x4"
+      ]
+    },
+    {
+      "name": "DiagonalSection",
+      "type": "section",
+      "defaultValue": "P60x4",
+      "choices": [
+        "P48x3.5",
+        "P60x4",
+        "P76x4"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "chord_px",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "ChordLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "chord_nx",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "ChordLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "chord_px",
+      "target": "columnSection",
+      "parameter": "ChordSection"
+    },
+    {
+      "nodeId": "chord_nx",
+      "target": "columnSection",
+      "parameter": "ChordSection"
+    },
+    {
+      "nodeId": "diag_1",
+      "target": "columnSection",
+      "parameter": "DiagonalSection"
+    }
+  ]
+}

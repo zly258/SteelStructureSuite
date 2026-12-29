@@ -1,0 +1,569 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "BaySpan",
+      "type": "length",
+      "defaultValue": "1200",
+      "min": 900,
+      "max": 1500
+    },
+    {
+      "name": "RailHeight",
+      "type": "length",
+      "defaultValue": "1200",
+      "min": 1100,
+      "max": 1300
+    },
+    {
+      "name": "PostSection",
+      "type": "section",
+      "defaultValue": "SHS50x50x4",
+      "choices": [
+        "SHS50x50x3",
+        "SHS50x50x4",
+        "SHS60x60x4"
+      ]
+    },
+    {
+      "name": "TopRailSection",
+      "type": "section",
+      "defaultValue": "RHS60x40x3",
+      "choices": [
+        "RHS60x40x3",
+        "RHS60x40x4",
+        "RHS80x40x3"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "BP_R",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_R",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_L",
+      "target": "height",
+      "constant": -10,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        },
+        {
+          "parameter": "TopRailSection",
+          "coefficient": -1.0,
+          "dimension": "H"
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_R",
+      "target": "height",
+      "constant": -10,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        },
+        {
+          "parameter": "TopRailSection",
+          "coefficient": -1.0,
+          "dimension": "H"
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_L",
+      "target": "columnSection",
+      "parameter": "PostSection"
+    },
+    {
+      "nodeId": "POST_R",
+      "target": "columnSection",
+      "parameter": "PostSection"
+    },
+    {
+      "nodeId": "RAIL_TOP",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        },
+        {
+          "parameter": "TopRailSection",
+          "coefficient": -0.5,
+          "dimension": "H"
+        }
+      ]
+    },
+    {
+      "nodeId": "RAIL_TOP",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "RAIL_TOP",
+      "target": "columnSection",
+      "parameter": "TopRailSection"
+    },
+    {
+      "nodeId": "RAIL_SUB",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "PostSection",
+          "coefficient": 0.5,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "RAIL_SUB",
+      "target": "originZ",
+      "constant": -160,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "RAIL_SUB",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        },
+        {
+          "parameter": "PostSection",
+          "coefficient": -1.0,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "RAIL_BOT",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "PostSection",
+          "coefficient": 0.5,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "RAIL_BOT",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        },
+        {
+          "parameter": "PostSection",
+          "coefficient": -1.0,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "PICKET_01",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.08333333333333333
+        }
+      ]
+    },
+    {
+      "nodeId": "PICKET_01",
+      "target": "height",
+      "constant": -310.0,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PICKET_02",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.16666666666666666
+        }
+      ]
+    },
+    {
+      "nodeId": "PICKET_02",
+      "target": "height",
+      "constant": -310.0,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PICKET_03",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.25
+        }
+      ]
+    },
+    {
+      "nodeId": "PICKET_03",
+      "target": "height",
+      "constant": -310.0,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PICKET_04",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.3333333333333333
+        }
+      ]
+    },
+    {
+      "nodeId": "PICKET_04",
+      "target": "height",
+      "constant": -310.0,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PICKET_05",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.4166666666666667
+        }
+      ]
+    },
+    {
+      "nodeId": "PICKET_05",
+      "target": "height",
+      "constant": -310.0,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PICKET_06",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "PICKET_06",
+      "target": "height",
+      "constant": -310.0,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PICKET_07",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.5833333333333334
+        }
+      ]
+    },
+    {
+      "nodeId": "PICKET_07",
+      "target": "height",
+      "constant": -310.0,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PICKET_08",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.6666666666666666
+        }
+      ]
+    },
+    {
+      "nodeId": "PICKET_08",
+      "target": "height",
+      "constant": -310.0,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PICKET_09",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.75
+        }
+      ]
+    },
+    {
+      "nodeId": "PICKET_09",
+      "target": "height",
+      "constant": -310.0,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PICKET_10",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.8333333333333334
+        }
+      ]
+    },
+    {
+      "nodeId": "PICKET_10",
+      "target": "height",
+      "constant": -310.0,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PICKET_11",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.9166666666666666
+        }
+      ]
+    },
+    {
+      "nodeId": "PICKET_11",
+      "target": "height",
+      "constant": -310.0,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "POST_L",
+      "BP_L"
+    ],
+    [
+      "POST_R",
+      "BP_R"
+    ],
+    [
+      "RAIL_TOP",
+      "POST_L"
+    ],
+    [
+      "RAIL_TOP",
+      "POST_R"
+    ],
+    [
+      "RAIL_SUB",
+      "POST_L"
+    ],
+    [
+      "RAIL_SUB",
+      "POST_R"
+    ],
+    [
+      "RAIL_BOT",
+      "POST_L"
+    ],
+    [
+      "RAIL_BOT",
+      "POST_R"
+    ],
+    [
+      "PICKET_01",
+      "RAIL_BOT"
+    ],
+    [
+      "PICKET_01",
+      "RAIL_SUB"
+    ],
+    [
+      "PICKET_02",
+      "RAIL_BOT"
+    ],
+    [
+      "PICKET_02",
+      "RAIL_SUB"
+    ],
+    [
+      "PICKET_03",
+      "RAIL_BOT"
+    ],
+    [
+      "PICKET_03",
+      "RAIL_SUB"
+    ],
+    [
+      "PICKET_04",
+      "RAIL_BOT"
+    ],
+    [
+      "PICKET_04",
+      "RAIL_SUB"
+    ],
+    [
+      "PICKET_05",
+      "RAIL_BOT"
+    ],
+    [
+      "PICKET_05",
+      "RAIL_SUB"
+    ],
+    [
+      "PICKET_06",
+      "RAIL_BOT"
+    ],
+    [
+      "PICKET_06",
+      "RAIL_SUB"
+    ],
+    [
+      "PICKET_07",
+      "RAIL_BOT"
+    ],
+    [
+      "PICKET_07",
+      "RAIL_SUB"
+    ],
+    [
+      "PICKET_08",
+      "RAIL_BOT"
+    ],
+    [
+      "PICKET_08",
+      "RAIL_SUB"
+    ],
+    [
+      "PICKET_09",
+      "RAIL_BOT"
+    ],
+    [
+      "PICKET_09",
+      "RAIL_SUB"
+    ],
+    [
+      "PICKET_10",
+      "RAIL_BOT"
+    ],
+    [
+      "PICKET_10",
+      "RAIL_SUB"
+    ],
+    [
+      "PICKET_11",
+      "RAIL_BOT"
+    ],
+    [
+      "PICKET_11",
+      "RAIL_SUB"
+    ]
+  ],
+  "sourceSha256": "fbf1493e2ceec24871a3fcf599dd38bce1198e81d9833e9f945719ba4c02e652"
+}

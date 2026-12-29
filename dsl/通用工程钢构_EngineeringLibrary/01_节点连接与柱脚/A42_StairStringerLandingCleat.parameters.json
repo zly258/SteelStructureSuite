@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "sourceSha256": "ec962b916031f6485e12d7caf9fb2d61bf6b1a35947d4f8ff0e8cfc4316b1460",
+  "parameters": [
+    {
+      "name": "LandingBeamLength",
+      "type": "length",
+      "defaultValue": "800",
+      "min": 500.0,
+      "max": 1500.0
+    },
+    {
+      "name": "StringerLength",
+      "type": "length",
+      "defaultValue": "800",
+      "min": 500.0,
+      "max": 1600.0
+    },
+    {
+      "name": "StringerSection",
+      "type": "section",
+      "defaultValue": "C25a",
+      "choices": [
+        "C22a",
+        "C25a",
+        "C28a"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "landing_beam",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "LandingBeamLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "stringer_ch",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "StringerLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "stringer_ch",
+      "target": "columnSection",
+      "parameter": "StringerSection"
+    }
+  ],
+  "contacts": [
+    [
+      "landing_beam",
+      "cleat_flange"
+    ]
+  ]
+}

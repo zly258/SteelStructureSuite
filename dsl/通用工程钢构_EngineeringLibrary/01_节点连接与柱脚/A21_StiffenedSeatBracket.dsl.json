@@ -1,0 +1,285 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A21",
+    "projectName": "A21_StiffenedSeatBracket",
+    "displayName": "A21 StiffenedSeatBracket / 加劲牛腿托座节点",
+    "description": "加劲牛腿托座节点。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Moment & Shear Connections",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "moment-&-shear-connections"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "col_main",
+        "seat_back"
+      ],
+      [
+        "seat_cap",
+        "beam_main"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "col_main",
+      "tag": "col_main",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15"
+      },
+      "geometry": {
+        "height": 1450.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "beam_main",
+      "tag": "beam_main",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          165.0,
+          0.0,
+          800.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "HN450x200x9x14"
+      },
+      "geometry": {
+        "span": 850.0
+      },
+      "options": {}
+    },
+    {
+      "id": "seat_cap",
+      "tag": "seat_cap",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          260.0,
+          0.0,
+          555.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 220.0,
+        "length": 260.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "seat_stiff_1",
+      "tag": "seat_stiff_1",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          166.0,
+          -55.0,
+          285.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 204.0,
+        "length": 14.0,
+        "height": 270.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;204,230;204,270;0,270"
+      }
+    },
+    {
+      "id": "seat_stiff_2",
+      "tag": "seat_stiff_2",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          166.0,
+          55.0,
+          285.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 204.0,
+        "length": 14.0,
+        "height": 270.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;204,230;204,270;0,270"
+      }
+    },
+    {
+      "id": "seat_back",
+      "tag": "seat_back",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          150.0,
+          0.0,
+          285.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 16.0,
+        "length": 260.0,
+        "height": 270.0,
+        "plateThicknessMm": 260.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "cont_bot_L",
+      "tag": "cont_bot_L",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          77.5,
+          555.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 270.0,
+        "length": 145.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "cont_bot_R",
+      "tag": "cont_bot_R",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -77.5,
+          555.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 270.0,
+        "length": 145.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "cont_low_L",
+      "tag": "cont_low_L",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          77.5,
+          285.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 270.0,
+        "length": 145.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "cont_low_R",
+      "tag": "cont_low_R",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -77.5,
+          285.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 270.0,
+        "length": 145.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

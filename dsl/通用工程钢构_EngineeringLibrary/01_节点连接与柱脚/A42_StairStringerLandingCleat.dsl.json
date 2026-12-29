@@ -1,0 +1,208 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A42",
+    "projectName": "A42_StairStringerLandingCleat",
+    "displayName": "A42 StairStringerLandingCleat / 楼梯斜梁平台连接板",
+    "description": "楼梯斜梁平台连接板。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Bracing & Secondary Brackets",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "bracing-&-secondary-brackets"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "landing_beam",
+        "cleat_flange"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "landing_beam",
+      "tag": "landing_beam",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -400.0,
+          0.0,
+          550.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "HN300x150x6.5x9"
+      },
+      "geometry": {
+        "span": 800.0
+      },
+      "options": {}
+    },
+    {
+      "id": "cleat_flange",
+      "tag": "cleat_flange",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -80.0,
+          82.0,
+          400.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 160.0,
+        "length": 14.0,
+        "height": 220.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "cleat_web",
+      "tag": "cleat_web",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -6.0,
+          89.0,
+          400.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 12.0,
+        "length": 180.0,
+        "height": 220.0,
+        "plateThicknessMm": 180.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "seat_angle_h",
+      "tag": "seat_angle_h",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          159.0,
+          386.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 140.0,
+        "length": 140.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "stringer_ch",
+      "tag": "stringer_ch",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          289.0,
+          520.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "sections": {
+        "columnSection": "C25a"
+      },
+      "geometry": {
+        "span": 800.0
+      },
+      "options": {
+        "endPointOffsetZ": -500.0
+      }
+    },
+    {
+      "id": "stiff_L",
+      "tag": "stiff_L",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -6.0,
+          40.0,
+          409.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 12.0,
+        "length": 65.0,
+        "height": 282.0,
+        "plateThicknessMm": 65.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "stiff_R",
+      "tag": "stiff_R",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -6.0,
+          -40.0,
+          409.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 12.0,
+        "length": 65.0,
+        "height": 282.0,
+        "plateThicknessMm": 65.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

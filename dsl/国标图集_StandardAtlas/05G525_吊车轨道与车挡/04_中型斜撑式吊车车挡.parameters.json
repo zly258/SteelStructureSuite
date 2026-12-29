@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "PostHeight",
+      "type": "length",
+      "defaultValue": "620",
+      "min": 500,
+      "max": 850
+    },
+    {
+      "name": "BaseLength",
+      "type": "length",
+      "defaultValue": "680",
+      "min": 560,
+      "max": 900
+    },
+    {
+      "name": "BufferElevation",
+      "type": "length",
+      "defaultValue": "880",
+      "min": 760,
+      "max": 1020
+    },
+    {
+      "name": "PostSection",
+      "type": "section",
+      "defaultValue": "HW250x250x9x14",
+      "choices": [
+        "HW250x250x9x14",
+        "HW300x300x10x15"
+      ]
+    },
+    {
+      "name": "BraceSection",
+      "type": "section",
+      "defaultValue": "L100x100x10",
+      "choices": [
+        "L90x90x8",
+        "L100x100x8",
+        "L100x100x10"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "bumper_post",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "PostHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "bumper_post",
+      "target": "columnSection",
+      "parameter": "PostSection"
+    },
+    {
+      "nodeId": "med_base_plate",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BaseLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "med_buffer_plate",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "BufferElevation",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "med_top_plate",
+      "target": "originZ",
+      "constant": 518,
+      "terms": [
+        {
+          "parameter": "PostHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "inclined_brace_l",
+      "target": "columnSection",
+      "parameter": "BraceSection"
+    },
+    {
+      "nodeId": "inclined_brace_r",
+      "target": "columnSection",
+      "parameter": "BraceSection"
+    }
+  ],
+  "sourceSha256": "10ca4f00fe8013f0b6a3b0335ebe60792ac8e1f02cccf3c131f4a733bd7e89bc"
+}

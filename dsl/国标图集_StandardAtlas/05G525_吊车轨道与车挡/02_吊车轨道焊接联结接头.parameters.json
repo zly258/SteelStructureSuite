@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "SegmentLength",
+      "type": "length",
+      "defaultValue": "492",
+      "min": 350,
+      "max": 800
+    },
+    {
+      "name": "SeatThickness",
+      "type": "length",
+      "defaultValue": "16",
+      "min": 10,
+      "max": 24
+    },
+    {
+      "name": "SpliceLength",
+      "type": "length",
+      "defaultValue": "320",
+      "min": 240,
+      "max": 480
+    },
+    {
+      "name": "RailSection",
+      "type": "section",
+      "defaultValue": "QU70",
+      "choices": [
+        "QU70",
+        "QU80"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "rail_left",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "SegmentLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rail_left",
+      "target": "originX",
+      "constant": -8,
+      "terms": [
+        {
+          "parameter": "SegmentLength",
+          "coefficient": -1
+        }
+      ]
+    },
+    {
+      "nodeId": "rail_left",
+      "target": "columnSection",
+      "parameter": "RailSection"
+    },
+    {
+      "nodeId": "rail_left",
+      "target": "originZ",
+      "constant": 610,
+      "terms": [
+        {
+          "parameter": "SeatThickness",
+          "coefficient": 1
+        },
+        {
+          "parameter": "RailSection",
+          "dimension": "H",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "rail_right",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "SegmentLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rail_right",
+      "target": "columnSection",
+      "parameter": "RailSection"
+    },
+    {
+      "nodeId": "rail_right",
+      "target": "originZ",
+      "constant": 610,
+      "terms": [
+        {
+          "parameter": "SeatThickness",
+          "coefficient": 1
+        },
+        {
+          "parameter": "RailSection",
+          "dimension": "H",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "seat_backing_plate",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "SeatThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "weld_backing_bar",
+      "target": "originZ",
+      "constant": 600,
+      "terms": [
+        {
+          "parameter": "SeatThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "splice_web_front",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "SpliceLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "splice_web_front",
+      "target": "originZ",
+      "constant": 610,
+      "terms": [
+        {
+          "parameter": "SeatThickness",
+          "coefficient": 1
+        },
+        {
+          "parameter": "RailSection",
+          "dimension": "H",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "splice_web_back",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "SpliceLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "splice_web_back",
+      "target": "originZ",
+      "constant": 610,
+      "terms": [
+        {
+          "parameter": "SeatThickness",
+          "coefficient": 1
+        },
+        {
+          "parameter": "RailSection",
+          "dimension": "H",
+          "coefficient": 0.5
+        }
+      ]
+    }
+  ],
+  "sourceSha256": "da30bdf6ecb79847ac554044ef0e9e33efe59b13366ae679e4f89f750433526f"
+}

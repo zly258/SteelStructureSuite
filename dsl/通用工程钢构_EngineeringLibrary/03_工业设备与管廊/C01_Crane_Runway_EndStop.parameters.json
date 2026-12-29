@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "sourceSha256": "7ff9f350f8861bde86f270d78a1470f904ca87fa92745cfd5a7cb1dfeb45be9b",
+  "parameters": [
+    {
+      "name": "RunwayLength",
+      "type": "length",
+      "defaultValue": "2400",
+      "min": 1800,
+      "max": 3600
+    },
+    {
+      "name": "RailGauge",
+      "type": "length",
+      "defaultValue": "1200",
+      "min": 900,
+      "max": 1800
+    },
+    {
+      "name": "StopHeight",
+      "type": "length",
+      "defaultValue": "850",
+      "min": 600,
+      "max": 1200
+    },
+    {
+      "name": "GirderSection",
+      "type": "section",
+      "defaultValue": "HN400x200x8x13",
+      "choices": [
+        "HN350x175x7x11",
+        "HN400x200x8x13",
+        "HN450x200x9x14"
+      ]
+    },
+    {
+      "name": "StopSection",
+      "type": "section",
+      "defaultValue": "HW200x200x8x12",
+      "choices": [
+        "HW175x175x7.5x11",
+        "HW200x200x8x12",
+        "HW250x250x9x14"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "girder_L",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RunwayLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "girder_R",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RunwayLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "girder_L",
+      "target": "columnSection",
+      "parameter": "GirderSection"
+    },
+    {
+      "nodeId": "girder_R",
+      "target": "columnSection",
+      "parameter": "GirderSection"
+    },
+    {
+      "nodeId": "stop_post_L",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "StopHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "stop_post_R",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "StopHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "stop_post_L",
+      "target": "columnSection",
+      "parameter": "StopSection"
+    },
+    {
+      "nodeId": "stop_post_R",
+      "target": "columnSection",
+      "parameter": "StopSection"
+    },
+    {
+      "nodeId": "tie_mid",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RailGauge",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "tie_end",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RailGauge",
+          "coefficient": 1
+        }
+      ]
+    }
+  ]
+}

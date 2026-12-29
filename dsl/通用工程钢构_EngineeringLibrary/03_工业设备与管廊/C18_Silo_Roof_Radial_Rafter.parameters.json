@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "sourceSha256": "1831c8b3e2928707df101bd27ce4c5344c5c11d94fa1014d2da6fe8f1704405c",
+  "parameters": [
+    {
+      "name": "OuterRadius",
+      "type": "length",
+      "defaultValue": "2800",
+      "min": 2000,
+      "max": 4200
+    },
+    {
+      "name": "RoofRise",
+      "type": "length",
+      "defaultValue": "850",
+      "min": 500,
+      "max": 1400
+    },
+    {
+      "name": "RafterSection",
+      "type": "section",
+      "defaultValue": "C18a",
+      "choices": [
+        "C16a",
+        "C18a",
+        "C20a"
+      ]
+    },
+    {
+      "name": "PurlinSection",
+      "type": "section",
+      "defaultValue": "C12.6",
+      "choices": [
+        "C10",
+        "C12.6",
+        "C14a"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "rafter_0",
+      "target": "columnSection",
+      "parameter": "RafterSection"
+    },
+    {
+      "nodeId": "purlin_0",
+      "target": "columnSection",
+      "parameter": "PurlinSection"
+    },
+    {
+      "nodeId": "inner_ring",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RoofRise",
+          "coefficient": 1
+        }
+      ]
+    }
+  ]
+}

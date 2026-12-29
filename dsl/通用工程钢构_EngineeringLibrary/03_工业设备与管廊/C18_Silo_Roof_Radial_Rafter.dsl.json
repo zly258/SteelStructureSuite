@@ -1,0 +1,527 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "C18_Silo_Roof_Radial_Rafter",
+    "category": "silos_hoppers_bins",
+    "description": "Conical silo roof radial rafter frame with compression ring, tension collar, and mid-span purlins",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "batch": "C",
+    "engineeringReviewStatus": "unreviewed_geometry_and_parametric_assembly",
+    "displayName": "C18_Silo_Roof_Radial_Rafter",
+    "projectName": "C18_Silo_Roof_Radial_Rafter"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "outer_ring",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "radiusMm": 2700,
+        "sweepDeg": 360.0,
+        "profile": [
+          [
+            0,
+            -80
+          ],
+          [
+            180,
+            -80
+          ],
+          [
+            180,
+            80
+          ],
+          [
+            0,
+            80
+          ]
+        ],
+        "role": "comp_ring"
+      }
+    },
+    {
+      "id": "inner_ring",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          850
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "radiusMm": 490,
+        "sweepDeg": 360.0,
+        "profile": [
+          [
+            0,
+            -100
+          ],
+          [
+            120,
+            -100
+          ],
+          [
+            120,
+            100
+          ],
+          [
+            0,
+            100
+          ]
+        ],
+        "role": "tension_ring"
+      }
+    },
+    {
+      "id": "cap_disc",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          950
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "radiusMm": 10,
+        "sweepDeg": 360.0,
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            610,
+            0
+          ],
+          [
+            610,
+            20
+          ],
+          [
+            0,
+            20
+          ]
+        ],
+        "role": "center_cap"
+      }
+    },
+    {
+      "id": "rafter_0",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2800.0,
+          0.0,
+          0
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 2250.0
+      },
+      "sections": {
+        "columnSection": "C18a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 850
+      }
+    },
+    {
+      "id": "purlin_0",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1675.0,
+          0.0,
+          425.0
+        ],
+        "rotationDeg": 112.5
+      },
+      "geometry": {
+        "span": 1281.99
+      },
+      "sections": {
+        "columnSection": "C12.6"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rafter_1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1979.9,
+          1979.9,
+          0
+        ],
+        "rotationDeg": -135.0
+      },
+      "geometry": {
+        "span": 2250.0
+      },
+      "sections": {
+        "columnSection": "C18a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 850
+      }
+    },
+    {
+      "id": "purlin_1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1184.4,
+          1184.4,
+          425.0
+        ],
+        "rotationDeg": 157.5
+      },
+      "geometry": {
+        "span": 1281.99
+      },
+      "sections": {
+        "columnSection": "C12.6"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rafter_2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          2800.0,
+          0
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 2250.0
+      },
+      "sections": {
+        "columnSection": "C18a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 850
+      }
+    },
+    {
+      "id": "purlin_2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          1675.0,
+          425.0
+        ],
+        "rotationDeg": -157.5
+      },
+      "geometry": {
+        "span": 1281.99
+      },
+      "sections": {
+        "columnSection": "C12.6"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rafter_3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1979.9,
+          1979.9,
+          0
+        ],
+        "rotationDeg": -45.0
+      },
+      "geometry": {
+        "span": 2250.0
+      },
+      "sections": {
+        "columnSection": "C18a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 850
+      }
+    },
+    {
+      "id": "purlin_3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1184.4,
+          1184.4,
+          425.0
+        ],
+        "rotationDeg": -112.5
+      },
+      "geometry": {
+        "span": 1281.99
+      },
+      "sections": {
+        "columnSection": "C12.6"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rafter_4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2800.0,
+          0.0,
+          0
+        ],
+        "rotationDeg": -0.0
+      },
+      "geometry": {
+        "span": 2250.0
+      },
+      "sections": {
+        "columnSection": "C18a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 850
+      }
+    },
+    {
+      "id": "purlin_4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1675.0,
+          0.0,
+          425.0
+        ],
+        "rotationDeg": -67.5
+      },
+      "geometry": {
+        "span": 1281.99
+      },
+      "sections": {
+        "columnSection": "C12.6"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rafter_5",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1979.9,
+          -1979.9,
+          0
+        ],
+        "rotationDeg": 45.0
+      },
+      "geometry": {
+        "span": 2250.0
+      },
+      "sections": {
+        "columnSection": "C18a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 850
+      }
+    },
+    {
+      "id": "purlin_5",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1184.4,
+          -1184.4,
+          425.0
+        ],
+        "rotationDeg": -22.5
+      },
+      "geometry": {
+        "span": 1281.99
+      },
+      "sections": {
+        "columnSection": "C12.6"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rafter_6",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -0.0,
+          -2800.0,
+          0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2250.0
+      },
+      "sections": {
+        "columnSection": "C18a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 850
+      }
+    },
+    {
+      "id": "purlin_6",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -0.0,
+          -1675.0,
+          425.0
+        ],
+        "rotationDeg": 22.5
+      },
+      "geometry": {
+        "span": 1281.99
+      },
+      "sections": {
+        "columnSection": "C12.6"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rafter_7",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1979.9,
+          -1979.9,
+          0
+        ],
+        "rotationDeg": 135.0
+      },
+      "geometry": {
+        "span": 2250.0
+      },
+      "sections": {
+        "columnSection": "C18a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 850
+      }
+    },
+    {
+      "id": "purlin_7",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1184.4,
+          -1184.4,
+          425.0
+        ],
+        "rotationDeg": 67.5
+      },
+      "geometry": {
+        "span": 1281.99
+      },
+      "sections": {
+        "columnSection": "C12.6"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    }
+  ]
+}

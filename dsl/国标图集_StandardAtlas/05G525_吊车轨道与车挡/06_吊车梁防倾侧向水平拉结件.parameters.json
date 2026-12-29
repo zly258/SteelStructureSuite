@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "ColumnOffsetY",
+      "type": "length",
+      "defaultValue": "460",
+      "min": 380,
+      "max": 600
+    },
+    {
+      "name": "TiePlateThickness",
+      "type": "length",
+      "defaultValue": "16",
+      "min": 12,
+      "max": 24
+    },
+    {
+      "name": "TieElevation",
+      "type": "length",
+      "defaultValue": "1000",
+      "min": 850,
+      "max": 1200
+    },
+    {
+      "name": "ColSection",
+      "type": "section",
+      "defaultValue": "HW300x300x10x15",
+      "choices": [
+        "HW250x250x9x14",
+        "HW300x300x10x15"
+      ]
+    },
+    {
+      "name": "TieAngleSection",
+      "type": "section",
+      "defaultValue": "L75x75x6",
+      "choices": [
+        "L63x63x6",
+        "L75x75x6",
+        "L90x90x8"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "plant_col",
+      "target": "columnSection",
+      "parameter": "ColSection"
+    },
+    {
+      "nodeId": "surge_girder",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "ColumnOffsetY",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "surge_girder",
+      "target": "originZ",
+      "constant": -300,
+      "terms": [
+        {
+          "parameter": "TieElevation",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "tie_plate_main",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "TiePlateThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "tie_plate_main",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "TieElevation",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "col_tie_gusset",
+      "target": "originZ",
+      "constant": -16,
+      "terms": [
+        {
+          "parameter": "TieElevation",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "tie_angle_l",
+      "target": "columnSection",
+      "parameter": "TieAngleSection"
+    },
+    {
+      "nodeId": "tie_angle_r",
+      "target": "columnSection",
+      "parameter": "TieAngleSection"
+    }
+  ],
+  "sourceSha256": "a6d4233289045adaade4d3a6c6e842f524a7cace4165ef6c5dafccda4e7f26c8"
+}

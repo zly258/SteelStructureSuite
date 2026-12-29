@@ -1,0 +1,244 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "name": "12_钢直梯护笼环箍纵筋单元",
+    "projectName": "12_钢直梯护笼环箍纵筋单元",
+    "caseId": "04_钢平台与栏杆配件/12_钢直梯护笼环箍纵筋单元",
+    "description": "15J401 钢直梯护笼环箍纵筋单元（Ø700内径双层-50×6环箍+5根-40×4竖向护笼纵筋）",
+    "standard": "15J401 / GB 4053.3-2009 / GB 50017-2017",
+    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "geometryOnlyReference": true,
+    "notes": "15J401《钢梯》名义参考尺寸；Windows AutoCAD 2026 真机待复核",
+    "displayName": "12_钢直梯护笼环箍纵筋单元"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "hoop_B",
+      "tag": "下护笼环箍_-50x6",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          0.7660444431189781,
+          -0.6427876096865394,
+          0.0
+        ],
+        "radiusMm": 350.0,
+        "sweepDeg": 260,
+        "profile": [
+          [
+            0,
+            -25.0
+          ],
+          [
+            6.0,
+            -25.0
+          ],
+          [
+            6.0,
+            25.0
+          ],
+          [
+            0,
+            25.0
+          ]
+        ],
+        "role": "下护笼环箍_-50x6"
+      }
+    },
+    {
+      "id": "hoop_T",
+      "tag": "上护笼环箍_-50x6",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          600.0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q235B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          0.7660444431189781,
+          -0.6427876096865394,
+          0.0
+        ],
+        "radiusMm": 350.0,
+        "sweepDeg": 260,
+        "profile": [
+          [
+            0,
+            -25.0
+          ],
+          [
+            6.0,
+            -25.0
+          ],
+          [
+            6.0,
+            25.0
+          ],
+          [
+            0,
+            25.0
+          ]
+        ],
+        "role": "上护笼环箍_-50x6"
+      }
+    },
+    {
+      "id": "rib_1",
+      "tag": "护笼纵筋_1_-40x4",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          349.0882,
+          -81.8622,
+          -50.0
+        ],
+        "rotationDeg": 80.0
+      },
+      "geometry": {
+        "span": 40.0,
+        "height": 700.0,
+        "plateThicknessMm": 4.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "rib_2",
+      "tag": "护笼纵筋_2_-40x4",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          287.0997,
+          214.7971,
+          -50.0
+        ],
+        "rotationDeg": 130.0
+      },
+      "geometry": {
+        "span": 40.0,
+        "height": 700.0,
+        "plateThicknessMm": 4.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "rib_3",
+      "tag": "护笼纵筋_3_-40x4",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          20.0,
+          358.0,
+          -50.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 40.0,
+        "height": 700.0,
+        "plateThicknessMm": 4.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "rib_4",
+      "tag": "护笼纵筋_4_-40x4",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -261.3882,
+          245.4389,
+          -50.0
+        ],
+        "rotationDeg": 230.0
+      },
+      "geometry": {
+        "span": 40.0,
+        "height": 700.0,
+        "plateThicknessMm": 4.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "rib_5",
+      "tag": "护笼纵筋_5_-40x4",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -356.0341,
+          -42.4699,
+          -50.0
+        ],
+        "rotationDeg": 280.0
+      },
+      "geometry": {
+        "span": 40.0,
+        "height": 700.0,
+        "plateThicknessMm": 4.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B"
+    }
+  ]
+}

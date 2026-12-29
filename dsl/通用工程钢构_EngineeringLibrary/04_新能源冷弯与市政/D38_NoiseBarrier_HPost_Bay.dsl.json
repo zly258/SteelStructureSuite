@@ -1,0 +1,224 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D38_NoiseBarrier_HPost_Bay",
+    "displayName": "声屏障H型钢立柱跨 / Acoustic Noise-Barrier H-Post Bay",
+    "description": "Highway acoustic noise-barrier bay with twin H-beam posts, 4 stacked panels, and top cap rail.",
+    "category": "能源冷弯货架市政与模块化钢构 / Municipal & Highway",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "noise-barrier",
+      "acoustic"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D38) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BP1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1500.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 340.0,
+        "length": 340.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BP2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1500.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 340.0,
+        "length": 340.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "HP1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1500.0,
+          0.0,
+          18.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 3600.0
+      },
+      "sections": {
+        "columnSection": "HW150x150x7x10"
+      }
+    },
+    {
+      "id": "HP2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1500.0,
+          0.0,
+          18.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 3600.0
+      },
+      "sections": {
+        "columnSection": "HW150x150x7x10"
+      }
+    },
+    {
+      "id": "PNL1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1425.0,
+          0.0,
+          18.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2850.0,
+        "height": 830.0,
+        "plateThicknessMm": 60.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "PNL2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1425.0,
+          0.0,
+          868.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2850.0,
+        "height": 830.0,
+        "plateThicknessMm": 60.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "PNL3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1425.0,
+          0.0,
+          1718.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2850.0,
+        "height": 830.0,
+        "plateThicknessMm": 60.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "PNL4",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1425.0,
+          0.0,
+          2568.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2850.0,
+        "height": 830.0,
+        "plateThicknessMm": 60.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "CAP",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1575.0,
+          0.0,
+          3693
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3150.0
+      },
+      "sections": {
+        "columnSection": "RHS150x80x6"
+      }
+    }
+  ]
+}

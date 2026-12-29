@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "BasePlateThickness",
+      "type": "length",
+      "defaultValue": "24",
+      "min": 16,
+      "max": 40
+    },
+    {
+      "name": "GussetThickness",
+      "type": "length",
+      "defaultValue": "16",
+      "min": 10,
+      "max": 28
+    },
+    {
+      "name": "StubLength",
+      "type": "length",
+      "defaultValue": "1400",
+      "min": 900,
+      "max": 2000
+    },
+    {
+      "name": "TopChordSection",
+      "type": "section",
+      "defaultValue": "2L125x125x10",
+      "choices": [
+        "2L110x110x10",
+        "2L125x125x10",
+        "2L140x140x12"
+      ]
+    },
+    {
+      "name": "BottomChordSection",
+      "type": "section",
+      "defaultValue": "2L100x100x8",
+      "choices": [
+        "2L90x90x8",
+        "2L100x100x8",
+        "2L110x110x10"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "ND_BASEPLATE",
+      "target": "plateThicknessMm",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BasePlateThickness",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "ND_BASEPLATE",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BasePlateThickness",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "ND_GUSSET",
+      "target": "plateThicknessMm",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "GussetThickness",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "ND_TOP_STUB",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "StubLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "ND_TOP_STUB",
+      "target": "columnSection",
+      "parameter": "TopChordSection"
+    },
+    {
+      "nodeId": "ND_BOT_STUB",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "StubLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "ND_BOT_STUB",
+      "target": "columnSection",
+      "parameter": "BottomChordSection"
+    }
+  ],
+  "contacts": [
+    [
+      "ND_BASEPLATE",
+      "ND_GUSSET"
+    ],
+    [
+      "ND_BASEPLATE",
+      "ND_STIFF_1"
+    ],
+    [
+      "ND_BASEPLATE",
+      "ND_STIFF_2"
+    ],
+    [
+      "ND_GUSSET",
+      "ND_BOT_STUB"
+    ],
+    [
+      "ND_GUSSET",
+      "ND_TOP_STUB"
+    ],
+    [
+      "ND_GUSSET",
+      "ND_DIAG_STUB"
+    ],
+    [
+      "ND_GUSSET",
+      "ND_END_VERT"
+    ]
+  ],
+  "sourceSha256": "71f3c802f3114a34d281a5101e081e285f10481854cb6c73b204aa121a4210fe"
+}

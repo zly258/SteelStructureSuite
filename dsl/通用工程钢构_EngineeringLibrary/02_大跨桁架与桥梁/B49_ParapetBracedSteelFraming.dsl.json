@@ -1,0 +1,294 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "B49 女儿墙斜撑钢骨架 / ParapetBracedSteelFraming",
+    "displayName": "B49 女儿墙斜撑钢骨架 / ParapetBracedSteelFraming",
+    "description": "6m roof-edge braced parapet frame (height 1.5m) with HN350 spandrel beam, 4 vertical SHS100 posts, diagonal back-kickers and coping channel.",
+    "category": "SecondaryFraming",
+    "tags": [
+      "batch-b",
+      "geometry-reference",
+      "facade",
+      "parapet",
+      "braced-framing"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    },
+    "designReview": "NotEvaluated. Geometry reference model without design load certification."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "SPANDREL",
+      "tag": "SPANDREL",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "HN350x175x7x11"
+      }
+    },
+    {
+      "id": "BACK_TIE",
+      "tag": "BACK_TIE",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -1400.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8"
+      }
+    },
+    {
+      "id": "POST_1",
+      "tag": "POST_1",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          175.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1500.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      }
+    },
+    {
+      "id": "KICK_1",
+      "tag": "KICK_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -1400.0,
+          100.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1400.0
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      },
+      "options": {
+        "endPointOffsetZ": 1350.0
+      }
+    },
+    {
+      "id": "POST_2",
+      "tag": "POST_2",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2000.0,
+          0.0,
+          175.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1500.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      }
+    },
+    {
+      "id": "KICK_2",
+      "tag": "KICK_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2000.0,
+          -1400.0,
+          100.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1400.0
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      },
+      "options": {
+        "endPointOffsetZ": 1350.0
+      }
+    },
+    {
+      "id": "POST_3",
+      "tag": "POST_3",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4000.0,
+          0.0,
+          175.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1500.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      }
+    },
+    {
+      "id": "KICK_3",
+      "tag": "KICK_3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4000.0,
+          -1400.0,
+          100.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1400.0
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      },
+      "options": {
+        "endPointOffsetZ": 1350.0
+      }
+    },
+    {
+      "id": "POST_4",
+      "tag": "POST_4",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0.0,
+          175.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1500.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      }
+    },
+    {
+      "id": "KICK_4",
+      "tag": "KICK_4",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          -1400.0,
+          100.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1400.0
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      },
+      "options": {
+        "endPointOffsetZ": 1350.0
+      }
+    },
+    {
+      "id": "COPING",
+      "tag": "COPING",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1675.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      }
+    },
+    {
+      "id": "RAIL_M",
+      "tag": "RAIL_M",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          925.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "C100x50x20x2.0"
+      }
+    }
+  ],
+  "connections": []
+}

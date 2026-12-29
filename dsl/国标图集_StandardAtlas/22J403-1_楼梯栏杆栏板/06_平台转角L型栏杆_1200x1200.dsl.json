@@ -1,0 +1,377 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "06_平台转角L型栏杆_1200x1200",
+    "projectName": "22J403-1 楼梯栏杆栏板（一） - 06_平台转角L型栏杆_1200x1200",
+    "displayName": "06_平台转角L型栏杆_1200x1200",
+    "description": "L型平台转角防护栏杆，含转角方管立柱、双方向扶手中杆及120 mm钢制踢脚板，转角节点精确贴合零干涉。 尺寸为参照22J403-1《楼梯栏杆栏板（一）》典型构造的名义代表比例；不含焊缝、螺栓、锚栓及正式施工图荷载校核；Windows AutoCAD 2026 真机校验待执行。",
+    "category": "平台梯道与栏杆",
+    "standardAtlas": "22J403-1《楼梯栏杆栏板（一）》",
+    "complexity": "标准单元",
+    "tags": [
+      "22J403-1",
+      "楼梯栏杆栏板",
+      "geometry-reference",
+      "nominal-atlas-proportions",
+      "L型转角",
+      "平台栏杆",
+      "踢脚板"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; nominal atlas proportions, no actual loads supplied. Windows AutoCAD 2026 validation pending.",
+    "validationStatus": {
+      "offlineManifold": "verified",
+      "windowsAutoCAD2026": "pending",
+      "baselineCommit": "23d90f0975a5cb71d9325d8d748765158f09138c"
+    },
+    "expectedConnections": [
+      [
+        "POST_C",
+        "BP_C"
+      ],
+      [
+        "POST_X",
+        "BP_X"
+      ],
+      [
+        "POST_Y",
+        "BP_Y"
+      ],
+      [
+        "TOP_X",
+        "POST_C"
+      ],
+      [
+        "TOP_X",
+        "POST_X"
+      ],
+      [
+        "TOP_Y",
+        "POST_Y"
+      ],
+      [
+        "MID_X",
+        "POST_C"
+      ],
+      [
+        "MID_X",
+        "POST_X"
+      ],
+      [
+        "MID_Y",
+        "POST_C"
+      ],
+      [
+        "MID_Y",
+        "POST_Y"
+      ],
+      [
+        "KICK_X",
+        "BP_C"
+      ],
+      [
+        "KICK_X",
+        "BP_X"
+      ],
+      [
+        "KICK_Y",
+        "BP_C"
+      ],
+      [
+        "KICK_Y",
+        "BP_Y"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BP_C",
+      "tag": "BP_C",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 140,
+        "length": 140,
+        "plateThicknessMm": 8
+      },
+      "sections": {},
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain"
+      }
+    },
+    {
+      "id": "BP_X",
+      "tag": "BP_X",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 140,
+        "length": 140,
+        "plateThicknessMm": 8
+      },
+      "sections": {},
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain"
+      }
+    },
+    {
+      "id": "BP_Y",
+      "tag": "BP_Y",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          1200,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 140,
+        "length": 140,
+        "plateThicknessMm": 8
+      },
+      "sections": {},
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain"
+      }
+    },
+    {
+      "id": "POST_C",
+      "tag": "POST_C",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          8
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1044.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x3"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "POST_X",
+      "tag": "POST_X",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200,
+          0,
+          8
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1044.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x3"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "POST_Y",
+      "tag": "POST_Y",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          1200,
+          8
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1044.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x3"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "TOP_X",
+      "tag": "TOP_X",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          1076.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1200
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {}
+    },
+    {
+      "id": "TOP_Y",
+      "tag": "TOP_Y",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          24.0,
+          1076.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1176.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {}
+    },
+    {
+      "id": "MID_X",
+      "tag": "MID_X",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          25.0,
+          0,
+          600
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1150.0
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "options": {}
+    },
+    {
+      "id": "MID_Y",
+      "tag": "MID_Y",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          25.0,
+          600
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1150.0
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "options": {}
+    },
+    {
+      "id": "KICK_X",
+      "tag": "KICK_X",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          25.0,
+          27.0,
+          8
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1150.0,
+        "height": 120,
+        "plateThicknessMm": 4
+      },
+      "sections": {},
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain"
+      }
+    },
+    {
+      "id": "KICK_Y",
+      "tag": "KICK_Y",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -27.0,
+          25.0,
+          8
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1150.0,
+        "height": 120,
+        "plateThicknessMm": 4
+      },
+      "sections": {},
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain"
+      }
+    }
+  ]
+}

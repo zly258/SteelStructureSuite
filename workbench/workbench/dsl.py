@@ -33,7 +33,11 @@ def read(path):
 def _keys(obj,allowed,label):
     if not isinstance(obj,dict):raise ValueError(f"{label} 必须是对象")
     extra=set(obj)-set(allowed)
-    if extra:raise ValueError(f"{label} 未知属性：{', '.join(sorted(extra))}")
+    if extra:
+        hint=""
+        if label=="structure" and ({"name","role"} & extra):
+            hint="（构件名称/说明请写入 tag 字段，禁止写 name/role）"
+        raise ValueError(f"{label} 未知属性：{', '.join(sorted(extra))}{hint}")
 def is_extended(k):
     i=e.catalog()[k]["id"];return 52<=i<=59 or 79<=i<=155
 def supports_file_type(k):
@@ -110,9 +114,16 @@ def decode(doc):
         if not isinstance(v,(float,int)) or isinstance(v,bool) or not math.isfinite(v) or not 50<=v<=1e6:
             raise ValueError("独立杆件跨度必须为 50~1000000 mm；禁止静默放大")
     c=s.get("sections") or {};_keys(c,SECS,"sections")
+    if key=="LinearSteelMember" and not c.get("columnSection") and (c.get("beamSection") or c.get("braceSection")):
+        raise ValueError("LinearSteelMember 必须通过 sections.columnSection 指定实际截面（请勿仅写 beamSection/braceSection，同步更新 .parameters.json 绑定与 sourceSha256）")
     o=s.get("options") or {}
     allowed={**OPTS,**PLATE_OPTIONS} if key=="SteelPlate" else {**OPTS,**MEMBER_OPTIONS} if key in ("LinearSteelMember","SteelColumn") else OPTS
     _keys(o,allowed,"options")
+    if key=="SteelPlate":
+        if not o.get("plateShapeMode"):
+            raise ValueError("SteelPlate 必须显式指定 options.plateShapeMode（Rectangle / Polygon / PathExtruded）")
+        if not o.get("plateOrientation"):
+            raise ValueError("SteelPlate 必须显式指定 options.plateOrientation（Horizontal / Vertical）")
     for k in CUT_OPTIONS:
         if k in o and (not isinstance(o[k],(int,float)) or isinstance(o[k],bool) or not math.isfinite(o[k]) or abs(o[k])>60):raise ValueError("end cut angle must be -60..60 degrees")
     if "sectionRollDeg" in o:

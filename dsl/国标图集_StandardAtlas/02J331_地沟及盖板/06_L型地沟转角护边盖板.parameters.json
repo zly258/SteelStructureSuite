@@ -1,0 +1,289 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "TrenchWidth",
+      "type": "length",
+      "defaultValue": "500",
+      "min": 400,
+      "max": 800
+    },
+    {
+      "name": "LegExtension",
+      "type": "length",
+      "defaultValue": "600",
+      "min": 400,
+      "max": 1000
+    },
+    {
+      "name": "CurbSection",
+      "type": "section",
+      "defaultValue": "L50x50x5",
+      "choices": [
+        "L50x50x5",
+        "L50x50x6",
+        "L63x63x5"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "curb_outer_x",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LegExtension",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_outer_x",
+      "target": "columnSection",
+      "parameter": "CurbSection"
+    },
+    {
+      "nodeId": "curb_outer_y",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LegExtension",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_outer_y",
+      "target": "columnSection",
+      "parameter": "CurbSection"
+    },
+    {
+      "nodeId": "curb_inner_y",
+      "target": "originX",
+      "constant": 25.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_inner_y",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_inner_y",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "LegExtension",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_inner_y",
+      "target": "columnSection",
+      "parameter": "CurbSection"
+    },
+    {
+      "nodeId": "curb_inner_x",
+      "target": "originX",
+      "constant": 50.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_inner_x",
+      "target": "originY",
+      "constant": 25.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_inner_x",
+      "target": "span",
+      "constant": -50.0,
+      "terms": [
+        {
+          "parameter": "LegExtension",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_inner_x",
+      "target": "columnSection",
+      "parameter": "CurbSection"
+    },
+    {
+      "nodeId": "cap_e",
+      "target": "originX",
+      "constant": -25.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LegExtension",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "cap_e",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "cap_n",
+      "target": "originY",
+      "constant": -25.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LegExtension",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "cap_n",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "grate_x",
+      "target": "gratingLengthMm",
+      "constant": -50.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LegExtension",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "grate_x",
+      "target": "gratingWidthMm",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "grate_y",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "grate_y",
+      "target": "gratingLengthMm",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "grate_y",
+      "target": "gratingWidthMm",
+      "constant": -50.0,
+      "terms": [
+        {
+          "parameter": "LegExtension",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "anc_e",
+      "target": "originX",
+      "constant": -80.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LegExtension",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "anc_n",
+      "target": "originY",
+      "constant": -80.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "LegExtension",
+          "coefficient": 1.0
+        }
+      ]
+    }
+  ],
+  "sourceSha256": "5302bb59a21e9b9274ed1c6d9ab3c4171dceb2c0e888759984ee65a4ce29cc3c"
+}

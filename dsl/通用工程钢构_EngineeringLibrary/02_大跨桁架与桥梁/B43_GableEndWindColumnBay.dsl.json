@@ -1,0 +1,342 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "B43 山墙抗风柱墙架单元 / GableEndWindColumnBay",
+    "displayName": "B43 山墙抗风柱墙架单元 / GableEndWindColumnBay",
+    "description": "12m wide gable-end framing bay (eave 6.0m, ridge 7.8m) with twin pitched rafters, 2 interior wind columns and horizontal C-channel wall girts.",
+    "category": "SecondaryFraming",
+    "tags": [
+      "batch-b",
+      "geometry-reference",
+      "facade",
+      "gable-end",
+      "wind-column"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    },
+    "designReview": "NotEvaluated. Geometry reference model without design load certification."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "COL_L",
+      "tag": "COL_L",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 6000.0
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      }
+    },
+    {
+      "id": "COL_R",
+      "tag": "COL_R",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 6000.0
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      }
+    },
+    {
+      "id": "WC_1",
+      "tag": "WC_1",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 7200.0
+      },
+      "sections": {
+        "columnSection": "HN300x150x6.5x9"
+      }
+    },
+    {
+      "id": "WC_2",
+      "tag": "WC_2",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 7200.0
+      },
+      "sections": {
+        "columnSection": "HN300x150x6.5x9"
+      }
+    },
+    {
+      "id": "RAF_L",
+      "tag": "RAF_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          6000.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "HN350x175x7x11"
+      },
+      "options": {
+        "endPointOffsetZ": 1800.0
+      }
+    },
+    {
+      "id": "RAF_R",
+      "tag": "RAF_R",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0.0,
+          7800.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "HN350x175x7x11"
+      },
+      "options": {
+        "endPointOffsetZ": -1800.0
+      }
+    },
+    {
+      "id": "GIRT_1",
+      "tag": "GIRT_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -140.0,
+          1500.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 12000.0
+      },
+      "sections": {
+        "columnSection": "C180x70x20x2.5"
+      }
+    },
+    {
+      "id": "GIRT_2",
+      "tag": "GIRT_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -140.0,
+          3000.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 12000.0
+      },
+      "sections": {
+        "columnSection": "C180x70x20x2.5"
+      }
+    },
+    {
+      "id": "GIRT_3",
+      "tag": "GIRT_3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -140.0,
+          4500.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 12000.0
+      },
+      "sections": {
+        "columnSection": "C180x70x20x2.5"
+      }
+    },
+    {
+      "id": "GIRT_4",
+      "tag": "GIRT_4",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -140.0,
+          6000.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 12000.0
+      },
+      "sections": {
+        "columnSection": "C180x70x20x2.5"
+      }
+    },
+    {
+      "id": "BPL",
+      "tag": "BPL",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 380.0,
+        "length": 380.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BP1",
+      "tag": "BP1",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4000.0,
+          0.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 380.0,
+        "length": 380.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BP2",
+      "tag": "BP2",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8000.0,
+          0.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 380.0,
+        "length": 380.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BPR",
+      "tag": "BPR",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000.0,
+          0.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 380.0,
+        "length": 380.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    }
+  ],
+  "connections": []
+}

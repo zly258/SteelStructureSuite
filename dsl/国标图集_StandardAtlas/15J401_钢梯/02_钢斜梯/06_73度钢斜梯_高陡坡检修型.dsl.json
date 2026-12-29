@@ -1,0 +1,768 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "06_73度钢斜梯_高陡坡检修型",
+    "displayName": "06_73度钢斜梯_高陡坡检修型",
+    "description": "15J401高陡坡73°船用/设备检修钢斜梯，H=3200mm，W=600mm，C14a斜梁，13级窄踏步，双侧斜向抓手扶手配垂直撑杆。",
+    "category": "02_钢斜梯 / 15J401钢梯",
+    "complexity": "复杂",
+    "tags": [
+      "15J401",
+      "batch2",
+      "02_钢斜梯",
+      "geometry-reference",
+      "73deg"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "atlasReference": "15J401《钢梯》（名义参考尺寸，非施工图认证）",
+    "nominalSlopeDeg": 73,
+    "nominalRiseMm": 3200,
+    "nominalRunMm": 978.34,
+    "nominalWidthMm": 600,
+    "notes": "Nominal 15J401 reference dimensions. Pending Windows AutoCAD 2026 SS_DSL_BATCH_TEST native verification.",
+    "designReview": "NotEvaluated; no project-specific structural loads supplied. Strict validationPolicy retained. Offline Manifold verified; AutoCAD 2026 native CAD check pending."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "S06_StrL",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          329.0,
+          20.47
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 978.34
+      },
+      "sections": {
+        "columnSection": "C14a"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 3200.0
+      }
+    },
+    {
+      "id": "S06_StrR",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -329.0,
+          20.47
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 978.34
+      },
+      "sections": {
+        "columnSection": "C14a"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical180",
+        "endPointOffsetZ": 3200.0
+      }
+    },
+    {
+      "id": "S06_BotBpL",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          329.0,
+          -14.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 240.0,
+        "length": 160.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-120.0,-80.0;120.0,-80.0;120.0,80.0;-120.0,80.0|C:-90.0,-50.0,18.0;90.0,-50.0,18.0;90.0,50.0,18.0;-90.0,50.0,18.0"
+      }
+    },
+    {
+      "id": "S06_BotBpR",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -329.0,
+          -14.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 240.0,
+        "length": 160.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-120.0,-80.0;120.0,-80.0;120.0,80.0;-120.0,80.0|C:-90.0,-50.0,18.0;90.0,-50.0,18.0;90.0,50.0,18.0;-90.0,50.0,18.0"
+      }
+    },
+    {
+      "id": "S06_TopBpL",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1156.28,
+          329.0,
+          3185.5
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 220.0,
+        "length": 160.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-110.0,-80.0;110.0,-80.0;110.0,80.0;-110.0,80.0|C:-80.0,-50.0,18.0;80.0,-50.0,18.0;80.0,50.0,18.0;-80.0,50.0,18.0"
+      }
+    },
+    {
+      "id": "S06_TopBpR",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1156.28,
+          -329.0,
+          3185.5
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 220.0,
+        "length": 160.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "baseType": "None",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-110.0,-80.0;110.0,-80.0;110.0,80.0;-110.0,80.0|C:-80.0,-50.0,18.0;80.0,-50.0,18.0;80.0,50.0,18.0;-80.0,50.0,18.0"
+      }
+    },
+    {
+      "id": "S06_Tread01",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2.62,
+          -298.0,
+          237.04
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #1",
+        "lengthMm": 145.0,
+        "widthMm": 596.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 80.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S06_Tread02",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          67.26,
+          -298.0,
+          465.61
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #2",
+        "lengthMm": 145.0,
+        "widthMm": 596.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 80.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S06_Tread03",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          137.14,
+          -298.0,
+          694.18
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #3",
+        "lengthMm": 145.0,
+        "widthMm": 596.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 80.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S06_Tread04",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          207.03,
+          -298.0,
+          922.75
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #4",
+        "lengthMm": 145.0,
+        "widthMm": 596.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 80.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S06_Tread05",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          276.91,
+          -298.0,
+          1151.32
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #5",
+        "lengthMm": 145.0,
+        "widthMm": 596.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 80.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S06_Tread06",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          346.79,
+          -298.0,
+          1379.89
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #6",
+        "lengthMm": 145.0,
+        "widthMm": 596.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 80.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S06_Tread07",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          416.67,
+          -298.0,
+          1608.47
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #7",
+        "lengthMm": 145.0,
+        "widthMm": 596.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 80.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S06_Tread08",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          486.55,
+          -298.0,
+          1837.04
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #8",
+        "lengthMm": 145.0,
+        "widthMm": 596.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 80.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S06_Tread09",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          556.43,
+          -298.0,
+          2065.61
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #9",
+        "lengthMm": 145.0,
+        "widthMm": 596.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 80.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S06_Tread10",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          626.31,
+          -298.0,
+          2294.18
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #10",
+        "lengthMm": 145.0,
+        "widthMm": 596.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 80.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S06_Tread11",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          696.2,
+          -298.0,
+          2522.75
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #11",
+        "lengthMm": 145.0,
+        "widthMm": 596.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 80.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S06_Tread12",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          766.08,
+          -298.0,
+          2751.32
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #12",
+        "lengthMm": 145.0,
+        "widthMm": 596.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 80.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S06_Tread13",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          835.96,
+          -298.0,
+          2979.89
+        ],
+        "rotationDeg": 0.0
+      },
+      "weldedGratingPanel": {
+        "role": "15J401 格栅踏步 #13",
+        "lengthMm": 145.0,
+        "widthMm": 596.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 8.0,
+        "crossbarPitchMm": 80.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "S06_GrabRail_L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -157.79,
+          329.0,
+          308.13
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 978.34
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 3200.0
+      }
+    },
+    {
+      "id": "S06_GrabBrk_L1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          78.27,
+          329.0,
+          517.89
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 141.53
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 43.27
+      }
+    },
+    {
+      "id": "S06_GrabBrk_L2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          352.2,
+          329.0,
+          1413.89
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 141.53
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 43.27
+      }
+    },
+    {
+      "id": "S06_GrabBrk_L3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          626.14,
+          329.0,
+          2309.89
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 141.53
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 43.27
+      }
+    },
+    {
+      "id": "S06_GrabBrk_L4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          900.07,
+          329.0,
+          3205.89
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 141.53
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 43.27
+      }
+    },
+    {
+      "id": "S06_GrabRail_R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -157.79,
+          -329.0,
+          308.13
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 978.34
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 3200.0
+      }
+    },
+    {
+      "id": "S06_GrabBrk_R1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          78.27,
+          -329.0,
+          517.89
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 141.53
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 43.27
+      }
+    },
+    {
+      "id": "S06_GrabBrk_R2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          352.2,
+          -329.0,
+          1413.89
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 141.53
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 43.27
+      }
+    },
+    {
+      "id": "S06_GrabBrk_R3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          626.14,
+          -329.0,
+          2309.89
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 141.53
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 43.27
+      }
+    },
+    {
+      "id": "S06_GrabBrk_R4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          900.07,
+          -329.0,
+          3205.89
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 141.53
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionOrientation": "Vertical",
+        "endPointOffsetZ": 43.27
+      }
+    }
+  ],
+  "connections": [],
+  "axisGrids": [],
+  "gridModelings": [],
+  "assemblyGroups": []
+}

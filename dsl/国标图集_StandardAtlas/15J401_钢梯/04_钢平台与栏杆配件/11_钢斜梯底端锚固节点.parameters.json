@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "sourceSha256": "9c557f6cfbe55746c04a2510af5436e6598fcdcc8799b240b1a4d6f732a4e0e9",
+  "parameters": [
+    {
+      "name": "baseLength",
+      "type": "length",
+      "defaultValue": "220",
+      "min": 180,
+      "max": 300
+    },
+    {
+      "name": "baseWidth",
+      "type": "length",
+      "defaultValue": "150",
+      "min": 130,
+      "max": 220
+    },
+    {
+      "name": "stubRise",
+      "type": "length",
+      "defaultValue": "500",
+      "min": 350,
+      "max": 750
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "bp_foot",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "baseLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "bp_foot",
+      "target": "length",
+      "terms": [
+        {
+          "parameter": "baseWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "stringer",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "stubRise",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "stringer",
+      "target": "endPointOffsetZ",
+      "terms": [
+        {
+          "parameter": "stubRise",
+          "coefficient": 1.0
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "bp_foot",
+      "stiff_1"
+    ],
+    [
+      "bp_foot",
+      "ear_L"
+    ],
+    [
+      "bp_foot",
+      "ear_R"
+    ],
+    [
+      "stiff_1",
+      "seat_1"
+    ],
+    [
+      "ear_L",
+      "seat_1"
+    ],
+    [
+      "ear_R",
+      "seat_1"
+    ],
+    [
+      "seat_1",
+      "stringer"
+    ]
+  ]
+}

@@ -1,0 +1,2169 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "08_吊车检修钢直梯_走台出口型",
+    "displayName": "08_吊车检修钢直梯_走台出口型",
+    "description": "15J401吊车检修钢直梯（走台侧向出口型，H=4800 mm，W=500 mm），顶部护笼侧开+衔接走台出口平台及护栏。",
+    "category": "01_钢直梯",
+    "standard": "15J401 / GB 4053.1-2009",
+    "sourceBaseline": "SteelStructureSuite@23d90f0975a5cb71d9325d8d748765158f09138c",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "tags": [
+      "15J401",
+      "钢直梯",
+      "参数化构件",
+      "几何参考"
+    ],
+    "designReview": "NotEvaluated; representative nominal 15J401 defaults (not copyrighted table dumps). No structural loads supplied.",
+    "dimensionNote": "名义参考尺寸：H=4800 mm，W=500 mm，侧向出口平台1020×880 mm。",
+    "expectedConnections": [
+      [
+        "bp_base_L",
+        "stile_L"
+      ],
+      [
+        "bp_base_R",
+        "stile_R"
+      ],
+      [
+        "rg_rung_01",
+        "stile_L"
+      ],
+      [
+        "rg_rung_01",
+        "stile_R"
+      ],
+      [
+        "rg_rung_02",
+        "stile_L"
+      ],
+      [
+        "rg_rung_02",
+        "stile_R"
+      ],
+      [
+        "rg_rung_03",
+        "stile_L"
+      ],
+      [
+        "rg_rung_03",
+        "stile_R"
+      ],
+      [
+        "rg_rung_04",
+        "stile_L"
+      ],
+      [
+        "rg_rung_04",
+        "stile_R"
+      ],
+      [
+        "rg_rung_05",
+        "stile_L"
+      ],
+      [
+        "rg_rung_05",
+        "stile_R"
+      ],
+      [
+        "rg_rung_06",
+        "stile_L"
+      ],
+      [
+        "rg_rung_06",
+        "stile_R"
+      ],
+      [
+        "rg_rung_07",
+        "stile_L"
+      ],
+      [
+        "rg_rung_07",
+        "stile_R"
+      ],
+      [
+        "rg_rung_08",
+        "stile_L"
+      ],
+      [
+        "rg_rung_08",
+        "stile_R"
+      ],
+      [
+        "rg_rung_09",
+        "stile_L"
+      ],
+      [
+        "rg_rung_09",
+        "stile_R"
+      ],
+      [
+        "rg_rung_10",
+        "stile_L"
+      ],
+      [
+        "rg_rung_10",
+        "stile_R"
+      ],
+      [
+        "rg_rung_11",
+        "stile_L"
+      ],
+      [
+        "rg_rung_11",
+        "stile_R"
+      ],
+      [
+        "rg_rung_12",
+        "stile_L"
+      ],
+      [
+        "rg_rung_12",
+        "stile_R"
+      ],
+      [
+        "rg_rung_13",
+        "stile_L"
+      ],
+      [
+        "rg_rung_13",
+        "stile_R"
+      ],
+      [
+        "rg_rung_14",
+        "stile_L"
+      ],
+      [
+        "rg_rung_14",
+        "stile_R"
+      ],
+      [
+        "rg_rung_15",
+        "stile_L"
+      ],
+      [
+        "rg_rung_15",
+        "stile_R"
+      ],
+      [
+        "rg_rung_16",
+        "stile_L"
+      ],
+      [
+        "rg_rung_16",
+        "stile_R"
+      ],
+      [
+        "wb_arm_L1",
+        "stile_L"
+      ],
+      [
+        "wb_arm_R1",
+        "stile_R"
+      ],
+      [
+        "wb_arm_L1",
+        "wb_wpl_L1"
+      ],
+      [
+        "wb_arm_R1",
+        "wb_wpl_R1"
+      ],
+      [
+        "wb_arm_L2",
+        "stile_L"
+      ],
+      [
+        "wb_arm_R2",
+        "stile_R"
+      ],
+      [
+        "wb_arm_L2",
+        "wb_wpl_L2"
+      ],
+      [
+        "wb_arm_R2",
+        "wb_wpl_R2"
+      ],
+      [
+        "wb_arm_L3",
+        "stile_L"
+      ],
+      [
+        "wb_arm_R3",
+        "stile_R"
+      ],
+      [
+        "wb_arm_L3",
+        "wb_wpl_L3"
+      ],
+      [
+        "wb_arm_R3",
+        "wb_wpl_R3"
+      ],
+      [
+        "wb_arm_L4",
+        "stile_L"
+      ],
+      [
+        "wb_arm_R4",
+        "stile_R"
+      ],
+      [
+        "wb_arm_L4",
+        "wb_wpl_L4"
+      ],
+      [
+        "wb_arm_R4",
+        "wb_wpl_R4"
+      ],
+      [
+        "cage_tie_L1",
+        "stile_L"
+      ],
+      [
+        "cage_tie_R1",
+        "stile_R"
+      ],
+      [
+        "cage_tie_L2",
+        "stile_L"
+      ],
+      [
+        "cage_tie_R2",
+        "stile_R"
+      ],
+      [
+        "cage_tie_L3",
+        "stile_L"
+      ],
+      [
+        "cage_tie_R3",
+        "stile_R"
+      ],
+      [
+        "cage_tie_R4",
+        "stile_R"
+      ],
+      [
+        "exit_deck",
+        "stile_L"
+      ],
+      [
+        "exit_bm_1",
+        "exit_deck"
+      ],
+      [
+        "exit_bm_2",
+        "exit_deck"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "stile_L",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -250.0,
+          200.0,
+          10
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "height": 5840.0
+      },
+      "sections": {
+        "columnSection": "-60x6"
+      },
+      "material": "Q235B",
+      "tag": "左梯梁"
+    },
+    {
+      "id": "stile_R",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          250.0,
+          200.0,
+          10
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "height": 5840.0
+      },
+      "sections": {
+        "columnSection": "-60x6"
+      },
+      "material": "Q235B",
+      "tag": "右梯梁"
+    },
+    {
+      "id": "bp_base_L",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -250.0,
+          200.0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 100,
+        "length": 120,
+        "plateThicknessMm": 10
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B",
+      "tag": "梯脚底板"
+    },
+    {
+      "id": "bp_base_R",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          250.0,
+          200.0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 100,
+        "length": 120,
+        "plateThicknessMm": 10
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B",
+      "tag": "梯脚底板"
+    },
+    {
+      "id": "rg_rung_01",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -247.0,
+          200.0,
+          250
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 494.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_02",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -247.0,
+          200.0,
+          550
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 494.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_03",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -247.0,
+          200.0,
+          850
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 494.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_04",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -247.0,
+          200.0,
+          1150
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 494.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_05",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -247.0,
+          200.0,
+          1450
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 494.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_06",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -247.0,
+          200.0,
+          1750
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 494.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_07",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -247.0,
+          200.0,
+          2050
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 494.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_08",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -247.0,
+          200.0,
+          2350
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 494.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_09",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -247.0,
+          200.0,
+          2650
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 494.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_10",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -247.0,
+          200.0,
+          2950
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 494.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_11",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -247.0,
+          200.0,
+          3250
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 494.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_12",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -247.0,
+          200.0,
+          3550
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 494.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_13",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -247.0,
+          200.0,
+          3850
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 494.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_14",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -247.0,
+          200.0,
+          4150
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 494.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_15",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -247.0,
+          200.0,
+          4450
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 494.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "rg_rung_16",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -247.0,
+          200.0,
+          4750
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 494.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "material": "Q235B",
+      "tag": "踏棍"
+    },
+    {
+      "id": "wb_wpl_L1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -295.0,
+          0.0,
+          295
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 90.0,
+        "length": 90.0,
+        "height": 110,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "附墙连接板"
+    },
+    {
+      "id": "wb_wpl_R1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          205.0,
+          0.0,
+          295
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 90.0,
+        "length": 90.0,
+        "height": 110,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "附墙连接板"
+    },
+    {
+      "id": "wb_arm_L1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -250.0,
+          4.0,
+          350
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 166.0
+      },
+      "sections": {
+        "columnSection": "-50x6"
+      },
+      "material": "Q235B",
+      "tag": "附墙撑臂"
+    },
+    {
+      "id": "wb_arm_R1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          250.0,
+          4.0,
+          350
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 166.0
+      },
+      "sections": {
+        "columnSection": "-50x6"
+      },
+      "material": "Q235B",
+      "tag": "附墙撑臂"
+    },
+    {
+      "id": "wb_wpl_L2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -295.0,
+          0.0,
+          1695
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 90.0,
+        "length": 90.0,
+        "height": 110,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "附墙连接板"
+    },
+    {
+      "id": "wb_wpl_R2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          205.0,
+          0.0,
+          1695
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 90.0,
+        "length": 90.0,
+        "height": 110,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "附墙连接板"
+    },
+    {
+      "id": "wb_arm_L2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -250.0,
+          4.0,
+          1750
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 166.0
+      },
+      "sections": {
+        "columnSection": "-50x6"
+      },
+      "material": "Q235B",
+      "tag": "附墙撑臂"
+    },
+    {
+      "id": "wb_arm_R2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          250.0,
+          4.0,
+          1750
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 166.0
+      },
+      "sections": {
+        "columnSection": "-50x6"
+      },
+      "material": "Q235B",
+      "tag": "附墙撑臂"
+    },
+    {
+      "id": "wb_wpl_L3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -295.0,
+          0.0,
+          3095
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 90.0,
+        "length": 90.0,
+        "height": 110,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "附墙连接板"
+    },
+    {
+      "id": "wb_wpl_R3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          205.0,
+          0.0,
+          3095
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 90.0,
+        "length": 90.0,
+        "height": 110,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "附墙连接板"
+    },
+    {
+      "id": "wb_arm_L3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -250.0,
+          4.0,
+          3150
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 166.0
+      },
+      "sections": {
+        "columnSection": "-50x6"
+      },
+      "material": "Q235B",
+      "tag": "附墙撑臂"
+    },
+    {
+      "id": "wb_arm_R3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          250.0,
+          4.0,
+          3150
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 166.0
+      },
+      "sections": {
+        "columnSection": "-50x6"
+      },
+      "material": "Q235B",
+      "tag": "附墙撑臂"
+    },
+    {
+      "id": "wb_wpl_L4",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -295.0,
+          0.0,
+          4545
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 90.0,
+        "length": 90.0,
+        "height": 110,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "附墙连接板"
+    },
+    {
+      "id": "wb_wpl_R4",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          205.0,
+          0.0,
+          4545
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 90.0,
+        "length": 90.0,
+        "height": 110,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "附墙连接板"
+    },
+    {
+      "id": "wb_arm_L4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -250.0,
+          4.0,
+          4600
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 166.0
+      },
+      "sections": {
+        "columnSection": "-50x6"
+      },
+      "material": "Q235B",
+      "tag": "附墙撑臂"
+    },
+    {
+      "id": "wb_arm_R4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          250.0,
+          4.0,
+          4600
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 166.0
+      },
+      "sections": {
+        "columnSection": "-50x6"
+      },
+      "material": "Q235B",
+      "tag": "附墙撑臂"
+    },
+    {
+      "id": "cage_h1_s1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -379.869,
+          380.576,
+          2180.0
+        ],
+        "rotationDeg": 77.143
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h1_s2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -342.0,
+          545.338,
+          2180.0
+        ],
+        "rotationDeg": 51.429
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h1_s3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -236.394,
+          677.352,
+          2180.0
+        ],
+        "rotationDeg": 25.714
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h1_s4",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -83.967,
+          750.473,
+          2180.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h1_s5",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          85.09,
+          750.216,
+          2180.0
+        ],
+        "rotationDeg": -25.714
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h1_s6",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          237.294,
+          676.634,
+          2180.0
+        ],
+        "rotationDeg": -51.429
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h1_s7",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          342.5,
+          544.3,
+          2180.0
+        ],
+        "rotationDeg": -77.143
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h2_s1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -379.869,
+          380.576,
+          3346.667
+        ],
+        "rotationDeg": 77.143
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h2_s2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -342.0,
+          545.338,
+          3346.667
+        ],
+        "rotationDeg": 51.429
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h2_s3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -236.394,
+          677.352,
+          3346.667
+        ],
+        "rotationDeg": 25.714
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h2_s4",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -83.967,
+          750.473,
+          3346.667
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h2_s5",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          85.09,
+          750.216,
+          3346.667
+        ],
+        "rotationDeg": -25.714
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h2_s6",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          237.294,
+          676.634,
+          3346.667
+        ],
+        "rotationDeg": -51.429
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h2_s7",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          342.5,
+          544.3,
+          3346.667
+        ],
+        "rotationDeg": -77.143
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h3_s1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -379.869,
+          380.576,
+          4513.333
+        ],
+        "rotationDeg": 77.143
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h3_s2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -342.0,
+          545.338,
+          4513.333
+        ],
+        "rotationDeg": 51.429
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h3_s3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -236.394,
+          677.352,
+          4513.333
+        ],
+        "rotationDeg": 25.714
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h3_s4",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -83.967,
+          750.473,
+          4513.333
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h3_s5",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          85.09,
+          750.216,
+          4513.333
+        ],
+        "rotationDeg": -25.714
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h3_s6",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          237.294,
+          676.634,
+          4513.333
+        ],
+        "rotationDeg": -51.429
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h3_s7",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          342.5,
+          544.3,
+          4513.333
+        ],
+        "rotationDeg": -77.143
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h4_s2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -342.0,
+          545.338,
+          5680.0
+        ],
+        "rotationDeg": 51.429
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h4_s3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -236.394,
+          677.352,
+          5680.0
+        ],
+        "rotationDeg": 25.714
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h4_s4",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -83.967,
+          750.473,
+          5680.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h4_s5",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          85.09,
+          750.216,
+          5680.0
+        ],
+        "rotationDeg": -25.714
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h4_s6",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          237.294,
+          676.634,
+          5680.0
+        ],
+        "rotationDeg": -51.429
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_h4_s7",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          342.5,
+          544.3,
+          5680.0
+        ],
+        "rotationDeg": -77.143
+      },
+      "geometry": {
+        "span": 167.935,
+        "length": 167.935,
+        "height": 40.0,
+        "plateThicknessMm": 5.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B",
+      "tag": "护笼水平箍"
+    },
+    {
+      "id": "cage_v2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -162.716,
+          717.884,
+          2180.0
+        ],
+        "rotationDeg": 25.714
+      },
+      "geometry": {
+        "height": 3540.0
+      },
+      "sections": {
+        "columnSection": "-40x4"
+      },
+      "material": "Q235B",
+      "tag": "护笼竖向护条"
+    },
+    {
+      "id": "cage_v3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          754.973,
+          2180.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3540.0
+      },
+      "sections": {
+        "columnSection": "-40x4"
+      },
+      "material": "Q235B",
+      "tag": "护笼竖向护条"
+    },
+    {
+      "id": "cage_v4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          162.716,
+          717.884,
+          2180.0
+        ],
+        "rotationDeg": -25.714
+      },
+      "geometry": {
+        "height": 3540.0
+      },
+      "sections": {
+        "columnSection": "-40x4"
+      },
+      "material": "Q235B",
+      "tag": "护笼竖向护条"
+    },
+    {
+      "id": "cage_v5",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          293.204,
+          613.823,
+          2180.0
+        ],
+        "rotationDeg": -51.429
+      },
+      "geometry": {
+        "height": 3540.0
+      },
+      "sections": {
+        "columnSection": "-40x4"
+      },
+      "material": "Q235B",
+      "tag": "护笼竖向护条"
+    },
+    {
+      "id": "cage_tie_L1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -255.5,
+          190.0,
+          2200.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 190.0
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "material": "Q235B",
+      "tag": "护笼连接耳板"
+    },
+    {
+      "id": "cage_tie_R1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          255.5,
+          190.0,
+          2200.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 190.0
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "material": "Q235B",
+      "tag": "护笼连接耳板"
+    },
+    {
+      "id": "cage_tie_L2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -255.5,
+          190.0,
+          3366.667
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 190.0
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "material": "Q235B",
+      "tag": "护笼连接耳板"
+    },
+    {
+      "id": "cage_tie_R2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          255.5,
+          190.0,
+          3366.667
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 190.0
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "material": "Q235B",
+      "tag": "护笼连接耳板"
+    },
+    {
+      "id": "cage_tie_L3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -255.5,
+          190.0,
+          4533.333
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 190.0
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "material": "Q235B",
+      "tag": "护笼连接耳板"
+    },
+    {
+      "id": "cage_tie_R3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          255.5,
+          190.0,
+          4533.333
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 190.0
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "material": "Q235B",
+      "tag": "护笼连接耳板"
+    },
+    {
+      "id": "cage_tie_R4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          255.5,
+          190.0,
+          5700.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 190.0
+      },
+      "sections": {
+        "columnSection": "-40x5"
+      },
+      "material": "Q235B",
+      "tag": "护笼连接耳板"
+    },
+    {
+      "id": "exit_deck",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -763.0,
+          380.0,
+          4790.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1020,
+        "length": 880,
+        "plateThicknessMm": 10
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B",
+      "tag": "走台出口平台"
+    },
+    {
+      "id": "exit_bm_1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1273.0,
+          -30.0,
+          4758.5
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1020.0
+      },
+      "sections": {
+        "columnSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "tag": "出口平台边梁"
+    },
+    {
+      "id": "exit_bm_2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1273.0,
+          790.0,
+          4758.5
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1020.0
+      },
+      "sections": {
+        "columnSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "tag": "出口平台边梁"
+    },
+    {
+      "id": "ex_p1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1248.0,
+          795.0,
+          4800.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1050
+      },
+      "sections": {
+        "columnSection": "P38x3.5"
+      },
+      "material": "Q235B",
+      "tag": "出口护栏立柱"
+    },
+    {
+      "id": "ex_p2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -763.0,
+          795.0,
+          4800.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1050
+      },
+      "sections": {
+        "columnSection": "P38x3.5"
+      },
+      "material": "Q235B",
+      "tag": "出口护栏立柱"
+    },
+    {
+      "id": "ex_p3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1248.0,
+          -35.0,
+          4800.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1050
+      },
+      "sections": {
+        "columnSection": "P38x3.5"
+      },
+      "material": "Q235B",
+      "tag": "出口护栏立柱"
+    },
+    {
+      "id": "ex_r_top",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1229.0,
+          795.0,
+          5820.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 447.0
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "tag": "出口顶栏杆"
+    },
+    {
+      "id": "ex_r_mid",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1229.0,
+          795.0,
+          5350.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 447.0
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "tag": "出口中栏杆"
+    },
+    {
+      "id": "ex_r_end",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1248.0,
+          -16.0,
+          5820.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 792.0
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "tag": "端头栏杆"
+    }
+  ],
+  "connections": []
+}

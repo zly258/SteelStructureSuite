@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "sourceSha256": "c65f08f87a2ab4aa7776c540601c0df1e39f0b17fb9ea0113ad6c88f672a1e6d",
+  "parameters": [
+    {
+      "name": "BaseplateWidth",
+      "type": "length",
+      "defaultValue": "680",
+      "min": 600.0,
+      "max": 820.0
+    },
+    {
+      "name": "BaseplateLength",
+      "type": "length",
+      "defaultValue": "560",
+      "min": 480.0,
+      "max": 680.0
+    },
+    {
+      "name": "BaseplateThickness",
+      "type": "length",
+      "defaultValue": "32",
+      "min": 24.0,
+      "max": 50.0
+    },
+    {
+      "name": "ColumnStubHeight",
+      "type": "length",
+      "defaultValue": "1100",
+      "min": 700.0,
+      "max": 2000.0
+    },
+    {
+      "name": "ColumnSection",
+      "type": "section",
+      "defaultValue": "HW350x350x12x19",
+      "choices": [
+        "HW300x300x10x15",
+        "HW350x350x12x19",
+        "HW400x400x13x21"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "baseplate",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BaseplateWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "baseplate",
+      "target": "length",
+      "terms": [
+        {
+          "parameter": "BaseplateLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "baseplate",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "BaseplateThickness",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_main",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "ColumnStubHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_main",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "BaseplateThickness",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_main",
+      "target": "columnSection",
+      "parameter": "ColumnSection"
+    }
+  ],
+  "contacts": [
+    [
+      "baseplate",
+      "col_main"
+    ]
+  ]
+}

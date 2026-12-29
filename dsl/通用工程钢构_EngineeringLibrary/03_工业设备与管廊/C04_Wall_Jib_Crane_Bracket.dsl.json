@@ -1,0 +1,226 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "C04_Wall_Jib_Crane_Bracket",
+    "category": "crane_hoist_handling",
+    "description": "Wall-mounted jib crane bracket with hinge plates, king post, boom I-beam, and tubular tie",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "batch": "C",
+    "engineeringReviewStatus": "unreviewed_geometry_and_parametric_assembly",
+    "displayName": "C04_Wall_Jib_Crane_Bracket",
+    "projectName": "C04_Wall_Jib_Crane_Bracket"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "wall_plate_bot",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -180,
+          0,
+          0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 360,
+        "height": 420,
+        "plateThicknessMm": 22
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "wall_plate_top",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -180,
+          0,
+          1780
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 360,
+        "height": 420,
+        "plateThicknessMm": 22
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "hinge_bot",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          120,
+          0,
+          180
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 300,
+        "length": 240,
+        "plateThicknessMm": 20
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "hinge_top",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          120,
+          0,
+          2000
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 300,
+        "length": 240,
+        "plateThicknessMm": 20
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "king_post",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          220,
+          0,
+          100
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2100
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "jib_boom",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          220,
+          0,
+          2100
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3200.0
+      },
+      "sections": {
+        "columnSection": "I28a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "tie_rod",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          220,
+          0,
+          240
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2496.0
+      },
+      "sections": {
+        "columnSection": "P114x6"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 1860
+      }
+    },
+    {
+      "id": "mid_strut",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          220,
+          0,
+          1144.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1216.0
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 956.0
+      }
+    },
+    {
+      "id": "tip_stop",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3300,
+          -100,
+          1960
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 200,
+        "height": 280,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

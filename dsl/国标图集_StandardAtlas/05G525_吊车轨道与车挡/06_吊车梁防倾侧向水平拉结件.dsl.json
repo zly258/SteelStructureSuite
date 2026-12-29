@@ -1,0 +1,293 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "06_吊车梁防倾侧向水平拉结件",
+    "description": "05G525 吊车梁防倾侧向水平拉结件（拉结板、节点板与斜拉角钢）",
+    "atlas": "05G525",
+    "dimensionBasis": "名义代表尺寸（基于国标图集典型构造，非逐页照抄；待 Windows AutoCAD 2026 真机验证）",
+    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "tags": [
+      "05G525",
+      "参数化构件节点",
+      "几何入口"
+    ],
+    "displayName": "06_吊车梁防倾侧向水平拉结件",
+    "projectName": "06_吊车梁防倾侧向水平拉结件"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "plant_col",
+      "tag": "厂房钢柱",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1400.0
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15"
+      },
+      "material": "Q345B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "surge_girder",
+      "tag": "吊车梁上翼缘段",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -500.0,
+          460.0,
+          700.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1000.0
+      },
+      "sections": {
+        "columnSection": "BH600x250x10x16"
+      },
+      "material": "Q345B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "col_tie_gusset",
+      "tag": "柱侧连接节点板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          242.0,
+          984.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 260.0,
+        "length": 184.0,
+        "plateThicknessMm": 16.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "tie_plate_main",
+      "tag": "水平侧向拉结板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          350.0,
+          1000.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 220.0,
+        "plateThicknessMm": 16.0,
+        "length": 260.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Horizontal",
+        "plateContourSerialized": "-110,-130;110,-130;110,130;-110,130|C:-65,-80,22;65,-80,22;-65,80,22;65,80,22",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "col_rib",
+      "tag": "柱侧加劲肋",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          220.0,
+          824.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 12.0,
+        "height": 160.0,
+        "plateThicknessMm": 140.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "tie_angle_l",
+      "tag": "水平斜拉角钢_左",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -110.0,
+          190.0,
+          1053.5
+        ],
+        "rotationDeg": 110.0
+      },
+      "geometry": {
+        "span": 280.0
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "tie_angle_r",
+      "tag": "水平斜拉角钢_右",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          110.0,
+          190.0,
+          1053.5
+        ],
+        "rotationDeg": 70.0
+      },
+      "geometry": {
+        "span": 280.0
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "col_cont_plate_l",
+      "tag": "柱腹水平加劲板_左",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -71.0,
+          984.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 268.0,
+        "length": 128.0,
+        "plateThicknessMm": 14.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "col_cont_plate_r",
+      "tag": "柱腹水平加劲板_右",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          71.0,
+          984.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 268.0,
+        "length": 128.0,
+        "plateThicknessMm": 14.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

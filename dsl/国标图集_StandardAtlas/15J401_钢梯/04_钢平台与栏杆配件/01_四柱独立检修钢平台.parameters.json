@@ -1,0 +1,1004 @@
+{
+  "version": 1,
+  "sourceSha256": "3a0245f92cc9638d29d6ebb1068709812de2264894884d6ec62024584920ce2f",
+  "parameters": [
+    {
+      "name": "platformLength",
+      "type": "length",
+      "defaultValue": "2400",
+      "min": 1800,
+      "max": 3600
+    },
+    {
+      "name": "platformWidth",
+      "type": "length",
+      "defaultValue": "1800",
+      "min": 1200,
+      "max": 2400
+    },
+    {
+      "name": "platformHeight",
+      "type": "length",
+      "defaultValue": "2500",
+      "min": 1800,
+      "max": 4000
+    },
+    {
+      "name": "colSec",
+      "type": "section",
+      "defaultValue": "HW100x100x6x8",
+      "choices": [
+        "HW100x100x6x8",
+        "HW125x125x6.5x9"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "bp_FR",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "platformLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "bp_BL",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "bp_BR",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "platformLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "bp_BR",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_FL",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -142.0
+    },
+    {
+      "nodeId": "col_FR",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "platformLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_FR",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -142.0
+    },
+    {
+      "nodeId": "col_BL",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_BL",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -142.0
+    },
+    {
+      "nodeId": "col_BR",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "platformLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_BR",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_BR",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -142.0
+    },
+    {
+      "nodeId": "col_FL",
+      "target": "columnSection",
+      "parameter": "colSec"
+    },
+    {
+      "nodeId": "col_FR",
+      "target": "columnSection",
+      "parameter": "colSec"
+    },
+    {
+      "nodeId": "col_BL",
+      "target": "columnSection",
+      "parameter": "colSec"
+    },
+    {
+      "nodeId": "col_BR",
+      "target": "columnSection",
+      "parameter": "colSec"
+    },
+    {
+      "nodeId": "bm_F",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "platformLength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 48.0
+    },
+    {
+      "nodeId": "bm_F",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -80.0
+    },
+    {
+      "nodeId": "bm_B",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "bm_B",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "platformLength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 48.0
+    },
+    {
+      "nodeId": "bm_B",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -80.0
+    },
+    {
+      "nodeId": "bm_L",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -48.0
+    },
+    {
+      "nodeId": "bm_L",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -80.0
+    },
+    {
+      "nodeId": "bm_R",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "platformLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "bm_R",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -48.0
+    },
+    {
+      "nodeId": "bm_R",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -80.0
+    },
+    {
+      "nodeId": "bm_M",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "platformLength",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "bm_M",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -48.0
+    },
+    {
+      "nodeId": "bm_M",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -80.0
+    },
+    {
+      "nodeId": "deck_1",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -30.0
+    },
+    {
+      "nodeId": "deck_1",
+      "target": "gratingLengthMm",
+      "terms": [
+        {
+          "parameter": "platformLength",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "deck_1",
+      "target": "gratingWidthMm",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "deck_2",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "platformLength",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "deck_2",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -30.0
+    },
+    {
+      "nodeId": "deck_2",
+      "target": "gratingLengthMm",
+      "terms": [
+        {
+          "parameter": "platformLength",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "deck_2",
+      "target": "gratingWidthMm",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "post_FL",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "post_BL",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -21.2
+    },
+    {
+      "nodeId": "post_BL",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "post_BM",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "platformLength",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "post_BM",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -21.2
+    },
+    {
+      "nodeId": "post_BM",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "post_BR",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "platformLength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -21.2
+    },
+    {
+      "nodeId": "post_BR",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -21.2
+    },
+    {
+      "nodeId": "post_BR",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "post_FR",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "platformLength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -21.2
+    },
+    {
+      "nodeId": "post_FR",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "rail_top_B",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -21.2
+    },
+    {
+      "nodeId": "rail_top_B",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 1028.8
+    },
+    {
+      "nodeId": "rail_top_B",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "platformLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "rail_top_L",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 1028.8
+    },
+    {
+      "nodeId": "rail_top_L",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -42.4
+    },
+    {
+      "nodeId": "rail_top_R",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "platformLength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -21.2
+    },
+    {
+      "nodeId": "rail_top_R",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 1028.8
+    },
+    {
+      "nodeId": "rail_top_R",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -42.4
+    },
+    {
+      "nodeId": "rail_mid_L",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 550.0
+    },
+    {
+      "nodeId": "rail_mid_L",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -84.8
+    },
+    {
+      "nodeId": "rail_mid_B1",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -21.2
+    },
+    {
+      "nodeId": "rail_mid_B1",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 550.0
+    },
+    {
+      "nodeId": "rail_mid_B1",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "platformLength",
+          "coefficient": 0.5
+        }
+      ],
+      "constant": -63.6
+    },
+    {
+      "nodeId": "rail_mid_B2",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "platformLength",
+          "coefficient": 0.5
+        }
+      ],
+      "constant": 21.2
+    },
+    {
+      "nodeId": "rail_mid_B2",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -21.2
+    },
+    {
+      "nodeId": "rail_mid_B2",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 550.0
+    },
+    {
+      "nodeId": "rail_mid_B2",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "platformLength",
+          "coefficient": 0.5
+        }
+      ],
+      "constant": -63.6
+    },
+    {
+      "nodeId": "rail_mid_R",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "platformLength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -21.2
+    },
+    {
+      "nodeId": "rail_mid_R",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 550.0
+    },
+    {
+      "nodeId": "rail_mid_R",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -84.8
+    },
+    {
+      "nodeId": "toe_B",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 3.0
+    },
+    {
+      "nodeId": "toe_B",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "toe_B",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "platformLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "toe_L",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "toe_L",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "toe_R",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "platformLength",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 3.0
+    },
+    {
+      "nodeId": "toe_R",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "platformHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "toe_R",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "platformWidth",
+          "coefficient": 1.0
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "bp_FL",
+      "col_FL"
+    ],
+    [
+      "bp_FR",
+      "col_FR"
+    ],
+    [
+      "bp_BL",
+      "col_BL"
+    ],
+    [
+      "bp_BR",
+      "col_BR"
+    ],
+    [
+      "col_FL",
+      "bm_F"
+    ],
+    [
+      "col_FR",
+      "bm_F"
+    ],
+    [
+      "col_BL",
+      "bm_B"
+    ],
+    [
+      "col_BR",
+      "bm_B"
+    ],
+    [
+      "bm_F",
+      "bm_L"
+    ],
+    [
+      "bm_B",
+      "bm_L"
+    ],
+    [
+      "bm_F",
+      "bm_R"
+    ],
+    [
+      "bm_B",
+      "bm_R"
+    ],
+    [
+      "bm_F",
+      "bm_M"
+    ],
+    [
+      "bm_B",
+      "bm_M"
+    ],
+    [
+      "bm_F",
+      "deck_1"
+    ],
+    [
+      "bm_B",
+      "deck_1"
+    ],
+    [
+      "bm_L",
+      "deck_1"
+    ],
+    [
+      "bm_M",
+      "deck_1"
+    ],
+    [
+      "bm_F",
+      "deck_2"
+    ],
+    [
+      "bm_B",
+      "deck_2"
+    ],
+    [
+      "bm_R",
+      "deck_2"
+    ],
+    [
+      "bm_M",
+      "deck_2"
+    ],
+    [
+      "deck_1",
+      "post_FL"
+    ],
+    [
+      "deck_1",
+      "post_BL"
+    ],
+    [
+      "deck_1",
+      "post_BM"
+    ],
+    [
+      "deck_2",
+      "post_BR"
+    ],
+    [
+      "deck_2",
+      "post_FR"
+    ],
+    [
+      "post_BL",
+      "rail_top_B"
+    ],
+    [
+      "post_BM",
+      "rail_top_B"
+    ],
+    [
+      "post_BR",
+      "rail_top_B"
+    ],
+    [
+      "post_FL",
+      "rail_top_L"
+    ],
+    [
+      "post_BL",
+      "rail_top_L"
+    ],
+    [
+      "post_FR",
+      "rail_top_R"
+    ],
+    [
+      "post_BR",
+      "rail_top_R"
+    ],
+    [
+      "rail_top_B",
+      "rail_top_L"
+    ],
+    [
+      "rail_top_B",
+      "rail_top_R"
+    ],
+    [
+      "post_FL",
+      "rail_mid_L"
+    ],
+    [
+      "post_BL",
+      "rail_mid_L"
+    ],
+    [
+      "post_BL",
+      "rail_mid_B1"
+    ],
+    [
+      "post_BM",
+      "rail_mid_B1"
+    ],
+    [
+      "post_BM",
+      "rail_mid_B2"
+    ],
+    [
+      "post_BR",
+      "rail_mid_B2"
+    ],
+    [
+      "post_FR",
+      "rail_mid_R"
+    ],
+    [
+      "post_BR",
+      "rail_mid_R"
+    ],
+    [
+      "deck_1",
+      "toe_B"
+    ],
+    [
+      "deck_2",
+      "toe_B"
+    ],
+    [
+      "deck_1",
+      "toe_L"
+    ],
+    [
+      "deck_2",
+      "toe_R"
+    ]
+  ]
+}

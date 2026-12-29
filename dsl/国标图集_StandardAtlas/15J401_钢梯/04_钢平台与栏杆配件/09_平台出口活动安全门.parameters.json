@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "sourceSha256": "ee8234b2a44c2a2b03b0aa998e5160c107c8be8158858bb926aa247e430bb3e8",
+  "parameters": [
+    {
+      "name": "gateWidth",
+      "type": "length",
+      "defaultValue": "900",
+      "min": 700,
+      "max": 1200
+    },
+    {
+      "name": "gateHeight",
+      "type": "length",
+      "defaultValue": "1050",
+      "min": 950,
+      "max": 1200
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "bp_R",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "gateWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "post_L",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "gateHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -10.0
+    },
+    {
+      "nodeId": "post_R",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "gateWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "post_R",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "gateHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -10.0
+    },
+    {
+      "nodeId": "stile_R",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "gateWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -57.2
+    },
+    {
+      "nodeId": "gr_top",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "gateWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -156.4
+    },
+    {
+      "nodeId": "gr_mid",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "gateWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -156.4
+    },
+    {
+      "nodeId": "gr_bot",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "gateWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -156.4
+    },
+    {
+      "nodeId": "stop_1",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "gateWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -41.2
+    }
+  ],
+  "contacts": [
+    [
+      "bp_L",
+      "post_L"
+    ],
+    [
+      "bp_R",
+      "post_R"
+    ],
+    [
+      "post_L",
+      "hinge_B"
+    ],
+    [
+      "post_L",
+      "hinge_T"
+    ],
+    [
+      "hinge_B",
+      "stile_L"
+    ],
+    [
+      "hinge_T",
+      "stile_L"
+    ],
+    [
+      "stile_L",
+      "gr_top"
+    ],
+    [
+      "stile_R",
+      "gr_top"
+    ],
+    [
+      "stile_L",
+      "gr_mid"
+    ],
+    [
+      "stile_R",
+      "gr_mid"
+    ],
+    [
+      "stile_L",
+      "gr_bot"
+    ],
+    [
+      "stile_R",
+      "gr_bot"
+    ],
+    [
+      "post_R",
+      "stop_1"
+    ],
+    [
+      "stop_1",
+      "stile_R"
+    ]
+  ]
+}

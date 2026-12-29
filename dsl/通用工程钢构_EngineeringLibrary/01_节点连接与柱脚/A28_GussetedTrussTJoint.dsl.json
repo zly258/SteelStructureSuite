@@ -1,0 +1,138 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A28",
+    "projectName": "A28_GussetedTrussTJoint",
+    "displayName": "A28 GussetedTrussTJoint / 节点板桁架T型节点",
+    "description": "节点板桁架T型节点。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Bolted Splices & Joints",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "bolted-splices-&-joints"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "chord_bot",
+        "gusset"
+      ],
+      [
+        "gusset",
+        "web_vert"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "chord_bot",
+      "tag": "chord_bot",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -650.0,
+          0.0,
+          120.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12"
+      },
+      "geometry": {
+        "span": 1300.0
+      },
+      "options": {}
+    },
+    {
+      "id": "gusset",
+      "tag": "gusset",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -220.0,
+          0.0,
+          220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 480.0,
+        "length": 14.0,
+        "height": 240.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;480,0;480,100;300,240;120,240;0,100"
+      }
+    },
+    {
+      "id": "web_vert",
+      "tag": "web_vert",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -40.0,
+          0.0,
+          460.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "SHS120x120x5"
+      },
+      "geometry": {
+        "height": 560.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "web_diag",
+      "tag": "web_diag",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          150.0,
+          0.0,
+          420.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      },
+      "geometry": {
+        "span": 540.0
+      },
+      "options": {
+        "endPointOffsetZ": 480.0
+      }
+    }
+  ]
+}

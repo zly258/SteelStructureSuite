@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "sourceSha256": "e10062bfec9aa136adfb50ef31b3fc737d7fc505902c97cdf59af22c6bdce447",
+  "parameters": [
+    {
+      "name": "SkidLength",
+      "type": "length",
+      "defaultValue": "2400",
+      "min": 1800,
+      "max": 3400
+    },
+    {
+      "name": "SkidWidth",
+      "type": "length",
+      "defaultValue": "1100",
+      "min": 850,
+      "max": 1600
+    },
+    {
+      "name": "FrameChannel",
+      "type": "section",
+      "defaultValue": "C20a",
+      "choices": [
+        "C16a",
+        "C18a",
+        "C20a",
+        "C22a"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "side_F",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "SkidLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "side_B",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "SkidLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "end_L",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "SkidWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "side_F",
+      "target": "columnSection",
+      "parameter": "FrameChannel"
+    }
+  ]
+}

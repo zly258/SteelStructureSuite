@@ -1,0 +1,312 @@
+{
+  "version": 1,
+  "sourceSha256": "333542d69801547b0ec538a6645973a7507b7875e8664bd5a5e5ad0c5fd3d9f9",
+  "parameters": [
+    {
+      "name": "ladderWidth",
+      "type": "length",
+      "defaultValue": "450",
+      "min": 400,
+      "max": 600
+    },
+    {
+      "name": "standoffDepth",
+      "type": "length",
+      "defaultValue": "200",
+      "min": 150,
+      "max": 300
+    },
+    {
+      "name": "bracketPitch",
+      "type": "length",
+      "defaultValue": "600",
+      "min": 400,
+      "max": 1200
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "wp_RB",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "ladderWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -80.0
+    },
+    {
+      "nodeId": "wp_LT",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "bracketPitch",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -60.0
+    },
+    {
+      "nodeId": "wp_RT",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "ladderWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -80.0
+    },
+    {
+      "nodeId": "wp_RT",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "bracketPitch",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -60.0
+    },
+    {
+      "nodeId": "arm_LB",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "standoffDepth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "arm_RB",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "ladderWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "arm_RB",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "standoffDepth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "arm_LT",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "bracketPitch",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "arm_LT",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "standoffDepth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "arm_RT",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "ladderWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "arm_RT",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "bracketPitch",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "arm_RT",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "standoffDepth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "clamp_B",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "standoffDepth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 9.0
+    },
+    {
+      "nodeId": "clamp_B",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "ladderWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 50.0
+    },
+    {
+      "nodeId": "clamp_T",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "standoffDepth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 9.0
+    },
+    {
+      "nodeId": "clamp_T",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "bracketPitch",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -25.0
+    },
+    {
+      "nodeId": "clamp_T",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "ladderWidth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 50.0
+    },
+    {
+      "nodeId": "rail_L",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "standoffDepth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 33.0
+    },
+    {
+      "nodeId": "rail_L",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "bracketPitch",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 300.0
+    },
+    {
+      "nodeId": "rail_R",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "ladderWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "rail_R",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "standoffDepth",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 33.0
+    },
+    {
+      "nodeId": "rail_R",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "bracketPitch",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 300.0
+    }
+  ],
+  "contacts": [
+    [
+      "wp_LB",
+      "arm_LB"
+    ],
+    [
+      "wp_RB",
+      "arm_RB"
+    ],
+    [
+      "wp_LT",
+      "arm_LT"
+    ],
+    [
+      "wp_RT",
+      "arm_RT"
+    ],
+    [
+      "arm_LB",
+      "clamp_B"
+    ],
+    [
+      "arm_RB",
+      "clamp_B"
+    ],
+    [
+      "arm_LT",
+      "clamp_T"
+    ],
+    [
+      "arm_RT",
+      "clamp_T"
+    ],
+    [
+      "clamp_B",
+      "rail_L"
+    ],
+    [
+      "clamp_B",
+      "rail_R"
+    ],
+    [
+      "clamp_T",
+      "rail_L"
+    ],
+    [
+      "clamp_T",
+      "rail_R"
+    ]
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "sourceSha256": "401fab5cdf2d70adf5bc6e93853c74dbec1b72077517cb8b20fa2b52118f09c2",
+  "parameters": [
+    {
+      "name": "BollardHeight",
+      "type": "length",
+      "defaultValue": "1100",
+      "min": 800,
+      "max": 1400
+    },
+    {
+      "name": "BollardSection",
+      "type": "section",
+      "defaultValue": "P168x8",
+      "choices": [
+        "P140x6",
+        "P168x8",
+        "P219x8"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "BOL1",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BollardHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BOL2",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BollardHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BOL3",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BollardHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CAP1",
+      "target": "originZ",
+      "constant": 16.0,
+      "terms": [
+        {
+          "parameter": "BollardHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CAP2",
+      "target": "originZ",
+      "constant": 16.0,
+      "terms": [
+        {
+          "parameter": "BollardHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CAP3",
+      "target": "originZ",
+      "constant": 16.0,
+      "terms": [
+        {
+          "parameter": "BollardHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BP1",
+      "BOL1"
+    ],
+    [
+      "BOL1",
+      "CAP1"
+    ],
+    [
+      "BP2",
+      "BOL2"
+    ],
+    [
+      "BOL2",
+      "CAP2"
+    ],
+    [
+      "BP3",
+      "BOL3"
+    ],
+    [
+      "BOL3",
+      "CAP3"
+    ]
+  ]
+}

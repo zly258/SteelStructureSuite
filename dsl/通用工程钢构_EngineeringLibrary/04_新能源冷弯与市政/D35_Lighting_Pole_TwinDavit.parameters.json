@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "sourceSha256": "9dae3f8a26f0502e47946407b2dd8775a996c2c548c4f6f8f074d2f9f9cb44d3",
+  "parameters": [
+    {
+      "name": "UpperShaftHeight",
+      "type": "length",
+      "defaultValue": "3500",
+      "min": 2500,
+      "max": 4500
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "SHAFT_U",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "UpperShaftHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "DAV_R",
+      "target": "originZ",
+      "constant": 4434.0,
+      "terms": [
+        {
+          "parameter": "UpperShaftHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "DAV_L",
+      "target": "originZ",
+      "constant": 4434.0,
+      "terms": [
+        {
+          "parameter": "UpperShaftHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "LUM_R",
+      "target": "originZ",
+      "constant": 4464.0,
+      "terms": [
+        {
+          "parameter": "UpperShaftHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "LUM_L",
+      "target": "originZ",
+      "constant": 4464.0,
+      "terms": [
+        {
+          "parameter": "UpperShaftHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BP",
+      "SHAFT_L"
+    ],
+    [
+      "SHAFT_L",
+      "COLLAR"
+    ],
+    [
+      "COLLAR",
+      "SHAFT_U"
+    ],
+    [
+      "SHAFT_U",
+      "DAV_R"
+    ],
+    [
+      "SHAFT_U",
+      "DAV_L"
+    ],
+    [
+      "DAV_R",
+      "LUM_R"
+    ],
+    [
+      "DAV_L",
+      "LUM_L"
+    ]
+  ]
+}

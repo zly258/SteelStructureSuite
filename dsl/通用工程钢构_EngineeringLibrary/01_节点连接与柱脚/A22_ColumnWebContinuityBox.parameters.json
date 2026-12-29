@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "sourceSha256": "4dac2788b44755675ebb9962f2521fca82a61409fc1fad622e246a28230745e9",
+  "parameters": [
+    {
+      "name": "ColumnHeight",
+      "type": "length",
+      "defaultValue": "1200",
+      "min": 900.0,
+      "max": 2000.0
+    },
+    {
+      "name": "ContinuityPlateThickness",
+      "type": "length",
+      "defaultValue": "18",
+      "min": 12.0,
+      "max": 32.0
+    },
+    {
+      "name": "ColumnSection",
+      "type": "section",
+      "defaultValue": "HW350x350x12x19",
+      "choices": [
+        "HW300x300x10x15",
+        "HW350x350x12x19",
+        "HW400x400x13x21"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "col_main",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "ColumnHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "cont_top_L",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "ContinuityPlateThickness",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "cont_top_R",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "ContinuityPlateThickness",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_main",
+      "target": "columnSection",
+      "parameter": "ColumnSection"
+    }
+  ],
+  "contacts": [
+    [
+      "col_main",
+      "cont_top_L"
+    ],
+    [
+      "col_main",
+      "cont_bot_L"
+    ]
+  ]
+}

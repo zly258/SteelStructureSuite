@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "sourceSha256": "8246884d8678a629cf3a096b97976b32660eb02cc7fbeaede3d3560f6ec4cd0f",
+  "parameters": [
+    {
+      "name": "SiloRadius",
+      "type": "length",
+      "defaultValue": "2200",
+      "min": 1600,
+      "max": 3200
+    },
+    {
+      "name": "LegHeight",
+      "type": "length",
+      "defaultValue": "3000",
+      "min": 2200,
+      "max": 4500
+    },
+    {
+      "name": "LegSection",
+      "type": "section",
+      "defaultValue": "P219x8",
+      "choices": [
+        "P168x8",
+        "P194x8",
+        "P219x8",
+        "P245x8"
+      ]
+    },
+    {
+      "name": "GirtAngle",
+      "type": "section",
+      "defaultValue": "L90x90x7",
+      "choices": [
+        "L75x75x6",
+        "L80x80x7",
+        "L90x90x7"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "leg_0",
+      "target": "height",
+      "constant": -20,
+      "terms": [
+        {
+          "parameter": "LegHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "leg_0",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "SiloRadius",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "leg_0",
+      "target": "columnSection",
+      "parameter": "LegSection"
+    },
+    {
+      "nodeId": "girt_0",
+      "target": "columnSection",
+      "parameter": "GirtAngle"
+    }
+  ]
+}

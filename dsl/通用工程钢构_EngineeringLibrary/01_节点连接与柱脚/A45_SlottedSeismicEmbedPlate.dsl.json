@@ -1,0 +1,359 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A45",
+    "projectName": "A45_SlottedSeismicEmbedPlate",
+    "displayName": "A45 SlottedSeismicEmbedPlate / 长圆孔抗震预埋钢板",
+    "description": "长圆孔抗震预埋钢板。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Anchor & Embedment Assemblies",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "anchor-&-embedment-assemblies"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "seismic_plate",
+        "oversize_wsh_1"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "seismic_plate",
+      "tag": "seismic_plate",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 480.0,
+        "length": 380.0,
+        "plateThicknessMm": 22.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-240,-190;240,-190;240,190;-240,190|M:-165,-120,29,64,0;165,-120,29,64,0;-165,120,29,64,0;165,120,29,64,0"
+      }
+    },
+    {
+      "id": "oversize_wsh_1",
+      "tag": "oversize_wsh_1",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -165.0,
+          -120.0,
+          22.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 84.0,
+        "length": 56.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-42,-28;42,-28;42,28;-42,28|C:0,0,26"
+      }
+    },
+    {
+      "id": "rod_1",
+      "tag": "rod_1",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -165.0,
+          -120.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D25"
+      },
+      "geometry": {
+        "height": 297.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "nut_1",
+      "tag": "nut_1",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -165.0,
+          -120.0,
+          30.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 46.0,
+        "length": 46.0,
+        "plateThicknessMm": 22.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-23,-23;23,-23;23,23;-23,23|C:0,0,26"
+      }
+    },
+    {
+      "id": "oversize_wsh_2",
+      "tag": "oversize_wsh_2",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          165.0,
+          -120.0,
+          22.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 84.0,
+        "length": 56.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-42,-28;42,-28;42,28;-42,28|C:0,0,26"
+      }
+    },
+    {
+      "id": "rod_2",
+      "tag": "rod_2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          165.0,
+          -120.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D25"
+      },
+      "geometry": {
+        "height": 297.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "nut_2",
+      "tag": "nut_2",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          165.0,
+          -120.0,
+          30.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 46.0,
+        "length": 46.0,
+        "plateThicknessMm": 22.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-23,-23;23,-23;23,23;-23,23|C:0,0,26"
+      }
+    },
+    {
+      "id": "oversize_wsh_3",
+      "tag": "oversize_wsh_3",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -165.0,
+          120.0,
+          22.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 84.0,
+        "length": 56.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-42,-28;42,-28;42,28;-42,28|C:0,0,26"
+      }
+    },
+    {
+      "id": "rod_3",
+      "tag": "rod_3",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -165.0,
+          120.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D25"
+      },
+      "geometry": {
+        "height": 297.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "nut_3",
+      "tag": "nut_3",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -165.0,
+          120.0,
+          30.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 46.0,
+        "length": 46.0,
+        "plateThicknessMm": 22.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-23,-23;23,-23;23,23;-23,23|C:0,0,26"
+      }
+    },
+    {
+      "id": "oversize_wsh_4",
+      "tag": "oversize_wsh_4",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          165.0,
+          120.0,
+          22.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 84.0,
+        "length": 56.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-42,-28;42,-28;42,28;-42,28|C:0,0,26"
+      }
+    },
+    {
+      "id": "rod_4",
+      "tag": "rod_4",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          165.0,
+          120.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D25"
+      },
+      "geometry": {
+        "height": 297.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "nut_4",
+      "tag": "nut_4",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          165.0,
+          120.0,
+          30.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 46.0,
+        "length": 46.0,
+        "plateThicknessMm": 22.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-23,-23;23,-23;23,23;-23,23|C:0,0,26"
+      }
+    }
+  ]
+}

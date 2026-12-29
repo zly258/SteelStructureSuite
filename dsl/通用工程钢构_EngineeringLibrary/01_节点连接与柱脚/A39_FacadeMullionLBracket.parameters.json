@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "sourceSha256": "063d635020548aa02cd47600f7954ccf08dbb06208ea88b2bf859c79f1305b13",
+  "parameters": [
+    {
+      "name": "MullionHeight",
+      "type": "length",
+      "defaultValue": "520",
+      "min": 350.0,
+      "max": 1200.0
+    },
+    {
+      "name": "MullionSection",
+      "type": "section",
+      "defaultValue": "RHS140x80x6",
+      "choices": [
+        "RHS120x60x5",
+        "RHS140x80x6",
+        "RHS160x80x6"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "mullion_stub",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "MullionHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "mullion_stub",
+      "target": "columnSection",
+      "parameter": "MullionSection"
+    }
+  ],
+  "contacts": [
+    [
+      "embed_wall",
+      "arm_horiz"
+    ],
+    [
+      "arm_horiz",
+      "mullion_stub"
+    ]
+  ]
+}

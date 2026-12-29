@@ -1,0 +1,250 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D39_Pedestrian_Guardrail_Panel",
+    "displayName": "市政人行护栏标准片 / Pedestrian Guardrail Modular Panel",
+    "description": "Modular pedestrian guardrail panel with SHS end posts, top/bottom rails, and 5 vertical balusters.",
+    "category": "能源冷弯货架市政与模块化钢构 / Municipal & Safety",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "guardrail",
+      "municipal"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D39) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BP1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 140.0,
+        "length": 140.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BP2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 140.0,
+        "length": 140.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "P1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1000.0,
+          0.0,
+          8.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1100.0
+      },
+      "sections": {
+        "columnSection": "SHS60x60x4"
+      }
+    },
+    {
+      "id": "P2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1000.0,
+          0.0,
+          8.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1100.0
+      },
+      "sections": {
+        "columnSection": "SHS60x60x4"
+      }
+    },
+    {
+      "id": "R_BOT",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -970.0,
+          0.0,
+          180.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1940.0
+      },
+      "sections": {
+        "columnSection": "RHS60x40x3"
+      }
+    },
+    {
+      "id": "R_TOP",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -970.0,
+          0.0,
+          1070.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1940.0
+      },
+      "sections": {
+        "columnSection": "RHS60x40x3"
+      }
+    },
+    {
+      "id": "BAL1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -660.0,
+          0.0,
+          210.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 830.0
+      },
+      "sections": {
+        "columnSection": "SHS30x30x2.5"
+      }
+    },
+    {
+      "id": "BAL2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -330.0,
+          0.0,
+          210.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 830.0
+      },
+      "sections": {
+        "columnSection": "SHS30x30x2.5"
+      }
+    },
+    {
+      "id": "BAL3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          210.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 830.0
+      },
+      "sections": {
+        "columnSection": "SHS30x30x2.5"
+      }
+    },
+    {
+      "id": "BAL4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          330.0,
+          0.0,
+          210.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 830.0
+      },
+      "sections": {
+        "columnSection": "SHS30x30x2.5"
+      }
+    },
+    {
+      "id": "BAL5",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          660.0,
+          0.0,
+          210.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 830.0
+      },
+      "sections": {
+        "columnSection": "SHS30x30x2.5"
+      }
+    }
+  ]
+}

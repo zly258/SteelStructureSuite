@@ -1,0 +1,281 @@
+{
+  "version": 1,
+  "sourceSha256": "707e2bef81df3187d266331145eda1f60351a467868f351e676b6c671eb2717e",
+  "parameters": [
+    {
+      "name": "legX",
+      "type": "length",
+      "defaultValue": "1200",
+      "min": 800,
+      "max": 1800
+    },
+    {
+      "name": "legY",
+      "type": "length",
+      "defaultValue": "1200",
+      "min": 800,
+      "max": 1800
+    },
+    {
+      "name": "railHeight",
+      "type": "length",
+      "defaultValue": "1050",
+      "min": 950,
+      "max": 1200
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "bp_X",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "legX",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "bp_Y",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "legY",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "post_O",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "railHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -52.4
+    },
+    {
+      "nodeId": "post_X",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "legX",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "post_X",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "railHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -52.4
+    },
+    {
+      "nodeId": "post_Y",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "legY",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "post_Y",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "railHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -52.4
+    },
+    {
+      "nodeId": "rt_X",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "railHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -21.2
+    },
+    {
+      "nodeId": "rt_X",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "legX",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 42.4
+    },
+    {
+      "nodeId": "rt_Y",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "railHeight",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -21.2
+    },
+    {
+      "nodeId": "rt_Y",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "legY",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "rm_X",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "railHeight",
+          "coefficient": 0.5
+        }
+      ],
+      "constant": 5.0
+    },
+    {
+      "nodeId": "rm_X",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "legX",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -42.4
+    },
+    {
+      "nodeId": "rm_Y",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "railHeight",
+          "coefficient": 0.5
+        }
+      ],
+      "constant": 5.0
+    },
+    {
+      "nodeId": "rm_Y",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "legY",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -42.4
+    },
+    {
+      "nodeId": "toe_X",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "legX",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 48.4
+    },
+    {
+      "nodeId": "toe_Y",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "legY",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 42.4
+    }
+  ],
+  "contacts": [
+    [
+      "bp_O",
+      "post_O"
+    ],
+    [
+      "bp_X",
+      "post_X"
+    ],
+    [
+      "bp_Y",
+      "post_Y"
+    ],
+    [
+      "post_O",
+      "rt_X"
+    ],
+    [
+      "post_X",
+      "rt_X"
+    ],
+    [
+      "post_O",
+      "rt_Y"
+    ],
+    [
+      "post_Y",
+      "rt_Y"
+    ],
+    [
+      "rt_X",
+      "rt_Y"
+    ],
+    [
+      "post_O",
+      "rm_X"
+    ],
+    [
+      "post_X",
+      "rm_X"
+    ],
+    [
+      "post_O",
+      "rm_Y"
+    ],
+    [
+      "post_Y",
+      "rm_Y"
+    ],
+    [
+      "post_O",
+      "toe_X"
+    ],
+    [
+      "post_X",
+      "toe_X"
+    ],
+    [
+      "post_O",
+      "toe_Y"
+    ],
+    [
+      "post_Y",
+      "toe_Y"
+    ],
+    [
+      "toe_X",
+      "toe_Y"
+    ]
+  ]
+}

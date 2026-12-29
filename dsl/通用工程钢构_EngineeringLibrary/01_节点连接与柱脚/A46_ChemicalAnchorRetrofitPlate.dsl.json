@@ -1,0 +1,382 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A46",
+    "projectName": "A46_ChemicalAnchorRetrofitPlate",
+    "displayName": "A46 ChemicalAnchorRetrofitPlate / 化学锚栓加固埋件",
+    "description": "化学锚栓加固埋件。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Anchor & Embedment Assemblies",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "anchor-&-embedment-assemblies"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "retrofit_plate",
+        "adhesive_collar"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "retrofit_plate",
+      "tag": "retrofit_plate",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 400.0,
+        "length": 320.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-200,-160;200,-160;200,160;-200,160|C:-140,-105,22;0,-105,22;140,-105,22;-140,105,22;0,105,22;140,105,22"
+      }
+    },
+    {
+      "id": "adhesive_collar",
+      "tag": "adhesive_collar",
+      "structureType": "SteelPlate",
+      "material": "EPOXY",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          -6.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 416.0,
+        "length": 336.0,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-208,-168;208,-168;208,168;-208,168|C:-140,-105,22;0,-105,22;140,-105,22;-140,105,22;0,105,22;140,105,22"
+      }
+    },
+    {
+      "id": "chem_rod_1",
+      "tag": "chem_rod_1",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -140.0,
+          -105.0,
+          -180.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "geometry": {
+        "height": 243.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "nut_1",
+      "tag": "nut_1",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -140.0,
+          -105.0,
+          18.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 36.0,
+        "length": 36.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-18,-18;18,-18;18,18;-18,18|C:0,0,21"
+      }
+    },
+    {
+      "id": "chem_rod_2",
+      "tag": "chem_rod_2",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -105.0,
+          -180.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "geometry": {
+        "height": 243.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "nut_2",
+      "tag": "nut_2",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -105.0,
+          18.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 36.0,
+        "length": 36.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-18,-18;18,-18;18,18;-18,18|C:0,0,21"
+      }
+    },
+    {
+      "id": "chem_rod_3",
+      "tag": "chem_rod_3",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          140.0,
+          -105.0,
+          -180.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "geometry": {
+        "height": 243.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "nut_3",
+      "tag": "nut_3",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          140.0,
+          -105.0,
+          18.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 36.0,
+        "length": 36.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-18,-18;18,-18;18,18;-18,18|C:0,0,21"
+      }
+    },
+    {
+      "id": "chem_rod_4",
+      "tag": "chem_rod_4",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -140.0,
+          105.0,
+          -180.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "geometry": {
+        "height": 243.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "nut_4",
+      "tag": "nut_4",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -140.0,
+          105.0,
+          18.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 36.0,
+        "length": 36.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-18,-18;18,-18;18,18;-18,18|C:0,0,21"
+      }
+    },
+    {
+      "id": "chem_rod_5",
+      "tag": "chem_rod_5",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          105.0,
+          -180.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "geometry": {
+        "height": 243.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "nut_5",
+      "tag": "nut_5",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          105.0,
+          18.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 36.0,
+        "length": 36.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-18,-18;18,-18;18,18;-18,18|C:0,0,21"
+      }
+    },
+    {
+      "id": "chem_rod_6",
+      "tag": "chem_rod_6",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          140.0,
+          105.0,
+          -180.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D20"
+      },
+      "geometry": {
+        "height": 243.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "nut_6",
+      "tag": "nut_6",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          140.0,
+          105.0,
+          18.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 36.0,
+        "length": 36.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-18,-18;18,-18;18,18;-18,18|C:0,0,21"
+      }
+    }
+  ]
+}

@@ -1,0 +1,483 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "01_吊车轨道压板联结节点_QU70型",
+    "description": "05G525 吊车轨道压板联结节点（QU70型，含垫板、带孔压板、扣板及梁腹加劲肋）",
+    "atlas": "05G525",
+    "dimensionBasis": "名义代表尺寸（基于国标图集典型构造，非逐页照抄；待 Windows AutoCAD 2026 真机验证）",
+    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "tags": [
+      "05G525",
+      "参数化构件节点",
+      "几何入口"
+    ],
+    "displayName": "01_吊车轨道压板联结节点_QU70型",
+    "projectName": "01_吊车轨道压板联结节点_QU70型"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "girder_main",
+      "tag": "吊车梁主体",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -400.0,
+          0.0,
+          250.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 800.0
+      },
+      "sections": {
+        "columnSection": "BH500x250x10x16"
+      },
+      "material": "Q345B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "rail_backing_plate",
+      "tag": "轨道垫板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          500.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 760.0,
+        "length": 220.0,
+        "plateThicknessMm": 12.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "rail_qu70",
+      "tag": "QU70吊车轨道",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -400.0,
+          0.0,
+          572.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 800.0
+      },
+      "sections": {
+        "columnSection": "QU70"
+      },
+      "material": "U71Mn",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "stiff_l_front",
+      "tag": "梁腹加劲肋_前左",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -200.0,
+          -122.0,
+          16.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 116.0,
+        "height": 468.0,
+        "plateThicknessMm": 10.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "stiff_l_back",
+      "tag": "梁腹加劲肋_后左",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -200.0,
+          64.0,
+          16.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 116.0,
+        "height": 468.0,
+        "plateThicknessMm": 10.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "stiff_r_front",
+      "tag": "梁腹加劲肋_前右",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          200.0,
+          -122.0,
+          16.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 116.0,
+        "height": 468.0,
+        "plateThicknessMm": 10.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "stiff_r_back",
+      "tag": "梁腹加劲肋_后右",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          200.0,
+          64.0,
+          16.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 116.0,
+        "height": 468.0,
+        "plateThicknessMm": 10.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "clamp_fl",
+      "tag": "压板组件_左前",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -200.0,
+          -96.0,
+          512.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 100.0,
+        "plateThicknessMm": 18.0,
+        "length": 72.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Horizontal",
+        "plateContourSerialized": "-50,-36;50,-36;50,36;-50,36|C:0,0,22",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "clamp_bl",
+      "tag": "压板组件_左后",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -200.0,
+          96.0,
+          512.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 100.0,
+        "plateThicknessMm": 18.0,
+        "length": 72.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Horizontal",
+        "plateContourSerialized": "-50,-36;50,-36;50,36;-50,36|C:0,0,22",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "clamp_fr",
+      "tag": "压板组件_右前",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          200.0,
+          -96.0,
+          512.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 100.0,
+        "plateThicknessMm": 18.0,
+        "length": 72.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Horizontal",
+        "plateContourSerialized": "-50,-36;50,-36;50,36;-50,36|C:0,0,22",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "clamp_br",
+      "tag": "压板组件_右后",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          200.0,
+          96.0,
+          512.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 100.0,
+        "plateThicknessMm": 18.0,
+        "length": 72.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Horizontal",
+        "plateContourSerialized": "-50,-36;50,-36;50,36;-50,36|C:0,0,22",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "clip_fl",
+      "tag": "扣板_左前",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -200.0,
+          -82.0,
+          530.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 80.0,
+        "length": 44.0,
+        "plateThicknessMm": 14.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "clip_bl",
+      "tag": "扣板_左后",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -200.0,
+          82.0,
+          530.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 80.0,
+        "length": 44.0,
+        "plateThicknessMm": 14.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "clip_fr",
+      "tag": "扣板_右前",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          200.0,
+          -82.0,
+          530.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 80.0,
+        "length": 44.0,
+        "plateThicknessMm": 14.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "clip_br",
+      "tag": "扣板_右后",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          200.0,
+          82.0,
+          530.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 80.0,
+        "length": 44.0,
+        "plateThicknessMm": 14.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

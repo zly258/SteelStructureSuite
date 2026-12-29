@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "sourceSha256": "fbc849703157f0eaaa500f5c4f6db68114899cb1e7097f6c5872eb66c2b5440e",
+  "parameters": [
+    {
+      "name": "MastHeight",
+      "type": "length",
+      "defaultValue": "4200",
+      "min": 3200,
+      "max": 5600
+    },
+    {
+      "name": "BoomReach",
+      "type": "length",
+      "defaultValue": "3600",
+      "min": 2500,
+      "max": 5000
+    },
+    {
+      "name": "MastSection",
+      "type": "section",
+      "defaultValue": "P426x12",
+      "choices": [
+        "P377x10",
+        "P402x12",
+        "P426x12",
+        "P450x12"
+      ]
+    },
+    {
+      "name": "BoomSection",
+      "type": "section",
+      "defaultValue": "HN350x175x7x11",
+      "choices": [
+        "HN300x150x6.5x9",
+        "HN350x175x7x11",
+        "HN400x200x8x13"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "mast_pipe",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "MastHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "mast_pipe",
+      "target": "columnSection",
+      "parameter": "MastSection"
+    },
+    {
+      "nodeId": "jib_boom",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BoomReach",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "jib_boom",
+      "target": "originZ",
+      "constant": -60,
+      "terms": [
+        {
+          "parameter": "MastHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "jib_boom",
+      "target": "columnSection",
+      "parameter": "BoomSection"
+    }
+  ]
+}

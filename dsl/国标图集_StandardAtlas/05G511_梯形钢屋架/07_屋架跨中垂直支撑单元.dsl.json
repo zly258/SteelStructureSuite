@@ -1,0 +1,323 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "05G511 07_屋架跨中垂直支撑单元",
+    "displayName": "07_屋架跨中垂直支撑单元",
+    "atlasCode": "05G511《梯形钢屋架》",
+    "itemCode": "05G511-CC",
+    "description": "钢屋架跨中垂直X形支撑架，含双角钢上下横杆、角钢斜撑与中心过板节点。",
+    "category": "梯形钢屋架 / 05G511",
+    "complexity": "复杂",
+    "tags": [
+      "05G511",
+      "垂直支撑",
+      "跨中支撑",
+      "抗倾覆"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; nominal representative atlas dimensions only. Pending Windows AutoCAD 2026 SS_DSL_BATCH_GEOMETRY_TEST validation.",
+    "sourceScope": "Full nominal vertical bracing frame geometry",
+    "note": "依据国家建筑标准设计图集 05G511《梯形钢屋架》名义代表性尺寸编写；仅作参数化几何参考，未附实际设计荷载，不含承载力认证及焊缝实体。尚待 Windows AutoCAD 2026 真机验证。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "VB_TOP",
+      "tag": "垂直支撑上横杆",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2890.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "2L80x80x7"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "VB_BOT",
+      "tag": "垂直支撑下横杆",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "2L80x80x7"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "VB_POST_L",
+      "tag": "左侧竖杆",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2890.0
+      },
+      "sections": {
+        "columnSection": "L90x90x8"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center"
+      }
+    },
+    {
+      "id": "VB_POST_R",
+      "tag": "右侧竖杆",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          6000.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2890.0
+      },
+      "sections": {
+        "columnSection": "L90x90x8"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center"
+      }
+    },
+    {
+      "id": "VB_DIAG_A",
+      "tag": "垂直交叉斜撑-A",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          35.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 2890.0
+      }
+    },
+    {
+      "id": "VB_DIAG_B",
+      "tag": "垂直交叉斜撑-B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -35.0,
+          6000.0,
+          0.0
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 2890.0
+      }
+    },
+    {
+      "id": "VB_GP_C",
+      "tag": "跨中交叉节点板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          2850.0,
+          1295.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 300.0,
+        "length": 300.0,
+        "plateThicknessMm": 12.0,
+        "height": 300.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "VB_GP_BL",
+      "tag": "左下节点板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 260.0,
+        "length": 260.0,
+        "plateThicknessMm": 12.0,
+        "height": 260.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "VB_GP_BR",
+      "tag": "右下节点板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          5740.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 260.0,
+        "length": 260.0,
+        "plateThicknessMm": 12.0,
+        "height": 260.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "VB_GP_TL",
+      "tag": "左上节点板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2630.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 260.0,
+        "length": 260.0,
+        "plateThicknessMm": 12.0,
+        "height": 260.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "VB_GP_TR",
+      "tag": "右上节点板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          5740.0,
+          2630.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 260.0,
+        "length": 260.0,
+        "plateThicknessMm": 12.0,
+        "height": 260.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

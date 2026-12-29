@@ -1,0 +1,272 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D33_Highway_SignGantry_Portal",
+    "displayName": "高速龙门式标志牌架 / Highway Overhead Sign Gantry Portal",
+    "description": "Highway overhead sign gantry portal with twin pipe columns, double-chord truss, and sign board.",
+    "category": "能源冷弯货架市政与模块化钢构 / Municipal & Highway",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "highway",
+      "sign-gantry"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D33) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BP1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -4800.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 620.0,
+        "length": 620.0,
+        "plateThicknessMm": 25.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BP2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4800.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 620.0,
+        "length": 620.0,
+        "plateThicknessMm": 25.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "COL1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -4800.0,
+          0.0,
+          25.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 6200.0
+      },
+      "sections": {
+        "columnSection": "P325x10"
+      }
+    },
+    {
+      "id": "COL2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4800.0,
+          0.0,
+          25.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 6200.0
+      },
+      "sections": {
+        "columnSection": "P325x10"
+      }
+    },
+    {
+      "id": "CH_BOT",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -4637.5,
+          0.0,
+          5200.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 9275.0
+      },
+      "sections": {
+        "columnSection": "P168x6"
+      }
+    },
+    {
+      "id": "CH_TOP",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -4637.5,
+          0.0,
+          6000.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 9275.0
+      },
+      "sections": {
+        "columnSection": "P168x6"
+      }
+    },
+    {
+      "id": "SP1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -3200.0,
+          0.0,
+          5284.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 632.0
+      },
+      "sections": {
+        "columnSection": "P89x4"
+      }
+    },
+    {
+      "id": "SP2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1600.0,
+          0.0,
+          5284.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 632.0
+      },
+      "sections": {
+        "columnSection": "P89x4"
+      }
+    },
+    {
+      "id": "SP3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          5284.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 632.0
+      },
+      "sections": {
+        "columnSection": "P89x4"
+      }
+    },
+    {
+      "id": "SP4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600.0,
+          0.0,
+          5284.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 632.0
+      },
+      "sections": {
+        "columnSection": "P89x4"
+      }
+    },
+    {
+      "id": "SP5",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3200.0,
+          0.0,
+          5284.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 632.0
+      },
+      "sections": {
+        "columnSection": "P89x4"
+      }
+    },
+    {
+      "id": "SIGN_BRD",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1800.0,
+          -89.0,
+          5150.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3600.0,
+        "height": 1000.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

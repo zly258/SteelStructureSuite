@@ -1,0 +1,516 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "C16_Pyramid_Hopper_LegSupport",
+    "category": "silos_hoppers_bins",
+    "description": "Four-leg pyramid-hopper support frame with sloped hip channels and bottom discharge collar",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "batch": "C",
+    "engineeringReviewStatus": "unreviewed_geometry_and_parametric_assembly",
+    "displayName": "C16_Pyramid_Hopper_LegSupport",
+    "projectName": "C16_Pyramid_Hopper_LegSupport"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "bp_00",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 380,
+        "length": 380,
+        "plateThicknessMm": 22
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "bp_10",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000,
+          0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 380,
+        "length": 380,
+        "plateThicknessMm": 22
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "bp_01",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          3000,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 380,
+        "length": 380,
+        "plateThicknessMm": 22
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "bp_11",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000,
+          3000,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 380,
+        "length": 380,
+        "plateThicknessMm": 22
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "leg_00",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          22
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3578
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "leg_10",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000,
+          0,
+          22
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3578
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "leg_01",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          3000,
+          22
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3578
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "leg_11",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000,
+          3000,
+          22
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 3578
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rim_F",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          3600
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "HN350x175x7x11"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rim_B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          3000,
+          3600
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "HN350x175x7x11"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rim_L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          3600
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "HN350x175x7x11"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rim_R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000,
+          0,
+          3600
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "HN350x175x7x11"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "hip_00",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          3600
+        ],
+        "rotationDeg": 45.0
+      },
+      "geometry": {
+        "span": 1626.35
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": -2100
+      }
+    },
+    {
+      "id": "hip_10",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000,
+          0,
+          3600
+        ],
+        "rotationDeg": 135.0
+      },
+      "geometry": {
+        "span": 1626.35
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": -2100
+      }
+    },
+    {
+      "id": "hip_01",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          3000,
+          3600
+        ],
+        "rotationDeg": -45.0
+      },
+      "geometry": {
+        "span": 1626.35
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": -2100
+      }
+    },
+    {
+      "id": "hip_11",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000,
+          3000,
+          3600
+        ],
+        "rotationDeg": -135.0
+      },
+      "geometry": {
+        "span": 1626.35
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": -2100
+      }
+    },
+    {
+      "id": "col_F",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1150.0,
+          1150.0,
+          1500
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 700.0
+      },
+      "sections": {
+        "columnSection": "C18a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "col_B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1150.0,
+          1850.0,
+          1500
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 700.0
+      },
+      "sections": {
+        "columnSection": "C18a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "col_L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1150.0,
+          1150.0,
+          1500
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 700.0
+      },
+      "sections": {
+        "columnSection": "C18a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "col_R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1850.0,
+          1150.0,
+          1500
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 700.0
+      },
+      "sections": {
+        "columnSection": "C18a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "xb_F",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          300
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "L90x90x7"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 3000
+      }
+    },
+    {
+      "id": "xb_B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          3000,
+          300
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "L90x90x7"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 3000
+      }
+    }
+  ]
+}

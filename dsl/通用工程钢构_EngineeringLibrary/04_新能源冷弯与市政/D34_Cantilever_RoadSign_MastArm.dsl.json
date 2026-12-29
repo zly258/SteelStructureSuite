@@ -1,0 +1,139 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D34_Cantilever_RoadSign_MastArm",
+    "displayName": "悬臂式交通标志杆 / Cantilevered Road-Sign Mast Arm",
+    "description": "Cantilevered highway road-sign pole with heavy baseplate, pipe mast arm, and sign panel.",
+    "category": "能源冷弯货架市政与模块化钢构 / Municipal & Highway",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "highway",
+      "mast-arm"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D34) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BP",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 560.0,
+        "length": 560.0,
+        "plateThicknessMm": 24.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "POLE",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          24.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 5800.0
+      },
+      "sections": {
+        "columnSection": "P273x8"
+      }
+    },
+    {
+      "id": "CAP",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          5824.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 300.0,
+        "length": 300.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "ARM",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          136.5,
+          0.0,
+          5200.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4200.0
+      },
+      "sections": {
+        "columnSection": "P168x6"
+      }
+    },
+    {
+      "id": "SIGN",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2100.0,
+          -89.0,
+          4700.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1800.0,
+        "height": 1000.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

@@ -1,0 +1,302 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "name": "10_钢直梯壁挂支撑抱箍节点",
+    "projectName": "10_钢直梯壁挂支撑抱箍节点",
+    "caseId": "04_钢平台与栏杆配件/10_钢直梯壁挂支撑抱箍节点",
+    "description": "钢直梯壁挂支撑抱箍节点（双层带孔墙锚板+200 mm外伸方管撑臂+横抱箍板+梯梁卡接段）",
+    "standard": "15J401 / GB 4053.3-2009 / GB 50017-2017",
+    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "geometryOnlyReference": true,
+    "notes": "15J401《钢梯》名义参考尺寸；Windows AutoCAD 2026 真机待复核",
+    "displayName": "10_钢直梯壁挂支撑抱箍节点"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "wp_LB",
+      "tag": "下墙锚板_左",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -80,
+          0,
+          -60
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 160,
+        "height": 120,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-80,-60;80,-60;80,60;-80,60|C:-55,-38,14;55,-38,14;-55,38,14;55,38,14"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "wp_RB",
+      "tag": "下墙锚板_右",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          370.0,
+          0,
+          -60
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 160,
+        "height": 120,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-80,-60;80,-60;80,60;-80,60|C:-55,-38,14;55,-38,14;-55,38,14;55,38,14"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "wp_LT",
+      "tag": "上墙锚板_左",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -80,
+          0,
+          540.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 160,
+        "height": 120,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-80,-60;80,-60;80,60;-80,60|C:-55,-38,14;55,-38,14;-55,38,14;55,38,14"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "wp_RT",
+      "tag": "上墙锚板_右",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          370.0,
+          0,
+          540.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 160,
+        "height": 120,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-80,-60;80,-60;80,60;-80,60|C:-55,-38,14;55,-38,14;-55,38,14;55,38,14"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "arm_LB",
+      "tag": "下支撑臂_左",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          5.0,
+          0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 200.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x3"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "arm_RB",
+      "tag": "下支撑臂_右",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          450.0,
+          5.0,
+          0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 200.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x3"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "arm_LT",
+      "tag": "上支撑臂_左",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          5.0,
+          600.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 200.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x3"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "arm_RT",
+      "tag": "上支撑臂_右",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          450.0,
+          5.0,
+          600.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 200.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x3"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "clamp_B",
+      "tag": "下抱箍横板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -25.0,
+          209.0,
+          -25
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 500.0,
+        "height": 50,
+        "plateThicknessMm": 8
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "clamp_T",
+      "tag": "上抱箍横板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -25.0,
+          209.0,
+          575.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 500.0,
+        "height": 50,
+        "plateThicknessMm": 8
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "rail_L",
+      "tag": "直梯侧梁示范段_左",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          233.0,
+          -150
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 900.0
+      },
+      "sections": {
+        "columnSection": "SHS40x40x3"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "rail_R",
+      "tag": "直梯侧梁示范段_右",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          450.0,
+          233.0,
+          -150
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 900.0
+      },
+      "sections": {
+        "columnSection": "SHS40x40x3"
+      },
+      "material": "Q235B"
+    }
+  ]
+}

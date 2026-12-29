@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "sourceSha256": "a38874992627de325eb91fb234545205e53736054c2a345a4935e6621e105fd0",
+  "parameters": [
+    {
+      "name": "CollarHeight",
+      "type": "length",
+      "defaultValue": "2200",
+      "min": 1500,
+      "max": 3400
+    },
+    {
+      "name": "BaseRadius",
+      "type": "length",
+      "defaultValue": "2400",
+      "min": 1800,
+      "max": 3400
+    },
+    {
+      "name": "StrutPipe",
+      "type": "section",
+      "defaultValue": "P140x6",
+      "choices": [
+        "P114x6",
+        "P133x6",
+        "P140x6",
+        "P168x6"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "collar_bot",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "CollarHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "strut_0",
+      "target": "columnSection",
+      "parameter": "StrutPipe"
+    }
+  ]
+}

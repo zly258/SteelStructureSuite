@@ -1,0 +1,227 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D09_Transformer_OilPit_Grating",
+    "displayName": "变压器油坑钢格栅盖板 / Transformer Oil-Pit Steel Grating Deck",
+    "description": "Perimeter channel oil-pit frame with intermediate I-beam bearers and 3 open-mesh welded grating panels.",
+    "category": "能源冷弯货架市政与模块化钢构 / Substation",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "substation",
+      "grating"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D09) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "FX1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -931.5,
+          80.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2400.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      }
+    },
+    {
+      "id": "FX2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          931.5,
+          80.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2400.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      }
+    },
+    {
+      "id": "FY1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -31.5,
+          -900.0,
+          80.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1800.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      }
+    },
+    {
+      "id": "FY2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2431.5,
+          -900.0,
+          80.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1800.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      }
+    },
+    {
+      "id": "BM1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          798,
+          -900.0,
+          80.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1800.0
+      },
+      "sections": {
+        "columnSection": "I16"
+      }
+    },
+    {
+      "id": "BM2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1598,
+          -900.0,
+          80.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1800.0
+      },
+      "sections": {
+        "columnSection": "I16"
+      }
+    },
+    {
+      "id": "GR1",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          -900.0,
+          160.0
+        ],
+        "rotationDeg": 0
+      },
+      "weldedGratingPanel": {
+        "role": "Open welded steel grating panel",
+        "lengthMm": 796,
+        "widthMm": 1800.0,
+        "bearingDepthMm": 35.0,
+        "bearingThicknessMm": 4.0,
+        "bearingPitchMm": 40.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 6.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "GR2",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          800,
+          -900.0,
+          160.0
+        ],
+        "rotationDeg": 0
+      },
+      "weldedGratingPanel": {
+        "role": "Open welded steel grating panel",
+        "lengthMm": 796,
+        "widthMm": 1800.0,
+        "bearingDepthMm": 35.0,
+        "bearingThicknessMm": 4.0,
+        "bearingPitchMm": 40.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 6.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "GR3",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600,
+          -900.0,
+          160.0
+        ],
+        "rotationDeg": 0
+      },
+      "weldedGratingPanel": {
+        "role": "Open welded steel grating panel",
+        "lengthMm": 796,
+        "widthMm": 1800.0,
+        "bearingDepthMm": 35.0,
+        "bearingThicknessMm": 4.0,
+        "bearingPitchMm": 40.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 6.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    }
+  ]
+}

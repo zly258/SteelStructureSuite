@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "sourceSha256": "7c47f20996e4c788813beb7005fc54edc553a6f08d44029617db0f0b8823e42b",
+  "parameters": [
+    {
+      "name": "TubeLength",
+      "type": "length",
+      "defaultValue": "520",
+      "min": 350.0,
+      "max": 1200.0
+    },
+    {
+      "name": "TubeSection",
+      "type": "section",
+      "defaultValue": "P140x6",
+      "choices": [
+        "P114x6",
+        "P133x6",
+        "P140x6",
+        "P159x6"
+      ]
+    },
+    {
+      "name": "PinSection",
+      "type": "section",
+      "defaultValue": "D50",
+      "choices": [
+        "D40",
+        "D45",
+        "D50"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "tube_L",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "TubeLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "tube_R",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "TubeLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "tube_L",
+      "target": "columnSection",
+      "parameter": "TubeSection"
+    },
+    {
+      "nodeId": "tube_R",
+      "target": "columnSection",
+      "parameter": "TubeSection"
+    },
+    {
+      "nodeId": "pin_bar",
+      "target": "columnSection",
+      "parameter": "PinSection"
+    }
+  ],
+  "contacts": [
+    [
+      "tube_L",
+      "base_L"
+    ],
+    [
+      "base_L",
+      "ear_out_1"
+    ]
+  ]
+}

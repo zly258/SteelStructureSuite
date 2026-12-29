@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "sourceSha256": "78c0193cd775e8ccd9bc3456d4e7b376ab6ced9734a25d3232e63cb4ce162e9c",
+  "parameters": [
+    {
+      "name": "PanelHeight",
+      "type": "length",
+      "defaultValue": "1100",
+      "min": 950,
+      "max": 1300
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "P1",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PanelHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "P2",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PanelHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "R_TOP",
+      "target": "originZ",
+      "constant": -30.0,
+      "terms": [
+        {
+          "parameter": "PanelHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL1",
+      "target": "height",
+      "constant": -270.0,
+      "terms": [
+        {
+          "parameter": "PanelHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL2",
+      "target": "height",
+      "constant": -270.0,
+      "terms": [
+        {
+          "parameter": "PanelHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL3",
+      "target": "height",
+      "constant": -270.0,
+      "terms": [
+        {
+          "parameter": "PanelHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL4",
+      "target": "height",
+      "constant": -270.0,
+      "terms": [
+        {
+          "parameter": "PanelHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BAL5",
+      "target": "height",
+      "constant": -270.0,
+      "terms": [
+        {
+          "parameter": "PanelHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BP1",
+      "P1"
+    ],
+    [
+      "BP2",
+      "P2"
+    ],
+    [
+      "P1",
+      "R_BOT"
+    ],
+    [
+      "R_BOT",
+      "BAL3"
+    ],
+    [
+      "BAL3",
+      "R_TOP"
+    ]
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "sourceSha256": "43f134d6d45466def3ecef397488e6811d265720bcadc01d98b041443913f27b",
+  "parameters": [
+    {
+      "name": "PressLength",
+      "type": "length",
+      "defaultValue": "5600",
+      "min": 4000,
+      "max": 7600
+    },
+    {
+      "name": "FrameWidth",
+      "type": "length",
+      "defaultValue": "2000",
+      "min": 1500,
+      "max": 2800
+    },
+    {
+      "name": "RailHeight",
+      "type": "length",
+      "defaultValue": "2800",
+      "min": 2200,
+      "max": 3800
+    },
+    {
+      "name": "RailSection",
+      "type": "section",
+      "defaultValue": "HN450x200x9x14",
+      "choices": [
+        "HN400x200x8x13",
+        "HN450x200x9x14",
+        "HN500x200x10x16"
+      ]
+    },
+    {
+      "name": "ColSection",
+      "type": "section",
+      "defaultValue": "HW250x250x9x14",
+      "choices": [
+        "HW200x200x8x12",
+        "HW250x250x9x14",
+        "HW300x300x10x15"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "rail_F",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "PressLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rail_B",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "PressLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "hdr_L",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "FrameWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rail_F",
+      "target": "columnSection",
+      "parameter": "RailSection"
+    },
+    {
+      "nodeId": "col_00",
+      "target": "columnSection",
+      "parameter": "ColSection"
+    }
+  ]
+}

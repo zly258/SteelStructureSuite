@@ -1,0 +1,345 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "B46 屋面检修孔加强框 / RoofHatchFramedOpening",
+    "displayName": "B46 屋面检修孔加强框 / RoofHatchFramedOpening",
+    "description": "6m x 3m roof-hatch framed opening with primary Z-purlins, doubled header channels, trimmer beams and raised 350mm steel hatch curb.",
+    "category": "SecondaryFraming",
+    "tags": [
+      "batch-b",
+      "geometry-reference",
+      "roof",
+      "roof-hatch",
+      "framed-opening"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    },
+    "designReview": "NotEvaluated. Geometry reference model without design load certification."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "PRL_1",
+      "tag": "PRL_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "Z200x70x20x2.5"
+      }
+    },
+    {
+      "id": "PRL_2",
+      "tag": "PRL_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          1500.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "Z200x70x20x2.5"
+      }
+    },
+    {
+      "id": "PRL_3",
+      "tag": "PRL_3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          3000.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "Z200x70x20x2.5"
+      }
+    },
+    {
+      "id": "HDR_L",
+      "tag": "HDR_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2200.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "C20a"
+      }
+    },
+    {
+      "id": "HDR_R",
+      "tag": "HDR_R",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3800.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "C20a"
+      }
+    },
+    {
+      "id": "TRM_F",
+      "tag": "TRM_F",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2200.0,
+          900.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1600.0
+      },
+      "sections": {
+        "columnSection": "C20a"
+      }
+    },
+    {
+      "id": "TRM_B",
+      "tag": "TRM_B",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2200.0,
+          2100.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1600.0
+      },
+      "sections": {
+        "columnSection": "C20a"
+      }
+    },
+    {
+      "id": "CB_F",
+      "tag": "CB_F",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2200.0,
+          900.0,
+          350.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1600.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      }
+    },
+    {
+      "id": "CB_B",
+      "tag": "CB_B",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2200.0,
+          2100.0,
+          350.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1600.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      }
+    },
+    {
+      "id": "CB_L",
+      "tag": "CB_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2200.0,
+          900.0,
+          350.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1200.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      }
+    },
+    {
+      "id": "CB_R",
+      "tag": "CB_R",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3800.0,
+          900.0,
+          350.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1200.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      }
+    },
+    {
+      "id": "CP1",
+      "tag": "CP1",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2200.0,
+          900.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 350.0
+      },
+      "sections": {
+        "columnSection": "SHS60x60x4"
+      }
+    },
+    {
+      "id": "CP2",
+      "tag": "CP2",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3800.0,
+          900.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 350.0
+      },
+      "sections": {
+        "columnSection": "SHS60x60x4"
+      }
+    },
+    {
+      "id": "CP3",
+      "tag": "CP3",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3800.0,
+          2100.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 350.0
+      },
+      "sections": {
+        "columnSection": "SHS60x60x4"
+      }
+    },
+    {
+      "id": "CP4",
+      "tag": "CP4",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2200.0,
+          2100.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 350.0
+      },
+      "sections": {
+        "columnSection": "SHS60x60x4"
+      }
+    }
+  ],
+  "connections": []
+}

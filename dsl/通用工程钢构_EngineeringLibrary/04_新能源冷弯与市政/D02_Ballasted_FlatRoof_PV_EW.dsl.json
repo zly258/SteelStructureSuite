@@ -1,0 +1,266 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D02_Ballasted_FlatRoof_PV_EW",
+    "displayName": "平屋顶压载东西向光伏支架 / Ballasted Flat-Roof PV E-W Frame",
+    "description": "Non-penetrating ballasted flat-roof east-west PV frame with twin ballast runners and ridge cap.",
+    "category": "能源冷弯货架市政与模块化钢构 / Solar & Energy",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "solar",
+      "ballasted"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D02) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BAL1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200.0,
+          -550.0,
+          40.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2400.0
+      },
+      "sections": {
+        "columnSection": "RHS80x40x4"
+      }
+    },
+    {
+      "id": "BAL2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200.0,
+          550.0,
+          40.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2400.0
+      },
+      "sections": {
+        "columnSection": "RHS80x40x4"
+      }
+    },
+    {
+      "id": "LLO1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -900.0,
+          -550.0,
+          80.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 180.0
+      },
+      "sections": {
+        "columnSection": "SHS40x40x3"
+      }
+    },
+    {
+      "id": "LLO2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -900.0,
+          550.0,
+          80.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 180.0
+      },
+      "sections": {
+        "columnSection": "SHS40x40x3"
+      }
+    },
+    {
+      "id": "LHI1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -550.0,
+          80.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 420.0
+      },
+      "sections": {
+        "columnSection": "SHS40x40x3"
+      }
+    },
+    {
+      "id": "LHI2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          550.0,
+          80.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 420.0
+      },
+      "sections": {
+        "columnSection": "SHS40x40x3"
+      }
+    },
+    {
+      "id": "LLO3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          900.0,
+          -550.0,
+          80.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 180.0
+      },
+      "sections": {
+        "columnSection": "SHS40x40x3"
+      }
+    },
+    {
+      "id": "LLO4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          900.0,
+          550.0,
+          80.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 180.0
+      },
+      "sections": {
+        "columnSection": "SHS40x40x3"
+      }
+    },
+    {
+      "id": "RE_LO",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -900.0,
+          -650.0,
+          280.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1300.0
+      },
+      "sections": {
+        "columnSection": "SHS40x40x3"
+      }
+    },
+    {
+      "id": "RRIDGE",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -650.0,
+          520.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1300.0
+      },
+      "sections": {
+        "columnSection": "SHS40x40x3"
+      }
+    },
+    {
+      "id": "RW_LO",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          900.0,
+          -650.0,
+          280.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1300.0
+      },
+      "sections": {
+        "columnSection": "SHS40x40x3"
+      }
+    },
+    {
+      "id": "RIDGE_CAP",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          540.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 220.0,
+        "length": 1300.0,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    }
+  ]
+}

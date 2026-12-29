@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "sourceSha256": "a018ea4dc21136a96af454b2a39adc0a74f2e991f3892cf74c2210a4e4d94396",
+  "parameters": [
+    {
+      "name": "BinWidth",
+      "type": "length",
+      "defaultValue": "3200",
+      "min": 2200,
+      "max": 4600
+    },
+    {
+      "name": "BinDepth",
+      "type": "length",
+      "defaultValue": "2200",
+      "min": 1600,
+      "max": 3200
+    },
+    {
+      "name": "BinHeight",
+      "type": "length",
+      "defaultValue": "2600",
+      "min": 1800,
+      "max": 3800
+    },
+    {
+      "name": "CornerCol",
+      "type": "section",
+      "defaultValue": "HW200x200x8x12",
+      "choices": [
+        "HW175x175x7.5x11",
+        "HW200x200x8x12",
+        "HW250x250x9x14"
+      ]
+    },
+    {
+      "name": "StiffChannel",
+      "type": "section",
+      "defaultValue": "C20a",
+      "choices": [
+        "C16a",
+        "C18a",
+        "C20a",
+        "C22a"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "col_00",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BinHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "col_10",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BinHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "col_01",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BinHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "col_11",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BinHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "col_00",
+      "target": "columnSection",
+      "parameter": "CornerCol"
+    },
+    {
+      "nodeId": "stf_F_200",
+      "target": "columnSection",
+      "parameter": "StiffChannel"
+    },
+    {
+      "nodeId": "stf_F_200",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BinWidth",
+          "coefficient": 1
+        }
+      ]
+    }
+  ]
+}

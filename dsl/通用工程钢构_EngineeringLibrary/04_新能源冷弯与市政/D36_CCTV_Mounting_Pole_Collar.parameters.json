@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "sourceSha256": "ad0626b211c7d122a89542763f609e0d10bab0ce05c540472087a2ae6a81edf3",
+  "parameters": [
+    {
+      "name": "PoleHeight",
+      "type": "length",
+      "defaultValue": "4600",
+      "min": 3600,
+      "max": 6000
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "POLE",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PoleHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CAP",
+      "target": "originZ",
+      "constant": 16.0,
+      "terms": [
+        {
+          "parameter": "PoleHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BP",
+      "POLE"
+    ],
+    [
+      "POLE",
+      "CAP"
+    ],
+    [
+      "POLE",
+      "COLLAR"
+    ],
+    [
+      "POLE",
+      "CAM_R"
+    ],
+    [
+      "POLE",
+      "CAM_F"
+    ]
+  ]
+}

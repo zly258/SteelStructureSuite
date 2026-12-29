@@ -1,0 +1,343 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "BayLength",
+      "type": "length",
+      "defaultValue": "800",
+      "min": 600,
+      "max": 1200
+    },
+    {
+      "name": "BackingThickness",
+      "type": "length",
+      "defaultValue": "12",
+      "min": 8,
+      "max": 20
+    },
+    {
+      "name": "ClampPitch",
+      "type": "length",
+      "defaultValue": "400",
+      "min": 300,
+      "max": 600
+    },
+    {
+      "name": "GirderSection",
+      "type": "section",
+      "defaultValue": "BH500x250x10x16",
+      "choices": [
+        "BH500x250x10x16",
+        "BH600x250x10x16",
+        "HN500x200x10x16"
+      ]
+    },
+    {
+      "name": "RailSection",
+      "type": "section",
+      "defaultValue": "QU70",
+      "choices": [
+        "QU70",
+        "QU80"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "girder_main",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BayLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "girder_main",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "BayLength",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "girder_main",
+      "target": "columnSection",
+      "parameter": "GirderSection"
+    },
+    {
+      "nodeId": "rail_backing_plate",
+      "target": "span",
+      "constant": -40,
+      "terms": [
+        {
+          "parameter": "BayLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rail_backing_plate",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "BackingThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rail_qu70",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BayLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rail_qu70",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "BayLength",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "rail_qu70",
+      "target": "columnSection",
+      "parameter": "RailSection"
+    },
+    {
+      "nodeId": "rail_qu70",
+      "target": "originZ",
+      "constant": 500,
+      "terms": [
+        {
+          "parameter": "BackingThickness",
+          "coefficient": 1
+        },
+        {
+          "parameter": "RailSection",
+          "dimension": "H",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "stiff_l_front",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "ClampPitch",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "stiff_l_back",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "ClampPitch",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "stiff_r_front",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "ClampPitch",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "stiff_r_back",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "ClampPitch",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "clamp_fl",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "ClampPitch",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "clamp_fl",
+      "target": "originZ",
+      "constant": 500,
+      "terms": [
+        {
+          "parameter": "BackingThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "clamp_bl",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "ClampPitch",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "clamp_bl",
+      "target": "originZ",
+      "constant": 500,
+      "terms": [
+        {
+          "parameter": "BackingThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "clamp_fr",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "ClampPitch",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "clamp_fr",
+      "target": "originZ",
+      "constant": 500,
+      "terms": [
+        {
+          "parameter": "BackingThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "clamp_br",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "ClampPitch",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "clamp_br",
+      "target": "originZ",
+      "constant": 500,
+      "terms": [
+        {
+          "parameter": "BackingThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "clip_fl",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "ClampPitch",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "clip_fl",
+      "target": "originZ",
+      "constant": 518,
+      "terms": [
+        {
+          "parameter": "BackingThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "clip_bl",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "ClampPitch",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "clip_bl",
+      "target": "originZ",
+      "constant": 518,
+      "terms": [
+        {
+          "parameter": "BackingThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "clip_fr",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "ClampPitch",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "clip_fr",
+      "target": "originZ",
+      "constant": 518,
+      "terms": [
+        {
+          "parameter": "BackingThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "clip_br",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "ClampPitch",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "clip_br",
+      "target": "originZ",
+      "constant": 518,
+      "terms": [
+        {
+          "parameter": "BackingThickness",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "sourceSha256": "a8c798b8c21c6528a4d9478465b2580327cb6687483fe1f344e63fb4749cf93d"
+}

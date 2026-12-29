@@ -1,0 +1,315 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "C03_Stepped_Crane_Column",
+    "category": "crane_hoist_handling",
+    "description": "Stepped crane-column double-shaft lower leg with batten lacing, corbel cap, and upper roof shaft",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "batch": "C",
+    "engineeringReviewStatus": "unreviewed_geometry_and_parametric_assembly",
+    "displayName": "C03_Stepped_Crane_Column",
+    "projectName": "C03_Stepped_Crane_Column"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "base_pl",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          380.0,
+          0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1200,
+        "length": 560,
+        "plateThicknessMm": 28
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "shaft_outer",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          28
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 8400
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "shaft_crane",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          760,
+          0,
+          28
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 5600
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "corbel_cap",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          380.0,
+          0,
+          5628
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1140,
+        "length": 360,
+        "plateThicknessMm": 26
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "corbel_web",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          150,
+          0,
+          5240
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 660,
+        "height": 390,
+        "plateThicknessMm": 18
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "top_cap",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          8428
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 420,
+        "length": 420,
+        "plateThicknessMm": 20
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "batten_900",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          900
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 760.0
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "batten_2100",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          2100
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 760.0
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "batten_3300",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          3300
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 760.0
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "batten_4500",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          4500
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 760.0
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "lace_900",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          900
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 760.0
+      },
+      "sections": {
+        "columnSection": "L80x80x7"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 1200
+      }
+    },
+    {
+      "id": "lace_2100",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          2100
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 760.0
+      },
+      "sections": {
+        "columnSection": "L80x80x7"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 1200
+      }
+    },
+    {
+      "id": "lace_3300",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          3300
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 760.0
+      },
+      "sections": {
+        "columnSection": "L80x80x7"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 1200
+      }
+    }
+  ]
+}

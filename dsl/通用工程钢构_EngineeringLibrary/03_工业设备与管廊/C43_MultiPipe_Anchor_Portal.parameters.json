@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "sourceSha256": "313c7d8d3b95bab6b2500f11d2988beffb8643cd75aca509dd8ba9cec32a299e",
+  "parameters": [
+    {
+      "name": "PortalSpan",
+      "type": "length",
+      "defaultValue": "3600",
+      "min": 2400,
+      "max": 5400
+    },
+    {
+      "name": "PortalHeight",
+      "type": "length",
+      "defaultValue": "3400",
+      "min": 2400,
+      "max": 5000
+    },
+    {
+      "name": "ColSection",
+      "type": "section",
+      "defaultValue": "HW250x250x9x14",
+      "choices": [
+        "HW200x200x8x12",
+        "HW250x250x9x14",
+        "HW300x300x10x15"
+      ]
+    },
+    {
+      "name": "BeamSection",
+      "type": "section",
+      "defaultValue": "HN400x200x8x13",
+      "choices": [
+        "HN350x175x7x11",
+        "HN400x200x8x13",
+        "HN450x200x9x14"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "col_L",
+      "target": "height",
+      "constant": -24,
+      "terms": [
+        {
+          "parameter": "PortalHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "col_R",
+      "target": "height",
+      "constant": -24,
+      "terms": [
+        {
+          "parameter": "PortalHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "col_R",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "PortalSpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "cross_beam",
+      "target": "span",
+      "constant": 400,
+      "terms": [
+        {
+          "parameter": "PortalSpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "col_L",
+      "target": "columnSection",
+      "parameter": "ColSection"
+    },
+    {
+      "nodeId": "cross_beam",
+      "target": "columnSection",
+      "parameter": "BeamSection"
+    }
+  ]
+}

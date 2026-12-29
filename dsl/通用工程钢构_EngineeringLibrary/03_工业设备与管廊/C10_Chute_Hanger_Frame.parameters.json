@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "sourceSha256": "1d650d3e624e120254d6c43d91bddcbf6637e8e4b6d88623fe51b8529892e751",
+  "parameters": [
+    {
+      "name": "ChuteWidth",
+      "type": "length",
+      "defaultValue": "1600",
+      "min": 1100,
+      "max": 2400
+    },
+    {
+      "name": "ChuteDepth",
+      "type": "length",
+      "defaultValue": "1200",
+      "min": 900,
+      "max": 1800
+    },
+    {
+      "name": "ChuteHeight",
+      "type": "length",
+      "defaultValue": "1800",
+      "min": 1200,
+      "max": 2600
+    },
+    {
+      "name": "RingSection",
+      "type": "section",
+      "defaultValue": "C16a",
+      "choices": [
+        "C14a",
+        "C16a",
+        "C18a",
+        "C20a"
+      ]
+    },
+    {
+      "name": "CornerAngle",
+      "type": "section",
+      "defaultValue": "L100x100x8",
+      "choices": [
+        "L80x80x7",
+        "L90x90x7",
+        "L100x100x8"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "corner_00",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "ChuteHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "corner_10",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "ChuteHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "corner_01",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "ChuteHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "corner_11",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "ChuteHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "corner_00",
+      "target": "columnSection",
+      "parameter": "CornerAngle"
+    },
+    {
+      "nodeId": "ringF_150",
+      "target": "columnSection",
+      "parameter": "RingSection"
+    },
+    {
+      "nodeId": "ringF_150",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "ChuteWidth",
+          "coefficient": 1
+        }
+      ]
+    }
+  ]
+}

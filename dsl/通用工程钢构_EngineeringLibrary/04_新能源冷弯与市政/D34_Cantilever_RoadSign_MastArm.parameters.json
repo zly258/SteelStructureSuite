@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "sourceSha256": "a7ea86a3076c550400a2e095a8f7740ec273d533ad796c9b3f360a691d11ac11",
+  "parameters": [
+    {
+      "name": "PoleHeight",
+      "type": "length",
+      "defaultValue": "5800",
+      "min": 4800,
+      "max": 7200
+    },
+    {
+      "name": "ArmSpan",
+      "type": "length",
+      "defaultValue": "4200",
+      "min": 3000,
+      "max": 5600
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "POLE",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PoleHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CAP",
+      "target": "originZ",
+      "constant": 24.0,
+      "terms": [
+        {
+          "parameter": "PoleHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "ARM",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ArmSpan",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BP",
+      "POLE"
+    ],
+    [
+      "POLE",
+      "CAP"
+    ],
+    [
+      "POLE",
+      "ARM"
+    ],
+    [
+      "ARM",
+      "SIGN"
+    ]
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D32_Portable_LoadingRamp_Frame",
+    "displayName": "移动式登车坡道钢架 / Portable Loading Ramp Steel Frame",
+    "description": "Sloped portable loading ramp side girders with transverse cross-bearers and dock lip plate.",
+    "category": "能源冷弯货架市政与模块化钢构 / Logistics & Temporary",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "ramp",
+      "loading"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D32) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "GL",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2100.0,
+          -1000.0,
+          110.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4200.0
+      },
+      "sections": {
+        "columnSection": "RHS200x100x6"
+      },
+      "options": {
+        "endPointOffsetZ": 900.0
+      }
+    },
+    {
+      "id": "GR",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2100.0,
+          1000.0,
+          110.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4200.0
+      },
+      "sections": {
+        "columnSection": "RHS200x100x6"
+      },
+      "options": {
+        "endPointOffsetZ": 900.0
+      }
+    },
+    {
+      "id": "FOOT_G",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1980.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 240.0,
+        "length": 2080.0,
+        "plateThicknessMm": 12.22
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "LIP_TOP",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2220.0,
+          0.0,
+          1090.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 260.0,
+        "length": 2080.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "CB1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1400.0,
+          -950.0,
+          260.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1900.0
+      },
+      "sections": {
+        "columnSection": "RHS120x60x5"
+      }
+    },
+    {
+      "id": "CB2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -700.0,
+          -950.0,
+          410.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1900.0
+      },
+      "sections": {
+        "columnSection": "RHS120x60x5"
+      }
+    },
+    {
+      "id": "CB3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -950.0,
+          560.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1900.0
+      },
+      "sections": {
+        "columnSection": "RHS120x60x5"
+      }
+    },
+    {
+      "id": "CB4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          700.0,
+          -950.0,
+          710.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1900.0
+      },
+      "sections": {
+        "columnSection": "RHS120x60x5"
+      }
+    },
+    {
+      "id": "CB5",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1400.0,
+          -950.0,
+          860.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1900.0
+      },
+      "sections": {
+        "columnSection": "RHS120x60x5"
+      }
+    }
+  ]
+}

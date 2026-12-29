@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "sourceSha256": "52173b4c461aa27b9266e464c4c724c8cb2ef32adcec9bbe4a451cc8fbeffcf2",
+  "parameters": [
+    {
+      "name": "ColumnHeight",
+      "type": "length",
+      "defaultValue": "5070",
+      "min": 4200,
+      "max": 5800
+    },
+    {
+      "name": "CenterColumnSection",
+      "type": "section",
+      "defaultValue": "P219x8",
+      "choices": [
+        "P168x6",
+        "P219x8",
+        "P245x8"
+      ]
+    },
+    {
+      "name": "OuterColumnSection",
+      "type": "section",
+      "defaultValue": "P102x4",
+      "choices": [
+        "P89x4",
+        "P102x4",
+        "P114x5"
+      ]
+    },
+    {
+      "name": "BasePlateThickness",
+      "type": "length",
+      "defaultValue": "16",
+      "min": 12,
+      "max": 24
+    },
+    {
+      "name": "TieSection",
+      "type": "section",
+      "defaultValue": "L63x63x6",
+      "choices": [
+        "L50x50x5",
+        "L63x63x6",
+        "L75x75x6"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "sp4_col_c",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "ColumnHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "sp4_col_c",
+      "target": "columnSection",
+      "parameter": "CenterColumnSection"
+    },
+    {
+      "nodeId": "sp4_base_c",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "BasePlateThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "sp4_col_c",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BasePlateThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "sp4_col_o1",
+      "target": "columnSection",
+      "parameter": "OuterColumnSection"
+    },
+    {
+      "nodeId": "sp4_col_o2",
+      "target": "columnSection",
+      "parameter": "OuterColumnSection"
+    },
+    {
+      "nodeId": "sp4_col_o3",
+      "target": "columnSection",
+      "parameter": "OuterColumnSection"
+    },
+    {
+      "nodeId": "sp4_col_o4",
+      "target": "columnSection",
+      "parameter": "OuterColumnSection"
+    },
+    {
+      "nodeId": "sp4_tie_t1",
+      "target": "columnSection",
+      "parameter": "TieSection"
+    },
+    {
+      "nodeId": "sp4_tie_t2",
+      "target": "columnSection",
+      "parameter": "TieSection"
+    },
+    {
+      "nodeId": "sp4_tie_t3",
+      "target": "columnSection",
+      "parameter": "TieSection"
+    },
+    {
+      "nodeId": "sp4_tie_t4",
+      "target": "columnSection",
+      "parameter": "TieSection"
+    }
+  ],
+  "contacts": [
+    [
+      "sp4_base_c",
+      "sp4_col_c"
+    ],
+    [
+      "sp4_base_o1",
+      "sp4_col_o1"
+    ]
+  ]
+}

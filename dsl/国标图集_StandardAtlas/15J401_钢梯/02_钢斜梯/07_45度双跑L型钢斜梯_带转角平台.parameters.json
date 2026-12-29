@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "sourceSha256": "f72c017cd2d19a3b07d4caafdd83319fde85871b067cf915da5e1986544fe163",
+  "parameters": [
+    {
+      "name": "FlightRise",
+      "type": "length",
+      "defaultValue": "2000",
+      "min": 1600,
+      "max": 2400
+    },
+    {
+      "name": "FlightRun",
+      "type": "length",
+      "defaultValue": "2000",
+      "min": 1600,
+      "max": 2400
+    },
+    {
+      "name": "StairWidth",
+      "type": "length",
+      "defaultValue": "900",
+      "min": 750,
+      "max": 1200
+    },
+    {
+      "name": "StringerSection",
+      "type": "section",
+      "defaultValue": "C18a",
+      "choices": [
+        "C16a",
+        "C18a",
+        "C20a"
+      ]
+    },
+    {
+      "name": "LandingColSection",
+      "type": "section",
+      "defaultValue": "SHS100x100x5",
+      "choices": [
+        "SHS80x80x5",
+        "SHS100x100x5",
+        "SHS120x120x5"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "F1_StrL",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "FlightRun",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "F1_StrL",
+      "target": "endPointOffsetZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "FlightRise",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "F1_StrL",
+      "target": "columnSection",
+      "parameter": "StringerSection"
+    },
+    {
+      "nodeId": "F1_StrR",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "FlightRun",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "F1_StrR",
+      "target": "endPointOffsetZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "FlightRise",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "F1_StrR",
+      "target": "columnSection",
+      "parameter": "StringerSection"
+    },
+    {
+      "nodeId": "F2_StrL",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "FlightRun",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "F2_StrL",
+      "target": "endPointOffsetZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "FlightRise",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "F2_StrL",
+      "target": "columnSection",
+      "parameter": "StringerSection"
+    },
+    {
+      "nodeId": "F2_StrR",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "FlightRun",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "F2_StrR",
+      "target": "endPointOffsetZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "FlightRise",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "F2_StrR",
+      "target": "columnSection",
+      "parameter": "StringerSection"
+    },
+    {
+      "nodeId": "Lnd_Deck",
+      "target": "gratingWidthMm",
+      "constant": 150,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "Lnd_Col1",
+      "target": "columnSection",
+      "parameter": "LandingColSection"
+    },
+    {
+      "nodeId": "Lnd_Col2",
+      "target": "columnSection",
+      "parameter": "LandingColSection"
+    },
+    {
+      "nodeId": "Lnd_Col3",
+      "target": "columnSection",
+      "parameter": "LandingColSection"
+    },
+    {
+      "nodeId": "Lnd_Col4",
+      "target": "columnSection",
+      "parameter": "LandingColSection"
+    }
+  ]
+}

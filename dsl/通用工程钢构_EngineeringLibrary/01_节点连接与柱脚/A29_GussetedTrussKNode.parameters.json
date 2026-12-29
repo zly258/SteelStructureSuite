@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "sourceSha256": "940c5d95df36f4a97e35e1e22eb607ab847d298eec0d58c7555402511125b82d",
+  "parameters": [
+    {
+      "name": "ChordLength",
+      "type": "length",
+      "defaultValue": "1500",
+      "min": 1000.0,
+      "max": 2200.0
+    },
+    {
+      "name": "ChordSection",
+      "type": "section",
+      "defaultValue": "HW200x200x8x12",
+      "choices": [
+        "HW175x175x7.5x11",
+        "HW200x200x8x12",
+        "HW250x250x9x14"
+      ]
+    },
+    {
+      "name": "BraceSection",
+      "type": "section",
+      "defaultValue": "L100x100x8",
+      "choices": [
+        "L90x90x8",
+        "L100x100x8",
+        "L110x110x8"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "chord_bot",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "ChordLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "chord_bot",
+      "target": "columnSection",
+      "parameter": "ChordSection"
+    },
+    {
+      "nodeId": "diag_L",
+      "target": "columnSection",
+      "parameter": "BraceSection"
+    },
+    {
+      "nodeId": "diag_R",
+      "target": "columnSection",
+      "parameter": "BraceSection"
+    }
+  ],
+  "contacts": [
+    [
+      "chord_bot",
+      "gusset_K"
+    ]
+  ]
+}

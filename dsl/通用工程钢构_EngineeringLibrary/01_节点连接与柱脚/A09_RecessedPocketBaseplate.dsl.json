@@ -1,0 +1,282 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A09",
+    "projectName": "A09_RecessedPocketBaseplate",
+    "displayName": "A09 RecessedPocketBaseplate / 杯口埋入式柱脚",
+    "description": "杯口埋入式柱脚。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Column Baseplates",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "column-baseplates"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "baseplate",
+        "col_main"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "col_main",
+      "tag": "col_main",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      },
+      "geometry": {
+        "height": 1100.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "baseplate",
+      "tag": "baseplate",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 340.0,
+        "length": 340.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "pocket_px",
+      "tag": "pocket_px",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          210.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 16.0,
+        "length": 436.0,
+        "height": 480.0,
+        "plateThicknessMm": 436.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "pocket_nx",
+      "tag": "pocket_nx",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -226.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 16.0,
+        "length": 436.0,
+        "height": 480.0,
+        "plateThicknessMm": 436.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "pocket_py",
+      "tag": "pocket_py",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -210.0,
+          210.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 420.0,
+        "length": 16.0,
+        "height": 480.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "pocket_ny",
+      "tag": "pocket_ny",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -210.0,
+          -210.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 420.0,
+        "length": 16.0,
+        "height": 480.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "pocket_rim_px",
+      "tag": "pocket_rim_px",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          240.0,
+          0.0,
+          480.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 80.0,
+        "length": 520.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "pocket_rim_nx",
+      "tag": "pocket_rim_nx",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -240.0,
+          0.0,
+          480.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 80.0,
+        "length": 520.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "pocket_rim_py",
+      "tag": "pocket_rim_py",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          240.0,
+          480.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 400.0,
+        "length": 80.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "pocket_rim_ny",
+      "tag": "pocket_rim_ny",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -240.0,
+          480.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 400.0,
+        "length": 80.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

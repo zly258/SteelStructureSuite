@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "sourceSha256": "ece769aa9bd1f315cab32115445fbe72f681ca6fb19616d6e33d611017231be7",
+  "parameters": [
+    {
+      "name": "BridgeSpan",
+      "type": "length",
+      "defaultValue": "6400",
+      "min": 4400,
+      "max": 9000
+    },
+    {
+      "name": "WalkwayWidth",
+      "type": "length",
+      "defaultValue": "1200",
+      "min": 900,
+      "max": 1800
+    },
+    {
+      "name": "GirderSection",
+      "type": "section",
+      "defaultValue": "HN350x175x7x11",
+      "choices": [
+        "HN300x150x6.5x9",
+        "HN350x175x7x11",
+        "HN400x200x8x13"
+      ]
+    },
+    {
+      "name": "RailPipe",
+      "type": "section",
+      "defaultValue": "P48x3.5",
+      "choices": [
+        "P42x3.5",
+        "P48x3.5",
+        "P57x3.5"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "girder_F",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BridgeSpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "girder_B",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BridgeSpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "girder_F",
+      "target": "columnSection",
+      "parameter": "GirderSection"
+    },
+    {
+      "nodeId": "top_rail_F",
+      "target": "columnSection",
+      "parameter": "RailPipe"
+    },
+    {
+      "nodeId": "xb_0",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "WalkwayWidth",
+          "coefficient": 1
+        }
+      ]
+    }
+  ]
+}

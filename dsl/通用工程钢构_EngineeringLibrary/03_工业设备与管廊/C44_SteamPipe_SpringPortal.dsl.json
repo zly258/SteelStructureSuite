@@ -1,0 +1,268 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "C44_SteamPipe_SpringPortal",
+    "category": "specialized_piping",
+    "description": "Heavy steam-pipe portal frame with dual spring-hanger rods, spring cans, and trapeze bar",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "batch": "C",
+    "engineeringReviewStatus": "unreviewed_geometry_and_parametric_assembly",
+    "displayName": "C44_SteamPipe_SpringPortal",
+    "projectName": "C44_SteamPipe_SpringPortal"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "bp_L",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 380,
+        "length": 380,
+        "plateThicknessMm": 22
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "bp_R",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3200,
+          0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 380,
+        "length": 380,
+        "plateThicknessMm": 22
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "col_L",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          22
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 4378
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "col_R",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3200,
+          0,
+          22
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 4378
+      },
+      "sections": {
+        "columnSection": "HW200x200x8x12"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "top_girder",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          4400
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3200.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "guide_beam",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          1980.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3200.0
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rod_L",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1152.0,
+          0,
+          2464.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1776.0
+      },
+      "sections": {
+        "columnSection": "D32"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rod_R",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2048.0,
+          0,
+          2464.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1776.0
+      },
+      "sections": {
+        "columnSection": "D32"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "can_L",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1152.0,
+          0,
+          2120.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 420
+      },
+      "sections": {
+        "columnSection": "P140x6"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "can_R",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2048.0,
+          0,
+          2120.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 420
+      },
+      "sections": {
+        "columnSection": "P140x6"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "trapeze",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          896.0,
+          0,
+          2080.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1408.0
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "sourceSha256": "8ea90daeff05e1467488d647222b1b050b52f2bb22ddf18c510f684259fb31ce",
+  "parameters": [
+    {
+      "name": "RimWidth",
+      "type": "length",
+      "defaultValue": "3000",
+      "min": 2200,
+      "max": 4200
+    },
+    {
+      "name": "RimDepth",
+      "type": "length",
+      "defaultValue": "3000",
+      "min": 2200,
+      "max": 4200
+    },
+    {
+      "name": "RimHeight",
+      "type": "length",
+      "defaultValue": "3600",
+      "min": 2800,
+      "max": 5000
+    },
+    {
+      "name": "LegSection",
+      "type": "section",
+      "defaultValue": "HW250x250x9x14",
+      "choices": [
+        "HW200x200x8x12",
+        "HW250x250x9x14",
+        "HW300x300x10x15"
+      ]
+    },
+    {
+      "name": "RimSection",
+      "type": "section",
+      "defaultValue": "HN350x175x7x11",
+      "choices": [
+        "HN300x150x6.5x9",
+        "HN350x175x7x11",
+        "HN400x200x8x13"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "rim_F",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RimWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rim_B",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RimWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rim_L",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RimDepth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rim_R",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RimDepth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "leg_00",
+      "target": "columnSection",
+      "parameter": "LegSection"
+    },
+    {
+      "nodeId": "rim_F",
+      "target": "columnSection",
+      "parameter": "RimSection"
+    }
+  ]
+}

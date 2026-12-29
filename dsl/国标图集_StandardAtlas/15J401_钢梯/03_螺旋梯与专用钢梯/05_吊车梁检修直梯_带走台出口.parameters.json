@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "sourceSha256": "1a90613e670589aca8f09b8c98087f7980f8be3b0f0c606fa0e317bda9d6a90e",
+  "parameters": [
+    {
+      "name": "ClearWidth",
+      "type": "length",
+      "defaultValue": "480",
+      "min": 420,
+      "max": 600
+    },
+    {
+      "name": "LadderHeight",
+      "type": "length",
+      "defaultValue": "5250",
+      "min": 4500,
+      "max": 6200
+    },
+    {
+      "name": "RungSection",
+      "type": "section",
+      "defaultValue": "D20",
+      "choices": [
+        "D18",
+        "D20",
+        "D22",
+        "D25"
+      ]
+    },
+    {
+      "name": "LandingWidth",
+      "type": "length",
+      "defaultValue": "900",
+      "min": 750,
+      "max": 1200
+    },
+    {
+      "name": "LandingThickness",
+      "type": "length",
+      "defaultValue": "6",
+      "min": 5,
+      "max": 10
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "cl_rail_L",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "cl_rail_R",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "cl_rail_L",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "LadderHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "cl_rail_R",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "LadderHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "cl_rung_01",
+      "target": "columnSection",
+      "parameter": "RungSection"
+    },
+    {
+      "nodeId": "cl_rung_07",
+      "target": "columnSection",
+      "parameter": "RungSection"
+    },
+    {
+      "nodeId": "cl_rung_14",
+      "target": "columnSection",
+      "parameter": "RungSection"
+    },
+    {
+      "nodeId": "cl_land",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "LandingWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "cl_land",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "LandingThickness",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "cl_rail_L",
+      "cl_rung_01"
+    ],
+    [
+      "cl_rail_R",
+      "cl_rung_14"
+    ]
+  ]
+}

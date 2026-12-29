@@ -1,0 +1,188 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A18",
+    "projectName": "A18_DoubleAngleWebCleat",
+    "displayName": "A18 DoubleAngleWebCleat / 双角钢腹板连接节点",
+    "description": "双角钢腹板连接节点。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Moment & Shear Connections",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "moment-&-shear-connections"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "col_main",
+        "cleat_L_col"
+      ],
+      [
+        "col_main",
+        "cleat_R_col"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "col_main",
+      "tag": "col_main",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      },
+      "geometry": {
+        "height": 1200.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "beam_main",
+      "tag": "beam_main",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          145.0,
+          0.0,
+          600.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "HN350x175x7x11"
+      },
+      "geometry": {
+        "span": 750.0
+      },
+      "options": {}
+    },
+    {
+      "id": "cleat_L_web",
+      "tag": "cleat_L_web",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          135.0,
+          9.5,
+          490.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 90.0,
+        "length": 10.0,
+        "height": 220.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "cleat_L_col",
+      "tag": "cleat_L_col",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          125.0,
+          52.0,
+          490.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 10.0,
+        "length": 90.0,
+        "height": 220.0,
+        "plateThicknessMm": 90.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "cleat_R_web",
+      "tag": "cleat_R_web",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          135.0,
+          -9.5,
+          490.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 90.0,
+        "length": 10.0,
+        "height": 220.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "cleat_R_col",
+      "tag": "cleat_R_col",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          125.0,
+          -52.0,
+          490.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 10.0,
+        "length": 90.0,
+        "height": 220.0,
+        "plateThicknessMm": 90.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

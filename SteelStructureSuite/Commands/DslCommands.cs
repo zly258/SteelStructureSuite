@@ -13,6 +13,7 @@ using SteelStructureSuite.Domain.Dsl;
 using SteelStructureSuite.Services.Diagnostics;
 using SteelStructureSuite.Services.Dsl;
 using SteelStructureSuite.Services.Dsl.Cad;
+using SteelStructureSuite.Services.Interaction;
 using SteelStructureSuite.Services.Settings;
 using SteelStructureSuite.Views;
 using Application = Autodesk.AutoCAD.ApplicationServices.Application;
@@ -281,26 +282,18 @@ namespace SteelStructureSuite.Commands
                 return;
             }
 
-            PromptPointResult ptRes = ed.GetPoint("\n请指定插入基点: ");
-            if (ptRes.Status != PromptStatus.OK) return;
-
-            var angOpt = new PromptAngleOptions("\n请指定旋转角 (度) <0>: ")
-            {
-                BasePoint = ptRes.Value,
-                UseBasePoint = true,
-                AllowNone = true,
-                DefaultValue = 0.0
-            };
-            PromptDoubleResult angRes = ed.GetAngle(angOpt);
-            if (angRes.Status != PromptStatus.OK && angRes.Status != PromptStatus.None) return;
-            double rotRad = angRes.Status == PromptStatus.OK ? angRes.Value : 0.0;
+            // 使用单线预览 DrawJig 动态拾取插入基点与旋转角（支持 R 旋转 90°、E 指定标高）。
+            string displayName = Path.GetFileNameWithoutExtension(filePath).Replace(".dsl", string.Empty);
+            var jig = new DslPlacementJig(plan, displayName);
+            PromptResult dragRes = ed.Drag(jig);
+            if (dragRes.Status != PromptStatus.OK) return;
 
             var transform = new DslPlacementTransform
             {
-                BaseOriginX = ptRes.Value.X,
-                BaseOriginY = ptRes.Value.Y,
-                BaseOriginZ = ptRes.Value.Z,
-                BaseRotationRad = rotRad,
+                BaseOriginX = jig.PickedOrigin.X,
+                BaseOriginY = jig.PickedOrigin.Y,
+                BaseOriginZ = jig.PickedOrigin.Z,
+                BaseRotationRad = jig.RotationRad,
                 AssignGroups = assignGroups,
                 AutoUniqueTag = true
             };

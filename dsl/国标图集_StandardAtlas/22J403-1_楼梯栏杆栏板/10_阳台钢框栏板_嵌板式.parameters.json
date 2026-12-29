@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "BaySpan",
+      "type": "length",
+      "defaultValue": "1200",
+      "min": 900,
+      "max": 1600
+    },
+    {
+      "name": "RailHeight",
+      "type": "length",
+      "defaultValue": "1100",
+      "min": 1050,
+      "max": 1250
+    },
+    {
+      "name": "PanelThickness",
+      "type": "length",
+      "defaultValue": "6",
+      "min": 4,
+      "max": 12
+    },
+    {
+      "name": "PostSection",
+      "type": "section",
+      "defaultValue": "SHS50x50x3",
+      "choices": [
+        "SHS50x50x3",
+        "SHS50x50x4",
+        "SHS60x60x4"
+      ]
+    },
+    {
+      "name": "TopFrameSection",
+      "type": "section",
+      "defaultValue": "RHS60x40x3",
+      "choices": [
+        "RHS60x40x3",
+        "RHS60x40x4",
+        "RHS80x40x3"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "BP_R",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_R",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_L",
+      "target": "height",
+      "constant": -8,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        },
+        {
+          "parameter": "TopFrameSection",
+          "coefficient": -1.0,
+          "dimension": "H"
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_R",
+      "target": "height",
+      "constant": -8,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        },
+        {
+          "parameter": "TopFrameSection",
+          "coefficient": -1.0,
+          "dimension": "H"
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_L",
+      "target": "columnSection",
+      "parameter": "PostSection"
+    },
+    {
+      "nodeId": "POST_R",
+      "target": "columnSection",
+      "parameter": "PostSection"
+    },
+    {
+      "nodeId": "FRAME_TOP",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        },
+        {
+          "parameter": "TopFrameSection",
+          "coefficient": -0.5,
+          "dimension": "H"
+        }
+      ]
+    },
+    {
+      "nodeId": "FRAME_TOP",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "FRAME_TOP",
+      "target": "columnSection",
+      "parameter": "TopFrameSection"
+    },
+    {
+      "nodeId": "FRAME_BOT",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "PostSection",
+          "coefficient": 0.5,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "FRAME_BOT",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        },
+        {
+          "parameter": "PostSection",
+          "coefficient": -1.0,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "MULL_L",
+      "target": "originX",
+      "constant": 20.0,
+      "terms": [
+        {
+          "parameter": "PostSection",
+          "coefficient": 0.5,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "MULL_L",
+      "target": "height",
+      "constant": -145.0,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        },
+        {
+          "parameter": "TopFrameSection",
+          "coefficient": -1.0,
+          "dimension": "H"
+        }
+      ]
+    },
+    {
+      "nodeId": "MULL_R",
+      "target": "originX",
+      "constant": -20.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        },
+        {
+          "parameter": "PostSection",
+          "coefficient": -0.5,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "MULL_R",
+      "target": "height",
+      "constant": -145.0,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        },
+        {
+          "parameter": "TopFrameSection",
+          "coefficient": -1.0,
+          "dimension": "H"
+        }
+      ]
+    },
+    {
+      "nodeId": "INFILL_PANEL",
+      "target": "originX",
+      "constant": 40.0,
+      "terms": [
+        {
+          "parameter": "PostSection",
+          "coefficient": 0.5,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "INFILL_PANEL",
+      "target": "span",
+      "constant": -80.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        },
+        {
+          "parameter": "PostSection",
+          "coefficient": -1.0,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "INFILL_PANEL",
+      "target": "height",
+      "constant": -145.0,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        },
+        {
+          "parameter": "TopFrameSection",
+          "coefficient": -1.0,
+          "dimension": "H"
+        }
+      ]
+    },
+    {
+      "nodeId": "INFILL_PANEL",
+      "target": "plateThicknessMm",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "PanelThickness",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "POST_L",
+      "BP_L"
+    ],
+    [
+      "POST_R",
+      "BP_R"
+    ],
+    [
+      "FRAME_TOP",
+      "POST_L"
+    ],
+    [
+      "FRAME_TOP",
+      "POST_R"
+    ],
+    [
+      "FRAME_BOT",
+      "POST_L"
+    ],
+    [
+      "FRAME_BOT",
+      "POST_R"
+    ],
+    [
+      "MULL_L",
+      "FRAME_BOT"
+    ],
+    [
+      "MULL_L",
+      "FRAME_TOP"
+    ],
+    [
+      "MULL_R",
+      "FRAME_BOT"
+    ],
+    [
+      "MULL_R",
+      "FRAME_TOP"
+    ],
+    [
+      "INFILL_PANEL",
+      "MULL_L"
+    ],
+    [
+      "INFILL_PANEL",
+      "MULL_R"
+    ],
+    [
+      "INFILL_PANEL",
+      "FRAME_BOT"
+    ],
+    [
+      "INFILL_PANEL",
+      "FRAME_TOP"
+    ]
+  ],
+  "sourceSha256": "fe4aa4c23b6806936d4e7835720be6a81bf54194ed8377dd6e28b3a4f5c0cafb"
+}

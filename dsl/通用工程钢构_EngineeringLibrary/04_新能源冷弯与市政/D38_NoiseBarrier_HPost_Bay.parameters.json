@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "sourceSha256": "2c94535a87f7d89cef91b15c2b5590197d06c10af6ab3565c3d56a90e4d32955",
+  "parameters": [
+    {
+      "name": "BaySpan",
+      "type": "length",
+      "defaultValue": "3000",
+      "min": 2200,
+      "max": 4000
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "BP1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BP2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "HP1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "HP2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CAP",
+      "target": "originX",
+      "constant": -75.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CAP",
+      "target": "span",
+      "constant": 150.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PNL1",
+      "target": "originX",
+      "constant": 75.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "PNL2",
+      "target": "originX",
+      "constant": 75.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "PNL3",
+      "target": "originX",
+      "constant": 75.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "PNL4",
+      "target": "originX",
+      "constant": 75.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "PNL1",
+      "target": "span",
+      "constant": -150.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PNL2",
+      "target": "span",
+      "constant": -150.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PNL3",
+      "target": "span",
+      "constant": -150.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PNL4",
+      "target": "span",
+      "constant": -150.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BP1",
+      "HP1"
+    ],
+    [
+      "BP2",
+      "HP2"
+    ],
+    [
+      "HP1",
+      "CAP"
+    ],
+    [
+      "HP2",
+      "CAP"
+    ]
+  ]
+}

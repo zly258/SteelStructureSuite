@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "sourceSha256": "8ac0d9f7a54ef393cf9e5be1d4aea18644369be395c07a9a96a6ec145d208e65",
+  "parameters": [
+    {
+      "name": "TowerWidth",
+      "type": "length",
+      "defaultValue": "1800",
+      "min": 1400,
+      "max": 2400
+    },
+    {
+      "name": "TowerDepth",
+      "type": "length",
+      "defaultValue": "1400",
+      "min": 1100,
+      "max": 1900
+    },
+    {
+      "name": "TowerHeight",
+      "type": "length",
+      "defaultValue": "5600",
+      "min": 4200,
+      "max": 7200
+    },
+    {
+      "name": "ColSection",
+      "type": "section",
+      "defaultValue": "F150x150x8",
+      "choices": [
+        "SHS120x120x8",
+        "F150x150x8",
+        "SHS160x160x8"
+      ]
+    },
+    {
+      "name": "TopBeam",
+      "type": "section",
+      "defaultValue": "HN300x150x6.5x9",
+      "choices": [
+        "HN250x125x6x9",
+        "HN300x150x6.5x9",
+        "HN350x175x7x11"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "col_00",
+      "target": "height",
+      "constant": -20,
+      "terms": [
+        {
+          "parameter": "TowerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "col_10",
+      "target": "height",
+      "constant": -20,
+      "terms": [
+        {
+          "parameter": "TowerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "col_01",
+      "target": "height",
+      "constant": -20,
+      "terms": [
+        {
+          "parameter": "TowerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "col_11",
+      "target": "height",
+      "constant": -20,
+      "terms": [
+        {
+          "parameter": "TowerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "col_00",
+      "target": "columnSection",
+      "parameter": "ColSection"
+    },
+    {
+      "nodeId": "top_F",
+      "target": "columnSection",
+      "parameter": "TopBeam"
+    }
+  ]
+}

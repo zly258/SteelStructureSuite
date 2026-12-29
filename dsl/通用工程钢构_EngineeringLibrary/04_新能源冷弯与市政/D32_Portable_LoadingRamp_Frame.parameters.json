@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "sourceSha256": "6dfceb36ab637bebfe5837a52c1387a34004231835d673fc5c9dea7b9d9d3482",
+  "parameters": [
+    {
+      "name": "RampWidth",
+      "type": "length",
+      "defaultValue": "2000",
+      "min": 1600,
+      "max": 2400
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "GL",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "RampWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "GR",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "RampWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "FOOT_G",
+      "target": "length",
+      "constant": 80.0,
+      "terms": [
+        {
+          "parameter": "RampWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "LIP_TOP",
+      "target": "length",
+      "constant": 80.0,
+      "terms": [
+        {
+          "parameter": "RampWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CB1",
+      "target": "originY",
+      "constant": 50.0,
+      "terms": [
+        {
+          "parameter": "RampWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CB2",
+      "target": "originY",
+      "constant": 50.0,
+      "terms": [
+        {
+          "parameter": "RampWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CB3",
+      "target": "originY",
+      "constant": 50.0,
+      "terms": [
+        {
+          "parameter": "RampWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CB4",
+      "target": "originY",
+      "constant": 50.0,
+      "terms": [
+        {
+          "parameter": "RampWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CB5",
+      "target": "originY",
+      "constant": 50.0,
+      "terms": [
+        {
+          "parameter": "RampWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CB1",
+      "target": "span",
+      "constant": -100.0,
+      "terms": [
+        {
+          "parameter": "RampWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CB2",
+      "target": "span",
+      "constant": -100.0,
+      "terms": [
+        {
+          "parameter": "RampWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CB3",
+      "target": "span",
+      "constant": -100.0,
+      "terms": [
+        {
+          "parameter": "RampWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CB4",
+      "target": "span",
+      "constant": -100.0,
+      "terms": [
+        {
+          "parameter": "RampWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CB5",
+      "target": "span",
+      "constant": -100.0,
+      "terms": [
+        {
+          "parameter": "RampWidth",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "GL",
+      "CB3"
+    ],
+    [
+      "CB3",
+      "GR"
+    ]
+  ]
+}

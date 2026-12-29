@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "sourceSha256": "7091e889c58621988947454efc2d3badbdcebac45120d4e6c5de8d29e0ee656c",
+  "parameters": [
+    {
+      "name": "BridgeSpan",
+      "type": "length",
+      "defaultValue": "5200",
+      "min": 3600,
+      "max": 7200
+    },
+    {
+      "name": "BeamSpacing",
+      "type": "length",
+      "defaultValue": "1000",
+      "min": 700,
+      "max": 1500
+    },
+    {
+      "name": "MainBeam",
+      "type": "section",
+      "defaultValue": "HN350x175x7x11",
+      "choices": [
+        "HN300x150x6.5x9",
+        "HN350x175x7x11",
+        "HN400x200x8x13"
+      ]
+    },
+    {
+      "name": "RailPipe",
+      "type": "section",
+      "defaultValue": "P48x3.5",
+      "choices": [
+        "P42x3.5",
+        "P48x3.5",
+        "P57x3.5"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "main_F",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BridgeSpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "main_B",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BridgeSpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "main_F",
+      "target": "columnSection",
+      "parameter": "MainBeam"
+    },
+    {
+      "nodeId": "top_rail_F",
+      "target": "columnSection",
+      "parameter": "RailPipe"
+    },
+    {
+      "nodeId": "xb_0",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "BeamSpacing",
+          "coefficient": 1
+        }
+      ]
+    }
+  ]
+}

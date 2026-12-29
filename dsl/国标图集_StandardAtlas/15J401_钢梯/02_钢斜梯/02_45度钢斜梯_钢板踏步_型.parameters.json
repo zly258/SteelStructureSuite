@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "sourceSha256": "5eaed055e59d75b55ec14b6aa27b80ade6c83cf3ef0671d342f95c1635ba1646",
+  "parameters": [
+    {
+      "name": "StairRise",
+      "type": "length",
+      "defaultValue": "3000",
+      "min": 2250.0,
+      "max": 3750.0
+    },
+    {
+      "name": "StairRun",
+      "type": "length",
+      "defaultValue": "3000",
+      "min": 2250.0,
+      "max": 3750.0
+    },
+    {
+      "name": "StairWidth",
+      "type": "length",
+      "defaultValue": "800",
+      "min": 600.0,
+      "max": 1100.0
+    },
+    {
+      "name": "StringerSection",
+      "type": "section",
+      "defaultValue": "C18a",
+      "choices": [
+        "C16a",
+        "C18a",
+        "C20a"
+      ]
+    },
+    {
+      "name": "PostSection",
+      "type": "section",
+      "defaultValue": "P42.4x3.2",
+      "choices": [
+        "P38x3.5",
+        "P42.4x3.2",
+        "P48x3.5"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "S02_StrL",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "StairRun",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "S02_StrL",
+      "target": "endPointOffsetZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "StairRise",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "S02_StrL",
+      "target": "originY",
+      "constant": 34.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "S02_StrL",
+      "target": "columnSection",
+      "parameter": "StringerSection"
+    },
+    {
+      "nodeId": "S02_StrR",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "StairRun",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "S02_StrR",
+      "target": "endPointOffsetZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "StairRise",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "S02_StrR",
+      "target": "originY",
+      "constant": -34.0,
+      "terms": [
+        {
+          "parameter": "StairWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "S02_StrR",
+      "target": "columnSection",
+      "parameter": "StringerSection"
+    },
+    {
+      "nodeId": "S02_Post_L1",
+      "target": "columnSection",
+      "parameter": "PostSection"
+    },
+    {
+      "nodeId": "S02_Post_L2",
+      "target": "columnSection",
+      "parameter": "PostSection"
+    },
+    {
+      "nodeId": "S02_Post_L3",
+      "target": "columnSection",
+      "parameter": "PostSection"
+    },
+    {
+      "nodeId": "S02_Post_L4",
+      "target": "columnSection",
+      "parameter": "PostSection"
+    },
+    {
+      "nodeId": "S02_Post_R1",
+      "target": "columnSection",
+      "parameter": "PostSection"
+    },
+    {
+      "nodeId": "S02_Post_R2",
+      "target": "columnSection",
+      "parameter": "PostSection"
+    },
+    {
+      "nodeId": "S02_Post_R3",
+      "target": "columnSection",
+      "parameter": "PostSection"
+    },
+    {
+      "nodeId": "S02_Post_R4",
+      "target": "columnSection",
+      "parameter": "PostSection"
+    }
+  ]
+}

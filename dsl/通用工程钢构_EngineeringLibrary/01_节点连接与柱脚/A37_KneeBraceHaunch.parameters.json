@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "sourceSha256": "b8b91ec0143ca3e678168313950478c873bff9e72013c437c89260bdfe0f3d56",
+  "parameters": [
+    {
+      "name": "ColumnHeight",
+      "type": "length",
+      "defaultValue": "1100",
+      "min": 800.0,
+      "max": 1800.0
+    },
+    {
+      "name": "RafterLength",
+      "type": "length",
+      "defaultValue": "1200",
+      "min": 900.0,
+      "max": 2000.0
+    },
+    {
+      "name": "BraceSection",
+      "type": "section",
+      "defaultValue": "L75x75x6",
+      "choices": [
+        "L63x63x6",
+        "L75x75x6",
+        "L90x90x8"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "col_main",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "ColumnHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "rafter_top",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "RafterLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "knee_brace",
+      "target": "columnSection",
+      "parameter": "BraceSection"
+    }
+  ],
+  "contacts": [
+    [
+      "col_main",
+      "tab_col"
+    ]
+  ]
+}

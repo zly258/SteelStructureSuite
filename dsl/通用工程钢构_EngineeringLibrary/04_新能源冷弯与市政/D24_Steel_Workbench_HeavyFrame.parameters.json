@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "sourceSha256": "6983b79aa9494b54c6b0cf6509a7789174fd066a94f0b0ed362547fdb26d4aba",
+  "parameters": [
+    {
+      "name": "BenchLength",
+      "type": "length",
+      "defaultValue": "2000",
+      "min": 1400,
+      "max": 2800
+    },
+    {
+      "name": "BenchHeight",
+      "type": "length",
+      "defaultValue": "850",
+      "min": 750,
+      "max": 980
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "L1",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BenchHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "L2",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BenchHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "L3",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BenchHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "L4",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BenchHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "AP_F",
+      "target": "originZ",
+      "constant": -22.0,
+      "terms": [
+        {
+          "parameter": "BenchHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "AP_R",
+      "target": "originZ",
+      "constant": -22.0,
+      "terms": [
+        {
+          "parameter": "BenchHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "AP_L",
+      "target": "originZ",
+      "constant": -22.0,
+      "terms": [
+        {
+          "parameter": "BenchHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "AP_RT",
+      "target": "originZ",
+      "constant": -22.0,
+      "terms": [
+        {
+          "parameter": "BenchHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TOP",
+      "target": "originZ",
+      "constant": 8.0,
+      "terms": [
+        {
+          "parameter": "BenchHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "FT1",
+      "L1"
+    ],
+    [
+      "L1",
+      "AP_F"
+    ],
+    [
+      "L1",
+      "SH_F"
+    ],
+    [
+      "SH_F",
+      "SHELF"
+    ],
+    [
+      "L1",
+      "TOP"
+    ],
+    [
+      "L3",
+      "TOP"
+    ]
+  ]
+}

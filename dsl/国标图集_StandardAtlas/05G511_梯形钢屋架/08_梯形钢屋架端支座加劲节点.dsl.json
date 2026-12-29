@@ -1,0 +1,247 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "05G511 08_梯形钢屋架端支座加劲节点",
+    "displayName": "08_梯形钢屋架端支座加劲节点",
+    "atlasCode": "05G511《梯形钢屋架》",
+    "itemCode": "05G511-JD1",
+    "description": "梯形钢屋架端支座加劲节点详图：含带4-Ø26锚栓孔(M20A)支座底板、异形加劲节点板、竖向加劲肋及上下弦/斜腹杆端头短段。",
+    "category": "梯形钢屋架 / 05G511",
+    "complexity": "复杂",
+    "tags": [
+      "05G511",
+      "端支座节点",
+      "加劲肋",
+      "锚栓孔"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; nominal representative atlas dimensions only. Pending Windows AutoCAD 2026 SS_DSL_BATCH_GEOMETRY_TEST validation.",
+    "sourceScope": "Full nominal end bearing shoe detail geometry",
+    "note": "依据国家建筑标准设计图集 05G511《梯形钢屋架》名义代表性尺寸编写；仅作参数化几何参考，未附实际设计荷载，不含承载力认证及焊缝实体。尚待 Windows AutoCAD 2026 真机验证。"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "ND_BASEPLATE",
+      "tag": "带锚栓孔支座底板(4-Ø26)",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          -24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 600.0,
+        "length": 400.0,
+        "plateThicknessMm": 24.0
+      },
+      "options": {
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Horizontal",
+        "plateContourSerialized": "-300,-200;300,-200;300,200;-300,200|C:-220,-130,26;220,-130,26;-220,130,26;220,130,26",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "ND_GUSSET",
+      "tag": "端支座加劲节点板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 800.0,
+        "length": 16.0,
+        "plateThicknessMm": 16.0,
+        "height": 880.0
+      },
+      "options": {
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-220,0;580,0;580,480;200,880;-220,880",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "ND_STIFF_1",
+      "tag": "支座加劲肋-左",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -120.0,
+          -180.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 360.0,
+        "length": 14.0,
+        "plateThicknessMm": 14.0,
+        "height": 380.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "ND_STIFF_2",
+      "tag": "支座加劲肋-右",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          120.0,
+          -180.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 360.0,
+        "length": 14.0,
+        "plateThicknessMm": 14.0,
+        "height": 380.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "ND_TOP_STUB",
+      "tag": "上弦杆端头短段",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          800.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1400.0
+      },
+      "sections": {
+        "columnSection": "2L125x125x10"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 140.0
+      }
+    },
+    {
+      "id": "ND_BOT_STUB",
+      "tag": "下弦杆端头短段",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          60.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1400.0
+      },
+      "sections": {
+        "columnSection": "2L100x100x8"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": 0.0
+      }
+    },
+    {
+      "id": "ND_DIAG_STUB",
+      "tag": "端斜腹杆短段",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          800.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1100.0
+      },
+      "sections": {
+        "columnSection": "2L90x90x8"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center",
+        "endPointOffsetZ": -740.0
+      }
+    },
+    {
+      "id": "ND_END_VERT",
+      "tag": "端竖加劲杆",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          60.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 740.0
+      },
+      "sections": {
+        "columnSection": "L90x90x8"
+      },
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center",
+        "planAlign": "Center"
+      }
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

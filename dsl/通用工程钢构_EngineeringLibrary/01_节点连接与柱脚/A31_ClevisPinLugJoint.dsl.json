@@ -1,0 +1,236 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A31",
+    "projectName": "A31_ClevisPinLugJoint",
+    "displayName": "A31 ClevisPinLugJoint / 双耳板销轴铰接节点",
+    "description": "双耳板销轴铰接节点。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Bolted Splices & Joints",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "bolted-splices-&-joints"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "tube_L",
+        "base_L"
+      ],
+      [
+        "base_L",
+        "ear_out_1"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "tube_L",
+      "tag": "tube_L",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -680.0,
+          0.0,
+          200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "P140x6"
+      },
+      "geometry": {
+        "span": 520.0
+      },
+      "options": {}
+    },
+    {
+      "id": "tube_R",
+      "tag": "tube_R",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          160.0,
+          0.0,
+          200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "P140x6"
+      },
+      "geometry": {
+        "span": 520.0
+      },
+      "options": {}
+    },
+    {
+      "id": "base_L",
+      "tag": "base_L",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -160.0,
+          0.0,
+          90.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 20.0,
+        "length": 220.0,
+        "height": 220.0,
+        "plateThicknessMm": 220.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "base_R",
+      "tag": "base_R",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          140.0,
+          0.0,
+          90.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 20.0,
+        "length": 220.0,
+        "height": 220.0,
+        "plateThicknessMm": 220.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "ear_out_1",
+      "tag": "ear_out_1",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -140.0,
+          34.0,
+          100.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 240.0,
+        "length": 20.0,
+        "height": 200.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;200,0;240,40;240,160;200,200;0,200|C:160,100,54"
+      }
+    },
+    {
+      "id": "ear_out_2",
+      "tag": "ear_out_2",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -140.0,
+          -34.0,
+          100.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 240.0,
+        "length": 20.0,
+        "height": 200.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;200,0;240,40;240,160;200,200;0,200|C:160,100,54"
+      }
+    },
+    {
+      "id": "ear_mid",
+      "tag": "ear_mid",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -100.0,
+          0.0,
+          100.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 240.0,
+        "length": 24.0,
+        "height": 200.0,
+        "plateThicknessMm": 24.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "40,0;240,0;240,200;40,200;0,160;0,40|C:120,100,54"
+      }
+    },
+    {
+      "id": "pin_bar",
+      "tag": "pin_bar",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          20.0,
+          -80.0,
+          200.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "sections": {
+        "columnSection": "D50"
+      },
+      "geometry": {
+        "span": 160.0
+      },
+      "options": {}
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "sourceSha256": "10c390a6693586f6c00c33a4de8d02993f1ecf07e55cbdeb0a9389525fe64c80",
+  "parameters": [
+    {
+      "name": "ColumnHeight",
+      "type": "length",
+      "defaultValue": "5200",
+      "min": 3600,
+      "max": 7200
+    },
+    {
+      "name": "StubRadius",
+      "type": "length",
+      "defaultValue": "2100",
+      "min": 1400,
+      "max": 3200
+    },
+    {
+      "name": "ColPipe",
+      "type": "section",
+      "defaultValue": "P351x10",
+      "choices": [
+        "P299x10",
+        "P325x10",
+        "P351x10",
+        "P377x10"
+      ]
+    },
+    {
+      "name": "RafterChannel",
+      "type": "section",
+      "defaultValue": "C16a",
+      "choices": [
+        "C14a",
+        "C16a",
+        "C18a"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "center_pipe",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "ColumnHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "center_pipe",
+      "target": "columnSection",
+      "parameter": "ColPipe"
+    },
+    {
+      "nodeId": "rafter_0",
+      "target": "columnSection",
+      "parameter": "RafterChannel"
+    },
+    {
+      "nodeId": "spider_cap",
+      "target": "originZ",
+      "constant": 28,
+      "terms": [
+        {
+          "parameter": "ColumnHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ]
+}

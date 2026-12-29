@@ -1,0 +1,174 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D01_SinglePole_FixedTilt_PVTable",
+    "displayName": "单立柱固定倾角光伏支架 / Single-Pole Fixed-Tilt PV Table",
+    "description": "Single-pole ground PV table with anchor plate, pipe mast, spine beam, and 3 module rails.",
+    "category": "能源冷弯货架市政与模块化钢构 / Solar & Energy",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "solar",
+      "pv"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D01) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BP",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 360.0,
+        "length": 360.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "POST",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1800.0
+      },
+      "sections": {
+        "columnSection": "P140x6"
+      }
+    },
+    {
+      "id": "CAP",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1816.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 260.0,
+        "length": 260.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "SPINE",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1500.0,
+          0.0,
+          1888.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "RHS120x60x5"
+      }
+    },
+    {
+      "id": "R1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200.0,
+          -850.0,
+          1998.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1700.0
+      },
+      "sections": {
+        "columnSection": "C100x50x20x2.0"
+      }
+    },
+    {
+      "id": "R2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -850.0,
+          1998.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1700.0
+      },
+      "sections": {
+        "columnSection": "C100x50x20x2.0"
+      }
+    },
+    {
+      "id": "R3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          -850.0,
+          1998.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1700.0
+      },
+      "sections": {
+        "columnSection": "C100x50x20x2.0"
+      }
+    }
+  ]
+}

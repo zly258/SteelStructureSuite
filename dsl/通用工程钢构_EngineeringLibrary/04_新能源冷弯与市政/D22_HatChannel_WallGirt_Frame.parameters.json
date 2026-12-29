@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "sourceSha256": "bd81804ce7d78a0e9e0c6091f81656c704d151a62d7949bc8f3ad7f2eff59408",
+  "parameters": [
+    {
+      "name": "BaySpan",
+      "type": "length",
+      "defaultValue": "3000",
+      "min": 2200,
+      "max": 4000
+    },
+    {
+      "name": "PostHeight",
+      "type": "length",
+      "defaultValue": "2800",
+      "min": 2200,
+      "max": 3600
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "BP1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BP2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "POST1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "POST2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "POST1",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PostHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "POST2",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PostHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "HAT1",
+      "target": "originX",
+      "constant": -150.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "HAT2",
+      "target": "originX",
+      "constant": -150.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "HAT3",
+      "target": "originX",
+      "constant": -150.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "HAT4",
+      "target": "originX",
+      "constant": -150.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "HAT1",
+      "target": "span",
+      "constant": 300.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "HAT2",
+      "target": "span",
+      "constant": 300.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "HAT3",
+      "target": "span",
+      "constant": 300.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "HAT4",
+      "target": "span",
+      "constant": 300.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BP1",
+      "POST1"
+    ],
+    [
+      "BP2",
+      "POST2"
+    ],
+    [
+      "POST1",
+      "HAT1"
+    ],
+    [
+      "POST1",
+      "HAT2"
+    ],
+    [
+      "POST2",
+      "HAT3"
+    ],
+    [
+      "POST2",
+      "HAT4"
+    ]
+  ]
+}

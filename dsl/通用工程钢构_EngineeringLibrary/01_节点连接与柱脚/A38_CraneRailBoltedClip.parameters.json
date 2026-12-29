@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "sourceSha256": "c2e5555c9760fc9c6f8eb1297a692268da885a572e18ca91a9e57e0ec9467f67",
+  "parameters": [
+    {
+      "name": "GirderLength",
+      "type": "length",
+      "defaultValue": "1100",
+      "min": 700.0,
+      "max": 2000.0
+    },
+    {
+      "name": "RailSection",
+      "type": "section",
+      "defaultValue": "QU80",
+      "choices": [
+        "QU70",
+        "QU80",
+        "QU100"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "crane_girder",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "GirderLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "rail_qu80",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "GirderLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "rail_qu80",
+      "target": "columnSection",
+      "parameter": "RailSection"
+    }
+  ],
+  "contacts": [
+    [
+      "crane_girder",
+      "sole_pad"
+    ],
+    [
+      "sole_pad",
+      "rail_qu80"
+    ]
+  ]
+}

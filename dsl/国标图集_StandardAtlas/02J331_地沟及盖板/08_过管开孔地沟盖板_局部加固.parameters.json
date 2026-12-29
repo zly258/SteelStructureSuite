@@ -1,0 +1,335 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "ModuleLength",
+      "type": "length",
+      "defaultValue": "1000",
+      "min": 800,
+      "max": 1400
+    },
+    {
+      "name": "TrenchWidth",
+      "type": "length",
+      "defaultValue": "600",
+      "min": 450,
+      "max": 1000
+    },
+    {
+      "name": "PlateThickness",
+      "type": "length",
+      "defaultValue": "10",
+      "min": 6,
+      "max": 16
+    },
+    {
+      "name": "StiffenerSection",
+      "type": "section",
+      "defaultValue": "-40x5",
+      "choices": [
+        "-40x4",
+        "-40x5",
+        "-50x5",
+        "-50x6"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "curb_s",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ModuleLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_s",
+      "target": "originY",
+      "constant": -25.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_n",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ModuleLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_n",
+      "target": "originY",
+      "constant": 25.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "end_w",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "end_w",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "end_e",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "end_e",
+      "target": "originX",
+      "constant": -25.0,
+      "terms": [
+        {
+          "parameter": "ModuleLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "end_e",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "cover_plate",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ModuleLength",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "cover_plate",
+      "target": "plateThicknessMm",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PlateThickness",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_s",
+      "target": "originX",
+      "constant": -107.5,
+      "terms": [
+        {
+          "parameter": "ModuleLength",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "col_s",
+      "target": "columnSection",
+      "parameter": "StiffenerSection"
+    },
+    {
+      "nodeId": "col_n",
+      "target": "originX",
+      "constant": -107.5,
+      "terms": [
+        {
+          "parameter": "ModuleLength",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "col_n",
+      "target": "columnSection",
+      "parameter": "StiffenerSection"
+    },
+    {
+      "nodeId": "col_w",
+      "target": "originX",
+      "constant": -110.0,
+      "terms": [
+        {
+          "parameter": "ModuleLength",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "col_w",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "col_w",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_w",
+      "target": "columnSection",
+      "parameter": "StiffenerSection"
+    },
+    {
+      "nodeId": "col_e",
+      "target": "originX",
+      "constant": 110.0,
+      "terms": [
+        {
+          "parameter": "ModuleLength",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "col_e",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "col_e",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_e",
+      "target": "columnSection",
+      "parameter": "StiffenerSection"
+    },
+    {
+      "nodeId": "anc_sw",
+      "target": "originY",
+      "constant": -25.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "anc_se",
+      "target": "originX",
+      "constant": -150.0,
+      "terms": [
+        {
+          "parameter": "ModuleLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "anc_se",
+      "target": "originY",
+      "constant": -25.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "anc_nw",
+      "target": "originY",
+      "constant": 25.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "anc_ne",
+      "target": "originX",
+      "constant": -150.0,
+      "terms": [
+        {
+          "parameter": "ModuleLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "anc_ne",
+      "target": "originY",
+      "constant": 25.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 0.5
+        }
+      ]
+    }
+  ],
+  "sourceSha256": "f9ce4e6169b80cc7ab57100f2d1f7fc7d1cb4348ecc8eb5c06d716a4e8745be5"
+}

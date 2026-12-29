@@ -305,6 +305,15 @@ def resolve(source_json,recipe_json,overrides=None):
             if abs(float(fields[2])-evaluate(b,True))>1e-7:raise ValueError("default does not reproduce source station")
             fields[2]=format(evaluate(b),".17g");records[k]=",".join(fields);node["options"]["memberMachining"]=";".join(records);continue
         if target in ("originX","originY","originZ"):container=node["placement"]["origin"];slot="XYZ".index(target[-1])
+        elif target=="rotationDeg":
+            if "placement" not in node or "rotationDeg" not in node["placement"]:raise ValueError("source placement lacks explicit rotationDeg")
+            container=node["placement"];slot="rotationDeg"
+        elif target in ("offsetX","offsetY","offsetZ"):
+            if "placement" not in node or not isinstance(node["placement"].get("offset"),list) or len(node["placement"]["offset"])!=3:raise ValueError("source placement lacks explicit offset")
+            container=node["placement"]["offset"];slot="XYZ".index(target[-1])
+        elif target=="options.sectionRollDeg":
+            if "options" not in node or "sectionRollDeg" not in node["options"]:raise ValueError("source options lacks explicit sectionRollDeg")
+            container=node["options"];slot="sectionRollDeg"
         elif target=="endPointOffsetZ":
             if node.get("structureType")!="LinearSteelMember" or target not in node.get("options",{}):raise ValueError("endPointOffsetZ requires existing independent LinearSteelMember")
             container=node["options"];slot=target
@@ -325,9 +334,9 @@ def resolve(source_json,recipe_json,overrides=None):
         else:
             if b.get("parameter") or not finite(container[slot]):raise ValueError("numeric target requires terms")
             explicit=target.startswith(("profileExtrusion.","profileRevolution.","grating","circularTubePath.","clippedSteelStock.","sphericalCap."))
-            angle=target in ("profileRevolution.sweepDeg","clippedSteelStock.sectionRollDeg")
+            angle=target in ("profileRevolution.sweepDeg","clippedSteelStock.sectionRollDeg","rotationDeg","options.sectionRollDeg")
             if not isinstance(b.get("terms"),list) or any((defs.get(t.get("parameter"),{}).get("type")=="angle")!=angle for t in b["terms"]):raise ValueError("binding unit mismatch")
-            if (explicit or target=="endPointOffsetZ" or node.get("structureType") in ("ProfileExtrusion","ProfileRevolution","SphericalJoint","SphericalCap","WeldedGratingPanel","CircularTubePath","ClippedSteelStock") and target.startswith("origin")) and abs(container[slot]-evaluate(b,True))>1e-7:raise ValueError("default does not reproduce source coordinate")
+            if (explicit or target in ("endPointOffsetZ","rotationDeg","options.sectionRollDeg") or node.get("structureType") in ("ProfileExtrusion","ProfileRevolution","SphericalJoint","SphericalCap","WeldedGratingPanel","CircularTubePath","ClippedSteelStock") and target.startswith("origin")) and abs(container[slot]-evaluate(b,True))>1e-7:raise ValueError("default does not reproduce source coordinate")
             n=evaluate(b)
             if target=="bayCount" and n!=math.trunc(n):raise ValueError("bayCount must be integer")
             container[slot]=n

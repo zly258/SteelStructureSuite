@@ -1,0 +1,431 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "LegX",
+      "type": "length",
+      "defaultValue": "1200",
+      "min": 900,
+      "max": 1500
+    },
+    {
+      "name": "LegY",
+      "type": "length",
+      "defaultValue": "1200",
+      "min": 900,
+      "max": 1500
+    },
+    {
+      "name": "RailHeight",
+      "type": "length",
+      "defaultValue": "1100",
+      "min": 1050,
+      "max": 1200
+    },
+    {
+      "name": "PostSection",
+      "type": "section",
+      "defaultValue": "SHS50x50x3",
+      "choices": [
+        "SHS40x40x4",
+        "SHS50x50x3",
+        "SHS50x50x4"
+      ]
+    },
+    {
+      "name": "HandrailSection",
+      "type": "section",
+      "defaultValue": "P48x3.5",
+      "choices": [
+        "P42x3.5",
+        "P48x3.5",
+        "P57x3.5"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "BP_X",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "LegX",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_X",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "LegX",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BP_Y",
+      "target": "originY",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "LegY",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_Y",
+      "target": "originY",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "LegY",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_C",
+      "target": "height",
+      "constant": -8,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        },
+        {
+          "parameter": "HandrailSection",
+          "coefficient": -1.0,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_X",
+      "target": "height",
+      "constant": -8,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        },
+        {
+          "parameter": "HandrailSection",
+          "coefficient": -1.0,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_Y",
+      "target": "height",
+      "constant": -8,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        },
+        {
+          "parameter": "HandrailSection",
+          "coefficient": -1.0,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "POST_C",
+      "target": "columnSection",
+      "parameter": "PostSection"
+    },
+    {
+      "nodeId": "POST_X",
+      "target": "columnSection",
+      "parameter": "PostSection"
+    },
+    {
+      "nodeId": "POST_Y",
+      "target": "columnSection",
+      "parameter": "PostSection"
+    },
+    {
+      "nodeId": "TOP_X",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        },
+        {
+          "parameter": "HandrailSection",
+          "coefficient": -0.5,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "TOP_X",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "LegX",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TOP_Y",
+      "target": "originY",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "HandrailSection",
+          "coefficient": 0.5,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "TOP_Y",
+      "target": "originZ",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "RailHeight",
+          "coefficient": 1
+        },
+        {
+          "parameter": "HandrailSection",
+          "coefficient": -0.5,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "TOP_Y",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "LegY",
+          "coefficient": 1
+        },
+        {
+          "parameter": "HandrailSection",
+          "coefficient": -0.5,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "TOP_X",
+      "target": "columnSection",
+      "parameter": "HandrailSection"
+    },
+    {
+      "nodeId": "TOP_Y",
+      "target": "columnSection",
+      "parameter": "HandrailSection"
+    },
+    {
+      "nodeId": "MID_X",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "PostSection",
+          "coefficient": 0.5,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "MID_X",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "LegX",
+          "coefficient": 1
+        },
+        {
+          "parameter": "PostSection",
+          "coefficient": -1.0,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "MID_Y",
+      "target": "originY",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "PostSection",
+          "coefficient": 0.5,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "MID_Y",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "LegY",
+          "coefficient": 1
+        },
+        {
+          "parameter": "PostSection",
+          "coefficient": -1.0,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "KICK_X",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "PostSection",
+          "coefficient": 0.5,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "KICK_X",
+      "target": "originY",
+      "constant": 2,
+      "terms": [
+        {
+          "parameter": "PostSection",
+          "coefficient": 0.5,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "KICK_X",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "LegX",
+          "coefficient": 1
+        },
+        {
+          "parameter": "PostSection",
+          "coefficient": -1.0,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "KICK_Y",
+      "target": "originX",
+      "constant": -2,
+      "terms": [
+        {
+          "parameter": "PostSection",
+          "coefficient": -0.5,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "KICK_Y",
+      "target": "originY",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "PostSection",
+          "coefficient": 0.5,
+          "dimension": "B"
+        }
+      ]
+    },
+    {
+      "nodeId": "KICK_Y",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "LegY",
+          "coefficient": 1
+        },
+        {
+          "parameter": "PostSection",
+          "coefficient": -1.0,
+          "dimension": "B"
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "POST_C",
+      "BP_C"
+    ],
+    [
+      "POST_X",
+      "BP_X"
+    ],
+    [
+      "POST_Y",
+      "BP_Y"
+    ],
+    [
+      "TOP_X",
+      "POST_C"
+    ],
+    [
+      "TOP_X",
+      "POST_X"
+    ],
+    [
+      "TOP_Y",
+      "POST_Y"
+    ],
+    [
+      "MID_X",
+      "POST_C"
+    ],
+    [
+      "MID_X",
+      "POST_X"
+    ],
+    [
+      "MID_Y",
+      "POST_C"
+    ],
+    [
+      "MID_Y",
+      "POST_Y"
+    ],
+    [
+      "KICK_X",
+      "BP_C"
+    ],
+    [
+      "KICK_X",
+      "BP_X"
+    ],
+    [
+      "KICK_Y",
+      "BP_C"
+    ],
+    [
+      "KICK_Y",
+      "BP_Y"
+    ]
+  ],
+  "sourceSha256": "f7b5b91f430e833dbfe370c63be03efc93d34d8f64cf2a1e623cb7a9b24f2b80"
+}

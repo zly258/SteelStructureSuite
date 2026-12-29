@@ -1,0 +1,705 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "B18 筒壳网格拱顶单元 / BarrelVaultLatticeArchBay",
+    "displayName": "B18 筒壳网格拱顶单元 / BarrelVaultLatticeArchBay",
+    "description": "Single-bay 10m span x 4m long barrel-vault lattice arch bay (rise 3.5m) with twin curved P140 arch ribs, purlins and diagonal lattice.",
+    "category": "SpaceGrid",
+    "tags": [
+      "batch-b",
+      "geometry-reference",
+      "barrel-vault",
+      "lattice",
+      "arch"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    },
+    "designReview": "NotEvaluated. Geometry reference model without design load certification."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "AR_F1",
+      "tag": "AR_F1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -5000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1130.01
+      },
+      "sections": {
+        "columnSection": "P140x6"
+      },
+      "options": {
+        "endPointOffsetZ": 1831.08
+      }
+    },
+    {
+      "id": "AR_B1",
+      "tag": "AR_B1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -5000.0,
+          4000.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1130.01
+      },
+      "sections": {
+        "columnSection": "P140x6"
+      },
+      "options": {
+        "endPointOffsetZ": 1831.08
+      }
+    },
+    {
+      "id": "DG_1",
+      "tag": "DG_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -5000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 74.22
+      },
+      "geometry": {
+        "span": 4156.55
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      },
+      "options": {
+        "endPointOffsetZ": 1831.08
+      }
+    },
+    {
+      "id": "AR_F2",
+      "tag": "AR_F2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -3869.99,
+          0.0,
+          1831.08
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1762.73
+      },
+      "sections": {
+        "columnSection": "P140x6"
+      },
+      "options": {
+        "endPointOffsetZ": 1233.91
+      }
+    },
+    {
+      "id": "AR_B2",
+      "tag": "AR_B2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -3869.99,
+          4000.0,
+          1831.08
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1762.73
+      },
+      "sections": {
+        "columnSection": "P140x6"
+      },
+      "options": {
+        "endPointOffsetZ": 1233.91
+      }
+    },
+    {
+      "id": "DG_2",
+      "tag": "DG_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -3869.99,
+          0.0,
+          1831.08
+        ],
+        "rotationDeg": 66.22
+      },
+      "geometry": {
+        "span": 4371.18
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      },
+      "options": {
+        "endPointOffsetZ": 1233.91
+      }
+    },
+    {
+      "id": "AR_F3",
+      "tag": "AR_F3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2107.26,
+          0.0,
+          3064.99
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2107.26
+      },
+      "sections": {
+        "columnSection": "P140x6"
+      },
+      "options": {
+        "endPointOffsetZ": 435.01
+      }
+    },
+    {
+      "id": "AR_B3",
+      "tag": "AR_B3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2107.26,
+          4000.0,
+          3064.99
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2107.26
+      },
+      "sections": {
+        "columnSection": "P140x6"
+      },
+      "options": {
+        "endPointOffsetZ": 435.01
+      }
+    },
+    {
+      "id": "DG_3",
+      "tag": "DG_3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2107.26,
+          0.0,
+          3064.99
+        ],
+        "rotationDeg": 62.22
+      },
+      "geometry": {
+        "span": 4521.12
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      },
+      "options": {
+        "endPointOffsetZ": 435.01
+      }
+    },
+    {
+      "id": "AR_F4",
+      "tag": "AR_F4",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3500.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2107.26
+      },
+      "sections": {
+        "columnSection": "P140x6"
+      },
+      "options": {
+        "endPointOffsetZ": -435.01
+      }
+    },
+    {
+      "id": "AR_B4",
+      "tag": "AR_B4",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          4000.0,
+          3500.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2107.26
+      },
+      "sections": {
+        "columnSection": "P140x6"
+      },
+      "options": {
+        "endPointOffsetZ": -435.01
+      }
+    },
+    {
+      "id": "DG_4",
+      "tag": "DG_4",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3500.0
+        ],
+        "rotationDeg": 62.22
+      },
+      "geometry": {
+        "span": 4521.12
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      },
+      "options": {
+        "endPointOffsetZ": -435.01
+      }
+    },
+    {
+      "id": "AR_F5",
+      "tag": "AR_F5",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2107.26,
+          0.0,
+          3064.99
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1762.73
+      },
+      "sections": {
+        "columnSection": "P140x6"
+      },
+      "options": {
+        "endPointOffsetZ": -1233.91
+      }
+    },
+    {
+      "id": "AR_B5",
+      "tag": "AR_B5",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2107.26,
+          4000.0,
+          3064.99
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1762.73
+      },
+      "sections": {
+        "columnSection": "P140x6"
+      },
+      "options": {
+        "endPointOffsetZ": -1233.91
+      }
+    },
+    {
+      "id": "DG_5",
+      "tag": "DG_5",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2107.26,
+          0.0,
+          3064.99
+        ],
+        "rotationDeg": 66.22
+      },
+      "geometry": {
+        "span": 4371.18
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      },
+      "options": {
+        "endPointOffsetZ": -1233.91
+      }
+    },
+    {
+      "id": "AR_F6",
+      "tag": "AR_F6",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3869.99,
+          0.0,
+          1831.08
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1130.01
+      },
+      "sections": {
+        "columnSection": "P140x6"
+      },
+      "options": {
+        "endPointOffsetZ": -1831.08
+      }
+    },
+    {
+      "id": "AR_B6",
+      "tag": "AR_B6",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3869.99,
+          4000.0,
+          1831.08
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1130.01
+      },
+      "sections": {
+        "columnSection": "P140x6"
+      },
+      "options": {
+        "endPointOffsetZ": -1831.08
+      }
+    },
+    {
+      "id": "DG_6",
+      "tag": "DG_6",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3869.99,
+          0.0,
+          1831.08
+        ],
+        "rotationDeg": 74.22
+      },
+      "geometry": {
+        "span": 4156.55
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      },
+      "options": {
+        "endPointOffsetZ": -1831.08
+      }
+    },
+    {
+      "id": "PRL_1",
+      "tag": "PRL_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -5000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 4000.0
+      },
+      "sections": {
+        "columnSection": "P89x4"
+      }
+    },
+    {
+      "id": "PRL_2",
+      "tag": "PRL_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -3869.99,
+          0.0,
+          1831.08
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 4000.0
+      },
+      "sections": {
+        "columnSection": "P89x4"
+      }
+    },
+    {
+      "id": "PRL_3",
+      "tag": "PRL_3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2107.26,
+          0.0,
+          3064.99
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 4000.0
+      },
+      "sections": {
+        "columnSection": "P89x4"
+      }
+    },
+    {
+      "id": "PRL_4",
+      "tag": "PRL_4",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3500.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 4000.0
+      },
+      "sections": {
+        "columnSection": "P89x4"
+      }
+    },
+    {
+      "id": "PRL_5",
+      "tag": "PRL_5",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2107.26,
+          0.0,
+          3064.99
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 4000.0
+      },
+      "sections": {
+        "columnSection": "P89x4"
+      }
+    },
+    {
+      "id": "PRL_6",
+      "tag": "PRL_6",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3869.99,
+          0.0,
+          1831.08
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 4000.0
+      },
+      "sections": {
+        "columnSection": "P89x4"
+      }
+    },
+    {
+      "id": "PRL_7",
+      "tag": "PRL_7",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 4000.0
+      },
+      "sections": {
+        "columnSection": "P89x4"
+      }
+    },
+    {
+      "id": "BP_FL",
+      "tag": "BP_FL",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -5000.0,
+          0.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 300.0,
+        "length": 260.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BP_FR",
+      "tag": "BP_FR",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5000.0,
+          0.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 300.0,
+        "length": 260.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BP_BL",
+      "tag": "BP_BL",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -5000.0,
+          4000.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 300.0,
+        "length": 260.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BP_BR",
+      "tag": "BP_BR",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5000.0,
+          4000.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 300.0,
+        "length": 260.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    }
+  ],
+  "connections": []
+}

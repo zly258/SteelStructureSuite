@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "StopHeight",
+      "type": "length",
+      "defaultValue": "320",
+      "min": 250,
+      "max": 450
+    },
+    {
+      "name": "BasePlateLength",
+      "type": "length",
+      "defaultValue": "340",
+      "min": 280,
+      "max": 460
+    },
+    {
+      "name": "GirderLength",
+      "type": "length",
+      "defaultValue": "1000",
+      "min": 800,
+      "max": 1400
+    },
+    {
+      "name": "GirderSection",
+      "type": "section",
+      "defaultValue": "HN400x200x8x13",
+      "choices": [
+        "HN400x200x8x13",
+        "HN500x200x10x16"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "light_girder",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "GirderLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "light_girder",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "GirderLength",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "light_girder",
+      "target": "columnSection",
+      "parameter": "GirderSection"
+    },
+    {
+      "nodeId": "stop_base_plate",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BasePlateLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "stop_base_plate",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "GirderSection",
+          "dimension": "H",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "stop_front_plate",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "StopHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "stop_front_plate",
+      "target": "originZ",
+      "constant": 14,
+      "terms": [
+        {
+          "parameter": "GirderSection",
+          "dimension": "H",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "top_cap_plate",
+      "target": "originZ",
+      "constant": 14,
+      "terms": [
+        {
+          "parameter": "GirderSection",
+          "dimension": "H",
+          "coefficient": 1
+        },
+        {
+          "parameter": "StopHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "sourceSha256": "a749b01f30b49aced9e9f8c56bf61faaf84dfaf858ec7a2d4a058a1c8bd025cf"
+}

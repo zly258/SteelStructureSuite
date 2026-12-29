@@ -1,0 +1,590 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "spanMm",
+      "type": "length",
+      "defaultValue": "12000",
+      "min": 9000,
+      "max": 15000
+    },
+    {
+      "name": "depthMm",
+      "type": "length",
+      "defaultValue": "1400",
+      "min": 1000,
+      "max": 2000
+    },
+    {
+      "name": "flangeThickMm",
+      "type": "length",
+      "defaultValue": "24",
+      "min": 16,
+      "max": 40
+    },
+    {
+      "name": "internalColSection",
+      "type": "section",
+      "defaultValue": "HW200x200x8x12",
+      "choices": [
+        "HW175x175x7.5x11",
+        "HW200x200x8x12",
+        "HW250x250x9x14"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "FL_BOT",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "FL_BOT",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "FL_TOP",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "FL_TOP",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "depthMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "FL_TOP",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "WEB_F",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "WEB_F",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "WEB_F",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "depthMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": -2.0
+        }
+      ]
+    },
+    {
+      "nodeId": "WEB_B",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "WEB_B",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "WEB_B",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "depthMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": -2.0
+        }
+      ]
+    },
+    {
+      "nodeId": "RIB_01",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.0
+        }
+      ]
+    },
+    {
+      "nodeId": "RIB_01",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "RIB_01",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "depthMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": -2.0
+        }
+      ]
+    },
+    {
+      "nodeId": "RIB_02",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.1666666667
+        }
+      ]
+    },
+    {
+      "nodeId": "RIB_02",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "RIB_02",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "depthMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": -2.0
+        }
+      ]
+    },
+    {
+      "nodeId": "RIB_03",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.3333333333
+        }
+      ]
+    },
+    {
+      "nodeId": "RIB_03",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "RIB_03",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "depthMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": -2.0
+        }
+      ]
+    },
+    {
+      "nodeId": "RIB_04",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "RIB_04",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "RIB_04",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "depthMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": -2.0
+        }
+      ]
+    },
+    {
+      "nodeId": "RIB_05",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.6666666667
+        }
+      ]
+    },
+    {
+      "nodeId": "RIB_05",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "RIB_05",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "depthMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": -2.0
+        }
+      ]
+    },
+    {
+      "nodeId": "RIB_06",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.8333333333
+        }
+      ]
+    },
+    {
+      "nodeId": "RIB_06",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "RIB_06",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "depthMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": -2.0
+        }
+      ]
+    },
+    {
+      "nodeId": "RIB_07",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "RIB_07",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "RIB_07",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "depthMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": -2.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BP_01",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.0
+        }
+      ],
+      "constant": -260.0
+    },
+    {
+      "nodeId": "BP_02",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -260.0
+    },
+    {
+      "nodeId": "SEAT_MID",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.5
+        }
+      ],
+      "constant": -260.0
+    },
+    {
+      "nodeId": "SEAT_MID",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "depthMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TIE_01",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.25
+        }
+      ]
+    },
+    {
+      "nodeId": "TIE_01",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TIE_01",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "depthMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": -2.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TIE_01",
+      "target": "columnSection",
+      "parameter": "internalColSection"
+    },
+    {
+      "nodeId": "TIE_02",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.75
+        }
+      ]
+    },
+    {
+      "nodeId": "TIE_02",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TIE_02",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "depthMm",
+          "coefficient": 1.0
+        },
+        {
+          "parameter": "flangeThickMm",
+          "coefficient": -2.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TIE_02",
+      "target": "columnSection",
+      "parameter": "internalColSection"
+    }
+  ],
+  "contacts": [
+    [
+      "RIB_01",
+      "FL_BOT"
+    ],
+    [
+      "RIB_01",
+      "FL_TOP"
+    ],
+    [
+      "RIB_02",
+      "FL_BOT"
+    ],
+    [
+      "RIB_02",
+      "FL_TOP"
+    ],
+    [
+      "RIB_03",
+      "FL_BOT"
+    ],
+    [
+      "RIB_03",
+      "FL_TOP"
+    ],
+    [
+      "RIB_04",
+      "FL_BOT"
+    ],
+    [
+      "RIB_04",
+      "FL_TOP"
+    ],
+    [
+      "RIB_05",
+      "FL_BOT"
+    ],
+    [
+      "RIB_05",
+      "FL_TOP"
+    ],
+    [
+      "RIB_06",
+      "FL_BOT"
+    ],
+    [
+      "RIB_06",
+      "FL_TOP"
+    ],
+    [
+      "RIB_07",
+      "FL_BOT"
+    ],
+    [
+      "RIB_07",
+      "FL_TOP"
+    ],
+    [
+      "BP_01",
+      "FL_BOT"
+    ],
+    [
+      "BP_02",
+      "FL_BOT"
+    ],
+    [
+      "SEAT_MID",
+      "FL_TOP"
+    ]
+  ],
+  "sourceSha256": "a4aa7c043a22a79173f2e55bd3ea6cca46b4ac4066872c634b57f4b6dd978462"
+}

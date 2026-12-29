@@ -1,0 +1,541 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D23_Modular_WireMesh_CageBay",
+    "displayName": "模块化钢网隔离笼单元 / Modular Wire-Mesh Cage Bay",
+    "description": "Secure modular tool-cage bay with SHS corner posts, perimeter rails, and infill bars.",
+    "category": "能源冷弯货架市政与模块化钢构 / Warehouse Storage",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "storage",
+      "cage"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D23) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BP1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200.0,
+          -900.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 120.0,
+        "length": 120.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BP2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          -900.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 120.0,
+        "length": 120.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BP3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          900.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 120.0,
+        "length": 120.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BP4",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200.0,
+          900.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 120.0,
+        "length": 120.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "P1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200.0,
+          -900.0,
+          8.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2200.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x4"
+      }
+    },
+    {
+      "id": "P2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          -900.0,
+          8.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2200.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x4"
+      }
+    },
+    {
+      "id": "P3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          900.0,
+          8.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2200.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x4"
+      }
+    },
+    {
+      "id": "P4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200.0,
+          900.0,
+          8.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2200.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x4"
+      }
+    },
+    {
+      "id": "R_BOT",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1175.0,
+          900.0,
+          120.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2350.0
+      },
+      "sections": {
+        "columnSection": "SHS40x40x3"
+      }
+    },
+    {
+      "id": "R_MID",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1175.0,
+          900.0,
+          1100.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2350.0
+      },
+      "sections": {
+        "columnSection": "SHS40x40x3"
+      }
+    },
+    {
+      "id": "R_TOP",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1175.0,
+          900.0,
+          2180.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2350.0
+      },
+      "sections": {
+        "columnSection": "SHS40x40x3"
+      }
+    },
+    {
+      "id": "SL_T",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200.0,
+          -875.0,
+          2180.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1750.0
+      },
+      "sections": {
+        "columnSection": "SHS40x40x3"
+      }
+    },
+    {
+      "id": "SR_T",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          -875.0,
+          2180.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1750.0
+      },
+      "sections": {
+        "columnSection": "SHS40x40x3"
+      }
+    },
+    {
+      "id": "SL_M",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200.0,
+          -875.0,
+          1100.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1750.0
+      },
+      "sections": {
+        "columnSection": "SHS40x40x3"
+      }
+    },
+    {
+      "id": "SR_M",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          -875.0,
+          1100.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1750.0
+      },
+      "sections": {
+        "columnSection": "SHS40x40x3"
+      }
+    },
+    {
+      "id": "F_TOP",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1175.0,
+          -900.0,
+          2180.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2350.0
+      },
+      "sections": {
+        "columnSection": "SHS40x40x3"
+      }
+    },
+    {
+      "id": "BAR_B1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -800.0,
+          900.0,
+          140.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 940.0
+      },
+      "sections": {
+        "columnSection": "D12"
+      }
+    },
+    {
+      "id": "BAR_T1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -800.0,
+          900.0,
+          1120.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1040.0
+      },
+      "sections": {
+        "columnSection": "D12"
+      }
+    },
+    {
+      "id": "BAR_B2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -400.0,
+          900.0,
+          140.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 940.0
+      },
+      "sections": {
+        "columnSection": "D12"
+      }
+    },
+    {
+      "id": "BAR_T2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -400.0,
+          900.0,
+          1120.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1040.0
+      },
+      "sections": {
+        "columnSection": "D12"
+      }
+    },
+    {
+      "id": "BAR_B3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          900.0,
+          140.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 940.0
+      },
+      "sections": {
+        "columnSection": "D12"
+      }
+    },
+    {
+      "id": "BAR_T3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          900.0,
+          1120.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1040.0
+      },
+      "sections": {
+        "columnSection": "D12"
+      }
+    },
+    {
+      "id": "BAR_B4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          400.0,
+          900.0,
+          140.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 940.0
+      },
+      "sections": {
+        "columnSection": "D12"
+      }
+    },
+    {
+      "id": "BAR_T4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          400.0,
+          900.0,
+          1120.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1040.0
+      },
+      "sections": {
+        "columnSection": "D12"
+      }
+    },
+    {
+      "id": "BAR_B5",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          800.0,
+          900.0,
+          140.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 940.0
+      },
+      "sections": {
+        "columnSection": "D12"
+      }
+    },
+    {
+      "id": "BAR_T5",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          800.0,
+          900.0,
+          1120.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1040.0
+      },
+      "sections": {
+        "columnSection": "D12"
+      }
+    }
+  ]
+}

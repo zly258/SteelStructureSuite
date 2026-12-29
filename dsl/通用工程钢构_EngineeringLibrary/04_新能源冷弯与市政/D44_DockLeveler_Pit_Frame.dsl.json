@@ -1,0 +1,206 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D44_DockLeveler_Pit_Frame",
+    "displayName": "卸货平台坑槽预埋钢框 / Dock-Leveler Recessed Steel Pit Frame",
+    "description": "Recessed loading-dock leveler embedment pit frame built from L100x100x8 perimeter angles.",
+    "category": "能源冷弯货架市政与模块化钢构 / Architectural & Dock",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "dock-leveler",
+      "pit-frame"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D44) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "TC_B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1000.0,
+          1200.0,
+          500.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2000.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      }
+    },
+    {
+      "id": "BC_F",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1000.0,
+          -1200.0,
+          50.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2000.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      }
+    },
+    {
+      "id": "BC_B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1000.0,
+          1200.0,
+          50.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2000.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      }
+    },
+    {
+      "id": "SL_T",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1000.0,
+          -1150.0,
+          500.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 2300.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      }
+    },
+    {
+      "id": "SR_T",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1000.0,
+          -1150.0,
+          500.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 2300.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      }
+    },
+    {
+      "id": "CP1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1000.0,
+          -1200.0,
+          100.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 350.0
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      }
+    },
+    {
+      "id": "CP2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1000.0,
+          -1200.0,
+          100.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 350.0
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      }
+    },
+    {
+      "id": "CP3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1000.0,
+          1200.0,
+          100.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 350.0
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      }
+    },
+    {
+      "id": "CP4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1000.0,
+          1200.0,
+          100.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 350.0
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      }
+    }
+  ]
+}

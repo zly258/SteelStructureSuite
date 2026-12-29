@@ -1,0 +1,628 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "C17_Twin_Silo_Bridge_Walkway",
+    "category": "silos_hoppers_bins",
+    "description": "Twin-silo braced steel bridge walkway with welded grating deck, bottom lacing, and pipe handrails",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "batch": "C",
+    "engineeringReviewStatus": "unreviewed_geometry_and_parametric_assembly",
+    "displayName": "C17_Twin_Silo_Bridge_Walkway",
+    "projectName": "C17_Twin_Silo_Bridge_Walkway"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "girder_F",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6400.0
+      },
+      "sections": {
+        "columnSection": "HN350x175x7x11"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "girder_B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          1200,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6400.0
+      },
+      "sections": {
+        "columnSection": "HN350x175x7x11"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "deck_1",
+      "structureType": "WeldedGratingPanel",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          200,
+          100,
+          175
+        ],
+        "rotationDeg": 0.0
+      },
+      "material": "Q235B",
+      "weldedGratingPanel": {
+        "role": "walkway_grating",
+        "lengthMm": 2800,
+        "widthMm": 1000,
+        "bearingDepthMm": 32.0,
+        "bearingThicknessMm": 5.0,
+        "bearingPitchMm": 40.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 6.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "deck_2",
+      "structureType": "WeldedGratingPanel",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3400,
+          100,
+          175
+        ],
+        "rotationDeg": 0.0
+      },
+      "material": "Q235B",
+      "weldedGratingPanel": {
+        "role": "walkway_grating",
+        "lengthMm": 2800,
+        "widthMm": 1000,
+        "bearingDepthMm": 32.0,
+        "bearingThicknessMm": 5.0,
+        "bearingPitchMm": 40.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 6.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "top_rail_F",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          1275
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6400.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "mid_rail_F",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          725.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6400.0
+      },
+      "sections": {
+        "columnSection": "P42x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "top_rail_B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          1200,
+          1275
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6400.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "mid_rail_B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          1200,
+          725.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6400.0
+      },
+      "sections": {
+        "columnSection": "P42x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "xb_0",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0,
+          0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1200.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "postF_0",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0,
+          175
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "postB_0",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          1200,
+          175
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "xb_1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600.0,
+          0,
+          0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1200.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "postF_1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600.0,
+          0,
+          175
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "postB_1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600.0,
+          1200,
+          175
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "xb_2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3200.0,
+          0,
+          0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1200.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "postF_2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3200.0,
+          0,
+          175
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "postB_2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3200.0,
+          1200,
+          175
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "xb_3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4800.0,
+          0,
+          0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1200.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "postF_3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4800.0,
+          0,
+          175
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "postB_3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4800.0,
+          1200,
+          175
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "xb_4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6400.0,
+          0,
+          0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1200.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "postF_4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6400.0,
+          0,
+          175
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "postB_4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6400.0,
+          1200,
+          175
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1100
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "bot_d_0",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0,
+          -120
+        ],
+        "rotationDeg": 36.87
+      },
+      "geometry": {
+        "span": 2000.0
+      },
+      "sections": {
+        "columnSection": "L63x63x6"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "bot_d_1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600.0,
+          0,
+          -120
+        ],
+        "rotationDeg": 36.87
+      },
+      "geometry": {
+        "span": 2000.0
+      },
+      "sections": {
+        "columnSection": "L63x63x6"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "bot_d_2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3200.0,
+          0,
+          -120
+        ],
+        "rotationDeg": 36.87
+      },
+      "geometry": {
+        "span": 2000.0
+      },
+      "sections": {
+        "columnSection": "L63x63x6"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "bot_d_3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4800.0,
+          0,
+          -120
+        ],
+        "rotationDeg": 36.87
+      },
+      "geometry": {
+        "span": 2000.0
+      },
+      "sections": {
+        "columnSection": "L63x63x6"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    }
+  ]
+}

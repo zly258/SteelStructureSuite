@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "RailHalfLength",
+      "type": "length",
+      "defaultValue": "517",
+      "min": 350,
+      "max": 800
+    },
+    {
+      "name": "SpliceLength",
+      "type": "length",
+      "defaultValue": "360",
+      "min": 280,
+      "max": 520
+    },
+    {
+      "name": "SpliceThickness",
+      "type": "length",
+      "defaultValue": "12",
+      "min": 8,
+      "max": 20
+    },
+    {
+      "name": "RailSection",
+      "type": "section",
+      "defaultValue": "I25a",
+      "choices": [
+        "I20a",
+        "I22a",
+        "I25a",
+        "I28a"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "joint_rail_l",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "RailHalfLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "joint_rail_l",
+      "target": "originX",
+      "constant": -3,
+      "terms": [
+        {
+          "parameter": "RailHalfLength",
+          "coefficient": -1
+        }
+      ]
+    },
+    {
+      "nodeId": "joint_rail_l",
+      "target": "columnSection",
+      "parameter": "RailSection"
+    },
+    {
+      "nodeId": "joint_rail_r",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "RailHalfLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "joint_rail_r",
+      "target": "columnSection",
+      "parameter": "RailSection"
+    },
+    {
+      "nodeId": "web_splice_f",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "SpliceLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "web_splice_f",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "SpliceThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "web_splice_b",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "SpliceLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "web_splice_b",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "SpliceThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "top_flange_splice",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "SpliceLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "top_flange_splice",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "SpliceThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "top_flange_splice",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "RailSection",
+          "dimension": "H",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "sourceSha256": "ddd0b23490250b2ba7cabd0a38ca8a95de114ccec055c5a3b4b1598ffe696d9a"
+}

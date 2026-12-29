@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sourceSha256": "9e57a86e155e34d65e1902ef6cfdf6b5ff79fab5cc401e379989fc427fc4cf8a",
+  "parameters": [
+    {
+      "name": "VesselRadius",
+      "type": "length",
+      "defaultValue": "1100",
+      "min": 800,
+      "max": 1800
+    },
+    {
+      "name": "RingHeight",
+      "type": "length",
+      "defaultValue": "560",
+      "min": 400,
+      "max": 900
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "top_stiff_ring",
+      "target": "originZ",
+      "constant": -22,
+      "terms": [
+        {
+          "parameter": "RingHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ]
+}

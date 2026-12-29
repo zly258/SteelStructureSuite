@@ -13,6 +13,13 @@ namespace SteelStructureSuite.Services.Dsl
     public sealed class DslLibraryEntry
     {
         public string FilePath { get; set; } = string.Empty;
+        public string RelativePath { get; set; } = string.Empty;
+        /// <summary>一级分组显示名（如"国标图集系列"、"通用参数化钢结构库"）。</summary>
+        public string TopGroup { get; set; } = string.Empty;
+        /// <summary>完整层级分类路径（以 '/' 分隔，用于左侧 TreeView 前缀筛选）。</summary>
+        public string CategoryPath { get; set; } = "未分类";
+        /// <summary>是否检测到同名 .parameters.json 参数化定义文件。</summary>
+        public bool IsParametric { get; set; }
         public string Category { get; set; } = "未分类";
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
@@ -36,7 +43,9 @@ namespace SteelStructureSuite.Services.Dsl
         {
             get
             {
-                var lines = new List<string> { Name, $"{Category} · {Complexity} · {Source}", ReviewScopeText };
+                string paramText = IsParametric ? "参数化" : "固定/绝对坐标";
+                string catText = !string.IsNullOrWhiteSpace(CategoryPath) && CategoryPath != "未分类" ? CategoryPath : Category;
+                var lines = new List<string> { Name, $"{catText} · {paramText} · {Complexity} · {Source}", ReviewScopeText };
                 if (!string.IsNullOrWhiteSpace(Description)) lines.Add(Description);
                 if (!string.IsNullOrWhiteSpace(TagsText)) lines.Add("标签：" + TagsText);
                 if (!string.IsNullOrWhiteSpace(LoadError)) lines.Add("解析失败：" + LoadError);
@@ -64,6 +73,19 @@ namespace SteelStructureSuite.Services.Dsl
         public string Source { get; set; }
         public int Completed { get; set; }
         public int Total { get; set; }
+    }
+
+    /// <summary>案例库左侧分类树节点（纯数据模型，零 WPF 依赖）。</summary>
+    public sealed class DslLibraryCategoryNode
+    {
+        public string DisplayName { get; set; } = string.Empty;
+        /// <summary>层级前缀路径（如 "国标图集系列/15J401 钢梯"）；"全部"节点为空字符串。</summary>
+        public string CategoryPath { get; set; } = string.Empty;
+        public int Count { get; set; }
+        public bool IsAll { get; set; }
+        public bool IsExpanded { get; set; }
+        public List<DslLibraryCategoryNode> Children { get; } = new List<DslLibraryCategoryNode>();
+        public string Label => $"{DisplayName} ({Count})";
     }
 
     /// <summary>
@@ -94,6 +116,7 @@ namespace SteelStructureSuite.Services.Dsl
         /// 仅有空目录、索引或缩略图的迁移残留不能遮挡实际构件库。
         /// </summary>
         public const string BuiltInManifestName = "library-root.txt";
+        public const string CategoryManifestName = "library-categories.json";
 
         public static string ResolveBuiltInLibraryRoot(string applicationDirectory, string assemblyDirectory)
         {
@@ -130,6 +153,7 @@ namespace SteelStructureSuite.Services.Dsl
         {
             string name = Path.GetFileName(file);
             return !string.Equals(name, "index.json", StringComparison.OrdinalIgnoreCase) &&
+                   !string.Equals(name, CategoryManifestName, StringComparison.OrdinalIgnoreCase) &&
                    !name.EndsWith(".schema.json", StringComparison.OrdinalIgnoreCase) &&
                    !name.EndsWith(".parameters.json", StringComparison.OrdinalIgnoreCase);
         }
@@ -284,11 +308,18 @@ namespace SteelStructureSuite.Services.Dsl
             {
                 token.ThrowIfCancellationRequested();
                 string folderCategory = InferCategoryFromPath(rootDir, file);
+                string categoryPath = InferCategoryPath(rootDir, file, out string topGroup, out string relFilePath);
                 string stem = Path.GetFileNameWithoutExtension(file).Replace(".dsl", string.Empty);
+                bool isParametric = file.EndsWith(".dsl.json", StringComparison.OrdinalIgnoreCase) &&
+                                    File.Exists(DslAssemblyParameters.SidecarPath(file));
                 var entry = new DslLibraryEntry
                 {
                     FilePath = file,
+                    RelativePath = relFilePath,
+                    TopGroup = topGroup,
+                    CategoryPath = categoryPath,
                     Category = folderCategory,
+                    IsParametric = isParametric,
                     Name = stem,
                     Source = sourceLabel
                 };
@@ -328,6 +359,9 @@ namespace SteelStructureSuite.Services.Dsl
                         DslDocument doc = parsed.Document;
                         if (!string.IsNullOrWhiteSpace(doc.Metadata?.Category))
                             entry.Category = doc.Metadata.Category.Trim();
+                        // 左侧分类树优先基于目录层级稳定归类（若为根目录散落文件则回退到 metadata.Category）
+                        if (string.IsNullOrWhiteSpace(entry.CategoryPath) || entry.CategoryPath == "通用")
+                            entry.CategoryPath = entry.Category;
                         if (!string.IsNullOrWhiteSpace(doc.Metadata?.DisplayName))
                             entry.Name = doc.Metadata.DisplayName.Trim();
                         else if (!string.IsNullOrWhiteSpace(doc.Metadata?.ProjectName))
@@ -421,6 +455,115 @@ namespace SteelStructureSuite.Services.Dsl
             if (under > 0 && under <= 3 && folder.Substring(0, under).All(char.IsDigit))
                 folder = folder.Substring(under + 1);
             return string.IsNullOrWhiteSpace(folder) ? "通用" : folder.Trim();
+        }
+
+        /// <summary>将目录名映射为中文友好分类显示名（兼容标准图集目录与通用工程库目录）。</summary>
+        private static string FormatFolderDisplayName(string folder)
+        {
+            if (string.IsNullOrWhiteSpace(folder)) return "通用";
+            switch (folder.Trim())
+            {
+                case "国标图集_StandardAtlas": return "国标图集系列";
+                case "通用工程钢构_EngineeringLibrary": return "通用参数化钢结构库";
+                case "15J401_钢梯": return "15J401 钢梯";
+                case "22J403-1_楼梯栏杆栏板": return "22J403-1 楼梯栏杆栏板";
+                case "02J331_地沟及盖板": return "02J331 地沟及盖板";
+                case "05G511_梯形钢屋架": return "05G511 梯形钢屋架";
+                case "05G512_钢天窗架": return "05G512 钢天窗架";
+                case "05G513_钢托架": return "05G513 钢托架";
+                case "05G525_吊车轨道与车挡": return "05G525 吊车轨道与车挡";
+                case "06CG08_悬挂轨道": return "06CG08 悬挂轨道";
+                default: return folder.Trim();
+            }
+        }
+
+        private static string InferCategoryPath(string rootDir, string filePath, out string topGroup, out string relativeFile)
+        {
+            topGroup = "通用";
+            string fullRoot = Path.GetFullPath(rootDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string fullFile = Path.GetFullPath(filePath);
+            relativeFile = fullFile.StartsWith(fullRoot, StringComparison.OrdinalIgnoreCase)
+                ? fullFile.Substring(fullRoot.Length).TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Replace('\\', '/')
+                : Path.GetFileName(fullFile);
+
+            string relDir = Path.GetDirectoryName(relativeFile)?.Replace('\\', '/').Trim('/') ?? string.Empty;
+            if (string.IsNullOrEmpty(relDir))
+                return "通用";
+
+            string[] parts = relDir.Split(new[] { '/' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(FormatFolderDisplayName)
+                .ToArray();
+            topGroup = parts[0];
+            return string.Join("/", parts);
+        }
+
+        /// <summary>判断条目是否属于指定分类树节点（前缀匹配，点击父节点可查看所有子项）。</summary>
+        public static bool MatchesCategoryPath(DslLibraryEntry entry, string selectedCategoryPath)
+        {
+            if (string.IsNullOrEmpty(selectedCategoryPath)) return true;
+            string ep = entry?.CategoryPath ?? string.Empty;
+            return string.Equals(ep, selectedCategoryPath, StringComparison.CurrentCulture) ||
+                   ep.StartsWith(selectedCategoryPath + "/", StringComparison.CurrentCulture);
+        }
+
+        /// <summary>依据已加载条目的 CategoryPath 构建左侧 TreeView 分类树，含"全部 (N)"根节点及每级准确计数。</summary>
+        public static List<DslLibraryCategoryNode> BuildCategoryTree(IEnumerable<DslLibraryEntry> entries)
+        {
+            var list = (entries ?? Enumerable.Empty<DslLibraryEntry>()).ToList();
+            var allNode = new DslLibraryCategoryNode
+            {
+                DisplayName = "全部",
+                CategoryPath = string.Empty,
+                Count = list.Count,
+                IsAll = true,
+                IsExpanded = true
+            };
+
+            var nodeMap = new Dictionary<string, DslLibraryCategoryNode>(StringComparer.CurrentCulture);
+            foreach (var entry in list)
+            {
+                string path = string.IsNullOrWhiteSpace(entry.CategoryPath) ? "未分类" : entry.CategoryPath.Trim('/');
+                string[] parts = path.Split(new[] { '/' }, StringSplitOptions.RemoveEmptyEntries);
+                DslLibraryCategoryNode parent = allNode;
+                string accum = string.Empty;
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    accum = i == 0 ? parts[i] : accum + "/" + parts[i];
+                    if (!nodeMap.TryGetValue(accum, out var child))
+                    {
+                        child = new DslLibraryCategoryNode
+                        {
+                            DisplayName = parts[i],
+                            CategoryPath = accum,
+                            IsExpanded = i == 0
+                        };
+                        nodeMap[accum] = child;
+                        parent.Children.Add(child);
+                    }
+                    child.Count++;
+                    parent = child;
+                }
+            }
+
+            // 稳定排序：一级分组按"国标图集系列"优先，子级按显示名顺序排列
+            SortCategoryChildren(allNode.Children, isTopLevel: true);
+            return new List<DslLibraryCategoryNode> { allNode };
+        }
+
+        private static void SortCategoryChildren(List<DslLibraryCategoryNode> nodes, bool isTopLevel)
+        {
+            nodes.Sort((a, b) =>
+            {
+                if (isTopLevel)
+                {
+                    int rankA = a.DisplayName == "国标图集系列" ? 0 : (a.DisplayName == "通用参数化钢结构库" ? 1 : 2);
+                    int rankB = b.DisplayName == "国标图集系列" ? 0 : (b.DisplayName == "通用参数化钢结构库" ? 1 : 2);
+                    if (rankA != rankB) return rankA.CompareTo(rankB);
+                }
+                return string.Compare(a.DisplayName, b.DisplayName, StringComparison.CurrentCulture);
+            });
+            foreach (var child in nodes)
+                SortCategoryChildren(child.Children, isTopLevel: false);
         }
     }
 }

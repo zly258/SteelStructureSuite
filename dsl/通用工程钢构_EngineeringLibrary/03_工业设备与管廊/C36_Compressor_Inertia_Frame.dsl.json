@@ -1,0 +1,268 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "C36_Compressor_Inertia_Frame",
+    "category": "process_skids_hvac",
+    "description": "Deep welded H-beam reciprocating compressor inertia frame with spine girders and anchor plates",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "batch": "C",
+    "engineeringReviewStatus": "unreviewed_geometry_and_parametric_assembly",
+    "displayName": "C36_Compressor_Inertia_Frame",
+    "projectName": "C36_Compressor_Inertia_Frame"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "perim_F",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          225.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4400.0
+      },
+      "sections": {
+        "columnSection": "HN450x200x9x14"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "perim_B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          2200,
+          225.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4400.0
+      },
+      "sections": {
+        "columnSection": "HN450x200x9x14"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "spine_1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          770.0,
+          225.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4400.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "spine_2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          1430.0,
+          225.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4400.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "diaph_0",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0,
+          225.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2200.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "diaph_1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1100.0,
+          0,
+          225.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2200.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "diaph_2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2200.0,
+          0,
+          225.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2200.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "diaph_3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3300.0,
+          0,
+          225.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2200.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "diaph_4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4400.0,
+          0,
+          225.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2200.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "anchor_pl_1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1100.0,
+          1100.0,
+          450
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1200,
+        "length": 1940,
+        "plateThicknessMm": 28
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "anchor_pl_2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3168.0,
+          1100.0,
+          450
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1300,
+        "length": 1940,
+        "plateThicknessMm": 28
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "RailStubLength",
+      "type": "length",
+      "defaultValue": "800",
+      "min": 600,
+      "max": 1200
+    },
+    {
+      "name": "StopPlateThickness",
+      "type": "length",
+      "defaultValue": "16",
+      "min": 12,
+      "max": 24
+    },
+    {
+      "name": "BracketLength",
+      "type": "length",
+      "defaultValue": "200",
+      "min": 150,
+      "max": 300
+    },
+    {
+      "name": "RailSection",
+      "type": "section",
+      "defaultValue": "I25a",
+      "choices": [
+        "I20a",
+        "I22a",
+        "I25a",
+        "I28a"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "end_monorail",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "RailStubLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "end_monorail",
+      "target": "originX",
+      "constant": 300,
+      "terms": [
+        {
+          "parameter": "RailStubLength",
+          "coefficient": -1
+        }
+      ]
+    },
+    {
+      "nodeId": "end_monorail",
+      "target": "columnSection",
+      "parameter": "RailSection"
+    },
+    {
+      "nodeId": "end_stopper_plate",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "StopPlateThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "end_stopper_plate",
+      "target": "height",
+      "constant": 10,
+      "terms": [
+        {
+          "parameter": "RailSection",
+          "dimension": "H",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "stop_bracket_f",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BracketLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "stop_bracket_b",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BracketLength",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "sourceSha256": "9180be7c18548d71876611961dd8ad5586334f364962298ffe2390dce7348ec0"
+}

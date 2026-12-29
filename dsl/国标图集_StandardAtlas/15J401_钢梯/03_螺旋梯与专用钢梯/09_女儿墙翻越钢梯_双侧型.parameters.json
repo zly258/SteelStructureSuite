@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "sourceSha256": "ebeca5bb59da9b6007b972bf3db51c81e13c740b6d0879b1a0e5ce15e346e0c6",
+  "parameters": [
+    {
+      "name": "ClearWidth",
+      "type": "length",
+      "defaultValue": "500",
+      "min": 420,
+      "max": 650
+    },
+    {
+      "name": "ParapetHeight",
+      "type": "length",
+      "defaultValue": "2550",
+      "min": 2100,
+      "max": 3100
+    },
+    {
+      "name": "RungSection",
+      "type": "section",
+      "defaultValue": "D20",
+      "choices": [
+        "D18",
+        "D20",
+        "D22",
+        "D25"
+      ]
+    },
+    {
+      "name": "DeckThickness",
+      "type": "length",
+      "defaultValue": "6",
+      "min": 5,
+      "max": 10
+    },
+    {
+      "name": "WallStraddleSpan",
+      "type": "length",
+      "defaultValue": "430",
+      "min": 350,
+      "max": 480
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "pp_rail_FL",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "pp_rail_FR",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "pp_rail_BL",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "pp_rail_BR",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "pp_rail_FL",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "ParapetHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "pp_rail_FR",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "ParapetHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "pp_rail_BL",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "ParapetHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "pp_rail_BR",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "ParapetHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "pp_rung_F1",
+      "target": "columnSection",
+      "parameter": "RungSection"
+    },
+    {
+      "nodeId": "pp_rung_B1",
+      "target": "columnSection",
+      "parameter": "RungSection"
+    },
+    {
+      "nodeId": "pp_deck",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "DeckThickness",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "pp_deck",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "WallStraddleSpan",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "pp_bp_F",
+      "pp_rail_FL"
+    ],
+    [
+      "pp_bp_B",
+      "pp_rail_BL"
+    ]
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D36_CCTV_Mounting_Pole_Collar",
+    "displayName": "监控立杆及设备抱箍支架 / CCTV Camera Mounting Pole & Collar",
+    "description": "CCTV security camera pole with equipment cabinet collar bracket and twin camera outrigger arms.",
+    "category": "能源冷弯货架市政与模块化钢构 / Municipal & Security",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "cctv",
+      "pole"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D36) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BP",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 340.0,
+        "length": 340.0,
+        "plateThicknessMm": 16.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "POLE",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 4600.0
+      },
+      "sections": {
+        "columnSection": "P140x6"
+      }
+    },
+    {
+      "id": "CAP",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          4616.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 180.0,
+        "length": 180.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "COLLAR",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          70.0,
+          0.0,
+          1340.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 16.0,
+        "height": 220.0,
+        "plateThicknessMm": 140.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "CAB_ARM",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          86.0,
+          0.0,
+          1450.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 244.0
+      },
+      "sections": {
+        "columnSection": "RHS60x40x3"
+      }
+    },
+    {
+      "id": "CAB_BOX",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          330.0,
+          0.0,
+          1200.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 180.0,
+        "height": 500.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "CAM_R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          70.0,
+          0.0,
+          4200.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 600.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      }
+    },
+    {
+      "id": "CAM_F",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          70.0,
+          4200.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 600.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      }
+    }
+  ]
+}

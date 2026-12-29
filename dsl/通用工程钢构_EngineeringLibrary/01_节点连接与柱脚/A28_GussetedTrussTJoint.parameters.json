@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "sourceSha256": "c5d8371977f9f0b17ccb729c76cd8303e9af89ddf322c7c65845b39ec31043e4",
+  "parameters": [
+    {
+      "name": "ChordLength",
+      "type": "length",
+      "defaultValue": "1300",
+      "min": 900.0,
+      "max": 2000.0
+    },
+    {
+      "name": "VerticalHeight",
+      "type": "length",
+      "defaultValue": "560",
+      "min": 350.0,
+      "max": 1200.0
+    },
+    {
+      "name": "ChordSection",
+      "type": "section",
+      "defaultValue": "HW200x200x8x12",
+      "choices": [
+        "HW175x175x7.5x11",
+        "HW200x200x8x12",
+        "HW250x250x9x14"
+      ]
+    },
+    {
+      "name": "WebSection",
+      "type": "section",
+      "defaultValue": "SHS120x120x5",
+      "choices": [
+        "SHS100x100x5",
+        "SHS120x120x5",
+        "SHS140x140x6"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "chord_bot",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "ChordLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "web_vert",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "VerticalHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "chord_bot",
+      "target": "columnSection",
+      "parameter": "ChordSection"
+    },
+    {
+      "nodeId": "web_vert",
+      "target": "columnSection",
+      "parameter": "WebSection"
+    }
+  ],
+  "contacts": [
+    [
+      "chord_bot",
+      "gusset"
+    ],
+    [
+      "gusset",
+      "web_vert"
+    ]
+  ]
+}

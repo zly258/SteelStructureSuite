@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "sourceSha256": "ea36dcfbf673f524ec7121f7f324dd95176d1da30c5bbebf07e60089a789c0df",
+  "parameters": [
+    {
+      "name": "ColumnHeight",
+      "type": "length",
+      "defaultValue": "1450",
+      "min": 1200.0,
+      "max": 2400.0
+    },
+    {
+      "name": "RafterStubLength",
+      "type": "length",
+      "defaultValue": "1100",
+      "min": 800.0,
+      "max": 2000.0
+    },
+    {
+      "name": "ColumnSection",
+      "type": "section",
+      "defaultValue": "HW300x300x10x15",
+      "choices": [
+        "HW250x250x9x14",
+        "HW300x300x10x15"
+      ]
+    },
+    {
+      "name": "RafterSection",
+      "type": "section",
+      "defaultValue": "HN400x200x8x13",
+      "choices": [
+        "HN350x175x7x11",
+        "HN400x200x8x13"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "col_eave",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "ColumnHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "rafter_main",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "RafterStubLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_eave",
+      "target": "columnSection",
+      "parameter": "ColumnSection"
+    },
+    {
+      "nodeId": "rafter_main",
+      "target": "columnSection",
+      "parameter": "RafterSection"
+    }
+  ],
+  "contacts": [
+    [
+      "col_eave",
+      "endplate"
+    ]
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "1.0",
+  "title": "SteelStructureSuite 全量分类参数化 DSL 库",
+  "version": "3.0.0",
+  "totalPairs": 269,
+  "totalFiles": 538,
+  "groups": [
+    {
+      "id": "国标图集_StandardAtlas",
+      "name": "国标图集系列",
+      "relativePath": "国标图集_StandardAtlas",
+      "count": 92,
+      "children": [
+        {
+          "id": "国标图集_StandardAtlas/15J401_钢梯",
+          "name": "15J401 钢梯",
+          "relativePath": "国标图集_StandardAtlas/15J401_钢梯",
+          "count": 46,
+          "parametric": true,
+          "placementMode": "parametric_interactive",
+          "children": [
+            {
+              "id": "国标图集_StandardAtlas/15J401_钢梯/01_钢直梯",
+              "name": "01_钢直梯",
+              "relativePath": "国标图集_StandardAtlas/15J401_钢梯/01_钢直梯",
+              "count": 12,
+              "parametric": true,
+              "placementMode": "parametric_interactive"
+            },
+            {
+              "id": "国标图集_StandardAtlas/15J401_钢梯/02_钢斜梯",
+              "name": "02_钢斜梯",
+              "relativePath": "国标图集_StandardAtlas/15J401_钢梯/02_钢斜梯",
+              "count": 12,
+              "parametric": true,
+              "placementMode": "parametric_interactive"
+            },
+            {
+              "id": "国标图集_StandardAtlas/15J401_钢梯/03_螺旋梯与专用钢梯",
+              "name": "03_螺旋梯与专用钢梯",
+              "relativePath": "国标图集_StandardAtlas/15J401_钢梯/03_螺旋梯与专用钢梯",
+              "count": 10,
+              "parametric": true,
+              "placementMode": "parametric_interactive"
+            },
+            {
+              "id": "国标图集_StandardAtlas/15J401_钢梯/04_钢平台与栏杆配件",
+              "name": "04_钢平台与栏杆配件",
+              "relativePath": "国标图集_StandardAtlas/15J401_钢梯/04_钢平台与栏杆配件",
+              "count": 12,
+              "parametric": true,
+              "placementMode": "parametric_interactive"
+            }
+          ]
+        },
+        {
+          "id": "国标图集_StandardAtlas/22J403-1_楼梯栏杆栏板",
+          "name": "22J403-1 楼梯栏杆栏板",
+          "relativePath": "国标图集_StandardAtlas/22J403-1_楼梯栏杆栏板",
+          "count": 10,
+          "parametric": true,
+          "placementMode": "parametric_interactive"
+        },
+        {
+          "id": "国标图集_StandardAtlas/02J331_地沟及盖板",
+          "name": "02J331 地沟及盖板",
+          "relativePath": "国标图集_StandardAtlas/02J331_地沟及盖板",
+          "count": 8,
+          "parametric": true,
+          "placementMode": "parametric_interactive"
+        },
+        {
+          "id": "国标图集_StandardAtlas/05G511_梯形钢屋架",
+          "name": "05G511 梯形钢屋架",
+          "relativePath": "国标图集_StandardAtlas/05G511_梯形钢屋架",
+          "count": 8,
+          "parametric": true,
+          "placementMode": "parametric_interactive"
+        },
+        {
+          "id": "国标图集_StandardAtlas/05G512_钢天窗架",
+          "name": "05G512 钢天窗架",
+          "relativePath": "国标图集_StandardAtlas/05G512_钢天窗架",
+          "count": 5,
+          "parametric": true,
+          "placementMode": "parametric_interactive"
+        },
+        {
+          "id": "国标图集_StandardAtlas/05G513_钢托架",
+          "name": "05G513 钢托架",
+          "relativePath": "国标图集_StandardAtlas/05G513_钢托架",
+          "count": 5,
+          "parametric": true,
+          "placementMode": "parametric_interactive"
+        },
+        {
+          "id": "国标图集_StandardAtlas/05G525_吊车轨道与车挡",
+          "name": "05G525 吊车轨道与车挡",
+          "relativePath": "国标图集_StandardAtlas/05G525_吊车轨道与车挡",
+          "count": 6,
+          "parametric": true,
+          "placementMode": "parametric_interactive"
+        },
+        {
+          "id": "国标图集_StandardAtlas/06CG08_悬挂轨道",
+          "name": "06CG08 悬挂轨道",
+          "relativePath": "国标图集_StandardAtlas/06CG08_悬挂轨道",
+          "count": 4,
+          "parametric": true,
+          "placementMode": "parametric_interactive"
+        }
+      ]
+    },
+    {
+      "id": "通用工程钢构_EngineeringLibrary",
+      "name": "通用参数化钢结构库",
+      "relativePath": "通用工程钢构_EngineeringLibrary",
+      "count": 177,
+      "children": [
+        {
+          "id": "通用工程钢构_EngineeringLibrary/01_节点连接与柱脚",
+          "name": "01_节点连接与柱脚",
+          "relativePath": "通用工程钢构_EngineeringLibrary/01_节点连接与柱脚",
+          "count": 44,
+          "parametric": true,
+          "placementMode": "parametric_interactive"
+        },
+        {
+          "id": "通用工程钢构_EngineeringLibrary/04_新能源冷弯与市政",
+          "name": "04_新能源冷弯与市政",
+          "relativePath": "通用工程钢构_EngineeringLibrary/04_新能源冷弯与市政",
+          "count": 44,
+          "parametric": true,
+          "placementMode": "parametric_interactive"
+        },
+        {
+          "id": "通用工程钢构_EngineeringLibrary/03_工业设备与管廊",
+          "name": "03_工业设备与管廊",
+          "relativePath": "通用工程钢构_EngineeringLibrary/03_工业设备与管廊",
+          "count": 43,
+          "parametric": true,
+          "placementMode": "parametric_interactive"
+        },
+        {
+          "id": "通用工程钢构_EngineeringLibrary/02_大跨桁架与桥梁",
+          "name": "02_大跨桁架与桥梁",
+          "relativePath": "通用工程钢构_EngineeringLibrary/02_大跨桁架与桥梁",
+          "count": 46,
+          "parametric": true,
+          "placementMode": "parametric_interactive"
+        }
+      ]
+    }
+  ]
+}

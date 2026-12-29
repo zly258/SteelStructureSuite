@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "sourceSha256": "02488c68dfcb76304a4c31013cb77b81e588d454261e97b3ccc7feedb22d39c2",
+  "parameters": [
+    {
+      "name": "TrackLength",
+      "type": "length",
+      "defaultValue": "5400",
+      "min": 3600,
+      "max": 7200
+    },
+    {
+      "name": "DropHeight",
+      "type": "length",
+      "defaultValue": "1600",
+      "min": 1000,
+      "max": 2600
+    },
+    {
+      "name": "HeaderWidth",
+      "type": "length",
+      "defaultValue": "1400",
+      "min": 1000,
+      "max": 2000
+    },
+    {
+      "name": "RailSection",
+      "type": "section",
+      "defaultValue": "I28a",
+      "choices": [
+        "I22a",
+        "I25a",
+        "I28a",
+        "I32a"
+      ]
+    },
+    {
+      "name": "HangerSection",
+      "type": "section",
+      "defaultValue": "SHS80x80x5",
+      "choices": [
+        "SHS70x70x4",
+        "SHS80x80x5",
+        "SHS100x100x5"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "rail_beam",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "TrackLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rail_beam",
+      "target": "columnSection",
+      "parameter": "RailSection"
+    },
+    {
+      "nodeId": "hanger_0",
+      "target": "height",
+      "constant": -140,
+      "terms": [
+        {
+          "parameter": "DropHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "hanger_1",
+      "target": "height",
+      "constant": -140,
+      "terms": [
+        {
+          "parameter": "DropHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "hanger_2",
+      "target": "height",
+      "constant": -140,
+      "terms": [
+        {
+          "parameter": "DropHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "hanger_0",
+      "target": "columnSection",
+      "parameter": "HangerSection"
+    },
+    {
+      "nodeId": "hdr_0",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "HeaderWidth",
+          "coefficient": 1
+        }
+      ]
+    }
+  ]
+}

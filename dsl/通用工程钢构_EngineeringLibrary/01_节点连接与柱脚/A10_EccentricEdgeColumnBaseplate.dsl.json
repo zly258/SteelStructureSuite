@@ -1,0 +1,435 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A10",
+    "projectName": "A10_EccentricEdgeColumnBaseplate",
+    "displayName": "A10 EccentricEdgeColumnBaseplate / 偏心边柱柱脚",
+    "description": "偏心边柱柱脚。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Column Baseplates",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "column-baseplates"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "baseplate",
+        "col_main"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "baseplate",
+      "tag": "baseplate",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 440.0,
+        "length": 380.0,
+        "plateThicknessMm": 24.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-220,-190;220,-190;220,190;-220,190|C:110,-130,30;110,130,30;175,-130,30;175,130,30"
+      }
+    },
+    {
+      "id": "col_main",
+      "tag": "col_main",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -95.0,
+          0.0,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      },
+      "geometry": {
+        "height": 950.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rib_out_1",
+      "tag": "rib_out_1",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          30.0,
+          -80.0,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 165.0,
+        "length": 14.0,
+        "height": 250.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;165,0;165,45;25,250;0,250"
+      }
+    },
+    {
+      "id": "rib_out_2",
+      "tag": "rib_out_2",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          30.0,
+          80.0,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 165.0,
+        "length": 14.0,
+        "height": 250.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;165,0;165,45;25,250;0,250"
+      }
+    },
+    {
+      "id": "anc_1_rod",
+      "tag": "anc_1_rod",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          110.0,
+          -130.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D25"
+      },
+      "geometry": {
+        "height": 309.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "anc_1_wsh",
+      "tag": "anc_1_wsh",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          110.0,
+          -130.0,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 54.0,
+        "length": 54.0,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "A:0,0,27,0,180;A:0,0,27,180,180|C:0,0,26"
+      }
+    },
+    {
+      "id": "anc_1_nut",
+      "tag": "anc_1_nut",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          110.0,
+          -130.0,
+          30.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 46.0,
+        "length": 46.0,
+        "plateThicknessMm": 22.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-23,-23;23,-23;23,23;-23,23|C:0,0,26"
+      }
+    },
+    {
+      "id": "anc_2_rod",
+      "tag": "anc_2_rod",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          110.0,
+          130.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D25"
+      },
+      "geometry": {
+        "height": 309.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "anc_2_wsh",
+      "tag": "anc_2_wsh",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          110.0,
+          130.0,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 54.0,
+        "length": 54.0,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "A:0,0,27,0,180;A:0,0,27,180,180|C:0,0,26"
+      }
+    },
+    {
+      "id": "anc_2_nut",
+      "tag": "anc_2_nut",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          110.0,
+          130.0,
+          30.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 46.0,
+        "length": 46.0,
+        "plateThicknessMm": 22.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-23,-23;23,-23;23,23;-23,23|C:0,0,26"
+      }
+    },
+    {
+      "id": "anc_3_rod",
+      "tag": "anc_3_rod",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          175.0,
+          -130.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D25"
+      },
+      "geometry": {
+        "height": 309.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "anc_3_wsh",
+      "tag": "anc_3_wsh",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          175.0,
+          -130.0,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 54.0,
+        "length": 54.0,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "A:0,0,27,0,180;A:0,0,27,180,180|C:0,0,26"
+      }
+    },
+    {
+      "id": "anc_3_nut",
+      "tag": "anc_3_nut",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          175.0,
+          -130.0,
+          30.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 46.0,
+        "length": 46.0,
+        "plateThicknessMm": 22.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-23,-23;23,-23;23,23;-23,23|C:0,0,26"
+      }
+    },
+    {
+      "id": "anc_4_rod",
+      "tag": "anc_4_rod",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          175.0,
+          130.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D25"
+      },
+      "geometry": {
+        "height": 309.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "anc_4_wsh",
+      "tag": "anc_4_wsh",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          175.0,
+          130.0,
+          24.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 54.0,
+        "length": 54.0,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "A:0,0,27,0,180;A:0,0,27,180,180|C:0,0,26"
+      }
+    },
+    {
+      "id": "anc_4_nut",
+      "tag": "anc_4_nut",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          175.0,
+          130.0,
+          30.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 46.0,
+        "length": 46.0,
+        "plateThicknessMm": 22.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "-23,-23;23,-23;23,23;-23,23|C:0,0,26"
+      }
+    }
+  ]
+}

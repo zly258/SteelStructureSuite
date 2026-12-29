@@ -1,0 +1,651 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "B17 单层肋环型穹顶扇区 / GeodesicRibbedDomeSector",
+    "displayName": "B17 单层肋环型穹顶扇区 / GeodesicRibbedDomeSector",
+    "description": "90-degree single-layer ribbed steel dome sector (radius 8m, rise 4m) with 4 meridional P133 ribs, 3 concentric rings and diagonal braces.",
+    "category": "SpaceGrid",
+    "tags": [
+      "batch-b",
+      "geometry-reference",
+      "dome",
+      "single-layer",
+      "ribbed-dome"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    },
+    "designReview": "NotEvaluated. Geometry reference model without design load certification."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "RIB_0_0",
+      "tag": "RIB_0_0",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          8000.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2996.85
+      },
+      "sections": {
+        "columnSection": "P133x6"
+      },
+      "options": {
+        "endPointOffsetZ": -582.53
+      }
+    },
+    {
+      "id": "RIB_0_1",
+      "tag": "RIB_0_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2996.85,
+          0.0,
+          7417.47
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2757.87
+      },
+      "sections": {
+        "columnSection": "P133x6"
+      },
+      "options": {
+        "endPointOffsetZ": -1860.2
+      }
+    },
+    {
+      "id": "RIB_0_2",
+      "tag": "RIB_0_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5754.72,
+          0.0,
+          5557.27
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1762.82
+      },
+      "sections": {
+        "columnSection": "P133x6"
+      },
+      "options": {
+        "endPointOffsetZ": -2821.11
+      }
+    },
+    {
+      "id": "RIB_1_0",
+      "tag": "RIB_1_0",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          8000.0
+        ],
+        "rotationDeg": 30.0
+      },
+      "geometry": {
+        "span": 2996.85
+      },
+      "sections": {
+        "columnSection": "P133x6"
+      },
+      "options": {
+        "endPointOffsetZ": -582.53
+      }
+    },
+    {
+      "id": "RIB_1_1",
+      "tag": "RIB_1_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2595.35,
+          1498.43,
+          7417.47
+        ],
+        "rotationDeg": 30.0
+      },
+      "geometry": {
+        "span": 2757.87
+      },
+      "sections": {
+        "columnSection": "P133x6"
+      },
+      "options": {
+        "endPointOffsetZ": -1860.2
+      }
+    },
+    {
+      "id": "RIB_1_2",
+      "tag": "RIB_1_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4983.73,
+          2877.36,
+          5557.27
+        ],
+        "rotationDeg": 30.0
+      },
+      "geometry": {
+        "span": 1762.82
+      },
+      "sections": {
+        "columnSection": "P133x6"
+      },
+      "options": {
+        "endPointOffsetZ": -2821.11
+      }
+    },
+    {
+      "id": "RIB_2_0",
+      "tag": "RIB_2_0",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          8000.0
+        ],
+        "rotationDeg": 60.0
+      },
+      "geometry": {
+        "span": 2996.85
+      },
+      "sections": {
+        "columnSection": "P133x6"
+      },
+      "options": {
+        "endPointOffsetZ": -582.53
+      }
+    },
+    {
+      "id": "RIB_2_1",
+      "tag": "RIB_2_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1498.43,
+          2595.35,
+          7417.47
+        ],
+        "rotationDeg": 60.0
+      },
+      "geometry": {
+        "span": 2757.87
+      },
+      "sections": {
+        "columnSection": "P133x6"
+      },
+      "options": {
+        "endPointOffsetZ": -1860.2
+      }
+    },
+    {
+      "id": "RIB_2_2",
+      "tag": "RIB_2_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2877.36,
+          4983.73,
+          5557.27
+        ],
+        "rotationDeg": 60.0
+      },
+      "geometry": {
+        "span": 1762.82
+      },
+      "sections": {
+        "columnSection": "P133x6"
+      },
+      "options": {
+        "endPointOffsetZ": -2821.11
+      }
+    },
+    {
+      "id": "RIB_3_0",
+      "tag": "RIB_3_0",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          8000.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2996.85
+      },
+      "sections": {
+        "columnSection": "P133x6"
+      },
+      "options": {
+        "endPointOffsetZ": -582.53
+      }
+    },
+    {
+      "id": "RIB_3_1",
+      "tag": "RIB_3_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          2996.85,
+          7417.47
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2757.87
+      },
+      "sections": {
+        "columnSection": "P133x6"
+      },
+      "options": {
+        "endPointOffsetZ": -1860.2
+      }
+    },
+    {
+      "id": "RIB_3_2",
+      "tag": "RIB_3_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          5754.72,
+          5557.27
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1762.82
+      },
+      "sections": {
+        "columnSection": "P133x6"
+      },
+      "options": {
+        "endPointOffsetZ": -2821.11
+      }
+    },
+    {
+      "id": "RNG_0_0",
+      "tag": "RNG_0_0",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2996.85,
+          0.0,
+          7417.47
+        ],
+        "rotationDeg": 105.0
+      },
+      "geometry": {
+        "span": 1551.29
+      },
+      "sections": {
+        "columnSection": "P108x5"
+      }
+    },
+    {
+      "id": "RNG_0_1",
+      "tag": "RNG_0_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2595.35,
+          1498.43,
+          7417.47
+        ],
+        "rotationDeg": 135.0
+      },
+      "geometry": {
+        "span": 1551.29
+      },
+      "sections": {
+        "columnSection": "P108x5"
+      }
+    },
+    {
+      "id": "RNG_0_2",
+      "tag": "RNG_0_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1498.43,
+          2595.35,
+          7417.47
+        ],
+        "rotationDeg": 165.0
+      },
+      "geometry": {
+        "span": 1551.29
+      },
+      "sections": {
+        "columnSection": "P108x5"
+      }
+    },
+    {
+      "id": "RNG_1_0",
+      "tag": "RNG_1_0",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5754.72,
+          0.0,
+          5557.27
+        ],
+        "rotationDeg": 105.0
+      },
+      "geometry": {
+        "span": 2978.86
+      },
+      "sections": {
+        "columnSection": "P108x5"
+      }
+    },
+    {
+      "id": "RNG_1_1",
+      "tag": "RNG_1_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4983.73,
+          2877.36,
+          5557.27
+        ],
+        "rotationDeg": 135.0
+      },
+      "geometry": {
+        "span": 2978.86
+      },
+      "sections": {
+        "columnSection": "P108x5"
+      }
+    },
+    {
+      "id": "RNG_1_2",
+      "tag": "RNG_1_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2877.36,
+          4983.73,
+          5557.27
+        ],
+        "rotationDeg": 165.0
+      },
+      "geometry": {
+        "span": 2978.86
+      },
+      "sections": {
+        "columnSection": "P108x5"
+      }
+    },
+    {
+      "id": "RNG_2_0",
+      "tag": "RNG_2_0",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          7517.54,
+          0.0,
+          2736.16
+        ],
+        "rotationDeg": 105.0
+      },
+      "geometry": {
+        "span": 3891.37
+      },
+      "sections": {
+        "columnSection": "P108x5"
+      }
+    },
+    {
+      "id": "RNG_2_1",
+      "tag": "RNG_2_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6510.38,
+          3758.77,
+          2736.16
+        ],
+        "rotationDeg": 135.0
+      },
+      "geometry": {
+        "span": 3891.37
+      },
+      "sections": {
+        "columnSection": "P108x5"
+      }
+    },
+    {
+      "id": "RNG_2_2",
+      "tag": "RNG_2_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3758.77,
+          6510.38,
+          2736.16
+        ],
+        "rotationDeg": 165.0
+      },
+      "geometry": {
+        "span": 3891.37
+      },
+      "sections": {
+        "columnSection": "P108x5"
+      }
+    },
+    {
+      "id": "BR_0_0",
+      "tag": "BR_0_0",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2996.85,
+          0.0,
+          7417.47
+        ],
+        "rotationDeg": 55.37
+      },
+      "geometry": {
+        "span": 3496.7
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      },
+      "options": {
+        "endPointOffsetZ": -1860.2
+      }
+    },
+    {
+      "id": "BR_0_1",
+      "tag": "BR_0_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2595.35,
+          1498.43,
+          7417.47
+        ],
+        "rotationDeg": 85.37
+      },
+      "geometry": {
+        "span": 3496.7
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      },
+      "options": {
+        "endPointOffsetZ": -1860.2
+      }
+    },
+    {
+      "id": "BR_0_2",
+      "tag": "BR_0_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1498.43,
+          2595.35,
+          7417.47
+        ],
+        "rotationDeg": 115.37
+      },
+      "geometry": {
+        "span": 3496.7
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      },
+      "options": {
+        "endPointOffsetZ": -1860.2
+      }
+    },
+    {
+      "id": "BR_1_0",
+      "tag": "BR_1_0",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5754.72,
+          0.0,
+          5557.27
+        ],
+        "rotationDeg": 78.63
+      },
+      "geometry": {
+        "span": 3833.98
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      },
+      "options": {
+        "endPointOffsetZ": -2821.11
+      }
+    },
+    {
+      "id": "BR_1_1",
+      "tag": "BR_1_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4983.73,
+          2877.36,
+          5557.27
+        ],
+        "rotationDeg": 108.63
+      },
+      "geometry": {
+        "span": 3833.98
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      },
+      "options": {
+        "endPointOffsetZ": -2821.11
+      }
+    },
+    {
+      "id": "BR_1_2",
+      "tag": "BR_1_2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2877.36,
+          4983.73,
+          5557.27
+        ],
+        "rotationDeg": 138.63
+      },
+      "geometry": {
+        "span": 3833.98
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      },
+      "options": {
+        "endPointOffsetZ": -2821.11
+      }
+    }
+  ],
+  "connections": []
+}

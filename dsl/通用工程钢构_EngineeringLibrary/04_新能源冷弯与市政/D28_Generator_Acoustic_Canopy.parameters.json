@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "sourceSha256": "52fa5674c8ccaa2d496effd72d9a535eea5e7b3fcaa7abf918572a86bcd08e58",
+  "parameters": [
+    {
+      "name": "CanopyHeight",
+      "type": "length",
+      "defaultValue": "2100",
+      "min": 1600,
+      "max": 2600
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "P1",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "CanopyHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "P2",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "CanopyHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "P3",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "CanopyHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "P4",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "CanopyHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TX1",
+      "target": "originZ",
+      "constant": 200.0,
+      "terms": [
+        {
+          "parameter": "CanopyHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TX2",
+      "target": "originZ",
+      "constant": 200.0,
+      "terms": [
+        {
+          "parameter": "CanopyHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TY1",
+      "target": "originZ",
+      "constant": 200.0,
+      "terms": [
+        {
+          "parameter": "CanopyHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TY2",
+      "target": "originZ",
+      "constant": 200.0,
+      "terms": [
+        {
+          "parameter": "CanopyHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "ROOF",
+      "target": "originZ",
+      "constant": 240.0,
+      "terms": [
+        {
+          "parameter": "CanopyHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "SK1",
+      "P1"
+    ],
+    [
+      "SK2",
+      "P4"
+    ],
+    [
+      "P1",
+      "TX1"
+    ],
+    [
+      "TX1",
+      "ROOF"
+    ],
+    [
+      "TX2",
+      "ROOF"
+    ]
+  ]
+}

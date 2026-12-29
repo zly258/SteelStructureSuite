@@ -1,0 +1,301 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D48_BikeRack_Hoop_SteelRow",
+    "displayName": "倒U型自行车停放架排 / Bike-Rack Hoop Steel Row",
+    "description": "Four-hoop steel bicycle rack row mounted on twin longitudinal RHS base rails.",
+    "category": "能源冷弯货架市政与模块化钢构 / Site Furniture",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "bike-rack",
+      "site"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D48) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "RAIL_F",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1600.0,
+          -350.0,
+          20.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3200.0
+      },
+      "sections": {
+        "columnSection": "RHS60x40x3"
+      }
+    },
+    {
+      "id": "RAIL_R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1600.0,
+          350.0,
+          20.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3200.0
+      },
+      "sections": {
+        "columnSection": "RHS60x40x3"
+      }
+    },
+    {
+      "id": "HL1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200.0,
+          -350.0,
+          50.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 750.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      }
+    },
+    {
+      "id": "HR1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200.0,
+          350.0,
+          50.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 750.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      }
+    },
+    {
+      "id": "HT1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200.0,
+          -350.0,
+          824.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 700.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      }
+    },
+    {
+      "id": "HL2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -400.0,
+          -350.0,
+          50.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 750.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      }
+    },
+    {
+      "id": "HR2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -400.0,
+          350.0,
+          50.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 750.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      }
+    },
+    {
+      "id": "HT2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -400.0,
+          -350.0,
+          824.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 700.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      }
+    },
+    {
+      "id": "HL3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          400.0,
+          -350.0,
+          50.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 750.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      }
+    },
+    {
+      "id": "HR3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          400.0,
+          350.0,
+          50.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 750.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      }
+    },
+    {
+      "id": "HT3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          400.0,
+          -350.0,
+          824.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 700.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      }
+    },
+    {
+      "id": "HL4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          -350.0,
+          50.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 750.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      }
+    },
+    {
+      "id": "HR4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          350.0,
+          50.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 750.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      }
+    },
+    {
+      "id": "HT4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          -350.0,
+          824.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 700.0
+      },
+      "sections": {
+        "columnSection": "P48x3.5"
+      }
+    }
+  ]
+}

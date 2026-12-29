@@ -1,0 +1,388 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "C05_Pillar_Jib_Crane_Mast",
+    "category": "crane_hoist_handling",
+    "description": "Freestanding pillar jib crane mast with gusseted base ring, slewing collars, and braced boom",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "batch": "C",
+    "engineeringReviewStatus": "unreviewed_geometry_and_parametric_assembly",
+    "displayName": "C05_Pillar_Jib_Crane_Mast",
+    "projectName": "C05_Pillar_Jib_Crane_Mast"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "base_ring",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "radiusMm": 480,
+        "sweepDeg": 360.0,
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            180,
+            0
+          ],
+          [
+            180,
+            32
+          ],
+          [
+            0,
+            32
+          ]
+        ],
+        "role": "base_plate"
+      }
+    },
+    {
+      "id": "mast_pipe",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          32
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 4200
+      },
+      "sections": {
+        "columnSection": "P426x12"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "slew_collar_bot",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          3300
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "radiusMm": 220,
+        "sweepDeg": 360.0,
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            140,
+            0
+          ],
+          [
+            140,
+            40
+          ],
+          [
+            0,
+            40
+          ]
+        ],
+        "role": "collar"
+      }
+    },
+    {
+      "id": "slew_collar_top",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          4120
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "radiusMm": 220,
+        "sweepDeg": 360.0,
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            150,
+            0
+          ],
+          [
+            150,
+            45
+          ],
+          [
+            0,
+            45
+          ]
+        ],
+        "role": "collar"
+      }
+    },
+    {
+      "id": "jib_boom",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          180,
+          0,
+          4140
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3600.0
+      },
+      "sections": {
+        "columnSection": "HN350x175x7x11"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "knee_strut",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          200,
+          0,
+          3320
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2320.0
+      },
+      "sections": {
+        "columnSection": "F150x150x8"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 740
+      }
+    },
+    {
+      "id": "tip_stop",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3690,
+          -110,
+          3980
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 220,
+        "height": 320,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "gusset_0",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          215.0,
+          0.0,
+          32
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 340,
+        "height": 420,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "gusset_1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          107.5,
+          186.2,
+          32
+        ],
+        "rotationDeg": 60.0
+      },
+      "geometry": {
+        "span": 340,
+        "height": 420,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "gusset_2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -107.5,
+          186.2,
+          32
+        ],
+        "rotationDeg": 120.0
+      },
+      "geometry": {
+        "span": 340,
+        "height": 420,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "gusset_3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -215.0,
+          0.0,
+          32
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 340,
+        "height": 420,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "gusset_4",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -107.5,
+          -186.2,
+          32
+        ],
+        "rotationDeg": 240.0
+      },
+      "geometry": {
+        "span": 340,
+        "height": 420,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "gusset_5",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          107.5,
+          -186.2,
+          32
+        ],
+        "rotationDeg": 300.0
+      },
+      "geometry": {
+        "span": 340,
+        "height": 420,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

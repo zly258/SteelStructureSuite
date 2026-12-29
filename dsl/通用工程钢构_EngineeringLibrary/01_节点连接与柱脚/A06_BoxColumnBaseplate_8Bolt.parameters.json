@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "sourceSha256": "48c459891cd212bb3a7364b37cbba29e2ab29b910292437efe9a61bf47cb6c69",
+  "parameters": [
+    {
+      "name": "BaseplateSize",
+      "type": "length",
+      "defaultValue": "620",
+      "min": 540.0,
+      "max": 760.0
+    },
+    {
+      "name": "BaseplateThickness",
+      "type": "length",
+      "defaultValue": "30",
+      "min": 22.0,
+      "max": 48.0
+    },
+    {
+      "name": "ColumnStubHeight",
+      "type": "length",
+      "defaultValue": "1000",
+      "min": 600.0,
+      "max": 1800.0
+    },
+    {
+      "name": "BoxColumnSection",
+      "type": "section",
+      "defaultValue": "BOX300x300x14x14",
+      "choices": [
+        "BOX250x250x12x12",
+        "BOX300x300x14x14",
+        "BOX350x350x16x16"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "baseplate",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BaseplateSize",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "baseplate",
+      "target": "length",
+      "terms": [
+        {
+          "parameter": "BaseplateSize",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "baseplate",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "BaseplateThickness",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_box",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "ColumnStubHeight",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_box",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "BaseplateThickness",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "col_box",
+      "target": "columnSection",
+      "parameter": "BoxColumnSection"
+    }
+  ],
+  "contacts": [
+    [
+      "baseplate",
+      "col_box"
+    ]
+  ]
+}

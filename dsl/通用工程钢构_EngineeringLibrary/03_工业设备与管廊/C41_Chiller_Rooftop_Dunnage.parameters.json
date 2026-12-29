@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "sourceSha256": "ee07add8fd7c6b711f348b955cc9c98ffd4f10b0374cffdf76025f5bbad0f0c5",
+  "parameters": [
+    {
+      "name": "ChillerLength",
+      "type": "length",
+      "defaultValue": "4800",
+      "min": 3200,
+      "max": 6800
+    },
+    {
+      "name": "ChillerWidth",
+      "type": "length",
+      "defaultValue": "2400",
+      "min": 1600,
+      "max": 3200
+    },
+    {
+      "name": "DunnageHeight",
+      "type": "length",
+      "defaultValue": "1150",
+      "min": 850,
+      "max": 1700
+    },
+    {
+      "name": "RailSection",
+      "type": "section",
+      "defaultValue": "HN300x150x6.5x9",
+      "choices": [
+        "HN250x125x6x9",
+        "HN300x150x6.5x9",
+        "HN350x175x7x11"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "rail_F",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "ChillerLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rail_B",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "ChillerLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "xb_0",
+      "target": "span",
+      "constant": 400,
+      "terms": [
+        {
+          "parameter": "ChillerWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rail_F",
+      "target": "columnSection",
+      "parameter": "RailSection"
+    }
+  ]
+}

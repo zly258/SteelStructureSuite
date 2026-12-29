@@ -1,0 +1,186 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A33",
+    "projectName": "A33_SingleDiagonalCornerBrace",
+    "displayName": "A33 SingleDiagonalCornerBrace / 单斜撑角部节点板",
+    "description": "单斜撑角部节点板。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Bracing & Secondary Brackets",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "bracing-&-secondary-brackets"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "col_main",
+        "gusset"
+      ],
+      [
+        "beam_top",
+        "gusset"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "col_main",
+      "tag": "col_main",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "HW250x250x9x14"
+      },
+      "geometry": {
+        "height": 1300.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "beam_top",
+      "tag": "beam_top",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          125.0,
+          0.0,
+          1100.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "HN350x175x7x11"
+      },
+      "geometry": {
+        "span": 950.0
+      },
+      "options": {}
+    },
+    {
+      "id": "gusset",
+      "tag": "gusset",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          125.0,
+          0.0,
+          580.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 360.0,
+        "length": 14.0,
+        "height": 345.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "0,0;0,345;360,345;360,210;150,0"
+      }
+    },
+    {
+      "id": "diag_brace",
+      "tag": "diag_brace",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          290.0,
+          0.0,
+          580.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "SHS120x120x5"
+      },
+      "geometry": {
+        "span": 540.0
+      },
+      "options": {
+        "endPointOffsetZ": -540.0
+      }
+    },
+    {
+      "id": "cont_bot_L",
+      "tag": "cont_bot_L",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          64.75,
+          580.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 222.0,
+        "length": 120.5,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "cont_bot_R",
+      "tag": "cont_bot_R",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -64.75,
+          580.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 222.0,
+        "length": 120.5,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

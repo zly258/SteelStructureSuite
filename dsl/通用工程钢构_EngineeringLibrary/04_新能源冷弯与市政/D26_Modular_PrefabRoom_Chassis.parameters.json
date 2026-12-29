@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "sourceSha256": "dca7de0dbef4581126605752f601a5f2894d0e3e4e024657c5002ad0e2b4b029",
+  "parameters": [
+    {
+      "name": "ChassisWidth",
+      "type": "length",
+      "defaultValue": "2800",
+      "min": 2200,
+      "max": 3200
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "FX1",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ChassisWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "FX2",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ChassisWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "J1",
+      "target": "originY",
+      "constant": 40.0,
+      "terms": [
+        {
+          "parameter": "ChassisWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "J2",
+      "target": "originY",
+      "constant": 40.0,
+      "terms": [
+        {
+          "parameter": "ChassisWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "J3",
+      "target": "originY",
+      "constant": 40.0,
+      "terms": [
+        {
+          "parameter": "ChassisWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "J4",
+      "target": "originY",
+      "constant": 40.0,
+      "terms": [
+        {
+          "parameter": "ChassisWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "J5",
+      "target": "originY",
+      "constant": 40.0,
+      "terms": [
+        {
+          "parameter": "ChassisWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "J1",
+      "target": "span",
+      "constant": -80.0,
+      "terms": [
+        {
+          "parameter": "ChassisWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "J2",
+      "target": "span",
+      "constant": -80.0,
+      "terms": [
+        {
+          "parameter": "ChassisWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "J3",
+      "target": "span",
+      "constant": -80.0,
+      "terms": [
+        {
+          "parameter": "ChassisWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "J4",
+      "target": "span",
+      "constant": -80.0,
+      "terms": [
+        {
+          "parameter": "ChassisWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "J5",
+      "target": "span",
+      "constant": -80.0,
+      "terms": [
+        {
+          "parameter": "ChassisWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "STUB1",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ChassisWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "STUB2",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ChassisWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "STUB3",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ChassisWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "STUB4",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ChassisWidth",
+          "coefficient": 0.5
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "FX1",
+      "J1"
+    ],
+    [
+      "J1",
+      "FX2"
+    ],
+    [
+      "FX1",
+      "STUB1"
+    ],
+    [
+      "FX2",
+      "STUB3"
+    ]
+  ]
+}

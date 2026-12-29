@@ -1,0 +1,534 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "B50 建筑遮阳百叶钢鳍片架 / BriseSoleilSteelFinFrame",
+    "displayName": "B50 建筑遮阳百叶钢鳍片架 / BriseSoleilSteelFinFrame",
+    "description": "4.8m wide x 2.4m tall architectural brise-soleil sun-shading fin frame with outer RHS ladder frame, 5 cantilevered shading steel fins and tie rods.",
+    "category": "SecondaryFraming",
+    "tags": [
+      "batch-b",
+      "geometry-reference",
+      "facade",
+      "brise-soleil",
+      "shading-fin"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    },
+    "designReview": "NotEvaluated. Geometry reference model without design load certification."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BAR_TOP",
+      "tag": "BAR_TOP",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2400.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4800.0
+      },
+      "sections": {
+        "columnSection": "RHS150x80x6"
+      }
+    },
+    {
+      "id": "BAR_BOT",
+      "tag": "BAR_BOT",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4800.0
+      },
+      "sections": {
+        "columnSection": "RHS150x80x6"
+      }
+    },
+    {
+      "id": "TIE_OUT",
+      "tag": "TIE_OUT",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          800.0,
+          2400.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4800.0
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      }
+    },
+    {
+      "id": "TIE_OB",
+      "tag": "TIE_OB",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          800.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4800.0
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      }
+    },
+    {
+      "id": "FIN_1",
+      "tag": "FIN_1",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2400.0
+      },
+      "sections": {
+        "columnSection": "RHS120x60x5"
+      }
+    },
+    {
+      "id": "FRT_1",
+      "tag": "FRT_1",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          800.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2400.0
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      }
+    },
+    {
+      "id": "ARM_T1",
+      "tag": "ARM_T1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2400.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 800.0
+      },
+      "sections": {
+        "columnSection": "RHS80x40x4"
+      }
+    },
+    {
+      "id": "ARM_B1",
+      "tag": "ARM_B1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 800.0
+      },
+      "sections": {
+        "columnSection": "RHS80x40x4"
+      }
+    },
+    {
+      "id": "FIN_2",
+      "tag": "FIN_2",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2400.0
+      },
+      "sections": {
+        "columnSection": "RHS120x60x5"
+      }
+    },
+    {
+      "id": "FRT_2",
+      "tag": "FRT_2",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          800.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2400.0
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      }
+    },
+    {
+      "id": "ARM_T2",
+      "tag": "ARM_T2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          0.0,
+          2400.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 800.0
+      },
+      "sections": {
+        "columnSection": "RHS80x40x4"
+      }
+    },
+    {
+      "id": "ARM_B2",
+      "tag": "ARM_B2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 800.0
+      },
+      "sections": {
+        "columnSection": "RHS80x40x4"
+      }
+    },
+    {
+      "id": "FIN_3",
+      "tag": "FIN_3",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2400.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2400.0
+      },
+      "sections": {
+        "columnSection": "RHS120x60x5"
+      }
+    },
+    {
+      "id": "FRT_3",
+      "tag": "FRT_3",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2400.0,
+          800.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2400.0
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      }
+    },
+    {
+      "id": "ARM_T3",
+      "tag": "ARM_T3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2400.0,
+          0.0,
+          2400.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 800.0
+      },
+      "sections": {
+        "columnSection": "RHS80x40x4"
+      }
+    },
+    {
+      "id": "ARM_B3",
+      "tag": "ARM_B3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2400.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 800.0
+      },
+      "sections": {
+        "columnSection": "RHS80x40x4"
+      }
+    },
+    {
+      "id": "FIN_4",
+      "tag": "FIN_4",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3600.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2400.0
+      },
+      "sections": {
+        "columnSection": "RHS120x60x5"
+      }
+    },
+    {
+      "id": "FRT_4",
+      "tag": "FRT_4",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3600.0,
+          800.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2400.0
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      }
+    },
+    {
+      "id": "ARM_T4",
+      "tag": "ARM_T4",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3600.0,
+          0.0,
+          2400.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 800.0
+      },
+      "sections": {
+        "columnSection": "RHS80x40x4"
+      }
+    },
+    {
+      "id": "ARM_B4",
+      "tag": "ARM_B4",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3600.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 800.0
+      },
+      "sections": {
+        "columnSection": "RHS80x40x4"
+      }
+    },
+    {
+      "id": "FIN_5",
+      "tag": "FIN_5",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4800.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2400.0
+      },
+      "sections": {
+        "columnSection": "RHS120x60x5"
+      }
+    },
+    {
+      "id": "FRT_5",
+      "tag": "FRT_5",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4800.0,
+          800.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2400.0
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      }
+    },
+    {
+      "id": "ARM_T5",
+      "tag": "ARM_T5",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4800.0,
+          0.0,
+          2400.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 800.0
+      },
+      "sections": {
+        "columnSection": "RHS80x40x4"
+      }
+    },
+    {
+      "id": "ARM_B5",
+      "tag": "ARM_B5",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4800.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 800.0
+      },
+      "sections": {
+        "columnSection": "RHS80x40x4"
+      }
+    }
+  ],
+  "connections": []
+}

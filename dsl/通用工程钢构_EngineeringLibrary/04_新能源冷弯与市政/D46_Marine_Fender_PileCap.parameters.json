@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "sourceSha256": "f331784bf57caa6455417c20d5a2772bb49bae10b4e971995e0e43010e6c0882",
+  "parameters": [
+    {
+      "name": "PileSpan",
+      "type": "length",
+      "defaultValue": "2800",
+      "min": 2200,
+      "max": 3800
+    },
+    {
+      "name": "PileHeight",
+      "type": "length",
+      "defaultValue": "2200",
+      "min": 1800,
+      "max": 3000
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "PILE1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PileSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "PILE2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PileSpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "PCAP1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PileSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "PCAP2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PileSpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "PILE1",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PileHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PILE2",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PileHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PCAP1",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PileHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PCAP2",
+      "target": "originZ",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PileHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CAP_BM",
+      "target": "originZ",
+      "constant": 174.0,
+      "terms": [
+        {
+          "parameter": "PileHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "CAP_BM",
+      "target": "originX",
+      "constant": -200.0,
+      "terms": [
+        {
+          "parameter": "PileSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CAP_BM",
+      "target": "span",
+      "constant": 400.0,
+      "terms": [
+        {
+          "parameter": "PileSpan",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "PILE1",
+      "PCAP1"
+    ],
+    [
+      "PILE2",
+      "PCAP2"
+    ],
+    [
+      "PCAP1",
+      "CAP_BM"
+    ],
+    [
+      "PCAP2",
+      "CAP_BM"
+    ],
+    [
+      "RUB1",
+      "FENDER"
+    ],
+    [
+      "RUB2",
+      "FENDER"
+    ]
+  ]
+}

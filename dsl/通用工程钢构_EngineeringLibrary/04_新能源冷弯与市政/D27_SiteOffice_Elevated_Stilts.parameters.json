@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "sourceSha256": "8ce858152929bc635f03a6c2dd2f92de7471680a94a452590ba7cc4b8c488a01",
+  "parameters": [
+    {
+      "name": "StiltHeight",
+      "type": "length",
+      "defaultValue": "1800",
+      "min": 1200,
+      "max": 2600
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "C11",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "StiltHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "C12",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "StiltHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "C21",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "StiltHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "C22",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "StiltHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "C31",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "StiltHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "C32",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "StiltHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "GX1",
+      "target": "originZ",
+      "constant": 114.0,
+      "terms": [
+        {
+          "parameter": "StiltHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "GX2",
+      "target": "originZ",
+      "constant": 114.0,
+      "terms": [
+        {
+          "parameter": "StiltHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BY1",
+      "target": "originZ",
+      "constant": 114.0,
+      "terms": [
+        {
+          "parameter": "StiltHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BY2",
+      "target": "originZ",
+      "constant": 114.0,
+      "terms": [
+        {
+          "parameter": "StiltHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BY3",
+      "target": "originZ",
+      "constant": 114.0,
+      "terms": [
+        {
+          "parameter": "StiltHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BP11",
+      "C11"
+    ],
+    [
+      "C11",
+      "GX1"
+    ],
+    [
+      "C21",
+      "GX1"
+    ],
+    [
+      "C32",
+      "GX2"
+    ],
+    [
+      "GX1",
+      "BY2"
+    ],
+    [
+      "BY2",
+      "GX2"
+    ]
+  ]
+}

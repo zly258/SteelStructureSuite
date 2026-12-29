@@ -26,9 +26,9 @@
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <AssemblyName>SteelStructureSuite</AssemblyName>
     <RootNamespace>SteelStructureSuite</RootNamespace>
-    <Version>2.6.1</Version>
-    <AssemblyVersion>2.6.1.0</AssemblyVersion>
-    <FileVersion>2.6.1.0</FileVersion>
+    <Version>2.6.2</Version>
+    <AssemblyVersion>2.6.2.0</AssemblyVersion>
+    <FileVersion>2.6.2.0</FileVersion>
     <Product>SteelStructureSuite</Product>
     <Description>AutoCAD 参数化钢结构套件</Description>
     <Company>zhangly1403</Company>
@@ -124,6 +124,7 @@
     <Compile Include="Services\Interaction\SteelGripOverrule.cs" />
     <Compile Include="Services\Interaction\SteelOsnapOverrule.cs" />
     <Compile Include="Services\Interaction\AssemblyPlacementJig.cs" />
+    <Compile Include="Services\Interaction\DslPlacementJig.cs" />
     <Compile Include="Services\Interaction\SteelContextMenu.cs" />
     <Compile Include="Services\Interaction\MainThreadDispatcher.cs" />
     <Compile Include="Services\Diagnostics\PluginDiagnosticsLog.cs" />
@@ -221,6 +222,10 @@
     <Compile Include="Services\Dsl\DslLibraryService.cs" />
     <None Include="..\dsl\library-root.txt">
       <Link>Library\Dsl\library-root.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\dsl\library-categories.json">
+      <Link>Library\Dsl\library-categories.json</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="..\dsl\**\*.dsl.json">
@@ -456,6 +461,13 @@
     </Page>
     <Compile Include="Views\DslLibraryWindow.xaml.cs">
       <DependentUpon>DslLibraryWindow.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\DslParameterDialog.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\DslParameterDialog.xaml.cs">
+      <DependentUpon>DslParameterDialog.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\AssemblyLibraryWindow.xaml.cs">
       <DependentUpon>AssemblyLibraryWindow.xaml</DependentUpon>

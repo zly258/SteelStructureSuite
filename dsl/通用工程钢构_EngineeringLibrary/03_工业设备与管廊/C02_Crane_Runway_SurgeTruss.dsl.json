@@ -1,0 +1,386 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "C02_Crane_Runway_SurgeTruss",
+    "category": "crane_hoist_handling",
+    "description": "Crane runway horizontal surge truss with Warren angle bracing and inspection grating",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "batch": "C",
+    "engineeringReviewStatus": "unreviewed_geometry_and_parametric_assembly",
+    "displayName": "C02_Crane_Runway_SurgeTruss",
+    "projectName": "C02_Crane_Runway_SurgeTruss"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "main_chord_bot",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "HN500x200x10x16"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "aux_chord",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          1200,
+          300
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "C25a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "top_rail_tie",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          300
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "HN250x125x6x9"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "rail_pad_0",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          250
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 360,
+        "length": 280,
+        "plateThicknessMm": 18
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "rail_pad_1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000,
+          0,
+          250
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 360,
+        "length": 280,
+        "plateThicknessMm": 18
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "strut_0",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0,
+          300
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1200.0
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "strut_1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1500.0,
+          0,
+          300
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1200.0
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "strut_2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          0,
+          300
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1200.0
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "strut_3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4500.0,
+          0,
+          300
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1200.0
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "strut_4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0,
+          300
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1200.0
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "diag_0",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0,
+          300
+        ],
+        "rotationDeg": 38.66
+      },
+      "geometry": {
+        "span": 1920.94
+      },
+      "sections": {
+        "columnSection": "L90x90x7"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "diag_1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1500.0,
+          1200,
+          300
+        ],
+        "rotationDeg": -38.66
+      },
+      "geometry": {
+        "span": 1920.94
+      },
+      "sections": {
+        "columnSection": "L90x90x7"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "diag_2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          0,
+          300
+        ],
+        "rotationDeg": 38.66
+      },
+      "geometry": {
+        "span": 1920.94
+      },
+      "sections": {
+        "columnSection": "L90x90x7"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "diag_3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4500.0,
+          1200,
+          300
+        ],
+        "rotationDeg": -38.66
+      },
+      "geometry": {
+        "span": 1920.94
+      },
+      "sections": {
+        "columnSection": "L90x90x7"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "walk_deck_1",
+      "structureType": "WeldedGratingPanel",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          200,
+          200,
+          310
+        ],
+        "rotationDeg": 0.0
+      },
+      "material": "Q235B",
+      "weldedGratingPanel": {
+        "role": "walkway_grating",
+        "lengthMm": 2400,
+        "widthMm": 800,
+        "bearingDepthMm": 32.0,
+        "bearingThicknessMm": 5.0,
+        "bearingPitchMm": 40.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 6.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    },
+    {
+      "id": "walk_deck_2",
+      "structureType": "WeldedGratingPanel",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3400,
+          200,
+          310
+        ],
+        "rotationDeg": 0.0
+      },
+      "material": "Q235B",
+      "weldedGratingPanel": {
+        "role": "walkway_grating",
+        "lengthMm": 2400,
+        "widthMm": 800,
+        "bearingDepthMm": 32.0,
+        "bearingThicknessMm": 5.0,
+        "bearingPitchMm": 40.0,
+        "crossbarShape": "Round",
+        "crossbarDiameterMm": 6.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 5.0
+      }
+    }
+  ]
+}

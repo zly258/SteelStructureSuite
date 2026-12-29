@@ -1,0 +1,456 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "B13 短柱组合楼盖桁架 / StubGirderFloorTruss",
+    "displayName": "B13 短柱组合楼盖桁架 / StubGirderFloorTruss",
+    "description": "12m stub-girder floor truss with continuous bottom HN400 girder, 4 short top HN250 stubs, and transverse HN300 floor beams.",
+    "category": "RoofTruss",
+    "tags": [
+      "batch-b",
+      "geometry-reference",
+      "truss",
+      "stub-girder",
+      "floor-system"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    },
+    "designReview": "NotEvaluated. Geometry reference model without design load certification."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BG",
+      "tag": "BG",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 12000.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      }
+    },
+    {
+      "id": "STUB1",
+      "tag": "STUB1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          400.0,
+          0.0,
+          620.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1600.0
+      },
+      "sections": {
+        "columnSection": "HN250x125x6x9"
+      }
+    },
+    {
+      "id": "SP1_A",
+      "tag": "SP1_A",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          650.0,
+          0.0,
+          200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 420.0
+      },
+      "sections": {
+        "columnSection": "HW175x175x7.5x11"
+      }
+    },
+    {
+      "id": "SP1_B",
+      "tag": "SP1_B",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1750.0,
+          0.0,
+          200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 420.0
+      },
+      "sections": {
+        "columnSection": "HW175x175x7.5x11"
+      }
+    },
+    {
+      "id": "STUB2",
+      "tag": "STUB2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3800.0,
+          0.0,
+          620.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1600.0
+      },
+      "sections": {
+        "columnSection": "HN250x125x6x9"
+      }
+    },
+    {
+      "id": "SP2_A",
+      "tag": "SP2_A",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4050.0,
+          0.0,
+          200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 420.0
+      },
+      "sections": {
+        "columnSection": "HW175x175x7.5x11"
+      }
+    },
+    {
+      "id": "SP2_B",
+      "tag": "SP2_B",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5150.0,
+          0.0,
+          200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 420.0
+      },
+      "sections": {
+        "columnSection": "HW175x175x7.5x11"
+      }
+    },
+    {
+      "id": "STUB3",
+      "tag": "STUB3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6600.0,
+          0.0,
+          620.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1600.0
+      },
+      "sections": {
+        "columnSection": "HN250x125x6x9"
+      }
+    },
+    {
+      "id": "SP3_A",
+      "tag": "SP3_A",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6850.0,
+          0.0,
+          200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 420.0
+      },
+      "sections": {
+        "columnSection": "HW175x175x7.5x11"
+      }
+    },
+    {
+      "id": "SP3_B",
+      "tag": "SP3_B",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          7950.0,
+          0.0,
+          200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 420.0
+      },
+      "sections": {
+        "columnSection": "HW175x175x7.5x11"
+      }
+    },
+    {
+      "id": "STUB4",
+      "tag": "STUB4",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          10000.0,
+          0.0,
+          620.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1600.0
+      },
+      "sections": {
+        "columnSection": "HN250x125x6x9"
+      }
+    },
+    {
+      "id": "SP4_A",
+      "tag": "SP4_A",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          10250.0,
+          0.0,
+          200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 420.0
+      },
+      "sections": {
+        "columnSection": "HW175x175x7.5x11"
+      }
+    },
+    {
+      "id": "SP4_B",
+      "tag": "SP4_B",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          11350.0,
+          0.0,
+          200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 420.0
+      },
+      "sections": {
+        "columnSection": "HW175x175x7.5x11"
+      }
+    },
+    {
+      "id": "XB1",
+      "tag": "XB1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2900.0,
+          -2200.0,
+          550.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 4400.0
+      },
+      "sections": {
+        "columnSection": "HN300x150x6.5x9"
+      }
+    },
+    {
+      "id": "XB2",
+      "tag": "XB2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          -2200.0,
+          550.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 4400.0
+      },
+      "sections": {
+        "columnSection": "HN300x150x6.5x9"
+      }
+    },
+    {
+      "id": "XB3",
+      "tag": "XB3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          9100.0,
+          -2200.0,
+          550.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 4400.0
+      },
+      "sections": {
+        "columnSection": "HN300x150x6.5x9"
+      }
+    },
+    {
+      "id": "COL_L",
+      "tag": "COL_L",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          -1800.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2600.0
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15"
+      }
+    },
+    {
+      "id": "COL_R",
+      "tag": "COL_R",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000.0,
+          0.0,
+          -1800.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2600.0
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15"
+      }
+    },
+    {
+      "id": "BP_L",
+      "tag": "BP_L",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          -1824.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 460.0,
+        "length": 460.0,
+        "plateThicknessMm": 24.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BP_R",
+      "tag": "BP_R",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000.0,
+          0.0,
+          -1824.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 460.0,
+        "length": 460.0,
+        "plateThicknessMm": 24.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    }
+  ],
+  "connections": []
+}

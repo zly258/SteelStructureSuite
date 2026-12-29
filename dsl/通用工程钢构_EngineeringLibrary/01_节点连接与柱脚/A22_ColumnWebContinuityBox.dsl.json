@@ -1,0 +1,237 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A22",
+    "projectName": "A22_ColumnWebContinuityBox",
+    "displayName": "A22 ColumnWebContinuityBox / 柱腹板加劲肋连续板盒",
+    "description": "柱腹板加劲肋连续板盒。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Moment & Shear Connections",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "moment-&-shear-connections"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "col_main",
+        "cont_top_L"
+      ],
+      [
+        "col_main",
+        "cont_bot_L"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "col_main",
+      "tag": "col_main",
+      "structureType": "SteelColumn",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "HW350x350x12x19"
+      },
+      "geometry": {
+        "height": 1200.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "cont_top_L",
+      "tag": "cont_top_L",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          90.5,
+          790.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 312.0,
+        "length": 169.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "cont_top_R",
+      "tag": "cont_top_R",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -90.5,
+          790.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 312.0,
+        "length": 169.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "cont_bot_L",
+      "tag": "cont_bot_L",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          90.5,
+          392.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 312.0,
+        "length": 169.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "cont_bot_R",
+      "tag": "cont_bot_R",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -90.5,
+          392.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 312.0,
+        "length": 169.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "doubler_L",
+      "tag": "doubler_L",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -156.0,
+          13.0,
+          410.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 312.0,
+        "length": 14.0,
+        "height": 380.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "doubler_R",
+      "tag": "doubler_R",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -156.0,
+          -13.0,
+          410.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 312.0,
+        "length": 14.0,
+        "height": 380.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "back_bar_top",
+      "tag": "back_bar_top",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          175.0,
+          0.0,
+          790.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 12.0,
+        "length": 300.0,
+        "height": 18.0,
+        "plateThicknessMm": 300.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

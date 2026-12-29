@@ -1,0 +1,259 @@
+{
+  "version": 1,
+  "sourceSha256": "1aed243e8ac4f085b0bd7f117fe4feb5652624e8dec2977e5350e75512d2628e",
+  "parameters": [
+    {
+      "name": "cageInnerRadius",
+      "type": "length",
+      "defaultValue": "350",
+      "min": 325,
+      "max": 425
+    },
+    {
+      "name": "hoopSpacing",
+      "type": "length",
+      "defaultValue": "600",
+      "min": 450,
+      "max": 900
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "hoop_B",
+      "target": "profileRevolution.radiusMm",
+      "terms": [
+        {
+          "parameter": "cageInnerRadius",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "hoop_T",
+      "target": "profileRevolution.radiusMm",
+      "terms": [
+        {
+          "parameter": "cageInnerRadius",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "hoop_T",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "hoopSpacing",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "rib_1",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "cageInnerRadius",
+          "coefficient": 0.984807753012208
+        }
+      ],
+      "constant": 4.405498
+    },
+    {
+      "nodeId": "rib_2",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "cageInnerRadius",
+          "coefficient": 0.766044443118978
+        }
+      ],
+      "constant": 18.984108
+    },
+    {
+      "nodeId": "rib_3",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "cageInnerRadius",
+          "coefficient": 6.123233995736766e-17
+        }
+      ],
+      "constant": 20.0
+    },
+    {
+      "nodeId": "rib_4",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "cageInnerRadius",
+          "coefficient": -0.7660444431189779
+        }
+      ],
+      "constant": 6.727397
+    },
+    {
+      "nodeId": "rib_5",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "cageInnerRadius",
+          "coefficient": -0.984807753012208
+        }
+      ],
+      "constant": -11.351426
+    },
+    {
+      "nodeId": "rib_1",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "cageInnerRadius",
+          "coefficient": -0.17364817766693033
+        }
+      ],
+      "constant": -21.08534
+    },
+    {
+      "nodeId": "rib_2",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "cageInnerRadius",
+          "coefficient": 0.6427876096865393
+        }
+      ],
+      "constant": -10.178588
+    },
+    {
+      "nodeId": "rib_3",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "cageInnerRadius",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 8.0
+    },
+    {
+      "nodeId": "rib_4",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "cageInnerRadius",
+          "coefficient": 0.6427876096865395
+        }
+      ],
+      "constant": 20.46319
+    },
+    {
+      "nodeId": "rib_5",
+      "target": "originY",
+      "terms": [
+        {
+          "parameter": "cageInnerRadius",
+          "coefficient": -0.17364817766693047
+        }
+      ],
+      "constant": 18.30697
+    },
+    {
+      "nodeId": "rib_1",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "hoopSpacing",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 100.0
+    },
+    {
+      "nodeId": "rib_2",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "hoopSpacing",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 100.0
+    },
+    {
+      "nodeId": "rib_3",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "hoopSpacing",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 100.0
+    },
+    {
+      "nodeId": "rib_4",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "hoopSpacing",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 100.0
+    },
+    {
+      "nodeId": "rib_5",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "hoopSpacing",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": 100.0
+    }
+  ],
+  "contacts": [
+    [
+      "hoop_B",
+      "rib_1"
+    ],
+    [
+      "hoop_T",
+      "rib_1"
+    ],
+    [
+      "hoop_B",
+      "rib_2"
+    ],
+    [
+      "hoop_T",
+      "rib_2"
+    ],
+    [
+      "hoop_B",
+      "rib_3"
+    ],
+    [
+      "hoop_T",
+      "rib_3"
+    ],
+    [
+      "hoop_B",
+      "rib_4"
+    ],
+    [
+      "hoop_T",
+      "rib_4"
+    ],
+    [
+      "hoop_B",
+      "rib_5"
+    ],
+    [
+      "hoop_T",
+      "rib_5"
+    ]
+  ]
+}

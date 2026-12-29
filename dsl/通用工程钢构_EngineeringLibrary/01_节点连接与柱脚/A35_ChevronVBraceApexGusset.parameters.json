@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "sourceSha256": "f49158165151d97dbfd91b7dd54966d06bdc4d8f791bf84ed9a02817d62ed146",
+  "parameters": [
+    {
+      "name": "BeamLength",
+      "type": "length",
+      "defaultValue": "1500",
+      "min": 1000.0,
+      "max": 2400.0
+    },
+    {
+      "name": "BeamSection",
+      "type": "section",
+      "defaultValue": "HN400x200x8x13",
+      "choices": [
+        "HN350x175x7x11",
+        "HN400x200x8x13",
+        "HN450x200x9x14"
+      ]
+    },
+    {
+      "name": "BraceSection",
+      "type": "section",
+      "defaultValue": "SHS140x140x6",
+      "choices": [
+        "SHS120x120x5",
+        "SHS140x140x6",
+        "SHS150x150x6"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "beam_top",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BeamLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "beam_top",
+      "target": "columnSection",
+      "parameter": "BeamSection"
+    },
+    {
+      "nodeId": "brace_L",
+      "target": "columnSection",
+      "parameter": "BraceSection"
+    },
+    {
+      "nodeId": "brace_R",
+      "target": "columnSection",
+      "parameter": "BraceSection"
+    }
+  ],
+  "contacts": [
+    [
+      "beam_top",
+      "apex_gusset"
+    ]
+  ]
+}

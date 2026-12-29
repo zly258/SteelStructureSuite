@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "sourceSha256": "b59fd00ccd45596878c2fa66fcfadc5b32f52cbadac50abdcf488f85164bc700",
+  "parameters": [
+    {
+      "name": "SkidLength",
+      "type": "length",
+      "defaultValue": "3600",
+      "min": 2600,
+      "max": 4800
+    },
+    {
+      "name": "SkidWidth",
+      "type": "length",
+      "defaultValue": "2000",
+      "min": 1400,
+      "max": 2800
+    },
+    {
+      "name": "PedestalHeight",
+      "type": "length",
+      "defaultValue": "950",
+      "min": 650,
+      "max": 1400
+    },
+    {
+      "name": "SideBeam",
+      "type": "section",
+      "defaultValue": "HN350x175x7x11",
+      "choices": [
+        "HN300x150x6.5x9",
+        "HN350x175x7x11",
+        "HN400x200x8x13"
+      ]
+    },
+    {
+      "name": "PedestalSection",
+      "type": "section",
+      "defaultValue": "HW200x200x8x12",
+      "choices": [
+        "HW175x175x7.5x11",
+        "HW200x200x8x12",
+        "HW250x250x9x14"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "side_F",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "SkidLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "side_B",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "SkidLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "end_L",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "SkidWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "end_R",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "SkidWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "side_F",
+      "target": "columnSection",
+      "parameter": "SideBeam"
+    },
+    {
+      "nodeId": "ped_00",
+      "target": "columnSection",
+      "parameter": "PedestalSection"
+    }
+  ]
+}

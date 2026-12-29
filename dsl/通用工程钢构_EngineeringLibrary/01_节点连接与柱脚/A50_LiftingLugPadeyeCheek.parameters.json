@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "sourceSha256": "05ba6a6ccbe018131fc7f60974de9accb81af967f9e6c2ba246a7b0f6b387eed",
+  "parameters": [
+    {
+      "name": "BaseplateWidth",
+      "type": "length",
+      "defaultValue": "440",
+      "min": 360.0,
+      "max": 600.0
+    },
+    {
+      "name": "BaseplateLength",
+      "type": "length",
+      "defaultValue": "260",
+      "min": 200.0,
+      "max": 380.0
+    },
+    {
+      "name": "BaseplateThickness",
+      "type": "length",
+      "defaultValue": "24",
+      "min": 16.0,
+      "max": 40.0
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "base_plate",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "BaseplateWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "base_plate",
+      "target": "length",
+      "terms": [
+        {
+          "parameter": "BaseplateLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "base_plate",
+      "target": "plateThicknessMm",
+      "terms": [
+        {
+          "parameter": "BaseplateThickness",
+          "coefficient": 1.0
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "base_plate",
+      "padeye_main"
+    ],
+    [
+      "padeye_main",
+      "cheek_L"
+    ],
+    [
+      "padeye_main",
+      "cheek_R"
+    ]
+  ]
+}

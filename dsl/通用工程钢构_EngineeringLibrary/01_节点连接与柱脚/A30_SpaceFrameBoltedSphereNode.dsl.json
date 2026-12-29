@@ -1,0 +1,239 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A30",
+    "projectName": "A30_SpaceFrameBoltedSphereNode",
+    "displayName": "A30 SpaceFrameBoltedSphereNode / 网架螺栓球节点",
+    "description": "网架螺栓球节点。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Bolted Splices & Joints",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "bolted-splices-&-joints"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": []
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "mero_ball",
+      "tag": "mero_ball",
+      "structureType": "SphericalJoint",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          300.0
+        ],
+        "rotationDeg": 0
+      },
+      "sphericalJoint": {
+        "outerDiameterMm": 220.0,
+        "wallThicknessMm": 0.0,
+        "boreDiameterMm": 36.0,
+        "boreAxis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "role": "BoltedSphereNode"
+      }
+    },
+    {
+      "id": "sleeve_px",
+      "tag": "sleeve_px",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          110.0,
+          0.0,
+          300.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "P102x4"
+      },
+      "geometry": {
+        "span": 60.0
+      },
+      "options": {}
+    },
+    {
+      "id": "sleeve_nx",
+      "tag": "sleeve_nx",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -170.0,
+          0.0,
+          300.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "P102x4"
+      },
+      "geometry": {
+        "span": 60.0
+      },
+      "options": {}
+    },
+    {
+      "id": "chord_px",
+      "tag": "chord_px",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          170.0,
+          0.0,
+          300.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "P76x4"
+      },
+      "geometry": {
+        "span": 460.0
+      },
+      "options": {}
+    },
+    {
+      "id": "chord_nx",
+      "tag": "chord_nx",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -630.0,
+          0.0,
+          300.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "P76x4"
+      },
+      "geometry": {
+        "span": 460.0
+      },
+      "options": {}
+    },
+    {
+      "id": "chord_py",
+      "tag": "chord_py",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          110.0,
+          300.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "sections": {
+        "columnSection": "P76x4"
+      },
+      "geometry": {
+        "span": 480.0
+      },
+      "options": {}
+    },
+    {
+      "id": "chord_ny",
+      "tag": "chord_ny",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -110.0,
+          300.0
+        ],
+        "rotationDeg": -90.0
+      },
+      "sections": {
+        "columnSection": "P76x4"
+      },
+      "geometry": {
+        "span": 480.0
+      },
+      "options": {}
+    },
+    {
+      "id": "diag_1",
+      "tag": "diag_1",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          90.0,
+          90.0,
+          390.0
+        ],
+        "rotationDeg": 45.0
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      },
+      "geometry": {
+        "span": 400.0
+      },
+      "options": {
+        "endPointOffsetZ": 260.0
+      }
+    },
+    {
+      "id": "diag_2",
+      "tag": "diag_2",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -90.0,
+          90.0,
+          390.0
+        ],
+        "rotationDeg": 135.0
+      },
+      "sections": {
+        "columnSection": "P60x4"
+      },
+      "geometry": {
+        "span": 400.0
+      },
+      "options": {
+        "endPointOffsetZ": 260.0
+      }
+    }
+  ]
+}

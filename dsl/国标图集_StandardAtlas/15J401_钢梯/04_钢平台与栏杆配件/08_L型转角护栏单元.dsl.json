@@ -1,0 +1,298 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "name": "08_L型转角护栏单元",
+    "projectName": "08_L型转角护栏单元",
+    "caseId": "04_钢平台与栏杆配件/08_L型转角护栏单元",
+    "description": "1200×1200×1050 mm L型转角护栏单元（转角立柱+双向P42.4/P32扶手横杆+外角对接踢脚板）",
+    "standard": "15J401 / GB 4053.3-2009 / GB 50017-2017",
+    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "geometryOnlyReference": true,
+    "notes": "15J401《钢梯》名义参考尺寸；Windows AutoCAD 2026 真机待复核",
+    "displayName": "08_L型转角护栏单元"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "bp_O",
+      "tag": "转角柱底板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 120,
+        "length": 120,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Horizontal",
+        "plateContourSerialized": "-60,-60;60,-60;60,60;-60,60|C:-38,-38,14;38,-38,14;-38,38,14;38,38,14"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "bp_X",
+      "tag": "X端柱底板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 120,
+        "length": 120,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Horizontal",
+        "plateContourSerialized": "-60,-60;60,-60;60,60;-60,60|C:-38,-38,14;38,-38,14;-38,38,14;38,38,14"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "bp_Y",
+      "tag": "Y端柱底板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          1200.0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 120,
+        "length": 120,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Horizontal",
+        "plateContourSerialized": "-60,-60;60,-60;60,60;-60,60|C:-38,-38,14;38,-38,14;-38,38,14;38,38,14"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "post_O",
+      "tag": "转角立柱",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          10.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 997.6
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "post_X",
+      "tag": "X端立柱",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          0,
+          10.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 997.6
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "post_Y",
+      "tag": "Y端立柱",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          1200.0,
+          10.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 997.6
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "rt_X",
+      "tag": "顶部扶手_X向",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -21.2,
+          0,
+          1028.8
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1242.4
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "rt_Y",
+      "tag": "顶部扶手_Y向",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          21.2,
+          1028.8
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1200.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "rm_X",
+      "tag": "中间横杆_X向",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          21.2,
+          0,
+          530.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1157.6
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "rm_Y",
+      "tag": "中间横杆_Y向",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          21.2,
+          530.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1157.6
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "toe_X",
+      "tag": "踢脚板_X向",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -27.2,
+          -24.2,
+          10
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1248.4,
+        "height": 100,
+        "plateThicknessMm": 6
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "toe_Y",
+      "tag": "踢脚板_Y向",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -24.2,
+          -21.2,
+          10
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1242.4,
+        "height": 100,
+        "plateThicknessMm": 6
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      },
+      "material": "Q235B"
+    }
+  ]
+}

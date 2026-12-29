@@ -1127,7 +1127,7 @@ namespace SteelStructureSuite.Tests
         {
             var index = DslCapabilityCatalogExporter.BuildCapabilityIndex();
             Assert.Equal("1.0.0", index.DslVersion);
-            Assert.Equal("2.6.0", index.SuiteVersion);
+            Assert.Equal("2.6.2", index.SuiteVersion);
             Assert.Equal(156, index.StructureCount);
             Assert.Equal(51, index.ConnectionCount);
             Assert.Equal(207, index.Entries.Count);

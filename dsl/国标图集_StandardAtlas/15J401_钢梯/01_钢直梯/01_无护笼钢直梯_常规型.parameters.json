@@ -1,0 +1,504 @@
+{
+  "version": 1,
+  "sourceSha256": "cc0d3c49a89247773200ced5976d01ddcfc74bb293505d31ba33d5a2b3cd8e57",
+  "parameters": [
+    {
+      "name": "LadderHeight",
+      "type": "length",
+      "defaultValue": "2800",
+      "min": 1500,
+      "max": 4500
+    },
+    {
+      "name": "ClearWidth",
+      "type": "length",
+      "defaultValue": "500",
+      "min": 400,
+      "max": 650
+    },
+    {
+      "name": "StileSection",
+      "type": "section",
+      "defaultValue": "-50x6",
+      "choices": [
+        "-40x5",
+        "-50x5",
+        "-50x6",
+        "-60x6"
+      ]
+    },
+    {
+      "name": "RungSection",
+      "type": "section",
+      "defaultValue": "D20",
+      "choices": [
+        "D16",
+        "D18",
+        "D20",
+        "D22",
+        "D25"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "stile_L",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "stile_L",
+      "target": "columnSection",
+      "parameter": "StileSection"
+    },
+    {
+      "nodeId": "stile_R",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "stile_R",
+      "target": "columnSection",
+      "parameter": "StileSection"
+    },
+    {
+      "nodeId": "stile_L",
+      "target": "height",
+      "constant": 1040,
+      "terms": [
+        {
+          "parameter": "LadderHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "stile_R",
+      "target": "height",
+      "constant": 1040,
+      "terms": [
+        {
+          "parameter": "LadderHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rg_rung_01",
+      "target": "originX",
+      "constant": 3.0,
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "rg_rung_01",
+      "target": "span",
+      "constant": -6.0,
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rg_rung_01",
+      "target": "columnSection",
+      "parameter": "RungSection"
+    },
+    {
+      "nodeId": "rg_rung_02",
+      "target": "originX",
+      "constant": 3.0,
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "rg_rung_02",
+      "target": "span",
+      "constant": -6.0,
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rg_rung_02",
+      "target": "columnSection",
+      "parameter": "RungSection"
+    },
+    {
+      "nodeId": "rg_rung_03",
+      "target": "originX",
+      "constant": 3.0,
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "rg_rung_03",
+      "target": "span",
+      "constant": -6.0,
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rg_rung_03",
+      "target": "columnSection",
+      "parameter": "RungSection"
+    },
+    {
+      "nodeId": "rg_rung_04",
+      "target": "originX",
+      "constant": 3.0,
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "rg_rung_04",
+      "target": "span",
+      "constant": -6.0,
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rg_rung_04",
+      "target": "columnSection",
+      "parameter": "RungSection"
+    },
+    {
+      "nodeId": "rg_rung_05",
+      "target": "originX",
+      "constant": 3.0,
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "rg_rung_05",
+      "target": "span",
+      "constant": -6.0,
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rg_rung_05",
+      "target": "columnSection",
+      "parameter": "RungSection"
+    },
+    {
+      "nodeId": "rg_rung_06",
+      "target": "originX",
+      "constant": 3.0,
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "rg_rung_06",
+      "target": "span",
+      "constant": -6.0,
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rg_rung_06",
+      "target": "columnSection",
+      "parameter": "RungSection"
+    },
+    {
+      "nodeId": "rg_rung_07",
+      "target": "originX",
+      "constant": 3.0,
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "rg_rung_07",
+      "target": "span",
+      "constant": -6.0,
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rg_rung_07",
+      "target": "columnSection",
+      "parameter": "RungSection"
+    },
+    {
+      "nodeId": "rg_rung_08",
+      "target": "originX",
+      "constant": 3.0,
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "rg_rung_08",
+      "target": "span",
+      "constant": -6.0,
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rg_rung_08",
+      "target": "columnSection",
+      "parameter": "RungSection"
+    },
+    {
+      "nodeId": "rg_rung_09",
+      "target": "originX",
+      "constant": 3.0,
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "rg_rung_09",
+      "target": "span",
+      "constant": -6.0,
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rg_rung_09",
+      "target": "columnSection",
+      "parameter": "RungSection"
+    }
+  ],
+  "constraints": [
+    {
+      "description": "Ladder height within practical 15J401 range",
+      "minimum": 1500,
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "LadderHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "description": "Clear width within practical 15J401 range",
+      "minimum": 400,
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "ClearWidth",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "bp_base_L",
+      "stile_L"
+    ],
+    [
+      "bp_base_R",
+      "stile_R"
+    ],
+    [
+      "rg_rung_01",
+      "stile_L"
+    ],
+    [
+      "rg_rung_01",
+      "stile_R"
+    ],
+    [
+      "rg_rung_02",
+      "stile_L"
+    ],
+    [
+      "rg_rung_02",
+      "stile_R"
+    ],
+    [
+      "rg_rung_03",
+      "stile_L"
+    ],
+    [
+      "rg_rung_03",
+      "stile_R"
+    ],
+    [
+      "rg_rung_04",
+      "stile_L"
+    ],
+    [
+      "rg_rung_04",
+      "stile_R"
+    ],
+    [
+      "rg_rung_05",
+      "stile_L"
+    ],
+    [
+      "rg_rung_05",
+      "stile_R"
+    ],
+    [
+      "rg_rung_06",
+      "stile_L"
+    ],
+    [
+      "rg_rung_06",
+      "stile_R"
+    ],
+    [
+      "rg_rung_07",
+      "stile_L"
+    ],
+    [
+      "rg_rung_07",
+      "stile_R"
+    ],
+    [
+      "rg_rung_08",
+      "stile_L"
+    ],
+    [
+      "rg_rung_08",
+      "stile_R"
+    ],
+    [
+      "rg_rung_09",
+      "stile_L"
+    ],
+    [
+      "rg_rung_09",
+      "stile_R"
+    ],
+    [
+      "wb_arm_L1",
+      "stile_L"
+    ],
+    [
+      "wb_arm_R1",
+      "stile_R"
+    ],
+    [
+      "wb_arm_L1",
+      "wb_wpl_L1"
+    ],
+    [
+      "wb_arm_R1",
+      "wb_wpl_R1"
+    ],
+    [
+      "wb_arm_L2",
+      "stile_L"
+    ],
+    [
+      "wb_arm_R2",
+      "stile_R"
+    ],
+    [
+      "wb_arm_L2",
+      "wb_wpl_L2"
+    ],
+    [
+      "wb_arm_R2",
+      "wb_wpl_R2"
+    ],
+    [
+      "wb_arm_L3",
+      "stile_L"
+    ],
+    [
+      "wb_arm_R3",
+      "stile_R"
+    ],
+    [
+      "wb_arm_L3",
+      "wb_wpl_L3"
+    ],
+    [
+      "wb_arm_R3",
+      "wb_wpl_R3"
+    ],
+    [
+      "top_ret_L",
+      "stile_L"
+    ],
+    [
+      "top_ret_R",
+      "stile_R"
+    ]
+  ]
+}

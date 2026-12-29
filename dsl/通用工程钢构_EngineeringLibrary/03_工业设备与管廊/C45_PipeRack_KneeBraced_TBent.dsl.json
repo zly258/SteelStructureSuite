@@ -1,0 +1,204 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "C45_PipeRack_KneeBraced_TBent",
+    "category": "specialized_piping",
+    "description": "Single-column pipe-rack knee-braced T-bent with double cantilever tiers and gusseted base",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "batch": "C",
+    "engineeringReviewStatus": "unreviewed_geometry_and_parametric_assembly",
+    "displayName": "C45_PipeRack_KneeBraced_TBent",
+    "projectName": "C45_PipeRack_KneeBraced_TBent"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "bp",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 560,
+        "length": 560,
+        "plateThicknessMm": 26
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "col_main",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          26
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 4174
+      },
+      "sections": {
+        "columnSection": "HW300x300x10x15"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "arm_top",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1800.0,
+          0,
+          4200
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3600.0
+      },
+      "sections": {
+        "columnSection": "HN350x175x7x11"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "arm_low",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1296.0,
+          0,
+          3050
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2592.0
+      },
+      "sections": {
+        "columnSection": "HN250x125x6x9"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "knee_L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          3150
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 1224.0
+      },
+      "sections": {
+        "columnSection": "SHS120x120x8"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 970
+      }
+    },
+    {
+      "id": "knee_R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          3150
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1224.0
+      },
+      "sections": {
+        "columnSection": "SHS120x120x8"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 970
+      }
+    },
+    {
+      "id": "base_gL",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -260,
+          0,
+          26
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 160,
+        "height": 320,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "base_gR",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          100,
+          0,
+          26
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 160,
+        "height": 320,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

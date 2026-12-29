@@ -1,0 +1,414 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "C31_Tank_Roof_CenterColumn",
+    "category": "vessels_tanks_exchangers",
+    "description": "Vertical storage tank roof center-column support with gusseted base and eight radial rafters",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "batch": "C",
+    "engineeringReviewStatus": "unreviewed_geometry_and_parametric_assembly",
+    "displayName": "C31_Tank_Roof_CenterColumn",
+    "projectName": "C31_Tank_Roof_CenterColumn"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "base_ring",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "radiusMm": 10,
+        "sweepDeg": 360.0,
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            520,
+            0
+          ],
+          [
+            520,
+            28
+          ],
+          [
+            0,
+            28
+          ]
+        ],
+        "role": "center_base"
+      }
+    },
+    {
+      "id": "center_pipe",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          28
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 5200
+      },
+      "sections": {
+        "columnSection": "P351x10"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "spider_cap",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          5228
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "radiusMm": 10,
+        "sweepDeg": 360.0,
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            480,
+            0
+          ],
+          [
+            480,
+            28
+          ],
+          [
+            0,
+            28
+          ]
+        ],
+        "role": "spider_cap"
+      }
+    },
+    {
+      "id": "rafter_0",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          300.0,
+          0.0,
+          5210
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1800.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": -230
+      }
+    },
+    {
+      "id": "base_gus_0",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          180.0,
+          0.0,
+          28
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 300,
+        "height": 340,
+        "plateThicknessMm": 14
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "rafter_1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          212.13,
+          212.13,
+          5210
+        ],
+        "rotationDeg": 45.0
+      },
+      "geometry": {
+        "span": 1800.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": -230
+      }
+    },
+    {
+      "id": "rafter_2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          300.0,
+          5210
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1800.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": -230
+      }
+    },
+    {
+      "id": "base_gus_2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          180.0,
+          28
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 300,
+        "height": 340,
+        "plateThicknessMm": 14
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "rafter_3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -212.13,
+          212.13,
+          5210
+        ],
+        "rotationDeg": 135.0
+      },
+      "geometry": {
+        "span": 1800.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": -230
+      }
+    },
+    {
+      "id": "rafter_4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -300.0,
+          0.0,
+          5210
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 1800.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": -230
+      }
+    },
+    {
+      "id": "base_gus_4",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -180.0,
+          0.0,
+          28
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 300,
+        "height": 340,
+        "plateThicknessMm": 14
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "rafter_5",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -212.13,
+          -212.13,
+          5210
+        ],
+        "rotationDeg": -135.0
+      },
+      "geometry": {
+        "span": 1800.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": -230
+      }
+    },
+    {
+      "id": "rafter_6",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -0.0,
+          -300.0,
+          5210
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 1800.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": -230
+      }
+    },
+    {
+      "id": "base_gus_6",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -0.0,
+          -180.0,
+          28
+        ],
+        "rotationDeg": 270.0
+      },
+      "geometry": {
+        "span": 300,
+        "height": 340,
+        "plateThicknessMm": 14
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "rafter_7",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          212.13,
+          -212.13,
+          5210
+        ],
+        "rotationDeg": -45.0
+      },
+      "geometry": {
+        "span": 1800.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": -230
+      }
+    }
+  ]
+}

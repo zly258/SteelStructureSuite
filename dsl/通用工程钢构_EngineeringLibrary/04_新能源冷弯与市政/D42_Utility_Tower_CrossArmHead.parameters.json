@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "sourceSha256": "e0811882541423d995c53314e3f2f6bfa9d4a4c1a375c6c6f7bba9a3277afe23",
+  "parameters": [
+    {
+      "name": "LowerArmSpan",
+      "type": "length",
+      "defaultValue": "5400",
+      "min": 4200,
+      "max": 6800
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "ARM_LO",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "LowerArmSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "ARM_LO",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "LowerArmSpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "INS_L",
+      "target": "originX",
+      "constant": 120.0,
+      "terms": [
+        {
+          "parameter": "LowerArmSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "INS_R",
+      "target": "originX",
+      "constant": -120.0,
+      "terms": [
+        {
+          "parameter": "LowerArmSpan",
+          "coefficient": 0.5
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "LEG11",
+      "ARM_LO"
+    ],
+    [
+      "LEG21",
+      "ARM_LO"
+    ],
+    [
+      "LEG12",
+      "ARM_HI"
+    ],
+    [
+      "LEG22",
+      "ARM_HI"
+    ],
+    [
+      "ARM_LO",
+      "INS_L"
+    ],
+    [
+      "ARM_LO",
+      "INS_R"
+    ]
+  ]
+}

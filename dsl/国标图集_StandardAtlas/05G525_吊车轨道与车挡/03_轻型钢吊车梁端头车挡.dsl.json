@@ -1,0 +1,304 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "03_轻型钢吊车梁端头车挡",
+    "description": "05G525 轻型钢吊车梁端头车挡（焊接钢板+三角加劲肋端挡）",
+    "atlas": "05G525",
+    "dimensionBasis": "名义代表尺寸（基于国标图集典型构造，非逐页照抄；待 Windows AutoCAD 2026 真机验证）",
+    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "tags": [
+      "05G525",
+      "参数化构件节点",
+      "几何入口"
+    ],
+    "displayName": "03_轻型钢吊车梁端头车挡",
+    "projectName": "03_轻型钢吊车梁端头车挡"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "light_girder",
+      "tag": "轻型钢吊车梁",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -500.0,
+          0.0,
+          200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1000.0
+      },
+      "sections": {
+        "columnSection": "HN400x200x8x13"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "stop_base_plate",
+      "tag": "车挡底板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          260.0,
+          0.0,
+          400.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 340.0,
+        "length": 220.0,
+        "plateThicknessMm": 14.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "stop_front_plate",
+      "tag": "车挡正面挡板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          410.0,
+          -100.0,
+          414.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 200.0,
+        "height": 320.0,
+        "plateThicknessMm": 16.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "buffer_plate",
+      "tag": "缓冲碰头板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          392.0,
+          -59.0,
+          560.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 118.0,
+        "height": 140.0,
+        "plateThicknessMm": 20.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "gusset_left",
+      "tag": "三角形加劲肋板_左",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          110.0,
+          -76.0,
+          414.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 292.0,
+        "plateThicknessMm": 12.0,
+        "height": 300.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "0,0;292,0;292,300;240,300",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "gusset_right",
+      "tag": "三角形加劲肋板_右",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          110.0,
+          76.0,
+          414.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 292.0,
+        "plateThicknessMm": 12.0,
+        "height": 300.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "0,0;292,0;292,300;240,300",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "top_cap_plate",
+      "tag": "顶部封板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          376.0,
+          0.0,
+          734.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 90.0,
+        "length": 200.0,
+        "plateThicknessMm": 12.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "girder_stiff_f",
+      "tag": "梁端加劲肋_前",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          400.0,
+          -97.0,
+          13.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 92.0,
+        "height": 374.0,
+        "plateThicknessMm": 12.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "girder_stiff_b",
+      "tag": "梁端加劲肋_后",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          400.0,
+          52.0,
+          13.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 92.0,
+        "height": 374.0,
+        "plateThicknessMm": 12.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

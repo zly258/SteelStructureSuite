@@ -1,0 +1,402 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "B04 芬克式人字屋架 / FinkPitchedRoofTruss",
+    "displayName": "B04 芬克式人字屋架 / FinkPitchedRoofTruss",
+    "description": "12m span pitched Fink roof truss (ridge height 2.8m) with double-angle chords, king post, and symmetric fan webbing.",
+    "category": "RoofTruss",
+    "tags": [
+      "batch-b",
+      "geometry-reference",
+      "truss",
+      "fink",
+      "pitched-roof"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    },
+    "designReview": "NotEvaluated. Geometry reference model without design load certification."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "TC_L",
+      "tag": "TC_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "SHS140x140x6"
+      },
+      "options": {
+        "endPointOffsetZ": 2800.0
+      }
+    },
+    {
+      "id": "TC_R",
+      "tag": "TC_R",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0.0,
+          2800.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "SHS140x140x6"
+      },
+      "options": {
+        "endPointOffsetZ": -2800.0
+      }
+    },
+    {
+      "id": "BC1",
+      "tag": "BC1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4000.0
+      },
+      "sections": {
+        "columnSection": "SHS120x120x5"
+      }
+    },
+    {
+      "id": "BC2",
+      "tag": "BC2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4000.0
+      },
+      "sections": {
+        "columnSection": "SHS120x120x5"
+      }
+    },
+    {
+      "id": "BC3",
+      "tag": "BC3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4000.0
+      },
+      "sections": {
+        "columnSection": "SHS120x120x5"
+      }
+    },
+    {
+      "id": "KP",
+      "tag": "KP",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 2800.0
+      },
+      "sections": {
+        "columnSection": "SHS90x90x5"
+      }
+    },
+    {
+      "id": "FL1",
+      "tag": "FL1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 1000.0
+      },
+      "sections": {
+        "columnSection": "SHS70x70x4"
+      },
+      "options": {
+        "endPointOffsetZ": 1400.0
+      }
+    },
+    {
+      "id": "FL2",
+      "tag": "FL2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2000.0
+      },
+      "sections": {
+        "columnSection": "SHS70x70x4"
+      },
+      "options": {
+        "endPointOffsetZ": 2800.0
+      }
+    },
+    {
+      "id": "FL3",
+      "tag": "FL3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 2000.0
+      },
+      "sections": {
+        "columnSection": "SHS60x60x4"
+      },
+      "options": {
+        "endPointOffsetZ": 933.33
+      }
+    },
+    {
+      "id": "FL4",
+      "tag": "FL4",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 500.0
+      },
+      "sections": {
+        "columnSection": "SHS60x60x4"
+      },
+      "options": {
+        "endPointOffsetZ": 2100.0
+      }
+    },
+    {
+      "id": "FR1",
+      "tag": "FR1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1000.0
+      },
+      "sections": {
+        "columnSection": "SHS70x70x4"
+      },
+      "options": {
+        "endPointOffsetZ": 1400.0
+      }
+    },
+    {
+      "id": "FR2",
+      "tag": "FR2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 2000.0
+      },
+      "sections": {
+        "columnSection": "SHS70x70x4"
+      },
+      "options": {
+        "endPointOffsetZ": 2800.0
+      }
+    },
+    {
+      "id": "FR3",
+      "tag": "FR3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2000.0
+      },
+      "sections": {
+        "columnSection": "SHS60x60x4"
+      },
+      "options": {
+        "endPointOffsetZ": 933.33
+      }
+    },
+    {
+      "id": "FR4",
+      "tag": "FR4",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          8000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 500.0
+      },
+      "sections": {
+        "columnSection": "SHS60x60x4"
+      },
+      "options": {
+        "endPointOffsetZ": 2100.0
+      }
+    },
+    {
+      "id": "BP_L",
+      "tag": "BP_L",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 320.0,
+        "length": 260.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BP_R",
+      "tag": "BP_R",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          12000.0,
+          0.0,
+          -20.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 320.0,
+        "length": 260.0,
+        "plateThicknessMm": 20.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    }
+  ],
+  "connections": []
+}

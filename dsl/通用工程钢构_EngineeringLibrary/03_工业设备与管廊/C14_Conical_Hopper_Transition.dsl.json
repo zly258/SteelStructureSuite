@@ -1,0 +1,351 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "C14_Conical_Hopper_Transition",
+    "category": "silos_hoppers_bins",
+    "description": "Conical steel hopper shell with upper transition ring, discharge collar, and eight external ribs",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "batch": "C",
+    "engineeringReviewStatus": "unreviewed_geometry_and_parametric_assembly",
+    "displayName": "C14_Conical_Hopper_Transition",
+    "projectName": "C14_Conical_Hopper_Transition"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "top_ring",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          2200
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "radiusMm": 1660,
+        "sweepDeg": 360.0,
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            180,
+            0
+          ],
+          [
+            180,
+            22
+          ],
+          [
+            0,
+            22
+          ]
+        ],
+        "role": "top_ring"
+      }
+    },
+    {
+      "id": "cone_shell",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "radiusMm": 450,
+        "sweepDeg": 360.0,
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            16,
+            0
+          ],
+          [
+            1366,
+            2200
+          ],
+          [
+            1350,
+            2200
+          ]
+        ],
+        "role": "hopper_cone"
+      }
+    },
+    {
+      "id": "bot_collar",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          -140
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "radiusMm": 390,
+        "sweepDeg": 360.0,
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            100,
+            140
+          ],
+          [
+            0,
+            140
+          ]
+        ],
+        "role": "discharge_collar"
+      }
+    },
+    {
+      "id": "rib_0",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          570.0,
+          0.0,
+          80
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1240.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 2100
+      }
+    },
+    {
+      "id": "rib_1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          403.05,
+          403.05,
+          80
+        ],
+        "rotationDeg": 45.0
+      },
+      "geometry": {
+        "span": 1240.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 2100
+      }
+    },
+    {
+      "id": "rib_2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          570.0,
+          80
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 1240.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 2100
+      }
+    },
+    {
+      "id": "rib_3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -403.05,
+          403.05,
+          80
+        ],
+        "rotationDeg": 135.0
+      },
+      "geometry": {
+        "span": 1240.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 2100
+      }
+    },
+    {
+      "id": "rib_4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -570.0,
+          0.0,
+          80
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 1240.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 2100
+      }
+    },
+    {
+      "id": "rib_5",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -403.05,
+          -403.05,
+          80
+        ],
+        "rotationDeg": -135.0
+      },
+      "geometry": {
+        "span": 1240.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 2100
+      }
+    },
+    {
+      "id": "rib_6",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -0.0,
+          -570.0,
+          80
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 1240.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 2100
+      }
+    },
+    {
+      "id": "rib_7",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          403.05,
+          -403.05,
+          80
+        ],
+        "rotationDeg": -45.0
+      },
+      "geometry": {
+        "span": 1240.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      },
+      "options": {
+        "baseType": "None",
+        "endPointOffsetZ": 2100
+      }
+    }
+  ]
+}

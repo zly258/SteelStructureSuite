@@ -1,0 +1,488 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "spanMm",
+      "type": "length",
+      "defaultValue": "12000",
+      "min": 9000,
+      "max": 15000
+    },
+    {
+      "name": "heightMm",
+      "type": "length",
+      "defaultValue": "2400",
+      "min": 1800,
+      "max": 3200
+    },
+    {
+      "name": "chordSection",
+      "type": "section",
+      "defaultValue": "2L140x140x12",
+      "choices": [
+        "2L125x125x10",
+        "2L140x140x12",
+        "2L160x160x12"
+      ]
+    },
+    {
+      "name": "vertSection",
+      "type": "section",
+      "defaultValue": "2L110x110x10",
+      "choices": [
+        "2L100x100x8",
+        "2L110x110x10",
+        "2L125x125x10"
+      ]
+    },
+    {
+      "name": "diagSection",
+      "type": "section",
+      "defaultValue": "2L100x100x8",
+      "choices": [
+        "2L90x90x8",
+        "2L100x100x8",
+        "2L110x110x10"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "TC_01",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_01",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "heightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "TC_01",
+      "target": "columnSection",
+      "parameter": "chordSection"
+    },
+    {
+      "nodeId": "BC_01",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "BC_01",
+      "target": "columnSection",
+      "parameter": "chordSection"
+    },
+    {
+      "nodeId": "VT_01",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.0
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_01",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "heightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_01",
+      "target": "columnSection",
+      "parameter": "vertSection"
+    },
+    {
+      "nodeId": "VT_02",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.25
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_02",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "heightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_02",
+      "target": "columnSection",
+      "parameter": "vertSection"
+    },
+    {
+      "nodeId": "VT_03",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_03",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "heightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_03",
+      "target": "columnSection",
+      "parameter": "vertSection"
+    },
+    {
+      "nodeId": "VT_04",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.75
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_04",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "heightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_04",
+      "target": "columnSection",
+      "parameter": "vertSection"
+    },
+    {
+      "nodeId": "VT_05",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_05",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "heightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "VT_05",
+      "target": "columnSection",
+      "parameter": "vertSection"
+    },
+    {
+      "nodeId": "DG_01",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.0
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_01",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.25
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_01",
+      "target": "endPointOffsetZ",
+      "terms": [
+        {
+          "parameter": "heightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_01",
+      "target": "columnSection",
+      "parameter": "diagSection"
+    },
+    {
+      "nodeId": "DG_02",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.25
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_02",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "heightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_02",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.25
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_02",
+      "target": "endPointOffsetZ",
+      "terms": [
+        {
+          "parameter": "heightMm",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_02",
+      "target": "columnSection",
+      "parameter": "diagSection"
+    },
+    {
+      "nodeId": "DG_03",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_03",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.25
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_03",
+      "target": "endPointOffsetZ",
+      "terms": [
+        {
+          "parameter": "heightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_03",
+      "target": "columnSection",
+      "parameter": "diagSection"
+    },
+    {
+      "nodeId": "DG_04",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.75
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_04",
+      "target": "originZ",
+      "terms": [
+        {
+          "parameter": "heightMm",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_04",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.25
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_04",
+      "target": "endPointOffsetZ",
+      "terms": [
+        {
+          "parameter": "heightMm",
+          "coefficient": -1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "DG_04",
+      "target": "columnSection",
+      "parameter": "diagSection"
+    },
+    {
+      "nodeId": "SEAT_MID",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.5
+        }
+      ],
+      "constant": -280.0
+    },
+    {
+      "nodeId": "BP_01",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.0
+        }
+      ],
+      "constant": -220.0
+    },
+    {
+      "nodeId": "BP_02",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 1.0
+        }
+      ],
+      "constant": -220.0
+    }
+  ],
+  "constraints": [
+    {
+      "description": "最小节间跨度不低于2000mm",
+      "minimum": 2000,
+      "terms": [
+        {
+          "parameter": "spanMm",
+          "coefficient": 0.25
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "VT_01",
+      "BC_01"
+    ],
+    [
+      "VT_01",
+      "TC_01"
+    ],
+    [
+      "VT_02",
+      "BC_01"
+    ],
+    [
+      "VT_02",
+      "TC_01"
+    ],
+    [
+      "VT_03",
+      "BC_01"
+    ],
+    [
+      "VT_03",
+      "TC_01"
+    ],
+    [
+      "VT_04",
+      "BC_01"
+    ],
+    [
+      "VT_04",
+      "TC_01"
+    ],
+    [
+      "VT_05",
+      "BC_01"
+    ],
+    [
+      "VT_05",
+      "TC_01"
+    ],
+    [
+      "DG_01",
+      "VT_01"
+    ],
+    [
+      "DG_02",
+      "VT_02"
+    ],
+    [
+      "DG_03",
+      "VT_03"
+    ],
+    [
+      "DG_04",
+      "VT_04"
+    ],
+    [
+      "BP_01",
+      "VT_01"
+    ],
+    [
+      "BP_02",
+      "VT_05"
+    ]
+  ],
+  "sourceSha256": "d58e949ad0b57d72d7c8d9b4d82f780b856046151f3d7f901a5567f1683525ac"
+}

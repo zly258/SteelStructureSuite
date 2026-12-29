@@ -1,0 +1,271 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "04_悬挂单轨端头限位车挡",
+    "description": "06CG08 悬挂单轨端头限位车挡（封闭挡板+侧向螺栓夹板+下轮挡限位块）",
+    "atlas": "06CG08",
+    "dimensionBasis": "名义代表尺寸（基于国标图集典型构造，非逐页照抄；待 Windows AutoCAD 2026 真机验证）",
+    "sourceCommit": "23d90f0975a5cb71d9325d8d748765158f09138c",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "tags": [
+      "06CG08",
+      "参数化构件节点",
+      "几何入口"
+    ],
+    "displayName": "04_悬挂单轨端头限位车挡",
+    "projectName": "04_悬挂单轨端头限位车挡"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "axisGrids": [],
+  "gridModelings": [],
+  "structures": [
+    {
+      "id": "end_monorail",
+      "tag": "单轨端头段",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -500.0,
+          0.0,
+          125.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 800.0
+      },
+      "sections": {
+        "columnSection": "I25a"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center"
+      },
+      "engineering": {}
+    },
+    {
+      "id": "end_stopper_plate",
+      "tag": "端头封闭挡板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          308.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 180.0,
+        "height": 260.0,
+        "plateThicknessMm": 16.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "stop_bracket_f",
+      "tag": "侧向限位夹板_前",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          198.0,
+          -24.0,
+          125.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 200.0,
+        "plateThicknessMm": 14.0,
+        "height": 160.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-100,-80;100,-80;100,80;-100,80|C:-55,-40,20;35,-40,20;-55,40,20;35,40,20",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "stop_bracket_b",
+      "tag": "侧向限位夹板_后",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          198.0,
+          24.0,
+          125.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 200.0,
+        "plateThicknessMm": 14.0,
+        "height": 160.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-100,-80;100,-80;100,80;-100,80|C:-55,-40,20;35,-40,20;-55,40,20;35,40,20",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "wheel_stop_f",
+      "tag": "轮挡限位块_前",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          240.0,
+          -52.0,
+          -48.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 70.0,
+        "height": 48.0,
+        "plateThicknessMm": 50.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "wheel_stop_b",
+      "tag": "轮挡限位块_后",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          240.0,
+          52.0,
+          -48.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 70.0,
+        "height": 48.0,
+        "plateThicknessMm": 50.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "bot_tie_plate",
+      "tag": "底部拉结板",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          240.0,
+          0.0,
+          -62.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 120.0,
+        "length": 160.0,
+        "plateThicknessMm": 14.0
+      },
+      "sections": {},
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      },
+      "engineering": {}
+    },
+    {
+      "id": "stop_angle_rib",
+      "tag": "端挡背撑角钢",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          347.5,
+          -90.0,
+          125.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 180.0
+      },
+      "sections": {
+        "columnSection": "L63x63x6"
+      },
+      "material": "Q235B",
+      "decomposeToMembers": false,
+      "options": {
+        "baseType": "None",
+        "sectionAlign": "Center"
+      },
+      "engineering": {}
+    }
+  ],
+  "connections": [],
+  "assemblyGroups": []
+}

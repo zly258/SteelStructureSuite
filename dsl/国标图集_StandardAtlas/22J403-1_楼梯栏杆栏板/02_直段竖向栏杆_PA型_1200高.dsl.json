@@ -1,0 +1,575 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "02_直段竖向栏杆_PA型_1200高",
+    "projectName": "22J403-1 楼梯栏杆栏板（一） - 02_直段竖向栏杆_PA型_1200高",
+    "displayName": "02_直段竖向栏杆_PA型_1200高",
+    "description": "PA型1200高临空防护竖向栏杆，采用加密竖向栅杆（11根S16x16，中心距约100 mm）及双上横杆加强，各件精确贴合零干涉。 尺寸为参照22J403-1《楼梯栏杆栏板（一）》典型构造的名义代表比例；不含焊缝、螺栓、锚栓及正式施工图荷载校核；Windows AutoCAD 2026 真机校验待执行。",
+    "category": "平台梯道与栏杆",
+    "standardAtlas": "22J403-1《楼梯栏杆栏板（一）》",
+    "complexity": "标准单元",
+    "tags": [
+      "22J403-1",
+      "楼梯栏杆栏板",
+      "geometry-reference",
+      "nominal-atlas-proportions",
+      "PA型",
+      "高临空",
+      "加密栅杆"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; nominal atlas proportions, no actual loads supplied. Windows AutoCAD 2026 validation pending.",
+    "validationStatus": {
+      "offlineManifold": "verified",
+      "windowsAutoCAD2026": "pending",
+      "baselineCommit": "23d90f0975a5cb71d9325d8d748765158f09138c"
+    },
+    "expectedConnections": [
+      [
+        "POST_L",
+        "BP_L"
+      ],
+      [
+        "POST_R",
+        "BP_R"
+      ],
+      [
+        "RAIL_TOP",
+        "POST_L"
+      ],
+      [
+        "RAIL_TOP",
+        "POST_R"
+      ],
+      [
+        "RAIL_SUB",
+        "POST_L"
+      ],
+      [
+        "RAIL_SUB",
+        "POST_R"
+      ],
+      [
+        "RAIL_BOT",
+        "POST_L"
+      ],
+      [
+        "RAIL_BOT",
+        "POST_R"
+      ],
+      [
+        "PICKET_01",
+        "RAIL_BOT"
+      ],
+      [
+        "PICKET_01",
+        "RAIL_SUB"
+      ],
+      [
+        "PICKET_02",
+        "RAIL_BOT"
+      ],
+      [
+        "PICKET_02",
+        "RAIL_SUB"
+      ],
+      [
+        "PICKET_03",
+        "RAIL_BOT"
+      ],
+      [
+        "PICKET_03",
+        "RAIL_SUB"
+      ],
+      [
+        "PICKET_04",
+        "RAIL_BOT"
+      ],
+      [
+        "PICKET_04",
+        "RAIL_SUB"
+      ],
+      [
+        "PICKET_05",
+        "RAIL_BOT"
+      ],
+      [
+        "PICKET_05",
+        "RAIL_SUB"
+      ],
+      [
+        "PICKET_06",
+        "RAIL_BOT"
+      ],
+      [
+        "PICKET_06",
+        "RAIL_SUB"
+      ],
+      [
+        "PICKET_07",
+        "RAIL_BOT"
+      ],
+      [
+        "PICKET_07",
+        "RAIL_SUB"
+      ],
+      [
+        "PICKET_08",
+        "RAIL_BOT"
+      ],
+      [
+        "PICKET_08",
+        "RAIL_SUB"
+      ],
+      [
+        "PICKET_09",
+        "RAIL_BOT"
+      ],
+      [
+        "PICKET_09",
+        "RAIL_SUB"
+      ],
+      [
+        "PICKET_10",
+        "RAIL_BOT"
+      ],
+      [
+        "PICKET_10",
+        "RAIL_SUB"
+      ],
+      [
+        "PICKET_11",
+        "RAIL_BOT"
+      ],
+      [
+        "PICKET_11",
+        "RAIL_SUB"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BP_L",
+      "tag": "BP_L",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 140,
+        "length": 140,
+        "plateThicknessMm": 10
+      },
+      "sections": {},
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain"
+      }
+    },
+    {
+      "id": "BP_R",
+      "tag": "BP_R",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 140,
+        "length": 140,
+        "plateThicknessMm": 10
+      },
+      "sections": {},
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal",
+        "plateSurfaceType": "Plain"
+      }
+    },
+    {
+      "id": "POST_L",
+      "tag": "POST_L",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          10
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1130.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x4"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "POST_R",
+      "tag": "POST_R",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200,
+          0,
+          10
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1130.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x4"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "RAIL_TOP",
+      "tag": "RAIL_TOP",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          1170.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1200
+      },
+      "sections": {
+        "columnSection": "RHS60x40x3"
+      },
+      "options": {}
+    },
+    {
+      "id": "RAIL_SUB",
+      "tag": "RAIL_SUB",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          25.0,
+          0,
+          1040
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1150.0
+      },
+      "sections": {
+        "columnSection": "RHS40x20x2.5"
+      },
+      "options": {}
+    },
+    {
+      "id": "RAIL_BOT",
+      "tag": "RAIL_BOT",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          25.0,
+          0,
+          110
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 1150.0
+      },
+      "sections": {
+        "columnSection": "RHS40x20x2.5"
+      },
+      "options": {}
+    },
+    {
+      "id": "PICKET_01",
+      "tag": "PICKET_01",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          100.0,
+          0,
+          130.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 890.0
+      },
+      "sections": {
+        "columnSection": "S16x16"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "PICKET_02",
+      "tag": "PICKET_02",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          200.0,
+          0,
+          130.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 890.0
+      },
+      "sections": {
+        "columnSection": "S16x16"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "PICKET_03",
+      "tag": "PICKET_03",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          300.0,
+          0,
+          130.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 890.0
+      },
+      "sections": {
+        "columnSection": "S16x16"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "PICKET_04",
+      "tag": "PICKET_04",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          400.0,
+          0,
+          130.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 890.0
+      },
+      "sections": {
+        "columnSection": "S16x16"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "PICKET_05",
+      "tag": "PICKET_05",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          500.0,
+          0,
+          130.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 890.0
+      },
+      "sections": {
+        "columnSection": "S16x16"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "PICKET_06",
+      "tag": "PICKET_06",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          600.0,
+          0,
+          130.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 890.0
+      },
+      "sections": {
+        "columnSection": "S16x16"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "PICKET_07",
+      "tag": "PICKET_07",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          700.0,
+          0,
+          130.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 890.0
+      },
+      "sections": {
+        "columnSection": "S16x16"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "PICKET_08",
+      "tag": "PICKET_08",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          800.0,
+          0,
+          130.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 890.0
+      },
+      "sections": {
+        "columnSection": "S16x16"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "PICKET_09",
+      "tag": "PICKET_09",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          900.0,
+          0,
+          130.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 890.0
+      },
+      "sections": {
+        "columnSection": "S16x16"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "PICKET_10",
+      "tag": "PICKET_10",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1000.0,
+          0,
+          130.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 890.0
+      },
+      "sections": {
+        "columnSection": "S16x16"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "PICKET_11",
+      "tag": "PICKET_11",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1100.0,
+          0,
+          130.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 890.0
+      },
+      "sections": {
+        "columnSection": "S16x16"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    }
+  ]
+}

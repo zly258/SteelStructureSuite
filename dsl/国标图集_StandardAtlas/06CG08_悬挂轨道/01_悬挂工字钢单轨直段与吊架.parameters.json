@@ -1,0 +1,238 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "RailSpan",
+      "type": "length",
+      "defaultValue": "1800",
+      "min": 1400,
+      "max": 2600
+    },
+    {
+      "name": "HangerSpacing",
+      "type": "length",
+      "defaultValue": "1200",
+      "min": 800,
+      "max": 1800
+    },
+    {
+      "name": "HangerLength",
+      "type": "length",
+      "defaultValue": "598",
+      "min": 400,
+      "max": 1000
+    },
+    {
+      "name": "RailSection",
+      "type": "section",
+      "defaultValue": "I25a",
+      "choices": [
+        "I20a",
+        "I22a",
+        "I25a",
+        "I28a"
+      ]
+    },
+    {
+      "name": "RodSection",
+      "type": "section",
+      "defaultValue": "D22",
+      "choices": [
+        "D16",
+        "D20",
+        "D22",
+        "D25"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "monorail_ibeam",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "RailSpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "monorail_ibeam",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "RailSpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "monorail_ibeam",
+      "target": "columnSection",
+      "parameter": "RailSection"
+    },
+    {
+      "nodeId": "hanger_rod_l1",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "HangerSpacing",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "hanger_rod_l1",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "HangerLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "hanger_rod_l1",
+      "target": "columnSection",
+      "parameter": "RodSection"
+    },
+    {
+      "nodeId": "hanger_rod_l2",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "HangerSpacing",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "hanger_rod_l2",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "HangerLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "hanger_rod_l2",
+      "target": "columnSection",
+      "parameter": "RodSection"
+    },
+    {
+      "nodeId": "hanger_rod_r1",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "HangerSpacing",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "hanger_rod_r1",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "HangerLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "hanger_rod_r1",
+      "target": "columnSection",
+      "parameter": "RodSection"
+    },
+    {
+      "nodeId": "hanger_rod_r2",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "HangerSpacing",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "hanger_rod_r2",
+      "target": "height",
+      "terms": [
+        {
+          "parameter": "HangerLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "hanger_rod_r2",
+      "target": "columnSection",
+      "parameter": "RodSection"
+    },
+    {
+      "nodeId": "clamp_bot_l",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "HangerSpacing",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "clamp_bot_r",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "HangerSpacing",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "clamp_top_l",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "HangerSpacing",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "clamp_top_l",
+      "target": "originZ",
+      "constant": 266,
+      "terms": [
+        {
+          "parameter": "HangerLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "clamp_top_r",
+      "target": "originX",
+      "terms": [
+        {
+          "parameter": "HangerSpacing",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "clamp_top_r",
+      "target": "originZ",
+      "constant": 266,
+      "terms": [
+        {
+          "parameter": "HangerLength",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "sourceSha256": "99086e2cedd12ce4355eab290245a023adbfeccff5317cf691a7c3c5a0a9a9e3"
+}

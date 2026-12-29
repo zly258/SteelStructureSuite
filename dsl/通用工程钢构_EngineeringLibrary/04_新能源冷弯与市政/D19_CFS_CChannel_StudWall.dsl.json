@@ -1,0 +1,244 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D19_CFS_CChannel_StudWall",
+    "displayName": "冷弯C型钢龙骨墙板单元 / CFS C-Channel Stud Wall Panel",
+    "description": "Cold-formed light-gauge steel stud wall using LYS-C20019 rounded-corner studs and U200 tracks.",
+    "category": "能源冷弯货架市政与模块化钢构 / Cold-Formed Steel",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "cfs",
+      "lys"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D19) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "TRK_BOT",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1500.0,
+          0.0,
+          100.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "U200x70x5.0"
+      }
+    },
+    {
+      "id": "TRK_TOP",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1500.0,
+          0.0,
+          2800.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3000.0
+      },
+      "sections": {
+        "columnSection": "U200x70x5.0"
+      }
+    },
+    {
+      "id": "ST1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1400.0,
+          0.0,
+          200.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2500.0
+      },
+      "sections": {
+        "columnSection": "LYS-C20019"
+      }
+    },
+    {
+      "id": "ST2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -700.0,
+          0.0,
+          200.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2500.0
+      },
+      "sections": {
+        "columnSection": "LYS-C20019"
+      }
+    },
+    {
+      "id": "ST3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          200.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2500.0
+      },
+      "sections": {
+        "columnSection": "LYS-C20019"
+      }
+    },
+    {
+      "id": "ST4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          700.0,
+          0.0,
+          200.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2500.0
+      },
+      "sections": {
+        "columnSection": "LYS-C20019"
+      }
+    },
+    {
+      "id": "ST5",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1400.0,
+          0.0,
+          200.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2500.0
+      },
+      "sections": {
+        "columnSection": "LYS-C20019"
+      }
+    },
+    {
+      "id": "NOG1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1298.5,
+          0.0,
+          1450.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 497.0
+      },
+      "sections": {
+        "columnSection": "C100x50x20x2.0"
+      }
+    },
+    {
+      "id": "NOG2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -598.5,
+          0.0,
+          1450.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 497.0
+      },
+      "sections": {
+        "columnSection": "C100x50x20x2.0"
+      }
+    },
+    {
+      "id": "NOG3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          101.5,
+          0.0,
+          1450.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 497.0
+      },
+      "sections": {
+        "columnSection": "C100x50x20x2.0"
+      }
+    },
+    {
+      "id": "NOG4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          801.5,
+          0.0,
+          1450.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 497.0
+      },
+      "sections": {
+        "columnSection": "C100x50x20x2.0"
+      }
+    }
+  ]
+}

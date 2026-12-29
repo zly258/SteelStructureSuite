@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "sourceSha256": "76bcd9fc0051dab7aa27ce7d1f557115ea7aaf65e287f7bb4ea7bbfa33c82a47",
+  "parameters": [
+    {
+      "name": "CassetteWidth",
+      "type": "length",
+      "defaultValue": "2400",
+      "min": 1800,
+      "max": 3200
+    },
+    {
+      "name": "JoistSection",
+      "type": "section",
+      "defaultValue": "C200x70x20x2.5",
+      "choices": [
+        "C200x70x20x2.5",
+        "C200x70x20x3.0"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "RIM1",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "CassetteWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "RIM2",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "CassetteWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "J1",
+      "target": "originY",
+      "constant": 35.0,
+      "terms": [
+        {
+          "parameter": "CassetteWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "J2",
+      "target": "originY",
+      "constant": 35.0,
+      "terms": [
+        {
+          "parameter": "CassetteWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "J3",
+      "target": "originY",
+      "constant": 35.0,
+      "terms": [
+        {
+          "parameter": "CassetteWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "J4",
+      "target": "originY",
+      "constant": 35.0,
+      "terms": [
+        {
+          "parameter": "CassetteWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "J5",
+      "target": "originY",
+      "constant": 35.0,
+      "terms": [
+        {
+          "parameter": "CassetteWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "J1",
+      "target": "span",
+      "constant": -70.0,
+      "terms": [
+        {
+          "parameter": "CassetteWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "J2",
+      "target": "span",
+      "constant": -70.0,
+      "terms": [
+        {
+          "parameter": "CassetteWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "J3",
+      "target": "span",
+      "constant": -70.0,
+      "terms": [
+        {
+          "parameter": "CassetteWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "J4",
+      "target": "span",
+      "constant": -70.0,
+      "terms": [
+        {
+          "parameter": "CassetteWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "J5",
+      "target": "span",
+      "constant": -70.0,
+      "terms": [
+        {
+          "parameter": "CassetteWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "J1",
+      "target": "columnSection",
+      "parameter": "JoistSection"
+    },
+    {
+      "nodeId": "J2",
+      "target": "columnSection",
+      "parameter": "JoistSection"
+    },
+    {
+      "nodeId": "J3",
+      "target": "columnSection",
+      "parameter": "JoistSection"
+    },
+    {
+      "nodeId": "J4",
+      "target": "columnSection",
+      "parameter": "JoistSection"
+    },
+    {
+      "nodeId": "J5",
+      "target": "columnSection",
+      "parameter": "JoistSection"
+    }
+  ],
+  "contacts": [
+    [
+      "RIM1",
+      "J1"
+    ],
+    [
+      "J1",
+      "RIM2"
+    ],
+    [
+      "RIM1",
+      "J3"
+    ],
+    [
+      "J3",
+      "RIM2"
+    ],
+    [
+      "RIM1",
+      "J5"
+    ],
+    [
+      "J5",
+      "RIM2"
+    ]
+  ]
+}

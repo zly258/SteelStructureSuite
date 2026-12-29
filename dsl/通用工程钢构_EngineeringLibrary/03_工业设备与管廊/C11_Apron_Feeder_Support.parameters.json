@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "sourceSha256": "38a39b845312243feb7937d9fdc9d3e3f7dd4c85eb4feb11ece5825a24ae1d85",
+  "parameters": [
+    {
+      "name": "FeederLength",
+      "type": "length",
+      "defaultValue": "5200",
+      "min": 3600,
+      "max": 7200
+    },
+    {
+      "name": "FeederWidth",
+      "type": "length",
+      "defaultValue": "1800",
+      "min": 1200,
+      "max": 2400
+    },
+    {
+      "name": "SupportHeight",
+      "type": "length",
+      "defaultValue": "1800",
+      "min": 1200,
+      "max": 2800
+    },
+    {
+      "name": "RailSection",
+      "type": "section",
+      "defaultValue": "HN450x200x9x14",
+      "choices": [
+        "HN400x200x8x13",
+        "HN450x200x9x14",
+        "HN500x200x10x16"
+      ]
+    },
+    {
+      "name": "LegSection",
+      "type": "section",
+      "defaultValue": "HW250x250x9x14",
+      "choices": [
+        "HW200x200x8x12",
+        "HW250x250x9x14",
+        "HW300x300x10x15"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "rail_F",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "FeederLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rail_B",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "FeederLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "rail_F",
+      "target": "columnSection",
+      "parameter": "RailSection"
+    },
+    {
+      "nodeId": "leg_0F",
+      "target": "columnSection",
+      "parameter": "LegSection"
+    },
+    {
+      "nodeId": "xb_0",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "FeederWidth",
+          "coefficient": 1
+        }
+      ]
+    }
+  ]
+}

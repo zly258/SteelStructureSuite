@@ -1,0 +1,431 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "C30_Tank_WindGirder_Ring",
+    "category": "vessels_tanks_exchangers",
+    "description": "Vertical storage tank horizontal wind-girder stiffener ring with outer lip and twelve radial gussets",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "batch": "C",
+    "engineeringReviewStatus": "unreviewed_geometry_and_parametric_assembly",
+    "displayName": "C30_Tank_WindGirder_Ring",
+    "projectName": "C30_Tank_WindGirder_Ring"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "shell_band",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          -450
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "radiusMm": 2384,
+        "sweepDeg": 360.0,
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            16,
+            0
+          ],
+          [
+            16,
+            900
+          ],
+          [
+            0,
+            900
+          ]
+        ],
+        "role": "tank_shell"
+      }
+    },
+    {
+      "id": "wind_flange",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "radiusMm": 2400,
+        "sweepDeg": 360.0,
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            650,
+            0
+          ],
+          [
+            650,
+            20
+          ],
+          [
+            0,
+            20
+          ]
+        ],
+        "role": "wind_girder"
+      }
+    },
+    {
+      "id": "outer_curb",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          -60
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "radialDirection": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "radiusMm": 3034,
+        "sweepDeg": 360.0,
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            16,
+            0
+          ],
+          [
+            16,
+            160
+          ],
+          [
+            0,
+            160
+          ]
+        ],
+        "role": "outer_lip"
+      }
+    },
+    {
+      "id": "gus_0",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2400.0,
+          0.0,
+          -320
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 630,
+        "height": 320,
+        "plateThicknessMm": 14
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "gus_1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2078.46,
+          1200.0,
+          -320
+        ],
+        "rotationDeg": 30.0
+      },
+      "geometry": {
+        "span": 630,
+        "height": 320,
+        "plateThicknessMm": 14
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "gus_2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          2078.46,
+          -320
+        ],
+        "rotationDeg": 60.0
+      },
+      "geometry": {
+        "span": 630,
+        "height": 320,
+        "plateThicknessMm": 14
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "gus_3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          2400.0,
+          -320
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 630,
+        "height": 320,
+        "plateThicknessMm": 14
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "gus_4",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200.0,
+          2078.46,
+          -320
+        ],
+        "rotationDeg": 120.0
+      },
+      "geometry": {
+        "span": 630,
+        "height": 320,
+        "plateThicknessMm": 14
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "gus_5",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2078.46,
+          1200.0,
+          -320
+        ],
+        "rotationDeg": 150.0
+      },
+      "geometry": {
+        "span": 630,
+        "height": 320,
+        "plateThicknessMm": 14
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "gus_6",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2400.0,
+          0.0,
+          -320
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 630,
+        "height": 320,
+        "plateThicknessMm": 14
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "gus_7",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2078.46,
+          -1200.0,
+          -320
+        ],
+        "rotationDeg": 210.0
+      },
+      "geometry": {
+        "span": 630,
+        "height": 320,
+        "plateThicknessMm": 14
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "gus_8",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1200.0,
+          -2078.46,
+          -320
+        ],
+        "rotationDeg": 240.0
+      },
+      "geometry": {
+        "span": 630,
+        "height": 320,
+        "plateThicknessMm": 14
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "gus_9",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -0.0,
+          -2400.0,
+          -320
+        ],
+        "rotationDeg": 270.0
+      },
+      "geometry": {
+        "span": 630,
+        "height": 320,
+        "plateThicknessMm": 14
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "gus_10",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1200.0,
+          -2078.46,
+          -320
+        ],
+        "rotationDeg": 300.0
+      },
+      "geometry": {
+        "span": 630,
+        "height": 320,
+        "plateThicknessMm": 14
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "gus_11",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2078.46,
+          -1200.0,
+          -320
+        ],
+        "rotationDeg": 330.0
+      },
+      "geometry": {
+        "span": 630,
+        "height": 320,
+        "plateThicknessMm": 14
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

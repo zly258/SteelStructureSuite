@@ -1,0 +1,286 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "B27 拱桥吊杆锚固节段 / ArchBridgeHangerAnchorageSegment",
+    "displayName": "B27 拱桥吊杆锚固节段 / ArchBridgeHangerAnchorageSegment",
+    "description": "Arch-bridge hanger anchorage assembly with top curved BOX450 arch rib stub, vertical P168 hanger pipe, lower crossbeam and anchor plates.",
+    "category": "Bridge",
+    "tags": [
+      "batch-b",
+      "geometry-reference",
+      "bridge",
+      "arch-bridge",
+      "hanger",
+      "anchorage"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    },
+    "designReview": "NotEvaluated. Geometry reference model without design load certification."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "ARCH_L",
+      "tag": "ARCH_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2400.0,
+          0.0,
+          4400.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2400.0
+      },
+      "sections": {
+        "columnSection": "BOX450x450x18x20"
+      },
+      "options": {
+        "endPointOffsetZ": 400.0
+      }
+    },
+    {
+      "id": "ARCH_R",
+      "tag": "ARCH_R",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          4800.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2400.0
+      },
+      "sections": {
+        "columnSection": "BOX450x450x18x20"
+      },
+      "options": {
+        "endPointOffsetZ": -400.0
+      }
+    },
+    {
+      "id": "HANGER",
+      "tag": "HANGER",
+      "structureType": "SteelColumn",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 4600.0
+      },
+      "sections": {
+        "columnSection": "P168x8"
+      }
+    },
+    {
+      "id": "TIE_G",
+      "tag": "TIE_G",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2400.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4800.0
+      },
+      "sections": {
+        "columnSection": "BOX400x400x16x20"
+      }
+    },
+    {
+      "id": "XB_1",
+      "tag": "XB_1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -2200.0,
+          0.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 4400.0
+      },
+      "sections": {
+        "columnSection": "HN500x200x10x16"
+      }
+    },
+    {
+      "id": "TOP_ANC",
+      "tag": "TOP_ANC",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          4560.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 520.0,
+        "length": 520.0,
+        "plateThicknessMm": 30.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BOT_ANC",
+      "tag": "BOT_ANC",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 520.0,
+        "length": 520.0,
+        "plateThicknessMm": 30.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "GUS_T1",
+      "tag": "GUS_T1",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -250.0,
+          -240.0,
+          4550.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 500.0,
+        "height": 500.0,
+        "plateThicknessMm": 22.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "GUS_T2",
+      "tag": "GUS_T2",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -250.0,
+          240.0,
+          4550.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 500.0,
+        "height": 500.0,
+        "plateThicknessMm": 22.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "GUS_B1",
+      "tag": "GUS_B1",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -250.0,
+          -220.0,
+          -200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 500.0,
+        "height": 450.0,
+        "plateThicknessMm": 22.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "GUS_B2",
+      "tag": "GUS_B2",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -250.0,
+          220.0,
+          -200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 500.0,
+        "height": 450.0,
+        "plateThicknessMm": 22.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      }
+    }
+  ],
+  "connections": []
+}

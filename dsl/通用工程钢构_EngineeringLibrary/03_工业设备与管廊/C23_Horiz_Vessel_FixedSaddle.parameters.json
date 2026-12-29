@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "sourceSha256": "0301025201057e4a4e54254ae16dab967d2c2e11008243f7d826d7313cc7026b",
+  "parameters": [
+    {
+      "name": "SaddleSpacing",
+      "type": "length",
+      "defaultValue": "4200",
+      "min": 2800,
+      "max": 6400
+    },
+    {
+      "name": "SaddleWidth",
+      "type": "length",
+      "defaultValue": "1750",
+      "min": 1300,
+      "max": 2400
+    },
+    {
+      "name": "CenterHeight",
+      "type": "length",
+      "defaultValue": "1350",
+      "min": 1000,
+      "max": 1900
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "tie_beam_L",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "SaddleSpacing",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "tie_beam_R",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "SaddleSpacing",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "base_1",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "SaddleSpacing",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "web_1",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "SaddleSpacing",
+          "coefficient": 1
+        }
+      ]
+    }
+  ]
+}

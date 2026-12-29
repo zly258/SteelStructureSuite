@@ -1,0 +1,909 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "10_坡屋面检修踏步钢梯",
+    "displayName": "10_坡屋面检修踏步钢梯",
+    "caseId": "10_坡屋面检修踏步钢梯",
+    "description": "15J401 坡屋面检修踏步钢梯，屋面坡度15°，水平跨度3200mm，高差857mm，宽600mm，含4对直立锁边/檩条支座与双道护栏",
+    "standard": "15J401《钢梯》（名义参考尺寸）",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "geometryOnlyReference": true,
+    "designReview": "NotEvaluated; nominal 15J401 reference dimensions only, no engineering loads supplied. Pending Windows AutoCAD 2026 verification.",
+    "sourceRights": "Independently authored parametric geometry from nominal functional dimensions referencing Chinese National Standard Atlas 15J401.",
+    "tags": [
+      "15J401",
+      "sloped-roof",
+      "15deg",
+      "walkway-ladder",
+      "geometry-reference"
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "sr_str_L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -360.0,
+          260.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3200.0
+      },
+      "sections": {
+        "columnSection": "C10"
+      },
+      "material": "Q235B",
+      "options": {
+        "endPointOffsetZ": 857.4
+      }
+    },
+    {
+      "id": "sr_str_R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          360.0,
+          260.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 3200.0
+      },
+      "sections": {
+        "columnSection": "C10"
+      },
+      "material": "Q235B",
+      "options": {
+        "endPointOffsetZ": 857.4
+      }
+    },
+    {
+      "id": "sr_tr_01",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          160.0,
+          0.0,
+          296.87
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 210.0,
+        "length": 672.0,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "sr_tr_02",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          480.0,
+          0.0,
+          382.61
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 210.0,
+        "length": 672.0,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "sr_tr_03",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          800.0,
+          0.0,
+          468.35
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 210.0,
+        "length": 672.0,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "sr_tr_04",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1120.0,
+          0.0,
+          554.09
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 210.0,
+        "length": 672.0,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "sr_tr_05",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1440.0,
+          0.0,
+          639.83
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 210.0,
+        "length": 672.0,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "sr_tr_06",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1760.0,
+          0.0,
+          725.57
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 210.0,
+        "length": 672.0,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "sr_tr_07",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2080.0,
+          0.0,
+          811.31
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 210.0,
+        "length": 672.0,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "sr_tr_08",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2400.0,
+          0.0,
+          897.05
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 210.0,
+        "length": 672.0,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "sr_tr_09",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2720.0,
+          0.0,
+          982.79
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 210.0,
+        "length": 672.0,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "sr_tr_10",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3040.0,
+          0.0,
+          1068.53
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 210.0,
+        "length": 672.0,
+        "plateThicknessMm": 6.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "sr_mbp_L1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          128.0,
+          -360.0,
+          34.296
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 160.0,
+        "length": 120.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "sr_mbrk_L1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          128.0,
+          -360.0,
+          42.296
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 152.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x4"
+      },
+      "material": "Q235B",
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "sr_mbp_R1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          128.0,
+          360.0,
+          34.296
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 160.0,
+        "length": 120.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "sr_mbrk_R1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          128.0,
+          360.0,
+          42.296
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 152.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x4"
+      },
+      "material": "Q235B",
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "sr_mbp_L2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1120.0,
+          -360.0,
+          300.09
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 160.0,
+        "length": 120.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "sr_mbrk_L2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1120.0,
+          -360.0,
+          308.09
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 152.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x4"
+      },
+      "material": "Q235B",
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "sr_mbp_R2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1120.0,
+          360.0,
+          300.09
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 160.0,
+        "length": 120.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "sr_mbrk_R2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1120.0,
+          360.0,
+          308.09
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 152.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x4"
+      },
+      "material": "Q235B",
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "sr_mbp_L3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2080.0,
+          -360.0,
+          557.31
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 160.0,
+        "length": 120.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "sr_mbrk_L3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2080.0,
+          -360.0,
+          565.31
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 152.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x4"
+      },
+      "material": "Q235B",
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "sr_mbp_R3",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2080.0,
+          360.0,
+          557.31
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 160.0,
+        "length": 120.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "sr_mbrk_R3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2080.0,
+          360.0,
+          565.31
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 152.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x4"
+      },
+      "material": "Q235B",
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "sr_mbp_L4",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3072.0,
+          -360.0,
+          823.104
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 160.0,
+        "length": 120.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "sr_mbrk_L4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3072.0,
+          -360.0,
+          831.104
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 152.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x4"
+      },
+      "material": "Q235B",
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "sr_mbp_R4",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3072.0,
+          360.0,
+          823.104
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 160.0,
+        "length": 120.0,
+        "plateThicknessMm": 8.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      },
+      "material": "Q235B"
+    },
+    {
+      "id": "sr_mbrk_R4",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3072.0,
+          360.0,
+          831.104
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 152.0
+      },
+      "sections": {
+        "columnSection": "SHS50x50x4"
+      },
+      "material": "Q235B",
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "sr_post_L1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          128.0,
+          -360.0,
+          394.296
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1050.0
+      },
+      "sections": {
+        "columnSection": "P42x3.5"
+      },
+      "material": "Q235B",
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "sr_post_L2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600.0,
+          -360.0,
+          788.7
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1050.0
+      },
+      "sections": {
+        "columnSection": "P42x3.5"
+      },
+      "material": "Q235B",
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "sr_post_L3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3072.0,
+          -360.0,
+          1183.104
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1050.0
+      },
+      "sections": {
+        "columnSection": "P42x3.5"
+      },
+      "material": "Q235B",
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "sr_rt_L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          128.0,
+          -405.0,
+          1444.296
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2944.0
+      },
+      "sections": {
+        "columnSection": "P42x3.5"
+      },
+      "material": "Q235B",
+      "options": {
+        "endPointOffsetZ": 788.808
+      }
+    },
+    {
+      "id": "sr_rm_L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          128.0,
+          -405.0,
+          940.296
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2944.0
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "options": {
+        "endPointOffsetZ": 788.808
+      }
+    },
+    {
+      "id": "sr_post_R1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          128.0,
+          360.0,
+          394.296
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1050.0
+      },
+      "sections": {
+        "columnSection": "P42x3.5"
+      },
+      "material": "Q235B",
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "sr_post_R2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1600.0,
+          360.0,
+          788.7
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1050.0
+      },
+      "sections": {
+        "columnSection": "P42x3.5"
+      },
+      "material": "Q235B",
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "sr_post_R3",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3072.0,
+          360.0,
+          1183.104
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 1050.0
+      },
+      "sections": {
+        "columnSection": "P42x3.5"
+      },
+      "material": "Q235B",
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "sr_rt_R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          128.0,
+          405.0,
+          1444.296
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2944.0
+      },
+      "sections": {
+        "columnSection": "P42x3.5"
+      },
+      "material": "Q235B",
+      "options": {
+        "endPointOffsetZ": 788.808
+      }
+    },
+    {
+      "id": "sr_rm_R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          128.0,
+          405.0,
+          940.296
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 2944.0
+      },
+      "sections": {
+        "columnSection": "P32x3.2"
+      },
+      "material": "Q235B",
+      "options": {
+        "endPointOffsetZ": 788.808
+      }
+    }
+  ]
+}

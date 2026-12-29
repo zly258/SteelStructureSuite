@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "sourceSha256": "1b9cea9b3efdbfd038f4831334d5081606bab12bdfef2ccfb773b0b25d3e8553",
+  "parameters": [
+    {
+      "name": "TubeLength",
+      "type": "length",
+      "defaultValue": "580",
+      "min": 400.0,
+      "max": 1200.0
+    },
+    {
+      "name": "TubeSection",
+      "type": "section",
+      "defaultValue": "RHS200x120x8",
+      "choices": [
+        "RHS200x100x6",
+        "RHS200x120x8",
+        "RHS250x150x8"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "rhs_L",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "TubeLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "rhs_R",
+      "target": "span",
+      "terms": [
+        {
+          "parameter": "TubeLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "rhs_L",
+      "target": "columnSection",
+      "parameter": "TubeSection"
+    },
+    {
+      "nodeId": "rhs_R",
+      "target": "columnSection",
+      "parameter": "TubeSection"
+    }
+  ],
+  "contacts": [
+    [
+      "rhs_L",
+      "fl_L"
+    ],
+    [
+      "fl_L",
+      "fl_R"
+    ],
+    [
+      "fl_R",
+      "rhs_R"
+    ]
+  ]
+}

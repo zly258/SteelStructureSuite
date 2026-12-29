@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "name": "ModuleLength",
+      "type": "length",
+      "defaultValue": "1000",
+      "min": 600,
+      "max": 1200
+    },
+    {
+      "name": "TrenchWidth",
+      "type": "length",
+      "defaultValue": "500",
+      "min": 300,
+      "max": 900
+    },
+    {
+      "name": "CurbSection",
+      "type": "section",
+      "defaultValue": "L40x40x4",
+      "choices": [
+        "L40x40x4",
+        "L40x40x5",
+        "L50x50x5"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "curb_s",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ModuleLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_s",
+      "target": "originY",
+      "constant": -20.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_s",
+      "target": "columnSection",
+      "parameter": "CurbSection"
+    },
+    {
+      "nodeId": "curb_n",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "ModuleLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_n",
+      "target": "originY",
+      "constant": 20.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "curb_n",
+      "target": "columnSection",
+      "parameter": "CurbSection"
+    },
+    {
+      "nodeId": "end_w",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "end_w",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "end_e",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "end_e",
+      "target": "originX",
+      "constant": -20.0,
+      "terms": [
+        {
+          "parameter": "ModuleLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "end_e",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "grate_g325",
+      "target": "gratingLengthMm",
+      "constant": -40.0,
+      "terms": [
+        {
+          "parameter": "ModuleLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "grate_g325",
+      "target": "gratingWidthMm",
+      "constant": 40.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "grate_g325",
+      "target": "originY",
+      "constant": -20.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "anc_sw",
+      "target": "originY",
+      "constant": -20.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "anc_se",
+      "target": "originX",
+      "constant": -150.0,
+      "terms": [
+        {
+          "parameter": "ModuleLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "anc_se",
+      "target": "originY",
+      "constant": -20.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "anc_nw",
+      "target": "originY",
+      "constant": 20.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "anc_ne",
+      "target": "originX",
+      "constant": -150.0,
+      "terms": [
+        {
+          "parameter": "ModuleLength",
+          "coefficient": 1.0
+        }
+      ]
+    },
+    {
+      "nodeId": "anc_ne",
+      "target": "originY",
+      "constant": 20.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 0.5
+        }
+      ]
+    }
+  ],
+  "sourceSha256": "3a10e92a5360748f7ac851ff76179fb312db87b85936f668178da73da0dd12d1"
+}

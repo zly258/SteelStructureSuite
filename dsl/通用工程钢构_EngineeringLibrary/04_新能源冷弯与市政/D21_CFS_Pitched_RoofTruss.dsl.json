@@ -1,0 +1,222 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D21_CFS_Pitched_RoofTruss",
+    "displayName": "冷弯薄壁坡屋面桁架 / CFS Pitched Roof Truss",
+    "description": "Cold-formed pitched roof truss combining LYS-C20019 bottom chord, LYS-Z15019 rafters, and SHS webs.",
+    "category": "能源冷弯货架市政与模块化钢构 / Cold-Formed Steel",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "cfs",
+      "lys",
+      "truss"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D21) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "CH_BOT",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2800.0,
+          0.0,
+          101.5
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 5600.0
+      },
+      "sections": {
+        "columnSection": "LYS-C20019"
+      }
+    },
+    {
+      "id": "WEB_C",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          203.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 1000.0
+      },
+      "sections": {
+        "columnSection": "SHS60x60x4"
+      }
+    },
+    {
+      "id": "WEB_L",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1400.0,
+          0.0,
+          203.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 410.0
+      },
+      "sections": {
+        "columnSection": "SHS60x60x4"
+      }
+    },
+    {
+      "id": "WEB_R",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1400.0,
+          0.0,
+          203.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 410.0
+      },
+      "sections": {
+        "columnSection": "SHS60x60x4"
+      }
+    },
+    {
+      "id": "RIDGE_CAP",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1203.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 160.0,
+        "length": 120.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "RAF_L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2800.0,
+          0.0,
+          323.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2660.0
+      },
+      "sections": {
+        "columnSection": "LYS-Z15019"
+      },
+      "options": {
+        "endPointOffsetZ": 880.0
+      }
+    },
+    {
+      "id": "RAF_R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          140.0,
+          0.0,
+          1203.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 2660.0
+      },
+      "sections": {
+        "columnSection": "LYS-Z15019"
+      },
+      "options": {
+        "endPointOffsetZ": -880.0
+      }
+    },
+    {
+      "id": "PAD_L",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2680.0,
+          0.0,
+          -12.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 240.0,
+        "length": 160.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "PAD_R",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2680.0,
+          0.0,
+          -12.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 240.0,
+        "length": 160.0,
+        "plateThicknessMm": 12.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    }
+  ]
+}

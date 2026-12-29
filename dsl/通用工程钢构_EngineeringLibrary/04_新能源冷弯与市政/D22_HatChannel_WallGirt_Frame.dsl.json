@@ -1,0 +1,193 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D22_HatChannel_WallGirt_Frame",
+    "displayName": "帽型钢墙檩次框架 / Hat-Channel Wall Girt Sub-Frame",
+    "description": "Vertical C-channel wall support posts fitted with 4 horizontal HAT60x80x25x2.5 facade girts.",
+    "category": "能源冷弯货架市政与模块化钢构 / Cold-Formed Steel",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "cfs",
+      "hat-section"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D22) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BP1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1500.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 200.0,
+        "length": 200.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BP2",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1500.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 200.0,
+        "length": 200.0,
+        "plateThicknessMm": 10.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "POST1",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1500.0,
+          0.0,
+          10.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2800.0
+      },
+      "sections": {
+        "columnSection": "C160x60x20x2.5"
+      }
+    },
+    {
+      "id": "POST2",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1500.0,
+          0.0,
+          10.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2800.0
+      },
+      "sections": {
+        "columnSection": "C160x60x20x2.5"
+      }
+    },
+    {
+      "id": "HAT1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1650.0,
+          -95.0,
+          450.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3300.0
+      },
+      "sections": {
+        "columnSection": "HAT60x80x25x2.5"
+      }
+    },
+    {
+      "id": "HAT2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1650.0,
+          -95.0,
+          1150.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3300.0
+      },
+      "sections": {
+        "columnSection": "HAT60x80x25x2.5"
+      }
+    },
+    {
+      "id": "HAT3",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1650.0,
+          -95.0,
+          1850.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3300.0
+      },
+      "sections": {
+        "columnSection": "HAT60x80x25x2.5"
+      }
+    },
+    {
+      "id": "HAT4",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -1650.0,
+          -95.0,
+          2550.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 3300.0
+      },
+      "sections": {
+        "columnSection": "HAT60x80x25x2.5"
+      }
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "sourceSha256": "9a5c3eba4b988b7902d69c7937182138ae92cbc492d93bc680a2369da22d9190",
+  "parameters": [
+    {
+      "name": "FrameLength",
+      "type": "length",
+      "defaultValue": "4400",
+      "min": 3200,
+      "max": 6200
+    },
+    {
+      "name": "FrameWidth",
+      "type": "length",
+      "defaultValue": "2200",
+      "min": 1600,
+      "max": 3000
+    },
+    {
+      "name": "PerimBeam",
+      "type": "section",
+      "defaultValue": "HN450x200x9x14",
+      "choices": [
+        "HN400x200x8x13",
+        "HN450x200x9x14",
+        "HN500x200x10x16"
+      ]
+    },
+    {
+      "name": "DiaphBeam",
+      "type": "section",
+      "defaultValue": "HN400x200x8x13",
+      "choices": [
+        "HN350x175x7x11",
+        "HN400x200x8x13",
+        "HN450x200x9x14"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "perim_F",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "FrameLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "perim_B",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "FrameLength",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "diaph_0",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "FrameWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "perim_F",
+      "target": "columnSection",
+      "parameter": "PerimBeam"
+    },
+    {
+      "nodeId": "diaph_0",
+      "target": "columnSection",
+      "parameter": "DiaphBeam"
+    }
+  ]
+}

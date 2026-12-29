@@ -1,0 +1,231 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "D42_Utility_Tower_CrossArmHead",
+    "displayName": "输电铁塔横担塔头 / Utility Transmission Tower Cross-Arm Head",
+    "description": "Lattice mast head section with twin staggered channel cross-arms and insulator hanger plates.",
+    "category": "能源冷弯货架市政与模块化钢构 / Power Transmission",
+    "complexity": "中等",
+    "tags": [
+      "batchD",
+      "energy-cfs-modular",
+      "parametric",
+      "steel-structure",
+      "transmission",
+      "cross-arm"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored parametric steel structure assembly (D42) using SteelStructureSuite native types and catalog sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "LEG11",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -600.0,
+          -600.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2400.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      }
+    },
+    {
+      "id": "LEG12",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -600.0,
+          600.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2400.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      }
+    },
+    {
+      "id": "LEG21",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          600.0,
+          -600.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2400.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      }
+    },
+    {
+      "id": "LEG22",
+      "structureType": "SteelColumn",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          600.0,
+          600.0,
+          0.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "height": 2400.0
+      },
+      "sections": {
+        "columnSection": "SHS100x100x5"
+      }
+    },
+    {
+      "id": "ARM_LO",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2700.0,
+          -681.5,
+          1100.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 5400.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      }
+    },
+    {
+      "id": "ARM_HI",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2200.0,
+          681.5,
+          2200.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4400.0
+      },
+      "sections": {
+        "columnSection": "C16a"
+      }
+    },
+    {
+      "id": "TIE_L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -600.0,
+          -550.0,
+          1100.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1100.0
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      }
+    },
+    {
+      "id": "TIE_R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          600.0,
+          -550.0,
+          1100.0
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1100.0
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      }
+    },
+    {
+      "id": "INS_L",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -2580.0,
+          -681.5,
+          1006.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 200.0,
+        "length": 160.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "INS_R",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2580.0,
+          -681.5,
+          1006.0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 200.0,
+        "length": 160.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    }
+  ]
+}

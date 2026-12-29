@@ -1,0 +1,428 @@
+{
+  "$schema": "https://steelstructuresuite.local/schemas/dsl-v1.0.schema.json",
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "name": "C23_Horiz_Vessel_FixedSaddle",
+    "category": "vessels_tanks_exchangers",
+    "description": "Horizontal pressure-vessel fixed twin-saddle support with ribbed webs and longitudinal tie channels",
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN"
+    },
+    "batch": "C",
+    "engineeringReviewStatus": "unreviewed_geometry_and_parametric_assembly",
+    "displayName": "C23_Horiz_Vessel_FixedSaddle",
+    "projectName": "C23_Horiz_Vessel_FixedSaddle"
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "tie_beam_L",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          -490.0,
+          320
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4200.0
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "tie_beam_R",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          490.0,
+          320
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 4200.0
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "base_0",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 480,
+        "length": 1870,
+        "plateThicknessMm": 26
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "web_0",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          -875.0,
+          26
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1750,
+        "height": 1050,
+        "plateThicknessMm": 20
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "cradle_0",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          1350
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "radialDirection": [
+          0.0,
+          -0.8660254037844386,
+          -0.5000000000000001
+        ],
+        "radiusMm": 950,
+        "sweepDeg": 120,
+        "profile": [
+          [
+            -160,
+            0
+          ],
+          [
+            160,
+            0
+          ],
+          [
+            160,
+            24
+          ],
+          [
+            -160,
+            24
+          ]
+        ],
+        "role": "vessel_cradle"
+      }
+    },
+    {
+      "id": "rib_0_-665",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -190,
+          -665.0,
+          26
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 380,
+        "height": 970,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "rib_0_-245",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -190,
+          -245.0,
+          26
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 380,
+        "height": 970,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "rib_0_245",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -190,
+          245.0,
+          26
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 380,
+        "height": 970,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "rib_0_665",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -190,
+          665.0,
+          26
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 380,
+        "height": 970,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "base_1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4200,
+          0,
+          0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 480,
+        "length": 1870,
+        "plateThicknessMm": 26
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "web_1",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4200,
+          -875.0,
+          26
+        ],
+        "rotationDeg": 90
+      },
+      "geometry": {
+        "span": 1750,
+        "height": 1050,
+        "plateThicknessMm": 20
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "cradle_1",
+      "structureType": "ProfileRevolution",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4200,
+          0,
+          1350
+        ],
+        "rotationDeg": 0
+      },
+      "material": "Q355B",
+      "profileRevolution": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "radialDirection": [
+          0.0,
+          -0.8660254037844386,
+          -0.5000000000000001
+        ],
+        "radiusMm": 950,
+        "sweepDeg": 120,
+        "profile": [
+          [
+            -160,
+            0
+          ],
+          [
+            160,
+            0
+          ],
+          [
+            160,
+            24
+          ],
+          [
+            -160,
+            24
+          ]
+        ],
+        "role": "vessel_cradle"
+      }
+    },
+    {
+      "id": "rib_1_-665",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4010,
+          -665.0,
+          26
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 380,
+        "height": 970,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "rib_1_-245",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4010,
+          -245.0,
+          26
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 380,
+        "height": 970,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "rib_1_245",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4010,
+          245.0,
+          26
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 380,
+        "height": 970,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "rib_1_665",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4010,
+          665.0,
+          26
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 380,
+        "height": 970,
+        "plateThicknessMm": 16
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    }
+  ]
+}

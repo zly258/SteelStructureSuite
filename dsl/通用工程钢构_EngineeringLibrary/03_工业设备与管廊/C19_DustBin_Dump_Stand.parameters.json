@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "sourceSha256": "d49b9fde7ffa1939ea3f26b53e7b762e6026f69f886e64fb221e1d2f289c6520",
+  "parameters": [
+    {
+      "name": "StandWidth",
+      "type": "length",
+      "defaultValue": "1600",
+      "min": 1200,
+      "max": 2200
+    },
+    {
+      "name": "StandDepth",
+      "type": "length",
+      "defaultValue": "1400",
+      "min": 1000,
+      "max": 2000
+    },
+    {
+      "name": "PivotHeight",
+      "type": "length",
+      "defaultValue": "1500",
+      "min": 1100,
+      "max": 2100
+    },
+    {
+      "name": "LegSection",
+      "type": "section",
+      "defaultValue": "SHS100x100x5",
+      "choices": [
+        "SHS80x80x5",
+        "SHS100x100x5",
+        "SHS120x120x5"
+      ]
+    },
+    {
+      "name": "SideChannel",
+      "type": "section",
+      "defaultValue": "C16a",
+      "choices": [
+        "C14a",
+        "C16a",
+        "C18a"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "leg_00",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "PivotHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "leg_10",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "PivotHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "leg_00",
+      "target": "columnSection",
+      "parameter": "LegSection"
+    },
+    {
+      "nodeId": "side_L",
+      "target": "columnSection",
+      "parameter": "SideChannel"
+    },
+    {
+      "nodeId": "rear_bar",
+      "target": "span",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "StandWidth",
+          "coefficient": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,455 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "id": "A48",
+    "projectName": "A48_ShearLugBaseEmbed",
+    "displayName": "A48 ShearLugBaseEmbed / 十字抗剪键预埋件",
+    "description": "十字抗剪键预埋件。几何参考模型（Batch A）；不含焊缝实体、未经真实荷载承载力认证。",
+    "category": "Anchor & Embedment Assemblies",
+    "tags": [
+      "batch-a",
+      "connections-and-bases",
+      "geometry-reference",
+      "anchor-&-embedment-assemblies"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; offline geometry reference without project-specific design loads.",
+    "expectedConnections": [
+      [
+        "embed_plate",
+        "shear_lug_x"
+      ]
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "embed_plate",
+      "tag": "embed_plate",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 540.0,
+        "length": 440.0,
+        "plateThicknessMm": 26.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "shear_lug_x",
+      "tag": "shear_lug_x",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -110.0,
+          0.0,
+          -260.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 220.0,
+        "length": 24.0,
+        "height": 260.0,
+        "plateThicknessMm": 24.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "shear_lug_yL",
+      "tag": "shear_lug_yL",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -12.0,
+          56.0,
+          -260.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 24.0,
+        "length": 88.0,
+        "height": 260.0,
+        "plateThicknessMm": 88.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "shear_lug_yR",
+      "tag": "shear_lug_yR",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -12.0,
+          -56.0,
+          -260.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 24.0,
+        "length": 88.0,
+        "height": 260.0,
+        "plateThicknessMm": 88.0
+      },
+      "options": {
+        "plateOrientation": "Vertical",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "lug_bot_cap",
+      "tag": "lug_bot_cap",
+      "structureType": "SteelPlate",
+      "material": "Q355B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          -274.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 240.0,
+        "length": 220.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Rectangle"
+      }
+    },
+    {
+      "id": "stud_1",
+      "tag": "stud_1",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -195.0,
+          -145.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D25"
+      },
+      "geometry": {
+        "height": 220.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "head_1",
+      "tag": "head_1",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -195.0,
+          -145.0,
+          -234.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 42.0,
+        "length": 42.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "A:0,0,21,0,180;A:0,0,21,180,180"
+      }
+    },
+    {
+      "id": "stud_2",
+      "tag": "stud_2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -145.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D25"
+      },
+      "geometry": {
+        "height": 220.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "head_2",
+      "tag": "head_2",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -145.0,
+          -234.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 42.0,
+        "length": 42.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "A:0,0,21,0,180;A:0,0,21,180,180"
+      }
+    },
+    {
+      "id": "stud_3",
+      "tag": "stud_3",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          195.0,
+          -145.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D25"
+      },
+      "geometry": {
+        "height": 220.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "head_3",
+      "tag": "head_3",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          195.0,
+          -145.0,
+          -234.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 42.0,
+        "length": 42.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "A:0,0,21,0,180;A:0,0,21,180,180"
+      }
+    },
+    {
+      "id": "stud_4",
+      "tag": "stud_4",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -195.0,
+          145.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D25"
+      },
+      "geometry": {
+        "height": 220.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "head_4",
+      "tag": "head_4",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -195.0,
+          145.0,
+          -234.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 42.0,
+        "length": 42.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "A:0,0,21,0,180;A:0,0,21,180,180"
+      }
+    },
+    {
+      "id": "stud_5",
+      "tag": "stud_5",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          145.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D25"
+      },
+      "geometry": {
+        "height": 220.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "head_5",
+      "tag": "head_5",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          145.0,
+          -234.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 42.0,
+        "length": 42.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "A:0,0,21,0,180;A:0,0,21,180,180"
+      }
+    },
+    {
+      "id": "stud_6",
+      "tag": "stud_6",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          195.0,
+          145.0,
+          -220.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "sections": {
+        "columnSection": "D25"
+      },
+      "geometry": {
+        "height": 220.0
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "head_6",
+      "tag": "head_6",
+      "structureType": "SteelPlate",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          195.0,
+          145.0,
+          -234.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 42.0,
+        "length": 42.0,
+        "plateThicknessMm": 14.0
+      },
+      "options": {
+        "plateOrientation": "Horizontal",
+        "plateShapeMode": "Polygon",
+        "plateContourSerialized": "A:0,0,21,0,180;A:0,0,21,180,180"
+      }
+    }
+  ]
+}

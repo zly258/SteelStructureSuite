@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "sourceSha256": "52048c5d47bb9cc28eca7bf1a04eb43bc2868aaf1b056e6426e944627607f232",
+  "parameters": [
+    {
+      "name": "BaySpan",
+      "type": "length",
+      "defaultValue": "5000",
+      "min": 4000,
+      "max": 6500
+    },
+    {
+      "name": "PostHeight",
+      "type": "length",
+      "defaultValue": "1600",
+      "min": 1200,
+      "max": 2200
+    },
+    {
+      "name": "TorqueSection",
+      "type": "section",
+      "defaultValue": "SHS120x120x5",
+      "choices": [
+        "SHS100x100x5",
+        "SHS120x120x5",
+        "SHS140x140x6"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "BP1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BP2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "POST1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "POST2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "POST1",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PostHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "POST2",
+      "target": "height",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "PostHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BRG1",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BRG2",
+      "target": "originX",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "BRG1",
+      "target": "originZ",
+      "constant": 12.0,
+      "terms": [
+        {
+          "parameter": "PostHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "BRG2",
+      "target": "originZ",
+      "constant": 12.0,
+      "terms": [
+        {
+          "parameter": "PostHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TORQUE",
+      "target": "originX",
+      "constant": -400.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "TORQUE",
+      "target": "span",
+      "constant": 800.0,
+      "terms": [
+        {
+          "parameter": "BaySpan",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "TORQUE",
+      "target": "originZ",
+      "constant": 84.0,
+      "terms": [
+        {
+          "parameter": "PostHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PRL1",
+      "target": "originZ",
+      "constant": 184.0,
+      "terms": [
+        {
+          "parameter": "PostHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PRL2",
+      "target": "originZ",
+      "constant": 184.0,
+      "terms": [
+        {
+          "parameter": "PostHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PRL3",
+      "target": "originZ",
+      "constant": 184.0,
+      "terms": [
+        {
+          "parameter": "PostHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "PRL4",
+      "target": "originZ",
+      "constant": 184.0,
+      "terms": [
+        {
+          "parameter": "PostHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "BP1",
+      "POST1"
+    ],
+    [
+      "BP2",
+      "POST2"
+    ],
+    [
+      "POST1",
+      "BRG1"
+    ],
+    [
+      "POST2",
+      "BRG2"
+    ],
+    [
+      "BRG1",
+      "TORQUE"
+    ],
+    [
+      "BRG2",
+      "TORQUE"
+    ],
+    [
+      "TORQUE",
+      "PRL1"
+    ],
+    [
+      "TORQUE",
+      "PRL2"
+    ],
+    [
+      "TORQUE",
+      "PRL3"
+    ],
+    [
+      "TORQUE",
+      "PRL4"
+    ]
+  ]
+}

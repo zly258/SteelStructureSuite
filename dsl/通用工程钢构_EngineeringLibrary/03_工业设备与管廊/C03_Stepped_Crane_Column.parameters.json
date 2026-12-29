@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "sourceSha256": "cf37e76dec98c246d8e231b71a2cad8aa82914706290ad2b2718ba3af6ab101e",
+  "parameters": [
+    {
+      "name": "LowerHeight",
+      "type": "length",
+      "defaultValue": "5600",
+      "min": 4200,
+      "max": 7200
+    },
+    {
+      "name": "UpperHeight",
+      "type": "length",
+      "defaultValue": "2800",
+      "min": 2000,
+      "max": 4200
+    },
+    {
+      "name": "ShaftSpacing",
+      "type": "length",
+      "defaultValue": "760",
+      "min": 600,
+      "max": 1000
+    },
+    {
+      "name": "OuterShaft",
+      "type": "section",
+      "defaultValue": "HW300x300x10x15",
+      "choices": [
+        "HW250x250x9x14",
+        "HW300x300x10x15",
+        "HW350x350x12x19"
+      ]
+    },
+    {
+      "name": "CraneShaft",
+      "type": "section",
+      "defaultValue": "HW250x250x9x14",
+      "choices": [
+        "HW200x200x8x12",
+        "HW250x250x9x14",
+        "HW300x300x10x15"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "shaft_outer",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "LowerHeight",
+          "coefficient": 1
+        },
+        {
+          "parameter": "UpperHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "shaft_crane",
+      "target": "height",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "LowerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "shaft_crane",
+      "target": "originX",
+      "constant": 0,
+      "terms": [
+        {
+          "parameter": "ShaftSpacing",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "shaft_outer",
+      "target": "columnSection",
+      "parameter": "OuterShaft"
+    },
+    {
+      "nodeId": "shaft_crane",
+      "target": "columnSection",
+      "parameter": "CraneShaft"
+    },
+    {
+      "nodeId": "corbel_cap",
+      "target": "originZ",
+      "constant": 28,
+      "terms": [
+        {
+          "parameter": "LowerHeight",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "top_cap",
+      "target": "originZ",
+      "constant": 28,
+      "terms": [
+        {
+          "parameter": "LowerHeight",
+          "coefficient": 1
+        },
+        {
+          "parameter": "UpperHeight",
+          "coefficient": 1
+        }
+      ]
+    }
+  ]
+}

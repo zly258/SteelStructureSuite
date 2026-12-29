@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "sourceSha256": "6840303fa23311ac4d48f4332f80c6f02cfb2ba9a4e12a635eff653437d97e27",
+  "parameters": [
+    {
+      "name": "TrenchWidth",
+      "type": "length",
+      "defaultValue": "600",
+      "min": 400,
+      "max": 900
+    }
+  ],
+  "bindings": [
+    {
+      "nodeId": "CURB1",
+      "target": "originY",
+      "constant": -25.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "CURB2",
+      "target": "originY",
+      "constant": 25.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "END1",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "END1",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "END2",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "END2",
+      "target": "span",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "GR1",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "GR1",
+      "target": "gratingWidthMm",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1
+        }
+      ]
+    },
+    {
+      "nodeId": "GR2",
+      "target": "originY",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": -0.5
+        }
+      ]
+    },
+    {
+      "nodeId": "GR2",
+      "target": "gratingWidthMm",
+      "constant": 0.0,
+      "terms": [
+        {
+          "parameter": "TrenchWidth",
+          "coefficient": 1
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    [
+      "CURB1",
+      "GR1"
+    ],
+    [
+      "CURB2",
+      "GR1"
+    ],
+    [
+      "CURB1",
+      "GR2"
+    ],
+    [
+      "CURB2",
+      "GR2"
+    ]
+  ]
+}

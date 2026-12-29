@@ -1,0 +1,345 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "B23 箱梁桥横隔板节段 / BoxGirderBridgeDiaphragmBay",
+    "displayName": "B23 箱梁桥横隔板节段 / BoxGirderBridgeDiaphragmBay",
+    "description": "6m welded box-girder bridge segment (width 3.2m, depth 1.8m) with top/bottom flange plates, twin webs, internal diaphragms and edge ribs.",
+    "category": "Bridge",
+    "tags": [
+      "batch-b",
+      "geometry-reference",
+      "bridge",
+      "box-girder",
+      "diaphragm"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg"
+    },
+    "designReview": "NotEvaluated. Geometry reference model without design load certification."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BOT_FLG",
+      "tag": "BOT_FLG",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0,
+        "length": 2800.0,
+        "plateThicknessMm": 28.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "TOP_FLG",
+      "tag": "TOP_FLG",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          0.0,
+          1772.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0,
+        "length": 3800.0,
+        "plateThicknessMm": 28.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "WEB_L",
+      "tag": "WEB_L",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -1400.0,
+          28.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0,
+        "height": 1744.0,
+        "plateThicknessMm": 22.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "WEB_R",
+      "tag": "WEB_R",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          1400.0,
+          28.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0,
+        "height": 1744.0,
+        "plateThicknessMm": 22.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "DIA_1",
+      "tag": "DIA_1",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          200.0,
+          0.0,
+          28.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2756.0,
+        "height": 1744.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "STF_B1",
+      "tag": "STF_B1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          200.0,
+          -1380.0,
+          120.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2760.0
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8"
+      }
+    },
+    {
+      "id": "DIA_2",
+      "tag": "DIA_2",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          0.0,
+          28.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2756.0,
+        "height": 1744.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "STF_B2",
+      "tag": "STF_B2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3000.0,
+          -1380.0,
+          120.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2760.0
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8"
+      }
+    },
+    {
+      "id": "DIA_3",
+      "tag": "DIA_3",
+      "structureType": "SteelPlate",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5800.0,
+          0.0,
+          28.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2756.0,
+        "height": 1744.0,
+        "plateThicknessMm": 18.0
+      },
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Vertical"
+      }
+    },
+    {
+      "id": "STF_B3",
+      "tag": "STF_B3",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          5800.0,
+          -1380.0,
+          120.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2760.0
+      },
+      "sections": {
+        "columnSection": "HN200x100x5.5x8"
+      }
+    },
+    {
+      "id": "LONG_R1",
+      "tag": "LONG_R1",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -600.0,
+          120.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "L125x125x10"
+      }
+    },
+    {
+      "id": "LONG_R2",
+      "tag": "LONG_R2",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          600.0,
+          120.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "L125x125x10"
+      }
+    },
+    {
+      "id": "BR_L",
+      "tag": "BR_L",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          -1800.0,
+          1600.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      }
+    },
+    {
+      "id": "BR_R",
+      "tag": "BR_R",
+      "structureType": "LinearSteelMember",
+      "material": "UNSPECIFIED",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          1800.0,
+          1600.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 6000.0
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      }
+    }
+  ],
+  "connections": []
+}
