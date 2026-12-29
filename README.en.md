@@ -20,6 +20,8 @@
 
 <p align="center"><a href="./docs/images/readme-preview/social-preview-en.png"><img src="./docs/images/readme-preview/social-preview-en.png" width="820" alt="SteelStructureSuite: industrial pipe racks, frames, trusses, detail drawings and material takeoff"></a></p>
 
+<p align="center"><b><a href="./docs/QUICKSTART.en.md">10-minute quick start</a></b></p>
+
 <p align="center"><b><a href="https://github.com/zly258/SteelStructureSuite/releases/latest">Download the installer</a> · <a href="./docs/MODEL-CATALOG.en.md">Explore the model catalog</a> · <a href="./docs/COMMANDS.en.md">Command reference</a></b></p>
 
 **SteelStructureSuite** is a CAD plugin for industrial steel detailing. Build editable 3D solids from parametric components, manage sections and member numbers, then generate material takeoff and detail drawings in the same CAD workflow.

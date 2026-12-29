@@ -2,7 +2,7 @@
 
 > 适用版本：AutoCAD / AutoCAD Plant 3D **2019 ~ 2027（x64）**。安装包与绿色 Bundle 已内置 R23（2019~2020 / .NET 4.8）、R24（2021~2024 / .NET 4.8）、R25（2025~2027 / .NET 8.0）三个运行时模块，随宿主 CAD 版本自动匹配加载（**2027 为声明兼容、尚未实测**，加载的是与 2025/2026 相同的 R25 模块）。
 
-[English](UserManual.en.md) · [五分钟快速上手](QUICKSTART.md) · [AI 驱动建模与 Skills](AI-MODELING.md)
+[English](UserManual.en.md) · [10 分钟快速上手](QUICKSTART.md) · [AI 驱动建模与 Skills](AI-MODELING.md)
 
 ## 一、快速加载与界面概览
 **方式一：安装包（推荐）**：运行 `SteelStructureSuite-<版本>-setup.exe`，安装完成后重启 AutoCAD，插件会从受信任目录 `C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle` 自动加载。

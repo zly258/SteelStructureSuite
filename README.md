@@ -20,6 +20,8 @@
 
 <p align="center"><a href="./docs/images/readme-preview/social-preview-zh.png"><img src="./docs/images/readme-preview/social-preview-zh.png" width="820" alt="SteelStructureSuite 工业钢结构、材料统计与施工详图"></a></p>
 
+<p align="center"><b><a href="./docs/QUICKSTART.md">10 分钟快速上手</a></b></p>
+
 <p align="center"><b><a href="https://github.com/zly258/SteelStructureSuite/releases/latest">下载安装包</a> · <a href="./docs/MODEL-CATALOG.md">查看完整构件图库</a> · <a href="./docs/COMMANDS.md">命令速查</a></b></p>
 
 **SteelStructureSuite（参数化钢结构套件）** 面向工业钢结构设计，在 CAD 中通过参数化构件生成可编辑三维实体，管理截面、材质与构件编号，并完成材料统计与施工详图输出。
@@ -42,7 +44,7 @@
 
 ## AI 驱动建模：Skills + DSL
 
-使用开源 [steelstructure-dsl Skill](./skills/steelstructure-dsl/SKILL.md)，让兼容 Agent 根据图纸和尺寸生成 JSON，不会编程也能开始。独立 PySide6 + Manifold 工作台实际重建和检查，最后在 CAD 中验证与落图。[五分钟快速上手](./docs/QUICKSTART.md) · [AI 建模指南](./docs/AI-MODELING.md)
+使用开源 [steelstructure-dsl Skill](./skills/steelstructure-dsl/SKILL.md)，让兼容 Agent 根据图纸和尺寸生成 JSON，不会编程也能开始。独立 PySide6 + Manifold 工作台实际重建和检查，最后在 CAD 中验证与落图。[10 分钟快速上手](./docs/QUICKSTART.md) · [AI 建模指南](./docs/AI-MODELING.md)
 
 [<img src="./dsl/bridge_steel/Parker_Pony_Truss_Primary_Steel.png" width="420" alt="钢桁架桥名义主钢体系 DSL 实际渲染">](./dsl/README.md)
 
