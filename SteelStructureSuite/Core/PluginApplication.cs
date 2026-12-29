@@ -101,9 +101,23 @@ namespace SteelStructureSuite.Core
                         HookDocumentCacheCleanup(existingDoc);
                 }
                 TryLoadRibbonImmediately();
+#if !APPSTORE_BUILD
                 GitHubUpdateService.StartBackgroundCheckOnLoad();
+#endif
 
                 Editor ed = Application.DocumentManager.MdiActiveDocument?.Editor;
+#if APPSTORE_BUILD
+                ed?.WriteMessage(
+                    "\n==================================================================" +
+                    "\n[SteelStructureSuite] Loaded (AutoCAD Parametric Steel Suite)" +
+                    "\n  - Manager: SS_MANAGER       Sections: SS_SECTIONS" +
+                    "\n  - Takeoff: SS_BOM           Drawings: SS_DRAWING" +
+                    "\n  - Merge:   SS_DWGMERGE      Catalog:  SS_PARAM_CATALOG" +
+                    "\n  - Overrule: SS_OVERRULE_ON / SS_OVERRULE_OFF" +
+                    "\n  - Reset:   SS_RESETSETTINGS" +
+                    "\n  - About:   SS_ABOUT         Help:     SS_HELP" +
+                    "\n==================================================================\n");
+#else
                 ed?.WriteMessage(
                     "\n==================================================================" +
                     "\n[SteelStructureSuite] 参数化钢结构套件已加载 (Ribbon 已自动激活)" +
@@ -113,6 +127,7 @@ namespace SteelStructureSuite.Core
                     "\n  - 开启复写: SS_OVERRULE_ON  关闭复写: SS_OVERRULE_OFF" +
                     "\n  - 重置设置: SS_RESETSETTINGS  恢复各构件初始预设" +
                     "\n==================================================================\n");
+#endif
             }
             catch (System.Exception ex)
             {
@@ -123,7 +138,9 @@ namespace SteelStructureSuite.Core
 
         public void Terminate()
         {
+#if !APPSTORE_BUILD
             GitHubUpdateService.CancelPendingNotification();
+#endif
             Application.Idle -= OnApplicationIdleAutoLoadRibbon;
             ComponentManager.ItemInitialized -= OnComponentManagerItemInitialized;
             Application.SystemVariableChanged -= OnSystemVariableChanged;

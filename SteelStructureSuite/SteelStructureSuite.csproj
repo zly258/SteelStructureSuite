@@ -33,6 +33,7 @@
     <Description>AutoCAD 参数化钢结构套件</Description>
     <Company>zhangly1403</Company>
     <Copyright>Copyright © 2026 zhangly1403</Copyright>
+    <DefineConstants Condition="'$(AppStoreBuild)' == 'true'">$(DefineConstants);APPSTORE_BUILD</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>

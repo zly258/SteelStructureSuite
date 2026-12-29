@@ -37,6 +37,41 @@ namespace SteelStructureSuite.Views
         {
             bool zh = Zh;
             string version = GitHubUpdateService.GetCurrentVersionString();
+#if APPSTORE_BUILD
+            Title = "About SteelStructureSuite";
+            AppNameText.Text = "SteelStructureSuite";
+            VersionText.Text = "v" + version;
+            SubtitleText.Text = "Parametric Steel Structure Suite · AutoCAD 2019–2026 (x64)";
+            DescriptionText.Text =
+                "Free parametric steel structure 3D modeling, material takeoff, and detailing suite for AutoCAD (x64). No telemetry, no background network checks, and no in-app payments.";
+
+            LblHome.Text = "Homepage";
+            LblGitee.Visibility = Visibility.Collapsed;
+            ValGitee.Visibility = Visibility.Collapsed;
+            LblLicense.Text = "License";
+            LblFeedback.Text = "Support";
+            LblDownloads.Visibility = Visibility.Collapsed;
+            ValDownloads.Visibility = Visibility.Collapsed;
+
+            string github = "https://github.com/zly258/SteelStructureSuite";
+            string email = "zhangly1403@qq.com";
+            SetLinks(ValHome, ("github.com/zly258/SteelStructureSuite", github));
+            ValLicense.Text = "Freeware End-User License (LICENSE_STORE.txt)";
+            SetLinks(ValFeedback, (email, "mailto:" + email));
+
+            DividerPref.Visibility = Visibility.Collapsed;
+            PrefSection.Visibility = Visibility.Collapsed;
+            DividerSponsor.Visibility = Visibility.Collapsed;
+            SponsorSection.Visibility = Visibility.Collapsed;
+
+            StoreSupportLinkText.Visibility = Visibility.Visible;
+            SetLinks(StoreSupportLinkText,
+                ("All features are free. Optional voluntary support: ", null),
+                ("Afdian", "https://afdian.com/a/zhangly1403"));
+
+            CopyrightText.Text = "© 2026 Liaoyuan Zhang (zly258) · " + email;
+            CloseButton.Content = "Close";
+#else
             Title = "关于 参数化钢结构套件";
             AppNameText.Text = "SteelStructureSuite";
             VersionText.Text = "v" + version;
@@ -92,6 +127,7 @@ namespace SteelStructureSuite.Views
             CloseButton.Content = zh ? "关闭" : "Close";
 
             LoadQrImage();
+#endif
         }
 
         private void UpdateCheckStatus(string custom = null)

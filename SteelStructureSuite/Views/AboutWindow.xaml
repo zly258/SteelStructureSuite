@@ -198,50 +198,58 @@
                            Foreground="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,6"/>
             </Grid>
 
-            <Border Height="1" Background="#E5E7EB" Margin="0,6,0,10"/>
+            <Border x:Name="DividerPref" Height="1" Background="#E5E7EB" Margin="0,6,0,10"/>
 
             <!-- 启动提示与更新 -->
-            <TextBlock x:Name="PrefHeadText" Text="启动提示与更新" FontSize="13" FontWeight="SemiBold"
-                       Foreground="{StaticResource TextPrimary}"/>
-            <CheckBox x:Name="ChkUpdate" Content="启动时检查更新（发现新版本时提示）" Style="{StaticResource SoftCheckBox}" Margin="0,6,0,0" Cursor="Hand"/>
-            <CheckBox x:Name="ChkSponsor" Content="显示赞助提示（每 7 天最多一次）" Style="{StaticResource SoftCheckBox}" Margin="0,4,0,0" Cursor="Hand"/>
-            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                <Button x:Name="CheckNowButton" Style="{StaticResource SoftPrimaryButton}"
-                        Content="立即检查更新" VerticalAlignment="Center" Click="CheckNow_Click"/>
-                <TextBlock x:Name="CheckStatusText" Margin="10,0,0,0" FontSize="11"
-                           Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+            <StackPanel x:Name="PrefSection">
+                <TextBlock x:Name="PrefHeadText" Text="启动提示与更新" FontSize="13" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextPrimary}"/>
+                <CheckBox x:Name="ChkUpdate" Content="启动时检查更新（发现新版本时提示）" Style="{StaticResource SoftCheckBox}" Margin="0,6,0,0" Cursor="Hand"/>
+                <CheckBox x:Name="ChkSponsor" Content="显示赞助提示（每 7 天最多一次）" Style="{StaticResource SoftCheckBox}" Margin="0,4,0,0" Cursor="Hand"/>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button x:Name="CheckNowButton" Style="{StaticResource SoftPrimaryButton}"
+                            Content="立即检查更新" VerticalAlignment="Center" Click="CheckNow_Click"/>
+                    <TextBlock x:Name="CheckStatusText" Margin="10,0,0,0" FontSize="11"
+                               Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock x:Name="PrefHintText" Margin="0,6,0,0" FontSize="11"
+                           Foreground="{StaticResource TextMuted}" TextWrapping="Wrap"/>
             </StackPanel>
-            <TextBlock x:Name="PrefHintText" Margin="0,6,0,0" FontSize="11"
-                       Foreground="{StaticResource TextMuted}" TextWrapping="Wrap"/>
 
-            <Border Height="1" Background="#E5E7EB" Margin="0,12,0,10"/>
+            <Border x:Name="DividerSponsor" Height="1" Background="#E5E7EB" Margin="0,12,0,10"/>
 
             <!-- 赞助支持 -->
-            <TextBlock x:Name="SponsorHeadText" Text="赞助支持" FontSize="13" FontWeight="SemiBold"
-                       Foreground="{StaticResource TextPrimary}"/>
-            <TextBlock x:Name="SponsorBodyText" Margin="0,4,0,0" FontSize="12"
-                       Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"/>
-            <Grid Margin="0,8,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" HorizontalAlignment="Left">
-                    <Border Width="132" Height="132" Background="White" BorderBrush="#E5E7EB"
-                            BorderThickness="1" CornerRadius="8" Padding="4">
-                        <Image x:Name="QrImage" Stretch="Uniform"
-                               RenderOptions.BitmapScalingMode="HighQuality"/>
-                    </Border>
-                    <TextBlock x:Name="AlipayCaptionText" Text="支付宝扫码赞助" FontSize="11"
-                               Foreground="{StaticResource TextSecondary}"
-                               HorizontalAlignment="Center" Margin="0,4,0,0"/>
-                </StackPanel>
-                <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
-                    <Button x:Name="SponsorButton" Style="{StaticResource SoftRoseButton}"
-                            Content="♥  爱发电赞助" Click="Sponsor_Click"/>
-                    <TextBlock x:Name="CreatorText" Margin="0,5,0,0" FontSize="11"/>
-                </StackPanel>
-            </Grid>
+            <StackPanel x:Name="SponsorSection">
+                <TextBlock x:Name="SponsorHeadText" Text="赞助支持" FontSize="13" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextPrimary}"/>
+                <TextBlock x:Name="SponsorBodyText" Margin="0,4,0,0" FontSize="12"
+                           Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"/>
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" HorizontalAlignment="Left">
+                        <Border Width="132" Height="132" Background="White" BorderBrush="#E5E7EB"
+                                BorderThickness="1" CornerRadius="8" Padding="4">
+                            <Image x:Name="QrImage" Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Border>
+                        <TextBlock x:Name="AlipayCaptionText" Text="支付宝扫码赞助" FontSize="11"
+                                   Foreground="{StaticResource TextSecondary}"
+                                   HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                        <Button x:Name="SponsorButton" Style="{StaticResource SoftRoseButton}"
+                                Content="♥  爱发电赞助" Click="Sponsor_Click"/>
+                        <TextBlock x:Name="CreatorText" Margin="0,5,0,0" FontSize="11"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+
+            <!-- 商店版克制文字支持链接（默认折叠） -->
+            <TextBlock x:Name="StoreSupportLinkText" Visibility="Collapsed" FontSize="11"
+                       Foreground="{StaticResource TextMuted}" Margin="0,4,0,0" TextWrapping="Wrap"/>
 
             <!-- 底部 -->
             <Grid Margin="0,12,0,0">

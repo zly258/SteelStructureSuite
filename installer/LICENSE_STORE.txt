@@ -1,0 +1,33 @@
+SteelStructureSuite - Autodesk App Store Freeware End-User License Agreement
+
+Copyright (c) 2026 Liaoyuan Zhang (zly258) <zhangly1403@qq.com>
+
+1. Grant of License
+   This Autodesk App Store distribution of SteelStructureSuite is provided free of charge.
+   You are granted a non-exclusive, worldwide, royalty-free license to install and use this
+   software with licensed copies of Autodesk AutoCAD for personal, educational, and commercial
+   engineering work.
+
+2. Restrictions
+   You may not resell this Autodesk App Store package as a standalone commercial product or
+   misrepresent authorship.
+
+3. Privacy & Network Activity
+   This Autodesk App Store build does not perform background update checks, collect telemetry,
+   transmit user drawings or personal data, or display in-app advertisements or payment walls.
+
+4. Engineering Responsibility
+   SteelStructureSuite is a parametric geometry modeling, quantity takeoff, and detailing aid.
+   It does not replace certified structural analysis, code compliance checks, or professional
+   engineering review. All generated models, drawings, and schedules must be independently
+   verified before fabrication or construction.
+
+5. Warranty Disclaimer & Limitation of Liability
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+   INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+   PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM,
+   DAMAGES, OR OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
+
+6. Support
+   Questions and bug reports: zhangly1403@qq.com
+   Project homepage: https://github.com/zly258/SteelStructureSuite

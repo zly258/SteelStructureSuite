@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>SteelStructureSuite User Guide (Autodesk App Store Edition)</title>
+  <style>
+    body { font-family: "Segoe UI", Arial, sans-serif; color: #1F2937; max-width: 860px; margin: 32px auto; padding: 0 20px; line-height: 1.6; }
+    h1 { color: #2F6F9F; border-bottom: 1px solid #E2E8F0; padding-bottom: 8px; }
+    h2 { color: #1E3A5F; margin-top: 28px; }
+    code { background: #F1F5F9; padding: 2px 6px; border-radius: 3px; font-family: Consolas, monospace; }
+    table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+    th, td { border: 1px solid #CBD5E1; padding: 8px 10px; text-align: left; }
+    th { background: #F8FAFC; }
+    .note { background: #F8FAFC; border-left: 3px solid #2F6F9F; padding: 10px 14px; margin: 16px 0; }
+  </style>
+</head>
+<body>
+  <h1>SteelStructureSuite for AutoCAD (v2.6.1)</h1>
+  <p>Free parametric steel structure 3D modeling, connection detailing, material takeoff, and fabrication drawing suite for <strong>AutoCAD / Plant 3D 2019–2026 (x64)</strong>.</p>
+
+  <div class="note">
+    <strong>UI Language &amp; Scope Notice:</strong> Core ribbon panels, dialogs, and parameter labels are currently in Simplified Chinese (designed primarily for steel structure workflows using GB/standard catalogs). This Autodesk App Store build loads the Ribbon tab and grip overrules automatically at startup, includes zero telemetry, zero background update checks, and zero in-app ads or payment walls.
+  </div>
+
+  <h2>Getting Started</h2>
+  <ol>
+    <li>Open AutoCAD (2019–2026, Windows 10/11 x64).</li>
+    <li>The plug-in loads automatically at startup and activates the SteelStructureSuite Ribbon tab (if hidden, run <code>SS_RIBBON</code>). All <code>SS_*</code> commands are also registered for command invocation.</li>
+    <li>Pick an insertion point in model space, then adjust dimensions via grips or <code>SS_EDIT</code>.</li>
+  </ol>
+
+  <h2>Core Commands</h2>
+  <table>
+    <tr><th>Command</th><th>Description</th></tr>
+    <tr><td><code>SS_RIBBON</code></td><td>Display or activate the SteelStructureSuite Ribbon tab</td></tr>
+    <tr><td><code>SS_PARAM_CATALOG</code></td><td>Browse 156 parametric steel structures by category</td></tr>
+    <tr><td><code>SS_PORTAL</code></td><td>Create a single-span portal frame</td></tr>
+    <tr><td><code>SS_PLATFORM</code></td><td>Create a structural steel platform</td></tr>
+    <tr><td><code>SS_STAIR</code> / <code>SS_LADDER</code></td><td>Create industrial stairs or vertical access ladders</td></tr>
+    <tr><td><code>SS_PIPEBRIDGE</code></td><td>Create a pipe rack / pipe bridge assembly</td></tr>
+    <tr><td><code>SS_EDIT</code></td><td>Edit parameters and sections of selected parametric assemblies</td></tr>
+    <tr><td><code>SS_MANAGER</code></td><td>Manage steel structures in the current drawing</td></tr>
+    <tr><td><code>SS_SECTIONS</code></td><td>Manage steel section catalogs</td></tr>
+    <tr><td><code>SS_BOM</code></td><td>Aggregate material takeoff and export Excel (.xlsx) schedules</td></tr>
+    <tr><td><code>SS_DRAWING</code> / <code>SS_BATCHDRAW</code></td><td>Generate 2D fabrication detail drawings</td></tr>
+    <tr><td><code>SS_DSL_LIBRARY</code></td><td>Browse the built-in 112-case DSL geometry reference library</td></tr>
+    <tr><td><code>SS_ABOUT</code> / <code>SS_HELP</code></td><td>Open the About dialog or this user guide</td></tr>
+  </table>
+
+  <h2>Engineering &amp; Privacy Disclaimer</h2>
+  <ul>
+    <li>This tool provides geometric modeling, quantity takeoff, and detailing assistance. It does not replace structural load analysis or professional engineering certification.</li>
+    <li>The Autodesk App Store build does not connect to external update servers, collect analytics/telemetry, or transmit drawings.</li>
+    <li><strong>Support:</strong> <a href="mailto:zhangly1403@qq.com">zhangly1403@qq.com</a> · <a href="https://github.com/zly258/SteelStructureSuite">github.com/zly258/SteelStructureSuite</a></li>
+  </ul>
+</body>
+</html>
