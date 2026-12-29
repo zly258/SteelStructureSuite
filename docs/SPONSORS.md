@@ -1,13 +1,23 @@
-# 打赏与赞助鸣谢名单 / Sponsors & Acknowledgments
+# 赞助鸣谢 / Sponsors & Acknowledgments
 
-本项目开源免费，感谢以下朋友的打赏与赞助支持（按时间倒序排列）：
+感谢支持作者及其开源项目的每一位朋友。以下名单按赞助日期倒序排列，不区分赞助金额；已脱敏的昵称保持原样。
 
-- **行走的猪头肉**（2026-12-12 · 留言：老zhang，牛批!）
-- [**爱发电用户_0bbb0**](https://afdian.com/u/0bbb0396f1dd11f1a7fd52540083324c)（2026-12-07 · 留言：up加油）
-- **爱发电用户_6bc3e**（2026-12-04 · 留言：zly258/SteelStructureSuite）
-- **爱发电用户_fcb42**（2026-12-02）
-- **E站环境工程**
+Thank you to everyone who supports the author and these open-source projects. Supporters are listed in reverse chronological order, without donation amounts. Masked names are preserved.
+
+| 日期 / Date | 赞助者 / Supporter |
+| --- | --- |
+| 2026-12-29 | \*\*豪 |
+| 2026-12-29 | \*\*平 |
+| 2026-12-28 | \*\*平 |
+| 2026-12-28 | \*\*文 |
+| 2026-12-25 | 爱发电用户_Wvrj |
+| 2026-12-17 | 爱发电用户_gJ8m |
+| 2026-12-12 | 行走的猪头肉 |
+| 2026-12-07 | 爱发电用户_CC |
+| 2026-12-04 | 爱发电用户_xWtF |
+| 2026-12-02 | 爱发电用户_JWqr |
+| 日期未记录 / Date not recorded | E站环境工程 |
 
 ---
 
-- 支持作者：[爱发电创作者主页](https://ifdian.net/a/zhangly1403) | [直达支持页](https://ifdian.net/order/create?user_id=3db8e630e6dc11f1b37452540025c377)
+自愿支持 / Voluntary support：[爱发电 / Afdian](https://ifdian.net/a/zhangly1403) · [直达支持页 / Sponsor](https://ifdian.net/order/create?user_id=3db8e630e6dc11f1b37452540025c377)

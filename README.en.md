@@ -129,6 +129,8 @@ Full command list: [docs/COMMANDS.en.md](./docs/COMMANDS.en.md).
 
 If this tool is useful, consider sponsoring the author to support ongoing maintenance. **Completely voluntary; no features are locked.**
 
+[View sponsors and acknowledgments](./docs/SPONSORS.md)
+
 <p align="center">
   <img src="./docs/images/alipay_qr.png" width="150" alt="Scan with Alipay to sponsor">
 </p>
