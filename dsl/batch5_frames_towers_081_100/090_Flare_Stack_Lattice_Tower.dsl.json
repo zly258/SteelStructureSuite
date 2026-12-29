@@ -1,0 +1,66 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "090_Flare_Stack_Lattice_Tower 火炬格构式支撑塔架",
+    "displayName": "火炬格构式支撑塔架 / Flare Stack Lattice Support Tower",
+    "description": "底宽4.2m×总高18m（8层节间）火炬格构式支撑塔架，含圆管主肢、角钢水平环梁、多面交叉斜撑与柱脚底板。",
+    "category": "设备框架与塔架厂房 / Frames, Towers & Plant Steel",
+    "complexity": "复杂",
+    "tags": [
+      "batch5",
+      "strict",
+      "parametric",
+      "steel-structure",
+      "flare-tower",
+      "lattice-tower",
+      "petrochemical"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored complete parametric steel structure system using SteelStructureSuite v2.6.0 native types and catalogue sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "FLT-090",
+      "structureType": "FlareStackGuyedTower",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 4200,
+        "height": 18000,
+        "subHeight": 1800,
+        "bayCount": 8
+      },
+      "material": "Q355B",
+      "sections": {
+        "columnSection": "P219x8",
+        "beamSection": "L90x90x8",
+        "braceSection": "L75x75x6"
+      },
+      "engineering": {
+        "steelGrade": "Q355",
+        "importanceFactorGamma0": 1.0,
+        "windPressureKnPerM2": 0.65
+      }
+    }
+  ]
+}

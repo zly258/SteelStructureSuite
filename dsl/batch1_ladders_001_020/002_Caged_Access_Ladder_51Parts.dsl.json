@@ -1,0 +1,1678 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "护笼工业直梯（51件） / Caged industrial access ladder (51 parts)",
+    "displayName": "护笼工业直梯（51件） / Caged industrial access ladder (51 parts)",
+    "description": "51件完整厂制护笼直梯，含双梯梁、21根梯棍及真实弯板护笼。几何参考；两处约0.96mm名义接口间隙待复核；不含现场锚栓，非承载认证。",
+    "category": "工业梯道 / Industrial access",
+    "complexity": "复杂",
+    "tags": [
+      "geometry-reference",
+      "real-drawing",
+      "industrial-access",
+      "nominal-interface-review"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "sourceDrawings": [
+      {
+        "title": "Structural Platform Sample, sheet 8, ladder 149A",
+        "sourcePage": "https://summit-sd.com/",
+        "sourcePdfSha256": "4b1339ded91a2adf4b6f401e1ce032630b8bf557b204432cc44e223a5af7270e"
+      }
+    ],
+    "sourceRights": "Public technical sample offered by its publisher. This repository distributes independently authored parametric geometry and its own Manifold thumbnail from functional dimensions, not the source drawing, logos, layout or publisher images. No original drawing licence or endorsement is implied.",
+    "designReview": "NotEvaluated; no actual loads supplied. Independent geometry reference, not a manufacturing or structural approval.",
+    "sourceScope": "Complete fabricated 51-part caged access ladder steel geometry; field anchors, welding and manufacturing approval excluded.",
+    "expectedConnections": [
+      [
+        "pb101_L_1",
+        "rail_left"
+      ],
+      [
+        "pb101_R_1",
+        "rail_right"
+      ],
+      [
+        "pb101_L_2",
+        "rail_left"
+      ],
+      [
+        "pb101_R_2",
+        "rail_right"
+      ],
+      [
+        "pb101_L_3",
+        "rail_left"
+      ],
+      [
+        "pb101_R_3",
+        "rail_right"
+      ],
+      [
+        "pb101_L_4",
+        "rail_left"
+      ],
+      [
+        "pb101_R_4",
+        "rail_right"
+      ],
+      [
+        "pb101_L_5",
+        "rail_left"
+      ],
+      [
+        "pb101_R_5",
+        "rail_right"
+      ],
+      [
+        "pb101_L_6",
+        "rail_left"
+      ],
+      [
+        "pb101_R_6",
+        "rail_right"
+      ],
+      [
+        "p151_1",
+        "rail_left"
+      ],
+      [
+        "p151_1",
+        "rail_right"
+      ],
+      [
+        "p152_2",
+        "rail_left"
+      ],
+      [
+        "p152_2",
+        "rail_right"
+      ],
+      [
+        "p152_3",
+        "rail_left"
+      ],
+      [
+        "p152_3",
+        "rail_right"
+      ],
+      [
+        "p152_4",
+        "rail_left"
+      ],
+      [
+        "p152_4",
+        "rail_right"
+      ],
+      [
+        "p148",
+        "rail_left"
+      ],
+      [
+        "p132_1",
+        "p151_1"
+      ],
+      [
+        "p132_1",
+        "p152_2"
+      ],
+      [
+        "p132_1",
+        "p152_3"
+      ],
+      [
+        "p132_1",
+        "p152_4"
+      ],
+      [
+        "p132_2",
+        "p151_1"
+      ],
+      [
+        "p132_2",
+        "p152_2"
+      ],
+      [
+        "p132_2",
+        "p152_3"
+      ],
+      [
+        "p132_2",
+        "p152_4"
+      ],
+      [
+        "p132_3",
+        "p151_1"
+      ],
+      [
+        "p132_3",
+        "p152_2"
+      ],
+      [
+        "p132_3",
+        "p152_3"
+      ],
+      [
+        "p132_3",
+        "p152_4"
+      ],
+      [
+        "p165_4",
+        "p151_1"
+      ],
+      [
+        "p165_4",
+        "p152_2"
+      ],
+      [
+        "p165_4",
+        "p152_3"
+      ],
+      [
+        "p165_4",
+        "p152_4"
+      ],
+      [
+        "p165_4",
+        "p148"
+      ],
+      [
+        "p164_5",
+        "p151_1"
+      ],
+      [
+        "p164_5",
+        "p152_2"
+      ],
+      [
+        "p164_5",
+        "p152_3"
+      ],
+      [
+        "p164_5",
+        "p152_4"
+      ],
+      [
+        "p164_5",
+        "p148"
+      ],
+      [
+        "p164_6",
+        "p151_1"
+      ],
+      [
+        "p164_6",
+        "p152_2"
+      ],
+      [
+        "p164_6",
+        "p152_3"
+      ],
+      [
+        "p164_6",
+        "p152_4"
+      ],
+      [
+        "p164_6",
+        "p148"
+      ],
+      [
+        "p164_7",
+        "p151_1"
+      ],
+      [
+        "p164_7",
+        "p152_2"
+      ],
+      [
+        "p164_7",
+        "p152_3"
+      ],
+      [
+        "p164_7",
+        "p152_4"
+      ],
+      [
+        "p164_7",
+        "p148"
+      ],
+      [
+        "p150_1",
+        "p149"
+      ],
+      [
+        "p150_1",
+        "p165_4"
+      ],
+      [
+        "p150_2",
+        "p149"
+      ],
+      [
+        "p150_2",
+        "p165_4"
+      ],
+      [
+        "a139",
+        "p148"
+      ],
+      [
+        "a139",
+        "p150_1"
+      ],
+      [
+        "a139",
+        "p150_2"
+      ]
+    ],
+    "sourceLimitations": [
+      "R14/R16 interpreted at inside hoop surface from radius leader. Exact rail outer width and outer cage clearance determine joined angle; source nominal 47.81/54 differ slightly (record computed angles), fillet weld beads and bend radius not detailed",
+      "Bracket flange length and bend allowance not dimensioned; developed centerline inferred from 10.5in BOM and source 7in projection, verify manufactured bend",
+      "Cage seam/fillet welds omitted, rung nominal #6 in 7/8in hole with weld clearance, not missing connections",
+      "1/16in dimension-chain rounding at upper hoop; rail physical 249.5in retained",
+      "Site anchor bolts 12x 1/2in Hilti KH-EZ are installation hardware, not part of 51 shop BOM; no proprietary anchors or unknown insertion geometry fabricated",
+      "No actual engineering load inputs; source weld details omitted; CAD native Windows runtime pending."
+    ],
+    "reviewInterfaces": [
+      {
+        "a": "p150_1",
+        "b": "p165_4",
+        "measuredGapMm": 0.9592329999999265,
+        "reason": "Source nominal dimension-chain/undetailed weld gap; engineering and fabrication fit-up not verified. Do not modify stock dimensions just to close it."
+      },
+      {
+        "a": "p150_2",
+        "b": "p165_4",
+        "measuredGapMm": 0.9592329999999265,
+        "reason": "Source nominal dimension-chain/undetailed weld gap; engineering and fabrication fit-up not verified. Do not modify stock dimensions just to close it."
+      }
+    ]
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "rail_left",
+      "tag": "p128",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 63.5,
+        "length": 6337.299999999999,
+        "height": 6337.299999999999,
+        "plateThicknessMm": 9.524999999999999
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -233.36249999999998,
+          -31.75,
+          0.0
+        ],
+        "rotationDeg": 90
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "0,0;63.5,0;63.5,6337.3;0,6337.3|R:31.75,203.2,22.225,0,304.8,21",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "rail_right",
+      "tag": "149A",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 63.5,
+        "length": 6337.299999999999,
+        "height": 6337.299999999999,
+        "plateThicknessMm": 9.524999999999999
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          233.36249999999998,
+          -31.75,
+          0.0
+        ],
+        "rotationDeg": 90
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "Polygon",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "0,0;63.5,0;63.5,6337.3;0,6337.3|R:31.75,203.2,22.225,0,304.8,21",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "re100_01",
+      "tag": "re100",
+      "structureType": "LinearSteelMember",
+      "material": "A706",
+      "geometry": {
+        "span": 466.72499999999997
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -233.36249999999998,
+          0.0,
+          203.2
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "sections": {
+        "columnSection": "RE6_A706"
+      }
+    },
+    {
+      "id": "re100_02",
+      "tag": "re100",
+      "structureType": "LinearSteelMember",
+      "material": "A706",
+      "geometry": {
+        "span": 466.72499999999997
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -233.36249999999998,
+          0.0,
+          508.0
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "sections": {
+        "columnSection": "RE6_A706"
+      }
+    },
+    {
+      "id": "re100_03",
+      "tag": "re100",
+      "structureType": "LinearSteelMember",
+      "material": "A706",
+      "geometry": {
+        "span": 466.72499999999997
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -233.36249999999998,
+          0.0,
+          812.8
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "sections": {
+        "columnSection": "RE6_A706"
+      }
+    },
+    {
+      "id": "re100_04",
+      "tag": "re100",
+      "structureType": "LinearSteelMember",
+      "material": "A706",
+      "geometry": {
+        "span": 466.72499999999997
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -233.36249999999998,
+          0.0,
+          1117.6
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "sections": {
+        "columnSection": "RE6_A706"
+      }
+    },
+    {
+      "id": "re100_05",
+      "tag": "re100",
+      "structureType": "LinearSteelMember",
+      "material": "A706",
+      "geometry": {
+        "span": 466.72499999999997
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -233.36249999999998,
+          0.0,
+          1422.3999999999999
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "sections": {
+        "columnSection": "RE6_A706"
+      }
+    },
+    {
+      "id": "re100_06",
+      "tag": "re100",
+      "structureType": "LinearSteelMember",
+      "material": "A706",
+      "geometry": {
+        "span": 466.72499999999997
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -233.36249999999998,
+          0.0,
+          1727.1999999999998
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "sections": {
+        "columnSection": "RE6_A706"
+      }
+    },
+    {
+      "id": "re100_07",
+      "tag": "re100",
+      "structureType": "LinearSteelMember",
+      "material": "A706",
+      "geometry": {
+        "span": 466.72499999999997
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -233.36249999999998,
+          0.0,
+          2032.0
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "sections": {
+        "columnSection": "RE6_A706"
+      }
+    },
+    {
+      "id": "re100_08",
+      "tag": "re100",
+      "structureType": "LinearSteelMember",
+      "material": "A706",
+      "geometry": {
+        "span": 466.72499999999997
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -233.36249999999998,
+          0.0,
+          2336.7999999999997
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "sections": {
+        "columnSection": "RE6_A706"
+      }
+    },
+    {
+      "id": "re100_09",
+      "tag": "re100",
+      "structureType": "LinearSteelMember",
+      "material": "A706",
+      "geometry": {
+        "span": 466.72499999999997
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -233.36249999999998,
+          0.0,
+          2641.6
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "sections": {
+        "columnSection": "RE6_A706"
+      }
+    },
+    {
+      "id": "re100_10",
+      "tag": "re100",
+      "structureType": "LinearSteelMember",
+      "material": "A706",
+      "geometry": {
+        "span": 466.72499999999997
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -233.36249999999998,
+          0.0,
+          2946.3999999999996
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "sections": {
+        "columnSection": "RE6_A706"
+      }
+    },
+    {
+      "id": "re100_11",
+      "tag": "re100",
+      "structureType": "LinearSteelMember",
+      "material": "A706",
+      "geometry": {
+        "span": 466.72499999999997
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -233.36249999999998,
+          0.0,
+          3251.2
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "sections": {
+        "columnSection": "RE6_A706"
+      }
+    },
+    {
+      "id": "re100_12",
+      "tag": "re100",
+      "structureType": "LinearSteelMember",
+      "material": "A706",
+      "geometry": {
+        "span": 466.72499999999997
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -233.36249999999998,
+          0.0,
+          3556.0
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "sections": {
+        "columnSection": "RE6_A706"
+      }
+    },
+    {
+      "id": "re100_13",
+      "tag": "re100",
+      "structureType": "LinearSteelMember",
+      "material": "A706",
+      "geometry": {
+        "span": 466.72499999999997
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -233.36249999999998,
+          0.0,
+          3860.7999999999997
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "sections": {
+        "columnSection": "RE6_A706"
+      }
+    },
+    {
+      "id": "re100_14",
+      "tag": "re100",
+      "structureType": "LinearSteelMember",
+      "material": "A706",
+      "geometry": {
+        "span": 466.72499999999997
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -233.36249999999998,
+          0.0,
+          4165.599999999999
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "sections": {
+        "columnSection": "RE6_A706"
+      }
+    },
+    {
+      "id": "re100_15",
+      "tag": "re100",
+      "structureType": "LinearSteelMember",
+      "material": "A706",
+      "geometry": {
+        "span": 466.72499999999997
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -233.36249999999998,
+          0.0,
+          4470.4
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "sections": {
+        "columnSection": "RE6_A706"
+      }
+    },
+    {
+      "id": "re100_16",
+      "tag": "re100",
+      "structureType": "LinearSteelMember",
+      "material": "A706",
+      "geometry": {
+        "span": 466.72499999999997
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -233.36249999999998,
+          0.0,
+          4775.2
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "sections": {
+        "columnSection": "RE6_A706"
+      }
+    },
+    {
+      "id": "re100_17",
+      "tag": "re100",
+      "structureType": "LinearSteelMember",
+      "material": "A706",
+      "geometry": {
+        "span": 466.72499999999997
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -233.36249999999998,
+          0.0,
+          5080.0
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "sections": {
+        "columnSection": "RE6_A706"
+      }
+    },
+    {
+      "id": "re100_18",
+      "tag": "re100",
+      "structureType": "LinearSteelMember",
+      "material": "A706",
+      "geometry": {
+        "span": 466.72499999999997
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -233.36249999999998,
+          0.0,
+          5384.799999999999
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "sections": {
+        "columnSection": "RE6_A706"
+      }
+    },
+    {
+      "id": "re100_19",
+      "tag": "re100",
+      "structureType": "LinearSteelMember",
+      "material": "A706",
+      "geometry": {
+        "span": 466.72499999999997
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -233.36249999999998,
+          0.0,
+          5689.599999999999
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "sections": {
+        "columnSection": "RE6_A706"
+      }
+    },
+    {
+      "id": "re100_20",
+      "tag": "re100",
+      "structureType": "LinearSteelMember",
+      "material": "A706",
+      "geometry": {
+        "span": 466.72499999999997
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -233.36249999999998,
+          0.0,
+          5994.4
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "sections": {
+        "columnSection": "RE6_A706"
+      }
+    },
+    {
+      "id": "re100_21",
+      "tag": "re100",
+      "structureType": "LinearSteelMember",
+      "material": "A706",
+      "geometry": {
+        "span": 466.72499999999997
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -233.36249999999998,
+          0.0,
+          6299.2
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None"
+      },
+      "sections": {
+        "columnSection": "RE6_A706"
+      }
+    },
+    {
+      "id": "pb101_L_1",
+      "tag": "pb101",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 266.7,
+        "length": 76.19999999999999,
+        "height": 76.19999999999999,
+        "plateThicknessMm": 9.524999999999999
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          12.7
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-242.8875,31.75;-242.8875,-173.0375;-304.8,-173.0375|F:1,39.6875,38.1,14.2875,14.2875,0",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "pb101_R_1",
+      "tag": "pb101",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 266.7,
+        "length": 76.19999999999999,
+        "height": 76.19999999999999,
+        "plateThicknessMm": 9.524999999999999
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          12.7
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "242.8875,31.75;242.8875,-173.0375;304.8,-173.0375|F:1,39.6875,38.1,14.2875,14.2875,0",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "pb101_L_2",
+      "tag": "pb101",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 266.7,
+        "length": 76.19999999999999,
+        "height": 76.19999999999999,
+        "plateThicknessMm": 9.524999999999999
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1231.8999999999999
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-242.8875,31.75;-242.8875,-173.0375;-304.8,-173.0375|F:1,39.6875,38.1,14.2875,14.2875,0",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "pb101_R_2",
+      "tag": "pb101",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 266.7,
+        "length": 76.19999999999999,
+        "height": 76.19999999999999,
+        "plateThicknessMm": 9.524999999999999
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1231.8999999999999
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "242.8875,31.75;242.8875,-173.0375;304.8,-173.0375|F:1,39.6875,38.1,14.2875,14.2875,0",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "pb101_L_3",
+      "tag": "pb101",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 266.7,
+        "length": 76.19999999999999,
+        "height": 76.19999999999999,
+        "plateThicknessMm": 9.524999999999999
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2451.1
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-242.8875,31.75;-242.8875,-173.0375;-304.8,-173.0375|F:1,39.6875,38.1,14.2875,14.2875,0",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "pb101_R_3",
+      "tag": "pb101",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 266.7,
+        "length": 76.19999999999999,
+        "height": 76.19999999999999,
+        "plateThicknessMm": 9.524999999999999
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2451.1
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "242.8875,31.75;242.8875,-173.0375;304.8,-173.0375|F:1,39.6875,38.1,14.2875,14.2875,0",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "pb101_L_4",
+      "tag": "pb101",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 266.7,
+        "length": 76.19999999999999,
+        "height": 76.19999999999999,
+        "plateThicknessMm": 9.524999999999999
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3670.2999999999997
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-242.8875,31.75;-242.8875,-173.0375;-304.8,-173.0375|F:1,39.6875,38.1,14.2875,14.2875,0",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "pb101_R_4",
+      "tag": "pb101",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 266.7,
+        "length": 76.19999999999999,
+        "height": 76.19999999999999,
+        "plateThicknessMm": 9.524999999999999
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3670.2999999999997
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "242.8875,31.75;242.8875,-173.0375;304.8,-173.0375|F:1,39.6875,38.1,14.2875,14.2875,0",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "pb101_L_5",
+      "tag": "pb101",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 266.7,
+        "length": 76.19999999999999,
+        "height": 76.19999999999999,
+        "plateThicknessMm": 9.524999999999999
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          4889.5
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-242.8875,31.75;-242.8875,-173.0375;-304.8,-173.0375|F:1,39.6875,38.1,14.2875,14.2875,0",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "pb101_R_5",
+      "tag": "pb101",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 266.7,
+        "length": 76.19999999999999,
+        "height": 76.19999999999999,
+        "plateThicknessMm": 9.524999999999999
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          4889.5
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "242.8875,31.75;242.8875,-173.0375;304.8,-173.0375|F:1,39.6875,38.1,14.2875,14.2875,0",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "pb101_L_6",
+      "tag": "pb101",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 266.7,
+        "length": 76.19999999999999,
+        "height": 76.19999999999999,
+        "plateThicknessMm": 9.524999999999999
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          6108.7
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-242.8875,31.75;-242.8875,-173.0375;-304.8,-173.0375|F:1,39.6875,38.1,14.2875,14.2875,0",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "pb101_R_6",
+      "tag": "pb101",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 266.7,
+        "length": 76.19999999999999,
+        "height": 76.19999999999999,
+        "plateThicknessMm": 9.524999999999999
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          6108.7
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "242.8875,31.75;242.8875,-173.0375;304.8,-173.0375|F:1,39.6875,38.1,14.2875,14.2875,0",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "p151_1",
+      "tag": "p151",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 2147.8875,
+        "length": 50.8,
+        "height": 50.8,
+        "plateThicknessMm": 6.35
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          2184.4
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "241.3,-26.956582;A:0,349.25,409.575,-53.903479588254243,287.806959176508485;-241.3,-26.956582",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "p152_2",
+      "tag": "p152",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 1947.8625,
+        "length": 50.8,
+        "height": 50.8,
+        "plateThicknessMm": 6.35
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          3167.0625
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "241.3,-27.721052;A:0,349.25,358.775,-47.734551,275.469102;-241.3,-27.721052",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "p152_3",
+      "tag": "p152",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 1947.8625,
+        "length": 50.8,
+        "height": 50.8,
+        "plateThicknessMm": 6.35
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          4149.724999999999
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "241.3,-27.721052;A:0,349.25,358.775,-47.734551,275.469102;-241.3,-27.721052",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "p152_4",
+      "tag": "p152",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 1947.8625,
+        "length": 50.8,
+        "height": 50.8,
+        "plateThicknessMm": 6.35
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          5030.787499999999
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "241.3,-27.721052;A:0,349.25,358.775,-47.734551,275.469102;-241.3,-27.721052",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "p148",
+      "tag": "p148",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 1392.2375,
+        "length": 50.8,
+        "height": 50.8,
+        "plateThicknessMm": 6.35
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          6286.5
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "419.1,708.025;A:0,349.25,358.775,90,137.734551;-241.3,-26.927302",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "p132_1",
+      "tag": "p132",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 2897.1875,
+        "length": 50.8,
+        "height": 50.8,
+        "plateThicknessMm": 6.35
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          349.25,
+          2184.4
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "XZ:402.379574,0;351.465767,982.6625;351.465767,2895.869408",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "p132_2",
+      "tag": "p132",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 2897.1875,
+        "length": 50.8,
+        "height": 50.8,
+        "plateThicknessMm": 6.35
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          349.25,
+          2184.4
+        ],
+        "rotationDeg": 30
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "XZ:402.379574,0;351.465767,982.6625;351.465767,2895.869408",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "p132_3",
+      "tag": "p132",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 2897.1875,
+        "length": 50.8,
+        "height": 50.8,
+        "plateThicknessMm": 6.35
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          349.25,
+          2184.4
+        ],
+        "rotationDeg": 60
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "XZ:402.379574,0;351.465767,982.6625;351.465767,2895.869408",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "p165_4",
+      "tag": "p165",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 4154.4875,
+        "length": 50.8,
+        "height": 50.8,
+        "plateThicknessMm": 6.35
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          349.25,
+          2184.4
+        ],
+        "rotationDeg": 90
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "XZ:402.379574,0;351.465767,982.6625;351.465767,4153.169408",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "p164_5",
+      "tag": "p164",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 4154.4875,
+        "length": 50.8,
+        "height": 50.8,
+        "plateThicknessMm": 6.35
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          349.25,
+          2184.4
+        ],
+        "rotationDeg": 120
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "XZ:402.379574,0;351.465767,982.6625;351.465767,4153.169408",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "p164_6",
+      "tag": "p164",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 4154.4875,
+        "length": 50.8,
+        "height": 50.8,
+        "plateThicknessMm": 6.35
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          349.25,
+          2184.4
+        ],
+        "rotationDeg": 150
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "XZ:402.379574,0;351.465767,982.6625;351.465767,4153.169408",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "p164_7",
+      "tag": "p164",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 4154.4875,
+        "length": 50.8,
+        "height": 50.8,
+        "plateThicknessMm": 6.35
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          349.25,
+          2184.4
+        ],
+        "rotationDeg": 180
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "XZ:402.379574,0;351.465767,982.6625;351.465767,4153.169408",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "p149",
+      "tag": "p149",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 1206.5,
+        "length": 50.8,
+        "height": 50.8,
+        "plateThicknessMm": 6.35
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          203.2,
+          0.0,
+          5130.799999999999
+        ],
+        "rotationDeg": 90
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "XZ:701.675,0;701.675,1206.5",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "p150_1",
+      "tag": "p150",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 444.5,
+        "length": 50.8,
+        "height": 50.8,
+        "plateThicknessMm": 6.35
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          5130.799999999999
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-25.4,708.025;419.1,708.025",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "p150_2",
+      "tag": "p150",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 444.5,
+        "length": 50.8,
+        "height": 50.8,
+        "plateThicknessMm": 6.35
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          5695.95
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "-25.4,708.025;419.1,708.025",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    },
+    {
+      "id": "a139",
+      "tag": "a139",
+      "structureType": "SteelPlate",
+      "material": "A36",
+      "geometry": {
+        "span": 1206.5,
+        "length": 1206.5,
+        "height": 1206.5,
+        "plateThicknessMm": 4.762499999999999
+      },
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          5130.799999999999
+        ],
+        "rotationDeg": 0
+      },
+      "options": {
+        "baseType": "None",
+        "plateShapeMode": "PathExtruded",
+        "plateOrientation": "Vertical",
+        "plateContourSerialized": "381,713.58125;416.71875,713.58125;416.71875,749.3|F:1,23.01875,965.2,14.2875,20.6375,90;1,23.01875,152.4,14.2875,20.6375,90",
+        "plateSurfaceType": "Plain",
+        "plateBoltEnabled": false
+      }
+    }
+  ]
+}

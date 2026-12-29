@@ -11,7 +11,7 @@ namespace SteelStructureSuite.Domain.Dsl
     public static class DslDocumentParser
     {
         public const int SupportedMajorVersion = 1;
-        public static readonly Version CurrentSuiteVersion = new Version(2, 4, 0);
+        public static readonly Version CurrentSuiteVersion = new Version(2, 6, 0);
 
         public static DslParseResult Parse(string json)
         {

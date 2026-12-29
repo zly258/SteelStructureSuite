@@ -1,0 +1,1094 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "储罐弧边检修斜梯 / Tank-Side Curved Inspection Stair",
+    "displayName": "储罐弧边检修斜梯 / Tank-Side Curved Inspection Stair",
+    "description": "沿储罐外壁半径R=3600mm盘升的弧形检修斜梯，含真空间螺旋CircularTubePath内外扶手、扇布开孔格栅踏步与罐壁连接支托。",
+    "category": "特种工业钢梯",
+    "complexity": "复杂",
+    "tags": [
+      "batch2",
+      "industrial-stairs-crossovers",
+      "geometry-reference",
+      "tank-stair",
+      "helical-handrail"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "NotEvaluated; no project-specific structural loads supplied. Strict validationPolicy retained. Independent parametric geometry reference for Manifold offline verification; CAD native check separate.",
+    "expectedConnections": []
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "RailOut_Top",
+      "tag": "储罐梯外侧螺旋顶扶手",
+      "structureType": "CircularTubePath",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1050.0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "helixRadiusMm": 4050.0,
+        "helixRiseMm": 3200.0,
+        "helixSweepDeg": 65.0,
+        "outerDiameterMm": 42.4,
+        "wallThicknessMm": 3.2,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "储罐梯外侧螺旋顶扶手"
+      }
+    },
+    {
+      "id": "RailOut_Mid",
+      "tag": "储罐梯外侧螺旋中杆",
+      "structureType": "CircularTubePath",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          520.0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "helixRadiusMm": 4095.0,
+        "helixRiseMm": 3200.0,
+        "helixSweepDeg": 65.0,
+        "outerDiameterMm": 42.4,
+        "wallThicknessMm": 3.2,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "储罐梯外侧螺旋中杆"
+      }
+    },
+    {
+      "id": "RailIn_Top",
+      "tag": "储罐梯内侧螺旋顶扶手",
+      "structureType": "CircularTubePath",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0.0,
+          0.0,
+          1050.0
+        ],
+        "rotationDeg": 0
+      },
+      "circularTubePath": {
+        "axisX": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "axisY": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "helixRadiusMm": 3200.0,
+        "helixRiseMm": 3200.0,
+        "helixSweepDeg": 65.0,
+        "outerDiameterMm": 42.4,
+        "wallThicknessMm": 3.2,
+        "startCapMm": 0.0,
+        "endCapMm": 0.0,
+        "role": "储罐梯内侧螺旋顶扶手"
+      }
+    },
+    {
+      "id": "Tread_01",
+      "tag": "储罐弧梯扇布格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3227.97,
+          114.49,
+          175.0
+        ],
+        "rotationDeg": 2.03
+      },
+      "weldedGratingPanel": {
+        "role": "储罐弧梯扇布格栅踏步",
+        "lengthMm": 760.0,
+        "widthMm": 260.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "Brk_01",
+      "tag": "罐壁连接支托 L75x75x6",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3018.1,
+          107.04,
+          110.0
+        ],
+        "rotationDeg": 2.03
+      },
+      "geometry": {
+        "span": 260.0
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "PostOut_01",
+      "tag": "外侧护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          4047.46,
+          143.55,
+          177.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 908.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "PostIn_01",
+      "tag": "内侧护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3197.99,
+          113.42,
+          177.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 908.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "Tread_02",
+      "tag": "储罐弧梯扇布格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3211.75,
+          342.88,
+          375.0
+        ],
+        "rotationDeg": 6.09
+      },
+      "weldedGratingPanel": {
+        "role": "储罐弧梯扇布格栅踏步",
+        "lengthMm": 760.0,
+        "widthMm": 260.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "Tread_03",
+      "tag": "储罐弧梯扇布格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3179.39,
+          569.56,
+          575.0
+        ],
+        "rotationDeg": 10.16
+      },
+      "weldedGratingPanel": {
+        "role": "储罐弧梯扇布格栅踏步",
+        "lengthMm": 760.0,
+        "widthMm": 260.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "Brk_03",
+      "tag": "罐壁连接支托 L75x75x6",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2972.68,
+          532.53,
+          510.0
+        ],
+        "rotationDeg": 10.16
+      },
+      "geometry": {
+        "span": 260.0
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "Tread_04",
+      "tag": "储罐弧梯扇布格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3131.05,
+          793.37,
+          775.0
+        ],
+        "rotationDeg": 14.22
+      },
+      "weldedGratingPanel": {
+        "role": "储罐弧梯扇布格栅踏步",
+        "lengthMm": 760.0,
+        "widthMm": 260.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "PostOut_04",
+      "tag": "外侧护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3925.93,
+          994.78,
+          777.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 908.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "PostIn_04",
+      "tag": "内侧护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3101.97,
+          786.0,
+          777.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 908.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "Tread_05",
+      "tag": "储罐弧梯扇布格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3066.98,
+          1013.19,
+          975.0
+        ],
+        "rotationDeg": 18.28
+      },
+      "weldedGratingPanel": {
+        "role": "储罐弧梯扇布格栅踏步",
+        "lengthMm": 760.0,
+        "widthMm": 260.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "Brk_05",
+      "tag": "罐壁连接支托 L75x75x6",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2867.58,
+          947.32,
+          910.0
+        ],
+        "rotationDeg": 18.28
+      },
+      "geometry": {
+        "span": 260.0
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "Tread_06",
+      "tag": "储罐弧梯扇布格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2987.49,
+          1227.92,
+          1175.0
+        ],
+        "rotationDeg": 22.34
+      },
+      "weldedGratingPanel": {
+        "role": "储罐弧梯扇布格栅踏步",
+        "lengthMm": 760.0,
+        "widthMm": 260.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "Tread_07",
+      "tag": "储罐弧梯扇布格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2892.99,
+          1436.49,
+          1375.0
+        ],
+        "rotationDeg": 26.41
+      },
+      "weldedGratingPanel": {
+        "role": "储罐弧梯扇布格栅踏步",
+        "lengthMm": 760.0,
+        "widthMm": 260.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "Brk_07",
+      "tag": "罐壁连接支托 L75x75x6",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2704.9,
+          1343.09,
+          1310.0
+        ],
+        "rotationDeg": 26.41
+      },
+      "geometry": {
+        "span": 260.0
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "PostOut_07",
+      "tag": "外侧护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3627.44,
+          1801.17,
+          1377.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 908.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "PostIn_07",
+      "tag": "内侧护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2866.12,
+          1423.15,
+          1377.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 908.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "Tread_08",
+      "tag": "储罐弧梯扇布格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2783.96,
+          1637.83,
+          1575.0
+        ],
+        "rotationDeg": 30.47
+      },
+      "weldedGratingPanel": {
+        "role": "储罐弧梯扇布格栅踏步",
+        "lengthMm": 760.0,
+        "widthMm": 260.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "Tread_09",
+      "tag": "储罐弧梯扇布格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2660.93,
+          1830.94,
+          1775.0
+        ],
+        "rotationDeg": 34.53
+      },
+      "weldedGratingPanel": {
+        "role": "储罐弧梯扇布格栅踏步",
+        "lengthMm": 760.0,
+        "widthMm": 260.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "Brk_09",
+      "tag": "罐壁连接支托 L75x75x6",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2487.93,
+          1711.9,
+          1710.0
+        ],
+        "rotationDeg": 34.53
+      },
+      "geometry": {
+        "span": 260.0
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "Tread_10",
+      "tag": "储罐弧梯扇布格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2524.53,
+          2014.86,
+          1975.0
+        ],
+        "rotationDeg": 38.59
+      },
+      "weldedGratingPanel": {
+        "role": "储罐弧梯扇布格栅踏步",
+        "lengthMm": 760.0,
+        "widthMm": 260.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "PostOut_10",
+      "tag": "外侧护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          3165.43,
+          2526.37,
+          1977.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 908.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "PostIn_10",
+      "tag": "内侧护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2501.08,
+          1996.14,
+          1977.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 908.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "Tread_11",
+      "tag": "储罐弧梯扇布格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2375.45,
+          2188.64,
+          2175.0
+        ],
+        "rotationDeg": 42.66
+      },
+      "weldedGratingPanel": {
+        "role": "储罐弧梯扇布格栅踏步",
+        "lengthMm": 760.0,
+        "widthMm": 260.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "Brk_11",
+      "tag": "罐壁连接支托 L75x75x6",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2221.01,
+          2046.35,
+          2110.0
+        ],
+        "rotationDeg": 42.66
+      },
+      "geometry": {
+        "span": 260.0
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "Tread_12",
+      "tag": "储罐弧梯扇布格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2214.42,
+          2351.43,
+          2375.0
+        ],
+        "rotationDeg": 46.72
+      },
+      "weldedGratingPanel": {
+        "role": "储罐弧梯扇布格栅踏步",
+        "lengthMm": 760.0,
+        "widthMm": 260.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "Tread_13",
+      "tag": "储罐弧梯扇布格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2042.27,
+          2502.4,
+          2575.0
+        ],
+        "rotationDeg": 50.78
+      },
+      "weldedGratingPanel": {
+        "role": "储罐弧梯扇布格栅踏步",
+        "lengthMm": 760.0,
+        "widthMm": 260.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "Brk_13",
+      "tag": "罐壁连接支托 L75x75x6",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1909.49,
+          2339.71,
+          2510.0
+        ],
+        "rotationDeg": 50.78
+      },
+      "geometry": {
+        "span": 260.0
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "PostOut_13",
+      "tag": "外侧护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2560.75,
+          3137.69,
+          2577.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 908.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "PostIn_13",
+      "tag": "内侧护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          2023.31,
+          2479.16,
+          2577.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 908.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "Tread_14",
+      "tag": "储罐弧梯扇布格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1859.86,
+          2640.8,
+          2775.0
+        ],
+        "rotationDeg": 54.84
+      },
+      "weldedGratingPanel": {
+        "role": "储罐弧梯扇布格栅踏步",
+        "lengthMm": 760.0,
+        "widthMm": 260.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "Tread_15",
+      "tag": "储罐弧梯扇布格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1668.1,
+          2765.92,
+          2975.0
+        ],
+        "rotationDeg": 58.91
+      },
+      "weldedGratingPanel": {
+        "role": "储罐弧梯扇布格栅踏步",
+        "lengthMm": 760.0,
+        "widthMm": 260.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "Brk_15",
+      "tag": "罐壁连接支托 L75x75x6",
+      "structureType": "LinearSteelMember",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1559.65,
+          2586.1,
+          2910.0
+        ],
+        "rotationDeg": 58.91
+      },
+      "geometry": {
+        "span": 260.0
+      },
+      "sections": {
+        "columnSection": "L75x75x6"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "Tread_16",
+      "tag": "储罐弧梯扇布格栅踏步",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1467.96,
+          2877.15,
+          3175.0
+        ],
+        "rotationDeg": 62.97
+      },
+      "weldedGratingPanel": {
+        "role": "储罐弧梯扇布格栅踏步",
+        "lengthMm": 760.0,
+        "widthMm": 260.0,
+        "bearingDepthMm": 25.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    },
+    {
+      "id": "PostOut_16",
+      "tag": "外侧护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1840.63,
+          3607.57,
+          3177.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 908.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "PostIn_16",
+      "tag": "内侧护栏立柱 P42.4x3.2",
+      "structureType": "SteelColumn",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1454.32,
+          2850.43,
+          3177.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "height": 908.0
+      },
+      "sections": {
+        "columnSection": "P42.4x3.2"
+      },
+      "options": {
+        "baseType": "None"
+      }
+    },
+    {
+      "id": "TopDeck",
+      "tag": "顶部弧梯检修平台",
+      "structureType": "WeldedGratingPanel",
+      "material": "Q235B",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          1209.98,
+          2994.8,
+          3170.0
+        ],
+        "rotationDeg": 65.0
+      },
+      "weldedGratingPanel": {
+        "role": "顶部弧梯检修平台",
+        "lengthMm": 860.0,
+        "widthMm": 860.0,
+        "bearingDepthMm": 30.0,
+        "bearingThicknessMm": 3.0,
+        "bearingPitchMm": 30.0,
+        "crossbarShape": "Flat",
+        "crossbarDepthMm": 12.0,
+        "crossbarThicknessMm": 3.0,
+        "crossbarPitchMm": 100.0,
+        "bandThicknessMm": 6.0
+      }
+    }
+  ]
+}

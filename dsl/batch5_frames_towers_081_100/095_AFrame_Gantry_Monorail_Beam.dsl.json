@@ -1,0 +1,386 @@
+{
+  "dslVersion": "1.0.0",
+  "minSuiteVersion": "2.6.0",
+  "metadata": {
+    "projectName": "095_AFrame_Gantry_Monorail_Beam 带单轨吊梁 A 型龙门架",
+    "displayName": "带单轨吊梁 A 型龙门架 / A-Frame Gantry with Monorail Hoist Beam",
+    "description": "6.4m跨×4.4m腿距×5.2m高带单轨吊梁A型龙门架，含柱脚底板、地脚底座梁、双侧方管人字斜腿、中部横系杆、斜撑与外伸悬挑I36b单轨吊梁。",
+    "category": "设备框架与塔架厂房 / Frames, Towers & Plant Steel",
+    "complexity": "复杂",
+    "tags": [
+      "batch5",
+      "strict",
+      "parametric",
+      "steel-structure",
+      "a-frame-gantry",
+      "monorail-beam",
+      "hoist-frame"
+    ],
+    "units": {
+      "length": "mm",
+      "angle": "deg",
+      "force": "kN",
+      "moment": "kN*m"
+    },
+    "designReview": "OfflineManifoldOnly; strict validationPolicy preserved; no site-specific load certification.",
+    "sourceScope": "Independently authored complete parametric steel structure system using SteelStructureSuite v2.6.0 native types and catalogue sections."
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
+  "structures": [
+    {
+      "id": "BP-S1-F",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          -2200.0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 420,
+        "length": 420,
+        "plateThicknessMm": 22
+      },
+      "material": "Q355B",
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BP-S1-B",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          2200.0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 420,
+        "length": 420,
+        "plateThicknessMm": 22
+      },
+      "material": "Q355B",
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "SILL-S1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          -2200.0,
+          120
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 4400.0
+      },
+      "sections": {
+        "columnSection": "HN250x125x6x9"
+      },
+      "material": "Q355B"
+    },
+    {
+      "id": "LEG-S1-F",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          -2200.0,
+          120
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2200.0
+      },
+      "sections": {
+        "columnSection": "SHS200x200x8"
+      },
+      "material": "Q355B",
+      "options": {
+        "endPointOffsetZ": 5080.0
+      }
+    },
+    {
+      "id": "LEG-S1-B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          2200.0,
+          120
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 2200.0
+      },
+      "sections": {
+        "columnSection": "SHS200x200x8"
+      },
+      "material": "Q355B",
+      "options": {
+        "endPointOffsetZ": 5080.0
+      }
+    },
+    {
+      "id": "TIE-S1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          -1144.0,
+          2496.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2288.0
+      },
+      "sections": {
+        "columnSection": "SHS120x120x5"
+      },
+      "material": "Q355B"
+    },
+    {
+      "id": "KB-S1",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          0,
+          0,
+          4000.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 1050.0
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "material": "Q355B",
+      "options": {
+        "endPointOffsetZ": 1200.0
+      }
+    },
+    {
+      "id": "BP-S2-F",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6400.0,
+          -2200.0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 420,
+        "length": 420,
+        "plateThicknessMm": 22
+      },
+      "material": "Q355B",
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "BP-S2-B",
+      "structureType": "SteelPlate",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6400.0,
+          2200.0,
+          0
+        ],
+        "rotationDeg": 0
+      },
+      "geometry": {
+        "span": 420,
+        "length": 420,
+        "plateThicknessMm": 22
+      },
+      "material": "Q355B",
+      "options": {
+        "plateShapeMode": "Rectangle",
+        "plateOrientation": "Horizontal"
+      }
+    },
+    {
+      "id": "SILL-S2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6400.0,
+          -2200.0,
+          120
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 4400.0
+      },
+      "sections": {
+        "columnSection": "HN250x125x6x9"
+      },
+      "material": "Q355B"
+    },
+    {
+      "id": "LEG-S2-F",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6400.0,
+          -2200.0,
+          120
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2200.0
+      },
+      "sections": {
+        "columnSection": "SHS200x200x8"
+      },
+      "material": "Q355B",
+      "options": {
+        "endPointOffsetZ": 5080.0
+      }
+    },
+    {
+      "id": "LEG-S2-B",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6400.0,
+          2200.0,
+          120
+        ],
+        "rotationDeg": -90.0
+      },
+      "geometry": {
+        "span": 2200.0
+      },
+      "sections": {
+        "columnSection": "SHS200x200x8"
+      },
+      "material": "Q355B",
+      "options": {
+        "endPointOffsetZ": 5080.0
+      }
+    },
+    {
+      "id": "TIE-S2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6400.0,
+          -1144.0,
+          2496.0
+        ],
+        "rotationDeg": 90.0
+      },
+      "geometry": {
+        "span": 2288.0
+      },
+      "sections": {
+        "columnSection": "SHS120x120x5"
+      },
+      "material": "Q355B"
+    },
+    {
+      "id": "KB-S2",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          6400.0,
+          0,
+          4000.0
+        ],
+        "rotationDeg": 180.0
+      },
+      "geometry": {
+        "span": 1050.0
+      },
+      "sections": {
+        "columnSection": "L100x100x8"
+      },
+      "material": "Q355B",
+      "options": {
+        "endPointOffsetZ": 1200.0
+      }
+    },
+    {
+      "id": "MONO-095",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -600,
+          0,
+          5200.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 7600.0
+      },
+      "sections": {
+        "columnSection": "I36b"
+      },
+      "material": "Q355B"
+    },
+    {
+      "id": "TOP-CAP-095",
+      "structureType": "LinearSteelMember",
+      "placement": {
+        "mode": "world",
+        "origin": [
+          -600,
+          0,
+          5460.0
+        ],
+        "rotationDeg": 0.0
+      },
+      "geometry": {
+        "span": 7600.0
+      },
+      "sections": {
+        "columnSection": "C20a"
+      },
+      "material": "Q355B"
+    }
+  ]
+}
