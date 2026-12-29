@@ -2,6 +2,21 @@
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.6.1] - 2026-12-29
+
+### 新增
+- **DSL 参数化总成案例库扩展**：新增 109 套参数化总成几何参考案例（涵盖工业直梯/斜梯、工业钢梯与管桥过街、平台与夹层、管廊与桁架桥、门式刚架/化工框架与塔架、重工业区域总成、多层工艺塔架及全厂区 870 件总成），内置案例库扩充至 **112** 套唯一案例。
+
+### 变更
+- **DSL 案例库结构整理与去重**：按语义分类重组为 `industrial_access`、`bridge_steel`、`ladders`、`stairs_crossovers`、`platforms_mezzanines`、`piperacks_trusses`、`frames_towers`、`industrial_zones`、`process_towers`、`plant_complex`；移除与 `industrial_access/` 字节级重复的 `001`/`002` 副本并同步更新 `dsl/library-root.txt` 及文档。
+- **统一真实三维缩略图**：使用 `workbench.viewport.render_png` 重新渲染全部 109 套新增案例的 `1000×750` `ISOMETRIC` 纯白底实景缩略图，消除旧版标题/图例遮挡与字体乱码。
+- **版本号统一同步**：升级版本号至 `2.6.1`（`SteelStructureSuite.csproj`、`SteelStructureSuite.Tests.csproj`、`installer/PackageContents.xml`、`installer/SteelStructureSuite.iss`、`installer/SteelStructureSuite-Zwcad.iss`、`tools/Publish.ps1`）。
+
+### 修复
+- **DSL 套件版本门禁**：修复 `DslDocumentParser.cs` 对案例 `minSuiteVersion` 的版本门禁校验。
+
+---
+
 ## [2.6.0] - 2026-12-28
 
 ### 新增
