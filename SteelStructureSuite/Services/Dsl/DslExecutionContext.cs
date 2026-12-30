@@ -495,6 +495,8 @@ namespace SteelStructureSuite.Services.Dsl
         public int CreatedEntityCount { get; set; }
         public string FailedOpId { get; set; } = string.Empty;
         public string ErrorMessage { get; set; } = string.Empty;
+        /// <summary>几何入口仅告警项（碰撞分层等），不影响执行成功与否。</summary>
+        public List<string> Warnings { get; } = new List<string>();
         public DslExecutionSymbolTable SymbolTable { get; } = new DslExecutionSymbolTable();
         public DslRollbackLedger RollbackLedger { get; } = new DslRollbackLedger();
         public DslTraceRecord TraceRecord { get; set; }

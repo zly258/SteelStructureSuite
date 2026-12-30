@@ -4,7 +4,8 @@
   "metadata": {
     "projectName": "多跨门式刚架工业厂房",
     "designer": "SteelStructureDSL-Agent",
-    "description": "2跨×12m工业厂房主框架（MultiSpanPortalFrame），配套完整轴网（axisGrids）及柱/梁网格联动建模（gridModelings）。"
+    "description": "2跨×12m工业厂房主框架（MultiSpanPortalFrame），配套完整轴网（axisGrids）及柱/梁网格联动建模（gridModelings）。",
+    "displayName": "example factory"
   },
   "validationPolicy": {
     "mode": "strict",
@@ -18,14 +19,24 @@
       "xAxis": {
         "labelMode": "Numeric",
         "startNumber": 1,
-        "spacings": [12000, 12000]
+        "spacings": [
+          12000,
+          12000
+        ]
       },
       "yAxis": {
         "labelMode": "Alphabetic",
         "startLetter": "A",
-        "spacings": [6000, 6000, 6000]
+        "spacings": [
+          6000,
+          6000,
+          6000
+        ]
       },
-      "levels": [0, 7500]
+      "levels": [
+        0,
+        7500
+      ]
     }
   ],
   "gridModelings": [
@@ -56,7 +67,11 @@
       "structureType": "MultiSpanPortalFrame",
       "placement": {
         "mode": "world",
-        "origin": [0, 0, 0]
+        "origin": [
+          0,
+          0,
+          0
+        ]
       },
       "geometry": {
         "span": 12000,

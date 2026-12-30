@@ -11,7 +11,8 @@
       "angle": "deg",
       "force": "kN"
     },
-    "geometryOnlyReference": true
+    "geometryOnlyReference": true,
+    "displayName": "015 Double Sided Maintenance Ladder"
   },
   "validationPolicy": {
     "mode": "strict",

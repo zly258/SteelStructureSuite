@@ -250,7 +250,9 @@
       "UT_HX_RACK": "S4_OutdoorUtility",
       "UT_SILO_HOPPER": "S4_OutdoorUtility"
     },
-    "engineeringBasis": "Nominal geometry-only integrated demonstration within v2.6.0 native DSL strict schema; no fabrication or load-certification claims."
+    "engineeringBasis": "Nominal geometry-only integrated demonstration within v2.6.0 native DSL strict schema; no fabrication or load-certification claims.",
+    "projectName": "Whole-Plant Zone / Full Workshop Complex",
+    "displayName": "Whole-Plant Zone / Full Workshop Complex"
   },
   "validationPolicy": {
     "mode": "strict",

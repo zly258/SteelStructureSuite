@@ -576,7 +576,7 @@ namespace SteelStructureSuite.Services.Dsl
                     : $"{ver.Major}.{ver.Minor}.0";
             }
 
-            return "2.6.2";
+            return "2.6.3";
         }
 
         public static DslCatalogExportSummary ExportAllToDirectory(string outputDir)

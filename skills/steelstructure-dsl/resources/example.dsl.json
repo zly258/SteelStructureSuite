@@ -1,10 +1,24 @@
 {
   "dslVersion": "1.0.0",
-  "validationPolicy": { "mode": "warn", "enforceConstructionBounds": true, "enforceEngineeringReview": true },
+  "minSuiteVersion": "2.4.0",
+  "metadata": {
+    "projectName": "高炉钢框架语法示例",
+    "displayName": "高炉钢框架",
+    "designer": "SteelStructureDSL-Agent",
+    "units": { "length": "mm", "angle": "deg", "force": "kN", "moment": "kN*m" }
+  },
+  "validationPolicy": {
+    "mode": "strict",
+    "enforceConstructionBounds": true,
+    "enforceEngineeringReview": true,
+    "allowSectionFallback": false
+  },
   "structures": [{
     "id": "ST-BF-LOW",
     "structureType": "BlastFurnaceSteelFrame",
-    "geometry": { "span": 16000, "length": 16000, "height": 15000, "bayCount": 3 },
+    "placement": { "mode": "world", "origin": [0, 0, 0], "rotationDeg": 0 },
+    "material": "Q355B",
+    "geometry": { "span": 16000, "length": 16000, "height": 45000, "bayCount": 3 },
     "sections": { "columnSection": "BOX600x600x22x26", "beamSection": "HN500x200x10x16", "braceSection": "SHS300x300x12" }
   }]
 }

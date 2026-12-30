@@ -95,7 +95,8 @@ namespace SteelStructureSuite.Commands
 
                 // The file already specifies absolute world positions and orientations.
                 // Do not offset or rotate them a second time, or prompt for a placement transform.
-                var exec = DslCadExecutor.Execute(doc, plan, json, transform: null);
+                // 碰撞仅告警不回滚：避免微小贴合/弦差导致整座模型整体回滚。
+                var exec = DslCadExecutor.Execute(doc, plan, json, transform: null, collisionWarnOnly: true);
                 PrintExecutionResult(ed, exec, "DSL 创建", geometryOnly: true, warning: DslDisplayText.HasActionableWarning(report));
             }
             catch (System.Exception ex)
@@ -125,7 +126,7 @@ namespace SteelStructureSuite.Commands
                 var confirm=new PromptKeywordOptions("\n仅建立几何，未执行任何荷载、承载力或结构规范审查。继续 [Yes/No] <No>: ","Yes No"){AllowNone=true};
                 var selected=ed.GetKeywords(confirm);
                 if(selected.Status!=PromptStatus.OK||!string.Equals(selected.StringResult,"Yes",StringComparison.OrdinalIgnoreCase))return;
-                var exec=DslCadExecutor.Execute(doc,plan,json);
+                var exec=DslCadExecutor.Execute(doc,plan,json, collisionWarnOnly:true);
                 PrintExecutionResult(ed, exec, "几何创建", geometryOnly: true, warning: DslDisplayText.HasActionableWarning(report));
             }
             catch(System.Exception ex)
@@ -277,7 +278,7 @@ namespace SteelStructureSuite.Commands
             bool hasAbsoluteWorldCoords = IsExplicitAbsoluteWorldDsl(json);
             if (hasAbsoluteWorldCoords && geometryOnly)
             {
-                var execDirect = DslCadExecutor.Execute(doc, plan, json, transform: null);
+                var execDirect = DslCadExecutor.Execute(doc, plan, json, transform: null, collisionWarnOnly: true);
                 PrintExecutionResult(ed, execDirect, "DSL 创建", geometryOnly: true, warning: DslDisplayText.HasActionableWarning(report));
                 return;
             }
@@ -535,7 +536,12 @@ namespace SteelStructureSuite.Commands
         {
             if (!result.Success)
                 PluginDiagnosticsLog.LogWarning("DslCommands.Execution", $"Op={result.FailedOpId}; RolledBack={result.RolledBack}; {result.ErrorMessage}");
-            ed.WriteMessage("\n[SteelStructureSuite] " + DslDisplayText.ExecutionSummary(result, action, geometryOnly) + (result.Success && warning ? " 有警告，详见诊断日志。" : "") + "\n");
+            if (result.Warnings != null && result.Warnings.Count > 0)
+                PluginDiagnosticsLog.LogWarning("DslCommands.Warnings", string.Join(" | ", result.Warnings.Take(10)));
+            string warningSuffix = result.Warnings != null && result.Warnings.Count > 0
+                ? $" 碰撞/几何告警 {result.Warnings.Count} 条（仅告警未回滚）。"
+                : string.Empty;
+            ed.WriteMessage("\n[SteelStructureSuite] " + DslDisplayText.ExecutionSummary(result, action, geometryOnly) + (result.Success && warning ? " 有警告，详见诊断日志。" : "") + warningSuffix + "\n");
         }
 
         private static void PrintValidationSummary(Editor ed, string filePath, DslValidationReport report, ModelingExecutionPlan plan)

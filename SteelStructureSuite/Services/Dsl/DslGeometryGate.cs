@@ -38,22 +38,44 @@ namespace SteelStructureSuite.Services.Dsl
             report.Diagnostics.AddRange(parse.Diagnostics);
             if (!parse.IsSuccess) return Finish(report);
             var raw = parse.Document;
-            if (raw.ValidationPolicy?.AllowSectionFallback == true)
-                Fail(report,null,"$.validationPolicy.allowSectionFallback","几何入口不接受 allowSectionFallback=true。");
-            if (raw.ValidationPolicy?.EnforceConstructionBounds == false)
-                Fail(report,null,"$.validationPolicy.enforceConstructionBounds","几何入口不接受 enforceConstructionBounds=false。");
-            if (!string.IsNullOrWhiteSpace(raw.ValidationPolicy?.Mode) && !Eq(raw.ValidationPolicy.Mode,"strict"))
-                Fail(report,null,"$.validationPolicy.mode",$"几何入口仅接受 validationPolicy.mode=\"strict\"（当前为 \"{raw.ValidationPolicy.Mode}\"）。");
-            if (raw.ValidationPolicy?.EnforceEngineeringReview == false)
+            // 与 Schema 对齐：缺省按 strict；只有真正弱化检查的子字段才拦截，并逐项指出违规子字段。
+            var policy = raw.ValidationPolicy;
+            if (policy != null)
             {
-                report.Diagnostics.Add(new DslDiagnostic {
-                    Code="DSL-GEOM-POLICY-NOTE", Severity=CheckSeverity.Warning,
-                    Path="$.validationPolicy.enforceEngineeringReview",
-                    Message="几何入口不执行工程承载力校核（GEOMETRY ONLY / ENGINEERING NOT EVALUATED），已按声明继续执行几何校验。"
-                });
+                if (policy.AllowSectionFallback == true)
+                    Fail(report,null,"$.validationPolicy.allowSectionFallback","几何入口不接受 validationPolicy.allowSectionFallback=true（弱化了截面缺失检查）。");
+                if (policy.EnforceConstructionBounds == false)
+                    Fail(report,null,"$.validationPolicy.enforceConstructionBounds","几何入口不接受 validationPolicy.enforceConstructionBounds=false（弱化了构造边界检查）。");
+                if (!string.IsNullOrWhiteSpace(policy.Mode) && !Eq(policy.Mode.Trim(),"strict"))
+                    Fail(report,null,"$.validationPolicy.mode",$"几何入口仅接受 validationPolicy.mode=\"strict\"（当前为 \"{policy.Mode}\"）。");
+                if (policy.EnforceEngineeringReview == false)
+                {
+                    report.Diagnostics.Add(new DslDiagnostic {
+                        Code="DSL-GEOM-POLICY-NOTE", Severity=CheckSeverity.Warning,
+                        Path="$.validationPolicy.enforceEngineeringReview",
+                        Message="几何入口不执行工程承载力校核（GEOMETRY ONLY / ENGINEERING NOT EVALUATED），已按声明继续执行几何校验。"
+                    });
+                }
             }
-            if (raw.Structures.Count == 0 || raw.AxisGrids.Count>0 || raw.GridModelings.Count>0 || raw.Connections.Any(c=>c?.ConnectionType!=DslThroughBolt.Type) || raw.AssemblyGroups.Count>0)
-                Fail(report,null,"$","几何入口仅接受明确独立构件或受支持成套结构，不执行轴网、自动节点或编组。");
+            // 自动深化节点（非 ThroughBolt）几何入口暂不执行：仅告警跳过，继续创建其余实体。
+            if (raw.Connections != null && raw.Connections.Count > 0)
+            {
+                var keptConnections = new List<DslConnectionSpec>();
+                foreach (var c in raw.Connections)
+                {
+                    if (c != null && Eq(c.ConnectionType, DslThroughBolt.Type))
+                        keptConnections.Add(c);
+                    else if (c != null)
+                        report.Diagnostics.Add(new DslDiagnostic {
+                            Code = "DSL-GEOM-SKIP-NODE",
+                            Severity = CheckSeverity.Warning,
+                            NodeId = c.Id ?? "",
+                            Path = "$.connections",
+                            Message = $"自动深化节点 {c.Id}（{c.ConnectionType}）暂不在几何入口执行，已跳过并继续创建其余实体。"
+                        });
+                }
+                raw.Connections = keptConnections;
+            }
             try { CheckJsonShape(json, raw, report); }
             catch (Exception ex) { Fail(report,null,"$","几何字段校验失败："+ex.Message); }
             if (report.Diagnostics.Any(d => d.Severity == CheckSeverity.Fail)) return Finish(report);
@@ -123,19 +145,25 @@ namespace SteelStructureSuite.Services.Dsl
                     }
                     if(node!=null){preceding.Add(node.Id);if(node.StructureType==DslCircularTubePath.Type)tubePaths.Add(node.Id);}
                 }
-                foreach(var node in explicitNodes)
+                var vectorAdjustments = new List<string>();
+                using (DslVectorMath.CaptureAdjustments(vectorAdjustments.Add))
                 {
-                    int ni = raw.Structures.IndexOf(node);
-                    try
+                    foreach(var node in explicitNodes)
                     {
-                        var builtOp = node.StructureType==DslProfileExtrusion.Type?(IModelingIrOp)DslProfileExtrusion.Plan(node):node.StructureType==DslProfileRevolution.Type?(IModelingIrOp)DslProfileRevolution.Plan(node):node.StructureType==DslSphericalCap.Type?(IModelingIrOp)DslSphericalCap.Plan(node):node.StructureType==DslEllipsoidalHead.Type?(IModelingIrOp)DslEllipsoidalHead.Plan(node):node.StructureType==DslSphericalJoint.Type?(IModelingIrOp)DslSphericalJoint.Plan(node):node.StructureType==DslCircularTubePath.Type?(IModelingIrOp)DslCircularTubePath.Plan(node):node.StructureType==DslClippedSteelStock.Type?(IModelingIrOp)DslClippedSteelStock.Plan(node):DslWeldedGrating.Plan(node);
-                        AppendTrimToHostDepends(builtOp, node.TrimToHost);
-                        explicitProfileOps.Add(builtOp);
-                        if (!string.IsNullOrWhiteSpace(node.Id)) explicitOpById[node.Id] = builtOp;
+                        int ni = raw.Structures.IndexOf(node);
+                        try
+                        {
+                            var builtOp = node.StructureType==DslProfileExtrusion.Type?(IModelingIrOp)DslProfileExtrusion.Plan(node):node.StructureType==DslProfileRevolution.Type?(IModelingIrOp)DslProfileRevolution.Plan(node):node.StructureType==DslSphericalCap.Type?(IModelingIrOp)DslSphericalCap.Plan(node):node.StructureType==DslEllipsoidalHead.Type?(IModelingIrOp)DslEllipsoidalHead.Plan(node):node.StructureType==DslSphericalJoint.Type?(IModelingIrOp)DslSphericalJoint.Plan(node):node.StructureType==DslCircularTubePath.Type?(IModelingIrOp)DslCircularTubePath.Plan(node):node.StructureType==DslClippedSteelStock.Type?(IModelingIrOp)DslClippedSteelStock.Plan(node):DslWeldedGrating.Plan(node);
+                            AppendTrimToHostDepends(builtOp, node.TrimToHost);
+                            explicitProfileOps.Add(builtOp);
+                            if (!string.IsNullOrWhiteSpace(node.Id)) explicitOpById[node.Id] = builtOp;
+                        }
+                        catch(DslFieldException fex) { Fail(report,node?.Id,$"$.structures[{ni}].{fex.FieldPath}",fex.Message); }
+                        catch(Exception ex) { Fail(report,node?.Id,$"$.structures[{ni}]",ex.Message); }
                     }
-                    catch(DslFieldException fex) { Fail(report,node?.Id,$"$.structures[{ni}].{fex.FieldPath}",fex.Message); }
-                    catch(Exception ex) { Fail(report,node?.Id,$"$.structures[{ni}]",ex.Message); }
                 }
+                foreach (var note in vectorAdjustments.Distinct(StringComparer.Ordinal))
+                    report.Diagnostics.Add(new DslDiagnostic { Code="DSL-GEOM-VECTOR-INFO", Severity=CheckSeverity.Pass, Path="$", Message=note });
                 if(report.Diagnostics.Any(d=>d.Severity==CheckSeverity.Fail))return Finish(report);
                 // 执行宿主壁面侧向约束校验（inner / outer）
                 foreach (var node in explicitNodes)
@@ -161,7 +189,13 @@ namespace SteelStructureSuite.Services.Dsl
                     if(raw.Connections.Count>0)
                     {Fail(report,null,"$.connections","ThroughBolt requires validated ordinary stock and flat polygon plate hosts; explicit profile geometry cannot be a host.");return Finish(report);}
                     var result=new ModelingExecutionPlan{DslVersion=raw.DslVersion,ProjectName=raw.Metadata?.ProjectName,GeometryOnlyUnreviewed=true};
+                    var gridOps = CompileAxisGridOperations(raw, report);
+                    if (report.Diagnostics.Any(d => d.Severity == CheckSeverity.Fail)) return Finish(report);
+                    var explicitGroupOps = BuildExplicitGroupOperations(raw, explicitNodes, report);
+                    if (report.Diagnostics.Any(d => d.Severity == CheckSeverity.Fail)) return Finish(report);
+                    result.Operations.AddRange(gridOps);
                     result.Operations.AddRange(explicitProfileOps);
+                    result.Operations.AddRange(explicitGroupOps);
                     plan=result;report.PlanId=result.PlanId;report.CanExecuteGeometry=true;
                     report.Diagnostics.Add(new DslDiagnostic{Code="DSL-GEOM-NOT-EVALUATED",Severity=CheckSeverity.Warning,
                         Path="$",Message="Explicit profile geometry only; source intersections and engineering are not evaluated by this gate."});
@@ -301,13 +335,20 @@ namespace SteelStructureSuite.Services.Dsl
             report.Diagnostics.AddRange(semantic.Diagnostics);
             if (!semantic.IsValid) return Finish(report);
             var compiled=DslIrCompiler.Compile(semantic);
-            if (compiled.Operations.Count!=raw.Structures.Count ||
-                compiled.Operations.Any(x=>!(x is CreateStructureOp st) || st.DecomposeToMembers ||
+            var compiledStructures = compiled.Operations.OfType<CreateStructureOp>().ToList();
+            bool onlySupportedOps = compiled.Operations.All(x => x is CreateStructureOp || x is CreateAxisGridOp || x is GenerateGridMembersOp || x is AssignAssemblyGroupOp);
+            if (compiledStructures.Count != raw.Structures.Count || !onlySupportedOps ||
+                compiledStructures.Any(st => st.DecomposeToMembers ||
                     (st.IsZoneAssembly && !nativeUnreviewedIds.Contains(st.SourceNodeId ?? string.Empty))))
             { Fail(report,null,"$","几何执行计划包含未获支持的操作。"); return Finish(report); }
+            // 编组必须在上游全部实体（含显式几何与螺栓）创建后执行。
+            var trailingGroupOps = compiled.Operations.OfType<AssignAssemblyGroupOp>().ToList();
+            if (trailingGroupOps.Count > 0)
+                compiled.Operations.RemoveAll(x => x is AssignAssemblyGroupOp);
             // Geometry-only connection operations never enter load/capacity calculation.
             compiled.Operations.AddRange(explicitProfileOps);
             compiled.Operations.AddRange(boltOps);
+            compiled.Operations.AddRange(trailingGroupOps);
             foreach(var st in compiled.Operations.OfType<CreateStructureOp>()) st.EngineeringInput=null;
             compiled.GeometryOnlyUnreviewed=true;
             plan=compiled;
@@ -316,6 +357,75 @@ namespace SteelStructureSuite.Services.Dsl
             report.Diagnostics.Add(new DslDiagnostic { Code="DSL-GEOM-NOT-EVALUATED", Severity=CheckSeverity.Warning,
                 Path="$", Message="几何语义通过；尚未构造并检查 CAD 实体。结构承载力、荷载、规范及施工验收均未评估。" });
             return Finish(report);
+        }
+
+        /// <summary>编译轴网与轴网联动建模指令：复用现有语义校验与 IR 编译器，与 SS_DSL_APPLY 行为一致。</summary>
+        private static List<IModelingIrOp> CompileAxisGridOperations(DslDocument raw, DslValidationReport report)
+        {
+            var ops = new List<IModelingIrOp>();
+            if (raw == null) return ops;
+            bool hasGrids = raw.AxisGrids != null && raw.AxisGrids.Count > 0;
+            bool hasGridModelings = raw.GridModelings != null && raw.GridModelings.Count > 0;
+            if (!hasGrids && !hasGridModelings) return ops;
+
+            var light = new DslDocument
+            {
+                DslVersion = raw.DslVersion,
+                MinSuiteVersion = raw.MinSuiteVersion,
+                Metadata = raw.Metadata,
+                ValidationPolicy = raw.ValidationPolicy,
+                AxisGrids = raw.AxisGrids ?? new List<DslAxisGridSpec>(),
+                GridModelings = raw.GridModelings ?? new List<DslGridModelingSpec>(),
+                Structures = new List<DslStructureSpec>(),
+                Connections = new List<DslConnectionSpec>(),
+                AssemblyGroups = new List<DslAssemblyGroupSpec>()
+            };
+            var semantic = DslSemanticValidator.ValidateAndHydrate(light);
+            report.Diagnostics.AddRange(semantic.Diagnostics);
+            if (!semantic.IsValid) return ops;
+            var compiled = DslIrCompiler.Compile(semantic);
+            foreach (var op in compiled.Operations)
+            {
+                if (op is CreateAxisGridOp || op is GenerateGridMembersOp)
+                    ops.Add(op);
+            }
+            return ops;
+        }
+
+        /// <summary>为仅含显式几何的文档生成编组指令（成员须均为显式几何节点）。</summary>
+        private static List<IModelingIrOp> BuildExplicitGroupOperations(DslDocument raw, List<DslStructureSpec> explicitNodes, DslValidationReport report)
+        {
+            var ops = new List<IModelingIrOp>();
+            if (raw?.AssemblyGroups == null || raw.AssemblyGroups.Count == 0) return ops;
+            var explicitIds = new HashSet<string>(
+                (explicitNodes ?? new List<DslStructureSpec>())
+                    .Where(n => n != null && !string.IsNullOrWhiteSpace(n.Id))
+                    .Select(n => n.Id.Trim()),
+                StringComparer.OrdinalIgnoreCase);
+            int seq = 0;
+            for (int i = 0; i < raw.AssemblyGroups.Count; i++)
+            {
+                var grp = raw.AssemblyGroups[i];
+                if (grp == null || string.IsNullOrWhiteSpace(grp.GroupName) || grp.MemberRefs == null || grp.MemberRefs.Count == 0)
+                    continue;
+                var members = grp.MemberRefs.Where(m => !string.IsNullOrWhiteSpace(m)).Select(m => m.Trim()).ToList();
+                var missing = members.Where(m => !explicitIds.Contains(m)).ToList();
+                if (missing.Count > 0)
+                {
+                    Fail(report, grp.GroupName, $"$.assemblyGroups[{i}].memberRefs",
+                        $"编组 {grp.GroupName} 引用了非显式几何节点：{string.Join(", ", missing)}。");
+                    continue;
+                }
+                ops.Add(new AssignAssemblyGroupOp
+                {
+                    OpId = $"OP-GRP-{(++seq):D3}",
+                    SourceNodeId = grp.GroupName.Trim(),
+                    DependsOn = new List<string>(members),
+                    GroupName = grp.GroupName.Trim(),
+                    MemberNodeIds = members
+                });
+            }
+            return ops;
         }
 
         private static void AppendTrimToHostDepends(IModelingIrOp op, List<string> trimToHost)

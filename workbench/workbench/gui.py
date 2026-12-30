@@ -630,9 +630,21 @@ class WorkbenchWindow(QMainWindow):
         self.dsl_search.clear()
         self._populate_dsl_tree()
         self._set_controls(False)
+        progress=self._make_progress_dialog("正在读取 DSL…")
+        update=self._progress_updater(progress,"打开 DSL")
+        prior_building=self._building
+        self._building=True
+        progress.show()
+        QApplication.processEvents()
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
-            self._source_sha256=hashlib.sha256(path.read_bytes()).hexdigest()
+            update("正在读取 DSL 文件…",0,0)
+            try:
+                raw_bytes=path.read_bytes()
+            except Exception as exc:
+                raise ValueError(f"无法读取 DSL 文件：{exc}")
+            self._source_sha256=hashlib.sha256(raw_bytes).hexdigest()
+            update("正在解析 DSL 语义…",0,0)
             key,params=dsl.load(path)
             self.active_key=str(key)
             self._source_params=dict(params)
@@ -645,13 +657,18 @@ class WorkbenchWindow(QMainWindow):
             # The CAD DSL executor can route an extended structure differently
             # from the ordinary interactive native placement path. Only the
             # DSL-specific builder may decide whether the source is supported.
-            model=self._build_dsl_with_progress(path)
-            report=getattr(model,"assembly_inspection",None) or engine.inspect_model(model,overlap_tol=.001)
+            update("正在构建三维几何…",0,0)
+            model=self._build_dsl_with_progress(path,progress=update)
+            report=getattr(model,"assembly_inspection",None) or engine.inspect_model(model,overlap_tol=.001,progress=update)
             if hashlib.sha256(path.read_bytes()).hexdigest()!=self._source_sha256:
                 raise ValueError("DSL 文件在读取或建模期间发生变化，请重新打开。")
+            update("正在更新预览视图…",0,0)
             self._apply_model(model,report)
             self.tabs.setCurrentIndex(0)
             self._dsl_states[path]=_validation_status(report)
+        except InterruptedError as exc:
+            self._dsl_states[path]="待检查"
+            self.statusBar().showMessage(str(exc) or "已取消打开 DSL，原文件未改变。")
         except NotImplementedError as exc:
             self._dsl_states[path]="待实现"
             self._show_failure(exc)
@@ -660,6 +677,8 @@ class WorkbenchWindow(QMainWindow):
             self._dsl_states[path]="失败"
             self._show_failure(exc)
         finally:
+            progress.close()
+            self._building=prior_building
             QApplication.restoreOverrideCursor()
             self._populate_dsl_tree()
             self._set_controls(self.model is not None)
@@ -833,26 +852,33 @@ class WorkbenchWindow(QMainWindow):
                 self.parameters.load(dict(engine.defaults(self.active_key)))
             self._build_active()
 
-    def _build_dsl_with_progress(self,path,values=None):
-        # The temporary modal dialog exists only for genuinely large assemblies;
-        # no persistent log/button clutter. Source files remain immutable.
-        if len(dsl.read(path).get("structures",[]))<100:
-            return dsl.build_file(path,values)
-        progress=QProgressDialog("准备整体建模…","取消",0,0,self)
-        progress.setWindowModality(Qt.WindowModality.ApplicationModal)
-        progress.setMinimumDuration(0);progress.setAutoReset(False);progress.setAutoClose(False)
+    def _make_progress_dialog(self,label,auto_delay_ms=0):
+        dlg=QProgressDialog(label,"取消",0,0,self)
+        dlg.setWindowModality(Qt.WindowModality.ApplicationModal)
+        dlg.setMinimumDuration(auto_delay_ms);dlg.setAutoReset(False);dlg.setAutoClose(False)
+        return dlg
+
+    def _progress_updater(self,dialog,cancel_message):
         last=[None]
         def update(phase,done,total):
             if last[0]!=phase:
-                progress.setRange(0,total);last[0]=phase
-            progress.setLabelText(f"{phase} {done}/{total}" if total else f"{phase} · 已检查 {done} 对")
-            if total:progress.setValue(done)
+                dialog.setRange(0,total or 0);last[0]=phase
+            dialog.setLabelText(f"{phase} {done}/{total}" if total else (f"{phase} · 已检查 {done} 对" if done else phase))
+            if total:dialog.setValue(min(done,total))
             QApplication.processEvents()
-            if progress.wasCanceled():raise InterruptedError("已取消整体模型生成，源 DSL 未改变。")
+            if dialog.wasCanceled():raise InterruptedError(f"已取消{cancel_message}，源 DSL 未改变。")
+        return update
+
+    def _build_dsl_with_progress(self,path,values=None,progress=None):
+        # Always drive the existing loading/progress dialog for builds so large
+        # assemblies never freeze the window; callers may share one dialog.
+        if progress is not None:
+            return dsl.build_file(path,values,progress=progress)
+        dialog=self._make_progress_dialog("准备整体建模…",200)
+        update=self._progress_updater(dialog,"整体模型生成")
         prior_building=self._building;self._building=True
-        progress.show()
         try:return dsl.build_file(path,values,progress=update)
-        finally:progress.close();self._building=prior_building
+        finally:dialog.close();self._building=prior_building
 
     def _build_active(self):
         if self._building or self._batch_running or not self.active_key:

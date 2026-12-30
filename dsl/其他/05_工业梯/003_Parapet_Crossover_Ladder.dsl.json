@@ -11,7 +11,8 @@
       "angle": "deg",
       "force": "kN"
     },
-    "geometryOnlyReference": true
+    "geometryOnlyReference": true,
+    "displayName": "003 Parapet Crossover Ladder"
   },
   "validationPolicy": {
     "mode": "strict",

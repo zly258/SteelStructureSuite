@@ -42,7 +42,8 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             Document doc,
             ModelingExecutionPlan plan,
             string sourceDslJson = null,
-            DslPlacementTransform transform = null)
+            DslPlacementTransform transform = null,
+            bool collisionWarnOnly = false)
         {
             if (doc == null) throw new ArgumentNullException(nameof(doc));
             if (plan == null) throw new ArgumentNullException(nameof(plan));
@@ -133,6 +134,10 @@ namespace SteelStructureSuite.Services.Dsl.Cad
 
                         result.ExecutedOpCount++;
                     }
+
+                    // 几何入口碰撞分层：仅在显式开启“碰撞仅告警不回滚”时执行，任何结果都不回滚已建实体。
+                    if (collisionWarnOnly && plan.GeometryOnlyUnreviewed && createdObjectIds.Count > 1)
+                        CheckGeometryOnlyCollisions(db, createdObjectIds, result);
 
                     // 写入只读 NOD 溯源（SS_DSL_TRACE_V1）
                     DslTraceRecord trace = DslTraceSerializer.BuildTraceRecord(plan, result.SymbolTable, sourceDslJson);
@@ -414,6 +419,97 @@ namespace SteelStructureSuite.Services.Dsl.Cad
             result.RollbackLedger.RecordEntities(op.OpId, op.SourceNodeId, handles);
             result.CreatedStructureCount++;
             result.CreatedEntityCount += ids.Count;
+        }
+
+        /// <summary>
+        /// 几何入口碰撞检查（仅告警）：以包围盒扫描筛选候选对，再用 ACIS 求交体积分层：
+        /// 重叠体积小于阈值判为“微小贴合/焊缝重合”，超过阈值判为“真贯穿冲突”，均只记警告不回滚。
+        /// </summary>
+        private static void CheckGeometryOnlyCollisions(Database db, List<ObjectId> createdObjectIds, DslExecutionResult result)
+        {
+            try
+            {
+                var entries = new List<CollisionEntry>();
+                using (Transaction tr = db.TransactionManager.StartOpenCloseTransaction())
+                {
+                    foreach (var id in createdObjectIds)
+                    {
+                        if (id.IsNull || id.IsErased || !id.IsValid) continue;
+                        if (!(tr.GetObject(id, OpenMode.ForRead) is Solid3d solid)) continue;
+                        try
+                        {
+                            double volume = solid.MassProperties.Volume;
+                            if (double.IsNaN(volume) || double.IsInfinity(volume) || volume <= 0) continue;
+                            entries.Add(new CollisionEntry { Id = id, Solid = solid, Box = solid.GeometricExtents, Volume = volume });
+                        }
+                        catch { /* 无法读取质量特性/包围盒的图元不参与碰撞扫描 */ }
+                    }
+                    if (entries.Count < 2) { tr.Commit(); return; }
+
+                    int axis = 0;
+                    double bestSpan = double.MinValue;
+                    for (int k = 0; k < 3; k++)
+                    {
+                        double span = Max(entries, k) - Min(entries, k);
+                        if (span > bestSpan) { bestSpan = span; axis = k; }
+                    }
+                    var sorted = entries.OrderBy(e => Min(e.Box, axis)).ToList();
+                    const double aabbTol = 1e-6;
+                    for (int i = 0; i < sorted.Count; i++)
+                    {
+                        var a = sorted[i];
+                        for (int j = i + 1; j < sorted.Count; j++)
+                        {
+                            var b = sorted[j];
+                            if (Min(b.Box, axis) >= Max(a.Box, axis)) break;
+                            double dx = Math.Min(a.Box.MaxPoint.X, b.Box.MaxPoint.X) - Math.Max(a.Box.MinPoint.X, b.Box.MinPoint.X);
+                            double dy = Math.Min(a.Box.MaxPoint.Y, b.Box.MaxPoint.Y) - Math.Max(a.Box.MinPoint.Y, b.Box.MinPoint.Y);
+                            double dz = Math.Min(a.Box.MaxPoint.Z, b.Box.MaxPoint.Z) - Math.Max(a.Box.MinPoint.Z, b.Box.MinPoint.Z);
+                            if (dx <= aabbTol || dy <= aabbTol || dz <= aabbTol) continue;
+                            double overlap = IntersectionVolume(a.Solid, b.Solid);
+                            if (double.IsNaN(overlap) || double.IsInfinity(overlap) || overlap <= 0.001) continue;
+                            double smaller = Math.Min(a.Volume, b.Volume);
+                            double minorLimit = Math.Max(1.0, Math.Min(smaller * 0.01, 1000.0));
+                            bool minor = overlap <= minorLimit;
+                            string tag = minor ? "碰撞-贴合" : "碰撞-贯穿";
+                            result.Warnings.Add($"DSL-GEOM-COLLISION {tag}: {a.Id.Handle} / {b.Id.Handle} 重叠体积 {overlap:0.###} mm³（阈值 {minorLimit:0.###} mm³），仅告警不回滚。");
+                        }
+                    }
+                    tr.Commit();
+                }
+            }
+            catch (Exception ex)
+            {
+                result.Warnings.Add("DSL-GEOM-COLLISION 扫描异常（仅告警）：" + ex.Message);
+            }
+        }
+
+        private sealed class CollisionEntry
+        {
+            public ObjectId Id;
+            public Solid3d Solid;
+            public Extents3d Box;
+            public double Volume;
+        }
+
+        private static double Min(Extents3d b, int k) => k == 0 ? b.MinPoint.X : k == 1 ? b.MinPoint.Y : b.MinPoint.Z;
+        private static double Max(Extents3d b, int k) => k == 0 ? b.MaxPoint.X : k == 1 ? b.MaxPoint.Y : b.MaxPoint.Z;
+        private static double Min(List<CollisionEntry> items, int k) => items.Min(e => Min(e.Box, k));
+        private static double Max(List<CollisionEntry> items, int k) => items.Max(e => Max(e.Box, k));
+
+        private static double IntersectionVolume(Solid3d a, Solid3d b)
+        {
+            if (a == null || b == null || !a.CheckInterference(b)) return 0.0;
+            using (var copy = (Solid3d)a.Clone())
+            using (var tool = (Solid3d)b.Clone())
+            {
+                try
+                {
+                    copy.BooleanOperation(BooleanOperationType.BoolIntersect, tool);
+                    return copy.MassProperties.Volume;
+                }
+                catch { return 0.0; }
+            }
         }
 
         private static void ApplyTrimToHost(Transaction tr, Solid3d solid, IList<string> trimToHost, Dictionary<string, ObjectId> primary)

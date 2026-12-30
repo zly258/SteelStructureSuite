@@ -2730,6 +2730,14 @@ namespace SteelStructureSuite.Views
                 input.WallThicknessMm = p.PlateThickness;
 
             string secName = !string.IsNullOrWhiteSpace(p.BeamSection) ? p.BeamSection : p.ColumnSection;
+            bool memberLike = p.StructureType == ParametricStructureType.LinearSteelMember
+                || p.StructureType == ParametricStructureType.SteelColumn
+                || p.StructureType == ParametricStructureType.ArcSteelMember
+                || p.StructureType == ParametricStructureType.SpiralSteelMember;
+            string displaySec = memberLike
+                ? (!string.IsNullOrWhiteSpace(p.ColumnSection) ? p.ColumnSection : secName)
+                : (!string.IsNullOrWhiteSpace(secName) ? secName : p.BraceSection);
+            input.SectionDesignation = (displaySec ?? string.Empty).Trim();
             if (!string.IsNullOrWhiteSpace(secName))
             {
                 SectionProfile prof = SectionCatalogService.GetByName(secName);

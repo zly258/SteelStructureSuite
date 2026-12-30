@@ -11,7 +11,8 @@
       "angle": "deg",
       "force": "kN"
     },
-    "geometryOnlyReference": true
+    "geometryOnlyReference": true,
+    "displayName": "014 Self Closing Gate Caged Ladder"
   },
   "validationPolicy": {
     "mode": "strict",

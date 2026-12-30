@@ -341,9 +341,17 @@ namespace SteelStructureSuite.Tests
         [Fact]
         public void Parse_HigherMinSuiteVersion_Fails()
         {
-            var res = DslDocumentParser.Parse(@"{ ""dslVersion"": ""1.0.0"", ""minSuiteVersion"": ""9.9.0"" }");
+            var res = DslDocumentParser.Parse(@"{ ""dslVersion"": ""1.0.0"", ""minSuiteVersion"": ""9.9.0"", ""structures"": [{ ""id"": ""H"", ""structureType"": ""EllipsoidalHead"", ""ellipsoidalHead"": { ""outerDiameterMm"": 1000, ""riseMm"": 250, ""wallThicknessMm"": 8, ""axis"": [0,0,1], ""role"": ""plate"" } }] }");
             Assert.False(res.IsSuccess);
-            Assert.Contains(res.Diagnostics, d => d.Code == "DSL-VER-005");
+            Assert.Contains(res.Diagnostics, d => d.Code == "DSL-VER-005" && d.Message.Contains("ellipsoidalHead"));
+        }
+
+        [Fact]
+        public void Parse_HigherMinSuiteVersionWithoutHighVersionFeatures_PassesWithWarning()
+        {
+            var res = DslDocumentParser.Parse(@"{ ""dslVersion"": ""1.0.0"", ""minSuiteVersion"": ""9.9.0"", ""structures"": [{ ""id"": ""R"", ""structureType"": ""LinearSteelMember"", ""geometry"": { ""span"": 3000 } }] }");
+            Assert.True(res.IsSuccess);
+            Assert.Contains(res.Diagnostics, d => d.Code == "DSL-VER-006" && d.Severity == CheckSeverity.Warning);
         }
 
         [Fact]
@@ -1127,7 +1135,7 @@ namespace SteelStructureSuite.Tests
         {
             var index = DslCapabilityCatalogExporter.BuildCapabilityIndex();
             Assert.Equal("1.0.0", index.DslVersion);
-            Assert.Equal("2.6.2", index.SuiteVersion);
+            Assert.Equal("2.6.3", index.SuiteVersion);
             Assert.Equal(156, index.StructureCount);
             Assert.Equal(51, index.ConnectionCount);
             Assert.Equal(207, index.Entries.Count);

@@ -11,7 +11,8 @@
       "angle": "deg",
       "force": "kN"
     },
-    "geometryOnlyReference": true
+    "geometryOnlyReference": true,
+    "displayName": "018 Platform Side Hung Short Ladder"
   },
   "validationPolicy": {
     "mode": "strict",

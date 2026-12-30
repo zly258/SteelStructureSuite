@@ -6,6 +6,20 @@ description: 根据 SteelStructureSuite 原生 DSL 1.0 规范生成、检查和�
 
 基于当前仓库的原生 DSL 能力清单与真实图纸几何改造。本目录只包含规范、定义、用法、参考和少量示例；独立 GUI 在仓库根目录 workbench/，精选工程案例库在 dsl/（旧默认案例已清理），每个库案例的同名 PNG 为真实紧凑单轴测图，诊断可另用多视图。
 
+## 自检工具（强制，先于 CAD）
+文字约束不足以保证建模正确，生成/修改 DSL 后必须运行可执行自检工具：
+
+```bash
+python skills/steelstructure-dsl/tools/selfcheck.py                 # 严格自检
+python skills/steelstructure-dsl/tools/selfcheck.py --fix           # 自检并自动修复可安全修复项
+python skills/steelstructure-dsl/tools/selfcheck.py --scope dsl --geometry  # 追加 Manifold 真实重建
+```
+
+- 校验范围：Skills 资源（能力清单版本/计数、型钢与螺栓目录、Markdown 相对链接、JSON Schema 与能力清单一致性）、示例与 dsl/ 全部案例及其 `.parameters.json` 配方（sourceSha256、绑定/接触/约束引用、参数中文元数据）。
+- 严格建模规则：JSON 重复键/非有限数值、Schema、节点 ID 唯一与引用、`LinearSteelMember` 必须用 `sections.columnSection`、`SteelPlate` 必须显式 `plateShapeMode`/`plateOrientation` 且板厚≥2、显式轮廓（含孔）必须简单封闭无自交/相切、向量仅模长 <1e-6 或两轴 |dot|>0.99 拒绝且 1e-9~1e-2 自动归一化、截面/螺栓必须存在于真实目录。
+- `--fix` 自动修复：`sourceSha256` 重算、`beamSection/braceSection` → `columnSection` 迁移并同步配方绑定、缺失 `plateShapeMode/plateOrientation` 推断补齐、清理结构未知字段 `name/role`、补齐 `metadata.projectName/displayName`、弱化 `validationPolicy` 恢复 strict、向量舍入归一化/正交化；无法安全推断的自交/引用错误只报错不猜测。
+- 交付前必须 `FAIL=0`；`WARN` 需逐条确认或修复。工具与原生 CAD 门禁（`SS_DSL_DRYRUN` / `SS_DSL_CHECK_GEOMETRY`）口径冲突时，以更严格且带具体字段路径的报错为准。
+
 ## 先读
 - resources/dsl-v1.0.schema.json：JSON 结构与字段，来自当前原生能力导出器。
 - resources/capability-index.json：156 种原生构件、51 种深化节点及能力边界；显式几何类型由 geometryOnlyStructureTypes / geometryOnlyConnectionTypes 独立列明，不算工程原生类型。
@@ -17,11 +31,13 @@ description: 根据 SteelStructureSuite 原生 DSL 1.0 规范生成、检查和�
 2. 按 schema 创建或精确修改 DSL JSON，dslVersion 固定为 1.0.0。默认 strict，enforceConstructionBounds=true，enforceEngineeringReview=true，allowSectionFallback=false。无源依据的荷载和尺寸不要冒充真实工程参数；metadata.units 必须为对象而非字符串。
 3. 用独立 GUI 打开实际 DSL 或目录，直接从 DSL 重建 Manifold，检查几何和必要视图；成套库仅保存一张轴测。不要把普通原生图库图片或静态示意当作对应 DSL 的验证。
 4. 检查零件数量/角色、真实孔槽、夹持方向、尺寸包络、正体积实体、分件交叠、按明确构件 ID 校验每个预期连接的实际距离、贴合叶面及有效接触宽度/面积、悬空与必要剖切。零干涉、零间隙均不代表贴合方向正确（见 DRAWING_VALIDATION 中 LS1 长腿/短腿反例）。发现失效或不支持时明确记录；同一 DSL 修正后重建。
+4a. **出图前强制目视复核放大图**：必须检查楼梯局部放大图（斜梁—踏步—立柱—斜扶手坡度一致、踏步不悬空、扶手无断头/水平横穿、顶平台门洞闭合）与转角局部放大图（护栏顶杆/横杆/踢脚板连续闭合、转折处不断头留缝、梁端与柱顶/侧梁严密包合、方管端部有封板且不露空心）；并检查每根空心方/矩管的截面是否为闭合单实体、中间无拼缝。仅通过“两两零干涉”数值门禁不代表空间连线与构造正确。
 5. CAD 使用 SS_DSL_DRYRUN 检查原生语义和工程门禁；单件使用 SS_DSL_APPLY；批量用 SS_DSL_BATCH_TEST 对 DSL 目录逐份执行并查看 DWG/报告。严格失败不得绕过；缺少真实工程荷载时，可另选明确的几何入口，保留未校核标记。CAD 真机与 Manifold 离线检查相互独立。
 6. 增量改图使用 SS_DSL_EXPORT_SELECTION 导出现状，再修改同一 DSL，用 SS_DSL_APPLY 更新；不直接修改 XData、句柄或旧存储格式。
 
 ## 约束
 - 禁止虚构类型、截面、螺栓或尺寸，禁止用默认模型代替出错 DSL。
+- **防呆硬约束——空心方/矩形管禁止拆成双 U 半管**：禁止把一根方管/矩形管拆成 A/B 两片 U 形（半管）`ProfileExtrusion` 硬拼来绕过内孔或缺少的薄壁规格，否则 CAD 中每根柱、栏杆和包边中间都会留下拼缝，外观变成开口薄皮槽钢。空心方/矩管必须使用**单个闭合实体**表达：优先使用截面目录中的精确标准型钢代号；确需显式 `ProfileExtrusion` 时，必须是单实体带原生 `holes` 内孔的完整闭合截面（或真实可行的单一闭合轮廓）；若当前目录与原生原语无法无损表达该薄壁规格，必须明确记录为缺失/待扩展能力，不得用双 U 半管拼缝冒充。自检工具对成对 `-A/-B` 同轴同长 U 形半管直接判 `HOLLOW-SPLIT` 失败。
 - 真实图纸先建立来源清单（出版社/ URL、文件 SHA256、页号或 DXF 实体、零件标记、原文尺寸、单位换算、适用范围）。源资料的平面标注和材料表必须交叉核对；只有 BOM 尺寸时只称下料毛坯，不能当作带孔槽、斜切、弯折或节点的成品。国外 AISC/EN 型钢规格无同等截面时明确缺失，勿用尺寸接近的国标截面代替。
 - 钢板精确几何：`geometry.span`、`geometry.length`、`geometry.plateThicknessMm` 对应水平矩形平面长宽厚；垂直矩形以 `geometry.height` 为竖向高度。异形钢板用 `options.plateShapeMode=Polygon`、`plateContourSerialized="x,y;..." `，必须是无自交简单封闭轮廓，水平板按 XY，垂直按 XZ。原生语义与工作台均检查最小平面尺寸10 mm、板厚2 mm和多边形有效性；工程复核采用实际板厚及平面尺寸，薄板几何通过不等于工程门禁通过。工作台支持精确矩形/多边形及明确中心线折弯板 PathExtruded（不帮用户放大）；未实现板形、螺栓阵列仍明确拒绝离线预览。圆形贯穿孔使用已验证的 Polygon 轮廓后缀 `|C:x,y,d;...`（具体限制见 DRAWING_VALIDATION）；原生 CAD 圆孔造型仍需真机测试。原生 Polygon 的 A: 圆弧轮廓使用解析圆弧和精确净面积，工作台仅有界网格；禁止自交与相切。长孔、重复圆孔、混合圆孔/长圆孔 `|M:x,y,d;x,y,width,totalLength,angleDeg`、圆弧边界及直折面孔语法见 DRAWING_VALIDATION。其他独立不规则孔位不用 bolt grid 或实心板冒充。
 - 未公开原图工程荷载时，保留 strict 门禁，不构造假荷载用于过门禁；记录原 native 默认复核与源工程设计条件不同，不作承载力认证。公开可下载但无开放许可的原图及其忠实复刻仅内部研究，不放进公开项目。

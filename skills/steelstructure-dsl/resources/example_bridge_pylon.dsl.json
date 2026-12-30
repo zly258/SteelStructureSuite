@@ -4,7 +4,8 @@
   "metadata": {
     "projectName": "斜拉桥钢索塔与钢锚箱深化工程",
     "designer": "SteelStructureDSL-Agent",
-    "description": "JTG D64-2015 斜拉桥钢索塔与钢锚箱主体（CableStayedBridgePylonAnchor）及箱形塔柱锚固预埋板节点（EmbeddedAnchorPlate）。"
+    "description": "JTG D64-2015 斜拉桥钢索塔与钢锚箱主体（CableStayedBridgePylonAnchor）及箱形塔柱锚固预埋板节点（EmbeddedAnchorPlate）。",
+    "displayName": "example bridge pylon"
   },
   "validationPolicy": {
     "mode": "strict",
@@ -18,7 +19,11 @@
       "structureType": "CableStayedBridgePylonAnchor",
       "placement": {
         "mode": "world",
-        "origin": [0, 0, 0]
+        "origin": [
+          0,
+          0,
+          0
+        ]
       },
       "geometry": {
         "span": 22000,
@@ -46,12 +51,24 @@
       "connectionType": "EmbeddedAnchorPlate",
       "placement": {
         "mode": "world",
-        "origin": [0, 0, 72000],
+        "origin": [
+          0,
+          0,
+          72000
+        ],
         "hostRef": "@struct:ST-PYLON-01"
       },
       "frame": {
-        "mainAxis": [0, 0, 1],
-        "secondaryAxis": [1, 0, 0]
+        "mainAxis": [
+          0,
+          0,
+          1
+        ],
+        "secondaryAxis": [
+          1,
+          0,
+          0
+        ]
       },
       "members": {
         "mainSection": "BOX800x500x20x28",

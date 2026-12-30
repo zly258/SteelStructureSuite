@@ -11,7 +11,8 @@
       "angle": "deg",
       "force": "kN"
     },
-    "geometryOnlyReference": true
+    "geometryOnlyReference": true,
+    "displayName": "004 Two Flight Caged Ladder Landing"
   },
   "validationPolicy": {
     "mode": "strict",

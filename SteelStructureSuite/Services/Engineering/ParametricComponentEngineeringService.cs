@@ -2840,6 +2840,12 @@ namespace SteelStructureSuite.Services.Engineering
         // =====================================================================
         // 批量汇总报告 (Markdown & HTML)
         // =====================================================================
+        private static string FormatSectionLabel(ParametricComponentResult r)
+        {
+            string s = r?.Input?.SectionDesignation;
+            return string.IsNullOrWhiteSpace(s) ? "-" : s.Trim();
+        }
+
         public static string GenerateBatchMarkdownReport(
             IEnumerable<ParametricComponentResult> results,
             string projectName = "工业钢结构参数化构件批量计算汇总")
@@ -2856,11 +2862,11 @@ namespace SteelStructureSuite.Services.Engineering
             sb.AppendLine($"- **钢材汇总总重**：**{F2(totalWt)} kg**（{totalWt / 1000.0:F3} t）");
             sb.AppendLine($"- **汇总时间 (UTC)**：{DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}");
             sb.AppendLine();
-            sb.AppendLine("| 构件编号 | 构件类型 | 执行规范 | 材质 | 验算项数 | 最大利用比 | 总重 (kg) | 结论 |");
-            sb.AppendLine("| :--- | :--- | :--- | :--- | ---: | ---: | ---: | :---: |");
+            sb.AppendLine("| 构件编号 | 构件类型 | 型钢规格（截面代号） | 执行规范 | 材质 | 验算项数 | 最大利用比 | 总重 (kg) | 结论 |");
+            sb.AppendLine("| :--- | :--- | :--- | :--- | :--- | ---: | ---: | ---: | :---: |");
             foreach (var r in list)
             {
-                sb.AppendLine($"| `{r.Input.ComponentId}` | {r.ComponentTypeName} | {r.GoverningCode} | {FormatGrade(r.Input.SteelGrade)} | {r.Steps.Count} | {r.MaxUtilizationRatio:P1} | {F2(r.TotalWeightKg)} | {(r.IsSafe ? "通过" : "不通过")} |");
+                sb.AppendLine($"| `{r.Input.ComponentId}` | {r.ComponentTypeName} | {FormatSectionLabel(r)} | {r.GoverningCode} | {FormatGrade(r.Input.SteelGrade)} | {r.Steps.Count} | {r.MaxUtilizationRatio:P1} | {F2(r.TotalWeightKg)} | {(r.IsSafe ? "通过" : "不通过")} |");
             }
             sb.AppendLine();
             sb.AppendLine("## 各构件结论摘要");
@@ -2906,12 +2912,13 @@ namespace SteelStructureSuite.Services.Engineering
             sb.AppendLine($"<div class=\"card\"><div>折合吨位 (t)</div><div class=\"v\">{totalWt / 1000.0:F3}</div></div>");
             sb.AppendLine("</div>");
 
-            sb.AppendLine("<table><thead><tr><th>构件编号</th><th>构件类型</th><th>执行规范</th><th>材质</th><th class=\"num\">验算项</th><th class=\"num\">最大利用比</th><th class=\"num\">总重(kg)</th><th>结论</th></tr></thead><tbody>");
+            sb.AppendLine("<table><thead><tr><th>构件编号</th><th>构件类型</th><th>型钢规格（截面代号）</th><th>执行规范</th><th>材质</th><th class=\"num\">验算项</th><th class=\"num\">最大利用比</th><th class=\"num\">总重(kg)</th><th>结论</th></tr></thead><tbody>");
             foreach (var r in list)
             {
                 sb.AppendLine("<tr>");
                 sb.AppendLine($"<td><strong>{Enc(r.Input.ComponentId)}</strong></td>");
                 sb.AppendLine($"<td>{Enc(r.ComponentTypeName)}</td>");
+                sb.AppendLine($"<td>{Enc(FormatSectionLabel(r))}</td>");
                 sb.AppendLine($"<td>{Enc(r.GoverningCode)}</td>");
                 sb.AppendLine($"<td>{FormatGrade(r.Input.SteelGrade)}</td>");
                 sb.AppendLine($"<td class=\"num\">{r.Steps.Count}</td>");
@@ -2920,7 +2927,7 @@ namespace SteelStructureSuite.Services.Engineering
                 sb.AppendLine($"<td><span class=\"badge {(r.IsSafe ? "pass" : "fail")}\">{(r.IsSafe ? "PASS" : "FAIL")}</span></td>");
                 sb.AppendLine("</tr>");
             }
-            sb.AppendLine($"<tr><th colspan=\"6\">合计</th><th class=\"num\">{F2(totalWt)}</th><th></th></tr>");
+            sb.AppendLine($"<tr><th colspan=\"7\">合计</th><th class=\"num\">{F2(totalWt)}</th><th></th></tr>");
             sb.AppendLine("</tbody></table>");
             sb.AppendLine("<div class=\"review-warning\">警告：批量汇总结果由软件自动计算，需逐件核对构件编号、截面、材质、荷载、边界条件与规范条款，并由注册结构工程师及专业负责人人工复核后方可用于施工图或制造。</div>");
             sb.AppendLine("</div></body></html>");

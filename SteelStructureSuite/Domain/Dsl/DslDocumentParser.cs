@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using SteelStructureSuite.Domain.Connection;
 using SteelStructureSuite.Services.Dsl;
 
@@ -11,7 +12,7 @@ namespace SteelStructureSuite.Domain.Dsl
     public static class DslDocumentParser
     {
         public const int SupportedMajorVersion = 1;
-        public static readonly Version CurrentSuiteVersion = new Version(2, 6, 0);
+        public static readonly Version CurrentSuiteVersion = new Version(2, 6, 3);
 
         public static DslParseResult Parse(string json)
         {
@@ -153,16 +154,55 @@ namespace SteelStructureSuite.Domain.Dsl
                 }
                 else if (minSuite > CurrentSuiteVersion)
                 {
-                    diagnostics.Add(new DslDiagnostic
+                    // 按实际使用的高版本原语判断，而不是只看 minSuiteVersion 字符串：
+                    // 未使用新原语时允许低版本套件直接打开；使用到了则明确列出缺失字段名。
+                    List<string> requiredFeatures = CollectHighVersionFeatures(doc);
+                    if (requiredFeatures.Count == 0)
                     {
-                        Code = "DSL-VER-005",
-                        Severity = CheckSeverity.Fail,
-                        Path = "$.minSuiteVersion",
-                        Message = $"该 DSL 要求套件版本不低于 {doc.MinSuiteVersion}，当前版本为 {CurrentSuiteVersion}。",
-                        Suggestion = "请升级 SteelStructureSuite 至目标版本后再执行。"
-                    });
+                        diagnostics.Add(new DslDiagnostic
+                        {
+                            Code = "DSL-VER-006",
+                            Severity = CheckSeverity.Warning,
+                            Path = "$.minSuiteVersion",
+                            Message = $"minSuiteVersion 声明为 {doc.MinSuiteVersion}（当前套件 {CurrentSuiteVersion}），但文档未使用高版本原语（ellipsoidalHead/sphericalCap/hostConstraint/trimToHost/pattern 等），已按兼容模式继续打开。"
+                        });
+                    }
+                    else
+                    {
+                        diagnostics.Add(new DslDiagnostic
+                        {
+                            Code = "DSL-VER-005",
+                            Severity = CheckSeverity.Fail,
+                            Path = "$.minSuiteVersion",
+                            Message = $"该 DSL 要求套件版本不低于 {doc.MinSuiteVersion}，当前版本为 {CurrentSuiteVersion}；文档使用了当前套件未支持的高版本特性字段：{string.Join(", ", requiredFeatures)}。",
+                            Suggestion = "请升级 SteelStructureSuite 至目标版本后再执行，或移除上述高版本字段。"
+                        });
+                    }
                 }
             }
+        }
+
+        private static List<string> CollectHighVersionFeatures(DslDocument doc)
+        {
+            var features = new List<string>();
+            if (doc?.Structures == null) return features;
+            for (int i = 0; i < doc.Structures.Count; i++)
+            {
+                var st = doc.Structures[i];
+                if (st == null) continue;
+                if (st.EllipsoidalHead != null) features.Add("ellipsoidalHead");
+                if (st.SphericalCap != null) features.Add("sphericalCap");
+                if (st.SphericalJoint != null) features.Add("sphericalJoint");
+                if (st.ProfileExtrusion != null) features.Add("profileExtrusion");
+                if (st.ProfileRevolution != null) features.Add("profileRevolution");
+                if (st.WeldedGratingPanel != null) features.Add("weldedGratingPanel");
+                if (st.CircularTubePath != null) features.Add("circularTubePath");
+                if (st.ClippedSteelStock != null) features.Add("clippedSteelStock");
+                if (st.HostConstraint != null) features.Add("hostConstraint");
+                if (st.TrimToHost != null && st.TrimToHost.Count > 0) features.Add("trimToHost");
+                if (st.Pattern != null) features.Add("pattern");
+            }
+            return features.Distinct(StringComparer.Ordinal).ToList();
         }
 
         private static void ValidateIdsAndReferences(DslDocument doc, List<DslDiagnostic> diagnostics)

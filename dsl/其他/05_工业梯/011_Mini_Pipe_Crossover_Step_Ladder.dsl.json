@@ -11,7 +11,8 @@
       "angle": "deg",
       "force": "kN"
     },
-    "geometryOnlyReference": true
+    "geometryOnlyReference": true,
+    "displayName": "011 Mini Pipe Crossover Step Ladder"
   },
   "validationPolicy": {
     "mode": "strict",

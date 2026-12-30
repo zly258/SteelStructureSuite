@@ -11,7 +11,8 @@
       "angle": "deg",
       "force": "kN"
     },
-    "geometryOnlyReference": true
+    "geometryOnlyReference": true,
+    "displayName": "013 Shaft Pit Access Ladder"
   },
   "validationPolicy": {
     "mode": "strict",

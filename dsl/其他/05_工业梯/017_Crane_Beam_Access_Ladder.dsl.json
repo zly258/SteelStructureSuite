@@ -11,7 +11,8 @@
       "angle": "deg",
       "force": "kN"
     },
-    "geometryOnlyReference": true
+    "geometryOnlyReference": true,
+    "displayName": "017 Crane Beam Access Ladder"
   },
   "validationPolicy": {
     "mode": "strict",

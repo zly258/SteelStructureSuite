@@ -11,7 +11,8 @@
       "angle": "deg",
       "force": "kN"
     },
-    "geometryOnlyReference": true
+    "geometryOnlyReference": true,
+    "displayName": "007 Loading Dock Recessed Ladder"
   },
   "validationPolicy": {
     "mode": "strict",

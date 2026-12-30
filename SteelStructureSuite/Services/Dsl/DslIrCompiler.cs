@@ -343,6 +343,13 @@ namespace SteelStructureSuite.Services.Dsl
 
             input.ComponentId = buildSpec.Tag;
             input.ComponentType = stType;
+            input.SectionDesignation = (stType == ParametricStructureType.LinearSteelMember
+                || stType == ParametricStructureType.SteelColumn
+                || stType == ParametricStructureType.ArcSteelMember
+                || stType == ParametricStructureType.SpiralSteelMember
+                    ? (!string.IsNullOrWhiteSpace(buildSpec.ColumnSection) ? buildSpec.ColumnSection : buildSpec.BeamSection)
+                    : (!string.IsNullOrWhiteSpace(buildSpec.BeamSection) ? buildSpec.BeamSection : buildSpec.ColumnSection)
+                ?? string.Empty).Trim();
             input.MemberTaperEndDiameterMm=buildSpec.MemberTaperEndDiameterMm;
             input.IsFoldedPlate90=FoldedPlate90Geometry.IsFold(buildSpec.PlateContourSerialized);
             if (!string.IsNullOrWhiteSpace(doc.Metadata?.ProjectName)) input.ProjectName = doc.Metadata.ProjectName;

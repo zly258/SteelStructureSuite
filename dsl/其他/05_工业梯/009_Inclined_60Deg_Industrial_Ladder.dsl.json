@@ -11,7 +11,8 @@
       "angle": "deg",
       "force": "kN"
     },
-    "geometryOnlyReference": true
+    "geometryOnlyReference": true,
+    "displayName": "009 Inclined 60Deg Industrial Ladder"
   },
   "validationPolicy": {
     "mode": "strict",

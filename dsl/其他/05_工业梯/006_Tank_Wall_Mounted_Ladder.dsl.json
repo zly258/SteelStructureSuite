@@ -11,7 +11,8 @@
       "angle": "deg",
       "force": "kN"
     },
-    "geometryOnlyReference": true
+    "geometryOnlyReference": true,
+    "displayName": "006 Tank Wall Mounted Ladder"
   },
   "validationPolicy": {
     "mode": "strict",

@@ -249,5 +249,67 @@ namespace SteelStructureSuite.Tests
             var raw=Rod.Replace("\"structures\"","\"validationPolicy\":{\"mode\":\"warn\",\"allowSectionFallback\":true},\"structures\"");
             Assert.False(DslGeometryGate.DryRun(raw,out _).CanExecuteGeometry);
         }
+
+        [Fact]
+        public void GeometryGate_ExplicitGeometryWithAxisGridAndGroup_CompilesAllOperations()
+        {
+            const string json = @"{
+              ""dslVersion"": ""1.0.0"",
+              ""minSuiteVersion"": ""2.6.0"",
+              ""axisGrids"": [{
+                ""id"": ""GRID-PLATFORM"", ""name"": ""子轴网"",
+                ""origin"": [0, 0, 0],
+                ""xAxis"": { ""labelMode"": ""Numeric"", ""startNumber"": 1, ""spacings"": [2600, 6400] },
+                ""yAxis"": { ""labelMode"": ""Alphabetic"", ""startLetter"": ""A"", ""spacings"": [4000, 2300] },
+                ""levels"": [0, 4300]
+              }],
+              ""gridModelings"": [],
+              ""structures"": [{
+                ""id"": ""P1"", ""structureType"": ""ProfileExtrusion"", ""material"": ""Q235B"",
+                ""placement"": { ""mode"": ""world"", ""origin"": [0, 0, 0], ""rotationDeg"": 0 },
+                ""profileExtrusion"": {
+                  ""profile"": [[-150,-150],[150,-150],[150,150],[-150,150]],
+                  ""axisX"": [1,0,0], ""axisY"": [0,1,0], ""direction"": [0,0,1],
+                  ""lengthMm"": 16, ""role"": ""plate"", ""sourceId"": ""P1""
+                }
+              }],
+              ""connections"": [],
+              ""assemblyGroups"": [{ ""groupName"": ""G-PLAT"", ""memberRefs"": [""P1""] }]
+            }";
+            var report = DslGeometryGate.DryRun(json, out var plan);
+            Assert.True(report.CanExecuteGeometry, string.Join(";", report.Diagnostics.Select(d => d.Message)));
+            Assert.NotNull(plan);
+            Assert.Single(plan.Operations.OfType<CreateAxisGridOp>());
+            Assert.Single(plan.Operations.OfType<CreateProfileExtrusionOp>());
+            Assert.Single(plan.Operations.OfType<AssignAssemblyGroupOp>());
+        }
+
+        [Fact]
+        public void GeometryGate_RoundingVectorDeviationIsNormalizedWithPassInfo()
+        {
+            const string json = @"{
+              ""dslVersion"": ""1.0.0"",
+              ""structures"": [{
+                ""id"": ""P2"", ""structureType"": ""ProfileExtrusion"", ""material"": ""Q235B"",
+                ""placement"": { ""mode"": ""world"", ""origin"": [0, 0, 0] },
+                ""profileExtrusion"": {
+                  ""profile"": [[-10,-10],[10,-10],[10,10],[-10,10]],
+                  ""axisX"": [1.0001, 0, 0], ""axisY"": [0.00005, 1, 0], ""direction"": [0, 0, 0.99995],
+                  ""lengthMm"": 100, ""role"": ""plate""
+                }
+              }]
+            }";
+            var report = DslGeometryGate.DryRun(json, out var plan);
+            Assert.True(report.CanExecuteGeometry, string.Join(";", report.Diagnostics.Select(d => d.Message)));
+            Assert.NotNull(plan);
+            Assert.Contains(report.Diagnostics, d => d.Code == "DSL-GEOM-VECTOR-INFO" && d.Severity == CheckSeverity.Pass);
+
+            const string collinear = @"{""dslVersion"":""1.0.0"",""structures"":[{
+              ""id"":""P3"",""structureType"":""ProfileExtrusion"",""material"":""Q235B"",
+              ""placement"":{""mode"":""world"",""origin"":[0,0,0]},
+              ""profileExtrusion"":{""profile"":[[-10,-10],[10,-10],[10,10],[-10,10]],
+                ""axisX"":[1,0,0],""axisY"":[1,0,0],""direction"":[0,0,1],""lengthMm"":100,""role"":""plate""}}]}";
+            Assert.False(DslGeometryGate.DryRun(collinear, out _).CanExecuteGeometry);
+        }
     }
 }

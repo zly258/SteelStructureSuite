@@ -15,6 +15,8 @@ namespace SteelStructureSuite.Domain.Engineering
     {
         // --- 工程与构件标识 ---
         public string ComponentId { get; set; } = "GJ-01";
+        /// <summary>型钢规格 / 截面代号（报告展示用，来自实际参数化截面的 ColumnSection/BeamSection/BraceSection）。</summary>
+        public string SectionDesignation { get; set; } = string.Empty;
         public string ComponentName { get; set; } = "焊接箱形截面主梁";
         public string ProjectName { get; set; } = "工业钢结构参数化工程";
         public string Designer { get; set; } = "SteelStructureSuite";

@@ -11,7 +11,8 @@
       "angle": "deg",
       "force": "kN"
     },
-    "geometryOnlyReference": true
+    "geometryOnlyReference": true,
+    "displayName": "016 Tank Roof Transition Ladder"
   },
   "validationPolicy": {
     "mode": "strict",

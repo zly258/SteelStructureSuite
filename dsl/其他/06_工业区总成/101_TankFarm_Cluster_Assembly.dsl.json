@@ -12,7 +12,9 @@
       "force": "kN"
     },
     "baselineCommit": "bf6289dcd3d340525954c9f245defe83ccf539dc",
-    "engineeringNotice": "Multi-subsystem industrial zone assembly DSL for offline Manifold geometry and strict schema/recipe verification; real project loads required prior to structural certification."
+    "engineeringNotice": "Multi-subsystem industrial zone assembly DSL for offline Manifold geometry and strict schema/recipe verification; real project loads required prior to structural certification.",
+    "projectName": "储罐区成组总成 (101)",
+    "displayName": "储罐区成组总成 (101)"
   },
   "validationPolicy": {
     "mode": "strict",

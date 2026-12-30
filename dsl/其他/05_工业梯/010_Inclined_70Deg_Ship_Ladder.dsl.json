@@ -11,7 +11,8 @@
       "angle": "deg",
       "force": "kN"
     },
-    "geometryOnlyReference": true
+    "geometryOnlyReference": true,
+    "displayName": "010 Inclined 70Deg Ship Ladder"
   },
   "validationPolicy": {
     "mode": "strict",

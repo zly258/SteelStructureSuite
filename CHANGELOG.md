@@ -2,6 +2,26 @@
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.6.3] - 2026-12-30
+
+### 修复
+- **柱梁节点挂接三维重叠**：调整连接板、螺栓与加劲件装配位置，消除柱梁节点挂接时的三维重叠。
+- **混凝土体积口径统一**：统一混凝土构件体积统计口径，避免与钢板/花纹钢板混淆。
+- **紧固件分类更正**：扭剪型高强螺栓判定收紧为 `扭剪`/`TC型`，新增栓钉（剪力钉/Stud）独立紧固件分类（不计螺母、垫圈）；补全算量规则测试。
+- **空 catch 补日志**：命令与建模服务中的静默 `catch` 补充 `TraceWarning` 日志，便于诊断。
+- **DSL 中文元数据与命令文档**：补全 DSL `.parameters.json` 可选中文元数据（`label`/`description`/`group`/`order`）与 `docs/COMMANDS.md` 命令参考。
+
+### 变更
+- **几何入口（`SS_DSL_BUILD` / `DslGeometryGate`）放开非几何熔断**：支持 `axisGrids` 及 `gridModelings` 复用现有轴网绘制器一并落图；支持 `assemblyGroups` 编组并在全部实体创建后写入组名；未支持的自动深化节点改为记录 warning 并跳过，不再拦截整份文档；`validationPolicy` 与 Schema 对齐，仅拦截真正弱化检查的子字段并指明具体路径。
+- **向量解析容错分层**：仅模长 `< 1e-6` 或两轴 `|dot| > 0.99` 接近共线时硬拒绝；1e-9 ~ 1e-2 的舍入偏差自动归一化并做 Gram-Schmidt 正交化，记录 `DSL-GEOM-VECTOR-INFO` info 诊断。
+- **版本门禁按实际特性校验**：`DSL-VER-005` 扫描文档是否真正使用高版本原语（`ellipsoidalHead`/`sphericalCap`/`hostConstraint`/`trimToHost`/`pattern` 等），未使用时降级为 `DSL-VER-006` 告警放行，使用时列出缺失字段名。
+- **几何碰撞分层仅告警**：`DslCadExecutor` 对几何入口碰撞按重叠体积区分“碰撞-贴合”与“碰撞-贯穿”，`SS_DSL_BUILD` 默认仅告警不回滚。
+- **版本号统一同步**：升级版本号至 `2.6.3`（`SteelStructureSuite.csproj`、`SteelStructureSuite.Tests.csproj`、`installer/PackageContents.xml`、`installer/SteelStructureSuite.iss`、`installer/SteelStructureSuite-Zwcad.iss`、`tools/Publish.ps1`、`DslCapabilityCatalogExporter.cs`）。
+- **Skills 严格自检与自动修复工具**：新增 `skills/steelstructure-dsl/tools/selfcheck.py`（`--fix` / `--geometry` / `--scope`），可执行校验 Skills 资源一致性、能力清单版本与计数、型钢/螺栓目录、JSON Schema、示例与 `dsl/` 全部案例及 `.parameters.json` 配方；严格检查 `LinearSteelMember` 截面字段、钢板模式、显式轮廓自交/相切与孔位、向量容差、未知字段与引用完整性；新增空心方/矩管拆双 U 半管 `HOLLOW-SPLIT` 检测；自动修复 sourceSha256、截面迁移、缺失中文元数据、弱化策略与向量舍入偏差；补全 24+ 个案例中文元数据并同步 Skills/Workbench Schema。
+- **Skills 踩坑约束与强制复核**：`SKILL.md` 与 `references/DRAWING_VALIDATION.md` 明确空心方/矩管禁止拆双 U 半管（须单实体带真实内孔或标准型钢），并要求出图前必看楼梯与转角局部放大图，逐项核对扶手坡度、踏步搭接、转角护栏连续、梁柱包合及柱顶封板。
+
+---
+
 ## [2.6.2] - 2026-12-29
 
 ### 新增

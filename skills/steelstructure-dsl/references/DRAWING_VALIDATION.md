@@ -159,6 +159,32 @@ For standardized welded grid units (e.g. FLH 619-1/619-2), distinguish nominal i
 ### Independent linear-member profile orientation
 The native four profile poses are `Vertical`, `Flat90`, `Vertical180`, and `Flat270`. The workbench now reuses the same roll about the actual 3D member axis, including sloped asymmetric angles and miter cuts. `sectionAlign=Top/Bottom` offsets the native local Z by half effective H; `planAlign=Left/Right` offsets local Y by half effective B; the 90/270-degree poses swap H/B. These are the native baseline conventions (not a guarantee of global top bounds for sloped stock). The geometry-only entry declines non-default placement of other types instead of silently ignoring it. Invalid names or integer strings are errors, not defaults. For tapering towers that need true arbitrary roll or crimped angle/rivet details, do not invent equivalent symmetric stock.
 
+## 踩坑记录与强制复核（几何通过仍可能构造错误）
+
+以下问题都曾逃过“两两零干涉”/数值门禁，但放大图暴露明显构造错误。每次出图（HTML 计算书、批量图、DSL 预览/真机图）前必须逐项复核：
+
+1. **空心方/矩管被拆成双 U 半管（`HOLLOW-SPLIT`）**
+   - 现象：默认型钢目录缺少精确薄壁规格（如 `SHS150x150x5`、`RHS200x50x4`、`RHS100x50x2`、`SHS40x40x2`），建模时把每根方管拆成 A/B 两片 U 形 `ProfileExtrusion` 硬拼；AutoCAD 中每根柱、栏杆、包边中间出现通长拼缝，像开口薄皮槽钢而不是闭合方管，且柱顶敞口。
+   - 强制纠正：空心方/矩管禁止拆双 U 半管；优先使用目录中精确标准型钢，确需显式轮廓时必须为单实体闭合带真实内孔（原生 `holes` 等可用形式）；目录与原语无法无损表达时记录缺失/待扩展，不得拼接冒充。`selfcheck.py` 对同轴同长成对 `-A/-B` 半管报 `HOLLOW-SPLIT`。
+
+2. **楼梯扶手/斜梁/踏步空间错位**
+   - 现象：扶手出现水平横穿、斜杆错位悬空断头，立柱与扶手不在同一坡度，踏步像悬空锯齿。
+   - 原因：只核对零干涉/包络，没有核对斜梁—踏步—立柱—斜扶手之间的真实空间连线与坡度。
+   - 强制纠正：出图必须看楼梯局部放大图；扶手顶杆/横杆与斜梁严格平行同坡度，立柱竖直落在斜梁/踏步上，踏步两端与斜梁真实搭接，顶平台门洞闭合；按构件 ID 逐段检查连接端距离与贴合面。
+
+3. **转角护栏与梁端脱节**
+   - 现象：转角处顶杆、横杆、踢脚板提前截断，与转角立柱之间留大缺口；`HN400` 主梁端头未与柱顶/侧梁严密包合，露出内部空心柱身。
+   - 强制纠正：出图必须看转角局部放大图；转角护栏各道杆件连续闭合、端头伸至立柱中心或合理搭接，不留悬空大缺口；梁端/柱顶连接按实际截面尺寸核对包合与封板，不只看包围盒相交。
+
+4. **辅助柱/管口孤立敞口**
+   - 现象：辅助柱（如 `GZ2`）顶部无封板，直接显示为空心开口方管立在板边。
+   - 强制纠正：所有独立空心柱顶/外露管口必须按来源配置端板/封板或明确注明图纸本身为开口；放大图逐个检查敞口与孤立构件。
+
+5. **强制出图复核清单**
+   - 必看：楼梯局部放大图、转角局部放大图；必要时加柱脚、门洞、梁柱端部放大图。
+   - 逐项核对：截面是否闭合单实体（无通长拼缝）、端部是否封板、杆件坡度/包合/连续性、是否存在孤立或悬空断头、同一构件编号体系下是否成对残留 A/B 半件。
+   - 仅“零干涉 + 零无效实体 + 数值包络”不能作为构造正确或可交付证明。
+
 ## Arbitrary independent section roll
 
 Use `options.sectionRollDeg` for a finite absolute signed rotation about the

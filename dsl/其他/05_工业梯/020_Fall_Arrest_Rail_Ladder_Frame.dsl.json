@@ -11,7 +11,8 @@
       "angle": "deg",
       "force": "kN"
     },
-    "geometryOnlyReference": true
+    "geometryOnlyReference": true,
+    "displayName": "020 Fall Arrest Rail Ladder Frame"
   },
   "validationPolicy": {
     "mode": "strict",

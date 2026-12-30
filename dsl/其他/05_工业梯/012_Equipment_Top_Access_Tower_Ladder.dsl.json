@@ -11,7 +11,8 @@
       "angle": "deg",
       "force": "kN"
     },
-    "geometryOnlyReference": true
+    "geometryOnlyReference": true,
+    "displayName": "012 Equipment Top Access Tower Ladder"
   },
   "validationPolicy": {
     "mode": "strict",
