@@ -37,9 +37,10 @@ namespace SteelStructureSuite.Commands
             if (doc == null) return;
             Editor ed = doc.Editor;
 
+            string filePath = null;
             try
             {
-                string filePath = PickOpenDslFile("选择要执行的 SteelStructureDSL JSON 文件");
+                filePath = PickOpenDslFile("选择要执行的 SteelStructureDSL JSON 文件");
                 if (string.IsNullOrWhiteSpace(filePath)) return;
 
                 using (var loading = DslLoadingOverlay.ShowFor("正在读取 DSL 文件…"))
@@ -58,8 +59,9 @@ namespace SteelStructureSuite.Commands
             }
             catch (System.Exception ex)
             {
+                string tag = string.IsNullOrWhiteSpace(filePath) ? "" : $"[{Path.GetFileName(filePath)}] ";
                 PluginDiagnosticsLog.LogException("DslCommands." + DslCommandNames.Apply, ex);
-                ed.WriteMessage($"\n[SteelStructureSuite] DSL 建模失败：{DslDisplayText.OneLine(ex.Message)}\n");
+                ed.WriteMessage($"\n[SteelStructureSuite] {tag}DSL 建模失败：{DslDisplayText.OneLine(ex.Message)}\n");
             }
         }
 
@@ -76,10 +78,27 @@ namespace SteelStructureSuite.Commands
             Document doc = Application.DocumentManager.MdiActiveDocument;
             if (doc == null) return;
             Editor ed = doc.Editor;
+            string filePath = null;
             try
             {
-                string filePath = PickOpenDslFile("选择要创建的 SteelStructureDSL 模型文件");
+                filePath = PickOpenDslFile("选择要创建的 SteelStructureDSL 模型文件");
                 if (string.IsNullOrWhiteSpace(filePath)) return;
+
+                // 防呆：若用户通过手动输入路径误选了 *.parameters.json 侧车文件，自动切换至同名 *.dsl.json
+                if (filePath.EndsWith(".parameters.json", StringComparison.OrdinalIgnoreCase))
+                {
+                    string pairedDsl = filePath.Substring(0, filePath.Length - ".parameters.json".Length) + ".dsl.json";
+                    if (File.Exists(pairedDsl))
+                    {
+                        ed.WriteMessage($"\n[SteelStructureSuite] 检测到选择了参数文件，已自动切换至对应模型：{Path.GetFileName(pairedDsl)}\n");
+                        filePath = pairedDsl;
+                    }
+                    else
+                    {
+                        ed.WriteMessage("\n[SteelStructureSuite] 所选为 .parameters.json 参数侧车文件，请改选对应的 .dsl.json 模型文件。\n");
+                        return;
+                    }
+                }
 
                 // 若存在配对的 .parameters.json，优先拉起 DslParameterDialog（支持预设、局部改参、交互拾点/原坐标放置）
                 if (filePath.EndsWith(".dsl.json", StringComparison.OrdinalIgnoreCase))
@@ -111,8 +130,9 @@ namespace SteelStructureSuite.Commands
             }
             catch (System.Exception ex)
             {
+                string tag = string.IsNullOrWhiteSpace(filePath) ? "" : $"[{Path.GetFileName(filePath)}] ";
                 PluginDiagnosticsLog.LogException("DslCommands." + DslCommandNames.Build, ex);
-                ed.WriteMessage($"\n[SteelStructureSuite] DSL 创建失败：{DslDisplayText.OneLine(ex.Message)}\n");
+                ed.WriteMessage($"\n[SteelStructureSuite] {tag}DSL 创建失败：{DslDisplayText.OneLine(ex.Message)}\n");
             }
         }
 

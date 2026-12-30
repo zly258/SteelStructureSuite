@@ -415,7 +415,7 @@ def validate_dsl_document(doc, contract=None, schema_validator=None, catalog_sec
     if isinstance(doc.get("validationPolicy"), dict):
         _check_keys(doc["validationPolicy"], "$.validationPolicy", "validationPolicy", reporter, contract)
 
-    all_ids, grid_ids, struct_ids = {}, set(), set()
+    all_ids, grid_ids, struct_ids, seen_structures_by_id = {}, set(), set(), {}
     for i, g in enumerate(doc.get("axisGrids") or []):
         if not isinstance(g, dict):
             continue
@@ -457,6 +457,7 @@ def validate_dsl_document(doc, contract=None, schema_validator=None, catalog_sec
                 reporter.fail(spath + ".id", "ID-DUP", f"节点 id 重复：{sid}")
             all_ids[sid] = f"structures[{i}]"
             struct_ids.add(sid)
+            seen_structures_by_id[sid] = st
         else:
             reporter.fail(spath + ".id", "ID-MISSING", "structure 缺少 id")
         _check_keys(st, spath, "structure", reporter, contract)
@@ -470,6 +471,7 @@ def validate_dsl_document(doc, contract=None, schema_validator=None, catalog_sec
         _check_keys(st.get("engineering"), spath + ".engineering", "engineering", reporter, contract)
         _check_keys(st.get("pattern"), spath + ".pattern", "pattern", reporter, contract)
         _check_keys(st.get("hostConstraint"), spath + ".hostConstraint", "hostConstraint", reporter, contract)
+        _check_host_constraint_geometry(st, spath, seen_structures_by_id, reporter)
         for rule in forbidden_values:
             field = rule.get("field")
             if field in st and st.get(field) is rule.get("value"):
@@ -610,6 +612,159 @@ def validate_dsl_document(doc, contract=None, schema_validator=None, catalog_sec
     return reporter
 
 
+def _check_host_constraint_geometry(st: dict, spath: str, seen_by_id: dict, reporter: Reporter) -> None:
+    hc = st.get("hostConstraint")
+    if not isinstance(hc, dict):
+        return
+    host_id = hc.get("hostId")
+    side = (hc.get("side") or "").strip().lower()
+    if not isinstance(host_id, str) or not host_id.strip():
+        reporter.fail(spath + ".hostConstraint.hostId", "DSL-GEOM-001", "hostConstraint.hostId 不能为空")
+        return
+    host_node = seen_by_id.get(host_id.strip())
+    if not isinstance(host_node, dict):
+        return
+    if side not in ("inner", "outer"):
+        reporter.fail(spath + ".hostConstraint.side", "DSL-GEOM-001", f"hostConstraint.side 须为 inner 或 outer（当前 {hc.get('side')}）")
+        return
+    clearance = float(hc.get("clearanceMm") or 0.0)
+    tol = max(1.0, clearance)
+
+    h_rev = host_node.get("profileRevolution")
+    h_ori = (host_node.get("placement") or {}).get("origin")
+    if not isinstance(h_rev, dict) or not isinstance(h_ori, list) or len(h_ori) != 3:
+        return
+    h_axis = h_rev.get("axis")
+    if not isinstance(h_axis, list) or len(h_axis) != 3:
+        return
+    alen = math.sqrt(sum(float(x) * float(x) for x in h_axis))
+    if alen < 1e-9:
+        return
+    ax = [float(x) / alen for x in h_axis]
+    r_base = float(h_rev.get("radiusMm") or 0.0)
+    h_prof = h_rev.get("profile") or []
+    r_vals = [r_base + float(pt[0]) for pt in h_prof if isinstance(pt, list) and len(pt) >= 1]
+    a_vals = [float(pt[1]) for pt in h_prof if isinstance(pt, list) and len(pt) >= 2]
+    if not r_vals:
+        return
+    r_in, r_out = min(r_vals), max(r_vals)
+    h_amin, h_amax = (min(a_vals), max(a_vals)) if a_vals else (None, None)
+
+    c_ext = st.get("profileExtrusion")
+    c_ori = (st.get("placement") or {}).get("origin")
+    if not isinstance(c_ext, dict) or not isinstance(c_ori, list) or len(c_ori) != 3:
+        return
+    c_prof = c_ext.get("profile") or []
+    c_ax, c_ay, c_dir = c_ext.get("axisX"), c_ext.get("axisY"), c_ext.get("direction")
+    c_len = float(c_ext.get("lengthMm") or 0.0)
+    if not (c_prof and isinstance(c_ax, list) and isinstance(c_ay, list) and isinstance(c_dir, list)):
+        return
+    d_vals, ca_vals = [], []
+    for w in (0.0, c_len):
+        for pt in c_prof:
+            if not isinstance(pt, list) or len(pt) < 2:
+                continue
+            u, v = float(pt[0]), float(pt[1])
+            wx = float(c_ori[0]) + float(c_ax[0]) * u + float(c_ay[0]) * v + float(c_dir[0]) * w
+            wy = float(c_ori[1]) + float(c_ax[1]) * u + float(c_ay[1]) * v + float(c_dir[1]) * w
+            wz = float(c_ori[2]) + float(c_ax[2]) * u + float(c_ay[2]) * v + float(c_dir[2]) * w
+            dx, dy, dz = wx - float(h_ori[0]), wy - float(h_ori[1]), wz - float(h_ori[2])
+            along = dx * ax[0] + dy * ax[1] + dz * ax[2]
+            ox, oy, oz = dx - along * ax[0], dy - along * ax[1], dz - along * ax[2]
+            d_vals.append(math.sqrt(ox * ox + oy * oy + oz * oz))
+            ca_vals.append(along)
+    if not d_vals:
+        return
+    if h_amin is not None and h_amax is not None:
+        if min(ca_vals) > h_amax + tol or max(ca_vals) < h_amin - tol:
+            return
+    d_min, d_max = min(d_vals), max(d_vals)
+    sid = st.get("id", spath)
+    if side == "inner" and d_max > (r_in if r_in > 1e-3 else r_out) + tol:
+        reporter.fail(spath + ".hostConstraint.side", "DSL-GEOM-001",
+                      f"构件 {sid} 声明位于宿主 {host_id} 内壁(inner)，但实际最大径向距离 {d_max:.1f}mm 超出内半径 {r_in:.1f}mm")
+    elif side == "outer" and d_min < r_out - tol:
+        reporter.fail(spath + ".hostConstraint.side", "DSL-GEOM-001",
+                      f"构件 {sid} 声明位于宿主 {host_id} 外壁(outer)，但实际最小径向距离 {d_min:.1f}mm 落入外半径 {r_out:.1f}mm 以内")
+
+
+def _check_default_bindings(dsl_path, doc: dict, reporter: Reporter) -> None:
+    """若存在同名 .parameters.json，同步核对 sourceSha256 与 1e-7 默认绑定精确复现。"""
+    import hashlib
+    p = str(dsl_path)
+    if not p.lower().endswith(".dsl.json"):
+        return
+    recipe_path = p[:-len(".dsl.json")] + ".parameters.json"
+    if not os.path.isfile(recipe_path):
+        return
+    try:
+        with open(p, "rb") as fh:
+            actual_sha = hashlib.sha256(fh.read()).hexdigest()
+        recipe, _ = load_json(recipe_path)
+    except Exception as ex:
+        reporter.fail(recipe_path, "PARAM-PARSE", f"参数文件解析失败：{ex}")
+        return
+    expected_sha = (recipe.get("sourceSha256") or "").lower()
+    if expected_sha and expected_sha != actual_sha:
+        reporter.fail(recipe_path, "PARAM-SHA", f"sourceSha256 不匹配：recipe={expected_sha[:12]} actual={actual_sha[:12]}")
+
+    param_vals = {}
+    for prm in recipe.get("parameters") or []:
+        if not isinstance(prm, dict) or not prm.get("name"):
+            continue
+        if prm.get("type") in ("length", "angle", "integer", "number"):
+            try:
+                param_vals[prm["name"]] = float(prm.get("defaultValue"))
+            except Exception:
+                pass
+    nodes = {s.get("id"): s for s in (doc.get("structures") or []) if isinstance(s, dict) and s.get("id")}
+
+    def _read_target(node: dict, target: str):
+        ori = (node.get("placement") or {}).get("origin") or []
+        if target == "originX" and len(ori) >= 1:
+            return ori[0]
+        if target == "originY" and len(ori) >= 2:
+            return ori[1]
+        if target == "originZ" and len(ori) >= 3:
+            return ori[2]
+        if target == "profileRevolution.radiusMm":
+            return (node.get("profileRevolution") or {}).get("radiusMm")
+        if target == "profileRevolution.sweepDeg":
+            return (node.get("profileRevolution") or {}).get("sweepDeg")
+        if target == "profileExtrusion.lengthMm":
+            return (node.get("profileExtrusion") or {}).get("lengthMm")
+        return None
+
+    for b in recipe.get("bindings") or []:
+        if not isinstance(b, dict) or b.get("parameter"):
+            continue
+        nid = b.get("nodeId")
+        tgt = b.get("target") or ""
+        node = nodes.get(nid)
+        if not node:
+            continue
+        terms = b.get("terms") or []
+        if not terms:
+            continue
+        src_val = _read_target(node, tgt)
+        if not isinstance(src_val, (int, float)):
+            continue
+        computed = float(b.get("constant") or 0.0)
+        ok = True
+        for t in terms:
+            pname = t.get("parameter")
+            if pname not in param_vals:
+                ok = False
+                break
+            computed += param_vals[pname] * float(t.get("coefficient") or 0.0)
+        if ok and abs(float(src_val) - computed) > 1e-7:
+            reporter.fail(
+                f"$.bindings[{nid}.{tgt}]",
+                "PARAM-BIND-DIFF",
+                f"默认绑定偏差超 1e-7：node={nid} target={tgt} source={src_val} computed={computed:.12g} diff={abs(float(src_val) - computed):.6g}",
+            )
+
+
 def validate_dsl_file(path, contract=None, schema_validator=None, catalog_sections=None,
                       reporter: Reporter = None):
     reporter = reporter or Reporter()
@@ -621,8 +776,10 @@ def validate_dsl_file(path, contract=None, schema_validator=None, catalog_sectio
     except Exception as ex:
         reporter.fail("$", "JSON-PARSE", f"JSON 解析失败：{ex}")
         return reporter
-    return validate_dsl_document(doc, contract=contract, schema_validator=schema_validator,
-                                 catalog_sections=catalog_sections, reporter=reporter)
+    res = validate_dsl_document(doc, contract=contract, schema_validator=schema_validator,
+                                catalog_sections=catalog_sections, reporter=reporter)
+    _check_default_bindings(path, doc, res)
+    return res
 
 
 def format_issues(issues):

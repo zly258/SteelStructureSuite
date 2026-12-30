@@ -569,8 +569,10 @@ namespace SteelStructureSuite.Services.Dsl
                         bool angle=b.Target=="profileRevolution.sweepDeg"||b.Target=="clippedSteelStock.sectionRollDeg"||b.Target=="rotationDeg"||b.Target=="options.sectionRollDeg";
                         if(b.Terms==null||b.Terms.Any(t=>t==null||!definitions.TryGetValue(t.Parameter??"",out var def)||
                             (angle?def.Type!="angle":def.Type=="angle")))throw Bad("explicit binding unit mismatch");
+                        double evaluated=Evaluate(b.Constant,b.Terms,true);
                         if(!double.TryParse(slot.InnerText,NumberStyles.Float,Inv,out double original)||
-                            Math.Abs(original-Evaluate(b.Constant,b.Terms,true))>1e-7)throw Bad("default binding does not reproduce source coordinate: "+b.Target);
+                            Math.Abs(original-evaluated)>1e-7)
+                            throw Bad($"default binding does not reproduce source coordinate: node={b.NodeId} target={b.Target} source={slot.InnerText} computed={evaluated:G15} diff={Math.Abs(original-evaluated):G6}");
                     }
                     else if(b.Terms!=null&&b.Terms.Any(t=>t!=null&&definitions.TryGetValue(t.Parameter??"",out var def)&&def.Type=="angle"))throw Bad("angle cannot bind length or count");
                     double n=Evaluate(b.Constant,b.Terms);

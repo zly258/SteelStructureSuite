@@ -194,6 +194,21 @@
           },
           "minItems": 1,
           "maxItems": 128
+        },
+        "label": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "group": {
+          "type": "string"
+        },
+        "order": {
+          "type": "integer"
         }
       },
       "required": [
@@ -343,6 +358,10 @@
                 "sphericalCap.baseDiameterMm",
                 "sphericalCap.riseMm",
                 "sphericalCap.wallThicknessMm",
+                "ellipsoidalHead.outerDiameterMm",
+                "ellipsoidalHead.crownHeightMm",
+                "ellipsoidalHead.straightFlangeMm",
+                "ellipsoidalHead.wallThicknessMm",
                 "clippedStockSection",
                 "gratingNoseProjectionMm",
                 "gratingNoseThicknessMm"

@@ -17,6 +17,8 @@ namespace SteelStructureSuite.Services.Dsl
             public List<double> Axis { get; set; }
             public double InnerRadiusMm { get; set; }
             public double OuterRadiusMm { get; set; }
+            public double? AxialMin { get; set; }
+            public double? AxialMax { get; set; }
             public bool IsSpherical { get; set; }
         }
 
@@ -30,6 +32,7 @@ namespace SteelStructureSuite.Services.Dsl
                 var s = hostNode.ProfileRevolution;
                 var axis = DslVectorMath.NormalizeUnit(s.Axis, "profileRevolution.axis");
                 double rMin = double.PositiveInfinity, rMax = double.NegativeInfinity;
+                double aMin = double.PositiveInfinity, aMax = double.NegativeInfinity;
                 if (s.Profile != null && s.Profile.Count > 0)
                 {
                     foreach (var pt in s.Profile)
@@ -37,6 +40,11 @@ namespace SteelStructureSuite.Services.Dsl
                         double r = s.RadiusMm + pt[0];
                         rMin = Math.Min(rMin, r);
                         rMax = Math.Max(rMax, r);
+                        if (pt.Count >= 2)
+                        {
+                            aMin = Math.Min(aMin, pt[1]);
+                            aMax = Math.Max(aMax, pt[1]);
+                        }
                     }
                 }
                 else if (s.CircularTube != null)
@@ -64,7 +72,9 @@ namespace SteelStructureSuite.Services.Dsl
                     Origin = hostNode.Placement.Origin,
                     Axis = axis,
                     InnerRadiusMm = Math.Max(0.0, rMin),
-                    OuterRadiusMm = Math.Max(0.0, rMax)
+                    OuterRadiusMm = Math.Max(0.0, rMax),
+                    AxialMin = double.IsInfinity(aMin) ? (double?)null : aMin,
+                    AxialMax = double.IsInfinity(aMax) ? (double?)null : aMax
                 };
                 return true;
             }
@@ -191,6 +201,37 @@ namespace SteelStructureSuite.Services.Dsl
                 }
             }
 
+            // ProfileExtrusion（如斜置/弧形罐顶平台、切向耳板、加强筋）直接采样真实轮廓两端截面顶点，
+            // 避免世界轴对齐包围盒（AABB）虚角点或中心点切入圆筒内侧而误报“装反到内壁”。
+            if (op is CreateProfileExtrusionOp extOp &&
+                extOp.Spec?.Profile != null && extOp.Spec.Profile.Count > 0 &&
+                extOp.Origin != null && extOp.Origin.Count >= 3 &&
+                extOp.Spec.AxisX != null && extOp.Spec.AxisX.Count >= 3 &&
+                extOp.Spec.AxisY != null && extOp.Spec.AxisY.Count >= 3 &&
+                extOp.Spec.Direction != null && extOp.Spec.Direction.Count >= 3)
+            {
+                var s = extOp.Spec;
+                double[] o = new[] { extOp.Origin[0], extOp.Origin[1], extOp.Origin[2] };
+                double len = s.LengthMm;
+                for (int endIdx = 0; endIdx < 2; endIdx++)
+                {
+                    double w = endIdx == 0 ? 0.0 : len;
+                    foreach (var pt in s.Profile)
+                    {
+                        if (pt == null || pt.Count < 2) continue;
+                        double u = pt[0], v = pt[1];
+                        double wx = o[0] + s.AxisX[0] * u + s.AxisY[0] * v + s.Direction[0] * w;
+                        double wy = o[1] + s.AxisX[1] * u + s.AxisY[1] * v + s.Direction[1] * w;
+                        double wz = o[2] + s.AxisX[2] * u + s.AxisY[2] * v + s.Direction[2] * w;
+                        double r = RadialDistance(new[] { wx, wy, wz }, host);
+                        dMin = Math.Min(dMin, r);
+                        dMax = Math.Max(dMax, r);
+                    }
+                }
+                if (!double.IsInfinity(dMin) && !double.IsInfinity(dMax))
+                    return true;
+            }
+
             if (TryGetBounds(op, out var b))
             {
                 for (int ix = 0; ix < 2; ix++)
@@ -205,6 +246,56 @@ namespace SteelStructureSuite.Services.Dsl
                 double centerR = RadialDistance(new[] { (b[0][0] + b[1][0]) * 0.5, (b[0][1] + b[1][1]) * 0.5, (b[0][2] + b[1][2]) * 0.5 }, host);
                 dMin = Math.Min(dMin, centerR);
                 return true;
+            }
+            return false;
+        }
+
+        private static bool TryGetChildAxialRange(IModelingIrOp op, HostRadialProfile host, out double aMin, out double aMax)
+        {
+            aMin = double.PositiveInfinity;
+            aMax = double.NegativeInfinity;
+            double Along(double wx, double wy, double wz)
+                => (wx - host.Origin[0]) * host.Axis[0] +
+                   (wy - host.Origin[1]) * host.Axis[1] +
+                   (wz - host.Origin[2]) * host.Axis[2];
+
+            if (op is CreateProfileExtrusionOp extOp &&
+                extOp.Spec?.Profile != null && extOp.Spec.Profile.Count > 0 &&
+                extOp.Origin != null && extOp.Origin.Count >= 3 &&
+                extOp.Spec.AxisX != null && extOp.Spec.AxisX.Count >= 3 &&
+                extOp.Spec.AxisY != null && extOp.Spec.AxisY.Count >= 3 &&
+                extOp.Spec.Direction != null && extOp.Spec.Direction.Count >= 3)
+            {
+                var s = extOp.Spec;
+                for (int endIdx = 0; endIdx < 2; endIdx++)
+                {
+                    double w = endIdx == 0 ? 0.0 : s.LengthMm;
+                    foreach (var pt in s.Profile)
+                    {
+                        if (pt == null || pt.Count < 2) continue;
+                        double u = pt[0], v = pt[1];
+                        double a = Along(
+                            extOp.Origin[0] + s.AxisX[0] * u + s.AxisY[0] * v + s.Direction[0] * w,
+                            extOp.Origin[1] + s.AxisX[1] * u + s.AxisY[1] * v + s.Direction[1] * w,
+                            extOp.Origin[2] + s.AxisX[2] * u + s.AxisY[2] * v + s.Direction[2] * w);
+                        aMin = Math.Min(aMin, a);
+                        aMax = Math.Max(aMax, a);
+                    }
+                }
+                return !double.IsInfinity(aMin) && !double.IsInfinity(aMax);
+            }
+
+            if (TryGetBounds(op, out var b))
+            {
+                for (int ix = 0; ix < 2; ix++)
+                for (int iy = 0; iy < 2; iy++)
+                for (int iz = 0; iz < 2; iz++)
+                {
+                    double a = Along(b[ix][0], b[iy][1], b[iz][2]);
+                    aMin = Math.Min(aMin, a);
+                    aMax = Math.Max(aMax, a);
+                }
+                return !double.IsInfinity(aMin) && !double.IsInfinity(aMax);
             }
             return false;
         }
@@ -229,6 +320,14 @@ namespace SteelStructureSuite.Services.Dsl
             if (!TryGetChildRadialRange(node, op, hostProfile, out double dMin, out double dMax)) return;
 
             double tol = Math.Max(1.0, clearance);
+            // 若子构件沿宿主轴向完全落在宿主筒段之外（如坐在罐顶正上方的平台），跳过侧壁 inner/outer 径向校验。
+            if (hostProfile.AxialMin.HasValue && hostProfile.AxialMax.HasValue && !hostProfile.IsSpherical &&
+                TryGetChildAxialRange(op, hostProfile, out double childAMin, out double childAMax))
+            {
+                if (childAMin > hostProfile.AxialMax.Value + tol || childAMax < hostProfile.AxialMin.Value - tol)
+                    return;
+            }
+
             if (side == "inner")
             {
                 double limit = hostProfile.InnerRadiusMm > 1e-3 ? hostProfile.InnerRadiusMm : hostProfile.OuterRadiusMm;
