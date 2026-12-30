@@ -118,6 +118,10 @@
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslProfileRevolution.cs" Link="Linked\Dsl\DslProfileRevolution.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslSphericalJoint.cs" Link="Linked\Dsl\DslSphericalJoint.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslSphericalCap.cs" Link="Linked\Dsl\DslSphericalCap.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslEllipsoidalHead.cs" Link="Linked\Dsl\DslEllipsoidalHead.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslVectorMath.cs" Link="Linked\Dsl\DslVectorMath.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslHostConstraintValidator.cs" Link="Linked\Dsl\DslHostConstraintValidator.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslPatternExpander.cs" Link="Linked\Dsl\DslPatternExpander.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslWeldedGrating.cs" Link="Linked\Dsl\DslWeldedGrating.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslThroughBolt.cs" Link="Linked\Dsl\DslThroughBolt.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslCapabilityCatalogExporter.cs" Link="Linked\Dsl\DslCapabilityCatalogExporter.cs" />

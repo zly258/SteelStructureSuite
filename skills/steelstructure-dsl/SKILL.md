@@ -75,7 +75,9 @@ SS_DSL_APPLY（落图/增量更新）、SS_DSL_DRYRUN（只检查）、SS_DSL_EX
 
 ### 明确几何原语（仅几何模式，不属于标准构件库）
 - 任意三维工作面直线/圆弧封闭轮廓、实际圆孔、明确方向挤出及按源引用剪切：见 [PROFILE_EXTRUSION](references/PROFILE_EXTRUSION.md)。CAD Region 使用真圆弧/孔，Manifold 仅控制网格弦高；不默认补造孔位、端部或尺寸。
-- 任意平面精确圆弧型材/圆管（含小角度竖向预拱）：见 [PROFILE_REVOLUTION](references/PROFILE_REVOLUTION.md)。区分弯管内半径/中心半径和实际OD、壁厚；用实际几何弧长、体积、全局边界、相切面与实际干涉复核。
+- 任意平面精确圆弧型材/圆管（含小角度竖向预拱）、光顺曲线段（`curveSegments`）、触轴封闭（`allowAxisTouch`）与多边形/圆管螺旋扫掠（`helixRiseMm`）：见 [PROFILE_REVOLUTION](references/PROFILE_REVOLUTION.md)。区分弯管内半径/中心半径和实际OD、壁厚；用实际几何弧长、体积、全局边界、相切面与实际干涉复核。
+- 原生解析椭球封头（标准 2:1、高型封头及直边段，无折线棱纹）：见 [ELLIPSOIDAL_HEAD](references/ELLIPSOIDAL_HEAD.md)；大型球冠封头（直径放宽至 `20000 mm`）：见 [SPHERICAL_CAP](references/SPHERICAL_CAP.md)。
+- 通用贴面布尔裁剪（`trimToHost`）、宿主内外壁侧向防装反约束（`hostConstraint`：`inner`/`outer`）、原生阵列/镜像（`pattern`：`polarArray`/`linearArray`/`mirror`）以及向量 `±1e-4` 容差归一化与精准字段报错：见 [ASSEMBLY_PATTERNS_AND_CONSTRAINTS](references/ASSEMBLY_PATTERNS_AND_CONSTRAINTS.md)。
 - 明确源几何可与既有受支持的独立杆、柱、板同一几何文件使用，但禁止自动连接与工程校核合格声明；显式几何只允许受限、源哈希绑定的整体 sidecar 槽位（见 PROFILE_EXTRUSION / PROFILE_REVOLUTION），默认严格复现源值并实际重建检验。原文件参数化可重建不等于已完成真实施工详图。
 For metric perforated plates, see bounded `|G:x0,y0,d,px,py,nx,ny` circular and `|J:x0,y0,width,totalLength,angleDeg,px,py,nx,ny` slot-grid contracts in references/DRAWING_VALIDATION.md. These are actual through openings, never hidden fasteners.
 浅角端切：等截面、中心对称的已验证方矩管/圆管/圆方钢/扁钢，非零真实法向切深0.001–1mm可用临时轴向余量补偿；余量只增加毛坯，不改变原成品切面/轴线/名义长度，截面积积分校验成品无余料。锥管、非对称或退化切线仍严格拒绝。

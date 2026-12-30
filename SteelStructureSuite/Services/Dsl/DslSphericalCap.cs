@@ -10,7 +10,8 @@ namespace SteelStructureSuite.Services.Dsl
         public string OpId {get;set;}
         public string SourceNodeId {get;set;}
         public ModelingIrOpKind Kind=>ModelingIrOpKind.CreateSphericalCap;
-        public IReadOnlyList<string> DependsOn {get;}=new List<string>();
+        public IReadOnlyList<string> DependsOn => DependsOnList;
+        public List<string> DependsOnList { get; } = new List<string>();
         public DslStructureSpec Source {get;set;}
         public double SphereRadiusMm {get;set;}
         public double CenterOffsetMm {get;set;}
@@ -29,14 +30,15 @@ namespace SteelStructureSuite.Services.Dsl
             var s=node?.SphericalCap;var p=node?.Placement;
             if(s==null||node.StructureType!=Type||p==null||p.Mode!="world"||p.RotationDeg.GetValueOrDefault()!=0||
                 !Vec(p.Origin,1e8)||string.IsNullOrWhiteSpace(node.Material)||string.IsNullOrWhiteSpace(s.Role)||
-                node.Geometry!=null||node.Options!=null||node.Sections!=null||node.ProfileExtrusion!=null||node.ProfileRevolution!=null||
+                node.Geometry!=null||node.Options!=null||node.Sections!=null||node.ProfileExtrusion!=null||node.ProfileRevolution!=null||node.EllipsoidalHead!=null||
                 node.SphericalJoint!=null||node.WeldedGratingPanel!=null||node.CircularTubePath!=null||node.ClippedSteelStock!=null||
                 node.Engineering!=null||node.DecomposeToMembers==true)
                 throw new ArgumentException("Explicit spherical shell cap only; world base center and axis required.");
             double D=s.BaseDiameterMm,h=s.RiseMm,t=s.WallThicknessMm,r=D/2;
-            if(!Fin(D)||!Fin(h)||!Fin(t)||D<4||D>2000||h<.5||h>r||t<.2||t>h-.2||
-                !Vec(s.Axis,1.00000001)||Math.Abs(s.Axis.Sum(a=>a*a)-1)>1e-9)
-                throw new ArgumentException("Shallow/hemispherical shell cap requires true dimensions, positive wall, open cavity and unit axis.");
+            if(!Fin(D)||!Fin(h)||!Fin(t)||D<4||D>20000||h<.5||h>r||t<.2||t>h-.2)
+                throw new DslFieldException("sphericalCap.baseDiameterMm","Shallow/hemispherical shell cap requires true dimensions (4..20000mm), positive wall and open cavity.");
+            var axis=DslVectorMath.NormalizeUnit(s.Axis,"sphericalCap.axis");
+            s.Axis=axis;
             double R=(r*r+h*h)/(2*h),zc=h-R,ri=R-t,hi=h-t;
             if(R>1e6||ri<=Math.Abs(zc))throw new ArgumentException("Curvature or inner cavity outside permitted source bounds.");
             double rb=Math.Sqrt(ri*ri-zc*zc);

@@ -91,7 +91,7 @@ namespace SteelStructureSuite.Services.Modeling
                         map.Remove(id);
                 }
             }
-            catch { }
+            catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("[SteelDataStorage] " + ex.Message); }
         }
 
         private static bool TryGetShortLivedEntry(Database db, ObjectId id, out ShortLivedEntityCacheEntry entry)
@@ -353,7 +353,7 @@ namespace SteelStructureSuite.Services.Modeling
                         (ext.MinPoint.Y + ext.MaxPoint.Y) * 0.5,
                         (ext.MinPoint.Z + ext.MaxPoint.Z) * 0.5);
                 }
-                catch { }
+                catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("[SteelDataStorage] " + ex.Message); }
             }
             return null;
         }
@@ -374,7 +374,7 @@ namespace SteelStructureSuite.Services.Modeling
                     }
                 }
             }
-            catch { }
+            catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("[SteelDataStorage] " + ex.Message); }
         }
 
         public static void WriteParams(Transaction tr, DBObject obj, SteelStructureParams p)
@@ -545,7 +545,7 @@ namespace SteelStructureSuite.Services.Modeling
                         ExpectedExtentsCenterCache[h] = c.Value;
                 }
             }
-            catch { }
+            catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("[SteelDataStorage] " + ex.Message); }
         }
 
         public static void DiscardPendingEdits()
@@ -605,12 +605,12 @@ namespace SteelStructureSuite.Services.Modeling
                             PendingEdits.TryRemove(kv.Key, out _);
                             PendingGeometryRebuilt.TryRemove(kv.Key, out _);
                         }
-                        catch { }
+                        catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("[SteelDataStorage] " + ex.Message); }
                     }
                     tr.Commit();
                 }
             }
-            catch { }
+            catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("[SteelDataStorage] " + ex.Message); }
             finally
             {
                 PendingGeometryRebuilt.Clear();
@@ -706,7 +706,7 @@ namespace SteelStructureSuite.Services.Modeling
                             return true;
                         }
                     }
-                    catch { }
+                    catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("[SteelDataStorage] " + ex.Message); }
                 }
             }
 

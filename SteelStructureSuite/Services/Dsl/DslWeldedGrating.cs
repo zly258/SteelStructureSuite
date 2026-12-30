@@ -6,7 +6,8 @@ namespace SteelStructureSuite.Services.Dsl
  {
   public string OpId{get;set;} public string SourceNodeId{get;set;}
   public ModelingIrOpKind Kind=>ModelingIrOpKind.CreateWeldedGrating;
-  public IReadOnlyList<string> DependsOn{get;}=new List<string>();
+  public IReadOnlyList<string> DependsOn => DependsOnList;
+  public List<string> DependsOnList {get;}=new List<string>();
   public DslStructureSpec Source{get;set;} public int BearingCount{get;set;} public int CrossbarCount{get;set;}
   public double[] BearingCenters{get;set;} public double[] CrossbarCenters{get;set;}
   public double VolumeMm3{get;set;} public double[][] Bounds{get;set;}
@@ -21,7 +22,7 @@ namespace SteelStructureSuite.Services.Dsl
    if(node==null||node.StructureType!=Type||s==null||p==null||p.Mode!="world"||
     p.Origin==null||p.Origin.Count!=3||p.Origin.Any(v=>!Finite(v)||Math.Abs(v)>1e8)||
     !Finite(p.RotationDeg??0)||Math.Abs(p.RotationDeg??0)>360||string.IsNullOrWhiteSpace(node.Material)||string.IsNullOrWhiteSpace(s.Role)||
-    node.Geometry!=null||node.Options!=null||node.Sections!=null||node.ProfileExtrusion!=null||node.CircularTubePath!=null||node.ClippedSteelStock!=null||node.ProfileRevolution!=null||node.SphericalCap!=null||node.SphericalJoint!=null||node.Engineering!=null||node.DecomposeToMembers==true)
+    node.Geometry!=null||node.Options!=null||node.Sections!=null||node.ProfileExtrusion!=null||node.CircularTubePath!=null||node.ClippedSteelStock!=null||node.ProfileRevolution!=null||node.SphericalCap!=null||node.EllipsoidalHead!=null||node.SphericalJoint!=null||node.Engineering!=null||node.DecomposeToMembers==true)
     throw new ArgumentException("WeldedGratingPanel requires explicit world bottom corner, rotation, material, role and its own geometry fields only.");
    double L=s.LengthMm,W=s.WidthMm,H=s.BearingDepthMm,t=s.BearingThicknessMm,pb=s.BearingPitchMm,
     pc=s.CrossbarPitchMm,b=s.BandThicknessMm;

@@ -73,15 +73,15 @@ namespace SteelStructureSuite.Services.Dsl
             var p=node?.ProfileExtrusion; var q=node?.Placement;
             if(node==null||node.StructureType!=Type||p==null||q==null||q.Mode!="world"||
                 q.RotationDeg.GetValueOrDefault()!=0||!Vec(q.Origin,3,1e8)||node.DecomposeToMembers==true||
-                node.Sections!=null||node.Geometry!=null||node.Options!=null||node.SphericalCap!=null||node.SphericalJoint!=null||node.WeldedGratingPanel!=null||node.Engineering!=null||node.ProfileRevolution!=null||node.CircularTubePath!=null||node.ClippedSteelStock!=null)
+                node.Sections!=null||node.Geometry!=null||node.Options!=null||node.SphericalCap!=null||node.EllipsoidalHead!=null||node.SphericalJoint!=null||node.WeldedGratingPanel!=null||node.Engineering!=null||node.ProfileRevolution!=null||node.CircularTubePath!=null||node.ClippedSteelStock!=null)
                 throw new ArgumentException("ProfileExtrusion requires explicit world origin and profileExtrusion only; no default native type or extra machining.");
             if(string.IsNullOrWhiteSpace(p.Role)||string.IsNullOrWhiteSpace(node.Material)||
                 p.Profile==null||p.Profile.Count<3||p.Profile.Count>128||p.Profile.Any(v=>!Vec(v,2,1e6))||
-                !Vec(p.AxisX,3,1.00000001)||!Vec(p.AxisY,3,1.00000001)||!Vec(p.Direction,3,1.00000001)||
-                Math.Abs(Dot(p.AxisX,p.AxisX)-1)>1e-9||Math.Abs(Dot(p.AxisY,p.AxisY)-1)>1e-9||
-                Math.Abs(Dot(p.Direction,p.Direction)-1)>1e-9||Math.Abs(Dot(p.AxisX,p.AxisY))>1e-9||
                 !Finite(p.LengthMm)||p.LengthMm<=0||p.LengthMm>1e6)
-                throw new ArgumentException("Invalid polygon, explicit unit vector/frame, material/role, or positive millimetre extrusion length.");
+                throw new DslFieldException("profileExtrusion.profile","Invalid polygon, material/role, or positive millimetre extrusion length.");
+            var ortho=DslVectorMath.Orthonormalize(p.AxisX,"profileExtrusion.axisX",p.AxisY,"profileExtrusion.axisY");
+            p.AxisX=ortho.U;p.AxisY=ortho.V;
+            p.Direction=DslVectorMath.NormalizeUnit(p.Direction,"profileExtrusion.direction");
             var z=Cross(p.AxisX,p.AxisY);double normal=Dot(z,p.Direction);
             if(normal<=1e-8)throw new ArgumentException("The extrusion direction must point to the positive side of its profile plane.");
             var trim=(p.TrimAgainst??new List<string>()).Concat(p.TrimTubeOuterEnvelopeAgainst??new List<string>()).ToList();
@@ -107,10 +107,12 @@ namespace SteelStructureSuite.Services.Dsl
             if(p.ClipPlanes!=null)
             {
                 if(p.ClipPlanes.Count>8)throw new ArgumentException("At most eight explicit plane clips.");
-                foreach(var cut in p.ClipPlanes)
+                for(int ci=0;ci<p.ClipPlanes.Count;ci++)
                 {
-                    if(cut==null||!Vec(cut.Point,3,1e8)||!Vec(cut.Normal,3,1.00000001)||Math.Abs(Dot(cut.Normal,cut.Normal)-1)>1e-9)
-                        throw new ArgumentException("Clip plane requires finite world point and unit inward normal.");
+                    var cut=p.ClipPlanes[ci];
+                    if(cut==null||!Vec(cut.Point,3,1e8))
+                        throw new DslFieldException($"profileExtrusion.clipPlanes[{ci}].point","Clip plane requires finite world point.");
+                    cut.Normal=DslVectorMath.NormalizeUnit(cut.Normal,$"profileExtrusion.clipPlanes[{ci}].normal");
                     double offset=Dot(cut.Point,cut.Normal),lo=0,hi=0;
                     for(int k=0;k<3;k++)
                     {lo+=Math.Min(bounds[0][k]*cut.Normal[k],bounds[1][k]*cut.Normal[k]);hi+=Math.Max(bounds[0][k]*cut.Normal[k],bounds[1][k]*cut.Normal[k]);}
@@ -121,10 +123,13 @@ namespace SteelStructureSuite.Services.Dsl
             if(p.TransverseBores!=null)
             {
                 if(p.TransverseBores.Count>128)throw new ArgumentException("At most 128 explicit through bores.");
-                foreach(var bore in p.TransverseBores)
+                for(int bi=0;bi<p.TransverseBores.Count;bi++)
                 {
-                    if(bore==null||!Vec(bore.Center,3,1e8)||!Vec(bore.Axis,3,1.00000001)||Math.Abs(Dot(bore.Axis,bore.Axis)-1)>1e-9||
-                        !Finite(bore.DiameterMm)||bore.DiameterMm<.1||bore.DiameterMm>200||!Finite(bore.DepthMm)||bore.DepthMm<.5||bore.DepthMm>100||
+                    var bore=p.TransverseBores[bi];
+                    if(bore==null||!Vec(bore.Center,3,1e8))
+                        throw new DslFieldException($"profileExtrusion.transverseBores[{bi}].center","Bore center must be finite.");
+                    bore.Axis=DslVectorMath.NormalizeUnit(bore.Axis,$"profileExtrusion.transverseBores[{bi}].axis");
+                    if(!Finite(bore.DiameterMm)||bore.DiameterMm<.1||bore.DiameterMm>200||!Finite(bore.DepthMm)||bore.DepthMm<.5||bore.DepthMm>100||
                         !Finite(bore.ExpectedRemovedVolumeMm3)||bore.ExpectedRemovedVolumeMm3<=0||
                         Math.Abs(bore.ExpectedRemovedVolumeMm3-Math.PI*bore.DiameterMm*bore.DiameterMm*bore.DepthMm/4)>Math.Max(.001,bore.ExpectedRemovedVolumeMm3*1e-8))
                         throw new ArgumentException("Explicit transverse bore requires actual unit axis, finite stock center, diameter 0.1-200mm, leaf depth .5-100mm, and independently matching exact cylindrical volume.");

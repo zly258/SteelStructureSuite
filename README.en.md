@@ -48,7 +48,7 @@ Use the open [steelstructure-dsl Skill](./skills/steelstructure-dsl/SKILL.md) wi
 
 [<img src="./dsl/bridge_steel/Parker_Pony_Truss_Primary_Steel.png" width="420" alt="Nominal primary bridge steel, actual DSL render">](./dsl/README.md)
 
-The curated case library currently includes 3 drawing-derived geometry references (214 parts) plus 109 deduplicated parametric assembly geometry references (112 total, organized by category). Geometry verification does not certify structural design; the bridge shown covers nominal primary steel only.
+The curated case library currently includes **381** DSL cases (covering GB atlases, general engineering steelwork, other assemblies, and industrial access), with external library support. Geometry verification does not certify structural design; the bridge shown covers nominal primary steel only.
 
 ## Highlights
 
@@ -56,7 +56,7 @@ The curated case library currently includes 3 drawing-derived geometry reference
 |---|---|
 | 156 structures + 51 detailing connections | Pipe supports, power/metallurgy, special structures, zone assemblies, industrial frames, platforms/stairs, chemical equipment, steel members and bridges. |
 | 5 ribbon panels + industry tree catalog | Model management / Parametric Components / Modeling Aids / Takeoff & Drawing / Help; `SS_PARAM_CATALOG` supports category tree, favorites, 3D gallery preview and search. |
-| Section & template libraries | 562 section entries in the current Skills catalog; 3 presets per structure + JSON template library + assembly template library with import/export. |
+| Section & template libraries | 595 section entries in `DefaultSectionCatalog.csv`; 3 presets per structure + JSON template library + assembly template library with import/export. |
 | Zone bays & segment specs | Platforms / pipe racks / walkways support per-bay spans and sections; rack layers, spans and column bracing; up to 12 pipe codes. |
 | Material takeoff & detailing | `SS_BOM` aggregates by section/material/length and exports `.xlsx`; `SS_DRAWING` / `SS_BATCHDRAW` output GB A1–A4 detail drawings. |
 | Modeling aids | Logical grouping, elevation bracing, member trimming, line-to-steel conversion with corner arcs, 3D arrays and grip editing. |

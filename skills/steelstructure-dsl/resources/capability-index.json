@@ -1,6 +1,6 @@
 {
   "dslVersion": "1.0.0",
-  "suiteVersion": "2.6.0",
+  "suiteVersion": "2.6.2",
   "structureCount": 156,
   "connectionCount": 51,
   "sectionCount": 595,
@@ -10,6 +10,7 @@
     "ProfileRevolution",
     "SphericalJoint",
     "SphericalCap",
+    "EllipsoidalHead",
     "WeldedGratingPanel",
     "CircularTubePath",
     "ClippedSteelStock"

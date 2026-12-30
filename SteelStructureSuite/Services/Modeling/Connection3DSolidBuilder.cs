@@ -877,14 +877,37 @@ namespace SteelStructureSuite.Services.Modeling
             double sphereR = Clamp(ctx.Input.SphereDiameterMm > 0 ? ctx.Input.SphereDiameterMm * 0.5 : ctx.MainH * 0.45, 95.0, 260.0);
             double strutR = Math.Max(36.0, sphereR * 0.34);
             double strutLen = Math.Max(380.0, sphereR * 3.0);
+            double innerR = Math.Max(24.0, strutR - 7.0);
             AddSphere(ctx, ctx.Origin, sphereR);
             if (ctx.Input.SphereWithRib)
                 AddBox(ctx, ctx.Origin, ctx.MainDir, ctx.SecDir, ctx.OutDir, sphereR * 1.9, sphereR * 1.9, 12.0);
+            // 4 根水平弦杆
             foreach (Vector3d d in new[] { ctx.MainDir, -ctx.MainDir, ctx.SecDir, -ctx.SecDir })
             {
                 Point3d p0 = ctx.Origin + d * (sphereR * 0.88);
-                AddHollowTube(ctx, p0, p0 + d * strutLen, strutR, Math.Max(24.0, strutR - 7.0));
+                AddHollowTube(ctx, p0, p0 + d * strutLen, strutR, innerR);
                 AddWeldBead(ctx, p0 - ctx.OutDir * strutR, p0 + ctx.OutDir * strutR, 8.0);
+            }
+            // 4 根空间斜腹杆（45° 方位角、上下 38° 倾角）
+            double diagR = Math.Max(26.0, strutR * 0.78);
+            double diagInnerR = Math.Max(18.0, diagR - 6.0);
+            double diagLen = strutLen * 0.9;
+            double cosE = Math.Cos(38.0 * Math.PI / 180.0);
+            double sinE = Math.Sin(38.0 * Math.PI / 180.0);
+            double c45 = Math.Cos(Math.PI * 0.25);
+            double[] signs = { 1.0, -1.0 };
+            int idx = 0;
+            foreach (double sx in signs)
+            {
+                foreach (double sy in signs)
+                {
+                    double sz = (idx % 2 == 0) ? 1.0 : -1.0;
+                    idx++;
+                    Vector3d d = (ctx.MainDir * (sx * c45 * cosE) + ctx.SecDir * (sy * c45 * cosE) + ctx.OutDir * (sz * sinE)).GetNormal();
+                    Point3d p0 = ctx.Origin + d * (sphereR * 0.88);
+                    AddHollowTube(ctx, p0, p0 + d * diagLen, diagR, diagInnerR);
+                    AddWeldBead(ctx, p0 - ctx.OutDir * diagR * 0.6, p0 + ctx.OutDir * diagR * 0.6, 7.0);
+                }
             }
         }
 
@@ -898,7 +921,21 @@ namespace SteelStructureSuite.Services.Modeling
             AddHSection(ctx, ctx.Origin - ctx.MainDir * (priLen * 0.5), ctx.Origin + ctx.MainDir * (priLen * 0.5),
                 ctx.OutDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
             Point3d priFace = ctx.Origin + ctx.SecDir * (ctx.MainB * 0.5);
-            AddHSection(ctx, priFace + ctx.SecDir * 15.0, priFace + ctx.SecDir * secLen,
+            // 副梁上翼缘切角避让主梁上翼缘：切角段仅绘制切除后的腹板与完整下翼缘，后续段绘制完整 H 型钢
+            double startOff = 15.0;
+            double copeLen = Math.Min(secLen * 0.45, Math.Max(110.0, ctx.MainB * 0.5 + 30.0));
+            double copeDepth = Math.Min(ctx.SecH * 0.35, Math.Max(ctx.MainTf + 12.0, ctx.SecTf + 15.0));
+            double copedWebH = Math.Max(40.0, ctx.SecH - copeDepth - ctx.SecTf);
+            double copeSegLen = Math.Max(20.0, copeLen - startOff);
+            Point3d copeMid = priFace + ctx.SecDir * (startOff + copeSegLen * 0.5);
+            // 切角段腹板
+            double webCenterZ = -ctx.SecH * 0.5 + ctx.SecTf + copedWebH * 0.5;
+            AddBox(ctx, copeMid + ctx.OutDir * webCenterZ, ctx.SecDir, ctx.MainDir, ctx.OutDir, copeSegLen, ctx.SecTw, copedWebH);
+            // 切角段下翼缘
+            double botFlangeZ = -ctx.SecH * 0.5 + ctx.SecTf * 0.5;
+            AddBox(ctx, copeMid + ctx.OutDir * botFlangeZ, ctx.SecDir, ctx.MainDir, ctx.OutDir, copeSegLen, ctx.SecB, ctx.SecTf);
+            // 完整副梁段
+            AddHSection(ctx, priFace + ctx.SecDir * copeLen, priFace + ctx.SecDir * secLen,
                 ctx.OutDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
             Point3d tabCenter = priFace + ctx.SecDir * (tabW * 0.5) + ctx.MainDir * (ctx.SecTw * 0.5 + tabT * 0.5);
             AddBox(ctx, tabCenter, ctx.SecDir, ctx.OutDir, ctx.MainDir, tabW, tabH, tabT);
@@ -922,12 +959,12 @@ namespace SteelStructureSuite.Services.Modeling
                 double x = i * Math.Max(180.0, ctx.Input.LinkStiffenerSpacingMm);
                 AddBox(ctx, ctx.Origin + ctx.MainDir * x, ctx.MainDir, ctx.OutDir, ctx.SecDir, 10.0, ctx.MainB * 0.92, ctx.MainH - 2.0 * ctx.MainTf);
             }
-            // 斜撑节点板 + 斜撑 + 螺栓
+            // 斜撑节点板 + 型钢斜撑 + 螺栓
             Vector3d brDir = (ctx.MainDir * Math.Cos(theta) - ctx.SecDir * Math.Sin(theta)).GetNormal();
             Vector3d brPerp = ctx.OutDir.CrossProduct(brDir).GetNormal();
             Point3d gpCenter = ctx.Origin + ctx.MainDir * 120.0 - ctx.SecDir * (ctx.MainH * 0.5 + 140.0);
             AddBox(ctx, gpCenter, ctx.MainDir, ctx.SecDir, ctx.OutDir, 360.0, 320.0, gpT);
-            AddBox(ctx, gpCenter + brDir * 320.0, brDir, brPerp, ctx.OutDir, 560.0, ctx.SecH, ctx.SecB);
+            AddHSection(ctx, gpCenter + brDir * 40.0, gpCenter + brDir * 600.0, brPerp, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
             AddBoltGrid(ctx, gpCenter + brDir * 80.0, brDir, brPerp, ctx.OutDir,
                 new[] { -60.0, 0.0, 60.0 }, new[] { -45.0, 45.0 },
                 ctx.BoltDia, gpT + ctx.SecB + ctx.BoltDia * 2.2, gpT + ctx.SecB);
@@ -1001,10 +1038,14 @@ namespace SteelStructureSuite.Services.Modeling
             AddBox(ctx, topFace + ctx.OutDir * (ph * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir, pw, ph, tp);
             if (ctx.Input.PurlinBracketWithStiffener)
                 AddRightTrianglePlate(ctx, topFace + ctx.MainDir * (tp * 0.5), ctx.MainDir, ctx.OutDir, ctx.SecDir, pw * 0.5, ph * 0.85, tp);
-            AddCSection(ctx, topFace + ctx.OutDir * (ph * 0.55) - ctx.SecDir * 240.0, topFace + ctx.OutDir * (ph * 0.55) + ctx.SecDir * 240.0,
-                ctx.OutDir, ctx.MainDir, ctx.SecH, ctx.SecB, 15.0, 3.0);
+            double purlinHalfLen = Math.Max(240.0, ctx.SecH * 1.6);
+            double cLip = Math.Max(12.0, Math.Min(25.0, ctx.SecB * 0.28));
+            double cWall = Math.Max(2.0, Math.Min(6.0, ctx.SecTw > 0 ? ctx.SecTw : 2.5));
+            double boltPitch = Math.Max(ctx.BoltDia * 2.5, Math.Min(ph * 0.28, ctx.SecH * 0.28));
+            AddCSection(ctx, topFace + ctx.OutDir * (ph * 0.55) - ctx.SecDir * purlinHalfLen, topFace + ctx.OutDir * (ph * 0.55) + ctx.SecDir * purlinHalfLen,
+                ctx.OutDir, ctx.MainDir, ctx.SecH, ctx.SecB, cLip, cWall);
             AddBoltGrid(ctx, topFace + ctx.OutDir * (ph * 0.55), ctx.SecDir, ctx.OutDir, ctx.MainDir,
-                new[] { 0.0 }, new[] { -40.0, 40.0 }, Math.Max(12.0, ctx.BoltDia), tp + 28.0, tp + 6.0);
+                new[] { 0.0 }, new[] { -boltPitch, boltPitch }, Math.Max(12.0, ctx.BoltDia), tp + 28.0, tp + 6.0);
         }
 
         // ==================== 八、2.4.0 新增 5 类高阶深化节点三维装配 ====================

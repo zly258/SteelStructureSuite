@@ -38,7 +38,7 @@ namespace SteelStructureSuite.Services.Dsl
             if(node==null||node.StructureType!=Type||s==null||p==null||p.Mode!="world"||!Vec(p.Origin,1e8)||
                 !Num(p.RotationDeg.GetValueOrDefault(),-360,360)||node.DecomposeToMembers==true||
                 node.Geometry!=null||node.Sections!=null||node.Options!=null||node.Engineering!=null||
-                node.ProfileExtrusion!=null||node.ProfileRevolution!=null||node.SphericalCap!=null||node.SphericalJoint!=null||node.WeldedGratingPanel!=null||node.CircularTubePath!=null||
+                node.ProfileExtrusion!=null||node.ProfileRevolution!=null||node.SphericalCap!=null||node.EllipsoidalHead!=null||node.SphericalJoint!=null||node.WeldedGratingPanel!=null||node.CircularTubePath!=null||
                 string.IsNullOrWhiteSpace(node.Material)||string.IsNullOrWhiteSpace(s.Role)||string.IsNullOrWhiteSpace(s.Section))
                 throw new ArgumentException("Explicit ClippedSteelStock source catalog/geometry only.");
             var section=SectionCatalogService.TryFindByName(s.Section);
@@ -57,10 +57,12 @@ namespace SteelStructureSuite.Services.Dsl
             if(!MemberMachiningGeometry.TryPlan(s.MemberMachining,section,length,0,0,0,0,out var features,out var error))
                 throw new ArgumentException(error);
             var seen=new List<(List<double> N,double H)>();
-            foreach(var plane in s.ClipPlanes)
+            for(int pi=0;pi<s.ClipPlanes.Count;pi++)
             {
-                if(plane==null||!Vec(plane.Point,1e7)||!Vec(plane.Normal,1.00000001)||Math.Abs(Dot(plane.Normal,plane.Normal)-1)>1e-9)
-                    throw new ArgumentException("Finite retained plane point and unit normal required.");
+                var plane=s.ClipPlanes[pi];
+                if(plane==null||!Vec(plane.Point,1e7))
+                    throw new DslFieldException($"clippedSteelStock.clipPlanes[{pi}].point","Finite retained plane point required.");
+                plane.Normal=DslVectorMath.NormalizeUnit(plane.Normal,$"clippedSteelStock.clipPlanes[{pi}].normal");
                 var n=plane.Normal;double h=Dot(n,plane.Point);
                 if(seen.Any(a=>Norm(Sub(a.N,n))<1e-9&&Math.Abs(h-a.H)<1e-7))throw new ArgumentException("Duplicate retained plane.");
                 seen.Add((n,h));

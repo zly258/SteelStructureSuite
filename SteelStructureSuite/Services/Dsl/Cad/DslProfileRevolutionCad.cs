@@ -6,6 +6,7 @@ using System.Text;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using SteelStructureSuite.Domain.Dsl;
+using SteelStructureSuite.Services.Modeling;
 namespace SteelStructureSuite.Services.Dsl.Cad
 {
     internal static class DslProfileRevolutionCad
@@ -32,6 +33,83 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                     catch{r.Dispose();throw;}
                 }
             }
+            if(s.CurveSegments!=null&&s.CurveSegments.Count>0)
+            {
+                var curves=new List<Curve>();
+                try
+                {
+                    foreach(var seg in s.CurveSegments)
+                    {
+                        string kind=(seg.Type??string.Empty).Trim();
+                        if(kind=="line")
+                        {
+                            curves.Add(new Line(new Point3d(s.RadiusMm+seg.Start[0],seg.Start[1],0),
+                                new Point3d(s.RadiusMm+seg.End[0],seg.End[1],0)));
+                        }
+                        else if(kind=="arc")
+                        {
+                            var p0=new Point3d(s.RadiusMm+seg.Start[0],seg.Start[1],0);
+                            var p2=new Point3d(s.RadiusMm+seg.End[0],seg.End[1],0);
+                            if(seg.Mid!=null&&seg.Mid.Count==2)
+                            {
+                                var p1=new Point3d(s.RadiusMm+seg.Mid[0],seg.Mid[1],0);
+                                var ca=new CircularArc3d(p0,p1,p2);
+                                curves.Add(new Arc(ca.Center,ca.Normal,ca.Radius,ca.StartAngle,ca.EndAngle));
+                            }
+                            else
+                            {
+                                var c=new Point3d(s.RadiusMm+seg.Center[0],seg.Center[1],0);
+                                double r=p0.DistanceTo(c);
+                                double a1=Math.Atan2(p0.Y-c.Y,p0.X-c.X);
+                                double a2=Math.Atan2(p2.Y-c.Y,p2.X-c.X);
+                                double sweep=a2-a1;
+                                while(sweep<=-Math.PI)sweep+=2*Math.PI;
+                                while(sweep>Math.PI)sweep-=2*Math.PI;
+                                curves.Add(sweep>=0?new Arc(c,Vector3d.ZAxis,r,a1,a1+sweep):new Arc(c,Vector3d.ZAxis,r,a1+sweep,a1));
+                            }
+                        }
+                        else if(kind=="ellipseArc")
+                        {
+                            var c=new Point3d(s.RadiusMm+seg.Center[0],seg.Center[1],0);
+                            double ar=seg.SemiAxisR.Value,az=seg.SemiAxisZ.Value;
+                            double a0=seg.StartAngleDeg.Value*Math.PI/180.0;
+                            double a1=seg.EndAngleDeg.Value*Math.PI/180.0;
+                            if(ar>=az)
+                            {
+                                double sA=Math.Min(a0,a1),eA=Math.Max(a0,a1);
+                                curves.Add(new Ellipse(c,Vector3d.ZAxis,new Vector3d(ar,0,0),az/ar,sA,eA));
+                            }
+                            else
+                            {
+                                // 长轴沿 +Y 时，参数 0 在 +Y 处，需平移 -π/2 对齐原极角
+                                double t0=a0-Math.PI/2,t1=a1-Math.PI/2;
+                                double sA=Math.Min(t0,t1),eA=Math.Max(t0,t1);
+                                curves.Add(new Ellipse(c,Vector3d.ZAxis,new Vector3d(0,az,0),ar/az,sA,eA));
+                            }
+                        }
+                        else if(kind=="spline")
+                        {
+                            var pts=new Point3dCollection();
+                            foreach(var pt in seg.Points)
+                                pts.Add(new Point3d(s.RadiusMm+pt[0],pt[1],0));
+                            curves.Add(new Spline(pts,3,0.0));
+                        }
+                        else
+                        {
+                            throw new InvalidOperationException("不支持的回转曲线段类型: "+kind);
+                        }
+                    }
+                    using(var col=new DBObjectCollection())
+                    {
+                        foreach(var c in curves)col.Add(c);
+                        var rr=Region.CreateFromCurves(col);
+                        if(rr.Count==1&&rr[0] is Region reg)return reg;
+                        foreach(DBObject a in rr)a.Dispose();
+                        throw new InvalidOperationException("curveSegments 必须构成单个闭合面域。");
+                    }
+                }
+                finally{foreach(var c in curves)c?.Dispose();}
+            }
             using(var p=new Polyline())
             {
                 for(int i=0;i<s.Profile.Count;i++)p.AddVertexAt(i,new Point2d(s.RadiusMm+s.Profile[i][0],s.Profile[i][1]),0,0,0);
@@ -49,28 +127,59 @@ namespace SteelStructureSuite.Services.Dsl.Cad
                 try
                 {
                     solid.SetDatabaseDefaults();
-                    // local profile plane is XY; revolve about Y; sign via axis.
-                    solid.CreateRevolvedSolid(region,Point3d.Origin,s.SweepDeg>0?Vector3d.YAxis:-Vector3d.YAxis,
-                        Math.Abs(s.SweepDeg)*Math.PI/180,0,new RevolveOptions());
-                    solid.TransformBy(Matrix3d.AlignCoordinateSystem(Point3d.Origin,Vector3d.XAxis,Vector3d.YAxis,Vector3d.ZAxis,center,radial,axis,radial.CrossProduct(axis)));
+                    if(op.IsHelicalSweep)
+                    {
+                        double rise=s.HelixRiseMm.Value;
+                        double absRise=Math.Abs(rise);
+                        double turns=Math.Abs(s.SweepDeg)/360.0;
+                        bool ccw=s.SweepDeg>0;
+                        using(var helix=CurveSweepService.CreateVerticalHelix(s.RadiusMm,s.RadiusMm,absRise,turns,ccw))
+                        {
+                            if(helix==null)throw new InvalidOperationException("螺旋扫掠路径创建失败。");
+                            // 将局部 XY 平面剖面旋至垂直于螺旋起点切向（局部 +X 沿径向，+Y 沿 +Z）
+                            region.TransformBy(Matrix3d.Rotation(Math.PI*0.5,Vector3d.XAxis,Point3d.Origin));
+                            var builder=new SweepOptionsBuilder
+                            {
+                                Align=SweepOptionsAlignOption.AlignSweepEntityToPath,
+                                Bank=false
+                            };
+                            solid.CreateSweptSolid(region,helix,builder.ToSweepOptions());
+                        }
+                        var effAxis=rise>=0?axis:-axis;
+                        solid.TransformBy(Matrix3d.AlignCoordinateSystem(
+                            Point3d.Origin,Vector3d.XAxis,Vector3d.YAxis,Vector3d.ZAxis,
+                            center,radial,effAxis.CrossProduct(radial),effAxis));
+                    }
+                    else
+                    {
+                        // local profile plane is XY; revolve about Y; sign via axis.
+                        solid.CreateRevolvedSolid(region,Point3d.Origin,s.SweepDeg>0?Vector3d.YAxis:-Vector3d.YAxis,
+                            Math.Abs(s.SweepDeg)*Math.PI/180,0,new RevolveOptions());
+                        solid.TransformBy(Matrix3d.AlignCoordinateSystem(Point3d.Origin,Vector3d.XAxis,Vector3d.YAxis,Vector3d.ZAxis,center,radial,axis,radial.CrossProduct(axis)));
+                    }
                     double volume=solid.MassProperties.Volume;var box=solid.GeometricExtents;
                     var actual=new[]{new[]{box.MinPoint.X,box.MinPoint.Y,box.MinPoint.Z},new[]{box.MaxPoint.X,box.MaxPoint.Y,box.MaxPoint.Z}};
-                    if(double.IsNaN(volume)||double.IsInfinity(volume)||Math.Abs(volume-op.VolumeMm3)>Math.Max(.02,op.VolumeMm3*1e-7)||
-                        Enumerable.Range(0,2).Any(i=>Enumerable.Range(0,3).Any(j=>Math.Abs(actual[i][j]-op.Bounds[i][j])>.02)))
+                    double volTol=op.IsHelicalSweep?Math.Max(1.0,op.VolumeMm3*0.05):(op.IsCurvedProfile?Math.Max(0.5,op.VolumeMm3*1e-3):Math.Max(.02,op.VolumeMm3*1e-7));
+                    double boxTol=op.IsHelicalSweep?Math.Max(2.0,s.RadiusMm*0.01):(op.IsCurvedProfile?0.5:.02);
+                    if(double.IsNaN(volume)||double.IsInfinity(volume)||Math.Abs(volume-op.VolumeMm3)>volTol||
+                        Enumerable.Range(0,2).Any(i=>Enumerable.Range(0,3).Any(j=>Math.Abs(actual[i][j]-op.Bounds[i][j])>boxTol)))
                         throw new InvalidOperationException("Native revolution bounds or analytic volume mismatch.");
-                    if(Math.Abs(s.SweepDeg)==360)
+                    if(!op.IsHelicalSweep&&Math.Abs(s.SweepDeg)==360)
                     {
-                        // A complete annular turn is a single bored solid. A
-                        // disposable actual coaxial cylinder checks the net hole.
-                        double inner=s.RadiusMm+s.Profile.Min(p=>p[0])-.005;
-                        double low=s.Profile.Min(p=>p[1]),high=s.Profile.Max(p=>p[1]);
-                        using(var probe=new Solid3d())
+                        if(!op.TouchesRevolutionAxis&&!op.IsCurvedProfile)
                         {
-                            probe.CreateFrustum(high-low+2,inner,inner,inner);
-                            var bx=axis.GetPerpendicularVector().GetNormal();
-                            var c=center+axis*((low+high)/2);
-                            probe.TransformBy(Matrix3d.AlignCoordinateSystem(Point3d.Origin,Vector3d.XAxis,Vector3d.YAxis,Vector3d.ZAxis,c,bx,axis.CrossProduct(bx),axis));
-                            if(solid.CheckInterference(probe))throw new InvalidOperationException("Native full-turn annulus has blocked actual through axis.");
+                            // A complete annular turn is a single bored solid. A
+                            // disposable actual coaxial cylinder checks the net hole.
+                            double inner=s.RadiusMm+s.Profile.Min(p=>p[0])-.005;
+                            double low=s.Profile.Min(p=>p[1]),high=s.Profile.Max(p=>p[1]);
+                            using(var probe=new Solid3d())
+                            {
+                                probe.CreateFrustum(high-low+2,inner,inner,inner);
+                                var bx=axis.GetPerpendicularVector().GetNormal();
+                                var c=center+axis*((low+high)/2);
+                                probe.TransformBy(Matrix3d.AlignCoordinateSystem(Point3d.Origin,Vector3d.XAxis,Vector3d.YAxis,Vector3d.ZAxis,c,bx,axis.CrossProduct(bx),axis));
+                                if(solid.CheckInterference(probe))throw new InvalidOperationException("Native full-turn annulus has blocked actual through axis.");
+                            }
                         }
                         using(var clone=(Solid3d)solid.Clone())
                         {

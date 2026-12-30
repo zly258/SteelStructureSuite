@@ -256,7 +256,7 @@ namespace SteelStructureSuite.Services.Takeoff
                     ? string.Join(" / ", specList)
                     : string.Join(" / ", specList.Take(3)) + $" 等 {specList.Count} 种";
 
-                double sumLenM = items.Sum(x => x.TotalVolumeM3 > 0 ? 0.0 : (x.SingleLengthMm * x.Count / 1000.0));
+                double sumLenM = items.Sum(x => TakeoffDeepeningRules.IsConcreteItem(x) ? 0.0 : (x.SingleLengthMm * x.Count / 1000.0));
                 rows.Add(new AssemblySummaryRow
                 {
                     Index = idx++,

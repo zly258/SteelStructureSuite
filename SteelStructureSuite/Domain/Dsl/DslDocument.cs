@@ -600,6 +600,11 @@ namespace SteelStructureSuite.Domain.Dsl
         [JsonPropertyName("sphericalCap")]
 #endif
         public DslSphericalCapSpec SphericalCap { get; set; }
+        [DataMember(Name = "ellipsoidalHead", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("ellipsoidalHead")]
+#endif
+        public DslEllipsoidalHeadSpec EllipsoidalHead { get; set; }
         [DataMember(Name = "sphericalJoint", EmitDefaultValue = false)]
 #if NET8_0_OR_GREATER
         [JsonPropertyName("sphericalJoint")]
@@ -653,6 +658,24 @@ namespace SteelStructureSuite.Domain.Dsl
         [JsonPropertyName("engineering")]
 #endif
         public DslStructureEngineeringSpec Engineering { get; set; }
+
+        [DataMember(Name = "trimToHost", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("trimToHost")]
+#endif
+        public List<string> TrimToHost { get; set; }
+
+        [DataMember(Name = "hostConstraint", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("hostConstraint")]
+#endif
+        public DslHostConstraintSpec HostConstraint { get; set; }
+
+        [DataMember(Name = "pattern", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("pattern")]
+#endif
+        public DslPatternSpec Pattern { get; set; }
     }
 
     [DataContract]
@@ -838,6 +861,185 @@ namespace SteelStructureSuite.Domain.Dsl
         public string Role { get; set; }
     }
 
+    /// <summary>解析椭球封头规格定义（单位：mm）。</summary>
+    [DataContract]
+    public sealed class DslEllipsoidalHeadSpec
+    {
+        [DataMember(Name = "outerDiameterMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("outerDiameterMm")]
+#endif
+        public double OuterDiameterMm { get; set; }
+        [DataMember(Name = "riseMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("riseMm")]
+#endif
+        public double RiseMm { get; set; }
+        [DataMember(Name = "wallThicknessMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("wallThicknessMm")]
+#endif
+        public double WallThicknessMm { get; set; }
+        [DataMember(Name = "straightFlangeMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("straightFlangeMm")]
+#endif
+        public double StraightFlangeMm { get; set; }
+        [DataMember(Name = "axis", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("axis")]
+#endif
+        public List<double> Axis { get; set; }
+        [DataMember(Name = "role", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("role")]
+#endif
+        public string Role { get; set; }
+        [DataMember(Name = "sourceId", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("sourceId")]
+#endif
+        public string SourceId { get; set; }
+    }
+
+    /// <summary>光顺回转曲线段定义（用于 ProfileRevolution.curveSegments）。</summary>
+    [DataContract]
+    public sealed class DslRevolutionCurveSegment
+    {
+        [DataMember(Name = "type", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("type")]
+#endif
+        public string Type { get; set; }
+        [DataMember(Name = "start", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("start")]
+#endif
+        public List<double> Start { get; set; }
+        [DataMember(Name = "end", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("end")]
+#endif
+        public List<double> End { get; set; }
+        [DataMember(Name = "mid", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("mid")]
+#endif
+        public List<double> Mid { get; set; }
+        [DataMember(Name = "center", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("center")]
+#endif
+        public List<double> Center { get; set; }
+        [DataMember(Name = "semiAxisR", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("semiAxisR")]
+#endif
+        public double? SemiAxisR { get; set; }
+        [DataMember(Name = "semiAxisZ", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("semiAxisZ")]
+#endif
+        public double? SemiAxisZ { get; set; }
+        [DataMember(Name = "startAngleDeg", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("startAngleDeg")]
+#endif
+        public double? StartAngleDeg { get; set; }
+        [DataMember(Name = "endAngleDeg", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("endAngleDeg")]
+#endif
+        public double? EndAngleDeg { get; set; }
+        [DataMember(Name = "points", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("points")]
+#endif
+        public List<List<double>> Points { get; set; }
+    }
+
+    /// <summary>宿主壁面侧向装配约束（防止加强角钢圈等附属件装反到错误一侧）。</summary>
+    [DataContract]
+    public sealed class DslHostConstraintSpec
+    {
+        [DataMember(Name = "hostId", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("hostId")]
+#endif
+        public string HostId { get; set; }
+        [DataMember(Name = "side", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("side")]
+#endif
+        public string Side { get; set; }
+        [DataMember(Name = "clearanceMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("clearanceMm")]
+#endif
+        public double? ClearanceMm { get; set; }
+    }
+
+    /// <summary>原生阵列与镜像定义（polarArray / linearArray / mirror）。</summary>
+    [DataContract]
+    public sealed class DslPatternSpec
+    {
+        [DataMember(Name = "type", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("type")]
+#endif
+        public string Type { get; set; }
+        [DataMember(Name = "axisOrigin", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("axisOrigin")]
+#endif
+        public List<double> AxisOrigin { get; set; }
+        [DataMember(Name = "axis", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("axis")]
+#endif
+        public List<double> Axis { get; set; }
+        [DataMember(Name = "count", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("count")]
+#endif
+        public int? Count { get; set; }
+        [DataMember(Name = "totalAngleDeg", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("totalAngleDeg")]
+#endif
+        public double? TotalAngleDeg { get; set; }
+        [DataMember(Name = "stepAngleDeg", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("stepAngleDeg")]
+#endif
+        public double? StepAngleDeg { get; set; }
+        [DataMember(Name = "direction", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("direction")]
+#endif
+        public List<double> Direction { get; set; }
+        [DataMember(Name = "spacingMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("spacingMm")]
+#endif
+        public double? SpacingMm { get; set; }
+        [DataMember(Name = "planePoint", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("planePoint")]
+#endif
+        public List<double> PlanePoint { get; set; }
+        [DataMember(Name = "planeNormal", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("planeNormal")]
+#endif
+        public List<double> PlaneNormal { get; set; }
+        [DataMember(Name = "keepSource", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("keepSource")]
+#endif
+        public bool? KeepSource { get; set; }
+    }
+
     [DataContract]
     public sealed class DslSphericalJointSpec
     {
@@ -901,6 +1103,21 @@ namespace SteelStructureSuite.Domain.Dsl
         [JsonPropertyName("circularTube")]
 #endif
         public DslCircularTubeSpec CircularTube { get; set; }
+        [DataMember(Name = "curveSegments", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("curveSegments")]
+#endif
+        public List<DslRevolutionCurveSegment> CurveSegments { get; set; }
+        [DataMember(Name = "allowAxisTouch", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("allowAxisTouch")]
+#endif
+        public bool? AllowAxisTouch { get; set; }
+        [DataMember(Name = "helixRiseMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("helixRiseMm")]
+#endif
+        public double? HelixRiseMm { get; set; }
         [DataMember(Name = "axis", EmitDefaultValue = false)]
 #if NET8_0_OR_GREATER
         [JsonPropertyName("axis")]

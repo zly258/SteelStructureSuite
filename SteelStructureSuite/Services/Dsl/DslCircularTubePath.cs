@@ -108,12 +108,13 @@ namespace SteelStructureSuite.Services.Dsl
         {
             var s=node?.CircularTubePath;var p=node?.Placement;
             if(node==null||node.StructureType!=Type||s==null||p==null||p.Mode!="world"||p.RotationDeg.GetValueOrDefault()!=0||
-                !Vec(p.Origin,3,1e8)||!Vec(s.AxisX,3,1.00000001)||!Vec(s.AxisY,3,1.00000001)||
-                Math.Abs(Dot(s.AxisX,s.AxisX)-1)>1e-9||Math.Abs(Dot(s.AxisY,s.AxisY)-1)>1e-9||Math.Abs(Dot(s.AxisX,s.AxisY))>1e-9||
+                !Vec(p.Origin,3,1e8)||
                 string.IsNullOrWhiteSpace(s.Role)||string.IsNullOrWhiteSpace(node.Material)||node.DecomposeToMembers==true||
-                node.ClippedSteelStock!=null||node.ProfileExtrusion!=null||node.ProfileRevolution!=null||node.SphericalCap!=null||node.SphericalJoint!=null||node.WeldedGratingPanel!=null||
+                node.ClippedSteelStock!=null||node.ProfileExtrusion!=null||node.ProfileRevolution!=null||node.SphericalCap!=null||node.EllipsoidalHead!=null||node.SphericalJoint!=null||node.WeldedGratingPanel!=null||
                 node.Geometry!=null||node.Sections!=null||node.Options!=null||node.Engineering!=null)
                 throw new ArgumentException("Explicit CircularTubePath world plane and source geometry only.");
+            var tubeOrtho=DslVectorMath.Orthonormalize(s.AxisX,"circularTubePath.axisX",s.AxisY,"circularTubePath.axisY");
+            s.AxisX=tubeOrtho.U;s.AxisY=tubeOrtho.V;
             if(!Number(s.OuterDiameterMm,2,2000)||!Number(s.WallThicknessMm,.1,s.OuterDiameterMm/2-.05)||
                 !s.StartCapMm.HasValue||!s.EndCapMm.HasValue||
                 !Number(s.StartCapMm.Value,0,s.OuterDiameterMm)||!Number(s.EndCapMm.Value,0,s.OuterDiameterMm))

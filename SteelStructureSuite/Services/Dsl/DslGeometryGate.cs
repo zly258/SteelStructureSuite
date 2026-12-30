@@ -38,28 +38,73 @@ namespace SteelStructureSuite.Services.Dsl
             report.Diagnostics.AddRange(parse.Diagnostics);
             if (!parse.IsSuccess) return Finish(report);
             var raw = parse.Document;
-            if (raw.ValidationPolicy?.AllowSectionFallback == true ||
-                raw.ValidationPolicy?.EnforceConstructionBounds == false ||
-                raw.ValidationPolicy?.EnforceEngineeringReview == false ||
-                (!string.IsNullOrWhiteSpace(raw.ValidationPolicy?.Mode) && !Eq(raw.ValidationPolicy.Mode,"strict")))
-                Fail(report,null,"$.validationPolicy","几何入口不接受弱化 strict 的源文件策略；ENGINEERING NOT EVALUATED 由独立命令标识。");
+            if (raw.ValidationPolicy?.AllowSectionFallback == true)
+                Fail(report,null,"$.validationPolicy.allowSectionFallback","几何入口不接受 allowSectionFallback=true。");
+            if (raw.ValidationPolicy?.EnforceConstructionBounds == false)
+                Fail(report,null,"$.validationPolicy.enforceConstructionBounds","几何入口不接受 enforceConstructionBounds=false。");
+            if (!string.IsNullOrWhiteSpace(raw.ValidationPolicy?.Mode) && !Eq(raw.ValidationPolicy.Mode,"strict"))
+                Fail(report,null,"$.validationPolicy.mode",$"几何入口仅接受 validationPolicy.mode=\"strict\"（当前为 \"{raw.ValidationPolicy.Mode}\"）。");
+            if (raw.ValidationPolicy?.EnforceEngineeringReview == false)
+            {
+                report.Diagnostics.Add(new DslDiagnostic {
+                    Code="DSL-GEOM-POLICY-NOTE", Severity=CheckSeverity.Warning,
+                    Path="$.validationPolicy.enforceEngineeringReview",
+                    Message="几何入口不执行工程承载力校核（GEOMETRY ONLY / ENGINEERING NOT EVALUATED），已按声明继续执行几何校验。"
+                });
+            }
             if (raw.Structures.Count == 0 || raw.AxisGrids.Count>0 || raw.GridModelings.Count>0 || raw.Connections.Any(c=>c?.ConnectionType!=DslThroughBolt.Type) || raw.AssemblyGroups.Count>0)
                 Fail(report,null,"$","几何入口仅接受明确独立构件或受支持成套结构，不执行轴网、自动节点或编组。");
             try { CheckJsonShape(json, raw, report); }
             catch (Exception ex) { Fail(report,null,"$","几何字段校验失败："+ex.Message); }
+            if (report.Diagnostics.Any(d => d.Severity == CheckSeverity.Fail)) return Finish(report);
+            // 展开原生阵列/镜像（polarArray / linearArray / mirror）
+            if (raw.Structures.Any(s => s?.Pattern != null))
+            {
+                raw.Structures = DslPatternExpander.ExpandStructures(raw.Structures, report);
+                if (report.Diagnostics.Any(d => d.Severity == CheckSeverity.Fail)) return Finish(report);
+            }
             var explicitProfileOps=new List<IModelingIrOp>();
-            var explicitNodes=raw.Structures.Where(s=>s?.StructureType==DslProfileExtrusion.Type||s?.StructureType==DslProfileRevolution.Type||s?.StructureType==DslSphericalCap.Type||s?.StructureType==DslSphericalJoint.Type||s?.StructureType==DslWeldedGrating.Type||s?.StructureType==DslCircularTubePath.Type||s?.StructureType==DslClippedSteelStock.Type).ToList();
+            var explicitOpById = new Dictionary<string, IModelingIrOp>(StringComparer.OrdinalIgnoreCase);
+            var nodeById = new Dictionary<string, DslStructureSpec>(StringComparer.OrdinalIgnoreCase);
+            var explicitNodes=raw.Structures.Where(s=>s?.StructureType==DslProfileExtrusion.Type||s?.StructureType==DslProfileRevolution.Type||s?.StructureType==DslSphericalCap.Type||s?.StructureType==DslEllipsoidalHead.Type||s?.StructureType==DslSphericalJoint.Type||s?.StructureType==DslWeldedGrating.Type||s?.StructureType==DslCircularTubePath.Type||s?.StructureType==DslClippedSteelStock.Type).ToList();
+            // 通用 trimToHost / hostConstraint 引用先后顺序校验
+            {
+                var seenAll = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                for (int ni = 0; ni < raw.Structures.Count; ni++)
+                {
+                    var node = raw.Structures[ni];
+                    if (node == null) continue;
+                    if (node.TrimToHost != null)
+                    {
+                        foreach (var targetId in node.TrimToHost)
+                        {
+                            if (string.IsNullOrWhiteSpace(targetId) || !seenAll.Contains(targetId))
+                                Fail(report, node.Id, $"$.structures[{ni}].trimToHost", $"trimToHost 引用的宿主 \"{targetId}\" 必须为排在当前节点之前的有效节点。");
+                        }
+                    }
+                    if (node.HostConstraint != null && (string.IsNullOrWhiteSpace(node.HostConstraint.HostId) || !seenAll.Contains(node.HostConstraint.HostId)))
+                    {
+                        Fail(report, node.Id, $"$.structures[{ni}].hostConstraint.hostId", $"hostConstraint 引用的宿主 \"{node.HostConstraint.HostId}\" 必须为排在当前节点之前的有效节点。");
+                    }
+                    if (!string.IsNullOrWhiteSpace(node.Id))
+                    {
+                        seenAll.Add(node.Id);
+                        nodeById[node.Id] = node;
+                    }
+                }
+            }
             if(explicitNodes.Count>0)
             {
                 if(report.Diagnostics.Any(d=>d.Severity==CheckSeverity.Fail))return Finish(report);
                 var preceding=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 var tubePaths=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                foreach(var node in raw.Structures)
+                for (int ni = 0; ni < raw.Structures.Count; ni++)
                 {
+                    var node = raw.Structures[ni];
                     if(node?.ProfileExtrusion?.TrimAgainst!=null&&node.ProfileExtrusion.TrimAgainst.Any(id=>!preceding.Contains(id)))
-                        Fail(report,node.Id,"$.structures","Explicit trim targets must be earlier independent source nodes.");
+                        Fail(report,node.Id,$"$.structures[{ni}].profileExtrusion.trimAgainst","Explicit trim targets must be earlier independent source nodes.");
                     if(node?.ProfileExtrusion?.TrimTubeOuterEnvelopeAgainst!=null&&node.ProfileExtrusion.TrimTubeOuterEnvelopeAgainst.Any(id=>!tubePaths.Contains(id)))
-                        Fail(report,node.Id,"$.structures","An outer-envelope cutter must reference an earlier actual CircularTubePath source, never arbitrary stock.");
+                        Fail(report,node.Id,$"$.structures[{ni}].profileExtrusion.trimTubeOuterEnvelopeAgainst","An outer-envelope cutter must reference an earlier actual CircularTubePath source, never arbitrary stock.");
                     if(node?.ProfileExtrusion?.SphereFitAgainst!=null)
                     {
                         var ends=new HashSet<int>();
@@ -67,20 +112,45 @@ namespace SteelStructureSuite.Services.Dsl
                         {
                             try
                             {
-                                if(!preceding.Contains(fit))throw new ArgumentException("Sphere fit target must be an earlier actual source.");
+                                if(!preceding.Contains(fit))throw new DslFieldException("profileExtrusion.sphereFitAgainst","Sphere fit target must be an earlier actual source.");
                                 var target=raw.Structures.SingleOrDefault(v=>v!=null&&Eq(v.Id,fit));
                                 if(!ends.Add(DslProfileExtrusion.ValidateSphereFit(node,target)))
-                                    throw new ArgumentException("Only one actual sphere fit per tube end.");
+                                    throw new DslFieldException("profileExtrusion.sphereFitAgainst","Only one actual sphere fit per tube end.");
                             }
-                            catch(Exception ex){Fail(report,node?.Id,"$.structures",ex.Message);}
+                            catch(DslFieldException fex){Fail(report,node?.Id,$"$.structures[{ni}].{fex.FieldPath}",fex.Message);}
+                            catch(Exception ex){Fail(report,node?.Id,$"$.structures[{ni}].profileExtrusion.sphereFitAgainst",ex.Message);}
                         }
                     }
                     if(node!=null){preceding.Add(node.Id);if(node.StructureType==DslCircularTubePath.Type)tubePaths.Add(node.Id);}
                 }
                 foreach(var node in explicitNodes)
                 {
-                    try { explicitProfileOps.Add(node.StructureType==DslProfileExtrusion.Type?(IModelingIrOp)DslProfileExtrusion.Plan(node):node.StructureType==DslProfileRevolution.Type?(IModelingIrOp)DslProfileRevolution.Plan(node):node.StructureType==DslSphericalCap.Type?(IModelingIrOp)DslSphericalCap.Plan(node):node.StructureType==DslSphericalJoint.Type?(IModelingIrOp)DslSphericalJoint.Plan(node):node.StructureType==DslCircularTubePath.Type?(IModelingIrOp)DslCircularTubePath.Plan(node):node.StructureType==DslClippedSteelStock.Type?(IModelingIrOp)DslClippedSteelStock.Plan(node):DslWeldedGrating.Plan(node)); }
-                    catch(Exception ex) { Fail(report,node?.Id,"$.structures",ex.Message); }
+                    int ni = raw.Structures.IndexOf(node);
+                    try
+                    {
+                        var builtOp = node.StructureType==DslProfileExtrusion.Type?(IModelingIrOp)DslProfileExtrusion.Plan(node):node.StructureType==DslProfileRevolution.Type?(IModelingIrOp)DslProfileRevolution.Plan(node):node.StructureType==DslSphericalCap.Type?(IModelingIrOp)DslSphericalCap.Plan(node):node.StructureType==DslEllipsoidalHead.Type?(IModelingIrOp)DslEllipsoidalHead.Plan(node):node.StructureType==DslSphericalJoint.Type?(IModelingIrOp)DslSphericalJoint.Plan(node):node.StructureType==DslCircularTubePath.Type?(IModelingIrOp)DslCircularTubePath.Plan(node):node.StructureType==DslClippedSteelStock.Type?(IModelingIrOp)DslClippedSteelStock.Plan(node):DslWeldedGrating.Plan(node);
+                        AppendTrimToHostDepends(builtOp, node.TrimToHost);
+                        explicitProfileOps.Add(builtOp);
+                        if (!string.IsNullOrWhiteSpace(node.Id)) explicitOpById[node.Id] = builtOp;
+                    }
+                    catch(DslFieldException fex) { Fail(report,node?.Id,$"$.structures[{ni}].{fex.FieldPath}",fex.Message); }
+                    catch(Exception ex) { Fail(report,node?.Id,$"$.structures[{ni}]",ex.Message); }
+                }
+                if(report.Diagnostics.Any(d=>d.Severity==CheckSeverity.Fail))return Finish(report);
+                // 执行宿主壁面侧向约束校验（inner / outer）
+                foreach (var node in explicitNodes)
+                {
+                    if (node?.HostConstraint == null) continue;
+                    int ni = raw.Structures.IndexOf(node);
+                    try
+                    {
+                        nodeById.TryGetValue(node.HostConstraint.HostId, out var hostNode);
+                        explicitOpById.TryGetValue(node.HostConstraint.HostId, out var hostOp);
+                        explicitOpById.TryGetValue(node.Id, out var curOp);
+                        DslHostConstraintValidator.Validate(node, hostNode, curOp, hostOp);
+                    }
+                    catch (DslFieldException fex) { Fail(report, node?.Id, $"$.structures[{ni}].{fex.FieldPath}", fex.Message); }
+                    catch (Exception ex) { Fail(report, node?.Id, $"$.structures[{ni}].hostConstraint", ex.Message); }
                 }
                 if(report.Diagnostics.Any(d=>d.Severity==CheckSeverity.Fail))return Finish(report);
                 // Parser has already verified globally unique IDs. Remaining members
@@ -248,6 +318,38 @@ namespace SteelStructureSuite.Services.Dsl
             return Finish(report);
         }
 
+        private static void AppendTrimToHostDepends(IModelingIrOp op, List<string> trimToHost)
+        {
+            if (op == null || trimToHost == null || trimToHost.Count == 0) return;
+            List<string> list = null;
+            if (op is CreateProfileRevolutionOp r) list = r.DependsOnList;
+            else if (op is CreateSphericalCapOp c) list = c.DependsOnList;
+            else if (op is CreateEllipsoidalHeadOp h) list = h.DependsOnList;
+            else if (op is CreateSphericalJointOp j) list = j.DependsOnList;
+            else if (op is CreateWeldedGratingOp g) list = g.DependsOnList;
+            else if (op is CreateProfileExtrusionOp e)
+            {
+                if (e.DependsOn is List<string> el) list = el;
+                else { list = e.DependsOn?.ToList() ?? new List<string>(); e.DependsOn = list; }
+            }
+            else if (op is CreateCircularTubePathOp t)
+            {
+                if (t.DependsOn is List<string> tl) list = tl;
+                else { list = t.DependsOn?.ToList() ?? new List<string>(); t.DependsOn = list; }
+            }
+            else if (op is CreateClippedSteelStockOp cs)
+            {
+                if (cs.DependsOn is List<string> csl) list = csl;
+                else { list = cs.DependsOn?.ToList() ?? new List<string>(); cs.DependsOn = list; }
+            }
+            if (list == null) return;
+            foreach (var id in trimToHost)
+            {
+                if (!string.IsNullOrWhiteSpace(id) && !list.Contains(id, StringComparer.OrdinalIgnoreCase))
+                    list.Add(id);
+            }
+        }
+
         private static DslValidationReport Finish(DslValidationReport r)
         {
             r.FailCount=r.Diagnostics.Count(d=>d.Severity==CheckSeverity.Fail);
@@ -300,10 +402,24 @@ namespace SteelStructureSuite.Services.Dsl
                 {
                     var e=items[i];var s=raw.Structures[i];string path=$"$.structures[{i}]";
                     if(s==null)continue;
+                    if(s.StructureType==DslEllipsoidalHead.Type)
+                    {
+                        Keys(e,"id tag structureType placement material ellipsoidalHead trimToHost hostConstraint pattern",path,r);
+                        Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
+                        Keys(Find(e,"hostConstraint"),"hostId side clearanceMm",path+".hostConstraint",r);
+                        Keys(Find(e,"pattern"),"type axisOrigin axis count totalAngleDeg stepAngleDeg direction spacingMm planePoint planeNormal keepSource",path+".pattern",r);
+                        var head=Find(e,"ellipsoidalHead");
+                        Keys(head,"outerDiameterMm riseMm wallThicknessMm straightFlangeMm axis role sourceId",path+".ellipsoidalHead",r);
+                        foreach(var k in new[]{"outerDiameterMm","riseMm","wallThicknessMm","axis","role"})
+                            if(Find(head,k)==null)Fail(r,s.Id,path+".ellipsoidalHead."+k,"Explicit ellipsoidal head required field.");
+                        continue;
+                    }
                     if(s.StructureType==DslSphericalCap.Type)
                     {
-                        Keys(e,"id tag structureType placement material sphericalCap",path,r);
+                        Keys(e,"id tag structureType placement material sphericalCap trimToHost hostConstraint pattern",path,r);
                         Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
+                        Keys(Find(e,"hostConstraint"),"hostId side clearanceMm",path+".hostConstraint",r);
+                        Keys(Find(e,"pattern"),"type axisOrigin axis count totalAngleDeg stepAngleDeg direction spacingMm planePoint planeNormal keepSource",path+".pattern",r);
                         var cap=Find(e,"sphericalCap");
                         Keys(cap,"baseDiameterMm riseMm wallThicknessMm axis role",path+".sphericalCap",r);
                         foreach(var k in new[]{"baseDiameterMm","riseMm","wallThicknessMm","axis","role"})
@@ -312,8 +428,10 @@ namespace SteelStructureSuite.Services.Dsl
                     }
                     if(s.StructureType==DslSphericalJoint.Type)
                     {
-                        Keys(e,"id tag structureType placement material sphericalJoint",path,r);
+                        Keys(e,"id tag structureType placement material sphericalJoint trimToHost hostConstraint pattern",path,r);
                         Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
+                        Keys(Find(e,"hostConstraint"),"hostId side clearanceMm",path+".hostConstraint",r);
+                        Keys(Find(e,"pattern"),"type axisOrigin axis count totalAngleDeg stepAngleDeg direction spacingMm planePoint planeNormal keepSource",path+".pattern",r);
                         var sj=Find(e,"sphericalJoint");
                         Keys(sj,"outerDiameterMm wallThicknessMm boreDiameterMm boreAxis role sourceId",path+".sphericalJoint",r);
                         foreach(var k in new[]{"outerDiameterMm","wallThicknessMm","boreDiameterMm","boreAxis","role"})
@@ -322,8 +440,10 @@ namespace SteelStructureSuite.Services.Dsl
                     }
                     if(s.StructureType==DslClippedSteelStock.Type)
                     {
-                        Keys(e,"id tag structureType placement material clippedSteelStock",path,r);
+                        Keys(e,"id tag structureType placement material clippedSteelStock trimToHost hostConstraint pattern",path,r);
                         Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
+                        Keys(Find(e,"hostConstraint"),"hostId side clearanceMm",path+".hostConstraint",r);
+                        Keys(Find(e,"pattern"),"type axisOrigin axis count totalAngleDeg stepAngleDeg direction spacingMm planePoint planeNormal keepSource",path+".pattern",r);
                         var cs=Find(e,"clippedSteelStock");
                         Keys(cs,"section spanMm deltaZMm sectionRollDeg memberMachining clipPlanes role",path+".clippedSteelStock",r);
                         foreach(var plane in Children(Find(cs,"clipPlanes")))Keys(plane,"point normal",path+".clippedSteelStock.clipPlanes",r);
@@ -333,8 +453,10 @@ namespace SteelStructureSuite.Services.Dsl
                     }
                     if(s.StructureType==DslCircularTubePath.Type)
                     {
-                        Keys(e,"id tag structureType placement material circularTubePath",path,r);
+                        Keys(e,"id tag structureType placement material circularTubePath trimToHost hostConstraint pattern",path,r);
                         Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
+                        Keys(Find(e,"hostConstraint"),"hostId side clearanceMm",path+".hostConstraint",r);
+                        Keys(Find(e,"pattern"),"type axisOrigin axis count totalAngleDeg stepAngleDeg direction spacingMm planePoint planeNormal keepSource",path+".pattern",r);
                         var tp=Find(e,"circularTubePath");
                         Keys(tp,"axisX axisY points cornerRadiiMm helixRadiusMm helixRiseMm helixSweepDeg outerDiameterMm wallThicknessMm startCapMm endCapMm role",path+".circularTubePath",r);
                         bool helix=Find(tp,"helixRadiusMm")!=null||Find(tp,"helixRiseMm")!=null||Find(tp,"helixSweepDeg")!=null;
@@ -348,24 +470,32 @@ namespace SteelStructureSuite.Services.Dsl
                     }
                     if(s.StructureType==DslWeldedGrating.Type)
                     {
-                        Keys(e,"id tag structureType placement material weldedGratingPanel",path,r);
+                        Keys(e,"id tag structureType placement material weldedGratingPanel trimToHost hostConstraint pattern",path,r);
                         Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
+                        Keys(Find(e,"hostConstraint"),"hostId side clearanceMm",path+".hostConstraint",r);
+                        Keys(Find(e,"pattern"),"type axisOrigin axis count totalAngleDeg stepAngleDeg direction spacingMm planePoint planeNormal keepSource",path+".pattern",r);
                         Keys(Find(e,"weldedGratingPanel"),"role lengthMm widthMm bearingDepthMm bearingThicknessMm bearingPitchMm crossbarShape crossbarDiameterMm crossbarDepthMm crossbarThicknessMm crossbarPitchMm bandThicknessMm noseProjectionMm noseThicknessMm bearingCount crossbarCount",path+".weldedGratingPanel",r);
                         continue;
                     }
                     if(s.StructureType==DslProfileRevolution.Type)
                     {
-                        Keys(e,"id tag structureType placement material profileRevolution",path,r);
+                        Keys(e,"id tag structureType placement material profileRevolution trimToHost hostConstraint pattern",path,r);
                         Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
+                        Keys(Find(e,"hostConstraint"),"hostId side clearanceMm",path+".hostConstraint",r);
+                        Keys(Find(e,"pattern"),"type axisOrigin axis count totalAngleDeg stepAngleDeg direction spacingMm planePoint planeNormal keepSource",path+".pattern",r);
                         var spec=Find(e,"profileRevolution");
-                        Keys(spec,"profile circularTube axis radialDirection radiusMm sweepDeg role sourceId",path+".profileRevolution",r);
+                        Keys(spec,"profile circularTube curveSegments allowAxisTouch helixRiseMm axis radialDirection radiusMm sweepDeg role sourceId",path+".profileRevolution",r);
                         Keys(Find(spec,"circularTube"),"outerDiameterMm wallThicknessMm",path+".profileRevolution.circularTube",r);
+                        foreach(var seg in Children(Find(spec,"curveSegments")))
+                            Keys(seg,"type start end mid center semiAxisR semiAxisZ startAngleDeg endAngleDeg points",path+".profileRevolution.curveSegments",r);
                         continue;
                     }
                     if(s.StructureType==DslProfileExtrusion.Type)
                     {
-                        Keys(e,"id tag structureType placement material profileExtrusion",path,r);
+                        Keys(e,"id tag structureType placement material profileExtrusion trimToHost hostConstraint pattern",path,r);
                         Keys(Find(e,"placement"),"mode origin rotationDeg",path+".placement",r);
+                        Keys(Find(e,"hostConstraint"),"hostId side clearanceMm",path+".hostConstraint",r);
+                        Keys(Find(e,"pattern"),"type axisOrigin axis count totalAngleDeg stepAngleDeg direction spacingMm planePoint planeNormal keepSource",path+".pattern",r);
                         var pe=Find(e,"profileExtrusion");
                         Keys(pe,"profile profileBulges holes trimAgainst trimTubeOuterEnvelopeAgainst sphereFitAgainst clipPlanes transverseBores axisX axisY direction lengthMm role sourceId",path+".profileExtrusion",r);
                         foreach(var plane in Children(Find(pe,"clipPlanes")))Keys(plane,"point normal",path+".profileExtrusion.clipPlanes",r);

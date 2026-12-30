@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using SteelStructureSuite.Domain.Models;
 
 namespace SteelStructureSuite.Services.Takeoff
@@ -15,6 +16,10 @@ namespace SteelStructureSuite.Services.Takeoff
         public int NutCount { get; set; }
         public int WasherCount { get; set; }
         public double WastagePercent { get; set; }
+        /// <summary>规格或等级缺失时标记为未指定。</summary>
+        public bool IsSpecUnspecified { get; set; }
+        /// <summary>提示信息（如规格未定告警）。</summary>
+        public string Note { get; set; } = string.Empty;
     }
 
     /// <summary>焊缝与耗材估算结果（经验系数口径，仅供投标/备料估算）。</summary>
@@ -35,6 +40,14 @@ namespace SteelStructureSuite.Services.Takeoff
         public double FireproofPricePerM2 { get; set; } = 85.0;
         public double BoltSetUnitPrice { get; set; } = 8.5;
         public double FastenerWastagePercent { get; set; } = 5.0;
+        /// <summary>每吨钢构折算焊缝长度（m/t），默认 18.0。</summary>
+        public double WeldMetersPerTon { get; set; } = 18.0;
+        /// <summary>每吨钢构折算焊材用量（kg/t），默认 16.0。</summary>
+        public double FillerKgPerTon { get; set; } = 16.0;
+        /// <summary>防火涂装面积系数（0~1），默认 1.0。</summary>
+        public double FireproofAreaRatio { get; set; } = 1.0;
+        /// <summary>焊材单价（元/kg），默认 0 保持既有造价口径兼容。</summary>
+        public double FillerMetalUnitPricePerKg { get; set; } = 0.0;
     }
 
     public sealed class CostSummaryResult
@@ -44,8 +57,9 @@ namespace SteelStructureSuite.Services.Takeoff
         public double CorrosionPaintCost { get; set; }
         public double FireproofCost { get; set; }
         public double FastenerCost { get; set; }
+        public double FillerMetalCost { get; set; }
         public double TotalEstimatedCost =>
-            Math.Round(SteelMaterialCost + FabricationCost + CorrosionPaintCost + FireproofCost + FastenerCost, 2);
+            Math.Round(SteelMaterialCost + FabricationCost + CorrosionPaintCost + FireproofCost + FastenerCost + FillerMetalCost, 2);
     }
 
     /// <summary>
@@ -53,16 +67,71 @@ namespace SteelStructureSuite.Services.Takeoff
     /// </summary>
     public static class TakeoffDeepeningRules
     {
-        private static bool IsFastenerItem(MemberPartBillItem x)
+        private static readonly Regex ConcreteGradeRegex = new Regex(@"^C\d{2}(\b|[^\w])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        private enum FastenerCategory
         {
-            return x != null &&
-                   ((x.ShapeTypeName ?? string.Empty).Contains("螺栓") ||
-                    (x.ShapeTypeName ?? string.Empty).Contains("锚栓") ||
-                    (x.PartRole ?? string.Empty).Contains("螺栓") ||
-                    (x.PartRole ?? string.Empty).Contains("锚栓"));
+            StandardBolt = 0,
+            TensionControlHighStrengthBolt = 1,
+            AnchorBolt = 2
         }
 
-        /// <summary>从材料明细中聚合紧固件打包清单（按规格/等级合并，按损耗率向上取整，配螺母与双垫片）。</summary>
+        /// <summary>判断明细项是否为混凝土构件（避免将带体积的钢板/花纹钢板误判为混凝土）。</summary>
+        public static bool IsConcreteItem(MemberPartBillItem x)
+        {
+            if (x == null) return false;
+            string shape = x.ShapeTypeName ?? string.Empty;
+            string role = x.PartRole ?? string.Empty;
+            if (shape.Contains("混凝土") || role.Contains("混凝土")) return true;
+            string mat = (x.Material ?? string.Empty).Trim();
+            return mat.Length >= 3 && ConcreteGradeRegex.IsMatch(mat);
+        }
+
+        private static bool ContainsAnyIgnoreCase(string text, params string[] keywords)
+        {
+            if (string.IsNullOrEmpty(text)) return false;
+            foreach (var kw in keywords)
+            {
+                if (text.IndexOf(kw, StringComparison.OrdinalIgnoreCase) >= 0)
+                    return true;
+            }
+            return false;
+        }
+
+        private static bool IsFastenerItem(MemberPartBillItem x)
+        {
+            if (x == null) return false;
+            string shape = x.ShapeTypeName ?? string.Empty;
+            string role = x.PartRole ?? string.Empty;
+            string section = x.SectionName ?? string.Empty;
+            return ContainsAnyIgnoreCase(shape, "螺栓", "锚栓", "地脚", "栓钉", "螺杆", "螺柱", "Bolt", "Anchor", "Stud") ||
+                   ContainsAnyIgnoreCase(role, "螺栓", "锚栓", "地脚", "栓钉", "螺杆", "螺柱", "Bolt", "Anchor", "Stud") ||
+                   ContainsAnyIgnoreCase(section, "螺栓", "锚栓", "地脚", "栓钉", "螺杆", "螺柱", "Bolt", "Anchor", "Stud");
+        }
+
+        private static FastenerCategory GetFastenerCategory(MemberPartBillItem x)
+        {
+            string shape = x.ShapeTypeName ?? string.Empty;
+            string role = x.PartRole ?? string.Empty;
+            string section = x.SectionName ?? string.Empty;
+            string grade = x.Material ?? string.Empty;
+            if (ContainsAnyIgnoreCase(shape, "锚栓", "地脚", "Anchor") ||
+                ContainsAnyIgnoreCase(role, "锚栓", "地脚", "Anchor") ||
+                ContainsAnyIgnoreCase(section, "锚栓", "地脚", "Anchor"))
+            {
+                return FastenerCategory.AnchorBolt;
+            }
+            if ((ContainsAnyIgnoreCase(shape, "扭剪", "TC") ||
+                 ContainsAnyIgnoreCase(role, "扭剪", "TC") ||
+                 ContainsAnyIgnoreCase(section, "扭剪", "TC")) &&
+                grade.IndexOf("10.9", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return FastenerCategory.TensionControlHighStrengthBolt;
+            }
+            return FastenerCategory.StandardBolt;
+        }
+
+        /// <summary>从材料明细中聚合紧固件打包清单（按规格/等级/类别合并，按损耗率向上取整，区分锚栓与扭剪型高强螺栓配比）。</summary>
         public static List<FastenerPackRow> BuildFastenerPackingList(
             IEnumerable<MemberPartBillItem> items,
             double wastagePercent = 5.0)
@@ -76,24 +145,47 @@ namespace SteelStructureSuite.Services.Takeoff
             var grouped = boltItems
                 .GroupBy(x => new
                 {
-                    Spec = string.IsNullOrWhiteSpace(x.SectionName) ? "M20" : x.SectionName.Trim(),
-                    Grade = string.IsNullOrWhiteSpace(x.Material) ? "10.9S" : x.Material.Trim()
+                    Spec = string.IsNullOrWhiteSpace(x.SectionName) ? "规格未定" : x.SectionName.Trim(),
+                    Grade = string.IsNullOrWhiteSpace(x.Material) ? "等级未定" : x.Material.Trim(),
+                    Category = GetFastenerCategory(x)
                 })
-                .OrderBy(g => g.Key.Spec, StringComparer.OrdinalIgnoreCase);
+                .OrderBy(g => g.Key.Spec, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(g => g.Key.Grade, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(g => g.Key.Category);
 
             foreach (var g in grouped)
             {
                 int net = g.Sum(x => x.Count);
                 int order = (int)Math.Ceiling(net * wasteFactor);
+                int nutCount;
+                int washerCount;
+                switch (g.Key.Category)
+                {
+                    case FastenerCategory.AnchorBolt:
+                        nutCount = order * 2;
+                        washerCount = order;
+                        break;
+                    case FastenerCategory.TensionControlHighStrengthBolt:
+                        nutCount = order;
+                        washerCount = order;
+                        break;
+                    default:
+                        nutCount = order;
+                        washerCount = order * 2;
+                        break;
+                }
+                bool unspecified = g.Key.Spec == "规格未定" || g.Key.Grade == "等级未定";
                 rows.Add(new FastenerPackRow
                 {
                     Designation = g.Key.Spec,
                     Grade = g.Key.Grade,
                     NetBoltCount = net,
                     OrderBoltCount = order,
-                    NutCount = order,
-                    WasherCount = order * 2,
-                    WastagePercent = Math.Round(wastagePercent, 1)
+                    NutCount = nutCount,
+                    WasherCount = washerCount,
+                    WastagePercent = Math.Round(wastagePercent, 1),
+                    IsSpecUnspecified = unspecified,
+                    Note = unspecified ? "规格或等级未指定，请核对图纸" : string.Empty
                 });
             }
             return rows;
@@ -110,7 +202,7 @@ namespace SteelStructureSuite.Services.Takeoff
             double fireproofAreaRatio = 1.0)
         {
             if (items == null) return new WeldConsumableEstimate();
-            var steelOnly = items.Where(x => x != null && x.TotalVolumeM3 <= 0.0 && !IsFastenerItem(x)).ToList();
+            var steelOnly = items.Where(x => x != null && !IsConcreteItem(x) && !IsFastenerItem(x)).ToList();
             double totalKg = steelOnly.Sum(x => x.TotalWeightKg);
             double totalSurface = steelOnly.Sum(x => x.TotalSurfaceAreaM2);
             double tons = totalKg * 0.001;
@@ -124,17 +216,21 @@ namespace SteelStructureSuite.Services.Takeoff
             };
         }
 
-        /// <summary>按用户单价估算钢材、制作、防腐、防火与紧固件参考总造价（主体钢材已排除紧固件，避免双重计价）。</summary>
+        /// <summary>按用户单价估算钢材、制作、防腐、防火、紧固件与焊材参考总造价（主体钢材已排除紧固件与混凝土，避免双重计价）。</summary>
         public static CostSummaryResult BuildCostSummary(
             IEnumerable<MemberPartBillItem> items,
             CostPricingOptions pricing = null)
         {
             pricing = pricing ?? new CostPricingOptions();
             var list = items?.ToList() ?? new List<MemberPartBillItem>();
-            WeldConsumableEstimate est = EstimateWeldAndConsumables(list);
+            WeldConsumableEstimate est = EstimateWeldAndConsumables(
+                list,
+                pricing.WeldMetersPerTon,
+                pricing.FillerKgPerTon,
+                pricing.FireproofAreaRatio);
             List<FastenerPackRow> fasteners = BuildFastenerPackingList(list, pricing.FastenerWastagePercent);
             double tons = est.TotalSteelWeightKg * 0.001;
-            double corrosionArea = list.Where(x => x != null && x.TotalVolumeM3 <= 0.0 && !IsFastenerItem(x)).Sum(x => x.TotalSurfaceAreaM2);
+            double corrosionArea = list.Where(x => x != null && !IsConcreteItem(x) && !IsFastenerItem(x)).Sum(x => x.TotalSurfaceAreaM2);
             int totalBoltSets = fasteners.Sum(f => f.OrderBoltCount);
 
             return new CostSummaryResult
@@ -143,7 +239,8 @@ namespace SteelStructureSuite.Services.Takeoff
                 FabricationCost = Math.Round(tons * Math.Max(0.0, pricing.FabricationPricePerTon), 2),
                 CorrosionPaintCost = Math.Round(corrosionArea * Math.Max(0.0, pricing.CorrosionPaintPricePerM2), 2),
                 FireproofCost = Math.Round(est.FireproofCoatingAreaM2 * Math.Max(0.0, pricing.FireproofPricePerM2), 2),
-                FastenerCost = Math.Round(totalBoltSets * Math.Max(0.0, pricing.BoltSetUnitPrice), 2)
+                FastenerCost = Math.Round(totalBoltSets * Math.Max(0.0, pricing.BoltSetUnitPrice), 2),
+                FillerMetalCost = Math.Round(est.EstimatedFillerMetalKg * Math.Max(0.0, pricing.FillerMetalUnitPricePerKg), 2)
             };
         }
     }

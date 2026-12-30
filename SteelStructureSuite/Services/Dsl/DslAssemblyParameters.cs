@@ -135,6 +135,12 @@ namespace SteelStructureSuite.Services.Dsl
         // Canonical indices avoid aliases, duplicate binding bypasses and array growth.
         private static XmlElement ExplicitSlot(XmlElement node,string target)
         {
+            var head=Regex.Match(target??"", @"^ellipsoidalHead\.(outerDiameterMm|riseMm|wallThicknessMm|straightFlangeMm)$");
+            if(head.Success)
+            {
+                if(Child(node,"structureType")?.InnerText!=DslEllipsoidalHead.Type)throw Bad("ellipsoidal head binding requires actual head");
+                return Child(Child(node,"ellipsoidalHead"),head.Groups[1].Value);
+            }
             var cap=Regex.Match(target??"", @"^sphericalCap\.(baseDiameterMm|riseMm|wallThicknessMm)$");
             if(cap.Success)
             {
@@ -553,7 +559,7 @@ namespace SteelStructureSuite.Services.Dsl
                 else
                 {
                     if(!string.IsNullOrEmpty(b.Parameter)||slot.GetAttribute("type")!="number")throw Bad("number target requires terms");
-                    bool explicitNode=Child(node,"structureType")?.InnerText==DslProfileExtrusion.Type||Child(node,"structureType")?.InnerText==DslProfileRevolution.Type||Child(node,"structureType")?.InnerText==DslSphericalJoint.Type||Child(node,"structureType")?.InnerText==DslSphericalCap.Type||Child(node,"structureType")?.InnerText==DslWeldedGrating.Type||Child(node,"structureType")?.InnerText==DslCircularTubePath.Type||Child(node,"structureType")?.InnerText==DslClippedSteelStock.Type;
+                    bool explicitNode=Child(node,"structureType")?.InnerText==DslProfileExtrusion.Type||Child(node,"structureType")?.InnerText==DslProfileRevolution.Type||Child(node,"structureType")?.InnerText==DslSphericalJoint.Type||Child(node,"structureType")?.InnerText==DslSphericalCap.Type||Child(node,"structureType")?.InnerText==DslEllipsoidalHead.Type||Child(node,"structureType")?.InnerText==DslWeldedGrating.Type||Child(node,"structureType")?.InnerText==DslCircularTubePath.Type||Child(node,"structureType")?.InnerText==DslClippedSteelStock.Type;
                     if(explicitTarget||b.Target=="endPointOffsetZ"||b.Target=="rotationDeg"||b.Target=="options.sectionRollDeg"||explicitNode&&b.Target.StartsWith("origin",StringComparison.Ordinal))
                     {
                         bool angle=b.Target=="profileRevolution.sweepDeg"||b.Target=="clippedSteelStock.sectionRollDeg"||b.Target=="rotationDeg"||b.Target=="options.sectionRollDeg";

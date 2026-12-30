@@ -112,7 +112,7 @@ namespace SteelStructureSuite.Services.Takeoff
                             && x.Count > 0
                             && x.SingleLengthMm > 1.0
                             && x.UnitWeightKgPerM > 0.0
-                            && x.TotalVolumeM3 <= 0.0)
+                            && !TakeoffDeepeningRules.IsConcreteItem(x))
                 .GroupBy(x => new
                 {
                     Section = (x.SectionName ?? string.Empty).Trim(),

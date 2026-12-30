@@ -11,7 +11,8 @@ namespace SteelStructureSuite.Services.Dsl
         public string OpId {get;set;}
         public string SourceNodeId {get;set;}
         public ModelingIrOpKind Kind => ModelingIrOpKind.CreateSphericalJoint;
-        public IReadOnlyList<string> DependsOn {get;}=new List<string>();
+        public IReadOnlyList<string> DependsOn => DependsOnList;
+        public List<string> DependsOnList { get; } = new List<string>();
         public DslStructureSpec Source {get;set;}
         public double VolumeMm3 {get;set;}
         public double[][] Bounds {get;set;}
@@ -32,15 +33,15 @@ namespace SteelStructureSuite.Services.Dsl
             var s=n?.SphericalJoint;var p=n?.Placement;
             if(s==null||n.StructureType!=Type||p==null||p.Mode!="world"||p.RotationDeg.GetValueOrDefault()!=0||
                 !Vec(p.Origin,1e8)||string.IsNullOrWhiteSpace(n.Material)||string.IsNullOrWhiteSpace(s.Role)||
-                n.Geometry!=null||n.Options!=null||n.Sections!=null||n.ProfileExtrusion!=null||n.ProfileRevolution!=null||n.SphericalCap!=null||n.WeldedGratingPanel!=null||
+                n.Geometry!=null||n.Options!=null||n.Sections!=null||n.ProfileExtrusion!=null||n.ProfileRevolution!=null||n.SphericalCap!=null||n.EllipsoidalHead!=null||n.WeldedGratingPanel!=null||
                 n.Engineering!=null||n.WeldedGratingPanel!=null||n.CircularTubePath!=null||n.DecomposeToMembers==true)
                 throw new ArgumentException("SphericalJoint requires explicit geometry-only world center, role and material.");
             if(!Fin(s.OuterDiameterMm)||!Fin(s.WallThicknessMm)||!Fin(s.BoreDiameterMm)||
                 s.OuterDiameterMm<10||s.OuterDiameterMm>2000||s.WallThicknessMm<0||
                 s.WallThicknessMm>=s.OuterDiameterMm/2||
-                s.BoreDiameterMm<=0||s.BoreDiameterMm>=s.OuterDiameterMm-1||
-                !Vec(s.BoreAxis,1.00000001)||Math.Abs(DslProfileExtrusion.Dot(s.BoreAxis,s.BoreAxis)-1)>1e-9)
-                throw new ArgumentException("SphericalJoint requires actual diameter, a solid (wall=0) or positive shell thickness, through bore and unit axis.");
+                s.BoreDiameterMm<=0||s.BoreDiameterMm>=s.OuterDiameterMm-1)
+                throw new DslFieldException("sphericalJoint.outerDiameterMm","SphericalJoint requires actual diameter, a solid (wall=0) or positive shell thickness, and through bore.");
+            s.BoreAxis=DslVectorMath.NormalizeUnit(s.BoreAxis,"sphericalJoint.boreAxis");
             double r=s.OuterDiameterMm/2, b=s.BoreDiameterMm/2, ri=r-s.WallThicknessMm;
             if(s.WallThicknessMm>0&&s.WallThicknessMm<.5)throw new ArgumentException("Sphere shell thickness <0.5mm unsupported.");
             double volume=Remaining(r,b)-(s.WallThicknessMm>0?Remaining(ri,b):0);

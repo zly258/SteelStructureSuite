@@ -214,6 +214,10 @@
     <Compile Include="Services\Dsl\DslProfileRevolution.cs" />
     <Compile Include="Services\Dsl\DslSphericalJoint.cs" />
     <Compile Include="Services\Dsl\DslSphericalCap.cs" />
+    <Compile Include="Services\Dsl\DslEllipsoidalHead.cs" />
+    <Compile Include="Services\Dsl\DslVectorMath.cs" />
+    <Compile Include="Services\Dsl\DslHostConstraintValidator.cs" />
+    <Compile Include="Services\Dsl\DslPatternExpander.cs" />
     <Compile Include="Services\Dsl\DslWeldedGrating.cs" />
     <Compile Include="Services\Dsl\DslCircularTubePath.cs" />
     <Compile Include="Services\Dsl\DslClippedSteelStock.cs" />
@@ -247,6 +251,7 @@
     <Compile Include="Services\Dsl\Cad\DslProfileRevolutionCad.cs" />
     <Compile Include="Services\Dsl\Cad\DslSphericalJointCad.cs" />
     <Compile Include="Services\Dsl\Cad\DslSphericalCapCad.cs" />
+    <Compile Include="Services\Dsl\Cad\DslEllipsoidalHeadCad.cs" />
     <Compile Include="Services\Dsl\Cad\DslWeldedGratingCad.cs" />
     <Compile Include="Services\Dsl\Cad\DslCircularTubePathCad.cs" />
     <Compile Include="Services\Dsl\Cad\DslClippedSteelStockCad.cs" />

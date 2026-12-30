@@ -5,7 +5,6 @@
       "shapeType": "Angle",
       "count": 57,
       "designations": [
-        "L75x75x6",
         "L25x25x3",
         "L30x30x3",
         "L30x30x4",
@@ -29,6 +28,7 @@
         "L70x70x7",
         "L70x70x8",
         "L75x75x5",
+        "L75x75x6",
         "L75x75x8",
         "L80x80x6",
         "L80x80x7",
@@ -68,10 +68,10 @@
       "shapeType": "CastellatedHBeam",
       "count": 5,
       "designations": [
+        "CH400x180x8x12",
         "CH500x200x8x13",
         "CH600x220x10x15",
         "CH750x250x12x18",
-        "CH400x180x8x12",
         "CH900x300x14x22"
       ]
     },
@@ -79,7 +79,6 @@
       "shapeType": "Channel",
       "count": 46,
       "designations": [
-        "C16a",
         "C5",
         "C6.3",
         "C8",
@@ -87,6 +86,7 @@
         "C12.6",
         "C14a",
         "C14b",
+        "C16a",
         "C16b",
         "C18a",
         "C18b",
@@ -196,11 +196,11 @@
       "shapeType": "CorrugatedWebHBeam",
       "count": 5,
       "designations": [
-        "CWH500x220x3x12",
-        "CWH700x250x4x14",
-        "CWH900x300x5x16",
         "CWH400x200x3x10",
-        "CWH600x250x3.5x14"
+        "CWH500x220x3x12",
+        "CWH600x250x3.5x14",
+        "CWH700x250x4x14",
+        "CWH900x300x5x16"
       ]
     },
     {
@@ -211,11 +211,11 @@
         "QU80",
         "QU100",
         "QU120",
+        "P24",
+        "P30",
         "P38",
         "P43",
         "P50",
-        "P24",
-        "P30",
         "P60"
       ]
     },
@@ -283,11 +283,11 @@
       "shapeType": "HBeam",
       "count": 66,
       "designations": [
-        "HW200x200x8x12",
         "HW100x100x6x8",
         "HW125x125x6.5x9",
         "HW150x150x7x10",
         "HW175x175x7.5x11",
+        "HW200x200x8x12",
         "HW250x250x9x14",
         "HW250x255x14x14",
         "HW300x300x10x15",
@@ -409,7 +409,6 @@
       "shapeType": "PipeTube",
       "count": 51,
       "designations": [
-        "P114x6",
         "P20x2.5",
         "P25x2.5",
         "P32x3.2",
@@ -427,6 +426,7 @@
         "P102x4.5",
         "P108x5",
         "P114x5",
+        "P114x6",
         "P127x5",
         "P133x6",
         "P140x6",
@@ -466,7 +466,6 @@
       "shapeType": "RectTube",
       "count": 42,
       "designations": [
-        "F200x100x8",
         "RHS40x20x2.5",
         "RHS50x30x3",
         "RHS60x40x3",
@@ -494,6 +493,7 @@
         "RHS160x80x6",
         "RHS180x100x6",
         "RHS200x100x6",
+        "F200x100x8",
         "RHS200x100x10",
         "RHS200x120x8",
         "RHS200x150x8",
@@ -723,10 +723,10 @@
       "shapeType": "WeldedHBeamUnequal",
       "count": 8,
       "designations": [
-        "BHU500x200/300x10x16/20",
         "BHU350x160x220x8x12x14",
         "BHU400x180x240x8x12x16",
         "BHU500x200x280x10x14x18",
+        "BHU500x200/300x10x16/20",
         "BHU600x220x320x12x16x22",
         "BHU750x250x350x12x18x25",
         "BHU900x300x400x14x20x28",

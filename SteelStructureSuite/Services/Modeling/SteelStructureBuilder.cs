@@ -4317,7 +4317,8 @@ namespace SteelStructureSuite.Services.Modeling
                 holeCut.CreateFrustum(rOut * 2.4, holeR, holeR, holeR);
                 holeCut.TransformBy(Matrix3d.Rotation(Math.PI * 0.5, Vector3d.YAxis, Point3d.Origin));
                 holeCut.TransformBy(Matrix3d.Displacement(new Vector3d(rOut * 0.5, 0, holeZ)));
-                try { skirtShell.BooleanOperation(BooleanOperationType.BoolSubtract, holeCut); } catch { }
+                try { skirtShell.BooleanOperation(BooleanOperationType.BoolSubtract, holeCut); }
+                catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("[SteelStructureBuilder] " + ex.Message); }
             }
 
             parts.Add(new SolidMemberPart
@@ -8700,7 +8701,7 @@ namespace SteelStructureSuite.Services.Modeling
                 transparency = target.Transparency;
                 captured = true;
             }
-            catch { }
+            catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("[SteelStructureBuilder] " + ex.Message); }
 
             target.CopyFrom(source);
 
