@@ -212,7 +212,7 @@
       "terms": [
         {
           "parameter": "spanMm",
-          "coefficient": 0.1666666667
+          "coefficient": 0.166666666666667
         }
       ]
     },
@@ -241,7 +241,7 @@
       "terms": [
         {
           "parameter": "spanMm",
-          "coefficient": 0.3333333333
+          "coefficient": 0.333333333333333
         }
       ]
     },
@@ -299,7 +299,7 @@
       "terms": [
         {
           "parameter": "spanMm",
-          "coefficient": 0.6666666667
+          "coefficient": 0.666666666666667
         }
       ]
     },
@@ -328,7 +328,7 @@
       "terms": [
         {
           "parameter": "spanMm",
-          "coefficient": 0.8333333333
+          "coefficient": 0.833333333333333
         }
       ]
     },
@@ -425,7 +425,7 @@
       "terms": [
         {
           "parameter": "spanMm",
-          "coefficient": 0.1666666667
+          "coefficient": 0.166666666666667
         }
       ]
     },
@@ -464,7 +464,7 @@
       "terms": [
         {
           "parameter": "spanMm",
-          "coefficient": 0.3333333333
+          "coefficient": 0.333333333333333
         }
       ]
     },
@@ -556,7 +556,7 @@
       "terms": [
         {
           "parameter": "spanMm",
-          "coefficient": 0.6666666667
+          "coefficient": 0.666666666666667
         }
       ]
     },
@@ -570,7 +570,7 @@
         },
         {
           "parameter": "ridgeRiseMm",
-          "coefficient": 0.6666666667
+          "coefficient": 0.666666666666667
         }
       ]
     },
@@ -609,7 +609,7 @@
       "terms": [
         {
           "parameter": "spanMm",
-          "coefficient": 0.8333333333
+          "coefficient": 0.833333333333333
         }
       ]
     },
@@ -623,7 +623,7 @@
         },
         {
           "parameter": "ridgeRiseMm",
-          "coefficient": 0.3333333333
+          "coefficient": 0.333333333333333
         }
       ]
     },

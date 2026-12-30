@@ -196,7 +196,7 @@
           "coefficient": 1.0
         }
       ],
-      "constant": -715.625957
+      "constant": -715.626
     },
     {
       "nodeId": "wp_BR",
@@ -217,7 +217,7 @@
           "coefficient": 1.0
         }
       ],
-      "constant": -715.625957
+      "constant": -715.626
     },
     {
       "nodeId": "kb_L",
@@ -228,7 +228,7 @@
           "coefficient": 1.0
         }
       ],
-      "constant": -155.625957
+      "constant": -155.626
     },
     {
       "nodeId": "kb_R",
@@ -249,7 +249,7 @@
           "coefficient": 1.0
         }
       ],
-      "constant": -155.625957
+      "constant": -155.626
     },
     {
       "nodeId": "deck_1",

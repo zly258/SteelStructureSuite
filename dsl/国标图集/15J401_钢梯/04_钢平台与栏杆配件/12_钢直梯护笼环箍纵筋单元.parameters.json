@@ -65,7 +65,7 @@
           "coefficient": 0.984807753012208
         }
       ],
-      "constant": 4.405498
+      "constant": 4.405486445727
     },
     {
       "nodeId": "rib_2",
@@ -76,7 +76,7 @@
           "coefficient": 0.766044443118978
         }
       ],
-      "constant": 18.984108
+      "constant": 18.984144908358
     },
     {
       "nodeId": "rib_3",
@@ -98,7 +98,7 @@
           "coefficient": -0.7660444431189779
         }
       ],
-      "constant": 6.727397
+      "constant": 6.727355091642
     },
     {
       "nodeId": "rib_5",
@@ -109,7 +109,7 @@
           "coefficient": -0.984807753012208
         }
       ],
-      "constant": -11.351426
+      "constant": -11.351386445727
     },
     {
       "nodeId": "rib_1",
@@ -120,7 +120,7 @@
           "coefficient": -0.17364817766693033
         }
       ],
-      "constant": -21.08534
+      "constant": -21.085337816574
     },
     {
       "nodeId": "rib_2",
@@ -131,7 +131,7 @@
           "coefficient": 0.6427876096865393
         }
       ],
-      "constant": -10.178588
+      "constant": -10.178563390289
     },
     {
       "nodeId": "rib_3",
@@ -153,7 +153,7 @@
           "coefficient": 0.6427876096865395
         }
       ],
-      "constant": 20.46319
+      "constant": 20.463236609711
     },
     {
       "nodeId": "rib_5",
@@ -164,7 +164,7 @@
           "coefficient": -0.17364817766693047
         }
       ],
-      "constant": 18.30697
+      "constant": 18.306962183426
     },
     {
       "nodeId": "rib_1",
