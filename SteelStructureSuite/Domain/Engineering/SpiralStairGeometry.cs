@@ -43,12 +43,18 @@ namespace SteelStructureSuite.Domain.Engineering
             PostIntervals = Math.Max(1, (int)Math.Ceiling(OuterHelixLength / 1100));
         }
         private static bool Positive(double d) => d > 0 && !double.IsInfinity(d) && !double.IsNaN(d);
+
+        /// <summary>当前踏步构造的真实材料规格说明（仅描述几何采用的名义截面，不作工程认证）。</summary>
+        public string TreadSpecification => Welded
+            ? $"花纹钢板 t={Thickness:0.#}mm + 2×L{AngleLeg:0.#}×{AngleLeg:0.#}×{AngleThickness:0.#} 角钢焊接"
+            : $"花纹钢板 t={Thickness:0.#}mm 折弯，踏面深 {Depth:0.#}mm，上下翻边 {Lip:0.#}mm";
+
         public static string Describe(SteelStructureParams p)
         {
             try
             {
                 var g = new SpiralStairGeometry(p);
-                return $"{g.Steps} 级；步高 {g.Rise:0.#}；中线弧向步距 {g.MidArcRun:0.#}；外侧 {g.OuterArcRun:0.#} mm"
+                return $"{g.Steps} 级；步高 {g.Rise:0.#}；中线弧向步距 {g.MidArcRun:0.#}；外侧 {g.OuterArcRun:0.#} mm；{g.TreadSpecification}"
                     + (g.NeedsReview ? "（几何尺寸需复核）" : "（非工程验算）");
             }
             catch (ArgumentException ex) { return ex.Message; }

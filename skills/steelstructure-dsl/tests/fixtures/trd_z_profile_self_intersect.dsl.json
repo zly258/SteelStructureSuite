@@ -1,0 +1,24 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "contract fixtures",
+    "displayName": "self-intersecting Z tread profile",
+    "units": { "length": "mm", "angle": "deg", "force": "kN" }
+  },
+  "structures": [
+    {
+      "id": "TRD_Z_001",
+      "structureType": "ProfileExtrusion",
+      "material": "304",
+      "placement": { "mode": "world", "origin": [0, 0, 0], "rotationDeg": 0 },
+      "profileExtrusion": {
+        "profile": [[0, -30], [4, -30], [4, -4], [242, -4], [242, 26], [246, 26], [246, 0], [0, 0]],
+        "axisX": [1, 0, 0],
+        "axisY": [0, 1, 0],
+        "direction": [0, 0, 1],
+        "lengthMm": 898,
+        "role": "plate"
+      }
+    }
+  ]
+}

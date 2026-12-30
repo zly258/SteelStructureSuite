@@ -1,0 +1,19 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "contract fixtures",
+    "displayName": "valid linear member",
+    "units": { "length": "mm", "angle": "deg", "force": "kN" }
+  },
+  "structures": [
+    {
+      "id": "LM_VALID",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": { "mode": "world", "origin": [0, 0, 0], "rotationDeg": 0 },
+      "geometry": { "span": 3000 },
+      "sections": { "columnSection": "HN200x100x5.5x8" },
+      "options": { "baseType": "None", "sectionOrientation": "Vertical", "sectionAlign": "Center", "planAlign": "Center" }
+    }
+  ]
+}

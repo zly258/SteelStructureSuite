@@ -644,8 +644,10 @@ class WorkbenchWindow(QMainWindow):
             except Exception as exc:
                 raise ValueError(f"无法读取 DSL 文件：{exc}")
             self._source_sha256=hashlib.sha256(raw_bytes).hexdigest()
+            update("正在执行共享 DSL 严格预检…",0,0)
+            dsl.precheck_file(path,progress=update)
             update("正在解析 DSL 语义…",0,0)
-            key,params=dsl.load(path)
+            key,params=dsl.load(path,precheck=False)
             self.active_key=str(key)
             self._source_params=dict(params)
             info=self._by_key.get(self.active_key,{})

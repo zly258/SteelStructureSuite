@@ -40,7 +40,7 @@ namespace SteelStructureSuite.Views.Controls
                 if (fields == null) return;
 
                 var visibleFields = fields
-                    .Where(f => f != null && f.Visible && f.Get != null && f.Set != null)
+                    .Where(f => f != null && f.Visible && f.Get != null && (f.Set != null || f.ReadOnly))
                     .ToList();
 
                 var categoryOrder = new List<string>();

@@ -199,9 +199,74 @@ namespace SteelStructureSuite.Domain.Dsl
             CheckObject(Child(el, "options"), GridModelingOptionKeys, path + ".options", diagnostics, null);
         }
 
+        /// <summary>供能力导出器生成 dsl-validation-contract.json：按作用域导出全部严格键白名单。</summary>
+        public static Dictionary<string, List<string>> BuildAllowedKeyMap()
+        {
+            var map = new Dictionary<string, AllowedKeys>(StringComparer.Ordinal)
+            {
+                { "root", RootKeys },
+                { "validationPolicy", PolicyKeys },
+                { "metadataUnits", UnitsKeys },
+                { "axisGrid", AxisGridKeys },
+                { "axisGridXAxis", AxisXKeys },
+                { "axisGridYAxis", AxisYKeys },
+                { "gridModeling", GridModelingKeys },
+                { "gridModelingOptions", GridModelingOptionKeys },
+                { "structure", StructureKeys },
+                { "placement", PlacementKeys },
+                { "geometry", GeometryKeys },
+                { "sections", SectionsKeys },
+                { "customSection", CustomSectionKeys },
+                { "options", OptionKeys },
+                { "engineering", EngineeringKeys },
+                { "pattern", PatternKeys },
+                { "hostConstraint", HostConstraintKeys },
+                { "connection", ConnectionKeys },
+                { "connectionFrame", ConnectionFrameKeys },
+                { "connectionMembers", ConnectionMembersKeys },
+                { "connectionLoads", ConnectionLoadsKeys },
+                { "connectionDetailing", ConnectionDetailingKeys },
+                { "assemblyGroup", AssemblyGroupKeys },
+                { "profileExtrusion", ProfileExtrusionKeys },
+                { "profileRevolution", ProfileRevolutionKeys },
+                { "sphericalCap", SphericalCapKeys },
+                { "ellipsoidalHead", EllipsoidalHeadKeys },
+                { "sphericalJoint", SphericalJointKeys },
+                { "weldedGratingPanel", WeldedGratingKeys },
+                { "circularTubePath", CircularTubePathKeys },
+                { "clippedSteelStock", ClippedSteelStockKeys },
+                { "clipPlane", PlaneKeys },
+                { "transverseBore", BoreKeys },
+                { "curveSegment", CurveSegmentKeys }
+            };
+            var result = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+            foreach (var pair in map)
+            {
+                var keys = pair.Value.Keys.ToList();
+                keys.Sort(StringComparer.Ordinal);
+                result[pair.Key] = keys;
+            }
+            return result;
+        }
+
+        /// <summary>供契约导出：显式几何类型与其专属字段的映射。</summary>
+        public static Dictionary<string, string> BuildExplicitTypePropertyMap()
+            => new Dictionary<string, string>(ExplicitTypeProperty, StringComparer.Ordinal);
+
         private static void ValidateStructure(XmlElement el, string path, List<DslDiagnostic> diagnostics)
         {
             string stype = JsonScalar(Child(el, "structureType")) ?? string.Empty;
+            var decompose = Child(el, "decomposeToMembers");
+            if (decompose != null && string.Equals(JsonScalar(decompose), "true", StringComparison.OrdinalIgnoreCase))
+            {
+                diagnostics.Add(new DslDiagnostic
+                {
+                    Code = "DSL-CONTRACT-001",
+                    Severity = CheckSeverity.Fail,
+                    Path = path + ".decomposeToMembers",
+                    Message = "禁止使用 decomposeToMembers=true：几何/工作台入口不执行自动拆分，请改为显式独立构件节点。"
+                });
+            }
             ExplicitTypeProperty.TryGetValue(stype, out string explicitKey);
             // 统一白名单：允许空 geometry/sections/options/engineering 以保持水合往返无损；
             // 显式几何与原生字段的混用由语义/几何门禁继续严格拦截。

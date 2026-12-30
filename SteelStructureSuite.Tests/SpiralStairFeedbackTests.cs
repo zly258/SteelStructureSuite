@@ -43,6 +43,28 @@ namespace SteelStructureSuite.Tests
         }
 
         [Fact]
+        public void TreadSpecification_MatchesCommonFoldedPlateAndWeldedAnglePractice()
+        {
+            var p=Case();
+            var folded=new SpiralStairGeometry(p);
+            Assert.Equal("FoldedPlate",p.SpiralTreadMode);
+            Assert.Equal(280,p.SpiralTreadDepth,6);
+            Assert.Equal(4,p.SpiralTreadThickness,6);
+            Assert.Equal(40,p.SpiralTreadLipHeight,6);
+            Assert.Contains("4mm",folded.TreadSpecification);
+            Assert.Contains("280",folded.TreadSpecification);
+            Assert.Contains("翻边 40",folded.TreadSpecification);
+            p.SpiralTreadMode="WeldedAngle";
+            var welded=new SpiralStairGeometry(p);
+            Assert.Equal(50,p.SpiralAngleLeg,6);
+            Assert.Equal(5,p.SpiralAngleThickness,6);
+            Assert.Contains("L50×50×5",welded.TreadSpecification);
+            Assert.Contains("角钢焊接",welded.TreadSpecification);
+            p.SpiralStepCount=12;
+            Assert.Equal(12,new SpiralStairGeometry(p).Steps);
+        }
+
+        [Fact]
         public void RealTwoTurnExampleCanUseGeometryOnlyWithoutEngineeringLoads()
         {
             const string raw="{\"dslVersion\":\"1.0.0\",\"structures\":[{\"id\":\"S\",\"structureType\":\"SpiralStair\",\"placement\":{\"mode\":\"world\",\"origin\":[0,0,0]},\"geometry\":{\"span\":7000,\"length\":850,\"height\":10000,\"subHeight\":720},\"sections\":{\"columnSection\":\"C20a\",\"beamSection\":\"P48x3.5\"},\"options\":{\"baseType\":\"None\",\"spiralStepCount\":165,\"spiralTreadMode\":\"FoldedPlate\"}}]}";

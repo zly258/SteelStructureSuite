@@ -61,7 +61,7 @@ namespace SteelStructureSuite.Views.Controls
         public PropertyDescriptorCollection GetProperties(Attribute[] attributes)
         {
             var props = _fields
-                .Where(f => f.Visible && f.Get != null && f.Set != null)
+                .Where(f => f.Visible && f.Get != null && (f.Set != null || f.ReadOnly))
                 .Select(f => (PropertyDescriptor)new FieldDescriptor(f))
                 .ToArray();
             return new PropertyDescriptorCollection(props);
@@ -418,9 +418,11 @@ namespace SteelStructureSuite.Views.Controls
         public override StandardValuesCollection GetStandardValues(ITypeDescriptorContext c)
             => new StandardValuesCollection(new[] { "FoldedPlate", "WeldedAngle" });
         public override object ConvertTo(ITypeDescriptorContext c, CultureInfo ci, object value, Type t)
-            => t == typeof(string) ? ((string)value == "WeldedAngle" ? "角钢+花纹板焊接" : "Z形花纹板折弯") : base.ConvertTo(c,ci,value,t);
+            => t == typeof(string) ? ((string)value == "WeldedAngle"
+                ? "花纹钢板+角钢焊接（4mm板+L50×5角钢）"
+                : "花纹钢板折弯（4mm板+上下翻边40）") : base.ConvertTo(c,ci,value,t);
         public override object ConvertFrom(ITypeDescriptorContext c, CultureInfo ci, object value)
-            => value is string s ? (s == "角钢+花纹板焊接" || s == "WeldedAngle" ? "WeldedAngle" : "FoldedPlate") : base.ConvertFrom(c,ci,value);
+            => value is string s ? (s == "WeldedAngle" || s.Contains("角钢") ? "WeldedAngle" : "FoldedPlate") : base.ConvertFrom(c,ci,value);
     }
     /// <summary>楼梯成套布置形式中文下拉转换器。</summary>
     public sealed class StairLayoutModeConverter : EnumConverter

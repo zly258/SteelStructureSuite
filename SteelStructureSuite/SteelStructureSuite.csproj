@@ -198,6 +198,7 @@
     <Compile Include="Domain\Dsl\DslDocument.cs" />
     <Compile Include="Domain\Dsl\DslDocumentParser.cs" />
     <Compile Include="Domain\Dsl\DslStrictFieldValidator.cs" />
+    <Compile Include="Domain\Dsl\DslValidationContract.cs" />
     <Compile Include="Services\Dsl\DslJsonCodec.cs" />
     <Compile Include="Services\Dsl\DslAssemblyParameters.cs" />
     <Compile Include="Services\Dsl\DslPlacementResolver.cs" />

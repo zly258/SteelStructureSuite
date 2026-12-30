@@ -19,6 +19,7 @@ python skills/steelstructure-dsl/tools/selfcheck.py --scope dsl --geometry  # �
 - 严格建模规则：JSON 重复键/非有限数值、Schema、节点 ID 唯一与引用、`LinearSteelMember` 必须用 `sections.columnSection`、`SteelPlate` 必须显式 `plateShapeMode`/`plateOrientation` 且板厚≥2、显式轮廓（含孔）必须简单封闭无自交/相切、向量仅模长 <1e-6 或两轴 |dot|>0.99 拒绝且 1e-9~1e-2 自动归一化、截面/螺栓必须存在于真实目录。
 - `--fix` 自动修复：`sourceSha256` 重算、`beamSection/braceSection` → `columnSection` 迁移并同步配方绑定、缺失 `plateShapeMode/plateOrientation` 推断补齐、清理结构未知字段 `name/role`、补齐 `metadata.projectName/displayName`、弱化 `validationPolicy` 恢复 strict、向量舍入归一化/正交化；无法安全推断的自交/引用错误只报错不猜测。
 - 交付前必须 `FAIL=0`；`WARN` 需逐条确认或修复。工具与原生 CAD 门禁（`SS_DSL_DRYRUN` / `SS_DSL_CHECK_GEOMETRY`）口径冲突时，以更严格且带具体字段路径的报错为准。
+- **共享校验边界**：字段白名单、禁用值、截面键绑定与几何阈值由 C# `DslCapabilityCatalogExporter` 导出到 `resources/dsl-validation-contract.json`；核心校验函数在 `tools/dsl_validate.py`，Skills CLI、workbench `dsl.py`/`gui.py` 共用同一份实现（打开/另存 DSL 时自动预检并显示错误路径），不再手工维护 C#/Python 两套规则。`skills/steelstructure-dsl/tests/fixtures/` 为双端共享回归夹具。
 
 ## 先读
 - resources/dsl-v1.0.schema.json：JSON 结构与字段，来自当前原生能力导出器。

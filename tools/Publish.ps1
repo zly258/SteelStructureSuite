@@ -185,6 +185,19 @@ $dslLibraryDst = Join-Path $contents 'Library\Dsl'
 if (-not (Test-Path -LiteralPath $dslLibrarySrc)) { throw "Missing DSL library: $dslLibrarySrc" }
 New-Item -ItemType Directory -Force -Path $dslLibraryDst | Out-Null
 Copy-Item (Join-Path $dslLibrarySrc '*') $dslLibraryDst -Recurse -Force
+# 强制校验内置 DSL 预览图随包带入：每个 .dsl.json 必须存在同名非空 PNG。
+$dslFiles = @(Get-ChildItem -LiteralPath $dslLibraryDst -Recurse -Filter '*.dsl.json' -File)
+$missingDslImages = @()
+foreach ($dslFile in $dslFiles) {
+    $pngPath = Join-Path $dslFile.DirectoryName ($dslFile.Name.Substring(0, $dslFile.Name.Length - '.dsl.json'.Length) + '.png')
+    if (-not (Test-Path -LiteralPath $pngPath) -or (Get-Item -LiteralPath $pngPath).Length -lt 1000) {
+        $missingDslImages += $pngPath
+    }
+}
+if ($missingDslImages.Count -gt 0) {
+    throw ("内置 DSL 预览图缺失或损坏（" + $missingDslImages.Count + " 个）：" + (($missingDslImages | Select-Object -First 10) -join '; '))
+}
+Write-Host "已校验内置 DSL 与预览图配套：$($dslFiles.Count) 个 DSL，全部包含同名 PNG" -ForegroundColor Green
 $dslThumbDst = Join-Path $dslLibraryDst 'Thumbnails'
 New-Item -ItemType Directory -Force -Path $dslThumbDst | Out-Null
 if (Test-Path (Join-Path $root 'images\*.png')) { Copy-Item (Join-Path $root 'images\*.png') $dslThumbDst -Force }

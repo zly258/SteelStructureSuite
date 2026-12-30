@@ -546,7 +546,8 @@ namespace SteelStructureSuite.Views
                 new StructureParameterModel.FieldSpec
                 {
                     Label = StripLabel(LblBraceSec.Text), Category = catSec, ValueType = typeof(string), IsSection = true,
-                    Visible = IsShown(BraceTypePicker), Get = () => Data.BraceSection, Set = v => Data.BraceSection = (v as string) ?? Data.BraceSection
+                    Visible = IsShown(BraceTypePicker) && Data.StructureType != ParametricStructureType.SpiralStair,
+                    Get = () => Data.BraceSection, Set = v => Data.BraceSection = (v as string) ?? Data.BraceSection
                 }
             };
 
@@ -554,14 +555,18 @@ namespace SteelStructureSuite.Views
             {
                 const string cat = "盘梯踏步参数";
                 list.Add(new StructureParameterModel.FieldSpec { Label="踏步数（0=自动）", Category=cat, ValueType=typeof(int), Visible=true,
-                    Get=()=>Data.SpiralStepCount, Set=v=>Data.SpiralStepCount=Convert.ToInt32(v) });
+                    Description="0 表示按目标步高与外侧踏面搭接自动计算；手动填写 1~2000 可固定踏步数（几何建立后仍须复核步高与净空）。",
+                    Get=()=>Data.SpiralStepCount, Set=v=>Data.SpiralStepCount=Math.Max(0, Math.Min(SpiralStairGeometry.MaximumSteps, Convert.ToInt32(v))) });
                 list.Add(new StructureParameterModel.FieldSpec { Label="踏步制作形式", Category=cat, ValueType=typeof(string), ConverterType=typeof(SpiralTreadModeConverter), Visible=true,
+                    Description="仅允许花纹钢板折弯或花纹钢板+角钢焊接两种常用盘梯踏步做法，不再从槽钢/H型钢/工字钢截面中选材。",
                     Get=()=>Data.SpiralTreadMode, Set=v=>Data.SpiralTreadMode=Convert.ToString(v) });
                 list.Add(new StructureParameterModel.FieldSpec { Label="踏面深度 (mm)", Category=cat, ValueType=typeof(double), Visible=true, Get=()=>Data.SpiralTreadDepth, Set=v=>Data.SpiralTreadDepth=Convert.ToDouble(v) });
                 list.Add(new StructureParameterModel.FieldSpec { Label="花纹板厚 (mm)", Category=cat, ValueType=typeof(double), Visible=true, Get=()=>Data.SpiralTreadThickness, Set=v=>Data.SpiralTreadThickness=Convert.ToDouble(v) });
                 list.Add(new StructureParameterModel.FieldSpec { Label="折弯边高 (mm)", Category=cat, ValueType=typeof(double), Visible=Data.SpiralTreadMode != "WeldedAngle", Get=()=>Data.SpiralTreadLipHeight, Set=v=>Data.SpiralTreadLipHeight=Convert.ToDouble(v) });
                 list.Add(new StructureParameterModel.FieldSpec { Label="角钢边长 (mm)", Category=cat, ValueType=typeof(double), Visible=Data.SpiralTreadMode == "WeldedAngle", Get=()=>Data.SpiralAngleLeg, Set=v=>Data.SpiralAngleLeg=Convert.ToDouble(v) });
                 list.Add(new StructureParameterModel.FieldSpec { Label="角钢厚度 (mm)", Category=cat, ValueType=typeof(double), Visible=Data.SpiralTreadMode == "WeldedAngle", Get=()=>Data.SpiralAngleThickness, Set=v=>Data.SpiralAngleThickness=Convert.ToDouble(v) });
+                list.Add(new StructureParameterModel.FieldSpec { Label="踏步用料说明", Category=cat, ValueType=typeof(string), ReadOnly=true, Visible=true,
+                    Get=()=>{ try { return new SpiralStairGeometry(Data).TreadSpecification; } catch (ArgumentException ex) { return ex.Message; } } });
                 list.Add(new StructureParameterModel.FieldSpec { Label="实际步高/步距", Category=cat, ValueType=typeof(string), ReadOnly=true, Visible=true,
                     Get=()=>SpiralStairGeometry.Describe(Data) });
             }

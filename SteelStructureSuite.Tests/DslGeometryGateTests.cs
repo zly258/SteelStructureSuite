@@ -1,5 +1,6 @@
 using SteelStructureSuite.Domain.Dsl;
 using System;
+using System.IO;
 using System.Linq;
 using SteelStructureSuite.Services.Dsl;
 using SteelStructureSuite.Services.Drawing;
@@ -351,6 +352,46 @@ namespace SteelStructureSuite.Tests
               ""profileExtrusion"":{""profile"":[[-10,-10],[10,-10],[10,10],[-10,10]],
                 ""axisX"":[1,0,0],""axisY"":[1,0,0],""direction"":[0,0,1],""lengthMm"":100,""role"":""plate""}}]}";
             Assert.False(DslGeometryGate.DryRun(collinear, out _).CanExecuteGeometry);
+        }
+
+        private static string SharedFixturePath(string name)
+        {
+            string dir = AppContext.BaseDirectory;
+            for (int i = 0; i < 8 && !string.IsNullOrEmpty(dir); i++)
+            {
+                string candidate = Path.Combine(dir, "skills", "steelstructure-dsl", "tests", "fixtures", name);
+                if (File.Exists(candidate)) return candidate;
+                dir = Path.GetDirectoryName(dir);
+            }
+            throw new FileNotFoundException("找不到共享测试夹具：" + name);
+        }
+
+        [Fact]
+        public void SharedContractFixtures_ValidPassAndThreeRegressionsRejected()
+        {
+            string valid = File.ReadAllText(SharedFixturePath("valid_linear_member.dsl.json"));
+            var validParse = DslDocumentParser.Parse(valid);
+            Assert.True(validParse.IsSuccess, string.Join(";", validParse.Diagnostics.Select(d => d.Message)));
+            Assert.True(DslGeometryGate.DryRun(valid, out _).CanExecuteGeometry);
+
+            string decompose = File.ReadAllText(SharedFixturePath("forbidden_decompose_true.dsl.json"));
+            var decomposeParse = DslDocumentParser.Parse(decompose);
+            Assert.False(decomposeParse.IsSuccess);
+            Assert.Contains(decomposeParse.Diagnostics, d => d.Code == "DSL-CONTRACT-001" &&
+                d.Path == "$.structures[0].decomposeToMembers");
+            Assert.False(DslGeometryGate.DryRun(decompose, out _).CanExecuteGeometry);
+
+            string misplaced = File.ReadAllText(SharedFixturePath("misplaced_section_key.dsl.json"));
+            var misplacedGate = DslGeometryGate.DryRun(misplaced, out _);
+            Assert.False(misplacedGate.CanExecuteGeometry);
+            Assert.Contains(misplacedGate.Diagnostics, d => d.Severity == CheckSeverity.Fail &&
+                d.Path == "$.structures[0].sections.columnSection");
+
+            string trd = File.ReadAllText(SharedFixturePath("trd_z_profile_self_intersect.dsl.json"));
+            var trdGate = DslGeometryGate.DryRun(trd, out _);
+            Assert.False(trdGate.CanExecuteGeometry);
+            Assert.Contains(trdGate.Diagnostics, d => d.Severity == CheckSeverity.Fail &&
+                d.Message.Contains("self-intersection"));
         }
     }
 }

@@ -1,0 +1,19 @@
+{
+  "dslVersion": "1.0.0",
+  "metadata": {
+    "projectName": "contract fixtures",
+    "displayName": "misplaced beamSection",
+    "units": { "length": "mm", "angle": "deg", "force": "kN" }
+  },
+  "structures": [
+    {
+      "id": "LM_BEAM_ONLY",
+      "structureType": "LinearSteelMember",
+      "material": "Q355B",
+      "placement": { "mode": "world", "origin": [0, 0, 0], "rotationDeg": 0 },
+      "geometry": { "span": 3000 },
+      "sections": { "beamSection": "HN200x100x5.5x8" },
+      "options": { "baseType": "None" }
+    }
+  ]
+}

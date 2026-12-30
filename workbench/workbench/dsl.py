@@ -9,6 +9,65 @@ from types import SimpleNamespace
 from functools import lru_cache
 import json, math, hashlib
 
+_SHARED_VALIDATOR = None
+
+
+def _shared_validator():
+    """加载 Skills 目录下的共享校验内核 dsl_validate.py（与 selfcheck.py 同一份代码）。"""
+    global _SHARED_VALIDATOR
+    if _SHARED_VALIDATOR is None:
+        import importlib.util
+        path = Path(__file__).resolve().parents[2] / "skills" / "steelstructure-dsl" / "tools" / "dsl_validate.py"
+        if not path.is_file():
+            raise RuntimeError(f"缺少共享 DSL 校验模块：{path}")
+        spec = importlib.util.spec_from_file_location("ss_dsl_validate", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _SHARED_VALIDATOR = module
+    return _SHARED_VALIDATOR
+
+
+def _skill_resources_dir():
+    return Path(__file__).resolve().parents[2] / "skills" / "steelstructure-dsl" / "resources"
+
+
+def _raise_precheck_failures(issues):
+    dv = _shared_validator()
+    fails = [i for i in issues if i.severity == dv.FAIL]
+    if fails:
+        lines = [str(i) for i in fails[:80]]
+        if len(fails) > 80:
+            lines.append(f"... 共 {len(fails)} 项错误，请修正后重试")
+        raise ValueError("DSL 严格预检未通过（字段路径 / 规则 / 说明）：\n" + "\n".join(lines))
+
+
+def precheck_file(path, progress=None):
+    """打开/导出一份 DSL 前运行与 skills/tools/selfcheck.py 相同的共享严格预检。"""
+    dv = _shared_validator()
+    res = _skill_resources_dir()
+    if progress:
+        progress("DSL 契约预检", 0, 0)
+    contract = dv.load_contract(res)
+    port = dv.compile_schema(dv.load_schema(res, contract))
+    reporter = dv.validate_dsl_file(path, contract=contract, schema_validator=port,
+                                    catalog_sections=dv.load_catalog_sections(res))
+    _raise_precheck_failures(reporter.issues)
+    return reporter.issues
+
+
+def precheck_document(doc, progress=None):
+    """对内存中的 DSL 文档（如另存/导出生成结果）运行同一套共享严格预检。"""
+    dv = _shared_validator()
+    res = _skill_resources_dir()
+    if progress:
+        progress("DSL 契约预检", 0, 0)
+    contract = dv.load_contract(res)
+    port = dv.compile_schema(dv.load_schema(res, contract))
+    reporter = dv.validate_dsl_document(doc, contract=contract, schema_validator=port,
+                                        catalog_sections=dv.load_catalog_sections(res))
+    _raise_precheck_failures(reporter.issues)
+    return reporter.issues
+
 @lru_cache(maxsize=1)
 def presets():return json.loads((ROOT/"engineering-presets.json").read_text(encoding="utf-8"))
 @lru_cache(maxsize=1)
@@ -203,7 +262,9 @@ def _decode_nodes(doc):
         result.append((node_id,key,p))
     return result
 
-def load(path):
+def load(path, precheck=True):
+    if precheck:
+        precheck_file(path)
     nodes=_decode_nodes(read(path))
     if any(key in ("ProfileExtrusion","ProfileRevolution","SphericalJoint","SphericalCap","WeldedGratingPanel","CircularTubePath","ClippedSteelStock") for _,key,_ in nodes):
         if not ap.has_sidecar(path):return ASSEMBLY_KEY,{}
@@ -780,6 +841,7 @@ def save_copy(source_path,params,target_path):
     if ap.has_sidecar(source):
         doc=ap.materialize(source,params)
         build_file(source,params)
+        precheck_document(doc)
         target.write_text(json.dumps(doc,ensure_ascii=False,indent=2,allow_nan=False)+"\n",encoding="utf-8")
         return target
     doc=read(source);key,_=decode(doc);p=dict(params)
@@ -813,5 +875,6 @@ def save_copy(source_path,params,target_path):
     doc["validationPolicy"]=STRICT.copy()
     decoded_key,decoded=decode(doc)
     build_preview(decoded_key,decoded) # invalid geometry never becomes a saved DSL copy
+    precheck_document(doc)             # 另存/导出一律走共享严格字段与几何契约
     target.write_text(json.dumps(doc,ensure_ascii=False,indent=2,allow_nan=False)+"\n",encoding="utf-8")
     return target

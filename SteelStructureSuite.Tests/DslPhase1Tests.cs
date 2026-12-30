@@ -1259,7 +1259,8 @@ namespace SteelStructureSuite.Tests
                     summary.CapabilityIndexPath,
                     summary.SectionsCompactPath,
                     summary.BoltsCompactPath,
-                    summary.DslSchemaPath
+                    summary.DslSchemaPath,
+                    summary.DslValidationContractPath
                 })
                 {
                     Assert.True(File.Exists(path), $"Missing exported file: {path}");
@@ -1268,6 +1269,10 @@ namespace SteelStructureSuite.Tests
                     using var parsed = JsonDocument.Parse(content);
                     Assert.Equal(JsonValueKind.Object, parsed.RootElement.ValueKind);
                 }
+                string contractJson = File.ReadAllText(summary.DslValidationContractPath);
+                Assert.Contains("\"allowedKeys\"", contractJson);
+                Assert.Contains("\"decomposeToMembers\"", contractJson);
+                Assert.Contains("\"sectionKeyBindings\"", contractJson);
             }
             finally
             {

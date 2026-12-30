@@ -9,6 +9,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 #endif
 using SteelStructureSuite.Domain.Connection;
+using SteelStructureSuite.Domain.Dsl;
 using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Domain.Standards;
@@ -275,6 +276,7 @@ namespace SteelStructureSuite.Services.Dsl
         public string SectionsCompactPath { get; set; } = string.Empty;
         public string BoltsCompactPath { get; set; } = string.Empty;
         public string DslSchemaPath { get; set; } = string.Empty;
+        public string DslValidationContractPath { get; set; } = string.Empty;
         public int StructureCount { get; set; }
         public int ConnectionCount { get; set; }
         public int SectionCount { get; set; }
@@ -386,6 +388,10 @@ namespace SteelStructureSuite.Services.Dsl
         public static string ExportSectionsCompactJson() => DslJsonCodec.SerializeObject(BuildSectionsCompact());
 
         public static string ExportBoltsCompactJson() => DslJsonCodec.SerializeObject(BuildBoltsCompact());
+
+        /// <summary>导出 C#/Python 共用的严格校验契约（字段白名单、禁用值、截面键绑定、几何阈值）。</summary>
+        public static string ExportValidationContractJson()
+            => DslJsonCodec.SerializeObject(DslValidationContract.Build());
 
         /// <summary>
         /// 动态生成 JSON Schema Draft 2020-12，其中 structureType 与 connectionType 的 enum 列表直接由源码枚举自动派生。
@@ -595,12 +601,14 @@ namespace SteelStructureSuite.Services.Dsl
             string sectionsPath = Path.Combine(outputDir, "catalog-sections.compact.json");
             string boltsPath = Path.Combine(outputDir, "catalog-bolts.compact.json");
             string schemaPath = Path.Combine(outputDir, "dsl-v1.0.schema.json");
+            string contractPath = Path.Combine(outputDir, "dsl-validation-contract.json");
 
             var utf8NoBom = new UTF8Encoding(false);
             File.WriteAllText(indexPath, DslJsonCodec.SerializeObject(index), utf8NoBom);
             File.WriteAllText(sectionsPath, DslJsonCodec.SerializeObject(sections), utf8NoBom);
             File.WriteAllText(boltsPath, DslJsonCodec.SerializeObject(bolts), utf8NoBom);
             File.WriteAllText(schemaPath, ExportDslSchemaJson(), utf8NoBom);
+            File.WriteAllText(contractPath, ExportValidationContractJson(), utf8NoBom);
 
             return new DslCatalogExportSummary
             {
@@ -609,6 +617,7 @@ namespace SteelStructureSuite.Services.Dsl
                 SectionsCompactPath = sectionsPath,
                 BoltsCompactPath = boltsPath,
                 DslSchemaPath = schemaPath,
+                DslValidationContractPath = contractPath,
                 StructureCount = index.StructureCount,
                 ConnectionCount = index.ConnectionCount,
                 SectionCount = sections.TotalCount,
